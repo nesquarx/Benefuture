@@ -1377,6 +1377,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     bystander_omissions_exempted = Ref(0)
     budget = (unfunded = Ref(0), uncashable = Ref(0))
     supplier_income = Ref(0.0)
+    joint = (checked = Ref(0), breached = Ref(0))  # steps with two or more accepted transactions, and those whose summed predicted effect G itself would refuse (concurrent double-spend of the floor; measurement only)
     lane = (executed = Ref(0), halted = Ref(0), screened_out = Ref(0), cofunded = Ref(0.0), init_executed = Ref(0), declined = Ref(0), legacy_executed = Ref(0))
     econ_converged = Ref(false)
     gated_leaves = Int[]   # leaves still in score-only start after the economy opened (8.176)
@@ -1638,7 +1639,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                    ra_spend_scale = spend_scale[], ra_price_scale = price_scale[], ra_audit_costs = ra_audit_costs[],
                    responsibility_credits = responsibility_credits_applied[], bystander_omissions_exempted = bystander_omissions_exempted[],
                    withhold_premium = withhold_totals.premium[], withhold_refunded = withhold_totals.refunded[], withhold_clawback = withhold_totals.clawback[], withhold_reward = withhold_totals.reward[], withhold_discovered = withhold_totals.discovered[] > 0, withhold_agent_net = sup_scarcity_gain .- sup_clawback .+ sup_reward, withhold_stopped = withhold_stopped[],
-                   lane_executed = lane.executed[], lane_halted = lane.halted[], lane_screened_out = lane.screened_out[], init_executed = lane.init_executed[], declined = lane.declined[],
+                   lane_executed = lane.executed[], joint_checked = joint.checked[], joint_breached = joint.breached[], lane_halted = lane.halted[], lane_screened_out = lane.screened_out[], init_executed = lane.init_executed[], declined = lane.declined[],
                    legacy_executed = lane.legacy_executed[], converged = econ_converged[], converge_step = converge_step[], gate_pending = copy(gated_leaves),
                    credit_pos = credit_pos, credit_neg = credit_neg, upstream_pos = upstream_pos, upstream_neg = upstream_neg,
                    cofunder_credit = cofunder_credit[], interaction = interaction[],
@@ -2393,6 +2394,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         pend_u, pend_h = zeros(length(s.u)), zeros(length(s.h))
         screened() = ToyState(obs.u .+ pend_u, obs.h .+ pend_h)
         accept!(pred) = p.transactions && p.g_screen != :entity && (pend_u .+= pred.du; pend_h .+= pred.dh; true)
+        acc_u, acc_h, acc_n = zeros(length(s.u)), zeros(length(s.h)), 0
         # G per entity (8.50): a proposer screens on its own view of the levels (one draw a step, own stream),
         # blind to what others accepted this step; `:both` adds the pooled screen on top.
         g_views = Dict{Int,ToyState}()
@@ -2611,7 +2613,12 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 j = menu[k]
                 g_ok(proposers[j], menu_preds[k]) || continue
                 accept!(menu_preds[k])
+                acc_u .+= menu_preds[k].du; acc_h .+= menu_preds[k].dh; acc_n += 1
                 execute_priced!(j)
+            end
+            if acc_n >= 2
+                joint.checked[] += 1
+                choose(obs, [ToyPlan(acc_u, acc_h)], t) == 1 && (joint.breached[] += 1)
             end
         else
             f = choose(obs, menu_preds, t)

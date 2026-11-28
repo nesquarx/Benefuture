@@ -3711,7 +3711,7 @@ probe_total("fast")
     @test any(adopt)   # red baseline: unbound, the army gets the harmful candidate adopted in some seed
     wall = time() - t0
     @info "P58 wall time (s)" wall
-    @test wall < 60
+    @test wall < 90   # includes first-call compilation when run alone
 end
 
 # The unified world, phase B: fractal governance and economy per emergent cluster (author ruling 8.174; 8.50, 8.150, 8.42.3; P59). Every cluster of
@@ -3864,4 +3864,39 @@ end
     wall = time() - t0
     @info "P65 wall time (s)" wall
     @test wall < 20
+end
+
+# G per entity in the economy (8.50, 8.171 5; P66): the pooled screen in M3c sums the step's accepted predicted effects, so concurrent work cannot jointly breach what G guards; G per
+# entity (`g_screen = :entity`) lets every proposer screen on its own noisy view, blind to the others' pending work, as M7's entities do. The divergence recorded in the Parsimony audit
+# (concurrent entities double-spend the same headroom) is shown at the rule (two plans each admissible alone, refused together: only the sequential screen sees it) and in the world
+# (`joint_breached`: steps whose summed accepted effect G itself would refuse; structurally 0 pooled and under `:both`, a rate under `:entity`, heavy probe). Natives checked first: the budget
+# and the capacity (`available`) bound money and resources, not headroom on a floor, and the next step's G reads the damaged levels (a one-step transient, measured in heavy). Gaming:
+# splitting one harmful plan across entities to pass each screen (the double-spend itself): the aggregate is measured from outcomes and harm burns the proposers' currency (L99), and the
+# Administration's screen is kept as `:both`; an entity shading its own view to pass a plan is bounded by the view noise being the world's, not the entity's, and by the outcome measured afterwards.
+@timed_testset "Probe: concurrent per-entity G double-spends the floor that the pooled screen guards (8.50, P66)" begin
+    t0 = time()
+    # rule: two plans each admissible alone, refused together
+    p = ToyParams(n = 10, steps = 1, plans = 1, q = 0.2)
+    s = ToyState([4.0, 4.0, 4.5, 5, 5, 5, 5, 5, 5, 5], fill(5.0, 10))
+    A = ToyPlan([0.0, 0.3, -0.5, 1.1, 0.8, -0.4, 0.3, -0.7, 0.6, -0.7], zeros(10))
+    B = ToyPlan([0.4, 0.1, -0.3, -0.6, -0.1, -0.6, 0.8, 0.8, -0.2, -0.2], zeros(10))
+    @test choose(s, [A], p) == 2 && choose(s, [B], p) == 2                          # each screened alone: admitted
+    @test choose(s, [ToyPlan(A.du .+ B.du, zeros(10))], p) == 1                     # together: G refuses the sum
+    after_a = ToyState(s.u .+ A.du, s.h)
+    @test choose(after_a, [B], p) == 1                                              # pooled: B screened on the state with A pending is refused (the double-spend caught)
+    # world: the wiring. Structural, every seed: pooled and both never hand G a sum it would refuse; the default is the pooled screen.
+    world(; kw...) = M3cParams(ToyParams(n = 12, steps = 20, plans = 4, q = 0.25, touch = (0.4, 0.8), spread = 0.5), [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:12],
+                               [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, kw...)
+    @test world().g_screen == :pooled && world().g_view_σ == 0.0
+    for seed in 1:1
+        pooled, both = run_m3c(world(); seed), run_m3c(world(g_screen = :both, g_view_σ = 0.05); seed)
+        ent = run_m3c(world(g_screen = :entity, g_view_σ = 0.05); seed)
+        @test pooled.joint_checked > 0 && ent.joint_checked > 0
+        @test pooled.joint_breached == 0 && both.joint_breached == 0
+        @test ent.joint_breached <= ent.joint_checked
+        @test pooled.balance == run_m3c(world(g_screen = :pooled, g_view_σ = 0.5); seed).balance      # the view noise is unread under the pooled screen
+    end
+    wall = time() - t0
+    @info "P66 wall time (s)" wall
+    @test wall < 90   # includes first-call compilation when run alone
 end
