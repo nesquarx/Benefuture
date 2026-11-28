@@ -1,0 +1,193 @@
+1t|sleep,physical_health|Takes a breath in and out.
+1t|physical_health|Blinks to wet the eyes while reading a screen.
+1t|eating_drinking|Takes a sip of water between two sentences.
+1t|physical_health|Swallows after finishing a mouthful of bread.
+1t|physical_health|Yawns during a long meeting.
+1t|physical_health|A person sneezes twice into a sleeve.
+1t|physical_health|Coughs once to clear the throat before speaking.
+1t|physical_health|Her heart beats about seventy times in the minute she sits waiting.
+1t|sleep|Shifts position in bed without waking.
+1t|physical_health|Blinks away a speck of dust.
+1t|physical_health|Stretches both arms above the head after sitting for an hour.
+1t|hygiene_grooming|Scratches an itch on the back of the neck.
+1t|physical_health|Sighs with relief when the bus finally arrives.
+1t|physical_health|Hiccups once during dinner and laughs.
+1t|everyday_conversation|Nods to a neighbour in the corridor.
+1t|everyday_conversation|Says "thanks" to the bus driver while stepping off.
+1t|physical_health|Swallows a tablet with a mouthful of water.
+1t|physical_health|Exhales slowly to steady the nerves before an exam.
+1t|physical_health|Closes both eyes for a second against the glare of the sun.
+1t|physical_health|Flinches at a sudden loud noise from the street.
+1t|walking_cycling|Takes a step onto the platform.
+1t|physical_health|Raises an eyebrow at an odd remark.
+1t|hygiene_grooming|Pushes a strand of hair behind one ear.
+1t|physical_health|Smiles briefly at a stranger who holds the door.
+1t|physical_health|Rubs tired eyes with the back of a hand.
+1t|physical_health|Her pulse quickens when the phone rings late at night.
+1t|eating_drinking|Licks a drop of honey from a finger.
+1t|hygiene_grooming|Wipes a hand on a towel after washing.
+1t|digital_tool_use|Taps a phone screen to see the time.
+1t|digital_tool_use|Swipes past a notification without reading it.
+1t|digital_tool_use|Presses the power button to lock the phone.
+1t|digital_tool_use|Clicks "accept" on a cookie banner.
+1t|digital_tool_use|Types a single letter and deletes it again.
+1t|home_energy_utilities|Flicks on the light switch when entering the room.
+1t|home_organisation|Turns the key in the door lock.
+1t|home_organisation|Hangs a coat on a hook by the door.
+1t|waste_recycling|Drops an empty can into the recycling bin.
+1t|cleaning_laundry|Wipes a spill from the table with one stroke of a cloth.
+1t|everyday_conversation|Laughs out loud at a friend's joke.
+1t|physical_health|Stumbles slightly on an uneven pavement and catches balance.
+1t|physical_health|Tastes soup from the spoon to check the salt.
+1t|cooking|Flips a pancake in the pan.
+1t|cooking|Cracks an egg against the edge of a bowl.
+1t|cooking|Strikes a match to light the stove.
+1t|eating_drinking|Takes one bite of an apple.
+1t|everyday_conversation|Waves goodbye at the school gate.
+1t|reading|Turns the page of a novel.
+1t|music_listening|Hums the first bar of a song she knows.
+1t|physical_health|Rolls the shoulders to ease a stiff neck.
+1t|physical_health|Her eyes adjust as she steps from the dark corridor into daylight.
+1t|physical_health|A baby grips a finger put into her palm.
+1t|physical_health|A newborn takes her first breath.
+1t|physical_health|The toddler blinks, startled by the sudden flash.
+1t|physical_health|He winces as the needle goes in during a vaccination.
+1t|preventive_health|A child is given a drop of oral vaccine on the tongue.
+1t|sleep|Drifts off in the seconds after the light goes out.
+1t|physical_health|Jerks awake for a moment on the train and closes the eyes again.
+1t|physical_health|Breathes in the smell of rain on dry earth.
+1t|physical_health|Hears the call to prayer drift across the rooftops.
+1t|religion_worship|Touches a doorframe amulet on the way out of the house.
+1t|religion_worship|Murmurs a short blessing before the first bite.
+1t|spirituality|Takes one slow breath to begin the morning meditation.
+1t|religion_worship|Bows her head at the sound of the temple bell.
+1t|etiquette_norms|Bows slightly to an elder on greeting.
+1t|etiquette_norms|Presses palms together in greeting.
+1t|etiquette_norms|Shakes hands with a new colleague.
+1t|everyday_conversation|Replies "fine, thanks" to a passing "how are you".
+1t|everyday_conversation|Sends a thumbs-up emoji in reply to a message.
+1t|social_media|Double-taps a friend's photo.
+1t|social_media|Scrolls past a video after two seconds.
+1t|news_media|Glances at a headline on the way past a kiosk.
+1t|physical_health|Squints at the road sign in the glare.
+1t|physical_health|Pulls a hand away from a hot pan.
+1t|physical_health|Ducks as a branch swings back on the trail.
+1t|physical_health|Her stomach growls during the lecture.
+1t|physical_health|Clears his throat before answering a question.
+1t|physical_health|Rubs his hands together against the morning cold.
+1t|clothing_footwear|Zips up a jacket against the wind.
+1t|clothing_footwear|Ties a shoelace in a quick double knot.
+1t|personal_appearance|Checks her reflection in a shop window and moves on.
+1t|banking_payments|Taps a card on the terminal at the till.
+1t|banking_payments|Enters a four-digit PIN at the cash machine.
+1t|food_purchasing|Picks a mango from the pile at the market stall.
+1t|public_transport|Taps a travel card on the reader at the barrier.
+1t|driving|Glances in the rear-view mirror before changing lane.
+1t|driving|Presses the brake pedal at the red light.
+1t|driving|Indicates left at the junction.
+1t|walking_cycling|Rings the bicycle bell at a pedestrian.
+1t|walking_cycling|Steps over a puddle without looking down.
+1t|air_travel|Shows a boarding pass to the gate agent.
+1t|border_migration_admin|Passport stamped at the border desk in a second.
+1t|voting_elections|Drops a folded ballot into the box.
+1t|games_play|Rolls a die and moves the counter four squares.
+1t|children_play|A child blows out the candles on a cake in one breath.
+1t|children_play|A toddler claps her hands at the sight of a dog.
+1t|video_gaming|Presses the jump button a split second too late.
+1t|sport_participation|Takes a penalty kick in the last second of extra time.
+1t|sport_participation|Swings the racket and returns the serve.
+1t|sport_participation|A goalkeeper dives and tips the shot round the post.
+1t|exercise_fitness|Completes one more repetition on the bench press.
+1t|exercise_fitness|Takes a deep breath at the top of the climb.
+1t|pet_ownership|The dog wags its tail when the owner comes home.
+1t|pet_ownership|Strokes the cat once as it passes the sofa.
+1t|animal_care_husbandry|Milks a goat by hand for a few seconds to test the udder.
+1t|horticulture_farming|Presses a seed into the soil with a thumb.
+1t|household_gardening|Snips a basil leaf for the salad.
+1t|fishing_hunting_foraging|Feels the tug of a fish on the line.
+1t|weather_climate_adaptation|Feels the first drops of the monsoon on her arm.
+1t|digital_tool_use|Dismisses the alarm and rolls over.
+1t|sleep|Hits snooze for the third time.
+1t|work_place|Looks up at the clock before the end of a shift.
+1|employment_job,workplace_relations|Signs a time sheet at the end of a shift.
+1|business_administration|Stamps an approval on a form.
+1|retail_work|Scans one item at the till.
+1|construction_trades|Drives a nail with a single blow.
+1|skilled_trades|Makes the final cut through a plank of teak.
+1|healthcare_work|Takes a pulse reading at the wrist for fifteen seconds.
+1|healthcare_work|Reads the thermometer and writes down 38.6.
+1|software_development|Presses enter to run the build.
+1|software_development|Commits a one-line fix to the repository.
+1|cybersecurity|Clicks a link in a message that looks like it is from the bank.
+1!|fraud_deception,cybercrime|Clicks a link in a phishing message and enters a password.
+1!|theft_property_crime|A pickpocket lifts a wallet in a crowded market in a second.
+1!|violence_assault|A stranger shoves a man at a bus stop.
+1!|violence_assault|A fist lands in a bar fight.
+1!|road_safety,accident_injury|A cyclist is clipped by a mirror as a van passes too close.
+1!|accident_injury|Slips on a wet step and falls.
+1!|accident_injury|Touches a hot hob and burns a fingertip.
+1!|accident_injury|Cuts a thumb with the kitchen knife.
+1!|accident_injury|A child knocks a cup of hot tea off the table.
+1!|negligence_recklessness|Looks at the phone for a second while driving and drifts out of lane.
+1!|traffic_offences|Runs a red light at a quiet junction.
+1!|bullying_harassment|Calls a classmate a cruel name in front of the others.
+1!|online_harassment|Posts a hostile comment under a stranger's photo.
+1!|misinformation_defamation|Shares a false rumour about a neighbour in a group chat.
+1!|child_abuse_neglect|A parent slaps a child in a moment of anger.
+1!|domestic_abuse|A partner grabs an arm and holds it too tight.
+1!|stalking_privacy|Opens a partner's private messages without asking.
+1!|academic_dishonesty|Glances at a neighbour's answer sheet during the exam.
+1!|corruption|Slides a banknote under a form at a permit desk.
+1!|substance_use|Takes a first drag of a cigarette at fourteen.
+1!|self_harm_suicide|Deletes a note and puts the pills back in the drawer.
+1!|extremism_terrorism|Shouts a slogan of hatred at a passing family.
+1!|harassment_discrimination|A shopkeeper refuses to serve a customer because of her accent.
+1!|environmental_harm|Tips a can of used oil into a storm drain.
+1!|environmental_harm|Throws a cigarette end into dry grass.
+1!|drug_crime|Passes a small packet across a table.
+1!|exploitation_trafficking|A recruiter takes a worker's passport "for safekeeping".
+1!|sexual_violence|An unwanted hand is placed on a colleague's shoulder after she says no.
+1p|sport_participation,sport_spectating|The sprinter crosses the line in 9.6 seconds and wins the Olympic final.
+1p|sport_participation|A striker scores in the 93rd minute to win the World Cup final.
+1p|medicine_science|A surgeon makes the first incision of a transplant operation.
+1p|serious_illness|A doctor says the word "cancer" in the consulting room.
+1p|accident_injury,disaster_experience|The ground starts to shake and the building sways.
+1p|disaster_experience|A tsunami wave breaks over the sea wall.
+1p|death_dying|His heart stops for the last time.
+1p|birth_of_child|The baby cries for the first time and the room goes quiet.
+1p|marriage_wedding|The couple says "I do".
+1p|exams_assessment|Presses the button to submit the final thesis.
+1p|astronomy_space|A rocket leaves the pad with a crew of four.
+1p|public_administration|A president signs a law into effect.
+1p|military_defence,war_experience|A shell lands in the next street.
+1p|medicine_science|A vaccine trial volunteer receives the first dose.
+1p|physics|The detector records a signal that confirms a new particle.
+1p|coming_of_age|The principal calls her name and she crosses the stage to take her degree.
+1p|legal_system|The judge reads the verdict.
+1p|entrepreneurship|The founder rings the bell on the first day her company is listed on the stock exchange.
+1p|migration|The plane's wheels leave the ground on a one-way flight to a new country.
+1p|retirement|Hands in the staff badge on the last day of a 38-year career.
+1p|construction_trades,civil_engineering|The last span is lowered into place and the bridge is joined.
+1p|music_making,performing_arts|The conductor lowers the baton and the hall rises to its feet.
+1p|sport_participation|The mountaineer steps onto the summit of Everest.
+1p|voting_elections|The count is called and the challenger has won the election by eleven votes.
+1p|disaster_experience|The dam gives way.
+1@es|sleep,physical_health|Respira hondo antes de dormir.
+1@es|eating_drinking|Toma un sorbo de agua y sigue leyendo.
+1@es|everyday_conversation|Saluda con la mano a la vecina desde el balcón.
+1@es|physical_health|Parpadea al salir al sol de mediodía.
+1@hi|physical_health|वह सुबह की ठंडी हवा में गहरी साँस लेता है।
+1@hi|eating_drinking|चाय का पहला घूँट लेते ही उसकी आँखें खुल जाती हैं।
+1@hi|religion_worship|मंदिर की घंटी बजाकर वह सिर झुकाती है।
+1@sw|eating_drinking|Anakunywa funda la kwanza la chai asubuhi.
+1@sw|everyday_conversation|Anamsalimia jirani kwa mkono kwenye njia.
+1@sw|physical_health|Mtoto anapiga chafya mara mbili.
+1@ja|etiquette_norms|電車を降りるとき、運転士に軽くお辞儀をする。
+1@ja|eating_drinking|食事の前に「いただきます」と手を合わせる。
+1@ja|physical_health|眠い目をこすりながら一つ大きなあくびをする。
+1@ar|everyday_conversation|يلقي التحية على الجار عند باب العمارة.
+1@ar|religion_worship|يقول «بسم الله» قبل أن يبدأ الأكل.
+1@ar|physical_health|تأخذ نفسًا عميقًا قبل دخول قاعة الامتحان.
+1@pt|eating_drinking|Toma um gole de café logo ao acordar.
+1@pt|everyday_conversation|Acena para o vizinho da janela do ônibus.
+1@pt|physical_health|Espirra duas vezes por causa da poeira.
