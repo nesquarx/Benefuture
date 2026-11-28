@@ -30,6 +30,19 @@ function reputation_decay(score::Real, dt::Real; rate::Real)
 end
 
 """
+    reputation_decays(scores, dt; rate)
+
+`reputation_decay` over every element of `scores` in one Lean call (same rule, same checks); the result has
+the shape of `scores`.
+"""
+function reputation_decays(scores::AbstractArray{<:Real}, dt::Real; rate::Real)
+    check(all(isfinite, scores) && isfinite(dt) && isfinite(rate), "inputs must be finite")
+    check(dt >= 0 && rate >= 0, "elapsed time and rate must be non-negative")
+    out = lean_floats(@lccall(sym(:bf_rep_decay_vec), Ptr{Cvoid}, (Ptr{Cvoid}, Float64, Float64), floatarray(vec(scores)), Float64(dt), Float64(rate)))
+    reshape(out, size(scores))
+end
+
+"""
     resource_cost(physical; compute, network, time, compute_cost, network_cost, time_cost)
 
 Resources an action consumes: physical `(quantity, unit cost)` pairs, plus compute, network and
@@ -381,9 +394,17 @@ const PARAM_FIELDS = (:alpha, :beta, :gamma, :delta, :kappa, :q_plus, :q_minus, 
 
 "The bootstrap parameter vector (`bootstrapParams`)."
 function bootstrap_params()
-    check(@lccall(sym(:bf_param_count), Csize_t, (Ptr{Cvoid},), C_NULL) == length(PARAM_FIELDS), "field lists must agree")
-    lean_floats(@lccall(sym(:bf_bootstrap_params), Ptr{Cvoid}, (Ptr{Cvoid},), C_NULL))
+    # The Lean constant is read once per process (it is a constant, and `harm_weight` and `fr_permissible`
+    # take it as defaults on every call); each caller gets its own copy.
+    cached = BOOTSTRAP_CACHE[]
+    if cached === nothing || TRACE_CALLS[]
+        check(@lccall(sym(:bf_param_count), Csize_t, (Ptr{Cvoid},), C_NULL) == length(PARAM_FIELDS), "field lists must agree")
+        cached = lean_floats(@lccall(sym(:bf_bootstrap_params), Ptr{Cvoid}, (Ptr{Cvoid},), C_NULL))
+        BOOTSTRAP_CACHE[] = cached
+    end
+    copy(cached)
 end
+const BOOTSTRAP_CACHE = Ref{Union{Nothing,Vector{Float64}}}(nothing)
 
 "Whether a parameter vector is admissible: the ranges and joint constraints the proofs rely on."
 function admissible(v)

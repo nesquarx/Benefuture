@@ -910,7 +910,16 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         rate_norm[] = d * rate_norm[] + (1 - d)
         fill!(rate_count, 0)
     end
-    hl_of(c) = decay_halflife(rate_of(c); ref_rate = p.acc_rate_ref, ref_halflife = p.acc_halflife, mute = p.acc_mute)
+    # Memoised on the rate's bits (one slot per domain): the half-life is a pure function of the rate.
+    hl_memo_rate, hl_memo_val = fill(-1.0, lmax + np), zeros(lmax + np)
+    function hl_of(c)
+        r = rate_of(c)
+        if !(reinterpret(UInt64, r) == reinterpret(UInt64, hl_memo_rate[c]))
+            hl_memo_val[c] = decay_halflife(r; ref_rate = p.acc_rate_ref, ref_halflife = p.acc_halflife, mute = p.acc_mute)
+            hl_memo_rate[c] = r
+        end
+        hl_memo_val[c]
+    end
     function unc_of(h, hl = p.acc_halflife)
         isempty(h) && return Inf
         p.accuracy_rule == :window ? sqrt(mean(x.err^2 for x in window_of(h))) :
@@ -1486,8 +1495,8 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             gain[c] > loss[c] && (dom_pos_events[a, c] += 1)
             loss[c] > gain[c] && (dom_neg_events[a, c] += 1)
         end
-        rel_gain[a, :] .+= reputation_decay.(gain, dt; rate = rate_gain)
-        rel_loss[a, :] .-= reputation_decay.(loss, dt; rate = rate_loss)
+        rel_gain[a, :] .+= reputation_decays(gain, dt; rate = rate_gain)
+        rel_loss[a, :] .-= reputation_decays(loss, dt; rate = rate_loss)
     end
     function credit!(step, c, st, measured, pm, pr, credits; up_degrees::Vector{Int} = Int[])
         # Without markers nothing is measured: the action is logged unmeasured, credited to no one.
@@ -2425,8 +2434,8 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             res.ok || continue
             push!(menu, j); push!(menu_preds, res.quotes[argmax([q[2] for q in res.quotes])][3]); offers[j] = res.quotes
         end
-        rel_gain .= reputation_decay.(rel_gain, 1.0; rate = rate_gain)
-        rel_loss .= reputation_decay.(rel_loss, 1.0; rate = rate_loss)
+        rel_gain .= reputation_decays(rel_gain, 1.0; rate = rate_gain)
+        rel_loss .= reputation_decays(rel_loss, 1.0; rate = rate_loss)
         # Predicted effects of the transactions accepted so far this step: concurrent work is
         # screened together, so it cannot jointly breach a floor (transactions only).
         pend_u, pend_h = zeros(length(s.u)), zeros(length(s.h))
@@ -3398,7 +3407,7 @@ function recount(tr)
         _, gain, _ = split_signed(m.profile, pos)
         _, _, loss = split_signed(m.profile, neg)
         hp[a, :] .+= gain; hn[a, :] .+= loss
-        rel[a, :] .+= reputation_decay.(gain, tr.steps - m.step; rate = rate_gain) .- reputation_decay.(loss, tr.steps - m.step; rate = rate_loss)
+        rel[a, :] .+= reputation_decays(gain, tr.steps - m.step; rate = rate_gain) .- reputation_decays(loss, tr.steps - m.step; rate = rate_loss)
     end
     hp, hn, rel
 end

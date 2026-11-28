@@ -18,8 +18,8 @@ function attribute(shares, cc::Real, pos::Real, neg::Real)
     check(profile_valid(shares), "shares must be a partition of unity")
     check(isfinite(cc) && 0 <= cc <= 1, "causal contribution must lie in [0, 1]")
     check(isfinite(pos) && isfinite(neg) && pos >= 0 && neg >= 0, "contributions must be non-negative")
-    f(s, c) = @lccall(sym(:bf_attribute), Float64, (Float64, Float64, Float64), s, cc, c)
-    ([f(s, pos) for s in shares], [f(s, neg) for s in shares])
+    f(c) = lean_floats(@lccall(sym(:bf_attribute_vec), Ptr{Cvoid}, (Ptr{Cvoid}, Float64, Float64), floatarray(shares), Float64(cc), Float64(c)))
+    (f(pos), f(neg))
 end
 
 "Rate at which a signed contribution's relevance decays: λpos for gains, λneg for losses."
