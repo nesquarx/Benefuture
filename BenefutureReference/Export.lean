@@ -38,11 +38,11 @@ private def nats (a : FloatArray) : Array Nat := a.data.map fun x => x.toUInt64.
 private def pairs (a b : FloatArray) : List (Float × Float) := a.data.toList.zip b.data.toList
 
 @[export bf_phi] def phi (mags weights : FloatArray) (q kappa : Float) : Float :=
-  phi_ref (pairs mags weights) q kappa
+  phi_arr_ref mags.data weights.data q kappa
 
 @[export bf_sy] def sy (posMags posWeights negMags negWeights : FloatArray)
     (lambda kappa qPlus qMinus : Float) : Float :=
-  Sy_ref (pairs posMags posWeights) (pairs negMags negWeights) lambda kappa qPlus qMinus
+  Sy_arr_ref posMags.data posWeights.data negMags.data negWeights.data lambda kappa qPlus qMinus
 
 @[export bf_sy_hat] def syHat (s nu h : Float) : Float := Sy_hat_ref s nu h
 
@@ -402,7 +402,7 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
   if accession_admissible_ref dScope dMinU dMinH dMaxU existingDeltaU.data existingDeltaH.data then 1 else 0
 
 @[export bf_ha_wt_params] def haWtParams (severities weights : FloatArray) (lambda kappa qHarm : Float) : Float :=
-  HaWt_params_ref (pairs severities weights) lambda kappa qHarm
+  HaWt_params_arr_ref severities.data weights.data lambda kappa qHarm
 
 @[export bf_fr_permissible_params] def frPermissibleParams (irreparable irreversible longterm passing timeLoss confidence thConf thHigh sIrr sIrv sLt sPass sTime : Float) : UInt8 :=
   if fr_permissible_params_ref irreparable irreversible longterm passing timeLoss confidence thConf thHigh sIrr sIrv sLt sPass sTime then 1 else 0

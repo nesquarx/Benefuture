@@ -23,29 +23,40 @@ def crossPairs {α : Type} : List α → List (α × α)
   Corresponds to: Bf_Pseudocode.txt L13.
   items: list of (magnitude a_i, weight w_i).
 -/
+def phi_arr_ref (mags weights : Array Float) (q : Float) (kappa : Float) : Float := Id.run do
+  let n := min mags.size weights.size
+  let mut linearSum := 0.0
+  for i in [0:n] do
+    linearSum := linearSum + weights[i]! * (det_pow mags[i]! q)
+  let mut crossSum := 0.0
+  for i in [0:n] do
+    for j in [i + 1:n] do
+      crossSum := crossSum + weights[i]! * weights[j]! * (det_pow (mags[i]! * mags[j]!) q)
+  return linearSum + kappa * (crossSum.sqrt)
+
+/-- The list form of `phi_ref`: the same rule over `(magnitude, weight)` pairs (`phi_arr_ref`, in order
+    of the pairs `i < j`, summed in that order). -/
 def phi_ref (items : List (Float × Float)) (q : Float) (kappa : Float) : Float :=
-  let linearTerms := items.map (fun (a, w) => w * (det_pow a q))
-  let linearSum := sumFloat linearTerms
-  let pairs := crossPairs items
-  let crossTerms := pairs.map (fun ((a1, w1), (a2, w2)) =>
-    w1 * w2 * (det_pow (a1 * a2) q))
-  let crossSum := sumFloat crossTerms
-  let synergyBoost := kappa * (crossSum.sqrt)
-  linearSum + synergyBoost
+  phi_arr_ref (items.toArray.map (·.1)) (items.toArray.map (·.2)) q kappa
 
 /--
   Reference calculation of net synergy Sy.
   Corresponds to: Bf_Pseudocode.txt L13.
 -/
-def Sy_ref (posItems : List (Float × Float)) (negItems : List (Float × Float))
+def Sy_arr_ref (posMags posWeights negMags negWeights : Array Float)
     (lambda : Float) (kappa : Float) (qPlus : Float) (qMinus : Float) : Float :=
-  let phiPlus := phi_ref posItems qPlus kappa
-  let phiMinus := phi_ref negItems qMinus kappa
+  let phiPlus := phi_arr_ref posMags posWeights qPlus kappa
+  let phiMinus := phi_arr_ref negMags negWeights qMinus kappa
   let denom := phiPlus + phiMinus
   if denom == 0.0 then
     0.0
   else
     phiPlus - phiMinus - lambda * ((phiPlus * phiMinus) / denom)
+
+def Sy_ref (posItems : List (Float × Float)) (negItems : List (Float × Float))
+    (lambda : Float) (kappa : Float) (qPlus : Float) (qMinus : Float) : Float :=
+  Sy_arr_ref (posItems.toArray.map (·.1)) (posItems.toArray.map (·.2))
+    (negItems.toArray.map (·.1)) (negItems.toArray.map (·.2)) lambda kappa qPlus qMinus
 
 /--
   Reference calculation of squashed synergy Ŝy.
@@ -98,6 +109,10 @@ def HaWt_ref (tiers : List (Float × Float)) (lambda : Float) : Float :=
 
 def HaWt_params_ref (tiers : List (Float × Float)) (lambda kappa qHarm : Float) : Float :=
   1.0 + Sy_ref tiers [] lambda kappa qHarm qHarm
+
+/-- `HaWt_params_ref` over parallel arrays of severities and priority weights. -/
+def HaWt_params_arr_ref (severities weights : Array Float) (lambda kappa qHarm : Float) : Float :=
+  1.0 + Sy_arr_ref severities weights #[] #[] lambda kappa qHarm qHarm
 
 /--
   Reference calculation of Value V (L73):
