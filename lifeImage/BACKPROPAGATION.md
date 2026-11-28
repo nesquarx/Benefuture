@@ -274,6 +274,11 @@ deleted. Numbering is stable (LI.n).
     strongest co-occurring parent), domain-domain co-occurrence for the placement clean-up (LI.60), and world frequency.
   - A large event list spans the whole scale, from taking a breath to completing a PhD or winning an Olympic gold, and long
     spans such as farming a field for generations. PLAN, prompts, DESIGN.
+- **LI.77** (2026-11-28; author, extends LI.76) The event list aims at every endeavour imaginable: the ultimate list is 10,000+
+  statements, built in waves. After each wave is mapped, the source databases (occupations, skills and tasks, activity and
+  time-use classifications, subject headings, ontologies) are compared with the mapped events to find gaps (fields, leaves,
+  activities, life stages, regions, harm types and magnitude bands with no or thin events), and generators fill those gaps.
+  PLAN, DESIGN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
