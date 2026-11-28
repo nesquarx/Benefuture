@@ -1,4 +1,4 @@
-Status: IN PROGRESS (started 2026-11-28)
+Status: DONE 2026-11-28 (merged into claude/inspiring-cannon-uxvdxq; full suite 1840 passed, 7 skipped, 1 xfailed; no LLM batch run)
 
 ## Goal and acceptance
 Task A: `blind.v6` (v1-v5 kept), changing only: (1) content = what the event engages, exchanges or consumes; (2) competence `basis_hint` {shown, implied} per label and
@@ -24,13 +24,15 @@ Acceptance: `cd lifeImage && python3 -m pytest -q` green; merge into `claude/ins
 - v6 batches built (gitignored): `lifeImage/data/batches/blind.v6.{controls,fresh}.var{0,1}.part0.jsonl` (40 and 3 tasks).
 
 ## In progress
-Full suite run, then merge.
+(nothing)
 
 ## Next
-full suite green -> fetch and merge FETCH_HEAD of the dev branch -> push -> delete wip/blind-v6.
+Run `blind.v6` batches (runners), then `build_two_pass.py label_match --blind-version 6`, run them, `report_v6`. Rebuild batches: `python3 tools/build_two_pass.py pilot --blind-version 6 --sets controls,fresh`.
+Re-run the feed on new answers: `python3 tools/domain_refine.py --blind-version 5[,6]`.
 
 ## Files touched
-(none yet)
+lifeImage/{prompts/blind.v6.md,lifeimage/{validate,two_pass,governed,refinement,domain_refine}.py,tools/{build_two_pass,domain_refine}.py,tests/{test_blind_v6,test_domain_refine,test_blind_v5,test_responsibility}.py,
+README.md,BACKPROPAGATION.md,data/gold/blind_v6_predictions.md,data/refinement/*}; progress/lifeimage-blind-v6.md
 
 ## Resume
 cd /home/user/Benefuture/.claude/worktrees/agent-ade322f177262db7e/lifeImage && python3 -m pytest -q tests/test_blind_v6.py tests/test_domain_refine.py
