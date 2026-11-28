@@ -327,6 +327,78 @@ def murphy_eligible_ref (reliability resolution uncertainty records minRecords :
   let bar := if novel then max novelThreshold novelFloor else threshold
   records ≥ max minRecords 1.0 && 1.0 - reliability / 0.25 ≥ bar && resolution ≥ resMargin * uncertainty
 
+/-- Resolution detectability test (author ruling 8.179, replacing the fixed resolution margin of 8.177). Credences are cut into
+    `bins` quantile bins by rank (ties stay together, so a forecaster that repeats one value occupies one bin), each record weighted
+    by its age under half-life `h`. Returns #[resolution, needed, uncertainty, margin, base rate]:
+    * resolution: the weighted spread of the occupied bins' mean outcomes around the base rate;
+    * needed: the resolution that beats chance at `z` combined standard errors: the null bias (occupied bins - 1) * uncertainty / n_eff
+      (the resolution a no-skill forecaster shows by chance) plus `z` times the square root of the delta-method variance
+      sum_k 4 (w_k / W)^2 (o_k - base)^2 o_k (1 - o_k) / n_k plus the null variance 2 (K - 1) (uncertainty / n_eff)^2 (the delta
+      term vanishes at no skill, so the null term keeps the test honest there); n_eff = (sum w)^2 / sum w^2 is the effective count;
+    * uncertainty: the weighted variance of the outcomes;
+    * margin: the smallest resolution detectable at this sample size, (K - 1 + z sqrt (2 (K - 1))) * 0.25 / n_eff over the nominal
+      bins K = min bins (floor n_eff), at the worst-case outcome variance 0.25. It shrinks as 1 / n_eff, so the bar ratchets with
+      evidence (8.84).
+    Closed-form delta method over a deterministic bootstrap: no resampling stream to pin, and only + - * / sqrt in fixed order. -/
+def resolution_test_ref (credences outcomes ages : Array Float) (h : Float) (bins : Nat) (z : Float) : Array Float := Id.run do
+  let n := min credences.size (min outcomes.size ages.size)
+  let nb := max bins 1
+  let w := (Array.range n).map fun i => decay_weight_ref ages[i]! h
+  let f := (Array.range n).map fun i => min 1.0 (max 0.0 credences[i]!)
+  let sw := w.foldl (· + ·) 0.0
+  let sw2 := w.foldl (fun a x => a + x * x) 0.0
+  if sw ≤ 0.0 || sw2 ≤ 0.0 then return #[0.0, 0.0, 0.0, 0.0, 0.0]
+  let order := (Array.range n).qsort fun a b => f[a]! < f[b]! || (f[a]! == f[b]! && a < b)
+  let mut bw := Array.replicate nb 0.0
+  let mut bw2 := Array.replicate nb 0.0
+  let mut bo := Array.replicate nb 0.0
+  let mut start := 0
+  for r in [0:n] do
+    let i := order[r]!
+    if r > 0 && f[i]! != f[order[r - 1]!]! then start := r
+    let k := min (nb - 1) (start * nb / n)
+    bw := bw.set! k (bw[k]! + w[i]!)
+    bw2 := bw2.set! k (bw2[k]! + w[i]! * w[i]!)
+    bo := bo.set! k (bo[k]! + w[i]! * outcomes[i]!)
+  let mut so := 0.0
+  for i in [0:n] do so := so + w[i]! * outcomes[i]!
+  let base := so / sw
+  let mut unc := 0.0
+  for i in [0:n] do
+    let d := outcomes[i]! - base
+    unc := unc + w[i]! * d * d / sw
+  let neff := sw * sw / sw2
+  let mut res := 0.0
+  let mut vd := 0.0
+  let mut occ := 0.0
+  for k in [0:nb] do
+    if bw[k]! > 0.0 then
+      occ := occ + 1.0
+      let ok := bo[k]! / bw[k]!
+      let d := ok - base
+      let share := bw[k]! / sw
+      let nk := bw[k]! * bw[k]! / bw2[k]!
+      res := res + share * d * d
+      vd := vd + 4.0 * share * share * d * d * ok * (1.0 - ok) / nk
+  let unit := unc / neff
+  let needed := (occ - 1.0) * unit + z * Float.sqrt (vd + 2.0 * (occ - 1.0) * unit * unit)
+  let kNom := max 1.0 (min nb.toFloat (Float.floor neff))
+  let margin := (kNom - 1.0 + z * Float.sqrt (2.0 * (kNom - 1.0))) * 0.25 / neff
+  return #[res, needed, unc, margin, base]
+
+/-- The status bar as calibration plus detectable resolution (author ruling 8.179, replacing `murphy_eligible_ref`'s fixed margin):
+    returns 0 when the model fails, 1 when it clears, 2 when it clears as the base-rate forecast. It needs at least `minRecords`
+    records (and one) and calibration `1 - reliability / 0.25` at the bar (`threshold`, or a novel domain's
+    `max novelThreshold novelFloor`), and then either (1) resolution exceeds `needed` (z combined standard errors), or (2) the
+    uncertainty is within the smallest resolution detectable at the sample size (`margin`): the base-rate forecast is the correct
+    model and the domain opens flagged. A resolution of zero never clears by (1). -/
+def murphy_gate_ref (reliability resolution needed uncertainty margin records minRecords : Float) (novel : Bool)
+    (threshold novelThreshold novelFloor : Float) : UInt8 :=
+  let bar := if novel then max novelThreshold novelFloor else threshold
+  if records ≥ max minRecords 1.0 && 1.0 - reliability / 0.25 ≥ bar then
+    if resolution > 0.0 && resolution > needed then 1 else if uncertainty ≤ margin then 2 else 0
+  else 0
+
 /-- Per-domain converge gate (author ruling 8.176): a domain's economy starts when that domain is active
     and its model has converged (cleared that domain's status bar with significance); a domain below its
     bar stays in score-only start. Flags are read pairwise; a missing `converged` entry counts as not converged. -/

@@ -3864,4 +3864,45 @@ end
     wall = time() - t0
     @info "P65 wall time (s)" wall
     @test wall < 20
+# 8.179 (P66): the resolution floor as a detectability test (author, 2026-11-28), replacing the fixed margin of 8.177. Red baseline on the fixed margin (seed-10 stall,
+# COORDINATION 2026-11-27): a calibrated forecaster of a domain with base rate >= 0.99 has uncertainty near 0.01 and the predictions collapse into one bin, so
+# resolution < 0.1 * uncertainty and the domain stalls in score-only start although the base-rate forecast is the correct model. Green: it opens as the base-rate
+# forecast (code 2, flagged); a resolving forecaster still clears by resolution beyond z standard errors (code 1). Counterexamples (fail in every seed): an
+# uncalibrated forecaster, a no-skill forecaster at base rate 0.5, a no-skill noisy one. The detectable margin shrinks with the sample (the bar ratchets, 8.84).
+# Predictions (lead, 0.8): the stall is red under the fixed margin in every seed and green here; counterexamples never pass.
+@timed_testset "Probe: resolution floor is a detectability test; base-rate domains open flagged, no-skill still fails (8.179, P66)" begin
+    t0 = time()
+    n, h = 300, 100.0
+    ages = Float64.(n-1:-1:0)
+    draw(seed, f) = [rand(det_rng(seed, i)) < fi ? 1.0 : 0.0 for (i, fi) in enumerate(f)]
+    code(f, o; z = 2.0) = begin
+        m = decayed_murphy(f, o, ages, h); t = resolution_test(f, o, ages, h; z = z)
+        fixed = murphy_eligible(m.reliability, m.resolution, m.uncertainty, n; novel = false, threshold = 0.9, novel_threshold = 0.75, min_records = 10, novel_floor = 0.55, res_margin = 0.1)
+        (fixed = fixed, gate = murphy_gate(m.reliability, t, n; novel = false, threshold = 0.9, novel_threshold = 0.75, min_records = 10, novel_floor = 0.55), t = t)
+    end
+    seeds = 1:48
+    fixed_stall, base_flag, honest, evenodds, wrong, noisy = 0, 0, 0, 0, 0, 0
+    for s in seeds
+        f = fill(0.99, n) .+ 0.0001 .* [(i % 7) for i in 1:n]; o = draw(s, fill(0.992, n))      # base rate ~0.99, forecasts spread by a hair (distinct values)
+        r = code(f, o); fixed_stall += !r.fixed; base_flag += r.gate == 2
+        fh = [isodd(i) ? 0.2 : 0.6 for i in 1:n]; honest += code(fh, draw(s, fh)).gate == 1
+        fe = fill(0.5, n); evenodds += code(fe, draw(s, fe)).gate != 0
+        fw = fill(0.9, n); wrong += code(fw, draw(s, fill(0.1, n))).gate != 0
+        fn = 0.35 .+ 0.3 .* [rand(det_rng(900 + s, i)) for i in 1:n]; noisy += code(fn, draw(s, fill(0.5, n))).gate != 0   # forecasts vary, outcomes do not follow them
+    end
+    @info "P66 over $(length(seeds)) seeds" fixed_stall base_flag honest evenodds wrong noisy
+    @test proportion_interval(fixed_stall, length(seeds); z = 2.0).lo > 0.8      # red outcome on the fixed margin: the base-rate domain stalls (passes only when no failure is in the record, uncertainty exactly 0)
+    @test proportion_interval(base_flag, length(seeds); z = 2.0).lo > 0.75      # green: it opens flagged base_rate
+    @test proportion_interval(honest, length(seeds); z = 2.0).lo > 0.75         # a resolving forecaster still clears by resolution
+    @test evenodds == 0 && wrong == 0 && noisy == 0                             # counterexamples
+    # the detectable margin ratchets with evidence: ~1/n_eff
+    mg(m) = resolution_test(fill(0.5, m), zeros(m), Float64.(m-1:-1:0), 1e9).margin
+    @test mg(100) > mg(400) > mg(1600) && isapprox(mg(400) / mg(1600), 4.0; rtol = 0.15)
+    # a forecaster repeating one value occupies one bin: no resolution, flagged only when uncertainty is within the margin
+    @test code(fill(0.99, n), draw(3, fill(0.99, n))).gate == 2 && code(fill(0.5, n), draw(3, fill(0.5, n))).gate == 0
+    wall = time() - t0
+    @info "P66 wall time (s)" wall
+    @test wall < 20
+end
+
 end

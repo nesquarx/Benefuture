@@ -674,8 +674,8 @@ end
     isdefined(@__MODULE__, :composed_gate_world) || include(joinpath(@__DIR__, "test_helpers.jl"))
     lag_bound, lag_cal = 0, 0
     for seed in 1:12
-        bound = composed_gate_world(seed; bar_rule = :murphy, res_margins = [0.95, 0.05, 0.05, 0.05]).econ_trace
-        calonly = composed_gate_world(seed; bar_rule = :murphy, res_margin = 0.0).econ_trace
+        bound = composed_gate_world(seed; bar_rule = :murphy_margin, res_margins = [0.95, 0.05, 0.05, 0.05]).econ_trace
+        calonly = composed_gate_world(seed; bar_rule = :murphy_margin, res_margin = 0.0).econ_trace
         @test bound.converged && length(bound.supply) > 0
         @test any(k -> occursin("domain economy start", k), keys(bound.degraded)) || isempty(bound.gate_pending)
         lag_bound += length(bound.gate_pending); lag_cal += length(calonly.gate_pending)
