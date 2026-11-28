@@ -62,6 +62,8 @@ Format: **symptom** · cause · fix (commit) · guard · lesson.
 - **Frozen replay thresholds diverged from the governed point.** · `FROZEN_REPLAY_THRESHOLDS` duplicated values (`fr_thHigh` 0.70 vs 1.0) and E4 case credences were hand-typed. · Thresholds read from `bootstrap_params_ref`; credences replayed as-of from records (c91a8a8). · `replay_tests.jl`. · One source for each threshold; no fitting to the known outcome.
 - **Small effects from 6-seed z = 2 screens vanished on replication.** · Screening at low power and low z. · Redesigned threshold battery flagged 0 of 46; fresh-seed z = 3 replications (c91a8a8). · `sim/battery/results/open_replications.md`. · Screen wide, claim only after fresh-seed replication.
 
+- **A local variable in a `run_m3c` closure overwrote a captured world variable.** · `gate_code` assigned `t = resolution_test(...)`, and `t` was already a local of the enclosing `run_m3c`, so the closure rebound it and a later `plan_value(rep, t)` failed with a MethodError in world runs only (the rule probe was green). · Renamed the closure local `rt`; the 64-seed world check exercised it (8.179). · A world-level run of any new gate, not only its rule probe. · In long closures inside `run_m3c`, use fresh names for temporaries.
+
 ## Records
 
 - **Duplicated ruling number (8.161).** · Two agents recorded different rulings under one number. · Renumbered, the collision noted in `COORDINATION.md` (c91a8a8). · Check the head of `docs/BACKPROPAGATION.md` before numbering. · Number at write time, after fetching.
