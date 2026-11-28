@@ -38,11 +38,11 @@ private def nats (a : FloatArray) : Array Nat := a.data.map fun x => x.toUInt64.
 private def pairs (a b : FloatArray) : List (Float × Float) := a.data.toList.zip b.data.toList
 
 @[export bf_phi] def phi (mags weights : FloatArray) (q kappa : Float) : Float :=
-  phi_ref (pairs mags weights) q kappa
+  phi_arr_ref mags.data weights.data q kappa
 
 @[export bf_sy] def sy (posMags posWeights negMags negWeights : FloatArray)
     (lambda kappa qPlus qMinus : Float) : Float :=
-  Sy_ref (pairs posMags posWeights) (pairs negMags negWeights) lambda kappa qPlus qMinus
+  Sy_arr_ref posMags.data posWeights.data negMags.data negWeights.data lambda kappa qPlus qMinus
 
 @[export bf_sy_hat] def syHat (s nu h : Float) : Float := Sy_hat_ref s nu h
 
@@ -59,6 +59,10 @@ private def pairs (a b : FloatArray) : List (Float × Float) := a.data.toList.zi
 
 @[export bf_v] def value (u h n alpha beta gamma haWt lambda qPlus qMinus : Float) : Float :=
   V_ref u h n alpha beta gamma haWt lambda qPlus qMinus
+
+@[export bf_plan_value] def planValue (du dh weights : FloatArray) (th : Float) (passing : USize)
+    (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : Float :=
+  plan_value_ref du.data dh.data th weights.data passing.toNat alpha beta gamma lambda kappa qHarm qPlus qMinus
 
 @[export bf_tiered_value] def tieredValue (u h n : FloatArray) (alpha beta gamma haWt lambda qPlus qMinus : Float) : Float :=
   tiered_value_ref u.data.toList h.data.toList n.data.toList alpha beta gamma haWt lambda qPlus qMinus
@@ -116,6 +120,10 @@ private def pairs (a b : FloatArray) : List (Float × Float) := a.data.toList.zi
 
 @[export bf_rep_decay] def repDecay (score dt rate : Float) : Float := Rep_decay_ref score dt rate
 
+/-- `Rep_decay_ref` mapped over an array of cached scores. -/
+@[export bf_rep_decay_vec] def repDecayVec (scores : FloatArray) (dt rate : Float) : FloatArray :=
+  ⟨scores.data.map fun x => Rep_decay_ref x dt rate⟩
+
 @[export bf_resource_cost] def resourceCost (quantities unitCosts : FloatArray)
     (compute network time computeCost networkCost timeCost : Float) : Float :=
   resource_cost_ref (pairs quantities unitCosts) compute network time computeCost networkCost timeCost
@@ -134,6 +142,10 @@ private def pairs (a b : FloatArray) : List (Float × Float) := a.data.toList.zi
   if profile_valid_ref shares.data then 1 else 0
 
 @[export bf_attribute] def attributeShare (share cc contribution : Float) : Float := attribute_ref share cc contribution
+
+/-- `attribute_ref` mapped over an array of shares. -/
+@[export bf_attribute_vec] def attributeVec (shares : FloatArray) (cc contribution : Float) : FloatArray :=
+  ⟨shares.data.map fun s => attribute_ref s cc contribution⟩
 
 @[export bf_decay_rate_for] def decayRateFor (signed lambdaPos lambdaNeg : Float) : Float :=
   decay_rate_for_ref signed lambdaPos lambdaNeg
@@ -402,7 +414,7 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
   if accession_admissible_ref dScope dMinU dMinH dMaxU existingDeltaU.data existingDeltaH.data then 1 else 0
 
 @[export bf_ha_wt_params] def haWtParams (severities weights : FloatArray) (lambda kappa qHarm : Float) : Float :=
-  HaWt_params_ref (pairs severities weights) lambda kappa qHarm
+  HaWt_params_arr_ref severities.data weights.data lambda kappa qHarm
 
 @[export bf_fr_permissible_params] def frPermissibleParams (irreparable irreversible longterm passing timeLoss confidence thConf thHigh sIrr sIrv sLt sPass sTime : Float) : UInt8 :=
   if fr_permissible_params_ref irreparable irreversible longterm passing timeLoss confidence thConf thHigh sIrr sIrv sLt sPass sTime then 1 else 0
