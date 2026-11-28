@@ -114,6 +114,29 @@ GOVERNED = {
         "source": "LI.74 (blind.v4 verdict: competence was coarser than the author's fine skills): the share of a competence list, from the top and rounded up, "
                   "in which the event's declared concrete `sub_skill` must sit, so concrete sub-skills precede broader capabilities. Enforced. Assumption.",
     },
+    "blind.v6.duration_units": {
+        "default": ("second", "minute", "hour", "day", "week", "month", "year", "decade", "century", "generation"),
+        "source": "LI.76: the units of a stated duration and of the `span_unit` (the scale an event's span is named in, from a breath to generations) in `blind.v6`'s "
+                  "`quantities`. Enforced. Assumption: calendar units without fixed lengths, so no unit conversion is implied here (the cross-kind conversion is LI.76's "
+                  "open design problem).",
+    },
+    "blind.v6.cost_units": {
+        "default": ("second", "minute", "hour", "day", "week", "month", "year", "decade", "century", "generation", "kg", "g", "litre", "kwh", "km", "item", "portion"),
+        "source": "LI.76: the units a stated cost may carry in `blind.v6`'s `quantities` besides a currency code (three capitals, e.g. EUR): the duration units (time spent) "
+                  "and a short list of material units (mass, volume, energy, distance, items, portions). Enforced. Assumption; widened by review when stated costs need "
+                  "another unit.",
+    },
+    "refine.leaf_min_count": {
+        "default": 2,
+        "source": "LI.76 (the tuned extractors' outputs refine the domain maps): fewest distinct statements (items) a blind label matching no domain must be seen on to be "
+                  "logged as a leaf candidate (`lifeimage/domain_refine.py`). Two, not one: a label seen on a single statement, in however many variants, is no pattern. "
+                  "Assumption.",
+    },
+    "refine.pair_min_count": {
+        "default": 2,
+        "source": "LI.76, LI.60 (placement clean-up): fewest events two blind labels must share for the pair to be kept in `label_cooccurrence_v1.json` (`label_pairs`; the "
+                  "domain pairs are kept whole). Assumption: a pair seen once is noise at the pilot corpus size.",
+    },
     "blind.v4.short_reason_ceiling": {
         "default": 0.15,
         "source": "LI.73: most share of facets (over all events) that may carry a `short_reason` before the minimums are read as unmet by the prompt rather than "

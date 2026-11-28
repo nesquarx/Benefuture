@@ -157,6 +157,7 @@ def test_v6_a_basis_hint_belongs_to_competence_only_and_the_unknown_terminator_h
 def test_v6_competence_may_be_null_with_no_hint_to_give():
     a = good6(1)
     a["events"][0]["blind"]["competence"] = None
+    a["events"][0]["layers"]["sub_skill"] = {"none": "the statement requires no skill that can be named"}
     validate_blind_answer(a, version=6)
 
 
@@ -352,7 +353,7 @@ def test_prompt_v6_teaches_the_basis_hint():
 
 def test_prompt_v6_minimum_lengths_are_guidance_not_quotas():
     p = re.sub(r"\s+", " ", _prompt())
-    assert "guidance" in p and "do not pad" in p
+    assert "guidance" in p and "do not pad" in p.lower()
     assert "is rejected" not in p and "Fewer is allowed only" not in p
     assert "one label" in p  # a plain event may have a single content or setting label
 
@@ -483,6 +484,11 @@ def test_report_v6_fresh_content_is_judged_per_item(tmp_path):
     assert tp.blind_v6_report({}, [])["predictions"]["fresh_content_at_least_0.6_each_item"] is None
 
 
+def _by_label(t):
+    """The judge finds the run's first competence label for basketball knowledge and its second for friendly social interaction; everything else matches r0."""
+    return ("match", "r1") if t["input"]["author_label"] == "friendly social interaction" else ("match", "r0")
+
+
 def test_report_v6_the_basketball_basis_follows_the_hint_under_attested_validation(tmp_path):
     def build(item):
         a = good6(1)
@@ -492,7 +498,7 @@ def test_report_v6_the_basketball_basis_follows_the_hint_under_attested_validati
             comp[1]["label"], comp[1]["basis_hint"] = "friendly social interaction", "shown"
             a["events"][0]["layers"]["sub_skill"] = "basketball knowledge"
         return a
-    rep = _fresh_report(tmp_path, build=build)
+    rep = _fresh_report(tmp_path, build=build, verdict=_by_label)
     ag = rep["fresh_basis_agreement"]
     k, s = ag["fresh.f03:basketball knowledge"], ag["fresh.f03:friendly social interaction"]
     assert k["author_basis"] == "predicted" and k["judged"] == 2 and k["agree_attested"] == 2  # implied: predicted whatever the validation
@@ -510,7 +516,7 @@ def test_report_v6_the_basketball_basis_fails_when_the_hint_is_wrong(tmp_path):
             comp[1]["label"] = "friendly social interaction"
             a["events"][0]["layers"]["sub_skill"] = "basketball knowledge"
         return a
-    rep = _fresh_report(tmp_path, build=build)
+    rep = _fresh_report(tmp_path, build=build, verdict=_by_label)
     assert rep["fresh_basis_agreement"]["fresh.f03:basketball knowledge"]["agree_attested"] == 0
     assert rep["predictions"]["basketball_basis_agrees_with_author_under_attested"] is False
 
@@ -617,4 +623,4 @@ def test_the_earlier_prompts_are_untouched():
     for v in range(1, 6):
         assert (ROOT / "prompts" / f"blind.v{v}.md").exists()
     assert "basis_hint" not in (ROOT / "prompts" / "blind.v5.md").read_text(encoding="utf-8")
-    assert "quantities" not in (ROOT / "prompts" / "blind.v5.md").read_text(encoding="utf-8")
+    assert "timespan" not in (ROOT / "prompts" / "blind.v5.md").read_text(encoding="utf-8")

@@ -378,7 +378,7 @@ def test_pilot_v5_batches_cover_the_32_controls_and_8_profile_statements_in_two_
         tasks = [json.loads(l) for l in lines[1:]]
         assert prof <= {t["input"]["item"]["id"] for t in tasks}
         assert json.loads(lines[1])["prompt_version"] == 5
-    assert tp.LATEST_BLIND_VERSION == 5
+    assert tp.LATEST_BLIND_VERSION >= 5  # v6 (LI.75, LI.76) is the latest since
 
 
 def test_earlier_pilot_versions_stay_32_controls(tmp_path):

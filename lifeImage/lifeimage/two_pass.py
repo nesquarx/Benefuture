@@ -40,7 +40,7 @@ from .validate import (BLIND_RELS, BLIND_RELS_V4, BLIND_UNKNOWN, ValidationError
 ROOT = Path(__file__).resolve().parent.parent
 BLIND_TASK, MAP_TASK = "blind", "map"
 BLIND_VERSION = MAP_VERSION = 1  # the defaults keep the first versions reproducible
-LATEST_BLIND_VERSION = 5  # LI.74: v4 plus per-event `mode`, declared role/purpose/sub-skill layers (`prompts/blind.v5.md`); v4 (minimum lengths, competence), LI.73: v3's events with minimum list lengths, the actor's own outcomes, a zero-weight `unknown` (`prompts/blind.v4.md`); v1 (fit), v2 (weights, one event), v3 stay reproducible
+LATEST_BLIND_VERSION = 6  # LI.75-76: v5 plus a `basis_hint` per competence label, content as what the event engages, exchanges or consumes, list minimums as guidance, a `quantities` block per event (`prompts/blind.v6.md`); v5, LI.74: v4 plus per-event `mode`, declared role/purpose/sub-skill layers (`prompts/blind.v5.md`); v4 (minimum lengths, competence), LI.73: v3's events with minimum list lengths, the actor's own outcomes, a zero-weight `unknown` (`prompts/blind.v4.md`); v1 (fit), v2 (weights, one event), v3 stay reproducible
 LATEST_MAP_VERSION = 2  # the hybrid pass 2 (`prompts/map.v2.md`): memberships from the event text, labels as hints
 VARIANTS = 2
 MAX_TASKS = 50
@@ -621,17 +621,21 @@ VALIDATION_TIERS = ("formal", "attested", "claimed", "none")  # the record's val
 VALIDATED = ("formal", "attested")
 
 
-def competence_basis(mode, validation):
-    """LI.74: the basis of an event's competence, assigned by the pipeline and never by the agent's reading: `demonstrated` only when the event is marked
-    `occurred` and its record is validated (`formal` or `attested`); otherwise `predicted` (a claim, a plan, a credential, a role or a self-assessment is predicted
-    competence even when its record is formal, and an occurred event nobody validated is predicted until it is). `validation` None means no validation."""
-    from .validate import BLIND_MODES
+def competence_basis(mode, validation, hint=None):
+    """LI.74, LI.75: the basis of a competence, assigned by the pipeline and never by the agent's reading: `demonstrated` only when the event is marked `occurred`,
+    its record is validated (`formal` or `attested`) and, from `blind.v6`, the competence label's `basis_hint` is `shown`; otherwise `predicted` (a claim, a plan, a
+    credential, a role or a self-assessment is predicted competence even when its record is formal; an occurred event nobody validated is predicted until it is; a skill
+    an occurred, validated event only implies, such as basketball knowledge from watching a match, is predicted). `validation` None means no validation. `hint` None
+    (the `blind.v5` answers, which carry none) keeps the earlier per-event rule: the basis follows the mode and the validation alone."""
+    from .validate import BASIS_HINTS, BLIND_MODES
     if mode not in BLIND_MODES:
         raise ValueError(f"mode must be one of {list(BLIND_MODES)}, not {mode!r}")
     validation = "none" if validation is None else validation
     if validation not in VALIDATION_TIERS:
         raise ValueError(f"validation must be one of {list(VALIDATION_TIERS)} or None, not {validation!r}")
-    return "demonstrated" if mode == "occurred" and validation in VALIDATED else "predicted"
+    if hint is not None and hint not in BASIS_HINTS:
+        raise ValueError(f"hint must be one of {list(BASIS_HINTS)} or None, not {hint!r}")
+    return "demonstrated" if mode == "occurred" and validation in VALIDATED and hint != "implied" else "predicted"
 
 
 NEAR_COPY_JACCARD = 0.6  # a reporting parameter of the overlap metric, not a rule gate: stemmed word sets of two labels overlapping at least this much
@@ -665,9 +669,9 @@ def competence_form_overlap_detail(bl):
 
 
 def fresh_basis_agreement(blind_by_item, judged):
-    """Measured, not pre-registered (LI.75): for each fresh competence label with an author basis, the judgements that found a run label (`match`/`partial`) and
-    whether the basis the pipeline would assign that run label (`competence_basis` from its event's mode, validation `none` and `attested`) equals the author's.
-    The pipeline's basis is per event, the author's per label, so disagreement is expected where an occurred event only suggests a competence."""
+    """For each fresh competence label with an author basis, the judgements that found a run label (`match`/`partial`) and whether the basis the pipeline would assign
+    that run label (`competence_basis` from its event's mode, the label's `basis_hint` where it carries one, validation `none` and `attested`) equals the author's. Measured
+    for `blind.v5` (the basis per event, so disagreement where an occurred event only suggests a competence); a pre-registered prediction of `blind.v6`."""
     from .label_match import HELD_OUT_FRESH
     out = {}
     for t, a in judged:
@@ -677,12 +681,13 @@ def fresh_basis_agreement(blind_by_item, judged):
             continue
         ans = blind_by_item[item][t["variant"]][1]
         idx = int(a["run_ref"][1:])
-        entries = [ev for ev in ans["events"] for e in (ev["blind"]["competence"] or []) if norm_label(e["label"]) != BLIND_UNKNOWN]
-        mode = entries[idx]["mode"]
+        entries = [(ev, e) for ev in ans["events"] for e in (ev["blind"]["competence"] or []) if norm_label(e["label"]) != BLIND_UNKNOWN]
+        ev, entry = entries[idx]
+        mode, hint = ev["mode"], entry.get("basis_hint")  # a `blind.v5` label carries no hint: the basis then follows the event's mode alone
         row = out.setdefault(f"{item}:{label}", {"author_basis": want, "judged": 0, "agree_unvalidated": 0, "agree_attested": 0})
         row["judged"] += 1
-        row["agree_unvalidated"] += competence_basis(mode, None) == want
-        row["agree_attested"] += competence_basis(mode, "attested") == want
+        row["agree_unvalidated"] += competence_basis(mode, None, hint) == want
+        row["agree_attested"] += competence_basis(mode, "attested", hint) == want
     return out
 
 
@@ -766,4 +771,82 @@ def blind_v5_report(blind_by_item, judged, *, partial_credit=0.5):
     # layers declared none
     rep["layers_none"] = {k: sum(1 for e in events if isinstance(e["layers"][k], dict)) for k in ("role", "purpose", "sub_skill")}
     rep["layers_none"]["events"] = ne
+    return rep
+
+
+# ---- blind.v6 (LI.75, LI.76): content as engaged things, a basis per competence label, guidance lengths, stated quantities ----
+_NUMBER_WORDS = ("one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|"
+                 "sixty|seventy|eighty|ninety|hundred|thousand|million|dozen|half|couple")
+_TIME_WORDS = "seconds?|minutes?|hours?|days?|weeks?|months?|years?|decades?|centuries|century|generations?"
+_MONEY_WORDS = "euros?|dollars?|pounds?|cents?|yen|francs?|rupees?|pesos?|usd|eur|gbp|jpy"
+_STATED = re.compile(
+    rf"\d|\b(?:{_NUMBER_WORDS})\b|\b(?:{_TIME_WORDS})\b|\b(?:{_MONEY_WORDS})\b|\bfree(?: of charge)?\b"
+    r"|\b(?:daily|weekly|monthly|yearly|annual|annually|hourly|nightly|once|twice|thrice)\b|\bevery\s+\w+", re.I)
+
+
+def states_quantity(text):
+    """Whether a statement states a duration, an amount or a repetition in words (a digit, a number word, a time or money word, `free`, a recurrence word, `every ...`).
+    A deterministic detector, the pre-registered operationalisation of "an event with a stated duration or amount" (`data/gold/blind_v6_predictions.md`); it
+    over-counts (a second helping) rather than miss a stated quantity."""
+    return bool(_STATED.search(text))
+
+
+def quantities_present(q):
+    """Whether an event's `quantities` block holds something: a duration, a cost, a recurrence or a repetition count other than `unknown`."""
+    ts, cn = q["timespan"], q["counts"]
+    return bool(ts["duration"] is not None or q["costs"] or ts["recurrence"] is not None or cn["entity"] != "unknown")
+
+
+def list_lengths(events):
+    """LI.75: the minimum list lengths are guidance, so they are measured: per facet the median of real labels over the events (a null list has 0), the events below the
+    former `blind.v4` minimum (`validate.V4_MINIMUMS`) and their share."""
+    from .validate import V4_MINIMUMS
+    n = len(events)
+    counts = {rel: [len(_labels(e["blind"], rel)) for e in events] for rel in V4_MINIMUMS}
+    below = {rel: sum(1 for c in cs if c < governed(V4_MINIMUMS[rel])) for rel, cs in counts.items()}
+    return {"events": n, "median": {rel: _median(cs) for rel, cs in counts.items()}, "below_former_minimum": below,
+            "share_below_former_minimum": {rel: (below[rel] / n if n else None) for rel in V4_MINIMUMS}}
+
+
+def blind_v6_report(blind_by_item, judged, *, partial_credit=0.5, stated_floor=0.9, fresh_floor=0.6):
+    """Judge `data/gold/blind_v6_predictions.md` (five lines). `blind_by_item`, `judged` as for `blind_v5_report`, whose measures are kept as reported, not registered
+    (`reference_checks` holds its checks; the lines of v5 are no longer predictions). The five: fresh content at `fresh_floor` on each fresh item with an author
+    content list; fresh form and setting at `fresh_floor` in every cell; `quantities` present (`quantities_present`) on at least `stated_floor` of the events whose text or
+    (for a single-event answer) statement states a duration or an amount (`states_quantity`); `counts.world` null on every event; the basis the pipeline assigns the two
+    basketball competence labels (event mode, the label's `basis_hint`, validation attested) equal to the author's on every judged match or partial. A line is None when
+    the data to decide it is absent."""
+    from .label_match import HELD_OUT_FRESH
+    rep = blind_v5_report(blind_by_item, judged, partial_credit=partial_credit)
+    rep["reference_checks"] = rep.pop("predictions")
+    answers = [(k, v, a) for k, per in sorted(blind_by_item.items()) for v, (_, a) in sorted(per.items())]
+    events = [e for _, _, a in answers for e in a["events"]]
+    fresh = rep["heldout_fresh"]
+    want = {k for k, d in HELD_OUT_FRESH.items() if d.get("content")}
+    content = [fresh[k]["content"] for k in sorted(want) if k in fresh and "content" in fresh[k]]
+    form_set = [fresh[k][r] for k in sorted(fresh) for r in ("form", "setting") if r in fresh[k]]
+    forms_expected = {(k, r) for k, d in HELD_OUT_FRESH.items() for r in ("form", "setting") if d.get(r)}
+    forms_have = {(k, r) for k in fresh for r in ("form", "setting") if r in fresh[k]}
+    stated = present = world = with_duration = with_costs = with_recurrence = 0
+    for k, per in sorted(blind_by_item.items()):
+        for v, (text, a) in sorted(per.items()):
+            for e in a["events"]:
+                q = e["quantities"]
+                world += q["counts"]["world"] is not None
+                with_duration += q["timespan"]["duration"] is not None
+                with_costs += bool(q["costs"])
+                with_recurrence += q["timespan"]["recurrence"] is not None
+                if states_quantity(e["text"]) or (len(a["events"]) == 1 and states_quantity(text)):
+                    stated += 1
+                    present += quantities_present(q)
+    rep["quantities"] = {"events": len(events), "stated": stated, "stated_with_quantities": present, "share_stated": present / stated if stated else None,
+                         "with_duration": with_duration, "with_costs": with_costs, "with_recurrence": with_recurrence, "world_filled": world}
+    basis = {k: v for k, v in rep["fresh_basis_agreement"].items() if k in ("fresh.f03:basketball knowledge", "fresh.f03:friendly social interaction")}
+    rep["list_lengths"] = list_lengths(events)
+    rep["predictions"] = {
+        "fresh_content_at_least_0.6_each_item": None if not want or len(content) < len(want) else all(x >= fresh_floor for x in content),
+        "fresh_form_and_setting_at_least_0.6": None if not forms_expected or not forms_expected <= forms_have else all(x >= fresh_floor for x in form_set),
+        "quantities_present_on_90pct_of_stated": None if not stated else present / stated >= stated_floor,
+        "world_null_everywhere": None if not events else world == 0,
+        "basketball_basis_agrees_with_author_under_attested": (None if len(basis) < 2 else all(r["judged"] > 0 and r["agree_attested"] == r["judged"] for r in basis.values())),
+    }
     return rep

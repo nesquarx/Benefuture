@@ -243,6 +243,7 @@ BLIND_RELS = ("form", "content", "outcome", "setting")
 BLIND_RELS_V4 = BLIND_RELS + ("competence",)  # `blind.v4` (LI.73): the skills and know-how the event requires of the acting entity
 BLIND_MODES = ("occurred", "claim", "plan", "credential", "role", "self_assessment")  # `blind.v5` (LI.74): what kind of statement an event is
 BLIND_LAYERS = ("role", "purpose", "sub_skill")  # `blind.v5`: the form labels naming the actor's role and the act's purpose, the concrete competence
+BASIS_HINTS = ("shown", "implied")  # `blind.v6` (LI.75): per competence label, whether the statement shows the skill exercised or only implies it
 BLIND_LINK_TYPES = ("part_of", "causes", "re_description", "concurrent")
 BLIND_LABEL_MAX = 60
 _DOMAIN_ID = re.compile(r"\b[csf]\.[a-z][a-z0-9_]*\b")
@@ -279,14 +280,16 @@ def _line(x):
 BLIND_UNKNOWN = "unknown"
 
 
-def _validate_blind_lists_v2(bl, max_key="blind.v2.max_labels", zero_unknown=False, optional=("outcome",), rels=None):
+def _validate_blind_lists_v2(bl, max_key="blind.v2.max_labels", zero_unknown=False, optional=("outcome",), rels=None, competence_hint=False):
     """`blind.v2` (LI.71): every relation a list of {label, weight, gloss} from the most specific category to the most generic, weights strictly
     decreasing and summing to 1 (within `blind.v2.weight_tolerance`), at most `blind.v2.max_labels` entries, at most one `unknown` marker (the
     residual weight, last), no duplicate label in a relation, and a label repeated across relations carrying a different gloss in each. Form,
     content and setting are lists (a setting the statement does not give is `unknown`); the outcome may be null (measured, not required).
     Lists shorter than `blind.v2.min_labels` are accepted here and reported by `two_pass.thin_relations`.
     `zero_unknown` (`blind.v4`): the `unknown` marker has weight exactly 0 and is no label; the listed labels fall strictly and sum to 1 without it.
-    `optional` names the relations that may be null (v4 adds the setting; the minimum lengths are checked by `_check_minimums`)."""
+    `optional` names the relations that may be null (v4 adds the setting; the minimum lengths are checked by `_check_minimums`).
+    `competence_hint` (`blind.v6`, LI.75): every real competence label also carries `basis_hint` (`shown` or `implied`); the `unknown` terminator and the labels of
+    every other relation carry none."""
     from .governed import governed
     tol, top = governed("blind.v2.weight_tolerance"), governed(max_key)
     glosses = {}
@@ -302,8 +305,12 @@ def _validate_blind_lists_v2(bl, max_key="blind.v2.max_labels", zero_unknown=Fal
             raise ValidationError(f"{rel}: {len(ls)} categories, at most {top}")
         seen, weights, unknown = set(), [], []
         for i, e in enumerate(ls):
-            if not isinstance(e, dict) or set(e) != {"label", "weight", "gloss"}:
-                raise ValidationError(f"{rel}: each category must be exactly {{label, weight, gloss}}")
+            hinted = competence_hint and rel == "competence" and isinstance(e, dict) and norm_label(str(e.get("label", ""))) != BLIND_UNKNOWN
+            if not isinstance(e, dict) or set(e) != ({"label", "weight", "gloss", "basis_hint"} if hinted else {"label", "weight", "gloss"}):
+                raise ValidationError(f"{rel}: each category must be exactly {{label, weight, gloss{', basis_hint' if hinted else ''}}}"
+                                      + (" (the unknown marker carries no basis_hint)" if competence_hint and rel == "competence" and not hinted else ""))
+            if hinted and e["basis_hint"] not in BASIS_HINTS:
+                raise ValidationError(f"{rel}: basis_hint of {e['label']!r} must be one of {list(BASIS_HINTS)}, not {e['basis_hint']!r}")
             lab = e["label"]
             if not isinstance(lab, str) or not lab.strip() or len(lab) > BLIND_LABEL_MAX:
                 raise ValidationError(f"{rel}: a label is a phrase of 1 to {BLIND_LABEL_MAX} characters")
@@ -363,7 +370,8 @@ def _validate_blind_answer_v3(answer, ids, version=3):
     relational}: ids `e1`, `e2`, ... in order; `blind` the four relations as in v2 but up to `blind.v3.max_labels` entries; `relational` the LI.65
     block, its links to the other events by id (`part_of`, `causes`, `concurrent`). An answer of several events links them (at least one link
     naming another event; a link naming an id names an existing event other than its own). No top-level blind or relational. No domain ids anywhere.
-    `version` 4 (`blind.v4`, LI.73): the `unknown` marker has weight 0, the setting may be null, and each facet lists at least `blind.v4.min_*` real labels
+    `version` 6 (`blind.v6`, LI.75, LI.76): each real competence label carries a `basis_hint`, each event a `quantities` block (`_check_quantities`), and the
+    minimum lengths below are guidance, not enforced (an optional `short_reason` is still checked for shape). `version` 4 (`blind.v4`, LI.73): the `unknown` marker has weight 0, the setting may be null, and each facet lists at least `blind.v4.min_*` real labels
     (form 5, content 4, outcome 2, setting 4; `unknown` is no label, null lists none) unless the event's optional `short_reason` ({facet: one line}) names it;
     a `short_reason` names only a facet that is short."""
     from .governed import governed
@@ -377,9 +385,10 @@ def _validate_blind_answer_v3(answer, ids, version=3):
         raise ValidationError(f"events: {len(evs)} events, at most {top}")
     names = [f"e{i}" for i in range(1, len(evs) + 1)]
     for n, e in zip(names, evs):
-        keys = {"id", "text", "blind", "relational"} | ({"mode", "layers"} if version >= 5 else set()) | ({"short_reason"} & set(e) if version >= 4 and isinstance(e, dict) else set())
+        keys = ({"id", "text", "blind", "relational"} | ({"mode", "layers"} if version >= 5 else set()) | ({"quantities"} if version >= 6 else set())
+                | ({"short_reason"} & set(e) if version >= 4 and isinstance(e, dict) else set()))
         if not isinstance(e, dict) or set(e) != keys:
-            raise ValidationError("each event must be exactly {id, text, " + ("mode, layers, " if version >= 5 else "") + "blind, relational}"
+            raise ValidationError("each event must be exactly {id, text, " + ("mode, layers, " if version >= 5 else "") + "blind, relational" + (", quantities" if version >= 6 else "") + "}"
                                   + (" (and optionally short_reason)" if version >= 4 else ""))
         if version >= 5 and e["mode"] not in BLIND_MODES:
             raise ValidationError(f"{n}: mode must be one of {list(BLIND_MODES)}, not {e['mode']!r}")
@@ -392,10 +401,15 @@ def _validate_blind_answer_v3(answer, ids, version=3):
         if not isinstance(bl, dict) or sorted(bl) != sorted(rels):
             raise ValidationError(f"{n}: blind must have exactly the keys {sorted(rels)}")
         if version >= 4:
-            _validate_blind_lists_v2(bl, "blind.v3.max_labels", zero_unknown=True, optional=("outcome", "setting", "competence"), rels=rels)
-            _check_minimums(n, bl, e.get("short_reason"))
+            _validate_blind_lists_v2(bl, "blind.v3.max_labels", zero_unknown=True, optional=("outcome", "setting", "competence"), rels=rels, competence_hint=version >= 6)
+            if version >= 6:
+                _check_short_reason(n, e.get("short_reason"))  # the minimum lengths are guidance from v6 (LI.75): measured by the report, never a rejection
+            else:
+                _check_minimums(n, bl, e.get("short_reason"))
             if version >= 5:
                 _check_layers(n, bl, e["layers"])
+            if version >= 6:
+                _check_quantities(n, e["quantities"])
         else:
             _validate_blind_lists_v2(bl, "blind.v3.max_labels")
         _validate_relational(e["relational"])
@@ -439,6 +453,82 @@ def _check_minimums(name, bl, short_reason):
     for rel, (have, need) in short.items():
         if rel not in (short_reason or {}):
             raise ValidationError(f"{name}: {rel} lists {have} categories, at least {need} (or give a short_reason for {rel})")
+
+
+def _check_short_reason(name, short_reason):
+    """`blind.v6`: an optional `short_reason` is an object {facet: one line} naming facets of the five relations; it is no longer required for a short list."""
+    if short_reason is None:
+        return
+    if not isinstance(short_reason, dict) or not short_reason:
+        raise ValidationError(f"{name}: short_reason is an object {{facet: one line}}")
+    for rel, why in short_reason.items():
+        if rel not in V4_MINIMUMS or not _line(why):
+            raise ValidationError(f"{name}: short_reason names a facet of {sorted(V4_MINIMUMS)} with a non-empty one-line reason")
+
+
+QUANTITY_KEYS = ("timespan", "costs", "counts")
+TIMESPAN_KEYS = ("start", "end", "duration", "recurrence", "span_unit")
+COUNT_WORDS = ("first", "nth", "routine", "unknown")
+_CURRENCY = re.compile(r"^[A-Z]{3}$")
+
+
+def _non_negative(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and x >= 0
+
+
+def _check_quantities(name, q):
+    """`blind.v6` (LI.76): the quantities the statement states or plainly implies, extracted and never invented. `quantities` is exactly {timespan, costs, counts}.
+    `timespan` is exactly {start, end, duration, recurrence, span_unit}: start, end and recurrence a one-line string or null; `duration` null or {value, unit} (a
+    non-negative number and a unit of `blind.v6.duration_units`); `span_unit` (the scale the span is named in, a unit of the same list, generations included) is set
+    exactly when a duration is. `costs` is a list (empty when none is stated) of {amount, unit, what}: a non-negative amount, a unit of `blind.v6.cost_units` or a
+    currency code (three capitals), a one-line `what`. `counts` is exactly {entity, world}: `entity` the stated repetition (`first`, `nth`, `routine`, `unknown`, or a
+    non-negative number), `world` always null (the agent never fills it; the pipeline computes it from data)."""
+    from .governed import governed
+    if not isinstance(q, dict) or set(q) != set(QUANTITY_KEYS):
+        raise ValidationError(f"{name}: quantities must be exactly {list(QUANTITY_KEYS)}")
+    ts = q["timespan"]
+    if not isinstance(ts, dict) or set(ts) != set(TIMESPAN_KEYS):
+        raise ValidationError(f"{name}: quantities timespan must be exactly {list(TIMESPAN_KEYS)}")
+    for k in ("start", "end", "recurrence"):
+        if ts[k] is not None and not _line(ts[k]):
+            raise ValidationError(f"{name}: timespan {k} is a one-line string or null")
+    units = governed("blind.v6.duration_units")
+    dur, su = ts["duration"], ts["span_unit"]
+    if dur is None:
+        if su is not None:
+            raise ValidationError(f"{name}: timespan span_unit {su!r} needs a duration (span_unit is null when duration is)")
+    else:
+        if not isinstance(dur, dict) or set(dur) != {"value", "unit"}:
+            raise ValidationError(f"{name}: timespan duration must be exactly {{value, unit}} or null")
+        if not _non_negative(dur["value"]):
+            raise ValidationError(f"{name}: timespan duration value must be a non-negative number, not {dur['value']!r}")
+        if dur["unit"] not in units:
+            raise ValidationError(f"{name}: timespan duration unit {dur['unit']!r} is not one of {list(units)}")
+        if su is None:
+            raise ValidationError(f"{name}: timespan duration needs a span_unit (the scale of the span)")
+        if su not in units:
+            raise ValidationError(f"{name}: timespan span_unit {su!r} is not one of {list(units)}")
+    costs = q["costs"]
+    if not isinstance(costs, list):
+        raise ValidationError(f"{name}: quantities costs is a list (empty when none is stated)")
+    cost_units = governed("blind.v6.cost_units")
+    for c in costs:
+        if not isinstance(c, dict) or set(c) != {"amount", "unit", "what"}:
+            raise ValidationError(f"{name}: each cost must be exactly {{amount, unit, what}}")
+        if not _non_negative(c["amount"]):
+            raise ValidationError(f"{name}: cost amount must be a non-negative number, not {c['amount']!r}")
+        if not isinstance(c["unit"], str) or not (c["unit"] in cost_units or _CURRENCY.match(c["unit"])):
+            raise ValidationError(f"{name}: cost unit {c['unit']!r} is not a currency code or one of {list(cost_units)}")
+        if not _line(c["what"]):
+            raise ValidationError(f"{name}: a cost says in one line what it is for")
+    cn = q["counts"]
+    if not isinstance(cn, dict) or set(cn) != {"entity", "world"}:
+        raise ValidationError(f"{name}: quantities counts must be exactly {{entity, world}}")
+    if cn["world"] is not None:
+        raise ValidationError(f"{name}: counts world must be null: the agent never fills the world count (it is computed from data)")
+    e = cn["entity"]
+    if not (isinstance(e, str) and e in COUNT_WORDS) and not _non_negative(e):
+        raise ValidationError(f"{name}: counts entity is one of {list(COUNT_WORDS)} or a non-negative number, not {e!r}")
 
 
 def _check_layers(name, bl, layers):

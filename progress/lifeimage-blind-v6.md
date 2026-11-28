@@ -15,13 +15,16 @@ Acceptance: `cd lifeImage && python3 -m pytest -q` green; merge into `claude/ins
 - v5 answers (gitignored) live in the shared checkout `/home/user/Benefuture/lifeImage/data/batches/blind.v5.*`; read-only for the smoke test.
 
 ## Done
-- Red tests written: `lifeImage/tests/test_blind_v6.py` (baselines pass on v5 code, v6 tests red), `lifeImage/tests/test_domain_refine.py` (157 red, 6 baseline pass).
+- Red tests: `lifeImage/tests/test_blind_v6.py`, `lifeImage/tests/test_domain_refine.py`.
+- Task A built and green (231 tests across blind v4-v6): `validate.py` (version 6: basis_hint, quantities, no minimums), `two_pass.py` (competence_basis hint, states_quantity, blind_v6_report, LATEST 6),
+  `governed.py` (4 values) + README, `prompts/blind.v6.md` (generated from v5 by a scratch script; the file is the source now), `data/gold/blind_v6_predictions.md`, `tools/build_two_pass.py`.
+- v6 batches built (gitignored): `lifeImage/data/batches/blind.v6.{controls,fresh}.var{0,1}.part0.jsonl` (40 and 3 tasks).
 
 ## In progress
-Implement validator (`blind.v6`), `competence_basis` hint, report, governed values, prompt, then domain_refine.
+Task B: `lifeimage/domain_refine.py` (+ `refinement.py` sources, summarise skips blind_frequency), `tools/domain_refine.py`, `data/refinement/README.md`.
 
 ## Next
-tests -> validator/two_pass/governed -> prompt -> predictions -> batches -> domain_refine -> README/BACKPROPAGATION notes -> merge.
+domain_refine -> smoke on v5 answers -> BACKPROPAGATION built lines (LI.75, LI.76) -> full suite -> merge into the dev branch.
 
 ## Files touched
 (none yet)
