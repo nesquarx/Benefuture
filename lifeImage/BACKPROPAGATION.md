@@ -257,6 +257,23 @@ deleted. Numbering is stable (LI.n).
     suggest others (watching implies basketball knowledge without showing it). List length follows the event: a plain event
     may have one content or setting label, so minimum lengths are guidance, not quotas. Setting may stay at a broad sphere
     (neighbourhood, medical) or be omitted when the statement gives none. PLAN, prompts.
+- **LI.76** (2026-11-28; author) Event magnitude and quantities:
+  - Membership shares stay a partition of unity per relation (padding domains only dilutes). How much an event counts is a
+    separate per-channel magnitude: contribution to a domain = magnitude(channel) x relation weight(relation, channel,
+    governed) x share. Agents never set magnitude; they extract stated quantities and the pipeline computes it (additive
+    quantities so splitting an act does not multiply it; rarity; saturation per LI.36; counterfactual gap for impact per
+    BP.15; evidence tier, unvalidated quantities staying predicted). The cross-kind conversion (minutes, money, people
+    affected) is calibrated per channel on population data, never hand-set: the open design problem.
+  - Downstream effects are their own events linked by causes, never edits to the recorded event (L101); impact credit and
+    responsibility flow back through causal distribution.
+  - Each event records its timespan (start, end, duration, recurrence; spans from a breath to generations), material costs if
+    any (amounts, resources consumed), outcomes as stated, and repetition counts both for the entity (how often this entity
+    has done it) and for the world (how common it is). The world count is computed from data (base rates, corpus frequency),
+    not judged by the agent, and is a candidate input to radial position (uniqueness, LI.26/LI.72).
+  - The tuned extractors' outputs refine the domain maps: blind labels feed the synonym log, leaf candidates (placed under the
+    strongest co-occurring parent), domain-domain co-occurrence for the placement clean-up (LI.60), and world frequency.
+  - A large event list spans the whole scale, from taking a breath to completing a PhD or winning an Olympic gold, and long
+    spans such as farming a field for generations. PLAN, prompts, DESIGN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
