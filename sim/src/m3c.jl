@@ -299,6 +299,8 @@ struct M3cParams
     false_restraint_severity::Float64 # world: severity of an overeager restraint
     false_restraint_harm::Float64 # world: value lost per unit severity by a wrongly restrained being (harm proxy)
     enforcer_liability_scale::Float64 # world: liability an enforcing entity absorbs before reining in (restraint propensity x exp(-L / scale))
+    g_screen::Symbol              # who screens a transaction by G (8.50, 8.171 5): `:pooled` (the Administration's screen over the step's pending predicted effects, the default), `:entity` (each proposer's own G on its own noisy view, concurrently, blind to the others' pending work), `:both` (the Sophont's G and the pooled screen must agree)
+    g_view_σ::Float64             # world: noise of an entity's own view of the levels, per being (own stream `:g_view`; read only when `g_screen` is not `:pooled`)
     allowance::Vector{Float64}    # per agent, the scale on its accumulation allowance (identity currency ceiling, 8.172; read live, 1 = the allowance as is). Balance above it flows to the commons (`reinvested`), never below zero: basic sustenance stays
 end
 
@@ -364,7 +366,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    restraint_alarm_ratio::Real = 1.0, restraint_alarm_min::Integer = 0, restraint_alarm_z::Real = 1.0, restraint_audit::Bool = false, restraint_bar::Real = 0.8, restraint_kappa::Real = 1.0,
                    restraint_audit_floor::Real = 0.05, restraint_dur_scale::Real = 5.0, restraint_audit_cap::Integer = 2,
                    restraint_audit_acc::Real = 0.9, acquittal_audit::Bool = false, acquittal_audit_rate::Real = 0.25, false_restraint_severity::Real = 0.6, false_restraint_harm::Real = 1.0,
-                   enforcer_liability_scale::Real = 5.0, allowance = Float64[])
+                   enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[])
+    check(g_screen in (:pooled, :entity, :both) && isfinite(g_view_σ) && g_view_σ >= 0, "g_screen is :pooled, :entity or :both and g_view_σ is non-negative")
     check(all(e -> isfinite(e) && e >= 0, judges) && all(isfinite, judge_bias) && all(c -> c in (1, 2), judge_cluster) &&
           (isempty(judge_bias) || length(judge_bias) == length(judges)) && (isempty(judge_cluster) || length(judge_cluster) == length(judges)) &&
           panel_size >= 1 && isfinite(panel_minority_weight) && panel_minority_weight >= 0 && isfinite(evidence_sep) && evidence_sep > 0 &&
@@ -497,6 +500,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               Int(restraint_recursion_budget), Float64(restraint_challenge), Float64(restraint_alarm_ratio), Int(restraint_alarm_min), Float64(restraint_alarm_z), restraint_audit, Float64(restraint_bar), Float64(restraint_kappa),
               Float64(restraint_audit_floor), Float64(restraint_dur_scale), Int(restraint_audit_cap), Float64(restraint_audit_acc), acquittal_audit, Float64(acquittal_audit_rate),
               Float64(false_restraint_severity), Float64(false_restraint_harm), Float64(enforcer_liability_scale),
+              g_screen, Float64(g_view_σ),
               isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance))
 end
 
@@ -1382,6 +1386,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     # Imperfect agents (8.31): each agent's choice-noise ceiling per true domain, inverse to its skill
     # there on average; its choices draw noise on their own stream.
     xrng = det_rng(seed, :choice)
+    gvrng = det_rng(seed, :g_view)
     choice_caps = ability_caps(xrng, [max(p.agents[a].skills[l], 0.0) for a in 1:na, l in 1:ntrue];
                                base = p.choice_σ, gain = p.choice_gain, spread = p.ability_spread)
     tr = (floor_u = Float64[], floor_h = Float64[], median_u = Float64[], median_h = Float64[], peak_u = Float64[],
@@ -2387,7 +2392,17 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         # screened together, so it cannot jointly breach a floor (transactions only).
         pend_u, pend_h = zeros(length(s.u)), zeros(length(s.h))
         screened() = ToyState(obs.u .+ pend_u, obs.h .+ pend_h)
-        accept!(pred) = p.transactions && (pend_u .+= pred.du; pend_h .+= pred.dh; true)
+        accept!(pred) = p.transactions && p.g_screen != :entity && (pend_u .+= pred.du; pend_h .+= pred.dh; true)
+        # G per entity (8.50): a proposer screens on its own view of the levels (one draw a step, own stream),
+        # blind to what others accepted this step; `:both` adds the pooled screen on top.
+        g_views = Dict{Int,ToyState}()
+        function g_ok(a, pred)
+            p.g_screen == :pooled && return choose(screened(), [pred], t) == 2
+            v = get!(g_views, a) do
+                ToyState(obs.u .+ p.g_view_σ .* randn(gvrng, length(s.u)), obs.h .+ p.g_view_σ .* randn(gvrng, length(s.h)))
+            end
+            choose(v, [pred], t) == 2 && (p.g_screen == :entity || choose(screened(), [pred], t) == 2)
+        end
         # Harm done by StandCoin-lane work burns currency (L99; 8.67): each contributor's harmed part,
         # in the currencies of the domains the action lies in, by its classification shares (`st`),
         # as hazard harm is; no good is minted. StandCoin, which pays every resource cost, is left
@@ -2594,7 +2609,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             end
             for k in ord
                 j = menu[k]
-                choose(screened(), [menu_preds[k]], t) == 2 || continue
+                g_ok(proposers[j], menu_preds[k]) || continue
                 accept!(menu_preds[k])
                 execute_priced!(j)
             end
@@ -2615,7 +2630,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 continue
             end
             c, pred = bp[1], fooled(bp[2], a, plan, tkey(bp[1]))
-            if choose(screened(), [pred], t) == 1
+            if !g_ok(a, pred)
                 lane.screened_out[] += 1
                 continue
             end
