@@ -241,6 +241,22 @@ deleted. Numbering is stable (LI.n).
     naming sequels and other entities' acts even when paraphrased, eight invented profile statements in the pilot controls (`data/gold/profile_statements_v0.jsonl`),
     the overlap metric reporting a number with near-copies, and `label_match.HELD_OUT_FRESH` (the slot for the author's fresh categorisations: the commuter and the ballot
     are now a development set, having guided three revisions). Pre-registered in `data/gold/blind_v5_predictions.md` (confidence 0.5).
+- **LI.75** (2026-11-28; author, refines LI.71–LI.74) Fresh held-out categorisations (never in prompts), and what they show:
+  - "Tutoring a neighbour in basic HTML, JavaScript and CSS for free": form tutoring, teaching, volunteer work, education,
+    community outreach, pedagogy; content knowledge, information, skills, examples; outcome student taught, knowledge
+    transferred, skill shared; setting neighbourhood; competence HTML, CSS, JavaScript, programming, user interface, web
+    development, computers, typing, coding, teaching, communication.
+  - "Visiting a doctor for a routine check-up": form doctor consultation, routine medical check-up, medical consultation,
+    human-to-human interaction; content medical visit; outcome patient checks, medical advice; setting medical; competence
+    health consciousness, in-person communication.
+  - "Watches a basketball match on TV with friends": form watching basketball, watching sports, consuming media, watching
+    TV, entertainment, friendly activity, group viewing, community activity; content basketball match, friends, TV; outcome
+    basketball match watched, sports watched, TV watched, time spent with friends; setting not given; competence basketball
+    knowledge (predicted), friendly social interaction (demonstrated).
+  - Lessons: the basis is per competence label, not per event: an occurred event can demonstrate some competences and only
+    suggest others (watching implies basketball knowledge without showing it). List length follows the event: a plain event
+    may have one content or setting label, so minimum lengths are guidance, not quotas. Setting may stay at a broad sphere
+    (neighbourhood, medical) or be omitted when the statement gives none. PLAN, prompts.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
