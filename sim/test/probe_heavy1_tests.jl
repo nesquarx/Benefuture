@@ -127,13 +127,20 @@ end
     # live records: sources start weighed by the record an earlier epoch accumulated, not blind
     first = run_m5(M5Params(m3, 1:4; decisions = 600, signal_σ = 20.0, deliberation = true, source_tags = true, tag_liars = liars, D..., C...); seed = 1)
     early(r) = mean(r.correct_trace[1:150])
-    blind = [early(run_m5(M5Params(m3, 1:4; decisions = 250, signal_σ = 20.0, deliberation = true, source_tags = true, tag_liars = liars, D..., C...); seed)) for seed in 2:49]
-    informed = [early(run_m5(M5Params(m3, 1:4; decisions = 250, signal_σ = 20.0, deliberation = true, source_tags = true, tag_liars = liars, D..., C...); seed, records = first.records)) for seed in 2:49]
+    # Carry-over claim (restated, 8.178): an effect was predicted (informed early accuracy above blind) and is not detected, so it is
+    # not claimed. What is claimed is no material lift or loss: the paired difference is equivalent to zero within 0.02 of early accuracy
+    # (about IH's own +0.019 gain over voting alone, the smallest early-accuracy change that matters here). Seeds are added by precision: stop when se * t <= 0.005, so the z = 2 half-width is at most 0.01, half the margin (a first try at 0.01 stopped at 12 seeds with +0.012 ± 0.009, too wide to show a 0.02 margin).
+    carry(seed) = early(run_m5(M5Params(m3, 1:4; decisions = 250, signal_σ = 20.0, deliberation = true, source_tags = true, tag_liars = liars, D..., C...); seed, records = first.records)) -
+                  early(run_m5(M5Params(m3, 1:4; decisions = 250, signal_σ = 20.0, deliberation = true, source_tags = true, tag_liars = liars, D..., C...); seed))
+    st = seeds_until_stable(carry; tol = 0.005, min_seeds = 8, max_seeds = 48, seeds = 2:49)
+    @info "P51 carry-over (informed - blind early accuracy)" mean = st.mean se = st.se n = st.n stable = st.stable
+    @test st.stable
+    @test equivalent(st.values; margin = 0.02).equivalent
+    @test any(!iszero, st.values)   # informed != blind
     honest_w = mean(source_weight(first.records[i, k][1], first.records[i, k][2]) for k in 1:4 for i in (12 * (k - 1) + 1):(12 * k) if !(i in liars))
     liar_w = mean(source_weight(first.records[i, k][1], first.records[i, k][2]) for k in 1:4 for i in (12 * (k - 1) + 1):(12 * k) if i in liars)
     @test honest_w > liar_w
-    @test informed != blind
-    @test_broken paired_effect(informed .- blind; direction = :up).significant   # NOT DETECTED (8.81): +0.0012 ± 0.0049 over N = 48 seeds; signal_σ = 20.0, stealth = true, λpos = 0.05 > λneg = 0.02 leave top stealth liars positive and blind catches up within 150 decisions
+    # why no lift (8.81): signal_σ = 20.0, stealth = true, λpos = 0.05 > λneg = 0.02 leave top stealth liars positive and blind catches up within 150 decisions
     @test_throws ArgumentError run_m5(M5Params(m3, 1:4; deliberation = true); seed = 1, records = [[0.0, 0.0]])
 end
 
