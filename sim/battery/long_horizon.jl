@@ -23,7 +23,7 @@ const WORLD_ONLY = get(ENV, "BF_WORLD_ONLY", "") != ""
 # The dormant economy flags (`dormant_flags`) are Bf mechanisms and the resource parameters only they read, so the `:bf` arm differs from `:status_quo` in them (8.176).
 const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rule, :bind_weighted,
     :budget, :endowment, :capacity, :regen, :cost_per_touch, :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
-    :converge_init, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence)
+    :converge_init, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ)
 const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote)
 const WORLD_ARMS = (:bf, :status_quo)
 
@@ -70,7 +70,7 @@ dormant_flags(on::Bool; n::Integer = 120) = on ? (budget = true, endowment = 20.
 bf_unified() = UnifiedParams(liar_community = 1, identity = IdentityParams(newcomers = 2, sybils = 2, binding = true), economy = true, fractal = FractalParams())
 
 function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, steps::Integer = 1200,
-               n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf)
+               n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :entity : :pooled, g_view_σ::Real = arm == :bf ? 0.05 : 0.0)
     arm in WORLD_ARMS || error("arm must be one of $WORLD_ARMS")
     bf = arm == :bf
     skills = draw_skills(DetRNG(20261102 + seed), n_agents, 4, [1, 3]; median = 0.6)
@@ -93,6 +93,7 @@ function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, ste
         credence_rule = bf ? :eb : :normal,
         bind_weighted = bf,
         dormant_flags(dormant && bf)...,
+        g_screen = g_screen, g_view_σ = g_view_σ,   # W7 (8.50, 8.178): G per entity in the :bf arm (measured: no regression in the composed world); the status quo keeps the pooled screen
     )
     gov(trace) = M5Params(trace, 1:4; decisions = decisions, colluders = colluders, stealth = true,
                           loyalty = 2.0, p_delegate = 0.2, p_new_model = 0.01, advap = bf, ih_flags(ih)...)
