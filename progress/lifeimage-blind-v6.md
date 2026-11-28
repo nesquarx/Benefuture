@@ -15,10 +15,10 @@ Acceptance: `cd lifeImage && python3 -m pytest -q` green; merge into `claude/ins
 - v5 answers (gitignored) live in the shared checkout `/home/user/Benefuture/lifeImage/data/batches/blind.v5.*`; read-only for the smoke test.
 
 ## Done
-(nothing yet)
+- Red tests written: `lifeImage/tests/test_blind_v6.py` (baselines pass on v5 code, v6 tests red), `lifeImage/tests/test_domain_refine.py` (157 red, 6 baseline pass).
 
 ## In progress
-Red tests.
+Implement validator (`blind.v6`), `competence_basis` hint, report, governed values, prompt, then domain_refine.
 
 ## Next
 tests -> validator/two_pass/governed -> prompt -> predictions -> batches -> domain_refine -> README/BACKPROPAGATION notes -> merge.
