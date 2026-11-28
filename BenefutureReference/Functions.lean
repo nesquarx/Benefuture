@@ -126,6 +126,33 @@ def V_ref (u : Float) (h : Float) (n : Float)
     lambda 2.0 qPlus qMinus
 
 /--
+  V on one being of assessed changes `du`, `dh` when every loss is passing harm (the toy worlds'
+  `being_value`): the harm tiers carry severity `|min du 0| + |min dh 0|` at index `passing` and none
+  elsewhere, `weights` are the tiers' priority weights, and `V = V_ref du dh 0 α β γ Ha_wt λ q₊ q₋`.
+-/
+def being_value_ref (du dh : Float) (weights : Array Float) (passing : Nat)
+    (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : Float :=
+  let loss := (if du < 0.0 then -du else 0.0) + (if dh < 0.0 then -dh else 0.0)
+  let severities := (Array.range weights.size).map fun i => if i == passing then loss else 0.0
+  let haWt := HaWt_params_arr_ref severities weights lambda kappa qHarm
+  V_ref du dh 0.0 alpha beta gamma haWt lambda qPlus qMinus
+
+/--
+  Σ V over the beings a plan touches (`being_value_ref` on `du / th`, `dh / th`; beings whose scaled
+  changes are both zero are skipped), summed in index order.
+-/
+def plan_value_ref (du dh : Array Float) (th : Float) (weights : Array Float) (passing : Nat)
+    (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : Float := Id.run do
+  let n := min du.size dh.size
+  let mut total := 0.0
+  for b in [0:n] do
+    let u := du[b]! / th
+    let h := dh[b]! / th
+    if !(u == 0.0 && h == 0.0) then
+      total := total + being_value_ref u h weights passing alpha beta gamma lambda kappa qHarm qPlus qMinus
+  return total
+
+/--
   Reference calculation of Probabilistic Escrow splitting (L84):
   PE := Pay_t0(P(As(V, A, t_0) > 0)), hold(1 − P). Returns (upfrontPayout, ongoingHold).
   No protocol overhead: none is specified in L84. Matches `upfront_payment` / `escrow_hold`.
