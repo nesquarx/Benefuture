@@ -1,0 +1,211 @@
+4|vocational_training,self_directed_learning|Completes a twelve-week evening course in bookkeeping.
+4|self_directed_learning,language_learning|Studies Portuguese for ninety minutes a day for three months.
+4|higher_education|Takes a ten-week summer course in statistics and passes with a B.
+4|school_education|Spends a term preparing for the national exams with a study group.
+4|early_childhood_education|A toddler settles into nursery over the first six weeks.
+4|exams_assessment|Revises for six weeks and sits the final exams.
+4|research_training|Spends a semester writing a literature review for a thesis.
+4|tutoring_teaching|Teaches an adult neighbour to read over four months of evening lessons.
+4|horticulture_farming,agri_forestry_fishing_work|Works through the rice harvest season, cutting and threshing from dawn for six weeks.
+4|horticulture_farming|Plants maize before the rains and weeds it twice over three months.
+4|horticulture_farming|Brings in the olive harvest over five weeks with the whole extended family.
+4|agri_forestry_fishing_work|Fishes the winter season on a boat of six men and lands 14 tonnes.
+4|animal_care_husbandry|Takes the herd to the high pasture for the summer, four months away from the village.
+4|animal_care_husbandry|Raises a flock of fifty chickens from chicks to market weight in eight weeks.
+4|self_provisioning|Stores the grain harvest and dries enough fish to last through the dry season.
+4|weather_climate_adaptation|Lives through a three-month drought, selling two goats to buy water.
+4|medical_care,physical_health|Recovers from a knee operation over ten weeks of physiotherapy.
+4|medical_care|Recovers from surgery for appendicitis in three weeks of rest.
+4|medical_care,disability_adaptation|Learns to walk again over four months after a spinal injury.
+4|physical_health|Is ill with dengue fever for two weeks and loses 6 kilos.
+4|physical_health|Has a cold for ten days and takes the dog to the park anyway.
+4|serious_illness|Undergoes six cycles of chemotherapy over four months.
+4|serious_illness,medical_care|Spends five weeks in hospital with tuberculosis before treatment takes hold.
+4|mental_health|Goes through a three-month period of low mood after a layoff.
+4|mental_health,counselling_therapy|Attends weekly therapy for six months and learns to manage anxiety.
+4|substance_use|Quits smoking and stays off cigarettes for ninety days.
+4|substance_use,mental_health|Completes a twelve-week residential programme for alcohol dependence.
+4|exercise_fitness|Trains for a 10-kilometre race over twelve weeks and finishes in 58 minutes.
+4|exercise_fitness,nutrition_diet|Loses 8 kilos over four months with walking and a smaller evening meal.
+4|nutrition_diet|Fasts every day for a month from dawn to sunset.
+4|pregnancy_birth,reproduction_fertility|Is pregnant for nine months and attends eleven antenatal visits.
+4|pregnancy_birth|Spends the last trimester on bed rest with twins.
+4|parenting_young_children|Wakes through the night for the first three months with a newborn.
+4|parenting_young_children|Breastfeeds her baby for six months and then introduces porridge.
+4|parenting_adolescents|Lives through a difficult term when her daughter stops speaking to her.
+4|care_of_ill_disabled,eldercare|Cares for a father with dementia for the last six months of his life.
+4|bereavement|Grieves for the first months after the death of her husband and stays with her sister.
+4|funeral_mourning,family_rituals|Observes forty days of mourning after the death of a parent.
+4|partnership_romance|Courts for three months and then moves in together.
+4|marriage_cohabitation|Plans a wedding for eight months with the help of both families.
+4|marriage_cohabitation,household_planning|The couple spend the first months of marriage learning each other's habits.
+4|divorce|Goes through the divorce proceedings over seven months and splits the savings.
+4|family_ties,reconciliation|A father and son slowly rebuild contact over a year of phone calls.
+4|friendship|Writes a letter every month to a friend overseas for a year.
+4|loneliness_isolation|Feels isolated through a winter in a new town where she knows no one.
+4|moving_relocation,housing_search|Searches for a flat for two months and views nineteen.
+4|moving_relocation|Moves to a new city for a job and settles in over the first season.
+4|migration|Travels for four months across three countries to reach a new home.
+4|migration,border_migration_admin|Waits nine months for a visa decision and then receives a refusal.
+4|migration,language_learning|Spends the first six months in a new country learning the language and finding work.
+4|employment_job|Spends the first three months of a new job learning the systems.
+4|employment_job,workplace_relations|Works a seasonal contract at a hotel from June to September.
+4|job_search,job_loss|Applies to sixty jobs over four months before an offer.
+4|job_loss,poverty_scarcity|Lives on unemployment benefit for seven months and cuts expenses by a third.
+4|employment_transition|Changes careers over a year by taking evening classes and a part-time internship.
+4|entrepreneurship|Prepares a business plan and registers a small company in three months.
+4|entrepreneurship|Runs a market stall every weekend for six months until a regular shop opens.
+4|management_executive|Leads a three-month reorganisation of the department and cuts reporting lines.
+4|informal_gig|Drives for a ride app for six weeks and earns 40 percent less than expected.
+4|retail_work|Works the holiday peak at the department store for eight weeks.
+4|hospitality_work|Works a ski season as a waiter for four months.
+4|construction_trades|Builds a two-room house of mud brick over a dry season with her family.
+4|construction_trades,civil_engineering|Raises a three-storey apartment block from foundation to roof in five months.
+4|skilled_trades|Carves a wooden door for a temple over ten weeks.
+4|manufacturing|Ramps up a production line from 200 to 2,000 units a day in three months.
+4|software_development|Builds a small app in a three-month sprint and releases it to the store.
+4|software_development,cybersecurity|Spends six weeks fixing a security hole across all services.
+4|ai_ml|Trains and tests a model for crop disease detection over two months.
+4|it_operations|Migrates the company's email to a new system over a quarter.
+4|maker_tinkering|Builds a small wind turbine from scrap over a spring.
+4|electrical_engineering,energy_systems|Installs solar panels on forty roofs in a village over two months.
+4|civil_engineering,urban_planning|Repairs a two-kilometre road over a dry season of eleven weeks.
+4|biotechnology|Grows a cell culture line and characterises it over a semester.
+4|chemistry|Optimises a synthesis route over ten weeks and raises the yield from 20 to 71 percent.
+4|physics|Runs a beamtime experiment for two weeks around the clock.
+4|astronomy_space|Operates a telescope for a season and records 300 nights of data.
+4|earth_sciences|Spends a two-month expedition drilling ice cores in the polar summer.
+4|ecology_science|Surveys the bird populations of a forest for a breeding season.
+4|life_sciences,medicine_science|Runs a clinical trial arm of 120 patients for six months.
+4|public_health_science|Runs a vaccination campaign reaching 40,000 children in three months.
+4|psychology,neuroscience|Collects the brain scans of sixty volunteers over a summer.
+4|sociology,anthropology|Lives in a fishing village for three months as fieldwork.
+4|history_science|Spends a field season excavating a burial site and finds forty graves.
+4|linguistics_literature|Documents a dying language through two months of recordings with its last speakers.
+4|economics,statistics_data|Analyses a panel dataset for a paper over three months.
+4|mathematics|Works for two months on a proof and finds the gap in her argument.
+4|agricultural_science|Trials three drought-tolerant maize varieties in a season at twelve farms.
+4|journalism,media_publishing|Investigates a story on a contaminated well for five months before publishing.
+4|creative_writing|Writes a first draft of a novel of 60,000 words in November.
+4|music_making|Learns a Beethoven sonata over eight weeks of practice.
+4|music_making,performing_arts|Rehearses with the choir for twelve weeks before the concert.
+4|performing_arts|Rehearses a play for six weeks and performs it eleven nights.
+4|visual_arts,crafts_hobbies|Paints a series of twelve canvases over a winter.
+4|crafts_hobbies|Knits a blanket over the evenings of a whole winter.
+4|film_tv_video|Shoots a documentary over a four-month season in the highlands.
+4|reading,self_directed_learning|Reads a long novel over three months, a chapter a night.
+4|video_gaming|Plays through a game with 120 hours of story over two months.
+4|sport_participation|Plays a full league season of twenty-two matches and scores nine goals.
+4|sport_participation,exercise_fitness|Trains for a mountain ascent over five months and reaches the summit camp.
+4|sport_spectating|Follows every match of the season with her father and keeps a table on the wall.
+4|outdoor_recreation,tourism_travel|Spends three months travelling overland by bus and train across Asia.
+4|tourism_travel|Takes a month-long holiday visiting family in three cities.
+4|festivals_events|Prepares the town festival for three months and sells 4,000 tickets.
+4|celebrations,family_rituals|Prepares for the new year festival for a month with cleaning, cooking and gifts.
+4|religion_worship,spirituality|Spends forty days in Lent giving up sweets and attending church more often.
+4|religion_worship|Spends the pilgrimage season on the road to Mecca and returns after five weeks.
+4|spirituality|Practices a ten-week meditation course and notes a calmer mind.
+4|religious_community|Helps run a church building drive and collects 20,000 in pledges.
+4|rites_of_passage,cultural_identity|A boy goes through several months of initiation with the elders.
+4|volunteering,disaster_experience|Volunteers for two months in the relief camp after the earthquake.
+4|volunteering|Spends a summer volunteering at a school in a village without electricity.
+4|civil_society_advocacy|Runs a petition campaign for six weeks and collects 12,000 signatures.
+4|political_participation,voting_elections|Campaigns door to door for a local candidate for three months and loses by 200 votes.
+4|voting_elections|Spends the election season as a polling officer and counts the vote over three nights.
+4|public_administration|Drafts a regional health plan over a quarter with a team of nine.
+4|government_services|Waits four months for a pension to be approved and visits the office nine times.
+4|legal_system|Goes through a seven-month civil case over a land boundary.
+4|policing_enforcement|Investigates a burglary series for three months and makes two arrests.
+4|military_defence|Spends sixteen weeks in basic training and is posted to the border.
+4|military_defence,war_experience|Serves a six-month deployment on a peacekeeping mission.
+4|public_safety_emergency|Fights wildfires for a season of ten weeks as a seasonal firefighter.
+4|human_rights|Documents rights abuses for a human rights group over six months.
+4|labour_organising|Organises a union at the warehouse and wins recognition after four months.
+4|labour_organising|Strikes for seven weeks and returns with a 4 percent raise.
+4|urban_planning|Plans a new tram line and holds public consultations over a year.
+4|environmental_stewardship|Replants a hillside with 5,000 seedlings over the rainy season.
+4|wildlife_conservation|Tracks a tiger population with camera traps for a season.
+4|waste_recycling|Sets up a neighbourhood composting scheme and diverts 2 tonnes in a quarter.
+4|saving_investing,personal_finance|Saves 100 a month for a year and gets to 1,200.
+4|borrowing_debt|Repays a loan in twelve instalments of 300.
+4|household_budgeting|Tracks every expense for three months and finds she spends a fifth on takeaways.
+4|insurance_risk|Waits five months for the insurer to settle a claim after a flood.
+4|rent_mortgage|Pays the mortgage for the first year after a long search and feels both pride and dread.
+4|poverty_scarcity|Spends the lean season before harvest eating one meal a day.
+4|welfare_benefits|Receives a monthly cash transfer for six months while the household recovers.
+4|online_commerce,subscriptions_telecom|Tries a streaming subscription for the free three months and forgets to cancel.
+4|digital_tool_use|Learns to use a spreadsheet and the cloud office tools in the first months of a job.
+4|gifts_exchange|Collects a gift fund for a colleague's retirement over two months.
+4|neighbours_community|Organises the neighbours to resurface the shared lane over a summer.
+4|community_groups|Joins a gardening club and attends every weekly meeting for a season.
+4|hospitality_hosting|Hosts an exchange student for a semester.
+4|youth_culture|A group of teenagers forms a band and practises through a summer.
+4|mentoring_peer_support|Mentors a younger colleague through her first six months.
+4|cultural_visits|Visits twelve museums on a three-month tour of Europe.
+4|inclusion_discrimination,disability_adaptation|Adapts a workplace over four months to include a wheelchair user.
+4|identity_change|Spends a year transitioning and updating her documents and name.
+4|ethical_choice|Considers for two months whether to report a friend's fraud and then does.
+4|reconciliation,conflict_interpersonal|Two neighbours stop talking over a dispute and make peace over a spring.
+4|mediation_dispute_resolution|A community mediation process on land runs for eight sessions over three months.
+4!|domestic_abuse|A woman suffers months of escalating abuse before she leaves for a refuge.
+4!|child_abuse_neglect|A child is neglected for months before a teacher raises the alarm.
+4!|violence_assault,serious_illness|A victim of assault spends two months in hospital and rehabilitation.
+4!|theft_property_crime|A series of thefts from allotment sheds continues through a summer.
+4!|fraud_deception|A pension fund fraud runs for eight months before the arrests.
+4!|fraud_deception,borrowing_debt|A loan shark's interest drives a family into debt over six months.
+4!|cybercrime|A company is held to ransom and takes three months to rebuild its systems.
+4!|corruption|A contractor pays kickbacks to an official over a year to win road contracts.
+4!|corruption,public_administration|An audit finds funds missing from a regional budget after a six-month review.
+4!|online_harassment|A student is hounded by anonymous accounts for five months and leaves the platform.
+4!|bullying_harassment|A boy is bullied through a school term and starts to refuse to go.
+4!|bullying_harassment,workplace_relations|A worker is excluded and belittled by her manager for months and resigns.
+4!|stalking_privacy|A woman is followed and messaged by a former colleague for four months until a court order.
+4!|negligence_recklessness|A dam is not maintained for a decade, and cracks widen through a season of rain.
+4!|substance_use|A teenager's drinking worsens through a year of exams and ends in a hospital stay.
+4!|drug_crime|A gang sells drugs on a street corner for a season before arrests.
+4!|exploitation_trafficking|A worker is held in debt bondage on a farm for a year.
+4!|exploitation_trafficking|Migrants spend months in a smuggler's safe house awaiting passage.
+4!|harassment_discrimination|A minority group is excluded from jobs and housing over a season of tension.
+4!|extremism_terrorism|A young man is recruited online by an extremist group over six months.
+4!|environmental_harm|A river is polluted by waste from a tannery for a whole season.
+4!|misinformation_defamation|A rumour campaign destroys a shopkeeper's business over three months.
+4!|academic_dishonesty|A student plagiarises a thesis over a term and is expelled when found.
+4!|self_harm_suicide,mental_health|A student struggles with thoughts of suicide for months before seeking help.
+4!|war_experience|A town is besieged for three months and runs out of food and medicine.
+4!|incarceration|A man serves six months in prison for theft and loses his job.
+4!|job_loss,poverty_scarcity|A family lives in a shelter for four months after losing the home to eviction.
+4!|accident_injury|A farmer recovers for four months after a tractor rolls on his leg.
+4!|disaster_experience|A village is cut off for six weeks by floods and lives on rationed rice.
+4!|road_safety,traffic_offences|A driver faces a six-month ban after a drunk driving conviction.
+4!|serious_illness|A child is treated for leukaemia over a year of hospital visits.
+4!|domestic_abuse,child_abuse_neglect|A household lives in fear through a winter of violence from the father.
+4!|inclusion_discrimination|A refugee family is refused housing by ten landlords over three months.
+4!|conflict_interpersonal,family_ties|A family feud over land continues for a whole season.
+4@es|horticulture_farming|La familia recoge la cosecha de café durante seis semanas.
+4@es|school_education,exams_assessment|Prepara el examen de ingreso a la universidad durante tres meses.
+4@es|migration|Viaja durante dos meses hasta la frontera para empezar una nueva vida.
+4@es|pregnancy_birth|Pasa los nueve meses del embarazo trabajando en la tienda de la familia.
+4@hi|horticulture_farming|वह मानसून में दो महीने तक धान की रोपाई करती है।
+4@hi|exams_assessment|वह छह हफ़्ते तक रोज़ आठ घंटे पढ़कर परीक्षा की तैयारी करता है।
+4@hi|marriage_cohabitation,celebrations|शादी की तैयारी में दोनों परिवार तीन महीने जुटे रहते हैं।
+4@sw|horticulture_farming|Wakulima wanapanda mahindi mwanzoni mwa mvua na kupalilia mara mbili.
+4@sw|school_education|Wanafunzi wanajiandaa kwa mtihani wa taifa kwa miezi mitatu.
+4@sw|migration|Anasafiri kwa miezi miwili kutafuta kazi mjini.
+4@ja|employment_job,job_search|三か月かけて就職活動をし、十二社に応募する。
+4@ja|celebrations,family_rituals|正月の準備に一か月かけて大掃除とおせち作りをする。
+4@ja|higher_education,exams_assessment|大学入試に向けて半年間毎日塾に通う。
+4@ar|religion_worship|يصوم شهر رمضان كاملًا ويقوم الليل في العشر الأواخر.
+4@ar|horticulture_farming|يجني المزارعون موسم الزيتون على مدى خمسة أسابيع.
+4@ar|migration,war_experience|تنتقل العائلة بين ثلاثة مخيمات خلال أربعة أشهر بحثًا عن الأمان.
+4@pt|horticulture_farming|A família colhe o café durante seis semanas na serra.
+4@pt|migration|Muda-se para a cidade e passa os primeiros meses procurando trabalho.
+4@pt|pregnancy_birth|Faz o pré-natal durante nove meses no posto de saúde do bairro.
+4p|research_training,higher_education|Writes up a doctoral thesis of 240 pages over the final eight months.
+4p|serious_illness,medical_care|Survives a cancer treatment lasting a year and is declared in remission.
+4p|disaster_experience|Rebuilds a house after the flood washed it away, over seven months.
+4p|war_experience|Survives a three-month siege in a basement on tinned food.
+4p|astronomy_space|An astronaut spends six months aboard the space station.
+4p|sport_participation|Trains six hours a day for four months for the Olympic qualifier and makes the team.
+4p|entrepreneurship|Raises a first round of investment of two million for the start-up after sixty pitches.
+4p|science_research_work|Runs a team for six months that sequences the genome of a new virus and shares it with the world.
+4p|public_administration,voting_elections|Wins a national election after a six-month campaign across thirty provinces.

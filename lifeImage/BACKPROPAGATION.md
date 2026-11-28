@@ -283,6 +283,11 @@ deleted. Numbering is stable (LI.n).
     and domain co-occurrence (`data/refinement/label_cooccurrence_v1.json`), synonym candidates by exact and normalised label or alias match, leaf candidates (`refine.leaf_min_count`)
     with the strongest co-occurring domain as proposed parent and the corpus world frequency, written to the refinement log as `blind_frequency` and `leaf_candidate`, never into
     memberships. Still open: the cross-kind conversion, and the world count from population base rates (the corpus frequency stands in).
+- **LI.77** (2026-11-28; author, extends LI.76) The event list aims at every endeavour imaginable: the ultimate list is 10,000+
+  statements, built in waves. After each wave is mapped, the source databases (occupations, skills and tasks, activity and
+  time-use classifications, subject headings, ontologies) are compared with the mapped events to find gaps (fields, leaves,
+  activities, life stages, regions, harm types and magnitude bands with no or thin events), and generators fill those gaps.
+  PLAN, DESIGN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
