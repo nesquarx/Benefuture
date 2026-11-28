@@ -55,7 +55,32 @@ HELD_OUT = {
 # "content": [...], "outcome": [...], "setting": [...], "competence": [...]}} (any facet may be absent), empty until the author provides them. From `blind.v5` a
 # fresh item joins the pilot controls and is judged apart from the development set (`two_pass.blind_v5_report`, `heldout_fresh`).
 DEVELOPMENT_ITEMS = ("cal.s08", "cal.s04")
-HELD_OUT_FRESH = {}
+# LI.75 (author, 2026-11-28): three fresh categorisations, per facet in the author's order. `competence_basis` ({label: basis}) is the author's basis where given;
+# it is not a facet (it is never judged by `label_match`, `held_out` leaves it out) and is read by `two_pass.fresh_basis_agreement`. A facet the author left out is None.
+HELD_OUT_FRESH = {
+    "fresh.f01": {
+        "text": "Tutoring a neighbour in basic HTML, JavaScript and CSS for free",
+        "form": ["tutoring", "teaching", "volunteer work", "education", "community outreach", "pedagogy"],
+        "content": ["knowledge", "information", "skills", "examples"],
+        "outcome": ["student taught", "knowledge transferred", "skill shared"],
+        "setting": ["neighbourhood"],
+        "competence": ["HTML", "CSS", "JavaScript", "programming", "user interface", "web development", "computers", "typing", "coding", "teaching", "communication"]},
+    "fresh.f02": {
+        "text": "Visiting a doctor for a routine check-up",
+        "form": ["doctor consultation", "routine medical check-up", "medical consultation", "human-to-human interaction"],
+        "content": ["medical visit"],
+        "outcome": ["patient checks", "medical advice"],
+        "setting": ["medical"],
+        "competence": ["health consciousness", "in-person communication"]},
+    "fresh.f03": {
+        "text": "Watches a basketball match on TV with friends",
+        "form": ["watching basketball", "watching sports", "consuming media", "watching TV", "entertainment", "friendly activity", "group viewing", "community activity"],
+        "content": ["basketball match", "friends", "TV"],
+        "outcome": ["basketball match watched", "sports watched", "TV watched", "time spent with friends"],
+        "setting": None,
+        "competence": ["basketball knowledge", "friendly social interaction"],
+        "competence_basis": {"basketball knowledge": "predicted", "friendly social interaction": "demonstrated"}},
+}
 
 
 def fresh_items():
@@ -67,7 +92,7 @@ def held_out(blind_version):
     """The held-out author labels a `blind` version can be judged on: `competence` (LI.73) exists from version 4, the fresh items (LI.74) from version 5."""
     out = {k: {r: v for r, v in d.items() if blind_version >= 4 or r != "competence"} for k, d in HELD_OUT.items()}
     if blind_version >= 5:
-        out.update({k: {r: list(v) for r, v in d.items() if r != "text" and v} for k, d in HELD_OUT_FRESH.items()})
+        out.update({k: {r: list(v) for r, v in d.items() if r not in ("text", "competence_basis") and v} for k, d in HELD_OUT_FRESH.items()})
     return out
 
 

@@ -119,12 +119,18 @@ def profile_gold(path=PROFILE):
 
 def pilot_items(prompt_version=None):
     """The pilot item sets: the 32 membership calibration controls and 50 calibration event snippets. From `blind.v5` the controls also hold the eight
-    profile statements and any fresh author-categorised items (`label_match.HELD_OUT_FRESH`), so the 32 controls of earlier versions stay as they were."""
+    profile statements; the fresh author-categorised items (`label_match.HELD_OUT_FRESH`, LI.75) form their own set `fresh`, so the controls batch stays as the
+    runners have it."""
     controls = calibration_items()
     if prompt_version is not None and prompt_version >= 5:
         from .label_match import fresh_items
-        controls = controls + profile_items() + fresh_items()
-    return {"controls": controls, "snippets": snippet_items(PILOT_SNIPPETS)}
+        controls = controls + profile_items()
+    sets = {"controls": controls, "snippets": snippet_items(PILOT_SNIPPETS)}
+    if prompt_version is not None and prompt_version >= 5:
+        from .label_match import fresh_items
+        if fresh_items():
+            sets["fresh"] = fresh_items()
+    return sets
 
 
 def blind_prefix(variant, prompt_version=BLIND_VERSION, prompts_dir=DEFAULT_PROMPTS):
@@ -658,6 +664,39 @@ def competence_form_overlap_detail(bl):
     return {"identical": ident, "near": near}
 
 
+def fresh_basis_agreement(blind_by_item, judged):
+    """Measured, not pre-registered (LI.75): for each fresh competence label with an author basis, the judgements that found a run label (`match`/`partial`) and
+    whether the basis the pipeline would assign that run label (`competence_basis` from its event's mode, validation `none` and `attested`) equals the author's.
+    The pipeline's basis is per event, the author's per label, so disagreement is expected where an occurred event only suggests a competence."""
+    from .label_match import HELD_OUT_FRESH
+    out = {}
+    for t, a in judged:
+        item, label = t["input"]["item"]["id"], t["input"]["author_label"]
+        want = HELD_OUT_FRESH.get(item, {}).get("competence_basis", {}).get(label)
+        if t["input"]["relation"] != "competence" or want is None or a["verdict"] == "none" or a.get("run_ref") is None:
+            continue
+        ans = blind_by_item[item][t["variant"]][1]
+        idx = int(a["run_ref"][1:])
+        entries = [ev for ev in ans["events"] for e in (ev["blind"]["competence"] or []) if norm_label(e["label"]) != BLIND_UNKNOWN]
+        mode = entries[idx]["mode"]
+        row = out.setdefault(f"{item}:{label}", {"author_basis": want, "judged": 0, "agree_unvalidated": 0, "agree_attested": 0})
+        row["judged"] += 1
+        row["agree_unvalidated"] += competence_basis(mode, None) == want
+        row["agree_attested"] += competence_basis(mode, "attested") == want
+    return out
+
+
+def fresh_short_reason(blind_by_item):
+    """Measured (LI.75: list minimums are guidance): over the fresh items' answers, how many events needed a `short_reason`, and for which facets."""
+    from .label_match import HELD_OUT_FRESH
+    events = [e for k, per in blind_by_item.items() if k in HELD_OUT_FRESH for _, (_, a) in per.items() for e in a["events"]]
+    facets = {}
+    for e in events:
+        for rel in e.get("short_reason") or {}:
+            facets[rel] = facets.get(rel, 0) + 1
+    return {"events": len(events), "events_with_short_reason": sum(1 for e in events if e.get("short_reason")), "facets": dict(sorted(facets.items()))}
+
+
 def blind_v5_report(blind_by_item, judged, *, partial_credit=0.5):
     """Judge `data/gold/blind_v5_predictions.md`: `blind_v4_report`'s measures with the v5 thresholds. Development set (`label_match.DEVELOPMENT_ITEMS`: the commuter
     cal.s08 and the ballot cal.s04) cells against commuter form 0.7 and competence 0.5, ballot every facet 0.6; the fresh author items (`HELD_OUT_FRESH`) apart, undecided
@@ -697,6 +736,8 @@ def blind_v5_report(blind_by_item, judged, *, partial_credit=0.5):
     rep["heldout_fresh"] = {k: {rel: (rows.count("match") + partial_credit * rows.count("partial")) / len(rows) for rel, rows in per.items()} for k, per in fresh.items()}
     cells = [x for per in rep["heldout_fresh"].values() for x in per.values()]
     p["fresh_held_out_at_least_0.6"] = None if not cells else min(cells) >= 0.6
+    rep["fresh_basis_agreement"] = fresh_basis_agreement(blind_by_item, judged)
+    rep["fresh_short_reason"] = fresh_short_reason(blind_by_item)
     # mode of the profile statements; the modes elsewhere are reported
     gold = profile_gold()
     prof = [(k, a) for k, _, a in answers if k in gold]

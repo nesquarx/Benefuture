@@ -44,7 +44,7 @@ answers; until then a v5 pass on the development set is read as continuity evide
 | 5 | The mode is marked correctly on the profile statements | the 8 profile statements x 2 variants = 16 answers; an answer is correct when every event carries the gold (intended) mode | >= 90% (15 of 16; 14 of 16 fails) |
 | 6 | Competence is not a copy of form | share of events with a competence label identical (same normalised label) to a form label, over all 80 answers' events | <= 20% of events (v4: 34.5%) |
 | 7 | The author's in-prompt examples stay faithful | author-label match share on cal.d01 and cal.d02, all facets pooled, `partial` 0.5 | >= 0.85 (v4: 0.922) |
-| 8 | Fresh held-out items (when the author supplies them) | each fresh (item, facet) cell, the same measure | >= 0.6 in every cell; undecided while `HELD_OUT_FRESH` is empty |
+| 8 | Fresh held-out items (when the author supplies them) | each fresh (item, facet) cell, the same measure | >= 0.6 in every cell; undecided while `HELD_OUT_FRESH` is empty (filled 2026-11-28, LI.75: see Fresh held-out items below) |
 
 Also read as guards (v4 predictions kept): the medians of real labels per facet at or above the minimums (form 5, content 4, setting 4, outcome 2, competence 3), the
 maize control cal.m02 split into at least 2 events in both variants, `short_reason` on at most 15% of facets. Also reported, no prediction attached: the strict (`match` only)
@@ -69,3 +69,23 @@ words (a lexical gap the judge's `partial` records). If 2 fails, read whether `l
 navigating, reading signs) before adding another new-event example, never a lexical rule. If 4 fails, the contrast example did not generalise: read the labels judged. If 5
 fails, read the modes marked against the gold per mode type (role against credential is the likeliest confusion). If 3 fails while 1 and 2 pass, the longer role and purpose
 lists pad the ballot. ETA: minutes of runner time for 80 answers and about 146 judgements; judged by the lead on the first complete set.
+
+## Fresh held-out items (lead, 2026-11-28; LI.75)
+The author's three fresh categorisations (tutoring a neighbour in basic HTML, JavaScript and CSS for free; visiting a doctor for a routine check-up; watching a basketball
+match on TV with friends) are in `label_match.HELD_OUT_FRESH` as `fresh.f01` to `fresh.f03`, verbatim, per facet in the author's order (setting none for the basketball
+event; the author's basis on its two competence labels, basketball knowledge predicted, friendly social interaction demonstrated). They arrived after the v5 predictions
+above were registered and before any v5 answer for them exists. The v5 prompt (`prompts/blind.v5.md`) is unchanged and no fresh text or label is in any prompt, so they are a
+clean held-out test, unlike the commuter and the ballot.
+
+Batches (built, not run): `data/batches/blind.v5.fresh.var{0,1}.part0.jsonl`, 3 tasks each, a set of their own so the controls batch stays as it was
+(`build_two_pass.py pilot --blind-version 5 --sets fresh`). Once their answers exist, `label_match --blind-version 5` and `report_v5` include them, judged apart from the
+development set (cal.s08, cal.s04) in `heldout_fresh`; prediction 8 stands as registered (every fresh (item, facet) cell >= 0.6, `partial` 0.5; the basketball setting is
+no cell).
+
+Measured, with no pre-registered threshold (report keys `fresh_basis_agreement`, `fresh_short_reason`):
+- Competence basis on the two basketball labels: for each judged match or partial, whether the basis the pipeline assigns the run's label (`competence_basis` from its event's
+  mode, with validation none and with attested) equals the author's. The pipeline's basis is per event and the author's per label, so disagreement is expected on
+  friendly social interaction (demonstrated by an occurred event) when no record is validated; this line measures the gap, it does not test it.
+- List minimums are guidance (LI.75): the author's own fresh answers fall below the v5 validator's minimums in places (the doctor visit lists one content label and the
+  basketball event no setting). The v5 validator is unchanged and enforces them unless the run gives a `short_reason`; the report counts how many events on these items needed one,
+  by facet (the shortfall is read as a property of the minimums, not of the runs). Whether to relax the validator is a separate ruling.

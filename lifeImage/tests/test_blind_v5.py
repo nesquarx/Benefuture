@@ -388,20 +388,49 @@ def test_earlier_pilot_versions_stay_32_controls(tmp_path):
 
 
 # ---- label_match: held-out, rejected, and the fresh slot ----
-def test_the_fresh_held_out_slot_exists_and_is_empty_until_the_author_provides_categorisations():
-    assert lm.HELD_OUT_FRESH == {}
-    assert lm.fresh_items() == []
+def test_the_fresh_held_out_set_matches_li75():
+    f = lm.HELD_OUT_FRESH
+    assert sorted(f) == ["fresh.f01", "fresh.f02", "fresh.f03"]
+    assert [f[k]["text"] for k in sorted(f)] == ["Tutoring a neighbour in basic HTML, JavaScript and CSS for free", "Visiting a doctor for a routine check-up",
+                                                  "Watches a basketball match on TV with friends"]
+    assert f["fresh.f01"]["form"] == ["tutoring", "teaching", "volunteer work", "education", "community outreach", "pedagogy"]
+    assert f["fresh.f01"]["setting"] == ["neighbourhood"] and len(f["fresh.f01"]["competence"]) == 11
+    assert f["fresh.f02"]["outcome"] == ["patient checks", "medical advice"] and f["fresh.f02"]["competence"] == ["health consciousness", "in-person communication"]
+    assert f["fresh.f03"]["setting"] is None and len(f["fresh.f03"]["form"]) == 8
+    assert f["fresh.f03"]["competence_basis"] == {"basketball knowledge": "predicted", "friendly social interaction": "demonstrated"}
+    assert "setting" not in lm.held_out(5)["fresh.f03"] and "competence_basis" not in lm.held_out(5)["fresh.f03"]
+    assert [i["id"] for i in lm.fresh_items()] == ["fresh.f01", "fresh.f02", "fresh.f03"]
     assert set(lm.HELD_OUT) == {"cal.s08", "cal.s04"} and lm.DEVELOPMENT_ITEMS == ("cal.s08", "cal.s04")
-    assert lm.held_out(5) == lm.held_out(4)
+    assert set(lm.held_out(5)) - set(lm.held_out(4)) == set(f) and all(k not in lm.held_out(4) for k in f)
+
+
+def test_fresh_items_are_their_own_pilot_set_and_never_in_a_prompt(tmp_path):
+    sets = tp.pilot_items(5)
+    assert len(sets["controls"]) == 40 and [i["id"] for i in sets["fresh"]] == ["fresh.f01", "fresh.f02", "fresh.f03"]
+    assert "fresh" not in tp.pilot_items(4)
+    paths = tp.pilot_blind_batches(tmp_path, 5, sets=("fresh",))
+    assert [p.name for p in paths] == ["blind.v5.fresh.var0.part0.jsonl", "blind.v5.fresh.var1.part0.jsonl"]
+    for p in paths:
+        assert len(p.read_text(encoding="utf-8").splitlines()) - 1 == 3
+    # no statement and no multi-word label of the fresh set is in any prompt (single generic words such as "education" or "knowledge" occur in prompts by chance)
+    phrases = []
+    for d in lm.HELD_OUT_FRESH.values():
+        phrases.append(d["text"])
+        phrases += [x for r in ("form", "content", "outcome", "setting", "competence") for x in (d.get(r) or []) if " " in x or "-" in x]
+    for f in (ROOT / "prompts").glob("*.md"):
+        low = f.read_text(encoding="utf-8").lower()
+        for t in phrases + ["basketball", "html", "check-up", "tutoring", "pedagogy"]:
+            assert t.lower() not in low, (f.name, t)
 
 
 def test_a_fresh_entry_enters_the_held_out_labels_from_v5_only(monkeypatch):
-    monkeypatch.setitem(lm.HELD_OUT_FRESH, "fresh.01", {"text": "A clerk files a form", "form": ["filing", "paperwork"], "outcome": ["form filed"]})
+    monkeypatch.setattr(lm, "HELD_OUT_FRESH", {"fresh.01": {"text": "A clerk files a form", "form": ["filing", "paperwork"], "outcome": ["form filed"]}})
     assert lm.held_out(5)["fresh.01"] == {"form": ["filing", "paperwork"], "outcome": ["form filed"]}
     assert "fresh.01" not in lm.held_out(4)
     assert lm.fresh_items() == [{"id": "fresh.01", "text": "A clerk files a form"}]
-    assert {"id": "fresh.01", "text": "A clerk files a form"} in tp.pilot_items(5)["controls"]
-    assert {"id": "fresh.01", "text": "A clerk files a form"} not in tp.pilot_items(4)["controls"]
+    assert {"id": "fresh.01", "text": "A clerk files a form"} in tp.pilot_items(5)["fresh"]
+    assert {"id": "fresh.01", "text": "A clerk files a form"} not in tp.pilot_items(5)["controls"]
+    assert "fresh" not in tp.pilot_items(4)
 
 
 def _pairs(tmp_path, n_events=1, extra=()):
@@ -420,7 +449,8 @@ def _pairs(tmp_path, n_events=1, extra=()):
     return out
 
 
-def test_label_match_v5_batches_cover_in_prompt_held_out_and_negative_labels(tmp_path):
+def test_label_match_v5_batches_cover_in_prompt_held_out_and_negative_labels(tmp_path, monkeypatch):
+    monkeypatch.setattr(lm, "HELD_OUT_FRESH", {})
     pairs = _pairs(tmp_path)
     b = lm.build_label_match_batches(pairs, authors={**lm.AUTHOR_LABELS, **lm.held_out(5)}, negatives=lm.NEGATIVE_LABELS)
     tasks = [json.loads(l) for v in b.values() for l in v[1:]]
@@ -430,7 +460,7 @@ def test_label_match_v5_batches_cover_in_prompt_held_out_and_negative_labels(tmp
 
 
 def test_label_match_v5_batches_include_a_fresh_item_once_it_is_provided(tmp_path, monkeypatch):
-    monkeypatch.setitem(lm.HELD_OUT_FRESH, "fresh.01", {"text": "A clerk files a form", "form": ["filing", "paperwork"], "outcome": ["form filed"]})
+    monkeypatch.setattr(lm, "HELD_OUT_FRESH", {"fresh.01": {"text": "A clerk files a form", "form": ["filing", "paperwork"], "outcome": ["form filed"]}})
     pairs = _pairs(tmp_path, extra=("fresh.01",))
     b = lm.build_label_match_batches(pairs, authors={**lm.AUTHOR_LABELS, **lm.held_out(5)}, negatives=lm.NEGATIVE_LABELS)
     tasks = [json.loads(l) for v in b.values() for l in v[1:]]
@@ -453,7 +483,8 @@ def _meta(variant=0):
     return {"task_id": "x", "input_hash": "h", "variant": variant, "prompt_version": 5, "model": "m", "task_type": "blind"}
 
 
-def test_report_v5_judges_the_pre_registered_predictions(tmp_path):
+def test_report_v5_judges_the_pre_registered_predictions(tmp_path, monkeypatch):
+    monkeypatch.setattr(lm, "HELD_OUT_FRESH", {})
     pairs = _pairs(tmp_path, n_events=2)
     b = lm.build_label_match_batches(pairs, authors={**lm.AUTHOR_LABELS, **lm.held_out(5)}, negatives=lm.NEGATIVE_LABELS)
     rep = tp.blind_v5_report(tp.answers_by_item(pairs), _judge(b, lambda t: ("match", "r0")))
@@ -523,7 +554,7 @@ def test_report_v5_reports_the_layers_declared_none():
 
 
 def test_report_v5_fresh_items_are_judged_apart_from_the_development_set(tmp_path, monkeypatch):
-    monkeypatch.setitem(lm.HELD_OUT_FRESH, "fresh.01", {"text": "A clerk files a form", "form": ["filing", "paperwork"], "outcome": ["form filed"]})
+    monkeypatch.setattr(lm, "HELD_OUT_FRESH", {"fresh.01": {"text": "A clerk files a form", "form": ["filing", "paperwork"], "outcome": ["form filed"]}})
     pairs = _pairs(tmp_path, extra=("fresh.01",))
     b = lm.build_label_match_batches(pairs, authors={**lm.AUTHOR_LABELS, **lm.held_out(5)}, negatives=lm.NEGATIVE_LABELS)
     rep = tp.blind_v5_report(tp.answers_by_item(pairs), _judge(b, lambda t: ("match", "r0") if t["input"]["item"]["id"] != "fresh.01" else ("none", None)))
@@ -531,6 +562,24 @@ def test_report_v5_fresh_items_are_judged_apart_from_the_development_set(tmp_pat
     assert rep["predictions"]["fresh_held_out_at_least_0.6"] is False
     assert "fresh.01" not in rep["heldout_match"]
     assert rep["predictions"]["commuter_form_at_least_0.7"] is True
+
+
+def test_report_v5_measures_basis_agreement_and_short_reasons_on_the_fresh_basketball(tmp_path):
+    pairs = _pairs(tmp_path, extra=("fresh.f03",))
+    b = lm.build_label_match_batches(pairs, authors={k: v for k, v in {**lm.AUTHOR_LABELS, **lm.held_out(5)}.items() if k not in ("fresh.f01", "fresh.f02")},
+                                     negatives=lm.NEGATIVE_LABELS)
+    rep = tp.blind_v5_report(tp.answers_by_item(pairs), _judge(b, lambda t: ("match", "r0")))
+    ag = rep["fresh_basis_agreement"]
+    assert set(ag) == {"fresh.f03:basketball knowledge", "fresh.f03:friendly social interaction"}
+    assert ag["fresh.f03:basketball knowledge"] == {"author_basis": "predicted", "judged": 2, "agree_unvalidated": 2, "agree_attested": 0 if _mode_occurred() else 2}
+    assert ag["fresh.f03:friendly social interaction"]["agree_unvalidated"] == 0
+    assert rep["fresh_short_reason"]["events"] == 2 and "basis" not in rep["predictions"]
+    assert "fresh_basis_agreement" not in rep["predictions"]
+    assert set(rep["heldout_fresh"]["fresh.f03"]) == {"form", "content", "outcome", "competence"}
+
+
+def _mode_occurred():
+    return good5(1)["events"][0]["mode"] == "occurred"
 
 
 # ---- the pre-registration, the overfitting note, the governed value, the CLI ----

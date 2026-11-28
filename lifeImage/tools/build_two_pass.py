@@ -16,6 +16,7 @@ Usage (from the repository root); sets are `controls` (the 32 membership calibra
   python3 lifeImage/tools/build_two_pass.py label_match --blind-version 4   # judge batches label_match.v1.blind_v4.part*.jsonl (held-out incl. accepted commuter outcomes; rejected ones as negatives)
   python3 lifeImage/tools/build_two_pass.py report_v4             # data/gold/blind_v4_report.json against data/gold/blind_v4_predictions.md
   python3 lifeImage/tools/build_two_pass.py pilot --blind-version 5 --sets controls   # LI.74 blind.v5 controls: the 32 controls plus 8 profile statements (and any fresh author items): blind.v5.controls.var{0,1}.part0.jsonl
+  python3 lifeImage/tools/build_two_pass.py pilot --blind-version 5 --sets fresh   # LI.75 fresh held-out items only: blind.v5.fresh.var{0,1}.part0.jsonl (answers join label_match and report_v5 once they exist)
   python3 lifeImage/tools/build_two_pass.py label_match --blind-version 5   # judge batches label_match.v1.blind_v5.part*.jsonl (development set, rejected outcomes, fresh items)
   python3 lifeImage/tools/build_two_pass.py report_v5             # data/gold/blind_v5_report.json against data/gold/blind_v5_predictions.md
   python3 lifeImage/tools/build_two_pass.py report_v3             # data/gold/blind_v3_report.json against data/gold/blind_v3_predictions.md
@@ -41,6 +42,11 @@ V4_REPORT = ROOT / "data" / "gold" / "membership_wide_calibration_report_v4.json
 def files(task_type, name, version=1):
     batches = sorted(p for p in DEFAULT_OUT.glob(f"{task_type}.v{version}.{name}.var*.part*.jsonl") if not p.name.endswith(".answers.jsonl"))
     return [(p, p.with_name(p.name.replace(".jsonl", ".answers.jsonl"))) for p in batches]
+
+
+def fresh_pairs(bv):
+    """LI.75: the fresh held-out set's (batch, answers) pairs from blind.v5, only those whose answers exist (empty before the fresh runs)."""
+    return [(b, a) for b, a in files("blind", "fresh", bv) if a.exists()] if bv >= 5 else []
 
 
 def need(pairs, what):
@@ -93,12 +99,14 @@ if __name__ == "__main__":
     elif cmd == "label_match":
         from lifeimage import label_match as lm
         bv = int(opts.get("--blind-version", 2))
-        kw = {"authors": {**lm.AUTHOR_LABELS, **lm.held_out(bv)}, "negatives": lm.NEGATIVE_LABELS} if bv >= 3 else {}
-        for p in lm.write_label_match_batches(f"blind_v{bv}", lm.build_label_match_batches(need(files("blind", "controls", bv), f"blind.v{bv}"), **kw), DEFAULT_OUT):
+        pairs = need(files("blind", "controls", bv), f"blind.v{bv}") + fresh_pairs(bv)
+        have = {k for k in tp.answers_by_item(pairs)}
+        kw = {"authors": {k: v for k, v in {**lm.AUTHOR_LABELS, **lm.held_out(bv)}.items() if k in have or k not in lm.HELD_OUT_FRESH}, "negatives": lm.NEGATIVE_LABELS} if bv >= 3 else {}
+        for p in lm.write_label_match_batches(f"blind_v{bv}", lm.build_label_match_batches(pairs, **kw), DEFAULT_OUT):
             print(p.relative_to(ROOT), len(p.read_text(encoding="utf-8").splitlines()) - 1, "tasks")
     elif cmd in ("report_v3", "report_v4", "report_v5"):
         bv = int(cmd[-1])
-        blind = tp.answers_by_item(need(files("blind", "controls", bv), f"blind.v{bv}"))
+        blind = tp.answers_by_item(need(files("blind", "controls", bv), f"blind.v{bv}") + fresh_pairs(bv))
         judged = []
         batch_files = sorted(p for p in DEFAULT_OUT.glob(f"label_match.v1.blind_v{bv}.part*.jsonl") if not p.name.endswith(".answers.jsonl"))
         for bp, ap in need([(p, p.with_name(p.name.replace(".jsonl", ".answers.jsonl"))) for p in batch_files], "label_match"):
@@ -129,5 +137,6 @@ if __name__ == "__main__":
         print("blind.v3 controls", [(b.name, a.exists()) for b, a in files("blind", "controls", 3)])
         print("blind.v4 controls", [(b.name, a.exists()) for b, a in files("blind", "controls", 4)])
         print("blind.v5 controls", [(b.name, a.exists()) for b, a in files("blind", "controls", 5)])
+        print("blind.v5 fresh", [(b.name, a.exists()) for b, a in files("blind", "fresh", 5)])
     else:
         sys.exit(__doc__)
