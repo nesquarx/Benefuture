@@ -77,9 +77,10 @@ BUS = {"form": ["travel", "Public transport"], "content": ["bus ride", "fare"], 
 
 
 def corpus(tmp_path):
-    """Five items: two sales, one bus, one mixed (two events), one health statement; two variants each (the second reads like the first)."""
+    """Five items: two sales, one bus, one mixed (two events), one health statement; two variants each (the second reads like the first, except that i1's second
+    variant names one more thing, so a pair of labels is seen once)."""
     items = {
-        "i1": answer("i1", SALE),
+        "i1": (answer("i1", SALE), answer("i1", {**SALE, "content": ["bread", "extra thing", "food"]})),
         "i2": answer("i2", {**SALE, "content": ["bread", "sourdough starter", "food"]}),
         "i3": answer("i3", BUS),
         "i4": answer("i4", SALE, BUS),
@@ -89,9 +90,8 @@ def corpus(tmp_path):
 
 
 # ---- the baseline: what the log and the summary do today ----
-def test_baseline_the_log_has_no_source_for_blind_frequency_or_leaf_candidates():
-    assert "blind_frequency" not in rf.SOURCES and "leaf_candidate" not in rf.SOURCES
-    assert rf.SOURCES == ("unjudged", "near_floor", "disputed", "blind_unmatched")
+def test_baseline_the_four_earlier_sources_of_the_log_are_kept():
+    assert rf.SOURCES[:4] == ("unjudged", "near_floor", "disputed", "blind_unmatched")  # the feed adds two after them and changes none
 
 
 def test_baseline_a_blind_label_enters_the_log_only_as_an_unmatched_new_domain_candidate():
@@ -187,7 +187,7 @@ def test_an_exact_match_is_kind_exact_and_no_new_alias(tmp_path):
     syn = {(s["label"], s["domain"]): s for s in res["synonyms"]}
     assert syn[("retail", "c.retail")]["kind"] == "exact_label" and syn[("retail", "c.retail")]["new_alias"] is False
     assert syn[("selling to consumers", "c.retail")]["kind"] == "exact_alias" and syn[("selling to consumers", "c.retail")]["new_alias"] is False
-    items = {"a": answer("a", {"form": ["Retail!", "retail"]})}
+    items = {"a": answer("a", {"form": ["Retail!", "Selling to consumers"]})}
     res = dr.refine(dr.collect_events(pairs_for(tmp_path / "x", items)), CARDS, corpus="t")
     assert any(s["new_alias"] for s in res["synonyms"])  # a spelling that is no alias yet
 

@@ -1,8 +1,10 @@
 {
- "records": 2440,
+ "records": 4048,
  "by_source": {
+  "blind_frequency": 1516,
   "blind_unmatched": 13,
   "disputed": 716,
+  "leaf_candidate": 92,
   "near_floor": 1597,
   "unjudged": 114
  },
@@ -22,6 +24,10 @@
    "disputed": 633,
    "near_floor": 1458,
    "unjudged": 55
+  },
+  "v5": {
+   "blind_frequency": 1516,
+   "leaf_candidate": 92
   }
  },
  "domains": {
@@ -1469,6 +1475,14 @@
    },
    "items": 2
   },
+  "new:food_hygiene": {
+   "appearances": 2,
+   "by_source": {
+    "blind_unmatched": 1,
+    "leaf_candidate": 1
+   },
+   "items": 2
+  },
   "c.bullying_harassment": {
    "appearances": 1,
    "by_source": {
@@ -1609,6 +1623,132 @@
    },
    "items": 1
   },
+  "new:academic_sphere": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:agriculture_sector": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:bed": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:bedtime_routine": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:bread": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:broadcasting": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:budgeting": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:child": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:childhood": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:clinical_care_procedures": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:clinical_hygiene": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:commerce": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:community_help": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:cook": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:customer": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:daily_routine": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:describing_one_s_abilities": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:disaster_response": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
   "new:disclosure_of_abuse": {
    "appearances": 1,
    "by_source": {
@@ -1616,10 +1756,52 @@
    },
    "items": 1
   },
-  "new:food_hygiene": {
+  "new:domestic_cooking": {
    "appearances": 1,
    "by_source": {
-    "blind_unmatched": 1
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:education_sector": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:financial_transaction": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:following_a_procedure": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:following_game_rules": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:following_voting_procedure": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:food": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
    },
    "items": 1
   },
@@ -1630,6 +1812,13 @@
    },
    "items": 1
   },
+  "new:food_preparation_sphere": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
   "new:food_safety": {
    "appearances": 1,
    "by_source": {
@@ -1637,10 +1826,241 @@
    },
    "items": 1
   },
+  "new:food_sector": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:footpaths": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:game_played": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:giving_nursing_care": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:health_care": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:healthcare_sector": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
   "new:home_security": {
    "appearances": 1,
    "by_source": {
     "blind_unmatched": 1
+   },
+   "items": 1
+  },
+  "new:hospital_work": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:ingredients": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:journey_made": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:keeping_fit": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:labour_market": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:leisure_activity": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:leisure_sector": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:lesson_given": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:lessons": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:making_a_payment": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:market": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:meal": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:meals": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:media_sector": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:medical_practice": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:medicine": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:money_spent": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:monitoring_patients": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:nurse": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:operating_a_cooker": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:outdoors": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:patient": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:patient_care": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:personal_life": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:player": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:point_of_sale": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:preparing_food": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
    },
    "items": 1
   },
@@ -1658,6 +2078,13 @@
    },
    "items": 1
   },
+  "new:public_space": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
   "new:public_speaking": {
    "appearances": 1,
    "by_source": {
@@ -1665,10 +2092,227 @@
    },
    "items": 1
   },
+  "new:public_transportation": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:purchase": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:reader": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:reading_music": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:record_keeping": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
   "new:reporting_violence_to_authorities": {
    "appearances": 1,
    "by_source": {
     "blind_unmatched": 1
+   },
+   "items": 1
+  },
+  "new:road_traffic": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:rural_areas": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:sale": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:self_assessment": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:self_assessor": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:self_care": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:self_description": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:seller": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:spare_time": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:sport_and_recreation": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:staying_afloat": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:student": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:swimming_strokes": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:teaching_practice": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:time_spent": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:time_spent_cooking": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:time_spent_reading": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:time_spent_together": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:timing_cooking": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:trade": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:transport_sector": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:village_community": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:vote": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:walking_route": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:water": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
+   },
+   "items": 1
+  },
+  "new:water_safety": {
+   "appearances": 1,
+   "by_source": {
+    "leaf_candidate": 1
    },
    "items": 1
   },
@@ -5287,6 +5931,11 @@
    "count": 2
   },
   {
+   "candidate": "new:food_hygiene",
+   "listed": "c.cooking",
+   "count": 2
+  },
+  {
    "candidate": "s.consumption",
    "listed": "c.horticulture_farming",
    "count": 2
@@ -8247,18 +8896,648 @@
    "count": 1
   },
   {
+   "candidate": "new:academic_sphere",
+   "listed": "c.chemistry",
+   "count": 1
+  },
+  {
+   "candidate": "new:academic_sphere",
+   "listed": "c.higher_education",
+   "count": 1
+  },
+  {
+   "candidate": "new:academic_sphere",
+   "listed": "c.school_education",
+   "count": 1
+  },
+  {
+   "candidate": "new:academic_sphere",
+   "listed": "f.law",
+   "count": 1
+  },
+  {
+   "candidate": "new:academic_sphere",
+   "listed": "s.learning",
+   "count": 1
+  },
+  {
+   "candidate": "new:agriculture_sector",
+   "listed": "c.agri_forestry_fishing_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:agriculture_sector",
+   "listed": "c.horticulture_farming",
+   "count": 1
+  },
+  {
+   "candidate": "new:agriculture_sector",
+   "listed": "f.agronomy_crop_science",
+   "count": 1
+  },
+  {
+   "candidate": "new:agriculture_sector",
+   "listed": "f.community_organization",
+   "count": 1
+  },
+  {
+   "candidate": "new:agriculture_sector",
+   "listed": "f.drought",
+   "count": 1
+  },
+  {
+   "candidate": "new:bed",
+   "listed": "c.sleep",
+   "count": 1
+  },
+  {
+   "candidate": "new:bed",
+   "listed": "f.care_general_personal_providing",
+   "count": 1
+  },
+  {
+   "candidate": "new:bed",
+   "listed": "f.care_personal_product_service",
+   "count": 1
+  },
+  {
+   "candidate": "new:bed",
+   "listed": "f.sleeping",
+   "count": 1
+  },
+  {
+   "candidate": "new:bed",
+   "listed": "s.self_care",
+   "count": 1
+  },
+  {
+   "candidate": "new:bedtime_routine",
+   "listed": "c.reading",
+   "count": 1
+  },
+  {
+   "candidate": "new:bedtime_routine",
+   "listed": "c.sleep",
+   "count": 1
+  },
+  {
+   "candidate": "new:bedtime_routine",
+   "listed": "f.housing",
+   "count": 1
+  },
+  {
+   "candidate": "new:bedtime_routine",
+   "listed": "f.sleeping",
+   "count": 1
+  },
+  {
+   "candidate": "new:bedtime_routine",
+   "listed": "s.self_care",
+   "count": 1
+  },
+  {
+   "candidate": "new:bread",
+   "listed": "c.accident_injury",
+   "count": 1
+  },
+  {
+   "candidate": "new:bread",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:bread",
+   "listed": "c.eating_drinking",
+   "count": 1
+  },
+  {
+   "candidate": "new:bread",
+   "listed": "f.accident",
+   "count": 1
+  },
+  {
+   "candidate": "new:bread",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:broadcasting",
+   "listed": "c.socialising",
+   "count": 1
+  },
+  {
+   "candidate": "new:broadcasting",
+   "listed": "c.sport_spectating",
+   "count": 1
+  },
+  {
+   "candidate": "new:broadcasting",
+   "listed": "f.communicating_socializing",
+   "count": 1
+  },
+  {
+   "candidate": "new:broadcasting",
+   "listed": "f.sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:broadcasting",
+   "listed": "s.leisure",
+   "count": 1
+  },
+  {
+   "candidate": "new:budgeting",
+   "listed": "c.borrowing_debt",
+   "count": 1
+  },
+  {
+   "candidate": "new:budgeting",
+   "listed": "c.entrepreneurship",
+   "count": 1
+  },
+  {
+   "candidate": "new:budgeting",
+   "listed": "f.community_organization",
+   "count": 1
+  },
+  {
+   "candidate": "new:budgeting",
+   "listed": "f.financial_literacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:budgeting",
+   "listed": "f.financial_management",
+   "count": 1
+  },
+  {
+   "candidate": "new:child",
+   "listed": "c.cleaning_laundry",
+   "count": 1
+  },
+  {
+   "candidate": "new:child",
+   "listed": "c.hygiene_grooming",
+   "count": 1
+  },
+  {
+   "candidate": "new:child",
+   "listed": "f.childcare_service",
+   "count": 1
+  },
+  {
+   "candidate": "new:child",
+   "listed": "f.dressing_grooming_oneself_washing",
+   "count": 1
+  },
+  {
+   "candidate": "new:child",
+   "listed": "s.self_care",
+   "count": 1
+  },
+  {
+   "candidate": "new:childhood",
+   "listed": "c.cleaning_laundry",
+   "count": 1
+  },
+  {
+   "candidate": "new:childhood",
+   "listed": "c.hygiene_grooming",
+   "count": 1
+  },
+  {
+   "candidate": "new:childhood",
+   "listed": "c.reading",
+   "count": 1
+  },
+  {
+   "candidate": "new:childhood",
+   "listed": "f.dressing_grooming_oneself_washing",
+   "count": 1
+  },
+  {
+   "candidate": "new:childhood",
+   "listed": "f.health",
+   "count": 1
+  },
+  {
+   "candidate": "new:clinical_care_procedures",
+   "listed": "c.birth_of_child",
+   "count": 1
+  },
+  {
+   "candidate": "new:clinical_care_procedures",
+   "listed": "c.pregnancy_birth",
+   "count": 1
+  },
+  {
+   "candidate": "new:clinical_care_procedures",
+   "listed": "f.childbirth",
+   "count": 1
+  },
+  {
+   "candidate": "new:clinical_care_procedures",
+   "listed": "f.environmental_health_health_occupational_public",
+   "count": 1
+  },
+  {
+   "candidate": "new:clinical_care_procedures",
+   "listed": "f.midwifery_nursing_professional",
+   "count": 1
+  },
+  {
+   "candidate": "new:clinical_hygiene",
+   "listed": "c.birth_of_child",
+   "count": 1
+  },
+  {
+   "candidate": "new:clinical_hygiene",
+   "listed": "c.pregnancy_birth",
+   "count": 1
+  },
+  {
+   "candidate": "new:clinical_hygiene",
+   "listed": "f.environmental_health_health_occupational_public",
+   "count": 1
+  },
+  {
+   "candidate": "new:clinical_hygiene",
+   "listed": "f.midwifery_nursing_professional",
+   "count": 1
+  },
+  {
+   "candidate": "new:clinical_hygiene",
+   "listed": "f.working",
+   "count": 1
+  },
+  {
+   "candidate": "new:commerce",
+   "listed": "c.borrowing_debt",
+   "count": 1
+  },
+  {
+   "candidate": "new:commerce",
+   "listed": "c.food_purchasing",
+   "count": 1
+  },
+  {
+   "candidate": "new:commerce",
+   "listed": "c.retail_shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:commerce",
+   "listed": "f.market_salesperson_street",
+   "count": 1
+  },
+  {
+   "candidate": "new:commerce",
+   "listed": "s.consumption",
+   "count": 1
+  },
+  {
+   "candidate": "new:community_help",
+   "listed": "c.civil_engineering",
+   "count": 1
+  },
+  {
+   "candidate": "new:community_help",
+   "listed": "c.disaster_experience",
+   "count": 1
+  },
+  {
+   "candidate": "new:community_help",
+   "listed": "c.road_safety",
+   "count": 1
+  },
+  {
+   "candidate": "new:community_help",
+   "listed": "f.application_computer_science",
+   "count": 1
+  },
+  {
+   "candidate": "new:community_help",
+   "listed": "f.computer_programming_system",
+   "count": 1
+  },
+  {
+   "candidate": "new:cook",
+   "listed": "c.accident_injury",
+   "count": 1
+  },
+  {
+   "candidate": "new:cook",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:cook",
+   "listed": "c.eating_drinking",
+   "count": 1
+  },
+  {
+   "candidate": "new:cook",
+   "listed": "f.accident",
+   "count": 1
+  },
+  {
+   "candidate": "new:cook",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:customer",
+   "listed": "c.banking_payments",
+   "count": 1
+  },
+  {
+   "candidate": "new:customer",
+   "listed": "c.home_energy_utilities",
+   "count": 1
+  },
+  {
+   "candidate": "new:customer",
+   "listed": "c.household_budgeting",
+   "count": 1
+  },
+  {
+   "candidate": "new:customer",
+   "listed": "c.shopping_errands",
+   "count": 1
+  },
+  {
+   "candidate": "new:customer",
+   "listed": "f.banking",
+   "count": 1
+  },
+  {
+   "candidate": "new:daily_routine",
+   "listed": "c.commuting",
+   "count": 1
+  },
+  {
+   "candidate": "new:daily_routine",
+   "listed": "c.eating_drinking",
+   "count": 1
+  },
+  {
+   "candidate": "new:daily_routine",
+   "listed": "c.public_transport",
+   "count": 1
+  },
+  {
+   "candidate": "new:daily_routine",
+   "listed": "f.bicycle_commuting",
+   "count": 1
+  },
+  {
+   "candidate": "new:daily_routine",
+   "listed": "f.health",
+   "count": 1
+  },
+  {
+   "candidate": "new:describing_one_s_abilities",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:describing_one_s_abilities",
+   "listed": "f.participating_sport_water",
+   "count": 1
+  },
+  {
+   "candidate": "new:describing_one_s_abilities",
+   "listed": "f.sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:disaster_response",
+   "listed": "c.civil_engineering",
+   "count": 1
+  },
+  {
+   "candidate": "new:disaster_response",
+   "listed": "c.journalism",
+   "count": 1
+  },
+  {
+   "candidate": "new:disaster_response",
+   "listed": "c.road_safety",
+   "count": 1
+  },
+  {
+   "candidate": "new:disaster_response",
+   "listed": "f.flood",
+   "count": 1
+  },
+  {
+   "candidate": "new:disaster_response",
+   "listed": "f.shelter",
+   "count": 1
+  },
+  {
    "candidate": "new:disclosure_of_abuse",
    "listed": "c.domestic_abuse",
    "count": 1
   },
   {
-   "candidate": "new:food_hygiene",
+   "candidate": "new:domestic_cooking",
    "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:domestic_cooking",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:domestic_cooking",
+   "listed": "c.reading",
+   "count": 1
+  },
+  {
+   "candidate": "new:domestic_cooking",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:domestic_cooking",
+   "listed": "s.home",
+   "count": 1
+  },
+  {
+   "candidate": "new:education_sector",
+   "listed": "c.language_learning",
+   "count": 1
+  },
+  {
+   "candidate": "new:education_sector",
+   "listed": "c.school_education",
+   "count": 1
+  },
+  {
+   "candidate": "new:education_sector",
+   "listed": "f.computer_programming_system",
+   "count": 1
+  },
+  {
+   "candidate": "new:education_sector",
+   "listed": "f.education",
+   "count": 1
+  },
+  {
+   "candidate": "new:education_sector",
+   "listed": "s.learning",
+   "count": 1
+  },
+  {
+   "candidate": "new:financial_transaction",
+   "listed": "c.borrowing_debt",
+   "count": 1
+  },
+  {
+   "candidate": "new:financial_transaction",
+   "listed": "c.entrepreneurship",
+   "count": 1
+  },
+  {
+   "candidate": "new:financial_transaction",
+   "listed": "c.retail_shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:financial_transaction",
+   "listed": "c.retail_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:financial_transaction",
+   "listed": "f.financial_literacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_a_procedure",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_a_procedure",
+   "listed": "c.language_learning",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_a_procedure",
+   "listed": "c.reading",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_a_procedure",
+   "listed": "c.school_education",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_a_procedure",
+   "listed": "f.education",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_game_rules",
+   "listed": "c.games_play",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_game_rules",
+   "listed": "c.video_gaming",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_game_rules",
+   "listed": "f.board_game",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_game_rules",
+   "listed": "f.game_video",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_game_rules",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_voting_procedure",
+   "listed": "c.civil_society_advocacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_voting_procedure",
+   "listed": "c.mutual_aid",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_voting_procedure",
+   "listed": "c.political_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_voting_procedure",
+   "listed": "c.voting_elections",
+   "count": 1
+  },
+  {
+   "candidate": "new:following_voting_procedure",
+   "listed": "f.voting",
+   "count": 1
+  },
+  {
+   "candidate": "new:food",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:food",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:food",
+   "listed": "f.conversation",
+   "count": 1
+  },
+  {
+   "candidate": "new:food",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:food",
+   "listed": "f.hospitality",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_hygiene",
+   "listed": "c.eating_drinking",
    "count": 1
   },
   {
    "candidate": "new:food_hygiene",
    "listed": "c.hygiene_grooming",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_hygiene",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_hygiene",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_hygiene",
+   "listed": "s.home",
    "count": 1
   },
   {
@@ -8269,6 +9548,31 @@
   {
    "candidate": "new:food_hygiene_and_safety",
    "listed": "c.hygiene_grooming",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_preparation_sphere",
+   "listed": "c.accident_injury",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_preparation_sphere",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_preparation_sphere",
+   "listed": "c.eating_drinking",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_preparation_sphere",
+   "listed": "f.accident",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_preparation_sphere",
+   "listed": "f.cooking",
    "count": 1
   },
   {
@@ -8282,6 +9586,156 @@
    "count": 1
   },
   {
+   "candidate": "new:food_sector",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_sector",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_sector",
+   "listed": "c.reading",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_sector",
+   "listed": "f.health",
+   "count": 1
+  },
+  {
+   "candidate": "new:food_sector",
+   "listed": "s.home",
+   "count": 1
+  },
+  {
+   "candidate": "new:footpaths",
+   "listed": "c.exercise_fitness",
+   "count": 1
+  },
+  {
+   "candidate": "new:footpaths",
+   "listed": "c.outdoor_recreation",
+   "count": 1
+  },
+  {
+   "candidate": "new:footpaths",
+   "listed": "c.walking_cycling",
+   "count": 1
+  },
+  {
+   "candidate": "new:footpaths",
+   "listed": "f.running",
+   "count": 1
+  },
+  {
+   "candidate": "new:footpaths",
+   "listed": "f.walking",
+   "count": 1
+  },
+  {
+   "candidate": "new:game_played",
+   "listed": "c.games_play",
+   "count": 1
+  },
+  {
+   "candidate": "new:game_played",
+   "listed": "c.video_gaming",
+   "count": 1
+  },
+  {
+   "candidate": "new:game_played",
+   "listed": "f.board_game",
+   "count": 1
+  },
+  {
+   "candidate": "new:game_played",
+   "listed": "f.game_video",
+   "count": 1
+  },
+  {
+   "candidate": "new:game_played",
+   "listed": "s.family",
+   "count": 1
+  },
+  {
+   "candidate": "new:giving_nursing_care",
+   "listed": "c.birth_of_child",
+   "count": 1
+  },
+  {
+   "candidate": "new:giving_nursing_care",
+   "listed": "c.pregnancy_birth",
+   "count": 1
+  },
+  {
+   "candidate": "new:giving_nursing_care",
+   "listed": "f.environmental_health_health_occupational_public",
+   "count": 1
+  },
+  {
+   "candidate": "new:giving_nursing_care",
+   "listed": "f.midwifery_nursing_professional",
+   "count": 1
+  },
+  {
+   "candidate": "new:giving_nursing_care",
+   "listed": "f.working",
+   "count": 1
+  },
+  {
+   "candidate": "new:health_care",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:health_care",
+   "listed": "c.physical_health",
+   "count": 1
+  },
+  {
+   "candidate": "new:health_care",
+   "listed": "c.serious_illness",
+   "count": 1
+  },
+  {
+   "candidate": "new:health_care",
+   "listed": "f.diabetes_endocrinology_metabolism",
+   "count": 1
+  },
+  {
+   "candidate": "new:health_care",
+   "listed": "f.health_literacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:healthcare_sector",
+   "listed": "c.birth_of_child",
+   "count": 1
+  },
+  {
+   "candidate": "new:healthcare_sector",
+   "listed": "c.healthcare_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:healthcare_sector",
+   "listed": "c.medical_care",
+   "count": 1
+  },
+  {
+   "candidate": "new:healthcare_sector",
+   "listed": "c.physical_health",
+   "count": 1
+  },
+  {
+   "candidate": "new:healthcare_sector",
+   "listed": "f.midwifery_nursing_professional",
+   "count": 1
+  },
+  {
    "candidate": "new:home_security",
    "listed": "c.home_repair_diy",
    "count": 1
@@ -8289,6 +9743,671 @@
   {
    "candidate": "new:home_security",
    "listed": "c.theft_property_crime",
+   "count": 1
+  },
+  {
+   "candidate": "new:hospital_work",
+   "listed": "c.birth_of_child",
+   "count": 1
+  },
+  {
+   "candidate": "new:hospital_work",
+   "listed": "c.healthcare_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:hospital_work",
+   "listed": "c.medical_care",
+   "count": 1
+  },
+  {
+   "candidate": "new:hospital_work",
+   "listed": "c.pregnancy_birth",
+   "count": 1
+  },
+  {
+   "candidate": "new:hospital_work",
+   "listed": "f.midwifery_nursing_professional",
+   "count": 1
+  },
+  {
+   "candidate": "new:ingredients",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:ingredients",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:ingredients",
+   "listed": "c.reading",
+   "count": 1
+  },
+  {
+   "candidate": "new:ingredients",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:ingredients",
+   "listed": "s.home",
+   "count": 1
+  },
+  {
+   "candidate": "new:journey_made",
+   "listed": "c.commuting",
+   "count": 1
+  },
+  {
+   "candidate": "new:journey_made",
+   "listed": "c.migration",
+   "count": 1
+  },
+  {
+   "candidate": "new:journey_made",
+   "listed": "c.public_transport",
+   "count": 1
+  },
+  {
+   "candidate": "new:journey_made",
+   "listed": "f.bicycle_commuting",
+   "count": 1
+  },
+  {
+   "candidate": "new:journey_made",
+   "listed": "s.mobility",
+   "count": 1
+  },
+  {
+   "candidate": "new:keeping_fit",
+   "listed": "c.exercise_fitness",
+   "count": 1
+  },
+  {
+   "candidate": "new:keeping_fit",
+   "listed": "c.outdoor_recreation",
+   "count": 1
+  },
+  {
+   "candidate": "new:keeping_fit",
+   "listed": "c.walking_cycling",
+   "count": 1
+  },
+  {
+   "candidate": "new:keeping_fit",
+   "listed": "f.exercise_recreation_sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:keeping_fit",
+   "listed": "f.running",
+   "count": 1
+  },
+  {
+   "candidate": "new:labour_market",
+   "listed": "c.employment_job",
+   "count": 1
+  },
+  {
+   "candidate": "new:labour_market",
+   "listed": "c.entrepreneurship",
+   "count": 1
+  },
+  {
+   "candidate": "new:labour_market",
+   "listed": "c.migration",
+   "count": 1
+  },
+  {
+   "candidate": "new:labour_market",
+   "listed": "s.mobility",
+   "count": 1
+  },
+  {
+   "candidate": "new:labour_market",
+   "listed": "s.work",
+   "count": 1
+  },
+  {
+   "candidate": "new:leisure_activity",
+   "listed": "c.socialising",
+   "count": 1
+  },
+  {
+   "candidate": "new:leisure_activity",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:leisure_activity",
+   "listed": "c.sport_spectating",
+   "count": 1
+  },
+  {
+   "candidate": "new:leisure_activity",
+   "listed": "f.sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:leisure_activity",
+   "listed": "s.leisure",
+   "count": 1
+  },
+  {
+   "candidate": "new:leisure_sector",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:leisure_sector",
+   "listed": "f.participating_sport_water",
+   "count": 1
+  },
+  {
+   "candidate": "new:leisure_sector",
+   "listed": "f.sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:leisure_sector",
+   "listed": "s.leisure",
+   "count": 1
+  },
+  {
+   "candidate": "new:leisure_sector",
+   "listed": "s.nature",
+   "count": 1
+  },
+  {
+   "candidate": "new:lesson_given",
+   "listed": "c.crafts_hobbies",
+   "count": 1
+  },
+  {
+   "candidate": "new:lesson_given",
+   "listed": "c.tutoring_teaching",
+   "count": 1
+  },
+  {
+   "candidate": "new:lesson_given",
+   "listed": "f.application_computer_science",
+   "count": 1
+  },
+  {
+   "candidate": "new:lesson_given",
+   "listed": "f.computer_programming_system",
+   "count": 1
+  },
+  {
+   "candidate": "new:lesson_given",
+   "listed": "f.education",
+   "count": 1
+  },
+  {
+   "candidate": "new:lessons",
+   "listed": "c.language_learning",
+   "count": 1
+  },
+  {
+   "candidate": "new:lessons",
+   "listed": "c.school_education",
+   "count": 1
+  },
+  {
+   "candidate": "new:lessons",
+   "listed": "f.education",
+   "count": 1
+  },
+  {
+   "candidate": "new:lessons",
+   "listed": "f.music",
+   "count": 1
+  },
+  {
+   "candidate": "new:lessons",
+   "listed": "s.learning",
+   "count": 1
+  },
+  {
+   "candidate": "new:making_a_payment",
+   "listed": "c.retail_shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:making_a_payment",
+   "listed": "c.shopping_errands",
+   "count": 1
+  },
+  {
+   "candidate": "new:making_a_payment",
+   "listed": "f.dressing_grooming_oneself_washing",
+   "count": 1
+  },
+  {
+   "candidate": "new:making_a_payment",
+   "listed": "f.pharmacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:making_a_payment",
+   "listed": "f.shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:market",
+   "listed": "c.food_purchasing",
+   "count": 1
+  },
+  {
+   "candidate": "new:market",
+   "listed": "c.retail_shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:market",
+   "listed": "c.retail_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:market",
+   "listed": "f.market_salesperson_street",
+   "count": 1
+  },
+  {
+   "candidate": "new:market",
+   "listed": "s.consumption",
+   "count": 1
+  },
+  {
+   "candidate": "new:meal",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:meal",
+   "listed": "c.eating_drinking",
+   "count": 1
+  },
+  {
+   "candidate": "new:meal",
+   "listed": "f.community",
+   "count": 1
+  },
+  {
+   "candidate": "new:meal",
+   "listed": "f.conversation",
+   "count": 1
+  },
+  {
+   "candidate": "new:meal",
+   "listed": "f.hospitality",
+   "count": 1
+  },
+  {
+   "candidate": "new:meals",
+   "listed": "c.childcare_other",
+   "count": 1
+  },
+  {
+   "candidate": "new:meals",
+   "listed": "c.household_planning",
+   "count": 1
+  },
+  {
+   "candidate": "new:meals",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:meals",
+   "listed": "c.parenting_young_children",
+   "count": 1
+  },
+  {
+   "candidate": "new:meals",
+   "listed": "f.childcare_service",
+   "count": 1
+  },
+  {
+   "candidate": "new:media_sector",
+   "listed": "c.socialising",
+   "count": 1
+  },
+  {
+   "candidate": "new:media_sector",
+   "listed": "c.sport_spectating",
+   "count": 1
+  },
+  {
+   "candidate": "new:media_sector",
+   "listed": "f.communicating_socializing",
+   "count": 1
+  },
+  {
+   "candidate": "new:media_sector",
+   "listed": "f.sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:media_sector",
+   "listed": "s.leisure",
+   "count": 1
+  },
+  {
+   "candidate": "new:medical_practice",
+   "listed": "c.physical_health",
+   "count": 1
+  },
+  {
+   "candidate": "new:medical_practice",
+   "listed": "c.serious_illness",
+   "count": 1
+  },
+  {
+   "candidate": "new:medical_practice",
+   "listed": "f.care_health_medical_providing_treatment",
+   "count": 1
+  },
+  {
+   "candidate": "new:medical_practice",
+   "listed": "f.diabetes_endocrinology_metabolism",
+   "count": 1
+  },
+  {
+   "candidate": "new:medical_practice",
+   "listed": "f.health_literacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:medicine",
+   "listed": "c.physical_health",
+   "count": 1
+  },
+  {
+   "candidate": "new:medicine",
+   "listed": "c.serious_illness",
+   "count": 1
+  },
+  {
+   "candidate": "new:medicine",
+   "listed": "f.diabetes_endocrinology_metabolism",
+   "count": 1
+  },
+  {
+   "candidate": "new:medicine",
+   "listed": "f.health",
+   "count": 1
+  },
+  {
+   "candidate": "new:medicine",
+   "listed": "f.health_literacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:money_spent",
+   "listed": "c.hygiene_grooming",
+   "count": 1
+  },
+  {
+   "candidate": "new:money_spent",
+   "listed": "c.shopping_errands",
+   "count": 1
+  },
+  {
+   "candidate": "new:money_spent",
+   "listed": "f.dressing_grooming_oneself_washing",
+   "count": 1
+  },
+  {
+   "candidate": "new:money_spent",
+   "listed": "f.pharmacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:money_spent",
+   "listed": "f.shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:monitoring_patients",
+   "listed": "c.birth_of_child",
+   "count": 1
+  },
+  {
+   "candidate": "new:monitoring_patients",
+   "listed": "c.healthcare_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:monitoring_patients",
+   "listed": "c.medical_care",
+   "count": 1
+  },
+  {
+   "candidate": "new:monitoring_patients",
+   "listed": "c.pregnancy_birth",
+   "count": 1
+  },
+  {
+   "candidate": "new:monitoring_patients",
+   "listed": "f.midwifery_nursing_professional",
+   "count": 1
+  },
+  {
+   "candidate": "new:nurse",
+   "listed": "c.healthcare_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:nurse",
+   "listed": "c.medical_care",
+   "count": 1
+  },
+  {
+   "candidate": "new:nurse",
+   "listed": "f.childbirth",
+   "count": 1
+  },
+  {
+   "candidate": "new:nurse",
+   "listed": "f.environmental_health_health_occupational_public",
+   "count": 1
+  },
+  {
+   "candidate": "new:nurse",
+   "listed": "f.midwifery_nursing_professional",
+   "count": 1
+  },
+  {
+   "candidate": "new:operating_a_cooker",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:operating_a_cooker",
+   "listed": "c.eating_drinking",
+   "count": 1
+  },
+  {
+   "candidate": "new:operating_a_cooker",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:operating_a_cooker",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:operating_a_cooker",
+   "listed": "s.home",
+   "count": 1
+  },
+  {
+   "candidate": "new:outdoors",
+   "listed": "c.exercise_fitness",
+   "count": 1
+  },
+  {
+   "candidate": "new:outdoors",
+   "listed": "c.outdoor_recreation",
+   "count": 1
+  },
+  {
+   "candidate": "new:outdoors",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:outdoors",
+   "listed": "f.running",
+   "count": 1
+  },
+  {
+   "candidate": "new:outdoors",
+   "listed": "s.nature",
+   "count": 1
+  },
+  {
+   "candidate": "new:patient",
+   "listed": "c.physical_health",
+   "count": 1
+  },
+  {
+   "candidate": "new:patient",
+   "listed": "c.serious_illness",
+   "count": 1
+  },
+  {
+   "candidate": "new:patient",
+   "listed": "f.diabetes_endocrinology_metabolism",
+   "count": 1
+  },
+  {
+   "candidate": "new:patient",
+   "listed": "f.health",
+   "count": 1
+  },
+  {
+   "candidate": "new:patient",
+   "listed": "f.health_literacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:patient_care",
+   "listed": "c.birth_of_child",
+   "count": 1
+  },
+  {
+   "candidate": "new:patient_care",
+   "listed": "c.healthcare_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:patient_care",
+   "listed": "c.medical_care",
+   "count": 1
+  },
+  {
+   "candidate": "new:patient_care",
+   "listed": "c.pregnancy_birth",
+   "count": 1
+  },
+  {
+   "candidate": "new:patient_care",
+   "listed": "f.midwifery_nursing_professional",
+   "count": 1
+  },
+  {
+   "candidate": "new:personal_life",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:personal_life",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:personal_life",
+   "listed": "f.health",
+   "count": 1
+  },
+  {
+   "candidate": "new:personal_life",
+   "listed": "f.participating_sport_water",
+   "count": 1
+  },
+  {
+   "candidate": "new:personal_life",
+   "listed": "f.sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:player",
+   "listed": "c.games_play",
+   "count": 1
+  },
+  {
+   "candidate": "new:player",
+   "listed": "c.video_gaming",
+   "count": 1
+  },
+  {
+   "candidate": "new:player",
+   "listed": "f.board_game",
+   "count": 1
+  },
+  {
+   "candidate": "new:player",
+   "listed": "f.game_video",
+   "count": 1
+  },
+  {
+   "candidate": "new:player",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:point_of_sale",
+   "listed": "c.retail_shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:point_of_sale",
+   "listed": "c.retail_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:point_of_sale",
+   "listed": "s.work",
+   "count": 1
+  },
+  {
+   "candidate": "new:preparing_food",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:preparing_food",
+   "listed": "c.eating_drinking",
+   "count": 1
+  },
+  {
+   "candidate": "new:preparing_food",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:preparing_food",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:preparing_food",
+   "listed": "s.home",
    "count": 1
   },
   {
@@ -8312,6 +10431,31 @@
    "count": 1
   },
   {
+   "candidate": "new:public_space",
+   "listed": "c.exercise_fitness",
+   "count": 1
+  },
+  {
+   "candidate": "new:public_space",
+   "listed": "c.pet_ownership",
+   "count": 1
+  },
+  {
+   "candidate": "new:public_space",
+   "listed": "c.walking_cycling",
+   "count": 1
+  },
+  {
+   "candidate": "new:public_space",
+   "listed": "f.road_safety",
+   "count": 1
+  },
+  {
+   "candidate": "new:public_space",
+   "listed": "f.walking",
+   "count": 1
+  },
+  {
    "candidate": "new:public_speaking",
    "listed": "c.performing_arts",
    "count": 1
@@ -8322,6 +10466,131 @@
    "count": 1
   },
   {
+   "candidate": "new:public_transportation",
+   "listed": "c.commuting",
+   "count": 1
+  },
+  {
+   "candidate": "new:public_transportation",
+   "listed": "c.public_transport",
+   "count": 1
+  },
+  {
+   "candidate": "new:public_transportation",
+   "listed": "c.retail_shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:public_transportation",
+   "listed": "f.bicycle_commuting",
+   "count": 1
+  },
+  {
+   "candidate": "new:public_transportation",
+   "listed": "s.mobility",
+   "count": 1
+  },
+  {
+   "candidate": "new:purchase",
+   "listed": "c.retail_shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:purchase",
+   "listed": "c.shopping_errands",
+   "count": 1
+  },
+  {
+   "candidate": "new:purchase",
+   "listed": "f.dressing_grooming_oneself_washing",
+   "count": 1
+  },
+  {
+   "candidate": "new:purchase",
+   "listed": "f.pharmacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:purchase",
+   "listed": "f.shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:reader",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:reader",
+   "listed": "c.household_planning",
+   "count": 1
+  },
+  {
+   "candidate": "new:reader",
+   "listed": "c.reading",
+   "count": 1
+  },
+  {
+   "candidate": "new:reader",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:reader",
+   "listed": "s.home",
+   "count": 1
+  },
+  {
+   "candidate": "new:reading_music",
+   "listed": "c.music_making",
+   "count": 1
+  },
+  {
+   "candidate": "new:reading_music",
+   "listed": "c.religion_worship",
+   "count": 1
+  },
+  {
+   "candidate": "new:reading_music",
+   "listed": "c.retirement",
+   "count": 1
+  },
+  {
+   "candidate": "new:reading_music",
+   "listed": "f.ceremony_religious",
+   "count": 1
+  },
+  {
+   "candidate": "new:reading_music",
+   "listed": "f.music",
+   "count": 1
+  },
+  {
+   "candidate": "new:record_keeping",
+   "listed": "f.accounting",
+   "count": 1
+  },
+  {
+   "candidate": "new:record_keeping",
+   "listed": "f.agrarian_society",
+   "count": 1
+  },
+  {
+   "candidate": "new:record_keeping",
+   "listed": "f.cashier_clerk_ticket",
+   "count": 1
+  },
+  {
+   "candidate": "new:record_keeping",
+   "listed": "f.clerk_collector_money_related_teller",
+   "count": 1
+  },
+  {
+   "candidate": "new:record_keeping",
+   "listed": "f.gas_purchasing",
+   "count": 1
+  },
+  {
    "candidate": "new:reporting_violence_to_authorities",
    "listed": "c.domestic_abuse",
    "count": 1
@@ -8329,6 +10598,656 @@
   {
    "candidate": "new:reporting_violence_to_authorities",
    "listed": "c.policing_enforcement",
+   "count": 1
+  },
+  {
+   "candidate": "new:road_traffic",
+   "listed": "c.commuting",
+   "count": 1
+  },
+  {
+   "candidate": "new:road_traffic",
+   "listed": "c.driving",
+   "count": 1
+  },
+  {
+   "candidate": "new:road_traffic",
+   "listed": "c.public_transport",
+   "count": 1
+  },
+  {
+   "candidate": "new:road_traffic",
+   "listed": "f.bicycle_commuting",
+   "count": 1
+  },
+  {
+   "candidate": "new:road_traffic",
+   "listed": "s.mobility",
+   "count": 1
+  },
+  {
+   "candidate": "new:rural_areas",
+   "listed": "c.agri_forestry_fishing_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:rural_areas",
+   "listed": "c.horticulture_farming",
+   "count": 1
+  },
+  {
+   "candidate": "new:rural_areas",
+   "listed": "f.agronomy_crop_science",
+   "count": 1
+  },
+  {
+   "candidate": "new:rural_areas",
+   "listed": "f.community_organization",
+   "count": 1
+  },
+  {
+   "candidate": "new:rural_areas",
+   "listed": "f.drought",
+   "count": 1
+  },
+  {
+   "candidate": "new:sale",
+   "listed": "c.food_purchasing",
+   "count": 1
+  },
+  {
+   "candidate": "new:sale",
+   "listed": "c.retail_shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:sale",
+   "listed": "c.retail_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:sale",
+   "listed": "f.market_salesperson_street",
+   "count": 1
+  },
+  {
+   "candidate": "new:sale",
+   "listed": "s.consumption",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_assessment",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_assessment",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_assessment",
+   "listed": "f.participating_sport_water",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_assessment",
+   "listed": "f.sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_assessment",
+   "listed": "s.leisure",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_assessor",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_assessor",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_assessor",
+   "listed": "f.participating_sport_water",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_assessor",
+   "listed": "f.sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_assessor",
+   "listed": "s.leisure",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_care",
+   "listed": "c.hygiene_grooming",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_care",
+   "listed": "c.sleep",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_care",
+   "listed": "f.health",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_care",
+   "listed": "f.sleeping",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_care",
+   "listed": "s.self_care",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_description",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_description",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_description",
+   "listed": "f.participating_sport_water",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_description",
+   "listed": "f.sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:self_description",
+   "listed": "s.leisure",
+   "count": 1
+  },
+  {
+   "candidate": "new:seller",
+   "listed": "c.food_purchasing",
+   "count": 1
+  },
+  {
+   "candidate": "new:seller",
+   "listed": "c.retail_shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:seller",
+   "listed": "c.retail_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:seller",
+   "listed": "f.market_salesperson_street",
+   "count": 1
+  },
+  {
+   "candidate": "new:seller",
+   "listed": "s.consumption",
+   "count": 1
+  },
+  {
+   "candidate": "new:spare_time",
+   "listed": "c.crafts_hobbies",
+   "count": 1
+  },
+  {
+   "candidate": "new:spare_time",
+   "listed": "c.tutoring_teaching",
+   "count": 1
+  },
+  {
+   "candidate": "new:spare_time",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:spare_time",
+   "listed": "f.listening_radio",
+   "count": 1
+  },
+  {
+   "candidate": "new:spare_time",
+   "listed": "f.music",
+   "count": 1
+  },
+  {
+   "candidate": "new:sport_and_recreation",
+   "listed": "c.exercise_fitness",
+   "count": 1
+  },
+  {
+   "candidate": "new:sport_and_recreation",
+   "listed": "c.walking_cycling",
+   "count": 1
+  },
+  {
+   "candidate": "new:sport_and_recreation",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:sport_and_recreation",
+   "listed": "f.running",
+   "count": 1
+  },
+  {
+   "candidate": "new:sport_and_recreation",
+   "listed": "f.walking",
+   "count": 1
+  },
+  {
+   "candidate": "new:staying_afloat",
+   "listed": "c.outdoor_recreation",
+   "count": 1
+  },
+  {
+   "candidate": "new:staying_afloat",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:staying_afloat",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:staying_afloat",
+   "listed": "f.participating_sport_water",
+   "count": 1
+  },
+  {
+   "candidate": "new:staying_afloat",
+   "listed": "s.nature",
+   "count": 1
+  },
+  {
+   "candidate": "new:student",
+   "listed": "c.language_learning",
+   "count": 1
+  },
+  {
+   "candidate": "new:student",
+   "listed": "c.school_education",
+   "count": 1
+  },
+  {
+   "candidate": "new:student",
+   "listed": "f.education",
+   "count": 1
+  },
+  {
+   "candidate": "new:student",
+   "listed": "f.law",
+   "count": 1
+  },
+  {
+   "candidate": "new:student",
+   "listed": "s.learning",
+   "count": 1
+  },
+  {
+   "candidate": "new:swimming_strokes",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:swimming_strokes",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:swimming_strokes",
+   "listed": "f.participating_sport_water",
+   "count": 1
+  },
+  {
+   "candidate": "new:swimming_strokes",
+   "listed": "f.sport",
+   "count": 1
+  },
+  {
+   "candidate": "new:swimming_strokes",
+   "listed": "s.nature",
+   "count": 1
+  },
+  {
+   "candidate": "new:teaching_practice",
+   "listed": "c.crafts_hobbies",
+   "count": 1
+  },
+  {
+   "candidate": "new:teaching_practice",
+   "listed": "c.tutoring_teaching",
+   "count": 1
+  },
+  {
+   "candidate": "new:teaching_practice",
+   "listed": "f.application_computer_science",
+   "count": 1
+  },
+  {
+   "candidate": "new:teaching_practice",
+   "listed": "f.computer_programming_system",
+   "count": 1
+  },
+  {
+   "candidate": "new:teaching_practice",
+   "listed": "f.education",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent",
+   "listed": "f.computer_programming_system",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent",
+   "listed": "f.health_literacy",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent",
+   "listed": "s.home",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent",
+   "listed": "s.leisure",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_cooking",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_cooking",
+   "listed": "c.eating_drinking",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_cooking",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_cooking",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_cooking",
+   "listed": "s.home",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_reading",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_reading",
+   "listed": "c.household_planning",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_reading",
+   "listed": "c.reading",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_reading",
+   "listed": "c.sleep",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_reading",
+   "listed": "s.home",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_together",
+   "listed": "c.games_play",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_together",
+   "listed": "f.board_game",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_together",
+   "listed": "f.community",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_together",
+   "listed": "f.conversation",
+   "count": 1
+  },
+  {
+   "candidate": "new:time_spent_together",
+   "listed": "f.hospitality",
+   "count": 1
+  },
+  {
+   "candidate": "new:timing_cooking",
+   "listed": "c.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:timing_cooking",
+   "listed": "c.eating_drinking",
+   "count": 1
+  },
+  {
+   "candidate": "new:timing_cooking",
+   "listed": "c.nutrition_diet",
+   "count": 1
+  },
+  {
+   "candidate": "new:timing_cooking",
+   "listed": "f.cooking",
+   "count": 1
+  },
+  {
+   "candidate": "new:timing_cooking",
+   "listed": "s.home",
+   "count": 1
+  },
+  {
+   "candidate": "new:trade",
+   "listed": "c.food_purchasing",
+   "count": 1
+  },
+  {
+   "candidate": "new:trade",
+   "listed": "c.horticulture_farming",
+   "count": 1
+  },
+  {
+   "candidate": "new:trade",
+   "listed": "c.retail_shopping",
+   "count": 1
+  },
+  {
+   "candidate": "new:trade",
+   "listed": "c.retail_work",
+   "count": 1
+  },
+  {
+   "candidate": "new:trade",
+   "listed": "f.market_salesperson_street",
+   "count": 1
+  },
+  {
+   "candidate": "new:transport_sector",
+   "listed": "c.commuting",
+   "count": 1
+  },
+  {
+   "candidate": "new:transport_sector",
+   "listed": "c.driving",
+   "count": 1
+  },
+  {
+   "candidate": "new:transport_sector",
+   "listed": "c.public_transport",
+   "count": 1
+  },
+  {
+   "candidate": "new:transport_sector",
+   "listed": "f.bicycle_commuting",
+   "count": 1
+  },
+  {
+   "candidate": "new:transport_sector",
+   "listed": "s.mobility",
+   "count": 1
+  },
+  {
+   "candidate": "new:village_community",
+   "listed": "c.music_making",
+   "count": 1
+  },
+  {
+   "candidate": "new:village_community",
+   "listed": "c.religion_worship",
+   "count": 1
+  },
+  {
+   "candidate": "new:village_community",
+   "listed": "f.financial_management",
+   "count": 1
+  },
+  {
+   "candidate": "new:village_community",
+   "listed": "f.performing",
+   "count": 1
+  },
+  {
+   "candidate": "new:village_community",
+   "listed": "s.meaning",
+   "count": 1
+  },
+  {
+   "candidate": "new:vote",
+   "listed": "c.mutual_aid",
+   "count": 1
+  },
+  {
+   "candidate": "new:vote",
+   "listed": "c.voting_elections",
+   "count": 1
+  },
+  {
+   "candidate": "new:vote",
+   "listed": "f.community_organization",
+   "count": 1
+  },
+  {
+   "candidate": "new:vote",
+   "listed": "f.drought",
+   "count": 1
+  },
+  {
+   "candidate": "new:vote",
+   "listed": "f.voting",
+   "count": 1
+  },
+  {
+   "candidate": "new:walking_route",
+   "listed": "c.exercise_fitness",
+   "count": 1
+  },
+  {
+   "candidate": "new:walking_route",
+   "listed": "c.pet_ownership",
+   "count": 1
+  },
+  {
+   "candidate": "new:walking_route",
+   "listed": "c.walking_cycling",
+   "count": 1
+  },
+  {
+   "candidate": "new:walking_route",
+   "listed": "f.road_safety",
+   "count": 1
+  },
+  {
+   "candidate": "new:walking_route",
+   "listed": "f.walking",
+   "count": 1
+  },
+  {
+   "candidate": "new:water",
+   "listed": "c.cleaning_laundry",
+   "count": 1
+  },
+  {
+   "candidate": "new:water",
+   "listed": "c.hygiene_grooming",
+   "count": 1
+  },
+  {
+   "candidate": "new:water",
+   "listed": "f.dressing_grooming_oneself_washing",
+   "count": 1
+  },
+  {
+   "candidate": "new:water",
+   "listed": "f.participating_sport_water",
+   "count": 1
+  },
+  {
+   "candidate": "new:water",
+   "listed": "s.self_care",
+   "count": 1
+  },
+  {
+   "candidate": "new:water_safety",
+   "listed": "c.outdoor_recreation",
+   "count": 1
+  },
+  {
+   "candidate": "new:water_safety",
+   "listed": "c.sport_participation",
+   "count": 1
+  },
+  {
+   "candidate": "new:water_safety",
+   "listed": "f.leisure_relaxing",
+   "count": 1
+  },
+  {
+   "candidate": "new:water_safety",
+   "listed": "f.participating_sport_water",
+   "count": 1
+  },
+  {
+   "candidate": "new:water_safety",
+   "listed": "s.nature",
    "count": 1
   },
   {

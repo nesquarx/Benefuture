@@ -257,6 +257,10 @@ deleted. Numbering is stable (LI.n).
     suggest others (watching implies basketball knowledge without showing it). List length follows the event: a plain event
     may have one content or setting label, so minimum lengths are guidance, not quotas. Setting may stay at a broad sphere
     (neighbourhood, medical) or be omitted when the statement gives none. PLAN, prompts.
+  - Built (2026-11-28, not yet run): `blind.v6` (`prompts/blind.v6.md`, `validate.py` version 6, `two_pass.blind_v6_report`): content is what the event engages, exchanges or
+    consumes (things, information, people, media, the occasion); each competence label carries `basis_hint` (shown or implied) and `two_pass.competence_basis(mode, validation,
+    hint)` is demonstrated only for an occurred event with a formal or attested record and a shown hint; the validator no longer rejects short lists (the report measures them).
+    Pre-registered in `data/gold/blind_v6_predictions.md` (confidence 0.5; the fresh items have guided only the content revision).
 - **LI.76** (2026-11-28; author) Event magnitude and quantities:
   - Membership shares stay a partition of unity per relation (padding domains only dilutes). How much an event counts is a
     separate per-channel magnitude: contribution to a domain = magnitude(channel) x relation weight(relation, channel,
@@ -274,6 +278,11 @@ deleted. Numbering is stable (LI.n).
     strongest co-occurring parent), domain-domain co-occurrence for the placement clean-up (LI.60), and world frequency.
   - A large event list spans the whole scale, from taking a breath to completing a PhD or winning an Olympic gold, and long
     spans such as farming a field for generations. PLAN, prompts, DESIGN.
+  - Built (2026-11-28): the `quantities` block of `blind.v6` (timespan with duration, recurrence and a `span_unit` that reaches generations; costs; counts with `world` null,
+    units governed: `blind.v6.duration_units`, `blind.v6.cost_units`), and the refinement feed `lifeimage/domain_refine.py` (`tools/domain_refine.py`): label frequency per facet, label
+    and domain co-occurrence (`data/refinement/label_cooccurrence_v1.json`), synonym candidates by exact and normalised label or alias match, leaf candidates (`refine.leaf_min_count`)
+    with the strongest co-occurring domain as proposed parent and the corpus world frequency, written to the refinement log as `blind_frequency` and `leaf_candidate`, never into
+    memberships. Still open: the cross-kind conversion, and the world count from population base rates (the corpus frequency stands in).
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels

@@ -37,6 +37,7 @@ Tiers: tests marked `full` (large worlds, many seeds; `pyproject.toml` markers) 
 - `lifeimage/cache.py`, `lifeimage/tasks.py`: the answer cache (committed JSONL in `data/answers/`) and batch files
   built from cards with a fixed prompt prefix from `prompts/<task_type>.v<N>.md`. `prompts/RUNNER.md` tells a runner
   how to turn a batch file into an answers file; `validate_answers` checks it.
+- `lifeimage/domain_refine.py` (LI.76): the refinement feed; validated blind answers (`blind.v5` and later) become label frequency, co-occurrence, synonym and leaf candidates in the refinement log (`tools/domain_refine.py`, `data/refinement/README.md`).
 - `lifeimage/gold.py`: gold sets and the accuracy gate for serving a task type (default 0.9, governed).
 - `lifeimage/layout.py`, `lifeimage/migration.py`: angles, arcs and the stability invariants between basemap
   versions (containment, circular order, centre drift below a governed epsilon, tombstone gaps), and migration

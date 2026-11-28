@@ -2,7 +2,8 @@
 merged into memberships. Sources: `unjudged` (listed secondary the control gold neither accepts nor rejects), `near_floor`
 (the best rejected domain, fit = floor - 1, and the gold does not judge it), `disputed` (listed by one variant only, gold
 silent). They feed gold-set completion, fine-domain proposals and domain-domain link proposals (`data/refinement/README.md`). `blind_unmatched` (LI.70) is a blind label of the two-pass extraction that matched no domain and that the mapper
-reviewed as a new-domain candidate.
+reviewed as a new-domain candidate. `blind_frequency` and `leaf_candidate` (LI.76, `lifeimage/domain_refine.py`) are corpus aggregates of validated blind answers: the
+frequency of a blind label per facet, and a label that matches no domain with its proposed parent; one record per label, item = the corpus name, variant -1 (pooled).
 
 The log (`candidates_v1.jsonl`) is append-safe: records merge by key (item, relation, domain, source, prompt version, variant),
 sorted by key. The summary (`summary_v1.json`) is recomputed from the whole log."""
@@ -11,7 +12,7 @@ import json
 from pathlib import Path
 
 RELS = ("form", "content", "outcome", "setting")
-SOURCES = ("unjudged", "near_floor", "disputed", "blind_unmatched")
+SOURCES = ("unjudged", "near_floor", "disputed", "blind_unmatched", "blind_frequency", "leaf_candidate")
 KEY_FIELDS = ("item", "relation", "domain", "source", "prompt_version", "variant")
 
 
@@ -82,6 +83,11 @@ def summarise(rows):
     domains, pairs, seen = {}, {}, set()
     by_source, by_vs = {}, {}
     for r in rows:
+        if r["source"] == "blind_frequency":  # a corpus frequency of a blind label: counted by source only, it is no candidate domain and has no pairs
+            by_source[r["source"]] = by_source.get(r["source"], 0) + 1
+            vs = by_vs.setdefault(f"v{r['prompt_version']}", {})
+            vs[r["source"]] = vs.get(r["source"], 0) + 1
+            continue
         d = domains.setdefault(r["domain"], {"appearances": 0, "by_source": {}, "items": set()})
         d["appearances"] += 1
         d["by_source"][r["source"]] = d["by_source"].get(r["source"], 0) + 1
@@ -110,6 +116,17 @@ def log_candidates(records, directory):
     s = summarise(rows)
     (d / "summary_v1.json").write_text(json.dumps(s, indent=1, sort_keys=False, ensure_ascii=False) + "\n", encoding="utf-8")
     return rows, s
+
+
+def log_aggregates(records, directory, corpus, sources):
+    """Replace, in `candidates_v1.jsonl` of directory, the records of `corpus` (item) with one of `sources` by `records`, keep every other record, and rewrite
+    `summary_v1.json`; return (all rows, summary). A re-run on a changed corpus therefore replaces its aggregates and never stacks on them."""
+    d = Path(directory)
+    path = d / "candidates_v1.jsonl"
+    keep = [r for r in read_log(path) if not (r["item"] == corpus and r["source"] in sources)]
+    d.mkdir(parents=True, exist_ok=True)
+    path.write_text("", encoding="utf-8")
+    return log_candidates(keep + list(records), d)
 
 
 def slug(label):

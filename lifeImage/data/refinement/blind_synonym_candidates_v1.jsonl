@@ -1,0 +1,56 @@
+{"count": 1, "domain": "f.accident", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "accident", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.accounting", "facets": {"form": 2}, "items": 1, "kind": "exact_label", "label": "accounting", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.agronomy_crop_science", "facets": {"form": 2}, "items": 1, "kind": "exact_alias", "label": "agriculture", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.applied_mathematics", "facets": {"competence": 1}, "items": 1, "kind": "exact_label", "label": "applied mathematics", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.banking", "facets": {"setting": 2}, "items": 1, "kind": "exact_label", "label": "banking", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.career", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "career", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "c.chemistry", "facets": {"content": 2}, "items": 1, "kind": "exact_label", "label": "chemistry", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.childbirth", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "childbirth", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.childcare_service", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "childcare services", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.community", "facets": {"setting": 2}, "items": 2, "kind": "exact_label", "label": "community", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "c.commuting", "facets": {"form": 2}, "items": 1, "kind": "exact_label", "label": "commuting", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.application_computer_science", "facets": {"content": 1}, "items": 1, "kind": "exact_alias", "label": "computing", "new_alias": false, "via": "alias"}
+{"count": 2, "domain": "f.conversation", "facets": {"content": 2}, "items": 1, "kind": "exact_label", "label": "conversation", "new_alias": false, "via": "label"}
+{"count": 5, "domain": "f.cooking", "facets": {"form": 5}, "items": 2, "kind": "exact_label", "label": "cooking", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.driving", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "driving", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.drought", "facets": {"content": 2}, "items": 1, "kind": "exact_label", "label": "drought", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.education", "facets": {"form": 2}, "items": 2, "kind": "exact_label", "label": "education", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.family", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "family", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.financial_literacy", "facets": {"competence": 1}, "items": 1, "kind": "exact_label", "label": "financial literacy", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.financial_management", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "financial management", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.flood", "facets": {"content": 2}, "items": 1, "kind": "exact_label", "label": "flood", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.gardening", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "gardening", "new_alias": false, "via": "label"}
+{"count": 4, "domain": "f.health", "facets": {"content": 1, "setting": 3}, "items": 3, "kind": "exact_label", "label": "health", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.health_literacy", "facets": {"competence": 2}, "items": 1, "kind": "exact_label", "label": "health literacy", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.environmental_health_health_occupational_public", "facets": {"setting": 1}, "items": 1, "kind": "exact_alias", "label": "health service", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.care_health_medical_providing_treatment", "facets": {"form": 1}, "items": 1, "kind": "exact_alias", "label": "healthcare", "new_alias": false, "via": "alias"}
+{"count": 4, "domain": "c.higher_education", "facets": {"form": 3, "setting": 1}, "items": 2, "kind": "exact_label", "label": "higher education", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.horticulture", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "horticulture", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.hospitality", "facets": {"form": 2}, "items": 1, "kind": "exact_label", "label": "hospitality", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.household_planning", "facets": {"competence": 1}, "items": 1, "kind": "exact_label", "label": "household management", "new_alias": false, "via": "label"}
+{"count": 4, "domain": "f.housing", "facets": {"setting": 4}, "items": 3, "kind": "exact_label", "label": "housing", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.laundry", "facets": {"content": 2, "form": 2}, "items": 1, "kind": "exact_label", "label": "laundry", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.law", "facets": {"content": 2}, "items": 1, "kind": "exact_label", "label": "law", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.legal_profession", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "legal profession", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.listening_radio", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "listening to the radio", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.music_making", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "making music", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.medical_care", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "medical care", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.music", "facets": {"content": 2}, "items": 1, "kind": "exact_label", "label": "music", "new_alias": false, "via": "label"}
+{"count": 3, "domain": "c.outdoor_recreation", "facets": {"form": 3}, "items": 2, "kind": "exact_label", "label": "outdoor recreation", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.performing", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "performing", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.care_general_personal_providing", "facets": {"form": 2}, "items": 2, "kind": "exact_alias", "label": "personal care", "new_alias": false, "via": "alias"}
+{"count": 2, "domain": "f.pharmacy", "facets": {"setting": 2}, "items": 1, "kind": "exact_label", "label": "pharmacy", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.computer_programming_system", "facets": {"competence": 1, "content": 2}, "items": 1, "kind": "exact_alias", "label": "programming", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.administration_public", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "public administration", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.environmental_health_health_occupational_public", "facets": {"setting": 1}, "items": 1, "kind": "exact_alias", "label": "public health service", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "c.public_transport", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "public transport", "new_alias": false, "via": "label"}
+{"count": 3, "domain": "c.reading", "facets": {"form": 3}, "items": 2, "kind": "exact_label", "label": "reading", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "c.retirement", "facets": {"form": 1, "setting": 1}, "items": 1, "kind": "exact_label", "label": "retirement", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.road_safety", "facets": {"competence": 2}, "items": 1, "kind": "exact_label", "label": "road safety", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.running", "facets": {"form": 2}, "items": 1, "kind": "exact_label", "label": "running", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.shelter", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "shelter", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.sleeping", "facets": {"form": 2}, "items": 1, "kind": "exact_label", "label": "sleeping", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.game_video", "facets": {"content": 2}, "items": 1, "kind": "exact_label", "label": "video game", "new_alias": false, "via": "label"}
+{"count": 4, "domain": "f.voting", "facets": {"form": 4}, "items": 2, "kind": "exact_label", "label": "voting", "new_alias": false, "via": "label"}
+{"count": 3, "domain": "f.walking", "facets": {"content": 2, "form": 3}, "items": 2, "kind": "exact_label", "label": "walking", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.sport_spectating", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "watching sport", "new_alias": false, "via": "label"}
