@@ -1,0 +1,118 @@
+2|basic_skills|Signs her name for the first time on a bank form after learning to write.
+3|basic_skills,self_directed_learning|Practises letters and sums at the literacy circle for the hundredth evening.
+5|basic_skills|A mason learns to read at fifty and reads his first newspaper.
+3|chemistry|Runs a titration for the fifth time that day to get a clean endpoint.
+5|chemistry,science_research_work|Synthesises a natural product after four years of failed attempts.
+2|childcare_other|Hands the baby to the childminder at the door and walks away, for the first time.
+4|childcare_other|Uses a nursery for three days a week through the first year of work.
+5|childcare_other,family_ties|A grandmother minds two grandchildren every weekday for five years.
+2|children_play|A child jumps in a puddle for the tenth time and shrieks.
+3|children_play|Children play marbles and skipping games in the yard all afternoon.
+5|children_play,friendship|Two neighbours' children grow up playing in the same lane and stay friends.
+2|computer_science|Traces a recursion on paper to see why it never terminates.
+5|computer_science,higher_education|Completes a computer science degree and a master's in four plus two years.
+2|customer_service|Handles a complaint call about a late order and offers a refund.
+4|customer_service|Staffs the help desk through the product launch and answers 1,200 calls.
+5|customer_service|Works six years in a call centre and becomes a team lead.
+3|ecology_science|Counts frogs at a pond by call and by torch from dusk to midnight.
+5|ecology_science,wildlife_conservation|Monitors the same forest plot every year for fifteen years.
+2|home_energy_utilities|Checks the gas cylinder and finds it empty at dinner time.
+4|home_energy_utilities|Switches to solar lighting and cuts the monthly kerosene bill from 12 to 2.
+5|home_energy_utilities|Gets a grid connection after waiting five years for a transformer.
+2|household_budgeting|Writes down every coin spent at the market in a small notebook.
+5|household_budgeting,poverty_scarcity|Stretches a small income across seven people for years.
+2|household_planning|Plans the week's meals and chores on a whiteboard on Sunday evening.
+4|household_planning|Plans the move, the school move and the new job over three months.
+5|household_planning,family_ties|Runs the household for a large extended family for decades.
+3|it_operations|Rebuilds a failed office network on a Sunday.
+5|it_operations|Runs the same data centre for ten years without a major outage.
+3|linguistics_literature|Spends the day annotating a poem with its metre and sound patterns.
+5|linguistics_literature|Writes a grammar of a little-known language after six years of fieldwork.
+2|personal_appearance|Shaves her head for the first time and looks in the mirror.
+3|personal_appearance,celebrations|Spends the morning on hair and make-up before a wedding.
+5|personal_appearance,identity_change|Changes her style over years to match her new identity.
+2|psychology|Gives a participant a consent form and explains the task.
+5|psychology|Runs experiments on memory for a decade and builds a model.
+2|security_services|Checks a visitor's bag at the building entrance for the three hundredth time that month.
+4|security_services|Guards a festival for a season of weekends.
+5|security_services|Works nights as a guard for eight years and goes to college by day.
+2|self_provisioning|Grinds spices on a stone for the family meal, as every morning.
+4|self_provisioning,horticulture_farming|Grows, dries and stores enough food to last the household through winter.
+5|self_provisioning|Lives for years almost entirely from a small plot and a few animals.
+2|early_childhood_education|A toddler learns the names of colours at the nursery.
+3|elementary_occupations|Sorts and carries goods in a warehouse for ten hours.
+5|elementary_occupations|Works for years as a street sweeper and is promoted to supervisor.
+2|ethical_choice|Chooses to tell the truth about a broken vase.
+2|etiquette_norms|Brings a small gift when visiting a host's home, as is the custom.
+3|etiquette_norms|Learns the table manners of the host country over a long banquet.
+2|government_services|Fills in a form at the municipal desk and gets a stamp.
+2|home_organisation|Rearranges the furniture in the front room to fit a new sofa.
+3|household_gardening|Plants out fifty seedlings in the garden bed after rain.
+5|household_gardening,family_ties|Tends the same family garden for twenty years and passes it to her niece.
+3|housing_search|Visits six flats in a day and pays a deposit on the last.
+2|identity_change|Practises saying her new name aloud in the mirror.
+3|legal_profession|Argues a bail application in a ten-minute hearing and wins.
+5|legal_profession,government_services|Helps a client obtain residency after a four-year process.
+3|maker_tinkering|Spends the weekend building a robot from a kit with her son.
+5|maker_tinkering|Works on a home-built aircraft for six years until it flies.
+2|music_listening|Plays an old song and remembers a summer night.
+4|music_listening|Listens to a single album every evening for a month.
+2|online_commerce|Reads the reviews and chooses the second cheapest option.
+3|partnership_romance|Spends a quiet Sunday at home together after a long week.
+5|partnership_romance,migration|Lives with a partner in a foreign country for five years before returning.
+2|sexuality|Buys condoms at the pharmacy for the first time and feels shy.
+5|sexuality,identity_change|Comes to terms with her sexuality over several years.
+2|shopping_errands|Pops into the shop for stamps and a newspaper.
+3|shopping_errands|Spends a day running errands: bank, post, pharmacy and market.
+2|subscriptions_telecom|Renews the data bundle for the month with 5 dollars.
+2|tutoring_teaching|Shows a neighbour's child how to read a clock.
+5|tutoring_teaching,teaching_profession|Tutors in the evenings for years to pay her way through university.
+3|neuroscience|Trains for a day to operate an EEG cap on a child.
+2|mathematics|Checks the proof of a lemma once more.
+4|mathematics,higher_education|Works through a textbook of linear algebra in a ten-week course.
+2|mechanical_engineering|Replaces a worn belt on a water pump.
+5|mechanical_engineering|Designs a new pump and sees it put into production over three years.
+2|ai_ml|Labels fifty images of leaves for a crop disease model.
+5|ai_ml,software_development|Builds a translation tool for a minority language with a small team over three years.
+3|cybersecurity|Runs a penetration test against a client's web server over a day.
+5|cybersecurity,it_operations|Leads the security team of a hospital for six years.
+2|gambling|Buys a lottery ticket every Friday, as she has for twenty years.
+3|gambling|Spends a Saturday afternoon at the betting shop and breaks even.
+2|informal_gig|Rides to a restaurant on a delivery app and is told the order is cancelled.
+5|informal_gig,income_earning|Does gig work for years with no sick leave or pension.
+3|language_learning|Spends a day of language practice with a pen friend by video call.
+4|language_learning,migration|Takes a six-month language course to qualify for a visa.
+2|life_purpose|Reads a letter she wrote to herself five years ago.
+5|life_purpose,self_reflection|Finds a purpose in teaching after years of drifting.
+2|materials_science|Examines a ceramic's grain size under an electron microscope.
+2|mentoring_peer_support|Listens to a younger colleague's worry for ten minutes.
+2|moving_relocation|Packs the last box and tapes it shut.
+4|moving_relocation|Moves city and spends the first months unpacking and learning the neighbourhood.
+2|mutual_aid|Lends a neighbour a ladder and a hand.
+3|mutual_aid|Joins neighbours to push a stuck car out of the mud.
+2|nightlife|Hangs out at a rooftop bar for the first time with new colleagues.
+2|nutrition_diet|Reads the label on a packet and puts it back.
+4|nutrition_diet,physical_health|Cuts sugar for three months and drops two notches on the belt.
+2|personal_finance|Compares two savings accounts and moves her money.
+4|personal_finance,saving_investing|Sets up a pension plan and automatic transfers over a season.
+2|pet_ownership|Buries a pet cat in the garden under a tree.
+5|pet_ownership|Owns a dog for fourteen years from puppy to old age.
+2|political_discourse|Retweets an opinion and regrets it after a minute.
+2|rent_mortgage|Reads the lease for the third time and signs.
+3|rent_mortgage|Negotiates the rent down by 40 dollars with the landlord over an afternoon.
+2|reproduction_fertility|Tracks her cycle on an app for the sixth month.
+3|reproduction_fertility,medical_care|Attends a fertility clinic for a first consultation.
+3|self_reflection|Spends a day of silence reflecting on the year.
+3|visual_arts|Spends the afternoon sketching in a park.
+5|visual_arts,teaching_profession|Teaches art in a school for six years and has her work shown.
+2|weather_climate_adaptation|Moves the animals to higher ground when the river rises.
+4|weather_climate_adaptation,horticulture_farming|Switches to a short-season crop after the late rains.
+2|bereavement|Opens her late mother's wardrobe and sits down.
+3|coming_of_age,celebrations|Celebrates an eighteenth birthday with friends and a first vote ahead.
+2|commuting|Sits in traffic for ninety minutes on the ring road, as every Friday.
+3|commuting|Spends a day of strikes walking fourteen kilometres to work.
+2|counselling_therapy|Writes a thought record at the therapist's suggestion.
+3|cultural_visits|Visits the national museum for the first time and stays until closing.
+3|food_purchasing|Spends the morning buying fish, vegetables and spices at the market.
+3|hospitality_hosting|Hosts a dinner for eight and runs out of chairs.
+2|food_purchasing|Pays for a loaf of bread at the baker's, for the thousandth time.

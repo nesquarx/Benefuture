@@ -1,0 +1,196 @@
+3|arts_humanities_studies|Spends a day in the library reading commentaries on a medieval poem for an art history seminar.
+4|arts_humanities_studies,music_making|Writes a dissertation on the history of Andean folk music over a semester.
+5|arts_humanities_studies|Spends five years researching the religious art of a region and publishes a catalogue.
+2|arts_humanities_studies|Compares two translations of the same sacred text for ten minutes.
+6|arts_humanities_studies,history_science|A scholarly school studies the same body of classical texts for three centuries.
+3|arts_humanities_studies,visual_arts|Attends a day-long conference on the aesthetics of calligraphy.
+4|arts_humanities_studies,religion_worship|Compares the theologies of three traditions in a ten-week comparative religion course.
+2|business_science,management_executive|Reads a case study on a failed merger between two shipping firms.
+4|business_science|Runs a six-month survey of supply chain delays among 300 small firms.
+5|business_science,economics|Develops a theory of family firms over a doctorate of five years.
+3|business_science,entrepreneurship|Presents a study of micro-franchising to a conference audience in a half-day session.
+6|business_science,management_executive|A school of management thought develops over a century from workshop studies to digital firms.
+3|business_science,statistics_data|Analyses sales data from 4,000 stores in an afternoon.
+2|business_science|Codes twenty interview transcripts on how managers delegate.
+4|geography_science,urban_planning|Maps the growth of informal settlements around a city from satellite images over a quarter.
+2|geography_science|Reads a topographic map to find the watershed boundary.
+3|geography_science,earth_sciences|Surveys a river delta on foot and by boat in a day.
+5|geography_science|Spends a doctorate studying migration flows between rural districts.
+6|geography_science,history_science|Compares maps of the same coastline across four centuries to trace its retreat.
+4|geography_science,weather_climate_adaptation|Compiles a climate-risk atlas of a province in four months.
+3|geography_science,tourism_travel|A geographer leads a field trip to the volcano and takes forty measurements.
+3|personal_services_work|Cuts hair in a barber's shop for eight hours and serves twenty-two customers.
+2|personal_services_work|Gives a haircut and shave in twenty minutes.
+4|personal_services_work,hospitality_work|Works a season as a hotel hairdresser and masseuse for the tourists.
+5|personal_services_work|Runs a beauty salon for six years and trains two apprentices.
+6|personal_services_work,family_ties|A family of tailors runs the same shop for four generations.
+3|personal_services_work|Works as a domestic cleaner in six homes in one week and is paid in cash.
+2|personal_services_work,eldercare|A home carer washes and dresses a client in the morning visit.
+3|political_science,voting_elections|Compares the electoral systems of five countries in a day-long seminar.
+4|political_science|Writes a thesis on coalition governments over a semester.
+5|political_science,political_participation|Spends a doctorate studying protest movements in six capitals.
+2|political_science|Codes the votes of a parliament on a single bill.
+6|political_science,public_administration|A scholar studies the same constitution over a lifetime and writes its commentary.
+4|political_science,legal_system|Compares the constitutions of two post-colonial states in a ten-week seminar.
+3|reputation_gossip|A rumour about a teacher's divorce travels round the village in a day.
+2|reputation_gossip|Whispers a secret about a colleague to a friend at lunch.
+4|reputation_gossip,workplace_relations|A reputation for being unreliable follows a new employee through her first months.
+5|reputation_gossip,neighbours_community|A family's name is spoiled in the neighbourhood by a rumour that lasts for years.
+1|reputation_gossip|Raises an eyebrow at a story told about a neighbour.
+6|reputation_gossip,family_ties|A family keeps a good name in the town for four generations.
+3|reputation_gossip,social_media|A post about a restaurant's bad service is shared twelve hundred times in a day.
+2|restaurants_dining|Orders two plates of noodles and a tea at a street stall for 4 dollars.
+3|restaurants_dining,celebrations|Takes the family out to a restaurant for a birthday lunch lasting three hours.
+1|restaurants_dining|Waves the waiter over for the bill.
+2|restaurants_dining,tourism_travel|Picks a hotel breakfast from the buffet and sits by the window.
+4|restaurants_dining,tourism_travel|Eats at a different local restaurant every night of a six-week trip.
+5|restaurants_dining,entrepreneurship|Opens a small restaurant and keeps it open for six years.
+6|restaurants_dining,family_ties|A family keeps the same tea house open for sixty years.
+3|therapy_social_work|A social worker visits eight families in a day to check on their children.
+2|therapy_social_work|A counsellor listens to a client for fifty minutes about a divorce.
+4|therapy_social_work|A social worker supports a family through a six-month eviction process.
+5|therapy_social_work|Works as a social worker for six years in a hospital and moves into a managerial role.
+6|therapy_social_work|Counsels survivors of violence over a thirty-five-year career.
+3|therapy_social_work,mental_health|A therapist leads a group session for veterans for two hours.
+3|folk_belief|Carries a charm against the evil eye to the market.
+2|folk_belief|Spits three times over the shoulder to ward off bad luck.
+4|folk_belief,rites_of_passage|A family follows a forty-day taboo for a newborn.
+5|folk_belief|Keeps an old belief that an owl's call means a death for decades.
+1|folk_belief|Crosses fingers at the moment of the draw.
+3|gifts_exchange,celebrations|Exchanges gifts at the New Year gathering with relatives.
+2|gifts_exchange|Wraps a present and tucks a card in it.
+4|gifts_exchange,marriage_wedding|Gathers gifts and a cash envelope for a wedding over two months.
+1|gifts_exchange|Hands over an envelope of money at the wedding table.
+5|gifts_exchange,family_ties|Exchanges gifts with a distant relative for years and never meets in person.
+3|materials_science|Tests the tensile strength of twenty steel samples over a day.
+4|materials_science,chemistry|Develops a new battery material over a semester of synthesis and tests.
+5|materials_science|Spends a doctorate on bio-based plastics and files a patent.
+2|materials_science|Examines a crack under a microscope.
+6|materials_science,manufacturing|A family of metalworkers develops an alloy over generations.
+3|mentoring_peer_support|Gives a new colleague a day of shadowing and feedback.
+5|mentoring_peer_support,workplace_relations|Mentors a junior engineer for four years until she leads the team.
+4|mentoring_peer_support|A peer support group for new mothers meets every week for six months.
+6|mentoring_peer_support,teaching_profession|A craft master trains apprentices across a forty-year career.
+3|nightlife|Spends a Friday night at a bar, a club and a late-night kebab stand.
+4|nightlife|Runs a nightclub for a season and works six nights a week.
+5|nightlife,music_making|Plays in the clubs of the city for years as a DJ.
+1|nightlife|Pays the entry fee at the club door.
+2|occupational_safety|Puts on a helmet and safety glasses before entering the site.
+3|occupational_safety|Attends a safety briefing and a fire drill for a whole morning.
+4|occupational_safety|Sets up a safety committee at the factory and cuts injuries by a third in six months.
+5|occupational_safety,labour_organising|Campaigns for years for safer mines until the law is changed.
+1|occupational_safety|Locks out a machine before cleaning it.
+2|taxation_compliance|Pays a quarterly tax instalment through the online portal.
+3|taxation_compliance,business_administration|Spends a day assembling the tax return for a small firm.
+4|taxation_compliance|Is audited by the tax authority over four months and pays a small correction.
+5|taxation_compliance|Pays income tax for thirty years without a single query.
+1|taxation_compliance|Stamps a receipt for the VAT claim.
+4|agricultural_science,horticulture_farming|Tests three maize varieties on twelve farms in a season.
+2|agricultural_science|Measures the soil moisture of a plot with a probe.
+3|agricultural_science|Visits a research farm and counts weeds in a day.
+5|agricultural_science|Breeds a rice with higher iron content over a decade.
+2|air_travel|Boards the plane and finds the window seat.
+3|air_travel|Is delayed six hours at an airport by fog and sleeps on the floor.
+5|air_travel,employment_job|Flies two hundred times a year for work over four years and counts the frequent flyer miles.
+4|air_travel|Takes a twice-weekly flight for a six-month contract in another city.
+2|alternative_medicine|Applies a herbal poultice to a swollen ankle.
+3|alternative_medicine,medical_care|Visits a traditional healer and a clinic on the same day.
+5|alternative_medicine|Uses acupuncture for back pain over two years.
+6|alternative_medicine|A family of healers passes a recipe book through ten generations.
+3|anthropology|Observes a naming ceremony as part of fieldwork and takes notes for six hours.
+4|anthropology,cultural_identity|Spends three months living with a nomadic group and learning their language.
+2|anthropology|Records an elder telling a creation story.
+5|anthropology,sociology|Writes an ethnography of a market town over five years of fieldwork.
+2|clothing_footwear|Tries on three pairs of shoes and buys the second.
+3|clothing_footwear|Spends a day sewing a dress for a wedding.
+4|clothing_footwear,reuse_repair|Collects and repairs school uniforms for a hundred children over a term.
+5|clothing_footwear,entrepreneurship|Runs a small clothes workshop for six years with a team of eight.
+3|divorce|Signs the divorce papers in a lawyer's office after an hour.
+5|divorce,family_ties|Shares custody for five years after the divorce, swapping the children each Friday.
+5|divorce,mental_health|Takes years to recover emotionally from a divorce.
+6|divorce,family_ties|Is divorced at forty, remarries, and builds a new family that lasts fifty years.
+2|divorce|Tells the children about the separation at the kitchen table.
+3|electrical_engineering|Installs the wiring in a new house in a day.
+4|electrical_engineering|Designs a control board over a quarter and tests twelve prototypes.
+5|electrical_engineering,energy_systems|Electrifies a district over five years by extending the grid.
+2|electrical_engineering|Measures a circuit's voltage with a multimeter.
+3|fishing_hunting_foraging|Forages for mushrooms in the forest for a whole morning.
+5|fishing_hunting_foraging|Fishes with the same line and the same boat for twenty years.
+4|fishing_hunting_foraging|Hunts for the winter season and brings back two deer.
+2|fishing_hunting_foraging|Gathers firewood and berries along the path.
+3|mediation_dispute_resolution|Mediates a dispute between two shopkeepers over a shared wall in an afternoon.
+5|mediation_dispute_resolution|Works as a community mediator for six years and settles three hundred cases.
+2|mediation_dispute_resolution|Calms an argument between two drivers at a junction.
+4|mediation_dispute_resolution|A mediator runs sessions with two families over four months and reaches an agreement.
+3|political_discourse|Debates a new tax at the kitchen table for two hours.
+2|political_discourse|Reads a political column over coffee and argues with it in her head.
+4|political_discourse,news_media|Follows an election campaign in detail for three months.
+5|political_discourse|Writes a political column for a paper for ten years.
+3|reuse_repair|Repairs a bicycle and sells it second-hand at the market.
+2|reuse_repair|Patches a pair of jeans with a scrap of cloth.
+4|reuse_repair|Runs a repair cafe for six months and fixes 200 items.
+5|reuse_repair,entrepreneurship|Builds a shop that repairs phones and laptops for six years.
+3|sales_marketing|Sells forty phones in a day as a shop assistant.
+4|sales_marketing|Runs an advertising campaign for three months and doubles the enquiries.
+5|sales_marketing,management_executive|Rises over seven years from sales rep to head of marketing.
+2|sales_marketing|Writes a slogan for a poster in ten minutes.
+2|sociology|Codes an interview about moving to a city for the first time.
+4|sociology|Runs a survey of 1,200 households on neighbourhood trust over a semester.
+5|sociology|Spends a doctorate studying social mobility across three generations.
+3|sociology,higher_education|Teaches a day-long workshop on research methods.
+3|wildlife_conservation|Counts elephants from a plane over a day.
+2|wildlife_conservation|Sets up a camera trap by a waterhole.
+5|wildlife_conservation|Spends five years protecting a nesting beach and sees the first hatchlings.
+6|wildlife_conservation,cultural_identity|A community guards a sacred forest and its wildlife for generations.
+2|youth_culture|A teenager changes her profile picture to match the group.
+3|youth_culture,music_listening|Teenagers attend a street dance battle and film it all.
+4|youth_culture,clothing_footwear|A new slang spreads through a school in a term.
+5|youth_culture|Grows up in a skate scene and spends her teens in a park.
+2|biotechnology|Runs a PCR on a patient sample for ninety minutes.
+5|biotechnology,medicine_science|Develops a diagnostic test over four years and launches it.
+3|biotechnology|Spends a day sequencing samples from a hospital outbreak.
+2|energy_systems|Turns the generator on at the start of the evening power cut.
+4|energy_systems|Commissions a mini-grid and connects 120 homes over a quarter.
+5|energy_systems,civil_engineering|Builds a gas pipeline of 400 kilometres in five years.
+2|income_earning|Receives the day's wages from the foreman in cash.
+3|income_earning,informal_gig|Earns 18 dollars as a day labourer after eight hours of work.
+4|income_earning|Earns commissions for a season and totals 2,400.
+5|income_earning,employment_job|Doubles her income in six years by changing jobs.
+3|insurance_risk|Compares five quotes for car insurance in an afternoon.
+2|insurance_risk|Signs up for a health plan at the open enrolment desk.
+5|insurance_risk,disaster_experience|Pays into a crop insurance for years and receives a payout after the drought.
+3|loneliness_isolation,ageing_body|An older man spends a whole day at home without speaking to anyone.
+4|loneliness_isolation|Spends a long winter alone in a mountain hut and starts talking to the radio.
+5|loneliness_isolation,migration|Lives for years in a foreign city with no friends before joining a club.
+2|medication_adherence|Sets a daily alarm to remember the evening tablets.
+3|medication_adherence|Collects a three-month supply of antiretrovirals at the clinic.
+4|medication_adherence,serious_illness|Takes a six-month course of tuberculosis medication without missing a dose.
+5|medication_adherence|Takes thyroid pills daily for ten years.
+3|neuroscience|Runs an imaging session for a study on memory in a day.
+2|neuroscience|Records a neuron firing under a microscope.
+5|neuroscience|Spends a PhD mapping a circuit in the fly brain.
+2|parenting_adolescents|Waits up for a teenager who is late home after a party.
+3|parenting_adolescents|Spends a day visiting three schools with a daughter who must choose.
+5|parenting_adolescents|Guides a son through his teens and sees him start university.
+2|philosophical_inquiry|Reads a page of a philosopher and underlines a sentence.
+3|philosophical_inquiry|Spends an evening at a café debate on free will.
+5|philosophical_inquiry,self_reflection|Writes a book on the ethics of memory over five years.
+2|reconciliation|Phones an old friend after a quarrel to say sorry.
+3|reconciliation,family_ties|Meets her estranged father for a three-hour lunch.
+4|reconciliation|A feuding family slowly makes peace over a season of shared harvest.
+5|reconciliation,conflict_interpersonal|Two communities rebuild trust over seven years after a feud.
+3|retail_shopping|Browses the shops for a gift for a whole afternoon.
+2|retail_shopping|Compares the price of two coats in the same shop.
+4|retail_shopping|Buys a household's winter needs bit by bit over two months.
+5|retail_shopping,income_earning|Runs a small shop for ten years in the same corner.
+3|statistics_data|Cleans a dataset of 50,000 rows in an afternoon.
+4|statistics_data|Builds a forecasting model for demand over a quarter.
+5|statistics_data,public_health_science|Maintains a national disease register for years.
+3|waste_recycling|Sorts and carries the waste to the collection point for a household of eight.
+5|waste_recycling,entrepreneurship|Builds a recycling business over six years with twenty employees.
+4|waste_recycling,environmental_stewardship|Runs a community recycling scheme over a season and diverts four tonnes.
+2|ai_ml,computer_science|Tunes a hyperparameter and re-runs the training.
+2|drug_crime,policing_enforcement|Police stop a car and find a quantity of illegal drugs.
+3|economics|Presents a regression of wages on schooling to a seminar.
+2|life_purpose|Writes a few lines on what she wants for the next ten years.
+2|self_reflection|Reflects on a hard conversation while walking home.

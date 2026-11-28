@@ -108,7 +108,7 @@
 1t|weather_climate_adaptation|Feels the first drops of the monsoon on her arm.
 1t|digital_tool_use|Dismisses the alarm and rolls over.
 1t|sleep|Hits snooze for the third time.
-1t|work_place|Looks up at the clock before the end of a shift.
+1t|employment_job|Looks up at the clock before the end of a shift.
 1|employment_job,workplace_relations|Signs a time sheet at the end of a shift.
 1|business_administration|Stamps an approval on a form.
 1|retail_work|Scans one item at the till.
