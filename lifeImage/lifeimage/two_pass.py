@@ -556,7 +556,7 @@ def blind_v3_report(blind_by_item, judged, *, partial_credit=0.5, held_floor=0.6
         "n_answers": len(answers), "n_judged": len(judged), "events_per_answer": events_per, "median_labels": med, "ladder": ladder,
         "heldout_match": heldout, "heldout_match_strict": heldout_strict, "negatives": neg,
         "in_prompt_match": credit(prompt_rows), "in_prompt_match_strict": prompt_rows.count("match") / len(prompt_rows) if prompt_rows else None,
-        "unknown_setting_lists": sum(1 for _, _, a in answers for bl in event_blinds(a) if any(norm_label(e["label"]) == BLIND_UNKNOWN for e in bl["setting"])),
+        "unknown_setting_lists": sum(1 for _, _, a in answers for bl in event_blinds(a) if any(norm_label(e["label"]) == BLIND_UNKNOWN for e in (bl["setting"] or []))),
         "predictions": {
             "heldout_match_at_least_0.6": min(cells) >= held_floor if cells else None,
             "no_rejected_outcome_produced": (not any(c["match"] for per in neg.values() for c in per.values())) if neg else None,

@@ -89,3 +89,15 @@ Measured, with no pre-registered threshold (report keys `fresh_basis_agreement`,
 - List minimums are guidance (LI.75): the author's own fresh answers fall below the v5 validator's minimums in places (the doctor visit lists one content label and the
   basketball event no setting). The v5 validator is unchanged and enforces them unless the run gives a `short_reason`; the report counts how many events on these items needed one,
   by facet (the shortfall is read as a property of the minimums, not of the runs). Whether to relax the validator is a separate ruling.
+
+## Pilot judged (lead, 2026-11-28)
+Fresh held-out (LI.75, clean): tutoring form 0.67, content 0.44, outcome 0.50, setting 0.75, competence 0.52; doctor form 0.69,
+content 0.50, outcome 0.50, setting 0.75, competence 0.63; basketball form 0.75, content 0.42, outcome 0.75, competence 0.50
+(setting not given) -> fresh >= 0.6 per facet **failed** on content (all three), outcome (two), competence (two). Development set:
+commuter form 0.69 (>= 0.7 failed narrowly), competence 0.25 (failed), outcome 1.00, content 0.56, setting 0.67; ballot outcome
+0.56 (all-facets failed), others 0.75-0.83. Met: mode on profile statements (>= 90%), in-prompt 0.914, maize split, medians,
+short_reason 5.6%, competence/form overlap <= 20%. Failed: rejected outcome "passenger carried" judged partial in both variants.
+Basis on fresh basketball: predicted agreed for basketball knowledge; friendly social interaction agreed only when treated as
+attested (confirms LI.75: basis per label). Reading: form and setting generalise; content is the weakest facet everywhere (the
+author's content is what the event engages, exchanges or consumes, varying by event, not "activity then objects").
+Report defect fixed: a null setting crashed `blind_v3_report` (guarded).
