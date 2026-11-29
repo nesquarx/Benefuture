@@ -4008,3 +4008,58 @@ end
     @info "P69 wall time (s)" wall
     @test wall < 90
 end
+
+# Art & Culture in the composed world (WORLD_COVERAGE step 10, rows 32-33, L125-127, L159; P70, 8.184).
+@timed_testset "Probe: art surplus/deconvolution in M3c and culture Di_N driving Di_N_Balance in M5 & coupled (step 10, P70)" begin
+    t0 = time()
+    gap(tr) = abs((sum(tr.balance) + sum(tr.reinvested) - tr.endowed) - (sum(tr.supply) + sum(tr.lane_supply; init = 0.0) - tr.ra_withheld))
+    ag = vcat(
+        [DomainAgent([0.6, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0], 0.0) for _ in 1:2],
+        [DomainAgent([0.0, 0.6, 0.6, 0.0], [0.0, 0.5, 0.5, 0.0], 0.0) for _ in 1:2],
+        [DomainAgent([0.0, 0.0, 0.0, 0.55], [0.0, 0.0, 0.0, 1.0], 0.0) for _ in 1:4],
+    )
+    W_art(dec::Bool) = M3cParams(ToyParams(n = 40, steps = 60, plans = 8), ag, [1, 1, 2, 2], trues(4);
+                                 λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, init_steps = 5,
+                                 art_domains = [4], art_audience = 80, art_confound = 0.62, art_deconvolve = dec,
+                                 art_surplus_weight = 1.0, art_hype_agents = [7, 8])
+    deconvs = [run_m3c(W_art(true); seed = s) for s in 1:3]
+    naives = [run_m3c(W_art(false); seed = s) for s in 1:3]
+    @test all(r -> gap(r) < 1e-9 && r.art !== nothing && r.art.works > 0, deconvs)
+    @test all(r -> gap(r) < 1e-9 && r.art !== nothing && r.art.works > 0, naives)
+    @test all(r -> r.art.match_honest > r.art.match_hype + 0.3, deconvs)
+    @test all(r -> r.art.match_hype > r.art.match_honest + 0.15, naives)
+    @test all((d, n) -> sum(d.balance[5:6, 4]) > sum(n.balance[5:6, 4]) && sum(d.balance[7:8, 4]) < sum(n.balance[7:8, 4]), deconvs, naives)
+    @test all((d, n) -> isapprox(sum(d.balance[1:4, 1:3]), sum(n.balance[1:4, 1:3]); atol = 1e-6), deconvs, naives)
+
+    # P70b: Culture `Di_N` driving `Di_N_Balance` novelty bonus in M5.
+    m3_c = deconvs[1]
+    bloc = [5, 6]
+    mono_on = [run_m5(M5Params(m3_c, 1:4; decisions = 120, colluders = bloc, p_delegate = 0.8, p_apparent = 0.4,
+                              stealth = true, diversity = true, novelty_bonus = 0.0, conviction = 2.4,
+                              culture_di_n = true, culture_init_mono = true); seed = s) for s in 1:3]
+    mono_off = [run_m5(M5Params(m3_c, 1:4; decisions = 120, colluders = bloc, p_delegate = 0.8, p_apparent = 0.4,
+                               stealth = true, diversity = true, novelty_bonus = 0.0, conviction = 2.4,
+                               culture_di_n = false); seed = s) for s in 1:3]
+    ctrl_div = [run_m5(M5Params(m3_c, 1:4; decisions = 120, p_delegate = 0.8,
+                               diversity = true, novelty_bonus = 0.0, conviction = 2.4,
+                               culture_di_n = true, culture_init_mono = false); seed = s) for s in 1:3]
+    @test all(r -> r.culture !== nothing && r.culture.di_n_triggers > 0 && r.culture.monoculture_share < 0.85, mono_on)
+    @test all(r -> r.culture === nothing, mono_off)
+    @test all(r -> r.culture !== nothing && r.culture.di_n_triggers == 0, ctrl_div)
+    @test all((a, b) -> mean(a.chosen_share) > mean(b.chosen_share), mono_on, mono_off)
+
+    # P70c: Composed `run_coupled` smoke carrying both `art` and `culture` across epochs.
+    gov_w10(tr) = M5Params(tr, 1:4; decisions = 40, colluders = bloc, stealth = true, diversity = true,
+                           novelty_bonus = 0.0, conviction = 2.4, culture_di_n = true, culture_init_mono = true)
+    rc = run_coupled(W_art(true), gov_w10; seed = 1, epoch = 20, coupled = true, m5_decisions = 40, continuous = true)
+    @test rc.art !== nothing && rc.art.works > 0 && rc.art.match_honest > rc.art.match_hype
+    @test rc.culture !== nothing && rc.culture.di_n_triggers > 0 && gap(rc.econ_trace) < 1e-9
+
+    @test_throws ArgumentError M3cParams(ToyParams(n = 20, steps = 10, plans = 4), ag, [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, art_domains = [99])
+    @test_throws ArgumentError M3cParams(ToyParams(n = 20, steps = 10, plans = 4), ag, [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, art_confound = 0.95)
+    @test_throws ArgumentError M5Params(m3_c, 1:4; culture_monoculture_threshold = 1.5)
+
+    wall = time() - t0
+    @info "P70 wall time (s)" wall
+    @test wall < 90
+end
