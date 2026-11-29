@@ -45,7 +45,7 @@ function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, o
         entrants = entrants,
         adaptive_proposals = adaptive_proposals,
         dormant_flags(dormant && bf)...,
-        g_screen = g_screen, g_view_σ = g_view_σ,   # W7 (8.50, 8.179): G per entity in the :bf arm (measured: no regression in the composed world; view noise CALIBRATED.view_σ as M7); the status quo keeps the pooled screen
+        g_screen = g_screen, g_view_σ = g_view_σ,   # W7 (8.50, 8.180): G per entity in the :bf arm (measured: no regression in the composed world; view noise CALIBRATED.view_σ as M7); the status quo keeps the pooled screen
         over...
     )
     gov(trace) = M5Params(trace, 1:4; decisions = 60, colluders = colluders, stealth = true,

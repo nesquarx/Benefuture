@@ -806,11 +806,11 @@ end
     end
 end
 
-# P66 (8.50, 8.171 5), heavy: the rate of concurrent double-spend under per-entity G. Prediction (2026-11-28, confidence 0.6): per-entity G raises floor-fall steps per run by at least 25%;
+# P67 (8.50, 8.171 5), heavy: the rate of concurrent double-spend under per-entity G. Prediction (2026-11-28, confidence 0.6): per-entity G raises floor-fall steps per run by at least 25%;
 # MISSED: paired over 27 seeds (12 agents, 12 beings, 80 steps) floor-fall steps entity minus pooled +0.70, se 0.47 (+15% of 4.7; z 2.1, t-inflated: not significant). Stated before
 # measuring here: (i) joint-breached steps (summed accepted effect G itself would refuse) over steps with two or more accepted transactions stay under 10% under `:entity` (a regime,
 # proportion with its interval over 24 seeds); (ii) `:pooled` and `:both` are structurally 0 in every seed. Measured 5 of 1156 steps (0.4%, interval 0.2% to 1.0%).
-@timed_testset "Probe heavy: per-entity G breaches jointly at a measurable rate; the pooled screen and both never do (8.50, P66)" begin
+@timed_testset "Probe heavy: per-entity G breaches jointly at a measurable rate; the pooled screen and both never do (8.50, P67)" begin
     world(; kw...) = M3cParams(ToyParams(n = 12, steps = 60, plans = 4, q = 0.25, touch = (0.4, 0.8), spread = 0.5), [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:12],
                                [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, kw...)
     falls(tr) = count(diff(tr.floor_u) .< -1e-9) + count(diff(tr.floor_h) .< -1e-9)
@@ -818,7 +818,7 @@ end
     ent = [run_m3c(world(g_screen = :entity, g_view_σ = 0.05); seed = s) for s in seeds]
     k, n = sum(t.joint_breached for t in ent), sum(t.joint_checked for t in ent)
     pi = proportion_interval(k, n; z = 2.0)
-    @info "P66 heavy entity joint-breached steps over steps with two or more accepted transactions" seeds = length(seeds) breached = k checked = n p = pi.p lo = pi.lo hi = pi.hi
+    @info "P67 heavy entity joint-breached steps over steps with two or more accepted transactions" seeds = length(seeds) breached = k checked = n p = pi.p lo = pi.lo hi = pi.hi
     @test n > 100 && pi.hi < 0.1       # the double-spend is real in the world but rare when proposals are mostly good (regime, stated before measuring: under 10%)
     for s in seeds[1:6]
         @test run_m3c(world(); seed = s).joint_breached == 0

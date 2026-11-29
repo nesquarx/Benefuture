@@ -93,7 +93,7 @@ function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, ste
         credence_rule = bf ? :eb : :normal,
         bind_weighted = bf,
         dormant_flags(dormant && bf)...,
-        g_screen = g_screen, g_view_σ = g_view_σ,   # W7 (8.50, 8.179): G per entity in the :bf arm (measured: no regression in the composed world; view noise CALIBRATED.view_σ as M7); the status quo keeps the pooled screen
+        g_screen = g_screen, g_view_σ = g_view_σ,   # W7 (8.50, 8.180): G per entity in the :bf arm (measured: no regression in the composed world; view noise CALIBRATED.view_σ as M7); the status quo keeps the pooled screen
     )
     gov(trace) = M5Params(trace, 1:4; decisions = decisions, colluders = colluders, stealth = true,
                           loyalty = 2.0, p_delegate = 0.2, p_new_model = 0.01, advap = bf, ih_flags(ih)...)

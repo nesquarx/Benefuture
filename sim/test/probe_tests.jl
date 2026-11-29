@@ -3907,14 +3907,14 @@ end
 
 end
 
-# G per entity in the economy (8.50, 8.171 5; P66): the pooled screen in M3c sums the step's accepted predicted effects, so concurrent work cannot jointly breach what G guards; G per
+# G per entity in the economy (8.50, 8.171 5; P67): the pooled screen in M3c sums the step's accepted predicted effects, so concurrent work cannot jointly breach what G guards; G per
 # entity (`g_screen = :entity`) lets every proposer screen on its own noisy view, blind to the others' pending work, as M7's entities do. The divergence recorded in the Parsimony audit
 # (concurrent entities double-spend the same headroom) is shown at the rule (two plans each admissible alone, refused together: only the sequential screen sees it) and in the world
 # (`joint_breached`: steps whose summed accepted effect G itself would refuse; structurally 0 pooled and under `:both`, a rate under `:entity`, heavy probe). Natives checked first: the budget
 # and the capacity (`available`) bound money and resources, not headroom on a floor, and the next step's G reads the damaged levels (a one-step transient, measured in heavy). Gaming:
 # splitting one harmful plan across entities to pass each screen (the double-spend itself): the aggregate is measured from outcomes and harm burns the proposers' currency (L99), and the
 # Administration's screen is kept as `:both`; an entity shading its own view to pass a plan is bounded by the view noise being the world's, not the entity's, and by the outcome measured afterwards.
-@timed_testset "Probe: concurrent per-entity G double-spends the floor that the pooled screen guards (8.50, P66)" begin
+@timed_testset "Probe: concurrent per-entity G double-spends the floor that the pooled screen guards (8.50, P67)" begin
     t0 = time()
     # rule: two plans each admissible alone, refused together
     p = ToyParams(n = 10, steps = 1, plans = 1, q = 0.2)
@@ -3938,6 +3938,6 @@ end
         @test pooled.balance == run_m3c(world(g_screen = :pooled, g_view_σ = 0.5); seed).balance      # the view noise is unread under the pooled screen
     end
     wall = time() - t0
-    @info "P66 wall time (s)" wall
+    @info "P67 wall time (s)" wall
     @test wall < 90   # includes first-call compilation when run alone
 end
