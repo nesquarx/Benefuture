@@ -22,6 +22,9 @@ Usage (from the repository root); sets are `controls` (the 32 membership calibra
   python3 lifeImage/tools/build_two_pass.py pilot --blind-version 6 --sets controls,fresh   # LI.75-76 blind.v6 pass-1 batches (32 controls + 8 profile statements; the 3 fresh items): blind.v6.<set>.var{0,1}.part0.jsonl
   python3 lifeImage/tools/build_two_pass.py label_match --blind-version 6   # judge batches label_match.v1.blind_v6.part*.jsonl (development set, rejected outcomes, fresh items)
   python3 lifeImage/tools/build_two_pass.py report_v6             # data/gold/blind_v6_report.json against data/gold/blind_v6_predictions.md
+  python3 lifeImage/tools/build_two_pass.py pilot --blind-version 7 --sets wave1   # blind.v7 (the wave-1 freeze) over the 1,806-statement development catalogue: blind.v7.wave1.var{0,1}.part{n}.jsonl; ingest: tools/domain_refine.py --wave1
+  python3 lifeImage/tools/build_two_pass.py label_match --strong   # runner-strength check: label_match.v1.strong_v5.part*.jsonl from the strong answers (`*.strong.answers.jsonl`)
+  python3 lifeImage/tools/build_two_pass.py report_strength        # data/gold/runner_strength_report.json: strong against low-effort v5, per item and facet
   python3 lifeImage/tools/build_two_pass.py report_v3             # data/gold/blind_v3_report.json against data/gold/blind_v3_predictions.md
   python3 lifeImage/tools/build_two_pass.py status                # which batch and answers files exist
 Order: pilot, run the pass-1 batches, map, run the pass-2 batches, ingest, judge. Batch files are gitignored (data/batches).
@@ -50,6 +53,26 @@ def files(task_type, name, version=1):
 def fresh_pairs(bv):
     """LI.75: the fresh held-out set's (batch, answers) pairs from blind.v5, only those whose answers exist (empty before the fresh runs)."""
     return [(b, a) for b, a in files("blind", "fresh", bv) if a.exists()] if bv >= 5 else []
+
+
+def strong_pairs(bv=5):
+    """Runner-strength check: (batch, strong answers) pairs for the fresh items and the two development controls (filtered `strongctl` batches)."""
+    out = []
+    for v in (0, 1):
+        for batch, ans in ((f"blind.v{bv}.fresh.var{v}.part0.jsonl", f"blind.v{bv}.fresh.var{v}.part0.strong.answers.jsonl"),
+                           (f"blind.v{bv}.strongctl.var{v}.part0.jsonl", f"blind.v{bv}.controls.var{v}.part0.strong.answers.jsonl")):
+            out.append((DEFAULT_OUT / batch, DEFAULT_OUT / ans))
+    return out
+
+
+def judged_pairs(pattern):
+    """(task, answer) pairs of the judged `label_match` batches matching `pattern` (the batch files, answers beside them)."""
+    batch_files = sorted(p for p in DEFAULT_OUT.glob(pattern) if not p.name.endswith(".answers.jsonl"))
+    out = []
+    for bp, ap in need([(p, p.with_name(p.name.replace(".jsonl", ".answers.jsonl"))) for p in batch_files], "label_match"):
+        tasks = {json.loads(l)["task_id"]: json.loads(l) for l in bp.read_text(encoding="utf-8").splitlines()[1:]}
+        out += [(tasks[json.loads(l)["task_id"]], json.loads(l)) for l in ap.read_text(encoding="utf-8").splitlines()]
+    return out
 
 
 def need(pairs, what):
@@ -102,11 +125,21 @@ if __name__ == "__main__":
     elif cmd == "label_match":
         from lifeimage import label_match as lm
         bv = int(opts.get("--blind-version", 2))
-        pairs = need(files("blind", "controls", bv), f"blind.v{bv}") + fresh_pairs(bv)
+        strong = "--strong" in args
+        if strong:
+            bv = 5
+        pairs = need(strong_pairs(bv), "strong blind.v5") if strong else need(files("blind", "controls", bv), f"blind.v{bv}") + fresh_pairs(bv)
         have = {k for k in tp.answers_by_item(pairs)}
         kw = {"authors": {k: v for k, v in {**lm.AUTHOR_LABELS, **lm.held_out(bv)}.items() if k in have or k not in lm.HELD_OUT_FRESH}, "negatives": lm.NEGATIVE_LABELS} if bv >= 3 else {}
-        for p in lm.write_label_match_batches(f"blind_v{bv}", lm.build_label_match_batches(pairs, **kw), DEFAULT_OUT):
+        if strong:
+            kw["authors"] = {k: v for k, v in kw["authors"].items() if k in have}
+        for p in lm.write_label_match_batches("strong_v5" if strong else f"blind_v{bv}", lm.build_label_match_batches(pairs, **kw), DEFAULT_OUT):
             print(p.relative_to(ROOT), len(p.read_text(encoding="utf-8").splitlines()) - 1, "tasks")
+    elif cmd == "report_strength":
+        from lifeimage import runner_strength as rs
+        rep = rs.compare(judged_pairs("label_match.v1.blind_v5.part*.jsonl"), judged_pairs("label_match.v1.strong_v5.part*.jsonl"))
+        (ROOT / "data" / "gold" / "runner_strength_report.json").write_text(json.dumps(rep, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        print(json.dumps(rep, indent=1, sort_keys=True))
     elif cmd in ("report_v3", "report_v4", "report_v5", "report_v6"):
         bv = int(cmd[-1])
         blind = tp.answers_by_item(need(files("blind", "controls", bv), f"blind.v{bv}") + fresh_pairs(bv))

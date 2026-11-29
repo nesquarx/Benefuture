@@ -420,7 +420,7 @@ def test_pilot_v6_batches_cover_controls_profile_and_fresh_in_two_variants(tmp_p
             assert prof <= {t["input"]["item"]["id"] for t in tasks}
         else:
             assert {t["input"]["item"]["id"] for t in tasks} == {"fresh.f01", "fresh.f02", "fresh.f03"}
-    assert tp.LATEST_BLIND_VERSION == 6
+    assert tp.LATEST_BLIND_VERSION >= 6  # v7 (the wave-1 freeze) is the latest since
     assert len(tp.pilot_items(6)["controls"]) == 40 and len(tp.pilot_items(4)["controls"]) == 32
 
 

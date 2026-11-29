@@ -40,7 +40,7 @@ from .validate import (BLIND_RELS, BLIND_RELS_V4, BLIND_UNKNOWN, ValidationError
 ROOT = Path(__file__).resolve().parent.parent
 BLIND_TASK, MAP_TASK = "blind", "map"
 BLIND_VERSION = MAP_VERSION = 1  # the defaults keep the first versions reproducible
-LATEST_BLIND_VERSION = 6  # LI.75-76: v5 plus a `basis_hint` per competence label, content as what the event engages, exchanges or consumes, list minimums as guidance, a `quantities` block per event (`prompts/blind.v6.md`); v5, LI.74: v4 plus per-event `mode`, declared role/purpose/sub-skill layers (`prompts/blind.v5.md`); v4 (minimum lengths, competence), LI.73: v3's events with minimum list lengths, the actor's own outcomes, a zero-weight `unknown` (`prompts/blind.v4.md`); v1 (fit), v2 (weights, one event), v3 stay reproducible
+LATEST_BLIND_VERSION = 7  # wave-1 freeze: v5 (content, enforced minimum lengths) plus v6's `quantities` block and per-label `basis_hint` (`prompts/blind.v7.md`); v6, LI.75-76: v5 plus a `basis_hint` per competence label, content as what the event engages, exchanges or consumes, list minimums as guidance, a `quantities` block per event (`prompts/blind.v6.md`); v5, LI.74: v4 plus per-event `mode`, declared role/purpose/sub-skill layers (`prompts/blind.v5.md`); v4 (minimum lengths, competence), LI.73: v3's events with minimum list lengths, the actor's own outcomes, a zero-weight `unknown` (`prompts/blind.v4.md`); v1 (fit), v2 (weights, one event), v3 stay reproducible
 LATEST_MAP_VERSION = 2  # the hybrid pass 2 (`prompts/map.v2.md`): memberships from the event text, labels as hints
 VARIANTS = 2
 MAX_TASKS = 50
@@ -117,6 +117,16 @@ def profile_gold(path=PROFILE):
     return {r["id"]: r["mode"] for r in _profile_rows(path)}
 
 
+WAVE1_CATALOGUE = ROOT / "data" / "events" / "catalogue_v1.jsonl"
+
+
+def wave1_items(path=WAVE1_CATALOGUE):
+    """The wave-1 development catalogue (`data/events/catalogue_v1.jsonl`, WAVES.md) as pilot items {id, text}: the catalogue id (`w1-<hash>`) and the statement. The held-out
+    10% (`catalogue_v1_heldout.jsonl`) is never an item here. Sorted by id, as every batch is."""
+    rows = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    return sorted(({"id": r["id"], "text": r["text"]} for r in rows), key=lambda i: i["id"])
+
+
 def pilot_items(prompt_version=None):
     """The pilot item sets: the 32 membership calibration controls and 50 calibration event snippets. From `blind.v5` the controls also hold the eight
     profile statements; the fresh author-categorised items (`label_match.HELD_OUT_FRESH`, LI.75) form their own set `fresh`, so the controls batch stays as the
@@ -130,6 +140,8 @@ def pilot_items(prompt_version=None):
         from .label_match import fresh_items
         if fresh_items():
             sets["fresh"] = fresh_items()
+    if prompt_version is not None and prompt_version >= 7 and WAVE1_CATALOGUE.exists():
+        sets["wave1"] = wave1_items()
     return sets
 
 

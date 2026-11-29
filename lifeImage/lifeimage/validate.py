@@ -365,13 +365,17 @@ def equal_step_ladders(bl):
     return out
 
 
+GUIDANCE_LENGTH_VERSIONS = (6,)  # the `blind` versions whose minimum list lengths are guidance (LI.75); v7 returns to v5's enforced minimums
+
+
 def _validate_blind_answer_v3(answer, ids, version=3):
     """`blind.v3` (LI.71, LI.72): the answer holds `events`, a list of at least one (at most `blind.v3.max_events`), each exactly {id, text, blind,
     relational}: ids `e1`, `e2`, ... in order; `blind` the four relations as in v2 but up to `blind.v3.max_labels` entries; `relational` the LI.65
     block, its links to the other events by id (`part_of`, `causes`, `concurrent`). An answer of several events links them (at least one link
     naming another event; a link naming an id names an existing event other than its own). No top-level blind or relational. No domain ids anywhere.
     `version` 6 (`blind.v6`, LI.75, LI.76): each real competence label carries a `basis_hint`, each event a `quantities` block (`_check_quantities`), and the
-    minimum lengths below are guidance, not enforced (an optional `short_reason` is still checked for shape). `version` 4 (`blind.v4`, LI.73): the `unknown` marker has weight 0, the setting may be null, and each facet lists at least `blind.v4.min_*` real labels
+    minimum lengths below are guidance, not enforced (an optional `short_reason` is still checked for shape). `version` 7 (`blind.v7`, the wave-1 freeze): v6's `basis_hint`
+    and `quantities` with v5's enforced minimum lengths. `version` 4 (`blind.v4`, LI.73): the `unknown` marker has weight 0, the setting may be null, and each facet lists at least `blind.v4.min_*` real labels
     (form 5, content 4, outcome 2, setting 4; `unknown` is no label, null lists none) unless the event's optional `short_reason` ({facet: one line}) names it;
     a `short_reason` names only a facet that is short."""
     from .governed import governed
@@ -402,9 +406,9 @@ def _validate_blind_answer_v3(answer, ids, version=3):
             raise ValidationError(f"{n}: blind must have exactly the keys {sorted(rels)}")
         if version >= 4:
             _validate_blind_lists_v2(bl, "blind.v3.max_labels", zero_unknown=True, optional=("outcome", "setting", "competence"), rels=rels, competence_hint=version >= 6)
-            if version >= 6:
-                _check_short_reason(n, e.get("short_reason"))  # the minimum lengths are guidance from v6 (LI.75): measured by the report, never a rejection
-            else:
+            if version in GUIDANCE_LENGTH_VERSIONS:
+                _check_short_reason(n, e.get("short_reason"))  # the minimum lengths are guidance in v6 (LI.75): measured by the report, never a rejection
+            else:  # v4, v5 and v7 enforce them (v7, the wave-1 freeze, is v5's lengths with v6's quantities and basis hints)
                 _check_minimums(n, bl, e.get("short_reason"))
             if version >= 5:
                 _check_layers(n, bl, e["layers"])

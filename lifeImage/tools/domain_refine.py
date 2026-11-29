@@ -1,7 +1,7 @@
 """LI.76 the refinement feed: validated blind answers (blind.v5 and later) refine the domain maps. No model is run here, and nothing enters memberships.
 
 Usage (from the repository root):
-  python3 lifeImage/tools/domain_refine.py [--blind-version 5[,6]] [--sets controls,fresh] [--corpus NAME] [--answers-dir DIR] [--out-dir DIR] [--no-synonym-log] [--dry-run]
+  python3 lifeImage/tools/domain_refine.py [--wave1 | --blind-version 5[,6,7]] [--sets controls,fresh] [--corpus NAME] [--answers-dir DIR] [--out-dir DIR] [--no-synonym-log] [--dry-run]
 
 Reads the validated answers `blind.v<N>.<set>.var*.part*.answers.jsonl` in the answers directory (default `data/batches`, gitignored) and writes, into the refinement
 directory (default `data/refinement`):
@@ -10,6 +10,8 @@ directory (default `data/refinement`):
                                             its proposed parent: the strongest co-occurring existing domain); the earlier records of the same corpus are replaced
   label_cooccurrence_v1.json                label pairs and domain pairs within events, the input to the LI.60 placement clean-up
   blind_synonym_candidates_v1.jsonl         blind labels matching an existing domain label or alias (exact or normalised)
+`--wave1` is `--blind-version 7 --sets wave1 --corpus wave1.blind.v7`: the validated `blind.v7.wave1.var*.part*.answers.jsonl` over the wave-1 development catalogue (each event
+record also carries its `quantities` and competence `hints`).
 Proposals for review, never into memberships. `--dry-run` prints the counts and writes nothing. The corpus name defaults to `blind.v<versions>`.
 """
 import json
@@ -57,7 +59,9 @@ if __name__ == "__main__":
             opts[flag] = args[i + 1]
             del args[i:i + 2]
     dry, use_log = "--dry-run" in args, "--no-synonym-log" not in args
-    if set(args) - {"--dry-run", "--no-synonym-log"}:
+    if "--wave1" in args:
+        opts = {"--blind-version": "7", "--sets": "wave1", "--corpus": "wave1.blind.v7", **opts}
+    if set(args) - {"--dry-run", "--no-synonym-log", "--wave1"}:
         sys.exit(__doc__)
     versions = [int(v) for v in opts.get("--blind-version", "5").split(",")]
     sets = opts.get("--sets", "controls,fresh").split(",")
