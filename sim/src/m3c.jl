@@ -332,6 +332,7 @@ struct M3cParams
     allowance::Vector{Float64}    # per agent, the scale on its accumulation allowance (identity currency ceiling, 8.172; read live, 1 = the allowance as is). Balance above it flows to the commons (`reinvested`), never below zero: basic sustenance stays
     splitters::Vector{Int}        # world, adversary (M6, 8.181): colluding agents; each of their proposals carries one piece of a harm to the same victim, so each piece passes its own G and the pieces together breach (empty = no attack)
     split_frac::Float64           # world, adversary: a piece's share of the victim's headroom above the floor group (pieces of 0.4 pass alone, three together breach)
+    admin_view_σ::Float64         # world (8.182): noise of the Administration's own view (the pooled screen's reading of levels plus everyone's pending effects), one draw per being per step on own stream `:admin_view`; 0 = the omniscient pooled screen (limiting case)
 end
 
 """
@@ -396,8 +397,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    restraint_alarm_ratio::Real = 1.0, restraint_alarm_min::Integer = 0, restraint_alarm_z::Real = 1.0, restraint_audit::Bool = false, restraint_bar::Real = 0.8, restraint_kappa::Real = 1.0,
                    restraint_audit_floor::Real = 0.05, restraint_dur_scale::Real = 5.0, restraint_audit_cap::Integer = 2,
                    restraint_audit_acc::Real = 0.9, acquittal_audit::Bool = false, acquittal_audit_rate::Real = 0.25, false_restraint_severity::Real = 0.6, false_restraint_harm::Real = 1.0,
-                   enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4)
-    check(g_screen in (:pooled, :entity, :both) && isfinite(g_view_σ) && g_view_σ >= 0, "g_screen is :pooled, :entity or :both and g_view_σ is non-negative")
+                   enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4, admin_view_σ::Real = 0.0)
+    check(g_screen in (:pooled, :entity, :both) && isfinite(g_view_σ) && g_view_σ >= 0 && isfinite(admin_view_σ) && admin_view_σ >= 0, "g_screen is :pooled, :entity or :both and g_view_σ, admin_view_σ are non-negative")
     check(all(e -> isfinite(e) && e >= 0, judges) && all(isfinite, judge_bias) && all(c -> c in (1, 2), judge_cluster) &&
           (isempty(judge_bias) || length(judge_bias) == length(judges)) && (isempty(judge_cluster) || length(judge_cluster) == length(judges)) &&
           panel_size >= 1 && isfinite(panel_minority_weight) && panel_minority_weight >= 0 && isfinite(evidence_sep) && evidence_sep > 0 &&
@@ -532,7 +533,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               Float64(false_restraint_severity), Float64(false_restraint_harm), Float64(enforcer_liability_scale),
               g_screen, Float64(g_view_σ),
               isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance),
-              collect(Int, splitters), Float64(split_frac))
+              collect(Int, splitters), Float64(split_frac), Float64(admin_view_σ))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1436,6 +1437,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     # there on average; its choices draw noise on their own stream.
     xrng = det_rng(seed, :choice)
     gvrng = det_rng(seed, :g_view)
+    avrng = det_rng(seed, :admin_view)
     choice_caps = ability_caps(xrng, [max(p.agents[a].skills[l], 0.0) for a in 1:na, l in 1:ntrue];
                                base = p.choice_σ, gain = p.choice_gain, spread = p.ability_spread)
     tr = (floor_u = Float64[], floor_h = Float64[], median_u = Float64[], median_h = Float64[], peak_u = Float64[],
@@ -2456,7 +2458,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         # Predicted effects of the transactions accepted so far this step: concurrent work is
         # screened together, so it cannot jointly breach a floor (transactions only).
         pend_u, pend_h = zeros(length(s.u)), zeros(length(s.h))
-        screened() = ToyState(obs.u .+ pend_u, obs.h .+ pend_h)
+        # The Administration is an entity (8.182): its screen reads its own noisy view, one draw a step on its own stream (none drawn at σ = 0, the omniscient limiting case).
+        adm_u, adm_h = p.admin_view_σ > 0 ? (p.admin_view_σ .* randn(avrng, length(s.u)), p.admin_view_σ .* randn(avrng, length(s.h))) : (zeros(length(s.u)), zeros(length(s.h)))
+        screened() = ToyState(obs.u .+ pend_u .+ adm_u, obs.h .+ pend_h .+ adm_h)
         accept!(pred) = p.transactions && p.g_screen != :entity && (pend_u .+= pred.du; pend_h .+= pred.dh; true)
         acc_u, acc_h, acc_n = zeros(length(s.u)), zeros(length(s.h)), 0
         # G per entity (8.50): a proposer screens on its own view of the levels (one draw a step, own stream),
