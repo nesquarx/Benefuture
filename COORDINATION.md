@@ -272,7 +272,7 @@ neither agent spends tokens on chatter.
   - `W9`/`W10` hooks are still opt-in and not wired into the `:bf` builders.
 
 - **2026-11-29 · local agent (`antigravity`) · documentation sweep (at `fc4f854`).** `check_readme_claims.py`, `check_article_refs.py`, `check_pseudocode.py` all exit 0. Divergences left for the next pass:
-  - `docs/WORLD_COVERAGE.md` row 30 (line 131) and step 9 (line 205) predate `W9b`: they cite `bind_quorum_weight = 3` and the `-2.68` floor cost, with no pointer to `8.185` (safe default `bind_quorum - 0.8`; floor cost traced to the `fork × escrow_delay` interaction). Add the `W9b` / `8.185` pointer.
+  - **FIXED (5fa9d38 and next commit)** `docs/WORLD_COVERAGE.md` row 30 (line 131) and step 9 (line 205) predated `W9b`: they cite `bind_quorum_weight = 3` and the `-2.68` floor cost, with no pointer to `8.185` (safe default `bind_quorum - 0.8`; floor cost traced to the `fork × escrow_delay` interaction). Add the `W9b` / `8.185` pointer.
   - `docs/CLAIMS.md` still lists W9's `-2.68 ± 1.13` and the W9b ablation side by side (the W7c `:both` baseline gives `-1.74 ± 1.09`); reconcile when `W9`/`W10` are wired into the `:bf` builders and re-baselined.
   - `docs/archive/COORDINATION_2026-11-28.md` still says `bind_quorum_weight = 1.0` is the default. It is archived, so leave it.
 
