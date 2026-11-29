@@ -103,7 +103,11 @@ def test_the_default_is_warned_loudly_once_per_mechanism():
 
 def test_governed_values_carry_default_and_source():
     for name, g in GOVERNED.items():
-        assert 0 <= g["default"] <= 1 and g["source"].strip(), name
+        unitless = name.startswith(("layout_sim.", "eventgen.", "noise.", "membership.", "blind.", "refine."))  # degrees, counts, ratios (LI.55) and event-generator margins and ages, not shares; membership.fit_floor and blind.fit_floor are 0-10 fit scores (LI.67, LI.70); refine.* are counts (LI.76)
+        if isinstance(g["default"], tuple):  # a governed list (the units of `blind.v6` quantities, LI.76): non-empty strings, each once
+            assert g["default"] and all(isinstance(x, str) and x for x in g["default"]) and len(set(g["default"])) == len(g["default"]) and g["source"].strip(), name
+            continue
+        assert (unitless and g["default"] >= 0 or 0 <= g["default"] <= 1) and g["source"].strip(), name
     assert governed("responsibility.floor") < governed("responsibility.no_option_set") < 1
     with pytest.raises(KeyError):
         governed("nope")

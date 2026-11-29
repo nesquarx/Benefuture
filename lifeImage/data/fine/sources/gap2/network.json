@@ -1,0 +1,29 @@
+{
+ "doid": {
+  "rows": 6,
+  "status": "fetched",
+  "terms": 12419,
+  "url": "https://purl.obolibrary.org/obo/doid.obo"
+ },
+ "lcsh": {
+  "error_count": 0,
+  "errors": [],
+  "rows": 54,
+  "status": "fetched",
+  "url": "https://id.loc.gov/authorities/subjects/label/{label}.json"
+ },
+ "mondo": {
+  "detail": "ValueError: no term named 'infertility'",
+  "rows": 0,
+  "status": "blocked",
+  "url": "mondo"
+ },
+ "wikidata": {
+  "error_count": 0,
+  "errors": [],
+  "method": "MediaWiki API, root and direct subclasses, first 100 per root",
+  "rows": 142,
+  "status": "fetched",
+  "url": "https://www.wikidata.org/w/api.php"
+ }
+}

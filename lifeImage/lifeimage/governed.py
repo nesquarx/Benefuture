@@ -13,10 +13,11 @@ GOVERNED = {
         "source": "LI.40: responsibility when no less harmful alternative was open; coercion lowers it, never to 0.",
     },
     "levels.tone_k": {
-        "default": 0.15862,
+        "default": 0.15012,
         "source": "LI.39: the tone map's constant; derived by `derive_tone_k` so the median 40-year-old persona of the generated "
                   "population has its typical touched coarse field at level 0.5 (mid-brightness). Absolute across people. "
-                  "Re-derived on fine evidence (LI.51: 0.16388 before, the coarse field now aggregating its fine children).",
+                  "Re-derived on fine evidence (LI.51: 0.16388 before, the coarse field now aggregating its fine children), and again when the fine level grew "
+                  "786 -> 1503 cards (0.15862 before), and when the base fine set gained its third variant (0.15291 before), and when every coarse field gained a fine child (0.1509 before).",
     },
     "levels.saturation_measured": {
         "default": 1.0,
@@ -29,6 +30,144 @@ GOVERNED = {
     "levels.saturation_claimed": {
         "default": 0.5,
         "source": "LI.38: share kept when the person reports it themselves (pale); the earlier claimed-layer saturation.",
+    },
+    "membership.fit_floor": {
+        "default": 4,
+        "source": "LI.67: quality floor of the ranked stopping rule: a domain joins an event's membership in a relation only while its fit score "
+                  "(0 no relation .. 10 the event plainly is that domain) is at least this; the first domain below it ends the list. 4 is the lowest "
+                  "score the rubric calls a fair, if minor, categorisation (3 is `loosely related`, the layout_sim.judged_floor reading of 3 of 10 as "
+                  "barely related). Assumption; calibrated by the membership.v3 control battery (`data/gold/membership_wide_predictions.md`), then governed.",
+    },
+    "membership.fit_floor.v4": {
+        "default": 5,
+        "source": "LI.67: quality floor of `membership.v4`, raised from 4 by the pre-registered rule after the v3 calibration battery failed "
+                  "secondary precision (0.69 < 0.8) and single-domain padding (0.55 > 0.10) (`data/gold/membership_wide_predictions.md`, v3 judged). "
+                  "5 is the lowest score the v4 scale calls a real secondary aspect a careful reader would accept. Assumption; calibrated by the "
+                  "membership.v4 control battery, then governed. v3 answers keep `membership.fit_floor` (4).",
+    },
+    "blind.fit_floor": {
+        "default": 4,
+        "source": "LI.70: least fit (0-10) of a blind label in pass 1 of two-pass extraction. One below the membership floor of 5 (`membership.fit_floor.v4`) so "
+                  "that near-floor categories are observed and reach the mapper's review; the floor of the memberships themselves is applied in pass 2. Assumption.",
+    },
+    "blind.max_labels": {
+        "default": 6,
+        "source": "LI.70: most blind labels per relation in pass 1 (a bound on the review load of pass 2, as the width of the v3 and v4 lists is bounded in practice). Assumption.",
+    },
+    "blind.v2.max_labels": {
+        "default": 8,
+        "source": "LI.71: most categories per relation in `blind.v2` (the author's 4 to 8, specific to generic). Enforced.",
+    },
+    "blind.v2.min_labels": {
+        "default": 4,
+        "source": "LI.71: fewest categories per relation the `blind.v2` prompt asks for. Measured (`two_pass.thin_relations`, pre-registered in "
+                  "`data/gold/blind_v2_predictions.md`), not enforced: the author's own outcome example lists two, and a setting may be `unknown`. Assumption.",
+    },
+    "blind.v2.weight_tolerance": {
+        "default": 0.02,
+        "source": "LI.71: how far the weights of one `blind.v2` relation may sum from 1 (runners write two decimals, up to 8 of them). Assumption.",
+    },
+    "blind.v3.max_labels": {
+        "default": 10,
+        "source": "LI.72: most categories per relation and event in `blind.v3` (lists as long as the event supports; the author's lists run 4 to 9). Enforced.",
+    },
+    "blind.v3.min_labels": {
+        "default": 5,
+        "source": "LI.72: median categories the `blind.v3` prompt aims at for form (the author's commuter form lists 9). Measured, pre-registered in "
+                  "`data/gold/blind_v3_predictions.md`, not enforced. Assumption.",
+    },
+    "blind.v3.max_events": {
+        "default": 6,
+        "source": "LI.72: most events one `blind.v3` answer may hold (a guard against a runaway split; statements are one to a few events). Enforced. Assumption.",
+    },
+    "blind.v3.ladder_min_labels": {
+        "default": 3,
+        "source": "LI.72: fewest entries of a list that can be flagged as an equal-step weight ladder (`validate.equal_step_ladders`; two entries are no ladder). "
+                  "A flag in the quality report, never a rejection. Assumption.",
+    },
+    "blind.v4.min_form": {
+        "default": 5,
+        "source": "LI.73: fewest real categories of form per event in `blind.v4` (the v3 pilot gave a median of 3; the author's lists run 4 to 9). Enforced "
+                  "unless the event's `short_reason` names the facet. Assumption.",
+    },
+    "blind.v4.min_content": {
+        "default": 4,
+        "source": "LI.73: fewest real categories of content per event in `blind.v4` (v3 median 2). Enforced unless the event's `short_reason` names the facet. Assumption.",
+    },
+    "blind.v4.min_outcome": {
+        "default": 2,
+        "source": "LI.73: fewest real categories of outcome per event in `blind.v4` (v3 median 1; the author's commuter and ballot outcomes list 2 and 4). Enforced "
+                  "unless the event's `short_reason` names the facet. Assumption.",
+    },
+    "blind.v4.min_setting": {
+        "default": 4,
+        "source": "LI.73: fewest real categories of setting per event in `blind.v4`, `unknown` being no category (v3 median 1, `unknown` in 66 lists). Enforced "
+                  "unless the event's `short_reason` names the facet. Assumption.",
+    },
+    "blind.v4.min_competence": {
+        "default": 3,
+        "source": "LI.73 (author): fewest real skill and know-how labels (`competence`) per event in `blind.v4` (the author's commuter lists five). Enforced unless "
+                  "the event's `short_reason` names the facet. Assumption.",
+    },
+    "blind.v5.concrete_first_share": {
+        "default": 0.5,
+        "source": "LI.74 (blind.v4 verdict: competence was coarser than the author's fine skills): the share of a competence list, from the top and rounded up, "
+                  "in which the event's declared concrete `sub_skill` must sit, so concrete sub-skills precede broader capabilities. Enforced. Assumption.",
+    },
+    "blind.v6.duration_units": {
+        "default": ("second", "minute", "hour", "day", "week", "month", "year", "decade", "century", "generation"),
+        "source": "LI.76: the units of a stated duration and of the `span_unit` (the scale an event's span is named in, from a breath to generations) in `blind.v6`'s "
+                  "`quantities`. Enforced. Assumption: calendar units without fixed lengths, so no unit conversion is implied here (the cross-kind conversion is LI.76's "
+                  "open design problem).",
+    },
+    "blind.v6.cost_units": {
+        "default": ("second", "minute", "hour", "day", "week", "month", "year", "decade", "century", "generation", "kg", "g", "litre", "kwh", "km", "item", "portion"),
+        "source": "LI.76: the units a stated cost may carry in `blind.v6`'s `quantities` besides a currency code (three capitals, e.g. EUR): the duration units (time spent) "
+                  "and a short list of material units (mass, volume, energy, distance, items, portions). Enforced. Assumption; widened by review when stated costs need "
+                  "another unit.",
+    },
+    "refine.leaf_min_count": {
+        "default": 2,
+        "source": "LI.76 (the tuned extractors' outputs refine the domain maps): fewest distinct statements (items) a blind label matching no domain must be seen on to be "
+                  "logged as a leaf candidate (`lifeimage/domain_refine.py`). Two, not one: a label seen on a single statement, in however many variants, is no pattern. "
+                  "Assumption.",
+    },
+    "refine.pair_min_count": {
+        "default": 2,
+        "source": "LI.76, LI.60 (placement clean-up): fewest events two blind labels must share for the pair to be kept in `label_cooccurrence_v1.json` (`label_pairs`; the "
+                  "domain pairs are kept whole). Assumption: a pair seen once is noise at the pilot corpus size.",
+    },
+    "blind.v4.short_reason_ceiling": {
+        "default": 0.15,
+        "source": "LI.73: most share of facets (over all events) that may carry a `short_reason` before the minimums are read as unmet by the prompt rather than "
+                  "by the statements. Measured (`two_pass.blind_v4_report`, `data/gold/blind_v4_predictions.md`), not enforced. Assumption.",
+    },
+    "membership.agree_floor": {
+        "default": 0.5,
+        "source": "LI.67: least Jaccard agreement of two variants' domain lists in one relation for the merged list to stand without escalation "
+                  "(`lifeimage/membership_wide.py` ingest); a differing primary domain always escalates. Assumption.",
+    },
+    "membership.single_support_floor": {
+        "default": 0.2,
+        "source": "LI.67 widening, LI.68 logging: in the support-weighted union merge of the variants' lists, a domain listed by only one variant "
+                  "stays in the merged membership only if its mean weight over the variants (0 where unlisted) is at least this; below it the domain "
+                  "goes to the refinement log (source `disputed`). Chosen from the v4 calibration answers against the v1 gold (104 single-variant "
+                  "domains over the controls): the smallest floor on a 0.01 grid at which the kept single-variant domains reach a judged "
+                  "precision (fair over fair, bad and unsure) of 0.80 is 0.19, rounded to 0.2 (two variants: a lone listing keeps its domain "
+                  "from weight 0.4 up). At 0.1 the kept share is 0.66 fair, at 0.15 0.67. Set before any re-score (`data/gold/membership_wide_predictions.md`); "
+                  "tuned on the calibration data it is then scored on, so the kinds and snippets verdicts are the out-of-sample test. Assumption.",
+    },
+    "tiles.min_slice_px": {
+        "default": 1.0,
+        "source": "LI.52: a tile at zoom z ships a slice only when both its on-screen arc width (at mid radius) and its radial depth "
+                  "are at least this many pixels at that zoom's resolution (256 px tiles). One pixel is the least a pixel grid can "
+                  "show as its own colour; a narrower slice is drawn as its parent, whose level aggregates it (LI.51). Assumption; "
+                  "Nyquist (2 px) would halve the detail shipped.",
+    },
+    "tiles.arc_tolerance_px": {
+        "default": 0.25,
+        "source": "LI.52: the most an arc's polygon may stray from the true circle, in pixels at the tile's zoom; sets vertex density "
+                  "(no wasted vertices at low zoom). Assumption: a quarter pixel is invisible.",
     },
     "radius.band": {
         "default": 0.2,
@@ -50,6 +189,118 @@ GOVERNED = {
     "radius.prerequisite_margin": {
         "default": 0.1,
         "source": "LI.26: inclusion asymmetry p(b|a) - p(a|b) that gives a co-membership direction (`radius.py` PREREQ_MARGIN); assumption.",
+    },
+    "layout_sim.pull_cap": {
+        "default": 30.0,
+        "source": "LI.55: degrees at which an attraction saturates (a Huber pull: linear inside, constant beyond), so one far link "
+                  "cannot drag a field across the circle alone while several can; assumption (about the width of a sector's arc).",
+    },
+    "layout_sim.shift_budget": {
+        "default": 300.0,
+        "source": "LI.55 / LI.58: the shift (degrees from the prior angle) the median field's full attraction may cause. The angular spring is "
+                  "weak by ruling (do not constrain angle too much): the prior is the stability term (LI.25) but may give way far (the budget "
+                  "exceeds the shift_max guard, which bounds it in practice); a first run at 100 (k_polar 0.3) is kept in the predictions addendum; the radius, judged on its own scale, is held much harder (k_radial).",
+    },
+    "layout_sim.k_polar": {
+        "default": 0.1,
+        "source": "LI.58: stiffness of the weak angular spring to the prior angle (the axes angle, later the previous layout), relative to the median "
+                  "field's total attraction (normalised to 1). Derived: pull_cap / shift_budget = 30 / 300, so a field pulled at saturation by the "
+                  "median total attraction settles at the budget. This is the stability term of LI.25; the stability metrics show the drift it allows.",
+    },
+    "layout_sim.shift_max": {
+        "default": 120.0,
+        "source": "LI.58: hard limit on a field's shift from its prior angle (a third of the circle), a guard so a loose spring can never carry a "
+                  "field to the opposite side; assumption.",
+    },
+    "layout_sim.k_repel": {
+        "default": 2.0,
+        "source": "LI.55: stiffness of the short-range repulsion between fields closer than the sum of their half-widths, relative to the "
+                  "median field's total attraction; twice the attraction per degree so slices keep their order; assumption.",
+    },
+    "layout_sim.rep_floor": {
+        "default": 0.4,
+        "source": "LI.55: degrees added to the half-width sum of two fields as the repulsion range, so fields with no evidence (the "
+                  "minimum slice) still keep a gap; about a quarter of the mean slot (360 / 247); assumption.",
+    },
+    "layout_sim.w_overlap": {"default": 1.0, "source": "LI.55: weight of overlap links (judged by runners, weight per link); the reference source."},
+    "layout_sim.w_upstream": {"default": 1.0, "source": "LI.55: weight of field-to-field upstream links (a parent field is a close neighbour)."},
+    "layout_sim.w_sector": {
+        "default": 0.5,
+        "source": "LI.55: weight of the pull of a field toward the circular mean of its sector (upstream links, by link weight); a sector is "
+                  "broad, so its pull is half an overlap's; assumption.",
+    },
+    "layout_sim.w_comembership": {
+        "default": 0.5,
+        "source": "LI.55: weight of learnt conditional co-membership (annotations by runners, noisy, popularity-biased); half an overlap's; assumption.",
+    },
+    "layout_sim.w_fine": {
+        "default": 0.75,
+        "source": "LI.55: weight of shared fine children (fine cards linking both fields, a nearness signal from the fine level); assumption.",
+    },
+    "layout_sim.w_text": {
+        "default": 0.5,
+        "source": "LI.55: weight of textual nearness (TF-IDF cosine over label, aliases, description and fine children's labels); cheap and "
+                  "partly derived from the same words the axes judges read, so half an overlap's; assumption.",
+    },
+    "layout_sim.w_judged": {
+        "default": 0.75,
+        "source": "LI.55: weight of judged pairwise relatedness (`relatedness.v1`: one runner verdict 0-10 per field pair, mean over two "
+                  "variants scaled to [0,1], times their agreement); a direct judgement of the pair but cheap and a single reading, so the "
+                  "weight of shared fine children, below an overlap's; assumption. Off (empty, degradation logged) until answers exist.",
+    },
+    "layout_sim.judged_floor": {
+        "default": 0.3,
+        "source": "LI.55: least judged relatedness score (0-1, a verdict of 3 of 10) that counts as signal; below it the pair is judged "
+                  "unrelated or barely related, which is the absence of a pull, not a repulsion; assumption.",
+    },
+    "layout_sim.support_floor": {
+        "default": 3,
+        "source": "LI.55: least number of annotated items on which a co-membership row stands to count as signal (the file's median support is 2); assumption.",
+    },
+    "layout_sim.weight_cap": {
+        "default": 3.0,
+        "source": "LI.55: each source's weights are divided by their median over pairs with signal, then capped at this multiple, so no source's "
+                  "tail dominates; assumption.",
+    },
+    "layout_sim.text_floor": {"default": 0.10, "source": "LI.55: least TF-IDF cosine that counts as textual signal; assumption."},
+    "layout_sim.text_topk": {
+        "default": 6,
+        "source": "LI.55: a field keeps textual signal only to its k most similar fields (and a pair counts if either keeps it), so the dense "
+                  "cosine matrix stays a nearness signal, not a haze; assumption.",
+    },
+    "layout_sim.inherited_stiffness": {
+        "default": 0.25,
+        "source": "LI.55: share of the polar stiffness a field keeps when it has no axes of its own (its angle is inherited from upstream); assumption.",
+    },
+    "layout_sim.seriation_lambda": {
+        "default": 1.0 / 120.0,
+        "source": "LI.60: price of one degree of displacement (slot angle from the axes-prior angle) in units of combined similarity in the "
+                  "seriation cost -similarity + lambda x displacement. Derived from the guard, not tuned: a displacement the size of the guard "
+                  "(120 degrees) costs one median-strength adjacency (normalised source similarity 1). A sweep is reported as sensitivity only.",
+    },
+    "layout_sim.seriation_guard": {
+        "default": 120.0,
+        "source": "LI.60 / LI.25 / LI.58: hard limit (degrees) on a field's displacement in the seriation order; the same value as the force "
+                  "simulation's `layout_sim.shift_max` (a third of the circle), so the arms are held to one stability guard; assumption.",
+    },
+    "layout_sim.seriation_restarts": {
+        "default": 8,
+        "source": "LI.60: deterministic starts of the seriation heuristic besides the shipped order (3 greedy chains from the fields at "
+                  "the first slots, the rest seeded double-bridge kicks of the best order so far); the best cost wins. Compute budget, assumption.",
+    },
+    "layout_sim.seriation_kick_seed": {
+        "default": 60,
+        "source": "LI.60: seed of the double-bridge kicks (a fixed number so the heuristic is deterministic); the value carries no meaning.",
+    },
+    "layout_sim.k_radial": {
+        "default": 5.0,
+        "source": "LI.58: stiffness of the strict radial spring to the judged radius (LI.26), relative to the median field's total attraction; "
+                  "five times the weak angular spring's order of magnitude, so the radius stays at the prior.",
+    },
+    "layout_sim.radial_pull": {
+        "default": 0.1,
+        "source": "LI.55: share of the angular attraction that also acts radially (pulls linked fields to similar radii); small, as the radius "
+                  "is judged on its own scale; assumption. The radial state is a diagnostic: bands in the build keep the judged radius.",
     },
 }
 
@@ -87,3 +338,13 @@ def derive_tone_k(seeds=REFERENCE_SEEDS):
 def governed(name):
     """The governed default of `name`; unknown names raise KeyError."""
     return GOVERNED[name]["default"]
+
+
+def membership_fit_floor(prompt_version):
+    """The fit floor of a membership prompt version (LI.67): v3 keeps `membership.fit_floor`, v4 and later use `membership.fit_floor.v4`."""
+    return governed("membership.fit_floor.v4") if prompt_version >= 4 else governed("membership.fit_floor")
+
+# Event generator thresholds and noise parameters (`eventgen/governed.py`).
+from .eventgen.governed import GOVERNED_EVENTGEN  # noqa: E402
+
+GOVERNED.update(GOVERNED_EVENTGEN)

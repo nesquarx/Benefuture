@@ -3,62 +3,62 @@
  "notes": [
   "[OPEN] Radius within a ring comes from the mechanical proxies of `lifeimage.radius` (LI.26): complexity and specificity cover every domain, difficulty under a fifth (ISCO skill level), and specificity does not yet correlate positively with the other two; novelty (L159) is not used. A domain with no composite spans its whole ring (logged).",
   "[OPEN] Pressure here is the share of the synthetic persona, organisation and public-figure rows, a tiny and unrepresentative sample; real pressure is the smoothed share of recent works, postings and evidence rows (LI.25).",
-  "Slice order is the circular order of axes angles, from the 0-10 axes scores (v3, two variants per axis) where present, else the five-point v1/v2 means (logged); ties break by their primary sector's angle, then id."
+  "Field order (LI.66): the pinned seriation order of the default layout; the `axes_v0` layout orders by axes angle. Sector order, and for `axes_v0` the field order, is the circular order of axes angles, from the 0-10 axes scores (v3, two variants per axis) where present, else the five-point v1/v2 means (logged); ties break by their primary sector's angle, then id."
  ],
  "shift_degrees": {
   "field": {
-   "max": 52.09673754196001,
-   "mean": 17.442503306941816
+   "max": 122.78074962376436,
+   "mean": 28.692217866695927
   },
   "sector": {
-   "max": 51.823161194265595,
-   "mean": 21.904910174254987
+   "max": 56.58114235203743,
+   "mean": 21.895925127914143
   }
  },
  "slices": {
   "c.academic_dishonesty": {
    "axes_angle": 213.69,
    "pressure": 0.000348,
-   "r0": 0.6310751782676702,
-   "r1": 0.7350751782676702,
+   "r0": 0.592164133157858,
+   "r1": 0.696164133157858,
    "ring": "field",
    "source": "axes",
-   "start": 191.414,
+   "start": 228.659,
    "votes": 2,
-   "width": 0.358
+   "width": 0.36
   },
   "c.accident_injury": {
    "axes_angle": 323.13,
-   "pressure": 0.001288,
-   "r0": 0.4884015439170836,
-   "r1": 0.5924015439170837,
+   "pressure": 0.002463,
+   "r0": 0.5143420429382333,
+   "r1": 0.6183420429382332,
    "ring": "field",
    "source": "axes",
-   "start": 330.161,
+   "start": 340.192,
    "votes": 2,
-   "width": 0.65
+   "width": 1.03
   },
   "c.ageing_body": {
    "axes_angle": 315.0,
-   "pressure": 0.00062,
-   "r0": 0.5095967935345977,
-   "r1": 0.6135967935345977,
+   "pressure": 0.000622,
+   "r0": 0.5342720904335031,
+   "r1": 0.6382720904335031,
    "ring": "field",
    "source": "axes",
-   "start": 295.316,
+   "start": 352.627,
    "votes": 2,
-   "width": 0.443
+   "width": 0.447
   },
   "c.agri_forestry_fishing_work": {
    "axes_angle": 20.556,
-   "pressure": 0.001514,
-   "r0": 0.7119027908283226,
-   "r1": 0.8159027908283226,
+   "pressure": 0.001508,
+   "r0": 0.7155406176523849,
+   "r1": 0.8195406176523848,
    "ring": "field",
    "source": "axes",
-   "start": 48.628,
+   "start": 62.642,
    "votes": 2,
-   "width": 0.721
+   "width": 0.728
   },
   "c.agricultural_science": {
    "axes_angle": 60.255,
@@ -67,20 +67,20 @@
    "r1": 0.901158907394918,
    "ring": "field",
    "source": "axes",
-   "start": 84.048,
+   "start": 64.334,
    "votes": 2,
-   "width": 0.353
+   "width": 0.355
   },
   "c.ai_ml": {
    "axes_angle": 135.0,
-   "pressure": 0.000221,
+   "pressure": 0.000174,
    "r0": 0.8560000000000001,
    "r1": 0.9600000000000001,
    "ring": "field",
    "source": "axes",
-   "start": 141.196,
+   "start": 118.725,
    "votes": 2,
-   "width": 0.319
+   "width": 0.305
   },
   "c.air_travel": {
    "axes_angle": 41.186,
@@ -89,53 +89,53 @@
    "r1": 0.6113825415316262,
    "ring": "field",
    "source": "axes",
-   "start": 69.263,
+   "start": 39.671,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.alternative_medicine": {
    "axes_angle": 296.565,
-   "pressure": 0.000174,
-   "r0": 0.646101603660458,
-   "r1": 0.750101603660458,
+   "pressure": 0.000203,
+   "r0": 0.6737824229003911,
+   "r1": 0.7777824229003911,
    "ring": "field",
    "source": "axes",
-   "start": 269.583,
+   "start": 236.736,
    "votes": 2,
-   "width": 0.304
+   "width": 0.314
   },
   "c.animal_care_husbandry": {
    "axes_angle": 339.444,
-   "pressure": 0.001148,
-   "r0": 0.6752059977214819,
-   "r1": 0.7792059977214819,
+   "pressure": 0.001195,
+   "r0": 0.679476722184754,
+   "r1": 0.783476722184754,
    "ring": "field",
    "source": "axes",
-   "start": 28.534,
+   "start": 62.014,
    "votes": 2,
-   "width": 0.607
+   "width": 0.628
   },
   "c.anthropology": {
    "axes_angle": 135.0,
-   "pressure": 0.000174,
+   "pressure": 0.000278,
    "r0": 0.8306918054618848,
    "r1": 0.9346918054618848,
    "ring": "field",
    "source": "axes",
-   "start": 138.073,
+   "start": 151.421,
    "votes": 2,
-   "width": 0.304
+   "width": 0.338
   },
   "c.arts_humanities_studies": {
    "axes_angle": 146.31,
-   "pressure": 0.000174,
+   "pressure": 0.000638,
    "r0": 0.8139256530064891,
    "r1": 0.9179256530064891,
    "ring": "field",
    "source": "axes",
-   "start": 154.077,
+   "start": 151.76,
    "votes": 2,
-   "width": 0.304
+   "width": 0.452
   },
   "c.astronomy_space": {
    "axes_angle": 125.538,
@@ -144,163 +144,163 @@
    "r1": 0.9514585510734558,
    "ring": "field",
    "source": "axes",
-   "start": 116.942,
+   "start": 66.652,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.banking_payments": {
    "axes_angle": 146.31,
-   "pressure": 0.002871,
-   "r0": 0.5542021379287728,
-   "r1": 0.6582021379287728,
+   "pressure": 0.002784,
+   "r0": 0.519087292341869,
+   "r1": 0.623087292341869,
    "ring": "field",
    "source": "axes",
-   "start": 154.735,
+   "start": 146.238,
    "votes": 2,
-   "width": 1.142
+   "width": 1.132
   },
   "c.basic_skills": {
    "axes_angle": 203.199,
-   "pressure": 0.001956,
-   "r0": 0.6737824229003911,
-   "r1": 0.7777824229003911,
+   "pressure": 0.0024,
+   "r0": 0.6405656770749416,
+   "r1": 0.7445656770749416,
    "ring": "field",
    "source": "axes",
-   "start": 183.792,
+   "start": 216.255,
    "votes": 2,
-   "width": 0.858
+   "width": 1.01
   },
   "c.bereavement": {
    "axes_angle": 225.0,
-   "pressure": 0.000174,
-   "r0": 0.5986491096241016,
-   "r1": 0.7026491096241015,
+   "pressure": 0.000519,
+   "r0": 0.6051346792465206,
+   "r1": 0.7091346792465206,
    "ring": "field",
    "source": "axes",
-   "start": 206.949,
+   "start": 264.367,
    "votes": 2,
-   "width": 0.304
+   "width": 0.414
   },
   "c.biotechnology": {
    "axes_angle": 60.255,
-   "pressure": 0.000174,
+   "pressure": 0.00053,
    "r0": 0.8560000000000001,
    "r1": 0.9600000000000001,
    "ring": "field",
    "source": "axes",
-   "start": 83.744,
+   "start": 64.689,
    "votes": 2,
-   "width": 0.304
+   "width": 0.418
   },
   "c.birth_of_child": {
    "axes_angle": 306.87,
-   "pressure": 0.004133,
-   "r0": 0.6302845010857895,
-   "r1": 0.7342845010857895,
+   "pressure": 0.004323,
+   "r0": 0.6361365799128231,
+   "r1": 0.7401365799128231,
    "ring": "field",
    "source": "axes",
-   "start": 283.791,
+   "start": 292.931,
    "votes": 2,
-   "width": 1.534
+   "width": 1.619
   },
   "c.border_migration_admin": {
    "axes_angle": 110.556,
-   "pressure": 0.000196,
-   "r0": 0.6282280286254889,
-   "r1": 0.7322280286254889,
+   "pressure": 0.000598,
+   "r0": 0.6367694775520331,
+   "r1": 0.740769477552033,
    "ring": "field",
    "source": "axes",
-   "start": 98.065,
+   "start": 72.454,
    "votes": 2,
-   "width": 0.311
+   "width": 0.439
   },
   "c.borrowing_debt": {
    "axes_angle": 161.565,
-   "pressure": 0.002401,
-   "r0": 0.5940622329193123,
-   "r1": 0.6980622329193122,
+   "pressure": 0.002116,
+   "r0": 0.562743586855317,
+   "r1": 0.666743586855317,
    "ring": "field",
    "source": "axes",
-   "start": 167.961,
+   "start": 199.286,
    "votes": 2,
-   "width": 0.996
+   "width": 0.92
   },
   "c.bullying_harassment": {
    "axes_angle": 240.255,
    "pressure": 0.000174,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 226.859,
+   "start": 189.219,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.business_administration": {
    "axes_angle": 113.199,
-   "pressure": 0.010707,
+   "pressure": 0.010647,
    "r0": 0.5314249407913216,
    "r1": 0.6354249407913216,
    "ring": "field",
    "source": "axes",
-   "start": 98.376,
+   "start": 85.359,
    "votes": 2,
-   "width": 3.577
+   "width": 3.622
   },
   "c.business_science": {
    "axes_angle": 138.814,
-   "pressure": 0.000899,
+   "pressure": 0.000469,
    "r0": 0.7636260093279512,
    "r1": 0.8676260093279512,
    "ring": "field",
    "source": "axes",
-   "start": 145.705,
+   "start": 92.278,
    "votes": 2,
-   "width": 0.529
+   "width": 0.398
   },
   "c.care_of_ill_disabled": {
    "axes_angle": 321.34,
-   "pressure": 0.009937,
-   "r0": 0.5943783851608295,
-   "r1": 0.6983783851608295,
+   "pressure": 0.006748,
+   "r0": 0.613992280414582,
+   "r1": 0.717992280414582,
    "ring": "field",
    "source": "axes",
-   "start": 324.318,
+   "start": 45.943,
    "votes": 2,
-   "width": 3.337
+   "width": 2.387
   },
   "c.celebrations": {
    "axes_angle": 284.036,
-   "pressure": 0.013585,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "pressure": 0.014535,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 262.86,
+   "start": 254.994,
    "votes": 2,
-   "width": 4.471
+   "width": 4.854
   },
   "c.charity_giving": {
    "axes_angle": 251.565,
    "pressure": 0.011254,
-   "r0": 0.5651162115571348,
-   "r1": 0.6691162115571347,
+   "r0": 0.5589473873324085,
+   "r1": 0.6629473873324084,
    "ring": "field",
    "source": "axes",
-   "start": 231.206,
+   "start": 260.247,
    "votes": 2,
-   "width": 3.747
+   "width": 3.814
   },
   "c.chemistry": {
    "axes_angle": 50.194,
-   "pressure": 0.001117,
+   "pressure": 0.001165,
    "r0": 0.8139256530064891,
    "r1": 0.9179256530064891,
    "ring": "field",
    "source": "axes",
-   "start": 81.207,
+   "start": 65.442,
    "votes": 2,
-   "width": 0.597
+   "width": 0.619
   },
   "c.child_abuse_neglect": {
    "axes_angle": 296.565,
@@ -309,20 +309,20 @@
    "r1": 0.6892046317512508,
    "ring": "field",
    "source": "axes",
-   "start": 269.279,
+   "start": 286.306,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.childcare_other": {
    "axes_angle": 321.34,
-   "pressure": 0.000174,
+   "pressure": 0.000278,
    "r0": 0.495677197565208,
    "r1": 0.599677197565208,
    "ring": "field",
    "source": "axes",
-   "start": 327.656,
+   "start": 290.775,
    "votes": 2,
-   "width": 0.304
+   "width": 0.338
   },
   "c.children_play": {
    "axes_angle": 307.875,
@@ -331,75 +331,75 @@
    "r1": 0.6354249407913216,
    "ring": "field",
    "source": "axes",
-   "start": 285.325,
+   "start": 292.374,
    "votes": 2,
-   "width": 0.551
+   "width": 0.557
   },
   "c.civil_engineering": {
    "axes_angle": 48.814,
-   "pressure": 0.001304,
+   "pressure": 0.001426,
    "r0": 0.8411313541498833,
    "r1": 0.9451313541498833,
    "ring": "field",
    "source": "axes",
-   "start": 80.552,
+   "start": 68.01,
    "votes": 2,
-   "width": 0.655
+   "width": 0.702
   },
   "c.civil_society_advocacy": {
    "axes_angle": 129.806,
-   "pressure": 0.01516,
-   "r0": 0.606399881368765,
-   "r1": 0.710399881368765,
+   "pressure": 0.014046,
+   "r0": 0.615574227934519,
+   "r1": 0.719574227934519,
    "ring": "field",
    "source": "axes",
-   "start": 125.918,
+   "start": 137.584,
    "votes": 2,
-   "width": 4.96
+   "width": 4.699
   },
   "c.cleaning_laundry": {
    "axes_angle": 318.366,
-   "pressure": 0.000586,
+   "pressure": 0.000245,
    "r0": 0.5013714968495707,
    "r1": 0.6053714968495707,
    "ring": "field",
    "source": "axes",
-   "start": 315.517,
+   "start": 285.368,
    "votes": 2,
-   "width": 0.432
+   "width": 0.328
   },
   "c.clothing_footwear": {
    "axes_angle": 327.995,
    "pressure": 0.000174,
-   "r0": 0.5143420429382333,
-   "r1": 0.6183420429382332,
+   "r0": 0.475430997828421,
+   "r1": 0.579430997828421,
    "ring": "field",
    "source": "axes",
-   "start": 332.512,
+   "start": 313.603,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.coming_of_age": {
    "axes_angle": 249.444,
    "pressure": 0.000174,
-   "r0": 0.5986491096241016,
-   "r1": 0.7026491096241015,
+   "r0": 0.6051346792465206,
+   "r1": 0.7091346792465206,
    "ring": "field",
    "source": "axes",
-   "start": 228.784,
+   "start": 229.019,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.community_groups": {
    "axes_angle": 233.13,
-   "pressure": 0.003118,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "pressure": 0.003021,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 211.362,
+   "start": 269.947,
    "votes": 2,
-   "width": 1.219
+   "width": 1.207
   },
   "c.commuting": {
    "axes_angle": 333.435,
@@ -408,53 +408,53 @@
    "r1": 0.544,
    "ring": "field",
    "source": "axes",
-   "start": 2.78,
+   "start": 40.609,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.computer_science": {
    "axes_angle": 139.399,
-   "pressure": 0.001987,
+   "pressure": 0.00199,
    "r0": 0.8560000000000001,
    "r1": 0.9600000000000001,
    "ring": "field",
    "source": "axes",
-   "start": 146.863,
+   "start": 117.844,
    "votes": 2,
-   "width": 0.867
+   "width": 0.88
   },
   "c.conflict_interpersonal": {
    "axes_angle": 228.814,
-   "pressure": 0.000209,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "pressure": 0.000223,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 209.461,
+   "start": 237.774,
    "votes": 2,
-   "width": 0.315
+   "width": 0.321
   },
   "c.construction_trades": {
    "axes_angle": 36.87,
-   "pressure": 0.004611,
+   "pressure": 0.00433,
    "r0": 0.6737824229003911,
    "r1": 0.7777824229003911,
    "ring": "field",
    "source": "axes",
-   "start": 62.399,
+   "start": 322.26,
    "votes": 2,
-   "width": 1.683
+   "width": 1.621
   },
   "c.cooking": {
    "axes_angle": 315.0,
-   "pressure": 0.005391,
+   "pressure": 0.005544,
    "r0": 0.6247479813440977,
    "r1": 0.7287479813440977,
    "ring": "field",
    "source": "axes",
-   "start": 308.351,
+   "start": 22.894,
    "votes": 2,
-   "width": 1.925
+   "width": 2.006
   },
   "c.corruption": {
    "axes_angle": 135.0,
@@ -463,53 +463,53 @@
    "r1": 0.6892046317512508,
    "ring": "field",
    "source": "axes",
-   "start": 138.377,
+   "start": 71.192,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.counselling_therapy": {
    "axes_angle": 212.005,
-   "pressure": 0.003967,
-   "r0": 0.5519878859258013,
-   "r1": 0.6559878859258013,
+   "pressure": 0.003367,
+   "r0": 0.5741321854240424,
+   "r1": 0.6781321854240424,
    "ring": "field",
    "source": "axes",
-   "start": 189.931,
+   "start": 233.668,
    "votes": 2,
-   "width": 1.483
+   "width": 1.316
   },
   "c.crafts_hobbies": {
    "axes_angle": 315.0,
-   "pressure": 0.003534,
+   "pressure": 0.003777,
    "r0": 0.6706191210166925,
    "r1": 0.7746191210166925,
    "ring": "field",
    "source": "axes",
-   "start": 287.833,
+   "start": 317.559,
    "votes": 2,
-   "width": 1.348
+   "width": 1.446
   },
   "c.creative_writing": {
    "axes_angle": 221.186,
-   "pressure": 0.009744,
+   "pressure": 0.00858,
    "r0": 0.635820427671306,
    "r1": 0.739820427671306,
    "ring": "field",
    "source": "axes",
-   "start": 198.57,
+   "start": 210.33,
    "votes": 2,
-   "width": 3.278
+   "width": 2.967
   },
   "c.cultural_identity": {
    "axes_angle": 225.0,
    "pressure": 0.000174,
-   "r0": 0.6144668053549456,
-   "r1": 0.7184668053549456,
+   "r0": 0.6453109264785772,
+   "r1": 0.7493109264785772,
    "ring": "field",
    "source": "axes",
-   "start": 206.037,
+   "start": 252.557,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.cultural_visits": {
    "axes_angle": 315.0,
@@ -518,9 +518,9 @@
    "r1": 0.6702236341367082,
    "ring": "field",
    "source": "axes",
-   "start": 289.181,
+   "start": 309.846,
    "votes": 2,
-   "width": 2.643
+   "width": 2.69
   },
   "c.customer_service": {
    "axes_angle": 113.199,
@@ -529,9 +529,9 @@
    "r1": 0.6116986937731435,
    "ring": "field",
    "source": "axes",
-   "start": 101.952,
+   "start": 88.981,
    "votes": 2,
-   "width": 1.936
+   "width": 1.969
   },
   "c.cybercrime": {
    "axes_angle": 135.0,
@@ -540,75 +540,75 @@
    "r1": 0.8410526126675916,
    "ring": "field",
    "source": "axes",
-   "start": 141.819,
+   "start": 145.627,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.cybersecurity": {
    "axes_angle": 123.69,
-   "pressure": 0.000422,
+   "pressure": 0.000471,
    "r0": 0.8262633014559417,
    "r1": 0.9302633014559417,
    "ring": "field",
    "source": "axes",
-   "start": 113.326,
+   "start": 145.228,
    "votes": 2,
-   "width": 0.381
+   "width": 0.399
   },
   "c.death_dying": {
    "axes_angle": 299.745,
-   "pressure": 0.000174,
-   "r0": 0.6619192993913021,
-   "r1": 0.7659192993913021,
+   "pressure": 0.000361,
+   "r0": 0.6671390737353011,
+   "r1": 0.7711390737353011,
    "ring": "field",
    "source": "axes",
-   "start": 271.61,
+   "start": 264.781,
    "votes": 2,
-   "width": 0.304
+   "width": 0.364
   },
   "c.digital_tool_use": {
    "axes_angle": 236.31,
-   "pressure": 0.004176,
+   "pressure": 0.003952,
    "r0": 0.6478419238792414,
    "r1": 0.7518419238792414,
    "ring": "field",
    "source": "axes",
-   "start": 213.128,
+   "start": 227.157,
    "votes": 2,
-   "width": 1.548
+   "width": 1.502
   },
   "c.disability_adaptation": {
    "axes_angle": 326.31,
-   "pressure": 0.000174,
-   "r0": 0.6568578977461492,
-   "r1": 0.7608578977461492,
+   "pressure": 0.000189,
+   "r0": 0.6522704278851844,
+   "r1": 0.7562704278851844,
    "ring": "field",
    "source": "axes",
-   "start": 332.208,
+   "start": 69.076,
    "votes": 2,
-   "width": 0.304
+   "width": 0.31
   },
   "c.disaster_experience": {
    "axes_angle": 333.435,
    "pressure": 0.000174,
-   "r0": 0.646101603660458,
-   "r1": 0.750101603660458,
+   "r0": 0.65163812340215,
+   "r1": 0.75563812340215,
    "ring": "field",
    "source": "axes",
-   "start": 347.739,
+   "start": 332.706,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.divorce": {
    "axes_angle": 225.0,
    "pressure": 0.000313,
-   "r0": 0.646101603660458,
-   "r1": 0.750101603660458,
+   "r0": 0.65163812340215,
+   "r1": 0.75563812340215,
    "ring": "field",
    "source": "axes",
-   "start": 207.557,
+   "start": 239.614,
    "votes": 2,
-   "width": 0.347
+   "width": 0.349
   },
   "c.domestic_abuse": {
    "axes_angle": 249.444,
@@ -617,20 +617,20 @@
    "r1": 0.6892046317512508,
    "ring": "field",
    "source": "axes",
-   "start": 229.088,
+   "start": 286.001,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.driving": {
    "axes_angle": 339.444,
-   "pressure": 0.006226,
+   "pressure": 0.00627,
    "r0": 0.6421476245948786,
    "r1": 0.7461476245948786,
    "ring": "field",
    "source": "axes",
-   "start": 29.141,
+   "start": 336.615,
    "votes": 2,
-   "width": 2.184
+   "width": 2.236
   },
   "c.drug_crime": {
    "axes_angle": 50.194,
@@ -639,130 +639,130 @@
    "r1": 0.7085017816073106,
    "ring": "field",
    "source": "axes",
-   "start": 81.804,
+   "start": 287.261,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.early_childhood_education": {
    "axes_angle": 333.435,
-   "pressure": 0.00348,
-   "r0": 0.730725415744019,
-   "r1": 0.8347254157440189,
+   "pressure": 0.00319,
+   "r0": 0.7051010689643864,
+   "r1": 0.8091010689643864,
    "ring": "field",
    "source": "axes",
-   "start": 345.691,
+   "start": 291.114,
    "votes": 2,
-   "width": 1.331
+   "width": 1.26
   },
   "c.earth_sciences": {
    "axes_angle": 60.255,
-   "pressure": 0.000379,
+   "pressure": 0.000228,
    "r0": 0.8139256530064891,
    "r1": 0.9179256530064891,
    "ring": "field",
    "source": "axes",
-   "start": 84.401,
+   "start": 66.958,
    "votes": 2,
-   "width": 0.368
+   "width": 0.322
   },
   "c.eating_drinking": {
    "axes_angle": 315.0,
    "pressure": 0.002079,
-   "r0": 0.4672057011433941,
-   "r1": 0.5712057011433941,
+   "r0": 0.49441199544296366,
+   "r1": 0.5984119954429636,
    "ring": "field",
    "source": "axes",
-   "start": 295.759,
+   "start": 238.705,
    "votes": 2,
-   "width": 0.896
+   "width": 0.909
   },
   "c.ecology_science": {
    "axes_angle": 81.87,
-   "pressure": 0.000238,
+   "pressure": 0.000233,
    "r0": 0.797158907394918,
    "r1": 0.901158907394918,
    "ring": "field",
    "source": "axes",
-   "start": 87.283,
+   "start": 60.956,
    "votes": 2,
    "width": 0.324
   },
   "c.economics": {
    "axes_angle": 138.814,
-   "pressure": 0.001218,
+   "pressure": 0.00199,
    "r0": 0.8306918054618848,
    "r1": 0.9346918054618848,
    "ring": "field",
    "source": "axes",
-   "start": 146.235,
+   "start": 149.851,
    "votes": 2,
-   "width": 0.628
+   "width": 0.88
   },
   "c.eldercare": {
    "axes_angle": 333.435,
-   "pressure": 0.005064,
-   "r0": 0.615574227934519,
-   "r1": 0.719574227934519,
+   "pressure": 0.005017,
+   "r0": 0.6339223279098517,
+   "r1": 0.7379223279098517,
    "ring": "field",
    "source": "axes",
-   "start": 348.044,
+   "start": 44.104,
    "votes": 2,
-   "width": 1.823
+   "width": 1.839
   },
   "c.electrical_engineering": {
    "axes_angle": 45.0,
-   "pressure": 0.000957,
+   "pressure": 0.001024,
    "r0": 0.8411313541498833,
    "r1": 0.9451313541498833,
    "ring": "field",
    "source": "axes",
-   "start": 69.567,
+   "start": 323.881,
    "votes": 2,
-   "width": 0.547
+   "width": 0.574
   },
   "c.elementary_occupations": {
    "axes_angle": 26.565,
-   "pressure": 0.000886,
+   "pressure": 0.000905,
    "r0": 0.46024619973678693,
    "r1": 0.5642461997367869,
    "ring": "field",
    "source": "axes",
-   "start": 59.136,
+   "start": 43.24,
    "votes": 2,
-   "width": 0.525
+   "width": 0.537
   },
   "c.employment_job": {
    "axes_angle": 90.0,
-   "pressure": 0.015452,
+   "pressure": 0.014416,
    "r0": 0.5076986937731435,
    "r1": 0.6116986937731435,
    "ring": "field",
    "source": "axes",
-   "start": 87.607,
+   "start": 107.185,
    "votes": 2,
-   "width": 5.051
+   "width": 4.816
   },
   "c.employment_transition": {
    "axes_angle": 135.0,
-   "pressure": 0.003654,
-   "r0": 0.6619192993913021,
-   "r1": 0.7659192993913021,
+   "pressure": 0.001799,
+   "r0": 0.6671390737353011,
+   "r1": 0.7711390737353011,
    "ring": "field",
    "source": "axes",
-   "start": 136.687,
+   "start": 112.001,
    "votes": 2,
-   "width": 1.385
+   "width": 0.82
   },
   "c.energy_systems": {
    "axes_angle": 45.0,
-   "pressure": 0.000174,
+   "pressure": 0.000212,
    "r0": 0.8113946556058249,
    "r1": 0.9153946556058249,
    "ring": "field",
    "source": "axes",
-   "start": 70.114,
+   "start": 324.455,
    "votes": 2,
-   "width": 0.304
+   "width": 0.317
   },
   "c.entrepreneurship": {
    "axes_angle": 101.31,
@@ -771,97 +771,97 @@
    "r1": 0.7066036818458564,
    "ring": "field",
    "source": "axes",
-   "start": 93.721,
+   "start": 82.127,
    "votes": 2,
-   "width": 1.715
+   "width": 1.744
   },
   "c.environmental_harm": {
    "axes_angle": 32.005,
-   "pressure": 0.000174,
-   "r0": 0.6018130046639756,
-   "r1": 0.7058130046639756,
+   "pressure": 0.000244,
+   "r0": 0.6073489312494921,
+   "r1": 0.7113489312494921,
    "ring": "field",
    "source": "axes",
-   "start": 62.095,
+   "start": 334.728,
    "votes": 2,
-   "width": 0.304
+   "width": 0.327
   },
   "c.environmental_stewardship": {
    "axes_angle": 0.0,
-   "pressure": 0.004524,
-   "r0": 0.5834643115324675,
-   "r1": 0.6874643115324675,
+   "pressure": 0.00367,
+   "r0": 0.5893169835156766,
+   "r1": 0.6933169835156766,
    "ring": "field",
    "source": "axes",
-   "start": 41.521,
+   "start": 333.316,
    "votes": 2,
-   "width": 1.656
+   "width": 1.412
   },
   "c.ethical_choice": {
    "axes_angle": 217.875,
-   "pressure": 0.000392,
-   "r0": 0.6302845010857895,
-   "r1": 0.7342845010857895,
+   "pressure": 0.00038,
+   "r0": 0.6595466746894842,
+   "r1": 0.7635466746894842,
    "ring": "field",
    "source": "axes",
-   "start": 197.829,
+   "start": 222.314,
    "votes": 2,
-   "width": 0.372
+   "width": 0.37
   },
   "c.etiquette_norms": {
    "axes_angle": 225.0,
    "pressure": 0.000174,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 206.341,
+   "start": 238.4,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.everyday_conversation": {
    "axes_angle": 232.125,
    "pressure": 0.000931,
-   "r0": 0.5100713184749612,
-   "r1": 0.6140713184749612,
+   "r0": 0.5029534443695077,
+   "r1": 0.6069534443695077,
    "ring": "field",
    "source": "axes",
-   "start": 210.823,
+   "start": 190.744,
    "votes": 2,
-   "width": 0.539
+   "width": 0.545
   },
   "c.exams_assessment": {
    "axes_angle": 153.435,
-   "pressure": 0.004198,
-   "r0": 0.6737824229003911,
-   "r1": 0.7777824229003911,
+   "pressure": 0.003947,
+   "r0": 0.6405656770749416,
+   "r1": 0.7445656770749416,
    "ring": "field",
    "source": "axes",
-   "start": 158.515,
+   "start": 184.593,
    "votes": 2,
-   "width": 1.554
+   "width": 1.5
   },
   "c.exercise_fitness": {
    "axes_angle": 318.814,
-   "pressure": 0.020995,
-   "r0": 0.5519878859258013,
-   "r1": 0.6559878859258013,
+   "pressure": 0.022002,
+   "r0": 0.5741321854240424,
+   "r1": 0.6781321854240424,
    "ring": "field",
    "source": "axes",
-   "start": 315.949,
+   "start": 4.997,
    "votes": 2,
-   "width": 6.773
+   "width": 7.219
   },
   "c.exploitation_trafficking": {
    "axes_angle": 45.0,
-   "pressure": 0.000174,
+   "pressure": 0.000299,
    "r0": 0.6045017816073106,
    "r1": 0.7085017816073106,
    "ring": "field",
    "source": "axes",
-   "start": 80.248,
+   "start": 286.916,
    "votes": 2,
-   "width": 0.304
+   "width": 0.345
   },
   "c.extremism_terrorism": {
    "axes_angle": 135.0,
@@ -870,9 +870,9 @@
    "r1": 0.7470966744756058,
    "ring": "field",
    "source": "axes",
-   "start": 138.681,
+   "start": 154.179,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.family_rituals": {
    "axes_angle": 263.66,
@@ -881,86 +881,86 @@
    "r1": 0.5534904988072713,
    "ring": "field",
    "source": "axes",
-   "start": 243.512,
+   "start": 244.963,
    "votes": 2,
-   "width": 7.454
+   "width": 7.594
   },
   "c.family_ties": {
    "axes_angle": 239.036,
-   "pressure": 0.015547,
+   "pressure": 0.014998,
    "r0": 0.4725838481862396,
    "r1": 0.5765838481862396,
    "ring": "field",
    "source": "axes",
-   "start": 220.251,
+   "start": 239.963,
    "votes": 2,
-   "width": 5.081
+   "width": 5.0
   },
   "c.festivals_events": {
    "axes_angle": 300.964,
-   "pressure": 0.032417,
+   "pressure": 0.032899,
    "r0": 0.5662236341367082,
    "r1": 0.6702236341367082,
    "ring": "field",
    "source": "axes",
-   "start": 271.914,
+   "start": 296.997,
    "votes": 2,
-   "width": 10.322
+   "width": 10.67
   },
   "c.film_tv_video": {
    "axes_angle": 206.565,
-   "pressure": 0.005986,
+   "pressure": 0.005586,
    "r0": 0.5314249407913216,
    "r1": 0.6354249407913216,
    "ring": "field",
    "source": "axes",
-   "start": 186.652,
+   "start": 202.66,
    "votes": 2,
-   "width": 2.11
+   "width": 2.019
   },
   "c.finance_accounting": {
    "axes_angle": 131.186,
-   "pressure": 0.007948,
-   "r0": 0.7535026128814701,
-   "r1": 0.8575026128814701,
+   "pressure": 0.007044,
+   "r0": 0.7373687649091089,
+   "r1": 0.8413687649091088,
    "ring": "field",
    "source": "axes",
-   "start": 131.371,
+   "start": 147.37,
    "votes": 2,
-   "width": 2.719
+   "width": 2.481
   },
   "c.fishing_hunting_foraging": {
    "axes_angle": 330.945,
-   "pressure": 0.000435,
-   "r0": 0.6201611046393083,
-   "r1": 0.7241611046393083,
+   "pressure": 0.001485,
+   "r0": 0.6253808789833075,
+   "r1": 0.7293808789833075,
    "ring": "field",
    "source": "axes",
-   "start": 345.305,
+   "start": 21.618,
    "votes": 2,
-   "width": 0.385
+   "width": 0.72
   },
   "c.folk_belief": {
    "axes_angle": 225.0,
    "pressure": 0.000174,
-   "r0": 0.582832007049433,
-   "r1": 0.686832007049433,
+   "r0": 0.6168394300567633,
+   "r1": 0.7208394300567633,
    "ring": "field",
    "source": "axes",
-   "start": 204.753,
+   "start": 236.431,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.food_purchasing": {
    "axes_angle": 333.435,
    "pressure": 0.001505,
-   "r0": 0.5143420429382333,
-   "r1": 0.6183420429382332,
+   "r0": 0.5013714968495707,
+   "r1": 0.6053714968495707,
    "ring": "field",
    "source": "axes",
-   "start": 347.022,
+   "start": 314.297,
    "votes": 2,
-   "width": 0.718
+   "width": 0.727
   },
   "c.fraud_deception": {
    "axes_angle": 170.538,
@@ -969,31 +969,31 @@
    "r1": 0.6699068887390155,
    "ring": "field",
    "source": "axes",
-   "start": 169.565,
+   "start": 145.933,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.friendship": {
    "axes_angle": 243.435,
    "pressure": 0.000174,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 227.163,
+   "start": 190.439,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.funeral_mourning": {
    "axes_angle": 270.0,
    "pressure": 0.000174,
-   "r0": 0.6302845010857895,
-   "r1": 0.7342845010857895,
+   "r0": 0.6595466746894842,
+   "r1": 0.7635466746894842,
    "ring": "field",
    "source": "axes",
-   "start": 250.966,
+   "start": 264.062,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.gambling": {
    "axes_angle": 198.435,
@@ -1002,20 +1002,20 @@
    "r1": 0.6702236341367082,
    "ring": "field",
    "source": "axes",
-   "start": 182.508,
+   "start": 200.206,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.games_play": {
    "axes_angle": 270.0,
-   "pressure": 0.002262,
+   "pressure": 0.002246,
    "r0": 0.5662236341367082,
    "r1": 0.6702236341367082,
    "ring": "field",
    "source": "axes",
-   "start": 251.27,
+   "start": 200.512,
    "votes": 2,
-   "width": 0.953
+   "width": 0.962
   },
   "c.geography_science": {
    "axes_angle": 108.435,
@@ -1024,31 +1024,31 @@
    "r1": 0.901158907394918,
    "ring": "field",
    "source": "axes",
-   "start": 96.044,
+   "start": 67.28,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.gifts_exchange": {
    "axes_angle": 288.435,
-   "pressure": 0.000174,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "pressure": 0.000474,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 267.331,
+   "start": 259.847,
    "votes": 2,
-   "width": 0.304
+   "width": 0.4
   },
   "c.government_services": {
    "axes_angle": 123.69,
-   "pressure": 0.009606,
-   "r0": 0.562743586855317,
-   "r1": 0.666743586855317,
+   "pressure": 0.009504,
+   "r0": 0.5731831355433153,
+   "r1": 0.6771831355433153,
    "ring": "field",
    "source": "axes",
-   "start": 113.707,
+   "start": 120.859,
    "votes": 2,
-   "width": 3.235
+   "width": 3.26
   },
   "c.harassment_discrimination": {
    "axes_angle": 201.801,
@@ -1057,31 +1057,31 @@
    "r1": 0.6506097388829557,
    "ring": "field",
    "source": "axes",
-   "start": 183.488,
+   "start": 189.524,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.healthcare_work": {
    "axes_angle": 57.995,
-   "pressure": 0.002168,
-   "r0": 0.7851374111869825,
-   "r1": 0.8891374111869825,
+   "pressure": 0.002022,
+   "r0": 0.7933627078720095,
+   "r1": 0.8973627078720094,
    "ring": "field",
    "source": "axes",
-   "start": 82.821,
+   "start": 69.386,
    "votes": 2,
-   "width": 0.924
+   "width": 0.891
   },
   "c.higher_education": {
    "axes_angle": 153.435,
-   "pressure": 0.023615,
-   "r0": 0.7591969121658328,
-   "r1": 0.8631969121658328,
+   "pressure": 0.013846,
+   "r0": 0.7373687649091089,
+   "r1": 0.8413687649091088,
    "ring": "field",
    "source": "axes",
-   "start": 160.07,
+   "start": 95.409,
    "votes": 2,
-   "width": 7.587
+   "width": 4.636
   },
   "c.history_science": {
    "axes_angle": 116.565,
@@ -1090,9 +1090,9 @@
    "r1": 0.901158907394918,
    "ring": "field",
    "source": "axes",
-   "start": 103.889,
+   "start": 152.212,
    "votes": 2,
-   "width": 0.318
+   "width": 0.319
   },
   "c.home_energy_utilities": {
    "axes_angle": 333.435,
@@ -1101,262 +1101,262 @@
    "r1": 0.6053714968495707,
    "ring": "field",
    "source": "axes",
-   "start": 1.567,
+   "start": 324.772,
    "votes": 2,
-   "width": 1.212
+   "width": 1.231
   },
   "c.home_organisation": {
    "axes_angle": 311.186,
-   "pressure": 0.000597,
+   "pressure": 0.000586,
    "r0": 0.5630597390968342,
    "r1": 0.6670597390968341,
    "ring": "field",
    "source": "axes",
-   "start": 286.789,
+   "start": 284.933,
    "votes": 2,
    "width": 0.436
   },
   "c.home_repair_diy": {
    "axes_angle": 315.0,
-   "pressure": 0.006836,
+   "pressure": 0.006944,
    "r0": 0.6453109264785772,
    "r1": 0.7493109264785772,
    "ring": "field",
    "source": "axes",
-   "start": 310.276,
+   "start": 282.483,
    "votes": 2,
-   "width": 2.374
+   "width": 2.45
   },
   "c.horticulture_farming": {
    "axes_angle": 7.125,
-   "pressure": 0.002457,
-   "r0": 0.6935540976968145,
-   "r1": 0.7975540976968145,
+   "pressure": 0.002255,
+   "r0": 0.6975086699185693,
+   "r1": 0.8015086699185693,
    "ring": "field",
    "source": "axes",
-   "start": 43.177,
+   "start": 63.37,
    "votes": 2,
-   "width": 1.013
+   "width": 0.964
   },
   "c.hospitality_hosting": {
    "axes_angle": 293.962,
-   "pressure": 0.003508,
-   "r0": 0.5834643115324675,
-   "r1": 0.6874643115324675,
+   "pressure": 0.009291,
+   "r0": 0.5776122327054338,
+   "r1": 0.6816122327054338,
    "ring": "field",
    "source": "axes",
-   "start": 267.635,
+   "start": 266.061,
    "votes": 2,
-   "width": 1.34
+   "width": 3.193
   },
   "c.hospitality_work": {
    "axes_angle": 32.005,
-   "pressure": 0.003962,
+   "pressure": 0.004483,
    "r0": 0.5314249407913216,
    "r1": 0.6354249407913216,
    "ring": "field",
    "source": "axes",
-   "start": 60.614,
+   "start": 24.9,
    "votes": 2,
-   "width": 1.481
+   "width": 1.67
   },
   "c.household_budgeting": {
    "axes_angle": 240.255,
-   "pressure": 0.00411,
-   "r0": 0.5940622329193123,
-   "r1": 0.6980622329193122,
+   "pressure": 0.003339,
+   "r0": 0.562743586855317,
+   "r1": 0.666743586855317,
    "ring": "field",
    "source": "axes",
-   "start": 225.332,
+   "start": 195.824,
    "votes": 2,
-   "width": 1.527
+   "width": 1.308
   },
   "c.household_gardening": {
    "axes_angle": 315.0,
    "pressure": 0.004415,
-   "r0": 0.6201611046393083,
-   "r1": 0.7241611046393083,
+   "r0": 0.6253808789833075,
+   "r1": 0.7293808789833075,
    "ring": "field",
    "source": "axes",
-   "start": 312.65,
+   "start": 315.911,
    "votes": 2,
-   "width": 1.622
+   "width": 1.648
   },
   "c.household_planning": {
    "axes_angle": 236.31,
-   "pressure": 0.013633,
+   "pressure": 0.013529,
    "r0": 0.5630597390968342,
    "r1": 0.6670597390968341,
    "ring": "field",
    "source": "axes",
-   "start": 215.277,
+   "start": 191.289,
    "votes": 2,
-   "width": 4.486
+   "width": 4.535
   },
   "c.housing_search": {
    "axes_angle": 11.31,
-   "pressure": 0.003506,
+   "pressure": 0.001916,
    "r0": 0.5836226842313138,
    "r1": 0.6876226842313138,
    "ring": "field",
    "source": "axes",
-   "start": 44.19,
+   "start": 327.025,
    "votes": 2,
-   "width": 1.339
+   "width": 0.857
   },
   "c.human_rights": {
    "axes_angle": 147.995,
-   "pressure": 0.00395,
-   "r0": 0.650056175882213,
-   "r1": 0.754056175882213,
+   "pressure": 0.00363,
+   "r0": 0.6579647271695471,
+   "r1": 0.7619647271695471,
    "ring": "field",
    "source": "axes",
-   "start": 155.877,
+   "start": 142.283,
    "votes": 2,
-   "width": 1.477
+   "width": 1.4
   },
   "c.hygiene_grooming": {
    "axes_angle": 311.634,
    "pressure": 0.000174,
-   "r0": 0.44601045152588,
-   "r1": 0.55001045152588,
+   "r0": 0.4744819479476939,
+   "r1": 0.5784819479476939,
    "ring": "field",
    "source": "axes",
-   "start": 287.225,
+   "start": 312.993,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.identity_change": {
    "axes_angle": 225.0,
    "pressure": 0.000174,
-   "r0": 0.6302845010857895,
-   "r1": 0.7342845010857895,
+   "r0": 0.6595466746894842,
+   "r1": 0.7635466746894842,
    "ring": "field",
    "source": "axes",
-   "start": 207.253,
+   "start": 252.862,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.incarceration": {
    "axes_angle": 45.0,
-   "pressure": 0.000174,
+   "pressure": 0.000225,
    "r0": 0.6237989314633705,
    "r1": 0.7277989314633705,
    "ring": "field",
    "source": "axes",
-   "start": 71.759,
+   "start": 39.976,
    "votes": 2,
-   "width": 0.304
+   "width": 0.321
   },
   "c.inclusion_discrimination": {
    "axes_angle": 194.036,
    "pressure": 0.000174,
-   "r0": 0.6201611046393083,
-   "r1": 0.7241611046393083,
+   "r0": 0.6149413302953091,
+   "r1": 0.718941330295309,
    "ring": "field",
    "source": "axes",
-   "start": 172.642,
+   "start": 189.829,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.income_earning": {
    "axes_angle": 168.69,
-   "pressure": 0.000174,
-   "r0": 0.5143420429382333,
-   "r1": 0.6183420429382332,
+   "pressure": 0.000513,
+   "r0": 0.475430997828421,
+   "r1": 0.579430997828421,
    "ring": "field",
    "source": "axes",
-   "start": 169.261,
+   "start": 166.407,
    "votes": 2,
-   "width": 0.304
+   "width": 0.413
   },
   "c.informal_gig": {
    "axes_angle": 45.0,
-   "pressure": 0.000174,
+   "pressure": 0.000285,
    "r0": 0.4839724467549652,
    "r1": 0.5879724467549652,
    "ring": "field",
    "source": "axes",
-   "start": 70.418,
+   "start": 81.786,
    "votes": 2,
-   "width": 0.304
+   "width": 0.34
   },
   "c.insurance_risk": {
    "axes_angle": 135.0,
-   "pressure": 0.000174,
-   "r0": 0.5940622329193123,
-   "r1": 0.6980622329193122,
+   "pressure": 0.033804,
+   "r0": 0.562743586855317,
+   "r1": 0.666743586855317,
    "ring": "field",
    "source": "axes",
-   "start": 141.515,
+   "start": 154.484,
    "votes": 2,
-   "width": 0.304
+   "width": 10.957
   },
   "c.it_operations": {
    "axes_angle": 74.055,
-   "pressure": 0.001784,
+   "pressure": 0.001815,
    "r0": 0.7816579570617667,
    "r1": 0.8856579570617666,
    "ring": "field",
    "source": "axes",
-   "start": 86.479,
+   "start": 144.404,
    "votes": 2,
-   "width": 0.804
+   "width": 0.825
   },
   "c.job_loss": {
    "axes_angle": 135.0,
-   "pressure": 0.002723,
-   "r0": 0.6144668053549456,
-   "r1": 0.7184668053549456,
+   "pressure": 0.002699,
+   "r0": 0.6206356295796719,
+   "r1": 0.7246356295796719,
    "ring": "field",
    "source": "axes",
-   "start": 134.394,
+   "start": 112.821,
    "votes": 2,
-   "width": 1.096
+   "width": 1.105
   },
   "c.job_search": {
    "axes_angle": 135.0,
-   "pressure": 0.001287,
+   "pressure": 0.001297,
    "r0": 0.4839724467549652,
    "r1": 0.5879724467549652,
    "ring": "field",
    "source": "axes",
-   "start": 135.49,
+   "start": 106.524,
    "votes": 2,
-   "width": 0.65
+   "width": 0.661
   },
   "c.journalism": {
    "axes_angle": 126.87,
    "pressure": 0.000174,
-   "r0": 0.650056175882213,
-   "r1": 0.754056175882213,
+   "r0": 0.6579647271695471,
+   "r1": 0.7619647271695471,
    "ring": "field",
    "source": "axes",
-   "start": 117.658,
+   "start": 153.252,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.labour_organising": {
    "axes_angle": 119.745,
-   "pressure": 0.000174,
-   "r0": 0.5845717341120409,
-   "r1": 0.6885717341120409,
+   "pressure": 0.000192,
+   "r0": 0.5943783851608295,
+   "r1": 0.6983783851608295,
    "ring": "field",
    "source": "axes",
-   "start": 104.206,
+   "start": 114.479,
    "votes": 2,
-   "width": 0.304
+   "width": 0.311
   },
   "c.language_learning": {
    "axes_angle": 216.87,
    "pressure": 0.001827,
-   "r0": 0.7449611639549258,
-   "r1": 0.8489611639549258,
+   "r0": 0.7212349169367476,
+   "r1": 0.8252349169367476,
    "ring": "field",
    "source": "axes",
-   "start": 193.372,
+   "start": 217.265,
    "votes": 2,
-   "width": 0.818
+   "width": 0.829
   },
   "c.legal_profession": {
    "axes_angle": 135.0,
@@ -1365,42 +1365,42 @@
    "r1": 0.9201399050094605,
    "ring": "field",
    "source": "axes",
-   "start": 140.784,
+   "start": 143.988,
    "votes": 2,
-   "width": 0.412
+   "width": 0.415
   },
   "c.legal_system": {
    "axes_angle": 131.186,
    "pressure": 0.000174,
-   "r0": 0.7155406176523849,
-   "r1": 0.8195406176523848,
+   "r0": 0.7215510691782648,
+   "r1": 0.8255510691782648,
    "ring": "field",
    "source": "axes",
-   "start": 134.09,
+   "start": 143.683,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.life_purpose": {
    "axes_angle": 225.0,
-   "pressure": 0.001044,
-   "r0": 0.6144668053549456,
-   "r1": 0.7184668053549456,
+   "pressure": 0.001068,
+   "r0": 0.6453109264785772,
+   "r1": 0.7493109264785772,
    "ring": "field",
    "source": "axes",
-   "start": 205.057,
+   "start": 221.333,
    "votes": 2,
-   "width": 0.574
+   "width": 0.588
   },
   "c.life_sciences": {
    "axes_angle": 90.0,
-   "pressure": 0.001637,
+   "pressure": 0.001515,
    "r0": 0.8306918054618848,
    "r1": 0.9346918054618848,
    "ring": "field",
    "source": "axes",
-   "start": 92.658,
+   "start": 60.226,
    "votes": 2,
-   "width": 0.759
+   "width": 0.73
   },
   "c.linguistics_literature": {
    "axes_angle": 146.31,
@@ -1409,20 +1409,20 @@
    "r1": 0.9179256530064891,
    "ring": "field",
    "source": "axes",
-   "start": 154.381,
+   "start": 152.531,
    "votes": 2,
-   "width": 0.354
+   "width": 0.356
   },
   "c.loneliness_isolation": {
    "axes_angle": 243.435,
    "pressure": 0.000174,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 227.467,
+   "start": 190.134,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.maker_tinkering": {
    "axes_angle": 315.0,
@@ -1431,185 +1431,185 @@
    "r1": 0.8410526126675916,
    "ring": "field",
    "source": "axes",
-   "start": 307.912,
+   "start": 223.045,
    "votes": 2,
-   "width": 0.439
+   "width": 0.443
   },
   "c.management_executive": {
    "axes_angle": 122.005,
-   "pressure": 0.00414,
+   "pressure": 0.00391,
    "r0": 0.7212349169367476,
    "r1": 0.8252349169367476,
    "ring": "field",
    "source": "axes",
-   "start": 106.752,
+   "start": 83.87,
    "votes": 2,
-   "width": 1.536
+   "width": 1.488
   },
   "c.manufacturing": {
    "axes_angle": 45.0,
-   "pressure": 0.001465,
+   "pressure": 0.002597,
    "r0": 0.7519206653615329,
    "r1": 0.8559206653615329,
    "ring": "field",
    "source": "axes",
-   "start": 70.722,
+   "start": 321.187,
    "votes": 2,
-   "width": 0.705
+   "width": 1.073
   },
   "c.marriage_cohabitation": {
    "axes_angle": 246.038,
-   "pressure": 0.000957,
+   "pressure": 0.000943,
    "r0": 0.4725838481862396,
    "r1": 0.5765838481862396,
    "ring": "field",
    "source": "axes",
-   "start": 227.771,
+   "start": 253.943,
    "votes": 2,
-   "width": 0.547
+   "width": 0.549
   },
   "c.marriage_wedding": {
    "axes_angle": 233.13,
-   "pressure": 0.000957,
+   "pressure": 0.000796,
    "r0": 0.44949049880727127,
    "r1": 0.5534904988072713,
    "ring": "field",
    "source": "axes",
-   "start": 212.581,
+   "start": 254.491,
    "votes": 2,
-   "width": 0.547
+   "width": 0.502
   },
   "c.materials_science": {
    "axes_angle": 45.0,
-   "pressure": 0.000262,
+   "pressure": 0.000269,
    "r0": 0.8560000000000001,
    "r1": 0.9600000000000001,
    "ring": "field",
    "source": "axes",
-   "start": 71.427,
+   "start": 65.107,
    "votes": 2,
-   "width": 0.331
+   "width": 0.335
   },
   "c.mathematics": {
    "axes_angle": 145.008,
-   "pressure": 0.002441,
+   "pressure": 0.001993,
    "r0": 0.8139256530064891,
    "r1": 0.9179256530064891,
    "ring": "field",
    "source": "axes",
-   "start": 151.676,
+   "start": 116.963,
    "votes": 2,
-   "width": 1.009
+   "width": 0.881
   },
   "c.mechanical_engineering": {
    "axes_angle": 41.186,
-   "pressure": 0.000379,
+   "pressure": 0.000363,
    "r0": 0.8262633014559417,
    "r1": 0.9302633014559417,
    "ring": "field",
    "source": "axes",
-   "start": 66.698,
+   "start": 68.711,
    "votes": 2,
-   "width": 0.368
+   "width": 0.365
   },
   "c.media_publishing": {
    "axes_angle": 130.601,
-   "pressure": 0.000779,
+   "pressure": 0.000365,
    "r0": 0.7402159145512902,
    "r1": 0.8442159145512902,
    "ring": "field",
    "source": "axes",
-   "start": 130.879,
+   "start": 152.886,
    "votes": 2,
-   "width": 0.492
+   "width": 0.366
   },
   "c.mediation_dispute_resolution": {
    "axes_angle": 180.0,
    "pressure": 0.000174,
-   "r0": 0.7119027908283226,
-   "r1": 0.8159027908283226,
+   "r0": 0.7082643708480849,
+   "r1": 0.8122643708480849,
    "ring": "field",
    "source": "axes",
-   "start": 172.338,
+   "start": 237.469,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.medical_care": {
    "axes_angle": 23.199,
-   "pressure": 0.030695,
-   "r0": 0.5095967935345977,
-   "r1": 0.6135967935345977,
+   "pressure": 0.030871,
+   "r0": 0.5342720904335031,
+   "r1": 0.6382720904335031,
    "ring": "field",
    "source": "axes",
-   "start": 49.349,
+   "start": 48.33,
    "votes": 2,
-   "width": 9.787
+   "width": 10.028
   },
   "c.medication_adherence": {
    "axes_angle": 296.565,
-   "pressure": 0.000174,
-   "r0": 0.5095967935345977,
-   "r1": 0.6135967935345977,
+   "pressure": 0.000532,
+   "r0": 0.5342720904335031,
+   "r1": 0.6382720904335031,
    "ring": "field",
    "source": "axes",
-   "start": 268.975,
+   "start": 237.051,
    "votes": 2,
-   "width": 0.304
+   "width": 0.418
   },
   "c.medicine_science": {
    "axes_angle": 66.801,
-   "pressure": 0.003721,
+   "pressure": 0.00511,
    "r0": 0.8474585510734558,
    "r1": 0.9514585510734558,
    "ring": "field",
    "source": "axes",
-   "start": 84.769,
+   "start": 58.357,
    "votes": 2,
-   "width": 1.406
+   "width": 1.868
   },
   "c.mental_health": {
    "axes_angle": 216.87,
-   "pressure": 0.002001,
-   "r0": 0.5731831355433153,
-   "r1": 0.6771831355433153,
+   "pressure": 0.002199,
+   "r0": 0.5940622329193123,
+   "r1": 0.6980622329193122,
    "ring": "field",
    "source": "axes",
-   "start": 196.957,
+   "start": 234.984,
    "votes": 2,
-   "width": 0.872
+   "width": 0.947
   },
   "c.mentoring_peer_support": {
    "axes_angle": 221.186,
-   "pressure": 0.000385,
-   "r0": 0.6737824229003911,
-   "r1": 0.7777824229003911,
+   "pressure": 0.000442,
+   "r0": 0.6405656770749416,
+   "r1": 0.7445656770749416,
    "ring": "field",
    "source": "axes",
-   "start": 198.2,
+   "start": 186.983,
    "votes": 2,
-   "width": 0.369
+   "width": 0.39
   },
   "c.migration": {
    "axes_angle": 30.964,
    "pressure": 0.000305,
-   "r0": 0.6935540976968145,
-   "r1": 0.7975540976968145,
+   "r0": 0.6981415675577793,
+   "r1": 0.8021415675577793,
    "ring": "field",
    "source": "axes",
-   "start": 59.965,
+   "start": 72.107,
    "votes": 2,
-   "width": 0.345
+   "width": 0.346
   },
   "c.military_defence": {
    "axes_angle": 53.13,
    "pressure": 0.000174,
-   "r0": 0.6937124703956609,
-   "r1": 0.7977124703956608,
+   "r0": 0.7003558195607508,
+   "r1": 0.8043558195607508,
    "ring": "field",
    "source": "axes",
-   "start": 82.108,
+   "start": 71.497,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.misinformation_defamation": {
    "axes_angle": 165.964,
@@ -1618,9 +1618,9 @@
    "r1": 0.6892046317512508,
    "ring": "field",
    "source": "axes",
-   "start": 168.957,
+   "start": 188.303,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.moving_relocation": {
    "axes_angle": 330.255,
@@ -1629,42 +1629,42 @@
    "r1": 0.6113825415316262,
    "ring": "field",
    "source": "axes",
-   "start": 340.568,
+   "start": 327.882,
    "votes": 2,
-   "width": 4.737
+   "width": 4.824
   },
   "c.music_listening": {
    "axes_angle": 249.444,
-   "pressure": 0.005034,
+   "pressure": 0.004289,
    "r0": 0.5314249407913216,
    "r1": 0.6354249407913216,
    "ring": "field",
    "source": "axes",
-   "start": 229.393,
+   "start": 204.679,
    "votes": 2,
-   "width": 1.814
+   "width": 1.609
   },
   "c.music_making": {
    "axes_angle": 270.0,
-   "pressure": 0.012663,
+   "pressure": 0.011973,
    "r0": 0.7054172212059037,
    "r1": 0.8094172212059036,
    "ring": "field",
    "source": "axes",
-   "start": 252.223,
+   "start": 206.288,
    "votes": 2,
-   "width": 4.184
+   "width": 4.042
   },
   "c.mutual_aid": {
    "axes_angle": 276.34,
-   "pressure": 0.010234,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "pressure": 0.00942,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 256.407,
+   "start": 279.249,
    "votes": 2,
-   "width": 3.43
+   "width": 3.234
   },
   "c.negligence_recklessness": {
    "axes_angle": 213.69,
@@ -1673,31 +1673,31 @@
    "r1": 0.6699068887390155,
    "ring": "field",
    "source": "axes",
-   "start": 193.014,
+   "start": 222.684,
    "votes": 2,
-   "width": 0.358
+   "width": 0.36
   },
   "c.neighbours_community": {
    "axes_angle": 253.301,
    "pressure": 0.022499,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 235.257,
+   "start": 271.873,
    "votes": 2,
-   "width": 7.24
+   "width": 7.376
   },
   "c.neuroscience": {
    "axes_angle": 98.13,
-   "pressure": 0.000174,
+   "pressure": 0.000501,
    "r0": 0.8474585510734558,
    "r1": 0.9514585510734558,
    "ring": "field",
    "source": "axes",
-   "start": 93.417,
+   "start": 92.989,
    "votes": 2,
-   "width": 0.304
+   "width": 0.409
   },
   "c.news_media": {
    "axes_angle": 159.444,
@@ -1706,9 +1706,9 @@
    "r1": 0.6876226842313138,
    "ring": "field",
    "source": "axes",
-   "start": 167.657,
+   "start": 153.557,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.nightlife": {
    "axes_angle": 320.194,
@@ -1717,42 +1717,42 @@
    "r1": 0.6702236341367082,
    "ring": "field",
    "source": "axes",
-   "start": 323.71,
+   "start": 287.871,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.nutrition_diet": {
    "axes_angle": 319.399,
-   "pressure": 0.002375,
-   "r0": 0.5519878859258013,
-   "r1": 0.6559878859258013,
+   "pressure": 0.00201,
+   "r0": 0.5741321854240424,
+   "r1": 0.6781321854240424,
    "ring": "field",
    "source": "axes",
-   "start": 322.722,
+   "start": 315.024,
    "votes": 2,
-   "width": 0.988
+   "width": 0.887
   },
   "c.occupational_safety": {
    "axes_angle": 36.87,
-   "pressure": 0.00039,
+   "pressure": 0.000389,
    "r0": 0.5788774348276782,
    "r1": 0.6828774348276782,
    "ring": "field",
    "source": "axes",
-   "start": 64.082,
+   "start": 114.79,
    "votes": 2,
-   "width": 0.371
+   "width": 0.373
   },
   "c.online_commerce": {
    "axes_angle": 101.31,
    "pressure": 0.000174,
-   "r0": 0.5342720904335031,
-   "r1": 0.6382720904335031,
+   "r0": 0.497259145085145,
+   "r1": 0.601259145085145,
    "ring": "field",
    "source": "axes",
-   "start": 95.436,
+   "start": 73.198,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.online_harassment": {
    "axes_angle": 206.565,
@@ -1761,20 +1761,20 @@
    "r1": 0.6313125890268959,
    "ring": "field",
    "source": "axes",
-   "start": 186.348,
+   "start": 188.913,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.outdoor_recreation": {
    "axes_angle": 315.0,
-   "pressure": 0.010434,
+   "pressure": 0.009152,
    "r0": 0.5836226842313138,
    "r1": 0.6876226842313138,
    "ring": "field",
    "source": "axes",
-   "start": 291.824,
+   "start": 18.469,
    "votes": 2,
-   "width": 3.492
+   "width": 3.149
   },
   "c.parenting_adolescents": {
    "axes_angle": 237.995,
@@ -1783,42 +1783,42 @@
    "r1": 0.6689578388582884,
    "ring": "field",
    "source": "axes",
-   "start": 219.763,
+   "start": 288.482,
    "votes": 2,
-   "width": 0.488
+   "width": 0.492
   },
   "c.parenting_young_children": {
    "axes_angle": 299.055,
-   "pressure": 0.00474,
+   "pressure": 0.004898,
    "r0": 0.5187711401003517,
    "r1": 0.6227711401003517,
    "ring": "field",
    "source": "axes",
-   "start": 269.887,
+   "start": 288.974,
    "votes": 2,
-   "width": 1.723
+   "width": 1.801
   },
   "c.partnership_romance": {
    "axes_angle": 246.038,
    "pressure": 0.000696,
-   "r0": 0.5651162115571348,
-   "r1": 0.6691162115571347,
+   "r0": 0.5589473873324085,
+   "r1": 0.6629473873324084,
    "ring": "field",
    "source": "axes",
-   "start": 228.318,
+   "start": 253.472,
    "votes": 2,
-   "width": 0.466
+   "width": 0.47
   },
   "c.performing_arts": {
    "axes_angle": 338.199,
-   "pressure": 0.00261,
+   "pressure": 0.002683,
    "r0": 0.7054172212059037,
    "r1": 0.8094172212059036,
    "ring": "field",
    "source": "axes",
-   "start": 27.473,
+   "start": 307.667,
    "votes": 2,
-   "width": 1.061
+   "width": 1.1
   },
   "c.personal_appearance": {
    "axes_angle": 311.186,
@@ -1827,108 +1827,108 @@
    "r1": 0.6582021379287728,
    "ring": "field",
    "source": "axes",
-   "start": 286.485,
+   "start": 313.298,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.personal_finance": {
    "axes_angle": 206.565,
-   "pressure": 0.004663,
-   "r0": 0.6339223279098517,
-   "r1": 0.7379223279098517,
+   "pressure": 0.006013,
+   "r0": 0.606399881368765,
+   "r1": 0.710399881368765,
    "ring": "field",
    "source": "axes",
-   "start": 184.65,
+   "start": 197.132,
    "votes": 2,
-   "width": 1.699
+   "width": 2.155
   },
   "c.personal_services_work": {
    "axes_angle": 14.036,
-   "pressure": 0.000264,
+   "pressure": 0.000244,
    "r0": 0.5314249407913216,
    "r1": 0.6354249407913216,
    "ring": "field",
    "source": "axes",
-   "start": 45.53,
+   "start": 43.777,
    "votes": 2,
-   "width": 0.332
+   "width": 0.327
   },
   "c.pet_ownership": {
    "axes_angle": 315.0,
    "pressure": 0.000566,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "r0": 0.5532530880480457,
+   "r1": 0.6572530880480457,
    "ring": "field",
    "source": "axes",
-   "start": 314.787,
+   "start": 61.585,
    "votes": 2,
-   "width": 0.426
+   "width": 0.429
   },
   "c.philosophical_inquiry": {
    "axes_angle": 201.801,
-   "pressure": 0.000392,
-   "r0": 0.7884590857695275,
-   "r1": 0.8924590857695275,
+   "pressure": 0.00045,
+   "r0": 0.8019041567985536,
+   "r1": 0.9059041567985536,
    "ring": "field",
    "source": "axes",
-   "start": 183.116,
+   "start": 221.921,
    "votes": 2,
-   "width": 0.372
+   "width": 0.393
   },
   "c.physical_health": {
    "axes_angle": 315.0,
-   "pressure": 0.035427,
-   "r0": 0.5519878859258013,
-   "r1": 0.6559878859258013,
+   "pressure": 0.032008,
+   "r0": 0.5741321854240424,
+   "r1": 0.6781321854240424,
    "ring": "field",
    "source": "axes",
-   "start": 296.655,
+   "start": 341.222,
    "votes": 2,
-   "width": 11.257
+   "width": 10.388
   },
   "c.physics": {
    "axes_angle": 122.005,
-   "pressure": 0.001159,
+   "pressure": 0.001078,
    "r0": 0.8474585510734558,
    "r1": 0.9514585510734558,
    "ring": "field",
    "source": "axes",
-   "start": 108.288,
+   "start": 66.061,
    "votes": 2,
-   "width": 0.61
+   "width": 0.591
   },
   "c.policing_enforcement": {
    "axes_angle": 69.444,
    "pressure": 0.000174,
-   "r0": 0.6937124703956609,
-   "r1": 0.7977124703956608,
+   "r0": 0.7003558195607508,
+   "r1": 0.8043558195607508,
    "ring": "field",
    "source": "axes",
-   "start": 86.175,
+   "start": 70.887,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.political_discourse": {
    "axes_angle": 180.0,
-   "pressure": 0.000174,
-   "r0": 0.497259145085145,
-   "r1": 0.601259145085145,
+   "pressure": 0.000211,
+   "r0": 0.5095967935345977,
+   "r1": 0.6135967935345977,
    "ring": "field",
    "source": "axes",
-   "start": 169.869,
+   "start": 153.862,
    "votes": 2,
-   "width": 0.304
+   "width": 0.317
   },
   "c.political_participation": {
    "axes_angle": 120.964,
-   "pressure": 0.002867,
-   "r0": 0.497259145085145,
-   "r1": 0.601259145085145,
+   "pressure": 0.003143,
+   "r0": 0.5095967935345977,
+   "r1": 0.6135967935345977,
    "ring": "field",
    "source": "axes",
-   "start": 105.611,
+   "start": 136.339,
    "votes": 2,
-   "width": 1.141
+   "width": 1.245
   },
   "c.political_science": {
    "axes_angle": 142.125,
@@ -1937,64 +1937,64 @@
    "r1": 0.9179256530064891,
    "ring": "field",
    "source": "axes",
-   "start": 150.271,
+   "start": 150.731,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.poverty_scarcity": {
    "axes_angle": 326.31,
    "pressure": 0.000653,
-   "r0": 0.5342720904335031,
-   "r1": 0.6382720904335031,
+   "r0": 0.497259145085145,
+   "r1": 0.601259145085145,
    "ring": "field",
    "source": "axes",
-   "start": 331.755,
+   "start": 312.536,
    "votes": 2,
-   "width": 0.453
+   "width": 0.457
   },
   "c.pregnancy_birth": {
    "axes_angle": 327.995,
-   "pressure": 0.003202,
-   "r0": 0.5731831355433153,
-   "r1": 0.6771831355433153,
+   "pressure": 0.002716,
+   "r0": 0.5940622329193123,
+   "r1": 0.6980622329193122,
    "ring": "field",
    "source": "axes",
-   "start": 339.323,
+   "start": 294.55,
    "votes": 2,
-   "width": 1.245
+   "width": 1.11
   },
   "c.preventive_health": {
    "axes_angle": 333.435,
    "pressure": 0.036854,
-   "r0": 0.5095967935345977,
-   "r1": 0.6135967935345977,
+   "r0": 0.5342720904335031,
+   "r1": 0.6382720904335031,
    "ring": "field",
    "source": "axes",
-   "start": 349.867,
+   "start": 353.074,
    "votes": 2,
-   "width": 11.701
+   "width": 11.923
   },
   "c.psychology": {
    "axes_angle": 144.462,
-   "pressure": 0.000174,
+   "pressure": 0.000199,
    "r0": 0.797158907394918,
    "r1": 0.901158907394918,
    "ring": "field",
    "source": "axes",
-   "start": 150.933,
+   "start": 92.677,
    "votes": 2,
-   "width": 0.304
+   "width": 0.313
   },
   "c.public_administration": {
    "axes_angle": 127.875,
-   "pressure": 0.02347,
-   "r0": 0.7155406176523849,
-   "r1": 0.8195406176523848,
+   "pressure": 0.023556,
+   "r0": 0.7215510691782648,
+   "r1": 0.8255510691782648,
    "ring": "field",
    "source": "axes",
-   "start": 117.962,
+   "start": 124.119,
    "votes": 2,
-   "width": 7.542
+   "width": 7.711
   },
   "c.public_health_science": {
    "axes_angle": 126.87,
@@ -2003,31 +2003,31 @@
    "r1": 0.9179256530064891,
    "ring": "field",
    "source": "axes",
-   "start": 117.246,
+   "start": 115.163,
    "votes": 2,
-   "width": 0.412
+   "width": 0.415
   },
   "c.public_safety_emergency": {
    "axes_angle": 32.005,
    "pressure": 0.000174,
-   "r0": 0.7373687649091089,
-   "r1": 0.8413687649091088,
+   "r0": 0.7427469119519543,
+   "r1": 0.8467469119519543,
    "ring": "field",
    "source": "axes",
-   "start": 60.31,
+   "start": 70.277,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.public_transport": {
    "axes_angle": 14.036,
-   "pressure": 0.000174,
+   "pressure": 0.000518,
    "r0": 0.4624604517397584,
    "r1": 0.5664604517397585,
    "ring": "field",
    "source": "axes",
-   "start": 48.324,
+   "start": 40.914,
    "votes": 2,
-   "width": 0.304
+   "width": 0.414
   },
   "c.reading": {
    "axes_angle": 221.186,
@@ -2036,75 +2036,75 @@
    "r1": 0.6702236341367082,
    "ring": "field",
    "source": "axes",
-   "start": 201.847,
+   "start": 213.297,
    "votes": 2,
-   "width": 2.906
+   "width": 2.957
   },
   "c.reconciliation": {
    "axes_angle": 231.34,
    "pressure": 0.000174,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 210.519,
+   "start": 238.095,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.religion_worship": {
    "axes_angle": 228.814,
-   "pressure": 0.002581,
-   "r0": 0.6144668053549456,
-   "r1": 0.7184668053549456,
+   "pressure": 0.002499,
+   "r0": 0.6453109264785772,
+   "r1": 0.7493109264785772,
    "ring": "field",
    "source": "axes",
-   "start": 208.409,
+   "start": 230.035,
    "votes": 2,
-   "width": 1.052
+   "width": 1.042
   },
   "c.religious_community": {
    "axes_angle": 213.69,
-   "pressure": 0.003193,
-   "r0": 0.7093717934276584,
-   "r1": 0.8133717934276584,
+   "pressure": 0.002714,
+   "r0": 0.730725415744019,
+   "r1": 0.8347254157440189,
    "ring": "field",
    "source": "axes",
-   "start": 191.772,
+   "start": 231.077,
    "votes": 2,
-   "width": 1.242
+   "width": 1.11
   },
   "c.rent_mortgage": {
    "axes_angle": 0.0,
-   "pressure": 0.00192,
-   "r0": 0.5741321854240424,
-   "r1": 0.6781321854240424,
+   "pressure": 0.002435,
+   "r0": 0.5630597390968342,
+   "r1": 0.6670597390968341,
    "ring": "field",
    "source": "axes",
-   "start": 40.675,
+   "start": 326.003,
    "votes": 2,
-   "width": 0.847
+   "width": 1.021
   },
   "c.reproduction_fertility": {
    "axes_angle": 320.194,
-   "pressure": 0.000174,
-   "r0": 0.5731831355433153,
-   "r1": 0.6771831355433153,
+   "pressure": 0.001653,
+   "r0": 0.5940622329193123,
+   "r1": 0.6980622329193122,
    "ring": "field",
    "source": "axes",
-   "start": 324.014,
+   "start": 295.661,
    "votes": 2,
-   "width": 0.304
+   "width": 0.774
   },
   "c.reputation_gossip": {
    "axes_angle": 225.0,
    "pressure": 0.000174,
-   "r0": 0.5284194184502939,
-   "r1": 0.6324194184502939,
+   "r0": 0.5216182897425332,
+   "r1": 0.6256182897425332,
    "ring": "field",
    "source": "axes",
-   "start": 206.645,
+   "start": 188.608,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.research_training": {
    "axes_angle": 144.462,
@@ -2113,152 +2113,152 @@
    "r1": 0.9346918054618848,
    "ring": "field",
    "source": "axes",
-   "start": 151.237,
+   "start": 94.966,
    "votes": 2,
-   "width": 0.439
+   "width": 0.443
   },
   "c.restaurants_dining": {
    "axes_angle": 0.0,
-   "pressure": 0.000996,
+   "pressure": 0.010024,
    "r0": 0.5488239908859273,
    "r1": 0.6528239908859272,
    "ring": "field",
    "source": "axes",
-   "start": 40.115,
+   "start": 26.57,
    "votes": 2,
-   "width": 0.56
+   "width": 3.425
   },
   "c.retail_shopping": {
    "axes_angle": 344.055,
    "pressure": 0.019771,
-   "r0": 0.49441199544296366,
-   "r1": 0.5984119954429636,
+   "r0": 0.453602850571697,
+   "r1": 0.557602850571697,
    "ring": "field",
    "source": "axes",
-   "start": 31.325,
+   "start": 73.503,
    "votes": 2,
-   "width": 6.393
+   "width": 6.512
   },
   "c.retail_work": {
    "axes_angle": 39.806,
-   "pressure": 0.005442,
+   "pressure": 0.004802,
    "r0": 0.5314249407913216,
    "r1": 0.6354249407913216,
    "ring": "field",
    "source": "axes",
-   "start": 64.453,
+   "start": 80.015,
    "votes": 2,
-   "width": 1.941
+   "width": 1.771
   },
   "c.retirement": {
    "axes_angle": 236.31,
-   "pressure": 0.001131,
-   "r0": 0.6144668053549456,
-   "r1": 0.7184668053549456,
+   "pressure": 0.00078,
+   "r0": 0.6206356295796719,
+   "r1": 0.7246356295796719,
    "ring": "field",
    "source": "axes",
-   "start": 214.676,
+   "start": 167.371,
    "votes": 2,
-   "width": 0.601
+   "width": 0.497
   },
   "c.reuse_repair": {
    "axes_angle": 323.13,
-   "pressure": 0.002323,
-   "r0": 0.6201611046393083,
-   "r1": 0.7241611046393083,
+   "pressure": 0.001181,
+   "r0": 0.6253808789833075,
+   "r1": 0.7293808789833075,
    "ring": "field",
    "source": "axes",
-   "start": 327.96,
+   "start": 335.991,
    "votes": 2,
-   "width": 0.972
+   "width": 0.624
   },
   "c.rites_of_passage": {
    "axes_angle": 225.0,
-   "pressure": 0.0005,
-   "r0": 0.5986491096241016,
-   "r1": 0.7026491096241015,
-   "ring": "field",
-   "source": "axes",
-   "start": 205.632,
-   "votes": 2,
-   "width": 0.405
-  },
-  "c.road_safety": {
-   "axes_angle": 351.87,
-   "pressure": 0.002619,
-   "r0": 0.5073825415316262,
-   "r1": 0.6113825415316262,
-   "ring": "field",
-   "source": "axes",
-   "start": 39.052,
-   "votes": 2,
-   "width": 1.064
-  },
-  "c.sales_marketing": {
-   "axes_angle": 119.745,
-   "pressure": 0.002738,
-   "r0": 0.613992280414582,
-   "r1": 0.717992280414582,
-   "ring": "field",
-   "source": "axes",
-   "start": 104.51,
-   "votes": 2,
-   "width": 1.101
-  },
-  "c.saving_investing": {
-   "axes_angle": 180.0,
-   "pressure": 0.002262,
-   "r0": 0.6538523754051214,
-   "r1": 0.7578523754051214,
-   "ring": "field",
-   "source": "axes",
-   "start": 171.385,
-   "votes": 2,
-   "width": 0.953
-  },
-  "c.school_education": {
-   "axes_angle": 198.435,
-   "pressure": 0.029971,
+   "pressure": 0.001456,
    "r0": 0.6310751782676702,
    "r1": 0.7350751782676702,
    "ring": "field",
    "source": "axes",
-   "start": 172.946,
+   "start": 229.324,
    "votes": 2,
-   "width": 9.562
+   "width": 0.711
   },
-  "c.science_research_work": {
-   "axes_angle": 110.556,
-   "pressure": 0.004722,
-   "r0": 0.8306918054618848,
-   "r1": 0.9346918054618848,
+  "c.road_safety": {
+   "axes_angle": 351.87,
+   "pressure": 0.002351,
+   "r0": 0.5073825415316262,
+   "r1": 0.6113825415316262,
    "ring": "field",
    "source": "axes",
-   "start": 96.348,
+   "start": 339.197,
    "votes": 2,
-   "width": 1.717
+   "width": 0.995
   },
-  "c.security_services": {
-   "axes_angle": 45.0,
-   "pressure": 0.000174,
+  "c.sales_marketing": {
+   "axes_angle": 119.745,
+   "pressure": 0.003405,
+   "r0": 0.5845717341120409,
+   "r1": 0.6885717341120409,
+   "ring": "field",
+   "source": "axes",
+   "start": 90.95,
+   "votes": 2,
+   "width": 1.328
+  },
+  "c.saving_investing": {
+   "axes_angle": 180.0,
+   "pressure": 0.002262,
    "r0": 0.6282280286254889,
    "r1": 0.7322280286254889,
    "ring": "field",
    "source": "axes",
-   "start": 72.063,
+   "start": 165.441,
    "votes": 2,
-   "width": 0.304
+   "width": 0.966
+  },
+  "c.school_education": {
+   "axes_angle": 198.435,
+   "pressure": 0.03003,
+   "r0": 0.592164133157858,
+   "r1": 0.696164133157858,
+   "ring": "field",
+   "source": "axes",
+   "start": 174.831,
+   "votes": 2,
+   "width": 9.762
+  },
+  "c.science_research_work": {
+   "axes_angle": 110.556,
+   "pressure": 0.004161,
+   "r0": 0.8306918054618848,
+   "r1": 0.9346918054618848,
+   "ring": "field",
+   "source": "axes",
+   "start": 93.398,
+   "votes": 2,
+   "width": 1.568
+  },
+  "c.security_services": {
+   "axes_angle": 45.0,
+   "pressure": 0.000174,
+   "r0": 0.6367694775520331,
+   "r1": 0.740769477552033,
+   "ring": "field",
+   "source": "axes",
+   "start": 70.582,
+   "votes": 2,
+   "width": 0.305
   },
   "c.self_directed_learning": {
    "axes_angle": 216.87,
    "pressure": 0.008102,
-   "r0": 0.716489667533112,
-   "r1": 0.820489667533112,
+   "r0": 0.6889672209920252,
+   "r1": 0.7929672209920252,
    "ring": "field",
    "source": "axes",
-   "start": 194.19,
+   "start": 218.093,
    "votes": 2,
-   "width": 2.767
+   "width": 2.816
   },
   "c.self_harm_suicide": {
    "axes_angle": 255.964,
@@ -2267,42 +2267,42 @@
    "r1": 0.6699068887390155,
    "ring": "field",
    "source": "axes",
-   "start": 242.497,
+   "start": 265.146,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.self_provisioning": {
    "axes_angle": 315.0,
-   "pressure": 0.000853,
-   "r0": 0.6201611046393083,
-   "r1": 0.7241611046393083,
+   "pressure": 0.000966,
+   "r0": 0.6253808789833075,
+   "r1": 0.7293808789833075,
    "ring": "field",
    "source": "axes",
-   "start": 314.272,
+   "start": 22.338,
    "votes": 2,
-   "width": 0.515
+   "width": 0.556
   },
   "c.self_reflection": {
    "axes_angle": 231.34,
-   "pressure": 0.000609,
-   "r0": 0.6302845010857895,
-   "r1": 0.7342845010857895,
+   "pressure": 0.000548,
+   "r0": 0.6595466746894842,
+   "r1": 0.7635466746894842,
    "ring": "field",
    "source": "axes",
-   "start": 210.08,
+   "start": 220.909,
    "votes": 2,
-   "width": 0.439
+   "width": 0.424
   },
   "c.serious_illness": {
    "axes_angle": 303.69,
-   "pressure": 0.002327,
-   "r0": 0.6302845010857895,
-   "r1": 0.7342845010857895,
+   "pressure": 0.002423,
+   "r0": 0.6361365799128231,
+   "r1": 0.7401365799128231,
    "ring": "field",
    "source": "axes",
-   "start": 282.818,
+   "start": 351.61,
    "votes": 2,
-   "width": 0.973
+   "width": 1.017
   },
   "c.sexual_violence": {
    "axes_angle": 311.186,
@@ -2311,130 +2311,130 @@
    "r1": 0.6892046317512508,
    "ring": "field",
    "source": "axes",
-   "start": 286.181,
+   "start": 286.611,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.sexuality": {
    "axes_angle": 277.125,
    "pressure": 0.000174,
-   "r0": 0.4884015439170836,
-   "r1": 0.5924015439170837,
+   "r0": 0.5143420429382333,
+   "r1": 0.6183420429382332,
    "ring": "field",
    "source": "axes",
-   "start": 262.556,
+   "start": 253.167,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.shopping_errands": {
    "axes_angle": 324.462,
-   "pressure": 0.000257,
-   "r0": 0.49441199544296366,
-   "r1": 0.5984119954429636,
+   "pressure": 0.000439,
+   "r0": 0.453602850571697,
+   "r1": 0.557602850571697,
    "ring": "field",
    "source": "axes",
-   "start": 331.121,
+   "start": 313.908,
    "votes": 2,
-   "width": 0.33
+   "width": 0.389
   },
   "c.skilled_trades": {
    "axes_angle": 14.036,
-   "pressure": 0.007121,
+   "pressure": 0.006098,
    "r0": 0.76678931121165,
    "r1": 0.8707893112116499,
    "ring": "field",
    "source": "axes",
-   "start": 45.862,
+   "start": 319.005,
    "votes": 2,
-   "width": 2.462
+   "width": 2.181
   },
   "c.sleep": {
    "axes_angle": 311.634,
    "pressure": 0.000174,
-   "r0": 0.44601045152588,
-   "r1": 0.55001045152588,
+   "r0": 0.4744819479476939,
+   "r1": 0.5784819479476939,
    "ring": "field",
    "source": "axes",
-   "start": 287.529,
+   "start": 288.176,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.social_media": {
    "axes_angle": 200.556,
-   "pressure": 0.000174,
+   "pressure": 0.001183,
    "r0": 0.6181046321790077,
    "r1": 0.7221046321790077,
    "ring": "field",
    "source": "axes",
-   "start": 182.812,
+   "start": 187.678,
    "votes": 2,
-   "width": 0.304
+   "width": 0.625
   },
   "c.socialising": {
    "axes_angle": 276.34,
-   "pressure": 0.007945,
-   "r0": 0.5100713184749612,
-   "r1": 0.6140713184749612,
+   "pressure": 0.001399,
+   "r0": 0.5029534443695077,
+   "r1": 0.6069534443695077,
    "ring": "field",
    "source": "axes",
-   "start": 259.837,
+   "start": 269.254,
    "votes": 2,
-   "width": 2.719
+   "width": 0.693
   },
   "c.sociology": {
    "axes_angle": 143.13,
-   "pressure": 0.000348,
+   "pressure": 0.000428,
    "r0": 0.8306918054618848,
    "r1": 0.9346918054618848,
    "ring": "field",
    "source": "axes",
-   "start": 150.575,
+   "start": 151.036,
    "votes": 2,
-   "width": 0.358
+   "width": 0.386
   },
   "c.software_development": {
    "axes_angle": 138.814,
-   "pressure": 0.010726,
+   "pressure": 0.010796,
    "r0": 0.7816579570617667,
    "r1": 0.8856579570617666,
    "ring": "field",
    "source": "axes",
-   "start": 142.123,
+   "start": 223.487,
    "votes": 2,
-   "width": 3.582
+   "width": 3.669
   },
   "c.spirituality": {
    "axes_angle": 228.366,
-   "pressure": 0.000818,
-   "r0": 0.646101603660458,
-   "r1": 0.750101603660458,
+   "pressure": 0.00079,
+   "r0": 0.6737824229003911,
+   "r1": 0.7777824229003911,
    "ring": "field",
    "source": "axes",
-   "start": 207.905,
+   "start": 235.931,
    "votes": 2,
-   "width": 0.504
+   "width": 0.5
   },
   "c.sport_participation": {
    "axes_angle": 327.995,
-   "pressure": 0.02014,
+   "pressure": 0.018954,
    "r0": 0.6532194777659115,
    "r1": 0.7572194777659115,
    "ring": "field",
    "source": "axes",
-   "start": 332.816,
+   "start": 12.216,
    "votes": 2,
-   "width": 6.508
+   "width": 6.253
   },
   "c.sport_spectating": {
    "axes_angle": 303.69,
-   "pressure": 0.00107,
+   "pressure": 0.000985,
    "r0": 0.5314249407913216,
    "r1": 0.6354249407913216,
    "ring": "field",
    "source": "axes",
-   "start": 282.236,
+   "start": 296.435,
    "votes": 2,
-   "width": 0.582
+   "width": 0.562
   },
   "c.stalking_privacy": {
    "axes_angle": 251.565,
@@ -2443,20 +2443,20 @@
    "r1": 0.6506097388829557,
    "ring": "field",
    "source": "axes",
-   "start": 234.953,
+   "start": 285.696,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.statistics_data": {
    "axes_angle": 145.008,
-   "pressure": 0.003678,
+   "pressure": 0.003583,
    "r0": 0.797158907394918,
    "r1": 0.901158907394918,
    "ring": "field",
    "source": "axes",
-   "start": 152.685,
+   "start": 115.578,
    "votes": 2,
-   "width": 1.393
+   "width": 1.385
   },
   "c.subscriptions_telecom": {
    "axes_angle": 104.036,
@@ -2465,9 +2465,9 @@
    "r1": 0.7518419238792414,
    "ring": "field",
    "source": "axes",
-   "start": 95.74,
+   "start": 72.893,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.substance_use": {
    "axes_angle": 309.806,
@@ -2476,31 +2476,31 @@
    "r1": 0.6699068887390155,
    "ring": "field",
    "source": "axes",
-   "start": 285.877,
+   "start": 287.566,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.taxation_compliance": {
    "axes_angle": 135.0,
    "pressure": 0.004986,
-   "r0": 0.6282280286254889,
-   "r1": 0.7322280286254889,
+   "r0": 0.6367694775520331,
+   "r1": 0.740769477552033,
    "ring": "field",
    "source": "axes",
-   "start": 138.985,
+   "start": 119.03,
    "votes": 2,
-   "width": 1.799
+   "width": 1.829
   },
   "c.teaching_profession": {
    "axes_angle": 139.399,
-   "pressure": 0.007371,
-   "r0": 0.7876684085876468,
-   "r1": 0.8916684085876467,
+   "pressure": 0.021195,
+   "r0": 0.7696364608538313,
+   "r1": 0.8736364608538313,
    "ring": "field",
    "source": "axes",
-   "start": 147.731,
+   "start": 167.868,
    "votes": 2,
-   "width": 2.54
+   "width": 6.963
   },
   "c.theft_property_crime": {
    "axes_angle": 324.462,
@@ -2509,31 +2509,31 @@
    "r1": 0.6506097388829557,
    "ring": "field",
    "source": "axes",
-   "start": 331.451,
+   "start": 265.756,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.therapy_social_work": {
    "axes_angle": 150.255,
-   "pressure": 0.002932,
-   "r0": 0.7639421615694684,
-   "r1": 0.8679421615694684,
+   "pressure": 0.003887,
+   "r0": 0.7734326603767397,
+   "r1": 0.8774326603767397,
    "ring": "field",
    "source": "axes",
-   "start": 157.354,
+   "start": 232.187,
    "votes": 2,
-   "width": 1.161
+   "width": 1.481
   },
   "c.tourism_travel": {
    "axes_angle": 333.435,
-   "pressure": 0.077693,
+   "pressure": 0.02976,
    "r0": 0.4624604517397584,
    "r1": 0.5664604517397585,
    "ring": "field",
    "source": "axes",
-   "start": 3.084,
+   "start": 29.995,
    "votes": 2,
-   "width": 24.389
+   "width": 9.676
   },
   "c.traffic_offences": {
    "axes_angle": 350.538,
@@ -2542,42 +2542,42 @@
    "r1": 0.6699068887390155,
    "ring": "field",
    "source": "axes",
-   "start": 38.707,
+   "start": 338.851,
    "votes": 2,
-   "width": 0.345
+   "width": 0.346
   },
   "c.transport_logistics": {
    "axes_angle": 41.186,
-   "pressure": 0.006267,
+   "pressure": 0.005247,
    "r0": 0.6196865796989448,
    "r1": 0.7236865796989448,
    "ring": "field",
    "source": "axes",
-   "start": 67.066,
+   "start": 41.328,
    "votes": 2,
-   "width": 2.197
+   "width": 1.912
   },
   "c.tutoring_teaching": {
    "axes_angle": 180.0,
-   "pressure": 0.003096,
-   "r0": 0.730725415744019,
-   "r1": 0.8347254157440189,
+   "pressure": 0.002022,
+   "r0": 0.7051010689643864,
+   "r1": 0.8091010689643864,
    "ring": "field",
    "source": "axes",
-   "start": 170.173,
+   "start": 186.093,
    "votes": 2,
-   "width": 1.212
+   "width": 0.89
   },
   "c.urban_planning": {
    "axes_angle": 54.462,
-   "pressure": 0.00051,
-   "r0": 0.7591969121658328,
-   "r1": 0.8631969121658328,
+   "pressure": 0.000551,
+   "r0": 0.7639421615694684,
+   "r1": 0.8679421615694684,
    "ring": "field",
    "source": "axes",
-   "start": 82.412,
+   "start": 67.585,
    "votes": 2,
-   "width": 0.408
+   "width": 0.425
   },
   "c.video_gaming": {
    "axes_angle": 210.964,
@@ -2586,9 +2586,9 @@
    "r1": 0.6876226842313138,
    "ring": "field",
    "source": "axes",
-   "start": 188.762,
+   "start": 201.473,
    "votes": 2,
-   "width": 1.169
+   "width": 1.187
   },
   "c.violence_assault": {
    "axes_angle": 318.366,
@@ -2597,53 +2597,53 @@
    "r1": 0.6313125890268959,
    "ring": "field",
    "source": "axes",
-   "start": 315.213,
+   "start": 265.451,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.visual_arts": {
    "axes_angle": 323.13,
-   "pressure": 0.003151,
+   "pressure": 0.00262,
    "r0": 0.7054172212059037,
    "r1": 0.8094172212059036,
    "ring": "field",
    "source": "axes",
-   "start": 328.932,
+   "start": 308.767,
    "votes": 2,
-   "width": 1.229
+   "width": 1.08
   },
   "c.vocational_training": {
    "axes_angle": 45.0,
-   "pressure": 0.024561,
-   "r0": 0.730725415744019,
-   "r1": 0.8347254157440189,
+   "pressure": 0.019669,
+   "r0": 0.7051010689643864,
+   "r1": 0.8091010689643864,
    "ring": "field",
    "source": "axes",
-   "start": 72.367,
+   "start": 100.045,
    "votes": 2,
-   "width": 7.881
+   "width": 6.48
   },
   "c.volunteering": {
    "axes_angle": 255.964,
    "pressure": 0.001483,
-   "r0": 0.5651162115571348,
-   "r1": 0.6691162115571347,
+   "r0": 0.5589473873324085,
+   "r1": 0.6629473873324084,
    "ring": "field",
    "source": "axes",
-   "start": 242.801,
+   "start": 271.153,
    "votes": 2,
-   "width": 0.711
+   "width": 0.72
   },
   "c.voting_elections": {
    "axes_angle": 122.005,
    "pressure": 0.013446,
-   "r0": 0.475430997828421,
-   "r1": 0.579430997828421,
+   "r0": 0.4884015439170836,
+   "r1": 0.5924015439170837,
    "ring": "field",
    "source": "axes",
-   "start": 108.898,
+   "start": 131.83,
    "votes": 2,
-   "width": 4.428
+   "width": 4.509
   },
   "c.walking_cycling": {
    "axes_angle": 323.13,
@@ -2652,64 +2652,64 @@
    "r1": 0.5664604517397585,
    "ring": "field",
    "source": "axes",
-   "start": 330.811,
+   "start": 40.297,
    "votes": 2,
-   "width": 0.311
+   "width": 0.312
   },
   "c.war_experience": {
    "axes_angle": 40.601,
    "pressure": 0.000174,
-   "r0": 0.6935540976968145,
-   "r1": 0.7975540976968145,
+   "r0": 0.6981415675577793,
+   "r1": 0.8021415675577793,
    "ring": "field",
    "source": "axes",
-   "start": 66.394,
+   "start": 71.802,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.waste_recycling": {
    "axes_angle": 345.964,
-   "pressure": 0.0014,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "pressure": 0.002163,
+   "r0": 0.5532530880480457,
+   "r1": 0.6572530880480457,
    "ring": "field",
    "source": "axes",
-   "start": 37.718,
+   "start": 335.056,
    "votes": 2,
-   "width": 0.685
+   "width": 0.935
   },
   "c.weather_climate_adaptation": {
    "axes_angle": 348.69,
    "pressure": 0.000174,
-   "r0": 0.6018130046639756,
-   "r1": 0.7058130046639756,
+   "r0": 0.6073489312494921,
+   "r1": 0.7113489312494921,
    "ring": "field",
    "source": "axes",
-   "start": 38.403,
+   "start": 333.011,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.welfare_benefits": {
    "axes_angle": 128.66,
-   "pressure": 0.000529,
-   "r0": 0.562743586855317,
-   "r1": 0.666743586855317,
+   "pressure": 0.000951,
+   "r0": 0.5731831355433153,
+   "r1": 0.6771831355433153,
    "ring": "field",
    "source": "axes",
-   "start": 125.504,
+   "start": 166.82,
    "votes": 2,
-   "width": 0.414
+   "width": 0.551
   },
   "c.wildlife_conservation": {
    "axes_angle": 29.745,
    "pressure": 0.000174,
-   "r0": 0.6752059977214819,
-   "r1": 0.7792059977214819,
+   "r0": 0.679476722184754,
+   "r1": 0.783476722184754,
    "ring": "field",
    "source": "axes",
-   "start": 59.661,
+   "start": 61.28,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "c.workplace_relations": {
    "axes_angle": 135.0,
@@ -2718,197 +2718,197 @@
    "r1": 0.5879724467549652,
    "ring": "field",
    "source": "axes",
-   "start": 136.14,
+   "start": 113.926,
    "votes": 2,
-   "width": 0.547
+   "width": 0.553
   },
   "c.youth_culture": {
    "axes_angle": 229.399,
    "pressure": 0.000174,
-   "r0": 0.546768111581802,
-   "r1": 0.650768111581802,
+   "r0": 0.5402825419593831,
+   "r1": 0.6442825419593831,
    "ring": "field",
    "source": "axes",
-   "start": 209.776,
+   "start": 187.373,
    "votes": 2,
-   "width": 0.304
+   "width": 0.305
   },
   "s.consumption": {
    "axes_angle": 206.049,
-   "pressure": 0.039779,
-   "r0": 0.2432,
-   "r1": 0.2952,
-   "ring": "sector",
-   "source": "children",
-   "start": 186.184,
-   "votes": null,
-   "width": 15.606
-  },
-  "s.family": {
-   "axes_angle": 271.55,
-   "pressure": 0.069046,
-   "r0": 0.17386684,
-   "r1": 0.22586684,
-   "ring": "sector",
-   "source": "children",
-   "start": 242.181,
-   "votes": null,
-   "width": 25.617
-  },
-  "s.harm": {
-   "axes_angle": 269.109,
-   "pressure": 0.003437,
-   "r0": 0.25706684,
-   "r1": 0.30906684,
-   "ring": "sector",
-   "source": "children",
-   "start": 239.006,
-   "votes": null,
-   "width": 3.175
-  },
-  "s.home": {
-   "axes_angle": 318.311,
-   "pressure": 0.042897,
-   "r0": 0.22933315999999998,
-   "r1": 0.28133315999999997,
-   "ring": "sector",
-   "source": "children",
-   "start": 1.797,
-   "votes": null,
-   "width": 16.673
-  },
-  "s.learning": {
-   "axes_angle": 191.75,
-   "pressure": 0.111236,
-   "r0": 0.368,
-   "r1": 0.42,
-   "ring": "sector",
-   "source": "children",
-   "start": 146.136,
-   "votes": null,
-   "width": 40.048
-  },
-  "s.leisure": {
-   "axes_angle": 285.878,
-   "pressure": 0.126892,
-   "r0": 0.29866684,
-   "r1": 0.35066684,
-   "ring": "sector",
-   "source": "children",
-   "start": 267.798,
-   "votes": null,
-   "width": 45.403
-  },
-  "s.meaning": {
-   "axes_angle": 227.593,
-   "pressure": 0.01004,
-   "r0": 0.33333316,
-   "r1": 0.38533316,
-   "ring": "sector",
-   "source": "children",
-   "start": 201.79,
-   "votes": null,
-   "width": 5.434
-  },
-  "s.mobility": {
-   "axes_angle": 353.134,
-   "pressure": 0.101871,
-   "r0": 0.18773316,
-   "r1": 0.23973316,
-   "ring": "sector",
-   "source": "children",
-   "start": 22.934,
-   "votes": null,
-   "width": 36.844
-  },
-  "s.nature": {
-   "axes_angle": 352.713,
-   "pressure": 0.007204,
-   "r0": 0.27786684,
-   "r1": 0.32986684,
-   "ring": "sector",
-   "source": "children",
-   "start": 18.47,
-   "votes": null,
-   "width": 4.464
-  },
-  "s.public": {
-   "axes_angle": 120.784,
-   "pressure": 0.064339,
+   "pressure": 0.082319,
    "r0": 0.2016,
    "r1": 0.2536,
    "ring": "sector",
    "source": "children",
-   "start": 122.129,
+   "start": 177.686,
    "votes": null,
-   "width": 24.007
+   "width": 30.043
   },
-  "s.science": {
-   "axes_angle": 118.927,
-   "pressure": 0.02727,
-   "r0": 0.31253316,
-   "r1": 0.36453315999999997,
+  "s.family": {
+   "axes_angle": 271.55,
+   "pressure": 0.065794,
+   "r0": 0.17386684,
+   "r1": 0.22586684,
    "ring": "sector",
    "source": "children",
-   "start": 110.802,
+   "start": 248.674,
    "votes": null,
-   "width": 11.328
+   "width": 24.414
   },
-  "s.self_care": {
-   "axes_angle": 310.595,
-   "pressure": 0.136228,
+  "s.harm": {
+   "axes_angle": 269.109,
+   "pressure": 0.003893,
+   "r0": 0.25706684,
+   "r1": 0.30906684,
+   "ring": "sector",
+   "source": "children",
+   "start": 245.348,
+   "votes": null,
+   "width": 3.326
+  },
+  "s.home": {
+   "axes_angle": 318.311,
+   "pressure": 0.044037,
+   "r0": 0.22933315999999998,
+   "r1": 0.28133315999999997,
+   "ring": "sector",
+   "source": "children",
+   "start": 6.391,
+   "votes": null,
+   "width": 17.002
+  },
+  "s.learning": {
+   "axes_angle": 191.75,
+   "pressure": 0.110635,
+   "r0": 0.3264,
+   "r1": 0.3784,
+   "ring": "sector",
+   "source": "children",
+   "start": 137.997,
+   "votes": null,
+   "width": 39.689
+  },
+  "s.leisure": {
+   "axes_angle": 285.878,
+   "pressure": 0.12351,
+   "r0": 0.29866684,
+   "r1": 0.35066684,
+   "ring": "sector",
+   "source": "children",
+   "start": 273.087,
+   "votes": null,
+   "width": 44.076
+  },
+  "s.meaning": {
+   "axes_angle": 227.593,
+   "pressure": 0.010367,
+   "r0": 0.368,
+   "r1": 0.42,
+   "ring": "sector",
+   "source": "children",
+   "start": 207.729,
+   "votes": null,
+   "width": 5.532
+  },
+  "s.mobility": {
+   "axes_angle": 353.134,
+   "pressure": 0.05987,
+   "r0": 0.18773316,
+   "r1": 0.23973316,
+   "ring": "sector",
+   "source": "children",
+   "start": 28.231,
+   "votes": null,
+   "width": 22.396
+  },
+  "s.nature": {
+   "axes_angle": 352.713,
+   "pressure": 0.008331,
+   "r0": 0.2848,
+   "r1": 0.3368,
+   "ring": "sector",
+   "source": "children",
+   "start": 23.393,
+   "votes": null,
+   "width": 4.838
+  },
+  "s.public": {
+   "axes_angle": 120.784,
+   "pressure": 0.065062,
    "r0": 0.21546684000000002,
    "r1": 0.26746684000000004,
    "ring": "sector",
    "source": "children",
-   "start": 313.201,
+   "start": 113.832,
    "votes": null,
-   "width": 48.596
+   "width": 24.164
+  },
+  "s.science": {
+   "axes_angle": 118.927,
+   "pressure": 0.029256,
+   "r0": 0.31253316,
+   "r1": 0.36453315999999997,
+   "ring": "sector",
+   "source": "children",
+   "start": 101.866,
+   "votes": null,
+   "width": 11.966
+  },
+  "s.self_care": {
+   "axes_angle": 310.595,
+   "pressure": 0.138634,
+   "r0": 0.2432,
+   "r1": 0.2952,
+   "ring": "sector",
+   "source": "children",
+   "start": 317.163,
+   "votes": null,
+   "width": 49.228
   },
   "s.social": {
    "axes_angle": 242.944,
-   "pressure": 0.078395,
-   "r0": 0.27786684,
-   "r1": 0.32986684,
+   "pressure": 0.079438,
+   "r0": 0.27093316,
+   "r1": 0.32293316,
    "ring": "sector",
    "source": "children",
-   "start": 207.224,
+   "start": 213.261,
    "votes": null,
-   "width": 28.815
+   "width": 29.062
   },
   "s.technology": {
    "axes_angle": 73.961,
-   "pressure": 0.020285,
+   "pressure": 0.02109,
    "r0": 0.35413316000000006,
    "r1": 0.40613316000000005,
    "ring": "sector",
    "source": "children",
-   "start": 59.778,
+   "start": 50.626,
    "votes": null,
-   "width": 8.938
+   "width": 9.185
   },
   "s.transitions": {
    "axes_angle": 268.708,
-   "pressure": 0.002828,
-   "r0": 0.33333316,
-   "r1": 0.38533316,
+   "pressure": 0.003008,
+   "r0": 0.34026684,
+   "r1": 0.39226684,
    "ring": "sector",
    "source": "children",
-   "start": 236.039,
+   "start": 242.323,
    "votes": null,
-   "width": 2.967
+   "width": 3.025
   },
   "s.work": {
    "axes_angle": 82.678,
-   "pressure": 0.117192,
+   "pressure": 0.117579,
    "r0": 0.16,
    "r1": 0.21200000000000002,
    "ring": "sector",
    "source": "children",
-   "start": 68.717,
+   "start": 59.811,
    "votes": null,
-   "width": 42.085
+   "width": 42.055
   }
  },
- "version": "0.0.0-draft"
+ "version": "0.0.0-draft+seriation_v0"
 }

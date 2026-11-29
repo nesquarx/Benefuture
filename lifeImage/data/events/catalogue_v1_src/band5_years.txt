@@ -1,0 +1,182 @@
+5|higher_education,coming_of_age|Completes a three-year bachelor's degree in nursing.
+5|higher_education|Spends four years studying engineering and graduates in the top fifth of the class.
+5|higher_education,borrowing_debt|Graduates with 35,000 in student debt after four years.
+5|research_training|Completes a PhD in chemistry after five years and publishes three papers.
+5|research_training|Spends six years on a doctorate in history and defends it at forty.
+5|school_education|Finishes six years of primary school and is the first in the family to move on.
+5|school_education,exams_assessment|Completes upper secondary school with distinction after three years.
+5|school_education|A girl drops out of school at fourteen to help at home and returns at nineteen.
+5|vocational_training|Completes a three-year apprenticeship as an electrician and passes the trade exam.
+5|language_learning|Becomes fluent in English over four years of lessons and films.
+5|self_directed_learning|Teaches herself to program over two years of evenings and gets a first developer job.
+5|early_childhood_education,parenting_young_children|Raises a child from birth to school age, five years of sleepless nights, first words and first steps.
+5|parenting_young_children|Raises two toddlers while working part-time for four years.
+5|parenting_adolescents|Lives with a teenager through the stormy years from thirteen to seventeen.
+5|childcare_other|A grandmother looks after her grandchildren every weekday for five years.
+5|family_ties|Lives apart from her children for three years while working abroad and sends money every month.
+5|eldercare,care_of_ill_disabled|Cares for her mother with Parkinson's for six years, giving up her job.
+5|marriage_cohabitation|A couple lives together for five years before marrying.
+5|marriage_cohabitation|Celebrates a twentieth wedding anniversary after years of ups and downs.
+5|divorce,family_ties|Goes through a divorce and shares custody for the next five years.
+5|partnership_romance|Has a long-distance relationship for four years across two continents and finally moves.
+5|bereavement,mental_health|Takes three years to feel normal again after her child's death.
+5|serious_illness,disability_adaptation|Lives with multiple sclerosis for years and adapts her home and her job.
+5|serious_illness,medical_care|Is treated for HIV for ten years and keeps a normal life with daily medication.
+5|disability_adaptation|Learns to live with blindness after an accident and trains as a masseur over three years.
+5|mental_health|Lives with depression for years before the right treatment.
+5|substance_use|Stays sober for five years after treatment and celebrates with a group of friends.
+5|ageing_body|Notices over a decade that her hearing, knees and eyes weaken.
+5|reproduction_fertility|Tries for a baby for three years, with two failed treatments, and then conceives.
+5|employment_job,workplace_relations|Works for four years at a bank and is promoted twice.
+5|employment_job|Works a decade at the same factory and learns to run three machines.
+5|employment_transition|Moves from a clerk's job to a manager's over six years.
+5|management_executive|Serves five years as chief executive of a regional hospital.
+5|entrepreneurship|Builds a bakery from a stall to four shops over six years.
+5|entrepreneurship|Founds a software company, grows it to 200 staff and lists it publicly after eight years.
+5|entrepreneurship|A start-up fails after three years and the founders repay the investors in part.
+5|job_loss,employment_transition|Is out of work for two years after the plant closes and then retrains as a driver.
+5|informal_gig|Works as a street vendor for a decade without a licence and pays fines every year.
+5|healthcare_work|Trains for five years as a doctor and starts the first hospital job.
+5|healthcare_work|A nurse works through the pandemic years on the front line and burns out.
+5|teaching_profession|Teaches in a rural school for six years and sees the first class graduate.
+5|legal_profession|Qualifies as a lawyer after four years of study and two of articles.
+5|software_development|Maintains a large codebase for five years and rewrites it in a new language.
+5|science_research_work,physics|Spends five years building a detector and gets the first signal.
+5|science_research_work,life_sciences|Works over six years on a vaccine candidate and moves it to the trial stage.
+5|medicine_science|Runs a ten-year cohort study of 12,000 people and reports it.
+5|mathematics|Spends seven years on a proof of a conjecture and publishes it.
+5|economics|Develops a theory over a decade and wins a prize for it.
+5|ai_ml|Builds a language model for her native language over three years with volunteers.
+5|civil_engineering,construction_trades|Builds a hydroelectric dam over six years with 4,000 workers.
+5|civil_engineering|Constructs a metro line of 22 kilometres in five years.
+5|manufacturing|Sets up a factory over three years and reaches full output.
+5|energy_systems|Builds a wind farm of forty turbines in four years.
+5|biotechnology|Develops a gene therapy over eight years and brings it to patients.
+5|agricultural_science|Breeds a drought-resistant sorghum over seven years and releases it.
+5|horticulture_farming|Turns a barren plot into an orchard over six years of watering and grafting.
+5|horticulture_farming,poverty_scarcity|A family farm survives four consecutive poor harvests by selling land.
+5|animal_care_husbandry|Builds a herd from two cows to thirty over eight years.
+5|environmental_stewardship|Restores a wetland over seven years and the birds return.
+5|wildlife_conservation|Brings a species back from forty animals to two hundred over fifteen years.
+5|weather_climate_adaptation|Adapts the village to a decade of rising seas by moving the houses inland step by step.
+5|migration,employment_job|Emigrates at twenty-five, works as a cleaner for three years and then qualifies as a teacher.
+5|migration|Spends four years as a refugee in a camp before resettlement.
+5|migration,family_ties|A family is reunited after four years of separation by an immigration process.
+5|border_migration_admin,migration|Becomes a citizen after seven years of residence and a language test.
+5|moving_relocation|Moves house five times in ten years for work.
+5|housing_search,rent_mortgage|Saves for six years and buys a first small flat.
+5|rent_mortgage,borrowing_debt|Pays off a mortgage of 120,000 over twenty-five years, ten years in.
+5|saving_investing|Builds a retirement fund of 50,000 over fifteen years of monthly deposits.
+5|borrowing_debt,poverty_scarcity|Is trapped in debt for six years by a loan with a rising interest rate.
+5|income_earning|Doubles her income over a decade by changing jobs three times.
+5|poverty_scarcity,welfare_benefits|Lives on welfare for five years while raising two children alone.
+5|personal_finance|Pays into a pension for thirty years.
+5|insurance_risk|Claims on an insurance policy after the third storm in six years and then loses cover.
+5|voting_elections|Serves a four-year term as a local councillor.
+5|political_participation,civil_society_advocacy|Campaigns for eight years for a law on domestic violence and sees it passed.
+5|public_administration|Serves five years as a minister of health and expands rural clinics.
+5|public_administration,government_services|Reforms the land registry in four years and cuts transfer time from 90 to 5 days.
+5|legal_system|Spends five years in court over a land title and wins.
+5|human_rights,civil_society_advocacy|Documents human rights abuses for ten years and testifies before a tribunal.
+5|labour_organising|Builds a union to 3,000 members over six years.
+5|military_defence,war_experience|Serves four years as a soldier in a conflict and returns changed.
+5|war_experience,migration|Lives through five years of civil war and leaves the country at the end.
+5|policing_enforcement|Serves six years as a police officer and moves to a detective unit.
+5|public_safety_emergency|Spends ten years as a volunteer fire fighter and receives a long service medal.
+5|urban_planning|Redesigns the city centre over a decade, pedestrianising twelve streets.
+5|religion_worship,religious_community|Serves as a priest for ten years in a village parish.
+5|spirituality|Spends three years in a monastery as a novice and takes full vows.
+5|ethical_choice,life_purpose|Spends years deciding whether to leave the church and does.
+5|philosophical_inquiry|Reads a canon of philosophy over five years in a reading group.
+5|music_making|Learns the violin over six years and plays in the youth orchestra.
+5|music_making,performing_arts|Forms a band, plays small venues for four years and releases an album.
+5|visual_arts|Develops a style over a decade and has her first solo exhibition.
+5|creative_writing|Writes a novel over four years and sees it published.
+5|performing_arts|Trains as a dancer for eight years and joins a company.
+5|film_tv_video|Makes a feature film over three years on a micro-budget.
+5|sport_participation|Trains for four years for a place in the Olympic team and makes the final.
+5|sport_participation|Plays six seasons for the local club and captains it for two.
+5|sport_participation,exercise_fitness|Takes up running at forty and completes a marathon at forty-three.
+5|outdoor_recreation|Hikes the long trail in sections over five summers.
+5|gambling,borrowing_debt|Gambles for years and loses a house and a marriage.
+5|games_play,video_gaming|Plays the same online game for eight years and makes friends across four countries.
+5|friendship|Keeps a friendship alive across two continents for ten years.
+5|neighbours_community|Lives next door to the same family for fifteen years and shares a fence and a key.
+5|community_groups,volunteering|Volunteers for six years at the local library every Saturday.
+5|charity_giving|Gives a tenth of her income to charity for twelve years.
+5|mutual_aid,volunteering|Runs a neighbourhood food bank during four years of high food prices.
+5|cultural_identity|Rediscovers the language of her grandparents over five years of lessons.
+5|identity_change|Spends years coming to terms with her identity and then tells her family.
+5|inclusion_discrimination|Spends a decade as the only woman on the team and then is made head.
+5|news_media,journalism|Works as a journalist for ten years in conflict zones.
+5|media_publishing|Edits a magazine for seven years and doubles circulation.
+5|social_media,sales_marketing|Builds a following of 200,000 people over three years and starts a business.
+5|digital_tool_use,basic_skills|Learns to read and use a smartphone at sixty-five over two years of classes.
+5|basic_skills|An adult learns to read after forty years and writes her first letter.
+5|retirement,ageing_body|Adjusts in the first five years of retirement and takes up gardening.
+5|retirement|Retires after thirty-five years at the post office with a small pension.
+5|death_dying,serious_illness|Lives for three years with a terminal diagnosis, then dies at home.
+5|birth_of_child,family_ties|A first child is born, and the household reorganises around her for years.
+5|pregnancy_birth,migration|Gives birth in a new country without family and raises the child alone for two years.
+5|counselling_therapy,mental_health|Spends three years in therapy to overcome childhood trauma.
+5|self_reflection|Spends five years in a quiet search for what to do with her life and finds teaching.
+5|rites_of_passage,marriage_wedding|A family saves for years for a daughter's wedding dowry.
+5|incarceration|Serves three years in prison and finds work on release after a year of looking.
+5!|incarceration|Is imprisoned for eight years for armed robbery and loses contact with the family.
+5!|violence_assault,mental_health|Lives with the aftermath of an assault for years with nightmares.
+5!|domestic_abuse|Lives in a violent marriage for twelve years before leaving.
+5!|child_abuse_neglect,mental_health|A child grows up neglected in a household with addiction and carries it into adulthood.
+5!|sexual_violence,mental_health|A survivor takes years to speak about an assault and then testifies.
+5!|fraud_deception|A pyramid scheme collects the savings of 3,000 people over four years and collapses.
+5!|fraud_deception|An accountant embezzles 400,000 over five years and is caught by an audit.
+5!|corruption|A mayor takes bribes from builders for years and is convicted.
+5!|corruption,public_administration|A procurement network siphons off a tenth of the road budget for six years.
+5!|cybercrime|A group steals card numbers for three years before arrest.
+5!|exploitation_trafficking|A woman is trafficked and forced to work for three years before she escapes.
+5!|drug_crime,substance_use|A family is torn apart by a son's addiction and dealing over six years.
+5!|substance_use,physical_health|Drinks heavily for fifteen years and develops liver disease.
+5!|negligence_recklessness|A bridge is neglected for years and then collapses.
+5!|environmental_harm|A mine's waste poisons a village's water for ten years.
+5!|environmental_harm|A forest is cleared over a decade to make way for plantations.
+5!|extremism_terrorism|A man joins an extremist group and spends five years in it before leaving.
+5!|harassment_discrimination,inclusion_discrimination|A community is denied the vote for years and organises against it.
+5!|bullying_harassment|A pupil is bullied through all of secondary school.
+5!|online_harassment,mental_health|A woman faces years of online abuse and quits public life.
+5!|misinformation_defamation|A false allegation haunts a teacher for years even after she is cleared.
+5!|stalking_privacy|A woman is stalked by a former partner for three years.
+5!|academic_dishonesty,research_training|A researcher falsifies data for years and is retracted and dismissed.
+5!|self_harm_suicide,mental_health|A teenager struggles with self-harm for years before help.
+5!|war_experience|A family lives through a war for four years in a divided city.
+5!|disaster_experience,poverty_scarcity|A family loses its home to a flood and takes four years to rebuild.
+5!|disaster_experience,migration|A town is abandoned after an earthquake and its people disperse over years.
+5!|job_loss,poverty_scarcity|Is unemployed for three years and loses the family home.
+5!|accident_injury,disability_adaptation|A road accident leaves a young man paraplegic and he spends years in rehabilitation.
+5!|traffic_offences,incarceration|A driver kills a pedestrian while drunk and serves three years.
+5!|serious_illness|Battles cancer for four years with two relapses.
+5!|conflict_interpersonal,family_ties|A family does not speak for years after an inheritance dispute.
+5!|loneliness_isolation|An older man lives alone for years after his wife's death and rarely speaks to anyone.
+5@es|higher_education|Estudia ingeniería durante cinco años y se gradúa con honores.
+5@es|migration,employment_job|Emigra a España y trabaja cuatro años cuidando ancianos antes de traer a su familia.
+5@es|parenting_young_children|Cría a sus dos hijos pequeños durante cinco años sin ayuda de la familia.
+5@hi|higher_education|वह चार साल तक इंजीनियरिंग पढ़कर अपने परिवार की पहली स्नातक बनती है।
+5@hi|migration,employment_job|वह तीन साल खाड़ी देश में मज़दूरी करके घर पैसे भेजता है।
+5@sw|entrepreneurship|Anajenga duka lake kutoka kibanda kidogo hadi maduka matatu kwa miaka sita.
+5@sw|school_education|Anamaliza miaka minane ya shule ya msingi na kuendelea sekondari.
+5@ja|employment_job|同じ会社で十年働き、課長に昇進する。
+5@ja|ageing_body,eldercare|母の介護を五年間続け、仕事を辞める。
+5@ar|migration,war_experience|تقضي العائلة أربع سنوات لاجئة قبل أن تُعاد إلى وطنها.
+5@ar|higher_education|يدرس الطب ست سنوات ثم يبدأ التدريب في المستشفى.
+5@pt|school_education|Termina o ensino médio à noite depois de cinco anos trabalhando de dia.
+5@pt|marriage_cohabitation|Vive com o companheiro por cinco anos antes de casar.
+5p|research_training,higher_education|Earns a doctorate in physics after six years and moves to a national laboratory.
+5p|sport_participation|Wins an Olympic gold medal after four years of daily training and a lifetime in the sport.
+5p|entrepreneurship|Founds a company that lists publicly eight years later with a value of two billion.
+5p|war_experience,military_defence|Survives a war of four years in a city under siege.
+5p|disaster_experience|Loses a home in a flood and rebuilds it over three years.
+5p|science_research_work|Leads a decade-long project that sequences and publishes a complete human genome of her people.
+5p|military_defence,war_experience|Serves as a soldier through a long war and is decorated for rescuing wounded comrades.
+5p|medicine_science|Develops a cure for a parasitic disease over twelve years and is awarded a prize.
+5p|astronomy_space|Is trained for seven years and flies on a mission to the space station.
+5p|creative_writing|Writes a novel that wins an international prize after six years of work.
+5p|migration,serious_illness|Survives a refugee crossing and a year in a camp, then qualifies as a doctor after seven years.
+5p|public_administration|Rises over a decade from village clerk to head of state.

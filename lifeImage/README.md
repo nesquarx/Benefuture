@@ -25,8 +25,11 @@ Python 3.11+, with `jsonschema` and `pytest`; nothing from the parent repository
 
 ```
 python -m pip install jsonschema pytest
-pytest lifeImage/tests
+pytest lifeImage/tests            # fast tier (default)
+BF_TIER=full pytest lifeImage/tests   # every test; `-m full` runs the heavy tier alone
 ```
+
+Tiers: tests marked `full` (large worlds, many seeds; `pyproject.toml` markers) are excluded by default (`addopts = -m 'not full'`), mirroring the parent repository's fast/full CI split.
 
 - `schemas/`: JSON Schemas (draft 2020-12) for cards, tasks, answers and evidence rows; `lifeimage/validate.py` adds
   the rules a schema cannot state (weights sum to 1, tombstone successors, answers matching their tasks).
@@ -34,10 +37,15 @@ pytest lifeImage/tests
 - `lifeimage/cache.py`, `lifeimage/tasks.py`: the answer cache (committed JSONL in `data/answers/`) and batch files
   built from cards with a fixed prompt prefix from `prompts/<task_type>.v<N>.md`. `prompts/RUNNER.md` tells a runner
   how to turn a batch file into an answers file; `validate_answers` checks it.
+- `lifeimage/domain_refine.py` (LI.76): the refinement feed; validated blind answers (`blind.v5` and later) become label frequency, co-occurrence, synonym and leaf candidates in the refinement log (`tools/domain_refine.py`, `data/refinement/README.md`).
 - `lifeimage/gold.py`: gold sets and the accuracy gate for serving a task type (default 0.9, governed).
 - `lifeimage/layout.py`, `lifeimage/migration.py`: angles, arcs and the stability invariants between basemap
   versions (containment, circular order, centre drift below a governed epsilon, tombstone gaps), and migration
   tables as sparse linear maps over domain-weight vectors.
+- `lifeimage/layout_migration.py`, `lifeimage/render/basemap.py` (`LAYOUTS`, `build_v0(layout=)`): the coarse ring order is a pinned
+  layout (default `seriation_v0`, version `0.0.0-draft+seriation_v0`, LI.66; `axes_v0` rebuilds the earlier basemap); the per-field angle
+  migration and the stability exceptions (LI.25 targets exceeded, deferred to the clean-up) are in
+  `data/coarse/layout_migration_seriation_v0.json`.
 
 Each invariant has an acceptance test and a counterexample test (a deliberately bad version that must be rejected).
-Governed defaults: `layout.EPSILON` (2 degrees), `layout.INSERT_WIDTH` (3 degrees), `gold.DEFAULT_THRESHOLD` (0.9).
+Governed defaults: `layout.EPSILON` (2 degrees), `layout.INSERT_WIDTH` (3 degrees), `gold.DEFAULT_THRESHOLD` (0.9), `blind.fit_floor` (4) and `blind.max_labels` (6, LI.70 pass 1 of two-pass extraction), `blind.v2.max_labels` (8), `blind.v2.min_labels` (4) and `blind.v2.weight_tolerance` (0.02) (LI.71 weighted categories, `blind.v2`), `blind.v3.max_labels` (10), `blind.v3.min_labels` (5), `blind.v3.max_events` (6) and `blind.v3.ladder_min_labels` (3) (LI.72 events and longer lists, `blind.v3`), `blind.v4.min_form` (5), `blind.v4.min_content` (4), `blind.v4.min_outcome` (2), `blind.v4.min_setting` (4), `blind.v4.min_competence` (3) and `blind.v4.short_reason_ceiling` (0.15) (LI.73 minimum list lengths, `blind.v4`), `blind.v5.concrete_first_share` (0.5, LI.74 concrete sub-skills first, `blind.v5`), `blind.v6.duration_units` and `blind.v6.cost_units` (LI.76 units of a stated duration and cost, `blind.v6` quantities), `refine.leaf_min_count` (2) and `refine.pair_min_count` (2) (LI.76 the refinement feed, `lifeimage/domain_refine.py`), `membership.single_support_floor` (0.2, the support-weighted union merge of LI.67).

@@ -4,7 +4,8 @@ Every fetch carries the generic client name of `lifeimage.sources.wikidata` and 
 stored trimmed under `data/fine/sources/<source>.jsonl` (one row per class: code, label, aliases, description,
 broader), so the pool rebuilds offline. A row is a class of a classification, never an individual record.
 
-Licence status per source: `verified` (the licence statement was read on a primary page), `unverified` (believed, but
+Licence status per source: `verified` (the licence statement was read on a primary page, or confirmed by the author:
+LI.17), `unverified` (believed, but
 the pages read did not state it) or `restricted` (a reservation of rights was read; labels are kept as reference
 names and the status travels with every candidate).
 """
@@ -16,17 +17,38 @@ from pathlib import Path
 LICENCES = {
     "wikidata": {"licence": "CC0 1.0", "status": "verified",
                  "evidence": "https://www.wikidata.org/wiki/Wikidata:Licensing (data/SOURCES_EVENTS.md)"},
-    "openalex": {"licence": "CC0 1.0 (believed)", "status": "unverified",
-                 "evidence": "licence not stated on the OpenAlex help pages read; snapshot LICENSE.txt not read"},
-    "esco_isco": {"licence": "ESCO free reuse with attribution, believed CC BY 4.0", "status": "unverified",
-                  "evidence": "ESCO download page read; it does not state the licence"},
-    "esco_skills": {"licence": "ESCO free reuse with attribution, believed CC BY 4.0", "status": "unverified",
-                    "evidence": "ESCO download page read; it does not state the licence"},
+    "openalex": {"licence": "CC0 1.0", "status": "verified",
+                 "evidence": "author confirmation 2026-11-25 (BACKPROPAGATION LI.17)"},
+    "esco_isco": {"licence": "CC BY 4.0 (attribution required: ATTRIBUTION.md)", "status": "verified",
+                  "evidence": "author confirmation 2026-11-25 (BACKPROPAGATION LI.17)"},
+    "esco_skills": {"licence": "CC BY 4.0 (attribution required: ATTRIBUTION.md)", "status": "verified",
+                    "evidence": "author confirmation 2026-11-25 (BACKPROPAGATION LI.17)"},
     "icatus": {"licence": "United Nations copyright, all rights reserved", "status": "restricted",
                "evidence": "Copyright line of the ICATUS 2016 publication (ST/ESA/STAT/SER.M/98); reference use only"},
     "atus": {"licence": "US government work, public domain (BLS: everything it publishes is in the public domain, except "
                         "previously copyrighted photographs and illustrations; credit requested)", "status": "verified",
              "evidence": "https://www.bls.gov/opub/copyright-information.htm (read 2026-11-25); lexicon https://www.bls.gov/tus/lexicons.htm"},
+    "getty_aat": {"licence": "ODC-By 1.0 (credit line required: ATTRIBUTION.md)", "status": "verified",
+                  "evidence": "https://www.getty.edu/research/tools/vocabularies/obtain/index.html (read 2026-11-25)"},
+    "doid": {"licence": "CC0 1.0", "status": "verified", "evidence": "https://disease-ontology.org/about/ (read 2026-11-25)"},
+    "mondo": {"licence": "CC BY 4.0 (attribution required: ATTRIBUTION.md)", "status": "verified",
+              "evidence": "https://github.com/monarch-initiative/mondo (License heading, read 2026-11-25)"},
+    "onet": {"licence": "CC BY 4.0 (attribution required, changes indicated: ATTRIBUTION.md)", "status": "verified",
+             "evidence": "https://www.onetcenter.org/license_db.html (read 2026-11-25)"},
+    "lcsh": {"licence": "US public domain (no implied endorsement)", "status": "verified",
+             "evidence": "author confirmation 2026-11-25 (BACKPROPAGATION LI.56)"},
+    "nibrs": {"licence": "US public domain (no implied endorsement)", "status": "verified",
+              "evidence": "author confirmation 2026-11-25 (BACKPROPAGATION LI.56)"},
+    "bls_cex": {"licence": "US public domain (no implied endorsement)", "status": "verified",
+                "evidence": "author confirmation 2026-11-25 (BACKPROPAGATION LI.56)"},
+    "r_coicop": {"licence": "US public domain (no implied endorsement)", "status": "verified",
+                 "evidence": "author confirmation 2026-11-25 (BACKPROPAGATION LI.56)"},
+    "naics": {"licence": "US public domain (no implied endorsement)", "status": "verified",
+              "evidence": "author confirmation 2026-11-25 (BACKPROPAGATION LI.56)"},
+    "eurovoc": {"licence": "CC BY 4.0 (credit the Publications Office of the EU: ATTRIBUTION.md)", "status": "verified",
+                "evidence": "author confirmation 2026-11-25 (BACKPROPAGATION LI.56)"},
+    "wordnet": {"licence": "WordNet 3.0 licence (verbatim copyright notice and disclaimer kept: ATTRIBUTION.md)", "status": "verified",
+                "evidence": "author confirmation 2026-11-25 (BACKPROPAGATION LI.56)"},
     "answers": {"licence": "project data", "status": "verified", "evidence": "cached answers of this repository"},
 }
 KINDS = {"openalex": "discipline", "esco_isco": "occupation", "esco_skills": "skill", "icatus": "activity"}
