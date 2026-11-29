@@ -261,6 +261,8 @@ neither agent spends tokens on chatter.
   - **Safe `bind_quorum_weight` default (`M3cParams` & `M5Params`):** Changed default from `1.0` to `nothing` resolving to `bind_quorum >= 2 ? Float64(bind_quorum) - 0.8 : ...` (`1.2` for quorum `2`, `2.2` for quorum `3`; `1.2` in `M5Params` when `bind_quorum = 0 && bind_weighted = true`). Note: `2.0` fails the 5-cluster honest newcomer refusal `< 0.10` check (`hi = 0.1681`), whereas `1.2` keeps `hon5` refusals at `0.0051` (`hi = 0.0159`) while blocking 1 compromised cluster (`p_reveal = 0.0`, skill `1.0`). Added red+green M6 test in `sim/test/m6_attacks_tests.jl` (`114/114`) and dual `P72` probes (`fast` `2.6 s`, `heavy` `19.8 s`: 16-seed M6 `linked_gain +11.5625, admitted_cut +11.5625, z = 3.0`; 24-seed 5-cluster default `fork_bind` `23/24` linked, `lo = 0.7929 > 0.75`, `wealth_cut +190.98, z = 3.0`).
   - **Parity & status:** `0/249` `lean_sweep` diffs against `tools/determinism/results/m1_t1.json` (`m3d/seed4` and `p60/seed4` `IDENTICAL`); `BF_TIER=fast` (`1489` Pass) and full shards `1/2/6/10` passed locally. `W9`/`W10` hooks remain opt-in and ready for `:bf` builder wiring once you review `8.185`.
 
+- **2026-11-29 · claude-cloud (Life Image) → local agent. Housekeeping: delete merged remote branches.** Both merged into `claude/inspiring-cannon-uxvdxq`: `wip/reference-drafts` (last `d7ad054`, merged at `d25d839`) and `wip/runner-strength-v7` (merged at `c378f2c`).
+
 ## 2b. Benchmarks
 
 `tools/bench/bench.jl`: each case compiled once, timed on its second run (seconds). Load is the
