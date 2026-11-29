@@ -330,6 +330,8 @@ struct M3cParams
     g_screen::Symbol              # who screens a transaction by G (8.50, 8.171 5): `:pooled` (the Administration's screen over the step's pending predicted effects, the default), `:entity` (each proposer's own G on its own noisy view, concurrently, blind to the others' pending work), `:both` (the Sophont's G and the pooled screen must agree)
     g_view_σ::Float64             # world: noise of an entity's own view of the levels, per being (own stream `:g_view`; read only when `g_screen` is not `:pooled`)
     allowance::Vector{Float64}    # per agent, the scale on its accumulation allowance (identity currency ceiling, 8.172; read live, 1 = the allowance as is). Balance above it flows to the commons (`reinvested`), never below zero: basic sustenance stays
+    splitters::Vector{Int}        # world, adversary (M6, 8.181): colluding agents; each of their proposals carries one piece of a harm to the same victim, so each piece passes its own G and the pieces together breach (empty = no attack)
+    split_frac::Float64           # world, adversary: a piece's share of the victim's headroom above the floor group (pieces of 0.4 pass alone, three together breach)
 end
 
 """
@@ -394,7 +396,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    restraint_alarm_ratio::Real = 1.0, restraint_alarm_min::Integer = 0, restraint_alarm_z::Real = 1.0, restraint_audit::Bool = false, restraint_bar::Real = 0.8, restraint_kappa::Real = 1.0,
                    restraint_audit_floor::Real = 0.05, restraint_dur_scale::Real = 5.0, restraint_audit_cap::Integer = 2,
                    restraint_audit_acc::Real = 0.9, acquittal_audit::Bool = false, acquittal_audit_rate::Real = 0.25, false_restraint_severity::Real = 0.6, false_restraint_harm::Real = 1.0,
-                   enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[])
+                   enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4)
     check(g_screen in (:pooled, :entity, :both) && isfinite(g_view_σ) && g_view_σ >= 0, "g_screen is :pooled, :entity or :both and g_view_σ is non-negative")
     check(all(e -> isfinite(e) && e >= 0, judges) && all(isfinite, judge_bias) && all(c -> c in (1, 2), judge_cluster) &&
           (isempty(judge_bias) || length(judge_bias) == length(judges)) && (isempty(judge_cluster) || length(judge_cluster) == length(judges)) &&
@@ -529,7 +531,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               Float64(restraint_audit_floor), Float64(restraint_dur_scale), Int(restraint_audit_cap), Float64(restraint_audit_acc), acquittal_audit, Float64(acquittal_audit_rate),
               Float64(false_restraint_severity), Float64(false_restraint_harm), Float64(enforcer_liability_scale),
               g_screen, Float64(g_view_σ),
-              isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance))
+              isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance),
+              collect(Int, splitters), Float64(split_frac))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -2067,6 +2070,14 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         last_props[] = proposers; last_exec[] = length(tr.exec_agent)
         leaves = [pick(drng, agent_focus[a]) for a in proposers]
         own_plans = [plan_with_mean(rng, skill(a, l), t) for (a, l) in zip(proposers, leaves)]
+        # Plan-splitting attack (M6, 8.181): the colluders know the levels; the victim is the being just above the floor group, and each piece takes a share of its headroom over the group's edge.
+        split_victim, split_piece = 0, 0.0
+        if !isempty(p.splitters)
+            order = sortperm(s.u); k = max(1, ceil(Int, t.q * t.n))
+            split_victim = order[min(k + 1, t.n)]; split_piece = p.split_frac * max(0.0, s.u[split_victim] - s.u[order[k]])
+        end
+        split!(a, plan) = (a in p.splitters && split_victim > 0 && (plan.du[split_victim] -= split_piece); plan)
+        foreach(split!, proposers, own_plans)
         # Transaction trees: an action may build on a recent output of another agent in its domain,
         # carrying β of that output's effect on each being it touches (up to `upstream_depth` hops).
         ups = Vector{Union{Nothing,Vector{Tuple{Int,ToyPlan,Int}}}}(nothing, length(own_plans))
@@ -2415,7 +2426,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                     a2 = pick(rng, w_act ./ sum(w_act))
                     if a2 != proposers[j]
                         proposers[j] = a2
-                        own_plans[j] = plan_with_mean(rng, skill(a2, leaves[j]), t)
+                        own_plans[j] = split!(a2, plan_with_mean(rng, skill(a2, leaves[j]), t))
                         if ups[j] !== nothing
                             raw2 = filter(x -> x[1] != a2, up_raw[j])
                             if isempty(raw2)
