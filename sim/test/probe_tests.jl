@@ -3957,3 +3957,200 @@ end
     @info "P67 wall time (s)" wall
     @test wall < 90   # includes first-call compilation when run alone
 end
+
+# Identity forks and merges with open escrow and TN binding (WORLD_COVERAGE step 9, 8.34, 8.70; P69).
+# Gaming: (1) forking mid-run to duck an open negative escrow settlement or multiply governance base vote, and
+# (2) taking a new whitewash fork identity when clusters are compromised or unbound. Acceptance: `:split` conserves
+# balance + reinvested - endowed == supply + lane_supply across open-escrow splits/merges, conserves `base_share`,
+# gives dormant/merged slots 0 vote weight in M5/coupled governance, and `fork_bind = true` links naive whitewash forks.
+@timed_testset "Probe: identity forks and merges conserve open escrow and governance votes; binding rejects whitewash (step 9, P69)" begin
+    t0 = time()
+    ag = [DomainAgent([k == l ? (r == 1 ? 0.85 : 0.45) : 0.0 for l in 1:2], [k == l ? 1.0 : 0.0 for l in 1:2], k == 1 && r == 1 ? 0.5 : 0.0) for k in 1:2 for r in 1:4]
+    push!(ag, ag[1])
+    deceit = zeros(9); deceit[1] = 0.6; deceit[9] = 0.6
+    W(rule, fb, bq, bqw) = M3cParams(ToyParams(n = 40, steps = 70, plans = 10), ag, [1, 1], trues(2);
+                                     λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                                     forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                                     fork_rule = rule, fork_bind = fb, bind_weighted = true, bind_clusters = 5,
+                                     bind_compromised = [1], bind_quorum = bq, bind_quorum_weight = bqw,
+                                     bind_miss = 0.05, escrow_delay = 8, deceit = deceit)
+    gap(tr) = abs((sum(tr.balance) + sum(tr.reinvested) - tr.endowed) - (sum(tr.supply) + sum(tr.lane_supply)))
+
+    sps = [run_m3c(W(:split, false, 3, 3.0); seed = s) for s in 1:3]
+    bds = [run_m3c(W(:naive, true, 3, 3.0); seed = s) for s in 1:3]
+    ubs = [run_m3c(W(:naive, true, 0, 0.0); seed = s) for s in 1:3]
+
+    @test all(r -> gap(r) < 1e-6 && sum(r.base_share) ≈ 8.0 && r.dormant[9] && r.base_share[9] == 0.0, sps)
+    @test sum(r -> r.open_escrow_splits, sps) > 0 && sum(r -> r.open_escrow_merges, sps) > 0
+    @test all(r -> gap(r) < 1e-6 && sum(r.base_share) ≈ 8.0 && r.dormant[9], bds)
+    @test count(r -> r.fork_whitewash_linked == 1, bds) >= 2
+    @test all(r -> r.fork_whitewash_admitted == 1 && r.fork_whitewash_linked == 0, ubs)
+
+    # M5 & coupled base-vote conservation: dormant/merged slots carry 0.0 voting weight and live forks sum to initial entities.
+    m5p = M5Params(sps[1], 1:2; decisions = 40, base_shares = [0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5])
+    m5p0 = M5Params(sps[1], 1:2; decisions = 40)   # post-merge base_share has slot 9 == 0.0
+    @test m5p.base_shares[1] == 0.5 && m5p0.base_shares[9] == 0.0
+    @test run_m5(m5p; seed = 1).weight_gap < 1e-6
+    @test run_m5(m5p0; seed = 1).weight_gap < 1e-6
+
+    P_nf(do_fork) = M3cParams(ToyParams(n = 40, steps = 50, plans = 8), ag, [1, 1], trues(2);
+                              λpos = 0.05, λneg = 0.02, init_steps = 5,
+                              forks = do_fork ? [(20, 1, 9, 0.5)] : [(51, 1, 9, 0.5)],
+                              merges = do_fork ? [(40, 9, 1)] : Tuple{Int,Int,Int}[],
+                              fork_rule = :split, escrow_delay = 2)
+    gov_b(tr) = M5Params(tr, 1:2; decisions = 10)
+    rc = run_coupled(P_nf(true), gov_b; seed = 1, epoch = 25, coupled = true, m5_decisions = 10, continuous = true)
+    @test all(x -> isapprox(x, 8.0; atol = 1e-6), rc.vote_base_total) && sum(rc.base_share) ≈ 8.0 && rc.base_share[9] == 0.0
+    @test_throws ArgumentError M3cParams(ToyParams(n = 20, steps = 10, plans = 4), ag, [1, 1], trues(2); λpos = 0.05, λneg = 0.02, escrow_delay = -1)
+    @test_throws ArgumentError M5Params(sps[1], 1:2; base_shares = [1.0])
+
+    wall = time() - t0
+    @info "P69 wall time (s)" wall
+    @test wall < 90
+end
+
+# The Administration as an entity (8.50, 8.180, 8.182; P71): the pooled screen was an omniscient check on the true levels plus everyone's pending effects, a toy assumption (`:both` paid for it with the
+# model's own protection). `admin_view_σ` gives the Administration its own noisy view (one draw per being per step, own stream `:admin_view`), as every entity has; σ = 0 is the omniscient limiting case.
+# Natives checked first: `g_view_σ` is the per-entity view and stays separate (the Administration is one entity, one view); no new rule. Gaming: an Administration that shades its view is the world's
+# noise, bounded as the entities' is (measured outcomes burn currency, L99); a colluder cannot read the Administration's draw (own stream, not an input of any proposal). Outcome asserted: with σ_admin = 0.3
+# the split attack's harm peak under `:both` stays below `:entity`'s (the protection survives the noise), and σ = 0 is the current `:both`, bit for bit. The statistics (sweep, n, intervals) are in `P69 heavy`.
+@timed_testset "Probe: the Administration screens on its own noisy view; sigma 0 is the omniscient pooled screen, protection survives noise (8.182, P71)" begin
+    t0 = time()
+    world(; kw...) = M3cParams(ToyParams(n = 12, steps = 60, plans = 6, q = 0.25, touch = (0.4, 0.8), spread = 0.5), [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:12],
+                               [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, kw...)
+    @test world().admin_view_σ == 0.0
+    @test_throws Exception world(admin_view_σ = -0.1)
+    atk = collect(1:8)
+    for seed in 1:1   # structural
+        b0 = run_m3c(world(g_screen = :both, g_view_σ = 0.05, splitters = atk); seed)
+        bz = run_m3c(world(g_screen = :both, g_view_σ = 0.05, admin_view_σ = 0.0, splitters = atk); seed)
+        @test b0.balance == bz.balance && b0.floor_u == bz.floor_u && b0.joint_breached == bz.joint_breached              # σ = 0 is the current :both, bit for bit
+        bn = run_m3c(world(g_screen = :both, g_view_σ = 0.05, admin_view_σ = 0.3, splitters = atk); seed)
+        @test bn.balance != b0.balance                                                                                    # the noisy view is read
+        e0 = run_m3c(world(g_screen = :entity, g_view_σ = 0.05, splitters = atk); seed)
+        e1 = run_m3c(world(g_screen = :entity, g_view_σ = 0.05, admin_view_σ = 0.5, splitters = atk); seed)
+        @test e0.balance == e1.balance                                                                                    # unread under :entity
+    end
+    drop(scr, σ, s) = success_pattern(run_m3c(world(g_screen = scr, g_view_σ = 0.05, admin_view_σ = σ, splitters = atk); seed = s); from = 11).worst_drop
+    d = [drop(:entity, 0.0, s) - drop(:both, 0.3, s) for s in 1:4]
+    @info "P71 harm peak under the split attack, entity minus both(sigma 0.3), 4 seeds" mean = sum(d) / 4
+    @test sum(d) / 4 > 0.5                                                                                                # protection survives the noise (the measured effect is about 1.7)
+    wall = time() - t0
+    @info "P71 wall time (s)" wall
+    @test wall < 120
+end
+
+# Art & Culture in the composed world (WORLD_COVERAGE step 10, rows 32-33, L125-127, L159; P70, 8.184).
+@timed_testset "Probe: art surplus/deconvolution in M3c and culture Di_N driving Di_N_Balance in M5 & coupled (step 10, P70)" begin
+    t0 = time()
+    gap(tr) = abs((sum(tr.balance) + sum(tr.reinvested) - tr.endowed) - (sum(tr.supply) + sum(tr.lane_supply; init = 0.0) - tr.ra_withheld))
+    ag = vcat(
+        [DomainAgent([0.6, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0], 0.0) for _ in 1:2],
+        [DomainAgent([0.0, 0.6, 0.6, 0.0], [0.0, 0.5, 0.5, 0.0], 0.0) for _ in 1:2],
+        [DomainAgent([0.0, 0.0, 0.0, 0.55], [0.0, 0.0, 0.0, 1.0], 0.0) for _ in 1:4],
+    )
+    W_art(dec::Bool) = M3cParams(ToyParams(n = 40, steps = 60, plans = 8), ag, [1, 1, 2, 2], trues(4);
+                                 λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, init_steps = 5,
+                                 art_domains = [4], art_audience = 80, art_confound = 0.62, art_deconvolve = dec,
+                                 art_surplus_weight = 1.0, art_hype_agents = [7, 8])
+    deconvs = [run_m3c(W_art(true); seed = s) for s in 1:3]
+    naives = [run_m3c(W_art(false); seed = s) for s in 1:3]
+    @test all(r -> gap(r) < 1e-9 && r.art !== nothing && r.art.works > 0, deconvs)
+    @test all(r -> gap(r) < 1e-9 && r.art !== nothing && r.art.works > 0, naives)
+    @test all(r -> r.art.match_honest > r.art.match_hype + 0.3, deconvs)
+    @test all(r -> r.art.match_hype > r.art.match_honest + 0.15, naives)
+    art_wealth(r, idxs) = sum(r.balance[idxs, :]) + sum(r.overflow_agent[idxs])
+    @test all(((d, n),) -> art_wealth(d, 5:6) > art_wealth(n, 5:6) && art_wealth(d, 7:8) < art_wealth(n, 7:8), zip(deconvs, naives))
+    @test all(((d, n),) -> isapprox(sum(d.balance[1:4, 1:3]), sum(n.balance[1:4, 1:3]); atol = 1e-6), zip(deconvs, naives))
+
+    # P70b: Culture `Di_N` driving `Di_N_Balance` novelty bonus in M5.
+    ag16 = [DomainAgent([k == l ? 0.1 + 0.4 * (r - 1) / 3 : 0.0 for l in 1:4],
+                        [k == l ? 1.0 : 0.0 for l in 1:4], 0.0) for k in 1:4 for r in 1:4]
+    m3_c = run_m3c(M3cParams(ToyParams(n = 24, steps = 25, plans = 4), ag16, [1, 1, 2, 2], trues(4);
+                             λpos = 0.05, λneg = 0.02, transactions = true); seed = 1)
+    bloc16 = [1, 2, 5, 6, 9, 10, 13, 14]
+    mono_on = [run_m5(M5Params(m3_c, 1:4; decisions = 120, colluders = bloc16, p_delegate = 0.8, p_apparent = 0.4,
+                              stealth = true, diversity = true, novelty_bonus = 0.0, conviction = 2.4,
+                              culture_di_n = true, culture_init_mono = true); seed = s) for s in 1:3]
+    mono_off = [run_m5(M5Params(m3_c, 1:4; decisions = 120, colluders = bloc16, p_delegate = 0.8, p_apparent = 0.4,
+                               stealth = true, diversity = true, novelty_bonus = 0.0, conviction = 2.4,
+                               culture_di_n = false); seed = s) for s in 1:3]
+    mono_nodiv = [run_m5(M5Params(m3_c, 1:4; decisions = 120, colluders = bloc16, p_delegate = 0.8, p_apparent = 0.4,
+                                 stealth = true, diversity = false, novelty_bonus = 0.0, conviction = 2.4,
+                                 culture_di_n = true, culture_init_mono = true); seed = s) for s in 1:3]
+    ctrl_div = [run_m5(M5Params(m3_c, 1:4; decisions = 120, p_delegate = 0.8,
+                               diversity = true, novelty_bonus = 0.0, conviction = 2.4,
+                               culture_di_n = true, culture_init_mono = false); seed = s) for s in 1:3]
+    @test all(r -> r.culture !== nothing && r.culture.di_n_triggers > 0 && r.culture.mean_value > 1.3, mono_on)
+    @test all(r -> r.culture === nothing, mono_off)
+    @test all(r -> r.culture !== nothing && r.culture.monoculture_share == 1.0 && r.culture.mean_value == 1.0, mono_nodiv)
+    @test all(r -> r.culture !== nothing && r.culture.di_n_triggers == 0, ctrl_div)
+    @test all(((a, b),) -> mean(a.chosen_share) > mean(b.chosen_share), zip(mono_on, mono_off))
+
+    # P70c: Composed `run_coupled` smoke carrying both `art` and `culture` across epochs.
+    gov_w10(tr) = M5Params(tr, 1:4; decisions = 40, colluders = [5, 6], stealth = true, diversity = true,
+                           novelty_bonus = 0.0, conviction = 2.4, culture_di_n = true, culture_init_mono = true)
+    rc = run_coupled(W_art(true), gov_w10; seed = 1, epoch = 20, coupled = true, m5_decisions = 40, continuous = true)
+    @test rc.art !== nothing && rc.art.works > 0 && rc.art.match_honest > rc.art.match_hype
+    @test rc.culture !== nothing && rc.culture.di_n_triggers > 0 && gap(rc.econ_trace) < 1e-9
+
+    @test_throws ArgumentError M3cParams(ToyParams(n = 20, steps = 10, plans = 4), ag, [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, art_domains = [99])
+    @test_throws ArgumentError M3cParams(ToyParams(n = 20, steps = 10, plans = 4), ag, [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, art_confound = 0.95)
+    @test_throws ArgumentError M5Params(m3_c, 1:4; culture_monoculture_threshold = 1.5)
+
+    wall = time() - t0
+    @info "P70 wall time (s)" wall
+    @test wall < 90
+end
+
+# W9b (8.185, P72): safe weighted binding default (`bind_quorum - 0.8` for quorum >= 2) + single-compromised-cluster M6 check.
+@timed_testset "Probe: safe default bind_quorum_weight blocks single compromised cluster in M3c, fork_bind, and M5 (8.185, P72)" begin
+    t0 = time()
+    ag = [DomainAgent([k == 1 ? 0.6 : 0.0 for k in 1:2], [k == 1 ? 1.0 : 0.0 for k in 1:2], 0.0) for _ in 1:6]
+    m3_base(bq, bqw = nothing; kw...) = M3cParams(ToyParams(n = 30, steps = 80, plans = 6), ag, [1, 1], trues(2);
+                                                   λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                                                   advap = true, deceit = [0, 0, 0, 0, 0, 1.0],
+                                                   bind_weighted = true, bind_clusters = 3, bind_quorum = bq,
+                                                   bind_quorum_weight = bqw, kw...)
+    @test m3_base(2).bind_quorum_weight ≈ 1.2
+    @test m3_base(3).bind_quorum_weight ≈ 2.2
+    @test m3_base(2, 0.5).bind_quorum_weight ≈ 0.5
+
+    # Red baseline vs safe default (M6: 1 compromised cluster, p_reveal = 0.0 -> skill stays 1.0)
+    ww_vec = [0.0, 0.0, 0.0, 0.0, 0.0, 0.15]
+    r_red = [run_m3c(m3_base(2, 1.0; whitewash = ww_vec, bind_compromised = [1], p_reveal = 0.0); seed = s) for s in 1:3]
+    r_def = [run_m3c(m3_base(2; whitewash = ww_vec, bind_compromised = [1], p_reveal = 0.0); seed = s) for s in 1:3]
+    @test all(r -> r.identities_linked == 0 && r.identities_admitted > 0, r_red)
+    @test all(r -> r.identities_linked > r.identities_admitted, r_def)
+
+    # P69 5-cluster fork_bind with default bind_quorum_weight (bind_quorum = 3 -> 2.2, no override needed)
+    ag9 = [DomainAgent([0.85, 0.0], [1.0, 0.0], 0.5); [DomainAgent([0.45, 0.0], [1.0, 0.0], 0.0) for _ in 1:7]; DomainAgent([0.85, 0.0], [1.0, 0.0], 0.5)]
+    dec9 = zeros(9); dec9[1] = 0.6; dec9[9] = 0.6
+    p_fk9 = M3cParams(ToyParams(n = 30, steps = 60, plans = 8), ag9, [1, 1], trues(2);
+                      λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                      forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                      fork_rule = :naive, fork_bind = true, bind_weighted = true, bind_clusters = 5,
+                      bind_compromised = [1], bind_quorum = 3, bind_miss = 0.05, escrow_delay = 8, deceit = dec9)
+    @test p_fk9.bind_quorum_weight ≈ 2.2
+    fk_def = [run_m3c(p_fk9; seed = s) for s in 1:3]
+    @test count(r -> r.fork_whitewash_linked == 1, fk_def) >= 2
+
+    # M5 default bind_quorum_weight (`nothing` -> 1.2 for bind_quorum = 0 or 2; one compromised cluster blocked)
+    m3_0 = run_m3c(m3_base(2); seed = 1)
+    m5_red = run_m5(M5Params(m3_0, 1:2; decisions = 80, colluders = [6], fork_copies = 4, fork_rule = :per_identity,
+                             bind_weighted = true, bind_clusters = 3, bind_quorum = 2, bind_quorum_weight = 1.0,
+                             bind_compromised = [1], p_reveal = 0.0); seed = 1)
+    m5_def = run_m5(M5Params(m3_0, 1:2; decisions = 80, colluders = [6], fork_copies = 4, fork_rule = :per_identity,
+                             bind_weighted = true, bind_clusters = 3, bind_quorum = 2,
+                             bind_compromised = [1], p_reveal = 0.0); seed = 1)
+    @test M5Params(m3_0, 1:2; bind_weighted = true).bind_quorum_weight ≈ 1.2
+    @test m5_red.sybil_forks_blocked == 0 && m5_red.sybil_forks_admitted > 0
+    @test m5_def.sybil_forks_blocked > m5_red.sybil_forks_blocked
+
+    @test_throws ArgumentError m3_base(2, -0.1)
+    @test_throws ArgumentError M5Params(m3_0, 1:2; bind_quorum_weight = -0.1)
+
+    wall = time() - t0
+    @info "P72 wall time (s)" wall
+    @test wall < 60
+end

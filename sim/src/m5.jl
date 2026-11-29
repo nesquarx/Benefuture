@@ -123,6 +123,11 @@ struct M5Params
     ih_vote::Bool              # the composed world's candidate-adoption vote reads through this deliberation (`run_coupled`; world wiring, not a rule)
     network::Any               # nothing, or each voter's contacts (the unified world's trust network): the only sources a voter hears (world)
     defer_voter::Vector{Float64}  # per voter, the share who defer to what they hear (the network's measured rumour adoption; empty: `advice_defer` for all)
+    base_shares::Vector{Float64}  # per voter, fork share scaling base vote (`base_vote`, L123/8.34; empty: 1.0 for all; 0.0: dormant slot)
+    culture_di_n::Bool            # evolve cultural practice styles and couple monoculture detection to `Di_N_Balance` novelty bonus (W10, L125, L159)
+    culture_init_mono::Bool       # true: 90% start locked on incumbent style 1 (local minimum); false: diverse uniform start
+    culture_monoculture_threshold::Float64 # share threshold above which monoculture raises `novelty_bonus` by `culture_bonus_boost`
+    culture_bonus_boost::Float64  # novelty bonus lift applied to `Di_N_Balance` when `max_share > culture_monoculture_threshold`
 end
 
 function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, impact_weight::Real = 1.0,
@@ -146,13 +151,15 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
                   copiers = Int[], copy_leader::Integer = 0, dedupe::Bool = true,
                   weight_synergy::Bool = true, posthoc_discount::Real = 0.5, posthoc_share::Real = 0.0, posthoc_impact::Real = 1.0,
                   bind_weighted::Bool = false, bind_clusters::Integer = 3, bind_threshold::Real = 0.75,
-                  bind_quorum::Integer = 0, bind_quorum_weight::Real = 1.0, bind_miss::Real = 0.1,
+                  bind_quorum::Integer = 0, bind_quorum_weight::Union{Nothing,Real} = nothing, bind_miss::Real = 0.1,
                   bind_compromised = Int[], bind_conf_compromised::Real = 0.99, bind_conf_affirm::Real = 0.9,
                   bind_conf_deny::Real = 0.1, attest_min_records::Integer = 5, attest_pooled::Bool = false,
                   p_newcomer::Real = 0.0, p_reveal::Real = 0.05, p_sybil_attempt::Real = 1.0,
                   nested_scopes::Bool = false, scope_share_min::Real = 0.8, scope_local_share::Real = 1.0,
                   scope_within_harm::Bool = true, scope_locals = Int[], ih_vote::Bool = false,
-                  network = nothing, defer_voter = Float64[])
+                  network = nothing, defer_voter = Float64[], base_shares = nothing,
+                  culture_di_n::Bool = false, culture_init_mono::Bool = true,
+                  culture_monoculture_threshold::Real = 0.75, culture_bonus_boost::Real = 0.9)
     domains = collect(Int, domains)
     check(!isempty(domains) && all(d -> 1 <= d <= size(m3.relevance_leaf, 2), domains), "domains must be leaves of the run")
     check(decisions >= 1 && 0 <= p_delegate <= 1 && 0 < cap <= 1, "decisions positive, delegation chance in [0, 1], cap in (0, 1]")
@@ -188,7 +195,8 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
           "a model capture names a decision, a duration and a domain decided in")
     check(all(x -> isfinite(x) && x >= 0, (collusion_gain, loyalty, adv_share, adv_floor, audit_cost)),
           "gain, loyalty, share, floor and audit cost non-negative")
-    check(bind_clusters >= 1 && 0 <= bind_threshold <= 1 && bind_quorum >= 0 && isfinite(bind_quorum_weight) && bind_quorum_weight >= 0 &&
+    bqw = bind_quorum_weight === nothing ? (bind_quorum >= 2 ? Float64(bind_quorum) - 0.8 : (bind_quorum == 1 ? 1.0 : 1.2)) : Float64(bind_quorum_weight)
+    check(bind_clusters >= 1 && 0 <= bind_threshold <= 1 && bind_quorum >= 0 && isfinite(bqw) && bqw >= 0 &&
           0 <= bind_miss <= 1 && attest_min_records >= 1 && 0 <= p_newcomer <= 1 && 0 <= p_reveal <= 1 && 0 <= p_sybil_attempt <= 1 &&
           all(c -> 1 <= c <= bind_clusters, bind_compromised) &&
           all(x -> 0 <= x <= 1, (bind_conf_compromised, bind_conf_affirm, bind_conf_deny)),
@@ -198,6 +206,13 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
           all(i -> 1 <= i <= length(agents), scope_locals_vec) &&
           (!nested_scopes || !isempty(scope_locals_vec)),
           "nested scope shares in [0, 1], scope_locals valid and non-empty when nested_scopes is enabled")
+    bs_vec = base_shares !== nothing ? collect(Float64, base_shares) :
+             (hasproperty(m3, :base_share) && any(!=(1.0), m3.base_share) ? collect(Float64, m3.base_share) : Float64[])
+    check(isempty(bs_vec) || (length(bs_vec) == length(agents) && all(x -> isfinite(x) && 0 <= x <= 1, bs_vec)),
+          "base_shares empty or one value in [0, 1] per agent")
+    check(isfinite(culture_monoculture_threshold) && 0 < culture_monoculture_threshold < 1 &&
+          isfinite(culture_bonus_boost) && culture_bonus_boost >= 0,
+          "culture_monoculture_threshold in (0, 1), culture_bonus_boost non-negative")
     M5Params(Float64.(reputation === nothing ? m3.relevance_leaf : reputation), skills, focus, domains, base, expertise_weight, impact_weight, optional_below,
              decisions, signal_σ, skill_gain, p_delegate, cap, impact_threshold, relative_expertise, collect(Int, colluders),
              p_apparent, vote_value, audit_window, audit_threshold, audit_min_records, pool_max, own_floor, stealth,
@@ -209,12 +224,13 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
              advice_stay, advice_avg, advice_defer, advice_α, advice_β, ballot, isempty(overconfidence) ? ones(length(m3.agents)) : collect(Float64, overconfidence), Float64(misconception_σ),
              collect(Int, copiers), Int(copy_leader), dedupe,
              weight_synergy, Float64(posthoc_discount), Float64(posthoc_share), Float64(posthoc_impact),
-             bind_weighted, Int(bind_clusters), Float64(bind_threshold), Int(bind_quorum), Float64(bind_quorum_weight),
+             bind_weighted, Int(bind_clusters), Float64(bind_threshold), Int(bind_quorum), bqw,
              Float64(bind_miss), collect(Int, bind_compromised), Float64(bind_conf_compromised),
              Float64(bind_conf_affirm), Float64(bind_conf_deny), Int(attest_min_records), attest_pooled,
              Float64(p_newcomer), Float64(p_reveal), Float64(p_sybil_attempt),
              nested_scopes, Float64(scope_share_min), Float64(scope_local_share), scope_within_harm, scope_locals_vec, ih_vote,
-             network === nothing ? nothing : [collect(Int, c) for c in network], collect(Float64, defer_voter))
+             network === nothing ? nothing : [collect(Int, c) for c in network], collect(Float64, defer_voter), bs_vec,
+             culture_di_n, culture_init_mono, Float64(culture_monoculture_threshold), Float64(culture_bonus_boost))
 end
 
 """
@@ -224,9 +240,10 @@ Decide `p.decisions` times. Returns the share decided correctly (`correct`) and,
 largest share of total weight one voter held (`max_share`) and the largest single weight
 (`max_single`), both as shares of the total.
 """
-function run_m5(p::M5Params; seed, records = nothing, truths = nothing)
+function run_m5(p::M5Params; seed, records = nothing, truths = nothing, culture_state = nothing)
     rng = DetRNG(seed)
     trng = det_rng(seed, :split_trial)  # its own stream: diversity changes no other draw
+    culrng = p.culture_di_n ? det_rng(seed, :culture) : nothing
     # Imperfect agents (8.31): each voter's noise ceiling per domain, inverse to its skill there on
     # average; each locale's ceiling; choices draw noise on their own stream.
     arng, crng = det_rng(seed, :ability), det_rng(seed, :choice)
@@ -357,6 +374,37 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing)
          for c in 1:p.bind_clusters]
     end
     sybil_admitted, sybil_blocked, newcomers_adm, newcomers_ref = 0, 0, 0, 0
+    cul_style_vals = [1.0, 1.55, 1.65, 1.72]
+    cul_m = length(cul_style_vals)
+    cul_styles = if !p.culture_di_n
+        Int[]
+    elseif culture_state !== nothing
+        copy(culture_state.styles)
+    elseif p.culture_init_mono
+        [i <= round(Int, 0.90 * na) ? 1 : mod1(i, cul_m) for i in 1:na]
+    else
+        [mod1(i, cul_m) for i in 1:na]
+    end
+    cul_obs_q = if !p.culture_di_n
+        Float64[]
+    elseif culture_state !== nothing
+        copy(culture_state.obs_quality)
+    elseif p.culture_init_mono
+        [2.0 * cul_style_vals[1], 0.0, 0.0, 0.0]
+    else
+        2.0 .* cul_style_vals
+    end
+    cul_obs_c = if !p.culture_di_n
+        Int[]
+    elseif culture_state !== nothing
+        copy(culture_state.obs_counts)
+    elseif p.culture_init_mono
+        [2, 0, 0, 0]
+    else
+        fill(2, cul_m)
+    end
+    cul_every = max(1, p.decisions ÷ 40)
+    cul_triggers, cul_bonus_sum = 0, 0.0
     for n in 1:p.decisions
         k = p.domains[rand(rng, 1:length(p.domains))]
         truth = randn(rng)
@@ -376,11 +424,13 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing)
         # increment over its focus is voluntary post hoc (8.160); the weight counts that part discounted.
         imp_vol(i) = i in makers ? (max(p.focus[i, k], p.posthoc_impact), max(0.0, p.posthoc_impact - p.focus[i, k])) : (p.focus[i, k], 0.0)
         function vweight(i, e)
+            !isempty(p.base_shares) && p.base_shares[i] == 0.0 && return 0.0
+            b_i = isempty(p.base_shares) ? p.base : base_vote(p.base, 1.0, true; fork_share = p.base_shares[i])
             imp, vol = imp_vol(i)
-            p.weight_synergy && return voting_weight_sy(p.base, p.expertise_weight, (1.0,), (e,), p.impact_weight, imp;
+            p.weight_synergy && return voting_weight_sy(b_i, p.expertise_weight, (1.0,), (e,), p.impact_weight, imp;
                                                         voluntary = vol, discount = p.posthoc_discount, optional_below = p.optional_below,
                                                         need_optional = false)[1]
-            voting_weight(p.base, p.expertise_weight, (1.0,), (e,), p.impact_weight, vol > 0 ? counted_impact(imp, vol, p.posthoc_discount) : imp;
+            voting_weight(b_i, p.expertise_weight, (1.0,), (e,), p.impact_weight, vol > 0 ? counted_impact(imp, vol, p.posthoc_discount) : imp;
                           optional_below = p.optional_below, need_optional = false)[1]
         end
         w = [vweight(i, expertise[i]) for i in 1:na]
@@ -461,7 +511,7 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing)
             for idx in elig_head:nelig
                 j = elig[idx]
                 rep[j] <= rep[i] && break
-                (j == i || delegated[j] || held[j] >= cap_limit) && continue
+                (j == i || delegated[j] || held[j] >= cap_limit || (!isempty(p.base_shares) && p.base_shares[j] == 0.0)) && continue
                 after = accumulate_capped(cap_limit, held[j], (w[i],))
                 if after > held[j]
                     held[j] = after; held[i] -= w[i]; delegated[i] = true; received[j] = true
@@ -592,11 +642,38 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing)
         # Each locale knows the decision and reads the options for itself; it departs when its own
         # reading opposes the decision by more than its conviction margin, which the bonus lowers.
         # No one is assigned to the alternative.
+        eff_bonus = p.novelty_bonus
+        if p.culture_di_n
+            cul_shares = [count(==(c_s), cul_styles) / na for c_s in 1:cul_m]
+            if maximum(cul_shares) > p.culture_monoculture_threshold
+                cul_triggers += 1
+                eff_bonus = p.novelty_bonus + p.culture_bonus_boost
+            end
+            cul_bonus_sum += eff_bonus
+            if (n - 1) % cul_every == 0
+                new_styles = copy(cul_styles)
+                scores = zeros(Float64, cul_m)
+                for i in 1:na
+                    cur = cul_styles[i]
+                    for s_k in 1:cul_m
+                        est = cul_obs_c[s_k] > 0 ? cul_obs_q[s_k] / cul_obs_c[s_k] : 0.8 * cul_style_vals[1]
+                        nov = p.diversity ? 1.6 / (1.0 + 4.0 * cul_shares[s_k]) : 0.0
+                        sw = (s_k == cur) ? 0.0 : 0.45
+                        scores[s_k] = art_surplus_value(est, nov) + 0.90 * cul_shares[s_k] - sw + 0.18 * randn(culrng)
+                    end
+                    new_styles[i] = argmax(scores)
+                    realized = cul_style_vals[new_styles[i]] + 0.15 * randn(culrng)
+                    cul_obs_q[new_styles[i]] += realized
+                    cul_obs_c[new_styles[i]] += 1
+                end
+                cul_styles = new_styles
+            end
+        end
         share = 0.0
         if p.diversity
             reading = [truth + choice_noise(crng, local_caps[u]) for u in 1:p.trial_units]
-            share = count(r -> decided * r < p.novelty_bonus - p.conviction, reading) / p.trial_units
-            novelty_paid += p.novelty_bonus * share * p.trial_units
+            share = count(r -> decided * r < eff_bonus - p.conviction, reading) / p.trial_units
+            novelty_paid += eff_bonus * share * p.trial_units
             push!(chosen_share, share)
             push!(decided == sign(truth) ? share_when_right : share_when_wrong, share)
         end
@@ -759,7 +836,17 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing)
      sybil_forks_admitted = sybil_admitted, sybil_forks_blocked = sybil_blocked,
      newcomers_admitted = newcomers_adm, newcomers_refused = newcomers_ref,
      attestation_skill = tn_active ? copy(tn_weights) : Float64[],
-     local_decisions = local_decs, escalated_decisions = escalated_decs)
+     local_decisions = local_decs, escalated_decisions = escalated_decs,
+     culture = !p.culture_di_n ? nothing : begin
+         f_sh = [count(==(c_s), cul_styles) / na for c_s in 1:cul_m]
+         ent = -det_sum([s > 0.0 ? s * det_log(s) : 0.0 for s in f_sh])
+         (monoculture_share = maximum(f_sh), entropy = ent,
+          mean_value = det_mean([cul_style_vals[s] for s in cul_styles]),
+          superior_share = f_sh[argmax(cul_style_vals)],
+          di_n_triggers = cul_triggers,
+          eff_bonus_mean = cul_bonus_sum / p.decisions,
+          state = (styles = copy(cul_styles), obs_quality = copy(cul_obs_q), obs_counts = copy(cul_obs_c)))
+     end)
 end
 
 """
