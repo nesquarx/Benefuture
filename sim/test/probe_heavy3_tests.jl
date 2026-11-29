@@ -825,3 +825,36 @@ end
         @test run_m3c(world(g_screen = :both, g_view_σ = 0.05); seed = s).joint_breached == 0
     end
 end
+
+# P68 (M6, 8.181), heavy: colluders split one harmful plan across entities (8 of 12 agents; each piece takes 0.4 of the victim's headroom over the floor group's edge, so a piece passes its own G and
+# three together breach). Predictions stated before measuring (2026-11-29): (i) the harm peak (deepest single-being drop) under `:entity` exceeds the pooled screen's by at least 0.5 (confidence 0.6);
+# (ii) the floor of understanding is lower by at least 2 (confidence 0.4); (iii) `:pooled` and `:both` hand G no refused sum (structural). Measured over paired seeds by `seeds_until_stable`: (i) HIT, entity minus
+# pooled +1.53 (se 0.35, 14 seeds, z 2.2), entity minus both +1.41; (ii) MISSED, floors +0.01 (se 1.03) and +4.7 against `:both`, no fall: the attack lands on one being above the floor group, so it
+# shows in harm's peak and not in the floors; joint breaches under attack 42 of 1982 steps (2.1%, 1.6% to 2.9%, 40 seeds, `tools/battery/w7b_split.jl`) against 3 of 1997 (0.2%) without it; `:both` and `:pooled` structurally 0.
+@timed_testset "Probe heavy: plan-splitting colluders raise harm's peak under per-entity G; the pooled screen and both hold (8.50, M6, P68)" begin
+    world(; kw...) = M3cParams(ToyParams(n = 12, steps = 60, plans = 6, q = 0.25, touch = (0.4, 0.8), spread = 0.5), [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:12],
+                               [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, kw...)
+    runs = Dict{Tuple{Symbol,Bool,Int},Any}()
+    arm(scr, attack, s) = get!(runs, (scr, attack, s)) do
+        run_m3c(world(g_screen = scr, g_view_σ = 0.05, splitters = attack ? collect(1:8) : Int[]); seed = s)
+    end
+    drop(scr, s) = success_pattern(arm(scr, true, s); from = 11).worst_drop
+    r = seeds_until_stable(s -> drop(:entity, s) - drop(:pooled, s); tol = 0.4, min_seeds = 8, max_seeds = 24)
+    pe = paired_effect(r.values; z = 2.0, direction = :up)
+    @info "P68 harm peak under the split attack, entity minus pooled" mean = pe.mean se = pe.se seeds = pe.n significant = pe.significant
+    @test pe.significant && pe.mean >= 0.5                  # the effect counts only past z combined standard errors and the smallest effect that matters
+    r2 = seeds_until_stable(s -> drop(:entity, s) - drop(:both, s); tol = 0.4, min_seeds = 8, max_seeds = 24)
+    pe2 = paired_effect(r2.values; z = 2.0, direction = :up)
+    @info "P68 harm peak under the split attack, entity minus both" mean = pe2.mean se = pe2.se seeds = pe2.n significant = pe2.significant
+    @test pe2.significant && pe2.mean >= 0.5
+    ss = 1:24
+    k, n = sum(arm(:entity, true, s).joint_breached for s in ss), sum(arm(:entity, true, s).joint_checked for s in ss)
+    pi = proportion_interval(k, n; z = 2.0)
+    k0, n0 = sum(arm(:entity, false, s).joint_breached for s in ss), sum(arm(:entity, false, s).joint_checked for s in ss)
+    pi0 = proportion_interval(k0, n0; z = 2.0)
+    @info "P68 joint breaches under :entity, attack and clean" attack = pi clean = pi0
+    @test pi.lo > pi0.hi                                    # regime: the attack raises the breach rate beyond the clean rate's interval
+    for scr in (:pooled, :both), s in ss[1:8]
+        @test arm(scr, true, s).joint_breached == 0         # structural: the pooled screen sees the sum
+    end
+end

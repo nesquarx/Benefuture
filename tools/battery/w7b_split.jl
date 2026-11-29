@@ -26,4 +26,25 @@ report("drop attack both - pooled (up)", dr, :both, :pooled, :up, 0.5)
 report("floor_u attack entity - pooled (dn)", fu, :entity, :pooled, :down, 2.0)
 report("floor_u attack entity - both (dn)", fu, :entity, :both, :down, 2.0)
 report("floor_h attack entity - pooled (dn)", fh, :entity, :pooled, :down, 2.0)
-report("drop entity attack - clean (up)", dr, :entity, :entity, :up, 0.5)  # placeholder replaced below
+println("-- the attack's own cost, same screen, attack minus clean")
+for scr in (:entity, :both, :pooled)
+    r = seeds_until_stable(s -> dr(arm(scr, true, s)) - dr(arm(scr, false, s)); tol = 0.4, min_seeds = 8, max_seeds = MAXS)
+    pe = paired_effect(r.values; z = 2.0, direction = :up)
+    @printf("drop attack - clean under %-7s mean %+.2f se %.2f n %d significant %s\n", scr, pe.mean, pe.se, pe.n, pe.significant)
+end
+println("-- clean world (no attack), entity against both and pooled: the evidence for the :bf default")
+for (nm, f) in (("worst_drop", dr), ("floor_u", fu), ("floor_h", fh), ("median_u", x -> x.sp.median_u), ("median_h", x -> x.sp.median_h))
+    for other in (:both, :pooled)
+        r = seeds_until_stable(ref(f, :entity, other; attack = false); tol = 0.4, min_seeds = 8, max_seeds = MAXS)
+        pe = paired_effect(r.values; z = 2.0, direction = :up)
+        eq = equivalent(r.values; margin = nm == "worst_drop" ? 1.0 : 2.0, z = 2.0)
+        @printf("clean %-10s entity - %-6s mean %+.2f se %.2f n %d up-significant %s equivalent within %.1f: %s\n", nm, other, pe.mean, pe.se, pe.n, pe.significant, nm == "worst_drop" ? 1.0 : 2.0, eq.equivalent)
+    end
+end
+println("-- joint breaches (summed accepted effect G itself would refuse), seeds 1..", MAXS)
+for atk in (true, false), scr in (:entity, :both, :pooled)
+    ks = [(arm(scr, atk, s).jb, arm(scr, atk, s).jc) for s in 1:MAXS]
+    k, n = sum(first, ks), sum(last, ks)
+    pi = proportion_interval(k, n; z = 2.0)
+    @printf("attack %-5s %-7s: %d of %d  p %.3f (%.3f to %.3f)\n", atk, scr, k, n, pi.p, pi.lo, pi.hi)
+end

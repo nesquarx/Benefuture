@@ -3907,6 +3907,22 @@ end
 
 end
 
+# Plan-splitting attack (M6, 8.181; P68): colluders (`splitters`) each carry one piece of a harm to the same victim, the being just above the floor group, a piece a share (`split_frac`) of its headroom over the
+# group's edge: each piece passes its own G, together they breach. Gaming: this is the attack itself, so the mechanism is tested against what already exists: the pooled screen sees the pieces' sum, and
+# harm burns the proposers' currency once measured (L99). The statistical outcome is in `probe_heavy3_tests.jl`; here, the wiring and the structural facts, one seed.
+@timed_testset "Probe: plan-splitting colluders reach the victim; the pooled screen and both never let the sum through (M6, P68)" begin
+    world(; kw...) = M3cParams(ToyParams(n = 12, steps = 20, plans = 6, q = 0.25, touch = (0.4, 0.8), spread = 0.5), [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:12],
+                               [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, kw...)
+    @test isempty(world().splitters) && world().split_frac == 0.4
+    seed = 1
+    clean = run_m3c(world(g_screen = :entity, g_view_σ = 0.05); seed)
+    atk = run_m3c(world(g_screen = :entity, g_view_σ = 0.05, splitters = collect(1:8)); seed)
+    @test atk.floor_u != clean.floor_u                                  # the attack changes the run
+    for scr in (:pooled, :both)
+        @test run_m3c(world(g_screen = scr, g_view_σ = 0.05, splitters = collect(1:8)); seed).joint_breached == 0
+    end
+end
+
 # G per entity in the economy (8.50, 8.171 5; P67): the pooled screen in M3c sums the step's accepted predicted effects, so concurrent work cannot jointly breach what G guards; G per
 # entity (`g_screen = :entity`) lets every proposer screen on its own noisy view, blind to the others' pending work, as M7's entities do. The divergence recorded in the Parsimony audit
 # (concurrent entities double-spend the same headroom) is shown at the rule (two plans each admissible alone, refused together: only the sequential screen sees it) and in the world
