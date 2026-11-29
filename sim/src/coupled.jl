@@ -47,7 +47,7 @@ end
 
 # The adoption vote's own M5 call: one decision in domain `k` on the economy's reputation, over a given truth.
 function _with_m5_vote(gp::M5Params, rep::AbstractMatrix{<:Real}, k::Int; base_shares = gp.base_shares)
-    over = Dict{Symbol,Any}(:reputation => Float64.(rep), :decisions => 1, :domains => [k], :base_shares => base_shares)
+    over = Dict{Symbol,Any}(:reputation => Float64.(rep), :decisions => 1, :domains => [k], :base_shares => base_shares, :culture_di_n => false)
     M5Params((get(over, f, getfield(gp, f)) for f in fieldnames(M5Params))...)
 end
 
@@ -173,12 +173,14 @@ function run_coupled(econ::M3cParams, gov; seed::Integer, epoch::Integer = 25,
     cur_base_share = ones(na)
     cur_fork_family = collect(1:na)
     vote_base_total = Float64[]
+    cul_state = nothing; cul_last = nothing; cul_triggers_total = 0; last_ep_art = nothing
     # One epoch's governance: resolve the pending decision by the measured outcome `sp`, then decide the next thresholds.
     function govern_epoch!(ep, tr_ep, sp, win_change = nothing)
         push!(epoch_outcomes, sp)
         outcome_val = sp.floor_u + sp.floor_h
         hasproperty(tr_ep, :base_share) && (cur_base_share .= tr_ep.base_share)
         hasproperty(tr_ep, :fork_family) && (cur_fork_family .= tr_ep.fork_family)
+        hasproperty(tr_ep, :art) && (last_ep_art = tr_ep.art)
 
         # Accumulate economy reputation from the epoch's records, decayed across epochs.
         rate_g = decay_rate_for(1.0; λpos = econ.λpos, λneg = econ.λneg)
@@ -437,10 +439,15 @@ function run_coupled(econ::M3cParams, gov; seed::Integer, epoch::Integer = 25,
                 if sum(rep_m5) <= 0
                     rep_m5 = fill(1e-3, size(rep_m5))
                 end
-                tr_m5 = run_m5(_with_m5_rep_dec(gp, rep_m5, dec_ep; base_shares = has_forks ? cur_base_share : gp.base_shares); seed = stream_int_seed(seed, :coupled_m5, ep), records = src_rec)
+                tr_m5 = run_m5(_with_m5_rep_dec(gp, rep_m5, dec_ep; base_shares = has_forks ? cur_base_share : gp.base_shares); seed = stream_int_seed(seed, :coupled_m5, ep), records = src_rec, culture_state = cul_state)
                 # IH weighs sources by their records: carry them across epochs (live, decayed by their own rule), not a fresh table.
                 U === nothing || unified_hear!(U, tr_m5.heard)
                 gp.deliberation && gp.info_handling && (src_rec = tr_m5.records)
+                if tr_m5.culture !== nothing
+                    cul_state = tr_m5.culture.state
+                    cul_last = tr_m5.culture
+                    cul_triggers_total += tr_m5.culture.di_n_triggers
+                end
                 append!(m5_trace, tr_m5.final_trace)
             end
         end
@@ -513,5 +520,7 @@ function run_coupled(econ::M3cParams, gov; seed::Integer, epoch::Integer = 25,
      degraded = degraded,
      unified = U === nothing ? nothing : unified_report(U),
      base_share = copy(cur_base_share), fork_family = copy(cur_fork_family), vote_base_total = vote_base_total,
+     art = continuous ? tr_all.art : last_ep_art,
+     culture = cul_last === nothing ? nothing : (monoculture_share = cul_last.monoculture_share, entropy = cul_last.entropy, mean_value = cul_last.mean_value, superior_share = cul_last.superior_share, di_n_triggers = cul_triggers_total),
      econ_trace = continuous ? tr_all : nothing)
 end

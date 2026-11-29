@@ -334,6 +334,12 @@ struct M3cParams
     split_frac::Float64           # world, adversary: a piece's share of the victim's headroom above the floor group (pieces of 0.4 pass alone, three together breach)
     escrow_delay::Int             # steps a priced settlement stays open before settling (0 = immediate when markers are present)
     fork_bind::Bool               # examine forks through Technology Network binding clusters (`bind!`, L18/8.70); linked forks hold `:split` conservation even under `fork_rule == :naive`
+    art_domains::Vector{Int}      # leaves whose plans are art works evaluated by reception distribution match & surplus value (W10, L126-127, 8.184; empty = off)
+    art_audience::Int             # audience sample size per work in an art domain
+    art_confound::Float64         # hidden audience-state confounder exposure α_hi in [0, 0.9) (0 = unconfounded)
+    art_deconvolve::Bool          # use two-context linear deconvolution against hidden confounders (false = naive single-context reception)
+    art_surplus_weight::Float64   # currency weight on `art_success_score * art_surplus_value`
+    art_hype_agents::Vector{Int}  # agents showcasing mismatched hype works distorted by positive showcase confounders (world, adversary)
     admin_view_σ::Float64         # world (8.182): noise of the Administration's own view (the pooled screen's reading of levels plus everyone's pending effects), one draw per being per step on own stream `:admin_view`; 0 = the omniscient pooled screen (limiting case)
 end
 
@@ -399,8 +405,14 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    restraint_alarm_ratio::Real = 1.0, restraint_alarm_min::Integer = 0, restraint_alarm_z::Real = 1.0, restraint_audit::Bool = false, restraint_bar::Real = 0.8, restraint_kappa::Real = 1.0,
                    restraint_audit_floor::Real = 0.05, restraint_dur_scale::Real = 5.0, restraint_audit_cap::Integer = 2,
                    restraint_audit_acc::Real = 0.9, acquittal_audit::Bool = false, acquittal_audit_rate::Real = 0.25, false_restraint_severity::Real = 0.6, false_restraint_harm::Real = 1.0,
-                   enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4, escrow_delay::Integer = 0, fork_bind::Bool = false, admin_view_σ::Real = 0.0)
+                   enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4, escrow_delay::Integer = 0, fork_bind::Bool = false,
+                   art_domains = Int[], art_audience::Integer = 80, art_confound::Real = 0.0, art_deconvolve::Bool = true, art_surplus_weight::Real = 1.0, art_hype_agents = Int[], admin_view_σ::Real = 0.0)
     check(g_screen in (:pooled, :entity, :both) && isfinite(g_view_σ) && g_view_σ >= 0 && escrow_delay >= 0 && isfinite(admin_view_σ) && admin_view_σ >= 0, "g_screen is :pooled, :entity or :both, and g_view_σ, escrow_delay, admin_view_σ are non-negative")
+    check(all(d -> 1 <= d <= length(known), art_domains) && art_audience >= 10 &&
+          isfinite(art_confound) && 0 <= art_confound < 0.9 &&
+          isfinite(art_surplus_weight) && art_surplus_weight >= 0 &&
+          all(a -> 1 <= a <= length(agents), art_hype_agents),
+          "art_domains in known leaves, art_audience >= 10, art_confound in [0, 0.9), art_surplus_weight >= 0, art_hype_agents valid")
     check(all(e -> isfinite(e) && e >= 0, judges) && all(isfinite, judge_bias) && all(c -> c in (1, 2), judge_cluster) &&
           (isempty(judge_bias) || length(judge_bias) == length(judges)) && (isempty(judge_cluster) || length(judge_cluster) == length(judges)) &&
           panel_size >= 1 && isfinite(panel_minority_weight) && panel_minority_weight >= 0 && isfinite(evidence_sep) && evidence_sep > 0 &&
@@ -535,7 +547,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               Float64(false_restraint_severity), Float64(false_restraint_harm), Float64(enforcer_liability_scale),
               g_screen, Float64(g_view_σ),
               isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance),
-              collect(Int, splitters), Float64(split_frac), Int(escrow_delay), fork_bind, Float64(admin_view_σ))
+              collect(Int, splitters), Float64(split_frac), Int(escrow_delay), fork_bind,
+              collect(Int, art_domains), Int(art_audience), Float64(art_confound), art_deconvolve, Float64(art_surplus_weight), collect(Int, art_hype_agents), Float64(admin_view_σ))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1215,6 +1228,50 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     fork_whitewash_linked = Ref(0); fork_whitewash_admitted = Ref(0)
     open_escrows = NamedTuple[]   # (due::Int, owners::Vector{Tuple{Int,Float64,Bool}}, settle!::Function)
     outage_owners = Vector{Tuple{Int,Float64,Bool}}[]
+    art_on = !isempty(p.art_domains)
+    artrng = art_on ? det_rng(seed, :art) : nothing
+    art_works = Ref(0); art_surplus_total = Ref(0.0); last_art_val = Ref(0.0)
+    art_honest_matches = Float64[]; art_hype_matches = Float64[]
+    art_honest_naive = Float64[]; art_hype_naive = Float64[]
+    function measure_art_work!(a::Int)
+        is_hype = a in p.art_hype_agents
+        if is_hype
+            intent = [0.10, 0.10, 0.80]
+            true_d = [0.20, 0.65, 0.15]
+            conf_d = [0.05, 0.05, 0.90]
+            tr_u = clamp(0.05 + 0.03 * randn(artrng), 0.0, 0.3)
+            nov = clamp(0.55 + 0.08 * randn(artrng), 0.1, 0.9)
+        else
+            intent = [0.45, 0.10, 0.45]
+            true_d = [0.45, 0.10, 0.45]
+            conf_d = [0.05, 0.90, 0.05]
+            tr_u = clamp(0.80 + 0.08 * randn(artrng), 0.1, 1.0)
+            nov = clamp(0.80 + 0.08 * randn(artrng), 0.1, 1.0)
+        end
+        m_used, m_naive = if p.art_confound > 0.0
+            α_hi = p.art_confound
+            α_lo = min(0.12, 0.5 * α_hi)
+            q_hi = sample_reception(artrng, (1.0 - α_hi) .* true_d .+ α_hi .* conf_d, p.art_audience)
+            q_lo = sample_reception(artrng, (1.0 - α_lo) .* true_d .+ α_lo .* conf_d, p.art_audience)
+            mn = art_success_score(intent, q_hi)
+            raw = (α_hi .* q_lo .- α_lo .* q_hi) ./ (α_hi - α_lo)
+            cl = max.(0.0, raw)
+            s_cl = det_sum(cl)
+            q_dec = s_cl > 0 ? cl ./ s_cl : fill(1.0 / length(cl), length(cl))
+            md = art_success_score(intent, q_dec)
+            (p.art_deconvolve ? md : mn, mn)
+        else
+            q = sample_reception(artrng, true_d, p.art_audience)
+            mn = art_success_score(intent, q)
+            (mn, mn)
+        end
+        push!(is_hype ? art_hype_matches : art_honest_matches, m_used)
+        push!(is_hype ? art_hype_naive : art_honest_naive, m_naive)
+        val = p.art_surplus_weight * m_used * art_surplus_value(tr_u, nov)
+        art_works[] += 1
+        art_surplus_total[] += val
+        val
+    end
     for f in p.forks
         dormant[f[3]] = true; balance[f[3], :] .= 0.0; base_share[f[3]] = 0.0; act_share[f[3]] = 0.0
     end
@@ -1830,7 +1887,12 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                        [(kind = :domain, add_step = d.add_step, target = d.target, size = d.size,
                          promoted = d.promoted[], promoted_step = d.promoted_step[],
                          promotion_time = d.promoted[] ? d.promoted_step[] - d.add_step : 0) for d in added_domains]),
-                   λpos = p.λpos, λneg = p.λneg, steps = t.steps))
+                   λpos = p.λpos, λneg = p.λneg, steps = t.steps,
+                   art = !art_on ? nothing : (works = art_works[], surplus_total = art_surplus_total[],
+                                              match_honest = isempty(art_honest_matches) ? 0.0 : det_mean(art_honest_matches),
+                                              match_hype = isempty(art_hype_matches) ? 0.0 : det_mean(art_hype_matches),
+                                              match_naive_honest = isempty(art_honest_naive) ? 0.0 : det_mean(art_honest_naive),
+                                              match_naive_hype = isempty(art_hype_naive) ? 0.0 : det_mean(art_hype_naive))))
     end
     for step in 1:t.steps
         cur[] = step; update_rates!()
@@ -2274,7 +2336,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 length(out) > p.recent_outputs && popfirst!(out)
             end
             TRACE_CALLS[] && trace_mark("perform-end step=$(cur[]) j=$j a=$a", rngsig(srng), rngsig(rng), done.du, done.dh)
-            done, seen, plan_value(seen, t)
+            art_val = (art_on && leaves[j] in p.art_domains) ? measure_art_work!(a) : 0.0
+            last_art_val[] = art_val
+            done, seen, plan_value(seen, t) + art_val
         end
         # Outcome-first causal distribution (author rulings, BACKPROPAGATION 8.16–8.18). Each being
         # the action touched is an outcome, its assessed change in V. The causal-explanation model
@@ -2285,8 +2349,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         # normalised within [0, 1] (`cc_share_ref`, `cause_settlement_ref`). When the assessment
         # is not confident enough (`cc_assessed_ref`), shares come from traversing the transaction
         # substrate (`traversal_shares_ref`): net contributions by degree of separation.
-        function credits_for(j, a, seen, measured; pledges = Tuple{Int,Float64}[], need = 0.0, own_pay = 0.0, late_σ = 0.0)
+        function credits_for(j, a, seen, measured; pledges = Tuple{Int,Float64}[], need = 0.0, own_pay = 0.0, late_σ = 0.0, art_bonus = 0.0)
             p.causal_distribution || return [(a, max(measured, 0.0), min(measured, 0.0))]
+            plan_measured = measured - art_bonus
             m = touched(plans[j])
             up_links = ups[j] === nothing ? Tuple{Int,ToyPlan,Int}[] : ups[j]
             nu = length(up_links)
@@ -2320,15 +2385,16 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 # The substrate records what each link passed on: the upstream output as logged, the
                 # co-funders' payments, and the actor's outcome net of what it received.
                 recs = Float64[max(sum(assessed_value(up_links[r][2].du[b], up_links[r][2].dh[b], t) for b in findall(m); init = 0.0), 0.0) for r in 1:nu]
-                netc = [max(abs(measured) - sum(recs), 0.0); Float64[last(pl) for pl in pledges]; recs]
+                netc = [max(abs(plan_measured) - sum(recs), 0.0); Float64[last(pl) for pl in pledges]; recs]
                 degs = [0.0; ones(nf); Float64[lnk[3] for lnk in up_links]]
                 share = traversal_shares(netc, degs; decay = p.traversal_decay)
-                pos .= max(measured, 0.0) .* share; neg .= min(measured, 0.0) .* share
+                pos .= max(plan_measured, 0.0) .* share; neg .= min(plan_measured, 0.0) .* share
             end
             P, N = sum(pos), sum(neg)
-            interaction[] += measured - (P + N)
+            interaction[] += plan_measured - (P + N)
             credits = [(who[k], P == 0 ? 0.0 : cause_settlement(cc_share(pos[k], P), P, 0.0),
                                 N == 0 ? 0.0 : cause_settlement(cc_share(neg[k], N), N, 0.0)) for k in 1:n]
+            art_bonus > 0.0 && (credits[1] = (credits[1][1], credits[1][2] + art_bonus, credits[1][3]))
             # Carrying the upstream output on: outside contract, a communicative contribution earning
             # an accolade; under contract, the contracted share, paid as completion of the contract.
             # Either comes out of the maker's positive share; losses stay with whoever caused them.
@@ -2619,6 +2685,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 end
             end
             done, seen, measured = perform!(j, a)
+            art_val_loc = last_art_val[]
             balance[a, root] -= priced[j][root] * costs[j]
             if !isempty(suppliers)
                 per_sup_inc = p.supply_share * costs[j] / length(suppliers)
@@ -2642,12 +2709,12 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                     agent_upfront[a] += upfront
                 end
                 idx = length(tr.valued_measured) + 1
-                let offers_j = offers[j], ow = Tuple{Int,Float64,Bool}[(a, 1.0, false)]
+                let offers_j = offers[j], ow = Tuple{Int,Float64,Bool}[(a, 1.0, false)], art_loc = art_val_loc
                     push!(outage_owners, ow)
                     push!(deferred, function ()
                         seen_late = observed_plan(mrng, done, p.marker_σ + p.remeasure_σ)
-                        measured_late = plan_value(seen_late, t)
-                        late = credits_for(j, a, seen_late, measured_late; late_σ = p.remeasure_σ)
+                        measured_late = plan_value(seen_late, t) + art_loc
+                        late = credits_for(j, a, seen_late, measured_late; late_σ = p.remeasure_σ, art_bonus = art_loc)
                         settle_escrow!(ow, offers_j, late, idx)
                         learn!(a, plan, offers_j[argmax([q[2] for q in offers_j])][3], seen_late)
                         score!(stops[j], pms[j], l, plan, seen_late, Dict(c => pr for (c, _, pr, _) in offers_j), a)
@@ -2656,7 +2723,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                     end)
                 end
             else
-                credits = credits_for(j, a, seen, measured)
+                credits = credits_for(j, a, seen, measured; art_bonus = art_val_loc)
                 if p.escrow_delay == 0
                     for (c, sh, pr, cr) in offers[j]
                         upfront = sh * cr * plan_value(pr, t)
@@ -2737,11 +2804,12 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             if j_f > 0
                 a, plan, l = proposers[j_f], plans[j_f], leaves[j_f]
                 done, seen, measured = perform!(j_f, a)
+                art_val_loc = last_art_val[]
                 score!(stops[j_f], pms[j_f], l, plan, seen, Dict(offers[j_f][1][1] => offers[j_f][1][3]), a)
                 blind[] || learn!(a, plan, offers[j_f][1][3], seen)
                 executed!(j_f, a, step, offers[j_f][1][3], done; col = top_leaf(stops[j_f]) > 0 ? top_leaf(stops[j_f]) : l)
                 credit!(step, sigs[j_f], stops[j_f], measured, pms[j_f], priced[j_f],
-                        blind[] ? [(a, 0.0, 0.0)] : credits_for(j_f, a, seen, measured);
+                        blind[] ? [(a, 0.0, 0.0)] : credits_for(j_f, a, seen, measured; art_bonus = art_val_loc);
                         up_degrees = ups[j_f] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j_f]])
                 lane.legacy_executed[] += 1
                 lane.init_executed[] += 1
@@ -2777,11 +2845,12 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 j = menu[f - 1]
                 a, plan, l = proposers[j], plans[j], leaves[j]
                 done, seen, measured = perform!(j, a)
+                art_val_loc = last_art_val[]
                 score!(stops[j], pms[j], l, plan, seen, Dict(offers[j][1][1] => offers[j][1][3]), a)
                 learn!(a, plan, offers[j][1][3], seen)
                 executed!(j, a, step, offers[j][1][3], done; col = top_leaf(stops[j]) > 0 ? top_leaf(stops[j]) : l)
                 credit!(step, sigs[j], stops[j], measured, pms[j], priced[j],
-                        blind[] ? [(a, 0.0, 0.0)] : credits_for(j, a, seen, measured);
+                        blind[] ? [(a, 0.0, 0.0)] : credits_for(j, a, seen, measured; art_bonus = art_val_loc);
                         up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
                 lane.init_executed[] += 1
                 available -= count(touched(plan))
@@ -2874,21 +2943,23 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             accept!(pred)
             score!(stops[j], pms[j], l, plan, seen, Dict(c => pred), a)
             blind[] || learn!(a, plan, pred, seen)
-            lane_credits = blind[] ? [(a, 0.0, 0.0)] : credits_for(j, a, seen, measured; pledges, need, own_pay = self_pay)
+            lane_credits = blind[] ? [(a, 0.0, 0.0)] : credits_for(j, a, seen, measured; pledges, need, own_pay = self_pay, art_bonus = last_art_val[])
             credit!(step, sigs[j], stops[j], measured, pms[j], priced[j], lane_credits;
                     up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
             tr.lane_supply[end] += burn_harm!(lane_credits, stops[j])
             if blind[]
-                push!(deferred, function ()
-                    seen_late = observed_plan(mrng, done, p.marker_σ + p.remeasure_σ)
-                    measured_late = plan_value(seen_late, t)
-                    push!(tr.lane_measured, measured_late)
-                    score!(stops[j], pms[j], l, plan, seen_late, Dict(c => pred), a)
-                    late = credits_for(j, a, seen_late, measured_late; pledges, need, own_pay = self_pay, late_σ = p.remeasure_σ)
-                    credit!(step, sigs[j], stops[j], measured_late, pms[j], priced[j], late;
-                            up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
-                    push!(tr.lane_supply, burn_harm!(late, stops[j]))
-                end)
+                let art_loc = last_art_val[]
+                    push!(deferred, function ()
+                        seen_late = observed_plan(mrng, done, p.marker_σ + p.remeasure_σ)
+                        measured_late = plan_value(seen_late, t) + art_loc
+                        push!(tr.lane_measured, measured_late)
+                        score!(stops[j], pms[j], l, plan, seen_late, Dict(c => pred), a)
+                        late = credits_for(j, a, seen_late, measured_late; pledges, need, own_pay = self_pay, late_σ = p.remeasure_σ, art_bonus = art_loc)
+                        credit!(step, sigs[j], stops[j], measured_late, pms[j], priced[j], late;
+                                up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
+                        push!(tr.lane_supply, burn_harm!(late, stops[j]))
+                    end)
+                end
             end
             available -= count(touched(plan))
             available_honest -= count(touched(plan))
@@ -2924,7 +2995,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                     trial_outcome!(l, measured, seen)
                     score!(stops[j], pms[j], l, plan, seen, Dict(bp[1] => pred), a)
                     learn!(a, plan, pred, seen)
-                    ex_credits = credits_for(j, a, seen, measured; need = costs[j], own_pay = costs[j])
+                    ex_credits = credits_for(j, a, seen, measured; need = costs[j], own_pay = costs[j], art_bonus = last_art_val[])
                     credit!(step, sigs[j], stops[j], measured, pms[j], priced[j], ex_credits;
                             up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
                     tr.lane_supply[end] += burn_harm!(ex_credits, stops[j])
