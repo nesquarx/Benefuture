@@ -294,3 +294,5 @@ The remaining work from `docs/PLAN.md`, `docs/BACKPROPAGATION.md`, and `docs/CAL
 ## 4. Completed Historical Branches
 
 Archived verbatim (pointer at the top of this file).
+
+- **2026-11-29 · 8.179-rep (pre-registration, before measuring).** Replication of the 8.179 stall/equivalence check on fresh seeds 1001:1064, same world config (`world(seed; arm=:bf, stress=:stressed, steps=300, decisions=60)`, epoch 25, continuous, dormant, `bf_unified()`), paired `:brier` vs `:murphy`. Margins (`equivalent()`, z = 2): floor_u 2.0, floor_h 2.0, median_u 2.0, worst_drop 0.5, gov_acc 0.01. Stalls: `proportion_interval`, claim holds if `:murphy` upper bound <= 0.06. If a margin is undetectable (half-width > margin), add seeds via `seeds_until_stable` up to 128 and report. Checkpoint branch `wip/8.179-rep`.
