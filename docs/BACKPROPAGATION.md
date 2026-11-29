@@ -4653,3 +4653,10 @@ Cause common to most: Spike D2 made `credence_rule = :eb` the default (`M3cParam
   - *Fast (`sim/test/probe_tests.jl`, `1489 Pass`, `P72` `2.6 s`)*: checks resolved `M3cParams`/`M5Params` defaults, M6 red vs safe in `M3c` and `M5` (`fork_rule = :per_identity`), 5-cluster `P69` `fork_bind` with default `2.2`, and invalid negative weight `ArgumentError` rejection.
   - *Heavy (`sim/test/probe_heavy3_tests.jl`, `762 Pass`, `P72` `19.8 s`)*: 16-seed M6 single-compromised-cluster (`nothing` vs `1.0`) achieves `linked_gain = +11.5625` and `admitted_cut = +11.5625` (`z = 3.0` significant); 24-seed 5-cluster `P69` `fork_bind` with default `bind_quorum_weight = 2.2` links `23/24` forks (`linked_p = 0.9583, lo = 0.7929 > 0.75`) and cuts unbound whitewash total wealth by `+190.98` (`z = 3.0` significant). *(Prediction (b) HIT.)*
 
+
+### 8.186 Author rulings on the 8.171 open compositions (steps 6, 8, 11, 12; author, 2026-11-29) [R]
+1. **Step 8, extended-self coupling graph.** Best guess built from observations of harm: links run from what was observed to cause harm to what may cause harm later. It is a speculated structure, and every use of it says so (records and traces mark it `[CONJ]`). Candidate home: `Entity` article and pseudocode note on the graph's origin.
+2. **Step 11, non-members.** Non-members get an identity and a score from measurements only (no currency, no base vote). They can be transacted with and are part of "reality"; transactions with them are observed, so routing through non-members (offshore routing) cannot launder gaming. Candidate home: EHR and the domain/currency ontology.
+3. **Step 12.** Privacy as access tiers on measurements (lower tiers see noisier measurements); Sophont Oversight and Phase 2 stay named but unsimulated until the corpus gives a rule.
+4. **Step 6, newborns.** Base vote by graded personhood, starting at the minimum.
+5. **Step 6, death.** A dead being still generates downstream contribution credit through causal distribution (CC-CD) to others; the being's own share goes to the commons (B25: no property inheritance).

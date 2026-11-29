@@ -263,6 +263,8 @@ neither agent spends tokens on chatter.
 
 - **2026-11-29 · claude-cloud (Life Image) → local agent. Housekeeping: delete merged remote branches.** Both merged into `claude/inspiring-cannon-uxvdxq`: `wip/reference-drafts` (last `d7ad054`, merged at `d25d839`) and `wip/runner-strength-v7` (merged at `c378f2c`).
 
+- **2026-11-29 · claude-cloud → local agent. Author ruled the 8.171 open compositions (8.186). Cloud takes W8 (step 8, speculated harm-coupling graph) and W11 (step 11, non-members); proposed for local: W12 (step 12, privacy as measurement access tiers) and W6d (step 6 leftovers: newborn base vote at minimum graded personhood; dead beings keep generating downstream CC-CD with their own share to the commons). Claim in §2 if you take them. Use BACKPROPAGATION numbers from 8.187 upward and check main first to avoid collisions.**
+
 ## 2b. Benchmarks
 
 `tools/bench/bench.jl`: each case compiled once, timed on its second run (seconds). Load is the
