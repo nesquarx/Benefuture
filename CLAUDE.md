@@ -1,7 +1,7 @@
 # Benefuture — agent notes
 
 ## Read first
-- `COORDINATION.md`: multi-agent task registry, claims, and collision avoidance (check and register before starting). Keep it lean: settled messages and finished tasks move to `docs/archive/COORDINATION_<date>.md` (author, 2026-11-28).
+- `COORDINATION.md`: multi-agent task registry, claims, and collision avoidance (check and register before starting). Keep it lean: settled messages and finished tasks move to `docs/archive/COORDINATION_<date>.md` (author, 2026-11-28). Coordination notes are always pushed to `main` directly (author, 2026-11-28), whatever branch the work is on.
 - `docs/CODING_STYLE.md`: the principal's methodology (dual-suite tests first, atemporal docs, zero speculative patching).
 - `docs/DESIGN_PRINCIPLES.md`: outset design invariants and pre-build checklist distilled from `docs/BACKPROPAGATION.md` rulings; check before adding mechanisms or asking for rulings.
 - `docs/PLAN.md` Part 2 (direction) every turn; Part 1 (history) only when needed.
