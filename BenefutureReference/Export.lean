@@ -202,6 +202,13 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
     (threshold novelThreshold novelFloor resMargin : Float) : UInt8 :=
   if murphy_eligible_ref reliability resolution uncertainty records minRecords (novel == 1) threshold novelThreshold novelFloor resMargin then 1 else 0
 
+@[export bf_resolution_test] def resolutionTest (credences outcomes ages : FloatArray) (h : Float) (bins : USize) (z : Float) : FloatArray :=
+  ⟨resolution_test_ref credences.data outcomes.data ages.data h bins.toNat z⟩
+
+@[export bf_murphy_gate] def murphyGate (reliability resolution needed uncertainty margin records minRecords : Float) (novel : UInt8)
+    (threshold novelThreshold novelFloor : Float) : UInt8 :=
+  murphy_gate_ref reliability resolution needed uncertainty margin records minRecords (novel == 1) threshold novelThreshold novelFloor
+
 /-- Per-domain converge gate (8.176): flags travel as 0/1 floats. -/
 @[export bf_domain_open] def domainOpen (active converged : FloatArray) : FloatArray :=
   ⟨(domain_open_ref (active.data.map (· != 0.0)) (converged.data.map (· != 0.0))).map fun b => if b then 1.0 else 0.0⟩

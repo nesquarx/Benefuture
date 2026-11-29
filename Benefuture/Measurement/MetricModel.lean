@@ -459,5 +459,40 @@ theorem climatology_only_fails (u bar margin : Int) (hu : 0 < u) (hm : 0 < margi
 theorem murphy_clears_bounds (r s u b m : Int) (h : murphy_clears r s u b m) :
     4 * r ≤ 1000000 - b ∧ m * u ≤ s * 1000000 := h
 
+/-! ## The resolution floor as a detectability test (author ruling 8.179)
+  The fixed resolution margin of 8.177 fails a calibrated forecaster whose domain has (almost) no uncertainty, such as a base rate
+  of 0.99, where the predictions collapse into one bin. The bar becomes: calibration, and either resolution beyond what chance
+  gives (`needed`, z combined standard errors) or uncertainty within the smallest resolution detectable at the sample size
+  (`margin`, shrinking as 1 / n): the base-rate forecast is then the correct model. Millionths scale; mirrors `murphy_gate_ref`
+  (record count aside). -/
+
+/-- [R] Calibration reaches `bar` and either resolution exceeds `needed` (and is positive) or uncertainty is within `margin`. -/
+def murphy_detects (reliability resolution needed uncertainty margin bar : Int) : Prop :=
+  4 * reliability ≤ 1000000 - bar ∧ ((0 < resolution ∧ needed < resolution) ∨ uncertainty ≤ margin)
+
+instance (r s n u m b : Int) : Decidable (murphy_detects r s n u m b) := by unfold murphy_detects; infer_instance
+
+/-- THEOREM (acceptance, the seed-10 stall): a calibrated forecaster of a domain with base rate 0.99 (uncertainty 0.0099, no
+    resolution) passes once the detectable margin (0.022 at 200 records) exceeds the uncertainty; the fixed margin failed it. -/
+theorem base_rate_forecaster_passes : murphy_detects 0 0 0 9900 22000 900000 := by decide
+
+/-- THEOREM (acceptance): a calibrated forecaster whose resolution (0.04) exceeds what chance gives (0.01) passes at uncertainty 0.24. -/
+theorem resolving_forecaster_passes : murphy_detects 0 40000 10000 240000 22000 900000 := by decide
+
+/-- THEOREM (counterexample): a no-skill forecaster at base rate 0.5 (uncertainty 0.25) fails: resolution 0 and uncertainty
+    above the detectable margin. -/
+theorem no_skill_at_even_odds_fails : ¬ murphy_detects 0 0 0 250000 22000 900000 := by decide
+
+/-- THEOREM (counterexample): an uncalibrated forecaster fails whatever its resolution and uncertainty. -/
+theorem uncalibrated_forecaster_fails (s n u m : Int) : ¬ murphy_detects 640000 s n u m 900000 := by
+  unfold murphy_detects; omega
+
+/-- THEOREM (ratchet): a shrinking margin only removes the base-rate arm: a model that clears with its uncertainty above the
+    smaller margin cleared by resolution alone. -/
+theorem base_rate_arm_ratchets (r s n u m m' b : Int) (hm : m' ≤ m) (hu : m' < u) (h : murphy_detects r s n u m' b) :
+    murphy_detects r s n u m b ∧ 0 < s ∧ n < s := by
+  unfold murphy_detects at *
+  omega
+
 end Benefuture.Measurement
 

@@ -48,6 +48,12 @@ fin(xs...) = all(isfinite, xs)
                        (rel, res, unc, n, m, nov, th, nth, nf, rm) -> murphy_eligible(rel, res, unc, n; novel = nov, threshold = th, novel_threshold = nth, min_records = m, novel_floor = nf, res_margin = rm),
                        (rel, res, unc, n, m, nov, th, nth, nf, rm) -> (n >= max(m, 1) && 1.0 - rel / 0.25 >= (nov ? max(nth, nf) : th) && res >= rm * unc) ? 1.0 : 0.0,
                        ) == (guard = 0, value = 0)
+    # 8.179: the bar as calibration plus detectable resolution (0 fails, 1 clears by resolution, 2 clears as the base-rate forecast).
+    @test differential(:murphy_gate, r -> (hostile(r), hostile(r), hostile(r), hostile(r), hostile(r), rand(r, 0:30), rand(r, 0:12), rand(r, Bool), hostile(r), hostile(r), hostile(r)),
+                       (rel, res, nd, unc, mg, n, m, nov, th, nth, nf) -> fin(rel, res, nd, unc, mg, th, nth, nf) && rel >= 0 && 0 <= nf <= 1,
+                       (rel, res, nd, unc, mg, n, m, nov, th, nth, nf) -> murphy_gate(rel, (resolution = res, needed = nd, uncertainty = unc, margin = mg), n; novel = nov, threshold = th, novel_threshold = nth, min_records = m, novel_floor = nf),
+                       (rel, res, nd, unc, mg, n, m, nov, th, nth, nf) -> (n >= max(m, 1) && 1.0 - rel / 0.25 >= (nov ? max(nth, nf) : th)) ? ((res > 0 && res > nd) ? 1.0 : (unc <= mg ? 2.0 : 0.0)) : 0.0,
+                       ) == (guard = 0, value = 0)
     let r = Xoshiro(177), bad = 0
         for _ in 1:300
             na = rand(r, 1:6); act = rand(r, Bool, na); cv = rand(r, Bool, na)
