@@ -22,6 +22,7 @@ Usage (from the repository root); sets are `controls` (the 32 membership calibra
   python3 lifeImage/tools/build_two_pass.py pilot --blind-version 6 --sets controls,fresh   # LI.75-76 blind.v6 pass-1 batches (32 controls + 8 profile statements; the 3 fresh items): blind.v6.<set>.var{0,1}.part0.jsonl
   python3 lifeImage/tools/build_two_pass.py label_match --blind-version 6   # judge batches label_match.v1.blind_v6.part*.jsonl (development set, rejected outcomes, fresh items)
   python3 lifeImage/tools/build_two_pass.py report_v6             # data/gold/blind_v6_report.json against data/gold/blind_v6_predictions.md
+  python3 lifeImage/tools/build_two_pass.py pilot --blind-version 7 --sets wave1   # blind.v7 (the wave-1 freeze) over the 1,806-statement development catalogue: blind.v7.wave1.var{0,1}.part{n}.jsonl; ingest: tools/domain_refine.py --wave1
   python3 lifeImage/tools/build_two_pass.py label_match --strong   # runner-strength check: label_match.v1.strong_v5.part*.jsonl from the strong answers (`*.strong.answers.jsonl`)
   python3 lifeImage/tools/build_two_pass.py report_strength        # data/gold/runner_strength_report.json: strong against low-effort v5, per item and facet
   python3 lifeImage/tools/build_two_pass.py report_v3             # data/gold/blind_v3_report.json against data/gold/blind_v3_predictions.md

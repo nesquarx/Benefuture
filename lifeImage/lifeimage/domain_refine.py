@@ -39,7 +39,7 @@ KIND_RANK = {"exact_label": 0, "exact_alias": 1, "normalised_label": 2, "normali
 
 # ---- loading ----
 def collect_events(pairs, min_version=MIN_VERSION):
-    """The events of validated blind answers, `pairs` being (batch, answers) paths. One record per event: item, variant, event id, prompt version, `labels` ({facet:
+    """The events of validated blind answers, `pairs` being (batch, answers) paths. One record per event: item, variant, event id, prompt version (v6 and later also `quantities` and the competence `hints`), `labels` ({facet:
     [normalised label, ...]} in the answer's order, the `unknown` terminator left out) and `surface` ({normalised label: the label as written}). Raises ValueError on an
     invalid answer (`membership_wide.read_validated`) and on an answer older than `min_version`. Sorted by item, variant and event."""
     events = []
@@ -56,7 +56,11 @@ def collect_events(pairs, min_version=MIN_VERSION):
                         if n and n != BLIND_UNKNOWN:
                             labels[rel].append(n)
                             surface.setdefault(n, x["label"])
-                events.append({"item": item, "variant": v, "event": e["id"], "version": a["prompt_version"], "labels": labels, "surface": surface})
+                rec = {"item": item, "variant": v, "event": e["id"], "version": a["prompt_version"], "labels": labels, "surface": surface}
+                if "quantities" in e:  # blind.v6 and later (v7, the wave-1 freeze): the stated magnitudes and the basis hint of each competence label ride with the event
+                    rec["quantities"] = e["quantities"]
+                    rec["hints"] = {norm_label(x["label"]): x["basis_hint"] for x in e["blind"]["competence"] or [] if norm_label(x["label"]) != BLIND_UNKNOWN}
+                events.append(rec)
     return events
 
 
