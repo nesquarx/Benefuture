@@ -656,7 +656,7 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing, culture_
                     cur = cul_styles[i]
                     for s_k in 1:cul_m
                         est = cul_obs_c[s_k] > 0 ? cul_obs_q[s_k] / cul_obs_c[s_k] : 0.8 * cul_style_vals[1]
-                        nov = (p.diversity && eff_bonus > 0.0) ? (1.6 * (eff_bonus / max(p.culture_bonus_boost, 1e-6))) / (1.0 + 4.0 * cul_shares[s_k]) : 0.0
+                        nov = p.diversity ? 1.6 / (1.0 + 4.0 * cul_shares[s_k]) : 0.0
                         sw = (s_k == cur) ? 0.0 : 0.45
                         scores[s_k] = art_surplus_value(est, nov) + 0.90 * cul_shares[s_k] - sw + 0.18 * randn(culrng)
                     end

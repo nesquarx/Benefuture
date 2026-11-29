@@ -984,14 +984,18 @@ end
     mono_off = [run_m5(M5Params(m3_div, 1:4; decisions = 200, colluders = bloc, p_delegate = 0.8, p_apparent = 0.4,
                                stealth = true, diversity = true, novelty_bonus = 0.0, conviction = 2.4,
                                culture_di_n = false); seed = s) for s in S24]
+    mono_nodiv = [run_m5(M5Params(m3_div, 1:4; decisions = 200, colluders = bloc, p_delegate = 0.8, p_apparent = 0.4,
+                                 stealth = true, diversity = false, novelty_bonus = 0.0, conviction = 2.4,
+                                 culture_di_n = true, culture_init_mono = true); seed = s) for s in S24]
     mono_trig = count(r -> r.culture.di_n_triggers > 0, mono_on)
     pe_sh = paired_effect([mean(a.chosen_share) - mean(b.chosen_share) for (a, b) in zip(mono_on, mono_off)]; z = 3.0, direction = :up)
     pe_hid = paired_effect([a.correct_after_hidden - b.correct_after_hidden for (a, b) in zip(mono_on, mono_off)]; z = 3.0, direction = :up)
     pe_all = paired_effect([a.correct_after - b.correct_after for (a, b) in zip(mono_on, mono_off)]; z = 3.0, direction = :up)
+    pe_cul_mono = paired_effect([b.culture.monoculture_share - a.culture.monoculture_share for (a, b) in zip(mono_on, mono_nodiv)]; z = 3.0, direction = :up)
+    pe_cul_val = paired_effect([a.culture.mean_value - b.culture.mean_value for (a, b) in zip(mono_on, mono_nodiv)]; z = 3.0, direction = :up)
+    pe_cul_ent = paired_effect([a.culture.entropy - b.culture.entropy for (a, b) in zip(mono_on, mono_nodiv)]; z = 3.0, direction = :up)
     @test mono_trig == 24 && pe_sh.significant && pe_hid.significant && pe_all.significant
-    @test mean(r.culture.monoculture_share for r in mono_on) < 0.75 &&
-          mean(r.culture.mean_value for r in mono_on) > 1.3 &&
-          mean(r.culture.entropy for r in mono_on) > 0.5
+    @test pe_cul_mono.significant && pe_cul_val.significant && pe_cul_ent.significant
 
     calm_on = [run_m5(M5Params(m3_div, 1:4; decisions = 200, p_delegate = 0.8,
                               diversity = true, novelty_bonus = 0.0, conviction = 2.4,

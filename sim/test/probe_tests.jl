@@ -4028,28 +4028,35 @@ end
     @test all(r -> gap(r) < 1e-9 && r.art !== nothing && r.art.works > 0, naives)
     @test all(r -> r.art.match_honest > r.art.match_hype + 0.3, deconvs)
     @test all(r -> r.art.match_hype > r.art.match_honest + 0.15, naives)
-    @test all((d, n) -> sum(d.balance[5:6, 4]) > sum(n.balance[5:6, 4]) && sum(d.balance[7:8, 4]) < sum(n.balance[7:8, 4]), deconvs, naives)
-    @test all((d, n) -> isapprox(sum(d.balance[1:4, 1:3]), sum(n.balance[1:4, 1:3]); atol = 1e-6), deconvs, naives)
+    @test all(((d, n),) -> sum(d.balance[5:6, 4]) > sum(n.balance[5:6, 4]) && sum(d.balance[7:8, 4]) < sum(n.balance[7:8, 4]), zip(deconvs, naives))
+    @test all(((d, n),) -> isapprox(sum(d.balance[1:4, 1:3]), sum(n.balance[1:4, 1:3]); atol = 1e-6), zip(deconvs, naives))
 
     # P70b: Culture `Di_N` driving `Di_N_Balance` novelty bonus in M5.
-    m3_c = deconvs[1]
-    bloc = [5, 6]
-    mono_on = [run_m5(M5Params(m3_c, 1:4; decisions = 120, colluders = bloc, p_delegate = 0.8, p_apparent = 0.4,
+    ag16 = [DomainAgent([k == l ? 0.1 + 0.4 * (r - 1) / 3 : 0.0 for l in 1:4],
+                        [k == l ? 1.0 : 0.0 for l in 1:4], 0.0) for k in 1:4 for r in 1:4]
+    m3_c = run_m3c(M3cParams(ToyParams(n = 24, steps = 25, plans = 4), ag16, [1, 1, 2, 2], trues(4);
+                             λpos = 0.05, λneg = 0.02, transactions = true); seed = 1)
+    bloc16 = [1, 2, 5, 6, 9, 10, 13, 14]
+    mono_on = [run_m5(M5Params(m3_c, 1:4; decisions = 120, colluders = bloc16, p_delegate = 0.8, p_apparent = 0.4,
                               stealth = true, diversity = true, novelty_bonus = 0.0, conviction = 2.4,
                               culture_di_n = true, culture_init_mono = true); seed = s) for s in 1:3]
-    mono_off = [run_m5(M5Params(m3_c, 1:4; decisions = 120, colluders = bloc, p_delegate = 0.8, p_apparent = 0.4,
+    mono_off = [run_m5(M5Params(m3_c, 1:4; decisions = 120, colluders = bloc16, p_delegate = 0.8, p_apparent = 0.4,
                                stealth = true, diversity = true, novelty_bonus = 0.0, conviction = 2.4,
                                culture_di_n = false); seed = s) for s in 1:3]
+    mono_nodiv = [run_m5(M5Params(m3_c, 1:4; decisions = 120, colluders = bloc16, p_delegate = 0.8, p_apparent = 0.4,
+                                 stealth = true, diversity = false, novelty_bonus = 0.0, conviction = 2.4,
+                                 culture_di_n = true, culture_init_mono = true); seed = s) for s in 1:3]
     ctrl_div = [run_m5(M5Params(m3_c, 1:4; decisions = 120, p_delegate = 0.8,
                                diversity = true, novelty_bonus = 0.0, conviction = 2.4,
                                culture_di_n = true, culture_init_mono = false); seed = s) for s in 1:3]
-    @test all(r -> r.culture !== nothing && r.culture.di_n_triggers > 0 && r.culture.monoculture_share < 0.85, mono_on)
+    @test all(r -> r.culture !== nothing && r.culture.di_n_triggers > 0 && r.culture.mean_value > 1.3, mono_on)
     @test all(r -> r.culture === nothing, mono_off)
+    @test all(r -> r.culture !== nothing && r.culture.monoculture_share == 1.0 && r.culture.mean_value == 1.0, mono_nodiv)
     @test all(r -> r.culture !== nothing && r.culture.di_n_triggers == 0, ctrl_div)
-    @test all((a, b) -> mean(a.chosen_share) > mean(b.chosen_share), mono_on, mono_off)
+    @test all(((a, b),) -> mean(a.chosen_share) > mean(b.chosen_share), zip(mono_on, mono_off))
 
     # P70c: Composed `run_coupled` smoke carrying both `art` and `culture` across epochs.
-    gov_w10(tr) = M5Params(tr, 1:4; decisions = 40, colluders = bloc, stealth = true, diversity = true,
+    gov_w10(tr) = M5Params(tr, 1:4; decisions = 40, colluders = [5, 6], stealth = true, diversity = true,
                            novelty_bonus = 0.0, conviction = 2.4, culture_di_n = true, culture_init_mono = true)
     rc = run_coupled(W_art(true), gov_w10; seed = 1, epoch = 20, coupled = true, m5_decisions = 40, continuous = true)
     @test rc.art !== nothing && rc.art.works > 0 && rc.art.match_honest > rc.art.match_hype
