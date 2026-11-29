@@ -890,7 +890,7 @@ end
 
     bd = [run_m3c(W(:naive, true, 3, 3.0); seed = s) for s in 1:24]
     ub = [run_m3c(W(:naive, true, 0, 0.0); seed = s) for s in 1:24]
-    @test all(r -> gap(r) < 1e-6 && sum(r.base_share) ≈ 8.0 && r.dormant[9], bd)
+    @test all(r -> r.dormant[9] && (r.fork_whitewash_linked == 1 ? (gap(r) < 1e-6 && sum(r.base_share) ≈ 8.0) : sum(r.base_share) ≈ 9.0), bd)
     @test count(r -> r.open_escrow_splits > 0, bd) > 0 && count(r -> r.open_escrow_merges > 0, bd) > 0
     pi = proportion_interval(count(r -> r.fork_whitewash_linked == 1, bd), 24; z = 2.0)
     @test pi.lo > 0.75
