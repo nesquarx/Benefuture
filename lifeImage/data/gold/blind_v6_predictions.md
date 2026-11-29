@@ -66,3 +66,14 @@ information, the medium) before adding any example, and whether the run's conten
 agent split off (a compound statement), which is a detector reading, or in a unit the validator would refuse (check the answers the runner could not validate first). If 5
 fails, read the hints chosen for the two labels against the author's reading of "implied" and "shown"; the rule to improve is the prompt's wording of the hint with a new example,
 not the `competence_basis` function. ETA: minutes of runner time for 86 answers and about 150 judgements; judged by the lead on the first complete set.
+
+## Pilot judged (lead, 2026-11-29)
+Fresh held-out: tutoring form 0.58, content 0.19, outcome 0.92, setting 0.50, competence 0.45; doctor form 0.88, content 0.00,
+outcome 0.50, setting 1.00, competence 0.25; basketball form 0.63, content 0.92, outcome 0.75, competence 0.25. Predictions:
+fresh content >= 0.6 each **failed** (0.19, 0.00, 0.92); fresh form and setting >= 0.6 **failed** (tutoring); quantities on
+>= 90% of stated **failed** (5 of 12); world null everywhere met; basketball basis: knowledge agreed (predicted), friendly
+social interaction not matched by any run label (undecided). In-prompt match fell to 0.767 (v5 0.914). Lists shrank once the
+minimums became guidance: medians content 3, setting 2 (v5 5 and 4); setting below the former minimum on every event.
+Reading: v6 regressed. Item-level scores swing widely between versions (doctor content 0.50 -> 0.00, basketball content
+0.42 -> 0.92) on 3 items x 2 runs, so these pilots cannot separate prompt versions from noise; the low-effort runner and the
+single judge add variance. Next: a larger, stable evaluation set and a check of runner strength before further prompt edits.
