@@ -930,11 +930,12 @@ end
     eq_c = equivalent(diffs_c; margin = 3.0, z = 2.0)
     pe_c = paired_effect(diffs_c; z = 2.0)
     @info "P69 composed :bf honest fork+merge diff (equivalence within 3.0 missed)" mean = pe_c.mean se = pe_c.se lo = eq_c.lo hi = eq_c.hi equivalent_3 = eq_c.equivalent
+end
 
-# P69 (8.182), heavy: the Administration's noisy view. Predictions (2026-11-29, before measuring, confidence 0.5): `:both` at σ_admin 0.3 retains about half of the omniscient `:both`'s protection against the
+# P70 (8.182), heavy: the Administration's noisy view. Predictions (2026-11-29, before measuring, confidence 0.5): `:both` at σ_admin 0.3 retains about half of the omniscient `:both`'s protection against the
 # split attack (harm peak about 1.8 between `:both` +1.3 and `:entity` +2.3); clean floor and median cost against `:entity` no more than 1.0 beyond the omniscient `:both`'s about 5. Measured by
 # `tools/battery/w7c_admin.jl` (40 seeds, paired, `seeds_until_stable`) and `w7c_composed.jl`: see 8.182. Here: the claim that survives, entity minus both(σ 0.3) is a significant fall of at least 0.5.
-@timed_testset "Probe heavy: the split attack's harm peak under both with a noisy Administration stays below entity's (8.182, P69)" begin
+@timed_testset "Probe heavy: the split attack's harm peak under both with a noisy Administration stays below entity's (8.182, P70)" begin
     world(; kw...) = M3cParams(ToyParams(n = 12, steps = 60, plans = 6, q = 0.25, touch = (0.4, 0.8), spread = 0.5), [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:12],
                                [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, kw...)
     runs = Dict{Tuple{Symbol,Float64,Int},Any}()
@@ -943,6 +944,6 @@ end
     end
     r = seeds_until_stable(s -> drop(:entity, 0.0, s) - drop(:both, 0.3, s); tol = 0.4, min_seeds = 8, max_seeds = 24)
     pe = paired_effect(r.values; z = 2.0, direction = :up)
-    @info "P69 harm peak under the split attack, entity minus both(sigma 0.3)" mean = pe.mean se = pe.se seeds = pe.n significant = pe.significant
+    @info "P70 harm peak under the split attack, entity minus both(sigma 0.3)" mean = pe.mean se = pe.se seeds = pe.n significant = pe.significant
     @test pe.significant && pe.mean >= 0.5
 end
