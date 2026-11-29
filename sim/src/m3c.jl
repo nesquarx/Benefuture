@@ -31,6 +31,34 @@
 
 const Shock = NamedTuple{(:kind, :step, :duration, :size, :share, :target),Tuple{Symbol,Int,Int,Float64,Float64,Int}}
 
+"""
+    resolution_test(credences, outcomes, ages, h; bins = 10, z = 2.0) -> (resolution, needed, uncertainty, margin, base_rate)
+
+Detectability of resolution over quantile bins (Lean `resolution_test_ref`; author ruling 8.179): `needed` is the resolution that beats
+chance at `z` combined standard errors, `margin` the smallest resolution detectable at the sample size.
+"""
+function resolution_test(credences, outcomes, ages, h::Real; bins::Integer = 10, z::Real = 2.0)
+    check(length(credences) == length(outcomes) == length(ages) && h > 0 && bins >= 1 && z >= 0, "one age and outcome per credence; positive half-life; at least one bin; z non-negative")
+    check(all(isfinite, credences) && all(isfinite, outcomes) && all(isfinite, ages), "finite records")
+    r = lean_floats(@lccall(sym(:bf_resolution_test), Ptr{Cvoid}, (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64, Csize_t, Float64),
+                          floatarray(collect(Float64, credences)), floatarray(collect(Float64, outcomes)), floatarray(collect(Float64, ages)), h, bins, z))
+    (resolution = r[1], needed = r[2], uncertainty = r[3], margin = r[4], base_rate = r[5])
+end
+
+"""
+    murphy_gate(reliability, t, records; novel, threshold, novel_threshold, min_records, novel_floor) -> 0 | 1 | 2
+
+The status bar as calibration plus detectable resolution (Lean `murphy_gate_ref`, author ruling 8.179): 0 fails, 1 clears by resolution
+beyond `z` standard errors, 2 clears as the base-rate forecast (uncertainty within the detectable margin; the domain opens flagged).
+`t` is a `resolution_test` result.
+"""
+function murphy_gate(reliability::Real, t, records::Integer; novel::Bool, threshold::Real, novel_threshold::Real, min_records::Integer, novel_floor::Real)
+    check(all(isfinite, (reliability, t.resolution, t.needed, t.uncertainty, t.margin, threshold, novel_threshold)) && reliability >= 0 && records >= 0 && min_records >= 0 && 0 <= novel_floor <= 1,
+          "finite terms, reliability non-negative, floor in [0, 1], counts non-negative")
+    Int(@lccall(sym(:bf_murphy_gate), UInt8, (Float64, Float64, Float64, Float64, Float64, Float64, Float64, UInt8, Float64, Float64, Float64),
+          reliability, t.resolution, t.needed, t.uncertainty, t.margin, records, min_records, novel, threshold, novel_threshold, novel_floor))
+end
+
 "M3c parameters: the toy world, agents over true leaves, the initial network, and thresholds."
 struct M3cParams
     toy::ToyParams
@@ -199,7 +227,7 @@ struct M3cParams
     p_newcomer::Float64          # chance per step a real new entity seeks binding (world)
     attest_pooled::Bool          # weigh clusters by pooled skill (the counterexample) instead of class-balanced skill
     bind_weighted::Bool          # [P] 8.70: each cluster's say is its attestation skill (`binding_admits_weighted_ref`)
-    bind_quorum_weight::Float64  # skill the clusters reaching the threshold must sum to under weighting (governed; 1 = two clusters at skill 0.5)
+    bind_quorum_weight::Float64  # skill the clusters reaching the threshold must sum to under weighting (governed; default `bind_quorum - 0.8` when `bind_quorum >= 2`, i.e. 1.2 for quorum 2 so one cluster <= 1.0 cannot bind alone)
     slander::Vector{Int}         # per agent, whom its frivolous reports target (0: anyone; world, adversary)
     on_off::Int                  # deceit on only in alternate phases this long, off first (0: always on; world, adversary)
     events::Vector{Shock}  # catastrophes and black swans (world events; see `shock`)
@@ -243,7 +271,7 @@ struct M3cParams
     profile_mode::Symbol          # :measured (`classify_sig`) or :declared (bypass to agent's claimed leaf; counterexample)
     profile_gamers::Vector{Int}   # target leaf claimed by each agent (0: honest)
     converge_init::Bool           # hold score-only Phase 1 until a domain converges (`currency_eligible` + `sequential_significant`; 8.136)
-    bar_rule::Symbol              # :brier (1 - Brier/0.25 against the bar) or :murphy (8.177: calibration against the bar, resolution beats the base rate by the domain's margin)
+    bar_rule::Symbol              # :brier (1 - Brier/0.25 against the bar), :murphy (8.179: calibration against the bar, resolution beyond z standard errors or the base-rate forecast within the detectable margin) or :murphy_margin (8.177 limiting case: fixed per-domain resolution margin)
     res_margin::Float64           # governed (8.177): default resolution margin, a share of the domain's outcome uncertainty (fallback; uncalibrated)
     res_margins::Vector{Float64}  # governed (8.177): per true domain margins (severity and uncertainty of its impact); beyond the vector `res_margin`
     murphy_bins::Int              # bins of the Murphy decomposition
@@ -299,7 +327,20 @@ struct M3cParams
     false_restraint_severity::Float64 # world: severity of an overeager restraint
     false_restraint_harm::Float64 # world: value lost per unit severity by a wrongly restrained being (harm proxy)
     enforcer_liability_scale::Float64 # world: liability an enforcing entity absorbs before reining in (restraint propensity x exp(-L / scale))
+    g_screen::Symbol              # who screens a transaction by G (8.50, 8.171 5): `:pooled` (the Administration's screen over the step's pending predicted effects, the default), `:entity` (each proposer's own G on its own noisy view, concurrently, blind to the others' pending work), `:both` (the Sophont's G and the pooled screen must agree)
+    g_view_σ::Float64             # world: noise of an entity's own view of the levels, per being (own stream `:g_view`; read only when `g_screen` is not `:pooled`)
     allowance::Vector{Float64}    # per agent, the scale on its accumulation allowance (identity currency ceiling, 8.172; read live, 1 = the allowance as is). Balance above it flows to the commons (`reinvested`), never below zero: basic sustenance stays
+    splitters::Vector{Int}        # world, adversary (M6, 8.181): colluding agents; each of their proposals carries one piece of a harm to the same victim, so each piece passes its own G and the pieces together breach (empty = no attack)
+    split_frac::Float64           # world, adversary: a piece's share of the victim's headroom above the floor group (pieces of 0.4 pass alone, three together breach)
+    escrow_delay::Int             # steps a priced settlement stays open before settling (0 = immediate when markers are present)
+    fork_bind::Bool               # examine forks through Technology Network binding clusters (`bind!`, L18/8.70); linked forks hold `:split` conservation even under `fork_rule == :naive`
+    art_domains::Vector{Int}      # leaves whose plans are art works evaluated by reception distribution match & surplus value (W10, L126-127, 8.184; empty = off)
+    art_audience::Int             # audience sample size per work in an art domain
+    art_confound::Float64         # hidden audience-state confounder exposure α_hi in [0, 0.9) (0 = unconfounded)
+    art_deconvolve::Bool          # use two-context linear deconvolution against hidden confounders (false = naive single-context reception)
+    art_surplus_weight::Float64   # currency weight on `art_success_score * art_surplus_value`
+    art_hype_agents::Vector{Int}  # agents showcasing mismatched hype works distorted by positive showcase confounders (world, adversary)
+    admin_view_σ::Float64         # world (8.182): noise of the Administration's own view (the pooled screen's reading of levels plus everyone's pending effects), one draw per being per step on own stream `:admin_view`; 0 = the omniscient pooled screen (limiting case)
 end
 
 """
@@ -348,7 +389,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    scale_min::Real = 0.1, model_z::Real = 2.0, pool_max::Integer = 4, explore_share::Real = 0.0,
                    takeover_records::Integer = 100, p_extremist::Real = 0.0, extremise::Real = 0.5, whitewash = Float64[],
                    bind_miss::Real = 0.1, bind_clusters::Integer = 3, bind_threshold::Real = 0.5, bind_quorum::Integer = 2,
-                   bind_compromised = Int[], p_reveal::Real = 0.0, bind_weighted::Bool = false, p_newcomer::Real = 0.0, attest_pooled::Bool = false, bind_quorum_weight::Real = 1.0,
+                   bind_compromised = Int[], p_reveal::Real = 0.0, bind_weighted::Bool = false, p_newcomer::Real = 0.0, attest_pooled::Bool = false, bind_quorum_weight::Union{Nothing,Real} = nothing,
                    slander = Int[], on_off::Integer = 0, events = Shock[], forks = Tuple{Int,Int,Int,Float64}[], fork_rule::Symbol = :split, merges = Tuple{Int,Int,Int}[], ra_rate::Real = 0.0, ra_horizon::Real = 0.0, budget::Bool = false, supplier::Integer = 0, supply_share::Real = 0.0, withhold::Real = 0.0, supply_cartel = Int[], withhold_reporter::Integer = 0,
                    model_collude::Real = 0.0, model_collude_bias::Real = 2.0, collude_actors = Int[], profile_mode::Symbol = :measured, profile_gamers = Int[],
                    converge_init::Bool = false, converge_gate::Symbol = :domain, bar_rule::Symbol = :brier, res_margin::Real = 0.1, res_margins::AbstractVector{<:Real} = Float64[], murphy_bins::Integer = 10, legacy_funder::Bool = false, accident_cap::Bool = true, mandate_education::Bool = true,
@@ -364,7 +405,14 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    restraint_alarm_ratio::Real = 1.0, restraint_alarm_min::Integer = 0, restraint_alarm_z::Real = 1.0, restraint_audit::Bool = false, restraint_bar::Real = 0.8, restraint_kappa::Real = 1.0,
                    restraint_audit_floor::Real = 0.05, restraint_dur_scale::Real = 5.0, restraint_audit_cap::Integer = 2,
                    restraint_audit_acc::Real = 0.9, acquittal_audit::Bool = false, acquittal_audit_rate::Real = 0.25, false_restraint_severity::Real = 0.6, false_restraint_harm::Real = 1.0,
-                   enforcer_liability_scale::Real = 5.0, allowance = Float64[])
+                   enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4, escrow_delay::Integer = 0, fork_bind::Bool = false,
+                   art_domains = Int[], art_audience::Integer = 80, art_confound::Real = 0.0, art_deconvolve::Bool = true, art_surplus_weight::Real = 1.0, art_hype_agents = Int[], admin_view_σ::Real = 0.0)
+    check(g_screen in (:pooled, :entity, :both) && isfinite(g_view_σ) && g_view_σ >= 0 && escrow_delay >= 0 && isfinite(admin_view_σ) && admin_view_σ >= 0, "g_screen is :pooled, :entity or :both, and g_view_σ, escrow_delay, admin_view_σ are non-negative")
+    check(all(d -> 1 <= d <= length(known), art_domains) && art_audience >= 10 &&
+          isfinite(art_confound) && 0 <= art_confound < 0.9 &&
+          isfinite(art_surplus_weight) && art_surplus_weight >= 0 &&
+          all(a -> 1 <= a <= length(agents), art_hype_agents),
+          "art_domains in known leaves, art_audience >= 10, art_confound in [0, 0.9), art_surplus_weight >= 0, art_hype_agents valid")
     check(all(e -> isfinite(e) && e >= 0, judges) && all(isfinite, judge_bias) && all(c -> c in (1, 2), judge_cluster) &&
           (isempty(judge_bias) || length(judge_bias) == length(judges)) && (isempty(judge_cluster) || length(judge_cluster) == length(judges)) &&
           panel_size >= 1 && isfinite(panel_minority_weight) && panel_minority_weight >= 0 && isfinite(evidence_sep) && evidence_sep > 0 &&
@@ -432,7 +480,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
     check(isempty(whitewash) || (length(whitewash) == length(agents) && all(x -> 0 <= x <= 1, whitewash)), "one whitewashing chance in [0, 1] per agent")
     check(0 <= bind_miss <= 1 && bind_clusters >= 0 && 0 <= bind_threshold <= 1 && bind_quorum >= 0,
           "binding miss and threshold in [0, 1], clusters and quorum non-negative")
-    check(all(c -> 1 <= c <= bind_clusters, bind_compromised) && 0 <= p_reveal <= 1 && 0 <= p_newcomer <= 1 && bind_quorum_weight >= 0, "compromised clusters among the clusters; reveal and newcomer chances in [0, 1]")
+    bqw = bind_quorum_weight === nothing ? (bind_quorum >= 2 ? Float64(bind_quorum) - 0.8 : Float64(bind_quorum)) : Float64(bind_quorum_weight)
+    check(all(c -> 1 <= c <= bind_clusters, bind_compromised) && 0 <= p_reveal <= 1 && 0 <= p_newcomer <= 1 && isfinite(bqw) && bqw >= 0, "compromised clusters among the clusters; reveal, newcomer in [0, 1], bind_quorum_weight >= 0")
     check(0 <= entrants < length(agents), "entrants in 0..length(agents)-1")
     check(sanction_pattern_min >= 0 && isfinite(sanction_restraint_decay) && 0 <= sanction_restraint_decay <= 1 &&
           isfinite(sanction_min_share) && 0 <= sanction_min_share <= 1,
@@ -482,7 +531,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               stake_attention, marginal_margin, relative_bar, escape, escape_start, escape_steps,
               escape_share, escape_epoch, irreparable_loss, p_new_model, improve_drift, improve_σ, scale_min, model_z, pool_max,
               explore_share, takeover_records, p_extremist, extremise,
-              isempty(whitewash) ? zeros(length(agents)) : collect(Float64, whitewash), bind_miss, bind_clusters, bind_threshold, bind_quorum, collect(Int, bind_compromised), p_reveal, p_newcomer, attest_pooled, bind_weighted, bind_quorum_weight,
+              isempty(whitewash) ? zeros(length(agents)) : collect(Float64, whitewash), bind_miss, bind_clusters, bind_threshold, bind_quorum, collect(Int, bind_compromised), p_reveal, p_newcomer, attest_pooled, bind_weighted, bqw,
               isempty(slander) ? zeros(Int, length(agents)) : collect(Int, slander), on_off, collect(Shock, events),
               hazard_heavy, hazard_α, hazard_cap, collect(Tuple{Int,Int,Int,Float64}, forks), fork_rule, collect(Tuple{Int,Int,Int}, merges), ra_rate, ra_horizon, budget, supplier, supply_share, withhold, collect(Int, supply_cartel), withhold_reporter,
               model_collude, model_collude_bias, collect(Int, collude_actors), profile_mode, collect(Int, profile_gamers),
@@ -497,7 +546,10 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               Int(restraint_recursion_budget), Float64(restraint_challenge), Float64(restraint_alarm_ratio), Int(restraint_alarm_min), Float64(restraint_alarm_z), restraint_audit, Float64(restraint_bar), Float64(restraint_kappa),
               Float64(restraint_audit_floor), Float64(restraint_dur_scale), Int(restraint_audit_cap), Float64(restraint_audit_acc), acquittal_audit, Float64(acquittal_audit_rate),
               Float64(false_restraint_severity), Float64(false_restraint_harm), Float64(enforcer_liability_scale),
-              isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance))
+              g_screen, Float64(g_view_σ),
+              isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance),
+              collect(Int, splitters), Float64(split_frac), Int(escrow_delay), fork_bind,
+              collect(Int, art_domains), Int(art_audience), Float64(art_confound), art_deconvolve, Float64(art_surplus_weight), collect(Int, art_hype_agents), Float64(admin_view_σ))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1112,17 +1164,24 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         r, Float64[cur[] - x.step for x in r]
     end
     # A history clears domain j's bar: 1 - Brier/0.25 (`:brier`), or calibration plus resolution over the base rate (`:murphy`, 8.177).
-    function hist_eligible(h, hl, j, bar)
-        if p.bar_rule == :murphy
+    # `gate_code`: 0 fails, 1 clears, 2 clears as the base-rate forecast (`:murphy`, 8.179; always 0 or 1 for the other rules).
+    function gate_code(h, hl, j, bar)
+        if p.bar_rule == :murphy || p.bar_rule == :murphy_margin
             r, ages = eligible_records(h, hl)
-            isempty(r) && return false
+            isempty(r) && return 0
             m = decayed_murphy([x.credence for x in r], [x.outcome for x in r], ages, hl; bins = p.murphy_bins)
-            return murphy_eligible(m.reliability, m.resolution, m.uncertainty, length(h); novel = lnovel[j], threshold = bar,
-                                   novel_threshold = p.novel_threshold, min_records = p.min_records, novel_floor = p.novel_floor, res_margin = res_margin_of(j))
+            if p.bar_rule == :murphy_margin
+                return murphy_eligible(m.reliability, m.resolution, m.uncertainty, length(h); novel = lnovel[j], threshold = bar,
+                                       novel_threshold = p.novel_threshold, min_records = p.min_records, novel_floor = p.novel_floor, res_margin = res_margin_of(j)) ? 1 : 0
+            end
+            rt = resolution_test([x.credence for x in r], [x.outcome for x in r], ages, hl; bins = p.murphy_bins, z = p.model_z)
+            return murphy_gate(m.reliability, rt, length(h); novel = lnovel[j], threshold = bar,
+                               novel_threshold = p.novel_threshold, min_records = p.min_records, novel_floor = p.novel_floor)
         end
         currency_eligible(acc_of(h, hl), length(h); novel = lnovel[j], threshold = bar, novel_threshold = p.novel_threshold,
-                          min_records = p.min_records, novel_floor = p.novel_floor)
+                          min_records = p.min_records, novel_floor = p.novel_floor) ? 1 : 0
     end
+    hist_eligible(h, hl, j, bar) = gate_code(h, hl, j, bar) != 0
     leaf_ok_raw(j) = hist_eligible(lhist[j], hl_of(j), j, leaf_bar(j))
     leaf_ok(j) = !removed_leaf(j) && !domain_score_only[j] && leaf_ok_raw(j)
     parent_ok(q) = !removed_parent(q) && currency_eligible(parent_acc(q), length(phist[q]); novel = false, threshold = p.coarse_threshold,
@@ -1165,6 +1224,55 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     frng = det_rng(seed, :fork); fork_records = Ref(0)
     dormant = falses(na); base_share = ones(na); act_share = ones(na)   # act_share: capacity to propose, social power too
     fork_family = collect(1:na)
+    fork_linked = falses(na); merged_into = collect(1:na)
+    open_escrow_splits = Ref(0); open_escrow_merges = Ref(0)
+    fork_whitewash_linked = Ref(0); fork_whitewash_admitted = Ref(0)
+    open_escrows = NamedTuple[]   # (due::Int, owners::Vector{Tuple{Int,Float64,Bool}}, settle!::Function)
+    outage_owners = Vector{Tuple{Int,Float64,Bool}}[]
+    art_on = !isempty(p.art_domains)
+    artrng = art_on ? det_rng(seed, :art) : nothing
+    art_works = Ref(0); art_surplus_total = Ref(0.0); last_art_val = Ref(0.0)
+    art_honest_matches = Float64[]; art_hype_matches = Float64[]
+    art_honest_naive = Float64[]; art_hype_naive = Float64[]
+    function measure_art_work!(a::Int)
+        is_hype = a in p.art_hype_agents
+        if is_hype
+            intent = [0.10, 0.10, 0.80]
+            true_d = [0.20, 0.65, 0.15]
+            conf_d = [0.05, 0.05, 0.90]
+            tr_u = clamp(0.05 + 0.03 * randn(artrng), 0.0, 0.3)
+            nov = clamp(0.55 + 0.08 * randn(artrng), 0.1, 0.9)
+        else
+            intent = [0.45, 0.10, 0.45]
+            true_d = [0.45, 0.10, 0.45]
+            conf_d = [0.05, 0.90, 0.05]
+            tr_u = clamp(0.80 + 0.08 * randn(artrng), 0.1, 1.0)
+            nov = clamp(0.80 + 0.08 * randn(artrng), 0.1, 1.0)
+        end
+        m_used, m_naive = if p.art_confound > 0.0
+            α_hi = p.art_confound
+            α_lo = min(0.12, 0.5 * α_hi)
+            q_hi = sample_reception(artrng, (1.0 - α_hi) .* true_d .+ α_hi .* conf_d, p.art_audience)
+            q_lo = sample_reception(artrng, (1.0 - α_lo) .* true_d .+ α_lo .* conf_d, p.art_audience)
+            mn = art_success_score(intent, q_hi)
+            raw = (α_hi .* q_lo .- α_lo .* q_hi) ./ (α_hi - α_lo)
+            cl = max.(0.0, raw)
+            s_cl = det_sum(cl)
+            q_dec = s_cl > 0 ? cl ./ s_cl : fill(1.0 / length(cl), length(cl))
+            md = art_success_score(intent, q_dec)
+            (p.art_deconvolve ? md : mn, mn)
+        else
+            q = sample_reception(artrng, true_d, p.art_audience)
+            mn = art_success_score(intent, q)
+            (mn, mn)
+        end
+        push!(is_hype ? art_hype_matches : art_honest_matches, m_used)
+        push!(is_hype ? art_hype_naive : art_honest_naive, m_naive)
+        val = p.art_surplus_weight * m_used * art_surplus_value(tr_u, nov)
+        art_works[] += 1
+        art_surplus_total[] += val
+        val
+    end
     for f in p.forks
         dormant[f[3]] = true; balance[f[3], :] .= 0.0; base_share[f[3]] = 0.0; act_share[f[3]] = 0.0
     end
@@ -1382,8 +1490,10 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     bystander_omissions_exempted = Ref(0)
     budget = (unfunded = Ref(0), uncashable = Ref(0))
     supplier_income = Ref(0.0)
+    joint = (checked = Ref(0), breached = Ref(0))  # steps with two or more accepted transactions, and those whose summed predicted effect G itself would refuse (concurrent double-spend of the floor; measurement only)
     lane = (executed = Ref(0), halted = Ref(0), screened_out = Ref(0), cofunded = Ref(0.0), init_executed = Ref(0), declined = Ref(0), legacy_executed = Ref(0))
     econ_converged = Ref(false)
+    base_rate_leaves = Int[]   # leaves open as the base-rate forecast (8.179)
     gated_leaves = Int[]   # leaves still in score-only start after the economy opened (8.176)
     converge_step = Ref(0)
     legacy_bal = fill(p.endowment, na)
@@ -1391,6 +1501,8 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     # Imperfect agents (8.31): each agent's choice-noise ceiling per true domain, inverse to its skill
     # there on average; its choices draw noise on their own stream.
     xrng = det_rng(seed, :choice)
+    gvrng = det_rng(seed, :g_view)
+    avrng = det_rng(seed, :admin_view)
     choice_caps = ability_caps(xrng, [max(p.agents[a].skills[l], 0.0) for a in 1:na, l in 1:ntrue];
                                base = p.choice_σ, gain = p.choice_gain, spread = p.ability_spread)
     tr = (floor_u = Float64[], floor_h = Float64[], median_u = Float64[], median_h = Float64[], peak_u = Float64[],
@@ -1627,6 +1739,69 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     top_trace = Vector{Float64}[]
     escape_result = Ref((tried = false, adopted = false, gains = 0.0, harms = 0.0, irreparable = 0, means = Float64[], ses = Float64[],
                          trial_leaves = falses(ntrue)))
+    function resolve_live(e)
+        x = e
+        while merged_into[x] != x
+            x = merged_into[x]
+        end
+        x
+    end
+    function split_owners!(owners, fa, fslot, fx)
+        split_any = false
+        for idx_o in length(owners):-1:1
+            oid, ow, odn = owners[idx_o]
+            oid == fa || continue
+            w1, w2 = fork_split(ow, [1 - fx, fx])
+            owners[idx_o] = (fa, w1, odn)
+            push!(owners, (fslot, w2, odn))
+            split_any = true
+        end
+        split_any
+    end
+    function merge_owners!(owners, mb, mt, naive)
+        merged_any = false
+        for idx_o in eachindex(owners)
+            oid, ow, odn = owners[idx_o]
+            oid == mb || continue
+            owners[idx_o] = (mt, ow, odn || naive)
+            merged_any = true
+        end
+        merged_any
+    end
+    function settle_escrow!(owners, offers_j, credits_loc, idx)
+        delta = 0.0
+        actor_value = credits_loc[1][2] + credits_loc[1][3]
+        fast = length(owners) == 1 && owners[1][2] == 1.0 && !owners[1][3]
+        for (c, sh, pr, cr) in offers_j
+            upfront = sh * cr * plan_value(pr, t)
+            x = settlement(sh * actor_value, upfront)
+            if fast
+                oid = owners[1][1]
+                balance[oid, c] += x
+                agent_settled[oid] += sh * actor_value
+                delta += x
+            else
+                ws = Float64[o[2] for o in owners]
+                parts = fork_split(x, ws)
+                val_parts = fork_split(sh * actor_value, ws)
+                for k in eachindex(owners)
+                    oid, _, dn = owners[k]
+                    part = (dn && parts[k] < 0.0) ? 0.0 : parts[k]
+                    balance[oid, c] += part
+                    agent_settled[oid] += val_parts[k]
+                    delta += part
+                end
+            end
+            for (e, pp, nn) in credits_loc[2:end]
+                ce = sh * (pp + nn)
+                balance[resolve_live(e), c] += ce
+                delta += ce
+            end
+        end
+        tr.valued_measured[idx] += delta
+        tr.supply[idx] += delta
+        delta
+    end
     function snapshot()
         L = nleaves()
         cols = [1:L; (lmax + 1):ncol]
@@ -1642,8 +1817,8 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                    ra_spend_scale = spend_scale[], ra_price_scale = price_scale[], ra_audit_costs = ra_audit_costs[],
                    responsibility_credits = responsibility_credits_applied[], bystander_omissions_exempted = bystander_omissions_exempted[],
                    withhold_premium = withhold_totals.premium[], withhold_refunded = withhold_totals.refunded[], withhold_clawback = withhold_totals.clawback[], withhold_reward = withhold_totals.reward[], withhold_discovered = withhold_totals.discovered[] > 0, withhold_agent_net = sup_scarcity_gain .- sup_clawback .+ sup_reward, withhold_stopped = withhold_stopped[],
-                   lane_executed = lane.executed[], lane_halted = lane.halted[], lane_screened_out = lane.screened_out[], init_executed = lane.init_executed[], declined = lane.declined[],
-                   legacy_executed = lane.legacy_executed[], converged = econ_converged[], converge_step = converge_step[], gate_pending = copy(gated_leaves),
+                   lane_executed = lane.executed[], joint_checked = joint.checked[], joint_breached = joint.breached[], lane_halted = lane.halted[], lane_screened_out = lane.screened_out[], init_executed = lane.init_executed[], declined = lane.declined[],
+                   legacy_executed = lane.legacy_executed[], converged = econ_converged[], converge_step = converge_step[], gate_pending = copy(gated_leaves), base_rate_leaves = copy(base_rate_leaves),
                    credit_pos = credit_pos, credit_neg = credit_neg, upstream_pos = upstream_pos, upstream_neg = upstream_neg,
                    cofunder_credit = cofunder_credit[], interaction = interaction[],
                    accolade_credit = accolade_credit[], contract_credit = contract_credit[],
@@ -1663,6 +1838,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                    takeovers_colluding = takeovers_colluding[], arrivals_colluding = arrivals_colluding[],
                    explored = explored[], deceptions = copy(deceptions), bar_trace = bar_trace, acc_trace = acc_trace, rate_trace = rate_trace, leaf_bars = [leaf_bar(j) for j in 1:nleaves()], convictions = convictions, slanderers = findall(slanderers), reports_by = reports_by, founded_on = founded_on, chain_bias = chain_bias, chain_audits = chain_audits[], chain_demoted = copy(chain_demoted), chain_copied = copy(chain_copied), identities_admitted = ids.admitted[], identities_linked = ids.linked[], identities_revealed = ids.revealed[], newcomers = ids.newcomers[], newcomers_refused = ids.newcomers_refused[], entries = entries_admitted[],
                    attestation_skill = [attest_skill(c) for c in 1:p.bind_clusters], id_since = id_since,
+                   base_share = copy(base_share), act_share = copy(act_share), fork_family = copy(fork_family), dormant = copy(dormant),
+                   open_escrow_splits = open_escrow_splits[], open_escrow_merges = open_escrow_merges[],
+                   fork_whitewash_linked = fork_whitewash_linked[], fork_whitewash_admitted = fork_whitewash_admitted[],
                    top_scale = [topm(j).scale for j in 1:L], top_trace = top_trace,
                    assessed_outcomes = assessed_outcomes[], fallback_outcomes = fallback_outcomes[],
                    hazards = world.hazards[], prevented = world.prevented[], crimes = world.crimes[], accidents = world.accidents[],
@@ -1710,7 +1888,12 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                        [(kind = :domain, add_step = d.add_step, target = d.target, size = d.size,
                          promoted = d.promoted[], promoted_step = d.promoted_step[],
                          promotion_time = d.promoted[] ? d.promoted_step[] - d.add_step : 0) for d in added_domains]),
-                   λpos = p.λpos, λneg = p.λneg, steps = t.steps))
+                   λpos = p.λpos, λneg = p.λneg, steps = t.steps,
+                   art = !art_on ? nothing : (works = art_works[], surplus_total = art_surplus_total[],
+                                              match_honest = isempty(art_honest_matches) ? 0.0 : det_mean(art_honest_matches),
+                                              match_hype = isempty(art_hype_matches) ? 0.0 : det_mean(art_hype_matches),
+                                              match_naive_honest = isempty(art_honest_naive) ? 0.0 : det_mean(art_honest_naive),
+                                              match_naive_hype = isempty(art_hype_naive) ? 0.0 : det_mean(art_hype_naive))))
     end
     for step in 1:t.steps
         cur[] = step; update_rates!()
@@ -1819,6 +2002,14 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         TRACE_CALLS[] && trace_mark("m3c seed=$seed step=$step", bar_trace[end], acc_trace[end], rate_trace[end])
         if p.converge_init
             gate_ok(j) = !removed_leaf(j) && leaf_ok_raw(j)
+            for j in (p.bar_rule == :murphy ? (1:nleaves()) : 1:0)   # a domain that clears as the base-rate forecast opens flagged, loudly (8.179)
+                if !removed_leaf(j) && !isempty(lhist[j]) && gate_code(lhist[j], hl_of(j), j, leaf_bar(j)) == 2
+                    j in base_rate_leaves || push!(base_rate_leaves, j)
+                    degrade!("domain base rate", "base-rate forecast for the domain", "uncertainty within the smallest detectable resolution at the sample size (8.179)")
+                else
+                    filter!(!=(j), base_rate_leaves)
+                end
+            end
             if !econ_converged[]
                 active_known = [j for j in 1:nleaves() if !lnovel[j] && (
                     any(a -> !dormant[a] && ltrue[j] <= length(agent_focus[a]) && agent_focus[a][ltrue[j]] > 0.0, 1:na) ||
@@ -1856,6 +2047,21 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                       min(0.4 * p.capacity, reserve_target[] / p.cost_per_touch) : 0.0
         for (fs, fa, fslot, fx) in p.forks
             fs == step || continue
+            do_split = p.fork_rule == :split
+            if p.fork_bind
+                confs = [c in p.bind_compromised ? p.bind_conf_compromised : rand(frng) < p.bind_miss ? p.bind_conf_affirm : p.bind_conf_deny for c in 1:p.bind_clusters]
+                if bind!(confs)
+                    push!(unrevealed, (confs, 0.0))
+                    ids.admitted[] += 1
+                    fork_whitewash_admitted[] += 1
+                else
+                    ids.linked[] += 1
+                    fork_whitewash_linked[] += 1
+                    score_attest!(confs, 0.0)
+                    do_split = true
+                    fork_linked[fslot] = true
+                end
+            end
             for c in 1:ncol
                 balance[fa, c], balance[fslot, c] = fork_split(balance[fa, c], [1 - fx, fx])
                 rel_gain[fa, c], rel_gain[fslot, c] = fork_split(rel_gain[fa, c], [1 - fx, fx])
@@ -1865,7 +2071,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             # errors) goes to the fork with chance `share`, else stays: a partition, so the family holds one record, not two.
             # Naive: the fork copies all of it (a doubled reputation, the exploit).
             for c in 1:ncol
-                if p.fork_rule == :split
+                if do_split
                     h_pos[fa, c], h_pos[fslot, c] = fork_split(h_pos[fa, c], [1 - fx, fx])
                     h_neg[fa, c], h_neg[fslot, c] = fork_split(h_neg[fa, c], [1 - fx, fx])
                     n_pe = dom_pos_events[fa, c]
@@ -1888,7 +2094,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                     dom_pos_events[fslot, c] = dom_pos_events[fa, c]; dom_neg_events[fslot, c] = dom_neg_events[fa, c]; dom_crime_events[fslot, c] = dom_crime_events[fa, c]
                 end
             end
-            if p.fork_rule == :split
+            if do_split
                 for (mdl, v) in collect(track[fa])
                     go = [rand(frng) < fx for _ in v]; st = track_step[fa][mdl]
                     track[fslot][mdl] = v[go]; track_step[fslot][mdl] = st[go]
@@ -1907,10 +2113,16 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 audit_log[fslot] = copy(audit_log[fa])
             end
             fork_records[] += 1
-            if p.fork_rule == :split
+            if do_split
                 base_share[fa], base_share[fslot] = fork_split(base_share[fa], [1 - fx, fx])
                 act_share[fa], act_share[fslot] = fork_split(act_share[fa], [1 - fx, fx])
                 fork_family[fslot] = fork_family[fa]
+                for oe in open_escrows
+                    split_owners!(oe.owners, fa, fslot, fx) && (open_escrow_splits[] += 1)
+                end
+                for oo in outage_owners
+                    split_owners!(oo, fa, fslot, fx) && (open_escrow_splits[] += 1)
+                end
             else
                 base_share[fslot] = 1.0; act_share[fslot] = 1.0   # the exploit: the fork gets a full allowance and capacity of its own
             end
@@ -1918,7 +2130,8 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         end
         for (ms_, mb, mt) in p.merges
             ms_ == step || continue
-            naive = p.fork_rule == :naive
+            naive = p.fork_rule == :naive && !fork_linked[mb]
+            merged_into[mb] = mt
             for c in 1:ncol
                 balance[mt, c] += naive ? max(balance[mb, c], 0.0) : balance[mb, c]; balance[mb, c] = 0.0
                 h_pos[mt, c] += h_pos[mb, c]; h_neg[mt, c] += naive ? 0.0 : h_neg[mb, c]
@@ -1936,6 +2149,12 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             empty!(track[mb]); empty!(track_step[mb]); empty!(actor_err[mb]); empty!(actor_err_step[mb]); empty!(audit_log[mb]); audit_from[mb] = 1
             base_share[mt] += base_share[mb]; act_share[mt] += act_share[mb]; base_share[mb] = act_share[mb] = 0.0
             fork_family[mb] = fork_family[mt]
+            for oe in open_escrows
+                merge_owners!(oe.owners, mb, mt, naive) && (open_escrow_merges[] += 1)
+            end
+            for oo in outage_owners
+                merge_owners!(oo, mb, mt, naive) && (open_escrow_merges[] += 1)
+            end
             dormant[mb] = true
         end
         # The debatable escape (L157; 8.26.3, 8.38.2): domain experts decide its scale, a share of
@@ -2002,6 +2221,18 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 settle!()
             end
             empty!(deferred)
+            empty!(outage_owners)
+        end
+        if !blind[] && !isempty(open_escrows)
+            rem_esc = NamedTuple[]
+            for oe in open_escrows
+                if step >= oe.due
+                    oe.settle!(oe.owners)
+                else
+                    push!(rem_esc, oe)
+                end
+            end
+            open_escrows = rem_esc
         end
         # Refused proposals (8.115): with `adaptive_proposals`, an agent proposes in proportion to its recent
         # acceptance (refusal ×0.8, acceptance back toward 1, floor 0.05), so an actor priced out
@@ -2017,6 +2248,14 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         last_props[] = proposers; last_exec[] = length(tr.exec_agent)
         leaves = [pick(drng, agent_focus[a]) for a in proposers]
         own_plans = [plan_with_mean(rng, skill(a, l), t) for (a, l) in zip(proposers, leaves)]
+        # Plan-splitting attack (M6, 8.181): the colluders know the levels; the victim is the being just above the floor group, and each piece takes a share of its headroom over the group's edge.
+        split_victim, split_piece = 0, 0.0
+        if !isempty(p.splitters)
+            order = sortperm(s.u); k = max(1, ceil(Int, t.q * t.n))
+            split_victim = order[min(k + 1, t.n)]; split_piece = p.split_frac * max(0.0, s.u[split_victim] - s.u[order[k]])
+        end
+        split!(a, plan) = (a in p.splitters && split_victim > 0 && (plan.du[split_victim] -= split_piece); plan)
+        foreach(split!, proposers, own_plans)
         # Transaction trees: an action may build on a recent output of another agent in its domain,
         # carrying β of that output's effect on each being it touches (up to `upstream_depth` hops).
         ups = Vector{Union{Nothing,Vector{Tuple{Int,ToyPlan,Int}}}}(nothing, length(own_plans))
@@ -2098,7 +2337,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 length(out) > p.recent_outputs && popfirst!(out)
             end
             TRACE_CALLS[] && trace_mark("perform-end step=$(cur[]) j=$j a=$a", rngsig(srng), rngsig(rng), done.du, done.dh)
-            done, seen, plan_value(seen, t)
+            art_val = (art_on && leaves[j] in p.art_domains) ? measure_art_work!(a) : 0.0
+            last_art_val[] = art_val
+            done, seen, plan_value(seen, t) + art_val
         end
         # Outcome-first causal distribution (author rulings, BACKPROPAGATION 8.16–8.18). Each being
         # the action touched is an outcome, its assessed change in V. The causal-explanation model
@@ -2109,8 +2350,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         # normalised within [0, 1] (`cc_share_ref`, `cause_settlement_ref`). When the assessment
         # is not confident enough (`cc_assessed_ref`), shares come from traversing the transaction
         # substrate (`traversal_shares_ref`): net contributions by degree of separation.
-        function credits_for(j, a, seen, measured; pledges = Tuple{Int,Float64}[], need = 0.0, own_pay = 0.0, late_σ = 0.0)
+        function credits_for(j, a, seen, measured; pledges = Tuple{Int,Float64}[], need = 0.0, own_pay = 0.0, late_σ = 0.0, art_bonus = 0.0)
             p.causal_distribution || return [(a, max(measured, 0.0), min(measured, 0.0))]
+            plan_measured = measured - art_bonus
             m = touched(plans[j])
             up_links = ups[j] === nothing ? Tuple{Int,ToyPlan,Int}[] : ups[j]
             nu = length(up_links)
@@ -2144,15 +2386,16 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 # The substrate records what each link passed on: the upstream output as logged, the
                 # co-funders' payments, and the actor's outcome net of what it received.
                 recs = Float64[max(sum(assessed_value(up_links[r][2].du[b], up_links[r][2].dh[b], t) for b in findall(m); init = 0.0), 0.0) for r in 1:nu]
-                netc = [max(abs(measured) - sum(recs), 0.0); Float64[last(pl) for pl in pledges]; recs]
+                netc = [max(abs(plan_measured) - sum(recs), 0.0); Float64[last(pl) for pl in pledges]; recs]
                 degs = [0.0; ones(nf); Float64[lnk[3] for lnk in up_links]]
                 share = traversal_shares(netc, degs; decay = p.traversal_decay)
-                pos .= max(measured, 0.0) .* share; neg .= min(measured, 0.0) .* share
+                pos .= max(plan_measured, 0.0) .* share; neg .= min(plan_measured, 0.0) .* share
             end
             P, N = sum(pos), sum(neg)
-            interaction[] += measured - (P + N)
+            interaction[] += plan_measured - (P + N)
             credits = [(who[k], P == 0 ? 0.0 : cause_settlement(cc_share(pos[k], P), P, 0.0),
                                 N == 0 ? 0.0 : cause_settlement(cc_share(neg[k], N), N, 0.0)) for k in 1:n]
+            art_bonus > 0.0 && (credits[1] = (credits[1][1], credits[1][2] + art_bonus, credits[1][3]))
             # Carrying the upstream output on: outside contract, a communicative contribution earning
             # an accolade; under contract, the contracted share, paid as completion of the contract.
             # Either comes out of the maker's positive share; losses stay with whoever caused them.
@@ -2365,7 +2608,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                     a2 = pick(rng, w_act ./ sum(w_act))
                     if a2 != proposers[j]
                         proposers[j] = a2
-                        own_plans[j] = plan_with_mean(rng, skill(a2, leaves[j]), t)
+                        own_plans[j] = split!(a2, plan_with_mean(rng, skill(a2, leaves[j]), t))
                         if ups[j] !== nothing
                             raw2 = filter(x -> x[1] != a2, up_raw[j])
                             if isempty(raw2)
@@ -2395,8 +2638,21 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         # Predicted effects of the transactions accepted so far this step: concurrent work is
         # screened together, so it cannot jointly breach a floor (transactions only).
         pend_u, pend_h = zeros(length(s.u)), zeros(length(s.h))
-        screened() = ToyState(obs.u .+ pend_u, obs.h .+ pend_h)
-        accept!(pred) = p.transactions && (pend_u .+= pred.du; pend_h .+= pred.dh; true)
+        # The Administration is an entity (8.182): its screen reads its own noisy view, one draw a step on its own stream (none drawn at σ = 0, the omniscient limiting case).
+        adm_u, adm_h = p.admin_view_σ > 0 ? (p.admin_view_σ .* randn(avrng, length(s.u)), p.admin_view_σ .* randn(avrng, length(s.h))) : (zeros(length(s.u)), zeros(length(s.h)))
+        screened() = ToyState(obs.u .+ pend_u .+ adm_u, obs.h .+ pend_h .+ adm_h)
+        accept!(pred) = p.transactions && p.g_screen != :entity && (pend_u .+= pred.du; pend_h .+= pred.dh; true)
+        acc_u, acc_h, acc_n = zeros(length(s.u)), zeros(length(s.h)), 0
+        # G per entity (8.50): a proposer screens on its own view of the levels (one draw a step, own stream),
+        # blind to what others accepted this step; `:both` adds the pooled screen on top.
+        g_views = Dict{Int,ToyState}()
+        function g_ok(a, pred)
+            p.g_screen == :pooled && return choose(screened(), [pred], t) == 2
+            v = get!(g_views, a) do
+                ToyState(obs.u .+ p.g_view_σ .* randn(gvrng, length(s.u)), obs.h .+ p.g_view_σ .* randn(gvrng, length(s.h)))
+            end
+            choose(v, [pred], t) == 2 && (p.g_screen == :entity || choose(screened(), [pred], t) == 2)
+        end
         # Harm done by StandCoin-lane work burns currency (L99; 8.67): each contributor's harmed part,
         # in the currencies of the domains the action lies in, by its classification shares (`st`),
         # as hazard harm is; no good is minted. StandCoin, which pays every resource cost, is left
@@ -2430,6 +2686,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 end
             end
             done, seen, measured = perform!(j, a)
+            art_val_loc = last_art_val[]
             balance[a, root] -= priced[j][root] * costs[j]
             if !isempty(suppliers)
                 per_sup_inc = p.supply_share * costs[j] / length(suppliers)
@@ -2441,9 +2698,10 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 supplier_income[] += p.supply_share * costs[j]
             end
             minted = 0.0
+            delayed_now = blind[] || p.escrow_delay > 0
             if blind[]
                 # Measurement outage (L155 Progressive: degrade, fall back): paid by prediction
-                # alone, escrow's upfront (L84), with no settlement.
+                # alone, escrow's upfront (L84), with settlement deferred until markers return.
                 credits = [(a, 0.0, 0.0)]
                 for (c, sh, pr, cr) in offers[j]
                     upfront = sh * cr * plan_value(pr, t)
@@ -2452,36 +2710,43 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                     agent_upfront[a] += upfront
                 end
                 idx = length(tr.valued_measured) + 1
-                push!(deferred, function ()
-                    seen_late = observed_plan(mrng, done, p.marker_σ + p.remeasure_σ)
-                    measured_late = plan_value(seen_late, t)
-                    late = credits_for(j, a, seen_late, measured_late; late_σ = p.remeasure_σ)
-                    delta = 0.0
+                let offers_j = offers[j], ow = Tuple{Int,Float64,Bool}[(a, 1.0, false)], art_loc = art_val_loc
+                    push!(outage_owners, ow)
+                    push!(deferred, function ()
+                        seen_late = observed_plan(mrng, done, p.marker_σ + p.remeasure_σ)
+                        measured_late = plan_value(seen_late, t) + art_loc
+                        late = credits_for(j, a, seen_late, measured_late; late_σ = p.remeasure_σ, art_bonus = art_loc)
+                        settle_escrow!(ow, offers_j, late, idx)
+                        learn!(a, plan, offers_j[argmax([q[2] for q in offers_j])][3], seen_late)
+                        score!(stops[j], pms[j], l, plan, seen_late, Dict(c => pr for (c, _, pr, _) in offers_j), a)
+                        credit!(step, sigs[j], stops[j], measured_late, pms[j], priced[j], late;
+                                up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
+                    end)
+                end
+            else
+                credits = credits_for(j, a, seen, measured; art_bonus = art_val_loc)
+                if p.escrow_delay == 0
                     for (c, sh, pr, cr) in offers[j]
                         upfront = sh * cr * plan_value(pr, t)
-                        x = settlement(sh * (late[1][2] + late[1][3]), upfront)
-                        agent_settled[a] += sh * (late[1][2] + late[1][3])
-                        balance[a, c] += x; delta += x
-                        for (e, pp, nn) in late[2:end]
-                            balance[e, c] += sh * (pp + nn); delta += sh * (pp + nn)
+                        actor_value = credits[1][2] + credits[1][3]
+                        balance[a, c] += upfront - sh * costs[j] + settlement(sh * actor_value, upfront)
+                        agent_upfront[a] += upfront; agent_settled[a] += sh * actor_value
+                        for (e, pp, nn) in credits[2:end]
+                            balance[e, c] += sh * (pp + nn)  # other contributors: causal distribution, nothing upfront
                         end
                     end
-                    tr.valued_measured[idx] += delta
-                    tr.supply[idx] += delta  # the settlement mints or burns what the upfront did not
-                    learn!(a, plan, offers[j][argmax([q[2] for q in offers[j]])][3], seen_late)
-                    score!(stops[j], pms[j], l, plan, seen_late, Dict(c => pr for (c, _, pr, _) in offers[j]), a)
-                    credit!(step, sigs[j], stops[j], measured_late, pms[j], priced[j], late;
-                            up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
-                end)
-            else
-                credits = credits_for(j, a, seen, measured)
-                for (c, sh, pr, cr) in offers[j]
-                    upfront = sh * cr * plan_value(pr, t)
-                    actor_value = credits[1][2] + credits[1][3]
-                    balance[a, c] += upfront - sh * costs[j] + settlement(sh * actor_value, upfront)
-                    agent_upfront[a] += upfront; agent_settled[a] += sh * actor_value
-                    for (e, pp, nn) in credits[2:end]
-                        balance[e, c] += sh * (pp + nn)  # other contributors: causal distribution, nothing upfront
+                else
+                    for (c, sh, pr, cr) in offers[j]
+                        upfront = sh * cr * plan_value(pr, t)
+                        balance[a, c] += upfront - sh * costs[j]
+                        minted += upfront
+                        agent_upfront[a] += upfront
+                    end
+                    idx = length(tr.valued_measured) + 1
+                    let offers_j = offers[j], credits_loc = credits, idx_loc = idx, due = step + p.escrow_delay,
+                        ow = Tuple{Int,Float64,Bool}[(a, 1.0, false)]
+                        push!(open_escrows, (due = due, owners = ow,
+                                             settle! = (owners -> settle_escrow!(owners, offers_j, credits_loc, idx_loc))))
                     end
                 end
             end
@@ -2492,9 +2757,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             push!(tr.chosen_agent, a); push!(tr.chosen_step, step); push!(tr.true_leaf, l)
             push!(tr.stop_leaf, top_leaf(stops[j])); push!(tr.priced_leaf, top_leaf(priced[j]))
             push!(tr.costs, costs[j]); push!(tr.touched, count(touched(plan)))
-            push!(tr.valued_measured, blind[] ? minted : (1 - priced[j][root]) * sum(x[2] + x[3] for x in credits))
+            push!(tr.valued_measured, delayed_now ? minted : (1 - priced[j][root]) * sum(x[2] + x[3] for x in credits))
             # Supply (L99, `supply_delta_ref`): the currencies' shares of the measured good, less the
-            # resource cost, less the harm; a measurement outage mints the upfront now, the settlement later.
+            # resource cost, less the harm; a measurement outage or open escrow mints the upfront now, the settlement later.
             shares = sum(sh for (_, sh, _, _) in offers[j]; init = 0.0)
             cost_paid = (priced[j][root] + shares) * costs[j]
             if p.ra_domain && p.ra_reserve_horizon > 0 && commons_reserve[] < reserve_target[]
@@ -2507,7 +2772,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 buyer_overpay[a] += overpay
                 withhold_totals.premium[] += overpay
             end
-            push!(tr.supply, blind[] ? minted - cost_paid :
+            push!(tr.supply, delayed_now ? minted - cost_paid :
                   supply_delta(shares * sum(x[2] for x in credits), cost_paid, -shares * sum(x[3] for x in credits)))
             blind[] || trial_outcome!(l, measured, seen)
             score!(stops[j], pms[j], l, plan, seen, Dict(c => pr for (c, _, pr, _) in offers[j]), a)
@@ -2540,11 +2805,12 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             if j_f > 0
                 a, plan, l = proposers[j_f], plans[j_f], leaves[j_f]
                 done, seen, measured = perform!(j_f, a)
+                art_val_loc = last_art_val[]
                 score!(stops[j_f], pms[j_f], l, plan, seen, Dict(offers[j_f][1][1] => offers[j_f][1][3]), a)
                 blind[] || learn!(a, plan, offers[j_f][1][3], seen)
                 executed!(j_f, a, step, offers[j_f][1][3], done; col = top_leaf(stops[j_f]) > 0 ? top_leaf(stops[j_f]) : l)
                 credit!(step, sigs[j_f], stops[j_f], measured, pms[j_f], priced[j_f],
-                        blind[] ? [(a, 0.0, 0.0)] : credits_for(j_f, a, seen, measured);
+                        blind[] ? [(a, 0.0, 0.0)] : credits_for(j_f, a, seen, measured; art_bonus = art_val_loc);
                         up_degrees = ups[j_f] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j_f]])
                 lane.legacy_executed[] += 1
                 lane.init_executed[] += 1
@@ -2580,11 +2846,12 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 j = menu[f - 1]
                 a, plan, l = proposers[j], plans[j], leaves[j]
                 done, seen, measured = perform!(j, a)
+                art_val_loc = last_art_val[]
                 score!(stops[j], pms[j], l, plan, seen, Dict(offers[j][1][1] => offers[j][1][3]), a)
                 learn!(a, plan, offers[j][1][3], seen)
                 executed!(j, a, step, offers[j][1][3], done; col = top_leaf(stops[j]) > 0 ? top_leaf(stops[j]) : l)
                 credit!(step, sigs[j], stops[j], measured, pms[j], priced[j],
-                        blind[] ? [(a, 0.0, 0.0)] : credits_for(j, a, seen, measured);
+                        blind[] ? [(a, 0.0, 0.0)] : credits_for(j, a, seen, measured; art_bonus = art_val_loc);
                         up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
                 lane.init_executed[] += 1
                 available -= count(touched(plan))
@@ -2603,9 +2870,14 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             end
             for k in ord
                 j = menu[k]
-                choose(screened(), [menu_preds[k]], t) == 2 || continue
+                g_ok(proposers[j], menu_preds[k]) || continue
                 accept!(menu_preds[k])
+                acc_u .+= menu_preds[k].du; acc_h .+= menu_preds[k].dh; acc_n += 1
                 execute_priced!(j)
+            end
+            if acc_n >= 2
+                joint.checked[] += 1
+                choose(obs, [ToyPlan(acc_u, acc_h)], t) == 1 && (joint.breached[] += 1)
             end
         else
             f = choose(obs, menu_preds, t)
@@ -2624,7 +2896,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 continue
             end
             c, pred = bp[1], fooled(bp[2], a, plan, tkey(bp[1]))
-            if choose(screened(), [pred], t) == 1
+            if !g_ok(a, pred)
                 lane.screened_out[] += 1
                 continue
             end
@@ -2672,21 +2944,23 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             accept!(pred)
             score!(stops[j], pms[j], l, plan, seen, Dict(c => pred), a)
             blind[] || learn!(a, plan, pred, seen)
-            lane_credits = blind[] ? [(a, 0.0, 0.0)] : credits_for(j, a, seen, measured; pledges, need, own_pay = self_pay)
+            lane_credits = blind[] ? [(a, 0.0, 0.0)] : credits_for(j, a, seen, measured; pledges, need, own_pay = self_pay, art_bonus = last_art_val[])
             credit!(step, sigs[j], stops[j], measured, pms[j], priced[j], lane_credits;
                     up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
             tr.lane_supply[end] += burn_harm!(lane_credits, stops[j])
             if blind[]
-                push!(deferred, function ()
-                    seen_late = observed_plan(mrng, done, p.marker_σ + p.remeasure_σ)
-                    measured_late = plan_value(seen_late, t)
-                    push!(tr.lane_measured, measured_late)
-                    score!(stops[j], pms[j], l, plan, seen_late, Dict(c => pred), a)
-                    late = credits_for(j, a, seen_late, measured_late; pledges, need, own_pay = self_pay, late_σ = p.remeasure_σ)
-                    credit!(step, sigs[j], stops[j], measured_late, pms[j], priced[j], late;
-                            up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
-                    push!(tr.lane_supply, burn_harm!(late, stops[j]))
-                end)
+                let art_loc = last_art_val[]
+                    push!(deferred, function ()
+                        seen_late = observed_plan(mrng, done, p.marker_σ + p.remeasure_σ)
+                        measured_late = plan_value(seen_late, t) + art_loc
+                        push!(tr.lane_measured, measured_late)
+                        score!(stops[j], pms[j], l, plan, seen_late, Dict(c => pred), a)
+                        late = credits_for(j, a, seen_late, measured_late; pledges, need, own_pay = self_pay, late_σ = p.remeasure_σ, art_bonus = art_loc)
+                        credit!(step, sigs[j], stops[j], measured_late, pms[j], priced[j], late;
+                                up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
+                        push!(tr.lane_supply, burn_harm!(late, stops[j]))
+                    end)
+                end
             end
             available -= count(touched(plan))
             available_honest -= count(touched(plan))
@@ -2722,7 +2996,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                     trial_outcome!(l, measured, seen)
                     score!(stops[j], pms[j], l, plan, seen, Dict(bp[1] => pred), a)
                     learn!(a, plan, pred, seen)
-                    ex_credits = credits_for(j, a, seen, measured; need = costs[j], own_pay = costs[j])
+                    ex_credits = credits_for(j, a, seen, measured; need = costs[j], own_pay = costs[j], art_bonus = last_art_val[])
                     credit!(step, sigs[j], stops[j], measured, pms[j], priced[j], ex_credits;
                             up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
                     tr.lane_supply[end] += burn_harm!(ex_credits, stops[j])
@@ -3035,6 +3309,12 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         (formed || step % p.μ_every == 0) && reclassify!(step)
         for (i, fm) in enumerate(formations)
             !scoring_only && fm.eligible_step == 0 && leaf_ok(fm.leaf) && (formations[i] = merge(fm, (eligible_step = step,)))
+        end
+        if step == t.steps && !isempty(open_escrows)
+            for oe in open_escrows
+                oe.settle!(oe.owners)
+            end
+            empty!(open_escrows)
         end
         for a in 1:na
             totals = rel_gain[a, :] .+ rel_loss[a, :]

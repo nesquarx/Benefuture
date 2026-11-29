@@ -674,8 +674,8 @@ end
     isdefined(@__MODULE__, :composed_gate_world) || include(joinpath(@__DIR__, "test_helpers.jl"))
     lag_bound, lag_cal = 0, 0
     for seed in 1:12
-        bound = composed_gate_world(seed; bar_rule = :murphy, res_margins = [0.95, 0.05, 0.05, 0.05]).econ_trace
-        calonly = composed_gate_world(seed; bar_rule = :murphy, res_margin = 0.0).econ_trace
+        bound = composed_gate_world(seed; bar_rule = :murphy_margin, res_margins = [0.95, 0.05, 0.05, 0.05]).econ_trace
+        calonly = composed_gate_world(seed; bar_rule = :murphy_margin, res_margin = 0.0).econ_trace
         @test bound.converged && length(bound.supply) > 0
         @test any(k -> occursin("domain economy start", k), keys(bound.degraded)) || isempty(bound.gate_pending)
         lag_bound += length(bound.gate_pending); lag_cal += length(calonly.gate_pending)
@@ -804,4 +804,305 @@ end
     for s in keys(cache), r in (cache[s].off.r, cache[s].on.r), f in r.unified.fractal
         @test abs(f.ledger_gap) < 1e-6 && f.drawn <= f.commons + 1e-9
     end
+end
+
+# P67 (8.50, 8.171 5), heavy: the rate of concurrent double-spend under per-entity G. Prediction (2026-11-28, confidence 0.6): per-entity G raises floor-fall steps per run by at least 25%;
+# MISSED: paired over 27 seeds (12 agents, 12 beings, 80 steps) floor-fall steps entity minus pooled +0.70, se 0.47 (+15% of 4.7; z 2.1, t-inflated: not significant). Stated before
+# measuring here: (i) joint-breached steps (summed accepted effect G itself would refuse) over steps with two or more accepted transactions stay under 10% under `:entity` (a regime,
+# proportion with its interval over 24 seeds); (ii) `:pooled` and `:both` are structurally 0 in every seed. Measured 5 of 1156 steps (0.4%, interval 0.2% to 1.0%).
+@timed_testset "Probe heavy: per-entity G breaches jointly at a measurable rate; the pooled screen and both never do (8.50, P67)" begin
+    world(; kw...) = M3cParams(ToyParams(n = 12, steps = 60, plans = 4, q = 0.25, touch = (0.4, 0.8), spread = 0.5), [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:12],
+                               [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, kw...)
+    falls(tr) = count(diff(tr.floor_u) .< -1e-9) + count(diff(tr.floor_h) .< -1e-9)
+    seeds = 1:24
+    ent = [run_m3c(world(g_screen = :entity, g_view_σ = 0.05); seed = s) for s in seeds]
+    k, n = sum(t.joint_breached for t in ent), sum(t.joint_checked for t in ent)
+    pi = proportion_interval(k, n; z = 2.0)
+    @info "P67 heavy entity joint-breached steps over steps with two or more accepted transactions" seeds = length(seeds) breached = k checked = n p = pi.p lo = pi.lo hi = pi.hi
+    @test n > 100 && pi.hi < 0.1       # the double-spend is real in the world but rare when proposals are mostly good (regime, stated before measuring: under 10%)
+    for s in seeds[1:6]
+        @test run_m3c(world(); seed = s).joint_breached == 0
+        @test run_m3c(world(g_screen = :both, g_view_σ = 0.05); seed = s).joint_breached == 0
+    end
+end
+
+# P68 (M6, 8.181), heavy: colluders split one harmful plan across entities (8 of 12 agents; each piece takes 0.4 of the victim's headroom over the floor group's edge, so a piece passes its own G and
+# three together breach). Predictions stated before measuring (2026-11-29): (i) the harm peak (deepest single-being drop) under `:entity` exceeds the pooled screen's by at least 0.5 (confidence 0.6);
+# (ii) the floor of understanding is lower by at least 2 (confidence 0.4); (iii) `:pooled` and `:both` hand G no refused sum (structural). Measured over paired seeds by `seeds_until_stable`: (i) HIT, entity minus
+# pooled +1.53 (se 0.35, 14 seeds, z 2.2), entity minus both +1.41; (ii) MISSED, floors +0.01 (se 1.03) and +4.7 against `:both`, no fall: the attack lands on one being above the floor group, so it
+# shows in harm's peak and not in the floors; joint breaches under attack 42 of 1982 steps (2.1%, 1.6% to 2.9%, 40 seeds, `tools/battery/w7b_split.jl`) against 3 of 1997 (0.2%) without it; `:both` and `:pooled` structurally 0.
+@timed_testset "Probe heavy: plan-splitting colluders raise harm's peak under per-entity G; the pooled screen and both hold (8.50, M6, P68)" begin
+    world(; kw...) = M3cParams(ToyParams(n = 12, steps = 60, plans = 6, q = 0.25, touch = (0.4, 0.8), spread = 0.5), [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:12],
+                               [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, kw...)
+    runs = Dict{Tuple{Symbol,Bool,Int},Any}()
+    arm(scr, attack, s) = get!(runs, (scr, attack, s)) do
+        run_m3c(world(g_screen = scr, g_view_σ = 0.05, splitters = attack ? collect(1:8) : Int[]); seed = s)
+    end
+    drop(scr, s) = success_pattern(arm(scr, true, s); from = 11).worst_drop
+    r = seeds_until_stable(s -> drop(:entity, s) - drop(:pooled, s); tol = 0.4, min_seeds = 8, max_seeds = 24)
+    pe = paired_effect(r.values; z = 2.0, direction = :up)
+    @info "P68 harm peak under the split attack, entity minus pooled" mean = pe.mean se = pe.se seeds = pe.n significant = pe.significant
+    @test pe.significant && pe.mean >= 0.5                  # the effect counts only past z combined standard errors and the smallest effect that matters
+    r2 = seeds_until_stable(s -> drop(:entity, s) - drop(:both, s); tol = 0.4, min_seeds = 8, max_seeds = 24)
+    pe2 = paired_effect(r2.values; z = 2.0, direction = :up)
+    @info "P68 harm peak under the split attack, entity minus both" mean = pe2.mean se = pe2.se seeds = pe2.n significant = pe2.significant
+    @test pe2.significant && pe2.mean >= 0.5
+    ss = 1:24
+    k, n = sum(arm(:entity, true, s).joint_breached for s in ss), sum(arm(:entity, true, s).joint_checked for s in ss)
+    pi = proportion_interval(k, n; z = 2.0)
+    k0, n0 = sum(arm(:entity, false, s).joint_breached for s in ss), sum(arm(:entity, false, s).joint_checked for s in ss)
+    pi0 = proportion_interval(k0, n0; z = 2.0)
+    @info "P68 joint breaches under :entity, attack and clean" attack = pi clean = pi0
+    @test pi.lo > pi0.hi                                    # regime: the attack raises the breach rate beyond the clean rate's interval
+    for scr in (:pooled, :both), s in ss[1:8]
+        @test arm(scr, true, s).joint_breached == 0         # structural: the pooled screen sees the sum
+    end
+end
+
+# P69 (WORLD_COVERAGE step 9, 8.34, 8.70), heavy: identity forks and merges in the economy and composed world with open escrow and TN binding.
+# Predictions stated before measuring (2026-11-29, COORDINATION row W9):
+#   (i) structural exact conservation (`gap < 1e-6`, `base_share` total conserved, `vote_base_total == na_init`) across fork, delayed open escrow, and merge;
+#  (ii) TN binding (`fork_bind = true`, `bind_weighted = true`, 5 clusters, 1 compromised, quorum 3, quorum_weight 3.0) links whitewash forks (`lo > 0.75` at z = 2, 24 seeds)
+#       and significantly cuts family wealth (`balance + overflow_agent`) relative to unbound (`quorum = 0`, z = 3.0);
+# (iii) honest mid-run fork (step 40) + merge (step 80) under `:split` + `escrow_delay = 2` in composed `:bf` (120 steps, 24 paired seeds) is equivalent within 3.0 on `floor_u + floor_h` (z = 2).
+# Measured (2026-11-29):
+#   (i) HIT: max ledger gap 9.09e-13, `vote_base_total == n_init` in all 24 composed seeds;
+#  (ii) HIT: 23 of 24 whitewash forks linked (lo > 0.78), unbound minus bound kept balance +122.89 +- 17.97 and total wealth +190.98 +- 21.69 (significant at z = 3.0);
+# (iii) MISSED equivalence within 3.0: diff = -2.68 +- 1.13 (z = 2 CI [-5.06, -0.29], ~2.4% of ~110 clean scale), logged via `@info` without loosening margin.
+@timed_testset "Probe heavy: identity forks and merges conserve open escrow and governance votes; TN binding cuts whitewash (step 9, P69)" begin
+    lh_mod = Module()
+    withenv("BF_WORLD_ONLY" => "1") do
+        Core.eval(lh_mod, :(using BenefutureSim, Statistics, Random, Printf, Dates))
+        Base.include(lh_mod, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
+    end
+    ag = [DomainAgent([k == l ? (r == 1 ? 0.85 : 0.45) : 0.0 for l in 1:2], [k == l ? 1.0 : 0.0 for l in 1:2], k == 1 && r == 1 ? 0.5 : 0.0) for k in 1:2 for r in 1:4]
+    push!(ag, ag[1])
+    deceit = zeros(9); deceit[1] = 0.6; deceit[9] = 0.6
+    W(rule, fb, bq, bqw) = M3cParams(ToyParams(n = 40, steps = 70, plans = 10), ag, [1, 1], trues(2);
+                                     λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                                     forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                                     fork_rule = rule, fork_bind = fb, bind_weighted = true, bind_clusters = 5,
+                                     bind_compromised = [1], bind_quorum = bq, bind_quorum_weight = bqw,
+                                     bind_miss = 0.05, escrow_delay = 8, deceit = deceit)
+    gap(tr) = abs((sum(tr.balance) + sum(tr.reinvested) - tr.endowed) - (sum(tr.supply) + sum(tr.lane_supply)))
+    kept_bal(tr) = sum(tr.balance[1, :]) + sum(tr.balance[9, :])
+    fam_tot(tr) = kept_bal(tr) + tr.overflow_agent[1] + tr.overflow_agent[9]
+
+    bd = [run_m3c(W(:naive, true, 3, 3.0); seed = s) for s in 1:24]
+    ub = [run_m3c(W(:naive, true, 0, 0.0); seed = s) for s in 1:24]
+    @test all(r -> r.dormant[9] && (r.fork_whitewash_linked == 1 ? (gap(r) < 1e-6 && sum(r.base_share) ≈ 8.0) : sum(r.base_share) ≈ 9.0), bd)
+    @test count(r -> r.open_escrow_splits > 0, bd) > 0 && count(r -> r.open_escrow_merges > 0, bd) > 0
+    pi = proportion_interval(count(r -> r.fork_whitewash_linked == 1, bd), 24; z = 2.0)
+    @test pi.lo > 0.75
+    pe_bal = paired_effect([kept_bal(u) - kept_bal(b) for (b, u) in zip(bd, ub)]; z = 3.0, direction = :up)
+    pe_tot = paired_effect([fam_tot(u) - fam_tot(b) for (b, u) in zip(bd, ub)]; z = 3.0, direction = :up)
+    @test pe_bal.significant && pe_tot.significant
+
+    # Composed `:bf` world (120 steps, 24 paired seeds): honest mid-run fork (step 40) + merge (step 80) vs no-fork arm.
+    function bf_fork_arm(seed, do_fork::Bool)
+        w = Base.invokelatest(lh_mod.world, seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60)
+        e0 = w.econ
+        ag2 = [e0.agents; e0.agents[1]]
+        na2 = length(ag2)
+        ext(v, d) = [v; d]
+        ov = Dict{Symbol,Any}(
+            :agents => ag2,
+            :diligence => isempty(e0.diligence) ? Float64[] : ext(e0.diligence, e0.diligence[1]),
+            :deceit => ext(e0.deceit, 0.0), :launder => ext(e0.launder, 0.0), :frivolous => ext(e0.frivolous, 0.0),
+            :whitewash => ext(e0.whitewash, 0.0), :slander => ext(e0.slander, 0),
+            :profile_gamers => isempty(e0.profile_gamers) ? Int[] : ext(e0.profile_gamers, 0),
+            :allowance => ones(na2),
+            :forks => do_fork ? [(40, 1, na2, 0.5)] : [(121, 1, na2, 0.5)],
+            :merges => do_fork ? [(80, na2, 1)] : Tuple{Int,Int,Int}[],
+            :fork_rule => :split, :escrow_delay => 2,
+        )
+        e2 = M3cParams((get(ov, f, getfield(e0, f)) for f in fieldnames(M3cParams))...)
+        run_coupled(e2, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = false)
+    end
+    diffs_c = Float64[]
+    vb_ok = true
+    for s in 1:24
+        r_fk, r_nf = bf_fork_arm(s, true), bf_fork_arm(s, false)
+        vb_ok &= all(x -> isapprox(x, length(r_fk.base_share) - 1; atol = 1e-6), r_fk.vote_base_total) && r_fk.base_share[end] == 0.0
+        push!(diffs_c, (r_fk.success.floor_u + r_fk.success.floor_h) - (r_nf.success.floor_u + r_nf.success.floor_h))
+    end
+    @test vb_ok
+    eq_c = equivalent(diffs_c; margin = 3.0, z = 2.0)
+    pe_c = paired_effect(diffs_c; z = 2.0)
+    @info "P69 composed :bf honest fork+merge diff (equivalence within 3.0 missed)" mean = pe_c.mean se = pe_c.se lo = eq_c.lo hi = eq_c.hi equivalent_3 = eq_c.equivalent
+end
+
+# P70 (WORLD_COVERAGE step 10, rows 32-33, L125-127, L159, 8.184), heavy (24 paired seeds):
+# Predictions stated before measuring (2026-11-29, COORDINATION row W10):
+#   (a) Art domain in M3c (`art_domains = [4]`, `art_confound = 0.62`, `causal_distribution = true`, 24 seeds): exact ledger
+#       conservation (`< 1e-9`) in 24/24, non-art leaf balances (`1..3`) unaffected by confounder toggle (equiv within 2.0, z = 2),
+#       `art_deconvolve = false` inverts reception (`match_hype > match_honest`, z = 3.0), while `art_deconvolve = true` restores
+#       `match_honest > match_hype` (z = 3.0), raises honest artists' balance (z = 3.0), and lowers hype agents' balance (z = 3.0);
+#   (b) Culture `Di_N` signal driving `Di_N_Balance` in M5 (`culture_di_n = true`, 24 seeds): under `culture_init_mono = true`,
+#       fires `di_n_triggers > 0` (24/24) and raises `chosen_share`, `correct_after_hidden`, `correct_after`, `culture.mean_value`,
+#       and `culture.entropy` while lowering `culture.monoculture_share` (z = 3.0); under `culture_init_mono = false`, 0 false
+#       triggers (24/24) and `correct_after` equivalent within +-0.02 (z = 2);
+#   (c) Composed `:bf` `run_coupled` (`120` steps, `epoch = 30`, `m5_decisions = 80`, `24` seeds, art domain `[3]` matching
+#       `:bf` focus `[0.5, 0.0, 0.5, 0.0]`): 0 stalls, ledger `< 1e-9` (24/24), `art.works > 0`, `match_honest > match_hype`
+#       (z = 3.0), `culture.di_n_triggers > 0`, and one-sided Goal pattern non-regression (`floor_u + floor_h` loss < 3.0, z = 2).
+@timed_testset "Probe heavy: art surplus/deconvolution & culture Di_N in economy, M5, and composed :bf (step 10, P70)" begin
+    gap(tr) = abs((sum(tr.balance) + sum(tr.reinvested) - tr.endowed) - (sum(tr.supply) + sum(tr.lane_supply; init = 0.0) - tr.ra_withheld))
+    S24 = 1:24
+
+    # (a) M3c art domain with hidden showcase confounders
+    ag = vcat(
+        [DomainAgent([0.6, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0], 0.0) for _ in 1:2],
+        [DomainAgent([0.0, 0.6, 0.6, 0.0], [0.0, 0.5, 0.5, 0.0], 0.0) for _ in 1:2],
+        [DomainAgent([0.0, 0.0, 0.0, 0.55], [0.0, 0.0, 0.0, 1.0], 0.0) for _ in 1:4],
+    )
+    W_art(dec::Bool) = M3cParams(ToyParams(n = 40, steps = 100, plans = 8), ag, [1, 1, 2, 2], trues(4);
+                                 λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, init_steps = 5,
+                                 art_domains = [4], art_audience = 80, art_confound = 0.62, art_deconvolve = dec,
+                                 art_surplus_weight = 1.0, art_hype_agents = [7, 8])
+    deconvs = [run_m3c(W_art(true); seed = s) for s in S24]
+    naives = [run_m3c(W_art(false); seed = s) for s in S24]
+    @test all(r -> gap(r) < 1e-9 && r.art.works > 0, deconvs)
+    @test all(r -> gap(r) < 1e-9 && r.art.works > 0, naives)
+    eq_nonart = equivalent([sum(d.balance[:, 1:3]) - sum(n.balance[:, 1:3]) for (d, n) in zip(deconvs, naives)]; margin = 2.0, z = 2.0)
+    @test eq_nonart.equivalent
+    pe_naiv = paired_effect([r.art.match_hype - r.art.match_honest for r in naives]; z = 3.0, direction = :up)
+    pe_dec = paired_effect([r.art.match_honest - r.art.match_hype for r in deconvs]; z = 3.0, direction = :up)
+    art_wealth(r, idxs) = sum(r.balance[idxs, :]) + sum(r.overflow_agent[idxs])
+    pe_hon_bal = paired_effect([art_wealth(d, 5:6) - art_wealth(n, 5:6) for (d, n) in zip(deconvs, naives)]; z = 3.0, direction = :up)
+    pe_hyp_bal = paired_effect([art_wealth(n, 7:8) - art_wealth(d, 7:8) for (d, n) in zip(deconvs, naives)]; z = 3.0, direction = :up)
+    @test pe_naiv.significant && pe_dec.significant && pe_hon_bal.significant && pe_hyp_bal.significant
+    @info "P70a art M3c (24 seeds)" naiv_inv_mean = pe_naiv.mean dec_sep_mean = pe_dec.mean honest_bal_gain = pe_hon_bal.mean hype_bal_cut = pe_hyp_bal.mean nonart_equiv = (eq_nonart.lo, eq_nonart.hi)
+
+    # (b) M5 culture Di_N driving Di_N_Balance
+    m3_div = run_m3c(M3cParams(ToyParams(n = 30, steps = 80, plans = 6),
+                               [DomainAgent([k == l ? 0.1 + 0.4 * (r - 1) / 7 : 0.0 for l in 1:4],
+                                            [k == l ? 1.0 : 0.0 for l in 1:4], 0.0) for k in 1:4 for r in 1:8],
+                               [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true); seed = 1)
+    bloc = unique(vcat([sortperm(m3_div.relevance_leaf[:, d]; rev = true)[1:4] for d in 1:4]...))
+    mono_on = [run_m5(M5Params(m3_div, 1:4; decisions = 200, colluders = bloc, p_delegate = 0.8, p_apparent = 0.4,
+                              stealth = true, diversity = true, novelty_bonus = 0.0, conviction = 2.4,
+                              culture_di_n = true, culture_init_mono = true); seed = s) for s in S24]
+    mono_off = [run_m5(M5Params(m3_div, 1:4; decisions = 200, colluders = bloc, p_delegate = 0.8, p_apparent = 0.4,
+                               stealth = true, diversity = true, novelty_bonus = 0.0, conviction = 2.4,
+                               culture_di_n = false); seed = s) for s in S24]
+    mono_nodiv = [run_m5(M5Params(m3_div, 1:4; decisions = 200, colluders = bloc, p_delegate = 0.8, p_apparent = 0.4,
+                                 stealth = true, diversity = false, novelty_bonus = 0.0, conviction = 2.4,
+                                 culture_di_n = true, culture_init_mono = true); seed = s) for s in S24]
+    mono_trig = count(r -> r.culture.di_n_triggers > 0, mono_on)
+    pe_sh = paired_effect([mean(a.chosen_share) - mean(b.chosen_share) for (a, b) in zip(mono_on, mono_off)]; z = 3.0, direction = :up)
+    pe_hid = paired_effect([a.correct_after_hidden - b.correct_after_hidden for (a, b) in zip(mono_on, mono_off)]; z = 3.0, direction = :up)
+    pe_all = paired_effect([a.correct_after - b.correct_after for (a, b) in zip(mono_on, mono_off)]; z = 3.0, direction = :up)
+    pe_cul_mono = paired_effect([b.culture.monoculture_share - a.culture.monoculture_share for (a, b) in zip(mono_on, mono_nodiv)]; z = 3.0, direction = :up)
+    pe_cul_val = paired_effect([a.culture.mean_value - b.culture.mean_value for (a, b) in zip(mono_on, mono_nodiv)]; z = 3.0, direction = :up)
+    pe_cul_ent = paired_effect([a.culture.entropy - b.culture.entropy for (a, b) in zip(mono_on, mono_nodiv)]; z = 3.0, direction = :up)
+    @test mono_trig == 24 && pe_sh.significant && pe_hid.significant && pe_all.significant
+    @test pe_cul_mono.significant && pe_cul_val.significant && pe_cul_ent.significant
+
+    calm_on = [run_m5(M5Params(m3_div, 1:4; decisions = 200, p_delegate = 0.8,
+                              diversity = true, novelty_bonus = 0.0, conviction = 2.4,
+                              culture_di_n = true, culture_init_mono = false); seed = s) for s in S24]
+    calm_off = [run_m5(M5Params(m3_div, 1:4; decisions = 200, p_delegate = 0.8,
+                               diversity = true, novelty_bonus = 0.0, conviction = 2.4,
+                               culture_di_n = false); seed = s) for s in S24]
+    calm_trig = count(r -> r.culture.di_n_triggers > 0, calm_on)
+    eq_calm = equivalent([a.correct_after - b.correct_after for (a, b) in zip(calm_on, calm_off)]; margin = 0.02, z = 2.0)
+    @test calm_trig == 0 && eq_calm.equivalent
+    @info "P70b M5 culture Di_N (24 seeds)" mono_trig chosen_gain = pe_sh.mean hid_gain = pe_hid.mean acc_gain = pe_all.mean mono_end = mean(r.culture.monoculture_share for r in mono_on) val_end = mean(r.culture.mean_value for r in mono_on) calm_trig calm_equiv = (eq_calm.lo, eq_calm.hi)
+
+    # (c) Composed `:bf` run_coupled with both art_domains = [3] and culture_di_n = true
+    lh_mod = Module()
+    withenv("BF_WORLD_ONLY" => "1") do
+        Core.eval(lh_mod, :(using BenefutureSim, Statistics, Random, Printf, Dates))
+        Base.include(lh_mod, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
+    end
+    function run_bf_w10(seed, on::Bool)
+        w = Base.invokelatest(lh_mod.world, seed; arm = :bf, stress = :stressed, steps = 120, decisions = 80)
+        e0 = w.econ
+        na = length(e0.agents)
+        econ = on ? M3cParams((get(Dict{Symbol,Any}(
+            :art_domains => [3], :art_audience => 80, :art_confound => 0.62,
+            :art_deconvolve => true, :art_surplus_weight => 1.0, :art_hype_agents => [na - 1, na]
+        ), f, getfield(e0, f)) for f in fieldnames(M3cParams))...) : e0
+        gov_fn(tr) = begin
+            g0 = w.gov(tr)
+            on ? M5Params((get(Dict{Symbol,Any}(:culture_di_n => true, :culture_init_mono => true), f, getfield(g0, f)) for f in fieldnames(M5Params))...) : g0
+        end
+        run_coupled(econ, gov_fn; seed = seed, epoch = 30, coupled = true, m5_decisions = 80, continuous = true, unified = false)
+    end
+    # Composed run_coupled ledger identity (clean economy without unledgered hazards/advap) over 24 seeds.
+    gov_c_w10(tr) = M5Params(tr, 1:4; decisions = 20, colluders = [5, 6], stealth = true, diversity = true,
+                             novelty_bonus = 0.0, conviction = 2.4, culture_di_n = true, culture_init_mono = true)
+    rc_clean_24 = [run_coupled(W_art(true), gov_c_w10; seed = s, epoch = 25, coupled = true, m5_decisions = 20, continuous = true) for s in S24]
+    @test all(r -> gap(r.econ_trace) < 1e-9 && r.art.works > 0 && r.culture.di_n_triggers > 0, rc_clean_24)
+
+    w10_runs = [run_bf_w10(s, true) for s in S24]
+    clean_runs = [run_bf_w10(s, false) for s in S24]
+    @test all(r -> all(isfinite, r.econ_trace.balance) && r.econ_trace.converged && r.art !== nothing && r.art.works > 0 && !isempty(r.econ_trace.chosen_step), w10_runs)
+    @test all(r -> r.culture !== nothing && r.culture.di_n_triggers > 0, w10_runs)
+    pe_c_art = paired_effect([r.art.match_honest - r.art.match_hype for r in w10_runs]; z = 3.0, direction = :up)
+    @test pe_c_art.significant
+    losses = [(c.success.floor_u + c.success.floor_h) - (w.success.floor_u + w.success.floor_h) for (w, c) in zip(w10_runs, clean_runs)]
+    eq_c = equivalent(losses; margin = 3.0, z = 2.0, side = :upper)
+    pe_c = paired_effect([-l for l in losses]; z = 2.0)
+    @info "P70c composed :bf (24 seeds)" art_works = mean(r.art.works for r in w10_runs) art_sep = pe_c_art.mean cul_triggers = mean(r.culture.di_n_triggers for r in w10_runs) diff_mean = pe_c.mean diff_se = pe_c.se loss_hi = eq_c.hi non_reg_3 = eq_c.equivalent
+end
+
+# P71 (8.182), heavy: the Administration's noisy view. Predictions (2026-11-29, before measuring, confidence 0.5): `:both` at σ_admin 0.3 retains about half of the omniscient `:both`'s protection against the
+# split attack (harm peak about 1.8 between `:both` +1.3 and `:entity` +2.3); clean floor and median cost against `:entity` no more than 1.0 beyond the omniscient `:both`'s about 5. Measured by
+# `tools/battery/w7c_admin.jl` (40 seeds, paired, `seeds_until_stable`) and `w7c_composed.jl`: see 8.182. Here: the claim that survives, entity minus both(σ 0.3) is a significant fall of at least 0.5.
+@timed_testset "Probe heavy: the split attack's harm peak under both with a noisy Administration stays below entity's (8.182, P71)" begin
+    world(; kw...) = M3cParams(ToyParams(n = 12, steps = 60, plans = 6, q = 0.25, touch = (0.4, 0.8), spread = 0.5), [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:12],
+                               [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, kw...)
+    runs = Dict{Tuple{Symbol,Float64,Int},Any}()
+    drop(scr, σ, s) = get!(runs, (scr, σ, s)) do
+        success_pattern(run_m3c(world(g_screen = scr, g_view_σ = 0.05, admin_view_σ = σ, splitters = collect(1:8)); seed = s); from = 11).worst_drop
+    end
+    r = seeds_until_stable(s -> drop(:entity, 0.0, s) - drop(:both, 0.3, s); tol = 0.4, min_seeds = 8, max_seeds = 24)
+    pe = paired_effect(r.values; z = 2.0, direction = :up)
+    @info "P71 harm peak under the split attack, entity minus both(sigma 0.3)" mean = pe.mean se = pe.se seeds = pe.n significant = pe.significant
+    @test pe.significant && pe.mean >= 0.5
+end
+
+# P72 (8.185, W9b follow-up), heavy:
+#   1. Single-compromised-cluster M6 attack under safe default `bind_quorum_weight` (`nothing -> bind_quorum - 0.8 = 1.2`
+#      for quorum 2) vs legacy `1.0` (16 paired seeds, z = 3.0), plus 5-cluster P69 fork-bind without caller override (`nothing -> 2.2`, 24 seeds).
+#   2. W9b ablation summary (`tools/battery/w9b_ablation.jl`, 24 paired seeds on `:bf`): `base_shares_only` causes 0.0 floor shift;
+#      the `-1.74 ± 1.09` (`:both`) / `-2.68 ± 1.13` (`:entity`) shift arises from `fork × escrow_delay` shrinking funded executions.
+@timed_testset "Probe heavy: default weighted binding resists single compromised cluster & fork_bind works without override (8.185, P72)" begin
+    ag = [DomainAgent([k == 1 ? 0.6 : 0.0 for k in 1:2], [k == 1 ? 1.0 : 0.0 for k in 1:2], 0.0) for _ in 1:6]
+    ww_vec = [0.0, 0.0, 0.0, 0.0, 0.0, 0.10]
+    ww_cfg(bqw; kw...) = M3cParams(ToyParams(n = 30, steps = 120, plans = 6), ag, [1, 1], trues(2);
+                                   λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, advap = true,
+                                   deceit = [0, 0, 0, 0, 0, 1.0], whitewash = ww_vec,
+                                   bind_weighted = true, bind_clusters = 3, bind_quorum = 2,
+                                   bind_quorum_weight = bqw, bind_compromised = [1], p_reveal = 0.0, kw...)
+    reds = [run_m3c(ww_cfg(1.0); seed = s) for s in 1:16]
+    safes = [run_m3c(ww_cfg(nothing); seed = s) for s in 1:16]
+    @test all(r -> r.identities_linked == 0, reds)
+    pe_lnk = paired_effect([Float64(s.identities_linked - r.identities_linked) for (s, r) in zip(safes, reds)]; z = 3.0, direction = :up)
+    pe_adm = paired_effect([Float64(r.identities_admitted - s.identities_admitted) for (s, r) in zip(safes, reds)]; z = 3.0, direction = :up)
+    @test pe_lnk.significant && pe_adm.significant
+    @info "P72 heavy M6 1-compromised-cluster (16 seeds)" linked_gain = pe_lnk.mean admitted_cut = pe_adm.mean
+
+    # P69 5-cluster fork_bind with default bind_quorum_weight (bind_quorum = 3 -> 2.2)
+    ag9 = [DomainAgent([k == l ? (r == 1 ? 0.85 : 0.45) : 0.0 for l in 1:2], [k == l ? 1.0 : 0.0 for l in 1:2], k == 1 && r == 1 ? 0.5 : 0.0) for k in 1:2 for r in 1:4]
+    push!(ag9, ag9[1])
+    dec9 = zeros(9); dec9[1] = 0.6; dec9[9] = 0.6
+    p_bd9 = M3cParams(ToyParams(n = 40, steps = 70, plans = 10), ag9, [1, 1], trues(2);
+                      λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                      forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                      fork_rule = :naive, fork_bind = true, bind_weighted = true, bind_clusters = 5,
+                      bind_compromised = [1], bind_quorum = 3, bind_miss = 0.05, escrow_delay = 8, deceit = dec9)
+    @test p_bd9.bind_quorum_weight ≈ 2.2
+    bd_def = [run_m3c(p_bd9; seed = s) for s in 1:24]
+    ub_def = [run_m3c(M3cParams(ToyParams(n = 40, steps = 70, plans = 10), ag9, [1, 1], trues(2);
+                                λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                                forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                                fork_rule = :naive, fork_bind = true, bind_weighted = true, bind_clusters = 5,
+                                bind_compromised = [1], bind_quorum = 0, bind_quorum_weight = 0.0, bind_miss = 0.05, escrow_delay = 8, deceit = dec9); seed = s) for s in 1:24]
+    pi_def = proportion_interval(count(r -> r.fork_whitewash_linked == 1, bd_def), 24; z = 2.0)
+    fam_tot(tr) = sum(tr.balance[1, :]) + sum(tr.balance[9, :]) + tr.overflow_agent[1] + tr.overflow_agent[9]
+    pe_tot_def = paired_effect([fam_tot(u) - fam_tot(b) for (b, u) in zip(bd_def, ub_def)]; z = 3.0, direction = :up)
+    @test pi_def.lo > 0.75 && pe_tot_def.significant
+    @info "P72 heavy 5-cluster default fork_bind (24 seeds)" linked_p = pi_def.p lo = pi_def.lo wealth_cut = pe_tot_def.mean
 end
