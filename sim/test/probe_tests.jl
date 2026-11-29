@@ -4126,21 +4126,22 @@ end
     # P69 5-cluster fork_bind with default bind_quorum_weight (bind_quorum = 3 -> 2.2, no override needed)
     ag9 = [DomainAgent([0.85, 0.0], [1.0, 0.0], 0.5); [DomainAgent([0.45, 0.0], [1.0, 0.0], 0.0) for _ in 1:7]; DomainAgent([0.85, 0.0], [1.0, 0.0], 0.5)]
     dec9 = zeros(9); dec9[1] = 0.6; dec9[9] = 0.6
-    fk_def = [run_m3c(M3cParams(ToyParams(n = 30, steps = 60, plans = 8), ag9, [1, 1], trues(2);
-                                λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
-                                forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
-                                fork_rule = :naive, fork_bind = true, bind_weighted = true, bind_clusters = 5,
-                                bind_compromised = [1], bind_quorum = 3, bind_miss = 0.05, escrow_delay = 8, deceit = dec9); seed = s) for s in 1:3]
-    @test all(r -> r.bind_quorum_weight ≈ 2.2, fk_def)
+    p_fk9 = M3cParams(ToyParams(n = 30, steps = 60, plans = 8), ag9, [1, 1], trues(2);
+                      λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                      forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                      fork_rule = :naive, fork_bind = true, bind_weighted = true, bind_clusters = 5,
+                      bind_compromised = [1], bind_quorum = 3, bind_miss = 0.05, escrow_delay = 8, deceit = dec9)
+    @test p_fk9.bind_quorum_weight ≈ 2.2
+    fk_def = [run_m3c(p_fk9; seed = s) for s in 1:3]
     @test count(r -> r.fork_whitewash_linked == 1, fk_def) >= 2
 
     # M5 default bind_quorum_weight (`nothing` -> 1.2 for bind_quorum = 0 or 2; one compromised cluster blocked)
     m3_0 = run_m3c(m3_base(2); seed = 1)
-    m5_red = run_m5(M5Params(m3_0, 1:2; decisions = 80, colluders = [6], fork_copies = 4, bind_weighted = true,
-                             bind_clusters = 3, bind_quorum = 2, bind_quorum_weight = 1.0,
+    m5_red = run_m5(M5Params(m3_0, 1:2; decisions = 80, colluders = [6], fork_copies = 4, fork_rule = :per_identity,
+                             bind_weighted = true, bind_clusters = 3, bind_quorum = 2, bind_quorum_weight = 1.0,
                              bind_compromised = [1], p_reveal = 0.0); seed = 1)
-    m5_def = run_m5(M5Params(m3_0, 1:2; decisions = 80, colluders = [6], fork_copies = 4, bind_weighted = true,
-                             bind_clusters = 3, bind_quorum = 2,
+    m5_def = run_m5(M5Params(m3_0, 1:2; decisions = 80, colluders = [6], fork_copies = 4, fork_rule = :per_identity,
+                             bind_weighted = true, bind_clusters = 3, bind_quorum = 2,
                              bind_compromised = [1], p_reveal = 0.0); seed = 1)
     @test M5Params(m3_0, 1:2; bind_weighted = true).bind_quorum_weight ≈ 1.2
     @test m5_red.sybil_forks_blocked == 0 && m5_red.sybil_forks_admitted > 0
