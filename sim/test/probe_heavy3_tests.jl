@@ -967,8 +967,9 @@ end
     @test eq_nonart.equivalent
     pe_naiv = paired_effect([r.art.match_hype - r.art.match_honest for r in naives]; z = 3.0, direction = :up)
     pe_dec = paired_effect([r.art.match_honest - r.art.match_hype for r in deconvs]; z = 3.0, direction = :up)
-    pe_hon_bal = paired_effect([sum(d.balance[5:6, 4]) - sum(n.balance[5:6, 4]) for (d, n) in zip(deconvs, naives)]; z = 3.0, direction = :up)
-    pe_hyp_bal = paired_effect([sum(n.balance[7:8, 4]) - sum(d.balance[7:8, 4]) for (d, n) in zip(deconvs, naives)]; z = 3.0, direction = :up)
+    art_wealth(r, idxs) = sum(r.balance[idxs, :]) + sum(r.overflow_agent[idxs])
+    pe_hon_bal = paired_effect([art_wealth(d, 5:6) - art_wealth(n, 5:6) for (d, n) in zip(deconvs, naives)]; z = 3.0, direction = :up)
+    pe_hyp_bal = paired_effect([art_wealth(n, 7:8) - art_wealth(d, 7:8) for (d, n) in zip(deconvs, naives)]; z = 3.0, direction = :up)
     @test pe_naiv.significant && pe_dec.significant && pe_hon_bal.significant && pe_hyp_bal.significant
     @info "P70a art M3c (24 seeds)" naiv_inv_mean = pe_naiv.mean dec_sep_mean = pe_dec.mean honest_bal_gain = pe_hon_bal.mean hype_bal_cut = pe_hyp_bal.mean nonart_equiv = (eq_nonart.lo, eq_nonart.hi)
 

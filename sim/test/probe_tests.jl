@@ -4028,7 +4028,8 @@ end
     @test all(r -> gap(r) < 1e-9 && r.art !== nothing && r.art.works > 0, naives)
     @test all(r -> r.art.match_honest > r.art.match_hype + 0.3, deconvs)
     @test all(r -> r.art.match_hype > r.art.match_honest + 0.15, naives)
-    @test all(((d, n),) -> sum(d.balance[5:6, 4]) > sum(n.balance[5:6, 4]) && sum(d.balance[7:8, 4]) < sum(n.balance[7:8, 4]), zip(deconvs, naives))
+    art_wealth(r, idxs) = sum(r.balance[idxs, :]) + sum(r.overflow_agent[idxs])
+    @test all(((d, n),) -> art_wealth(d, 5:6) > art_wealth(n, 5:6) && art_wealth(d, 7:8) < art_wealth(n, 7:8), zip(deconvs, naives))
     @test all(((d, n),) -> isapprox(sum(d.balance[1:4, 1:3]), sum(n.balance[1:4, 1:3]); atol = 1e-6), zip(deconvs, naives))
 
     # P70b: Culture `Di_N` driving `Di_N_Balance` novelty bonus in M5.
