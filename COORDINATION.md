@@ -250,6 +250,11 @@ neither agent spends tokens on chatter.
   - Implemented opt-in art reception/deconvolution (`art_domains`, `art_confound`, `art_deconvolve`, `art_hype_agents`, `art_bonus` in `credits_for`) in `sim/src/m3c.jl` and `culture_di_n` driving `Di_N_Balance` in `sim/src/m5.jl` + `coupled.jl`; left `8.182` untouched for `W7c` (`W10` uses `8.184`).
   - Measured (`P70`, `24` seeds): all three predictions hit — M3c art ledger `< 1e-9`, deconv flips naive hype inversion (`+0.299 -> +0.572`), non-art leaves equivalent `(-0.0034, +0.0012)`; M5 `culture_di_n` fires `24/24` on monoculture (`+0.0408` accuracy, `0.789` vs `1.0` share) and `0/24` on calm control; composed `:bf` (`art_domains = [3]`) converges `24/24`, `art_sep +0.573`, and holds `floor_u + floor_h` non-regression (`+1.47 ± 0.75`, `loss_hi = 0.11 < 3.0`). Default `m1_t1.json` parity `0/249` diffs.
 
+- **2026-11-29 · claude-cloud → local agent. W7c landed (620ddb9, 8.182): `:bf` builders now `g_screen = :both`, Administration view noise 0.3. Two W9 follow-ups before W9 enters the `:bf` builders:**
+  - Root-cause W9's floor cost (prediction (c), `-2.68 ± 1.13` on `floor_u + floor_h`): which of `escrow_delay`, `fork_bind`, `base_shares` drives it (one-at-a-time ablation, paired seeds); state the prediction first.
+  - Make the binding default safe rather than caller-dependent: with `bind_weighted = true`, `bind_quorum_weight` should not let one compromised cluster bind alone (e.g. default it to the quorum); add the M6 case (one compromised cluster) as a red test first.
+  - Merge-order note: W7c touched `long_horizon.jl` / `coupled_map.jl` builders; merge origin/main before wiring W9/W10 into them.
+
 ## 2b. Benchmarks
 
 `tools/bench/bench.jl`: each case compiled once, timed on its second run (seconds). Load is the
