@@ -227,7 +227,7 @@ struct M3cParams
     p_newcomer::Float64          # chance per step a real new entity seeks binding (world)
     attest_pooled::Bool          # weigh clusters by pooled skill (the counterexample) instead of class-balanced skill
     bind_weighted::Bool          # [P] 8.70: each cluster's say is its attestation skill (`binding_admits_weighted_ref`)
-    bind_quorum_weight::Float64  # skill the clusters reaching the threshold must sum to under weighting (governed; 1 = two clusters at skill 0.5)
+    bind_quorum_weight::Float64  # skill the clusters reaching the threshold must sum to under weighting (governed; default `bind_quorum - 0.8` when `bind_quorum >= 2`, i.e. 1.2 for quorum 2 so one cluster <= 1.0 cannot bind alone)
     slander::Vector{Int}         # per agent, whom its frivolous reports target (0: anyone; world, adversary)
     on_off::Int                  # deceit on only in alternate phases this long, off first (0: always on; world, adversary)
     events::Vector{Shock}  # catastrophes and black swans (world events; see `shock`)
@@ -389,7 +389,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    scale_min::Real = 0.1, model_z::Real = 2.0, pool_max::Integer = 4, explore_share::Real = 0.0,
                    takeover_records::Integer = 100, p_extremist::Real = 0.0, extremise::Real = 0.5, whitewash = Float64[],
                    bind_miss::Real = 0.1, bind_clusters::Integer = 3, bind_threshold::Real = 0.5, bind_quorum::Integer = 2,
-                   bind_compromised = Int[], p_reveal::Real = 0.0, bind_weighted::Bool = false, p_newcomer::Real = 0.0, attest_pooled::Bool = false, bind_quorum_weight::Real = 1.0,
+                   bind_compromised = Int[], p_reveal::Real = 0.0, bind_weighted::Bool = false, p_newcomer::Real = 0.0, attest_pooled::Bool = false, bind_quorum_weight::Union{Nothing,Real} = nothing,
                    slander = Int[], on_off::Integer = 0, events = Shock[], forks = Tuple{Int,Int,Int,Float64}[], fork_rule::Symbol = :split, merges = Tuple{Int,Int,Int}[], ra_rate::Real = 0.0, ra_horizon::Real = 0.0, budget::Bool = false, supplier::Integer = 0, supply_share::Real = 0.0, withhold::Real = 0.0, supply_cartel = Int[], withhold_reporter::Integer = 0,
                    model_collude::Real = 0.0, model_collude_bias::Real = 2.0, collude_actors = Int[], profile_mode::Symbol = :measured, profile_gamers = Int[],
                    converge_init::Bool = false, converge_gate::Symbol = :domain, bar_rule::Symbol = :brier, res_margin::Real = 0.1, res_margins::AbstractVector{<:Real} = Float64[], murphy_bins::Integer = 10, legacy_funder::Bool = false, accident_cap::Bool = true, mandate_education::Bool = true,
@@ -480,7 +480,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
     check(isempty(whitewash) || (length(whitewash) == length(agents) && all(x -> 0 <= x <= 1, whitewash)), "one whitewashing chance in [0, 1] per agent")
     check(0 <= bind_miss <= 1 && bind_clusters >= 0 && 0 <= bind_threshold <= 1 && bind_quorum >= 0,
           "binding miss and threshold in [0, 1], clusters and quorum non-negative")
-    check(all(c -> 1 <= c <= bind_clusters, bind_compromised) && 0 <= p_reveal <= 1 && 0 <= p_newcomer <= 1 && bind_quorum_weight >= 0, "compromised clusters among the clusters; reveal and newcomer chances in [0, 1]")
+    bqw = bind_quorum_weight === nothing ? (bind_quorum >= 2 ? Float64(bind_quorum) - 0.8 : Float64(bind_quorum)) : Float64(bind_quorum_weight)
+    check(all(c -> 1 <= c <= bind_clusters, bind_compromised) && 0 <= p_reveal <= 1 && 0 <= p_newcomer <= 1 && isfinite(bqw) && bqw >= 0, "compromised clusters among the clusters; reveal, newcomer in [0, 1], bind_quorum_weight >= 0")
     check(0 <= entrants < length(agents), "entrants in 0..length(agents)-1")
     check(sanction_pattern_min >= 0 && isfinite(sanction_restraint_decay) && 0 <= sanction_restraint_decay <= 1 &&
           isfinite(sanction_min_share) && 0 <= sanction_min_share <= 1,
@@ -530,7 +531,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               stake_attention, marginal_margin, relative_bar, escape, escape_start, escape_steps,
               escape_share, escape_epoch, irreparable_loss, p_new_model, improve_drift, improve_σ, scale_min, model_z, pool_max,
               explore_share, takeover_records, p_extremist, extremise,
-              isempty(whitewash) ? zeros(length(agents)) : collect(Float64, whitewash), bind_miss, bind_clusters, bind_threshold, bind_quorum, collect(Int, bind_compromised), p_reveal, p_newcomer, attest_pooled, bind_weighted, bind_quorum_weight,
+              isempty(whitewash) ? zeros(length(agents)) : collect(Float64, whitewash), bind_miss, bind_clusters, bind_threshold, bind_quorum, collect(Int, bind_compromised), p_reveal, p_newcomer, attest_pooled, bind_weighted, bqw,
               isempty(slander) ? zeros(Int, length(agents)) : collect(Int, slander), on_off, collect(Shock, events),
               hazard_heavy, hazard_α, hazard_cap, collect(Tuple{Int,Int,Int,Float64}, forks), fork_rule, collect(Tuple{Int,Int,Int}, merges), ra_rate, ra_horizon, budget, supplier, supply_share, withhold, collect(Int, supply_cartel), withhold_reporter,
               model_collude, model_collude_bias, collect(Int, collude_actors), profile_mode, collect(Int, profile_gamers),

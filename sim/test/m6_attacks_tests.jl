@@ -213,6 +213,22 @@ end
     @test_throws ArgumentError ww(bind_compromised = [4])
 end
 
+@testset "Single compromised cluster cannot bind alone under default weighted binding (M6, 8.185, P72)" begin
+    # Red baseline (explicit legacy 1.0): unrevealed compromised cluster starts at skill 1.0 >= 1.0 and admits every whitewash.
+    red1 = [run_m3c(ww(whitewash = whitewasher, bind_clusters = 3, bind_quorum = 2,
+                       bind_compromised = [1], p_reveal = 0.0, bind_weighted = true, bind_quorum_weight = 1.0); seed) for seed in 1:3]
+    @test all(tr -> tr.identities_linked == 0 && tr.identities_admitted > 5, red1)
+
+    # Safe default (`nothing -> bind_quorum - 0.8 = 1.2` for quorum 2): one compromised cluster cannot reach 1.2 alone.
+    safe1 = [run_m3c(ww(whitewash = whitewasher, bind_clusters = 3, bind_quorum = 2,
+                        bind_compromised = [1], p_reveal = 0.0, bind_weighted = true); seed) for seed in 1:3]
+    @test all(tr -> tr.identities_linked > tr.identities_admitted && tr.bind_quorum_weight ≈ 1.2, safe1)
+
+    # Bounded false refusals on honest newcomers under 5 clusters with the safe default.
+    hon5 = [run_m3c(ww(bind_clusters = 5, bind_quorum = 2, p_newcomer = 0.5, p_reveal = 0.05, bind_weighted = true); seed) for seed in 1:3]
+    @test mean(h.newcomers > 0 ? h.newcomers_refused / h.newcomers : 0.0 for h in hon5) < 0.10
+end
+
 @testset "On-off oscillation: ledger asymmetry (rules)" begin
     # A record alternating equal gains and losses: with losses decaying slower than gains (λ₋ < λ₊,
     # 8.29) the rolling net after the cycles is negative; with equal rates the good phase restores it.
