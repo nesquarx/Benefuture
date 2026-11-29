@@ -283,6 +283,10 @@ deleted. Numbering is stable (LI.n).
     and domain co-occurrence (`data/refinement/label_cooccurrence_v1.json`), synonym candidates by exact and normalised label or alias match, leaf candidates (`refine.leaf_min_count`)
     with the strongest co-occurring domain as proposed parent and the corpus world frequency, written to the refinement log as `blind_frequency` and `leaf_candidate`, never into
     memberships. Still open: the cross-kind conversion, and the world count from population base rates (the corpus frequency stands in).
+  - Built (2026-11-29, awaiting the author): reference drafts for 30 held-out events from `data/events/catalogue_v1_heldout.jsonl` in the LI.71-LI.75 style with LI.76
+    quantities, for the author to correct: sheet `data/gold/reference_drafts_v1.md`, records `data/gold/reference_drafts_v1.jsonl` (status draft); `tools/reference_sheet.py parse`
+    reads the corrected sheet into `data/gold/reference_v1.jsonl` (status author, or skip). Their statements and multi-word labels never enter prompts (guard in
+    `tests/test_reference_sheet.py`).
 - **LI.77** (2026-11-28; author, extends LI.76) The event list aims at every endeavour imaginable: the ultimate list is 10,000+
   statements, built in waves. After each wave is mapped, the source databases (occupations, skills and tasks, activity and
   time-use classifications, subject headings, ontologies) are compared with the mapped events to find gaps (fields, leaves,
