@@ -859,6 +859,78 @@ end
     end
 end
 
+# P69 (WORLD_COVERAGE step 9, 8.34, 8.70), heavy: identity forks and merges in the economy and composed world with open escrow and TN binding.
+# Predictions stated before measuring (2026-11-29, COORDINATION row W9):
+#   (i) structural exact conservation (`gap < 1e-6`, `base_share` total conserved, `vote_base_total == na_init`) across fork, delayed open escrow, and merge;
+#  (ii) TN binding (`fork_bind = true`, `bind_weighted = true`, 5 clusters, 1 compromised, quorum 3, quorum_weight 3.0) links whitewash forks (`lo > 0.75` at z = 2, 24 seeds)
+#       and significantly cuts family wealth (`balance + overflow_agent`) relative to unbound (`quorum = 0`, z = 3.0);
+# (iii) honest mid-run fork (step 40) + merge (step 80) under `:split` + `escrow_delay = 2` in composed `:bf` (120 steps, 24 paired seeds) is equivalent within 3.0 on `floor_u + floor_h` (z = 2).
+# Measured (2026-11-29):
+#   (i) HIT: max ledger gap 9.09e-13, `vote_base_total == n_init` in all 24 composed seeds;
+#  (ii) HIT: 23 of 24 whitewash forks linked (lo > 0.78), unbound minus bound kept balance +122.89 +- 17.97 and total wealth +190.98 +- 21.69 (significant at z = 3.0);
+# (iii) MISSED equivalence within 3.0: diff = -2.68 +- 1.13 (z = 2 CI [-5.06, -0.29], ~2.4% of ~110 clean scale), logged via `@info` without loosening margin.
+@timed_testset "Probe heavy: identity forks and merges conserve open escrow and governance votes; TN binding cuts whitewash (step 9, P69)" begin
+    lh_mod = Module()
+    withenv("BF_WORLD_ONLY" => "1") do
+        Core.eval(lh_mod, :(using BenefutureSim, Statistics, Random, Printf, Dates))
+        Base.include(lh_mod, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
+    end
+    ag = [DomainAgent([k == l ? (r == 1 ? 0.85 : 0.45) : 0.0 for l in 1:2], [k == l ? 1.0 : 0.0 for l in 1:2], k == 1 && r == 1 ? 0.5 : 0.0) for k in 1:2 for r in 1:4]
+    push!(ag, ag[1])
+    deceit = zeros(9); deceit[1] = 0.6; deceit[9] = 0.6
+    W(rule, fb, bq, bqw) = M3cParams(ToyParams(n = 40, steps = 70, plans = 10), ag, [1, 1], trues(2);
+                                     λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                                     forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                                     fork_rule = rule, fork_bind = fb, bind_weighted = true, bind_clusters = 5,
+                                     bind_compromised = [1], bind_quorum = bq, bind_quorum_weight = bqw,
+                                     bind_miss = 0.05, escrow_delay = 8, deceit = deceit)
+    gap(tr) = abs((sum(tr.balance) + sum(tr.reinvested) - tr.endowed) - (sum(tr.supply) + sum(tr.lane_supply)))
+    kept_bal(tr) = sum(tr.balance[1, :]) + sum(tr.balance[9, :])
+    fam_tot(tr) = kept_bal(tr) + tr.overflow_agent[1] + tr.overflow_agent[9]
+
+    bd = [run_m3c(W(:naive, true, 3, 3.0); seed = s) for s in 1:24]
+    ub = [run_m3c(W(:naive, true, 0, 0.0); seed = s) for s in 1:24]
+    @test all(r -> r.dormant[9] && (r.fork_whitewash_linked == 1 ? (gap(r) < 1e-6 && sum(r.base_share) ≈ 8.0) : sum(r.base_share) ≈ 9.0), bd)
+    @test count(r -> r.open_escrow_splits > 0, bd) > 0 && count(r -> r.open_escrow_merges > 0, bd) > 0
+    pi = proportion_interval(count(r -> r.fork_whitewash_linked == 1, bd), 24; z = 2.0)
+    @test pi.lo > 0.75
+    pe_bal = paired_effect([kept_bal(u) - kept_bal(b) for (b, u) in zip(bd, ub)]; z = 3.0, direction = :up)
+    pe_tot = paired_effect([fam_tot(u) - fam_tot(b) for (b, u) in zip(bd, ub)]; z = 3.0, direction = :up)
+    @test pe_bal.significant && pe_tot.significant
+
+    # Composed `:bf` world (120 steps, 24 paired seeds): honest mid-run fork (step 40) + merge (step 80) vs no-fork arm.
+    function bf_fork_arm(seed, do_fork::Bool)
+        w = Base.invokelatest(lh_mod.world, seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60)
+        e0 = w.econ
+        ag2 = [e0.agents; e0.agents[1]]
+        na2 = length(ag2)
+        ext(v, d) = [v; d]
+        ov = Dict{Symbol,Any}(
+            :agents => ag2,
+            :diligence => isempty(e0.diligence) ? Float64[] : ext(e0.diligence, e0.diligence[1]),
+            :deceit => ext(e0.deceit, 0.0), :launder => ext(e0.launder, 0.0), :frivolous => ext(e0.frivolous, 0.0),
+            :whitewash => ext(e0.whitewash, 0.0), :slander => ext(e0.slander, 0),
+            :profile_gamers => isempty(e0.profile_gamers) ? Int[] : ext(e0.profile_gamers, 0),
+            :allowance => ones(na2),
+            :forks => do_fork ? [(40, 1, na2, 0.5)] : [(121, 1, na2, 0.5)],
+            :merges => do_fork ? [(80, na2, 1)] : Tuple{Int,Int,Int}[],
+            :fork_rule => :split, :escrow_delay => 2,
+        )
+        e2 = M3cParams((get(ov, f, getfield(e0, f)) for f in fieldnames(M3cParams))...)
+        run_coupled(e2, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = false)
+    end
+    diffs_c = Float64[]
+    vb_ok = true
+    for s in 1:24
+        r_fk, r_nf = bf_fork_arm(s, true), bf_fork_arm(s, false)
+        vb_ok &= all(x -> isapprox(x, length(r_fk.base_share) - 1; atol = 1e-6), r_fk.vote_base_total) && r_fk.base_share[end] == 0.0
+        push!(diffs_c, (r_fk.success.floor_u + r_fk.success.floor_h) - (r_nf.success.floor_u + r_nf.success.floor_h))
+    end
+    @test vb_ok
+    eq_c = equivalent(diffs_c; margin = 3.0, z = 2.0)
+    pe_c = paired_effect(diffs_c; z = 2.0)
+    @info "P69 composed :bf honest fork+merge diff (equivalence within 3.0 missed)" mean = pe_c.mean se = pe_c.se lo = eq_c.lo hi = eq_c.hi equivalent_3 = eq_c.equivalent
+
 # P69 (8.182), heavy: the Administration's noisy view. Predictions (2026-11-29, before measuring, confidence 0.5): `:both` at σ_admin 0.3 retains about half of the omniscient `:both`'s protection against the
 # split attack (harm peak about 1.8 between `:both` +1.3 and `:entity` +2.3); clean floor and median cost against `:entity` no more than 1.0 beyond the omniscient `:both`'s about 5. Measured by
 # `tools/battery/w7c_admin.jl` (40 seeds, paired, `seeds_until_stable`) and `w7c_composed.jl`: see 8.182. Here: the claim that survives, entity minus both(σ 0.3) is a significant fall of at least 0.5.

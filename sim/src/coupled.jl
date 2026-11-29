@@ -46,13 +46,13 @@ function _with_econ_epoch(p::M3cParams, pv::AbstractVector{<:Real}, epoch_steps:
 end
 
 # The adoption vote's own M5 call: one decision in domain `k` on the economy's reputation, over a given truth.
-function _with_m5_vote(gp::M5Params, rep::AbstractMatrix{<:Real}, k::Int)
-    over = Dict{Symbol,Any}(:reputation => Float64.(rep), :decisions => 1, :domains => [k])
+function _with_m5_vote(gp::M5Params, rep::AbstractMatrix{<:Real}, k::Int; base_shares = gp.base_shares)
+    over = Dict{Symbol,Any}(:reputation => Float64.(rep), :decisions => 1, :domains => [k], :base_shares => base_shares)
     M5Params((get(over, f, getfield(gp, f)) for f in fieldnames(M5Params))...)
 end
 
-function _with_m5_rep_dec(gp::M5Params, rep::AbstractMatrix{<:Real}, dec::Int)
-    over = Dict{Symbol,Any}(:reputation => Float64.(rep), :decisions => dec)
+function _with_m5_rep_dec(gp::M5Params, rep::AbstractMatrix{<:Real}, dec::Int; base_shares = gp.base_shares)
+    over = Dict{Symbol,Any}(:reputation => Float64.(rep), :decisions => dec, :base_shares => base_shares)
     M5Params((get(over, f, getfield(gp, f)) for f in fieldnames(M5Params))...)
 end
 
@@ -170,10 +170,15 @@ function run_coupled(econ::M3cParams, gov; seed::Integer, epoch::Integer = 25,
     pending_vote = nothing
 
     prev_rel = zeros(na, nd)
+    cur_base_share = ones(na)
+    cur_fork_family = collect(1:na)
+    vote_base_total = Float64[]
     # One epoch's governance: resolve the pending decision by the measured outcome `sp`, then decide the next thresholds.
     function govern_epoch!(ep, tr_ep, sp, win_change = nothing)
         push!(epoch_outcomes, sp)
         outcome_val = sp.floor_u + sp.floor_h
+        hasproperty(tr_ep, :base_share) && (cur_base_share .= tr_ep.base_share)
+        hasproperty(tr_ep, :fork_family) && (cur_fork_family .= tr_ep.fork_family)
 
         # Accumulate economy reputation from the epoch's records, decayed across epochs.
         rate_g = decay_rate_for(1.0; λpos = econ.λpos, λneg = econ.λneg)
@@ -325,7 +330,12 @@ function run_coupled(econ::M3cParams, gov; seed::Integer, epoch::Integer = 25,
             rep_k .= 1.0
         end
         expertise = gp.relative_expertise ? relative_reputation(rep_k) : rep_k
-        w = [voting_weight(gp.base, gp.expertise_weight, [1.0], [expertise[i]], gp.impact_weight, gp.focus[i, k];
+        has_forks = any(!=(1.0), cur_base_share)
+        push!(vote_base_total, has_forks ? sum(cur_base_share) : Float64(na))
+        w = [has_forks ? (cur_base_share[i] == 0.0 ? 0.0 :
+             voting_weight(base_vote(gp.base, 1.0, true; fork_share = cur_base_share[i]), gp.expertise_weight, [1.0], [expertise[i]],
+                           gp.impact_weight, gp.focus[i, k]; optional_below = gp.optional_below)[1]) :
+             voting_weight(gp.base, gp.expertise_weight, [1.0], [expertise[i]], gp.impact_weight, gp.focus[i, k];
                            optional_below = gp.optional_below)[1] for i in 1:na]
         U === nothing || (w = unified_vote_scale(U, w))   # phase C: economy-mapped newcomers and sybils vote at their identity's ballot weight
         total = sum(w)
@@ -334,9 +344,9 @@ function run_coupled(econ::M3cParams, gov; seed::Integer, epoch::Integer = 25,
         out_of_audit(j, dom) = gp.audit_window > 0 && audited_out(count(record[j, dom]), length(record[j, dom]);
                                                                   min_records = gp.audit_min_records, threshold = gp.audit_threshold)
         for i in randperm(grng, na)
-            (received[i] || gp.focus[i, k] >= gp.impact_threshold || rand(grng) >= gp.p_delegate) && continue
+            (received[i] || gp.focus[i, k] >= gp.impact_threshold || (has_forks && cur_base_share[i] == 0.0) || rand(grng) >= gp.p_delegate) && continue
             for j in sortperm(rep_k; rev = true)
-                (j == i || delegated[j] || rep_k[j] <= rep_k[i] || out_of_audit(j, k)) && continue
+                (j == i || delegated[j] || rep_k[j] <= rep_k[i] || (has_forks && cur_base_share[j] == 0.0) || out_of_audit(j, k)) && continue
                 after = accumulate_capped(gp.cap * total, held[j], [w[i]])
                 if after > held[j]
                     held[j] = after; held[i] -= w[i]; delegated[i] = true; received[j] = true
@@ -377,7 +387,7 @@ function run_coupled(econ::M3cParams, gov; seed::Integer, epoch::Integer = 25,
         if gp.ih_vote && gp.deliberation
             rep_v = max.(reputation, 0.0)
             sum(rep_v) <= 0 && (rep_v = fill(1e-3, size(rep_v)))
-            vote_run = run_m5(_with_m5_vote(gp, rep_v, k); seed = stream_int_seed(seed, :coupled_vote, ep),
+            vote_run = run_m5(_with_m5_vote(gp, rep_v, k; base_shares = has_forks ? cur_base_share : gp.base_shares); seed = stream_int_seed(seed, :coupled_vote, ep),
                               records = src_rec, truths = [read_truth])
             U === nothing || unified_hear!(U, vote_run.heard)
             readings = vote_run.last_signal
@@ -427,7 +437,7 @@ function run_coupled(econ::M3cParams, gov; seed::Integer, epoch::Integer = 25,
                 if sum(rep_m5) <= 0
                     rep_m5 = fill(1e-3, size(rep_m5))
                 end
-                tr_m5 = run_m5(_with_m5_rep_dec(gp, rep_m5, dec_ep); seed = stream_int_seed(seed, :coupled_m5, ep), records = src_rec)
+                tr_m5 = run_m5(_with_m5_rep_dec(gp, rep_m5, dec_ep; base_shares = has_forks ? cur_base_share : gp.base_shares); seed = stream_int_seed(seed, :coupled_m5, ep), records = src_rec)
                 # IH weighs sources by their records: carry them across epochs (live, decayed by their own rule), not a fresh table.
                 U === nothing || unified_hear!(U, tr_m5.heard)
                 gp.deliberation && gp.info_handling && (src_rec = tr_m5.records)
@@ -502,5 +512,6 @@ function run_coupled(econ::M3cParams, gov; seed::Integer, epoch::Integer = 25,
      promotion_time = shadow_promoted ? (add_rule_epoch > 0 ? adopt_ep - add_rule_epoch : adopt_ep) : 0,
      degraded = degraded,
      unified = U === nothing ? nothing : unified_report(U),
+     base_share = copy(cur_base_share), fork_family = copy(cur_fork_family), vote_base_total = vote_base_total,
      econ_trace = continuous ? tr_all : nothing)
 end

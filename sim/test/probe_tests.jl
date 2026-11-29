@@ -3958,6 +3958,56 @@ end
     @test wall < 90   # includes first-call compilation when run alone
 end
 
+# Identity forks and merges with open escrow and TN binding (WORLD_COVERAGE step 9, 8.34, 8.70; P69).
+# Gaming: (1) forking mid-run to duck an open negative escrow settlement or multiply governance base vote, and
+# (2) taking a new whitewash fork identity when clusters are compromised or unbound. Acceptance: `:split` conserves
+# balance + reinvested - endowed == supply + lane_supply across open-escrow splits/merges, conserves `base_share`,
+# gives dormant/merged slots 0 vote weight in M5/coupled governance, and `fork_bind = true` links naive whitewash forks.
+@timed_testset "Probe: identity forks and merges conserve open escrow and governance votes; binding rejects whitewash (step 9, P69)" begin
+    t0 = time()
+    ag = [DomainAgent([k == l ? (r == 1 ? 0.85 : 0.45) : 0.0 for l in 1:2], [k == l ? 1.0 : 0.0 for l in 1:2], k == 1 && r == 1 ? 0.5 : 0.0) for k in 1:2 for r in 1:4]
+    push!(ag, ag[1])
+    deceit = zeros(9); deceit[1] = 0.6; deceit[9] = 0.6
+    W(rule, fb, bq, bqw) = M3cParams(ToyParams(n = 40, steps = 70, plans = 10), ag, [1, 1], trues(2);
+                                     λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                                     forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                                     fork_rule = rule, fork_bind = fb, bind_weighted = true, bind_clusters = 5,
+                                     bind_compromised = [1], bind_quorum = bq, bind_quorum_weight = bqw,
+                                     bind_miss = 0.05, escrow_delay = 8, deceit = deceit)
+    gap(tr) = abs((sum(tr.balance) + sum(tr.reinvested) - tr.endowed) - (sum(tr.supply) + sum(tr.lane_supply)))
+
+    sps = [run_m3c(W(:split, false, 3, 3.0); seed = s) for s in 1:3]
+    bds = [run_m3c(W(:naive, true, 3, 3.0); seed = s) for s in 1:3]
+    ubs = [run_m3c(W(:naive, true, 0, 0.0); seed = s) for s in 1:3]
+
+    @test all(r -> gap(r) < 1e-6 && sum(r.base_share) ≈ 8.0 && r.dormant[9] && r.base_share[9] == 0.0, sps)
+    @test sum(r -> r.open_escrow_splits, sps) > 0 && sum(r -> r.open_escrow_merges, sps) > 0
+    @test all(r -> gap(r) < 1e-6 && sum(r.base_share) ≈ 8.0 && r.dormant[9], bds)
+    @test count(r -> r.fork_whitewash_linked == 1, bds) >= 2
+    @test all(r -> r.fork_whitewash_admitted == 1 && r.fork_whitewash_linked == 0, ubs)
+
+    # M5 & coupled base-vote conservation: dormant/merged slots carry 0.0 voting weight and live forks sum to initial entities.
+    m5p = M5Params(sps[1], 1:2; decisions = 40, base_shares = [0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5])
+    m5p0 = M5Params(sps[1], 1:2; decisions = 40)   # post-merge base_share has slot 9 == 0.0
+    @test m5p.base_shares[1] == 0.5 && m5p0.base_shares[9] == 0.0
+    @test run_m5(m5p; seed = 1).weight_gap < 1e-6
+    @test run_m5(m5p0; seed = 1).weight_gap < 1e-6
+
+    P_nf(do_fork) = M3cParams(ToyParams(n = 40, steps = 50, plans = 8), ag, [1, 1], trues(2);
+                              λpos = 0.05, λneg = 0.02, init_steps = 5,
+                              forks = do_fork ? [(20, 1, 9, 0.5)] : [(51, 1, 9, 0.5)],
+                              merges = do_fork ? [(40, 9, 1)] : Tuple{Int,Int,Int}[],
+                              fork_rule = :split, escrow_delay = 2)
+    gov_b(tr) = M5Params(tr, 1:2; decisions = 10)
+    rc = run_coupled(P_nf(true), gov_b; seed = 1, epoch = 25, coupled = true, m5_decisions = 10, continuous = true)
+    @test all(x -> isapprox(x, 8.0; atol = 1e-6), rc.vote_base_total) && sum(rc.base_share) ≈ 8.0 && rc.base_share[9] == 0.0
+    @test_throws ArgumentError M3cParams(ToyParams(n = 20, steps = 10, plans = 4), ag, [1, 1], trues(2); λpos = 0.05, λneg = 0.02, escrow_delay = -1)
+    @test_throws ArgumentError M5Params(sps[1], 1:2; base_shares = [1.0])
+
+    wall = time() - t0
+    @info "P69 wall time (s)" wall
+    @test wall < 90
+
 # The Administration as an entity (8.50, 8.180, 8.182; P69): the pooled screen was an omniscient check on the true levels plus everyone's pending effects, a toy assumption (`:both` paid for it with the
 # model's own protection). `admin_view_σ` gives the Administration its own noisy view (one draw per being per step, own stream `:admin_view`), as every entity has; σ = 0 is the omniscient limiting case.
 # Natives checked first: `g_view_σ` is the per-entity view and stays separate (the Administration is one entity, one view); no new rule. Gaming: an Administration that shades its view is the world's

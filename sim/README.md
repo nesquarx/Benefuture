@@ -1336,7 +1336,7 @@ for removal.
 | ContentionMap: the most reputable sources on each side | Native; moved to the Lean reference (`contention_map_ref`) | L134 IH (SourceVerify by Re(Dn)); `sim/src/m5.jl` |
 | Votes as outputs (reputation by weight cast once apparent); audited delegation | Ruled; moved to the Lean reference (`vote_reputation_ref`, `audited_out_ref`) | 8.29, 8.48, L114 |
 | AdvAp's recount of falsified decisions in governance | Ruled [P]; moved to the Lean reference (`advap_recount_correct_ref`) | 8.38 status; `sim/src/m5.jl` |
-| Forks dividing the base vote | Ruled | 8.34 (for now); `fork_rule` |
+| Forks dividing the base vote | Ruled | 8.34 (for now); `fork_rule`; composed into `M5Params.base_shares` and `run_coupled` adoption votes (`W9`, `P69`: merged/dormant slots carry `0.0` vote weight and skip delegation) |
 | Track records per model and per actor | Ruled | 8.29 (each model estimates from its record) |
 | Ratcheting escrow | Native | Benefuture currency ("ratcheting escrow requirements"), L84; `ratchet_credence_ref`; the ledgers' negative share it reads moved to the Lean reference (`neg_share_ref`) |
 | Empirical-Bayes domain-prior credence (`eb_credence`, `credence_rule = :eb`) | Ruled (D2, 2026-11-19), default | Supersedes prior-free `:normal` (`8.58-c`) and `:record` (`8.71`) as default (`L84` `| Mem` prior); eliminates `ext_world` extremist takeovers & heavy-tailed stalls (`P49`) |
@@ -1360,6 +1360,7 @@ for removal.
 | `chain_spot_all` (spot audits even when chains agree) | Introduced, off (8.107 agreeable chains) | Tested against agreeable chains; did not help and once demoted an honest chain. Candidate for removal unless a later probe needs it. `chain_shade` is an attack parameter of the world, not a mechanism |
 | Status-quo institutional baseline (`run_status_quo`, `status_quo.jl`) | Introduced (baseline, 8.92; B/L3.1b) | Institutional comparison baseline (BACKPROPAGATION 8.92; `docs/CALIBRATION.md` §9, R6): procyclical credit multiplier and boom–bust contraction, regulatory capture drift and leniency, uncapped delegation, delayed enforcement, and statutory credit amnesia |
 | Shadow counterfactual governance (`shadow` in `run_coupled`) | Native | L141 Phase 2 (parallel), L158 (`select_candidate_ref`), L159 (`Di_N_Balance`); 8.136: replays the candidate in shadow over `candidate_eta + eta_grace` while keeping the incumbent live; promotes only when `floors_held && beats_inc` (`gov_z`, `select_candidate`) |
+| Identity forks & merges with open escrow and TN binding in M3c/coupled (`escrow_delay`, `fork_bind`) | Native (`bind!` via `binding_admits_weighted_ref` / `binding_admits_ref`, `base_share` vote scaling); opt-in `forks`/`merges` are world event hooks | W9 (8.183, `P69`; no new Lean rule): open-escrow liability splits across unlinked fork descendants and settles at `step + escrow_delay` (with outage-owner normalization and end-of-run flush); `fork_bind = true` routes incoming forks through `bind!` so whitewash forks link back into `fork_family`, sharing family escrow/overflow liability and dividing `base_share` without inflating wealth or governance votes; dormant/merged slots resolve to `fork_family` and vote `0.0` |
 
 ## Governed thresholds
 

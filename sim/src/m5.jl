@@ -123,6 +123,7 @@ struct M5Params
     ih_vote::Bool              # the composed world's candidate-adoption vote reads through this deliberation (`run_coupled`; world wiring, not a rule)
     network::Any               # nothing, or each voter's contacts (the unified world's trust network): the only sources a voter hears (world)
     defer_voter::Vector{Float64}  # per voter, the share who defer to what they hear (the network's measured rumour adoption; empty: `advice_defer` for all)
+    base_shares::Vector{Float64}  # per voter, fork share scaling base vote (`base_vote`, L123/8.34; empty: 1.0 for all; 0.0: dormant slot)
 end
 
 function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, impact_weight::Real = 1.0,
@@ -152,7 +153,7 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
                   p_newcomer::Real = 0.0, p_reveal::Real = 0.05, p_sybil_attempt::Real = 1.0,
                   nested_scopes::Bool = false, scope_share_min::Real = 0.8, scope_local_share::Real = 1.0,
                   scope_within_harm::Bool = true, scope_locals = Int[], ih_vote::Bool = false,
-                  network = nothing, defer_voter = Float64[])
+                  network = nothing, defer_voter = Float64[], base_shares = nothing)
     domains = collect(Int, domains)
     check(!isempty(domains) && all(d -> 1 <= d <= size(m3.relevance_leaf, 2), domains), "domains must be leaves of the run")
     check(decisions >= 1 && 0 <= p_delegate <= 1 && 0 < cap <= 1, "decisions positive, delegation chance in [0, 1], cap in (0, 1]")
@@ -198,6 +199,10 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
           all(i -> 1 <= i <= length(agents), scope_locals_vec) &&
           (!nested_scopes || !isempty(scope_locals_vec)),
           "nested scope shares in [0, 1], scope_locals valid and non-empty when nested_scopes is enabled")
+    bs_vec = base_shares !== nothing ? collect(Float64, base_shares) :
+             (hasproperty(m3, :base_share) && any(!=(1.0), m3.base_share) ? collect(Float64, m3.base_share) : Float64[])
+    check(isempty(bs_vec) || (length(bs_vec) == length(agents) && all(x -> isfinite(x) && 0 <= x <= 1, bs_vec)),
+          "base_shares empty or one value in [0, 1] per agent")
     M5Params(Float64.(reputation === nothing ? m3.relevance_leaf : reputation), skills, focus, domains, base, expertise_weight, impact_weight, optional_below,
              decisions, signal_σ, skill_gain, p_delegate, cap, impact_threshold, relative_expertise, collect(Int, colluders),
              p_apparent, vote_value, audit_window, audit_threshold, audit_min_records, pool_max, own_floor, stealth,
@@ -214,7 +219,7 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
              Float64(bind_conf_affirm), Float64(bind_conf_deny), Int(attest_min_records), attest_pooled,
              Float64(p_newcomer), Float64(p_reveal), Float64(p_sybil_attempt),
              nested_scopes, Float64(scope_share_min), Float64(scope_local_share), scope_within_harm, scope_locals_vec, ih_vote,
-             network === nothing ? nothing : [collect(Int, c) for c in network], collect(Float64, defer_voter))
+             network === nothing ? nothing : [collect(Int, c) for c in network], collect(Float64, defer_voter), bs_vec)
 end
 
 """
@@ -376,11 +381,13 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing)
         # increment over its focus is voluntary post hoc (8.160); the weight counts that part discounted.
         imp_vol(i) = i in makers ? (max(p.focus[i, k], p.posthoc_impact), max(0.0, p.posthoc_impact - p.focus[i, k])) : (p.focus[i, k], 0.0)
         function vweight(i, e)
+            !isempty(p.base_shares) && p.base_shares[i] == 0.0 && return 0.0
+            b_i = isempty(p.base_shares) ? p.base : base_vote(p.base, 1.0, true; fork_share = p.base_shares[i])
             imp, vol = imp_vol(i)
-            p.weight_synergy && return voting_weight_sy(p.base, p.expertise_weight, (1.0,), (e,), p.impact_weight, imp;
+            p.weight_synergy && return voting_weight_sy(b_i, p.expertise_weight, (1.0,), (e,), p.impact_weight, imp;
                                                         voluntary = vol, discount = p.posthoc_discount, optional_below = p.optional_below,
                                                         need_optional = false)[1]
-            voting_weight(p.base, p.expertise_weight, (1.0,), (e,), p.impact_weight, vol > 0 ? counted_impact(imp, vol, p.posthoc_discount) : imp;
+            voting_weight(b_i, p.expertise_weight, (1.0,), (e,), p.impact_weight, vol > 0 ? counted_impact(imp, vol, p.posthoc_discount) : imp;
                           optional_below = p.optional_below, need_optional = false)[1]
         end
         w = [vweight(i, expertise[i]) for i in 1:na]
@@ -461,7 +468,7 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing)
             for idx in elig_head:nelig
                 j = elig[idx]
                 rep[j] <= rep[i] && break
-                (j == i || delegated[j] || held[j] >= cap_limit) && continue
+                (j == i || delegated[j] || held[j] >= cap_limit || (!isempty(p.base_shares) && p.base_shares[j] == 0.0)) && continue
                 after = accumulate_capped(cap_limit, held[j], (w[i],))
                 if after > held[j]
                     held[j] = after; held[i] -= w[i]; delegated[i] = true; received[j] = true
