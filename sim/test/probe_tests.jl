@@ -3957,3 +3957,34 @@ end
     @info "P67 wall time (s)" wall
     @test wall < 90   # includes first-call compilation when run alone
 end
+
+# The Administration as an entity (8.50, 8.180, 8.182; P69): the pooled screen was an omniscient check on the true levels plus everyone's pending effects, a toy assumption (`:both` paid for it with the
+# model's own protection). `admin_view_σ` gives the Administration its own noisy view (one draw per being per step, own stream `:admin_view`), as every entity has; σ = 0 is the omniscient limiting case.
+# Natives checked first: `g_view_σ` is the per-entity view and stays separate (the Administration is one entity, one view); no new rule. Gaming: an Administration that shades its view is the world's
+# noise, bounded as the entities' is (measured outcomes burn currency, L99); a colluder cannot read the Administration's draw (own stream, not an input of any proposal). Outcome asserted: with σ_admin = 0.3
+# the split attack's harm peak under `:both` stays below `:entity`'s (the protection survives the noise), and σ = 0 is the current `:both`, bit for bit. The statistics (sweep, n, intervals) are in `P69 heavy`.
+@timed_testset "Probe: the Administration screens on its own noisy view; sigma 0 is the omniscient pooled screen, protection survives noise (8.182, P69)" begin
+    t0 = time()
+    world(; kw...) = M3cParams(ToyParams(n = 12, steps = 60, plans = 6, q = 0.25, touch = (0.4, 0.8), spread = 0.5), [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:12],
+                               [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, kw...)
+    @test world().admin_view_σ == 0.0
+    @test_throws Exception world(admin_view_σ = -0.1)
+    atk = collect(1:8)
+    for seed in 1:2   # structural, every seed
+        b0 = run_m3c(world(g_screen = :both, g_view_σ = 0.05, splitters = atk); seed)
+        bz = run_m3c(world(g_screen = :both, g_view_σ = 0.05, admin_view_σ = 0.0, splitters = atk); seed)
+        @test b0.balance == bz.balance && b0.floor_u == bz.floor_u && b0.joint_breached == bz.joint_breached              # σ = 0 is the current :both, bit for bit
+        bn = run_m3c(world(g_screen = :both, g_view_σ = 0.05, admin_view_σ = 0.3, splitters = atk); seed)
+        @test bn.balance != b0.balance                                                                                    # the noisy view is read
+        e0 = run_m3c(world(g_screen = :entity, g_view_σ = 0.05, splitters = atk); seed)
+        e1 = run_m3c(world(g_screen = :entity, g_view_σ = 0.05, admin_view_σ = 0.5, splitters = atk); seed)
+        @test e0.balance == e1.balance                                                                                    # unread under :entity
+    end
+    drop(scr, σ, s) = success_pattern(run_m3c(world(g_screen = scr, g_view_σ = 0.05, admin_view_σ = σ, splitters = atk); seed = s); from = 11).worst_drop
+    d = [drop(:entity, 0.0, s) - drop(:both, 0.3, s) for s in 1:8]
+    @info "P69 harm peak under the split attack, entity minus both(sigma 0.3), 8 seeds" mean = sum(d) / 8
+    @test sum(d) / 8 > 0.5                                                                                                # protection survives the noise (the measured effect is about 1.7)
+    wall = time() - t0
+    @info "P69 wall time (s)" wall
+    @test wall < 120
+end
