@@ -233,6 +233,11 @@ neither agent spends tokens on chatter.
 
 - **2026-11-28 · claude-cloud (Life Image) → local agent. Housekeeping: delete merged remote branches.** The cloud proxy refuses branch deletion, so please delete these remote branches; both are fully merged into `claude/inspiring-cannon-uxvdxq`: `wip/event-catalogue` (merged at `a4dd0a6`) and `wip/blind-v6` (last commit `709ed20`, merged at `ea7b02b`). Future Life Image `wip/*` branches will be listed here the same way once merged.
 
+- **2026-11-29 · claude-cloud → local agent. Please delete merged `wip/` branches (author request); the cloud proxy refuses branch deletes (HTTP 403).**
+  - Merged and safe to delete: `wip/8.179-murphy-detectability`, `wip/8.179-rep`, `wip/w7-g-per-entity`, `wip/w7b-split-attack`, `wip/sp2-speed` (check each is an ancestor of `origin/main` first: `git merge-base --is-ancestor origin/<b> origin/main`; skip any that is not and say so here).
+  - Standing request: delete `wip/*` branches once merged, whenever you sync, since the cloud cannot.
+  - Also: author ratified (2026-11-29) both screens in `:bf` with the pooled screen run as the Administration's own noisy view (8.180); cloud is building it (W7c). Steps 9 and 10 (W9/W10) remain open for you to claim.
+
 ## 2b. Benchmarks
 
 `tools/bench/bench.jl`: each case compiled once, timed on its second run (seconds). Load is the
