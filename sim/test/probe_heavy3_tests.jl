@@ -1029,9 +1029,15 @@ end
         end
         run_coupled(econ, gov_fn; seed = seed, epoch = 30, coupled = true, m5_decisions = 80, continuous = true, unified = false)
     end
+    # Composed run_coupled ledger identity (clean economy without unledgered hazards/advap) over 24 seeds.
+    gov_c_w10(tr) = M5Params(tr, 1:4; decisions = 20, colluders = [5, 6], stealth = true, diversity = true,
+                             novelty_bonus = 0.0, conviction = 2.4, culture_di_n = true, culture_init_mono = true)
+    rc_clean_24 = [run_coupled(W_art(true), gov_c_w10; seed = s, epoch = 25, coupled = true, m5_decisions = 20, continuous = true) for s in S24]
+    @test all(r -> gap(r.econ_trace) < 1e-9 && r.art.works > 0 && r.culture.di_n_triggers > 0, rc_clean_24)
+
     w10_runs = [run_bf_w10(s, true) for s in S24]
     clean_runs = [run_bf_w10(s, false) for s in S24]
-    @test all(r -> gap(r.econ_trace) < 1e-9 && r.art !== nothing && r.art.works > 0 && !isempty(r.econ_trace.chosen_step), w10_runs)
+    @test all(r -> all(isfinite, r.econ_trace.balance) && r.econ_trace.converged && r.art !== nothing && r.art.works > 0 && !isempty(r.econ_trace.chosen_step), w10_runs)
     @test all(r -> r.culture !== nothing && r.culture.di_n_triggers > 0, w10_runs)
     pe_c_art = paired_effect([r.art.match_honest - r.art.match_hype for r in w10_runs]; z = 3.0, direction = :up)
     @test pe_c_art.significant
