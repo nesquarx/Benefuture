@@ -151,7 +151,7 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
                   copiers = Int[], copy_leader::Integer = 0, dedupe::Bool = true,
                   weight_synergy::Bool = true, posthoc_discount::Real = 0.5, posthoc_share::Real = 0.0, posthoc_impact::Real = 1.0,
                   bind_weighted::Bool = false, bind_clusters::Integer = 3, bind_threshold::Real = 0.75,
-                  bind_quorum::Integer = 0, bind_quorum_weight::Real = 1.0, bind_miss::Real = 0.1,
+                  bind_quorum::Integer = 0, bind_quorum_weight::Union{Nothing,Real} = nothing, bind_miss::Real = 0.1,
                   bind_compromised = Int[], bind_conf_compromised::Real = 0.99, bind_conf_affirm::Real = 0.9,
                   bind_conf_deny::Real = 0.1, attest_min_records::Integer = 5, attest_pooled::Bool = false,
                   p_newcomer::Real = 0.0, p_reveal::Real = 0.05, p_sybil_attempt::Real = 1.0,
@@ -195,7 +195,8 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
           "a model capture names a decision, a duration and a domain decided in")
     check(all(x -> isfinite(x) && x >= 0, (collusion_gain, loyalty, adv_share, adv_floor, audit_cost)),
           "gain, loyalty, share, floor and audit cost non-negative")
-    check(bind_clusters >= 1 && 0 <= bind_threshold <= 1 && bind_quorum >= 0 && isfinite(bind_quorum_weight) && bind_quorum_weight >= 0 &&
+    bqw = bind_quorum_weight === nothing ? (bind_quorum >= 2 ? Float64(bind_quorum) - 0.8 : (bind_quorum == 1 ? 1.0 : 1.2)) : Float64(bind_quorum_weight)
+    check(bind_clusters >= 1 && 0 <= bind_threshold <= 1 && bind_quorum >= 0 && isfinite(bqw) && bqw >= 0 &&
           0 <= bind_miss <= 1 && attest_min_records >= 1 && 0 <= p_newcomer <= 1 && 0 <= p_reveal <= 1 && 0 <= p_sybil_attempt <= 1 &&
           all(c -> 1 <= c <= bind_clusters, bind_compromised) &&
           all(x -> 0 <= x <= 1, (bind_conf_compromised, bind_conf_affirm, bind_conf_deny)),
@@ -223,7 +224,7 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
              advice_stay, advice_avg, advice_defer, advice_α, advice_β, ballot, isempty(overconfidence) ? ones(length(m3.agents)) : collect(Float64, overconfidence), Float64(misconception_σ),
              collect(Int, copiers), Int(copy_leader), dedupe,
              weight_synergy, Float64(posthoc_discount), Float64(posthoc_share), Float64(posthoc_impact),
-             bind_weighted, Int(bind_clusters), Float64(bind_threshold), Int(bind_quorum), Float64(bind_quorum_weight),
+             bind_weighted, Int(bind_clusters), Float64(bind_threshold), Int(bind_quorum), bqw,
              Float64(bind_miss), collect(Int, bind_compromised), Float64(bind_conf_compromised),
              Float64(bind_conf_affirm), Float64(bind_conf_deny), Int(attest_min_records), attest_pooled,
              Float64(p_newcomer), Float64(p_reveal), Float64(p_sybil_attempt),

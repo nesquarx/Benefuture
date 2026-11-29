@@ -1062,3 +1062,47 @@ end
     @info "P71 harm peak under the split attack, entity minus both(sigma 0.3)" mean = pe.mean se = pe.se seeds = pe.n significant = pe.significant
     @test pe.significant && pe.mean >= 0.5
 end
+
+# P72 (8.185, W9b follow-up), heavy:
+#   1. Single-compromised-cluster M6 attack under safe default `bind_quorum_weight` (`nothing -> bind_quorum - 0.8 = 1.2`
+#      for quorum 2) vs legacy `1.0` (16 paired seeds, z = 3.0), plus 5-cluster P69 fork-bind without caller override (`nothing -> 2.2`, 24 seeds).
+#   2. W9b ablation summary (`tools/battery/w9b_ablation.jl`, 24 paired seeds on `:bf`): `base_shares_only` causes 0.0 floor shift;
+#      the `-1.74 ± 1.09` (`:both`) / `-2.68 ± 1.13` (`:entity`) shift arises from `fork × escrow_delay` shrinking funded executions.
+@timed_testset "Probe heavy: default weighted binding resists single compromised cluster & fork_bind works without override (8.185, P72)" begin
+    ag = [DomainAgent([k == 1 ? 0.6 : 0.0 for k in 1:2], [k == 1 ? 1.0 : 0.0 for k in 1:2], 0.0) for _ in 1:6]
+    ww_vec = [0.0, 0.0, 0.0, 0.0, 0.0, 0.10]
+    ww_cfg(bqw; kw...) = M3cParams(ToyParams(n = 30, steps = 120, plans = 6), ag, [1, 1], trues(2);
+                                   λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, advap = true,
+                                   deceit = [0, 0, 0, 0, 0, 1.0], whitewash = ww_vec,
+                                   bind_weighted = true, bind_clusters = 3, bind_quorum = 2,
+                                   bind_quorum_weight = bqw, bind_compromised = [1], p_reveal = 0.0, kw...)
+    reds = [run_m3c(ww_cfg(1.0); seed = s) for s in 1:16]
+    safes = [run_m3c(ww_cfg(nothing); seed = s) for s in 1:16]
+    @test all(r -> r.identities_linked == 0, reds)
+    pe_lnk = paired_effect([Float64(s.identities_linked - r.identities_linked) for (s, r) in zip(safes, reds)]; z = 3.0, direction = :up)
+    pe_adm = paired_effect([Float64(r.identities_admitted - s.identities_admitted) for (s, r) in zip(safes, reds)]; z = 3.0, direction = :up)
+    @test pe_lnk.significant && pe_adm.significant
+    @info "P72 heavy M6 1-compromised-cluster (16 seeds)" linked_gain = pe_lnk.mean admitted_cut = pe_adm.mean
+
+    # P69 5-cluster fork_bind with default bind_quorum_weight (bind_quorum = 3 -> 2.2)
+    ag9 = [DomainAgent([k == l ? (r == 1 ? 0.85 : 0.45) : 0.0 for l in 1:2], [k == l ? 1.0 : 0.0 for l in 1:2], k == 1 && r == 1 ? 0.5 : 0.0) for k in 1:2 for r in 1:4]
+    push!(ag9, ag9[1])
+    dec9 = zeros(9); dec9[1] = 0.6; dec9[9] = 0.6
+    p_bd9 = M3cParams(ToyParams(n = 40, steps = 70, plans = 10), ag9, [1, 1], trues(2);
+                      λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                      forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                      fork_rule = :naive, fork_bind = true, bind_weighted = true, bind_clusters = 5,
+                      bind_compromised = [1], bind_quorum = 3, bind_miss = 0.05, escrow_delay = 8, deceit = dec9)
+    @test p_bd9.bind_quorum_weight ≈ 2.2
+    bd_def = [run_m3c(p_bd9; seed = s) for s in 1:24]
+    ub_def = [run_m3c(M3cParams(ToyParams(n = 40, steps = 70, plans = 10), ag9, [1, 1], trues(2);
+                                λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                                forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                                fork_rule = :naive, fork_bind = true, bind_weighted = true, bind_clusters = 5,
+                                bind_compromised = [1], bind_quorum = 0, bind_quorum_weight = 0.0, bind_miss = 0.05, escrow_delay = 8, deceit = dec9); seed = s) for s in 1:24]
+    pi_def = proportion_interval(count(r -> r.fork_whitewash_linked == 1, bd_def), 24; z = 2.0)
+    fam_tot(tr) = sum(tr.balance[1, :]) + sum(tr.balance[9, :]) + tr.overflow_agent[1] + tr.overflow_agent[9]
+    pe_tot_def = paired_effect([fam_tot(u) - fam_tot(b) for (b, u) in zip(bd_def, ub_def)]; z = 3.0, direction = :up)
+    @test pi_def.lo > 0.75 && pe_tot_def.significant
+    @info "P72 heavy 5-cluster default fork_bind (24 seeds)" linked_p = pi_def.p lo = pi_def.lo wealth_cut = pe_tot_def.mean
+end

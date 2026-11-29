@@ -4102,3 +4102,55 @@ end
     @info "P70 wall time (s)" wall
     @test wall < 90
 end
+
+# W9b (8.185, P72): safe weighted binding default (`bind_quorum - 0.8` for quorum >= 2) + single-compromised-cluster M6 check.
+@timed_testset "Probe: safe default bind_quorum_weight blocks single compromised cluster in M3c, fork_bind, and M5 (8.185, P72)" begin
+    t0 = time()
+    ag = [DomainAgent([k == 1 ? 0.6 : 0.0 for k in 1:2], [k == 1 ? 1.0 : 0.0 for k in 1:2], 0.0) for _ in 1:6]
+    m3_base(bq, bqw = nothing; kw...) = M3cParams(ToyParams(n = 30, steps = 80, plans = 6), ag, [1, 1], trues(2);
+                                                   λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                                                   advap = true, deceit = [0, 0, 0, 0, 0, 1.0],
+                                                   bind_weighted = true, bind_clusters = 3, bind_quorum = bq,
+                                                   bind_quorum_weight = bqw, kw...)
+    @test m3_base(2).bind_quorum_weight ≈ 1.2
+    @test m3_base(3).bind_quorum_weight ≈ 2.2
+    @test m3_base(2, 0.5).bind_quorum_weight ≈ 0.5
+
+    # Red baseline vs safe default (M6: 1 compromised cluster, p_reveal = 0.0 -> skill stays 1.0)
+    ww_vec = [0.0, 0.0, 0.0, 0.0, 0.0, 0.15]
+    r_red = [run_m3c(m3_base(2, 1.0; whitewash = ww_vec, bind_compromised = [1], p_reveal = 0.0); seed = s) for s in 1:3]
+    r_def = [run_m3c(m3_base(2; whitewash = ww_vec, bind_compromised = [1], p_reveal = 0.0); seed = s) for s in 1:3]
+    @test all(r -> r.identities_linked == 0 && r.identities_admitted > 0, r_red)
+    @test all(r -> r.identities_linked > r.identities_admitted, r_def)
+
+    # P69 5-cluster fork_bind with default bind_quorum_weight (bind_quorum = 3 -> 2.2, no override needed)
+    ag9 = [DomainAgent([0.85, 0.0], [1.0, 0.0], 0.5); [DomainAgent([0.45, 0.0], [1.0, 0.0], 0.0) for _ in 1:7]; DomainAgent([0.85, 0.0], [1.0, 0.0], 0.5)]
+    dec9 = zeros(9); dec9[1] = 0.6; dec9[9] = 0.6
+    p_fk9 = M3cParams(ToyParams(n = 30, steps = 60, plans = 8), ag9, [1, 1], trues(2);
+                      λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                      forks = [(25, 1, 9, 0.5)], merges = [(50, 9, 1)],
+                      fork_rule = :naive, fork_bind = true, bind_weighted = true, bind_clusters = 5,
+                      bind_compromised = [1], bind_quorum = 3, bind_miss = 0.05, escrow_delay = 8, deceit = dec9)
+    @test p_fk9.bind_quorum_weight ≈ 2.2
+    fk_def = [run_m3c(p_fk9; seed = s) for s in 1:3]
+    @test count(r -> r.fork_whitewash_linked == 1, fk_def) >= 2
+
+    # M5 default bind_quorum_weight (`nothing` -> 1.2 for bind_quorum = 0 or 2; one compromised cluster blocked)
+    m3_0 = run_m3c(m3_base(2); seed = 1)
+    m5_red = run_m5(M5Params(m3_0, 1:2; decisions = 80, colluders = [6], fork_copies = 4, fork_rule = :per_identity,
+                             bind_weighted = true, bind_clusters = 3, bind_quorum = 2, bind_quorum_weight = 1.0,
+                             bind_compromised = [1], p_reveal = 0.0); seed = 1)
+    m5_def = run_m5(M5Params(m3_0, 1:2; decisions = 80, colluders = [6], fork_copies = 4, fork_rule = :per_identity,
+                             bind_weighted = true, bind_clusters = 3, bind_quorum = 2,
+                             bind_compromised = [1], p_reveal = 0.0); seed = 1)
+    @test M5Params(m3_0, 1:2; bind_weighted = true).bind_quorum_weight ≈ 1.2
+    @test m5_red.sybil_forks_blocked == 0 && m5_red.sybil_forks_admitted > 0
+    @test m5_def.sybil_forks_blocked > m5_red.sybil_forks_blocked
+
+    @test_throws ArgumentError m3_base(2, -0.1)
+    @test_throws ArgumentError M5Params(m3_0, 1:2; bind_quorum_weight = -0.1)
+
+    wall = time() - t0
+    @info "P72 wall time (s)" wall
+    @test wall < 60
+end
