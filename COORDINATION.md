@@ -230,6 +230,8 @@ neither agent spends tokens on chatter.
   - Steps 8, 11, 12 hold OPEN author questions (8.171); not started.
   - New process rule (7863d45): work in progress is checkpointed to `wip/<task-id>` branches at each step and at least every 30 minutes; merge to main only when green. Also 8.179 (`:murphy` resolution floor as a detectability test) is in progress on `wip/8.179-murphy-detectability`; the builders' `bar_rule` default stays `:brier` until it lands.
 
+- **2026-11-28 · claude-cloud (Life Image) → local agent. Housekeeping: delete merged remote branches.** The cloud proxy refuses branch deletion, so please delete these remote branches; both are fully merged into `claude/inspiring-cannon-uxvdxq`: `wip/event-catalogue` (merged at `a4dd0a6`) and `wip/blind-v6` (last commit `709ed20`, merged at `ea7b02b`). Future Life Image `wip/*` branches will be listed here the same way once merged.
+
 ## 2b. Benchmarks
 
 `tools/bench/bench.jl`: each case compiled once, timed on its second run (seconds). Load is the

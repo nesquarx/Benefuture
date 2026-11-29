@@ -23,7 +23,7 @@ const WORLD_ONLY = get(ENV, "BF_WORLD_ONLY", "") != ""
 # The dormant economy flags (`dormant_flags`) are Bf mechanisms and the resource parameters only they read, so the `:bf` arm differs from `:status_quo` in them (8.176).
 const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rule, :bind_weighted,
     :budget, :endowment, :capacity, :regen, :cost_per_touch, :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
-    :converge_init, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ)
+    :converge_init, :bar_rule, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ)
 const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote)
 const WORLD_ARMS = (:bf, :status_quo)
 
@@ -62,7 +62,7 @@ ih_flags(on::Bool) = on ? (deliberation = true, info_handling = true, source_tag
 # probe scale (`probe_tests.jl`, "dormant economy flags composed"), to be recalibrated before a battery reads it.
 dormant_flags(on::Bool; n::Integer = 120) = on ? (budget = true, endowment = 20.0, capacity = 10.0 * n, regen = 0.05, cost_per_touch = 0.05,
     ra_rate = 0.2, ra_horizon = 5.0, ra_domain = true, ra_alloc_weight = 1.0, ra_reserve_horizon = 12.0, ra_spend_contract = true,
-    converge_init = true, legacy_funder = true, responsibility_reading = true, repair_credit = true, accolade_counterfactual = true,
+    converge_init = true, bar_rule = :murphy, legacy_funder = true, responsibility_reading = true, repair_credit = true, accolade_counterfactual = true,
     proposal_pma = true, proposal_eta = 2, proposal_confidence = 1.5) : (;)
 
 # The unified world for the `:bf` arm (8.176, 8.177): identity binding with newcomers and sybils, the economy's ceiling, fractal clusters; with the dormant

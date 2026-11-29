@@ -60,15 +60,20 @@ function being_value(du::Real, dh::Real, p::ToyParams)
     value_on_being(du, dh, 0.0; harm_wt = harm_weight(tiers; λ = p.gp.λ), p.gp...)
 end
 
-"Σ V over the beings a plan touches; in M0 every loss is passing harm."
+"Σ V over the beings a plan touches; in M0 every loss is passing harm (Lean `plan_value_ref`, one call per plan)."
 function plan_value(plan::ToyPlan, p::ToyParams)
-    total = 0.0
-    for b in eachindex(plan.du)
-        du, dh = plan.du[b] / p.th, plan.dh[b] / p.th
-        du == 0 && dh == 0 && continue
-        total += being_value(du, dh, p)
-    end
-    total
+    passing = 4  # tier index of passing harm in HARM_SCHEDULE
+    gp, bp = p.gp, bootstrap_params()
+    κ, q = bp[10], bp[11]
+    check(all(isfinite, plan.du) && all(isfinite, plan.dh), "inputs must be finite")
+    check(isfinite(gp.λ) && gp.λ >= 0, "λ must be finite and non-negative")
+    check(isfinite(κ) && κ >= 0 && isfinite(q) && q > 1, "κ must be non-negative and q > 1")
+    check(1 > gp.α > gp.β > gp.γ > 0, "priorities must satisfy 1 > α > β > γ > 0")
+    check(gp.λ >= 0 && gp.qp > 0 && gp.qm > 0, "λ non-negative and exponents positive")
+    @lccall(sym(:bf_plan_value), Float64,
+          (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64, Csize_t, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64),
+          floatarray(plan.du), floatarray(plan.dh), floatarray(HARM_SCHEDULE), Float64(p.th), Csize_t(passing - 1),
+          gp.α, gp.β, gp.γ, gp.λ, κ, q, gp.qp, gp.qm)
 end
 
 """

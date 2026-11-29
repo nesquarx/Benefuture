@@ -23,29 +23,40 @@ def crossPairs {α : Type} : List α → List (α × α)
   Corresponds to: Bf_Pseudocode.txt L13.
   items: list of (magnitude a_i, weight w_i).
 -/
+def phi_arr_ref (mags weights : Array Float) (q : Float) (kappa : Float) : Float := Id.run do
+  let n := min mags.size weights.size
+  let mut linearSum := 0.0
+  for i in [0:n] do
+    linearSum := linearSum + weights[i]! * (det_pow mags[i]! q)
+  let mut crossSum := 0.0
+  for i in [0:n] do
+    for j in [i + 1:n] do
+      crossSum := crossSum + weights[i]! * weights[j]! * (det_pow (mags[i]! * mags[j]!) q)
+  return linearSum + kappa * (crossSum.sqrt)
+
+/-- The list form of `phi_ref`: the same rule over `(magnitude, weight)` pairs (`phi_arr_ref`, in order
+    of the pairs `i < j`, summed in that order). -/
 def phi_ref (items : List (Float × Float)) (q : Float) (kappa : Float) : Float :=
-  let linearTerms := items.map (fun (a, w) => w * (det_pow a q))
-  let linearSum := sumFloat linearTerms
-  let pairs := crossPairs items
-  let crossTerms := pairs.map (fun ((a1, w1), (a2, w2)) =>
-    w1 * w2 * (det_pow (a1 * a2) q))
-  let crossSum := sumFloat crossTerms
-  let synergyBoost := kappa * (crossSum.sqrt)
-  linearSum + synergyBoost
+  phi_arr_ref (items.toArray.map (·.1)) (items.toArray.map (·.2)) q kappa
 
 /--
   Reference calculation of net synergy Sy.
   Corresponds to: Bf_Pseudocode.txt L13.
 -/
-def Sy_ref (posItems : List (Float × Float)) (negItems : List (Float × Float))
+def Sy_arr_ref (posMags posWeights negMags negWeights : Array Float)
     (lambda : Float) (kappa : Float) (qPlus : Float) (qMinus : Float) : Float :=
-  let phiPlus := phi_ref posItems qPlus kappa
-  let phiMinus := phi_ref negItems qMinus kappa
+  let phiPlus := phi_arr_ref posMags posWeights qPlus kappa
+  let phiMinus := phi_arr_ref negMags negWeights qMinus kappa
   let denom := phiPlus + phiMinus
   if denom == 0.0 then
     0.0
   else
     phiPlus - phiMinus - lambda * ((phiPlus * phiMinus) / denom)
+
+def Sy_ref (posItems : List (Float × Float)) (negItems : List (Float × Float))
+    (lambda : Float) (kappa : Float) (qPlus : Float) (qMinus : Float) : Float :=
+  Sy_arr_ref (posItems.toArray.map (·.1)) (posItems.toArray.map (·.2))
+    (negItems.toArray.map (·.1)) (negItems.toArray.map (·.2)) lambda kappa qPlus qMinus
 
 /--
   Reference calculation of squashed synergy Ŝy.
@@ -99,6 +110,10 @@ def HaWt_ref (tiers : List (Float × Float)) (lambda : Float) : Float :=
 def HaWt_params_ref (tiers : List (Float × Float)) (lambda kappa qHarm : Float) : Float :=
   1.0 + Sy_ref tiers [] lambda kappa qHarm qHarm
 
+/-- `HaWt_params_ref` over parallel arrays of severities and priority weights. -/
+def HaWt_params_arr_ref (severities weights : Array Float) (lambda kappa qHarm : Float) : Float :=
+  1.0 + Sy_arr_ref severities weights #[] #[] lambda kappa qHarm qHarm
+
 /--
   Reference calculation of Value V (L73):
   V := Sy_{2}(As[(U, α, Ha_wt), (H, β, α·Ha_wt), (N, γ)]), items as (x, w₊, w₋), κ = 2.
@@ -109,6 +124,33 @@ def V_ref (u : Float) (h : Float) (n : Float)
     (lambda : Float) (qPlus : Float) (qMinus : Float) : Float :=
   Sy_signed_ref [(u, alpha, haWt), (h, beta, alpha * haWt), (n, gamma, gamma)]
     lambda 2.0 qPlus qMinus
+
+/--
+  V on one being of assessed changes `du`, `dh` when every loss is passing harm (the toy worlds'
+  `being_value`): the harm tiers carry severity `|min du 0| + |min dh 0|` at index `passing` and none
+  elsewhere, `weights` are the tiers' priority weights, and `V = V_ref du dh 0 α β γ Ha_wt λ q₊ q₋`.
+-/
+def being_value_ref (du dh : Float) (weights : Array Float) (passing : Nat)
+    (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : Float :=
+  let loss := (if du < 0.0 then -du else 0.0) + (if dh < 0.0 then -dh else 0.0)
+  let severities := (Array.range weights.size).map fun i => if i == passing then loss else 0.0
+  let haWt := HaWt_params_arr_ref severities weights lambda kappa qHarm
+  V_ref du dh 0.0 alpha beta gamma haWt lambda qPlus qMinus
+
+/--
+  Σ V over the beings a plan touches (`being_value_ref` on `du / th`, `dh / th`; beings whose scaled
+  changes are both zero are skipped), summed in index order.
+-/
+def plan_value_ref (du dh : Array Float) (th : Float) (weights : Array Float) (passing : Nat)
+    (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : Float := Id.run do
+  let n := min du.size dh.size
+  let mut total := 0.0
+  for b in [0:n] do
+    let u := du[b]! / th
+    let h := dh[b]! / th
+    if !(u == 0.0 && h == 0.0) then
+      total := total + being_value_ref u h weights passing alpha beta gamma lambda kappa qHarm qPlus qMinus
+  return total
 
 /--
   Reference calculation of Probabilistic Escrow splitting (L84):

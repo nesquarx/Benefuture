@@ -31,6 +31,34 @@
 
 const Shock = NamedTuple{(:kind, :step, :duration, :size, :share, :target),Tuple{Symbol,Int,Int,Float64,Float64,Int}}
 
+"""
+    resolution_test(credences, outcomes, ages, h; bins = 10, z = 2.0) -> (resolution, needed, uncertainty, margin, base_rate)
+
+Detectability of resolution over quantile bins (Lean `resolution_test_ref`; author ruling 8.179): `needed` is the resolution that beats
+chance at `z` combined standard errors, `margin` the smallest resolution detectable at the sample size.
+"""
+function resolution_test(credences, outcomes, ages, h::Real; bins::Integer = 10, z::Real = 2.0)
+    check(length(credences) == length(outcomes) == length(ages) && h > 0 && bins >= 1 && z >= 0, "one age and outcome per credence; positive half-life; at least one bin; z non-negative")
+    check(all(isfinite, credences) && all(isfinite, outcomes) && all(isfinite, ages), "finite records")
+    r = lean_floats(@lccall(sym(:bf_resolution_test), Ptr{Cvoid}, (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64, Csize_t, Float64),
+                          floatarray(collect(Float64, credences)), floatarray(collect(Float64, outcomes)), floatarray(collect(Float64, ages)), h, bins, z))
+    (resolution = r[1], needed = r[2], uncertainty = r[3], margin = r[4], base_rate = r[5])
+end
+
+"""
+    murphy_gate(reliability, t, records; novel, threshold, novel_threshold, min_records, novel_floor) -> 0 | 1 | 2
+
+The status bar as calibration plus detectable resolution (Lean `murphy_gate_ref`, author ruling 8.179): 0 fails, 1 clears by resolution
+beyond `z` standard errors, 2 clears as the base-rate forecast (uncertainty within the detectable margin; the domain opens flagged).
+`t` is a `resolution_test` result.
+"""
+function murphy_gate(reliability::Real, t, records::Integer; novel::Bool, threshold::Real, novel_threshold::Real, min_records::Integer, novel_floor::Real)
+    check(all(isfinite, (reliability, t.resolution, t.needed, t.uncertainty, t.margin, threshold, novel_threshold)) && reliability >= 0 && records >= 0 && min_records >= 0 && 0 <= novel_floor <= 1,
+          "finite terms, reliability non-negative, floor in [0, 1], counts non-negative")
+    Int(@lccall(sym(:bf_murphy_gate), UInt8, (Float64, Float64, Float64, Float64, Float64, Float64, Float64, UInt8, Float64, Float64, Float64),
+          reliability, t.resolution, t.needed, t.uncertainty, t.margin, records, min_records, novel, threshold, novel_threshold, novel_floor))
+end
+
 "M3c parameters: the toy world, agents over true leaves, the initial network, and thresholds."
 struct M3cParams
     toy::ToyParams
@@ -243,7 +271,7 @@ struct M3cParams
     profile_mode::Symbol          # :measured (`classify_sig`) or :declared (bypass to agent's claimed leaf; counterexample)
     profile_gamers::Vector{Int}   # target leaf claimed by each agent (0: honest)
     converge_init::Bool           # hold score-only Phase 1 until a domain converges (`currency_eligible` + `sequential_significant`; 8.136)
-    bar_rule::Symbol              # :brier (1 - Brier/0.25 against the bar) or :murphy (8.177: calibration against the bar, resolution beats the base rate by the domain's margin)
+    bar_rule::Symbol              # :brier (1 - Brier/0.25 against the bar), :murphy (8.179: calibration against the bar, resolution beyond z standard errors or the base-rate forecast within the detectable margin) or :murphy_margin (8.177 limiting case: fixed per-domain resolution margin)
     res_margin::Float64           # governed (8.177): default resolution margin, a share of the domain's outcome uncertainty (fallback; uncalibrated)
     res_margins::Vector{Float64}  # governed (8.177): per true domain margins (severity and uncertainty of its impact); beyond the vector `res_margin`
     murphy_bins::Int              # bins of the Murphy decomposition
@@ -886,7 +914,16 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         rate_norm[] = d * rate_norm[] + (1 - d)
         fill!(rate_count, 0)
     end
-    hl_of(c) = decay_halflife(rate_of(c); ref_rate = p.acc_rate_ref, ref_halflife = p.acc_halflife, mute = p.acc_mute)
+    # Memoised on the rate's bits (one slot per domain): the half-life is a pure function of the rate.
+    hl_memo_rate, hl_memo_val = fill(-1.0, lmax + np), zeros(lmax + np)
+    function hl_of(c)
+        r = rate_of(c)
+        if !(reinterpret(UInt64, r) == reinterpret(UInt64, hl_memo_rate[c]))
+            hl_memo_val[c] = decay_halflife(r; ref_rate = p.acc_rate_ref, ref_halflife = p.acc_halflife, mute = p.acc_mute)
+            hl_memo_rate[c] = r
+        end
+        hl_memo_val[c]
+    end
     function unc_of(h, hl = p.acc_halflife)
         isempty(h) && return Inf
         p.accuracy_rule == :window ? sqrt(mean(x.err^2 for x in window_of(h))) :
@@ -1107,17 +1144,24 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         r, Float64[cur[] - x.step for x in r]
     end
     # A history clears domain j's bar: 1 - Brier/0.25 (`:brier`), or calibration plus resolution over the base rate (`:murphy`, 8.177).
-    function hist_eligible(h, hl, j, bar)
-        if p.bar_rule == :murphy
+    # `gate_code`: 0 fails, 1 clears, 2 clears as the base-rate forecast (`:murphy`, 8.179; always 0 or 1 for the other rules).
+    function gate_code(h, hl, j, bar)
+        if p.bar_rule == :murphy || p.bar_rule == :murphy_margin
             r, ages = eligible_records(h, hl)
-            isempty(r) && return false
+            isempty(r) && return 0
             m = decayed_murphy([x.credence for x in r], [x.outcome for x in r], ages, hl; bins = p.murphy_bins)
-            return murphy_eligible(m.reliability, m.resolution, m.uncertainty, length(h); novel = lnovel[j], threshold = bar,
-                                   novel_threshold = p.novel_threshold, min_records = p.min_records, novel_floor = p.novel_floor, res_margin = res_margin_of(j))
+            if p.bar_rule == :murphy_margin
+                return murphy_eligible(m.reliability, m.resolution, m.uncertainty, length(h); novel = lnovel[j], threshold = bar,
+                                       novel_threshold = p.novel_threshold, min_records = p.min_records, novel_floor = p.novel_floor, res_margin = res_margin_of(j)) ? 1 : 0
+            end
+            rt = resolution_test([x.credence for x in r], [x.outcome for x in r], ages, hl; bins = p.murphy_bins, z = p.model_z)
+            return murphy_gate(m.reliability, rt, length(h); novel = lnovel[j], threshold = bar,
+                               novel_threshold = p.novel_threshold, min_records = p.min_records, novel_floor = p.novel_floor)
         end
         currency_eligible(acc_of(h, hl), length(h); novel = lnovel[j], threshold = bar, novel_threshold = p.novel_threshold,
-                          min_records = p.min_records, novel_floor = p.novel_floor)
+                          min_records = p.min_records, novel_floor = p.novel_floor) ? 1 : 0
     end
+    hist_eligible(h, hl, j, bar) = gate_code(h, hl, j, bar) != 0
     leaf_ok_raw(j) = hist_eligible(lhist[j], hl_of(j), j, leaf_bar(j))
     leaf_ok(j) = !removed_leaf(j) && !domain_score_only[j] && leaf_ok_raw(j)
     parent_ok(q) = !removed_parent(q) && currency_eligible(parent_acc(q), length(phist[q]); novel = false, threshold = p.coarse_threshold,
@@ -1380,6 +1424,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     joint = (checked = Ref(0), breached = Ref(0))  # steps with two or more accepted transactions, and those whose summed predicted effect G itself would refuse (concurrent double-spend of the floor; measurement only)
     lane = (executed = Ref(0), halted = Ref(0), screened_out = Ref(0), cofunded = Ref(0.0), init_executed = Ref(0), declined = Ref(0), legacy_executed = Ref(0))
     econ_converged = Ref(false)
+    base_rate_leaves = Int[]   # leaves open as the base-rate forecast (8.179)
     gated_leaves = Int[]   # leaves still in score-only start after the economy opened (8.176)
     converge_step = Ref(0)
     legacy_bal = fill(p.endowment, na)
@@ -1456,8 +1501,8 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             gain[c] > loss[c] && (dom_pos_events[a, c] += 1)
             loss[c] > gain[c] && (dom_neg_events[a, c] += 1)
         end
-        rel_gain[a, :] .+= reputation_decay.(gain, dt; rate = rate_gain)
-        rel_loss[a, :] .-= reputation_decay.(loss, dt; rate = rate_loss)
+        rel_gain[a, :] .+= reputation_decays(gain, dt; rate = rate_gain)
+        rel_loss[a, :] .-= reputation_decays(loss, dt; rate = rate_loss)
     end
     function credit!(step, c, st, measured, pm, pr, credits; up_degrees::Vector{Int} = Int[])
         # Without markers nothing is measured: the action is logged unmeasured, credited to no one.
@@ -1640,7 +1685,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                    responsibility_credits = responsibility_credits_applied[], bystander_omissions_exempted = bystander_omissions_exempted[],
                    withhold_premium = withhold_totals.premium[], withhold_refunded = withhold_totals.refunded[], withhold_clawback = withhold_totals.clawback[], withhold_reward = withhold_totals.reward[], withhold_discovered = withhold_totals.discovered[] > 0, withhold_agent_net = sup_scarcity_gain .- sup_clawback .+ sup_reward, withhold_stopped = withhold_stopped[],
                    lane_executed = lane.executed[], joint_checked = joint.checked[], joint_breached = joint.breached[], lane_halted = lane.halted[], lane_screened_out = lane.screened_out[], init_executed = lane.init_executed[], declined = lane.declined[],
-                   legacy_executed = lane.legacy_executed[], converged = econ_converged[], converge_step = converge_step[], gate_pending = copy(gated_leaves),
+                   legacy_executed = lane.legacy_executed[], converged = econ_converged[], converge_step = converge_step[], gate_pending = copy(gated_leaves), base_rate_leaves = copy(base_rate_leaves),
                    credit_pos = credit_pos, credit_neg = credit_neg, upstream_pos = upstream_pos, upstream_neg = upstream_neg,
                    cofunder_credit = cofunder_credit[], interaction = interaction[],
                    accolade_credit = accolade_credit[], contract_credit = contract_credit[],
@@ -1816,6 +1861,14 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         TRACE_CALLS[] && trace_mark("m3c seed=$seed step=$step", bar_trace[end], acc_trace[end], rate_trace[end])
         if p.converge_init
             gate_ok(j) = !removed_leaf(j) && leaf_ok_raw(j)
+            for j in (p.bar_rule == :murphy ? (1:nleaves()) : 1:0)   # a domain that clears as the base-rate forecast opens flagged, loudly (8.179)
+                if !removed_leaf(j) && !isempty(lhist[j]) && gate_code(lhist[j], hl_of(j), j, leaf_bar(j)) == 2
+                    j in base_rate_leaves || push!(base_rate_leaves, j)
+                    degrade!("domain base rate", "base-rate forecast for the domain", "uncertainty within the smallest detectable resolution at the sample size (8.179)")
+                else
+                    filter!(!=(j), base_rate_leaves)
+                end
+            end
             if !econ_converged[]
                 active_known = [j for j in 1:nleaves() if !lnovel[j] && (
                     any(a -> !dormant[a] && ltrue[j] <= length(agent_focus[a]) && agent_focus[a][ltrue[j]] > 0.0, 1:na) ||
@@ -2387,8 +2440,8 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             res.ok || continue
             push!(menu, j); push!(menu_preds, res.quotes[argmax([q[2] for q in res.quotes])][3]); offers[j] = res.quotes
         end
-        rel_gain .= reputation_decay.(rel_gain, 1.0; rate = rate_gain)
-        rel_loss .= reputation_decay.(rel_loss, 1.0; rate = rate_loss)
+        rel_gain .= reputation_decays(rel_gain, 1.0; rate = rate_gain)
+        rel_loss .= reputation_decays(rel_loss, 1.0; rate = rate_loss)
         # Predicted effects of the transactions accepted so far this step: concurrent work is
         # screened together, so it cannot jointly breach a floor (transactions only).
         pend_u, pend_h = zeros(length(s.u)), zeros(length(s.h))
@@ -3376,7 +3429,7 @@ function recount(tr)
         _, gain, _ = split_signed(m.profile, pos)
         _, _, loss = split_signed(m.profile, neg)
         hp[a, :] .+= gain; hn[a, :] .+= loss
-        rel[a, :] .+= reputation_decay.(gain, tr.steps - m.step; rate = rate_gain) .- reputation_decay.(loss, tr.steps - m.step; rate = rate_loss)
+        rel[a, :] .+= reputation_decays(gain, tr.steps - m.step; rate = rate_gain) .- reputation_decays(loss, tr.steps - m.step; rate = rate_loss)
     end
     hp, hn, rel
 end
