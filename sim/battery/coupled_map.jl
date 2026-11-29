@@ -18,7 +18,7 @@ const Z_CM = 3.0
 
 function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, open_entry::Bool = false,
                        entrants::Integer = 0, adaptive_proposals::Bool = false, p_new_model::Real = 0.01,
-                       over::Dict{Symbol,Any} = Dict{Symbol,Any}(), ih::Bool = arm == :bf, dormant::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :entity : :pooled, g_view_σ::Real = arm == :bf ? 0.05 : 0.0)
+                       over::Dict{Symbol,Any} = Dict{Symbol,Any}(), ih::Bool = arm == :bf, dormant::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :entity : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0)
     bf = arm == :bf
     skills0 = draw_skills(DetRNG(20261102 + seed), 12, 4, [1, 3]; median = 0.6)
     skills = entrants > 0 ? vcat(skills0, draw_skills(DetRNG(20261115 + seed), entrants, 4, [1, 3]; median = 0.6)) : skills0
@@ -45,7 +45,7 @@ function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, o
         entrants = entrants,
         adaptive_proposals = adaptive_proposals,
         dormant_flags(dormant && bf)...,
-        g_screen = g_screen, g_view_σ = g_view_σ,   # W7 (8.50, 8.178): G per entity in the :bf arm (measured: no regression in the composed world); the status quo keeps the pooled screen
+        g_screen = g_screen, g_view_σ = g_view_σ,   # W7 (8.50, 8.179): G per entity in the :bf arm (measured: no regression in the composed world; view noise CALIBRATED.view_σ as M7); the status quo keeps the pooled screen
         over...
     )
     gov(trace) = M5Params(trace, 1:4; decisions = 60, colluders = colluders, stealth = true,
