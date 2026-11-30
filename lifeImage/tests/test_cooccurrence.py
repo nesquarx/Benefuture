@@ -73,6 +73,8 @@ def test_real_lives_have_strong_lift_and_shuffled_touches_do_not(small):
 def test_combined_view_merges_rolled_up_event_pairs_with_governed_weights():
     ev = co.rollup_event_pairs()
     assert ev["pair"] and all(a < b for a, b in ev["pair"])
+    assert all(n <= ev["field"][a] + 1e-9 and n <= ev["field"][b] + 1e-9 for (a, b), n in ev["pair"].items())   # Dice stays in [0, 1]
+    assert max(m["event_dice"] for m in co.combine([], ev)) <= 1.0
     life = [{"a": "c.family_ties", "b": "c.marriage_cohabitation", "support": 9, "dice": 0.5, "lift": 4.0}]
     both = co.combine(life, {"pair": {("c.family_ties", "c.marriage_cohabitation"): 2.0, ("c.a", "c.b"): 1.0}, "field": {"c.family_ties": 4.0, "c.marriage_cohabitation": 4.0, "c.a": 2, "c.b": 2}, "events": 9}, 0.6, 0.4)
     d = {(m["a"], m["b"]): m for m in both}

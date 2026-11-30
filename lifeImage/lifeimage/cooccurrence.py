@@ -164,7 +164,7 @@ def counts_of(person_years):
 def rollup_event_pairs(path=EVENT_PAIRS, fields=None, min_count=None):
     """Event-level coarse co-occurrence from label_cooccurrence_v1 `domain_pairs`, fine domains rolled up to coarse fields. A domain pair's
     events are split evenly over the field pairs it maps to (so the total is conserved; a pair of domains under the same single field adds
-    nothing). Returns {'pair': {(a, b): events}, 'field': {f: events}, 'events'}; pairs below `min_count` events are dropped."""
+    nothing). Returns {'pair': {(a, b): events}, 'field': {f: co-occurrence mass}, 'events'}; pairs below `min_count` events are dropped."""
     from .eventgen import coverage as cv
     mc = governed("cooccurrence.event_min_count") if min_count is None else min_count
     resolve = cv._resolver()
@@ -178,8 +178,8 @@ def rollup_event_pairs(path=EVENT_PAIRS, fields=None, min_count=None):
         combos = sorted({tuple(sorted((a, b))) for a in px for b in py if a != b})
         for c in combos:
             pair[c] += n / len(combos)
-        for f in sorted(set(px) | set(py)):
-            field[f] += n / len(set(px) | set(py))
+            field[c[0]] += n / len(combos)   # a field's mass is the pair mass it takes part in, so a pair never exceeds either field and Dice stays in [0, 1]
+            field[c[1]] += n / len(combos)
     return {"pair": pair, "field": field, "events": d["events"]}
 
 
