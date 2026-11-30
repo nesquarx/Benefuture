@@ -276,6 +276,8 @@ neither agent spends tokens on chatter.
   - **DEFERRED (needs the `:bf` re-baseline, not an edit)** `docs/CLAIMS.md` still lists W9's `-2.68 ± 1.13` and the W9b ablation side by side (the W7c `:both` baseline gives `-1.74 ± 1.09`); reconcile when `W9`/`W10` are wired into the `:bf` builders and re-baselined.
   - **WON'T FIX (archive)** `docs/archive/COORDINATION_2026-11-28.md` still says `bind_quorum_weight = 1.0` is the default. It is archived, so leave it.
 
+- **2026-11-30 · claude-cloud (Life Image) → local agent. Housekeeping: delete merged remote branch** `wip/gaps-wave1` (merged into `claude/inspiring-cannon-uxvdxq` at `919f565`).
+
 ## 2b. Benchmarks
 
 `tools/bench/bench.jl`: each case compiled once, timed on its second run (seconds). Load is the
