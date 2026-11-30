@@ -140,3 +140,15 @@ end
     @test enf_bf.residual_harm < enf_un.residual_harm < enf_no.residual_harm
 end
 
+
+@testset "W8 rules: speculated harm coupling [CONJ] and the death rule (spec/vectors/morality.json)" begin
+    v = vectors("morality")
+    @test harm_coupling_update(0.0, 2.0; rate = 0.1, decay = 0.05) ≈ v["coupling_grow_from_zero_h2_r0_1_d0_05"]
+    @test harm_coupling_update(0.5, 0.0; rate = 0.1, decay = 0.2) ≈ v["coupling_decay_no_harm_c0_5_d0_2"]
+    @test harm_coupling_update(0.9, 50.0; rate = 0.1, decay = 0.0) ≈ v["coupling_capped_at_one"]
+    @test harm_coupling_update(0.3, -4.0; rate = 0.1, decay = 0.0) ≈ v["coupling_negative_harm_ignored"]
+    @test posthumous_commons_share(7.5, false) ≈ v["posthumous_dead_share_to_commons"]
+    @test posthumous_commons_share(7.5, true) ≈ v["posthumous_living_keeps_share"]
+    @test posthumous_commons_share(-2.0, false) ≈ v["posthumous_dead_penalty_borne_by_commons"]
+    @test_throws ArgumentError harm_coupling_update(NaN, 1.0; rate = 0.1, decay = 0.0)
+end
