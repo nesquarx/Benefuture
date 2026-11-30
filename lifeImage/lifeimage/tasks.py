@@ -28,6 +28,7 @@ TASK_TYPES = {
     "gold_judge": ["fair", "bad", "unsure"],  # LI.69: is a domain a fair listing for an item under a relation (completes the calibration gold)
     "label_match": ["match", "partial", "none"],  # LI.71: does a run's category list hold the author's label, in the same sense
     "radius": [str(i) for i in range(11)],  # judged radius v1: elementary 0 to highly specialised 10, one coarse field per task
+    "label_map": ["matches", "none"],  # LI.77: a blind label mapped onto domains of its shortlist (up to 3 matches with kind and confidence, or none with the best rejected)
 }
 
 

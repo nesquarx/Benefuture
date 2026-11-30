@@ -137,6 +137,37 @@ GOVERNED = {
         "source": "LI.76, LI.60 (placement clean-up): fewest events two blind labels must share for the pair to be kept in `label_cooccurrence_v1.json` (`label_pairs`; the "
                   "domain pairs are kept whole). Assumption: a pair seen once is noise at the pilot corpus size.",
     },
+    "labelmap.min_count": {
+        "default": 2,
+        "source": "LI.76, LI.77 (`label_map.v1`, `lifeimage/label_map.py`): fewest distinct statements a blind label of a facet must be seen on to be put to a runner for mapping onto domains "
+                  "(the same bar as `refine.leaf_min_count`: a label on one statement is no pattern). Assumption.",
+    },
+    "labelmap.min_confidence": {
+        "default": 2,
+        "source": "LI.67, LI.68 (`label_map.v1`): lowest runner confidence (0 to 10) at which a label-to-domain match enters the per-event domain view, the synonym log or the refinement log; "
+                  "above it the match counts in proportion to its confidence. 2 is the lowest score the fit rubric reads as loosely related (`membership.fit_floor` is 4 for a membership); "
+                  "the view weights by confidence, so a low match counts little. Assumption.",
+    },
+    "labelmap.shortlist_size": {
+        "default": 10,
+        "source": "LI.77 (`label_map.v1`): domains (coarse and fine) in a label's shortlist, the top by TF-IDF similarity of label and gloss to a domain's label, aliases and description. "
+                  "Chosen so that the shortlist holds the right domain for at least 0.85 of the known exact synonyms with the matching text hidden (`label_map.shortlist_recall`). Assumption.",
+    },
+    "labelmap.parent_candidates": {
+        "default": 5,
+        "source": "LI.77 (`label_map.v1`): most placement parents of the top candidates added to a shortlist as parent-level candidates, so that a label whose own domain is not in the top "
+                  "similar ones can still be placed under its field as narrower. Chosen with `labelmap.shortlist_size` against the recall target (`label_map.shortlist_recall`). Assumption.",
+    },
+    "labelmap.text_weights": {
+        "default": {"label": 3.0, "alias": 2.0, "description": 1.0, "parent": 1.5, "query_label": 2.0, "query_gloss": 1.0},
+        "source": "LI.77 (`label_map.v1`): TF-IDF field weights of the shortlist: a domain's label, aliases, description and its placement parent's label (aliases at 0.7 of it), and the label "
+                  "and the gloss of the query. Tried on the known exact synonyms with the matching text hidden (the parent weight raised the share found in the top 10 from 0.47 to 0.66; "
+                  "character n-grams did not help). Assumption.",
+    },
+    "labelmap.check_share": {
+        "default": 0.1,
+        "source": "LI.77 (`label_map.v1`): share of the labels re-run as a second variant to measure agreement on the top match (`label_map.check_sample`). Cost bound, not a quality bar. Assumption.",
+    },
     "blind.v4.short_reason_ceiling": {
         "default": 0.15,
         "source": "LI.73: most share of facets (over all events) that may carry a `short_reason` before the minimums are read as unmet by the prompt rather than "

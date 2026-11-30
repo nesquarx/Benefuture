@@ -934,6 +934,12 @@ def validate_answers(batch_lines, answer_lines):
                 validate_label_match_answer(a, t)
             except ValidationError as e:
                 errors.append(f"line {n}: {e}")
+        if header["task_type"] == "label_map":
+            try:
+                from .label_map import validate_label_map_answer
+                validate_label_map_answer(a, t)
+            except ValidationError as e:
+                errors.append(f"line {n}: {e}")
         if mapping:
             try:
                 validate_map_answer(a, t, entries, version=header["prompt_version"])

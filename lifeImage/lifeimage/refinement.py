@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 RELS = ("form", "content", "outcome", "setting")
-SOURCES = ("unjudged", "near_floor", "disputed", "blind_unmatched", "blind_frequency", "leaf_candidate")
+SOURCES = ("unjudged", "near_floor", "disputed", "blind_unmatched", "blind_frequency", "leaf_candidate", "label_map_relation")
 KEY_FIELDS = ("item", "relation", "domain", "source", "prompt_version", "variant")
 
 

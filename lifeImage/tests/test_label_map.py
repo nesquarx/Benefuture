@@ -68,7 +68,7 @@ def test_label_set_keeps_unmatched_labels_seen_on_enough_items_and_drops_exact_a
     }
     got = lm.label_set(stats, CARDS, min_count=2)
     assert [s["norm"] for s in got] == ["welding rods"]
-    assert [s["norm"] for s in lm.label_set(stats, CARDS, min_count=1)] == ["tiny rarity", "welding rods"]
+    assert [s["norm"] for s in lm.label_set(stats, CARDS, min_count=1)] == ["welding rods", "tiny rarity"]  # facet order: form before content
 
 
 def test_min_count_is_a_governed_threshold():
@@ -189,8 +189,9 @@ def test_batch_validator_runs_label_map_answers_through_the_shared_validator():
                              {("form", "welding rods"): shortlist_of("f.arc_welding", "c.baking")}, variant=0)
     lines = next(iter(parts.values()))
     t = json.loads(lines[1])
-    good = json.dumps(answer(t, matches=[{"domain": "f.arc_welding", "kind": "narrower", "confidence": 7}]))
-    bad = json.dumps(answer(t, matches=[{"domain": "f.sourdough", "kind": "narrower", "confidence": 7}]))
+    model = json.loads(lines[0])["model"]
+    good = json.dumps(answer(t, matches=[{"domain": "f.arc_welding", "kind": "narrower", "confidence": 7}], model=model))
+    bad = json.dumps(answer(t, matches=[{"domain": "f.sourdough", "kind": "narrower", "confidence": 7}], model=model))
     assert validate_answers(lines, [good]) == []
     assert any("shortlist" in e for e in validate_answers(lines, [bad]))
 
@@ -256,4 +257,4 @@ def test_mapping_reaches_a_field_that_exact_matching_leaves_unreached():
     assert before["reached"] == 0
     after = lm.coverage(lm.event_domains(EVENTS, MAPPING), fields, ups)
     assert after["reached"] == 2 and set(after["events_per_field"]) >= {"c.metalwork", "c.baking"}
-    assert after["pairs_observed"] == 1 and after["share_support_2plus"] == 0.0  # metalwork and baking co-occur in one event only
+    assert after["pairs_observed"] == 1 and after["pairs_support_2plus"] == 1  # metalwork and baking co-occur in both events
