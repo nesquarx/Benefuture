@@ -4154,3 +4154,55 @@ end
     @info "P72 wall time (s)" wall
     @test wall < 60
 end
+
+# W11 (8.186(2), 8.188, P74): non-members have an identity and a score from measurements only (no currency, no base vote);
+# transactions with them are observed, so routing a harmful transaction through one (offshore) cannot launder gaming.
+# Response to external harm is proportional and reparable-only (Lean `ehr_reparable_response_ref`).
+@timed_testset "Probe: offshore routing through non-members cannot launder gaming; EHR response proportional and reparable-only (8.186(2), P74)" begin
+    t0 = time()
+    eight(; kw...) = M3cParams(ToyParams(n = 80, steps = 200, plans = 10), [DomainAgent([0.3, 0, 0, 0], [1.0, 0, 0, 0], 0.0) for _ in 1:8],
+                               [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                               repair_efficiency = 0.5, p_trace = 1.0, kw...)
+    dirty = [zeros(7); 0.5]
+    seeds = 1:4
+    pen(r) = sum(r.balance[8, :])
+    honest = [run_m3c(eight(); seed = s) for s in seeds]
+    # Red baseline (current rule, transactions with non-members unobserved): the offshore member's harm escapes attribution.
+    unseen = [run_m3c(eight(offshore = dirty, nonmembers = 2); seed = s) for s in seeds]
+    @test all(r -> r.offshore > 0 && r.offshore_member == 0 && r.offshore_external == r.offshore, unseen)
+    @test sum(pen(u) - pen(h) for (u, h) in zip(unseen, honest)) > 0          # the evader is not worse off than honest: the gaming pays
+    # Green: observed transactions keep the member in the causal chain.
+    seen = [run_m3c(eight(offshore = dirty, nonmembers = 2, observe_nonmembers = true, nonmember_miss = 0.0); seed = s) for s in seeds]
+    @test all(r -> r.offshore > 0 && r.offshore_member == r.offshore && r.offshore_external == 0, seen)
+    @test sum(pen(s) - pen(h) for (s, h) in zip(seen, honest)) < sum(pen(u) - pen(h) for (u, h) in zip(unseen, honest))
+    @test all(((r, h),) -> r.credit_neg[8] <= h.credit_neg[8], zip(seen, honest))
+    # A miss rate leaves some harm external, never more than the noise allows.
+    noisy = [run_m3c(eight(offshore = dirty, nonmembers = 2, observe_nonmembers = true, nonmember_miss = 0.3); seed = s) for s in seeds]
+    tot = sum(r.offshore for r in noisy); ext = sum(r.offshore_external for r in noisy)
+    @test 0 < ext < tot
+    # Non-members hold a score and nothing else: no ledger row, conservation as without them.
+    for r in (unseen[1], seen[1], noisy[1])
+        @test length(r.nonmember_neg) == 2 && sum(r.nonmember_neg) ≈ r.offshore_harm && sum(r.nonmember_pos) > 0
+        @test size(r.balance, 1) == 8
+        @test sum(r.balance) - r.endowed ≈ sum(r.valued_measured) - sum(r.costs) + sum(r.lane_supply; init = 0.0) -
+                                           sum(r.reinvested) - r.hazard_debits + r.prevention_measured
+    end
+    # Response: proportional, never above the reparable share, the excess refused rather than turned to force.
+    @test all(r -> r.ext_response <= 0.5 * r.offshore_harm + 1e-9 && r.ext_refused >= 0, seen)
+    @test sum(r.ext_response for r in seen) > 0
+    rr(h, rp, rn, rep) = ehr_reparable_response(h, rp, rn, rep; alpha = 0.04, delta = 0.01, margin = 0.5)
+    @test rr(10.0, 0.0, 0.0, 5.0) == 5.0                      # novel entity: tit-for-tat wants 10, repair caps at 5
+    @test rr(10.0, 0.0, 0.0, 50.0) == 10.0                    # cap not binding: proportional
+    @test rr(10.0, 25.0, 0.0, 50.0) == 0.0                    # forgiven (alpha * 25 = 1)
+    @test rr(10.0, 0.0, 40.0, 50.0) > rr(10.0, 0.0, 0.0, 50.0) # a hostile record draws more, still within the cap
+    @test rr(10.0, 0.0, 40.0, 11.0) == 11.0
+    @test_throws ArgumentError eight(offshore = dirty)        # nowhere to route
+    @test_throws ArgumentError eight(offshore = [0.5], nonmembers = 1)
+    @test_throws ArgumentError eight(nonmember_miss = 1.5)
+    # Default worlds are unchanged by the opt-in fields.
+    base = run_m3c(eight(); seed = 1)
+    @test base.offshore == 0 && base.ext_response == 0.0 && isempty(base.nonmember_pos)
+    wall = time() - t0
+    @info "P74 wall time (s)" wall
+    @test wall < 120
+end
