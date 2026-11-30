@@ -126,6 +126,61 @@ GOVERNED = {
                   "and a short list of material units (mass, volume, energy, distance, items, portions). Enforced. Assumption; widened by review when stated costs need "
                   "another unit.",
     },
+    "loop.min_statements": {
+        "default": 3,
+        "source": "LI.78: fewest statements a domain must have before the generation loop leaves it alone; below it, a batch asks for 3-5 typical statements. Assumption "
+                  "(three is the smallest set that can differ in scale and span).",
+    },
+    "loop.statements_min": {
+        "default": 3,
+        "source": "LI.78: fewest statements a generation answer gives per domain (`gen_events.v1`). Enforced by the validator. Assumption.",
+    },
+    "loop.statements_max": {
+        "default": 5,
+        "source": "LI.78: most statements a generation answer gives per domain (`gen_events.v1`); bounds one domain's weight in the corpus. Enforced. Assumption.",
+    },
+    "loop.domains_per_batch": {
+        "default": 25,
+        "source": "LI.78 and the Life Image rule that a micro-task batch stays small (about 25 tasks, one per runner): domains per generation task. Assumption.",
+    },
+    "loop.round_domain_cap": {
+        "default": 1500,
+        "source": "LI.78: most domains one round generates for, and most new domains it may log before it halts for review (runaway guard). Assumption: about the size of "
+                  "the fine list (1,634).",
+    },
+    "loop.round_statement_cap": {
+        "default": 7500,
+        "source": "LI.78: most statements one round may produce (1,500 domains x up to 5) before it halts for review. Assumption.",
+    },
+    "loop.max_rounds": {
+        "default": 6,
+        "source": "LI.78: rounds after which the loop halts for review whether or not it converged. Assumption.",
+    },
+    "loop.new_domain_rate_floor": {
+        "default": 0.02,
+        "source": "LI.78: new domains (leaf candidates, new senses) per mapped statement below which a round counts as quiet. Assumption; the wave-1 map logged 2,645 two-item "
+                  "leaf candidates from 1,806 statements, so the first rounds are far above it.",
+    },
+    "loop.quiet_rounds": {
+        "default": 2,
+        "source": "LI.78: consecutive quiet rounds the convergence rule needs. Assumption (one quiet round can be chance).",
+    },
+    "loop.share_ge3_target": {
+        "default": 0.95,
+        "source": "LI.78: share of domains with at least `loop.min_statements` statements the convergence rule needs. Assumption.",
+    },
+    "loop.source_gain_floor": {
+        "default": 0.01,
+        "source": "LI.78: gain in a source database's coverage (ATUS, O*NET, ESCO) per round below which the source counts as saturated. Assumption.",
+    },
+    "loop.drift_sample": {
+        "default": 100,
+        "source": "LI.78: generated statements re-mapped with another variant each round to check the mapping agrees with itself. Assumption.",
+    },
+    "loop.drift_agreement_floor": {
+        "default": 0.7,
+        "source": "LI.78: least share of re-mapped statements whose two domain sets agree (`membership.agree_floor` Jaccard) before the loop halts for drift. Assumption.",
+    },
     "refine.leaf_min_count": {
         "default": 2,
         "source": "LI.76 (the tuned extractors' outputs refine the domain maps): fewest distinct statements (items) a blind label matching no domain must be seen on to be "

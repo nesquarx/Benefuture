@@ -303,6 +303,9 @@ deleted. Numbering is stable (LI.n).
   world match: once the domain list is further refined, a batch of events goes through every domain with fewer than 3
   statements and adds 3-5 typical events for it; those events are blind-mapped; domains are generated from the blind map
   (leaf candidates, synonyms, new senses); and the loop repeats on the new domain list. PLAN, DESIGN, WAVES.
+  - Built (2026-11-30, awaiting the author): scrutiny `data/coarse/weak_assoc_scrutiny.md` (the six rejected pairs are hand-set kind lines: 91 of the top 100 are within-event bundles, 2 near-duplicate fields,
+    0 chance), the cross-event basis for the reported top lift (none of the six remains; the new top 30 exposes two further generator artefacts, annual occasion years and the offence chain),
+    and the loop design `data/events/LOOP.md` with `tools/generation_loop.py` (dry run: 3,896 domains under 3 statements, round 1 = 60 batches). No model run.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels

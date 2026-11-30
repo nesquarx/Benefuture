@@ -48,3 +48,7 @@ Each empty cell becomes a generation order: dimension values plus a count. Gener
 Every wave: pre-register the prediction (coverage, near-duplicates under 2%), build, check, hold out a fresh 10% with a recorded seed, and update this file.
 Statements stay generic (no real private individuals; public-figure-style achievements are stated generically), harm is stated soberly without graphic detail, and
 no copyrighted text is used.
+
+## Recursive generation loop (LI.78)
+
+Generated rounds are waves numbered 100 + round (`generated_r<NN>.jsonl`, source `generated`, seed `{db: domain, record: <domain id>}`); design, metrics, stopping rule and guards in `LOOP.md`, tools `tools/generation_loop.py`.
