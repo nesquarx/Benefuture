@@ -67,4 +67,10 @@ GOVERNED_EVENTGEN = {
     "noise.registration_lag_sigma": {"default": 1.0, "range": [0.5, 2.0], "source": "Assumption: sd of the log of the record lag (heavy right tail: some records arrive years late)."},
     "noise.marriage_early_mean": {"default": 16.5, "range": [15.5, 17.5], "source": "Assumption: mean age of the early-marriage component (truncated at 15), used where the region's share married by 18 exceeds what one normal spread gives."},
     "noise.marriage_early_sd": {"default": 1.5, "range": [1.0, 2.0], "source": "Assumption: sd in years of the early-marriage component."},
+
+    # ---- life-level co-occurrence (lifeimage/cooccurrence.py; LI.60) ----
+    "cooccurrence.min_support": {"default": 3, "source": "Assumption, as in the wave-1 sizing (data/events/gaps_wave1.md): a pair's lift is reported only from this many person-years; a smaller count gives an unstable ratio (Church and Hanks 1990 caution against association scores on counts below about five; three is the sizing's compromise, to be swept)."},
+    "cooccurrence.weight_life": {"default": 0.5, "source": "Assumption: weight of the life-level Dice in the combined view; a generator-produced pair is a hypothesis, so it does not outweigh the independent event-level signal (swept, not tuned)."},
+    "cooccurrence.weight_event": {"default": 0.5, "source": "Assumption: weight of the event-level Dice (label_cooccurrence_v1, fine domains rolled up) in the combined view; equal to the life-level weight until the clean-up measures which neighbours each predicts."},
+    "cooccurrence.event_min_count": {"default": 2, "source": "Existing value: `refine.pair_min_count`, the count at which label_cooccurrence_v1 keeps a label pair (its domain pairs are kept whole); applied here to the rolled-up domain pairs so single-event pairs stay out of the combined view. Assumption."},
 }
