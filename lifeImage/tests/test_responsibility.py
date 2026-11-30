@@ -103,7 +103,10 @@ def test_the_default_is_warned_loudly_once_per_mechanism():
 
 def test_governed_values_carry_default_and_source():
     for name, g in GOVERNED.items():
-        unitless = name.startswith(("layout_sim.", "eventgen.", "noise.", "membership.", "blind.", "refine."))  # degrees, counts, ratios (LI.55) and event-generator margins and ages, not shares; membership.fit_floor and blind.fit_floor are 0-10 fit scores (LI.67, LI.70); refine.* are counts (LI.76)
+        unitless = name.startswith(("layout_sim.", "eventgen.", "noise.", "membership.", "blind.", "refine.", "labelmap."))  # degrees, counts, ratios (LI.55) and event-generator margins and ages, not shares; membership.fit_floor and blind.fit_floor are 0-10 fit scores (LI.67, LI.70); refine.* are counts (LI.76); labelmap.* are counts, a 0-10 confidence floor and TF-IDF weights (LI.77)
+        if isinstance(g["default"], dict):  # governed weights (the TF-IDF field weights of the label map, LI.77): non-negative numbers
+            assert g["default"] and all(isinstance(v, (int, float)) and v >= 0 for v in g["default"].values()) and g["source"].strip(), name
+            continue
         if isinstance(g["default"], tuple):  # a governed list (the units of `blind.v6` quantities, LI.76): non-empty strings, each once
             assert g["default"] and all(isinstance(x, str) and x for x in g["default"]) and len(set(g["default"])) == len(g["default"]) and g["source"].strip(), name
             continue
