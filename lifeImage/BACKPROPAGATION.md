@@ -302,6 +302,12 @@ deleted. Numbering is stable (LI.n).
     candidates (recall on the 399 known matches with the matching text hidden: 0.65 in the top 10, 0.92 for the domain or an ancestor on the shortlist), and an ingest into the synonym log (synonym), the leaf
     candidates (narrower), relation candidates (broader, related) and a per-event domain view for mapped coverage. Not run: the batches await runners. Predictions pre-registered (fields reached 221 to at least 240,
     field-pair coverage 2.0% to at least 5%, check agreement at least 70%, confidence 0.5).
+- **LI.78** (2026-11-30; author, extends LI.60, LI.76, LI.77) Weak associations (gambling with sport spectating, arts and
+  humanities with history of science, home energy with emergency services, pairings inside the skilled trades) are bad, and
+  the process that creates them is to be scrutinised before any co-occurrence feeds placement. Recursive generation toward a
+  world match: once the domain list is further refined, a batch of events goes through every domain with fewer than 3
+  statements and adds 3-5 typical events for it; those events are blind-mapped; domains are generated from the blind map
+  (leaf candidates, synonyms, new senses); and the loop repeats on the new domain list. PLAN, DESIGN, WAVES.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
