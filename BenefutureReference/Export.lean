@@ -624,4 +624,14 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_det_log1p] def detLog1pExport (x : Float) : Float := det_log1p x
 @[export bf_det_pow] def detPowExport (x y : Float) : Float := det_pow x y
 
+
+-- W8 (step 8, 8.186 (1)(5), 8.187): speculated harm-coupling graph `[CONJ]` and the death rule
+@[export bf_harm_coupling_update] def harmCouplingUpdate
+    (c observedHarm rate decay : Float) : Float :=
+  harm_coupling_update_ref c observedHarm rate decay
+
+@[export bf_posthumous_commons_share] def posthumousCommonsShare
+    (share : Float) (alive : UInt8) : Float :=
+  posthumous_commons_share_ref share (alive != 0)
+
 end BenefutureReference.Export

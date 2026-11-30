@@ -485,6 +485,25 @@ def end_of_horizon_predicted_score_ref
   let is_ := if ideologicalShare > 0.0 then ideologicalShare else 0.0
   immediateOwn + fut + extended_self_feedback_ref couplings deltas + cs * delayedOutcome + is_ * ideologicalGain
 
+/-- Speculated harm-coupling update `[CONJ]` (8.186 (1), step 8): the extended-self coupling from one
+    being to another that builds on its output is a best guess from observed harm. The link decays by
+    `decay` and grows by `rate * observedHarm` (observed harm below zero counts as none), clamped to
+    `[0, 1]`. The graph is a speculated structure, never a measured one. -/
+def harm_coupling_update_ref (c observedHarm rate decay : Float) : Float :=
+  let c0 := if c > 1.0 then 1.0 else if c < 0.0 then 0.0 else c
+  let k := if decay > 1.0 then 1.0 else if decay < 0.0 then 0.0 else decay
+  let r := if rate > 0.0 then rate else 0.0
+  let h := if observedHarm > 0.0 then observedHarm else 0.0
+  let v := c0 * (1.0 - k) + r * h
+  if v > 1.0 then 1.0 else if v < 0.0 then 0.0 else v
+
+/-- Posthumous share (`B25`, 8.186 (5), step 6 death rule): a share of currency a dead being would have
+    held goes to the commons (zero property inheritance); a living being keeps its share. The dead being
+    still generates downstream contribution credit to others through causal distribution, so only its own
+    share is routed. Returns the commons' part of `share`. -/
+def posthumous_commons_share_ref (share : Float) (alive : Bool) : Float :=
+  if alive then 0.0 else share
+
 /-- Residual InfoHazard exposure risk (`L127`, `B21`, M8):
     `0.0` once `clearance ≥ reqEd`, else `max 0.0 potentialHarm`. -/
 def ihz_access_risk_ref (clearance reqEd potentialHarm : Float) : Float :=
