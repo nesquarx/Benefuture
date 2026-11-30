@@ -256,6 +256,8 @@ def build_report(regions=REGIONS, people_per_region=10000, seed=1, event_path=EV
                      progress=(lambda r, c: print(f"  {r}: {c.n_people} people, {c.n_py} person-years, {len(c.pair)} pairs, {time.time() - t0:.0f} s", flush=True)) if verbose else None)
     seconds = time.time() - t0
     life = pair_measures(counts)
+    cross = pair_measures(counts, basis="cross")
+    cr = {(m["a"], m["b"]): m for m in cross}
     ev = rollup_event_pairs(event_path, fields)
     comb = combine(life, ev)
     cov = coverage_summary(counts, fields)
@@ -264,14 +266,17 @@ def build_report(regions=REGIONS, people_per_region=10000, seed=1, event_path=EV
         "version": 1,
         "parameters": {"unit": "person-year (year of the event's valid time)", "min_support": ms, "weight_life": governed("cooccurrence.weight_life"), "weight_event": governed("cooccurrence.weight_event"),
                        "event_min_count": governed("cooccurrence.event_min_count"), "people_per_region": people_per_region, "regions": list(regions),
-                       "lift": "support * N / (n_a * n_b), N = person-years touching any field; null below min_support", "dice": "2 * support / (n_a + n_b)"},
+                       "lift": "support * N / (n_a * n_b), N = person-years touching any field; null below min_support", "top_lift_basis": "cross-event support (different events touch the two fields; LI.78); `top_lift_any` counts every touch; `pairs` carry support (any touch), cross_support, cross_lift and the directed before_ab/before_ba (an event touching a strictly earlier than one touching b, LI.79; evidence only)", "dice": "2 * support / (n_a + n_b)"},
         "commit": _commit(), "seeds": [seed],
         "sample": {"people": counts.n_people, "events": counts.n_events, "person_years": counts.n_py},
         "fields_covered": cov["fields_reached"], "n_fields_covered": len(cov["fields_reached"]),
         "coverage": {k: (_r(v) if isinstance(v, float) else v) for k, v in cov.items() if k not in ("fields_reached", "fields_in_pairs")},
         "field_person_years": {f: counts.field[f] for f in fields if counts.field[f] > 0},
-        "pairs": [{"a": m["a"], "b": m["b"], "support": m["support"], "dice": _r(m["dice"]), "lift": _r(m["lift"])} for m in life],
-        "top_lift": [{"a": m["a"], "b": m["b"], "support": m["support"], "dice": _r(m["dice"]), "lift": _r(m["lift"])} for m in top_lift(life, 30)],
+        "pairs": [dict({"a": m["a"], "b": m["b"], "support": m["support"], "dice": _r(m["dice"]), "lift": _r(m["lift"])},
+                       cross_support=cr[(m["a"], m["b"])]["support"] if (m["a"], m["b"]) in cr else 0, cross_lift=_r(cr[(m["a"], m["b"])]["lift"]) if (m["a"], m["b"]) in cr else None,
+                       before_ab=counts.before[(m["a"], m["b"])], before_ba=counts.before[(m["b"], m["a"])]) for m in life],
+        "top_lift": [{"a": m["a"], "b": m["b"], "support": m["support"], "dice": _r(m["dice"]), "lift": _r(m["lift"])} for m in top_lift(cross, 30)],
+        "top_lift_any": [{"a": m["a"], "b": m["b"], "support": m["support"], "dice": _r(m["dice"]), "lift": _r(m["lift"])} for m in top_lift(life, 30)],
         "event_level": {"source": "data/refinement/label_cooccurrence_v1.json domain_pairs rolled up to coarse fields", "events": ev["events"], "pairs": len(ev["pair"])},
         "combined": [{k: (_r(v) if isinstance(v, float) else v) for k, v in m.items()} for m in comb],
         "runtime_seconds": round(seconds, 1),
