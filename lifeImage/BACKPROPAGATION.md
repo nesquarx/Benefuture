@@ -292,6 +292,11 @@ deleted. Numbering is stable (LI.n).
   time-use classifications, subject headings, ontologies) are compared with the mapped events to find gaps (fields, leaves,
   activities, life stages, regions, harm types and magnitude bands with no or thin events), and generators fill those gaps.
   PLAN, DESIGN.
+  - Built (2026-11-30): the first gap report, `data/events/gaps_wave1.md` and `gaps_wave1.json` (`tools/gap_report.py`, `lifeimage/gaps.py`, no model run): wave 1 leaves 26 coarse fields unreached
+    and 36 thin, 1,256 of 1,634 fine domains without an event, 15% of ATUS activities with an exact mapped label (73% with a near one), no independent span for 91% of the statements that state one,
+    and costs stated in 3% of statements; a wave-2 plan of 2,455 statements by gap class with seeds named (nothing generated); the field-pair sparsity (5% of pairs in an event) and a life-level
+    co-occurrence proposal sized on the event generator (not built). Pre-registered predictions: ATUS at least 50% not met (15.1%), O\*NET under 30% met on a pool of nine, harm types all reached.
+    Finding for the author: the 26 unreached fields all had 5 to 22 hinting statements, so unreached is a text-match gap until pass-2 mapping runs on the wave-1 labels.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels

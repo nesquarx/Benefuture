@@ -31,7 +31,8 @@ After wave n is mapped to domains, compare the source databases with the mapped 
 6. Harm types: offences, accidents, abuse, neglect, fraud, exploitation, environmental and self-directed harm, each at several bands (LI.54).
 7. Magnitude and span bands, and their cross (a long span at small scale and the reverse); shapes (compound, quantities, repetition cues, profile-like).
 
-The report is a table per dimension with the count, the target, and the list of empty cells (code: a successor of `tools/check_event_catalogue.py`).
+The report is a table per dimension with the count, the target, and the list of empty cells (code: `tools/gap_report.py` with `lifeimage/gaps.py`, a successor of `tools/check_event_catalogue.py`;
+no model is run). The first report is `gaps_wave1.md` with `gaps_wave1.json` (full lists and the wave-2 orders); each report pre-registers its predictions before it is computed.
 
 ## Generator that fills the gaps
 
