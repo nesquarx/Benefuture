@@ -76,6 +76,26 @@ def test_min_count_is_a_governed_threshold():
     assert governed("labelmap.min_count") == 2
 
 
+def test_governed_values_of_the_label_map_are_listed_in_the_readme():
+    from lifeimage.governed import GOVERNED
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    keys = [k for k in GOVERNED if k.startswith("labelmap.")]
+    assert len(keys) == 6
+    for k in keys:
+        assert GOVERNED[k]["source"].strip() and k in readme, k
+
+
+def test_the_committed_prepare_record_states_the_label_count_recall_and_batches():
+    rec = json.loads((ROOT / "data" / "refinement" / "label_map_prepare_v1.json").read_text(encoding="utf-8"))
+    assert rec["labelmap.min_count"] == 2 and rec["labels"] >= rec["batches"]["tasks"] > 0
+    assert rec["labels"] - rec["batches"]["tasks"] == len(rec["labels_without_candidates"])
+    assert rec["batches"]["main"] == -(-rec["batches"]["tasks"] // lm.MAX_TASKS)
+    assert rec["batches"]["check_tasks"] == round(rec["batches"]["tasks"] * 0.1)
+    for r in rec["recall"].values():
+        assert 0 <= r["recall"] <= r["recall_field"] <= 1 and r["n"] == rec["recall_cases"]
+    assert rec["recall"]["top10+5parents"]["recall_field"] >= 0.85  # the parent-level candidates met the target the plain top 10 did not
+
+
 # ---- the shortlist ----
 def test_shortlist_ranks_the_domain_whose_text_the_label_and_gloss_share_and_gives_the_parent():
     sl = lm.Shortlister(CARDS)

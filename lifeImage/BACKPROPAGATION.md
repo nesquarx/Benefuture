@@ -297,6 +297,11 @@ deleted. Numbering is stable (LI.n).
     and costs stated in 3% of statements; a wave-2 plan of 2,455 statements by gap class with seeds named (nothing generated); the field-pair sparsity (5% of pairs in an event) and a life-level
     co-occurrence proposal sized on the event generator (not built). Pre-registered predictions: ATUS at least 50% not met (15.1%), O\*NET under 30% met on a pool of nine, harm types all reached.
     Finding for the author: the 26 unreached fields all had 5 to 22 hinting statements, so unreached is a text-match gap until pass-2 mapping runs on the wave-1 labels.
+  - Built (2026-11-30): `label_map.v1` (`lifeimage/label_map.py`, `tools/label_map.py`, `prompts/label_map.v1.md`, `data/refinement/label_map_predictions.md`): the mapping pass for wave 1's blind labels that match no
+    domain text (5,114 labels on at least 2 statements; 5,093 tasks, 204 batches of 25, plus 509 check tasks in 21 batches), a deterministic TF-IDF shortlist of 10 domains with their parents and up to 5 parent-level
+    candidates (recall on the 399 known matches with the matching text hidden: 0.65 in the top 10, 0.92 for the domain or an ancestor on the shortlist), and an ingest into the synonym log (synonym), the leaf
+    candidates (narrower), relation candidates (broader, related) and a per-event domain view for mapped coverage. Not run: the batches await runners. Predictions pre-registered (fields reached 221 to at least 240,
+    field-pair coverage 2.0% to at least 5%, check agreement at least 70%, confidence 0.5).
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels

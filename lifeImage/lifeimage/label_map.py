@@ -110,10 +110,16 @@ def label_set(stats, cards, min_count=None):
 
 
 # ---- the shortlist ----
+# words of glosses and descriptions that name no topic (copulas, pronouns, vague nouns and verbs), dropped beside `gaps.STOP`
+EXTRA_STOP = frozenset("be being been is are was were who whom which that this these those their its his her one someone something somebody person people thing things way "
+                       "using used use make makes making made do does doing done have has having get gets getting state process act action activity type kind form "
+                       "within without between through during about over under such than then also more most very".split())
+
+
 def _tokens(text):
     out = []
     for w in norm_label(text).split():
-        if w in STOP or len(w) < 2:
+        if w in STOP or w in EXTRA_STOP or len(w) < 2:
             continue
         for suf in ("ing", "ed", "es", "s"):
             if w.endswith(suf) and len(w) - len(suf) >= 4:
@@ -406,20 +412,23 @@ def event_domains(events, mapping, min_confidence=None):
 
 def coverage(view, fields, upstream_of, base=None, min_weight=0.0):
     """Coarse-field coverage of events: each event takes the domains of `view` (`event_domains`) with weight above `min_weight`, plus `base` ({key: set of domain ids}: the exact-match domains of
-    `gaps.resolve_events`), read as coarse fields (`gaps.to_fields`: a coarse id itself, a fine id through its upstream links `upstream_of`). Returns `gaps.pair_stats` of the events plus `reached`,
-    `unreached` and `events_per_field`."""
+    `gaps.resolve_events`), read as coarse fields (`gaps.to_fields`: a coarse id itself, a fine id through its upstream links `upstream_of`). Returns `gaps.pair_stats` of the events (the gap report's measure, which also counts the sector ids that fine domains placed under a sector bring)
+    plus `reached`, `unreached`, `events_per_field` and `fields_only` (the same pair counts over the 247 coarse fields alone)."""
     from .gaps import pair_stats, to_fields
     keep = set(fields)
     keys = sorted(set(view) | set(base or {}))
     per_event = []
     for k in keys:
         ds = {d for d, w in view.get(k, {}).items() if w > min_weight} | set((base or {}).get(k, ()))
-        per_event.append(to_fields(ds, upstream_of) & keep)
-    per_field = Counter(f for fs in per_event for f in fs)
-    s = pair_stats(per_event, fields)
+        per_event.append(to_fields(ds, upstream_of))
+    per_field = Counter(f for fs in per_event for f in fs if f in keep)
+    s = pair_stats(per_event, fields)  # as the gap report counts them: a fine domain placed under a sector brings the sector id too
     s.pop("_pairs")
+    only = pair_stats([fs & keep for fs in per_event], fields)
+    only.pop("_pairs")
     return {**s, "events": len(per_event), "reached": sum(1 for f in fields if per_field[f]), "unreached": sorted(f for f in fields if not per_field[f]),
-            "events_per_field": {f: per_field[f] for f in fields if per_field[f]}}
+            "events_per_field": {f: per_field[f] for f in fields if per_field[f]},
+            "fields_only": {k: only[k] for k in ("pairs_observed", "pairs_support_2plus", "share", "share_support_2plus")}}
 
 
 # ---- ingest ----
