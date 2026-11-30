@@ -38,20 +38,41 @@ class Counts:
     def __init__(self):
         self.n_py, self.n_people, self.n_events = 0, 0, 0
         self.field, self.pair = Counter(), Counter()
+        self.cross = Counter()    # (a, b), a < b: person-years where the two fields are touched by different events (LI.78: no single event bundles them)
+        self.before = Counter()   # (a, b) directed: person-years where an event touching a is strictly earlier than an event touching b (LI.79: ordered evidence)
 
-    def add_person_year(self, fields):
-        """One person-year's set of touched fields; each pair is counted once however many events touched it."""
+    def add_person_year(self, fields, events=None):
+        """One person-year's set of touched fields; each pair is counted once however many events touched it. `events`, when given, is the
+        year's [(valid_time, fields)] in time order: it adds the cross-event count (pair touched by different events) and the directed count."""
         fs = sorted(fields)
         if not fs:
             return
         self.n_py += 1
         self.field.update(fs)
         self.pair.update(combinations(fs, 2))
+        if events is not None:
+            idx, first, last = {}, {}, {}
+            for i, (t, efs) in enumerate(events):
+                for f in efs:
+                    idx.setdefault(f, set()).add(i)
+                    first.setdefault(f, t)
+                    last[f] = t
+            for a, b in combinations(fs, 2):
+                if not (len(idx[a]) == 1 and idx[a] == idx[b]):   # a and b live in different events unless each is touched by the one same event
+                    self.cross[(a, b)] += 1
+            for a in fs:
+                for b in fs:
+                    if a != b and first[a] < last[b]:
+                        self.before[(a, b)] += 1
 
     def add_person(self, year_fields):
+        """`year_fields`: {year: set of fields} (no event structure) or {year: [(valid_time, fields)]} (adds cross-event and directed counts)."""
         self.n_people += 1
-        for fs in year_fields.values():
-            self.add_person_year(fs)
+        for v in year_fields.values():
+            if isinstance(v, list):
+                self.add_person_year(set().union(*(fs for _, fs in v)), v)
+            else:
+                self.add_person_year(v)
 
     def merge(self, other):
         self.n_py += other.n_py
@@ -59,6 +80,8 @@ class Counts:
         self.n_events += other.n_events
         self.field.update(other.field)
         self.pair.update(other.pair)
+        self.cross.update(other.cross)
+        self.before.update(other.before)
 
 
 def event_year(e):
@@ -71,6 +94,17 @@ def person_year_fields(events, fields_of):
     out = defaultdict(set)
     for e in events:
         out[event_year(e)].update(fields_of(e))
+    return out
+
+
+def person_year_events(events, fields_of):
+    """{year: [(valid_time, fields)]} in time order for one person's events: the event structure `Counts.add_person` needs for the cross-event
+    and directed counts (events with no field are dropped)."""
+    out = defaultdict(list)
+    for e in sorted(events, key=lambda e: str(e["valid_time"])):
+        fs = frozenset(fields_of(e))
+        if fs:
+            out[event_year(e)].append((str(e["valid_time"]), fs))
     return out
 
 
@@ -104,18 +138,20 @@ def collect(regions=REGIONS, people_per_region=10000, seed=1, fields_of=None, ta
                 w.relational_degraded = []
                 evs = relational.person_events(w, p, True)
                 total.n_events += len(evs)
-                total.add_person(person_year_fields(evs, fields_of))
+                total.add_person(person_year_events(evs, fields_of))
         if progress:
             progress(r, total)
     return total
 
 
 # ---- the measures ----
-def pair_measures(counts, min_support=None):
-    """[{a, b, support, dice, lift}] over every observed pair, sorted by pair; lift is None below `min_support`."""
+def pair_measures(counts, min_support=None, basis="any"):
+    """[{a, b, support, dice, lift}] over every observed pair, sorted by pair; lift is None below `min_support`. `basis` "any" counts a pair
+    touched in a person-year however (one event or several); "cross" only where different events touch the two fields (LI.78), so a
+    bundle named by one event kind gives no support. The fields' own counts stay those of every touch."""
     ms = governed("cooccurrence.min_support") if min_support is None else min_support
     out = []
-    for (a, b), n in sorted(counts.pair.items()):
+    for (a, b), n in sorted((counts.cross if basis == "cross" else counts.pair).items()):
         na, nb = counts.field[a], counts.field[b]
         out.append({"a": a, "b": b, "support": n, "dice": 2 * n / (na + nb), "lift": (n * counts.n_py) / (na * nb) if n >= ms else None})
     return out
