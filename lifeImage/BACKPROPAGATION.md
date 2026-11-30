@@ -297,6 +297,12 @@ deleted. Numbering is stable (LI.n).
     and costs stated in 3% of statements; a wave-2 plan of 2,455 statements by gap class with seeds named (nothing generated); the field-pair sparsity (5% of pairs in an event) and a life-level
     co-occurrence proposal sized on the event generator (not built). Pre-registered predictions: ATUS at least 50% not met (15.1%), O\*NET under 30% met on a pool of nine, harm types all reached.
     Finding for the author: the 26 unreached fields all had 5 to 22 hinting statements, so unreached is a text-match gap until pass-2 mapping runs on the wave-1 labels.
+- **LI.78** (2026-11-30; author, extends LI.60, LI.76, LI.77) Weak associations (gambling with sport spectating, arts and
+  humanities with history of science, home energy with emergency services, pairings inside the skilled trades) are bad, and
+  the process that creates them is to be scrutinised before any co-occurrence feeds placement. Recursive generation toward a
+  world match: once the domain list is further refined, a batch of events goes through every domain with fewer than 3
+  statements and adds 3-5 typical events for it; those events are blind-mapped; domains are generated from the blind map
+  (leaf candidates, synonyms, new senses); and the loop repeats on the new domain list. PLAN, DESIGN, WAVES.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
