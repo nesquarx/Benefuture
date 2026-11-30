@@ -303,6 +303,11 @@ deleted. Numbering is stable (LI.n).
   world match: once the domain list is further refined, a batch of events goes through every domain with fewer than 3
   statements and adds 3-5 typical events for it; those events are blind-mapped; domains are generated from the blind map
   (leaf candidates, synonyms, new senses); and the loop repeats on the new domain list. PLAN, DESIGN, WAVES.
+- **LI.79** (2026-11-30; author, refines LI.60, LI.78, RELATIONS layer C/D) Associations between domains are causal relations
+  and will be treated as such: co-occurrence is evidence, not the relation. The target is typed, directed domain-domain
+  relations (prerequisite, enables, causes, part-of) estimated from temporal order in lives (A before B within a window, against
+  B's base rate) and from extracted event-to-event causes links, with the usual cautions (common causes, selection). Symmetric
+  co-occurrence stays a stopgap until then. RELATIONS, PLAN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
