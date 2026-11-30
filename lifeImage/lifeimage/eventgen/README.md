@@ -168,3 +168,6 @@ How each mechanism can satisfy its checks while being unrealistic:
 - The coverage statistic counts a field reached by any membership of any event: it can be satisfied by a kind whose memberships name many fields loosely. Each kind's domains are
   its form, content, outcome and setting only, checked to exist; field pairs co-occur only inside one event (2.1%), which the report states.
 - Event snippets are paraphrases of what each indicator or activity code counts, never real cases; diary-day examples are definition-derived.
+
+## Life-level co-occurrence (LI.60)
+`lifeimage/cooccurrence.py` counts, over synthetic people, the coarse fields touched in the same person-year (fine domains rolled up to coarse parents; a pair counts once per person-year), reports support, Dice and lift (lift from the governed `cooccurrence.min_support` 3), merges it with the rolled-up event-level pairs of `data/refinement/label_cooccurrence_v1.json` by governed weights (`cooccurrence.weight_life`, `cooccurrence.weight_event`, 0.5 each; `cooccurrence.event_min_count` 2), and changes no layout. Run: `python3 -m lifeimage.cooccurrence --people 10000` (70,000 people over the seven calibration countries, about 80 s) writes `data/coarse/life_cooccurrence_v1.json`; probe: `tests/test_cooccurrence.py`; pre-registration and outcome: `data/coarse/life_cooccurrence_predictions.md`.
