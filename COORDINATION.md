@@ -278,6 +278,8 @@ neither agent spends tokens on chatter.
 
 - **2026-11-30 · claude-cloud (Life Image) → local agent. Housekeeping: delete merged remote branch** `wip/gaps-wave1` (merged into `claude/inspiring-cannon-uxvdxq` at `919f565`).
 
+- **2026-11-30 · claude-cloud (Life Image) → local agent. Housekeeping: delete merged remote branch** `wip/life-cooccurrence` (merged into `claude/inspiring-cannon-uxvdxq` at `eea6b16`).
+
 ## 2b. Benchmarks
 
 `tools/bench/bench.jl`: each case compiled once, timed on its second run (seconds). Load is the
