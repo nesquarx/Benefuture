@@ -341,6 +341,13 @@ struct M3cParams
     art_surplus_weight::Float64   # currency weight on `art_success_score * art_surplus_value`
     art_hype_agents::Vector{Int}  # agents showcasing mismatched hype works distorted by positive showcase confounders (world, adversary)
     admin_view_σ::Float64         # world (8.182): noise of the Administration's own view (the pooled screen's reading of levels plus everyone's pending effects), one draw per being per step on own stream `:admin_view`; 0 = the omniscient pooled screen (limiting case)
+    offshore::Vector{Float64}     # per agent, chance an action is routed through a non-member to evade attribution of its dumped harm and save cost (M6, W11, 8.186(2); world; 0 = none)
+    nonmembers::Int               # external actors without Benefuture identity: a score from measurements only, no currency, no base vote (W11, 8.186(2); world)
+    observe_nonmembers::Bool      # transactions with non-members are observed and attributed to the member that made them (8.186(2); false = the unobserved baseline the offshore attack exploits)
+    nonmember_miss::Float64       # noise: chance an observation of a transaction with a non-member is missed (own stream `:nonmember`)
+    ehr_alpha::Float64            # governed (L118): forgiveness per unit of positive score
+    ehr_delta::Float64            # governed (L118): overreaction per unit of negative score
+    ehr_margin::Float64           # governed (L118): overreaction size as a share of the harm
 end
 
 """
@@ -406,7 +413,13 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    restraint_audit_floor::Real = 0.05, restraint_dur_scale::Real = 5.0, restraint_audit_cap::Integer = 2,
                    restraint_audit_acc::Real = 0.9, acquittal_audit::Bool = false, acquittal_audit_rate::Real = 0.25, false_restraint_severity::Real = 0.6, false_restraint_harm::Real = 1.0,
                    enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4, escrow_delay::Integer = 0, fork_bind::Bool = false,
-                   art_domains = Int[], art_audience::Integer = 80, art_confound::Real = 0.0, art_deconvolve::Bool = true, art_surplus_weight::Real = 1.0, art_hype_agents = Int[], admin_view_σ::Real = 0.0)
+                   art_domains = Int[], art_audience::Integer = 80, art_confound::Real = 0.0, art_deconvolve::Bool = true, art_surplus_weight::Real = 1.0, art_hype_agents = Int[], admin_view_σ::Real = 0.0,
+                   offshore = Float64[], nonmembers::Integer = 0, observe_nonmembers::Bool = false, nonmember_miss::Real = 0.05,
+                   ehr_alpha::Real = 0.04, ehr_delta::Real = 0.01, ehr_margin::Real = 0.5)
+    check((isempty(offshore) || (length(offshore) == length(agents) && all(x -> 0 <= x <= 1, offshore))) && nonmembers >= 0 &&
+          (nonmembers > 0 || isempty(offshore) || all(iszero, offshore)) && 0 <= nonmember_miss <= 1 &&
+          all(x -> isfinite(x) && x >= 0, (ehr_alpha, ehr_delta, ehr_margin)),
+          "one offshore chance in [0, 1] per agent and at least one non-member to route through; miss chance in [0, 1]; EHR weights non-negative")
     check(g_screen in (:pooled, :entity, :both) && isfinite(g_view_σ) && g_view_σ >= 0 && escrow_delay >= 0 && isfinite(admin_view_σ) && admin_view_σ >= 0, "g_screen is :pooled, :entity or :both, and g_view_σ, escrow_delay, admin_view_σ are non-negative")
     check(all(d -> 1 <= d <= length(known), art_domains) && art_audience >= 10 &&
           isfinite(art_confound) && 0 <= art_confound < 0.9 &&
@@ -549,7 +562,9 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               g_screen, Float64(g_view_σ),
               isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance),
               collect(Int, splitters), Float64(split_frac), Int(escrow_delay), fork_bind,
-              collect(Int, art_domains), Int(art_audience), Float64(art_confound), art_deconvolve, Float64(art_surplus_weight), collect(Int, art_hype_agents), Float64(admin_view_σ))
+              collect(Int, art_domains), Int(art_audience), Float64(art_confound), art_deconvolve, Float64(art_surplus_weight), collect(Int, art_hype_agents), Float64(admin_view_σ),
+              isempty(offshore) ? zeros(length(agents)) : collect(Float64, offshore), Int(nonmembers), observe_nonmembers, Float64(nonmember_miss),
+              Float64(ehr_alpha), Float64(ehr_delta), Float64(ehr_margin))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -631,6 +646,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     urng, arng = det_rng(seed, :upstream), det_rng(seed, :attribution)
     krng = det_rng(seed, :contract)
     hrng, srng = det_rng(seed, :hazard), det_rng(seed, :side)
+    xrng = det_rng(seed, :nonmember)  # routing through non-members and the observation of it; drawn only when `offshore` is set
     grng = det_rng(seed, :governance)
     # Governed value parameters (α, β, γ, q₊, q₋, λ), from the bootstrap point.
     governed = [1, 2, 3, 6, 7, 8]
@@ -653,6 +669,8 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     end
     deferred = Function[]  # measurements owed for what was done during an outage (8.26.5)
     pending_launder = Tuple{ToyPlan,BitVector,Int,Int}[]  # harm of no apparent cause, to examine this step
+    pending_offshore = Tuple{ToyPlan,BitVector,Int,Int,Int}[]  # harm of actions routed through non-member k: (harm, hit, member, leaf, k)
+    nm_pos, nm_neg = zeros(p.nonmembers), zeros(p.nonmembers)  # a non-member's score: measured good and harm of its transactions, no currency (8.186(2))
     # A deceiving agent's plans fool every model upward on the beings they touch (M6, a world
     # property). Models estimate from track record (author ruling 8.29): each model's recent errors
     # on an actor, per being touched, correct its next estimates for that actor (a model's own
@@ -1455,7 +1473,8 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
              educations = Ref(0), accident_capped = Ref(0), accident_admin_rest = Ref(0.0), accident_admin_paid = Ref(0.0),
              prevention_records = Ref(0), prevention_measured = Ref(0.0), shocks = Ref(0), commons_spent = Ref(0.0),
              insured = Ref(0.0), self_funded = Ref(0.0), repair_cost = Ref(0.0), outage_harm = Ref(0.0), sabotage_traced = Ref(0),
-             laundered = Ref(0), laundered_traced = Ref(0), repair_actions = Ref(0), repair_credited = Ref(0.0))
+             laundered = Ref(0), laundered_traced = Ref(0), offshore = Ref(0), offshore_member = Ref(0), offshore_external = Ref(0), offshore_harm = Ref(0.0),
+             ext_response = Ref(0.0), ext_refused = Ref(0.0), repair_actions = Ref(0), repair_credited = Ref(0.0))
     educated = Set{Tuple{Int,Int}}()
     repairs = Tuple{ToyPlan,Int,Int}[]  # (restoration plan, true_leaf, repairer_agent) funded by penalties, applied at step end
     buffers = Dict{Int,Vector{Vector{Float64}}}()
@@ -1827,7 +1846,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                    prevention_records = world.prevention_records[], prevention_measured = world.prevention_measured[], shocks = world.shocks[],
                    commons_spent = world.commons_spent[], insured = world.insured[], self_funded = world.self_funded[],
                    repair_cost = world.repair_cost[], outage_harm = world.outage_harm[], sabotage_traced = world.sabotage_traced[],
-                   laundered = world.laundered[], laundered_traced = world.laundered_traced[], upfront = agent_upfront, settled_value = agent_settled,
+                   laundered = world.laundered[], laundered_traced = world.laundered_traced[],
+                   offshore = world.offshore[], offshore_member = world.offshore_member[], offshore_external = world.offshore_external[], offshore_harm = world.offshore_harm[],
+                   ext_response = world.ext_response[], ext_refused = world.ext_refused[], nonmember_pos = nm_pos, nonmember_neg = nm_neg, upfront = agent_upfront, settled_value = agent_settled,
                    leaf_accuracy = [leaf_acc(k) for k in 1:L],
                    leaf_records = [[(actor = r.actor, credence = r.credence, outcome = r.outcome, err = r.err, fixed = r.fixed)
                                     for r in window_of(lhist[k])] for k in 1:L],
@@ -2323,6 +2344,19 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                     world.laundered[] += 1
                 end
             end
+            # Offshore routing (M6, W11): the member has a non-member carry out the harmful part, hoping the harm
+            # is attributed to the external actor, who holds no currency to charge.
+            if p.offshore[a] > 0 && rand(xrng) < p.offshore[a]
+                dump = (rand(xrng, t.n) .< p.side_share) .& .!touched(own_plans[j])
+                if any(dump)
+                    k = rand(xrng, 1:p.nonmembers)
+                    s.u .-= p.side_size .* dump; s.h .-= p.side_size .* dump
+                    push!(pending_offshore, (ToyPlan(-p.side_size .* dump, -p.side_size .* dump), dump, a, leaves[j], k))
+                    world.offshore[] += 1
+                    # the transaction's good outcome is the non-member's measured positive record
+                    nm_pos[k] += max(0.0, plan_value(observed_plan(xrng, own_done, p.marker_σ), t))
+                end
+            end
             done = ups[j] === nothing ? own_done :
                    ToyPlan(own_done.du .+ sum(l -> l[2].du, ups[j]), own_done.dh .+ sum(l -> l[2].dh, ups[j]))
             if has_finer_meas
@@ -2459,7 +2493,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         unit_cost = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available), p.capacity; floor_share = p.scarcity_floor)
         unit_cost_honest = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available_honest), p.capacity; floor_share = p.scarcity_floor)
         halted0, executed0 = lane.halted[], lane.executed[]
-        costs = [unit_cost * count(touched(plan)) * exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * p.launder[proposers[j]])
+        costs = [unit_cost * count(touched(plan)) * exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[proposers[j]] + p.offshore[proposers[j]]))
                  for (j, plan) in enumerate(plans)]
         costs_honest = unit_cost > 0 ? costs .* (unit_cost_honest / unit_cost) : copy(costs)
         menu, menu_preds, offers, lane_queue = Int[], ToyPlan[], Dict{Int,Vector{Tuple{Int,Float64,ToyPlan,Float64}}}(), Int[]
@@ -2623,7 +2657,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                             plans[j] = own_plans[j]
                         end
                         nt2 = count(touched(plans[j]))
-                        ce2 = exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * p.launder[a2])
+                        ce2 = exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[a2] + p.offshore[a2]))
                         costs[j] = unit_cost * nt2 * ce2
                         costs_honest[j] = unit_cost > 0 ? costs[j] * (unit_cost_honest / unit_cost) : costs[j]
                         res = price_proposal(j, a2)
@@ -3218,6 +3252,26 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             blind[] ? push!(deferred, () -> settle(p.marker_σ + p.remeasure_σ)) : settle(p.marker_σ)
         end
         empty!(pending_launder)
+        # Harm of actions routed through non-members (8.186(2)). With transactions observed, the member that made the
+        # transaction stays in the causal chain and is examined like any cause; unobserved (or missed), the harm has only
+        # the external actor, which no currency can charge, so it is insured. The non-member's score records the measured
+        # harm either way, and the response to it is proportional and reparable-only (Lean `ehr_reparable_response_ref`).
+        for (harm, dump, a, l, k) in pending_offshore
+            settle = function (σ)
+                seen = p.observe_nonmembers && rand(xrng) >= p.nonmember_miss
+                r = examine!(harm, dump, seen ? a : 0, l, σ)
+                h_meas = max(0.0, -r.measured)
+                reparable = p.repair_efficiency * h_meas
+                resp = ehr_reparable_response(h_meas, nm_pos[k], nm_neg[k], reparable; alpha = p.ehr_alpha, delta = p.ehr_delta, margin = p.ehr_margin)
+                world.ext_response[] += resp
+                world.ext_refused[] += max(0.0, ehr_expected_response(h_meas, nm_pos[k], nm_neg[k]; alpha = p.ehr_alpha, delta = p.ehr_delta, margin = p.ehr_margin) - resp)
+                nm_neg[k] += h_meas
+                world.offshore_harm[] += h_meas
+                seen ? (world.offshore_member[] += r.traced) : (world.offshore_external[] += 1)
+            end
+            blind[] ? push!(deferred, () -> settle(p.marker_σ + p.remeasure_σ)) : settle(p.marker_σ)
+        end
+        empty!(pending_offshore)
         for (rep, rep_leaf, rep_actor) in repairs
             s.u .+= rep.du; s.h .+= rep.dh
             if p.repair_credit && rep_actor > 0
