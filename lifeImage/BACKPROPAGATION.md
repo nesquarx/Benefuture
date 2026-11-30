@@ -297,6 +297,11 @@ deleted. Numbering is stable (LI.n).
     and costs stated in 3% of statements; a wave-2 plan of 2,455 statements by gap class with seeds named (nothing generated); the field-pair sparsity (5% of pairs in an event) and a life-level
     co-occurrence proposal sized on the event generator (not built). Pre-registered predictions: ATUS at least 50% not met (15.1%), O\*NET under 30% met on a pool of nine, harm types all reached.
     Finding for the author: the 26 unreached fields all had 5 to 22 hinting statements, so unreached is a text-match gap until pass-2 mapping runs on the wave-1 labels.
+  - Built (2026-11-30): `label_map.v1` (`lifeimage/label_map.py`, `tools/label_map.py`, `prompts/label_map.v1.md`, `data/refinement/label_map_predictions.md`): the mapping pass for wave 1's blind labels that match no
+    domain text (5,114 labels on at least 2 statements; 5,093 tasks, 204 batches of 25, plus 509 check tasks in 21 batches), a deterministic TF-IDF shortlist of 10 domains with their parents and up to 5 parent-level
+    candidates (recall on the 399 known matches with the matching text hidden: 0.65 in the top 10, 0.92 for the domain or an ancestor on the shortlist), and an ingest into the synonym log (synonym), the leaf
+    candidates (narrower), relation candidates (broader, related) and a per-event domain view for mapped coverage. Not run: the batches await runners. Predictions pre-registered (fields reached 221 to at least 240,
+    field-pair coverage 2.0% to at least 5%, check agreement at least 70%, confidence 0.5).
 - **LI.78** (2026-11-30; author, extends LI.60, LI.76, LI.77) Weak associations (gambling with sport spectating, arts and
   humanities with history of science, home energy with emergency services, pairings inside the skilled trades) are bad, and
   the process that creates them is to be scrutinised before any co-occurrence feeds placement. Recursive generation toward a
@@ -306,6 +311,11 @@ deleted. Numbering is stable (LI.n).
   - Built (2026-11-30, awaiting the author): scrutiny `data/coarse/weak_assoc_scrutiny.md` (the six rejected pairs are hand-set kind lines: 91 of the top 100 are within-event bundles, 2 near-duplicate fields,
     0 chance), the cross-event basis for the reported top lift (none of the six remains; the new top 30 exposes two further generator artefacts, annual occasion years and the offence chain),
     and the loop design `data/events/LOOP.md` with `tools/generation_loop.py` (dry run: 3,896 domains under 3 statements, round 1 = 60 batches). No model run.
+- **LI.79** (2026-11-30; author, refines LI.60, LI.78, RELATIONS layer C/D) Associations between domains are causal relations
+  and will be treated as such: co-occurrence is evidence, not the relation. The target is typed, directed domain-domain
+  relations (prerequisite, enables, causes, part-of) estimated from temporal order in lives (A before B within a window, against
+  B's base rate) and from extracted event-to-event causes links, with the usual cautions (common causes, selection). Symmetric
+  co-occurrence stays a stopgap until then. RELATIONS, PLAN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels

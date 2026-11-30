@@ -53,3 +53,24 @@ parent is the strongest co-occurring existing domain (LI.71, placement by strong
 match by label or alias or that the pass-2 synonym log already placed (placement evidence only). Its world frequency (the LI.76 world count) is the share of the corpus's events that
 carry the label: a corpus frequency of the pilot sample, a stand-in until base rates from population data exist, a candidate input to radial position (LI.26, LI.72). Like every
 record here it is reviewed, never applied automatically.
+
+## Label map (LI.77, `label_map.v1`)
+
+Wave 1's blind labels count as reaching a domain only on a label or alias text match, so 26 coarse fields look unreached for want of a mapping pass. `lifeimage/label_map.py`
+(`python3 tools/label_map.py prepare|ingest`) is that pass. No model runs in the tool; the batches go to runners (`prompts/label_map.v1.md`, `prompts/RUNNER.md`).
+
+- Label set: per facet, every blind label seen on at least `labelmap.min_count` distinct statements that matches no domain label or alias exactly or after normalisation. Record:
+  `label_map_prepare_v1.json` (counts, shortlist recall, batch counts; the labels are rebuilt from the gitignored answers).
+- Shortlist: the top `labelmap.shortlist_size` domains (sectors, coarse fields and fine domains) by TF-IDF cosine similarity of the label and its gloss to a domain's label, aliases, description
+  and placement parent, plus up to `labelmap.parent_candidates` placement parents of those as parent-level candidates, so a label whose own domain is missed can still be placed under its
+  field. Recall is measured on the known exact and normalised matches with the matching label or alias text hidden from the domain (the hardest fair test): the plain top 10 holds
+  the domain for 0.65, the domain or an ancestor for 0.77; with the parent-level candidates the domain or an ancestor is on the shortlist for 0.92 (target 0.85).
+- Task: the label, facet, gloss, two example statements and the shortlist; the runner returns up to 3 matches (domain id from the shortlist; kind `synonym`, `narrower`, `broader`, `related`;
+  confidence 0 to 10) or `none` with the best rejected candidate. Main batches `label_map.v1.wave1.part<n>.jsonl` (25 tasks, variant 0); the check set `label_map.v1.wave1.check.part<n>.jsonl`
+  (`labelmap.check_share`, 10% of the labels, variant 1: a different shortlist order) measures agreement on the top match.
+- Ingest (`label_map.ingest`): kind `synonym` into the synonym log (cells `label_map|<facet>|<label>|<domain>`, match = confidence / 10); `narrower` into `leaf_candidate` records (item
+  `label_map.wave1|<label>`, `parent` the matched domain, strongest tie by Dice score of events when several); `broader` and `related` into `label_map_relation` records (the matched domain,
+  `kind`, `listed` the label's other matches: a domain-domain relation candidate); `label_map_v1.jsonl` (every label's matches), `label_map_events_v1.jsonl` (per event, the domains its
+  labels map to, weight = label weight x confidence / 10) and `label_map_summary_v1.json`. Matches under `labelmap.min_confidence` are dropped. Nothing enters the canonical domain files.
+- Predictions (pre-registered before any answer, `label_map_predictions.md`): coarse fields reached 221 to at least 240; event-level field-pair coverage (support 2 or more, the gap report's
+  measure) 2.0% to at least 5%; check-sample agreement on the top match at least 70%.
