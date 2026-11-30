@@ -1,6 +1,10 @@
 using BenefutureSim
 using Test
 using Statistics
+isdefined(@__MODULE__, :vectors) || begin
+    using JSON
+    vectors(name) = JSON.parsefile(joinpath(@__DIR__, "..", "..", "spec", "vectors", name * ".json"))
+end
 
 @testset "M8 rules: extended-self feedback, propagated liability & end-of-horizon score" begin
     # 1. Extended-self feedback (`Morality.lean`, L136):

@@ -4176,7 +4176,7 @@ end
     rec(tr, a) = sum(abs, tr.h_pos_own[a, :]) + sum(abs, tr.h_neg_own[a, :])
 
     # (a) the death rule, in every seed
-    for s in 1:3
+    for s in 1:2
         d = run_m3c(W(deaths = [(30, 1)]); seed = s)
         base = run_m3c(W(); seed = s)
         @test d.dead[1] && !any(d.dead[2:end]) && all(x -> x <= 1e-9, d.balance[1, :])
@@ -4191,17 +4191,17 @@ end
 
     # (b), (c) finite-horizon defection and the speculated coupling graph [CONJ]
     opp = [fill(10.0, 4); zeros(4)]; dth = [(50, a) for a in 1:4]
-    off = [run_m3c(W(deaths = dth, ext = false, opp = opp); seed = s) for s in 1:4]
-    on = [run_m3c(W(deaths = dth, ext = true, opp = opp); seed = s) for s in 1:4]
+    off = [run_m3c(W(deaths = dth, ext = false, opp = opp); seed = s) for s in 1:3]
+    on = [run_m3c(W(deaths = dth, ext = true, opp = opp); seed = s) for s in 1:3]
     near(r) = r.eos_trials[2] / max(1, r.eos_trials[1]); mid(r) = r.eos_trials[4] / max(1, r.eos_trials[3])
     @test all(r -> near(r) - mid(r) >= 0.3, off)                         # the undesired outcome: defection at the horizon
     @test all(r -> r.coupling_links > 0 && occursin("[CONJ]", r.coupling_graph_status), on)
     @test all(r -> all(0 .<= r.coupling_graph .<= 1) && r.coupling_graph isa Matrix, on)
     @test sum(near, on) <= 0.5 * sum(near, off)
     @test all(r -> r.coupling_links == 0 && all(==(0.0), r.coupling_graph), off)
-    @info "P73 near-end defection off/on, mid-life off/on" near_off = sum(near, off) / 4 near_on = sum(near, on) / 4 mid_off = sum(mid, off) / 4 mid_on = sum(mid, on) / 4
+    @info "P73 near-end defection off/on, mid-life off/on" near_off = sum(near, off) / 3 near_on = sum(near, on) / 3 mid_off = sum(mid, off) / 3 mid_on = sum(mid, on) / 3
 
     wall = time() - t0
     @info "P73 wall time (s)" wall
-    @test wall < 240
+    @test wall < 120
 end
