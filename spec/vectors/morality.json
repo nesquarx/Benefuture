@@ -1,0 +1,9 @@
+{
+  "coupling_grow_from_zero_h2_r0_1_d0_05": 0.200000,
+  "coupling_decay_no_harm_c0_5_d0_2": 0.400000,
+  "coupling_capped_at_one": 1.000000,
+  "coupling_negative_harm_ignored": 0.300000,
+  "posthumous_dead_share_to_commons": 7.500000,
+  "posthumous_living_keeps_share": 0.000000,
+  "posthumous_dead_penalty_borne_by_commons": -2.000000
+}

@@ -4155,6 +4155,57 @@ end
     @test wall < 60
 end
 
+# Morality and B25 in the composed economy (WORLD_COVERAGE step 8, row 44, 8.186 (1)(5), 8.187; P73).
+# Predictions (2026-11-29, lead W8): (a) structural in every seed: a dead agent stops acting and holds no positive balance, its own currency
+# and later own shares go to the commons, the ledger identity holds and its record keeps updating from downstream outcomes (the continuing
+# self); (b) finite-horizon defection returns once deaths exist: near the end an opportunist defects far more than mid-life (excess >= 0.3,
+# confidence 0.7); (c) the speculated harm-coupling graph [CONJ] built from observed harm removes at least half of that excess
+# (paired, confidence 0.6). Gaming: (1) deathbed defection (the point of (b)); (2) sheltering currency before death (not modelled: no
+# transfer between agents exists, M6 candidate once gifts do); (3) avoiding being built upon to keep the graph empty (costs the agent its
+# own credit from downstream builds); (4) a rival forging harm to couple others (harm is read from measured outcomes only, so it needs a
+# real measured loss). Acceptance and counterexample arms below; the baselines show the undesired outcome (the dead keep acting and
+# property, defection at the horizon).
+@timed_testset "Probe: deaths route own currency to the commons, records continue; the speculated harm graph [CONJ] curbs end-of-horizon defection (step 8, P73)" begin
+    t0 = time()
+    ag = [DomainAgent([k == l ? (r == 1 ? 0.85 : 0.45) : 0.0 for l in 1:2], [k == l ? 1.0 : 0.0 for l in 1:2], 0.0) for k in 1:2 for r in 1:4]
+    W(; deaths = Tuple{Int,Int}[], ext = false, opp = zeros(8), steps = 80, harm = 40.0) =
+        M3cParams(ToyParams(n = 40, steps = steps, plans = 10), ag, [1, 1], trues(2); λpos = 0.05, λneg = 0.02, init_steps = 5, overflow_base = 10.0,
+                  transactions = true, causal_distribution = true, p_upstream = 0.5, p_hazard = 0.1, p_side = 0.05, escrow_delay = 8,
+                  deaths = deaths, extended_self = ext, opportunists = opp, defect_harm = harm)
+    gap(tr) = abs((sum(tr.balance) + sum(tr.reinvested) - tr.endowed) - (sum(tr.supply) + sum(tr.lane_supply)))
+    rec(tr, a) = sum(abs, tr.h_pos_own[a, :]) + sum(abs, tr.h_neg_own[a, :])
+
+    # (a) the death rule, in every seed
+    for s in 1:2
+        d = run_m3c(W(deaths = [(30, 1)]); seed = s)
+        base = run_m3c(W(); seed = s)
+        @test d.dead[1] && !any(d.dead[2:end]) && all(x -> x <= 1e-9, d.balance[1, :])
+        @test d.dead_to_commons[1] > 0 && gap(d) < 1e-6 && gap(base) < 1e-6
+        @test !any(i -> d.exec_agent[i] == 1 && d.exec_step[i] > 30, eachindex(d.exec_agent))
+        @test any(i -> base.exec_agent[i] == 1 && base.exec_step[i] > 30, eachindex(base.exec_agent))   # counterexample: without the death rule it keeps acting
+        @test sum(d.reinvested) > sum(base.reinvested) - 1e-9 || d.dead_to_commons[1] > 0
+        short = run_m3c(W(deaths = [(30, 1)], steps = 45); seed = s)
+        @test rec(d, 1) != rec(short, 1)    # the record is still updated by outcomes after the death (recounted)
+    end
+    @test_throws ArgumentError M3cParams(ToyParams(n = 20, steps = 10, plans = 4), ag, [1, 1], trues(2); λpos = 0.05, λneg = 0.02, deaths = [(3, 1), (4, 1)])
+
+    # (b), (c) finite-horizon defection and the speculated coupling graph [CONJ]
+    opp = [fill(10.0, 4); zeros(4)]; dth = [(50, a) for a in 1:4]
+    off = [run_m3c(W(deaths = dth, ext = false, opp = opp); seed = s) for s in 1:3]
+    on = [run_m3c(W(deaths = dth, ext = true, opp = opp); seed = s) for s in 1:3]
+    near(r) = r.eos_trials[2] / max(1, r.eos_trials[1]); mid(r) = r.eos_trials[4] / max(1, r.eos_trials[3])
+    @test all(r -> near(r) - mid(r) >= 0.3, off)                         # the undesired outcome: defection at the horizon
+    @test all(r -> r.coupling_links > 0 && occursin("[CONJ]", r.coupling_graph_status), on)
+    @test all(r -> all(0 .<= r.coupling_graph .<= 1) && r.coupling_graph isa Matrix, on)
+    @test sum(near, on) <= 0.5 * sum(near, off)
+    @test all(r -> r.coupling_links == 0 && all(==(0.0), r.coupling_graph), off)
+    @info "P73 near-end defection off/on, mid-life off/on" near_off = sum(near, off) / 3 near_on = sum(near, on) / 3 mid_off = sum(mid, off) / 3 mid_on = sum(mid, on) / 3
+
+    wall = time() - t0
+    @info "P73 wall time (s)" wall
+    @test wall < 120
+end
+
 # W11 (8.186(2), 8.188, P74): non-members have an identity and a score from measurements only (no currency, no base vote);
 # transactions with them are observed, so routing a harmful transaction through one (offshore) cannot launder gaming.
 # Response to external harm is proportional and reparable-only (Lean `ehr_reparable_response_ref`).

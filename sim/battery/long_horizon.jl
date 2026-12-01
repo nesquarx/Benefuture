@@ -65,12 +65,17 @@ dormant_flags(on::Bool; n::Integer = 120) = on ? (budget = true, endowment = 20.
     converge_init = true, bar_rule = :murphy, legacy_funder = true, responsibility_reading = true, repair_credit = true, accolade_counterfactual = true,
     proposal_pma = true, proposal_eta = 2, proposal_confidence = 1.5) : (;)
 
+# Morality and B25 (W8, step 8, 8.186, 8.187, `P73`): two opportunist agents (n-5, n-4: honest in skill, tempted by `loot` on a defection) die at 40% and 70% of
+# the run; the speculated extended-self graph [CONJ] is on. On in the `:bf` arm since the paired-seed measurement showed no regression (8.187, 24 seeds, `tools/battery/w8_composed.jl`); `morality = false` is the earlier world.
+morality_flags(on::Bool, n::Integer, steps::Integer; loot::Real = 10.0, total::Integer = n) = on ? (deaths = [((2 * steps) ÷ 5, n - 5), ((7 * steps) ÷ 10, n - 4)], extended_self = true,
+    opportunists = [a in (n - 5, n - 4) ? Float64(loot) : 0.0 for a in 1:total], defect_harm = 40.0) : (;)
+
 # The unified world for the `:bf` arm (8.176, 8.177): identity binding with newcomers and sybils, the economy's ceiling, fractal clusters; with the dormant
 # economy flags and the per-domain converge gate the composed world no longer stalls (P63: 0 of 24 seeds). The `:status_quo` arm runs without it.
 bf_unified() = UnifiedParams(liar_community = 1, identity = IdentityParams(newcomers = 2, sybils = 2, binding = true), economy = true, fractal = FractalParams())
 
 function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, steps::Integer = 1200,
-               n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :both : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0,
+               n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :both : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0,
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0)
     arm in WORLD_ARMS || error("arm must be one of $WORLD_ARMS")
     bf = arm == :bf
@@ -94,6 +99,7 @@ function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, ste
         credence_rule = bf ? :eb : :normal,
         bind_weighted = bf,
         dormant_flags(dormant && bf)...,
+        morality_flags(morality && bf, n_agents, steps)...,
         g_screen = g_screen, g_view_σ = g_view_σ, nonmembers = nonmembers, observe_nonmembers = observe_nm,   # W11 (8.186(2), 8.188): :bf holds two external actors with a score only and observes transactions with them; no member routes offshore unless `offshore_chance` is set
         offshore = offshore_chance > 0 ? [i == n_agents - 3 ? Float64(offshore_chance) : 0.0 for i in 1:n_agents] : Float64[],
         admin_view_σ = admin_view_σ,   # W7c (8.50, 8.180, 8.182): the :bf arm screens by G per entity and by the Administration as an entity on its own noisy view (`:both`; both views CALIBRATED.view_σ as M7); the status quo keeps the omniscient pooled screen

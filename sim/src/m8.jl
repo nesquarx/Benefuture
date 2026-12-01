@@ -85,6 +85,30 @@ function end_of_horizon_predicted_score(immediate_own::Real, future_own::Real,
 end
 
 """
+    harm_coupling_update(c, observed_harm; rate, decay) -> Float64
+
+Speculated extended-self coupling `[CONJ]` (8.186 (1), step 8; Lean `harm_coupling_update_ref`): the link from
+a being whose output was observed to cause harm to a later being that builds on it, a best guess from observed
+harm and never a measured structure. `clamp₀₁(c(1 - decay) + rate * max(0, observed_harm))`.
+"""
+function harm_coupling_update(c::Real, observed_harm::Real; rate::Real, decay::Real)
+    check(all(isfinite, (c, observed_harm, rate, decay)), "finite coupling inputs")
+    @lccall(sym(:bf_harm_coupling_update), Float64, (Float64, Float64, Float64, Float64),
+            Float64(c), Float64(observed_harm), Float64(rate), Float64(decay))
+end
+
+"""
+    posthumous_commons_share(share, alive) -> Float64
+
+The commons' part of a share (`B25`, 8.186 (5); Lean `posthumous_commons_share_ref`): a dead being's own share
+goes to the commons, a living being keeps it.
+"""
+function posthumous_commons_share(share::Real, alive::Bool)
+    check(isfinite(share), "finite share")
+    @lccall(sym(:bf_posthumous_commons_share), Float64, (Float64, UInt8), Float64(share), UInt8(alive))
+end
+
+"""
     ihz_access_risk(clearance, req_ed; potential_harm) -> Float64
 
 Residual InfoHazard exposure risk (`L127`, `B21`, M8; Lean `ihz_access_risk_ref`):

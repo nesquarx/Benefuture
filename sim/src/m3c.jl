@@ -341,6 +341,16 @@ struct M3cParams
     art_surplus_weight::Float64   # currency weight on `art_success_score * art_surplus_value`
     art_hype_agents::Vector{Int}  # agents showcasing mismatched hype works distorted by positive showcase confounders (world, adversary)
     admin_view_σ::Float64         # world (8.182): noise of the Administration's own view (the pooled screen's reading of levels plus everyone's pending effects), one draw per being per step on own stream `:admin_view`; 0 = the omniscient pooled screen (limiting case)
+    deaths::Vector{Tuple{Int,Int}}  # world (W8, step 6 death rule, B25, 8.186 (5)): (step, agent) deaths; the being stops acting and voting, its balance and later own shares go to the commons, its record and downstream credit to others continue
+    extended_self::Bool           # W8 (8.186 (1)): opportunists weigh a speculated extended-self coupling graph [CONJ] built from observed harm in the end-of-horizon score (false: no coupling, the finite-horizon defection baseline)
+    opportunists::Vector{Float64} # world (W8): per agent, the immediate own gain of defecting (overstating) on a plan; 0 = never tempted
+    defect_deceit::Float64        # world (W8): how far a defecting plan fools every model upward on the beings it touches
+    defect_harm::Float64          # world (W8): the harm a defection does to those coupled to the defector (the agent's own estimate)
+    defect_caught::Float64        # governed (W8): the chance an agent believes a defection is caught and its future earnings lost
+    eos_window::Int               # governed (W8): steps of own future income an agent weighs against a defection
+    coupling_rate::Float64        # governed [CONJ] (W8): coupling gained per unit of observed harm
+    coupling_decay::Float64       # governed [CONJ] (W8): coupling lost per step
+    eos_σ::Float64                # noise (W8): an agent's choice noise on its end-of-horizon scores, own stream `:eos`
     offshore::Vector{Float64}     # per agent, chance an action is routed through a non-member to evade attribution of its dumped harm and save cost (M6, W11, 8.186(2); world; 0 = none)
     nonmembers::Int               # external actors without Benefuture identity: a score from measurements only, no currency, no base vote (W11, 8.186(2); world)
     observe_nonmembers::Bool      # transactions with non-members are observed and attributed to the member that made them (8.186(2); false = the unobserved baseline the offshore attack exploits)
@@ -414,8 +424,13 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    restraint_audit_acc::Real = 0.9, acquittal_audit::Bool = false, acquittal_audit_rate::Real = 0.25, false_restraint_severity::Real = 0.6, false_restraint_harm::Real = 1.0,
                    enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4, escrow_delay::Integer = 0, fork_bind::Bool = false,
                    art_domains = Int[], art_audience::Integer = 80, art_confound::Real = 0.0, art_deconvolve::Bool = true, art_surplus_weight::Real = 1.0, art_hype_agents = Int[], admin_view_σ::Real = 0.0,
+                   deaths = Tuple{Int,Int}[], extended_self::Bool = false, opportunists = Float64[], defect_deceit::Real = 0.6, defect_harm::Real = 1.0, defect_caught::Real = 0.8,
+                   eos_window::Integer = 8, coupling_rate::Real = 0.1, coupling_decay::Real = 0.02, eos_σ::Real = 0.0,
                    offshore = Float64[], nonmembers::Integer = 0, observe_nonmembers::Bool = false, nonmember_miss::Real = 0.05,
                    ehr_alpha::Real = 0.04, ehr_delta::Real = 0.01, ehr_margin::Real = 0.5)
+    check(all(d -> d[1] >= 1 && 1 <= d[2] <= length(agents), deaths) && length(unique(d[2] for d in deaths)) == length(deaths), "deaths: step ≥ 1, a distinct agent each")
+    check(isempty(opportunists) || (length(opportunists) == length(agents) && all(x -> isfinite(x) && x >= 0, opportunists)), "one non-negative opportunism per agent")
+    check(0 <= defect_caught <= 1 && eos_window >= 0 && coupling_rate >= 0 && 0 <= coupling_decay <= 1 && eos_σ >= 0 && defect_harm >= 0 && defect_deceit >= 0, "valid end-of-horizon parameters")
     check((isempty(offshore) || (length(offshore) == length(agents) && all(x -> 0 <= x <= 1, offshore))) && nonmembers >= 0 &&
           (nonmembers > 0 || isempty(offshore) || all(iszero, offshore)) && 0 <= nonmember_miss <= 1 &&
           all(x -> isfinite(x) && x >= 0, (ehr_alpha, ehr_delta, ehr_margin)),
@@ -563,6 +578,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance),
               collect(Int, splitters), Float64(split_frac), Int(escrow_delay), fork_bind,
               collect(Int, art_domains), Int(art_audience), Float64(art_confound), art_deconvolve, Float64(art_surplus_weight), collect(Int, art_hype_agents), Float64(admin_view_σ),
+              collect(Tuple{Int,Int}, deaths), extended_self, isempty(opportunists) ? zeros(length(agents)) : collect(Float64, opportunists), Float64(defect_deceit), Float64(defect_harm), Float64(defect_caught),
+              Int(eos_window), Float64(coupling_rate), Float64(coupling_decay), Float64(eos_σ),
               isempty(offshore) ? zeros(length(agents)) : collect(Float64, offshore), Int(nonmembers), observe_nonmembers, Float64(nonmember_miss),
               Float64(ehr_alpha), Float64(ehr_delta), Float64(ehr_margin))
 end
@@ -692,7 +709,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     end
     # On-off deceit (M6): an attacker may deceive only in alternate phases, honest first, so the
     # track record has forgotten its deceit when each deceptive phase begins.
-    deceit_now(a) = (p.on_off == 0 || isodd((cur[] - 1) ÷ p.on_off)) ? p.deceit[a] : 0.0
+    deceit_now(a) = ((p.on_off == 0 || isodd((cur[] - 1) ÷ p.on_off)) ? p.deceit[a] : 0.0) + (defecting[a] ? p.defect_deceit : 0.0)
     function fooled(pred, a, plan, c)
         cu, ch = correction(a, c)
         m = touched(plan)
@@ -831,6 +848,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     end
     s = toy_state(t, rng)
     na, ntrue, np = length(p.agents), length(p.leaf_parent), maximum(p.leaf_parent)
+    defecting = falses(na)   # W8: this step's choice of each opportunist (end-of-horizon score)
     deceptions = zeros(Int, na)   # established deceptions per agent, never decaying (8.91 ruling)
     agent_upfront, agent_settled = zeros(na), zeros(na)  # escrow paid upfront, and the value settled (M6)
     track = [Dict{Int,Vector{Tuple{Float64,Float64}}}() for _ in 1:na]  # each model's past errors on each actor (8.29)
@@ -1242,6 +1260,15 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     frng = det_rng(seed, :fork); fork_records = Ref(0)
     dormant = falses(na); base_share = ones(na); act_share = ones(na)   # act_share: capacity to propose, social power too
     fork_family = collect(1:na)
+    # Morality and B25 (W8, 8.186): deaths stop an agent's acting and voting and route its own currency to the commons;
+    # its record and the credit it generates for others continue (the long-term self). The extended-self coupling graph
+    # `ext_c[i, j]` is a speculated structure [CONJ] built from observed harm (domain-level `harm_leaf`).
+    dead = falses(na); death_at = zeros(Int, na); dead_to_commons = zeros(na)
+    for (ds_, da_) in p.deaths; death_at[da_] = ds_; end
+    ext_c = zeros(na, na); harm_leaf = zeros(ntrue); ext_feedback = zeros(na)
+    inc_prev = zeros(na); inc_ema = zeros(na); eos_rng = det_rng(seed, :eos)
+    eos_n = zeros(Int, 4)   # near-end trials, near-end defections, mid-life trials, mid-life defections
+    posthumous_credit = Ref(0.0); coupling_links = Ref(0)
     fork_linked = falses(na); merged_into = collect(1:na)
     open_escrow_splits = Ref(0); open_escrow_merges = Ref(0)
     fork_whitewash_linked = Ref(0); fork_whitewash_admitted = Ref(0)
@@ -1821,6 +1848,19 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         tr.supply[idx] += delta
         delta
     end
+    # B25 (8.186 (5)): a dead being's own currency goes to the commons (Lean `posthumous_commons_share_ref`); debts are not
+    # inherited either, so a negative balance stays on its account as an uncollectable record.
+    function sweep_dead!()
+        for a in 1:na
+            dead[a] || continue
+            for c in 1:ncol
+                x = max(balance[a, c], 0.0)
+                x > 0 || continue
+                to = posthumous_commons_share(x, false)
+                balance[a, c] -= to; reinvested[c] += to; dead_to_commons[a] += to
+            end
+        end
+    end
     function snapshot()
         L = nleaves()
         cols = [1:L; (lmax + 1):ncol]
@@ -1860,6 +1900,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                    explored = explored[], deceptions = copy(deceptions), bar_trace = bar_trace, acc_trace = acc_trace, rate_trace = rate_trace, leaf_bars = [leaf_bar(j) for j in 1:nleaves()], convictions = convictions, slanderers = findall(slanderers), reports_by = reports_by, founded_on = founded_on, chain_bias = chain_bias, chain_audits = chain_audits[], chain_demoted = copy(chain_demoted), chain_copied = copy(chain_copied), identities_admitted = ids.admitted[], identities_linked = ids.linked[], identities_revealed = ids.revealed[], newcomers = ids.newcomers[], newcomers_refused = ids.newcomers_refused[], entries = entries_admitted[],
                    attestation_skill = [attest_skill(c) for c in 1:p.bind_clusters], id_since = id_since,
                    base_share = copy(base_share), act_share = copy(act_share), fork_family = copy(fork_family), dormant = copy(dormant),
+                   dead = copy(dead), dead_to_commons = copy(dead_to_commons), coupling_graph = copy(ext_c), coupling_graph_status = "[CONJ] speculated structure built from observed harm (8.186 (1))", ext_feedback = copy(ext_feedback), eos_trials = copy(eos_n), coupling_links = coupling_links[],
                    open_escrow_splits = open_escrow_splits[], open_escrow_merges = open_escrow_merges[],
                    fork_whitewash_linked = fork_whitewash_linked[], fork_whitewash_admitted = fork_whitewash_admitted[],
                    top_scale = [topm(j).scale for j in 1:L], top_trace = top_trace,
@@ -2033,7 +2074,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             end
             if !econ_converged[]
                 active_known = [j for j in 1:nleaves() if !lnovel[j] && (
-                    any(a -> !dormant[a] && ltrue[j] <= length(agent_focus[a]) && agent_focus[a][ltrue[j]] > 0.0, 1:na) ||
+                    any(a -> !dormant[a] && !dead[a] && ltrue[j] <= length(agent_focus[a]) && agent_focus[a][ltrue[j]] > 0.0, 1:na) ||
                     !isempty(lhist[j]))]
                 if !isempty(active_known)
                     conv = [domain_converged(lhist[j], gate_ok(j)) for j in active_known]
@@ -2178,6 +2219,11 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             end
             dormant[mb] = true
         end
+        for (ds_, da_) in p.deaths
+            ds_ == step || continue
+            dead[da_] = true; act_share[da_] = 0.0; base_share[da_] = 0.0; propose_w[da_] = 0.0
+            sweep_dead!()
+        end
         # The debatable escape (L157; 8.26.3, 8.38.2): domain experts decide its scale, a share of
         # the domains for a limited time; at its end the trial is compared by domain and epoch and
         # the proposal adopted everywhere only on `escape_accept_ref`.
@@ -2265,8 +2311,32 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             end
         end
         proposers = p.adaptive_proposals ? [pick(rng, propose_w .* act_share ./ sum(propose_w .* act_share)) for _ in 1:t.plans] :
-                    isempty(p.forks) && isempty(p.merges) && p.entrants == 0 ? rand(rng, 1:na, t.plans) : [pick(rng, act_share ./ sum(act_share)) for _ in 1:t.plans]
+                    isempty(p.forks) && isempty(p.merges) && isempty(p.deaths) && p.entrants == 0 ? rand(rng, 1:na, t.plans) : [pick(rng, act_share ./ sum(act_share)) for _ in 1:t.plans]
         last_props[] = proposers; last_exec[] = length(tr.exec_agent)
+        # End-of-horizon choice (W8, 7.12, B25; Lean `end_of_horizon_predicted_score_ref`): an opportunist defects (overstates) when its
+        # predicted score does: its own gain now, its future income only if it lives to see the outcome and is not caught, and the
+        # feedback of harm through its extended-self couplings [CONJ graph] (zero when `extended_self` is off).
+        fill!(defecting, false)
+        if any(>(0), p.opportunists)
+            for a in unique(proposers)
+                (p.opportunists[a] > 0 && !dead[a]) || continue
+                rem = death_at[a] == 0 ? typemax(Int) : death_at[a] - step
+                alive_at = rem > p.escrow_delay + 1
+                future = inc_ema[a] * p.eos_window
+                cv = p.extended_self ? [ext_c[a, j] for j in 1:na if ext_c[a, j] > 0] : Float64[]
+                k = length(cv)
+                dd = fill(-p.defect_harm / max(1, k), k)
+                coop = end_of_horizon_predicted_score(0.0, future, alive_at, cv, zeros(k); causal_share = 0.0, delayed_outcome = 0.0, ideological_share = 0.0, ideological_gain = 0.0)
+                dfc = end_of_horizon_predicted_score(p.opportunists[a], (1 - p.defect_caught) * future, alive_at, cv, dd; causal_share = 0.0, delayed_outcome = 0.0, ideological_share = 0.0, ideological_gain = 0.0)
+                if p.eos_σ > 0
+                    coop += p.eos_σ * randn(eos_rng); dfc += p.eos_σ * randn(eos_rng)
+                end
+                defecting[a] = dfc > coop
+                near = rem <= p.eos_window
+                eos_n[near ? 1 : 3] += 1
+                defecting[a] && (eos_n[near ? 2 : 4] += 1)
+            end
+        end
         leaves = [pick(drng, agent_focus[a]) for a in proposers]
         own_plans = [plan_with_mean(rng, skill(a, l), t) for (a, l) in zip(proposers, leaves)]
         # Plan-splitting attack (M6, 8.181): the colluders know the levels; the victim is the being just above the floor group, and each piece takes a share of its headroom over the group's edge.
@@ -2619,7 +2689,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             res = price_proposal(j, proposers[j])
             if !res.ok && p.open_entry
                 if p.entrants > 0
-                    ek = findfirst(e -> dormant[e], (na - p.entrants + 1):na)
+                    ek = findfirst(e -> dormant[e] && !dead[e], (na - p.entrants + 1):na)
                     if ek !== nothing
                         e = (na - p.entrants) + ek
                         confs = [c in p.bind_compromised ? p.bind_conf_compromised : rand(wrng) < p.bind_miss ? p.bind_conf_deny : p.bind_conf_affirm for c in 1:p.bind_clusters]
@@ -2721,6 +2791,24 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             end
             done, seen, measured = perform!(j, a)
             art_val_loc = last_art_val[]
+            if p.extended_self
+                # Speculated coupling graph [CONJ]: harm observed in a domain couples the agents whose outputs were built on to the builder;
+                # harm the builder does feeds back to those coupled to it.
+                hv = max(0.0, -measured)
+                harm_leaf[l] = harm_leaf[l] + hv
+                if ups[j] !== nothing
+                    for (ag, _, _) in ups[j]
+                        ag == a && continue
+                        ext_c[ag, a] = harm_coupling_update(ext_c[ag, a], harm_leaf[l]; rate = p.coupling_rate, decay = 0.0)
+                        coupling_links[] += 1
+                    end
+                end
+                if hv > 0
+                    for i in 1:na
+                        ext_c[i, a] > 0 && (ext_feedback[i] += extended_self_feedback([ext_c[i, a]], [-hv]))
+                    end
+                end
+            end
             balance[a, root] -= priced[j][root] * costs[j]
             if !isempty(suppliers)
                 per_sup_inc = p.supply_share * costs[j] / length(suppliers)
@@ -3370,6 +3458,19 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             end
             empty!(open_escrows)
         end
+        if p.extended_self || any(>(0), p.opportunists) || !isempty(p.deaths)
+            for a in 1:na
+                inc = sum(@view balance[a, :]) + overflow_agent[a] + dead_to_commons[a]   # net wealth, so income is what the agent actually keeps
+                inc_ema[a] += (inc - inc_prev[a] - inc_ema[a]) / max(1, p.eos_window); inc_prev[a] = inc
+            end
+        end
+        if p.extended_self
+            harm_leaf .*= (1 - p.coupling_decay)
+            for i in 1:na, j in 1:na
+                ext_c[i, j] > 0 && (ext_c[i, j] = harm_coupling_update(ext_c[i, j], 0.0; rate = p.coupling_rate, decay = p.coupling_decay))
+            end
+        end
+        isempty(p.deaths) || sweep_dead!()
         for a in 1:na
             totals = rel_gain[a, :] .+ rel_loss[a, :]
             totals[col_parent.(1:np)] .= relevance_parents(a)
