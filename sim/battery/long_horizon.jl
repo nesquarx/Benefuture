@@ -23,7 +23,8 @@ const WORLD_ONLY = get(ENV, "BF_WORLD_ONLY", "") != ""
 # The dormant economy flags (`dormant_flags`) are Bf mechanisms and the resource parameters only they read, so the `:bf` arm differs from `:status_quo` in them (8.176).
 const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rule, :bind_weighted,
     :budget, :endowment, :capacity, :regen, :cost_per_touch, :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
-    :converge_init, :bar_rule, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ, :admin_view_σ)
+    :converge_init, :bar_rule, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ, :admin_view_σ,
+    :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
 const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote)
 const WORLD_ARMS = (:bf, :status_quo)
 
@@ -70,19 +71,28 @@ dormant_flags(on::Bool; n::Integer = 120) = on ? (budget = true, endowment = 20.
 morality_flags(on::Bool, n::Integer, steps::Integer; loot::Real = 10.0, total::Integer = n) = on ? (deaths = [((2 * steps) ÷ 5, n - 5), ((7 * steps) ÷ 10, n - 4)], extended_self = true,
     opportunists = [a in (n - 5, n - 4) ? Float64(loot) : 0.0 for a in 1:total], defect_harm = 40.0) : (;)
 
+# Privacy as access tiers (W12, step 12, 8.186 (3), 8.190, `P75`) and the newborn base vote (W6n, step 6, 8.186 (4), 8.191, `P76`): governed placeholders (no corpus value yet,
+# `sim/README.md`, Governed thresholds). Tier 1 reads the levels with noise 0.3, tier 2 with 0.15, the top tier exactly; a reader's standing (its gains over gains plus losses)
+# must reach 0.9 for tier 2 and 0.97 for tier 3. A newborn enters at personhood 0.1 and is full at 40 steps. `tiers`/`newborn` are the switches in `world`.
+privacy_flags(on::Bool) = on ? (tier_thresholds = [0.9, 0.97], tier_σ = [0.3, 0.15, 0.0]) : (;)
+newborn_flags(on::Bool) = on ? (newborn_vote = true, newborn_min = 0.1, newborn_maturity = 40) : (;)
+
 # The unified world for the `:bf` arm (8.176, 8.177): identity binding with newcomers and sybils, the economy's ceiling, fractal clusters; with the dormant
 # economy flags and the per-domain converge gate the composed world no longer stalls (P63: 0 of 24 seeds). The `:status_quo` arm runs without it.
 bf_unified() = UnifiedParams(liar_community = 1, identity = IdentityParams(newcomers = 2, sybils = 2, binding = true), economy = true, fractal = FractalParams())
 
 function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, steps::Integer = 1200,
                n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :both : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0,
-                       nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0)
+                       nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0,
+                       tiers::Bool = false, newborn::Bool = false, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0)   # W12 / W6n (8.190, 8.191): dormant until measured; entrants = newborn slots admitted by open entry
     arm in WORLD_ARMS || error("arm must be one of $WORLD_ARMS")
     bf = arm == :bf
-    skills = draw_skills(DetRNG(20261102 + seed), n_agents, 4, [1, 3]; median = 0.6)
-    agents = [DomainAgent(skills[a, :], [0.5, 0.0, 0.5, 0.0], CALIBRATED.sloppiness) for a in 1:n_agents]
-    deceit = zeros(n_agents); deceit[n_agents - 1] = 1.0; deceit[n_agents] = 1.0   # steady, and the on-off one
-    frivolous = zeros(n_agents); frivolous[n_agents - 2] = 0.5                      # the slanderer
+    skills0 = draw_skills(DetRNG(20261102 + seed), n_agents, 4, [1, 3]; median = 0.6)
+    skills = entrants > 0 ? vcat(skills0, draw_skills(DetRNG(20261115 + seed), entrants, 4, [1, 3]; median = 0.6)) : skills0
+    na_all = n_agents + entrants
+    agents = [DomainAgent(skills[a, :], [0.5, 0.0, 0.5, 0.0], CALIBRATED.sloppiness) for a in 1:na_all]
+    deceit = zeros(na_all); deceit[n_agents - 1] = 1.0; deceit[n_agents] = 1.0   # steady, and the on-off one
+    frivolous = zeros(na_all); frivolous[n_agents - 2] = 0.5                      # the slanderer
     colluders = [1, 2, 3]
     econ = M3cParams(
         ToyParams(n = 120, steps = steps, plans = 10),
@@ -91,7 +101,7 @@ function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, ste
         transactions = true, causal_distribution = true,
         p_upstream = 0.4, guardians = [1, 2, 3, 4],
         p_hazard = 0.10, p_side = 0.02, repair_efficiency = 0.5,
-        deceit = deceit, on_off = 25, frivolous = frivolous, slander = zeros(Int, n_agents),
+        deceit = deceit, on_off = 25, frivolous = frivolous, slander = zeros(Int, na_all),
         p_new_model = 0.01, events = world_events(stress; steps = steps),
         accuracy_rule = bf ? :decay : :window,
         advap = bf,
@@ -99,9 +109,11 @@ function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, ste
         credence_rule = bf ? :eb : :normal,
         bind_weighted = bf,
         dormant_flags(dormant && bf)...,
-        morality_flags(morality && bf, n_agents, steps)...,
+        morality_flags(morality && bf, n_agents, steps; total = na_all)...,
+        privacy_flags(tiers && bf)..., newborn_flags(newborn && bf)...,
+        open_entry = entrants > 0, entrants = entrants, adaptive_proposals = adaptive_proposals,
         g_screen = g_screen, g_view_σ = g_view_σ, nonmembers = nonmembers, observe_nonmembers = observe_nm,   # W11 (8.186(2), 8.188): :bf holds two external actors with a score only and observes transactions with them; no member routes offshore unless `offshore_chance` is set
-        offshore = offshore_chance > 0 ? [i == n_agents - 3 ? Float64(offshore_chance) : 0.0 for i in 1:n_agents] : Float64[],
+        offshore = offshore_chance > 0 ? [i == n_agents - 3 ? Float64(offshore_chance) : 0.0 for i in 1:na_all] : Float64[],
         admin_view_σ = admin_view_σ,   # W7c (8.50, 8.180, 8.182): the :bf arm screens by G per entity and by the Administration as an entity on its own noisy view (`:both`; both views CALIBRATED.view_σ as M7); the status quo keeps the omniscient pooled screen
     )
     gov(trace) = M5Params(trace, 1:4; decisions = decisions, colluders = colluders, stealth = true,
