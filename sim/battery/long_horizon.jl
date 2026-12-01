@@ -66,7 +66,7 @@ dormant_flags(on::Bool; n::Integer = 120) = on ? (budget = true, endowment = 20.
     proposal_pma = true, proposal_eta = 2, proposal_confidence = 1.5) : (;)
 
 # Morality and B25 (W8, step 8, 8.186, 8.187, `P73`): two opportunist agents (n-5, n-4: honest in skill, tempted by `loot` on a defection) die at 40% and 70% of
-# the run; the speculated extended-self graph [CONJ] is on. Dormant (`morality = false`) until a paired-seed measurement shows no regression (8.187).
+# the run; the speculated extended-self graph [CONJ] is on. On in the `:bf` arm since the paired-seed measurement showed no regression (8.187, 24 seeds, `tools/battery/w8_composed.jl`); `morality = false` is the earlier world.
 morality_flags(on::Bool, n::Integer, steps::Integer; loot::Real = 10.0, total::Integer = n) = on ? (deaths = [((2 * steps) ÷ 5, n - 5), ((7 * steps) ÷ 10, n - 4)], extended_self = true,
     opportunists = [a in (n - 5, n - 4) ? Float64(loot) : 0.0 for a in 1:total], defect_harm = 40.0) : (;)
 
@@ -75,7 +75,7 @@ morality_flags(on::Bool, n::Integer, steps::Integer; loot::Real = 10.0, total::I
 bf_unified() = UnifiedParams(liar_community = 1, identity = IdentityParams(newcomers = 2, sybils = 2, binding = true), economy = true, fractal = FractalParams())
 
 function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, steps::Integer = 1200,
-               n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = false, g_screen::Symbol = arm == :bf ? :both : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0)
+               n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :both : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0)
     arm in WORLD_ARMS || error("arm must be one of $WORLD_ARMS")
     bf = arm == :bf
     skills = draw_skills(DetRNG(20261102 + seed), n_agents, 4, [1, 3]; median = 0.6)
