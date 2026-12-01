@@ -491,6 +491,17 @@ function ehr_expected_response(h::Real, re_pos::Real, re_neg::Real; alpha::Real,
 end
 
 """
+    ehr_reparable_response(h, re_pos, re_neg, reparable; alpha, delta, margin) -> response
+
+The proportional external-harm response capped at what can be repaired (Lean `ehr_reparable_response_ref`;
+`ReparableResponse.h_reparable`, 8.186(2)): the excess is refused, never converted into irreparable force.
+"""
+function ehr_reparable_response(h::Real, re_pos::Real, re_neg::Real, reparable::Real; alpha::Real, delta::Real, margin::Real)
+    check(all(x -> isfinite(x) && x >= 0, (h, re_pos, re_neg, reparable, alpha, delta, margin)), "harm, ledgers, reparable share, weights and margin non-negative")
+    @lccall(sym(:bf_ehr_reparable_response), Float64, (Float64, Float64, Float64, Float64, Float64, Float64, Float64), alpha, delta, margin, h, re_pos, re_neg, reparable)
+end
+
+"""
     class_balanced_skill(credences, outcomes) -> skill
 
 Attestation skill read on each side (Lean `class_balanced_skill_ref`; [P], B2): skill against a coin

@@ -368,6 +368,11 @@ def p_overreact_ref (alpha delta rePos reNeg : Float) : Float :=
 def ehr_expected_response_ref (alpha delta margin h rePos reNeg : Float) : Float :=
   h * (1.0 - p_forgive_ref alpha rePos + margin * p_overreact_ref alpha delta rePos reNeg)
 
+/-- Reparable-only response (L118, `ReparableResponse.h_reparable`; author ruling 8.186(2)): the proportional response,
+  never above what can be repaired. Matches `ehr_reparable_response`. -/
+def ehr_reparable_response_ref (alpha delta margin h rePos reNeg reparable : Float) : Float :=
+  let r := ehr_expected_response_ref alpha delta margin h rePos reNeg
+  if r < reparable then r else reparable
 
 /--
   Priority tier schedules (L57–L60, author ruling 8.129): each of understanding, happiness and novelty is split
