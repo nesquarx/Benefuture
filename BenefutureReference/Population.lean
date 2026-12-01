@@ -111,4 +111,39 @@ def base_vote_ref (baseVote personhood : Float) (sophont : Bool) (forkShare : Fl
     let b := if baseVote > 0.0 then baseVote else 0.0
     b * clamp01 personhood * clamp01 forkShare
 
+/-- Personhood of a being `age` steps after its birth (8.186 (4) [R]): it starts at the minimum `minP`
+    and rises linearly to full personhood at `maturity`; from then on (or with no maturation) it is 1.
+    A graded value in `[0, 1]`, the argument `base_vote_ref` scales a sophont's base vote by. -/
+def newborn_personhood_ref (minP : Float) (age maturity : Nat) : Float :=
+  let m := if minP <= 0.0 then 0.0 else if minP >= 1.0 then 1.0 else minP
+  if maturity == 0 || age >= maturity then 1.0
+  else m + (1.0 - m) * age.toFloat / maturity.toFloat
+
+/-- Base vote of a newborn sophont `age` steps old: `base_vote_ref` at its graded newborn personhood. -/
+def newborn_base_vote_ref (baseVote minP : Float) (age maturity : Nat) (forkShare : Float) : Float :=
+  base_vote_ref baseVote (newborn_personhood_ref minP age maturity) true forkShare
+
+/-- Standing of a record in `[0, 1]` (privacy tiers, 8.186 (3) [R]): its gains over its gains and losses
+    (relevance-weighted, never negative); a record with nothing in it stands at 0, the lowest tier. -/
+def record_standing_ref (gain loss : Float) : Float :=
+  let g := if gain <= 0.0 then 0.0 else gain
+  let l := if loss <= 0.0 then 0.0 else loss
+  if g + l <= 0.0 then 0.0 else g / (g + l)
+
+/-- Access tier of a reader to measurements (privacy as access tiers, 8.186 (3) [R]): `1 +` the longest
+    prefix of the ascending governed `thresholds` its `standing` reaches, so tier 1 is the lowest.
+    Standing comes from the reader's own measured record, never from currency or payment: access cannot
+    be bought, only earned and lost. -/
+def access_tier_ref (standing : Float) (thresholds : Array Float) : Nat :=
+  1 + (thresholds.foldl (fun (acc : Nat × Bool) th =>
+        if acc.2 && standing >= th then (acc.1 + 1, true) else (acc.1, false)) (0, true)).1
+
+/-- Standard deviation of the noise a tier-`tier` reader's view of measurements carries (tier 1 first;
+    a tier past the list takes the last, a negative entry reads as 0, an empty list as exact). -/
+def tier_view_sigma_ref (sigmas : Array Float) (tier : Nat) : Float :=
+  if sigmas.size == 0 then 0.0
+  else
+    let v := sigmas[(if tier == 0 then 0 else min (tier - 1) (sigmas.size - 1))]!
+    if v <= 0.0 then 0.0 else v
+
 end BenefutureReference

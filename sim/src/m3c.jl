@@ -358,6 +358,11 @@ struct M3cParams
     ehr_alpha::Float64            # governed (L118): forgiveness per unit of positive score
     ehr_delta::Float64            # governed (L118): overreaction per unit of negative score
     ehr_margin::Float64           # governed (L118): overreaction size as a share of the harm
+    tier_thresholds::Vector{Float64}  # governed (W12, 8.186 (3), 8.190): ascending standing a reader's own record must reach for each access tier above the lowest (Lean `access_tier_ref`)
+    tier_σ::Vector{Float64}       # governed (W12): noise of a tier's view of the measured levels, tier 1 (lowest) first, non-increasing; one release per tier per step on own stream `:privacy`, shared by every reader of the tier; empty = no tiers
+    newborn_vote::Bool            # W6n (8.186 (4), 8.191): an admitted entrant starts at the minimum graded personhood and its base vote rises to full at `newborn_maturity` (Lean `newborn_base_vote_ref`); false: full vote at entry
+    newborn_min::Float64          # governed (W6n): minimum personhood of a newborn
+    newborn_maturity::Int         # governed (W6n): steps from entry to full personhood
 end
 
 """
@@ -427,7 +432,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    deaths = Tuple{Int,Int}[], extended_self::Bool = false, opportunists = Float64[], defect_deceit::Real = 0.6, defect_harm::Real = 1.0, defect_caught::Real = 0.8,
                    eos_window::Integer = 8, coupling_rate::Real = 0.1, coupling_decay::Real = 0.02, eos_σ::Real = 0.0,
                    offshore = Float64[], nonmembers::Integer = 0, observe_nonmembers::Bool = false, nonmember_miss::Real = 0.05,
-                   ehr_alpha::Real = 0.04, ehr_delta::Real = 0.01, ehr_margin::Real = 0.5)
+                   ehr_alpha::Real = 0.04, ehr_delta::Real = 0.01, ehr_margin::Real = 0.5,
+                   tier_thresholds = Float64[], tier_σ = Float64[], newborn_vote::Bool = false, newborn_min::Real = 0.1, newborn_maturity::Integer = 40)
     check(all(d -> d[1] >= 1 && 1 <= d[2] <= length(agents), deaths) && length(unique(d[2] for d in deaths)) == length(deaths), "deaths: step ≥ 1, a distinct agent each")
     check(isempty(opportunists) || (length(opportunists) == length(agents) && all(x -> isfinite(x) && x >= 0, opportunists)), "one non-negative opportunism per agent")
     check(0 <= defect_caught <= 1 && eos_window >= 0 && coupling_rate >= 0 && 0 <= coupling_decay <= 1 && eos_σ >= 0 && defect_harm >= 0 && defect_deceit >= 0, "valid end-of-horizon parameters")
@@ -435,6 +441,10 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
           (nonmembers > 0 || isempty(offshore) || all(iszero, offshore)) && 0 <= nonmember_miss <= 1 &&
           all(x -> isfinite(x) && x >= 0, (ehr_alpha, ehr_delta, ehr_margin)),
           "one offshore chance in [0, 1] per agent and at least one non-member to route through; miss chance in [0, 1]; EHR weights non-negative")
+    check((isempty(tier_σ) || (length(tier_σ) == length(tier_thresholds) + 1 && issorted(tier_thresholds) && all(x -> 0 <= x <= 1, tier_thresholds) &&
+           all(x -> isfinite(x) && x >= 0, tier_σ) && issorted(tier_σ; rev = true))) && (isempty(tier_σ) ? isempty(tier_thresholds) : true) &&
+          0 <= newborn_min <= 1 && newborn_maturity >= 0,
+          "tiers: one noise per tier (thresholds + 1), ascending thresholds in [0, 1], noise non-negative and non-increasing with the tier; newborn minimum personhood in [0, 1], maturity non-negative")
     check(g_screen in (:pooled, :entity, :both) && isfinite(g_view_σ) && g_view_σ >= 0 && escrow_delay >= 0 && isfinite(admin_view_σ) && admin_view_σ >= 0, "g_screen is :pooled, :entity or :both, and g_view_σ, escrow_delay, admin_view_σ are non-negative")
     check(all(d -> 1 <= d <= length(known), art_domains) && art_audience >= 10 &&
           isfinite(art_confound) && 0 <= art_confound < 0.9 &&
@@ -581,7 +591,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               collect(Tuple{Int,Int}, deaths), extended_self, isempty(opportunists) ? zeros(length(agents)) : collect(Float64, opportunists), Float64(defect_deceit), Float64(defect_harm), Float64(defect_caught),
               Int(eos_window), Float64(coupling_rate), Float64(coupling_decay), Float64(eos_σ),
               isempty(offshore) ? zeros(length(agents)) : collect(Float64, offshore), Int(nonmembers), observe_nonmembers, Float64(nonmember_miss),
-              Float64(ehr_alpha), Float64(ehr_delta), Float64(ehr_margin))
+              Float64(ehr_alpha), Float64(ehr_delta), Float64(ehr_margin),
+              collect(Float64, tier_thresholds), collect(Float64, tier_σ), newborn_vote, Float64(newborn_min), Int(newborn_maturity))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1549,6 +1560,22 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     xrng = det_rng(seed, :choice)
     gvrng = det_rng(seed, :g_view)
     avrng = det_rng(seed, :admin_view)
+    privrng = det_rng(seed, :privacy)
+    # Privacy as access tiers on measurements (W12, 8.186 (3)): a reader's tier comes from its own measured record (never currency); a tier's view of the levels
+    # carries that tier's noise, one release per tier per step shared by all its readers, so pooling readers cannot average the noise away.
+    ntier = max(1, length(p.tier_σ)); tiers_on = !isempty(p.tier_σ)
+    tier_pool, tier_pool_n = zeros(ntier, 0), zeros(Int, ntier)
+    tier_ind_abs, tier_ind_n = zeros(ntier), zeros(Int, ntier)
+    tier_pool_abs, tier_pool_steps, tier_rel_abs, tier_rel_steps = zeros(ntier), zeros(Int, ntier), zeros(ntier), zeros(Int, ntier)
+    tier_rel_u, tier_rel_h = Matrix{Float64}(undef, ntier, 0), Matrix{Float64}(undef, ntier, 0)
+    born_step, born_share = zeros(Int, na), zeros(na)
+    agent_tier_final(a) = tiers_on ? access_tier(record_standing(sum(@view h_pos[a, :]), sum(@view h_neg[a, :])), p.tier_thresholds) : 1
+    function flush_tier_pool!()
+        for t in 1:ntier
+            tier_pool_n[t] > 0 && (tier_pool_abs[t] += mean(abs, tier_pool[t, :] ./ tier_pool_n[t]); tier_pool_steps[t] += 1)
+        end
+        fill!(tier_pool, 0.0); fill!(tier_pool_n, 0)
+    end
     choice_caps = ability_caps(xrng, [max(p.agents[a].skills[l], 0.0) for a in 1:na, l in 1:ntrue];
                                base = p.choice_σ, gain = p.choice_gain, spread = p.ability_spread)
     tr = (floor_u = Float64[], floor_h = Float64[], median_u = Float64[], median_h = Float64[], peak_u = Float64[],
@@ -1862,10 +1889,13 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         end
     end
     function snapshot()
+        flush_tier_pool!()
         L = nleaves()
         cols = [1:L; (lmax + 1):ncol]
         own_rel = (rel_gain .+ rel_loss)[:, cols]
-        merge(tr, (μ = μ[:, 1:L], formations = formations, balance = balance[:, cols], being_u = copy(s.u), being_h = copy(s.h), endowment = p.endowment, endowed = endowed,
+        merge(tr, (tier_reader_err = tier_ind_abs ./ max.(tier_ind_n, 1), tier_reads = copy(tier_ind_n), tier_pooled_err = tier_pool_abs ./ max.(tier_pool_steps, 1),
+                   tier_release_err = tier_rel_abs ./ max.(tier_rel_steps, 1), access_tier_final = [agent_tier_final(a) for a in 1:na],
+                   born_step = copy(born_step), born_share = copy(born_share), μ = μ[:, 1:L], formations = formations, balance = balance[:, cols], being_u = copy(s.u), being_h = copy(s.h), endowment = p.endowment, endowed = endowed,
                    h_pos_own = h_pos[:, cols], h_neg_own = h_neg[:, cols], relevance_own = own_rel,
                    relevance_leaf = own_rel[:, 1:L], relevance_resid = own_rel[:, (L + 1):(L + np)],
                    relevance_parent = reduce(vcat, [relevance_parents(a)' for a in 1:na]),
@@ -2699,7 +2729,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                             for c in [1:nleaves(); col_parent.(1:np); root]
                                 balance[e, c] = p.endowment
                             end
-                            base_share[e] = 1.0; act_share[e] = 1.0; propose_w[e] = 1.0
+                            base_share[e] = p.newborn_vote ? newborn_base_vote(1.0, p.newborn_min, 0, p.newborn_maturity) : 1.0
+                            act_share[e] = 1.0; propose_w[e] = 1.0
+                            born_step[e] = cur[]; born_share[e] = base_share[e]
                             entries_admitted[] += 1
                         else
                             ids.newcomers_refused[] += 1
@@ -2745,6 +2777,24 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         # The Administration is an entity (8.182): its screen reads its own noisy view, one draw a step on its own stream (none drawn at σ = 0, the omniscient limiting case).
         adm_u, adm_h = p.admin_view_σ > 0 ? (p.admin_view_σ .* randn(avrng, length(s.u)), p.admin_view_σ .* randn(avrng, length(s.h))) : (zeros(length(s.u)), zeros(length(s.h)))
         screened() = ToyState(obs.u .+ pend_u .+ adm_u, obs.h .+ pend_h .+ adm_h)
+        # Access tiers (W12): each tier's one release of noise on the levels this step, fixed tier order, own stream; none drawn with tiers off or at σ = 0.
+        flush_tier_pool!()
+        size(tier_pool, 2) == length(s.u) || (tier_pool = zeros(ntier, length(s.u)))
+        if tiers_on
+            nb = length(s.u)
+            tier_rel_u, tier_rel_h = zeros(ntier, nb), zeros(ntier, nb)
+            for t in 1:ntier
+                σt = tier_view_sigma(p.tier_σ, t)
+                σt > 0 || continue
+                tier_rel_u[t, :] = σt .* randn(privrng, nb); tier_rel_h[t, :] = σt .* randn(privrng, nb)
+                tier_rel_abs[t] += mean(abs, tier_rel_u[t, :]); tier_rel_steps[t] += 1
+            end
+        end
+        if p.newborn_vote
+            for e in 1:na
+                born_step[e] > 0 && !dead[e] && !dormant[e] && (base_share[e] = newborn_base_vote(1.0, p.newborn_min, cur[] - born_step[e], p.newborn_maturity))
+            end
+        end
         accept!(pred) = p.transactions && p.g_screen != :entity && (pend_u .+= pred.du; pend_h .+= pred.dh; true)
         acc_u, acc_h, acc_n = zeros(length(s.u)), zeros(length(s.h)), 0
         # G per entity (8.50): a proposer screens on its own view of the levels (one draw a step, own stream),
@@ -2753,7 +2803,14 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         function g_ok(a, pred)
             p.g_screen == :pooled && return choose(screened(), [pred], t) == 2
             v = get!(g_views, a) do
-                ToyState(obs.u .+ p.g_view_σ .* randn(gvrng, length(s.u)), obs.h .+ p.g_view_σ .* randn(gvrng, length(s.h)))
+                tier = agent_tier_final(a)
+                vu, vh = obs.u .+ p.g_view_σ .* randn(gvrng, length(s.u)), obs.h .+ p.g_view_σ .* randn(gvrng, length(s.h))
+                if tiers_on
+                    vu = vu .+ @view(tier_rel_u[tier, :]); vh = vh .+ @view(tier_rel_h[tier, :])
+                end
+                tier_ind_abs[tier] += mean(abs, vu .- obs.u); tier_ind_n[tier] += 1
+                tier_pool[tier, :] .+= vu .- obs.u; tier_pool_n[tier] += 1
+                ToyState(vu, vh)
             end
             choose(v, [pred], t) == 2 && (p.g_screen == :entity || choose(screened(), [pred], t) == 2)
         end

@@ -182,6 +182,49 @@ function base_vote(base::Real, personhood_level::Real, sophont::Bool; fork_share
           base, personhood_level, sophont ? 0x01 : 0x00, fork_share)
 end
 
+"""
+    newborn_base_vote(base, min_personhood, age, maturity; fork_share = 1.0) -> Float64
+
+Base vote of a newborn sophont `age` steps after birth (ruling 8.186 (4) [R]; Lean `newborn_base_vote_ref`):
+graded personhood starting at the minimum `min_personhood` and rising linearly to 1 at `maturity`.
+"""
+function newborn_base_vote(base::Real, min_personhood::Real, age::Integer, maturity::Integer; fork_share::Real = 1.0)
+    check(all(isfinite, (base, min_personhood, fork_share)) && base >= 0 && 0 <= min_personhood <= 1 && 0 <= fork_share <= 1 && age >= 0 && maturity >= 0,
+          "non-negative base vote and ages, minimum personhood and fork_share in [0, 1]")
+    @lccall(sym(:bf_newborn_base_vote), Float64, (Float64, Float64, Csize_t, Csize_t, Float64), base, min_personhood, age, maturity, fork_share)
+end
+
+"""
+    record_standing(gain, loss) -> Float64
+
+Standing of a record in `[0, 1]`: gains over gains plus losses, 0 for an empty record (Lean `record_standing_ref`).
+"""
+function record_standing(gain::Real, loss::Real)
+    check(isfinite(gain) && isfinite(loss), "finite gain and loss")
+    @lccall(sym(:bf_record_standing), Float64, (Float64, Float64), gain, loss)
+end
+
+"""
+    access_tier(standing, thresholds) -> Int
+
+Access tier (1 = lowest) of a reader to measurements (privacy as access tiers, 8.186 (3) [R]; Lean `access_tier_ref`):
+1 plus the prefix of the ascending governed `thresholds` that its `standing` reaches. A function of the measured record only; there is no payment argument.
+"""
+function access_tier(standing::Real, thresholds)
+    check(isfinite(standing) && all(isfinite, thresholds) && issorted(thresholds), "finite standing, finite ascending thresholds")
+    Int(@lccall(sym(:bf_access_tier), UInt64, (Float64, Ptr{Cvoid}), standing, floatarray(collect(Float64, thresholds))))
+end
+
+"""
+    tier_view_sigma(sigmas, tier) -> Float64
+
+Noise (standard deviation) a tier-`tier` reader's view of measurements carries (Lean `tier_view_sigma_ref`).
+"""
+function tier_view_sigma(sigmas, tier::Integer)
+    check(all(isfinite, sigmas) && tier >= 1, "finite sigmas, tier >= 1")
+    @lccall(sym(:bf_tier_view_sigma), Float64, (Ptr{Cvoid}, Csize_t), floatarray(collect(Float64, sigmas)), tier)
+end
+
 # ---- Plans over a changing population ----
 
 "A birth a plan causes: the model pool's predictions of the newborn's mature levels and its confidence."

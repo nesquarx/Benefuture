@@ -637,4 +637,17 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
     (share : Float) (alive : UInt8) : Float :=
   posthumous_commons_share_ref share (alive != 0)
 
+-- W12 (step 12, 8.186 (3), 8.190) privacy tiers and W6n (8.186 (4), 8.191) newborn base vote
+@[export bf_newborn_base_vote] def newbornBaseVote (baseVote minP : Float) (age maturity : USize) (forkShare : Float) : Float :=
+  newborn_base_vote_ref baseVote minP age.toNat maturity.toNat forkShare
+
+@[export bf_record_standing] def recordStanding (gain loss : Float) : Float :=
+  record_standing_ref gain loss
+
+@[export bf_access_tier] def accessTier (standing : Float) (thresholds : FloatArray) : UInt64 :=
+  (access_tier_ref standing thresholds.data).toUInt64
+
+@[export bf_tier_view_sigma] def tierViewSigma (sigmas : FloatArray) (tier : USize) : Float :=
+  tier_view_sigma_ref sigmas.data tier.toNat
+
 end BenefutureReference.Export

@@ -4257,3 +4257,105 @@ end
     @info "P74 wall time (s)" wall
     @test wall < 120
 end
+
+# W12 (WORLD_COVERAGE step 12, row 52; 8.186 (3), 8.190, P75): privacy as access tiers on measurements. A reader's tier comes from its own measured record
+# (Lean `access_tier_ref`; no payment argument), a tier's view of the levels carries that tier's noise (`tier_σ`, governed), one release per tier per step on stream
+# `:privacy` shared by all the tier's readers. Predictions (2026-12-01, lead W12; confidences): (a) the undesired outcome on the current code: with no tiers every reader,
+# whatever its standing, reads the levels exactly (reader error 0 at `g_view_σ = 0`) [0.95]; (b) with tiers, the reader error falls strictly with the tier and the top
+# tier reads exactly, the release error within 25% of `σ sqrt(2/pi)` [0.85]; (c) tier leakage: pooling the readers of a tier does not average the noise away (pooled error
+# >= 0.9 of the reader error at `g_view_σ = 0`, >= 0.8 of the release error at `g_view_σ = 0.05`) [0.85]; (d) tiers are inert under the pooled screen and identical to
+# no tiers at `tier_σ = 0` (bit-identical balances) [0.9]. Gaming: (1) buying a higher tier to front-run: the tier is a function of the measured record only, so currency
+# cannot buy it, and a tier reads only the levels G already screens, never other entities' pending predicted effects (`pend_u`, which stay with the Administration), so
+# there is nothing to front-run; (2) leakage by pooling or repeated queries: the shared release (c); (3) farming standing with many small safe positive outcomes to reach a
+# higher tier: bounded by the top tier's noise floor `tier_σ[end]`, an M6 candidate (the standing is a ratio, not a count). Sophont Oversight and Phase 2 stay named, unsimulated.
+@timed_testset "Probe: privacy as access tiers makes lower tiers read noisier measurements, and pooling readers leaks nothing (step 12, P75)" begin
+    t0 = time()
+    # rule: a function of the record only, nested tiers, noise by tier
+    @test record_standing(0.0, 0.0) == 0.0 && record_standing(3.0, 1.0) == 0.75 && record_standing(-1.0, 2.0) == 0.0
+    @test [access_tier(x, [0.4, 0.7]) for x in (0.0, 0.39, 0.4, 0.69, 0.7, 1.0)] == [1, 1, 2, 2, 3, 3]
+    @test access_tier(0.9, Float64[]) == 1
+    @test tier_view_sigma([0.3, 0.1, 0.0], 1) == 0.3 && tier_view_sigma([0.3, 0.1, 0.0], 3) == 0.0 && tier_view_sigma([0.3, 0.1], 9) == 0.1 && tier_view_sigma(Float64[], 1) == 0.0
+    @test_throws ArgumentError access_tier(0.5, [0.7, 0.4])
+    ag = [DomainAgent([0.2 + 0.05a, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for a in 1:12]
+    world(; kw...) = M3cParams(ToyParams(n = 12, steps = 60, plans = 4, q = 0.25, touch = (0.4, 0.8), spread = 0.5), ag, [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02,
+                               transactions = true, causal_distribution = true, p_side = 0.0, form_count = 10^6, init_steps = 10, g_screen = :both, kw...)
+    th, sg = [0.91, 0.98], [0.3, 0.1, 0.0]
+    seeds = 1:2
+    # (a) the undesired outcome: no tiers, every reader at tier 1 reads the levels exactly
+    off = [run_m3c(world(); seed = s) for s in seeds]
+    @test all(r -> r.tier_reads[1] > 0 && r.tier_reader_err[1] == 0.0 && all(==(1), r.access_tier_final), off)
+    # (b) tiers: error strictly lower at each higher tier, the top tier exact, release noise as governed
+    on = [run_m3c(world(tier_thresholds = th, tier_σ = sg); seed = s) for s in seeds]
+    @test all(r -> all(r.tier_reads .> 0) && r.tier_reader_err[1] > r.tier_reader_err[2] > r.tier_reader_err[3] == 0.0, on)
+    @test all(r -> all(t -> abs(r.tier_release_err[t] - sg[t] * sqrt(2 / pi)) <= 0.25 * sg[t] * sqrt(2 / pi), 1:2), on)
+    @test all(r -> length(unique(r.access_tier_final)) >= 2 && all(t -> t in 1:3, r.access_tier_final), on)
+    # tier follows the measured record, monotonically: a better standing never reads a lower tier
+    @test all(on) do r
+        st = [record_standing(sum(r.h_pos_own[a, :]), sum(r.h_neg_own[a, :])) for a in 1:12]
+        all(a -> all(b -> st[a] < st[b] ? r.access_tier_final[a] <= r.access_tier_final[b] : true, 1:12), 1:12)
+    end
+    # (c) tier leakage: readers of one tier share its release, pooling them does not recover the levels
+    @test all(r -> r.tier_pooled_err[1] >= 0.9 * r.tier_reader_err[1], on)
+    noisy = [run_m3c(world(tier_thresholds = th, tier_σ = sg, g_view_σ = 0.05); seed = s) for s in seeds]
+    @test all(r -> r.tier_pooled_err[1] >= 0.8 * r.tier_release_err[1], noisy)
+    # (d) inert under the pooled screen; no tiers when every tier is exact; opt-in leaves default worlds unchanged
+    @test run_m3c(world(g_screen = :pooled, tier_thresholds = th, tier_σ = sg); seed = 1).balance == run_m3c(world(g_screen = :pooled); seed = 1).balance
+    @test run_m3c(world(tier_thresholds = th, tier_σ = zeros(3)); seed = 1).balance == off[1].balance
+    @test_throws ArgumentError world(tier_thresholds = [0.4], tier_σ = [0.3])
+    @test_throws ArgumentError world(tier_thresholds = [0.4], tier_σ = [0.1, 0.3])
+    @test_throws ArgumentError world(tier_thresholds = [0.7, 0.4], tier_σ = [0.3, 0.1, 0.0])
+    @info "P75 reader error by tier, pooled error by tier, release error" reader = on[1].tier_reader_err pooled = on[1].tier_pooled_err release = on[1].tier_release_err tiers = on[1].access_tier_final
+    wall = time() - t0
+    @info "P75 wall time (s)" wall
+    @test wall < 200   # includes first-call compilation when run alone
+end
+
+# W6n (8.186 (4) [R], 8.191, P76): newborn base vote by graded personhood, starting at the minimum and rising to full at maturity (Lean `newborn_base_vote_ref`, reusing
+# `base_vote_ref` and graded personhood). Where births exist in the economy (an entrant admitted through open entry, bound by `bind!`) the vote it carries into M5 and the
+# coupled world (`base_share`) follows it. Predictions (2026-12-01, lead W6n; confidences): (a) the undesired outcome on the current code: a newborn carries the full vote at
+# entry (`born_share == 1`) [0.95]; (b) with the rule it enters at `newborn_min`, its vote never falls and reaches 1 at maturity, at every age equal to the Lean rule
+# [0.9]; (c) the vote mass births create at entry is `newborn_min` per birth, not 1 [0.9]; (d) off is bit-identical to the world before [0.95]. Gaming: births to buy votes
+# (a causer creating many newborns): each carries the minimum until it has grown up, the birth escrow and baseline income price it (Population), and an entrant must be
+# bound as a distinct identity (`bind!`), so vote mass per birth is bounded by the minimum for the maturity window; a newborn passing for an adult is refused by the
+# rule being age-only (no capacity claim to inflate). The newborn's `act_share` (capacity to propose) is unchanged: the ruling concerns the base vote.
+@timed_testset "Probe: a newborn's base vote starts at the minimum personhood and rises to full at maturity (step 6, P76)" begin
+    t0 = time()
+    @test newborn_base_vote(1.0, 0.1, 0, 40) == 0.1 && newborn_base_vote(1.0, 0.1, 40, 40) == 1.0 && newborn_base_vote(1.0, 0.1, 99, 40) == 1.0
+    @test newborn_base_vote(1.0, 0.1, 20, 40) == 0.55 && newborn_base_vote(2.0, 0.1, 0, 40) == 0.2 && newborn_base_vote(1.0, 0.1, 0, 0) == 1.0
+    @test newborn_base_vote(1.0, 0.1, 10, 40; fork_share = 0.5) == 0.5 * newborn_base_vote(1.0, 0.1, 10, 40)
+    @test issorted([newborn_base_vote(1.0, 0.2, a, 30) for a in 0:40])
+    skills0 = draw_skills(Xoshiro(20261031), 8, 4, [1, 3]; median = 0.6)
+    skills4 = vcat(skills0, draw_skills(Xoshiro(20261115), 4, 4, [1, 3]; median = 0.6))
+    function entry(seed; kw...)
+        agents = [DomainAgent(skills4[a, :], [0.5, 0, 0.5, 0], 0.3) for a in 1:12]
+        deceit = vcat([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0], zeros(4))
+        p = M3cParams(ToyParams(n = 40, steps = 160, plans = 10), agents, [1, 1, 2, 2], trues(4);
+                      λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                      p_upstream = 0.5, guardians = [1, 2, 3, 4], diligence = fill(0.95, 12),
+                      p_informed = 0.95, p_foresee = 1.0, repair_efficiency = 0.5,
+                      deceit = deceit, advap = true, vigilance = 0.1, cost_σ = 0.05, memory_loss = 0.0, p_false_trace = 0.005,
+                      adaptive_proposals = true, open_entry = true, entrants = 4,
+                      events = [shock(:capture; step = 60, duration = 100, size = 1.5, target = 1)], LEGACY..., kw...)
+        run_m3c(p; seed)
+    end
+    seeds = 1:2
+    base = [entry(s) for s in seeds]
+    @test all(r -> r.entries > 0 && all(r.born_share[r.born_step .> 0] .== 1.0), base)          # the undesired outcome: a newborn votes in full from its first step
+    mat = 100
+    on = [entry(s; newborn_vote = true, newborn_min = 0.1, newborn_maturity = mat) for s in seeds]
+    for r in on
+        b = findall(>(0), r.born_step)
+        @test !isempty(b) && all(a -> r.born_share[a] == 0.1, b)                                   # enters at the minimum
+        @test all(a -> r.base_share[a] >= r.born_share[a], b)                                      # never falls
+        @test all(a -> newborn_base_vote(1.0, 0.1, 158 - r.born_step[a], mat) <= r.base_share[a] <= newborn_base_vote(1.0, 0.1, 160 - r.born_step[a], mat), b)   # follows the rule by age
+        @test sum(r.born_share[b]) == 0.1 * length(b) < length(b)                                  # the vote mass births create at entry
+        @info "P76 newborns (born step, share at birth, final share)" [(r.born_step[a], r.born_share[a], r.base_share[a]) for a in b]
+    end
+    @test any(r -> any(a -> r.born_step[a] > 0 && r.base_share[a] > r.born_share[a], 1:12), on)   # it grows
+    # off is the world before: same balances as the default
+    @test all(((a, b),) -> a.balance == b.balance, zip(base, [entry(s; newborn_vote = false, newborn_min = 0.3) for s in seeds]))
+    @test_throws ArgumentError entry(1; newborn_min = 1.5)
+    wall = time() - t0
+    @info "P76 wall time (s)" wall
+    @test wall < 180
+end
