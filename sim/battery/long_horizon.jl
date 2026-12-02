@@ -72,10 +72,11 @@ dormant_flags(on::Bool; n::Integer = 120) = on ? (budget = true, endowment = 20.
 morality_flags(on::Bool, n::Integer, steps::Integer; loot::Real = 10.0, total::Integer = n) = on ? (deaths = [((2 * steps) ÷ 5, n - 5), ((7 * steps) ÷ 10, n - 4)], extended_self = true,
     opportunists = [a in (n - 5, n - 4) ? Float64(loot) : 0.0 for a in 1:total], defect_harm = 40.0) : (;)
 
-# Privacy as access tiers (W12, step 12, 8.186 (3), 8.190, `P75`) and the newborn base vote (W6n, step 6, 8.186 (4), 8.191, `P76`): governed placeholders (no corpus value yet,
-# `sim/README.md`, Governed thresholds). Tier 1 reads the levels with noise 0.3, tier 2 with 0.15, the top tier exactly; a reader's standing (its gains over gains plus losses)
-# must reach 0.9 for tier 2 and 0.97 for tier 3. A newborn enters at personhood 0.1 and is full at 40 steps. `tiers`/`newborn` are the switches in `world`.
-privacy_flags(on::Bool) = on ? (tier_thresholds = [0.9, 0.97], tier_σ = [0.3, 0.15, 0.0]) : (;)
+# Privacy as access tiers (W12, step 12, 8.186 (3), 8.190, 8.192, 8.195, `P75`) and the newborn base vote (W6n, step 6, 8.186 (4), 8.191, `P76`):
+# Tier 1 reads the levels with noise 0.3, tier 2 with 0.15, the top tier exact; a reader's standing (gains over gains plus losses)
+# must reach 0.75 for tier 2 and 0.90 for tier 3 (`8.195`: `n = 48` precision check clears all 5 equivalence margins and keeps `96.9%` of deceitful slots in tier 1).
+# A newborn enters at personhood 0.1 and is full at 40 steps. `tiers`/`newborn` are the switches in `world`.
+privacy_flags(on::Bool) = on ? (tier_thresholds = [0.75, 0.90], tier_σ = [0.3, 0.15, 0.0]) : (;)
 newborn_flags(on::Bool) = on ? (newborn_vote = true, newborn_min = 0.1, newborn_maturity = 40) : (;)
 
 # The unified world for the `:bf` arm (8.176, 8.177): identity binding with newcomers and sybils, the economy's ceiling, fractal clusters; with the dormant
@@ -85,7 +86,7 @@ bf_unified() = UnifiedParams(liar_community = 1, identity = IdentityParams(newco
 function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, steps::Integer = 1200,
                n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :both : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0,
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0,
-                       tiers::Bool = false, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0)   # W12 / W6n (8.190, 8.191): tiers dormant (measured: no equivalence), newborn vote on in :bf (measured equivalent); entrants = newborn slots admitted by open entry
+                       tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry
     arm in WORLD_ARMS || error("arm must be one of $WORLD_ARMS")
     bf = arm == :bf
     skills0 = draw_skills(DetRNG(20261102 + seed), n_agents, 4, [1, 3]; median = 0.6)

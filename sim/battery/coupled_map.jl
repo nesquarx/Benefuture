@@ -20,7 +20,7 @@ function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, o
                        entrants::Integer = 0, adaptive_proposals::Bool = false, p_new_model::Real = 0.01,
                        over::Dict{Symbol,Any} = Dict{Symbol,Any}(), ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :both : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0,
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0,
-                       tiers::Bool = false, newborn::Bool = arm == :bf)   # W12 / W6n (8.190, 8.191): tiers dormant (measured: no equivalence), newborn vote on in :bf (measured equivalent)
+                       tiers::Bool = arm == :bf, newborn::Bool = arm == :bf)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf
     bf = arm == :bf
     skills0 = draw_skills(DetRNG(20261102 + seed), 12, 4, [1, 3]; median = 0.6)
     skills = entrants > 0 ? vcat(skills0, draw_skills(DetRNG(20261115 + seed), entrants, 4, [1, 3]; median = 0.6)) : skills0
