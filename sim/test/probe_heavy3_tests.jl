@@ -911,19 +911,23 @@ end
             :deceit => ext(e0.deceit, 0.0), :launder => ext(e0.launder, 0.0), :frivolous => ext(e0.frivolous, 0.0),
             :whitewash => ext(e0.whitewash, 0.0), :slander => ext(e0.slander, 0),
             :profile_gamers => isempty(e0.profile_gamers) ? Int[] : ext(e0.profile_gamers, 0),
+            :opportunists => isempty(e0.opportunists) ? Float64[] : ext(e0.opportunists, 0.0),
+            :offshore => isempty(e0.offshore) ? Float64[] : ext(e0.offshore, 0.0),
             :allowance => ones(na2),
             :forks => do_fork ? [(40, 1, na2, 0.5)] : [(121, 1, na2, 0.5)],
             :merges => do_fork ? [(80, na2, 1)] : Tuple{Int,Int,Int}[],
             :fork_rule => :split, :escrow_delay => 2,
         )
         e2 = M3cParams((get(ov, f, getfield(e0, f)) for f in fieldnames(M3cParams))...)
-        run_coupled(e2, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = false)
+        (res = run_coupled(e2, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = false), deaths = e2.deaths)
     end
     diffs_c = Float64[]
     vb_ok = true
     for s in 1:24
-        r_fk, r_nf = bf_fork_arm(s, true), bf_fork_arm(s, false)
-        vb_ok &= all(x -> isapprox(x, length(r_fk.base_share) - 1; atol = 1e-6), r_fk.vote_base_total) && r_fk.base_share[end] == 0.0
+        fk = bf_fork_arm(s, true)
+        r_fk, r_nf = fk.res, bf_fork_arm(s, false).res
+        exp_vb = [(length(r_fk.base_share) - 1) - count(d -> d[1] <= min(k * 25, 120), fk.deaths) for k in eachindex(r_fk.vote_base_total)]
+        vb_ok &= all(isapprox.(r_fk.vote_base_total, exp_vb; atol = 1e-6)) && r_fk.base_share[end] == 0.0
         push!(diffs_c, (r_fk.success.floor_u + r_fk.success.floor_h) - (r_nf.success.floor_u + r_nf.success.floor_h))
     end
     @test vb_ok
