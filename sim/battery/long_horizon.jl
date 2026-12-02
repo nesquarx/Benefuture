@@ -24,6 +24,7 @@ const WORLD_ONLY = get(ENV, "BF_WORLD_ONLY", "") != ""
 const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rule, :bind_weighted,
     :budget, :endowment, :capacity, :regen, :cost_per_touch, :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
     :converge_init, :bar_rule, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ, :admin_view_σ,
+    :deaths, :extended_self, :opportunists, :defect_harm, :nonmembers, :observe_nonmembers,   # W8 (8.187) & W11 (8.188): :bf-only mechanisms (status_quo keeps baseline without morality/nonmembers)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
 const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote)
 const WORLD_ARMS = (:bf, :status_quo)

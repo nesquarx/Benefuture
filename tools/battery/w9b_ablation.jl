@@ -27,6 +27,8 @@ function run_arm(seed::Int; fork_parent::Int = 0, escrow_delay::Int = 0, fork_bi
         :deceit => ext(e0.deceit, 0.0), :launder => ext(e0.launder, 0.0), :frivolous => ext(e0.frivolous, 0.0),
         :whitewash => ext(e0.whitewash, 0.0), :slander => ext(e0.slander, 0),
         :profile_gamers => isempty(e0.profile_gamers) ? Int[] : ext(e0.profile_gamers, 0),
+        :opportunists => isempty(e0.opportunists) ? Float64[] : ext(e0.opportunists, 0.0),
+        :offshore => isempty(e0.offshore) ? Float64[] : ext(e0.offshore, 0.0),
         :allowance => ones(na2),
         :forks => [(f_step, f_who, na2, 0.5)],
         :merges => fork_parent > 0 ? [(80, na2, f_who)] : Tuple{Int,Int,Int}[],
