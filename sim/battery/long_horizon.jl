@@ -20,9 +20,9 @@ using BenefutureSim, Statistics, Random, Printf, Dates
 # only in `MECHANISM_FIELDS`. `stress` (:stressed | :unstressed) switches catastrophes, outages and
 # capture; research breakthroughs occur in both.
 const WORLD_ONLY = get(ENV, "BF_WORLD_ONLY", "") != ""
-# The dormant economy flags (`dormant_flags`) are Bf mechanisms and the resource parameters only they read, so the `:bf` arm differs from `:status_quo` in them (8.176).
-const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rule, :bind_weighted,
-    :budget, :endowment, :capacity, :regen, :cost_per_touch, :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
+# Resource bounds (`budget`, `endowment`, `capacity`, `regen`, `cost_per_touch`) are shared `L3.1` world physics across both arms (8.193 [R], 8.196); the dormant economy flags (`dormant_flags`) are Bf mechanisms.
+const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rule, :bind_weighted, :fork_bind,
+    :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
     :converge_init, :bar_rule, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ, :admin_view_σ,
     :deaths, :extended_self, :opportunists, :defect_harm, :nonmembers, :observe_nonmembers,   # W8 (8.187) & W11 (8.188): :bf-only mechanisms (status_quo keeps baseline without morality/nonmembers)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
@@ -57,13 +57,11 @@ end
 # (the full ContentionMap, 8.44), readings carry origin tags counted once (8.45), AdvAp audits tags against the log (L161).
 ih_flags(on::Bool) = on ? (deliberation = true, info_handling = true, source_tags = true, tag_audit = true, ih_vote = true) : (;)
 
-# Dormant economy flags (step 5 of docs/WORLD_COVERAGE.md, rows 5, 7, 19, 49), composed: budget-bound issuance with RA's horizon bound, the RA
+# Dormant economy flags (step 5 of docs/WORLD_COVERAGE.md, rows 5, 7, 19, 49), composed: RA's horizon bound, the RA
 # estimating domain with commons reserve and spend contraction, the converge gate with the legacy funder, `responsibility_reading`,
-# `repair_credit`, `accolade_counterfactual` and predict-measure-adapt for proposals. Off by default: the budget bound makes deliverable capacity
-# scarce (capacity 10 per being, regeneration 5% per step), so a battery that turns it on measures a different world from the unbounded one;
-# probe scale (`probe_tests.jl`, "dormant economy flags composed"), to be recalibrated before a battery reads it.
-dormant_flags(on::Bool; n::Integer = 120) = on ? (budget = true, endowment = 20.0, capacity = 10.0 * n, regen = 0.05, cost_per_touch = 0.05,
-    ra_rate = 0.2, ra_horizon = 5.0, ra_domain = true, ra_alloc_weight = 1.0, ra_reserve_horizon = 12.0, ra_spend_contract = true,
+# `repair_credit`, `accolade_counterfactual` and predict-measure-adapt for proposals. Physical resource bounds (`budget`, `endowment`,
+# `capacity = 1200`, `regen = 0.05`, `cost_per_touch = 0.05`) are shared `L3.1` world physics across both `:bf` and `:status_quo` (8.193 [R], 8.196).
+dormant_flags(on::Bool; n::Integer = 120) = on ? (ra_rate = 0.2, ra_horizon = 5.0, ra_domain = true, ra_alloc_weight = 1.0, ra_reserve_horizon = 12.0, ra_spend_contract = true,
     converge_init = true, bar_rule = :murphy, legacy_funder = true, responsibility_reading = true, repair_credit = true, accolade_counterfactual = true,
     proposal_pma = true, proposal_eta = 2, proposal_confidence = 1.5) : (;)
 
@@ -109,7 +107,8 @@ function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, ste
         advap = bf,
         ratchet_k = bf ? 3 : 0,
         credence_rule = bf ? :eb : :normal,
-        bind_weighted = bf,
+        bind_weighted = bf, fork_bind = bf,   # W9 (8.183, 8.185, 8.193 [R]): safe weighted fork binding (`bind_quorum_weight = nothing` -> `bind_quorum - 0.8`)
+        budget = true, endowment = 20.0, capacity = 10.0 * 120, regen = 0.05, cost_per_touch = 0.05,   # Shared L3.1 resource bounds across both arms (8.193 [R], 8.196)
         dormant_flags(dormant && bf)...,
         morality_flags(morality && bf, n_agents, steps; total = na_all)...,
         privacy_flags(tiers && bf)..., newborn_flags(newborn && bf)...,

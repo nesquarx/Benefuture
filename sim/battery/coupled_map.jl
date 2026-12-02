@@ -42,7 +42,8 @@ function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, o
         advap = bf,
         ratchet_k = bf ? 3 : 0,
         credence_rule = bf ? :eb : :normal,
-        bind_weighted = bf,
+        bind_weighted = bf, fork_bind = bf,   # W9 (8.183, 8.185, 8.193 [R]): safe weighted fork binding (`bind_quorum_weight = nothing` -> `bind_quorum - 0.8`)
+        budget = true, endowment = 20.0, capacity = 10.0 * 120, regen = 0.05, cost_per_touch = 0.05,   # Shared L3.1 resource bounds across both arms (8.193 [R], 8.196)
         open_entry = open_entry,
         entrants = entrants,
         adaptive_proposals = adaptive_proposals,
