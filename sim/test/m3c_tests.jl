@@ -113,6 +113,19 @@ end
     # Mistakes decay slower than wins (author ruling 8.29).
     @test_throws ArgumentError M3cParams(T3c, [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.0)], [1, 1, 2, 2], trues(4); λpos = 0.02, λneg = 0.05)
     @test_throws ArgumentError m3c(overlaps = [(9, 1, 0.3)])
+    # R1 (8.194, 8.193 [R]): per-being log-normal hazard scatter is capped at `hazard_size * hazard_cap`,
+    # while crime liability (informed-guardian omission) stays uncapped.
+    hc_w(ph, hcap) = M3cParams(ToyParams(n = 80, steps = 1, plans = 10),
+                               [DomainAgent([0.0, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0], 0.0) for _ in 1:6],
+                               [1, 1, 2, 2], trues(4);
+                               λpos = 0.05, λneg = 0.02, init_steps = 0, p_hazard = ph, hazard_share = 1.0,
+                               hazard_size = 1.0, hazard_σ = 3.0, hazard_heavy = true, hazard_cap = hcap,
+                               guardians = [1, 1, 1, 1], p_informed = 1.0, diligence = zeros(6))
+    hc0, hc_cap, hc_big = run_m3c(hc_w(0.0, 2.0); seed = 7), run_m3c(hc_w(1.0, 2.0); seed = 7), run_m3c(hc_w(1.0, 100.0); seed = 7)
+    @test maximum(hc0.being_u .- hc_cap.being_u) ≈ 2.0 atol = 1e-9
+    @test maximum(hc0.being_h .- hc_cap.being_h) ≈ 2.0 atol = 1e-9
+    @test maximum(hc0.being_u .- hc_big.being_u) > 2.5
+    @test hc_cap.hazard_debits > hc_cap.endowment && hc_cap.hazard_debits == hc_cap.hazard_penalties
 end
 
 @testset "M3c: runs fast enough to iterate" begin

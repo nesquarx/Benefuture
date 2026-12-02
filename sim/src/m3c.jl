@@ -3282,8 +3282,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
             l = rand(hrng, 1:ntrue)
             hit = rand(hrng, t.n) .< share
             # Heavy hazards (3.9): a random event's size is Pareto, its harm log-normal across beings; an
-            # explicit catastrophe keeps its stated size. Off: Gaussian scatter around one size.
-            size = p.hazard_heavy ? sz * (random ? pareto_median1(hrng, p.hazard_α, p.hazard_cap) : 1.0) .* lognormal_mean1(hrng, p.hazard_σ, t.n) :
+            # explicit catastrophe keeps its stated size. Per author ruling 8.193 [R] (8.189.1), per-being
+            # harm is capped at `sz * p.hazard_cap` medians; crime liability remains uncapped. Off: Gaussian scatter.
+            size = p.hazard_heavy ? min.(sz * p.hazard_cap, sz * (random ? pareto_median1(hrng, p.hazard_α, p.hazard_cap) : 1.0) .* lognormal_mean1(hrng, p.hazard_σ, t.n)) :
                    sz .* max.(0.0, 1 .+ p.hazard_σ .* randn(hrng, t.n))
             harm = ToyPlan(-hit .* size, -hit .* size)
             g = isempty(p.guardians) ? 0 : p.guardians[l]
