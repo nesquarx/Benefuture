@@ -667,7 +667,10 @@ the world's leaf), `stop_leaf` and `priced_leaf` (the network leaf holding the l
 classification or priced share, 0 if none), `costs`, `touched`, `valued_measured`. StandCoin
 lane: `lane_executed`, `lane_halted`, `lane_screened_out`, `lane_costs`, `cofunded`.
 """
-function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer = 0)
+run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer = 0) =
+    _run_m3c(p, seed, governor, Int(governor_every))
+
+function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), governor_every::Int)
     t = p.toy
     # Outside governance (L3.4): every `governor_every` steps `governor(step, snapshot)` may return new governed values
     # `(pv, threshold, track_window)` (or `nothing`), applied from the next step, so governance acts inside one continuous

@@ -398,9 +398,9 @@ function run_seeds(suite::String, seeds, fallback_fn)
     return Any[deserialize(p) for p in paths]
 end
 
-function record_comparison!(rows, suite, metric, a::AbstractVector{<:Real}, b::AbstractVector{<:Real})
-    ef2 = paired_effect(a .- b; z = 2.0)
-    ef3 = paired_effect(a .- b; z = 3.0)
+function record_comparison!(rows, suite, metric, a::AbstractVector{<:Real}, b::AbstractVector{<:Real}; direction::Symbol = :up)
+    ef2 = paired_effect(a .- b; z = 2.0, direction = direction)
+    ef3 = paired_effect(a .- b; z = 3.0, direction = direction)
     se = ef2.se
     zval = se > 0 ? ef2.mean / se : 0.0
     ci_lo = ef2.mean - ef2.z * se
@@ -452,10 +452,12 @@ function run_l33_suite!(sections, rows, commit, t_start; idx::Int, suite::String
     println(sec, "| Comparison | Mean A | Mean B | Paired Diff ± SE | `z` | 95% CI | `z >= 3` |")
     println(sec, "|---|---|---|---|---|---|---|")
     for (ckey, clabel, get_a, get_b) in contrasts
+        is_stress = startswith(ckey, "stressed_vs_unstressed")
         for (mkey, mlabel, fmt) in COUPLED_METRICS
+            dir = is_stress ? (mkey == :worst_drop ? :up : :down) : (mkey == :worst_drop ? :down : :up)
             va = Float64[getfield(get_a(r), mkey) for r in res]
             vb = Float64[getfield(get_b(r), mkey) for r in res]
-            c = record_comparison!(rows, suite, "$(mkey)_$(ckey)", va, vb)
+            c = record_comparison!(rows, suite, "$(mkey)_$(ckey)", va, vb; direction = dir)
             @printf(sec, "| %s — %s | %.3f | %.3f | %+.3f ± %.3f | %+.2f | [%.3f, %.3f] | %s |\n",
                     mlabel, clabel, c.mean_a, c.mean_b, c.ef2.mean, c.ef2.se, c.z, c.ci_lo, c.ci_hi,
                     c.ef3.significant ? "yes" : "no")
@@ -491,7 +493,7 @@ begin
     res_885 = run_seeds("open_885_better_models", SWEEP_SEEDS, run_open885_seed)
 
     c_885_take = record_comparison!(rows, "open_885_better_models", "takeover_count_decay_vs_window",
-                                    Float64[r.ntake_dec for r in res_885], Float64[r.ntake_win for r in res_885])
+                                    Float64[r.ntake_dec for r in res_885], Float64[r.ntake_win for r in res_885]; direction = :down)
     c_885_own  = record_comparison!(rows, "open_885_better_models", "own_share_decay_vs_window",
                                     [r.own_dec for r in res_885], [r.own_win for r in res_885])
     c_885_fu   = record_comparison!(rows, "open_885_better_models", "floor_u_decay_vs_window",
