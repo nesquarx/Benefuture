@@ -1,4 +1,4 @@
-Status: ACTIVE 2026-11-30 (wip/gaps-wave1; waiting on the full pytest run, then merge)
+Status: DONE 2026-11-30 (merged into claude/inspiring-cannon-uxvdxq at 919f565)
 
 ## Goal and acceptance
 LI.77 first gap report for wave 1: `lifeImage/data/events/gaps_wave1.md` + `gaps_wave1.json` (tool `lifeImage/tools/gap_report.py`, library `lifeimage/gaps.py`), by dimension, a wave-2 plan (~2,500

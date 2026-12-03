@@ -13,7 +13,7 @@ prospectus fills the API contract, at the lowest evidence tier.
 - Origin: the author's concept document "Concept - Life Image" (2019).
 - Plan: [PLAN.md](PLAN.md). Rulings and backpropagation: [BACKPROPAGATION.md](BACKPROPAGATION.md) (recorded before mechanisms change).
 - Status (pre-v1.0, held by the project): a whole-of-life domain graph (16 sectors, 247 coarse fields placed on two
-  judged axes and a judged radius; 786 fine domains from OpenAlex, ESCO/ISCO, Wikidata and the ATUS activity lexicon);
+  judged axes and a judged radius; 1,634 fine domains across pools `v0`, `atus`, `gap`, and `gap2` from OpenAlex, ESCO/ISCO, Wikidata, the ATUS activity lexicon, and gap ontologies);
   relation types tested in batteries (layers A, B, D); synthetic regular people, organisations and public figures;
   predicted/measured images (static and an offline zoomable viewer with disclosure levels, group and comparison
   views). From the image's per-domain levels a classifier recovers a persona's archetype at about 0.8 (chance 0.125);
