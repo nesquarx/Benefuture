@@ -49,6 +49,10 @@ Every wave: pre-register the prediction (coverage, near-duplicates under 2%), bu
 Statements stay generic (no real private individuals; public-figure-style achievements are stated generically), harm is stated soberly without graphic detail, and
 no copyrighted text is used.
 
+## Wave-2 seeded draft (C1-C5, deterministic, no model)
+
+`tools/fetch_onet_dwa.py` imports O*NET 31.0 Detailed Work Activities (`data/fine/sources/onet_dwa.jsonl`, 2,087 rows, CC BY 4.0). `lifeimage/wave2_templates.py` and `tools/build_wave2_seeded.py` build 444 deterministic Wave-2 seeded draft statements (`data/events/catalogue_v2_seeded_draft.jsonl`) covering `gaps_wave1.json` orders C1 (169 ATUS third-tier), C2 (40 HETUS weekday/weekend), C3 (69 ESCO/ISCO depth-2), C4 (66 ESCO skills), and C5 (100 O*NET DWAs stratified across GWAs), deduplicated against Wave 1 (near-duplicate rate `0.0000`, quantity cues in 406/444, repetition cues in 110/444).
+
 ## Recursive generation loop (LI.78)
 
 Generated rounds are waves numbered 100 + round (`generated_r<NN>.jsonl`, source `generated`, seed `{db: domain, record: <domain id>}`); design, metrics, stopping rule and guards in `LOOP.md`, tools `tools/generation_loop.py`.

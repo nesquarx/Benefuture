@@ -40,6 +40,7 @@ Tiers: tests marked `full` (large worlds, many seeds; `pyproject.toml` markers) 
 - `lifeimage/domain_refine.py` (LI.76): the refinement feed; validated blind answers (`blind.v5` and later) become label frequency, co-occurrence, synonym and leaf candidates in the refinement log (`tools/domain_refine.py`, `data/refinement/README.md`).
 - `lifeimage/label_map.py` (LI.77): `label_map.v1`, the mapping pass for blind labels that match no domain text: label set, deterministic TF-IDF shortlist with parents, batches (25 tasks; a 10% second-variant check set), validator and ingest into the synonym log, refinement log and per-event domain view (`tools/label_map.py`, `data/refinement/label_map_predictions.md`); no model is run by the tool.
 - `lifeimage/gold.py`: gold sets and the accuracy gate for serving a task type (default 0.9, governed).
+- `lifeimage/cooccurrence.py`, `lifeimage/weak_assoc.py` (LI.60, LI.78, LI.79): life-level person-year co-occurrence (cross-event basis, `shuffled_null_cross`, and windowed directed temporal lift `directed_lift`); note the generator toy assumption in `eventgen/domains.py` (`_annual` draws annual survey kinds inside sampled `occasion_years` only, so `cooccurrence.py` conditions annual-dominant pairs on occasion person-years).
 - `lifeimage/layout.py`, `lifeimage/migration.py`: angles, arcs and the stability invariants between basemap
   versions (containment, circular order, centre drift below a governed epsilon, tombstone gaps), and migration
   tables as sparse linear maps over domain-weight vectors.

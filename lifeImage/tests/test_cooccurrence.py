@@ -92,3 +92,65 @@ def test_committed_report_is_consistent_if_present():
     assert all((x["lift"] is None) == (x["support"] < ms) for x in r["pairs"])
     assert r["coverage"]["pairs_ge_min_support"] == sum(1 for x in r["pairs"] if x["support"] >= ms)
     assert len(r["top_lift"]) == 30 and r["commit"] and r["seeds"]
+
+
+def test_occasion_conditioning_removes_shared_occasion_year_inflation():
+    """Acceptance & counterexample: conditioning annual-dominant fields on occasion years removes artificial inflation while preserving unconditioned non-annual pairs."""
+    c = co.Counts()
+    # 90 non-occasion years touching only non-annual background work, and 10 occasion years where both annual fields are drawn independently (5 each -> 2.5 expected overlap, say 3)
+    for y in range(90):
+        c.add_person({str(1900 + y): [("1900-01-01", frozenset({"c.employment_job"}), False)]})
+    for y in range(10):
+        fs_list = []
+        if y < 5:
+            fs_list.append(("2000-06-01", frozenset({"c.eldercare"}), True))
+        if y >= 5:
+            pass
+        if y in (0, 1, 2, 5, 6):
+            fs_list.append(("2000-07-01", frozenset({"c.gambling"}), True))
+        if not fs_list:
+            fs_list.append(("2000-08-01", frozenset({"c.volunteering"}), True))
+        c.add_person({str(2000 + y): fs_list})
+    uncond = {(m["a"], m["b"]): m for m in co.pair_measures(c, min_support=3, basis="cross", condition_occasion=False)}
+    cond = {(m["a"], m["b"]): m for m in co.pair_measures(c, min_support=3, basis="cross", condition_occasion=True)}
+    # Unconditioned sees 100 person-years, inflating lift = 3 * 100 / (5 * 5) = 12.0
+    assert uncond[("c.eldercare", "c.gambling")]["lift"] == pytest.approx(12.0)
+    # Conditioned sees 10 occasion years, true lift = 3 * 10 / (5 * 5) = 1.2
+    assert cond[("c.eldercare", "c.gambling")]["lift"] == pytest.approx(1.2)
+
+
+def test_directed_lift_recovers_causal_chain_and_ignores_simultaneous_bundles():
+    """Acceptance & counterexample (LI.79 Step 1): forward chain A -> B has high directed lift & asymmetry; simultaneous bundles yield zero."""
+    people = []
+    for i in range(40):
+        evs = []
+        if i < 20:
+            evs.append((20.0, frozenset({"c.marriage_cohabitation"})))
+            evs.append((22.0, frozenset({"c.birth_of_child"})))
+        evs.append((30.0, frozenset({"c.gambling", "c.sport_spectating"})))   # simultaneous bundle
+        evs.append((35.0, frozenset({"c.employment_job"})))
+        people.append(evs)
+    res = co.directed_lift(people, window_years=5, min_support=3)
+    by_pair = {(r["a"], r["b"]): r for r in res}
+    assert ("c.marriage_cohabitation", "c.birth_of_child") in by_pair
+    mb = by_pair[("c.marriage_cohabitation", "c.birth_of_child")]
+    assert mb["support"] == 20 and mb["asymmetry"] > 0.7 and mb["directed_lift"] > 1.5
+    assert ("c.gambling", "c.sport_spectating") not in by_pair   # simultaneous bundle has 0 strict directed support
+
+
+def test_shuffled_null_cross_produces_lower_lift_than_coupled_chain():
+    """Counterexample: destroying cross-event association across person-years drops coupled pair lift near 1."""
+    people_evs = []
+    for i in range(60):
+        py = {}
+        for y in range(10):
+            if i < 20 and y == 0:
+                py[str(2000 + y)] = [("2000-01-01", frozenset({"c.a"}), False), ("2000-06-01", frozenset({"c.b"}), False)]
+            else:
+                py[str(2000 + y)] = [("2000-01-01", frozenset({f"c.bg{y % 5}"}), False)]
+        people_evs.append(py)
+    null_rep = co.shuffled_null_cross(people_evs, n_shuffles=5, seed=1, min_support=3)
+    assert "buckets" in null_rep and "recommended_min_support" in null_rep
+    # In real data (20 coupled pairs out of 600 pys), real lift = 20*600/(20*20) = 30.0; null max at support 3-4 or overall should be far lower
+    b3 = null_rep["buckets"].get("3-4", {})
+    assert (b3.get("max") or 0.0) < 25.0

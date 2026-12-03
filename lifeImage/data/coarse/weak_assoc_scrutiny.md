@@ -33,11 +33,16 @@ A pair counts in a person-year only when different events touch its two fields. 
 
 Limits, found by the same measurement: (a) a kind repeated inside one year leaks a bundle (81 and 151 person-years for two of the rejected pairs, lift near 1, so harmless for ranking); (b) the new top 30 is led by two other generator structures: annual survey-reference kinds drawn in the same sampled occasion years (13 of 30), and the offence-to-conviction chain with its own hand-set lines. A claim that cross-event lift is a life-level association is therefore not supported yet.
 
-## Proposed, not built
+## Built fixes (2026-12-03, `cooccurrence.py`)
 
-1. Condition the lift of annual kinds on occasion years: person-years are the unit only where the generator observes the annual kinds, and the denominator is those years (a toy assumption of `domains._annual`, to name in the README until removed).
-2. Kind memberships taken from the tuned extractor (v7 blind labels mapped to domains) instead of hand-set lines, once the label-mapping pass lands; until then every membership line is a hypothesis. Candidate line edits for the author, never applied here: `sports_event` content drops `c.gambling`; `cultural_site_visit` drops the two research fields; `burglary_victim` drops `c.home_energy_utilities`; split `industry_work_start`'s content by trade.
-3. A chance floor above the governed support of 3 for lift, if a shuffled null at the cross basis is run (the v1 probe reached lift 14 at support 3).
+1. **Occasion-year conditioning (`condition_occasion=True`):** Annual-dominant fields (`domains.ANNUAL`, `voting`, `religious_service`) are conditioned on the `n_occ_py` occasion person-years (`23,264` of `304,696` in the 14,000-person run), cutting annual-pair share in cross-event top-30 lift from `25/30` to `0/30`. (Toy assumption of `domains._annual` noted in `README.md`.)
+2. **Cross-basis shuffled-null check (`shuffled_null_cross`):** Slot-preserving year shuffles (`20` reps) measure `p99 = 11.34` (max `21.51`) at support `3–4`, `5.81` at `5–9`, `3.87` at `10–19`, and `4.14` at `20+`: raising `min_support` cuts the `3–4` rare-pair spike (e.g. `c.cybercrime - c.gambling` at support `3`), though unequal marginal frequencies leave `p99 > 2.0` even at `20+` without an expected-count or z-score floor.
+3. **LI.79 Step 1 windowed directed temporal lift (`directed_lift`, `w = 5` years):** Forward-window (`0 < t_b - t_a <= w`) directed lift and asymmetry cleanly separate forward causal chains (`c.birth_of_child -> c.public_health_science` lift `127.52`, asym `0.996`; `c.drug_crime -> c.rites_of_passage` lift `70.75`, asym `0.811`) from recurring symmetric states (`c.counselling_therapy <-> c.domestic_abuse` asym `0.500`) and ignore simultaneous bundles.
+
+## Still proposed, not built
+
+1. Kind memberships taken from the tuned extractor (v7 blind labels mapped to domains) instead of hand-set lines, once the label-mapping pass lands; until then every membership line is a hypothesis. Candidate line edits for the author, never applied here: `sports_event` content drops `c.gambling`; `cultural_site_visit` drops the two research fields; `burglary_victim` drops `c.home_energy_utilities`; split `industry_work_start`'s content by trade.
+2. An expected-count or z-score floor alongside `cooccurrence.min_support` so rare cross-pairs (e.g. support 3 mixed annual/non-annual pairs) do not enter top lift.
 
 ## Coarse field pairs that look like duplicates (for the author; nothing merged)
 

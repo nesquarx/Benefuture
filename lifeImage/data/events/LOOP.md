@@ -58,12 +58,10 @@ All of these are thresholds to be governed later, with source and assumption in 
 |---|---|---|---|
 | coarse fields | 247 | 62 (26 unreached, 36 thin; a lower bound, events stand for statements) | 0 |
 | fine domains | 1,634 | 1,256 (no mapped event; a lower bound: of the 378 reached, those with 1 or 2 are not known here) | 378 |
-| leaf candidates | 4,922 | 2,578 (seen on 2 items; none on fewer by construction) | 0 |
-| total | 6,803 | 3,896 | 378 |
+| leaf candidates (`parent_score >= 0.4`) | 1,500 (3,422 filtered out of 4,922) | 837 (down from 2,578 unfiltered) | 0 |
+| total | 3,381 | 2,155 (down from 3,896 unfiltered) | 378 |
 
-Round 1 orders 1,500 domains (62 coarse, 1,256 fine, 182 leaf) in 60 batches of 25, cutting 2,396 for round 2; uncapped it is 156 batches. Expected output 4,500 to 7,500 statements. The
-leaf candidates are blind labels, many of them noise or duplicates of one another; before they are ordered, the refinement's strongest-tie ranking should drop labels with a parent score
-below a governed floor (not built; a proposal), so round 1 would spend its cap on coarse and fine domains first, as the order already does.
+Round 1 orders 1,500 domains (62 coarse, 1,256 fine, 182 leaf) in 60 batches of 25, cutting 655 (down from 2,396 unfiltered) for round 2; uncapped it is 87 batches (down from 156). Expected output 4,500 to 7,500 statements. The governed parent-score floor (`loop.leaf_parent_score_floor = 0.4`) filters out 3,422 noisy/low-score leaf candidates before ordering (`domain_universe(..., min_parent_score=0.0)` retains all 4,922).
 
 ## Pre-registered predictions for round 1 (not run)
 
