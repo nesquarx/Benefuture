@@ -14,6 +14,7 @@ const CM_OUT  = let i = findfirst(a -> startswith(a, "--out-jls="), ARGS); i ===
 const CM_STEPS = let i = findfirst(a -> startswith(a, "--steps="), ARGS); i === nothing ? 120 : parse(Int, split(ARGS[i], "=")[2]) end
 const CM_ARM_IDX = let i = findfirst(a -> startswith(a, "--arm-idx="), ARGS); i === nothing ? 0 : parse(Int, split(ARGS[i], "=")[2]) end
 const CM_CACHE_DIR = let i = findfirst(a -> startswith(a, "--cache-dir="), ARGS); i === nothing ? "" : String(split(ARGS[i], "="; limit = 2)[2]) end
+const CM_MANIFEST = let i = findfirst(a -> startswith(a, "--manifest="), ARGS); i === nothing ? "" : String(split(ARGS[i], "="; limit = 2)[2]) end
 const Z_CM = 3.0
 
 function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, open_entry::Bool = false,
@@ -109,13 +110,29 @@ function write_jls_atomic(path::AbstractString, val)
     mv(tmp, path; force = true)
 end
 
-if CM_TASK == "breakeven"
-    write_jls_atomic(CM_OUT, run_cm_breakeven(CM_STEPS, CM_SEED))
-elseif CM_TASK == "thresh_base"
-    write_jls_atomic(CM_OUT, eval_coupled_threshold(Dict{Symbol,Any}(), CM_SEED))
-elseif CM_TASK == "thresh_arm"
-    f, v = CM_THRESH_ARMS[CM_ARM_IDX]
-    write_jls_atomic(CM_OUT, eval_coupled_threshold(Dict{Symbol,Any}(f => v), CM_SEED))
+function run_cm_job(task::AbstractString, seed::Integer, steps::Integer, arm_idx::Integer)
+    if task == "breakeven"
+        return run_cm_breakeven(steps, seed)
+    elseif task == "thresh_base"
+        return eval_coupled_threshold(Dict{Symbol,Any}(), seed)
+    elseif task == "thresh_arm"
+        f, v = CM_THRESH_ARMS[arm_idx]
+        return eval_coupled_threshold(Dict{Symbol,Any}(f => v), seed)
+    end
+    error("Unknown coupled_map task: $task")
+end
+
+if CM_TASK in ("breakeven", "thresh_base", "thresh_arm")
+    write_jls_atomic(CM_OUT, run_cm_job(CM_TASK, CM_SEED, CM_STEPS, CM_ARM_IDX))
+elseif CM_TASK == "worker"
+    isempty(CM_MANIFEST) && error("--manifest must be set with --task=worker")
+    for line in eachline(CM_MANIFEST)
+        s = strip(line)
+        isempty(s) && continue
+        task, seed_s, steps_s, arm_s, out = split(s, '\t'; limit = 5)
+        isfile(out) && continue
+        write_jls_atomic(out, run_cm_job(task, parse(Int, seed_s), parse(Int, steps_s), parse(Int, arm_s)))
+    end
 else
     function run_main()
         t0 = time()
@@ -129,37 +146,69 @@ else
         TH_SEEDS = collect(1:16)
         total_units = length(HORIZONS) * length(BE_SEEDS) + (1 + length(CM_THRESH_ARMS)) * length(TH_SEEDS)
         pt = progress_tracker(prog_path, "coupled_map", total_units; interval = 300.0)
-        done_cnt = Threads.Atomic{Int}(0)
 
         function spawn_jobs(jobs)
-            outs = Vector{Any}(undef, length(jobs))
-            next_i = Threads.Atomic{Int}(1)
-            script = @__FILE__
-            proj = joinpath(@__DIR__, "..")
-            @sync for _ in 1:min(CM_WORKERS, length(jobs))
-                Threads.@spawn while true
-                    i = Threads.atomic_add!(next_i, 1)
-                    i > length(jobs) && break
-                    job = jobs[i]
-                    out = joinpath(cache_dir, "$(job.key).jls")
-                    if !isfile(out)
-                        cmd = Cmd([Base.julia_cmd().exec[1], "-t", "1", "--project=$proj", script, job.args..., "--out-jls=$out"])
-                        Base.run(cmd)
+            paths = [joinpath(cache_dir, "$(j.key).jls") for j in jobs]
+            todo = [i for i in eachindex(jobs) if !isfile(paths[i])]
+            if !isempty(todo)
+                if CM_WORKERS <= 1
+                    for i in todo
+                        j = jobs[i]
+                        write_jls_atomic(paths[i], run_cm_job(j.task, j.seed, j.steps, j.arm_idx))
+                        progress_tick!(pt, count(isfile, paths), j.label)
                     end
-                    outs[i] = deserialize(out)
-                    n = Threads.atomic_add!(done_cnt, 1) + 1
-                    progress_tick!(pt, n, job.label)
+                else
+                    nw = min(CM_WORKERS, length(todo))
+                    script = @__FILE__
+                    proj = joinpath(@__DIR__, "..")
+                    manifests = [joinpath(cache_dir, "worker_$(w)_$(getpid()).tsv") for w in 1:nw]
+                    for (w, mf) in enumerate(manifests)
+                        open(mf, "w") do io
+                            for k in w:nw:length(todo)
+                                j = jobs[todo[k]]
+                                println(io, "$(j.task)\t$(j.seed)\t$(j.steps)\t$(j.arm_idx)\t$(paths[todo[k]])")
+                            end
+                        end
+                    end
+                    remaining = Threads.Atomic{Int}(nw)
+                    @sync begin
+                        Threads.@spawn while remaining[] > 0
+                            sleep(15)
+                            progress_tick!(pt, count(isfile, paths), "persistent workers ($nw)")
+                        end
+                        for w in 1:nw
+                            mf = manifests[w]
+                            Threads.@spawn try
+                                cmd = Cmd([Base.julia_cmd().exec[1], "-t", "1", "--project=$proj", script,
+                                           "--task=worker", "--manifest=$mf"])
+                                Base.run(cmd)
+                            finally
+                                rm(mf; force = true)
+                                Threads.atomic_sub!(remaining, 1)
+                            end
+                        end
+                    end
                 end
             end
-            outs
+            return Any[deserialize(p) for p in paths]
         end
 
         println("Running coupled_map (workers=$CM_WORKERS, total units=$total_units, cache=$cache_dir)...")
         flush(stdout)
 
-        be_jobs = [(key = "be_h$(h)_s$(s)", args = ["--task=breakeven", "--steps=$h", "--seed=$s"], label = "breakeven h=$h s=$s")
+        be_jobs = [(key = "be_h$(h)_s$(s)", task = "breakeven", seed = s, steps = h, arm_idx = 0, label = "breakeven h=$h s=$s")
                    for h in HORIZONS for s in BE_SEEDS]
-        be_flat = spawn_jobs(be_jobs)
+        th_base_jobs = [(key = "th_base_s$(s)", task = "thresh_base", seed = s, steps = 600, arm_idx = 0, label = "thresh base s=$s")
+                        for s in TH_SEEDS]
+        th_arm_jobs = [(key = "th_arm$(ai)_s$(s)", task = "thresh_arm", seed = s, steps = 600, arm_idx = ai, label = "thresh arm=$ai s=$s")
+                       for ai in eachindex(CM_THRESH_ARMS) for s in TH_SEEDS]
+        all_flat = spawn_jobs(vcat(be_jobs, th_base_jobs, th_arm_jobs))
+        n_be = length(be_jobs)
+        n_tb = length(th_base_jobs)
+        be_flat = @view all_flat[1:n_be]
+        th_base = collect(Any, @view all_flat[(n_be + 1):(n_be + n_tb)])
+        th_flat = @view all_flat[(n_be + n_tb + 1):end]
+
         be_res = Dict{Int,Vector{Any}}(h => Any[] for h in HORIZONS)
         idx = 0
         for h in HORIZONS, _ in BE_SEEDS
@@ -167,12 +216,6 @@ else
             push!(be_res[h], be_flat[idx])
         end
 
-        th_base_jobs = [(key = "th_base_s$(s)", args = ["--task=thresh_base", "--seed=$s"], label = "thresh base s=$s") for s in TH_SEEDS]
-        th_base = spawn_jobs(th_base_jobs)
-
-        th_arm_jobs = [(key = "th_arm$(ai)_s$(s)", args = ["--task=thresh_arm", "--arm-idx=$ai", "--seed=$s"], label = "thresh arm=$ai s=$s")
-                       for ai in eachindex(CM_THRESH_ARMS) for s in TH_SEEDS]
-        th_flat = spawn_jobs(th_arm_jobs)
         th_res = [Any[] for _ in eachindex(CM_THRESH_ARMS)]
         idx = 0
         for ai in eachindex(CM_THRESH_ARMS), _ in TH_SEEDS

@@ -178,6 +178,9 @@ function parse_cli_args(args = ARGS)
         elseif startswith(arg, "--jls=")
             parsed["jls"] = split(arg, "=", limit = 2)[2]
             i += 1
+        elseif startswith(arg, "--seed-list=")
+            parsed["seed_list"] = [parse(Int, x) for x in split(split(arg, "=", limit = 2)[2], ",") if !isempty(strip(x))]
+            i += 1
         else
             i += 1
         end
@@ -243,6 +246,7 @@ const LH_WORKERS = get(CLI_ARGS, "workers", 1)
 const LH_CACHE_DIR = get(CLI_ARGS, "cache_dir", "")
 const LH_TASK = get(CLI_ARGS, "lh_task", "")
 const LH_SEED = get(CLI_ARGS, "seed", 0)
+const LH_SEED_LIST = get(CLI_ARGS, "seed_list", Int[])
 const LH_JLS = get(CLI_ARGS, "jls", "")
 
 function write_jls_atomic(path::AbstractString, val)
@@ -288,24 +292,36 @@ function run_open885_seed(seed::Integer)
     )
 end
 
-if !isempty(LH_TASK)
-    val = if LH_TASK == "open_885_better_models"
-        run_open885_seed(LH_SEED)
-    elseif LH_TASK in ("10yr_coupled", "20yr_coupled_gov", "100yr_century")
-        spec = LH_TASK == "10yr_coupled" ? (steps = 120, epoch = 24, m5_decisions = 120) :
-               LH_TASK == "20yr_coupled_gov" ? (steps = 240, epoch = 20, m5_decisions = 1200) :
+function run_lh_unit(task::AbstractString, seed::Integer)
+    if task == "open_885_better_models"
+        return run_open885_seed(seed)
+    elseif task in ("10yr_coupled", "20yr_coupled_gov", "100yr_century")
+        spec = task == "10yr_coupled" ? (steps = 120, epoch = 24, m5_decisions = 120) :
+               task == "20yr_coupled_gov" ? (steps = 240, epoch = 20, m5_decisions = 1200) :
                (steps = 1200, epoch = 25, m5_decisions = 1200)
-        (
-            bf_s  = run_l33_arm(LH_SEED; arm = :bf,         stress = :stressed,   steps = spec.steps, epoch = spec.epoch, m5_decisions = spec.m5_decisions),
-            bf_u  = run_l33_arm(LH_SEED; arm = :bf,         stress = :unstressed, steps = spec.steps, epoch = spec.epoch, m5_decisions = spec.m5_decisions),
-            sq_s  = run_l33_arm(LH_SEED; arm = :status_quo, stress = :stressed,   steps = spec.steps, epoch = spec.epoch, m5_decisions = spec.m5_decisions),
-            sq_u  = run_l33_arm(LH_SEED; arm = :status_quo, stress = :unstressed, steps = spec.steps, epoch = spec.epoch, m5_decisions = spec.m5_decisions),
+        return (
+            bf_s  = run_l33_arm(seed; arm = :bf,         stress = :stressed,   steps = spec.steps, epoch = spec.epoch, m5_decisions = spec.m5_decisions),
+            bf_u  = run_l33_arm(seed; arm = :bf,         stress = :unstressed, steps = spec.steps, epoch = spec.epoch, m5_decisions = spec.m5_decisions),
+            sq_s  = run_l33_arm(seed; arm = :status_quo, stress = :stressed,   steps = spec.steps, epoch = spec.epoch, m5_decisions = spec.m5_decisions),
+            sq_u  = run_l33_arm(seed; arm = :status_quo, stress = :unstressed, steps = spec.steps, epoch = spec.epoch, m5_decisions = spec.m5_decisions),
         )
-    else
-        error("Unknown --lh-task: $LH_TASK")
     end
-    isempty(LH_JLS) && error("--jls must be set when using --lh-task")
-    write_jls_atomic(LH_JLS, val)
+    error("Unknown --lh-task: $task")
+end
+
+if !isempty(LH_TASK)
+    if !isempty(LH_SEED_LIST)
+        isempty(LH_CACHE_DIR) && error("--cache-dir must be set when using --seed-list")
+        for s in LH_SEED_LIST
+            wait_for_allowed_window!()
+            outpath = joinpath(LH_CACHE_DIR, "$(LH_TASK)_seed_$(s).jls")
+            isfile(outpath) && continue
+            write_jls_atomic(outpath, run_lh_unit(LH_TASK, s))
+        end
+    else
+        isempty(LH_JLS) && error("--jls must be set when using --lh-task")
+        write_jls_atomic(LH_JLS, run_lh_unit(LH_TASK, LH_SEED))
+    end
 else
 commit = current_commit()
 t_start = time()
@@ -348,33 +364,38 @@ function run_seeds(suite::String, seeds, fallback_fn)
     cache_dir = isempty(LH_CACHE_DIR) ? joinpath(@__DIR__, "cache", "long_horizon_$(commit)") : LH_CACHE_DIR
     mkpath(cache_dir)
     seed_vec = collect(seeds)
-    out = Vector{Any}(undef, length(seed_vec))
-    next_i = Threads.Atomic{Int}(1)
-    done_i = Threads.Atomic{Int}(0)
-    script = @__FILE__
-    proj = joinpath(@__DIR__, "..")
-    t_s = time()
-    @sync for _ in 1:min(LH_WORKERS, length(seed_vec))
-        Threads.@spawn while true
-            i = Threads.atomic_add!(next_i, 1)
-            i > length(seed_vec) && break
-            wait_for_allowed_window!()
-            s = seed_vec[i]
-            outpath = joinpath(cache_dir, "$(suite)_seed_$(s).jls")
-            if !isfile(outpath)
-                cmd = Cmd([Base.julia_cmd().exec[1], "-t", "1", "--project=$proj", script,
-                           "--lh-task=$suite", "--seed=$s", "--jls=$outpath"])
-                Base.run(cmd)
+    paths = [joinpath(cache_dir, "$(suite)_seed_$(s).jls") for s in seed_vec]
+    todo = [seed_vec[i] for i in eachindex(seed_vec) if !isfile(paths[i])]
+    if !isempty(todo)
+        nw = min(LH_WORKERS, length(todo))
+        script = @__FILE__
+        proj = joinpath(@__DIR__, "..")
+        t_s = time()
+        remaining = Threads.Atomic{Int}(nw)
+        last_n = Ref(count(isfile, paths))
+        @sync begin
+            Threads.@spawn while remaining[] > 0
+                sleep(30)
+                n = count(isfile, paths)
+                if n > last_n[]
+                    last_n[] = n
+                    println(@sprintf("[long_horizon/%s] %d / %d seeds complete (%.1f min)", suite, n, length(seed_vec), (time() - t_s) / 60))
+                    flush(stdout)
+                end
             end
-            out[i] = deserialize(outpath)
-            n = Threads.atomic_add!(done_i, 1) + 1
-            if n % 4 == 0 || n == length(seed_vec)
-                println(@sprintf("[long_horizon/%s] %d / %d seeds complete (%.1f min)", suite, n, length(seed_vec), (time() - t_s) / 60))
-                flush(stdout)
+            for w in 1:nw
+                slice = join([string(todo[k]) for k in w:nw:length(todo)], ",")
+                Threads.@spawn try
+                    cmd = Cmd([Base.julia_cmd().exec[1], "-t", "1", "--project=$proj", script,
+                               "--lh-task=$suite", "--cache-dir=$cache_dir", "--seed-list=$slice"])
+                    Base.run(cmd)
+                finally
+                    Threads.atomic_sub!(remaining, 1)
+                end
             end
         end
     end
-    return out
+    return Any[deserialize(p) for p in paths]
 end
 
 function record_comparison!(rows, suite, metric, a::AbstractVector{<:Real}, b::AbstractVector{<:Real})
