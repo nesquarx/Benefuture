@@ -1,0 +1,1895 @@
+"""Local interactive Life Image playground backend and single-page UI (LI.2, LI.52, LI.53).
+
+Serves the zoomable, inspectable circular basemap (MVT tiles in PMTiles v3 over HTTP Range requests)
+with live composition of overlay patches: synthetic personas, organisations, public figures, built-in
+credentials/milestones, Wave-1 event catalogue statements, and custom evidence rows, in both single
+overlay mode and A-vs-B comparison mode.
+"""
+from functools import partial
+from html import escape
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler
+import json
+import math
+import re
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from jsonschema import Draft202012Validator
+
+from .. import levels as lv
+from ..packs import is_sector
+from ..fine.cards import is_fine, upstream as card_upstream
+from . import basemap as bmod
+from . import image as im
+from . import interactive as it
+from . import tiles as T
+from . import tileview as V
+
+
+def _card_overlap(card):
+    return sorted(((l["id"], l["weight"]) for l in card.get("links", []) if l.get("rel") == "overlap"), key=lambda p: (-p[1], p[0]))
+
+ROOT = Path(__file__).resolve().parents[2]
+EVIDENCE_SCHEMA = json.loads((ROOT / "schemas" / "evidence.schema.json").read_text(encoding="utf-8"))
+_VALIDATOR = Draft202012Validator(EVIDENCE_SCHEMA)
+
+BAND_MAGNITUDE = {
+    "momentary": 0.08,
+    "minutes": 0.14,
+    "hours-day": 0.24,
+    "weeks-months": 0.40,
+    "years": 0.65,
+    "lifetime-generations": 0.90,
+}
+
+
+def _make_row(entity, domain_or_list, channel_kind, tier, magnitude, valid_time, source, span, basemap_version, entity_kind="person"):
+    """Build a schema-valid Life Image evidence row for a credential, event, or custom patch."""
+    if isinstance(domain_or_list, str):
+        domains = [domain_or_list]
+    else:
+        domains = list(dict.fromkeys(domain_or_list))
+    w = round(1.0 / len(domains), 6)
+    weights = [w] * (len(domains) - 1) + [round(1.0 - w * (len(domains) - 1), 6)]
+
+    if channel_kind == "prediction":
+        ch, prod, tk, rel_type = "prediction", "produced", None, "agent"
+        mems = [{"domain": d, "rel": "form", "weight": wt} for d, wt in zip(domains, weights)]
+    elif channel_kind == "knowledge":
+        ch, prod, tk, rel_type = "positive", "consumed", "knowing", "impacted"
+        mems = [{"domain": d, "rel": "content", "weight": wt} for d, wt in zip(domains, weights)]
+    elif channel_kind == "expertise":
+        ch, prod, tk, rel_type = "positive", "produced", "doing", "expert"
+        mems = [{"domain": d, "rel": "form", "weight": wt} for d, wt in zip(domains, weights)]
+    elif channel_kind == "impact":
+        ch, prod, tk, rel_type = "positive", "produced", None, "agent"
+        mems = [{"domain": d, "rel": "outcome", "weight": wt} for d, wt in zip(domains, weights)]
+    elif channel_kind == "skill_impact":
+        ch, prod, tk, rel_type = "positive", "produced", None, "agent"
+        mems = (
+            [{"domain": d, "rel": "form", "weight": wt} for d, wt in zip(domains, weights)]
+            + [{"domain": d, "rel": "outcome", "weight": wt} for d, wt in zip(domains, weights)]
+        )
+    else:
+        raise ValueError(f"unknown channel preset {channel_kind!r}")
+
+    conf = {"claimed": 0.35, "attested": 0.78, "measured": 0.95}[tier]
+    row = {
+        "entity": entity,
+        "entity_kind": entity_kind,
+        "relation": rel_type,
+        "memberships": mems,
+        "basemap_version": basemap_version,
+        "channel": ch,
+        "sign": 1,
+        "magnitude": float(magnitude),
+        "valid_time": valid_time,
+        "record_time": valid_time,
+        "tier": tier,
+        "confidence": conf,
+        "provenance": {"source": source, "span": span},
+        "revoked": False,
+        "production": prod,
+    }
+    if tk is not None:
+        row["test_kind"] = tk
+    return row
+
+
+def _credential_presets(by, version):
+    """Curated sample credential and milestone patches over real basemap domain IDs."""
+    specs = [
+        {
+            "id": "cred:phd-molbio",
+            "label": "PhD in Molecular Biology (attested)",
+            "summary": "6-year doctorate: research training, molecular biology, published findings",
+            "rows": [
+                _make_row("patch:phd-molbio", ["f.biology_molecular", "c.research_training"], "skill_impact", "attested", 0.85, "2024-06-01", "credential:phd", "Defended doctoral dissertation in molecular biology", version),
+                _make_row("patch:phd-molbio", ["f.biology_cell"], "knowledge", "measured", 0.65, "2023-05-01", "credential:phd", "Passed doctoral qualifying examinations in cell biology", version),
+            ],
+        },
+        {
+            "id": "cred:clinical-md",
+            "label": "Licensed Physician & Clinical Care (measured)",
+            "summary": "Measured clinical practice, medicine science, patient outcomes",
+            "rows": [
+                _make_row("patch:clinical-md", ["c.medicine_science", "c.healthcare_work"], "skill_impact", "measured", 0.92, "2025-09-01", "credential:md", "Attested hospital clinical rotation and patient care outcomes", version),
+            ],
+        },
+        {
+            "id": "cred:claimed-ai-guru",
+            "label": "Self-Claimed AI Breakthroughs (claimed prediction)",
+            "summary": "High claimed potential with zero attested skill — showcases red grain",
+            "rows": [
+                _make_row("patch:claimed-ai-guru", ["c.ai_ml", "c.software_development"], "prediction", "claimed", 0.95, "2026-10-01", "credential:self-claim", "Claims ability to build frontier AI systems from scratch", version),
+            ],
+        },
+        {
+            "id": "cred:oss-maintainer",
+            "label": "Open-Source Systems Maintainer (measured)",
+            "summary": "Sustained software engineering output and community adoption impact",
+            "rows": [
+                _make_row("patch:oss-maintainer", ["c.software_development", "f.software"], "skill_impact", "measured", 0.80, "2026-08-01", "credential:oss", "Maintained core open-source library across 40 releases", version),
+            ],
+        },
+        {
+            "id": "cred:caregiver-10yr",
+            "label": "10-Year Family Caregiver (attested)",
+            "summary": "Parenting and eldercare outputs across household domains",
+            "rows": [
+                _make_row("patch:caregiver-10yr", ["c.parenting_young_children", "c.eldercare"], "skill_impact", "attested", 0.85, "2025-01-01", "credential:care", "Ten years of primary family childcare and eldercare", version),
+            ],
+        },
+        {
+            "id": "cred:master-craft",
+            "label": "Master Building & Skilled Trades (attested)",
+            "summary": "Building construction, skilled trades, and home repair",
+            "rows": [
+                _make_row("patch:master-craft", ["c.skilled_trades", "f.building_construction"], "skill_impact", "attested", 0.88, "2025-04-01", "credential:trade", "Completed master trades certification and 12 structural builds", version),
+            ],
+        },
+        {
+            "id": "cred:athletics-peak",
+            "label": "Competitive Athletics Medalist (measured)",
+            "summary": "Measured peak performance and training in athletics",
+            "rows": [
+                _make_row("patch:athletics-peak", ["c.sport_participation", "f.athletics_competitor"], "skill_impact", "measured", 0.95, "2024-08-01", "credential:sport", "National podium finish in track and field athletics", version),
+            ],
+        },
+        {
+            "id": "cred:civic-volunteer",
+            "label": "Civic Organiser & Community Volunteer (attested)",
+            "summary": "Grassroots volunteering, mutual aid, and civic participation",
+            "rows": [
+                _make_row("patch:civic-volunteer", ["c.volunteering", "f.civic_obligation_participation"], "skill_impact", "attested", 0.72, "2026-03-01", "credential:civic", "Organised neighbourhood mutual-aid food drives for 4 years", version),
+            ],
+        },
+        {
+            "id": "cred:finance-overclaim",
+            "label": "Self-Assessed Finance & Trading Forecast (claimed)",
+            "summary": "Knowledge consumed + over-claimed financial prediction (red + grain)",
+            "rows": [
+                _make_row("patch:finance-overclaim", ["c.finance_accounting", "c.personal_finance"], "knowledge", "claimed", 0.45, "2026-06-01", "credential:fin", "Read finance textbooks and market newsletters", version),
+                _make_row("patch:finance-overclaim", ["c.finance_accounting"], "prediction", "claimed", 0.85, "2026-09-01", "credential:fin", "Forecasts outperforming benchmark equity portfolios", version),
+            ],
+        },
+    ]
+    valid = []
+    for s in specs:
+        for r in s["rows"]:
+            for m in r["memberships"]:
+                if m["domain"] not in by:
+                    raise ValueError(f"preset {s['id']} references missing domain {m['domain']}")
+        valid.append(s)
+    return valid
+
+
+class PlaygroundState:
+    """In-memory state for the Life Image local playground: basemap pyramids, entities, events, and composition."""
+
+    def __init__(self, root=ROOT):
+        self.root = Path(root)
+        self.ctx = it.context(self.root)
+        self.cards = self.ctx["cards"]
+        self.by = self.ctx["by"]
+        self.ents = self.ctx["ents"]
+        self.asof = self.ctx["asof"]
+        self.bm_default = self.ctx["bm"]
+        self._bms = {bmod.DEFAULT_LAYOUT: self.bm_default}
+        self._pmtiles = {}
+        self._children = {}
+        for c in self.cards:
+            for pid, w in card_upstream(c):
+                self._children.setdefault(pid, []).append((c["id"], c["label"], round(w, 4)))
+        for pid in self._children:
+            self._children[pid].sort(key=lambda t: (t[1].lower(), t[0]))
+
+        self._events = []
+        self._events_by_id = {}
+        for fname in ("catalogue_v1.jsonl", "catalogue_v1_heldout.jsonl"):
+            p = self.root / "data" / "events" / fname
+            if p.exists():
+                for line in p.read_text(encoding="utf-8").splitlines():
+                    if line.strip():
+                        ev = json.loads(line)
+                        self._events.append(ev)
+                        self._events_by_id[ev["id"]] = ev
+
+        self._presets = _credential_presets(self.by, self.bm_default.version)
+        self._presets_by_id = {p["id"]: p for p in self._presets}
+        self._meta_list = im.load_entities(self.root)
+
+    def basemap(self, layout=bmod.DEFAULT_LAYOUT):
+        if layout not in bmod.LAYOUTS:
+            raise KeyError(f"unknown layout {layout!r}")
+        if layout not in self._bms:
+            self._bms[layout] = bmod.build_v0(self.root, layout=layout)
+        return self._bms[layout]
+
+    def pmtiles_bytes(self, layout=bmod.DEFAULT_LAYOUT):
+        if layout not in bmod.LAYOUTS:
+            raise KeyError(f"unknown layout {layout!r}")
+        if layout not in self._pmtiles:
+            bm = self.basemap(layout)
+            pre = self.root / "data" / "tiles" / "basemap.pmtiles"
+            if layout == bmod.DEFAULT_LAYOUT and pre.exists():
+                data = pre.read_bytes()
+                if T.PMTiles(data).metadata.get("basemap") == bm.version:
+                    self._pmtiles[layout] = data
+                    return data
+            pyr = T.build_pyramid(bm)
+            self._pmtiles[layout] = T.pmtiles_bytes(pyr)
+        return self._pmtiles[layout]
+
+    def validate_row(self, row):
+        if not isinstance(row, dict):
+            raise ValueError("evidence row must be a JSON object")
+        errs = sorted(_VALIDATOR.iter_errors(row), key=lambda e: list(e.path))
+        if errs:
+            raise ValueError(f"invalid evidence row: {errs[0].message}")
+        for m in row["memberships"]:
+            if m["domain"] not in self.by:
+                raise ValueError(f"unknown domain id {m['domain']!r}")
+        return row
+
+    def resolve_patch(self, patch, basemap_version=None):
+        """Resolve a patch spec dict into `(rows, patch_label, asof_date)`."""
+        if not isinstance(patch, dict):
+            raise ValueError("patch must be an object")
+        ptype = patch.get("type")
+        ver = basemap_version or self.bm_default.version
+
+        if ptype in ("person", "org", "public"):
+            eid = patch.get("id")
+            if eid not in self.ents:
+                raise ValueError(f"unknown entity {eid!r}")
+            ent = self.ents[eid]
+            meta = next((m for m in self._meta_list if m["id"] == eid), None)
+            label = patch.get("label") or (meta["label"] if meta else eid)
+            return ent["rows"], label, self.asof.get(eid)
+
+        if ptype == "credential":
+            cid = patch.get("id")
+            if cid not in self._presets_by_id:
+                raise ValueError(f"unknown credential preset {cid!r}")
+            preset = self._presets_by_id[cid]
+            return preset["rows"], patch.get("label") or preset["label"], "2026-11-24"
+
+        if ptype == "event":
+            ev_id = patch.get("id")
+            if ev_id not in self._events_by_id:
+                raise ValueError(f"unknown catalogue event {ev_id!r}")
+            ev = self._events_by_id[ev_id]
+            ch = patch.get("channel") or ("impact" if ev.get("harm") else "expertise")
+            tier = patch.get("tier") or "attested"
+            mag = float(patch.get("magnitude") if patch.get("magnitude") is not None else BAND_MAGNITUDE.get(ev["scale_band"], 0.3))
+            date = patch.get("date") or "2026-10-01"
+            row = _make_row(f"event:{ev_id}", ev["field_hints"], ch, tier, mag, date, f"catalogue:{ev_id}", ev["text"], ver)
+            self.validate_row(row)
+            label = patch.get("label") or f"Event {ev_id}: {ev['text'][:48]}"
+            return [row], label, "2026-11-24"
+
+        if ptype == "custom":
+            dom = patch.get("domain")
+            if not dom or dom not in self.by:
+                raise ValueError(f"unknown domain id {dom!r}")
+            ch = patch.get("channel") or "expertise"
+            tier = patch.get("tier") or "claimed"
+            mag = float(patch.get("magnitude") if patch.get("magnitude") is not None else 0.45)
+            date = patch.get("date") or "2026-11-01"
+            label = (patch.get("label") or f"Custom {dom}").strip()
+            row = _make_row("custom:playground", [dom], ch, tier, mag, date, "playground:custom", label, ver)
+            self.validate_row(row)
+            return [row], label, "2026-11-24"
+
+        if ptype == "rows":
+            raw_rows = patch.get("rows")
+            if not isinstance(raw_rows, list) or not raw_rows:
+                raise ValueError("rows patch requires a non-empty list of evidence rows")
+            checked = [self.validate_row(r) for r in raw_rows]
+            return checked, patch.get("label") or f"JSON patch ({len(checked)} rows)", patch.get("asof")
+
+        raise ValueError(f"unknown patch type {ptype!r}")
+
+    def _analyse_patches(self, patches, basemap_version):
+        analyses = []
+        patch_labels = []
+        total_rows = 0
+        for p in patches:
+            rows, label, asof = self.resolve_patch(p, basemap_version)
+            total_rows += len(rows)
+            member = {"id": label, "name": label, "kind": p.get("type", "patch"), "asof": asof, "rows": rows}
+            analyses.append(it.analyse(self.ctx, member))
+            patch_labels.append(label)
+        return analyses, patch_labels, total_rows
+
+    def _attach_disclosure(self, lf, disclosure, analyses=None, levels=None):
+        out = dict(lf)
+        out["disclosure"] = disclosure
+        if disclosure == "none":
+            return out
+        out["labels"] = {i: self.by[i]["label"] for i in sorted(self.by)}
+        out["parents"] = {
+            i: [l["id"] for l in sorted((l for l in self.by[i]["links"] if l["rel"] == "upstream"), key=lambda l: (-l["weight"], l["id"]))]
+            for i in sorted(self.by)
+        }
+        if disclosure == "full" and analyses:
+            contrib = it.contributions(analyses, levels)
+            ev_rows = {}
+            for mi, a in enumerate(analyses):
+                pname = a["member"]["name"]
+                for ri, _one in a["singles"]:
+                    r = a["member"]["rows"][ri]
+                    direct = {m["domain"] for m in r["memberships"]}
+                    reason = r.get("reason") or r["provenance"].get("span") or r["provenance"].get("source", "")
+                    for d, v in contrib[(mi, ri)].items():
+                        if is_sector(self.by[d]):
+                            continue
+                        item = {
+                            "t": reason,
+                            "k": r["tier"],
+                            "d": r["valid_time"],
+                            "c": it._channels(r),
+                            "v": {k: round(x, 4) for k, x in sorted(v.items())},
+                            "patch": pname,
+                        }
+                        if d not in direct:
+                            item["b"] = 1
+                        ev_rows.setdefault(d, []).append(item)
+            for d, lst in ev_rows.items():
+                lst.sort(key=lambda x: (-sum(x["v"].values()), x["d"], x["t"]))
+                ev_rows[d] = lst[:40]
+            out["rows"] = dict(sorted(ev_rows.items()))
+        return out
+
+    def compose(self, payload):
+        """Compose overlay patches (single mode) or A-vs-B comparison views on the chosen layout and disclosure."""
+        if not isinstance(payload, dict):
+            raise ValueError("request body must be a JSON object")
+        layout = payload.get("layout") or bmod.DEFAULT_LAYOUT
+        bm = self.basemap(layout)
+        mode = payload.get("mode") or "overlay"
+        if mode not in ("overlay", "compare"):
+            raise ValueError(f"unknown mode {mode!r}")
+        disclosure = payload.get("disclosure") or "full"
+        if disclosure not in V.DISCLOSURES:
+            raise ValueError(f"unknown disclosure {disclosure!r}")
+
+        patches_a = payload.get("patches") or []
+        analyses_a, labels_a, count_a = self._analyse_patches(patches_a, bm.version)
+
+        if mode == "overlay":
+            if analyses_a:
+                levels = it.levels_from_raw(it.sum_raw([a["raw"] for a in analyses_a]))
+            else:
+                levels = {"solid": {}, "claimed": {}}
+            title = " + ".join(labels_a) if labels_a else "Bare basemap (no patches)"
+            lf = T.check_levels_ids(self._attach_disclosure(T.levels_file(levels, bm.version, title), disclosure, analyses_a, levels), set(self.by))
+            totals = {k: round(v, 3) for k, v in T.luminosity_totals(lf).items()}
+            return {
+                "mode": "overlay",
+                "layout": layout,
+                "basemap": bm.version,
+                "disclosure": disclosure,
+                "levels": lf,
+                "stats": {
+                    "lit_domains": len(lf["ids"]),
+                    "total_rows": count_a,
+                    "patch_count": len(patches_a),
+                    "patch_labels": labels_a,
+                    "luminosity": totals,
+                },
+            }
+
+        patches_b = payload.get("compare_b") or []
+        analyses_b, labels_b, count_b = self._analyse_patches(patches_b, bm.version)
+        lv_a = it.levels_from_raw(it.sum_raw([a["raw"] for a in analyses_a])) if analyses_a else {"solid": {}, "claimed": {}}
+        lv_b = it.levels_from_raw(it.sum_raw([a["raw"] for a in analyses_b])) if analyses_b else {"solid": {}, "claimed": {}}
+        cmp_sets = it.compare_levels(lv_a, lv_b)
+        title_a = " + ".join(labels_a) if labels_a else "Set A (empty)"
+        title_b = " + ".join(labels_b) if labels_b else "Set B (empty)"
+        views = {
+            "a": self._attach_disclosure(T.levels_file(lv_a, bm.version, title_a), disclosure, analyses_a, lv_a),
+            "b": self._attach_disclosure(T.levels_file(lv_b, bm.version, title_b), disclosure, analyses_b, lv_b),
+            "overlap": self._attach_disclosure(T.levels_file(cmp_sets["overlap"], bm.version, "Overlap"), "summary" if disclosure == "full" else disclosure),
+            "a_only": self._attach_disclosure(T.levels_file(cmp_sets["a_only"], bm.version, f"Only {title_a}"), "summary" if disclosure == "full" else disclosure),
+            "b_only": self._attach_disclosure(T.levels_file(cmp_sets["b_only"], bm.version, f"Only {title_b}"), "summary" if disclosure == "full" else disclosure),
+        }
+        return {
+            "mode": "compare",
+            "layout": layout,
+            "basemap": bm.version,
+            "disclosure": disclosure,
+            "views": views,
+            "stats": {
+                "lit_a": len(views["a"]["ids"]),
+                "lit_b": len(views["b"]["ids"]),
+                "lit_overlap": len(views["overlap"]["ids"]),
+                "total_rows": count_a + count_b,
+                "labels_a": labels_a,
+                "labels_b": labels_b,
+            },
+        }
+
+    def domain_detail(self, domain_id, layout=bmod.DEFAULT_LAYOUT):
+        if domain_id not in self.by:
+            raise KeyError(f"unknown domain {domain_id!r}")
+        card = self.by[domain_id]
+        bm = self.basemap(layout)
+        sl = bm.slices.get(domain_id) or bm.fine.get(domain_id)
+        ring = "sector" if is_sector(card) else ("fine" if is_fine(card) else "field")
+        parents = [{"id": pid, "label": self.by[pid]["label"], "weight": round(w, 4)} for pid, w in card_upstream(card) if pid in self.by]
+        children = [{"id": cid, "label": lab, "weight": w} for cid, lab, w in self._children.get(domain_id, [])]
+        overlaps = [{"id": oid, "label": self.by[oid]["label"], "weight": round(w, 4)} for oid, w in _card_overlap(card) if oid in self.by]
+        return {
+            "id": domain_id,
+            "label": card["label"],
+            "ring": ring,
+            "description": card.get("description", ""),
+            "aliases": card.get("aliases", []),
+            "axes": card.get("axes"),
+            "radius": card.get("radius"),
+            "anchors": card.get("anchors", {}),
+            "parents": parents,
+            "children": children,
+            "overlaps": overlaps[:15],
+            "slice": {
+                "start": round(sl.start, 4),
+                "width": round(sl.width, 4),
+                "r0": round(sl.r0, 4),
+                "r1": round(sl.r1, 4),
+                "pressure": round(sl.pressure, 6),
+                "axes_angle": round(sl.axes_angle, 3),
+                "source": sl.source,
+            } if sl else None,
+        }
+
+    def search_events(self, q="", sector="", band="", harm=None, limit=40):
+        ql = (q or "").strip().lower()
+        out = []
+        for ev in self._events:
+            if sector and ev["sector_hint"] != sector:
+                continue
+            if band and ev["scale_band"] != band:
+                continue
+            if harm is not None and bool(ev["harm"]) != bool(harm):
+                continue
+            if ql and ql not in ev["text"].lower() and not any(ql in f.lower() for f in ev["field_hints"]):
+                continue
+            out.append({
+                "id": ev["id"],
+                "text": ev["text"],
+                "scale_band": ev["scale_band"],
+                "span_band": ev["span_band"],
+                "sector_hint": ev["sector_hint"],
+                "field_hints": ev["field_hints"],
+                "harm": ev["harm"],
+                "source": ev["source"],
+            })
+            if len(out) >= limit:
+                break
+        return {"total_corpus": len(self._events), "count": len(out), "events": out}
+
+    def catalog(self):
+        personas = [
+            {
+                "id": m["id"],
+                "label": m["label"],
+                "archetype": m["archetype"],
+                "calibration": m["calibration"],
+                "rows": len(m["rows"]),
+            }
+            for m in self._meta_list if m["kind"] == "person"
+        ]
+        orgs = [
+            {
+                "id": m["id"],
+                "label": m["label"],
+                "archetype": m["archetype"],
+                "calibration": m["calibration"],
+                "rows": len(m["rows"]),
+            }
+            for m in self._meta_list if m["kind"] == "organisation"
+        ]
+        public = [
+            {
+                "id": m["id"],
+                "label": m["label"],
+                "archetype": m["archetype"],
+                "rows": len(m["rows"]),
+            }
+            for m in self._meta_list if m["kind"] == "public"
+        ]
+        credentials = [
+            {"id": p["id"], "label": p["label"], "summary": p["summary"], "rows": len(p["rows"])}
+            for p in self._presets
+        ]
+        sectors = sorted(
+            [{"id": c["id"], "label": c["label"]} for c in self.cards if is_sector(c)],
+            key=lambda x: x["label"],
+        )
+        domains = sorted(
+            [{"id": c["id"], "label": c["label"], "ring": "sector" if is_sector(c) else ("fine" if is_fine(c) else "field")} for c in self.cards],
+            key=lambda x: (x["ring"], x["label"].lower()),
+        )
+        return {
+            "layouts": list(bmod.LAYOUTS),
+            "default_layout": bmod.DEFAULT_LAYOUT,
+            "basemap_version": self.bm_default.version,
+            "personas": personas,
+            "orgs": orgs,
+            "public": public,
+            "credentials": credentials,
+            "sectors": sectors,
+            "domains": domains,
+            "event_count": len(self._events),
+        }
+
+
+def _parse_range(header, size):
+    if not header or not header.startswith("bytes="):
+        return None
+    spec = header[6:].split(",", 1)[0].strip()
+    if "-" not in spec:
+        return None
+    a, b = spec.split("-", 1)
+    if a == "":
+        n = int(b)
+        start = max(0, size - n)
+        end = size - 1
+    else:
+        start = int(a)
+        end = int(b) if b else size - 1
+    if start < 0 or end < start or start >= size:
+        return "invalid"
+    return start, min(end, size - 1)
+
+
+def make_handler(state):
+    """Build a ThreadingHTTPServer-compatible request handler bound to `state`."""
+
+    class PlaygroundHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            return
+
+        def _send_bytes(self, status, ctype, data, extra_headers=None):
+            self.send_response(status)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            if extra_headers:
+                for k, v in extra_headers.items():
+                    self.send_header(k, v)
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(data)
+
+        def _send_json(self, status, obj):
+            self._send_bytes(status, "application/json; charset=utf-8", json.dumps(obj, separators=(",", ":")).encode("utf-8"))
+
+        def do_HEAD(self):
+            self.do_GET()
+
+        def do_GET(self):
+            parsed = urlparse(self.path)
+            path = parsed.path
+
+            if path == "/" or path == "/index.html":
+                self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", render_html().encode("utf-8"))
+                return
+
+            m_tile = re.fullmatch(r"/api/basemap/([A-Za-z0-9_.-]+)\.pmtiles", path)
+            if m_tile:
+                layout = m_tile.group(1)
+                try:
+                    data = state.pmtiles_bytes(layout)
+                except KeyError:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": f"unknown layout {layout!r}"})
+                    return
+                size = len(data)
+                rng = _parse_range(self.headers.get("Range"), size)
+                if rng == "invalid":
+                    self._send_bytes(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE, "text/plain", b"", {"Content-Range": f"bytes */{size}"})
+                    return
+                if rng is None:
+                    self._send_bytes(HTTPStatus.OK, "application/octet-stream", data, {"Accept-Ranges": "bytes"})
+                    return
+                start, end = rng
+                chunk = data[start:end + 1]
+                self._send_bytes(
+                    HTTPStatus.PARTIAL_CONTENT,
+                    "application/octet-stream",
+                    chunk,
+                    {"Accept-Ranges": "bytes", "Content-Range": f"bytes {start}-{end}/{size}"},
+                )
+                return
+
+            if path == "/api/catalog":
+                self._send_json(HTTPStatus.OK, state.catalog())
+                return
+
+            if path == "/api/events":
+                qs = parse_qs(parsed.query)
+                q = qs.get("q", [""])[0]
+                sec = qs.get("sector", [""])[0]
+                band = qs.get("band", [""])[0]
+                harm_raw = qs.get("harm", [""])[0]
+                harm = True if harm_raw == "1" else (False if harm_raw == "0" else None)
+                limit = max(1, min(100, int(qs.get("limit", ["40"])[0])))
+                self._send_json(HTTPStatus.OK, state.search_events(q=q, sector=sec, band=band, harm=harm, limit=limit))
+                return
+
+            if path.startswith("/api/domain/"):
+                did = path[len("/api/domain/"):]
+                qs = parse_qs(parsed.query)
+                layout = qs.get("layout", [bmod.DEFAULT_LAYOUT])[0]
+                try:
+                    self._send_json(HTTPStatus.OK, state.domain_detail(did, layout=layout))
+                except KeyError as exc:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": str(exc)})
+                return
+
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": f"unknown route {path}"})
+
+        def do_POST(self):
+            parsed = urlparse(self.path)
+            if parsed.path != "/api/compose":
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": f"unknown route {parsed.path}"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                body = self.rfile.read(length) if length > 0 else b"{}"
+                payload = json.loads(body.decode("utf-8"))
+                res = state.compose(payload)
+                self._send_json(HTTPStatus.OK, res)
+            except (ValueError, KeyError, json.JSONDecodeError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+
+    return PlaygroundHandler
+
+
+_PLAYGROUND_CSS = """
+:root {
+  color-scheme: dark;
+  --bg: #08090d;
+  --panel: #11131b;
+  --panel-alt: #171a25;
+  --fg: #e8ecf4;
+  --mut: #94a0b8;
+  --line: #272c3d;
+  --accent: #60a5fa;
+  --red: #f55;
+  --green: #4d4;
+  --blue: #58f;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  block-size: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13.5px/1.45 system-ui, -apple-system, sans-serif;
+}
+body.shell {
+  display: grid;
+  grid-template-columns: minmax(275px, 315px) minmax(0, 1fr) minmax(285px, 335px);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "header   header    header"
+    "composer stage     inspector";
+  overflow: clip;
+}
+header.topbar {
+  grid-area: header;
+  display: flex;
+  align-items: safe center;
+  flex-wrap: wrap;
+  gap: .55rem .85rem;
+  padding-block: .5rem;
+  padding-inline: .9rem;
+  background: var(--panel);
+  border-block-end: 1px solid var(--line);
+}
+header.topbar h1 { font-size: 1rem; margin: 0; white-space: nowrap; }
+.group { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.search-wrap { position: relative; min-inline-size: 0; }
+input, select, textarea, button {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: .28rem .5rem;
+}
+button { cursor: pointer; background: var(--panel-alt); }
+button:hover { border-color: var(--accent); }
+button.primary { background: #1e3a5f; border-color: #3b82f6; }
+#search { inline-size: 15.5rem; max-inline-size: 55vw; }
+#results {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 20;
+  inline-size: 100%;
+  min-inline-size: 18rem;
+  max-block-size: 17rem;
+  overflow-y: auto;
+  list-style: none;
+  margin: .2rem 0 0;
+  padding: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+#results li { padding: .35rem .6rem; cursor: pointer; }
+#results li:hover, #results li.on { background: #23283a; }
+aside {
+  min-inline-size: 0;
+  min-block-size: 0;
+  background: var(--panel);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding: .7rem .85rem;
+}
+aside.composer { grid-area: composer; border-inline-end: 1px solid var(--line); }
+aside.inspector { grid-area: inspector; border-inline-start: 1px solid var(--line); }
+aside h2 { font-size: .9rem; margin: 0 0 .5rem; color: var(--fg); }
+aside h3 { font-size: .82rem; margin: .75rem 0 .35rem; color: var(--mut); text-transform: uppercase; letter-spacing: .04em; }
+main.stage {
+  grid-area: stage;
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  background: #000;
+}
+canvas#c {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.hud-bottom {
+  position: absolute;
+  inset-inline-start: .6rem;
+  inset-block-end: .6rem;
+  background: #08090dcc;
+  border: 1px solid var(--line);
+  padding: .2rem .55rem;
+  border-radius: 5px;
+  font-size: .75rem;
+  color: var(--mut);
+  pointer-events: none;
+}
+.hud-top {
+  position: absolute;
+  inset-inline-start: .6rem;
+  inset-block-start: .6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  z-index: 4;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .18rem .5rem;
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: .78rem;
+}
+.pill button { padding: 0 .25rem; border: 0; background: transparent; color: var(--mut); }
+.pill button:hover { color: #fff; }
+.pill-bar { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .4rem; }
+details.drawer {
+  border-block-start: 1px solid var(--line);
+  padding-block: .45rem;
+}
+details.drawer summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: .2rem;
+  user-select: none;
+}
+.list-scroll {
+  max-block-size: 14rem;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  margin-block-start: .35rem;
+  display: grid;
+  gap: .28rem;
+}
+.item-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .4rem;
+  text-align: start;
+  inline-size: 100%;
+  padding: .3rem .45rem;
+  background: var(--bg);
+  font-size: .8rem;
+}
+.item-btn.active { border-color: var(--accent); background: #152238; }
+.mut { color: var(--mut); font-size: .76rem; }
+.bar-row { display: grid; grid-template-columns: 4.5rem 1fr 3rem; align-items: center; gap: .45rem; margin-block: .22rem; }
+.bar-track { block-size: .5rem; background: #1d2130; border-radius: 99px; overflow: clip; }
+.bar-fill { block-size: 100%; inline-size: var(--pct, 0%); background: var(--bar-col, var(--accent)); }
+.sw { display: inline-block; inline-size: .75rem; block-size: .75rem; border-radius: 2px; vertical-align: -1px; margin-inline-end: .3rem; }
+.row-card { border-block-start: 1px solid var(--line); padding-block: .38rem; font-size: .8rem; }
+.tag { display: inline-block; padding: .05rem .35rem; background: #1d2334; border-radius: 4px; font-size: .72rem; color: #b8c7e0; margin-inline-end: .25rem; }
+.field-grid { display: grid; gap: .38rem; margin-block-start: .4rem; }
+.field-grid label { display: grid; gap: .15rem; font-size: .78rem; color: var(--mut); }
+[popover] {
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .8rem 1rem;
+  max-inline-size: 24rem;
+}
+dialog#json-dialog {
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  inline-size: min(44rem, 94vw);
+  padding: 1rem;
+}
+dialog#json-dialog::backdrop { background: #000a; }
+textarea#json-text { inline-size: 100%; min-block-size: 13rem; font-family: ui-monospace, monospace; font-size: .78rem; }
+.err { color: #f87171; font-size: .8rem; margin-block: .3rem; }
+@media (max-width: 960px) {
+  body.shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(46dvh, 1fr) auto auto;
+    grid-template-areas:
+      "header"
+      "stage"
+      "composer"
+      "inspector";
+    overflow: auto;
+  }
+  aside { max-block-size: 38dvh; border-inline: 0; border-block-start: 1px solid var(--line); }
+}
+"""
+
+_PLAYGROUND_JS = r"""
+(function () {
+  'use strict';
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const posEl = document.getElementById('pos');
+  const infoEl = document.getElementById('info');
+  const statsEl = document.getElementById('compose-stats');
+  const activeEl = document.getElementById('active-patches');
+  const cmpEl = document.getElementById('compare-bar');
+  const errEl = document.getElementById('compose-err');
+  const TILE = 256;
+  const LAYERS = ['sector', 'aggregate', 'field', 'fine'];
+  const pg = window.__pg = { ready: false, idle: false, errors: [], selected: null, hover: null, litDomains: 0 };
+  window.addEventListener('error', e => pg.errors.push(String(e.message)));
+  window.addEventListener('unhandledrejection', e => pg.errors.push(String(e.reason)));
+
+  let CAT = null;
+  let LAYOUT = 'seriation_v0';
+  let MODE = 'overlay';
+  let CMP_VIEW = 'a';
+  let DISCLOSURE = 'full';
+  let GRID_ON = true;
+  let CH = { r: true, g: true, b: true, grain: true };
+  let PATCHES = [];
+  let COMPARE_B = [];
+  let COMPOSED = null;
+  let LV = null;
+  let IDS = {};
+  let META = null;
+  let EXT = 1.0;
+  let MAXZ = 6;
+  let IDX = {};
+  let ORD = null;
+  let pm = null;
+  const pmCache = new Map();
+  const tiles = new Map();
+  let W = 1, H = 1, DPR = 1;
+  const cam = { wpx: 512, cx: 0.5, cy: 0.5 };
+  let SEL = null, HOV = null, pending = 0, anim = false, drawQ = false;
+
+  const rad = d => d * Math.PI / 180;
+  const fitW = () => Math.min(W, H) * 0.92;
+  const wmin = () => Math.min(W, H) * 0.45;
+  const wmax = () => TILE * Math.pow(2, MAXZ + 3);
+  const clampCam = () => {
+    cam.wpx = Math.min(wmax(), Math.max(wmin(), cam.wpx));
+    cam.cx = Math.min(1, Math.max(0, cam.cx));
+    cam.cy = Math.min(1, Math.max(0, cam.cy));
+  };
+  const zoomOf = () => Math.log(cam.wpx / TILE) / Math.LN2;
+  const origin = () => [cam.cx * cam.wpx - W / 2, cam.cy * cam.wpx - H / 2];
+  const tileZ = () => Math.max(0, Math.min(MAXZ, Math.ceil(zoomOf() - 1e-9)));
+
+  function viewTiles(z, ox, oy, w, h) {
+    const n = Math.pow(2, z);
+    const x0 = Math.max(0, Math.floor(ox / TILE)), x1 = Math.min(n - 1, Math.floor((ox + w - 1e-9) / TILE));
+    const y0 = Math.max(0, Math.floor(oy / TILE)), y1 = Math.min(n - 1, Math.floor((oy + h - 1e-9) / TILE));
+    const o = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) o.push([x, y]);
+    return o;
+  }
+
+  async function gunzip(buf) {
+    const ds = new DecompressionStream('gzip');
+    const r = new Response(new Blob([buf]).stream().pipeThrough(ds));
+    return new Uint8Array(await r.arrayBuffer());
+  }
+
+  function tileId(z, x, y) {
+    let acc = (Math.pow(4, z) - 1) / 3;
+    for (let a = z - 1; a >= 0; a--) {
+      const s = Math.pow(2, a), rx = (x & s) ? s : 0, ry = (y & s) ? s : 0;
+      acc += ((3 * rx) ^ ry) * s;
+      if (ry === 0) {
+        if (rx !== 0) { x = s - 1 - x; y = s - 1 - y; }
+        const t = x; x = y; y = t;
+      }
+    }
+    return acc;
+  }
+  function readVar(b, o) {
+    let n = 0, m = 1, c;
+    do { c = b[o.i++]; n += (c & 127) * m; m *= 128; } while (c & 128);
+    return n;
+  }
+  function parseDir(b) {
+    const o = { i: 0 }, n = readVar(b, o), e = [];
+    let last = 0;
+    for (let i = 0; i < n; i++) { last += readVar(b, o); e.push({ id: last }); }
+    for (let i = 0; i < n; i++) e[i].run = readVar(b, o);
+    for (let i = 0; i < n; i++) e[i].len = readVar(b, o);
+    for (let i = 0; i < n; i++) { const v = readVar(b, o); e[i].off = (v === 0 && i > 0) ? e[i - 1].off + e[i - 1].len : v - 1; }
+    return e;
+  }
+  function PM(src) { this.src = src; this.dirs = new Map(); this.h = null; }
+  PM.prototype.init = async function () {
+    const b = await this.src(0, 16384);
+    const d = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    const q = k => Number(d.getBigUint64(8 + 8 * k, true));
+    this.h = { ro: q(0), rl: q(1), mo: q(2), ml: q(3), lo: q(4), ll: q(5), dofs: q(6), dl: q(7) };
+    this.root = parseDir(await gunzip(b.subarray(this.h.ro, this.h.ro + this.h.rl)));
+    return this;
+  };
+  PM.prototype.find = async function (z, x, y) {
+    const id = tileId(z, x, y);
+    let ents = this.root;
+    for (let depth = 0; depth < 4; depth++) {
+      let lo = 0, hi = ents.length - 1, hit = -1;
+      while (lo <= hi) { const m = (lo + hi) >> 1; if (ents[m].id <= id) { hit = m; lo = m + 1; } else hi = m - 1; }
+      if (hit < 0) return null;
+      const e = ents[hit];
+      if (e.run > 0) return id < e.id + e.run ? e : null;
+      const key = e.off;
+      if (!this.dirs.has(key)) this.dirs.set(key, parseDir(await gunzip(await this.src(this.h.lo + e.off, e.len))));
+      ents = this.dirs.get(key);
+    }
+    return null;
+  };
+  PM.prototype.tile = async function (z, x, y) {
+    const e = await this.find(z, x, y);
+    if (!e) return null;
+    return gunzip(await this.src(this.h.dofs + e.off, e.len));
+  };
+  PM.prototype.metadata = async function () {
+    return JSON.parse(new TextDecoder().decode(await gunzip(await this.src(this.h.mo, this.h.ml))));
+  };
+
+  function decodeMVT(b) {
+    const out = {}; let i = 0;
+    const vr = () => { let n = 0, m = 1, c; do { c = b[i++]; n += (c & 127) * m; m *= 128; } while (c & 128); return n; };
+    const layers = [];
+    while (i < b.length) {
+      const key = vr(), num = key >> 3, wt = key & 7;
+      if (wt === 2) { const ln = vr(); if (num === 3) layers.push([i, i + ln]); i += ln; }
+      else if (wt === 0) vr();
+      else throw new Error('wire');
+    }
+    layers.forEach(r => {
+      let name = '', j = r[0];
+      const keys = [], vals = [], feats = [];
+      const v2 = () => { let n = 0, m = 1, c; do { c = b[j++]; n += (c & 127) * m; m *= 128; } while (c & 128); return n; };
+      while (j < r[1]) {
+        const k = v2(), nn = k >> 3, w = k & 7;
+        if (w === 2) {
+          const l = v2(), s = j; j += l;
+          if (nn === 1) name = new TextDecoder().decode(b.subarray(s, s + l));
+          else if (nn === 3) keys.push(new TextDecoder().decode(b.subarray(s, s + l)));
+          else if (nn === 4) {
+            let p = s + 1, l2 = 0, m2 = 1, c2;
+            do { c2 = b[p++]; l2 += (c2 & 127) * m2; m2 *= 128; } while (c2 & 128);
+            vals.push(new TextDecoder().decode(b.subarray(p, p + l2)));
+          } else if (nn === 2) feats.push([s, s + l]);
+        } else if (w === 0) v2();
+        else throw new Error('wire');
+      }
+      out[name] = feats.map(f => {
+        let p = f[0]; const tags = [], geom = [];
+        const v3 = () => { let n = 0, m = 1, c; do { c = b[p++]; n += (c & 127) * m; m *= 128; } while (c & 128); return n; };
+        while (p < f[1]) {
+          const k = v3(), n3 = k >> 3, w3 = k & 7;
+          if (w3 === 2) {
+            const l = v3(), e = p + l;
+            if (n3 === 2) while (p < e) tags.push(v3());
+            else if (n3 === 4) while (p < e) geom.push(v3());
+            else p = e;
+          } else v3();
+        }
+        const props = {};
+        for (let t = 0; t < tags.length; t += 2) props[keys[tags[t]]] = vals[tags[t + 1]];
+        const rings = []; let cur = null, x = 0, y = 0, g = 0;
+        while (g < geom.length) {
+          const cmd = geom[g] & 7, cnt = geom[g] >> 3; g++;
+          if (cmd === 7) { rings.push(cur); cur = null; continue; }
+          for (let c = 0; c < cnt; c++) {
+            const dx = geom[g], dy = geom[g + 1]; g += 2;
+            x += (dx >>> 1) ^ -(dx & 1); y += (dy >>> 1) ^ -(dy & 1);
+            if (cmd === 1) cur = [];
+            cur.push(x, y);
+          }
+        }
+        return { tags: props, rings: rings };
+      });
+    });
+    return out;
+  }
+
+  async function loadLayout(layout) {
+    LAYOUT = layout;
+    tiles.clear();
+    ORD = null;
+    if (pmCache.has(layout)) {
+      const cached = pmCache.get(layout);
+      pm = cached.pm; META = cached.meta;
+    } else {
+      const url = '/api/basemap/' + encodeURIComponent(layout) + '.pmtiles';
+      let whole = null;
+      const src = async (o, l) => {
+        if (whole) return whole.subarray(o, o + l);
+        const r = await fetch(url, { headers: { Range: 'bytes=' + o + '-' + (o + l - 1) } });
+        const buf = new Uint8Array(await r.arrayBuffer());
+        if (r.status === 200) { whole = buf; return buf.subarray(o, o + l); }
+        return buf;
+      };
+      pm = await new PM(src).init();
+      META = await pm.metadata();
+      pmCache.set(layout, { pm, meta: META });
+    }
+    EXT = META.extent; MAXZ = META.maxzoom; IDX = META.index || {};
+    schedule();
+  }
+
+  function getTile(z, x, y) {
+    const k = z + '/' + x + '/' + y;
+    let t = tiles.get(k);
+    if (t) return t;
+    t = { state: 0, data: null };
+    tiles.set(k, t);
+    pending++; pg.idle = false;
+    pm.tile(z, x, y).then(
+      b => { t.data = b ? decodeMVT(b) : null; t.state = 1; pending--; schedule(); },
+      e => { t.state = 2; pending--; if (e) pg.errors.push(String(e)); schedule(); }
+    );
+    return t;
+  }
+
+  const clamp01 = x => Math.min(1, Math.max(0, x));
+  function rgbv(v) {
+    let c = [CH.r ? v[0] : 0, CH.g ? v[1] : 0, CH.b ? v[2] : 0];
+    const t = v[3];
+    if (t !== 1) { const g = (c[0] + c[1] + c[2]) / 3; c = c.map(x => g + t * (x - g)); }
+    return c.map(x => Math.round(255 * clamp01(x)));
+  }
+  const colour = v => 'rgb(' + rgbv(v) + ')';
+  const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const enc = x => { x = clamp01(x); return Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055)); };
+  const lit = v => v && ((CH.r && v[0]) || (CH.g && v[1]) || (CH.b && v[2]));
+  function members(f) {
+    if (!f._m) {
+      if (!ORD) ORD = Object.keys(IDX).sort();
+      f._m = f.tags.m.split(',').map(i => ORD[+i]);
+      f._a = f.tags.a.split(',').map(x => x / 10000);
+    }
+    return f;
+  }
+  function fcol(f, L) {
+    if (L !== 'aggregate') {
+      const v = IDS[f.tags.id];
+      return [lit(v) ? colour(v) : null, (v && CH.r && CH.grain) ? v[4] : 0];
+    }
+    members(f);
+    const acc = [0, 0, 0];
+    let cl = 0, any = false;
+    for (let i = 0; i < f._m.length; i++) {
+      const v = IDS[f._m[i]];
+      if (!v) continue;
+      if (CH.r && CH.grain) cl += f._a[i] * v[4];
+      if (!lit(v)) continue;
+      any = true;
+      const c = rgbv(v);
+      for (let j = 0; j < 3; j++) acc[j] += f._a[i] * lin(c[j]);
+    }
+    return [any ? 'rgb(' + acc.map(enc) + ')' : null, cl];
+  }
+
+  const sx = (zt, x, px) => (x + px / 4096) / Math.pow(2, zt) * cam.wpx - origin()[0];
+  const sy = (zt, y, py) => (y + py / 4096) / Math.pow(2, zt) * cam.wpx - origin()[1];
+  function pathOf(c, zt, x, y, rings) {
+    c.beginPath();
+    rings.forEach(r => {
+      for (let i = 0; i < r.length; i += 2) {
+        const X = sx(zt, x, r[i]), Y = sy(zt, y, r[i + 1]);
+        if (i) c.lineTo(X, Y); else c.moveTo(X, Y);
+      }
+      c.closePath();
+    });
+  }
+
+  let gl = null, gc = null;
+  const GRID_STYLE = {
+    sector: ['rgba(148,163,184,0.34)', 1.15],
+    field: ['rgba(148,163,184,0.18)', 0.75],
+    fine: ['rgba(148,163,184,0.12)', 0.55],
+    aggregate: ['rgba(148,163,184,0.14)', 0.55],
+  };
+
+  function drawVector() {
+    const z = tileZ(), k = TILE * Math.pow(2, z) / cam.wpx, o = origin();
+    const need = viewTiles(z, o[0] * k, o[1] * k, W * k, H * k);
+    const claimed = [];
+    need.forEach(t => {
+      let T0 = getTile(z, t[0], t[1]), zt = z, x = t[0], y = t[1];
+      while (T0.state !== 1 && zt > 0) { zt--; x >>= 1; y >>= 1; T0 = tiles.get(zt + '/' + x + '/' + y) || { state: 0 }; }
+      if (T0.state !== 1 || !T0.data) return;
+      LAYERS.forEach(L => {
+        (T0.data[L] || []).forEach(f => {
+          const fc = fcol(f, L);
+          if (fc[0]) {
+            ctx.fillStyle = fc[0]; ctx.strokeStyle = fc[0]; ctx.lineWidth = 0.6;
+            pathOf(ctx, zt, x, y, f.rings); ctx.fill(); ctx.stroke();
+          }
+          if (fc[1]) claimed.push([f, zt, x, y, fc[1]]);
+          if (GRID_ON) {
+            const gs = GRID_STYLE[L];
+            ctx.strokeStyle = gs[0]; ctx.lineWidth = gs[1];
+            pathOf(ctx, zt, x, y, f.rings); ctx.stroke();
+          }
+        });
+      });
+    });
+
+    if (claimed.length) {
+      if (!gl) { gl = document.createElement('canvas'); gc = document.createElement('canvas'); }
+      gl.width = cv.width; gl.height = cv.height;
+      const g = gl.getContext('2d');
+      g.setTransform(DPR, 0, 0, DPR, 0, 0);
+      claimed.forEach(c => { g.fillStyle = 'rgb(' + Math.round(255 * c[4]) + ',0,0)'; pathOf(g, c[1], c[2], c[3], c[0].rings); g.fill(); });
+      const ppu = cam.wpx / (2 * EXT), P = Math.max(2, Math.round(0.014 * ppu)), D = Math.max(1, Math.round(P * 0.006 / 0.014));
+      gc.width = P; gc.height = P;
+      const q = gc.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, D, D);
+      const m = document.createElement('canvas'); m.width = cv.width; m.height = cv.height;
+      const mc = m.getContext('2d'); mc.setTransform(DPR, 0, 0, DPR, 0, 0);
+      mc.fillStyle = mc.createPattern(gc, 'repeat');
+      mc.translate(-(o[0] % P), -(o[1] % P));
+      mc.fillRect(o[0] % P, o[1] % P, W + P, H + P);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(m, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(gl, 0, 0); ctx.restore();
+    }
+
+    [HOV, SEL].forEach((id, n) => {
+      if (!id) return;
+      ctx.strokeStyle = n ? '#ffd84a' : '#ffffff';
+      ctx.lineWidth = n ? 2.4 : 1.5;
+      need.forEach(t => {
+        const T0 = tiles.get(z + '/' + t[0] + '/' + t[1]);
+        if (!T0 || !T0.data) return;
+        LAYERS.forEach(L => {
+          (T0.data[L] || []).forEach(f => {
+            if (f.tags.id === id && L !== 'aggregate') { pathOf(ctx, z, t[0], t[1], f.rings); ctx.stroke(); }
+          });
+        });
+      });
+    });
+    drawLabels();
+  }
+
+  function sector(id) {
+    const s = IDX[id];
+    if (!s) return null;
+    const a = rad(s[0] + s[1] / 2), r = (s[2] + s[3]) / 2;
+    return { wx: 0.5 + r * Math.cos(a) / (2 * EXT), wy: 0.5 - r * Math.sin(a) / (2 * EXT), s: s, ang: s[0] + s[1] / 2 };
+  }
+
+  const tw = {};
+  function drawLabels() {
+    const ppu = cam.wpx / (2 * EXT), o = origin(), fs = 11, cand = [];
+    ctx.font = fs + 'px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const labs = LV && LV.labels;
+    if (labs) {
+      for (const id in IDX) {
+        const s = IDX[id], lab = labs[id];
+        if (!lab) continue;
+        const arc = (s[2] + s[3]) / 2 * rad(s[1]) * ppu, dep = (s[3] - s[2]) * ppu;
+        if (arc < fs + 2) continue;
+        const c = sector(id), X = c.wx * cam.wpx - o[0], Y = c.wy * cam.wpx - o[1];
+        if (X < -50 || Y < -50 || X > W + 50 || Y > H + 50) continue;
+        const w = tw[lab] || (tw[lab] = ctx.measureText(lab).width);
+        if (dep < w + 6) continue;
+        let a = -rad(c.ang);
+        if (Math.cos(a) < 0) a += Math.PI;
+        const bw = w + 4, bh = fs + 2;
+        const hx = (Math.abs(Math.cos(a)) * bw + Math.abs(Math.sin(a)) * bh) / 2;
+        const hy = (Math.abs(Math.sin(a)) * bw + Math.abs(Math.cos(a)) * bh) / 2;
+        cand.push({ id, lab, w, X, Y, a, area: arc * dep, box: [X - hx, Y - hy, X + hx, Y + hy] });
+      }
+    }
+    cand.sort((p, q) => q.area - p.area || (p.id < q.id ? -1 : 1));
+    const kept = [];
+    cand.forEach(c => {
+      const b = c.box;
+      for (let i = 0; i < kept.length; i++) {
+        const k = kept[i].box;
+        if (!(b[2] <= k[0] || k[2] <= b[0] || b[3] <= k[1] || k[3] <= b[1])) return;
+      }
+      kept.push(c);
+    });
+    kept.forEach(c => {
+      ctx.save();
+      ctx.translate(c.X, c.Y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = '#000a';
+      ctx.fillRect(-c.w / 2 - 2, -fs / 2 - 1, c.w + 4, fs + 2);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(c.lab, 0, 0);
+      ctx.restore();
+    });
+  }
+
+  function draw() {
+    drawQ = false;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    if (pm) drawVector();
+    const z = zoomOf(), e = (cam.cx - 0.5) * 2 * EXT, f = -(cam.cy - 0.5) * 2 * EXT;
+    const r = Math.hypot(e, f), ang = (Math.atan2(f, e) * 180 / Math.PI + 360) % 360;
+    posEl.textContent = 'zoom ' + z.toFixed(2) + ' (' + (cam.wpx / fitW()).toFixed(1) + 'x) · r ' + r.toFixed(3) + ' · ' + ang.toFixed(1) + '° · ' + LAYOUT;
+    if (!pending && !anim) pg.idle = true;
+  }
+  function schedule() { if (drawQ) return; drawQ = true; requestAnimationFrame(draw); }
+
+  function hit(px, py) {
+    if (!pm) return null;
+    const z = tileZ(), k = TILE * Math.pow(2, z) / cam.wpx, o = origin();
+    const wx = (o[0] + px) * k, wy = (o[1] + py) * k, x = Math.floor(wx / TILE), y = Math.floor(wy / TILE);
+    const T0 = tiles.get(z + '/' + x + '/' + y);
+    if (!T0 || !T0.data) return null;
+    const qx = (wx / TILE - x) * 4096, qy = (wy / TILE - y) * 4096;
+    const order = ['fine', 'field', 'aggregate', 'sector'];
+    for (let l = 0; l < order.length; l++) {
+      const fs = T0.data[order[l]] || [];
+      for (let i = 0; i < fs.length; i++) {
+        const f = fs[i];
+        for (let r = 0; r < f.rings.length; r++) {
+          const g = f.rings[r];
+          let ins = false;
+          const n = g.length / 2;
+          for (let a = 0, b = n - 1; a < n; b = a++) {
+            const x1 = g[2 * a], y1 = g[2 * a + 1], x2 = g[2 * b], y2 = g[2 * b + 1];
+            if ((y1 > qy) !== (y2 > qy) && qx < (x2 - x1) * (qy - y1) / (y2 - y1) + x1) ins = !ins;
+          }
+          if (ins) return order[l] === 'aggregate' ? { id: members(f)._m[0], agg: f._m.length } : { id: f.tags.id, agg: 0 };
+        }
+      }
+    }
+    return null;
+  }
+
+  function flyTo(id, andSelect) {
+    const c = sector(id);
+    if (!c) return;
+    const s = c.s;
+    const ppuNeed = Math.max(300 / Math.max(s[3] - s[2], (s[2] + s[3]) / 2 * rad(s[1])), 22 / ((s[2] + s[3]) / 2 * rad(s[1])));
+    const target = Math.min(wmax(), Math.max(cam.wpx, ppuNeed * 2 * EXT));
+    const from = { w: cam.wpx, x: cam.cx, y: cam.cy }, t0 = performance.now(), dur = 420;
+    anim = true; pg.idle = false;
+    function step(t) {
+      const u = Math.min(1, (t - t0) / dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      cam.wpx = Math.exp(Math.log(from.w) + (Math.log(target) - Math.log(from.w)) * e);
+      cam.cx = from.x + (c.wx - from.x) * e;
+      cam.cy = from.y + (c.wy - from.y) * e;
+      if (u < 1) requestAnimationFrame(step);
+      else { anim = false; if (andSelect) select(id); schedule(); }
+      draw();
+    }
+    requestAnimationFrame(step);
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function domainName(id) { return (LV && LV.labels && LV.labels[id]) || id; }
+
+  async function select(id) {
+    SEL = id;
+    pg.selected = id;
+    schedule();
+    await renderInspector(id);
+  }
+
+  async function renderInspector(id) {
+    if (!id) {
+      infoEl.innerHTML = '<p class="mut">Click any ring or slice on the basemap (or search above) to inspect domain metadata, parent/child links, channel levels, and evidence rows.</p>';
+      return;
+    }
+    let detail = null;
+    try {
+      const res = await fetch('/api/domain/' + encodeURIComponent(id) + '?layout=' + encodeURIComponent(LAYOUT));
+      if (res.ok) detail = await res.json();
+    } catch (e) { pg.errors.push(String(e)); }
+
+    const v = IDS[id];
+    const title = (detail && detail.label) || domainName(id);
+    let h = '<h3>Domain</h3><p><strong>' + esc(title) + '</strong></p>';
+    h += '<p><code>' + esc(id) + '</code>' + (detail ? ' · <span class="tag">' + esc(detail.ring) + '</span>' : '') + '</p>';
+    if (detail && detail.description) h += '<p class="mut">' + esc(detail.description) + '</p>';
+    if (detail && detail.aliases && detail.aliases.length) {
+      h += '<p class="mut">Aliases: ' + esc(detail.aliases.slice(0, 6).join(', ')) + '</p>';
+    }
+
+    h += '<h3>Channel Levels</h3>';
+    if (v) {
+      [['Red (knowledge)', 'var(--red)', v[0]], ['Green (skill)', 'var(--green)', v[1]], ['Blue (impact)', 'var(--blue)', v[2]], ['Grain (claimed)', '#fb923c', v[4]]].forEach(b => {
+        h += '<div class="bar-row"><span>' + b[0].split(' ')[0] + '</span><div class="bar-track"><div class="bar-fill" style="--pct:' + (b[2] * 100).toFixed(1) + '%;--bar-col:' + b[1] + '"></div></div><b>' + b[2].toFixed(3) + '</b></div>';
+      });
+      h += '<p class="mut">Saturation: ' + v[3].toFixed(2) + '</p>';
+    } else {
+      h += '<p class="mut">Unlit under current patches (0.000 across R/G/B).</p>';
+    }
+
+    if (detail && detail.parents && detail.parents.length) {
+      h += '<h3>Parents</h3><p>' + detail.parents.map(p => '<a href="#" data-go="' + esc(p.id) + '">' + esc(p.label) + '</a> <span class="mut">(' + p.weight + ')</span>').join(', ') + '</p>';
+    }
+    if (detail && detail.children && detail.children.length) {
+      h += '<h3>Children (' + detail.children.length + ')</h3><p>' + detail.children.slice(0, 30).map(c => '<a href="#" data-go="' + esc(c.id) + '">' + esc(c.label) + '</a>').join(', ') + (detail.children.length > 30 ? ' <span class="mut">…</span>' : '') + '</p>';
+    }
+    if (detail && detail.slice) {
+      h += '<h3>Geometry</h3><p class="mut">Angle ' + detail.slice.start.toFixed(1) + '° + ' + detail.slice.width.toFixed(2) + '° · r [' + detail.slice.r0.toFixed(3) + ', ' + detail.slice.r1.toFixed(3) + '] · src ' + esc(detail.slice.source) + '</p>';
+    }
+
+    const rows = LV && LV.rows && LV.rows[id];
+    if (rows && rows.length) {
+      h += '<h3>Evidence Rows (' + rows.length + ')</h3>';
+      rows.slice(0, 20).forEach(r => {
+        h += '<div class="row-card"><div><span class="tag">' + esc(r.patch || 'row') + '</span><span class="tag">' + esc(r.k) + '</span><span class="mut">' + esc(r.d) + '</span></div>';
+        h += '<div><strong>' + esc(r.t) + '</strong></div>';
+        h += '<div class="mut">' + esc(r.c) + (r.b ? ' · carried up' : '') + '</div></div>';
+      });
+    }
+    infoEl.innerHTML = h;
+    infoEl.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      flyTo(a.getAttribute('data-go'), true);
+    }));
+  }
+
+  function activeList() { return (MODE === 'compare' && document.getElementById('cmp-target').value === 'b') ? COMPARE_B : PATCHES; }
+  function setActiveList(next) {
+    if (MODE === 'compare' && document.getElementById('cmp-target').value === 'b') COMPARE_B = next;
+    else PATCHES = next;
+  }
+
+  function patchKey(p) { return p.type + ':' + (p.id || p.domain || p.label || Math.random()); }
+
+  function togglePatch(patch) {
+    const lst = activeList().slice();
+    const k = patchKey(patch);
+    const i = lst.findIndex(x => patchKey(x) === k);
+    if (i >= 0) lst.splice(i, 1);
+    else lst.push(patch);
+    setActiveList(lst);
+    recompose();
+  }
+
+  function renderPatchPills() {
+    const renderGroup = (lst, targetName) => lst.map((p, idx) => {
+      const label = esc(p.label || p.id || p.domain || 'patch');
+      return '<span class="pill">' + (MODE === 'compare' ? '<span class="tag">' + targetName + '</span>' : '') + label + '<button type="button" aria-label="Remove ' + label + '" data-rm="' + targetName + ':' + idx + '">&times;</button></span>';
+    }).join('');
+    activeEl.innerHTML = (PATCHES.length || COMPARE_B.length)
+      ? renderGroup(PATCHES, 'A') + (MODE === 'compare' ? renderGroup(COMPARE_B, 'B') : '')
+      : '<span class="mut">None active (showing bare basemap).</span>';
+    activeEl.querySelectorAll('[data-rm]').forEach(btn => btn.addEventListener('click', () => {
+      const [grp, idx] = btn.getAttribute('data-rm').split(':');
+      if (grp === 'A') PATCHES.splice(+idx, 1);
+      else COMPARE_B.splice(+idx, 1);
+      recompose();
+    }));
+    document.querySelectorAll('[data-patch-key]').forEach(el => {
+      const k = el.getAttribute('data-patch-key');
+      const on = PATCHES.some(p => patchKey(p) === k) || (MODE === 'compare' && COMPARE_B.some(p => patchKey(p) === k));
+      el.classList.toggle('active', on);
+    });
+  }
+
+  function applyComposedView() {
+    if (!COMPOSED) return;
+    if (COMPOSED.mode === 'compare') {
+      LV = COMPOSED.views[CMP_VIEW];
+      cmpEl.style.display = 'flex';
+    } else {
+      LV = COMPOSED.levels;
+      cmpEl.style.display = 'none';
+    }
+    IDS = (LV && LV.ids) || {};
+    pg.litDomains = Object.keys(IDS).length;
+    if (COMPOSED.mode === 'overlay') {
+      const s = COMPOSED.stats;
+      statsEl.textContent = s.lit_domains + ' lit domains · ' + s.total_rows + ' rows · L(R/G/B/Gr) ' + s.luminosity.red + '/' + s.luminosity.green + '/' + s.luminosity.blue + '/' + s.luminosity.claimed;
+    } else {
+      const s = COMPOSED.stats;
+      statsEl.textContent = 'Compare: A=' + s.lit_a + ' · B=' + s.lit_b + ' · Overlap=' + s.lit_overlap + ' (' + CMP_VIEW + ')';
+    }
+    renderPatchPills();
+    schedule();
+    if (SEL) renderInspector(SEL);
+  }
+
+  async function recompose() {
+    errEl.textContent = '';
+    try {
+      const res = await fetch('/api/compose', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ layout: LAYOUT, mode: MODE, disclosure: DISCLOSURE, patches: PATCHES, compare_b: COMPARE_B }),
+      });
+      const data = await res.json();
+      if (!res.ok) { errEl.textContent = data.error || 'Compose failed'; return; }
+      COMPOSED = data;
+      applyComposedView();
+    } catch (e) { errEl.textContent = String(e); }
+  }
+
+  function populateLists() {
+    const mkBtn = (p, sub) => {
+      const k = patchKey(p);
+      return '<button type="button" class="item-btn" data-patch-key="' + esc(k) + '" data-patch="' + esc(JSON.stringify(p)) + '"><span>' + esc(p.label) + '</span><span class="mut">' + esc(sub) + '</span></button>';
+    };
+    const renderPersonas = () => {
+      const arch = document.getElementById('filter-arch').value;
+      const cal = document.getElementById('filter-cal').value;
+      const box = document.getElementById('list-personas');
+      box.innerHTML = CAT.personas.filter(p => (!arch || p.archetype === arch) && (!cal || p.calibration === cal))
+        .map(p => mkBtn({ type: 'person', id: p.id, label: p.id + ' (' + p.archetype + ')' }, p.calibration + ' · ' + p.rows + 'r')).join('');
+      wireButtons(box);
+    };
+    const archs = [...new Set(CAT.personas.map(p => p.archetype))].sort();
+    const archSel = document.getElementById('filter-arch');
+    archs.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; archSel.appendChild(o); });
+    archSel.addEventListener('change', renderPersonas);
+    document.getElementById('filter-cal').addEventListener('change', renderPersonas);
+    renderPersonas();
+
+    const pubBox = document.getElementById('list-public');
+    pubBox.innerHTML = CAT.public.map(p => mkBtn({ type: 'public', id: p.id, label: p.label }, p.archetype + ' · ' + p.rows + 'r')).join('');
+    wireButtons(pubBox);
+
+    const orgBox = document.getElementById('list-orgs');
+    orgBox.innerHTML = CAT.orgs.map(o => mkBtn({ type: 'org', id: o.id, label: o.label }, o.archetype + ' · ' + o.rows + 'r')).join('');
+    wireButtons(orgBox);
+
+    const credBox = document.getElementById('list-creds');
+    credBox.innerHTML = CAT.credentials.map(c => mkBtn({ type: 'credential', id: c.id, label: c.label }, c.rows + 'r')).join('');
+    wireButtons(credBox);
+
+    const secSel = document.getElementById('ev-sector');
+    CAT.sectors.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.label; secSel.appendChild(o); });
+    const dl = document.getElementById('domain-list');
+    dl.innerHTML = CAT.domains.map(d => '<option value="' + esc(d.id) + '">' + esc(d.label + ' [' + d.ring + ']') + '</option>').join('');
+    loadEvents();
+  }
+
+  function wireButtons(root) {
+    root.querySelectorAll('[data-patch]').forEach(btn => btn.addEventListener('click', () => {
+      togglePatch(JSON.parse(btn.getAttribute('data-patch')));
+    }));
+  }
+
+  async function loadEvents() {
+    const q = document.getElementById('ev-q').value;
+    const sector = document.getElementById('ev-sector').value;
+    const band = document.getElementById('ev-band').value;
+    const res = await fetch('/api/events?q=' + encodeURIComponent(q) + '&sector=' + encodeURIComponent(sector) + '&band=' + encodeURIComponent(band) + '&limit=30');
+    const data = await res.json();
+    const box = document.getElementById('list-events');
+    box.innerHTML = data.events.map(ev => {
+      const ch = document.getElementById('ev-ch').value;
+      const tier = document.getElementById('ev-tier').value;
+      const p = { type: 'event', id: ev.id, label: ev.id + ': ' + ev.text.slice(0, 34), channel: ch, tier: tier };
+      return '<button type="button" class="item-btn" data-patch-key="' + esc(patchKey(p)) + '" data-patch="' + esc(JSON.stringify(p)) + '"><span>' + esc(ev.text) + '</span><span class="mut">' + esc(ev.scale_band) + '</span></button>';
+    }).join('') || '<span class="mut">No matching events.</span>';
+    wireButtons(box);
+  }
+
+  function matches(q) {
+    q = q.trim().toLowerCase();
+    if (!q || !CAT) return [];
+    const out = [];
+    for (const d of CAT.domains) {
+      const lab = d.label.toLowerCase(), i = d.id.toLowerCase();
+      let sc = -1;
+      if (i === q || lab === q) sc = 0;
+      else if (lab.indexOf(q) === 0 || i.indexOf(q) === 0) sc = 1;
+      else if (lab.indexOf(q) >= 0 || i.indexOf(q) >= 0) sc = 2;
+      if (sc >= 0) out.push([sc, d.label, d.id]);
+    }
+    out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
+    return out.slice(0, 10).map(x => ({ id: x[2], label: x[1] }));
+  }
+
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    DPR = window.devicePixelRatio || 1;
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    schedule();
+  }
+
+  let drag = null;
+  const ptrs = {};
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId);
+    ptrs[e.pointerId] = [e.offsetX, e.offsetY];
+    drag = { x: e.offsetX, y: e.offsetY, moved: false, cx: cam.cx, cy: cam.cy, d: null };
+    cv.style.cursor = 'grabbing';
+  });
+  function zoomAt(px, py, f) {
+    const o = origin(), wx = (o[0] + px) / cam.wpx, wy = (o[1] + py) / cam.wpx;
+    cam.wpx *= f; clampCam();
+    cam.cx = wx - (px - W / 2) / cam.wpx;
+    cam.cy = wy - (py - H / 2) / cam.wpx;
+    clampCam(); pg.idle = false; schedule();
+  }
+  cv.addEventListener('pointermove', e => {
+    const n = Object.keys(ptrs).length;
+    if (n >= 2) {
+      ptrs[e.pointerId] = [e.offsetX, e.offsetY];
+      const p = Object.values(ptrs), d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]);
+      if (drag && drag.d) zoomAt((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2, d / drag.d);
+      if (drag) { drag.d = d; drag.moved = true; }
+      return;
+    }
+    if (drag && ptrs[e.pointerId]) {
+      const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+      if (drag.moved) { cam.cx = drag.cx - dx / cam.wpx; cam.cy = drag.cy - dy / cam.wpx; clampCam(); pg.idle = false; schedule(); }
+      return;
+    }
+    const h = hit(e.offsetX, e.offsetY), id = h && !h.agg ? h.id : null;
+    if (id !== HOV) { HOV = id; pg.hover = id; schedule(); }
+  });
+  cv.addEventListener('pointerup', e => {
+    delete ptrs[e.pointerId];
+    cv.style.cursor = 'grab';
+    if (drag && !drag.moved) {
+      const h = hit(e.offsetX, e.offsetY);
+      if (h && h.agg) flyTo(h.id, true);
+      else if (h) select(h.id);
+      else { SEL = null; pg.selected = null; renderInspector(null); schedule(); }
+    }
+    if (!Object.keys(ptrs).length) drag = null;
+  });
+  cv.addEventListener('pointerleave', () => { if (HOV) { HOV = null; pg.hover = null; schedule(); } });
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015))); }, { passive: false });
+  cv.addEventListener('dblclick', e => zoomAt(e.offsetX, e.offsetY, 2));
+  window.addEventListener('resize', resize);
+
+  // Toolbar & sidebar controls
+  const sb = document.getElementById('search'), rl = document.getElementById('results');
+  sb.addEventListener('input', () => {
+    const m = matches(sb.value);
+    rl.innerHTML = m.map((x, i) => '<li data-id="' + esc(x.id) + '"' + (i === 0 ? ' class="on"' : '') + '>' + esc(x.label) + ' <span class="mut">(' + esc(x.id) + ')</span></li>').join('');
+    rl.style.display = m.length ? 'block' : 'none';
+    rl.querySelectorAll('li').forEach(li => li.addEventListener('click', () => {
+      rl.style.display = 'none'; sb.value = li.textContent.split(' (')[0]; flyTo(li.getAttribute('data-id'), true);
+    }));
+  });
+  sb.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { const m = matches(sb.value); if (m.length) { rl.style.display = 'none'; flyTo(m[0].id, true); } }
+    else if (e.key === 'Escape') rl.style.display = 'none';
+  });
+
+  document.getElementById('layout-sel').addEventListener('change', async e => { await loadLayout(e.target.value); recompose(); });
+  document.getElementById('mode-sel').addEventListener('change', e => {
+    MODE = e.target.value;
+    document.getElementById('cmp-target-wrap').style.display = MODE === 'compare' ? 'inline-flex' : 'none';
+    recompose();
+  });
+  document.getElementById('disc-sel').addEventListener('change', e => { DISCLOSURE = e.target.value; recompose(); });
+  document.getElementById('ch-grid').addEventListener('change', e => { GRID_ON = e.target.checked; schedule(); });
+  [['ch-red', 'r'], ['ch-green', 'g'], ['ch-blue', 'b'], ['ch-grain', 'grain']].forEach(([id, k]) => {
+    document.getElementById(id).addEventListener('change', e => { CH[k] = e.target.checked; schedule(); });
+  });
+  document.getElementById('reset-view').addEventListener('click', () => { cam.wpx = fitW(); cam.cx = cam.cy = 0.5; schedule(); });
+  document.getElementById('clear-patches').addEventListener('click', () => { PATCHES = []; COMPARE_B = []; recompose(); });
+
+  document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+    const p = btn.getAttribute('data-preset');
+    if (p === 'bare') { MODE = 'overlay'; document.getElementById('mode-sel').value = 'overlay'; PATCHES = []; COMPARE_B = []; }
+    else if (p === 'researcher') {
+      MODE = 'overlay'; document.getElementById('mode-sel').value = 'overlay';
+      PATCHES = [{ type: 'person', id: 'p023', label: 'p023 (researcher)' }, { type: 'credential', id: 'cred:phd-molbio', label: 'PhD in Molecular Biology (attested)' }, { type: 'credential', id: 'cred:claimed-ai-guru', label: 'Self-Claimed AI Breakthroughs (claimed prediction)' }];
+    } else if (p === 'team') {
+      MODE = 'overlay'; document.getElementById('mode-sel').value = 'overlay';
+      PATCHES = ['p023', 'p019', 'p033', 'p008'].map(id => ({ type: 'person', id, label: id }));
+    } else if (p === 'compare-public') {
+      MODE = 'compare'; document.getElementById('mode-sel').value = 'compare'; CMP_VIEW = 'a';
+      PATCHES = [{ type: 'public', id: 'marie-curie', label: 'Marie Curie' }];
+      COMPARE_B = [{ type: 'public', id: 'srinivasa-ramanujan', label: 'Srinivasa Ramanujan' }];
+    }
+    document.getElementById('cmp-target-wrap').style.display = MODE === 'compare' ? 'inline-flex' : 'none';
+    recompose();
+  }));
+
+  document.querySelectorAll('[data-cmp]').forEach(btn => btn.addEventListener('click', () => {
+    CMP_VIEW = btn.getAttribute('data-cmp');
+    applyComposedView();
+  }));
+
+  ['ev-q', 'ev-sector', 'ev-band', 'ev-ch', 'ev-tier'].forEach(id => {
+    document.getElementById(id).addEventListener(id === 'ev-q' ? 'input' : 'change', loadEvents);
+  });
+
+  document.getElementById('add-custom').addEventListener('click', () => {
+    const dom = document.getElementById('cust-domain').value.trim();
+    const ch = document.getElementById('cust-ch').value;
+    const tier = document.getElementById('cust-tier').value;
+    const mag = parseFloat(document.getElementById('cust-mag').value) || 0.45;
+    const label = document.getElementById('cust-label').value.trim() || ('Custom ' + dom);
+    if (!dom) { errEl.textContent = 'Enter a domain id first.'; return; }
+    const lst = activeList().slice();
+    lst.push({ type: 'custom', domain: dom, channel: ch, tier: tier, magnitude: mag, label: label });
+    setActiveList(lst);
+    recompose();
+  });
+
+  const dlg = document.getElementById('json-dialog');
+  document.getElementById('open-json').addEventListener('click', () => {
+    document.getElementById('json-text').value = JSON.stringify({ layout: LAYOUT, mode: MODE, patches: PATCHES, compare_b: COMPARE_B }, null, 2);
+    dlg.showModal();
+  });
+  document.getElementById('apply-json').addEventListener('click', () => {
+    try {
+      const parsed = JSON.parse(document.getElementById('json-text').value);
+      if (Array.isArray(parsed)) {
+        const lst = activeList().slice();
+        lst.push({ type: 'rows', label: 'Imported JSON (' + parsed.length + 'r)', rows: parsed });
+        setActiveList(lst);
+      } else {
+        if (parsed.patches) PATCHES = parsed.patches;
+        if (parsed.compare_b) COMPARE_B = parsed.compare_b;
+        if (parsed.mode) { MODE = parsed.mode; document.getElementById('mode-sel').value = MODE; }
+      }
+      dlg.close();
+      recompose();
+    } catch (e) { errEl.textContent = 'JSON error: ' + e.message; }
+  });
+
+  (async function init() {
+    try {
+      resize();
+      const res = await fetch('/api/catalog');
+      CAT = await res.json();
+      populateLists();
+      await loadLayout(CAT.default_layout);
+      cam.wpx = fitW(); cam.cx = cam.cy = 0.5;
+      await recompose();
+      await renderInspector(null);
+      pg.ready = true;
+      setInterval(() => { if (!pending && !anim && !drawQ) pg.idle = true; }, 120);
+    } catch (e) {
+      pg.errors.push(String(e));
+      pg.ready = true; pg.idle = true;
+    }
+  })();
+})();
+"""
+
+
+def render_html():
+    """Render the self-contained HTML shell for the Life Image local playground."""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Image Playground</title>
+  <style>{_PLAYGROUND_CSS}</style>
+</head>
+<body class="shell">
+  <header class="topbar">
+    <h1>Life Image Playground</h1>
+    <div class="group">
+      <search class="search-wrap">
+        <input id="search" type="search" placeholder="Search domain name or id" aria-label="Search domain" autocomplete="off">
+        <ul id="results" style="display:none"></ul>
+      </search>
+      <label>Layout
+        <select id="layout-sel">
+          <option value="seriation_v0">seriation_v0</option>
+          <option value="axes_v0">axes_v0</option>
+        </select>
+      </label>
+      <label>Mode
+        <select id="mode-sel">
+          <option value="overlay">Overlay (sum)</option>
+          <option value="compare">Compare (A vs B)</option>
+        </select>
+      </label>
+      <span id="cmp-target-wrap" class="group" style="display:none">
+        <label>Add to
+          <select id="cmp-target">
+            <option value="a">Set A</option>
+            <option value="b">Set B</option>
+          </select>
+        </label>
+      </span>
+      <label>Disclosure
+        <select id="disc-sel">
+          <option value="full">full</option>
+          <option value="summary">summary</option>
+          <option value="none">none</option>
+        </select>
+      </label>
+    </div>
+    <div class="group">
+      <label><input type="checkbox" id="ch-grid" checked> Basemap Grid</label>
+      <label><input type="checkbox" id="ch-red" checked> R</label>
+      <label><input type="checkbox" id="ch-green" checked> G</label>
+      <label><input type="checkbox" id="ch-blue" checked> B</label>
+      <label><input type="checkbox" id="ch-grain" checked> Grain</label>
+      <button type="button" id="reset-view">Reset View</button>
+      <button type="button" popovertarget="legend-pop">Legend</button>
+      <button type="button" id="open-json">JSON Patch</button>
+    </div>
+  </header>
+
+  <aside class="composer" aria-label="Patch composer">
+    <h2>Overlay Patches</h2>
+    <div class="pill-bar">
+      <button type="button" data-preset="bare">Bare Basemap</button>
+      <button type="button" data-preset="researcher">p023 + PhD + Claim</button>
+      <button type="button" data-preset="team">4-Person Team</button>
+      <button type="button" data-preset="compare-public">Curie vs Ramanujan</button>
+    </div>
+    <div id="compose-stats" class="mut">Loading basemap...</div>
+    <div id="compose-err" class="err" role="alert"></div>
+    <h3>Active Patches <button type="button" id="clear-patches">Clear</button></h3>
+    <div id="active-patches" class="pill-bar"></div>
+
+    <details class="drawer" open>
+      <summary>Credentials &amp; Milestones (9)</summary>
+      <div id="list-creds" class="list-scroll"></div>
+    </details>
+    <details class="drawer">
+      <summary>People — Synthetic (40)</summary>
+      <div class="group" style="margin-top:.35rem">
+        <select id="filter-arch"><option value="">All archetypes</option></select>
+        <select id="filter-cal"><option value="">All calibrations</option><option value="over">over</option><option value="well">well</option><option value="under">under</option></select>
+      </div>
+      <div id="list-personas" class="list-scroll"></div>
+    </details>
+    <details class="drawer">
+      <summary>Public Figures (10)</summary>
+      <div id="list-public" class="list-scroll"></div>
+    </details>
+    <details class="drawer">
+      <summary>Organisations (6)</summary>
+      <div id="list-orgs" class="list-scroll"></div>
+    </details>
+    <details class="drawer">
+      <summary>Catalogue Events (2,007)</summary>
+      <search class="field-grid">
+        <input id="ev-q" type="search" placeholder="Filter events by text or domain" aria-label="Filter catalogue events">
+        <select id="ev-sector"><option value="">All sectors</option></select>
+        <select id="ev-band"><option value="">All scale bands</option><option value="momentary">momentary</option><option value="minutes">minutes</option><option value="hours-day">hours-day</option><option value="weeks-months">weeks-months</option><option value="years">years</option><option value="lifetime-generations">lifetime-generations</option></select>
+        <div class="group">
+          <select id="ev-ch"><option value="expertise">Green (expertise)</option><option value="knowledge">Red (knowledge)</option><option value="impact">Blue (impact)</option><option value="skill_impact">Green+Blue</option><option value="prediction">Red grain (claim)</option></select>
+          <select id="ev-tier"><option value="attested">attested</option><option value="measured">measured</option><option value="claimed">claimed</option></select>
+        </div>
+      </search>
+      <div id="list-events" class="list-scroll"></div>
+    </details>
+    <details class="drawer">
+      <summary>Custom Patch Builder</summary>
+      <div class="field-grid">
+        <label>Domain ID <input id="cust-domain" list="domain-list" placeholder="e.g. c.physics or f.biology_molecular"></label>
+        <datalist id="domain-list"></datalist>
+        <label>Label <input id="cust-label" type="text" placeholder="Short description"></label>
+        <div class="group">
+          <select id="cust-ch"><option value="expertise">Green (skill)</option><option value="knowledge">Red (knowledge)</option><option value="impact">Blue (impact)</option><option value="skill_impact">Green+Blue</option><option value="prediction">Red grain (claimed)</option></select>
+          <select id="cust-tier"><option value="claimed">claimed</option><option value="attested">attested</option><option value="measured">measured</option></select>
+          <input id="cust-mag" type="number" min="0.01" max="5" step="0.05" value="0.50" style="inline-size:4.5rem" aria-label="Magnitude">
+        </div>
+        <button type="button" class="primary" id="add-custom">Add Custom Patch</button>
+      </div>
+    </details>
+  </aside>
+
+  <main class="stage">
+    <div id="compare-bar" class="hud-top" style="display:none">
+      <button type="button" data-cmp="a">A</button>
+      <button type="button" data-cmp="b">B</button>
+      <button type="button" data-cmp="overlap">Overlap</button>
+      <button type="button" data-cmp="a_only">Only A</button>
+      <button type="button" data-cmp="b_only">Only B</button>
+    </div>
+    <canvas id="c" aria-label="Zoomable Life Image circular basemap"></canvas>
+    <div id="pos" class="hud-bottom">Loading basemap...</div>
+  </main>
+
+  <aside class="inspector" aria-label="Domain inspector">
+    <h2>Domain Inspector</h2>
+    <div id="info"></div>
+  </aside>
+
+  <div id="legend-pop" popover="auto">
+    <h2>Life Image Channels</h2>
+    <p><span class="sw" style="background:var(--red)"></span><strong>Red:</strong> knowledge taken in (solid) &amp; claimed potential (grain)</p>
+    <p><span class="sw" style="background:var(--green)"></span><strong>Green:</strong> demonstrated skill (doing / producing)</p>
+    <p><span class="sw" style="background:var(--blue)"></span><strong>Blue:</strong> observed impact on outcomes</p>
+    <p class="mut">Rings from centre outward: 16 sectors, 247 coarse fields, 1,634 fine domains. Saturation reflects tier (measured &gt; attested &gt; claimed). Drag to pan, scroll to zoom, click any slice to inspect.</p>
+  </div>
+
+  <dialog id="json-dialog" closedby="any">
+    <form method="dialog">
+      <h2>JSON Patch Import / Export</h2>
+      <p class="mut">Paste either a playground state object (<code>{{"patches": [...]}}</code>) or a raw JSON array of schema-valid evidence rows.</p>
+      <textarea id="json-text" aria-label="JSON patch payload"></textarea>
+      <div class="group" style="margin-top:.6rem; justify-content:flex-end">
+        <button type="button" class="primary" id="apply-json">Apply Patch</button>
+        <button value="close">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>{_PLAYGROUND_JS}</script>
+</body>
+</html>"""
