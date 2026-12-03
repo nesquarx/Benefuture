@@ -1,9 +1,9 @@
 # Long-Horizon & Century Coupled Battery Report (L3.1–L3.3; 8.64, 8.81, 8.85, 8.86)
 
-- **Commit**: `89d4a35`
-- **Threads**: `4`
+- **Commit**: `9b12bc4`
+- **Threads**: `1`
 - **Workers**: `4`
-- **Status**: `COMPLETED` (132.4 minutes elapsed)
+- **Status**: `COMPLETED` (95.1 minutes elapsed)
 - **Coupling Mode**: `continuous = true` (persistent M3c state across epochs, L3.4 / `run_coupled`)
 - **Significance Standard**: Exploratory `z = 2.0`; **README / formal claim bar `z = 3.0`**, contiguous paired seeds `1:N`.
 - **Pre-stated Hypotheses & Smallest Effects That Matter (`L3.3`)**:
@@ -11,97 +11,97 @@
   - *Stress (`:stressed` vs `:unstressed`)*: Catastrophes, outages, and metric capture degrade `floor_u`, `floor_h`, and `worst_drop` relative to `:unstressed` (which keeps breakthroughs and baseline hazards/deceivers equal).
   - *Smallest Effects That Matter*: `|Δ floor| >= 2.0`, `|Δ median| >= 2.0`, `|Δ worst_drop| >= 1.0`, `|Δ gov_acc| >= 0.01` (`1.0 pp`), at `z >= 3.0`.
 
-## 1. 10-Year Coupled World (`:bf` × `:status_quo` × `:stressed` × `:unstressed`) (`steps = 120`, `epoch = 24`, `m5_decisions = 120`, `1:32` seeds, 26.7 min)
+## 1. 10-Year Coupled World (`:bf` × `:status_quo` × `:stressed` × `:unstressed`) (`steps = 120`, `epoch = 24`, `m5_decisions = 120`, `1:32` seeds, 6.5 min)
 
 | Comparison | Mean A | Mean B | Paired Diff ± SE | `z` | 95% CI | `z >= 3` |
 |---|---|---|---|---|---|---|
-| Floor U (`floor_u`) — Benefuture vs Status-Quo (Stressed) | 49.391 | 73.664 | -24.274 ± 1.947 | -12.47 | [-28.167, -20.380] | no |
-| Floor H (`floor_h`) — Benefuture vs Status-Quo (Stressed) | 49.765 | 73.999 | -24.234 ± 2.056 | -11.79 | [-28.346, -20.121] | no |
-| Median U (`median_u`) — Benefuture vs Status-Quo (Stressed) | 62.358 | 89.715 | -27.357 ± 2.214 | -12.36 | [-31.784, -22.930] | no |
-| Median H (`median_h`) — Benefuture vs Status-Quo (Stressed) | 62.033 | 90.093 | -28.059 ± 2.268 | -12.37 | [-32.596, -23.522] | no |
-| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Stressed) | 10.640 | 21.756 | -11.116 ± 3.700 | -3.00 | [-18.516, -3.716] | no |
-| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Stressed) | 0.955 | 0.944 | +0.011 ± 0.004 | +2.83 | [0.003, 0.019] | no |
-| Floor U (`floor_u`) — Benefuture vs Status-Quo (Unstressed) | 49.596 | 78.152 | -28.556 ± 1.720 | -16.60 | [-31.997, -25.115] | no |
-| Floor H (`floor_h`) — Benefuture vs Status-Quo (Unstressed) | 49.501 | 78.087 | -28.586 ± 1.606 | -17.80 | [-31.799, -25.374] | no |
-| Median U (`median_u`) — Benefuture vs Status-Quo (Unstressed) | 61.973 | 93.144 | -31.171 ± 1.851 | -16.84 | [-34.873, -27.469] | no |
-| Median H (`median_h`) — Benefuture vs Status-Quo (Unstressed) | 61.497 | 92.622 | -31.125 ± 1.794 | -17.35 | [-34.713, -27.538] | no |
-| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Unstressed) | 4.041 | 4.505 | -0.464 ± 0.235 | -1.97 | [-0.935, 0.007] | no |
-| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Unstressed) | 0.953 | 0.941 | +0.012 ± 0.004 | +3.03 | [0.004, 0.019] | yes |
-| Floor U (`floor_u`) — Stressed vs Unstressed (Benefuture) | 49.391 | 49.596 | -0.206 ± 0.672 | -0.31 | [-1.550, 1.139] | no |
-| Floor H (`floor_h`) — Stressed vs Unstressed (Benefuture) | 49.765 | 49.501 | +0.264 ± 0.626 | +0.42 | [-0.989, 1.517] | no |
-| Median U (`median_u`) — Stressed vs Unstressed (Benefuture) | 62.358 | 61.973 | +0.385 ± 0.449 | +0.86 | [-0.514, 1.283] | no |
-| Median H (`median_h`) — Stressed vs Unstressed (Benefuture) | 62.033 | 61.497 | +0.537 ± 0.515 | +1.04 | [-0.494, 1.568] | no |
-| Worst drop (`worst_drop`) — Stressed vs Unstressed (Benefuture) | 10.640 | 4.041 | +6.599 ± 3.207 | +2.06 | [0.186, 13.012] | no |
-| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Benefuture) | 0.955 | 0.953 | +0.002 ± 0.002 | +0.82 | [-0.003, 0.007] | no |
-| Floor U (`floor_u`) — Stressed vs Unstressed (Status-Quo) | 73.664 | 78.152 | -4.488 ± 1.627 | -2.76 | [-7.743, -1.233] | no |
-| Floor H (`floor_h`) — Stressed vs Unstressed (Status-Quo) | 73.999 | 78.087 | -4.089 ± 1.783 | -2.29 | [-7.655, -0.522] | no |
-| Median U (`median_u`) — Stressed vs Unstressed (Status-Quo) | 89.715 | 93.144 | -3.430 ± 1.900 | -1.81 | [-7.229, 0.370] | no |
-| Median H (`median_h`) — Stressed vs Unstressed (Status-Quo) | 90.093 | 92.622 | -2.529 ± 1.888 | -1.34 | [-6.305, 1.246] | no |
-| Worst drop (`worst_drop`) — Stressed vs Unstressed (Status-Quo) | 21.756 | 4.505 | +17.251 ± 3.806 | +4.53 | [9.639, 24.863] | yes |
-| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Status-Quo) | 0.944 | 0.941 | +0.003 ± 0.003 | +0.90 | [-0.003, 0.008] | no |
+| Floor U (`floor_u`) — Benefuture vs Status-Quo (Stressed) | 50.637 | 38.540 | +12.097 ± 1.196 | +10.12 | [9.706, 14.489] | yes |
+| Floor H (`floor_h`) — Benefuture vs Status-Quo (Stressed) | 50.714 | 38.428 | +12.286 ± 1.241 | +9.90 | [9.804, 14.768] | yes |
+| Median U (`median_u`) — Benefuture vs Status-Quo (Stressed) | 63.123 | 51.229 | +11.895 ± 1.117 | +10.65 | [9.661, 14.128] | yes |
+| Median H (`median_h`) — Benefuture vs Status-Quo (Stressed) | 63.203 | 50.816 | +12.388 ± 1.137 | +10.89 | [10.113, 14.662] | yes |
+| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Stressed) | 10.484 | 21.377 | -10.893 ± 3.741 | -2.91 | [-18.375, -3.412] | no |
+| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Stressed) | 0.957 | 0.943 | +0.015 ± 0.004 | +3.51 | [0.006, 0.023] | yes |
+| Floor U (`floor_u`) — Benefuture vs Status-Quo (Unstressed) | 51.906 | 43.165 | +8.741 ± 0.655 | +13.35 | [7.432, 10.051] | yes |
+| Floor H (`floor_h`) — Benefuture vs Status-Quo (Unstressed) | 51.662 | 42.981 | +8.681 ± 0.574 | +15.12 | [7.533, 9.829] | yes |
+| Median U (`median_u`) — Benefuture vs Status-Quo (Unstressed) | 63.732 | 53.952 | +9.780 ± 0.760 | +12.87 | [8.260, 11.299] | yes |
+| Median H (`median_h`) — Benefuture vs Status-Quo (Unstressed) | 63.472 | 53.615 | +9.857 ± 0.693 | +14.23 | [8.472, 11.243] | yes |
+| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Unstressed) | 3.993 | 4.295 | -0.302 ± 0.292 | -1.04 | [-0.885, 0.281] | no |
+| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Unstressed) | 0.950 | 0.941 | +0.009 ± 0.004 | +2.17 | [0.001, 0.017] | no |
+| Floor U (`floor_u`) — Stressed vs Unstressed (Benefuture) | 50.637 | 51.906 | -1.269 ± 0.589 | -2.16 | [-2.446, -0.092] | no |
+| Floor H (`floor_h`) — Stressed vs Unstressed (Benefuture) | 50.714 | 51.662 | -0.949 ± 0.699 | -1.36 | [-2.347, 0.449] | no |
+| Median U (`median_u`) — Stressed vs Unstressed (Benefuture) | 63.123 | 63.732 | -0.609 ± 0.537 | -1.13 | [-1.683, 0.466] | no |
+| Median H (`median_h`) — Stressed vs Unstressed (Benefuture) | 63.203 | 63.472 | -0.269 ± 0.531 | -0.51 | [-1.332, 0.794] | no |
+| Worst drop (`worst_drop`) — Stressed vs Unstressed (Benefuture) | 10.484 | 3.993 | +6.491 ± 3.173 | +2.05 | [0.145, 12.837] | no |
+| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Benefuture) | 0.957 | 0.950 | +0.008 ± 0.003 | +2.64 | [0.002, 0.014] | no |
+| Floor U (`floor_u`) — Stressed vs Unstressed (Status-Quo) | 38.540 | 43.165 | -4.625 ± 1.067 | -4.34 | [-6.758, -2.492] | no |
+| Floor H (`floor_h`) — Stressed vs Unstressed (Status-Quo) | 38.428 | 42.981 | -4.554 ± 1.064 | -4.28 | [-6.682, -2.425] | no |
+| Median U (`median_u`) — Stressed vs Unstressed (Status-Quo) | 51.229 | 53.952 | -2.723 ± 0.851 | -3.20 | [-4.426, -1.021] | no |
+| Median H (`median_h`) — Stressed vs Unstressed (Status-Quo) | 50.816 | 53.615 | -2.799 ± 0.865 | -3.23 | [-4.530, -1.069] | no |
+| Worst drop (`worst_drop`) — Stressed vs Unstressed (Status-Quo) | 21.377 | 4.295 | +17.082 ± 3.774 | +4.53 | [9.535, 24.630] | yes |
+| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Status-Quo) | 0.943 | 0.941 | +0.002 ± 0.003 | +0.57 | [-0.004, 0.008] | no |
 
 
-## 2. 20-Year Coupled Governance (1,200 decisions as epochs; 4 factorial arms) (`steps = 240`, `epoch = 20`, `m5_decisions = 1200`, `1:32` seeds, 28.8 min)
-
-| Comparison | Mean A | Mean B | Paired Diff ± SE | `z` | 95% CI | `z >= 3` |
-|---|---|---|---|---|---|---|
-| Floor U (`floor_u`) — Benefuture vs Status-Quo (Stressed) | 101.257 | 186.235 | -84.978 ± 8.168 | -10.40 | [-101.314, -68.642] | no |
-| Floor H (`floor_h`) — Benefuture vs Status-Quo (Stressed) | 99.678 | 186.058 | -86.381 ± 7.964 | -10.85 | [-102.309, -70.452] | no |
-| Median U (`median_u`) — Benefuture vs Status-Quo (Stressed) | 117.710 | 210.960 | -93.250 ± 8.641 | -10.79 | [-110.532, -75.969] | no |
-| Median H (`median_h`) — Benefuture vs Status-Quo (Stressed) | 118.013 | 210.627 | -92.614 ± 8.489 | -10.91 | [-109.593, -75.635] | no |
-| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Stressed) | 12.382 | 41.400 | -29.018 ± 5.791 | -5.01 | [-40.600, -17.436] | no |
-| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Stressed) | 0.963 | 0.962 | +0.001 ± 0.001 | +1.00 | [-0.001, 0.004] | no |
-| Floor U (`floor_u`) — Benefuture vs Status-Quo (Unstressed) | 101.882 | 178.013 | -76.131 ± 10.453 | -7.28 | [-97.037, -55.226] | no |
-| Floor H (`floor_h`) — Benefuture vs Status-Quo (Unstressed) | 100.290 | 177.166 | -76.876 ± 10.395 | -7.40 | [-97.666, -56.085] | no |
-| Median U (`median_u`) — Benefuture vs Status-Quo (Unstressed) | 119.224 | 199.818 | -80.595 ± 11.302 | -7.13 | [-103.198, -57.991] | no |
-| Median H (`median_h`) — Benefuture vs Status-Quo (Unstressed) | 118.831 | 199.161 | -80.329 ± 11.204 | -7.17 | [-102.738, -57.921] | no |
-| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Unstressed) | 5.667 | 4.980 | +0.687 ± 0.948 | +0.72 | [-1.210, 2.583] | no |
-| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Unstressed) | 0.963 | 0.961 | +0.002 ± 0.001 | +1.40 | [-0.001, 0.004] | no |
-| Floor U (`floor_u`) — Stressed vs Unstressed (Benefuture) | 101.257 | 101.882 | -0.625 ± 1.214 | -0.51 | [-3.053, 1.804] | no |
-| Floor H (`floor_h`) — Stressed vs Unstressed (Benefuture) | 99.678 | 100.290 | -0.612 ± 1.284 | -0.48 | [-3.181, 1.956] | no |
-| Median U (`median_u`) — Stressed vs Unstressed (Benefuture) | 117.710 | 119.224 | -1.514 ± 1.326 | -1.14 | [-4.166, 1.139] | no |
-| Median H (`median_h`) — Stressed vs Unstressed (Benefuture) | 118.013 | 118.831 | -0.818 ± 1.279 | -0.64 | [-3.377, 1.741] | no |
-| Worst drop (`worst_drop`) — Stressed vs Unstressed (Benefuture) | 12.382 | 5.667 | +6.715 ± 3.796 | +1.77 | [-0.876, 14.306] | no |
-| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Benefuture) | 0.963 | 0.963 | -0.000 ± 0.001 | -0.12 | [-0.002, 0.002] | no |
-| Floor U (`floor_u`) — Stressed vs Unstressed (Status-Quo) | 186.235 | 178.013 | +8.222 ± 9.879 | +0.83 | [-11.536, 27.980] | no |
-| Floor H (`floor_h`) — Stressed vs Unstressed (Status-Quo) | 186.058 | 177.166 | +8.893 ± 9.786 | +0.91 | [-10.680, 28.465] | no |
-| Median U (`median_u`) — Stressed vs Unstressed (Status-Quo) | 210.960 | 199.818 | +11.142 ± 10.668 | +1.04 | [-10.194, 32.478] | no |
-| Median H (`median_h`) — Stressed vs Unstressed (Status-Quo) | 210.627 | 199.161 | +11.466 ± 10.604 | +1.08 | [-9.742, 32.675] | no |
-| Worst drop (`worst_drop`) — Stressed vs Unstressed (Status-Quo) | 41.400 | 4.980 | +36.420 ± 6.098 | +5.97 | [24.223, 48.616] | yes |
-| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Status-Quo) | 0.962 | 0.961 | +0.000 ± 0.000 | +0.50 | [-0.001, 0.001] | no |
-
-
-## 3. 100-Year Coupled Century World (4 factorial arms) (`steps = 1200`, `epoch = 25`, `m5_decisions = 1200`, `1:32` seeds, 51.8 min)
+## 2. 20-Year Coupled Governance (1,200 decisions as epochs; 4 factorial arms) (`steps = 240`, `epoch = 20`, `m5_decisions = 1200`, `1:32` seeds, 10.0 min)
 
 | Comparison | Mean A | Mean B | Paired Diff ± SE | `z` | 95% CI | `z >= 3` |
 |---|---|---|---|---|---|---|
-| Floor U (`floor_u`) — Benefuture vs Status-Quo (Stressed) | 504.165 | 600.284 | -96.120 ± 80.925 | -1.19 | [-257.969, 65.729] | no |
-| Floor H (`floor_h`) — Benefuture vs Status-Quo (Stressed) | 502.635 | 596.973 | -94.339 ± 80.222 | -1.18 | [-254.783, 66.106] | no |
-| Median U (`median_u`) — Benefuture vs Status-Quo (Stressed) | 543.770 | 636.667 | -92.897 ± 83.416 | -1.11 | [-259.729, 73.935] | no |
-| Median H (`median_h`) — Benefuture vs Status-Quo (Stressed) | 540.044 | 633.750 | -93.706 ± 82.779 | -1.13 | [-259.264, 71.852] | no |
-| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Stressed) | 10.222 | 16.104 | -5.882 ± 4.191 | -1.40 | [-14.264, 2.499] | no |
-| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Stressed) | 0.958 | 0.955 | +0.003 ± 0.001 | +1.98 | [-0.000, 0.005] | no |
-| Floor U (`floor_u`) — Benefuture vs Status-Quo (Unstressed) | 497.415 | 557.933 | -60.518 ± 82.540 | -0.73 | [-225.598, 104.561] | no |
-| Floor H (`floor_h`) — Benefuture vs Status-Quo (Unstressed) | 494.366 | 556.110 | -61.744 ± 82.351 | -0.75 | [-226.447, 102.959] | no |
-| Median U (`median_u`) — Benefuture vs Status-Quo (Unstressed) | 536.749 | 593.340 | -56.591 ± 85.528 | -0.66 | [-227.648, 114.465] | no |
-| Median H (`median_h`) — Benefuture vs Status-Quo (Unstressed) | 533.508 | 592.193 | -58.685 ± 85.313 | -0.69 | [-229.312, 111.941] | no |
-| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Unstressed) | 7.272 | 8.682 | -1.409 ± 1.958 | -0.72 | [-5.325, 2.507] | no |
-| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Unstressed) | 0.955 | 0.956 | -0.001 ± 0.001 | -1.05 | [-0.004, 0.001] | no |
-| Floor U (`floor_u`) — Stressed vs Unstressed (Benefuture) | 504.165 | 497.415 | +6.750 ± 4.723 | +1.43 | [-2.696, 16.196] | no |
-| Floor H (`floor_h`) — Stressed vs Unstressed (Benefuture) | 502.635 | 494.366 | +8.269 ± 5.037 | +1.64 | [-1.805, 18.342] | no |
-| Median U (`median_u`) — Stressed vs Unstressed (Benefuture) | 543.770 | 536.749 | +7.021 ± 4.791 | +1.47 | [-2.562, 16.604] | no |
-| Median H (`median_h`) — Stressed vs Unstressed (Benefuture) | 540.044 | 533.508 | +6.536 ± 4.892 | +1.34 | [-3.249, 16.321] | no |
-| Worst drop (`worst_drop`) — Stressed vs Unstressed (Benefuture) | 10.222 | 7.272 | +2.949 ± 1.727 | +1.71 | [-0.504, 6.403] | no |
-| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Benefuture) | 0.958 | 0.955 | +0.003 ± 0.001 | +4.11 | [0.002, 0.005] | yes |
-| Floor U (`floor_u`) — Stressed vs Unstressed (Status-Quo) | 600.284 | 557.933 | +42.351 ± 64.715 | +0.65 | [-87.079, 171.782] | no |
-| Floor H (`floor_h`) — Stressed vs Unstressed (Status-Quo) | 596.973 | 556.110 | +40.864 ± 64.638 | +0.63 | [-88.412, 170.140] | no |
-| Median U (`median_u`) — Stressed vs Unstressed (Status-Quo) | 636.667 | 593.340 | +43.327 ± 66.829 | +0.65 | [-90.330, 176.984] | no |
-| Median H (`median_h`) — Stressed vs Unstressed (Status-Quo) | 633.750 | 592.193 | +41.557 ± 66.324 | +0.63 | [-91.091, 174.205] | no |
-| Worst drop (`worst_drop`) — Stressed vs Unstressed (Status-Quo) | 16.104 | 8.682 | +7.423 ± 3.498 | +2.12 | [0.426, 14.419] | no |
-| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Status-Quo) | 0.955 | 0.956 | -0.000 ± 0.001 | -0.63 | [-0.002, 0.001] | no |
+| Floor U (`floor_u`) — Benefuture vs Status-Quo (Stressed) | 102.488 | 79.722 | +22.766 ± 3.694 | +6.16 | [15.377, 30.154] | yes |
+| Floor H (`floor_h`) — Benefuture vs Status-Quo (Stressed) | 103.093 | 79.731 | +23.362 ± 3.579 | +6.53 | [16.204, 30.520] | yes |
+| Median U (`median_u`) — Benefuture vs Status-Quo (Stressed) | 119.993 | 97.136 | +22.857 ± 3.828 | +5.97 | [15.201, 30.512] | yes |
+| Median H (`median_h`) — Benefuture vs Status-Quo (Stressed) | 119.893 | 97.299 | +22.594 ± 3.717 | +6.08 | [15.160, 30.028] | yes |
+| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Stressed) | 12.281 | 37.364 | -25.083 ± 5.746 | -4.37 | [-36.575, -13.591] | no |
+| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Stressed) | 0.960 | 0.962 | -0.002 ± 0.001 | -1.36 | [-0.005, 0.001] | no |
+| Floor U (`floor_u`) — Benefuture vs Status-Quo (Unstressed) | 102.322 | 83.193 | +19.128 ± 3.069 | +6.23 | [12.991, 25.266] | yes |
+| Floor H (`floor_h`) — Benefuture vs Status-Quo (Unstressed) | 101.625 | 83.942 | +17.683 ± 3.076 | +5.75 | [11.531, 23.835] | yes |
+| Median U (`median_u`) — Benefuture vs Status-Quo (Unstressed) | 119.582 | 98.451 | +21.131 ± 3.398 | +6.22 | [14.335, 27.926] | yes |
+| Median H (`median_h`) — Benefuture vs Status-Quo (Unstressed) | 118.599 | 98.933 | +19.666 ± 3.519 | +5.59 | [12.627, 26.705] | yes |
+| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Unstressed) | 5.166 | 4.617 | +0.549 ± 0.453 | +1.21 | [-0.357, 1.456] | no |
+| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Unstressed) | 0.960 | 0.961 | -0.001 ± 0.001 | -0.92 | [-0.004, 0.001] | no |
+| Floor U (`floor_u`) — Stressed vs Unstressed (Benefuture) | 102.488 | 102.322 | +0.166 ± 1.119 | +0.15 | [-2.072, 2.404] | no |
+| Floor H (`floor_h`) — Stressed vs Unstressed (Benefuture) | 103.093 | 101.625 | +1.468 ± 1.057 | +1.39 | [-0.646, 3.582] | no |
+| Median U (`median_u`) — Stressed vs Unstressed (Benefuture) | 119.993 | 119.582 | +0.411 ± 1.149 | +0.36 | [-1.887, 2.710] | no |
+| Median H (`median_h`) — Stressed vs Unstressed (Benefuture) | 119.893 | 118.599 | +1.295 ± 1.038 | +1.25 | [-0.781, 3.370] | no |
+| Worst drop (`worst_drop`) — Stressed vs Unstressed (Benefuture) | 12.281 | 5.166 | +7.115 ± 3.644 | +1.95 | [-0.174, 14.403] | no |
+| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Benefuture) | 0.960 | 0.960 | +0.000 ± 0.001 | +0.46 | [-0.001, 0.002] | no |
+| Floor U (`floor_u`) — Stressed vs Unstressed (Status-Quo) | 79.722 | 83.193 | -3.471 ± 3.236 | -1.07 | [-9.944, 3.001] | no |
+| Floor H (`floor_h`) — Stressed vs Unstressed (Status-Quo) | 79.731 | 83.942 | -4.211 ± 3.345 | -1.26 | [-10.902, 2.480] | no |
+| Median U (`median_u`) — Stressed vs Unstressed (Status-Quo) | 97.136 | 98.451 | -1.315 ± 3.574 | -0.37 | [-8.463, 5.834] | no |
+| Median H (`median_h`) — Stressed vs Unstressed (Status-Quo) | 97.299 | 98.933 | -1.633 ± 3.622 | -0.45 | [-8.878, 5.612] | no |
+| Worst drop (`worst_drop`) — Stressed vs Unstressed (Status-Quo) | 37.364 | 4.617 | +32.747 ± 6.185 | +5.29 | [20.377, 45.118] | yes |
+| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Status-Quo) | 0.962 | 0.961 | +0.001 ± 0.000 | +2.81 | [0.000, 0.002] | no |
 
 
-## 4. High-Seed Sweep: Open Question 8.85 (800-step Better-Models Takeover, `1:64` seeds, 25.0 min)
+## 3. 100-Year Coupled Century World (4 factorial arms) (`steps = 1200`, `epoch = 25`, `m5_decisions = 1200`, `1:32` seeds, 68.5 min)
+
+| Comparison | Mean A | Mean B | Paired Diff ± SE | `z` | 95% CI | `z >= 3` |
+|---|---|---|---|---|---|---|
+| Floor U (`floor_u`) — Benefuture vs Status-Quo (Stressed) | 513.184 | 302.559 | +210.625 ± 36.874 | +5.71 | [136.877, 284.372] | yes |
+| Floor H (`floor_h`) — Benefuture vs Status-Quo (Stressed) | 509.444 | 301.147 | +208.297 ± 36.739 | +5.67 | [134.820, 281.775] | yes |
+| Median U (`median_u`) — Benefuture vs Status-Quo (Stressed) | 550.513 | 331.386 | +219.128 ± 39.162 | +5.60 | [140.803, 297.452] | yes |
+| Median H (`median_h`) — Benefuture vs Status-Quo (Stressed) | 547.972 | 329.068 | +218.904 ± 38.976 | +5.62 | [140.952, 296.856] | yes |
+| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Stressed) | 14.566 | 16.010 | -1.445 ± 5.950 | -0.24 | [-13.345, 10.456] | no |
+| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Stressed) | 0.953 | 0.955 | -0.001 ± 0.002 | -0.79 | [-0.005, 0.002] | no |
+| Floor U (`floor_u`) — Benefuture vs Status-Quo (Unstressed) | 509.886 | 337.975 | +171.912 ± 36.060 | +4.77 | [99.791, 244.033] | yes |
+| Floor H (`floor_h`) — Benefuture vs Status-Quo (Unstressed) | 507.290 | 334.857 | +172.432 ± 35.542 | +4.85 | [101.348, 243.517] | yes |
+| Median U (`median_u`) — Benefuture vs Status-Quo (Unstressed) | 546.707 | 367.283 | +179.424 ± 37.807 | +4.75 | [103.811, 255.037] | yes |
+| Median H (`median_h`) — Benefuture vs Status-Quo (Unstressed) | 544.057 | 364.851 | +179.206 ± 37.578 | +4.77 | [104.049, 254.363] | yes |
+| Worst drop (`worst_drop`) — Benefuture vs Status-Quo (Unstressed) | 6.001 | 6.415 | -0.414 ± 0.634 | -0.65 | [-1.683, 0.854] | no |
+| Governance accuracy (`gov_acc`) — Benefuture vs Status-Quo (Unstressed) | 0.952 | 0.954 | -0.002 ± 0.001 | -1.54 | [-0.005, 0.001] | no |
+| Floor U (`floor_u`) — Stressed vs Unstressed (Benefuture) | 513.184 | 509.886 | +3.298 ± 7.301 | +0.45 | [-11.305, 17.900] | no |
+| Floor H (`floor_h`) — Stressed vs Unstressed (Benefuture) | 509.444 | 507.290 | +2.154 ± 7.205 | +0.30 | [-12.256, 16.564] | no |
+| Median U (`median_u`) — Stressed vs Unstressed (Benefuture) | 550.513 | 546.707 | +3.806 ± 7.635 | +0.50 | [-11.464, 19.076] | no |
+| Median H (`median_h`) — Stressed vs Unstressed (Benefuture) | 547.972 | 544.057 | +3.915 ± 7.377 | +0.53 | [-10.838, 18.669] | no |
+| Worst drop (`worst_drop`) — Stressed vs Unstressed (Benefuture) | 14.566 | 6.001 | +8.565 ± 3.823 | +2.24 | [0.918, 16.212] | no |
+| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Benefuture) | 0.953 | 0.952 | +0.001 ± 0.001 | +1.27 | [-0.001, 0.003] | no |
+| Floor U (`floor_u`) — Stressed vs Unstressed (Status-Quo) | 302.559 | 337.975 | -35.415 ± 32.527 | -1.09 | [-100.469, 29.638] | no |
+| Floor H (`floor_h`) — Stressed vs Unstressed (Status-Quo) | 301.147 | 334.857 | -33.711 ± 32.265 | -1.04 | [-98.241, 30.820] | no |
+| Median U (`median_u`) — Stressed vs Unstressed (Status-Quo) | 331.386 | 367.283 | -35.898 ± 34.219 | -1.05 | [-104.335, 32.540] | no |
+| Median H (`median_h`) — Stressed vs Unstressed (Status-Quo) | 329.068 | 364.851 | -35.783 ± 33.967 | -1.05 | [-103.716, 32.150] | no |
+| Worst drop (`worst_drop`) — Stressed vs Unstressed (Status-Quo) | 16.010 | 6.415 | +9.595 ± 3.863 | +2.48 | [1.869, 17.321] | no |
+| Governance accuracy (`gov_acc`) — Stressed vs Unstressed (Status-Quo) | 0.955 | 0.954 | +0.000 ± 0.001 | +0.22 | [-0.001, 0.002] | no |
+
+
+## 4. High-Seed Sweep: Open Question 8.85 (800-step Better-Models Takeover, `1:64` seeds, 10.0 min)
 
 - **Takeover regime (`:decay`)**: `64 / 64` (100.0%, 95% interval `[0.941, 1.000]`)
 - **Takeover regime (`:window`)**: `63 / 64` (98.4%, 95% interval `[0.914, 0.997]`)
