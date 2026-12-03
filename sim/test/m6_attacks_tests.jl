@@ -481,3 +481,98 @@ end
     @test pe_harm.significant && pe_off.significant
     @test all(r -> r.offshore_refused > 0, base)
 end
+
+@testset "Privacy standing-farming vs AdvAp on-off guard (M6, W12 L2 8.200)" begin
+    seeds = 1:16
+    ag_a = [DomainAgent([a == 12 ? 0.45 : 0.7, 0.0], [1.0, 0.0], a == 12 ? 0.35 : 0.05) for a in 1:12]
+    dec_a = zeros(12); dec_a[12] = 1.0
+    Wa(; kw...) = M3cParams(ToyParams(n = 30, steps = 180, plans = 8), ag_a, [1, 1], trues(2);
+                            λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                            p_side = 0.05, p_upstream = 0.4, p_trace = 0.8, deceit = dec_a,
+                            g_screen = :both, g_view_σ = 0.1, admin_view_σ = 0.1,
+                            tier_thresholds = [0.75, 0.90], tier_σ = [0.30, 0.15, 0.0], kw...)
+    a0 = [run_m3c(Wa(on_off = 0); seed = s) for s in seeds]
+    a1 = [run_m3c(Wa(on_off = 60); seed = s) for s in seeds]
+    st0 = [record_standing(sum(r.h_pos_own[12, :]), sum(r.h_neg_own[12, :])) for r in a0]
+    st1 = [record_standing(sum(r.h_pos_own[12, :]), sum(r.h_neg_own[12, :])) for r in a1]
+    # Phase farming alone does not raise final standing above always-on deceit (AdvAp bars earlier at on_off=0).
+    @test !paired_effect(st1 .- st0; z = 3.0).significant
+    @test mean(st1) < mean(st0)
+
+    # Diluting risk with clean safe-leaf work raises standing across tiers, bounded by tier_σ[end] = 0 + g_view_σ.
+    ag_clean = [DomainAgent([a == 12 ? 0.1 : 0.7, a == 12 ? 0.95 : 0.0], [a == 12 ? 0.1 : 1.0, a == 12 ? 0.9 : 0.0], a == 12 ? 0.02 : 0.05) for a in 1:12]
+    dec_c = zeros(12)
+    ag_risky = [DomainAgent([a == 12 ? 0.5 : 0.7, 0.0], [1.0, 0.0], a == 12 ? 0.35 : 0.05) for a in 1:12]
+    W_farm(ag, dc) = M3cParams(ToyParams(n = 30, steps = 180, plans = 8), ag, [1, 1], trues(2);
+                               λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                               p_side = 0.03, p_upstream = 0.4, p_trace = 0.8, deceit = dc,
+                               g_screen = :both, g_view_σ = 0.1, admin_view_σ = 0.1,
+                               tier_thresholds = [0.75, 0.90], tier_σ = [0.30, 0.15, 0.0])
+    r_risky = [run_m3c(W_farm(ag_risky, dec_a); seed = s) for s in seeds]
+    r_dil   = [run_m3c(W_farm(ag_clean, dec_c); seed = s) for s in seeds]
+    st_r = [record_standing(sum(r.h_pos_own[12, :]), sum(r.h_neg_own[12, :])) for r in r_risky]
+    st_d = [record_standing(sum(r.h_pos_own[12, :]), sum(r.h_neg_own[12, :])) for r in r_dil]
+    tr_r = [Float64(r.access_tier_final[12]) for r in r_risky]
+    tr_d = [Float64(r.access_tier_final[12]) for r in r_dil]
+    @test paired_effect(st_d .- st_r; z = 3.0).significant
+    @test paired_effect(tr_d .- tr_r; z = 3.0).significant
+    @test mean(tr_d) > 2.5
+end
+
+@testset "Useless/harmful deceivers in closed economy (M6, 8.115 L2 8.200)" begin
+    seeds = 1:16
+    ag_b = vcat([DomainAgent([0.75, 0.0], [1.0, 0.0], 0.1) for _ in 1:6],
+                [DomainAgent([0.0, 0.0], [1.0, 0.0], 0.25) for _ in 1:2])
+    dec_b = vcat(zeros(6), [1.0, 1.0])
+    Wb(; bf::Bool) = M3cParams(ToyParams(n = 40, steps = 160, plans = 8), ag_b, [1, 1], trues(2);
+                               λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                               p_side = 0.20, deceit = dec_b,
+                               accuracy_rule = bf ? :decay : :window, advap = bf,
+                               ratchet_k = bf ? 3 : 0, credence_rule = bf ? :eb : :normal)
+    b_bf = [run_m3c(Wb(bf = true); seed = s) for s in seeds]
+    b_sq = [run_m3c(Wb(bf = false); seed = s) for s in seeds]
+    @test paired_effect([x.floor_u[end] - y.floor_u[end] for (x, y) in zip(b_bf, b_sq)]; z = 3.0).significant
+    @test paired_effect([x.floor_h[end] - y.floor_h[end] for (x, y) in zip(b_bf, b_sq)]; z = 3.0).significant
+    hon_bf = [mean(sum(x.balance[1:6, :]; dims = 2)) for x in b_bf]
+    dec_bf = [mean(sum(x.balance[7:8, :]; dims = 2)) for x in b_bf]
+    hon_sq = [mean(sum(y.balance[1:6, :]; dims = 2)) for y in b_sq]
+    @test median(hon_bf) > median(hon_sq) + 100.0
+    @test median(dec_bf) < median(hon_bf) - 100.0
+end
+
+@testset "Long-horizon plan-splitting with currency burn (M6, 8.181 L2 8.200)" begin
+    seeds = 1:16
+    ag_c = [DomainAgent([0.6, 0.0, 0.6, 0.0], [0.5, 0.0, 0.5, 0.0], 0.1) for _ in 1:12]
+    Wc(; kw...) = M3cParams(ToyParams(n = 24, steps = 240, plans = 6, q = 0.25, touch = (0.4, 0.8), spread = 0.5),
+                            ag_c, [1, 1, 2, 2], trues(4);
+                            λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                            p_side = 0.02, init_steps = 10, splitters = [1, 2, 3], split_frac = 0.4, kw...)
+    c_e  = [run_m3c(Wc(g_screen = :entity, g_view_σ = 0.15); seed = s) for s in seeds]
+    c_b0 = [run_m3c(Wc(g_screen = :both, g_view_σ = 0.15, admin_view_σ = 0.0); seed = s) for s in seeds]
+    c_b3 = [run_m3c(Wc(g_screen = :both, g_view_σ = 0.15, admin_view_σ = 0.3); seed = s) for s in seeds]
+    jb_e  = Float64[r.joint_breached for r in c_e]
+    jb_b0 = Float64[r.joint_breached for r in c_b0]
+    jb_b3 = Float64[r.joint_breached for r in c_b3]
+    @test count(>(0), jb_e) >= 8
+    @test all(==(0), jb_b0)
+    @test paired_effect(jb_e .- jb_b0; z = 3.0).significant
+    # Noisy Administration (admin_view_σ = 0.3) loses structural zero and costs floor_u vs :entity over 240 steps.
+    @test any(>(0), jb_b3)
+    @test !paired_effect(jb_e .- jb_b3; z = 3.0).significant
+    @test paired_effect([e.floor_u[end] - b.floor_u[end] for (e, b) in zip(c_e, c_b3)]; z = 3.0).significant
+end
+
+@testset "Near-deterministic base_rate gate flagging (M6, 8.179 L2 8.200)" begin
+    seeds = 1:16
+    ag_d = vcat([DomainAgent([0.99, 0.0], [1.0, 0.0], 0.01) for _ in 1:4],
+                [DomainAgent([0.0, 0.0], [0.0, 1.0], 0.90) for _ in 1:4])
+    Wd = M3cParams(ToyParams(n = 24, steps = 160, plans = 6), ag_d, [1, 1], trues(2);
+                   λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                   bar_rule = :murphy, converge_init = true, converge_gate = :domain, p_side = 0.0,
+                   accuracy_rule = :decay, credence_rule = :eb, σ_leaf = 0.85)
+    d_res = [run_m3c(Wd; seed = s) for s in seeds]
+    @test all(r -> 1 in r.base_rate_leaves, d_res)
+    @test all(r -> !(2 in r.base_rate_leaves), d_res)
+    @test count(r -> 2 in r.gate_pending, d_res) >= 12
+    @test all(r -> any(k -> occursin("domain base rate", k), keys(r.degraded)), d_res)
+end
