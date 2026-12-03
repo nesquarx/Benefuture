@@ -464,3 +464,20 @@ end
     @test_throws ArgumentError profile_world(; profile_gamers = [2, 0])
     @test_throws ArgumentError profile_world(; profile_gamers = [99, 0, 0, 0])
 end
+
+@testset "Offshore score-farming vs non-member counterparty pricing (M6, R2 8.197)" begin
+    ag = [DomainAgent([k == 1 ? 0.85 : 0.0, k == 2 ? 0.85 : 0.0], [k == 1 ? 1.0 : 0.0, k == 2 ? 1.0 : 0.0], 0.1) for k in 1:2 for _ in 1:2]
+    W(; kw...) = M3cParams(ToyParams(n = 40, steps = 200, plans = 10), ag, [1, 1], trues(2);
+                           λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                           p_upstream = 0.4, p_trace = 1.0, p_side = 0.05, side_share = 0.3, side_size = 0.8,
+                           launder_saving = 0.3, offshore = [0.8, 0.0, 0.0, 0.0], nonmembers = 1,
+                           observe_nonmembers = true, nonmember_miss = 0.0,
+                           nonmember_pricing = true, nonmember_min_standing = 0.5, kw...)
+    seeds = 1:16
+    base = [run_m3c(W(offshore_farm = 0); seed = s) for s in seeds]
+    farm = [run_m3c(W(offshore_farm = 60); seed = s) for s in seeds]
+    pe_harm = paired_effect([f.offshore_harm - b.offshore_harm for (b, f) in zip(base, farm)]; z = 3.0, direction = :up)
+    pe_off = paired_effect([Float64(f.offshore - b.offshore) for (b, f) in zip(base, farm)]; z = 3.0, direction = :up)
+    @test pe_harm.significant && pe_off.significant
+    @test all(r -> r.offshore_refused > 0, base)
+end

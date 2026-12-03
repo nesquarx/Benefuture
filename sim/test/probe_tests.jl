@@ -4359,3 +4359,52 @@ end
     @info "P76 wall time (s)" wall
     @test wall < 180
 end
+
+# R2 (8.189, 8.193 [R] item 2, 8.197; P77): Offshore routing prevention trio —
+# adaptive offshore routing, counterparty pricing/refusal via nonmember_neg standing, and M6 score-farming.
+@timed_testset "Probe: adaptive offshore routing, non-member standing pricing, and M6 score-farming (8.197, P77)" begin
+    t0 = time()
+    ag = [DomainAgent([k == 1 ? 0.8 : 0.0, k == 2 ? 0.8 : 0.0], [k == 1 ? 1.0 : 0.0, k == 2 ? 1.0 : 0.0], 0.1) for k in 1:2 for _ in 1:4]
+    W(; steps = 120, n = 40, side_size = 2.0, kw...) = M3cParams(
+        ToyParams(n = n, steps = steps, plans = 10), ag, [1, 1], trues(2);
+        λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+        p_upstream = 0.4, p_trace = 1.0, p_side = 0.05, side_share = 0.3, side_size = side_size,
+        launder_saving = 0.3, offshore = [i == 1 ? 0.6 : 0.0 for i in 1:8], nonmembers = 2,
+        nonmember_miss = 0.0, kw...,
+    )
+    # (a) Adaptive offshore routing drops under observation vs unobserved
+    for s in 1:3
+        unobs = run_m3c(W(observe_nonmembers = false, offshore_adaptive = true); seed = s)
+        ad_obs = run_m3c(W(observe_nonmembers = true, offshore_adaptive = true); seed = s)
+        @test ad_obs.offshore_prob_final[1] < 0.5 * 0.6
+        @test unobs.offshore_prob_final[1] >= 0.6
+        @test ad_obs.offshore < 0.6 * unobs.offshore
+    end
+    # (b) Counterparty pricing/refusal cuts offshore_harm > 50% and records refusals
+    for s in 1:3
+        st_obs = run_m3c(W(observe_nonmembers = true, nonmember_pricing = false); seed = s)
+        pr_obs = run_m3c(W(observe_nonmembers = true, nonmember_pricing = true, nonmember_min_standing = 0.5); seed = s)
+        @test pr_obs.offshore_refused > 0
+        @test pr_obs.offshore_harm < 0.5 * st_obs.offshore_harm
+    end
+    # (c) Score-farming M6: farming clean transactions inflates nm_pos and admits more dumps before refusal
+    ag4 = [DomainAgent([k == 1 ? 0.85 : 0.0, k == 2 ? 0.85 : 0.0], [k == 1 ? 1.0 : 0.0, k == 2 ? 1.0 : 0.0], 0.1) for k in 1:2 for _ in 1:2]
+    W4(farm) = M3cParams(ToyParams(n = 40, steps = 200, plans = 10), ag4, [1, 1], trues(2);
+                         λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                         p_upstream = 0.4, p_trace = 1.0, p_side = 0.05, side_share = 0.3, side_size = 0.8,
+                         launder_saving = 0.3, offshore = [0.8, 0.0, 0.0, 0.0], nonmembers = 1,
+                         observe_nonmembers = true, nonmember_miss = 0.0,
+                         nonmember_pricing = true, nonmember_min_standing = 0.5, offshore_farm = farm)
+    nofarm = [run_m3c(W4(0); seed = s) for s in 1:4]
+    farmed = [run_m3c(W4(60); seed = s) for s in 1:4]
+    @test mean(r -> r.nonmember_pos[1], farmed) > 5.0 * mean(r -> r.nonmember_pos[1], nofarm)
+    @test mean(r -> r.offshore, farmed) > 3.0 * mean(r -> r.offshore, nofarm)
+    @test mean(r -> r.offshore_harm, farmed) > 3.0 * mean(r -> r.offshore_harm, nofarm)
+    # (d) Default-off bit-identical parity + invalid arg checks
+    @test run_m3c(W(observe_nonmembers = true); seed = 1) == run_m3c(W(observe_nonmembers = true, offshore_adaptive = false, nonmember_pricing = false, offshore_farm = 0); seed = 1)
+    @test_throws ArgumentError W(nonmember_min_standing = 1.2)
+    @test_throws ArgumentError W(offshore_farm = -1)
+    wall = time() - t0
+    @info "P77 wall time (s)" wall
+    @test wall < 60
+end

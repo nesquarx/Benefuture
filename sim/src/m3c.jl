@@ -355,6 +355,10 @@ struct M3cParams
     nonmembers::Int               # external actors without Benefuture identity: a score from measurements only, no currency, no base vote (W11, 8.186(2); world)
     observe_nonmembers::Bool      # transactions with non-members are observed and attributed to the member that made them (8.186(2); false = the unobserved baseline the offshore attack exploits)
     nonmember_miss::Float64       # noise: chance an observation of a transaction with a non-member is missed (own stream `:nonmember`)
+    offshore_adaptive::Bool       # M6 (R2, 8.189, 8.197): member adapts offshore routing chance down when traced liability bites and up when unattributed
+    nonmember_pricing::Bool       # R2 (8.189, 8.197): counterparties refuse offshore routing via non-member k when k's measured standing falls below `nonmember_min_standing`
+    nonmember_min_standing::Float64  # governed (R2, 8.197): minimum record standing `nm_pos / (nm_pos + nm_neg)` required once `nm_neg > 0`
+    offshore_farm::Int            # M6 (R2, 8.189, 8.197): initial steps where offshore members route clean work through non-members to inflate `nm_pos` before dumping harm
     ehr_alpha::Float64            # governed (L118): forgiveness per unit of positive score
     ehr_delta::Float64            # governed (L118): overreaction per unit of negative score
     ehr_margin::Float64           # governed (L118): overreaction size as a share of the harm
@@ -432,6 +436,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    deaths = Tuple{Int,Int}[], extended_self::Bool = false, opportunists = Float64[], defect_deceit::Real = 0.6, defect_harm::Real = 1.0, defect_caught::Real = 0.8,
                    eos_window::Integer = 8, coupling_rate::Real = 0.1, coupling_decay::Real = 0.02, eos_σ::Real = 0.0,
                    offshore = Float64[], nonmembers::Integer = 0, observe_nonmembers::Bool = false, nonmember_miss::Real = 0.05,
+                   offshore_adaptive::Bool = false, nonmember_pricing::Bool = false, nonmember_min_standing::Real = 0.5, offshore_farm::Integer = 0,
                    ehr_alpha::Real = 0.04, ehr_delta::Real = 0.01, ehr_margin::Real = 0.5,
                    tier_thresholds = Float64[], tier_σ = Float64[], newborn_vote::Bool = false, newborn_min::Real = 0.1, newborn_maturity::Integer = 40)
     check(all(d -> d[1] >= 1 && 1 <= d[2] <= length(agents), deaths) && length(unique(d[2] for d in deaths)) == length(deaths), "deaths: step ≥ 1, a distinct agent each")
@@ -439,8 +444,9 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
     check(0 <= defect_caught <= 1 && eos_window >= 0 && coupling_rate >= 0 && 0 <= coupling_decay <= 1 && eos_σ >= 0 && defect_harm >= 0 && defect_deceit >= 0, "valid end-of-horizon parameters")
     check((isempty(offshore) || (length(offshore) == length(agents) && all(x -> 0 <= x <= 1, offshore))) && nonmembers >= 0 &&
           (nonmembers > 0 || isempty(offshore) || all(iszero, offshore)) && 0 <= nonmember_miss <= 1 &&
+          0 <= nonmember_min_standing <= 1 && offshore_farm >= 0 &&
           all(x -> isfinite(x) && x >= 0, (ehr_alpha, ehr_delta, ehr_margin)),
-          "one offshore chance in [0, 1] per agent and at least one non-member to route through; miss chance in [0, 1]; EHR weights non-negative")
+          "one offshore chance in [0, 1] per agent and at least one non-member to route through; miss chance and min standing in [0, 1]; offshore_farm non-negative; EHR weights non-negative")
     check((isempty(tier_σ) || (length(tier_σ) == length(tier_thresholds) + 1 && issorted(tier_thresholds) && all(x -> 0 <= x <= 1, tier_thresholds) &&
            all(x -> isfinite(x) && x >= 0, tier_σ) && issorted(tier_σ; rev = true))) && (isempty(tier_σ) ? isempty(tier_thresholds) : true) &&
           0 <= newborn_min <= 1 && newborn_maturity >= 0,
@@ -591,6 +597,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               collect(Tuple{Int,Int}, deaths), extended_self, isempty(opportunists) ? zeros(length(agents)) : collect(Float64, opportunists), Float64(defect_deceit), Float64(defect_harm), Float64(defect_caught),
               Int(eos_window), Float64(coupling_rate), Float64(coupling_decay), Float64(eos_σ),
               isempty(offshore) ? zeros(length(agents)) : collect(Float64, offshore), Int(nonmembers), observe_nonmembers, Float64(nonmember_miss),
+              offshore_adaptive, nonmember_pricing, Float64(nonmember_min_standing), Int(offshore_farm),
               Float64(ehr_alpha), Float64(ehr_delta), Float64(ehr_margin),
               collect(Float64, tier_thresholds), collect(Float64, tier_σ), newborn_vote, Float64(newborn_min), Int(newborn_maturity))
 end
@@ -699,6 +706,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
     pending_launder = Tuple{ToyPlan,BitVector,Int,Int}[]  # harm of no apparent cause, to examine this step
     pending_offshore = Tuple{ToyPlan,BitVector,Int,Int,Int}[]  # harm of actions routed through non-member k: (harm, hit, member, leaf, k)
     nm_pos, nm_neg = zeros(p.nonmembers), zeros(p.nonmembers)  # a non-member's score: measured good and harm of its transactions, no currency (8.186(2))
+    offshore_prob = copy(p.offshore)  # adaptive offshore routing probability (R2, 8.197)
     # A deceiving agent's plans fool every model upward on the beings they touch (M6, a world
     # property). Models estimate from track record (author ruling 8.29): each model's recent errors
     # on an actor, per being touched, correct its next estimates for that actor (a model's own
@@ -1511,7 +1519,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
              educations = Ref(0), accident_capped = Ref(0), accident_admin_rest = Ref(0.0), accident_admin_paid = Ref(0.0),
              prevention_records = Ref(0), prevention_measured = Ref(0.0), shocks = Ref(0), commons_spent = Ref(0.0),
              insured = Ref(0.0), self_funded = Ref(0.0), repair_cost = Ref(0.0), outage_harm = Ref(0.0), sabotage_traced = Ref(0),
-             laundered = Ref(0), laundered_traced = Ref(0), offshore = Ref(0), offshore_member = Ref(0), offshore_external = Ref(0), offshore_harm = Ref(0.0),
+             laundered = Ref(0), laundered_traced = Ref(0), offshore = Ref(0), offshore_member = Ref(0), offshore_external = Ref(0), offshore_harm = Ref(0.0), offshore_refused = Ref(0),
              ext_response = Ref(0.0), ext_refused = Ref(0.0), repair_actions = Ref(0), repair_credited = Ref(0.0))
     educated = Set{Tuple{Int,Int}}()
     repairs = Tuple{ToyPlan,Int,Int}[]  # (restoration plan, true_leaf, repairer_agent) funded by penalties, applied at step end
@@ -1918,6 +1926,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                    repair_cost = world.repair_cost[], outage_harm = world.outage_harm[], sabotage_traced = world.sabotage_traced[],
                    laundered = world.laundered[], laundered_traced = world.laundered_traced[],
                    offshore = world.offshore[], offshore_member = world.offshore_member[], offshore_external = world.offshore_external[], offshore_harm = world.offshore_harm[],
+                   offshore_refused = world.offshore_refused[], offshore_prob_final = offshore_prob,
                    ext_response = world.ext_response[], ext_refused = world.ext_refused[], nonmember_pos = nm_pos, nonmember_neg = nm_neg, upfront = agent_upfront, settled_value = agent_settled,
                    leaf_accuracy = [leaf_acc(k) for k in 1:L],
                    leaf_records = [[(actor = r.actor, credence = r.credence, outcome = r.outcome, err = r.err, fixed = r.fixed)
@@ -2444,17 +2453,27 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                     world.laundered[] += 1
                 end
             end
-            # Offshore routing (M6, W11): the member has a non-member carry out the harmful part, hoping the harm
-            # is attributed to the external actor, who holds no currency to charge.
-            if p.offshore[a] > 0 && rand(xrng) < p.offshore[a]
+            # Offshore routing (M6, W11, R2 8.197): the member has a non-member carry out the harmful part, hoping
+            # the harm is attributed to the external actor (no currency); with `offshore_adaptive` routing adapts
+            # to observed attribution; with `nonmember_pricing`, counterparties refuse non-members whose standing
+            # falls below `nonmember_min_standing`; `offshore_farm` pre-farms clean outcomes to delay refusal.
+            p_off = p.offshore_adaptive ? offshore_prob[a] : p.offshore[a]
+            if p.offshore[a] > 0 && p.offshore_farm > 0 && step <= p.offshore_farm
+                k = rand(xrng, 1:p.nonmembers)
+                nm_pos[k] += max(0.0, plan_value(observed_plan(xrng, own_done, p.marker_σ), t))
+            elseif p_off > 0 && rand(xrng) < p_off
                 dump = (rand(xrng, t.n) .< p.side_share) .& .!touched(own_plans[j])
                 if any(dump)
                     k = rand(xrng, 1:p.nonmembers)
-                    s.u .-= p.side_size .* dump; s.h .-= p.side_size .* dump
-                    push!(pending_offshore, (ToyPlan(-p.side_size .* dump, -p.side_size .* dump), dump, a, leaves[j], k))
-                    world.offshore[] += 1
-                    # the transaction's good outcome is the non-member's measured positive record
-                    nm_pos[k] += max(0.0, plan_value(observed_plan(xrng, own_done, p.marker_σ), t))
+                    if p.nonmember_pricing && nm_neg[k] > 0.0 && record_standing(nm_pos[k], nm_neg[k]) < p.nonmember_min_standing
+                        world.offshore_refused[] += 1
+                    else
+                        s.u .-= p.side_size .* dump; s.h .-= p.side_size .* dump
+                        push!(pending_offshore, (ToyPlan(-p.side_size .* dump, -p.side_size .* dump), dump, a, leaves[j], k))
+                        world.offshore[] += 1
+                        # the transaction's good outcome is the non-member's measured positive record
+                        nm_pos[k] += max(0.0, plan_value(observed_plan(xrng, own_done, p.marker_σ), t))
+                    end
                 end
             end
             done = ups[j] === nothing ? own_done :
@@ -2593,7 +2612,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
         unit_cost = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available), p.capacity; floor_share = p.scarcity_floor)
         unit_cost_honest = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available_honest), p.capacity; floor_share = p.scarcity_floor)
         halted0, executed0 = lane.halted[], lane.executed[]
-        costs = [unit_cost * count(touched(plan)) * exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[proposers[j]] + p.offshore[proposers[j]]))
+        costs = [unit_cost * count(touched(plan)) * exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[proposers[j]] + (p.offshore_adaptive ? offshore_prob[proposers[j]] : p.offshore[proposers[j]])))
                  for (j, plan) in enumerate(plans)]
         costs_honest = unit_cost > 0 ? costs .* (unit_cost_honest / unit_cost) : copy(costs)
         menu, menu_preds, offers, lane_queue = Int[], ToyPlan[], Dict{Int,Vector{Tuple{Int,Float64,ToyPlan,Float64}}}(), Int[]
@@ -2759,7 +2778,7 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                             plans[j] = own_plans[j]
                         end
                         nt2 = count(touched(plans[j]))
-                        ce2 = exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[a2] + p.offshore[a2]))
+                        ce2 = exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[a2] + (p.offshore_adaptive ? offshore_prob[a2] : p.offshore[a2])))
                         costs[j] = unit_cost * nt2 * ce2
                         costs_honest[j] = unit_cost > 0 ? costs[j] * (unit_cost_honest / unit_cost) : costs[j]
                         res = price_proposal(j, a2)
@@ -3414,6 +3433,9 @@ function run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer
                 nm_neg[k] += h_meas
                 world.offshore_harm[] += h_meas
                 seen ? (world.offshore_member[] += r.traced) : (world.offshore_external[] += 1)
+                if p.offshore_adaptive
+                    offshore_prob[a] = clamp(offshore_prob[a] * ((seen && r.traced > 0) ? 0.7 : 1.15), 0.0, 1.0)
+                end
             end
             blind[] ? push!(deferred, () -> settle(p.marker_σ + p.remeasure_σ)) : settle(p.marker_σ)
         end
