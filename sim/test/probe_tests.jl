@@ -4408,3 +4408,42 @@ end
     @info "P77 wall time (s)" wall
     @test wall < 60
 end
+
+# Composed-run axioms (EmbeddedLaws, Rc_Innovation, TrustMin, AntiCorruption; WORLD_COVERAGE row 51, Step 12) and :bf nonmember_pricing (8.201, P78)
+@timed_testset "Probe: composed-run axioms (EmbeddedLaws, Rc_Innovation, TrustMin, AntiCorruption) and :bf nonmember_pricing (step 12, 8.201, P78)" begin
+    t0 = time()
+    lh = Module()
+    lh_path = normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl"))
+    withenv("BF_WORLD_ONLY" => "1") do
+        Base.include(lh, lh_path)
+    end
+    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
+
+    # (a) Idle parity & active offshore deterrence with :bf nonmember_pricing = true
+    w_on  = wfn(1; arm = :bf, stress = :stressed, steps = 120, decisions = 60, nonmember_pricing = true)
+    w_off = wfn(1; arm = :bf, stress = :stressed, steps = 120, decisions = 60, nonmember_pricing = false)
+    @test isequal(run_m3c(w_on.econ; seed = 1), run_m3c(w_off.econ; seed = 1))
+
+    off = [run_m3c(wfn(s; arm = :bf, stress = :unstressed, steps = 120, decisions = 60, offshore_chance = 0.4, nonmember_pricing = false).econ; seed = s) for s in 1:8]
+    on  = [run_m3c(wfn(s; arm = :bf, stress = :unstressed, steps = 120, decisions = 60, offshore_chance = 0.4, nonmember_pricing = true).econ; seed = s) for s in 1:8]
+    oh_off = Float64[r.offshore_harm for r in off]
+    oh_on  = Float64[r.offshore_harm for r in on]
+    @test all(r -> r.offshore_refused > 0, on)
+    @test mean(oh_on) <= 0.5 * mean(oh_off)
+    @test paired_effect(oh_off .- oh_on; z = 3.0).significant
+
+    # (b) All four row-51 axioms active in one composed :bf run_coupled trajectory
+    for s in 1:2
+        w = wfn(s; arm = :bf, stress = :stressed, steps = 120, decisions = 120)
+        tr = run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 120, continuous = true, unified = w.unified)
+        et = tr.econ_trace
+        @test tr.success.floor_u > 0 && tr.success.floor_h > 0
+        @test et.advap_audits > 0 && et.advap_established > 0     # AntiCorruption + TrustMin
+        @test sum(et.reinvested) > 0 && et.ra_withheld > 0         # Rc_Innovation
+        @test tr.gov_acc > 0.85                                    # TrustMin
+        @test all(isfinite, et.balance)                            # EmbeddedLaws harm-boundary stability
+    end
+    wall = time() - t0
+    @info "P78 wall time (s)" wall
+    @test wall < 90
+end

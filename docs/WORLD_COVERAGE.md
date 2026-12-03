@@ -94,7 +94,7 @@ The M8 worlds are self-contained toys: none calls M3c, M5 or M7, so they share n
 | 48 | Progressive degradation: fallback order, loud `degraded` trace (L155, 8.71-8.73) | W | - | W | - | - | - | - | - | - | - | - | |
 | 49 | Predict, measure, adapt for proposals (8.134) | O | - | O | - | - | - | - | - | - | - | - | |
 | 50 | Memory as immutable log, open-log recounts (L146-147, BTS) | W | O | W | - | - | W | - | - | - | - | - | |
-| 51 | Axioms in probes only: `EmbeddedLaws` (L139), `Rc_Innovation` (L152), `TrustMin` (L162), `AntiCorruption` payoffs (L160) | - | - | - | - | - | - | - | - | - | - | - | P |
+| 51 | Axioms verified both in probes and in composed `:bf` (`P78`, `8.201`): `EmbeddedLaws` (L139), `Rc_Innovation` (L152), `TrustMin` (L162), `AntiCorruption` payoffs (L160) | - | - | W | - | - | - | - | - | - | - | - | P |
 | 52 | Not modelled: baseline income SB (L144), SophontOversight SO (L142), Implementation Phase 2 and data tiers (L141); privacy (L133) moved to row 53 | - | - | - | - | - | - | - | - | - | - | - | |
 | 53 | Privacy as access tiers on measurements (L133 Privacy, 8.186 (3), 8.190) | W | - | W | - | - | - | - | - | - | - | - | `P75` |
 
@@ -135,7 +135,7 @@ Reading notes for cells that need a reason:
 - Row 44 (step 8, done 2026-12-01, `P73`, 8.187): M3c agents die on a world schedule (`deaths`): the dead stop acting and voting, their own currency and later own shares go to the commons (Lean `posthumous_commons_share_ref`, the step 6 death rule of 8.186 (5)), their records keep updating and others keep their downstream credit; opportunists (`opportunists`) defect by the Lean end-of-horizon score, with a speculated harm-coupling graph [CONJ] (`extended_self`, Lean `harm_coupling_update_ref`, 8.186 (1)) as the counterweight. On in the composed `:bf` builders (`morality_flags`: two opportunists die at 40% and 70% of the run). Rows 41-43 (births, personhood, accession in the economy) and 21-23 remain without beings that are born or hold a graph in M3c; newborn base vote (8.186 (4)) is now row-42's M3c part (see the next bullet).
 - Row 53 (step 12, done 2026-12-01, `P75`, 8.190): privacy as access tiers on measurements. A reader's tier comes from its own measured record (Lean `access_tier_ref`; no payment argument), a tier's view of the levels carries that tier's noise (`tier_σ`, governed; Lean `tier_view_sigma_ref`), one release per tier per step on stream `:privacy` shared by all the tier's readers, so pooling readers cannot average it away. Applies to the entity's G screen (`g_screen` not `:pooled`); dormant in the composed `:bf` builders (`tiers`, default false): the 24-seed paired measurement did not show equivalence for the floor of understanding within the stated margin (8.190). Sophont Oversight, Phase 2 and the data-collection tiers stay named, unsimulated (row 52).
 - Row 42, M3c part (step 6, done 2026-12-01, `P76`, 8.191): the base vote of an entrant admitted through open entry starts at the minimum graded personhood and rises to full at maturity (Lean `newborn_base_vote_ref`), read by M5 and the coupled world through `base_share`; on in the composed `:bf` builders (`newborn`; 19 paired seeds, equivalent within the stated margins, 8.191); the toy's births are entrants, M7's population births carry no vote.
-- Row 51: each axiom has a probe in [`sim/test/probe_tests.jl`](../sim/test/probe_tests.jl); the table in sim/README.md (Antifragility axioms) is the authority on their status.
+- Row 51: each axiom has a probe in [`sim/test/probe_tests.jl`](../sim/test/probe_tests.jl) AND all four (`EmbeddedLaws`, `Rc_Innovation`, `TrustMin`, `AntiCorruption`) are verified active together inside composed `:bf` `run_coupled` in `P78` (`8.201`); the table in sim/README.md (Antifragility axioms) is the authority on their status.
   The other axioms are carried by worlds: `Harm_Intv` and `CvCnt` by the Enf column, `Progressive` by row 48 and the progressive battery
   ([`sim/battery/progressive.jl`](../sim/battery/progressive.jl), which removes capabilities from a Cpl run), `SigThGv` by row 27, `Di_N_Balance` by rows 31-32, `AdvAp` by row 47.
 
@@ -147,7 +147,7 @@ Rows 1-53 (row 51 groups four axioms; row 52 groups three unmodelled items; row 
 |---|---|---|---|
 | M3c | 14 | 18 | 21 |
 | M5 | 3 | 12 | 38 |
-| Cpl | 30 | 9 | 14 |
+| Cpl | 32 | 9 | 12 |
 | M7 | 6 | 3 | 44 |
 | M7p | 7 | 0 | 46 |
 | M8 | 9 | 0 | 44 |
