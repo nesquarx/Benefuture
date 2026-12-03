@@ -94,3 +94,12 @@ end
     sf = read(p, String)
     @test occursin("status: DONE", sf) && occursin("progress: 4 / 4 (100.0%)", sf) && occursin("latest: all done", sf)
 end
+
+@testset "battery: directional paired_effect and median robustness against outliers (L1 8.199)" begin
+    drops = [-25.0 + 0.5 * sin(i) for i in 1:32]
+    @test !paired_effect(drops; z = 3.0, direction = :up).significant
+    @test paired_effect(drops; z = 3.0, direction = :down).significant
+    d_adv = vcat([-8500.0], [i % 2 == 0 ? 1.0 : -1.0 for i in 1:15])
+    @test abs(mean(d_adv)) > 500.0
+    @test abs(median(d_adv)) <= 1.0
+end

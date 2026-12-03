@@ -261,8 +261,8 @@ else
         println(md)
 
         println(md, "## 2. Composed 50-Year Coupled Governed-Threshold Map (`600` steps, `epoch = 25`, `1:16` seeds, `8.164` touch check)")
-        println(md, "| Threshold | Setting | Touch | `floor_u` Δ | `floor_h` Δ | `median_u` Δ | `harm` Δ | `adv` Δ | Verdict |")
-        println(md, "|---|---|---|---|---|---|---|---|---|")
+        println(md, "| Threshold | Setting | Touch | `floor_u` Δ | `floor_h` Δ | `median_u` Δ | `harm` Δ | `adv` Δ | `med(adv)` Δ | Verdict |")
+        println(md, "|---|---|---|---|---|---|---|---|---|---|")
         TOUCH_CM = (:takeovers, :audits, :established, :bars, :lane)
         KEYS_CM = (:floor_u, :floor_h, :median_u, :harm, :adv)
         for (ai, (f, v)) in enumerate(CM_THRESH_ARMS)
@@ -275,6 +275,7 @@ else
             max_out = maximum(maximum(abs(getfield(rs[i], k) - getfield(th_base[i], k)) for k in KEYS_CM) for i in eachindex(TH_SEEDS))
             touched = top_t.diff > 0 || max_out > 1e-9
             touch_s = touched ? (top_t.diff > 0 ? @sprintf("yes (%s %.0f)", top_t.name, top_t.diff) : @sprintf("yes (out %.2g)", max_out)) : "NONE (0)"
+            med_adv = median([rs[i].adv - th_base[i].adv for i in eachindex(TH_SEEDS)])
             good = 0; bad = 0; cells = String[]
             for k in KEYS_CM
                 d = [getfield(rs[i], k) - getfield(th_base[i], k) for i in eachindex(TH_SEEDS)]
@@ -285,16 +286,19 @@ else
                 worse  = k in (:harm, :adv) ? pp.significant : pn.significant
                 good += better; bad += worse
                 push!(cells, @sprintf("%.2f%s", pp.mean, mark))
-                k in (:floor_u, :adv) && push!(csv_rows, @sprintf("thresholds,%s_%g,%s,%d,%.6f,%.6f,%.3f,%s,touched=%s",
-                                                                   f, Float64(v), k, pp.n, pp.mean, pp.se, pp.mean / max(pp.se, 1e-12),
-                                                                   pp.significant || pn.significant, touched))
+                if k in (:floor_u, :adv)
+                    extra_s = k == :adv ? @sprintf("touched=%s;med_adv=%.6f", touched, med_adv) : @sprintf("touched=%s", touched)
+                    push!(csv_rows, @sprintf("thresholds,%s_%g,%s,%d,%.6f,%.6f,%.3f,%s,%s",
+                                             f, Float64(v), k, pp.n, pp.mean, pp.se, pp.mean / max(pp.se, 1e-12),
+                                             pp.significant || pn.significant, extra_s))
+                end
             end
             verdict = !touched ? "inconsequential" :
                       (good > 0 && bad > 0) ? "tradeoff" :
                       bad > 0 ? "worse" :
                       good > 0 ? "candidate" : "no effect"
-            @printf(md, "| `%s` | `%g` | %s | %s | %s | %s | %s | %s | %s |\n",
-                    f, Float64(v), touch_s, cells[1], cells[2], cells[3], cells[4], cells[5], verdict)
+            @printf(md, "| `%s` | `%g` | %s | %s | %s | %s | %s | %s | %.2f | %s |\n",
+                    f, Float64(v), touch_s, cells[1], cells[2], cells[3], cells[4], cells[5], med_adv, verdict)
         end
 
         write(joinpath(@__DIR__, "results", "coupled_map.md"), String(take!(md)))

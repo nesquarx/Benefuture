@@ -74,7 +74,7 @@ Candidates that attempt to lower the accuracy eligibility bar below `econ.thresh
 upward-only bar ratchet (8.84): the bar-lowering move is refused loudly at proposal (recorded in
 `degraded`, warned if `loud = true`) and clamped to the incumbent bar rather than silently ignored.
 """
-function run_coupled(econ::M3cParams, gov; seed::Integer, epoch::Integer = 25,
+function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::Integer = 25,
                      coupled::Bool = true,
                      candidate_pv::Union{Nothing,AbstractVector{<:Real}} = nothing,
                      candidate_threshold::Union{Nothing,Real} = nothing,
