@@ -1,4 +1,4 @@
-# lifeimage-life-cooccurrence (resumable) -- DONE pending merge (2026-11-30)
+# lifeimage-life-cooccurrence (resumable) -- DONE 2026-11-30 (merged into claude/inspiring-cannon-uxvdxq at eea6b16)
 Goal: life-level co-occurrence signal for the LI.60 placement clean-up: person-year field-pair counts from the event generator, Dice and lift, combined view with label_cooccurrence_v1 (rolled up). No layout change.
 Branch: wip/life-cooccurrence (from 919f565). Files: lifeImage/lifeimage/cooccurrence.py, eventgen/governed.py (cooccurrence.*), tests/test_cooccurrence.py, data/coarse/life_cooccurrence_{v1.json,predictions.md}.
 Done: pre-registration.

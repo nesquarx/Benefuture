@@ -1,6 +1,6 @@
 # lifeimage-two-pass (LI.70: blind pass 1, mapping pass 2)
 
-Status: DONE (pending final commit and push, see Done)
+Status: DONE (merged into claude/inspiring-cannon-uxvdxq)
 
 ## Goal and acceptance checks
 - Pass 1 `blind.v1`: runner reads the event text, never sees domain ids; per relation (form, content, outcome, setting) ranked free labels (fit 0-10, gloss) plus LI.65 relational extraction.

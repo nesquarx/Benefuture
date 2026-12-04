@@ -76,6 +76,12 @@
   "status": "fetched",
   "url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/gwas_to_iwas.csv"
  },
+ "onet_dwa": {
+  "release": "O*NET 31.0",
+  "rows": 2087,
+  "status": "fetched",
+  "url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/gwas_to_iwas_to_dwas.csv"
+ },
  "openalex": {
   "rows": 252,
   "status": "fetched",

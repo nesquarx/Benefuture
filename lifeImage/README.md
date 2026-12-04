@@ -13,7 +13,7 @@ prospectus fills the API contract, at the lowest evidence tier.
 - Origin: the author's concept document "Concept - Life Image" (2019).
 - Plan: [PLAN.md](PLAN.md). Rulings and backpropagation: [BACKPROPAGATION.md](BACKPROPAGATION.md) (recorded before mechanisms change).
 - Status (pre-v1.0, held by the project): a whole-of-life domain graph (16 sectors, 247 coarse fields placed on two
-  judged axes and a judged radius; 786 fine domains from OpenAlex, ESCO/ISCO, Wikidata and the ATUS activity lexicon);
+  judged axes and a judged radius; 1,634 fine domains across pools `v0`, `atus`, `gap`, and `gap2` from OpenAlex, ESCO/ISCO, Wikidata, the ATUS activity lexicon, and gap ontologies);
   relation types tested in batteries (layers A, B, D); synthetic regular people, organisations and public figures;
   predicted/measured images (static and an offline zoomable viewer with disclosure levels, group and comparison
   views). From the image's per-domain levels a classifier recovers a persona's archetype at about 0.8 (chance 0.125);
@@ -40,6 +40,7 @@ Tiers: tests marked `full` (large worlds, many seeds; `pyproject.toml` markers) 
 - `lifeimage/domain_refine.py` (LI.76): the refinement feed; validated blind answers (`blind.v5` and later) become label frequency, co-occurrence, synonym and leaf candidates in the refinement log (`tools/domain_refine.py`, `data/refinement/README.md`).
 - `lifeimage/label_map.py` (LI.77): `label_map.v1`, the mapping pass for blind labels that match no domain text: label set, deterministic TF-IDF shortlist with parents, batches (25 tasks; a 10% second-variant check set), validator and ingest into the synonym log, refinement log and per-event domain view (`tools/label_map.py`, `data/refinement/label_map_predictions.md`); no model is run by the tool.
 - `lifeimage/gold.py`: gold sets and the accuracy gate for serving a task type (default 0.9, governed).
+- `lifeimage/cooccurrence.py`, `lifeimage/weak_assoc.py` (LI.60, LI.78, LI.79): life-level person-year co-occurrence (cross-event basis, `shuffled_null_cross`, and windowed directed temporal lift `directed_lift`); note the generator toy assumption in `eventgen/domains.py` (`_annual` draws annual survey kinds inside sampled `occasion_years` only, so `cooccurrence.py` conditions annual-dominant pairs on occasion person-years).
 - `lifeimage/layout.py`, `lifeimage/migration.py`: angles, arcs and the stability invariants between basemap
   versions (containment, circular order, centre drift below a governed epsilon, tombstone gaps), and migration
   tables as sparse linear maps over domain-weight vectors.

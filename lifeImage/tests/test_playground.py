@@ -1,0 +1,202 @@
+"""Tests for the Life Image local interactive playground (LI.2, LI.52, LI.53): acceptance and counterexamples."""
+import json
+import re
+import threading
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+import pytest
+
+from lifeimage.render import playground as pg
+
+
+@pytest.fixture(scope="module")
+def state():
+    return pg.PlaygroundState()
+
+
+def test_catalog_exposes_entities_credentials_layouts_and_valid_rows(state):
+    cat = state.catalog()
+    assert len(cat["personas"]) == 40
+    assert len(cat["orgs"]) == 6
+    assert len(cat["public"]) == 10
+    assert len(cat["credentials"]) >= 8
+    assert set(cat["layouts"]) >= {"seriation_v0", "axes_v0"}
+    assert len(cat["domains"]) == len(state.by)
+    for preset in cat["credentials"]:
+        rows = state.resolve_patch({"type": "credential", "id": preset["id"]})[0]
+        assert rows
+        for r in rows:
+            state.validate_row(r)
+
+
+def test_compose_bare_basemap_and_multi_patch_overlay(state):
+    bare = state.compose({"patches": [], "disclosure": "full", "layout": "seriation_v0"})
+    assert bare["levels"]["ids"] == {}
+    assert bare["stats"]["lit_domains"] == 0
+    assert len(bare["levels"]["labels"]) == len(state.by)
+
+    single = state.compose({"patches": [{"type": "person", "id": "p023"}], "disclosure": "full"})
+    assert single["stats"]["lit_domains"] > 0
+    assert single["levels"]["rows"]
+
+    ev = state.search_events(q="cook", limit=1)["events"][0]
+    multi = state.compose({
+        "patches": [
+            {"type": "person", "id": "p023"},
+            {"type": "credential", "id": state.catalog()["credentials"][0]["id"]},
+            {"type": "event", "id": ev["id"], "channel": "expertise", "tier": "attested", "magnitude": 0.4},
+            {"type": "custom", "label": "Custom AI study", "domain": "c.ai_ml", "channel": "knowledge", "tier": "claimed", "magnitude": 0.35},
+        ],
+        "disclosure": "full",
+    })
+    assert multi["stats"]["lit_domains"] >= single["stats"]["lit_domains"]
+    assert "c.ai_ml" in multi["levels"]["ids"]
+    for v in multi["levels"]["ids"].values():
+        assert all(0.0 <= x <= 1.0 for x in v)
+    ai_rows = multi["levels"]["rows"].get("c.ai_ml", [])
+    assert any(r.get("patch") == "Custom AI study" for r in ai_rows)
+
+
+def test_compose_compare_mode_and_disclosure_none_counterexample(state):
+    cmp_res = state.compose({
+        "mode": "compare",
+        "patches": [{"type": "public", "id": "marie-curie"}],
+        "compare_b": [{"type": "public", "id": "srinivasa-ramanujan"}],
+        "disclosure": "summary",
+    })
+    assert cmp_res["mode"] == "compare"
+    assert set(cmp_res["views"]) == {"a", "b", "overlap", "a_only", "b_only"}
+    assert "c.physics" in cmp_res["views"]["a"]["ids"]
+    assert "c.mathematics" in cmp_res["views"]["b"]["ids"]
+
+    hidden = state.compose({
+        "patches": [{"type": "person", "id": "p023"}],
+        "disclosure": "none",
+    })
+    assert "labels" not in hidden["levels"]
+    assert "parents" not in hidden["levels"]
+    assert "rows" not in hidden["levels"]
+
+
+def test_domain_detail_and_counterexamples(state):
+    detail = state.domain_detail("c.physics")
+    assert detail["id"] == "c.physics"
+    assert detail["ring"] == "field"
+    assert detail["parents"]
+    assert detail["children"]
+    assert detail["slice"] is not None
+
+    with pytest.raises(KeyError):
+        state.domain_detail("c.does_not_exist")
+    with pytest.raises(ValueError):
+        state.compose({"patches": [{"type": "custom", "domain": "c.nonexistent_xyz", "channel": "expertise", "tier": "claimed", "magnitude": 0.5}]})
+
+
+def test_http_server_endpoints_range_requests_and_errors(state):
+    handler = pg.make_handler(state)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{port}"
+    try:
+        with urllib.request.urlopen(f"{base}/") as r:
+            html = r.read().decode("utf-8")
+            assert r.status == 200 and "<canvas" in html and "<dialog" in html
+
+        req = urllib.request.Request(f"{base}/api/basemap/seriation_v0.pmtiles", headers={"Range": "bytes=0-126"})
+        with urllib.request.urlopen(req) as r:
+            chunk = r.read()
+            assert r.status == 206
+            assert r.headers.get("Accept-Ranges") == "bytes"
+            assert len(chunk) == 127
+            assert chunk.startswith(b"PMTiles")
+
+        with urllib.request.urlopen(f"{base}/api/catalog") as r:
+            assert r.status == 200 and len(json.loads(r.read())["personas"]) == 40
+
+        with urllib.request.urlopen(f"{base}/api/events?q=cook&limit=5") as r:
+            evs = json.loads(r.read())["events"]
+            assert evs
+
+        with urllib.request.urlopen(f"{base}/api/domain/c.physics") as r:
+            assert json.loads(r.read())["id"] == "c.physics"
+
+        post = urllib.request.Request(
+            f"{base}/api/compose",
+            data=json.dumps({"patches": [{"type": "person", "id": "p023"}]}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(post) as r:
+            comp = json.loads(r.read())
+            assert comp["stats"]["lit_domains"] > 0
+
+        for url in (f"{base}/api/basemap/unknown.pmtiles", f"{base}/api/domain/c.unknown_domain"):
+            with pytest.raises(urllib.error.HTTPError) as exc:
+                urllib.request.urlopen(url)
+            assert exc.value.code == 404
+
+        bad_post = urllib.request.Request(
+            f"{base}/api/compose",
+            data=json.dumps({"patches": [{"type": "custom", "domain": "c.bad", "channel": "expertise", "tier": "claimed", "magnitude": 0.3}]}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            urllib.request.urlopen(bad_post)
+        assert exc.value.code == 400
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_plaintext_event_lines_and_full_details_for_entities(state):
+    """LI.85 #2: every sample event renders a human-readable plaintext line and carries expandable details."""
+    for patch in (
+        {"type": "person", "id": "p023"},
+        {"type": "org", "id": state.catalog()["orgs"][0]["id"]},
+        {"type": "public", "id": "marie-curie"},
+    ):
+        res = state.compose({"patches": [patch], "disclosure": "full"})
+        rows_by_dom = res["levels"]["rows"]
+        assert rows_by_dom
+        for items in rows_by_dom.values():
+            for item in items:
+                txt = item.get("t", "").strip()
+                assert txt
+                assert not txt.startswith("ev:")
+                assert not re.fullmatch(r"L\d+", txt)
+                for key in ("src", "span", "mag", "conf", "rel", "prod", "rt", "m"):
+                    assert key in item
+                assert isinstance(item["m"], list) and item["m"]
+                assert all({"id", "l", "r", "w"} <= set(m) for m in item["m"])
+
+
+def test_dual_domain_learning_physics_preset_and_counterexample(state):
+    """LI.83 #6: learning about physics imprints both Learning (form) and Physics (content)."""
+    res = state.compose({"patches": [{"type": "credential", "id": "cred:learn-physics"}], "disclosure": "full"})
+    ids = res["levels"]["ids"]
+    assert "c.physics" in ids and ids["c.physics"][0] > 0.0
+    assert "c.self_directed_learning" in ids and ids["c.self_directed_learning"][0] > 0.0
+    assert ids["c.physics"][1] == 0.0
+
+    # Counterexample: a single-domain physics patch must not silently add Learning.
+    single = state.compose({
+        "patches": [{"type": "custom", "label": "Pure physics check", "domain": "c.physics", "channel": "knowledge", "tier": "claimed", "magnitude": 0.4}],
+        "disclosure": "full",
+    })
+    assert "c.physics" in single["levels"]["ids"]
+    assert "c.self_directed_learning" not in single["levels"]["ids"]
+
+
+def test_ui_seamless_grid_expandable_details_and_soft_blur():
+    """LI.85 #1, #2, #8: seamless polar grid without tile seams, expandable details, and blur slider."""
+    html = pg.render_html()
+    assert 'id="blur-px"' in html
+    assert "function drawGrid()" in html
+    assert "function slicePath(" in html
+    assert '<details class="row-card">' in html
+    assert "if (GRID_ON) {\n            const gs = GRID_STYLE[L];" not in html

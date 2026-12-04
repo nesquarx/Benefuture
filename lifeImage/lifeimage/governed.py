@@ -181,6 +181,11 @@ GOVERNED = {
         "default": 0.7,
         "source": "LI.78: least share of re-mapped statements whose two domain sets agree (`membership.agree_floor` Jaccard) before the loop halts for drift. Assumption.",
     },
+    "loop.leaf_parent_score_floor": {
+        "default": 0.4,
+        "source": "LI.78 (`data/events/LOOP.md` Dry Run): least `parent_score` (strongest-tie Dice score against a domain) for a blind leaf candidate to enter the "
+                  "generation loop's domain universe; filters noisy or ambiguous blind labels before round 1 spends its domain cap. Assumption (keeps ~30% of raw leaf rows).",
+    },
     "refine.leaf_min_count": {
         "default": 2,
         "source": "LI.76 (the tuned extractors' outputs refine the domain maps): fewest distinct statements (items) a blind label matching no domain must be seen on to be "

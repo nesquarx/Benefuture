@@ -46,9 +46,10 @@ def read_jsonl(path):
     return [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def domain_universe(data=DATA):
+def domain_universe(data=DATA, min_parent_score=None):
     """{level: {id: card-like dict {id, label, description, parent}}}: the 247 coarse fields (seed), the fine domains, the leaf candidates of the refinement log
-    (distinct normalised labels of `leaf_candidate` records, with their strongest-tie parent)."""
+    (distinct normalised labels of `leaf_candidate` records with strongest-tie `parent_score >= min_parent_score`, default `loop.leaf_parent_score_floor`)."""
+    floor = governed("loop.leaf_parent_score_floor") if min_parent_score is None else float(min_parent_score)
     coarse = {r["id"]: {"id": r["id"], "label": r["label"], "description": r.get("description", ""), "parent": None}
               for r in read_jsonl(data / "coarse" / "seed_v3.jsonl") if r["id"].startswith("c.")}
     fine = {}
@@ -60,11 +61,23 @@ def domain_universe(data=DATA):
         if r["source"] != "leaf_candidate":
             continue
         n = norm_label(r["label"])
-        row = leaf.setdefault(n, {"id": "leaf:" + n.replace(" ", "_"), "label": r["label"], "description": "", "parent": r.get("parent"), "_items": {}})
+        ps = r.get("parent_score")
+        row = leaf.setdefault(
+            n,
+            {"id": "leaf:" + n.replace(" ", "_"), "label": r["label"], "description": "", "parent": r.get("parent"),
+             "parent_score": ps, "_items": {}},
+        )
+        if ps is not None and (row["parent_score"] is None or ps > row["parent_score"]):
+            row["parent_score"] = ps
+            row["parent"] = r.get("parent")
         row["_items"][r["item"]] = max(row["_items"].get(r["item"], 0), r["items"])
+    kept = {}
     for row in leaf.values():
         row["items"] = sum(row.pop("_items").values())
-    return {"coarse": coarse, "fine": fine, "leaf": {v["id"]: v for v in leaf.values()}}
+        ps = row["parent_score"]
+        if floor <= 0.0 or (ps is not None and ps >= floor):
+            kept[row["id"]] = row
+    return {"coarse": coarse, "fine": fine, "leaf": kept}
 
 
 def counts_from_gaps(universe, gaps_path=GAPS):
@@ -313,13 +326,16 @@ def stop_decision(history):
 # ---- the dry run ----
 def dry_run(gaps_path=GAPS, data=DATA, round_no=1):
     """Stage 1 and the round-1 batch count on the current data (no model): per level the domains, those under the minimum, unknown counts, and the batches."""
-    uni = domain_universe(data)
+    floor = governed("loop.leaf_parent_score_floor")
+    uni = domain_universe(data, min_parent_score=floor)
+    unfiltered_leaf = len(domain_universe(data, min_parent_score=0.0)["leaf"])
     counts = counts_from_gaps(uni, gaps_path)
     under, unknown = underserved(counts)
     orders, cut = generation_orders(uni, under, round_no)
     batches = build_gen_batches(orders, round_no)
     per = governed("loop.domains_per_batch")
     full = sum(len(v) for v in under.values())
-    return {"basis": counts["basis"], "domains": {lv: len(uni[lv]) for lv in LEVELS}, "under_min": {lv: len(under[lv]) for lv in LEVELS}, "under_min_total": full,
+    return {"basis": counts["basis"], "leaf_parent_score_floor": floor, "leaf_filtered_out": unfiltered_leaf - len(uni["leaf"]),
+            "domains": {lv: len(uni[lv]) for lv in LEVELS}, "under_min": {lv: len(under[lv]) for lv in LEVELS}, "under_min_total": full,
             "unknown_count_reached": unknown, "round1_orders": len(orders), "round1_cut_by_cap": cut, "round1_batches": len(batches), "round1_batches_uncapped": -(-full // per),
             "round1_statements_expected": [len(orders) * governed("loop.statements_min"), len(orders) * governed("loop.statements_max")]}

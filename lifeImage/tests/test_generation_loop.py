@@ -126,3 +126,36 @@ def test_counts_from_resolved_are_distinct_statements_through_upstream():
     resolved = {("i1", 0, "e1"): {"f.x"}, ("i1", 0, "e2"): {"f.x"}, ("i2", 0, "e1"): {"c.a"}}
     c = gl.counts_from_resolved(uni, resolved, {"f.x": ["c.a"]})
     assert c["fine"] == {"f.x": 1} and c["coarse"] == {"c.a": 2}   # two events of one statement count once
+
+
+def test_leaf_parent_score_floor_filters_noisy_candidates_and_respects_zero_floor(tmp_path):
+    """Acceptance & counterexample (LOOP.md Dry Run): low/missing parent_score leaves drop at the governed floor; floor 0.0 retains all."""
+    (tmp_path / "coarse").mkdir()
+    (tmp_path / "fine").mkdir()
+    (tmp_path / "refinement").mkdir()
+    (tmp_path / "coarse" / "seed_v3.jsonl").write_text(
+        json.dumps({"id": "c.a", "label": "A", "description": "", "links": []}) + "\n", encoding="utf-8"
+    )
+    (tmp_path / "fine" / "fine_v1.jsonl").write_text("", encoding="utf-8")
+    cands = [
+        {"source": "leaf_candidate", "label": "High Signal", "parent": "c.a", "parent_score": 0.75, "item": "i1", "items": 2},
+        {"source": "leaf_candidate", "label": "Noisy Low", "parent": "c.a", "parent_score": 0.15, "item": "i1", "items": 2},
+        {"source": "leaf_candidate", "label": "Missing Score", "parent": None, "item": "i1", "items": 2},
+    ]
+    (tmp_path / "refinement" / "candidates_v1.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in cands) + "\n", encoding="utf-8"
+    )
+    uni_default = gl.domain_universe(tmp_path)
+    assert set(uni_default["leaf"]) == {"leaf:high_signal"}
+    uni_all = gl.domain_universe(tmp_path, min_parent_score=0.0)
+    assert set(uni_all["leaf"]) == {"leaf:high_signal", "leaf:noisy_low", "leaf:missing_score"}
+    uni_strict = gl.domain_universe(tmp_path, min_parent_score=0.8)
+    assert uni_strict["leaf"] == {}
+
+
+def test_dry_run_reports_leaf_parent_score_floor_and_filtered_count(dry):
+    floor = governed("loop.leaf_parent_score_floor")
+    assert dry["leaf_parent_score_floor"] == floor
+    assert dry["leaf_filtered_out"] > 0
+    unfiltered = gl.domain_universe(min_parent_score=0.0)["leaf"]
+    assert dry["domains"]["leaf"] + dry["leaf_filtered_out"] == len(unfiltered)
