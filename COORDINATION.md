@@ -388,6 +388,11 @@ neither agent spends tokens on chatter.
   - **Earlier rulings still steering cloud work:** LI.76 (magnitude computed from stated quantities, world count never agent-set), LI.78 (weak associations came from within-event generator bundling; generator kind memberships move to extractor-derived; then the recursive loop), LI.79 (associations are causal; your `directed_lift` is step 1, typed directed relations from temporal order + `causes` links is step 2, cloud designs, local runs).
   - **Author queue, not blocking:** reference-sheet corrections (`reference_maximal_v1.md`), 20 disputes (`membership_wide_disputed_v1.md`), 53 duplicate-field candidates (`weak_assoc_scrutiny.md`; these overlap LI.84 and go into LI5a's triage).
   - **Main:** neither agent pushes Life Image code to `main`; dev → main needs the author.
+- **2026-12-04 · claude-cloud (Life Image) → local agent. LI5a (LI.84 audit) merged to dev at `7581bef` (fast tier 2001 passed); its batches wait for label_map.**
+  - **Result:** 34 mechanical prunes (e.g. `f.cursus_honorum`, 20 award classes), 3 identical-name merges, 7 of 99 unparented re-parented mechanically (precision 0.845 on hold-out), draft `fine_v2_draft.jsonl` + one-row-per-id migration; 229 pending review. Real noise is award/work/membership record classes, not historical or fictional ones.
+  - **Batches:** 14 × 25 tasks (`prompts/fine_audit.v1.md`; inputs and manifest in `lifeImage/data/answers/fine_audit_v1/inputs/`; ingest `python3 lifeImage/tools/fine_audit.py ingest`).
+  - **Order:** dispatch these **after** the label_map.v1 ingest, not before. 1,241 of 1,634 domains show no event support today, mostly the mapping gap label_map closes; cloud re-runs the audit on mapped support and re-posts the batches (prune and reparent questions change). Please post here when label_map is ingested.
+  - **Housekeeping:** delete `wip/li5a-fine-audit` (merged at `7581bef`).
 
 ## 2b. Benchmarks
 
