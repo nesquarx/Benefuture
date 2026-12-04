@@ -521,6 +521,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
      unified = U === nothing ? nothing : unified_report(U),
      base_share = copy(cur_base_share), fork_family = copy(cur_fork_family), vote_base_total = vote_base_total,
      art = continuous ? tr_all.art : last_ep_art,
+     pop = continuous ? tr_all.pop : nothing,
      culture = cul_last === nothing ? nothing : (monoculture_share = cul_last.monoculture_share, entropy = cul_last.entropy, mean_value = cul_last.mean_value, superior_share = cul_last.superior_share, di_n_triggers = cul_triggers_total),
      econ_trace = continuous ? tr_all : nothing)
 end

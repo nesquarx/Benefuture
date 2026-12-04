@@ -26,6 +26,7 @@ const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rul
     :converge_init, :bar_rule, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ, :admin_view_σ,
     :deaths, :extended_self, :opportunists, :defect_harm, :nonmembers, :observe_nonmembers, :nonmember_pricing,   # W8 (8.187), W11 (8.188), R2/L3 (8.197, 8.201): :bf-only mechanisms (status_quo keeps baseline without morality/nonmembers/pricing)
     :upstream_depth, :tree_liability, :p_contracted, :contract_harm_bound,                                 # AW1/Step 4 (8.202, P79): multi-hop transaction-tree liability & CvCnt contract harm-bound screening (:bf-only)
+    :pop_coupling, :pop_p_birth, :pop_lifespan, :pop_birth_baseline,                                       # AW2/Step 6 (8.203, P80): opt-in M7 <-> M3c living population coupling (`pop::Bool = false`)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
 const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote)
 const WORLD_ARMS = (:bf, :status_quo)
@@ -85,7 +86,7 @@ bf_unified() = UnifiedParams(liar_community = 1, identity = IdentityParams(newco
 function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, steps::Integer = 1200,
                n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :both : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0,
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0, nonmember_pricing::Bool = arm == :bf,
-                       tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry
+                       tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0, pop::Bool = false)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203)
     arm in WORLD_ARMS || error("arm must be one of $WORLD_ARMS")
     bf = arm == :bf
     skills0 = draw_skills(DetRNG(20261102 + seed), n_agents, 4, [1, 3]; median = 0.6)
@@ -118,6 +119,7 @@ function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, ste
         g_screen = g_screen, g_view_σ = g_view_σ, nonmembers = nonmembers, observe_nonmembers = observe_nm, nonmember_pricing = nonmember_pricing,   # W11/R2/L3 (8.186(2), 8.188, 8.197, 8.201): :bf holds two external actors with a score only, observes transactions, and prices counterparty risk via nonmember_standing; no member routes offshore unless `offshore_chance` is set
         offshore = offshore_chance > 0 ? [i == n_agents - 3 ? Float64(offshore_chance) : 0.0 for i in 1:na_all] : Float64[],
         admin_view_σ = admin_view_σ,   # W7c (8.50, 8.180, 8.182): the :bf arm screens by G per entity and by the Administration as an entity on its own noisy view (`:both`; both views CALIBRATED.view_σ as M7); the status quo keeps the omniscient pooled screen
+        pop_coupling = pop && bf, pop_p_birth = (pop && bf) ? 0.005 : 0.02, pop_lifespan = (pop && bf) ? 240 : 0, pop_birth_baseline = pop && bf,   # AW2/Step 6 (8.203, P80): opt-in M7 <-> M3c living population coupling
     )
     gov(trace) = M5Params(trace, 1:4; decisions = decisions, colluders = colluders, stealth = true,
                           loyalty = 2.0, p_delegate = 0.2, p_new_model = 0.01, advap = bf, ih_flags(ih)...)

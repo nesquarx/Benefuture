@@ -4522,3 +4522,64 @@ end
     @info "P79 wall time (s)" wall
     @test wall < 90
 end
+
+# Step 6 (WORLD_COVERAGE.md rows 39, 41-43, 8.203, P80): full M7 <-> M3c living population coupling
+# (births with escrow & baseline shortfall, natural deaths, teaching, research, scheduled accession).
+@timed_testset "Probe: M7 living population coupled to 3-domain M3c and composed :bf (step 6, 8.203, P80)" begin
+    t0 = time()
+
+    # (a) 3-domain M3c with living M7 population across 8 seeds: births, settlements, deaths, breakthroughs,
+    # lessons, baseline support, rising floors, personhood tracking, and exact balance + escrow conservation.
+    agA = [DomainAgent([0.6, 0.4, 0.5], [0.4, 0.3, 0.3], 0.1) for _ in 1:6]
+    W_A(; kw...) = M3cParams(ToyParams(n = 60, steps = 120, plans = 8), agA, [1, 1, 2], trues(3);
+        λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, endowment = 20.0,
+        pop_coupling = true, pop_p_birth = 0.05, pop_lifespan = 80, pop_p_research = 0.08,
+        pop_lessons = 2, pop_birth_baseline = true, kw...)
+    resA = [run_m3c(W_A(); seed = s) for s in 1:8]
+    for r in resA
+        @test r.pop !== nothing
+        @test r.pop.births > 0 && r.pop.settled > 0 && r.pop.deaths > 0
+        @test r.pop.breakthroughs > 0 && r.pop.lessons > 0 && r.pop.baseline_paid > 0.0
+        @test r.floor_u[end] > r.floor_u[1] && 0.0 < r.pop.mean_personhood <= 1.0
+        gap = abs((sum(r.balance) + r.pop.escrow_held + r.pop.escrow_spent + r.pop.baseline_paid - r.endowed) -
+                  (sum(r.valued_measured) - sum(r.costs) + sum(r.lane_supply; init = 0.0) -
+                   sum(r.reinvested) - r.hazard_debits + r.prevention_measured))
+        @test gap < 1e-9
+    end
+
+    # (b) Counterexamples: pop_choose rejects removing lowest-floor being; accession admits uplift and refuses floor drop.
+    sB = ToyState([1.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0], fill(6.0, 10))
+    tB = ToyParams(n = 10, steps = 10, plans = 4)
+    @test pop_choose(sB, [PopPlan(zeros(10), zeros(10); deaths = [1])], tB) == 1
+    r_acc = run_m3c(W_A(pop_p_birth = 0.0, pop_accession = [(20, fill(500.0, 4), fill(500.0, 4)), (40, fill(-50.0, 4), fill(-50.0, 4))]); seed = 1)
+    @test r_acc.pop.accessions_admitted == 1 && r_acc.pop.accessions_refused == 1
+
+    # (c) Composed :bf with opt-in pop = true (1:2 seeds) runs cleanly with active teaching/research/births
+    lh = Module()
+    withenv("BF_WORLD_ONLY" => "1") do
+        Base.include(lh, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
+    end
+    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
+    rs = [let w = wfn(s; arm = :bf, stress = :stressed, steps = 120, decisions = 60, pop = true);
+              @test w.econ.pop_coupling && w.econ.pop_p_birth == 0.005 && w.econ.pop_lifespan == 240 && w.econ.pop_birth_baseline;
+              run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified) end for s in 1:2]
+    for tr in rs
+        @test tr.pop !== nothing && tr.pop.breakthroughs > 0 && tr.pop.lessons > 0
+        @test tr.success.floor_u > 0 && tr.success.floor_h > 0 && tr.gov_acc > 0.85 && all(isfinite, tr.econ_trace.balance)
+    end
+    @test sum(r -> r.pop.births, rs) > 0
+
+    # (d) Default-off bit-identical parity and parameter validation
+    @test isequal(run_m3c(M3cParams(ToyParams(n = 60, steps = 80, plans = 6), agA, [1, 1, 2], trues(3);
+                                    λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true); seed = 1),
+                  run_m3c(M3cParams(ToyParams(n = 60, steps = 80, plans = 6), agA, [1, 1, 2], trues(3);
+                                    λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, pop_coupling = false); seed = 1))
+    @test_throws ArgumentError W_A(pop_p_birth = 1.2)
+    @test_throws ArgumentError W_A(pop_birth_window = 0)
+    @test_throws ArgumentError W_A(pop_lifespan = -1)
+    @test_throws ArgumentError W_A(pop_accession = [(10, [1.0], [1.0, 2.0])])
+
+    wall = time() - t0
+    @info "P80 wall time (s)" wall
+    @test wall < 90
+end
