@@ -1,0 +1,4062 @@
+{
+ "basis": "fine_v2_draft.jsonl, expansion_v1.json (pending candidates are unjudged), gaps_wave1.json",
+ "ids": {
+  "coarse": [
+   "c.ageing_body",
+   "c.ai_ml",
+   "c.air_travel",
+   "c.anthropology",
+   "c.astronomy_space",
+   "c.basic_skills",
+   "c.biotechnology",
+   "c.celebrations",
+   "c.children_play",
+   "c.coming_of_age",
+   "c.commuting",
+   "c.conflict_interpersonal",
+   "c.cultural_visits",
+   "c.customer_service",
+   "c.drug_crime",
+   "c.early_childhood_education",
+   "c.eating_drinking",
+   "c.elementary_occupations",
+   "c.employment_transition",
+   "c.environmental_stewardship",
+   "c.ethical_choice",
+   "c.exams_assessment",
+   "c.family_rituals",
+   "c.food_purchasing",
+   "c.gambling",
+   "c.geography_science",
+   "c.government_services",
+   "c.home_energy_utilities",
+   "c.home_organisation",
+   "c.household_budgeting",
+   "c.housing_search",
+   "c.human_rights",
+   "c.identity_change",
+   "c.incarceration",
+   "c.inclusion_discrimination",
+   "c.informal_gig",
+   "c.journalism",
+   "c.language_learning",
+   "c.legal_profession",
+   "c.legal_system",
+   "c.life_purpose",
+   "c.linguistics_literature",
+   "c.maker_tinkering",
+   "c.mediation_dispute_resolution",
+   "c.medication_adherence",
+   "c.mental_health",
+   "c.moving_relocation",
+   "c.music_listening",
+   "c.neighbours_community",
+   "c.news_media",
+   "c.nutrition_diet",
+   "c.occupational_safety",
+   "c.online_harassment",
+   "c.parenting_adolescents",
+   "c.personal_finance",
+   "c.policing_enforcement",
+   "c.preventive_health",
+   "c.public_health_science",
+   "c.reconciliation",
+   "c.religious_community",
+   "c.research_training",
+   "c.retail_shopping",
+   "c.retirement",
+   "c.reuse_repair",
+   "c.science_research_work",
+   "c.security_services",
+   "c.self_directed_learning",
+   "c.self_reflection",
+   "c.shopping_errands",
+   "c.sleep",
+   "c.spirituality",
+   "c.stalking_privacy",
+   "c.subscriptions_telecom",
+   "c.taxation_compliance",
+   "c.teaching_profession",
+   "c.therapy_social_work",
+   "c.tourism_travel",
+   "c.traffic_offences",
+   "c.tutoring_teaching",
+   "c.urban_planning",
+   "c.visual_arts",
+   "c.vocational_training",
+   "c.walking_cycling",
+   "c.wildlife_conservation",
+   "c.workplace_relations"
+  ],
+  "fine": [
+   "f.academic_ceremony",
+   "f.act",
+   "f.action_affirmative",
+   "f.activity_administrative_class_interest_personal",
+   "f.activity_health_public",
+   "f.admission_examination",
+   "f.advice_and_financial_literacy",
+   "f.advise_financial_matter_other",
+   "f.age_coming",
+   "f.aggressive_driving",
+   "f.ai_systems",
+   "f.aircraft",
+   "f.aircraft_operating",
+   "f.airport",
+   "f.anganwadi",
+   "f.anxiety",
+   "f.apologising",
+   "f.applied_biotechnology_microbiology",
+   "f.apprenticeship",
+   "f.apprenticeship_in_research",
+   "f.arbitrating_disputes_between_parties",
+   "f.archivist_curator_librarian",
+   "f.arguments",
+   "f.arrangement_decoration_interior_repair",
+   "f.arrest",
+   "f.artificial_intelligence",
+   "f.as_consumption_listening_media_podcast",
+   "f.as_drinking_eating_job_part",
+   "f.asceticism",
+   "f.assistance_directory",
+   "f.astronomy",
+   "f.astronomy_astrophysics",
+   "f.attendant_conductor_guide_travel",
+   "f.attending_ceremony_hosting_party_reception",
+   "f.attending_establishment_gambling",
+   "f.attending_museum",
+   "f.attending_training",
+   "f.attractive_nuisance",
+   "f.author_journalist_linguist",
+   "f.aviation",
+   "f.based_mindfulness_reduction_stress",
+   "f.basic_digital_skills",
+   "f.becoming_adult",
+   "f.bed",
+   "f.benefits",
+   "f.betting",
+   "f.bioengineering",
+   "f.biomedical_engineering",
+   "f.blue_pill_pill_red",
+   "f.bodily_and_functional_ageing",
+   "f.budgeting",
+   "f.building_ceremony",
+   "f.building_gadgets",
+   "f.bus_walking",
+   "f.buying_goods_and_services",
+   "f.buying_goods_in_shops",
+   "f.buying_or_leaving_a_home",
+   "f.by_bicycle_or_scooter",
+   "f.calculating_estimating",
+   "f.calculating_tax_information",
+   "f.call_centres",
+   "f.call_from_government_official_telephone",
+   "f.career_breaks",
+   "f.casework_done",
+   "f.casinos",
+   "f.casual_labour",
+   "f.casuistry",
+   "f.change",
+   "f.changing_faith_or_name",
+   "f.changing_jobs",
+   "f.check_ups",
+   "f.childhood",
+   "f.childhood_early_primary_school_teacher",
+   "f.children_home_household_non_schooling",
+   "f.children_home_household_schooling",
+   "f.children_household_non_not_playing_sport",
+   "f.children_household_not_playing_sport",
+   "f.christma_gift",
+   "f.churnalism",
+   "f.civil_liberties",
+   "f.class_homework_interest_per_research",
+   "f.client_information_providing_public_support",
+   "f.client_information_worker",
+   "f.climate_action",
+   "f.clock_speaking",
+   "f.collaboration",
+   "f.colleagues",
+   "f.coming_of_age_celebration",
+   "f.communal_feasts",
+   "f.communication_freedom",
+   "f.community_spirit",
+   "f.commuter",
+   "f.comparison_shopping",
+   "f.computer_pattern_recognition_vision",
+   "f.concealing_goods",
+   "f.conducting_employee_training_programs",
+   "f.conducting_examination_investigation_study",
+   "f.conflict_marital",
+   "f.congregations",
+   "f.connectivity",
+   "f.conscience",
+   "f.conservation_habitat",
+   "f.contracts",
+   "f.cooling_heating",
+   "f.coordinating_enforcement_of_laws_or_regulations",
+   "f.coordinating_reporting_or_editing_activities",
+   "f.coordinating_training_activities",
+   "f.cosmology",
+   "f.counsellor",
+   "f.counting",
+   "f.courses",
+   "f.cultural_practice",
+   "f.culture_maker",
+   "f.cultures",
+   "f.current_affairs",
+   "f.customer",
+   "f.cyberstalking",
+   "f.daily_travel_to_work_or_school",
+   "f.data_misuse",
+   "f.data_science_practice",
+   "f.decluttering",
+   "f.decorating",
+   "f.decoration_exterior_improvement_repair",
+   "f.decoration_exterior_maintenance_repair",
+   "f.decoration_interior_maintenance_repair",
+   "f.depression",
+   "f.descent_double",
+   "f.designing_product_system",
+   "f.designing_research_studies",
+   "f.determining_the_value_of_goods_or_services",
+   "f.developing_safety_standards_policies_or_procedures",
+   "f.developing_training_materials",
+   "f.development_geography_planning",
+   "f.dietary_choices",
+   "f.dietetics_nutrition",
+   "f.dieting",
+   "f.dilemma_ethical",
+   "f.directing_law_enforcement_activities",
+   "f.directing_security_operations",
+   "f.disappearance_forced",
+   "f.disputes_between_people",
+   "f.doctoral_study",
+   "f.documents",
+   "f.doljanchi",
+   "f.domestic_economy",
+   "f.doxing",
+   "f.doxxing",
+   "f.drawing",
+   "f.driving_drugged",
+   "f.drug_dealing",
+   "f.drugs",
+   "f.early_death",
+   "f.eating_a_meal",
+   "f.eating_habits",
+   "f.eco_friendly_behaviours",
+   "f.editing",
+   "f.education_teacher_vocational",
+   "f.electricity",
+   "f.emeritus",
+   "f.emotional_regulation",
+   "f.enforcement",
+   "f.enforcing_protecting",
+   "f.engineering_physical_science_technician",
+   "f.enjoying_music",
+   "f.environmentalism",
+   "f.equity",
+   "f.except_food_gas_grocery_shopping",
+   "f.experiencing_or_countering_discrimination",
+   "f.explaining_to_others",
+   "f.family_leisure",
+   "f.family_meals_as_rituals",
+   "f.fee_fine_license_obtaining_paying_tax",
+   "f.feuds",
+   "f.filing_taxes",
+   "f.financial_planning",
+   "f.fire_police_service_using",
+   "f.firefighters",
+   "f.flying",
+   "f.following_a_treatment_plan",
+   "f.following_news",
+   "f.following_rules",
+   "f.food_allergies",
+   "f.food_budgeting",
+   "f.food_household_including_interior_item_storing",
+   "f.food_purchasing",
+   "f.food_retail",
+   "f.forgiving",
+   "f.frailty",
+   "f.free_play",
+   "f.frictional_unemployment",
+   "f.front_desk",
+   "f.functional_literacy",
+   "f.furnishing",
+   "f.galleries",
+   "f.gaming_for_money",
+   "f.gene_technology",
+   "f.generating_income_service",
+   "f.geriatrics_gerontology",
+   "f.goods_bought",
+   "f.government_private_retirement_security_social",
+   "f.government_service_using",
+   "f.graduating",
+   "f.graphic_and_visual_design",
+   "f.guiding",
+   "f.habits",
+   "f.hacking",
+   "f.handling_customers",
+   "f.handling_moving",
+   "f.having_meals_and_drinks",
+   "f.health_and_safety",
+   "f.health_systems_research",
+   "f.heating",
+   "f.helicopter_parent",
+   "f.heritage_sites",
+   "f.hit_run",
+   "f.holidays",
+   "f.household_living",
+   "f.housing_market",
+   "f.housing_support",
+   "f.human_and_physical_geography",
+   "f.human_evolution",
+   "f.human_rights",
+   "f.identity_change",
+   "f.illicit_markets",
+   "f.imaginative_play",
+   "f.impaired_driving",
+   "f.informal_economy",
+   "f.informal_learning",
+   "f.inspecting_material_moving_equipment",
+   "f.inspecting_safety_equipment",
+   "f.inspections",
+   "f.institutions",
+   "f.instructing",
+   "f.internet",
+   "f.internet_at_home",
+   "f.interpreting_cultural_or_religious_information_for_others",
+   "f.introspection",
+   "f.investigating",
+   "f.journaling",
+   "f.judges",
+   "f.jury_duty",
+   "f.kindergarten",
+   "f.kludge",
+   "f.labourer_manufacturing",
+   "f.labourer_storage_transport",
+   "f.language_more_one_than_using",
+   "f.language_science",
+   "f.language_skill_gained",
+   "f.later_life",
+   "f.lawyers",
+   "f.learning_a_new_language",
+   "f.leaving_home",
+   "f.leaving_work_in_later_life",
+   "f.legal_advice",
+   "f.legal_disputes",
+   "f.legal_professional",
+   "f.legal_service_using",
+   "f.legal_work",
+   "f.leisure_activity",
+   "f.lessons",
+   "f.libraries",
+   "f.licences",
+   "f.life",
+   "f.life_goals",
+   "f.life_meaning",
+   "f.listening_music_playing",
+   "f.listening_radio",
+   "f.listening_to_recorded_or_live_music",
+   "f.literary_literature_theory",
+   "f.literature",
+   "f.litigation",
+   "f.live_music",
+   "f.local_gatherings",
+   "f.lotteries",
+   "f.lying_awake",
+   "f.machine",
+   "f.machine_learning",
+   "f.major_personal_change",
+   "f.making_ends_meet",
+   "f.making_moral_choices",
+   "f.managers",
+   "f.managing_financial_activities_of_the_organization",
+   "f.managing_organizational_security_activities",
+   "f.market",
+   "f.marsquake",
+   "f.mechanical_ventilation",
+   "f.media_use",
+   "f.mediating_disputes",
+   "f.medical_devices",
+   "f.medical_terminology",
+   "f.meditation",
+   "f.midsummer",
+   "f.modding",
+   "f.modifying_treatment_plans",
+   "f.money_spent",
+   "f.monitoring_financial_activities",
+   "f.monitoring_nutrition_related_activities_of_individuals_or_groups",
+   "f.mood",
+   "f.morality",
+   "f.moving_homes",
+   "f.moving_on_foot",
+   "f.museums",
+   "f.napping",
+   "f.negotiation",
+   "f.neighbourly_relations",
+   "f.non_institutional_spirituality",
+   "f.nurse",
+   "f.nursery_and_early_learning",
+   "f.nutrition_science_in_practice",
+   "f.occupational_hazards",
+   "f.odd_jobs",
+   "f.office_politics",
+   "f.old_friend",
+   "f.old_plain_service_telephone",
+   "f.older_person",
+   "f.online_courses",
+   "f.online_harassment",
+   "f.ostracism",
+   "f.painting",
+   "f.parish",
+   "f.party",
+   "f.pastoral_care",
+   "f.pension_retirement_security_social",
+   "f.peoples",
+   "f.permits",
+   "f.philology",
+   "f.planetary_science_space",
+   "f.planning_cities",
+   "f.planning_for_retirement",
+   "f.planning_repairs",
+   "f.planning_spending",
+   "f.platform_work",
+   "f.playgrounds",
+   "f.playgroup_pre_school",
+   "f.podcasts",
+   "f.point_of_sale",
+   "f.policing",
+   "f.political_prisoner",
+   "f.population_health",
+   "f.positioning_hand_tools",
+   "f.preschool",
+   "f.prescribing_medications",
+   "f.prison",
+   "f.privacy",
+   "f.privacy_right",
+   "f.probation_and_release",
+   "f.professional_religious_social",
+   "f.protective_roles",
+   "f.public_space",
+   "f.public_works",
+   "f.publishing_house",
+   "f.purchase",
+   "f.quality_reliability_risk_safety",
+   "f.recommending_improvements",
+   "f.refuse_worker",
+   "f.regional_studies",
+   "f.reintroduction",
+   "f.rejection_social",
+   "f.related_service_street_worker",
+   "f.religious_leadership",
+   "f.repairing",
+   "f.repairing_relationships",
+   "f.reporting",
+   "f.research_theory",
+   "f.researchers_as_a_profession",
+   "f.resolving_conflicts_through_third_parties_or_negotiation",
+   "f.resolving_interpersonal_conflicts",
+   "f.retiree",
+   "f.retirement_life",
+   "f.retraining",
+   "f.reunion",
+   "f.running_errands",
+   "f.sabi_wabi",
+   "f.safety_precautions",
+   "f.sat",
+   "f.sati",
+   "f.scientists",
+   "f.screening",
+   "f.searching_for",
+   "f.security_guards",
+   "f.seeking_meaning",
+   "f.self_improvement",
+   "f.seller",
+   "f.service_social_using",
+   "f.setting_limits_for_teenagers",
+   "f.sharing_and_swapping_goods",
+   "f.sightseeing",
+   "f.snooping",
+   "f.social_worker",
+   "f.speeding",
+   "f.spirituality",
+   "f.standardized_test",
+   "f.staying_independent",
+   "f.street_trading",
+   "f.street_vendor",
+   "f.student",
+   "f.study_urban",
+   "f.supervising_engineering_or_other_technical_personnel",
+   "f.supporting",
+   "f.surveillance",
+   "f.sustainability",
+   "f.sustainable_living",
+   "f.syndrome_ulyss",
+   "f.table_manners",
+   "f.tactful_communication",
+   "f.taking",
+   "f.taking_or_skipping_prescribed_medicine",
+   "f.tax_form",
+   "f.teaching_life_skills_or_strategies",
+   "f.teaching_oneself",
+   "f.teaching_online_courses",
+   "f.teaching_vocational_courses",
+   "f.the_exam",
+   "f.the_region",
+   "f.therapist",
+   "f.thrifting",
+   "f.time_spent_awake",
+   "f.time_spent_cooking",
+   "f.time_spent_in_argument",
+   "f.time_spent_travelling",
+   "f.towns_or_regions",
+   "f.toys",
+   "f.tradition",
+   "f.trafficking",
+   "f.trainers_in_schools",
+   "f.training_course",
+   "f.training_staff_members_in_social_services_skills",
+   "f.translation",
+   "f.transport_sector",
+   "f.travel_leisure",
+   "f.travel_work",
+   "f.trips",
+   "f.trolling",
+   "f.tutoring",
+   "f.unskilled_labour",
+   "f.upcycling",
+   "f.using_online_services",
+   "f.vaccination",
+   "f.village_community",
+   "f.visiting_individuals_in_their_homes",
+   "f.walking_route",
+   "f.washing_hands",
+   "f.water",
+   "f.wild_animals",
+   "f.wildlife",
+   "f.workplace_training",
+   "f.worldview"
+  ],
+  "leaf": []
+ },
+ "pending": [
+  "f.advice_and_financial_literacy",
+  "f.ai_systems",
+  "f.aircraft",
+  "f.airport",
+  "f.anxiety",
+  "f.apologising",
+  "f.apprenticeship",
+  "f.apprenticeship_in_research",
+  "f.arbitrating_disputes_between_parties",
+  "f.arguments",
+  "f.arrest",
+  "f.astronomy",
+  "f.attending_training",
+  "f.aviation",
+  "f.basic_digital_skills",
+  "f.becoming_adult",
+  "f.bed",
+  "f.benefits",
+  "f.betting",
+  "f.bodily_and_functional_ageing",
+  "f.budgeting",
+  "f.building_gadgets",
+  "f.buying_goods_and_services",
+  "f.buying_goods_in_shops",
+  "f.buying_or_leaving_a_home",
+  "f.by_bicycle_or_scooter",
+  "f.calculating_tax_information",
+  "f.call_centres",
+  "f.career_breaks",
+  "f.casework_done",
+  "f.casinos",
+  "f.casual_labour",
+  "f.change",
+  "f.changing_faith_or_name",
+  "f.changing_jobs",
+  "f.check_ups",
+  "f.childhood",
+  "f.civil_liberties",
+  "f.climate_action",
+  "f.collaboration",
+  "f.colleagues",
+  "f.coming_of_age_celebration",
+  "f.communal_feasts",
+  "f.community_spirit",
+  "f.commuter",
+  "f.concealing_goods",
+  "f.conducting_employee_training_programs",
+  "f.congregations",
+  "f.connectivity",
+  "f.conscience",
+  "f.contracts",
+  "f.coordinating_enforcement_of_laws_or_regulations",
+  "f.coordinating_reporting_or_editing_activities",
+  "f.coordinating_training_activities",
+  "f.cosmology",
+  "f.counsellor",
+  "f.counting",
+  "f.courses",
+  "f.cultural_practice",
+  "f.cultures",
+  "f.current_affairs",
+  "f.customer",
+  "f.daily_travel_to_work_or_school",
+  "f.data_misuse",
+  "f.data_science_practice",
+  "f.decluttering",
+  "f.decorating",
+  "f.depression",
+  "f.designing_research_studies",
+  "f.determining_the_value_of_goods_or_services",
+  "f.developing_safety_standards_policies_or_procedures",
+  "f.developing_training_materials",
+  "f.dietary_choices",
+  "f.dieting",
+  "f.directing_law_enforcement_activities",
+  "f.directing_security_operations",
+  "f.disputes_between_people",
+  "f.doctoral_study",
+  "f.documents",
+  "f.domestic_economy",
+  "f.doxxing",
+  "f.drawing",
+  "f.drug_dealing",
+  "f.drugs",
+  "f.early_death",
+  "f.eating_a_meal",
+  "f.eating_habits",
+  "f.eco_friendly_behaviours",
+  "f.editing",
+  "f.electricity",
+  "f.emotional_regulation",
+  "f.enforcement",
+  "f.enjoying_music",
+  "f.equity",
+  "f.experiencing_or_countering_discrimination",
+  "f.explaining_to_others",
+  "f.family_leisure",
+  "f.family_meals_as_rituals",
+  "f.feuds",
+  "f.filing_taxes",
+  "f.financial_planning",
+  "f.firefighters",
+  "f.flying",
+  "f.following_a_treatment_plan",
+  "f.following_news",
+  "f.following_rules",
+  "f.food_allergies",
+  "f.food_budgeting",
+  "f.food_retail",
+  "f.forgiving",
+  "f.frailty",
+  "f.free_play",
+  "f.front_desk",
+  "f.furnishing",
+  "f.galleries",
+  "f.gaming_for_money",
+  "f.gene_technology",
+  "f.goods_bought",
+  "f.graduating",
+  "f.graphic_and_visual_design",
+  "f.guiding",
+  "f.habits",
+  "f.hacking",
+  "f.handling_customers",
+  "f.having_meals_and_drinks",
+  "f.health_and_safety",
+  "f.health_systems_research",
+  "f.heating",
+  "f.heritage_sites",
+  "f.holidays",
+  "f.household_living",
+  "f.housing_market",
+  "f.housing_support",
+  "f.human_and_physical_geography",
+  "f.human_evolution",
+  "f.human_rights",
+  "f.identity_change",
+  "f.illicit_markets",
+  "f.imaginative_play",
+  "f.impaired_driving",
+  "f.informal_economy",
+  "f.informal_learning",
+  "f.inspecting_material_moving_equipment",
+  "f.inspecting_safety_equipment",
+  "f.inspections",
+  "f.institutions",
+  "f.instructing",
+  "f.internet",
+  "f.internet_at_home",
+  "f.interpreting_cultural_or_religious_information_for_others",
+  "f.introspection",
+  "f.investigating",
+  "f.journaling",
+  "f.judges",
+  "f.jury_duty",
+  "f.language_science",
+  "f.language_skill_gained",
+  "f.later_life",
+  "f.lawyers",
+  "f.learning_a_new_language",
+  "f.leaving_home",
+  "f.leaving_work_in_later_life",
+  "f.legal_advice",
+  "f.legal_disputes",
+  "f.legal_work",
+  "f.leisure_activity",
+  "f.lessons",
+  "f.libraries",
+  "f.licences",
+  "f.life",
+  "f.life_goals",
+  "f.listening_to_recorded_or_live_music",
+  "f.literature",
+  "f.litigation",
+  "f.live_music",
+  "f.local_gatherings",
+  "f.lotteries",
+  "f.lying_awake",
+  "f.machine",
+  "f.machine_learning",
+  "f.major_personal_change",
+  "f.making_ends_meet",
+  "f.making_moral_choices",
+  "f.managers",
+  "f.managing_financial_activities_of_the_organization",
+  "f.managing_organizational_security_activities",
+  "f.market",
+  "f.media_use",
+  "f.mediating_disputes",
+  "f.medical_devices",
+  "f.meditation",
+  "f.modifying_treatment_plans",
+  "f.money_spent",
+  "f.monitoring_financial_activities",
+  "f.monitoring_nutrition_related_activities_of_individuals_or_groups",
+  "f.mood",
+  "f.moving_homes",
+  "f.moving_on_foot",
+  "f.museums",
+  "f.napping",
+  "f.negotiation",
+  "f.neighbourly_relations",
+  "f.non_institutional_spirituality",
+  "f.nurse",
+  "f.nursery_and_early_learning",
+  "f.nutrition_science_in_practice",
+  "f.occupational_hazards",
+  "f.odd_jobs",
+  "f.office_politics",
+  "f.old_friend",
+  "f.older_person",
+  "f.online_courses",
+  "f.online_harassment",
+  "f.painting",
+  "f.parish",
+  "f.party",
+  "f.pastoral_care",
+  "f.peoples",
+  "f.permits",
+  "f.philology",
+  "f.planning_cities",
+  "f.planning_for_retirement",
+  "f.planning_repairs",
+  "f.planning_spending",
+  "f.platform_work",
+  "f.playgrounds",
+  "f.podcasts",
+  "f.point_of_sale",
+  "f.policing",
+  "f.population_health",
+  "f.positioning_hand_tools",
+  "f.prescribing_medications",
+  "f.prison",
+  "f.privacy",
+  "f.probation_and_release",
+  "f.protective_roles",
+  "f.public_space",
+  "f.public_works",
+  "f.publishing_house",
+  "f.purchase",
+  "f.recommending_improvements",
+  "f.regional_studies",
+  "f.religious_leadership",
+  "f.repairing",
+  "f.repairing_relationships",
+  "f.reporting",
+  "f.researchers_as_a_profession",
+  "f.resolving_conflicts_through_third_parties_or_negotiation",
+  "f.resolving_interpersonal_conflicts",
+  "f.retiree",
+  "f.retirement_life",
+  "f.retraining",
+  "f.reunion",
+  "f.running_errands",
+  "f.safety_precautions",
+  "f.scientists",
+  "f.screening",
+  "f.searching_for",
+  "f.security_guards",
+  "f.seeking_meaning",
+  "f.self_improvement",
+  "f.seller",
+  "f.setting_limits_for_teenagers",
+  "f.sharing_and_swapping_goods",
+  "f.sightseeing",
+  "f.snooping",
+  "f.social_worker",
+  "f.speeding",
+  "f.staying_independent",
+  "f.street_trading",
+  "f.student",
+  "f.supervising_engineering_or_other_technical_personnel",
+  "f.supporting",
+  "f.surveillance",
+  "f.sustainable_living",
+  "f.table_manners",
+  "f.tactful_communication",
+  "f.taking",
+  "f.taking_or_skipping_prescribed_medicine",
+  "f.tax_form",
+  "f.teaching_life_skills_or_strategies",
+  "f.teaching_oneself",
+  "f.teaching_online_courses",
+  "f.teaching_vocational_courses",
+  "f.the_exam",
+  "f.the_region",
+  "f.therapist",
+  "f.thrifting",
+  "f.time_spent_awake",
+  "f.time_spent_cooking",
+  "f.time_spent_in_argument",
+  "f.time_spent_travelling",
+  "f.towns_or_regions",
+  "f.toys",
+  "f.tradition",
+  "f.trafficking",
+  "f.trainers_in_schools",
+  "f.training_course",
+  "f.training_staff_members_in_social_services_skills",
+  "f.translation",
+  "f.transport_sector",
+  "f.travel_leisure",
+  "f.travel_work",
+  "f.trips",
+  "f.trolling",
+  "f.tutoring",
+  "f.unskilled_labour",
+  "f.using_online_services",
+  "f.vaccination",
+  "f.village_community",
+  "f.visiting_individuals_in_their_homes",
+  "f.walking_route",
+  "f.washing_hands",
+  "f.water",
+  "f.wild_animals",
+  "f.wildlife",
+  "f.workplace_training",
+  "f.worldview"
+ ],
+ "universe": {
+  "coarse": {
+   "c.ageing_body": {
+    "description": "Bodily and functional ageing, frailty, staying independent",
+    "id": "c.ageing_body",
+    "label": "Ageing",
+    "parent": null
+   },
+   "c.ai_ml": {
+    "description": "Machine learning, AI systems, data science practice",
+    "id": "c.ai_ml",
+    "label": "Artificial intelligence and machine learning",
+    "parent": null
+   },
+   "c.air_travel": {
+    "description": "Flying, airports, aviation",
+    "id": "c.air_travel",
+    "label": "Air travel",
+    "parent": null
+   },
+   "c.anthropology": {
+    "description": "Cultures, peoples, human evolution",
+    "id": "c.anthropology",
+    "label": "Anthropology and cultural studies",
+    "parent": null
+   },
+   "c.astronomy_space": {
+    "description": "Astronomy, cosmology, planetary science",
+    "id": "c.astronomy_space",
+    "label": "Astronomy and space science",
+    "parent": null
+   },
+   "c.basic_skills": {
+    "description": "Reading, writing, counting, basic digital skills",
+    "id": "c.basic_skills",
+    "label": "Literacy, numeracy and basic skills",
+    "parent": null
+   },
+   "c.biotechnology": {
+    "description": "Bioengineering, medical devices, gene technology",
+    "id": "c.biotechnology",
+    "label": "Biotechnology and biomedical engineering",
+    "parent": null
+   },
+   "c.celebrations": {
+    "description": "Weddings, festivals, parties, communal feasts",
+    "id": "c.celebrations",
+    "label": "Celebrations and festivals",
+    "parent": null
+   },
+   "c.children_play": {
+    "description": "Free play, toys, playgrounds, imaginative play",
+    "id": "c.children_play",
+    "label": "Children's play",
+    "parent": null
+   },
+   "c.coming_of_age": {
+    "description": "Leaving home, graduating, becoming adult",
+    "id": "c.coming_of_age",
+    "label": "Coming of age and graduation",
+    "parent": null
+   },
+   "c.commuting": {
+    "description": "Daily travel to work or school",
+    "id": "c.commuting",
+    "label": "Commuting",
+    "parent": null
+   },
+   "c.conflict_interpersonal": {
+    "description": "Arguments, feuds, disputes between people",
+    "id": "c.conflict_interpersonal",
+    "label": "Interpersonal conflict",
+    "parent": null
+   },
+   "c.cultural_visits": {
+    "description": "Museums, galleries, libraries, heritage sites",
+    "id": "c.cultural_visits",
+    "label": "Museums, heritage and cultural visits",
+    "parent": null
+   },
+   "c.customer_service": {
+    "description": "Call centres, front desk, handling customers",
+    "id": "c.customer_service",
+    "label": "Customer service",
+    "parent": null
+   },
+   "c.drug_crime": {
+    "description": "Drug dealing, trafficking, illicit markets",
+    "id": "c.drug_crime",
+    "label": "Illicit drugs trade",
+    "parent": null
+   },
+   "c.early_childhood_education": {
+    "description": "Preschool, nursery and early learning",
+    "id": "c.early_childhood_education",
+    "label": "Early childhood education",
+    "parent": null
+   },
+   "c.eating_drinking": {
+    "description": "Having meals and drinks, eating habits and table manners",
+    "id": "c.eating_drinking",
+    "label": "Eating and drinking",
+    "parent": null
+   },
+   "c.elementary_occupations": {
+    "description": "Unskilled labour, casual labour, street trading",
+    "id": "c.elementary_occupations",
+    "label": "Elementary and manual labour",
+    "parent": null
+   },
+   "c.employment_transition": {
+    "description": "Changing jobs, promotion, retraining, career breaks",
+    "id": "c.employment_transition",
+    "label": "Job change and career moves",
+    "parent": null
+   },
+   "c.environmental_stewardship": {
+    "description": "Eco-friendly behaviours, climate action, sustainable living",
+    "id": "c.environmental_stewardship",
+    "label": "Environmental stewardship",
+    "parent": null
+   },
+   "c.ethical_choice": {
+    "description": "Making moral choices, conscience, dilemmas",
+    "id": "c.ethical_choice",
+    "label": "Ethics and moral decisions",
+    "parent": null
+   },
+   "c.exams_assessment": {
+    "description": "Taking and preparing for tests and evaluation",
+    "id": "c.exams_assessment",
+    "label": "Exams and assessment",
+    "parent": null
+   },
+   "c.family_rituals": {
+    "description": "Birthdays, holidays, reunions, family meals as rituals",
+    "id": "c.family_rituals",
+    "label": "Family occasions and traditions",
+    "parent": null
+   },
+   "c.food_purchasing": {
+    "description": "Grocery shopping, markets, food budgeting",
+    "id": "c.food_purchasing",
+    "label": "Buying food and groceries",
+    "parent": null
+   },
+   "c.gambling": {
+    "description": "Betting, lotteries, casinos, gaming for money",
+    "id": "c.gambling",
+    "label": "Gambling and betting",
+    "parent": null
+   },
+   "c.geography_science": {
+    "description": "Human and physical geography, regional studies",
+    "id": "c.geography_science",
+    "label": "Geography and planning research",
+    "parent": null
+   },
+   "c.government_services": {
+    "description": "Permits, benefits, documents, public services",
+    "id": "c.government_services",
+    "label": "Dealing with government",
+    "parent": null
+   },
+   "c.home_energy_utilities": {
+    "description": "Heating, electricity, water, internet at home",
+    "id": "c.home_energy_utilities",
+    "label": "Home utilities and energy use",
+    "parent": null
+   },
+   "c.home_organisation": {
+    "description": "Furnishing, decluttering, decorating",
+    "id": "c.home_organisation",
+    "label": "Home organisation and decor",
+    "parent": null
+   },
+   "c.household_budgeting": {
+    "description": "Planning spending, making ends meet",
+    "id": "c.household_budgeting",
+    "label": "Household budgeting",
+    "parent": null
+   },
+   "c.housing_search": {
+    "description": "Searching for, renting, buying or leaving a home",
+    "id": "c.housing_search",
+    "label": "Finding and securing housing",
+    "parent": null
+   },
+   "c.human_rights": {
+    "description": "Human rights, civil liberties, social justice",
+    "id": "c.human_rights",
+    "label": "Rights and justice",
+    "parent": null
+   },
+   "c.identity_change": {
+    "description": "Coming out, changing faith or name, major personal change",
+    "id": "c.identity_change",
+    "label": "Identity and life change",
+    "parent": null
+   },
+   "c.incarceration": {
+    "description": "Arrest, prison, probation and release",
+    "id": "c.incarceration",
+    "label": "Imprisonment and reentry",
+    "parent": null
+   },
+   "c.inclusion_discrimination": {
+    "description": "Experiencing or countering discrimination, equity, accessibility",
+    "id": "c.inclusion_discrimination",
+    "label": "Inclusion and exclusion",
+    "parent": null
+   },
+   "c.informal_gig": {
+    "description": "Informal economy, platform work, odd jobs",
+    "id": "c.informal_gig",
+    "label": "Informal and gig work",
+    "parent": null
+   },
+   "c.journalism": {
+    "description": "Reporting, investigating, editing",
+    "id": "c.journalism",
+    "label": "Journalism and reporting",
+    "parent": null
+   },
+   "c.language_learning": {
+    "description": "Learning and using languages, translation",
+    "id": "c.language_learning",
+    "label": "Language learning and use",
+    "parent": null
+   },
+   "c.legal_profession": {
+    "description": "Lawyers, judges, paralegals, legal work",
+    "id": "c.legal_profession",
+    "label": "Legal profession",
+    "parent": null
+   },
+   "c.legal_system": {
+    "description": "Legal disputes, litigation, contracts, jury duty",
+    "id": "c.legal_system",
+    "label": "Law and courts",
+    "parent": null
+   },
+   "c.life_purpose": {
+    "description": "Seeking meaning, life goals, worldview",
+    "id": "c.life_purpose",
+    "label": "Meaning, values and purpose",
+    "parent": null
+   },
+   "c.linguistics_literature": {
+    "description": "Language science, literature, philology",
+    "id": "c.linguistics_literature",
+    "label": "Linguistics and literary studies",
+    "parent": null
+   },
+   "c.maker_tinkering": {
+    "description": "Hacking, building gadgets, maker culture",
+    "id": "c.maker_tinkering",
+    "label": "Making and tinkering",
+    "parent": null
+   },
+   "c.mediation_dispute_resolution": {
+    "description": "Resolving conflicts through third parties or negotiation",
+    "id": "c.mediation_dispute_resolution",
+    "label": "Mediation and dispute resolution",
+    "parent": null
+   },
+   "c.medication_adherence": {
+    "description": "Taking or skipping prescribed medicine and following treatment plans",
+    "id": "c.medication_adherence",
+    "label": "Medication and treatment adherence",
+    "parent": null
+   },
+   "c.mental_health": {
+    "description": "Mood, stress, anxiety, depression, therapy, emotional regulation",
+    "id": "c.mental_health",
+    "label": "Mental health and wellbeing",
+    "parent": null
+   },
+   "c.moving_relocation": {
+    "description": "Moving homes, towns or regions",
+    "id": "c.moving_relocation",
+    "label": "Moving house and relocation",
+    "parent": null
+   },
+   "c.music_listening": {
+    "description": "Listening to recorded or live music",
+    "id": "c.music_listening",
+    "label": "Listening to music",
+    "parent": null
+   },
+   "c.neighbours_community": {
+    "description": "Neighbourly relations, local gatherings, community spirit",
+    "id": "c.neighbours_community",
+    "label": "Neighbours and local community",
+    "parent": null
+   },
+   "c.news_media": {
+    "description": "Following news, current affairs, podcasts, radio",
+    "id": "c.news_media",
+    "label": "News and information media",
+    "parent": null
+   },
+   "c.nutrition_diet": {
+    "description": "Dietary choices, dieting, food allergies, nutrition science in practice",
+    "id": "c.nutrition_diet",
+    "label": "Nutrition and diet",
+    "parent": null
+   },
+   "c.occupational_safety": {
+    "description": "Occupational hazards, injuries, health and safety",
+    "id": "c.occupational_safety",
+    "label": "Workplace safety",
+    "parent": null
+   },
+   "c.online_harassment": {
+    "description": "Trolling, doxxing, cyberbullying",
+    "id": "c.online_harassment",
+    "label": "Online harassment and bullying",
+    "parent": null
+   },
+   "c.parenting_adolescents": {
+    "description": "Guiding, supporting and setting limits for teenagers",
+    "id": "c.parenting_adolescents",
+    "label": "Parenting adolescents",
+    "parent": null
+   },
+   "c.personal_finance": {
+    "description": "Financial planning, advice and financial literacy",
+    "id": "c.personal_finance",
+    "label": "Personal financial decisions",
+    "parent": null
+   },
+   "c.policing_enforcement": {
+    "description": "Policing, arrests, inspections, enforcement",
+    "id": "c.policing_enforcement",
+    "label": "Policing and law enforcement",
+    "parent": null
+   },
+   "c.preventive_health": {
+    "description": "Vaccination, screening, check-ups, safety precautions",
+    "id": "c.preventive_health",
+    "label": "Preventive health",
+    "parent": null
+   },
+   "c.public_health_science": {
+    "description": "Population health, epidemiology, health systems research",
+    "id": "c.public_health_science",
+    "label": "Public health and epidemiology",
+    "parent": null
+   },
+   "c.reconciliation": {
+    "description": "Apologising, forgiving, repairing relationships",
+    "id": "c.reconciliation",
+    "label": "Apology and reconciliation",
+    "parent": null
+   },
+   "c.religious_community": {
+    "description": "Congregations, religious leadership, pastoral care",
+    "id": "c.religious_community",
+    "label": "Religious community and clergy",
+    "parent": null
+   },
+   "c.research_training": {
+    "description": "Doctoral study, apprenticeship in research",
+    "id": "c.research_training",
+    "label": "Research training and scholarship",
+    "parent": null
+   },
+   "c.retail_shopping": {
+    "description": "Buying goods in shops and markets",
+    "id": "c.retail_shopping",
+    "label": "Retail shopping",
+    "parent": null
+   },
+   "c.retirement": {
+    "description": "Leaving work in later life, retirement life",
+    "id": "c.retirement",
+    "label": "Retirement",
+    "parent": null
+   },
+   "c.reuse_repair": {
+    "description": "Thrifting, repairing, sharing and swapping goods",
+    "id": "c.reuse_repair",
+    "label": "Second-hand, repair and reuse",
+    "parent": null
+   },
+   "c.science_research_work": {
+    "description": "Scientists and researchers as a profession",
+    "id": "c.science_research_work",
+    "label": "Research and scientific work",
+    "parent": null
+   },
+   "c.security_services": {
+    "description": "Security guards, firefighters, protective roles",
+    "id": "c.security_services",
+    "label": "Security and protective services",
+    "parent": null
+   },
+   "c.self_directed_learning": {
+    "description": "Teaching oneself, online courses, informal learning",
+    "id": "c.self_directed_learning",
+    "label": "Self-directed learning",
+    "parent": null
+   },
+   "c.self_reflection": {
+    "description": "Journaling, self-improvement, introspection, habits",
+    "id": "c.self_reflection",
+    "label": "Self-reflection and personal growth",
+    "parent": null
+   },
+   "c.shopping_errands": {
+    "description": "Buying goods and services, running errands",
+    "id": "c.shopping_errands",
+    "label": "Shopping and errands",
+    "parent": null
+   },
+   "c.sleep": {
+    "description": "Sleeping, napping, sleep quality and resting",
+    "id": "c.sleep",
+    "label": "Sleep and rest",
+    "parent": null
+   },
+   "c.spirituality": {
+    "description": "Meditation, mindfulness, non-institutional spirituality",
+    "id": "c.spirituality",
+    "label": "Spirituality and meditation",
+    "parent": null
+   },
+   "c.stalking_privacy": {
+    "description": "Stalking, surveillance, data misuse, snooping",
+    "id": "c.stalking_privacy",
+    "label": "Stalking and privacy violation",
+    "parent": null
+   },
+   "c.subscriptions_telecom": {
+    "description": "Mobile plans, connectivity, streaming subscriptions",
+    "id": "c.subscriptions_telecom",
+    "label": "Phone, internet and subscriptions",
+    "parent": null
+   },
+   "c.taxation_compliance": {
+    "description": "Filing taxes, licences, following rules",
+    "id": "c.taxation_compliance",
+    "label": "Tax and regulatory compliance",
+    "parent": null
+   },
+   "c.teaching_profession": {
+    "description": "Teachers and trainers in schools and institutions",
+    "id": "c.teaching_profession",
+    "label": "Teaching profession",
+    "parent": null
+   },
+   "c.therapy_social_work": {
+    "description": "Social workers, therapists, counsellors",
+    "id": "c.therapy_social_work",
+    "label": "Counselling, therapy and social work",
+    "parent": null
+   },
+   "c.tourism_travel": {
+    "description": "Holidays, sightseeing, trips",
+    "id": "c.tourism_travel",
+    "label": "Tourism and leisure travel",
+    "parent": null
+   },
+   "c.traffic_offences": {
+    "description": "Speeding, impaired driving, hit-and-run",
+    "id": "c.traffic_offences",
+    "label": "Traffic offences and drunk driving",
+    "parent": null
+   },
+   "c.tutoring_teaching": {
+    "description": "Instructing, tutoring, explaining to others",
+    "id": "c.tutoring_teaching",
+    "label": "Teaching and tutoring",
+    "parent": null
+   },
+   "c.urban_planning": {
+    "description": "Planning cities, public works, public space",
+    "id": "c.urban_planning",
+    "label": "Urban planning and infrastructure",
+    "parent": null
+   },
+   "c.visual_arts": {
+    "description": "Drawing, painting, sculpture, graphic and visual design",
+    "id": "c.visual_arts",
+    "label": "Visual arts and design",
+    "parent": null
+   },
+   "c.vocational_training": {
+    "description": "Apprenticeships, courses, workplace training",
+    "id": "c.vocational_training",
+    "label": "Vocational and on-the-job training",
+    "parent": null
+   },
+   "c.walking_cycling": {
+    "description": "Moving on foot, by bicycle or scooter",
+    "id": "c.walking_cycling",
+    "label": "Walking and cycling",
+    "parent": null
+   },
+   "c.wildlife_conservation": {
+    "description": "Protecting species, habitats, wild animals",
+    "id": "c.wildlife_conservation",
+    "label": "Wildlife and conservation",
+    "parent": null
+   },
+   "c.workplace_relations": {
+    "description": "Colleagues, managers, collaboration, office politics",
+    "id": "c.workplace_relations",
+    "label": "Workplace relations and teamwork",
+    "parent": null
+   }
+  },
+  "fine": {
+   "f.academic_ceremony": {
+    "description": "",
+    "id": "f.academic_ceremony",
+    "label": "Academic ceremonies",
+    "parent": "c.celebrations"
+   },
+   "f.act": {
+    "description": "standardized test used for college admissions",
+    "id": "f.act",
+    "label": "ACT",
+    "parent": "c.exams_assessment"
+   },
+   "f.action_affirmative": {
+    "description": "policy of granting preferential treatment to certain groups on the basis that they have suffered \"past or present discrimination or disadvantage\"",
+    "id": "f.action_affirmative",
+    "label": "Affirmative action",
+    "parent": "c.inclusion_discrimination"
+   },
+   "f.activity_administrative_class_interest_personal": {
+    "description": "ATUS 2025 third-tier activity category (under Registration/Administrative activities).",
+    "id": "f.activity_administrative_class_interest_personal",
+    "label": "Administrative activities: class for personal interest",
+    "parent": "c.self_directed_learning"
+   },
+   "f.activity_health_public": {
+    "description": "ATUS 2025 third-tier activity category (under Public Health & Safety Activities).",
+    "id": "f.activity_health_public",
+    "label": "Public health activities",
+    "parent": "c.preventive_health"
+   },
+   "f.admission_examination": {
+    "description": "",
+    "id": "f.admission_examination",
+    "label": "Admission to examinations",
+    "parent": "c.exams_assessment"
+   },
+   "f.advice_and_financial_literacy": {
+    "description": "",
+    "id": "f.advice_and_financial_literacy",
+    "label": "Advice and financial literacy",
+    "parent": "c.personal_finance"
+   },
+   "f.advise_financial_matter_other": {
+    "description": "",
+    "id": "f.advise_financial_matter_other",
+    "label": "Advise others on financial matters",
+    "parent": "c.personal_finance"
+   },
+   "f.age_coming": {
+    "description": "young person's transition from childhood to adulthood",
+    "id": "f.age_coming",
+    "label": "Coming of age",
+    "parent": "c.coming_of_age"
+   },
+   "f.aggressive_driving": {
+    "description": "",
+    "id": "f.aggressive_driving",
+    "label": "Aggressive driving",
+    "parent": "c.traffic_offences"
+   },
+   "f.ai_systems": {
+    "description": "",
+    "id": "f.ai_systems",
+    "label": "AI systems",
+    "parent": "c.ai_ml"
+   },
+   "f.aircraft": {
+    "description": "",
+    "id": "f.aircraft",
+    "label": "Aircraft",
+    "parent": "c.air_travel"
+   },
+   "f.aircraft_operating": {
+    "description": "Controlling the movement of aircraft, including fixed wing aircraft, helicopters and drones.",
+    "id": "f.aircraft_operating",
+    "label": "Operating aircraft",
+    "parent": "c.air_travel"
+   },
+   "f.airport": {
+    "description": "",
+    "id": "f.airport",
+    "label": "Airport",
+    "parent": "c.air_travel"
+   },
+   "f.anganwadi": {
+    "description": "type of rural child care centre in India",
+    "id": "f.anganwadi",
+    "label": "Anganwadi",
+    "parent": "c.early_childhood_education"
+   },
+   "f.anxiety": {
+    "description": "",
+    "id": "f.anxiety",
+    "label": "Anxiety",
+    "parent": "c.mental_health"
+   },
+   "f.apologising": {
+    "description": "",
+    "id": "f.apologising",
+    "label": "Apologising",
+    "parent": "c.reconciliation"
+   },
+   "f.applied_biotechnology_microbiology": {
+    "description": "study of microscopic organisms",
+    "id": "f.applied_biotechnology_microbiology",
+    "label": "Applied microbiology and biotechnology",
+    "parent": "c.biotechnology"
+   },
+   "f.apprenticeship": {
+    "description": "",
+    "id": "f.apprenticeship",
+    "label": "Apprenticeship",
+    "parent": "c.vocational_training"
+   },
+   "f.apprenticeship_in_research": {
+    "description": "",
+    "id": "f.apprenticeship_in_research",
+    "label": "Apprenticeship in research",
+    "parent": "c.research_training"
+   },
+   "f.arbitrating_disputes_between_parties": {
+    "description": "",
+    "id": "f.arbitrating_disputes_between_parties",
+    "label": "Arbitrating disputes between parties",
+    "parent": "c.mediation_dispute_resolution"
+   },
+   "f.archivist_curator_librarian": {
+    "description": "Librarians, archivists and curators develop and maintain the collections of archives, libraries, museums, art galleries and similar establishments. Tasks performed usually include: appraising or developing and organizing the contents of archives and artefacts of historical, cultural and artistic int",
+    "id": "f.archivist_curator_librarian",
+    "label": "Librarians, archivists and curators",
+    "parent": "c.cultural_visits"
+   },
+   "f.arguments": {
+    "description": "",
+    "id": "f.arguments",
+    "label": "Arguments",
+    "parent": "c.conflict_interpersonal"
+   },
+   "f.arrangement_decoration_interior_repair": {
+    "description": "ATUS 2025 third-tier activity category (under Interior Maintenance, Repair, & Decoration).",
+    "id": "f.arrangement_decoration_interior_repair",
+    "label": "Interior arrangement, decoration, and repairs",
+    "parent": "c.home_organisation"
+   },
+   "f.arrest": {
+    "description": "",
+    "id": "f.arrest",
+    "label": "Arrest",
+    "parent": "c.incarceration"
+   },
+   "f.artificial_intelligence": {
+    "description": "field of computer science and engineering practices for intelligence demonstrated by machines and intelligent agents",
+    "id": "f.artificial_intelligence",
+    "label": "Artificial intelligence",
+    "parent": "c.ai_ml"
+   },
+   "f.as_consumption_listening_media_podcast": {
+    "description": "Named in a cached answer as lacking a domain of its own.",
+    "id": "f.as_consumption_listening_media_podcast",
+    "label": "Podcast listening as media consumption",
+    "parent": "c.news_media"
+   },
+   "f.as_drinking_eating_job_part": {
+    "description": "ATUS 2025 third-tier activity category (under Work-Related Activities).",
+    "id": "f.as_drinking_eating_job_part",
+    "label": "Eating and drinking as part of job",
+    "parent": "c.eating_drinking"
+   },
+   "f.asceticism": {
+    "description": "",
+    "id": "f.asceticism",
+    "label": "Asceticism",
+    "parent": "c.spirituality"
+   },
+   "f.assistance_directory": {
+    "description": "phone service",
+    "id": "f.assistance_directory",
+    "label": "Directory assistance",
+    "parent": "c.subscriptions_telecom"
+   },
+   "f.astronomy": {
+    "description": "",
+    "id": "f.astronomy",
+    "label": "Astronomy",
+    "parent": "c.astronomy_space"
+   },
+   "f.astronomy_astrophysics": {
+    "description": "scientific study of celestial objects and phenomena",
+    "id": "f.astronomy_astrophysics",
+    "label": "Astronomy and astrophysics",
+    "parent": "c.astronomy_space"
+   },
+   "f.attendant_conductor_guide_travel": {
+    "description": "Travel attendants, conductors and guides provide various personal services in connection with travelling by aircraft, train, ship, bus or other vehicle, and escorting individuals and groups on travel tours, sightseeing visits and excursions. Tasks performed usually include: ensuring the comfort and",
+    "id": "f.attendant_conductor_guide_travel",
+    "label": "Travel attendants, conductors and guides",
+    "parent": "c.tourism_travel"
+   },
+   "f.attending_ceremony_hosting_party_reception": {
+    "description": "ATUS 2025 third-tier activity category (under Attending or Hosting Social Events).",
+    "id": "f.attending_ceremony_hosting_party_reception",
+    "label": "Attending or hosting parties/receptions/ceremonies",
+    "parent": "c.celebrations"
+   },
+   "f.attending_establishment_gambling": {
+    "description": "ATUS 2025 third-tier activity category (under Arts and Entertainment (other than sports)).",
+    "id": "f.attending_establishment_gambling",
+    "label": "Attending gambling establishments",
+    "parent": "c.gambling"
+   },
+   "f.attending_museum": {
+    "description": "ATUS 2025 third-tier activity category (under Arts and Entertainment (other than sports)).",
+    "id": "f.attending_museum",
+    "label": "Attending museums",
+    "parent": "c.cultural_visits"
+   },
+   "f.attending_training": {
+    "description": "",
+    "id": "f.attending_training",
+    "label": "Attending training",
+    "parent": "c.research_training"
+   },
+   "f.attractive_nuisance": {
+    "description": "",
+    "id": "f.attractive_nuisance",
+    "label": "Attractive nuisance",
+    "parent": "c.legal_system"
+   },
+   "f.author_journalist_linguist": {
+    "description": "Authors, journalists and linguists conceive and create literary works; interpret and communicate news and public affairs through the media; and translate or interpret from one language into another. Tasks performed usually include: writing literary works; appraising merits of literary and other work",
+    "id": "f.author_journalist_linguist",
+    "label": "Authors, journalists and linguists",
+    "parent": "c.journalism"
+   },
+   "f.aviation": {
+    "description": "",
+    "id": "f.aviation",
+    "label": "Aviation",
+    "parent": "c.air_travel"
+   },
+   "f.based_mindfulness_reduction_stress": {
+    "description": "eight-week evidence-based program that offers secular, intensive mindfulness training to assist people with stress, anxiety, depression and pain",
+    "id": "f.based_mindfulness_reduction_stress",
+    "label": "Mindfulness-based stress reduction",
+    "parent": "c.mental_health"
+   },
+   "f.basic_digital_skills": {
+    "description": "",
+    "id": "f.basic_digital_skills",
+    "label": "Basic digital skills",
+    "parent": "c.basic_skills"
+   },
+   "f.becoming_adult": {
+    "description": "",
+    "id": "f.becoming_adult",
+    "label": "Becoming adult",
+    "parent": "c.coming_of_age"
+   },
+   "f.bed": {
+    "description": "",
+    "id": "f.bed",
+    "label": "Bed",
+    "parent": "c.sleep"
+   },
+   "f.benefits": {
+    "description": "",
+    "id": "f.benefits",
+    "label": "Benefits",
+    "parent": "c.government_services"
+   },
+   "f.betting": {
+    "description": "",
+    "id": "f.betting",
+    "label": "Betting",
+    "parent": "c.gambling"
+   },
+   "f.bioengineering": {
+    "description": "application of biology and engineering to create useful products",
+    "id": "f.bioengineering",
+    "label": "Bioengineering",
+    "parent": "c.biotechnology"
+   },
+   "f.biomedical_engineering": {
+    "description": "application of engineering principles and design concepts to medicine and biology",
+    "id": "f.biomedical_engineering",
+    "label": "Biomedical engineering",
+    "parent": "c.biotechnology"
+   },
+   "f.blue_pill_pill_red": {
+    "description": "dilemma between painful truth and blissful ignorance",
+    "id": "f.blue_pill_pill_red",
+    "label": "Red pill and blue pill",
+    "parent": "c.ethical_choice"
+   },
+   "f.bodily_and_functional_ageing": {
+    "description": "",
+    "id": "f.bodily_and_functional_ageing",
+    "label": "Bodily and functional ageing",
+    "parent": "c.ageing_body"
+   },
+   "f.budgeting": {
+    "description": "",
+    "id": "f.budgeting",
+    "label": "Budgeting",
+    "parent": "c.household_budgeting"
+   },
+   "f.building_ceremony": {
+    "description": "",
+    "id": "f.building_ceremony",
+    "label": "Building ceremonies",
+    "parent": "c.celebrations"
+   },
+   "f.building_gadgets": {
+    "description": "",
+    "id": "f.building_gadgets",
+    "label": "Building gadgets",
+    "parent": "c.maker_tinkering"
+   },
+   "f.bus_walking": {
+    "description": "school transport where young schoolchildren walk together, typically led by an adult who walks in front and one who walks behind",
+    "id": "f.bus_walking",
+    "label": "Walking bus",
+    "parent": "c.commuting"
+   },
+   "f.buying_goods_and_services": {
+    "description": "",
+    "id": "f.buying_goods_and_services",
+    "label": "Buying goods and services",
+    "parent": "c.shopping_errands"
+   },
+   "f.buying_goods_in_shops": {
+    "description": "",
+    "id": "f.buying_goods_in_shops",
+    "label": "Buying goods in shops",
+    "parent": "c.retail_shopping"
+   },
+   "f.buying_or_leaving_a_home": {
+    "description": "",
+    "id": "f.buying_or_leaving_a_home",
+    "label": "Buying or leaving a home",
+    "parent": "c.housing_search"
+   },
+   "f.by_bicycle_or_scooter": {
+    "description": "",
+    "id": "f.by_bicycle_or_scooter",
+    "label": "By bicycle or scooter",
+    "parent": "c.walking_cycling"
+   },
+   "f.calculating_estimating": {
+    "description": "Performing mathematical calculations and estimating the results of an action or a series of actions.",
+    "id": "f.calculating_estimating",
+    "label": "Calculating and estimating",
+    "parent": "c.basic_skills"
+   },
+   "f.calculating_tax_information": {
+    "description": "",
+    "id": "f.calculating_tax_information",
+    "label": "Calculating tax information",
+    "parent": "c.taxation_compliance"
+   },
+   "f.call_centres": {
+    "description": "",
+    "id": "f.call_centres",
+    "label": "Call centres",
+    "parent": "c.customer_service"
+   },
+   "f.call_from_government_official_telephone": {
+    "description": "ATUS 2025 third-tier activity category (under Telephone Calls (to or from)).",
+    "id": "f.call_from_government_official_telephone",
+    "label": "Telephone calls to/from government officials",
+    "parent": "c.government_services"
+   },
+   "f.career_breaks": {
+    "description": "",
+    "id": "f.career_breaks",
+    "label": "Career breaks",
+    "parent": "c.employment_transition"
+   },
+   "f.casework_done": {
+    "description": "",
+    "id": "f.casework_done",
+    "label": "Casework done",
+    "parent": "c.therapy_social_work"
+   },
+   "f.casinos": {
+    "description": "",
+    "id": "f.casinos",
+    "label": "Casinos",
+    "parent": "c.gambling"
+   },
+   "f.casual_labour": {
+    "description": "",
+    "id": "f.casual_labour",
+    "label": "Casual labour",
+    "parent": "c.elementary_occupations"
+   },
+   "f.casuistry": {
+    "description": "",
+    "id": "f.casuistry",
+    "label": "Casuistry",
+    "parent": "c.ethical_choice"
+   },
+   "f.change": {
+    "description": "",
+    "id": "f.change",
+    "label": "Change",
+    "parent": "c.employment_transition"
+   },
+   "f.changing_faith_or_name": {
+    "description": "",
+    "id": "f.changing_faith_or_name",
+    "label": "Changing faith or name",
+    "parent": "c.identity_change"
+   },
+   "f.changing_jobs": {
+    "description": "",
+    "id": "f.changing_jobs",
+    "label": "Changing jobs",
+    "parent": "c.employment_transition"
+   },
+   "f.check_ups": {
+    "description": "",
+    "id": "f.check_ups",
+    "label": "Check-ups",
+    "parent": "c.preventive_health"
+   },
+   "f.childhood": {
+    "description": "",
+    "id": "f.childhood",
+    "label": "Childhood",
+    "parent": "c.early_childhood_education"
+   },
+   "f.childhood_early_primary_school_teacher": {
+    "description": "Primary school and early childhood teachers teach a range of subjects at the primary level of education and organize educational activities for children below primary school age. Tasks performed usually include: preparing programmes of learning and giving instruction in a range of subjects at the pr",
+    "id": "f.childhood_early_primary_school_teacher",
+    "label": "Primary school and early childhood teachers",
+    "parent": "c.early_childhood_education"
+   },
+   "f.children_home_household_non_schooling": {
+    "description": "ATUS 2025 third-tier activity category (under Activities Related to Nonhh Children's Education).",
+    "id": "f.children_home_household_non_schooling",
+    "label": "Home schooling of non-household children",
+    "parent": "c.tutoring_teaching"
+   },
+   "f.children_home_household_schooling": {
+    "description": "ATUS 2025 third-tier activity category (under Activities Related to HH Children's Education).",
+    "id": "f.children_home_household_schooling",
+    "label": "Home schooling of household children",
+    "parent": "c.tutoring_teaching"
+   },
+   "f.children_household_non_not_playing_sport": {
+    "description": "ATUS 2025 third-tier activity category (under Caring For & Helping NonHH Children).",
+    "id": "f.children_household_non_not_playing_sport",
+    "label": "Playing with non-household children, not sports",
+    "parent": "c.children_play"
+   },
+   "f.children_household_not_playing_sport": {
+    "description": "ATUS 2025 third-tier activity category (under Caring For & Helping HH Children).",
+    "id": "f.children_household_not_playing_sport",
+    "label": "Playing with household children, not sports",
+    "parent": "c.children_play"
+   },
+   "f.christma_gift": {
+    "description": "gift given in celebration of Christmas",
+    "id": "f.christma_gift",
+    "label": "Christmas gift",
+    "parent": "c.celebrations"
+   },
+   "f.churnalism": {
+    "description": "form of journalism based on PR and agency stories rather than reporters' own original work",
+    "id": "f.churnalism",
+    "label": "Churnalism",
+    "parent": "c.journalism"
+   },
+   "f.civil_liberties": {
+    "description": "",
+    "id": "f.civil_liberties",
+    "label": "Civil liberties",
+    "parent": "c.human_rights"
+   },
+   "f.class_homework_interest_per_research": {
+    "description": "ATUS 2025 third-tier activity category (under Research/Homework).",
+    "id": "f.class_homework_interest_per_research",
+    "label": "Research/homework for class for pers. interest",
+    "parent": "c.self_directed_learning"
+   },
+   "f.client_information_providing_public_support": {
+    "description": "Assisting the public by answering questions, making recommendations, and providing information or support in response to requests.",
+    "id": "f.client_information_providing_public_support",
+    "label": "Providing information and support to the public and clients",
+    "parent": "c.customer_service"
+   },
+   "f.client_information_worker": {
+    "description": "Client information workers provide or obtain information in person, by telephone or electronic means such as email in connection with making travel arrangements, describing the products or services of an organization, registering and greeting guests and visitors, making appointments, connecting tele",
+    "id": "f.client_information_worker",
+    "label": "Client information workers",
+    "parent": "c.customer_service"
+   },
+   "f.climate_action": {
+    "description": "",
+    "id": "f.climate_action",
+    "label": "Climate action",
+    "parent": "c.environmental_stewardship"
+   },
+   "f.clock_speaking": {
+    "description": "time of day voice service",
+    "id": "f.clock_speaking",
+    "label": "Speaking clock",
+    "parent": "c.subscriptions_telecom"
+   },
+   "f.collaboration": {
+    "description": "",
+    "id": "f.collaboration",
+    "label": "Collaboration",
+    "parent": "c.workplace_relations"
+   },
+   "f.colleagues": {
+    "description": "",
+    "id": "f.colleagues",
+    "label": "Colleagues",
+    "parent": "c.workplace_relations"
+   },
+   "f.coming_of_age_celebration": {
+    "description": "",
+    "id": "f.coming_of_age_celebration",
+    "label": "Coming of age celebration",
+    "parent": "c.coming_of_age"
+   },
+   "f.communal_feasts": {
+    "description": "",
+    "id": "f.communal_feasts",
+    "label": "Communal feasts",
+    "parent": "c.celebrations"
+   },
+   "f.communication_freedom": {
+    "description": "",
+    "id": "f.communication_freedom",
+    "label": "Freedom of communication",
+    "parent": "c.human_rights"
+   },
+   "f.community_spirit": {
+    "description": "",
+    "id": "f.community_spirit",
+    "label": "Community spirit",
+    "parent": "c.neighbours_community"
+   },
+   "f.commuter": {
+    "description": "",
+    "id": "f.commuter",
+    "label": "Commuter",
+    "parent": "c.commuting"
+   },
+   "f.comparison_shopping": {
+    "description": "ATUS 2025 third-tier activity category (under Researching Purchases).",
+    "id": "f.comparison_shopping",
+    "label": "Comparison shopping",
+    "parent": "c.shopping_errands"
+   },
+   "f.computer_pattern_recognition_vision": {
+    "description": "computerized information extraction from images",
+    "id": "f.computer_pattern_recognition_vision",
+    "label": "Computer vision and pattern recognition",
+    "parent": "c.ai_ml"
+   },
+   "f.concealing_goods": {
+    "description": "",
+    "id": "f.concealing_goods",
+    "label": "Concealing goods",
+    "parent": "c.drug_crime"
+   },
+   "f.conducting_employee_training_programs": {
+    "description": "",
+    "id": "f.conducting_employee_training_programs",
+    "label": "Conducting employee training programs",
+    "parent": "c.research_training"
+   },
+   "f.conducting_examination_investigation_study": {
+    "description": "Conducting studies, investigations, and examinations to increase knowledge and understanding, diagnose problems or identify needs and requirements.",
+    "id": "f.conducting_examination_investigation_study",
+    "label": "Conducting studies, investigations and examinations",
+    "parent": "c.science_research_work"
+   },
+   "f.conflict_marital": {
+    "description": "",
+    "id": "f.conflict_marital",
+    "label": "Marital conflict",
+    "parent": "c.conflict_interpersonal"
+   },
+   "f.congregations": {
+    "description": "",
+    "id": "f.congregations",
+    "label": "Congregations",
+    "parent": "c.religious_community"
+   },
+   "f.connectivity": {
+    "description": "",
+    "id": "f.connectivity",
+    "label": "Connectivity",
+    "parent": "c.subscriptions_telecom"
+   },
+   "f.conscience": {
+    "description": "",
+    "id": "f.conscience",
+    "label": "Conscience",
+    "parent": "c.ethical_choice"
+   },
+   "f.conservation_habitat": {
+    "description": "management of habitat",
+    "id": "f.conservation_habitat",
+    "label": "Habitat conservation",
+    "parent": "c.wildlife_conservation"
+   },
+   "f.contracts": {
+    "description": "",
+    "id": "f.contracts",
+    "label": "Contracts",
+    "parent": "c.legal_system"
+   },
+   "f.cooling_heating": {
+    "description": "ATUS 2025 third-tier activity category (under Interior Maintenance, Repair, & Decoration).",
+    "id": "f.cooling_heating",
+    "label": "Heating and cooling",
+    "parent": "c.home_energy_utilities"
+   },
+   "f.coordinating_enforcement_of_laws_or_regulations": {
+    "description": "",
+    "id": "f.coordinating_enforcement_of_laws_or_regulations",
+    "label": "Coordinating enforcement of laws or regulations",
+    "parent": "c.policing_enforcement"
+   },
+   "f.coordinating_reporting_or_editing_activities": {
+    "description": "",
+    "id": "f.coordinating_reporting_or_editing_activities",
+    "label": "Coordinating reporting or editing activities",
+    "parent": "c.journalism"
+   },
+   "f.coordinating_training_activities": {
+    "description": "",
+    "id": "f.coordinating_training_activities",
+    "label": "Coordinating training activities",
+    "parent": "c.research_training"
+   },
+   "f.cosmology": {
+    "description": "",
+    "id": "f.cosmology",
+    "label": "Cosmology",
+    "parent": "c.astronomy_space"
+   },
+   "f.counsellor": {
+    "description": "",
+    "id": "f.counsellor",
+    "label": "Counsellor",
+    "parent": "c.therapy_social_work"
+   },
+   "f.counting": {
+    "description": "",
+    "id": "f.counting",
+    "label": "Counting",
+    "parent": "c.basic_skills"
+   },
+   "f.courses": {
+    "description": "",
+    "id": "f.courses",
+    "label": "Courses",
+    "parent": "c.vocational_training"
+   },
+   "f.cultural_practice": {
+    "description": "",
+    "id": "f.cultural_practice",
+    "label": "Cultural practice",
+    "parent": "c.anthropology"
+   },
+   "f.culture_maker": {
+    "description": "community interested in do-it-yourself (technical) pursuits, from repairing household items to producing one's own food, clothes or technical items",
+    "id": "f.culture_maker",
+    "label": "Maker culture",
+    "parent": "c.maker_tinkering"
+   },
+   "f.cultures": {
+    "description": "",
+    "id": "f.cultures",
+    "label": "Cultures",
+    "parent": "c.anthropology"
+   },
+   "f.current_affairs": {
+    "description": "",
+    "id": "f.current_affairs",
+    "label": "Current affairs",
+    "parent": "c.news_media"
+   },
+   "f.customer": {
+    "description": "",
+    "id": "f.customer",
+    "label": "Customer",
+    "parent": "c.customer_service"
+   },
+   "f.cyberstalking": {
+    "description": "use of the Internet or other electronic means to stalk or harass an individual, a group, or an organization",
+    "id": "f.cyberstalking",
+    "label": "Cyberstalking",
+    "parent": "c.online_harassment"
+   },
+   "f.daily_travel_to_work_or_school": {
+    "description": "",
+    "id": "f.daily_travel_to_work_or_school",
+    "label": "Daily travel to work or school",
+    "parent": "c.commuting"
+   },
+   "f.data_misuse": {
+    "description": "",
+    "id": "f.data_misuse",
+    "label": "Data misuse",
+    "parent": "c.stalking_privacy"
+   },
+   "f.data_science_practice": {
+    "description": "",
+    "id": "f.data_science_practice",
+    "label": "Data science practice",
+    "parent": "c.ai_ml"
+   },
+   "f.decluttering": {
+    "description": "",
+    "id": "f.decluttering",
+    "label": "Decluttering",
+    "parent": "c.home_organisation"
+   },
+   "f.decorating": {
+    "description": "",
+    "id": "f.decorating",
+    "label": "Decorating",
+    "parent": "c.home_organisation"
+   },
+   "f.decoration_exterior_improvement_repair": {
+    "description": "ATUS 2025 third-tier activity category (under Exterior Maintenance, Repair, & Decoration).",
+    "id": "f.decoration_exterior_improvement_repair",
+    "label": "Exterior repair, improvements, and decoration",
+    "parent": "c.home_organisation"
+   },
+   "f.decoration_exterior_maintenance_repair": {
+    "description": "ATUS 2025 second-tier activity category (under Household Activities).",
+    "id": "f.decoration_exterior_maintenance_repair",
+    "label": "Exterior maintenance, repair, and decoration",
+    "parent": "c.home_organisation"
+   },
+   "f.decoration_interior_maintenance_repair": {
+    "description": "ATUS 2025 second-tier activity category (under Household Activities).",
+    "id": "f.decoration_interior_maintenance_repair",
+    "label": "Interior maintenance, repair, and decoration",
+    "parent": "c.home_organisation"
+   },
+   "f.depression": {
+    "description": "",
+    "id": "f.depression",
+    "label": "Depression",
+    "parent": "c.mental_health"
+   },
+   "f.descent_double": {
+    "description": "",
+    "id": "f.descent_double",
+    "label": "Double descent (kinship)",
+    "parent": "c.anthropology"
+   },
+   "f.designing_product_system": {
+    "description": "Creating a plan or specification for the construction of an object, system or structure based on aesthetic and/or functional design concepts.",
+    "id": "f.designing_product_system",
+    "label": "Designing systems and products",
+    "parent": "c.visual_arts"
+   },
+   "f.designing_research_studies": {
+    "description": "",
+    "id": "f.designing_research_studies",
+    "label": "Designing research studies",
+    "parent": "c.geography_science"
+   },
+   "f.determining_the_value_of_goods_or_services": {
+    "description": "",
+    "id": "f.determining_the_value_of_goods_or_services",
+    "label": "Determining the value of goods or services",
+    "parent": "c.life_purpose"
+   },
+   "f.developing_safety_standards_policies_or_procedures": {
+    "description": "",
+    "id": "f.developing_safety_standards_policies_or_procedures",
+    "label": "Developing safety standards, policies, or procedures",
+    "parent": "c.occupational_safety"
+   },
+   "f.developing_training_materials": {
+    "description": "",
+    "id": "f.developing_training_materials",
+    "label": "Developing training materials",
+    "parent": "c.research_training"
+   },
+   "f.development_geography_planning": {
+    "description": "science that studies the terrestrial surface, the societies that inhabit it and the territories, landscapes, places or regions that form it when interacting with each other",
+    "id": "f.development_geography_planning",
+    "label": "Geography, planning and development",
+    "parent": "c.geography_science"
+   },
+   "f.dietary_choices": {
+    "description": "",
+    "id": "f.dietary_choices",
+    "label": "Dietary choices",
+    "parent": "c.nutrition_diet"
+   },
+   "f.dietetics_nutrition": {
+    "description": "field of research",
+    "id": "f.dietetics_nutrition",
+    "label": "Nutrition and dietetics",
+    "parent": "c.nutrition_diet"
+   },
+   "f.dieting": {
+    "description": "",
+    "id": "f.dieting",
+    "label": "Dieting",
+    "parent": "c.nutrition_diet"
+   },
+   "f.dilemma_ethical": {
+    "description": "decision-making problem between two conflicting moral imperatives, neither of which is unambiguously acceptable or preferable",
+    "id": "f.dilemma_ethical",
+    "label": "Ethical dilemma",
+    "parent": "c.ethical_choice"
+   },
+   "f.directing_law_enforcement_activities": {
+    "description": "",
+    "id": "f.directing_law_enforcement_activities",
+    "label": "Directing law enforcement activities",
+    "parent": "c.policing_enforcement"
+   },
+   "f.directing_security_operations": {
+    "description": "",
+    "id": "f.directing_security_operations",
+    "label": "Directing security operations",
+    "parent": "c.security_services"
+   },
+   "f.disappearance_forced": {
+    "description": "",
+    "id": "f.disappearance_forced",
+    "label": "Forced disappearance",
+    "parent": "c.human_rights"
+   },
+   "f.disputes_between_people": {
+    "description": "",
+    "id": "f.disputes_between_people",
+    "label": "Disputes between people",
+    "parent": "c.conflict_interpersonal"
+   },
+   "f.doctoral_study": {
+    "description": "",
+    "id": "f.doctoral_study",
+    "label": "Doctoral study",
+    "parent": "c.research_training"
+   },
+   "f.documents": {
+    "description": "",
+    "id": "f.documents",
+    "label": "Documents",
+    "parent": "c.government_services"
+   },
+   "f.doljanchi": {
+    "description": "Traditional Korean birthday party celebrating a baby's first birthday",
+    "id": "f.doljanchi",
+    "label": "Doljanchi",
+    "parent": "c.family_rituals"
+   },
+   "f.domestic_economy": {
+    "description": "",
+    "id": "f.domestic_economy",
+    "label": "Domestic economy",
+    "parent": "c.workplace_relations"
+   },
+   "f.doxing": {
+    "description": "Internet-based practice of researching and broadcasting private or identifying information about an individual or organization",
+    "id": "f.doxing",
+    "label": "Doxing",
+    "parent": "c.online_harassment"
+   },
+   "f.doxxing": {
+    "description": "",
+    "id": "f.doxxing",
+    "label": "Doxxing",
+    "parent": "c.online_harassment"
+   },
+   "f.drawing": {
+    "description": "",
+    "id": "f.drawing",
+    "label": "Drawing",
+    "parent": "c.visual_arts"
+   },
+   "f.driving_drugged": {
+    "description": "",
+    "id": "f.driving_drugged",
+    "label": "Drugged driving",
+    "parent": "c.traffic_offences"
+   },
+   "f.drug_dealing": {
+    "description": "",
+    "id": "f.drug_dealing",
+    "label": "Drug dealing",
+    "parent": "c.drug_crime"
+   },
+   "f.drugs": {
+    "description": "",
+    "id": "f.drugs",
+    "label": "Drugs",
+    "parent": "c.drug_crime"
+   },
+   "f.early_death": {
+    "description": "",
+    "id": "f.early_death",
+    "label": "Early death",
+    "parent": "c.public_health_science"
+   },
+   "f.eating_a_meal": {
+    "description": "",
+    "id": "f.eating_a_meal",
+    "label": "Eating a meal",
+    "parent": "c.eating_drinking"
+   },
+   "f.eating_habits": {
+    "description": "",
+    "id": "f.eating_habits",
+    "label": "Eating habits",
+    "parent": "c.eating_drinking"
+   },
+   "f.eco_friendly_behaviours": {
+    "description": "",
+    "id": "f.eco_friendly_behaviours",
+    "label": "Eco-friendly behaviours",
+    "parent": "c.environmental_stewardship"
+   },
+   "f.editing": {
+    "description": "",
+    "id": "f.editing",
+    "label": "Editing",
+    "parent": "c.journalism"
+   },
+   "f.education_teacher_vocational": {
+    "description": "Vocational education teachers teach or instruct vocational or occupational subjects in adult and further education institutions and to senior students in secondary schools and colleges. They prepare students for employment in specific occupations or occupational areas for which university or higher",
+    "id": "f.education_teacher_vocational",
+    "label": "Vocational education teachers",
+    "parent": "c.teaching_profession"
+   },
+   "f.electricity": {
+    "description": "",
+    "id": "f.electricity",
+    "label": "Electricity",
+    "parent": "c.home_energy_utilities"
+   },
+   "f.emeritus": {
+    "description": "the pension/retirement of a professor, magistrate or cleric",
+    "id": "f.emeritus",
+    "label": "Emeritus",
+    "parent": "c.retirement"
+   },
+   "f.emotional_regulation": {
+    "description": "",
+    "id": "f.emotional_regulation",
+    "label": "Emotional regulation",
+    "parent": "c.mental_health"
+   },
+   "f.enforcement": {
+    "description": "",
+    "id": "f.enforcement",
+    "label": "Enforcement",
+    "parent": "c.policing_enforcement"
+   },
+   "f.enforcing_protecting": {
+    "description": "Responding to public and personal safety and security needs and ensuring compliance to rules, standards, guidelines or laws.",
+    "id": "f.enforcing_protecting",
+    "label": "Protecting and enforcing",
+    "parent": "c.policing_enforcement"
+   },
+   "f.engineering_physical_science_technician": {
+    "description": "Physical and engineering science technicians perform technical tasks to aid in research on and the practical application of concepts, principles and operational methods particular to physical sciences including such areas as engineering, technical drawing or economic efficiency of production process",
+    "id": "f.engineering_physical_science_technician",
+    "label": "Physical and engineering science technicians",
+    "parent": "c.science_research_work"
+   },
+   "f.enjoying_music": {
+    "description": "",
+    "id": "f.enjoying_music",
+    "label": "Enjoying music",
+    "parent": "c.music_listening"
+   },
+   "f.environmentalism": {
+    "description": "broad philosophy, ideology and social movement concerning environmental wellbeing",
+    "id": "f.environmentalism",
+    "label": "Environmentalism",
+    "parent": "c.environmental_stewardship"
+   },
+   "f.equity": {
+    "description": "",
+    "id": "f.equity",
+    "label": "Equity",
+    "parent": "c.inclusion_discrimination"
+   },
+   "f.except_food_gas_grocery_shopping": {
+    "description": "ATUS 2025 third-tier activity category (under Shopping (Store, Telephone, Internet)).",
+    "id": "f.except_food_gas_grocery_shopping",
+    "label": "Shopping, except groceries, food and gas",
+    "parent": "c.retail_shopping"
+   },
+   "f.experiencing_or_countering_discrimination": {
+    "description": "",
+    "id": "f.experiencing_or_countering_discrimination",
+    "label": "Experiencing or countering discrimination",
+    "parent": "c.inclusion_discrimination"
+   },
+   "f.explaining_to_others": {
+    "description": "",
+    "id": "f.explaining_to_others",
+    "label": "Explaining to others",
+    "parent": "c.tutoring_teaching"
+   },
+   "f.family_leisure": {
+    "description": "",
+    "id": "f.family_leisure",
+    "label": "Family leisure",
+    "parent": "c.tourism_travel"
+   },
+   "f.family_meals_as_rituals": {
+    "description": "",
+    "id": "f.family_meals_as_rituals",
+    "label": "Family meals as rituals",
+    "parent": "c.family_rituals"
+   },
+   "f.fee_fine_license_obtaining_paying_tax": {
+    "description": "ATUS 2025 third-tier activity category (under Using Government Services).",
+    "id": "f.fee_fine_license_obtaining_paying_tax",
+    "label": "Obtaining licenses and paying fines, fees, taxes",
+    "parent": "c.government_services"
+   },
+   "f.feuds": {
+    "description": "",
+    "id": "f.feuds",
+    "label": "Feuds",
+    "parent": "c.conflict_interpersonal"
+   },
+   "f.filing_taxes": {
+    "description": "",
+    "id": "f.filing_taxes",
+    "label": "Filing taxes",
+    "parent": "c.taxation_compliance"
+   },
+   "f.financial_planning": {
+    "description": "",
+    "id": "f.financial_planning",
+    "label": "Financial planning",
+    "parent": "c.personal_finance"
+   },
+   "f.fire_police_service_using": {
+    "description": "ATUS 2025 third-tier activity category (under Using Government Services).",
+    "id": "f.fire_police_service_using",
+    "label": "Using police and fire services",
+    "parent": "c.policing_enforcement"
+   },
+   "f.firefighters": {
+    "description": "",
+    "id": "f.firefighters",
+    "label": "Firefighters",
+    "parent": "c.security_services"
+   },
+   "f.flying": {
+    "description": "",
+    "id": "f.flying",
+    "label": "Flying",
+    "parent": "c.air_travel"
+   },
+   "f.following_a_treatment_plan": {
+    "description": "",
+    "id": "f.following_a_treatment_plan",
+    "label": "Following a treatment plan",
+    "parent": "c.medication_adherence"
+   },
+   "f.following_news": {
+    "description": "",
+    "id": "f.following_news",
+    "label": "Following news",
+    "parent": "c.news_media"
+   },
+   "f.following_rules": {
+    "description": "",
+    "id": "f.following_rules",
+    "label": "Following rules",
+    "parent": "c.taxation_compliance"
+   },
+   "f.food_allergies": {
+    "description": "",
+    "id": "f.food_allergies",
+    "label": "Food allergies",
+    "parent": "c.nutrition_diet"
+   },
+   "f.food_budgeting": {
+    "description": "",
+    "id": "f.food_budgeting",
+    "label": "Food budgeting",
+    "parent": "c.food_purchasing"
+   },
+   "f.food_household_including_interior_item_storing": {
+    "description": "ATUS 2025 third-tier activity category (under Housework).",
+    "id": "f.food_household_including_interior_item_storing",
+    "label": "Storing interior household items, including food",
+    "parent": "c.home_organisation"
+   },
+   "f.food_purchasing": {
+    "description": "ATUS 2025 third-tier activity category (under Shopping (Store, Telephone, Internet)).",
+    "id": "f.food_purchasing",
+    "label": "Purchasing food (not groceries)",
+    "parent": "c.food_purchasing"
+   },
+   "f.food_retail": {
+    "description": "",
+    "id": "f.food_retail",
+    "label": "Food retail",
+    "parent": "c.retail_shopping"
+   },
+   "f.forgiving": {
+    "description": "",
+    "id": "f.forgiving",
+    "label": "Forgiving",
+    "parent": "c.reconciliation"
+   },
+   "f.frailty": {
+    "description": "",
+    "id": "f.frailty",
+    "label": "Frailty",
+    "parent": "c.ageing_body"
+   },
+   "f.free_play": {
+    "description": "",
+    "id": "f.free_play",
+    "label": "Free play",
+    "parent": "c.children_play"
+   },
+   "f.frictional_unemployment": {
+    "description": "unemployment from time spent between jobs when a worker is searching for, or transitioning from one job to another",
+    "id": "f.frictional_unemployment",
+    "label": "Frictional unemployment",
+    "parent": "c.employment_transition"
+   },
+   "f.front_desk": {
+    "description": "",
+    "id": "f.front_desk",
+    "label": "Front desk",
+    "parent": "c.customer_service"
+   },
+   "f.functional_literacy": {
+    "description": "",
+    "id": "f.functional_literacy",
+    "label": "Functional literacy",
+    "parent": "c.basic_skills"
+   },
+   "f.furnishing": {
+    "description": "",
+    "id": "f.furnishing",
+    "label": "Furnishing",
+    "parent": "c.home_organisation"
+   },
+   "f.galleries": {
+    "description": "",
+    "id": "f.galleries",
+    "label": "Galleries",
+    "parent": "c.cultural_visits"
+   },
+   "f.gaming_for_money": {
+    "description": "",
+    "id": "f.gaming_for_money",
+    "label": "Gaming for money",
+    "parent": "c.gambling"
+   },
+   "f.gene_technology": {
+    "description": "",
+    "id": "f.gene_technology",
+    "label": "Gene technology",
+    "parent": "c.biotechnology"
+   },
+   "f.generating_income_service": {
+    "description": "ATUS 2025 third-tier activity category (under Other Income-generating Activities).",
+    "id": "f.generating_income_service",
+    "label": "Income-generating services",
+    "parent": "c.informal_gig"
+   },
+   "f.geriatrics_gerontology": {
+    "description": "specialty that focuses on health care of elderly people",
+    "id": "f.geriatrics_gerontology",
+    "label": "Geriatrics and gerontology",
+    "parent": "c.ageing_body"
+   },
+   "f.goods_bought": {
+    "description": "",
+    "id": "f.goods_bought",
+    "label": "Goods bought",
+    "parent": "c.food_purchasing"
+   },
+   "f.government_private_retirement_security_social": {
+    "description": "",
+    "id": "f.government_private_retirement_security_social",
+    "label": "Social security, private and government retirement",
+    "parent": "c.retirement"
+   },
+   "f.government_service_using": {
+    "description": "ATUS 2025 second-tier activity category (under Government Services & Civic Obligations).",
+    "id": "f.government_service_using",
+    "label": "Using government services",
+    "parent": "c.government_services"
+   },
+   "f.graduating": {
+    "description": "",
+    "id": "f.graduating",
+    "label": "Graduating",
+    "parent": "c.coming_of_age"
+   },
+   "f.graphic_and_visual_design": {
+    "description": "",
+    "id": "f.graphic_and_visual_design",
+    "label": "Graphic and visual design",
+    "parent": "c.visual_arts"
+   },
+   "f.guiding": {
+    "description": "",
+    "id": "f.guiding",
+    "label": "Guiding",
+    "parent": "c.parenting_adolescents"
+   },
+   "f.habits": {
+    "description": "",
+    "id": "f.habits",
+    "label": "Habits",
+    "parent": "c.self_reflection"
+   },
+   "f.hacking": {
+    "description": "",
+    "id": "f.hacking",
+    "label": "Hacking",
+    "parent": "c.maker_tinkering"
+   },
+   "f.handling_customers": {
+    "description": "",
+    "id": "f.handling_customers",
+    "label": "Handling customers",
+    "parent": "c.customer_service"
+   },
+   "f.handling_moving": {
+    "description": "Sorting, arranging, moving, transforming, fabricating and cleaning goods and materials by hand or using handheld tools and equipment. Tending plants, crops and animals.",
+    "id": "f.handling_moving",
+    "label": "Handling and moving",
+    "parent": "c.elementary_occupations"
+   },
+   "f.having_meals_and_drinks": {
+    "description": "",
+    "id": "f.having_meals_and_drinks",
+    "label": "Having meals and drinks",
+    "parent": "c.eating_drinking"
+   },
+   "f.health_and_safety": {
+    "description": "",
+    "id": "f.health_and_safety",
+    "label": "Health and safety",
+    "parent": "c.occupational_safety"
+   },
+   "f.health_systems_research": {
+    "description": "",
+    "id": "f.health_systems_research",
+    "label": "Health systems research",
+    "parent": "c.public_health_science"
+   },
+   "f.heating": {
+    "description": "",
+    "id": "f.heating",
+    "label": "Heating",
+    "parent": "c.home_energy_utilities"
+   },
+   "f.helicopter_parent": {
+    "description": "parent who pays extremely close attention to a children's experiences and problems",
+    "id": "f.helicopter_parent",
+    "label": "Helicopter parent",
+    "parent": "c.parenting_adolescents"
+   },
+   "f.heritage_sites": {
+    "description": "",
+    "id": "f.heritage_sites",
+    "label": "Heritage sites",
+    "parent": "c.cultural_visits"
+   },
+   "f.hit_run": {
+    "description": "failing to stop after causing or contributing to a traffic accident",
+    "id": "f.hit_run",
+    "label": "Hit and run",
+    "parent": "c.traffic_offences"
+   },
+   "f.holidays": {
+    "description": "",
+    "id": "f.holidays",
+    "label": "Holidays",
+    "parent": "c.family_rituals"
+   },
+   "f.household_living": {
+    "description": "",
+    "id": "f.household_living",
+    "label": "Household living",
+    "parent": "c.household_budgeting"
+   },
+   "f.housing_market": {
+    "description": "",
+    "id": "f.housing_market",
+    "label": "Housing market",
+    "parent": "c.housing_search"
+   },
+   "f.housing_support": {
+    "description": "",
+    "id": "f.housing_support",
+    "label": "Housing support",
+    "parent": "c.housing_search"
+   },
+   "f.human_and_physical_geography": {
+    "description": "",
+    "id": "f.human_and_physical_geography",
+    "label": "Human and physical geography",
+    "parent": "c.geography_science"
+   },
+   "f.human_evolution": {
+    "description": "",
+    "id": "f.human_evolution",
+    "label": "Human evolution",
+    "parent": "c.anthropology"
+   },
+   "f.human_rights": {
+    "description": "",
+    "id": "f.human_rights",
+    "label": "Human rights",
+    "parent": "c.human_rights"
+   },
+   "f.identity_change": {
+    "description": "",
+    "id": "f.identity_change",
+    "label": "Identity change",
+    "parent": "c.identity_change"
+   },
+   "f.illicit_markets": {
+    "description": "",
+    "id": "f.illicit_markets",
+    "label": "Illicit markets",
+    "parent": "c.drug_crime"
+   },
+   "f.imaginative_play": {
+    "description": "",
+    "id": "f.imaginative_play",
+    "label": "Imaginative play",
+    "parent": "c.children_play"
+   },
+   "f.impaired_driving": {
+    "description": "",
+    "id": "f.impaired_driving",
+    "label": "Impaired driving",
+    "parent": "c.traffic_offences"
+   },
+   "f.informal_economy": {
+    "description": "",
+    "id": "f.informal_economy",
+    "label": "Informal economy",
+    "parent": "c.informal_gig"
+   },
+   "f.informal_learning": {
+    "description": "",
+    "id": "f.informal_learning",
+    "label": "Informal learning",
+    "parent": "c.self_directed_learning"
+   },
+   "f.inspecting_material_moving_equipment": {
+    "description": "",
+    "id": "f.inspecting_material_moving_equipment",
+    "label": "Inspecting material-moving equipment",
+    "parent": "c.moving_relocation"
+   },
+   "f.inspecting_safety_equipment": {
+    "description": "",
+    "id": "f.inspecting_safety_equipment",
+    "label": "Inspecting safety equipment",
+    "parent": "c.occupational_safety"
+   },
+   "f.inspections": {
+    "description": "",
+    "id": "f.inspections",
+    "label": "Inspections",
+    "parent": "c.policing_enforcement"
+   },
+   "f.institutions": {
+    "description": "",
+    "id": "f.institutions",
+    "label": "Institutions",
+    "parent": "c.teaching_profession"
+   },
+   "f.instructing": {
+    "description": "",
+    "id": "f.instructing",
+    "label": "Instructing",
+    "parent": "c.tutoring_teaching"
+   },
+   "f.internet": {
+    "description": "",
+    "id": "f.internet",
+    "label": "Internet",
+    "parent": "c.subscriptions_telecom"
+   },
+   "f.internet_at_home": {
+    "description": "",
+    "id": "f.internet_at_home",
+    "label": "Internet at home",
+    "parent": "c.home_energy_utilities"
+   },
+   "f.interpreting_cultural_or_religious_information_for_others": {
+    "description": "",
+    "id": "f.interpreting_cultural_or_religious_information_for_others",
+    "label": "Interpreting cultural or religious information for others",
+    "parent": "c.anthropology"
+   },
+   "f.introspection": {
+    "description": "",
+    "id": "f.introspection",
+    "label": "Introspection",
+    "parent": "c.self_reflection"
+   },
+   "f.investigating": {
+    "description": "",
+    "id": "f.investigating",
+    "label": "Investigating",
+    "parent": "c.journalism"
+   },
+   "f.journaling": {
+    "description": "",
+    "id": "f.journaling",
+    "label": "Journaling",
+    "parent": "c.self_reflection"
+   },
+   "f.judges": {
+    "description": "",
+    "id": "f.judges",
+    "label": "Judges",
+    "parent": "c.legal_profession"
+   },
+   "f.jury_duty": {
+    "description": "",
+    "id": "f.jury_duty",
+    "label": "Jury duty",
+    "parent": "c.legal_system"
+   },
+   "f.kindergarten": {
+    "description": "preschool institution with an educational approach traditionally based on playing",
+    "id": "f.kindergarten",
+    "label": "Kindergarten",
+    "parent": "c.early_childhood_education"
+   },
+   "f.kludge": {
+    "description": "unconventional solution for a hardware or software problem",
+    "id": "f.kludge",
+    "label": "Kludge",
+    "parent": "c.maker_tinkering"
+   },
+   "f.labourer_manufacturing": {
+    "description": "Manufacturing labourers perform a variety of simple and routine manual tasks in manufacturing to assist the work of machine operators and assemblers. Tasks performed usually include: packing materials and various products by hand; filling bottles, boxes, bags and other containers with products by ha",
+    "id": "f.labourer_manufacturing",
+    "label": "Manufacturing labourers",
+    "parent": "c.elementary_occupations"
+   },
+   "f.labourer_storage_transport": {
+    "description": "Transport and storage labourers propel cycles and similar vehicles and drive animal-drawn vehicles to transport passengers or goods, drive animal-drawn machinery, handle freight and baggage, and stock shelves. Tasks performed usually include: propelling cycles and similar vehicles to transport passe",
+    "id": "f.labourer_storage_transport",
+    "label": "Transport and storage labourers",
+    "parent": "c.elementary_occupations"
+   },
+   "f.language_more_one_than_using": {
+    "description": "Using more than one language or dialect to communicate verbally or in written form, or to translate from one language to another.",
+    "id": "f.language_more_one_than_using",
+    "label": "Using more than one language",
+    "parent": "c.language_learning"
+   },
+   "f.language_science": {
+    "description": "",
+    "id": "f.language_science",
+    "label": "Language science",
+    "parent": "c.linguistics_literature"
+   },
+   "f.language_skill_gained": {
+    "description": "",
+    "id": "f.language_skill_gained",
+    "label": "Language skill gained",
+    "parent": "c.language_learning"
+   },
+   "f.later_life": {
+    "description": "",
+    "id": "f.later_life",
+    "label": "Later life",
+    "parent": "c.ageing_body"
+   },
+   "f.lawyers": {
+    "description": "",
+    "id": "f.lawyers",
+    "label": "Lawyers",
+    "parent": "c.legal_profession"
+   },
+   "f.learning_a_new_language": {
+    "description": "",
+    "id": "f.learning_a_new_language",
+    "label": "Learning a new language",
+    "parent": "c.language_learning"
+   },
+   "f.leaving_home": {
+    "description": "",
+    "id": "f.leaving_home",
+    "label": "Leaving home",
+    "parent": "c.coming_of_age"
+   },
+   "f.leaving_work_in_later_life": {
+    "description": "",
+    "id": "f.leaving_work_in_later_life",
+    "label": "Leaving work in later life",
+    "parent": "c.retirement"
+   },
+   "f.legal_advice": {
+    "description": "",
+    "id": "f.legal_advice",
+    "label": "Legal advice",
+    "parent": "c.legal_profession"
+   },
+   "f.legal_disputes": {
+    "description": "",
+    "id": "f.legal_disputes",
+    "label": "Legal disputes",
+    "parent": "c.legal_system"
+   },
+   "f.legal_professional": {
+    "description": "Legal professionals conduct research on legal problems, advise clients on legal aspects of problems, plead cases or conduct prosecutions in courts of law, preside over judicial proceedings in courts of law and draft laws and regulations. Tasks performed usually include: giving clients legal advice,",
+    "id": "f.legal_professional",
+    "label": "Legal professionals",
+    "parent": "c.legal_profession"
+   },
+   "f.legal_service_using": {
+    "description": "ATUS 2025 third-tier activity category (under Legal Services).",
+    "id": "f.legal_service_using",
+    "label": "Using legal services",
+    "parent": "c.legal_system"
+   },
+   "f.legal_work": {
+    "description": "",
+    "id": "f.legal_work",
+    "label": "Legal work",
+    "parent": "c.legal_profession"
+   },
+   "f.leisure_activity": {
+    "description": "",
+    "id": "f.leisure_activity",
+    "label": "Leisure activity",
+    "parent": "c.tourism_travel"
+   },
+   "f.lessons": {
+    "description": "",
+    "id": "f.lessons",
+    "label": "Lessons",
+    "parent": "c.language_learning"
+   },
+   "f.libraries": {
+    "description": "",
+    "id": "f.libraries",
+    "label": "Libraries",
+    "parent": "c.cultural_visits"
+   },
+   "f.licences": {
+    "description": "",
+    "id": "f.licences",
+    "label": "Licences",
+    "parent": "c.taxation_compliance"
+   },
+   "f.life": {
+    "description": "",
+    "id": "f.life",
+    "label": "Life",
+    "parent": "c.identity_change"
+   },
+   "f.life_goals": {
+    "description": "",
+    "id": "f.life_goals",
+    "label": "Life goals",
+    "parent": "c.life_purpose"
+   },
+   "f.life_meaning": {
+    "description": "philosophical and spiritual question concerning the significance of living or existence in general",
+    "id": "f.life_meaning",
+    "label": "Meaning of life",
+    "parent": "c.life_purpose"
+   },
+   "f.listening_music_playing": {
+    "description": "ATUS 2025 third-tier activity category (under Relaxing and Leisure).",
+    "id": "f.listening_music_playing",
+    "label": "Listening to/playing music (not radio)",
+    "parent": "c.music_listening"
+   },
+   "f.listening_radio": {
+    "description": "ATUS 2025 third-tier activity category (under Relaxing and Leisure).",
+    "id": "f.listening_radio",
+    "label": "Listening to the radio",
+    "parent": "c.news_media"
+   },
+   "f.listening_to_recorded_or_live_music": {
+    "description": "",
+    "id": "f.listening_to_recorded_or_live_music",
+    "label": "Listening to recorded or live music",
+    "parent": "c.music_listening"
+   },
+   "f.literary_literature_theory": {
+    "description": "polysemous term referring to a written art form, and the set of all literary works",
+    "id": "f.literary_literature_theory",
+    "label": "Literature and literary theory",
+    "parent": "c.linguistics_literature"
+   },
+   "f.literature": {
+    "description": "",
+    "id": "f.literature",
+    "label": "Literature",
+    "parent": "c.linguistics_literature"
+   },
+   "f.litigation": {
+    "description": "",
+    "id": "f.litigation",
+    "label": "Litigation",
+    "parent": "c.legal_system"
+   },
+   "f.live_music": {
+    "description": "",
+    "id": "f.live_music",
+    "label": "Live music",
+    "parent": "c.music_listening"
+   },
+   "f.local_gatherings": {
+    "description": "",
+    "id": "f.local_gatherings",
+    "label": "Local gatherings",
+    "parent": "c.neighbours_community"
+   },
+   "f.lotteries": {
+    "description": "",
+    "id": "f.lotteries",
+    "label": "Lotteries",
+    "parent": "c.gambling"
+   },
+   "f.lying_awake": {
+    "description": "",
+    "id": "f.lying_awake",
+    "label": "Lying awake",
+    "parent": "c.sleep"
+   },
+   "f.machine": {
+    "description": "",
+    "id": "f.machine",
+    "label": "Machine",
+    "parent": "c.ai_ml"
+   },
+   "f.machine_learning": {
+    "description": "",
+    "id": "f.machine_learning",
+    "label": "Machine learning",
+    "parent": "c.ai_ml"
+   },
+   "f.major_personal_change": {
+    "description": "",
+    "id": "f.major_personal_change",
+    "label": "Major personal change",
+    "parent": "c.identity_change"
+   },
+   "f.making_ends_meet": {
+    "description": "",
+    "id": "f.making_ends_meet",
+    "label": "Making ends meet",
+    "parent": "c.household_budgeting"
+   },
+   "f.making_moral_choices": {
+    "description": "",
+    "id": "f.making_moral_choices",
+    "label": "Making moral choices",
+    "parent": "c.ethical_choice"
+   },
+   "f.managers": {
+    "description": "",
+    "id": "f.managers",
+    "label": "Managers",
+    "parent": "c.workplace_relations"
+   },
+   "f.managing_financial_activities_of_the_organization": {
+    "description": "",
+    "id": "f.managing_financial_activities_of_the_organization",
+    "label": "Managing financial activities of the organization",
+    "parent": "c.personal_finance"
+   },
+   "f.managing_organizational_security_activities": {
+    "description": "",
+    "id": "f.managing_organizational_security_activities",
+    "label": "Managing organizational security activities",
+    "parent": "c.security_services"
+   },
+   "f.market": {
+    "description": "",
+    "id": "f.market",
+    "label": "Market",
+    "parent": "c.food_purchasing"
+   },
+   "f.marsquake": {
+    "description": "seismic event occurring on Mars",
+    "id": "f.marsquake",
+    "label": "Marsquake",
+    "parent": "c.astronomy_space"
+   },
+   "f.mechanical_ventilation": {
+    "description": "method to mechanically assist or replace spontaneous breathing",
+    "id": "f.mechanical_ventilation",
+    "label": "Mechanical ventilation",
+    "parent": "c.biotechnology"
+   },
+   "f.media_use": {
+    "description": "",
+    "id": "f.media_use",
+    "label": "Media use",
+    "parent": "c.news_media"
+   },
+   "f.mediating_disputes": {
+    "description": "",
+    "id": "f.mediating_disputes",
+    "label": "Mediating disputes",
+    "parent": "c.mediation_dispute_resolution"
+   },
+   "f.medical_devices": {
+    "description": "",
+    "id": "f.medical_devices",
+    "label": "Medical devices",
+    "parent": "c.biotechnology"
+   },
+   "f.medical_terminology": {
+    "description": "language used in the field of medicine to precisely describe the human body including its components, processes, conditions affecting it, and procedures performed upon it",
+    "id": "f.medical_terminology",
+    "label": "Medical terminology",
+    "parent": "c.linguistics_literature"
+   },
+   "f.meditation": {
+    "description": "",
+    "id": "f.meditation",
+    "label": "Meditation",
+    "parent": "c.spirituality"
+   },
+   "f.midsummer": {
+    "description": "festival associated with the summer solstice in the Northern hemisphere",
+    "id": "f.midsummer",
+    "label": "Midsummer",
+    "parent": "c.celebrations"
+   },
+   "f.modding": {
+    "description": "customization of a product by the end user",
+    "id": "f.modding",
+    "label": "Modding",
+    "parent": "c.maker_tinkering"
+   },
+   "f.modifying_treatment_plans": {
+    "description": "",
+    "id": "f.modifying_treatment_plans",
+    "label": "Modifying treatment plans",
+    "parent": "c.medication_adherence"
+   },
+   "f.money_spent": {
+    "description": "",
+    "id": "f.money_spent",
+    "label": "Money spent",
+    "parent": "c.shopping_errands"
+   },
+   "f.monitoring_financial_activities": {
+    "description": "",
+    "id": "f.monitoring_financial_activities",
+    "label": "Monitoring financial activities",
+    "parent": "c.personal_finance"
+   },
+   "f.monitoring_nutrition_related_activities_of_individuals_or_groups": {
+    "description": "",
+    "id": "f.monitoring_nutrition_related_activities_of_individuals_or_groups",
+    "label": "Monitoring nutrition related activities of individuals or groups",
+    "parent": "c.nutrition_diet"
+   },
+   "f.mood": {
+    "description": "",
+    "id": "f.mood",
+    "label": "Mood",
+    "parent": "c.mental_health"
+   },
+   "f.morality": {
+    "description": "normative standard evaluating actions and character traits as right or wrong, virtuous or vicious, honorable or disgraceful; varies across individuals, societies, cultures, and traditions, informing judgments about moral and immoral behavior",
+    "id": "f.morality",
+    "label": "Morality",
+    "parent": "c.ethical_choice"
+   },
+   "f.moving_homes": {
+    "description": "",
+    "id": "f.moving_homes",
+    "label": "Moving homes",
+    "parent": "c.moving_relocation"
+   },
+   "f.moving_on_foot": {
+    "description": "",
+    "id": "f.moving_on_foot",
+    "label": "Moving on foot",
+    "parent": "c.walking_cycling"
+   },
+   "f.museums": {
+    "description": "",
+    "id": "f.museums",
+    "label": "Museums",
+    "parent": "c.cultural_visits"
+   },
+   "f.napping": {
+    "description": "",
+    "id": "f.napping",
+    "label": "Napping",
+    "parent": "c.sleep"
+   },
+   "f.negotiation": {
+    "description": "",
+    "id": "f.negotiation",
+    "label": "Negotiation",
+    "parent": "c.mediation_dispute_resolution"
+   },
+   "f.neighbourly_relations": {
+    "description": "",
+    "id": "f.neighbourly_relations",
+    "label": "Neighbourly relations",
+    "parent": "c.neighbours_community"
+   },
+   "f.non_institutional_spirituality": {
+    "description": "",
+    "id": "f.non_institutional_spirituality",
+    "label": "Non-institutional spirituality",
+    "parent": "c.spirituality"
+   },
+   "f.nurse": {
+    "description": "",
+    "id": "f.nurse",
+    "label": "Nurse",
+    "parent": "c.public_health_science"
+   },
+   "f.nursery_and_early_learning": {
+    "description": "",
+    "id": "f.nursery_and_early_learning",
+    "label": "Nursery and early learning",
+    "parent": "c.early_childhood_education"
+   },
+   "f.nutrition_science_in_practice": {
+    "description": "",
+    "id": "f.nutrition_science_in_practice",
+    "label": "Nutrition science in practice",
+    "parent": "c.nutrition_diet"
+   },
+   "f.occupational_hazards": {
+    "description": "",
+    "id": "f.occupational_hazards",
+    "label": "Occupational hazards",
+    "parent": "c.occupational_safety"
+   },
+   "f.odd_jobs": {
+    "description": "",
+    "id": "f.odd_jobs",
+    "label": "Odd jobs",
+    "parent": "c.informal_gig"
+   },
+   "f.office_politics": {
+    "description": "",
+    "id": "f.office_politics",
+    "label": "Office politics",
+    "parent": "c.workplace_relations"
+   },
+   "f.old_friend": {
+    "description": "",
+    "id": "f.old_friend",
+    "label": "Old friend",
+    "parent": "c.reconciliation"
+   },
+   "f.old_plain_service_telephone": {
+    "description": "traditional analog voice land line telephone service",
+    "id": "f.old_plain_service_telephone",
+    "label": "Plain old telephone service",
+    "parent": "c.subscriptions_telecom"
+   },
+   "f.older_person": {
+    "description": "",
+    "id": "f.older_person",
+    "label": "Older person",
+    "parent": "c.ageing_body"
+   },
+   "f.online_courses": {
+    "description": "",
+    "id": "f.online_courses",
+    "label": "Online courses",
+    "parent": "c.self_directed_learning"
+   },
+   "f.online_harassment": {
+    "description": "",
+    "id": "f.online_harassment",
+    "label": "Online harassment",
+    "parent": "c.online_harassment"
+   },
+   "f.ostracism": {
+    "description": "",
+    "id": "f.ostracism",
+    "label": "Ostracism (psychology)",
+    "parent": "c.inclusion_discrimination"
+   },
+   "f.painting": {
+    "description": "",
+    "id": "f.painting",
+    "label": "Painting",
+    "parent": "c.visual_arts"
+   },
+   "f.parish": {
+    "description": "",
+    "id": "f.parish",
+    "label": "Parish",
+    "parent": "c.religious_community"
+   },
+   "f.party": {
+    "description": "",
+    "id": "f.party",
+    "label": "Party",
+    "parent": "c.celebrations"
+   },
+   "f.pastoral_care": {
+    "description": "",
+    "id": "f.pastoral_care",
+    "label": "Pastoral care",
+    "parent": "c.religious_community"
+   },
+   "f.pension_retirement_security_social": {
+    "description": "",
+    "id": "f.pension_retirement_security_social",
+    "label": "Retirement, pensions, and social security",
+    "parent": "c.retirement"
+   },
+   "f.peoples": {
+    "description": "",
+    "id": "f.peoples",
+    "label": "Peoples",
+    "parent": "c.anthropology"
+   },
+   "f.permits": {
+    "description": "",
+    "id": "f.permits",
+    "label": "Permits",
+    "parent": "c.government_services"
+   },
+   "f.philology": {
+    "description": "",
+    "id": "f.philology",
+    "label": "Philology",
+    "parent": "c.linguistics_literature"
+   },
+   "f.planetary_science_space": {
+    "description": "science of astronomical objects apparently in orbit around one or more stellar objects within a few light years",
+    "id": "f.planetary_science_space",
+    "label": "Space and planetary science",
+    "parent": "c.astronomy_space"
+   },
+   "f.planning_cities": {
+    "description": "",
+    "id": "f.planning_cities",
+    "label": "Planning cities",
+    "parent": "c.urban_planning"
+   },
+   "f.planning_for_retirement": {
+    "description": "",
+    "id": "f.planning_for_retirement",
+    "label": "Planning for retirement",
+    "parent": "c.retirement"
+   },
+   "f.planning_repairs": {
+    "description": "",
+    "id": "f.planning_repairs",
+    "label": "Planning repairs",
+    "parent": "c.reuse_repair"
+   },
+   "f.planning_spending": {
+    "description": "",
+    "id": "f.planning_spending",
+    "label": "Planning spending",
+    "parent": "c.household_budgeting"
+   },
+   "f.platform_work": {
+    "description": "",
+    "id": "f.platform_work",
+    "label": "Platform work",
+    "parent": "c.informal_gig"
+   },
+   "f.playgrounds": {
+    "description": "",
+    "id": "f.playgrounds",
+    "label": "Playgrounds",
+    "parent": "c.children_play"
+   },
+   "f.playgroup_pre_school": {
+    "description": "kind of pre-school care",
+    "id": "f.playgroup_pre_school",
+    "label": "Pre-school playgroup",
+    "parent": "c.early_childhood_education"
+   },
+   "f.podcasts": {
+    "description": "",
+    "id": "f.podcasts",
+    "label": "Podcasts",
+    "parent": "c.news_media"
+   },
+   "f.point_of_sale": {
+    "description": "",
+    "id": "f.point_of_sale",
+    "label": "Point of sale",
+    "parent": "c.retail_shopping"
+   },
+   "f.policing": {
+    "description": "",
+    "id": "f.policing",
+    "label": "Policing",
+    "parent": "c.policing_enforcement"
+   },
+   "f.political_prisoner": {
+    "description": "Occupation seen in public records.",
+    "id": "f.political_prisoner",
+    "label": "Political prisoner",
+    "parent": "c.incarceration"
+   },
+   "f.population_health": {
+    "description": "",
+    "id": "f.population_health",
+    "label": "Population health",
+    "parent": "c.public_health_science"
+   },
+   "f.positioning_hand_tools": {
+    "description": "",
+    "id": "f.positioning_hand_tools",
+    "label": "Positioning hand tools",
+    "parent": "c.reuse_repair"
+   },
+   "f.preschool": {
+    "description": "educational establishment offering early childhood education to children",
+    "id": "f.preschool",
+    "label": "Preschool",
+    "parent": "c.early_childhood_education"
+   },
+   "f.prescribing_medications": {
+    "description": "",
+    "id": "f.prescribing_medications",
+    "label": "Prescribing medications",
+    "parent": "c.medication_adherence"
+   },
+   "f.prison": {
+    "description": "",
+    "id": "f.prison",
+    "label": "Prison",
+    "parent": "c.incarceration"
+   },
+   "f.privacy": {
+    "description": "",
+    "id": "f.privacy",
+    "label": "Privacy",
+    "parent": "c.stalking_privacy"
+   },
+   "f.privacy_right": {
+    "description": "legal tradition restraining actions threatening individual privacy",
+    "id": "f.privacy_right",
+    "label": "Right to privacy",
+    "parent": "c.human_rights"
+   },
+   "f.probation_and_release": {
+    "description": "",
+    "id": "f.probation_and_release",
+    "label": "Probation and release",
+    "parent": "c.incarceration"
+   },
+   "f.professional_religious_social": {
+    "description": "Social and religious professionals conduct research; improve or develop concepts, theories and operational methods; apply knowledge relating to philosophy, politics, economics, sociology, anthropology, history, psychology and other social sciences; or provide social services to meet the needs of ind",
+    "id": "f.professional_religious_social",
+    "label": "Social and religious professionals",
+    "parent": "c.religious_community"
+   },
+   "f.protective_roles": {
+    "description": "",
+    "id": "f.protective_roles",
+    "label": "Protective roles",
+    "parent": "c.security_services"
+   },
+   "f.public_space": {
+    "description": "",
+    "id": "f.public_space",
+    "label": "Public space",
+    "parent": "c.urban_planning"
+   },
+   "f.public_works": {
+    "description": "",
+    "id": "f.public_works",
+    "label": "Public works",
+    "parent": "c.urban_planning"
+   },
+   "f.publishing_house": {
+    "description": "",
+    "id": "f.publishing_house",
+    "label": "Publishing house",
+    "parent": "c.moving_relocation"
+   },
+   "f.purchase": {
+    "description": "",
+    "id": "f.purchase",
+    "label": "Purchase",
+    "parent": "c.shopping_errands"
+   },
+   "f.quality_reliability_risk_safety": {
+    "description": "state of being secure from harm, injury, danger, or other non-desirable outcomes",
+    "id": "f.quality_reliability_risk_safety",
+    "label": "Safety, risk, reliability and quality",
+    "parent": "c.occupational_safety"
+   },
+   "f.recommending_improvements": {
+    "description": "",
+    "id": "f.recommending_improvements",
+    "label": "Recommending improvements",
+    "parent": "c.self_reflection"
+   },
+   "f.refuse_worker": {
+    "description": "Refuse workers collect, process and recycle garbage from buildings, yards, streets and other public places, or keep streets and other public places clean. Tasks performed usually include: collecting, loading and unloading garbage; sweeping streets, parks and other public places; sorting and recyclin",
+    "id": "f.refuse_worker",
+    "label": "Refuse workers",
+    "parent": "c.elementary_occupations"
+   },
+   "f.regional_studies": {
+    "description": "",
+    "id": "f.regional_studies",
+    "label": "Regional studies",
+    "parent": "c.geography_science"
+   },
+   "f.reintroduction": {
+    "description": "deliberate release of a species into the wild from captivity",
+    "id": "f.reintroduction",
+    "label": "Reintroduction",
+    "parent": "c.wildlife_conservation"
+   },
+   "f.rejection_social": {
+    "description": "exclusion of an individual from relationships",
+    "id": "f.rejection_social",
+    "label": "Social rejection",
+    "parent": "c.inclusion_discrimination"
+   },
+   "f.related_service_street_worker": {
+    "description": "Street and related services workers provide a variety of services on streets and in other public places, including cleaning shoes, washing car windows, running errands, looking after property, and providing other on-the-spot street services. Tasks performed usually include: obtaining the materials n",
+    "id": "f.related_service_street_worker",
+    "label": "Street and related service workers",
+    "parent": "c.elementary_occupations"
+   },
+   "f.religious_leadership": {
+    "description": "",
+    "id": "f.religious_leadership",
+    "label": "Religious leadership",
+    "parent": "c.religious_community"
+   },
+   "f.repairing": {
+    "description": "",
+    "id": "f.repairing",
+    "label": "Repairing",
+    "parent": "c.reuse_repair"
+   },
+   "f.repairing_relationships": {
+    "description": "",
+    "id": "f.repairing_relationships",
+    "label": "Repairing relationships",
+    "parent": "c.reconciliation"
+   },
+   "f.reporting": {
+    "description": "",
+    "id": "f.reporting",
+    "label": "Reporting",
+    "parent": "c.journalism"
+   },
+   "f.research_theory": {
+    "description": "systematic study undertaken to increase knowledge",
+    "id": "f.research_theory",
+    "label": "Research and theory",
+    "parent": "c.science_research_work"
+   },
+   "f.researchers_as_a_profession": {
+    "description": "",
+    "id": "f.researchers_as_a_profession",
+    "label": "Researchers as a profession",
+    "parent": "c.science_research_work"
+   },
+   "f.resolving_conflicts_through_third_parties_or_negotiation": {
+    "description": "",
+    "id": "f.resolving_conflicts_through_third_parties_or_negotiation",
+    "label": "Resolving conflicts through third parties or negotiation",
+    "parent": "c.mediation_dispute_resolution"
+   },
+   "f.resolving_interpersonal_conflicts": {
+    "description": "",
+    "id": "f.resolving_interpersonal_conflicts",
+    "label": "Resolving interpersonal conflicts",
+    "parent": "c.conflict_interpersonal"
+   },
+   "f.retiree": {
+    "description": "",
+    "id": "f.retiree",
+    "label": "Retiree",
+    "parent": "c.retirement"
+   },
+   "f.retirement_life": {
+    "description": "",
+    "id": "f.retirement_life",
+    "label": "Retirement life",
+    "parent": "c.retirement"
+   },
+   "f.retraining": {
+    "description": "",
+    "id": "f.retraining",
+    "label": "Retraining",
+    "parent": "c.employment_transition"
+   },
+   "f.reunion": {
+    "description": "",
+    "id": "f.reunion",
+    "label": "Reunion",
+    "parent": "c.family_rituals"
+   },
+   "f.running_errands": {
+    "description": "",
+    "id": "f.running_errands",
+    "label": "Running errands",
+    "parent": "c.shopping_errands"
+   },
+   "f.sabi_wabi": {
+    "description": "worldview centered on acceptance of transience and imperfection in traditional Japanese aesthetics",
+    "id": "f.sabi_wabi",
+    "label": "Wabi-sabi",
+    "parent": "c.life_purpose"
+   },
+   "f.safety_precautions": {
+    "description": "",
+    "id": "f.safety_precautions",
+    "label": "Safety precautions",
+    "parent": "c.preventive_health"
+   },
+   "f.sat": {
+    "description": "standardized college admission test in the United States",
+    "id": "f.sat",
+    "label": "SAT",
+    "parent": "c.exams_assessment"
+   },
+   "f.sati": {
+    "description": "concentration (dhyāna, jhāna); concept of mindfulness or awareness, a spiritual or psychological faculty (indriya) that forms an essential part of Buddhist practice",
+    "id": "f.sati",
+    "label": "Sati",
+    "parent": "c.spirituality"
+   },
+   "f.scientists": {
+    "description": "",
+    "id": "f.scientists",
+    "label": "Scientists",
+    "parent": "c.science_research_work"
+   },
+   "f.screening": {
+    "description": "",
+    "id": "f.screening",
+    "label": "Screening",
+    "parent": "c.preventive_health"
+   },
+   "f.searching_for": {
+    "description": "",
+    "id": "f.searching_for",
+    "label": "Searching for",
+    "parent": "c.housing_search"
+   },
+   "f.security_guards": {
+    "description": "",
+    "id": "f.security_guards",
+    "label": "Security guards",
+    "parent": "c.security_services"
+   },
+   "f.seeking_meaning": {
+    "description": "",
+    "id": "f.seeking_meaning",
+    "label": "Seeking meaning",
+    "parent": "c.life_purpose"
+   },
+   "f.self_improvement": {
+    "description": "",
+    "id": "f.self_improvement",
+    "label": "Self-improvement",
+    "parent": "c.self_reflection"
+   },
+   "f.seller": {
+    "description": "",
+    "id": "f.seller",
+    "label": "Seller",
+    "parent": "c.food_purchasing"
+   },
+   "f.service_social_using": {
+    "description": "ATUS 2025 third-tier activity category (under Using Government Services).",
+    "id": "f.service_social_using",
+    "label": "Using social services",
+    "parent": "c.government_services"
+   },
+   "f.setting_limits_for_teenagers": {
+    "description": "",
+    "id": "f.setting_limits_for_teenagers",
+    "label": "Setting limits for teenagers",
+    "parent": "c.parenting_adolescents"
+   },
+   "f.sharing_and_swapping_goods": {
+    "description": "",
+    "id": "f.sharing_and_swapping_goods",
+    "label": "Sharing and swapping goods",
+    "parent": "c.reuse_repair"
+   },
+   "f.sightseeing": {
+    "description": "",
+    "id": "f.sightseeing",
+    "label": "Sightseeing",
+    "parent": "c.tourism_travel"
+   },
+   "f.snooping": {
+    "description": "",
+    "id": "f.snooping",
+    "label": "Snooping",
+    "parent": "c.stalking_privacy"
+   },
+   "f.social_worker": {
+    "description": "",
+    "id": "f.social_worker",
+    "label": "Social worker",
+    "parent": "c.therapy_social_work"
+   },
+   "f.speeding": {
+    "description": "",
+    "id": "f.speeding",
+    "label": "Speeding",
+    "parent": "c.traffic_offences"
+   },
+   "f.spirituality": {
+    "description": "philosophical and theological term",
+    "id": "f.spirituality",
+    "label": "Spirituality",
+    "parent": "c.spirituality"
+   },
+   "f.standardized_test": {
+    "description": "test administered and scored in a predetermined, standard manner",
+    "id": "f.standardized_test",
+    "label": "Standardized test",
+    "parent": "c.exams_assessment"
+   },
+   "f.staying_independent": {
+    "description": "",
+    "id": "f.staying_independent",
+    "label": "Staying independent",
+    "parent": "c.ageing_body"
+   },
+   "f.street_trading": {
+    "description": "",
+    "id": "f.street_trading",
+    "label": "Street trading",
+    "parent": "c.elementary_occupations"
+   },
+   "f.street_vendor": {
+    "description": "Street vendors (excluding food) sell a usually limited range of goods (excluding food for immediate consumption) in streets and public places such as stations, cinemas or theatres. Tasks performed usually include: buying or receiving items for sale, or making simple items; loading and unloading bask",
+    "id": "f.street_vendor",
+    "label": "Street vendors (excluding food)",
+    "parent": "c.informal_gig"
+   },
+   "f.student": {
+    "description": "",
+    "id": "f.student",
+    "label": "Student",
+    "parent": "c.language_learning"
+   },
+   "f.study_urban": {
+    "description": "interdisciplinary field that examines the development and dynamics of cities and urban spaces",
+    "id": "f.study_urban",
+    "label": "Urban studies",
+    "parent": "c.geography_science"
+   },
+   "f.supervising_engineering_or_other_technical_personnel": {
+    "description": "",
+    "id": "f.supervising_engineering_or_other_technical_personnel",
+    "label": "Supervising engineering or other technical personnel",
+    "parent": "c.biotechnology"
+   },
+   "f.supporting": {
+    "description": "",
+    "id": "f.supporting",
+    "label": "Supporting",
+    "parent": "c.parenting_adolescents"
+   },
+   "f.surveillance": {
+    "description": "",
+    "id": "f.surveillance",
+    "label": "Surveillance",
+    "parent": "c.stalking_privacy"
+   },
+   "f.sustainability": {
+    "description": "ability of human civilization to coexist with the biosphere in a steady state",
+    "id": "f.sustainability",
+    "label": "Sustainability",
+    "parent": "c.environmental_stewardship"
+   },
+   "f.sustainable_living": {
+    "description": "",
+    "id": "f.sustainable_living",
+    "label": "Sustainable living",
+    "parent": "c.environmental_stewardship"
+   },
+   "f.syndrome_ulyss": {
+    "description": "psychological disorder",
+    "id": "f.syndrome_ulyss",
+    "label": "Ulysses syndrome",
+    "parent": "c.mental_health"
+   },
+   "f.table_manners": {
+    "description": "",
+    "id": "f.table_manners",
+    "label": "Table manners",
+    "parent": "c.eating_drinking"
+   },
+   "f.tactful_communication": {
+    "description": "",
+    "id": "f.tactful_communication",
+    "label": "Tactful communication",
+    "parent": "c.reconciliation"
+   },
+   "f.taking": {
+    "description": "",
+    "id": "f.taking",
+    "label": "Taking",
+    "parent": "c.exams_assessment"
+   },
+   "f.taking_or_skipping_prescribed_medicine": {
+    "description": "",
+    "id": "f.taking_or_skipping_prescribed_medicine",
+    "label": "Taking or skipping prescribed medicine",
+    "parent": "c.medication_adherence"
+   },
+   "f.tax_form": {
+    "description": "",
+    "id": "f.tax_form",
+    "label": "Tax form",
+    "parent": "c.taxation_compliance"
+   },
+   "f.teaching_life_skills_or_strategies": {
+    "description": "",
+    "id": "f.teaching_life_skills_or_strategies",
+    "label": "Teaching life skills or strategies",
+    "parent": "c.basic_skills"
+   },
+   "f.teaching_oneself": {
+    "description": "",
+    "id": "f.teaching_oneself",
+    "label": "Teaching oneself",
+    "parent": "c.self_directed_learning"
+   },
+   "f.teaching_online_courses": {
+    "description": "",
+    "id": "f.teaching_online_courses",
+    "label": "Teaching online courses",
+    "parent": "c.self_directed_learning"
+   },
+   "f.teaching_vocational_courses": {
+    "description": "",
+    "id": "f.teaching_vocational_courses",
+    "label": "Teaching vocational courses",
+    "parent": "c.vocational_training"
+   },
+   "f.the_exam": {
+    "description": "",
+    "id": "f.the_exam",
+    "label": "The exam",
+    "parent": "c.exams_assessment"
+   },
+   "f.the_region": {
+    "description": "",
+    "id": "f.the_region",
+    "label": "The region",
+    "parent": "c.moving_relocation"
+   },
+   "f.therapist": {
+    "description": "",
+    "id": "f.therapist",
+    "label": "Therapist",
+    "parent": "c.therapy_social_work"
+   },
+   "f.thrifting": {
+    "description": "",
+    "id": "f.thrifting",
+    "label": "Thrifting",
+    "parent": "c.reuse_repair"
+   },
+   "f.time_spent_awake": {
+    "description": "",
+    "id": "f.time_spent_awake",
+    "label": "Time spent awake",
+    "parent": "c.sleep"
+   },
+   "f.time_spent_cooking": {
+    "description": "",
+    "id": "f.time_spent_cooking",
+    "label": "Time spent cooking",
+    "parent": "c.eating_drinking"
+   },
+   "f.time_spent_in_argument": {
+    "description": "",
+    "id": "f.time_spent_in_argument",
+    "label": "Time spent in argument",
+    "parent": "c.conflict_interpersonal"
+   },
+   "f.time_spent_travelling": {
+    "description": "",
+    "id": "f.time_spent_travelling",
+    "label": "Time spent travelling",
+    "parent": "c.commuting"
+   },
+   "f.towns_or_regions": {
+    "description": "",
+    "id": "f.towns_or_regions",
+    "label": "Towns or regions",
+    "parent": "c.moving_relocation"
+   },
+   "f.toys": {
+    "description": "",
+    "id": "f.toys",
+    "label": "Toys",
+    "parent": "c.children_play"
+   },
+   "f.tradition": {
+    "description": "",
+    "id": "f.tradition",
+    "label": "Tradition",
+    "parent": "c.family_rituals"
+   },
+   "f.trafficking": {
+    "description": "",
+    "id": "f.trafficking",
+    "label": "Trafficking",
+    "parent": "c.drug_crime"
+   },
+   "f.trainers_in_schools": {
+    "description": "",
+    "id": "f.trainers_in_schools",
+    "label": "Trainers in schools",
+    "parent": "c.teaching_profession"
+   },
+   "f.training_course": {
+    "description": "",
+    "id": "f.training_course",
+    "label": "Training course",
+    "parent": "c.vocational_training"
+   },
+   "f.training_staff_members_in_social_services_skills": {
+    "description": "",
+    "id": "f.training_staff_members_in_social_services_skills",
+    "label": "Training staff members in social services skills",
+    "parent": "c.basic_skills"
+   },
+   "f.translation": {
+    "description": "",
+    "id": "f.translation",
+    "label": "Translation",
+    "parent": "c.language_learning"
+   },
+   "f.transport_sector": {
+    "description": "",
+    "id": "f.transport_sector",
+    "label": "Transport sector",
+    "parent": "c.commuting"
+   },
+   "f.travel_leisure": {
+    "description": "",
+    "id": "f.travel_leisure",
+    "label": "Travel leisure",
+    "parent": "c.tourism_travel"
+   },
+   "f.travel_work": {
+    "description": "",
+    "id": "f.travel_work",
+    "label": "Travel work",
+    "parent": "c.air_travel"
+   },
+   "f.trips": {
+    "description": "",
+    "id": "f.trips",
+    "label": "Trips",
+    "parent": "c.tourism_travel"
+   },
+   "f.trolling": {
+    "description": "",
+    "id": "f.trolling",
+    "label": "Trolling",
+    "parent": "c.online_harassment"
+   },
+   "f.tutoring": {
+    "description": "",
+    "id": "f.tutoring",
+    "label": "Tutoring",
+    "parent": "c.tutoring_teaching"
+   },
+   "f.unskilled_labour": {
+    "description": "",
+    "id": "f.unskilled_labour",
+    "label": "Unskilled labour",
+    "parent": "c.elementary_occupations"
+   },
+   "f.upcycling": {
+    "description": "recycling waste into products of higher quality",
+    "id": "f.upcycling",
+    "label": "Upcycling",
+    "parent": "c.reuse_repair"
+   },
+   "f.using_online_services": {
+    "description": "",
+    "id": "f.using_online_services",
+    "label": "Using online services",
+    "parent": "c.online_harassment"
+   },
+   "f.vaccination": {
+    "description": "",
+    "id": "f.vaccination",
+    "label": "Vaccination",
+    "parent": "c.preventive_health"
+   },
+   "f.village_community": {
+    "description": "",
+    "id": "f.village_community",
+    "label": "Village community",
+    "parent": "c.household_budgeting"
+   },
+   "f.visiting_individuals_in_their_homes": {
+    "description": "",
+    "id": "f.visiting_individuals_in_their_homes",
+    "label": "Visiting individuals in their homes",
+    "parent": "c.home_energy_utilities"
+   },
+   "f.walking_route": {
+    "description": "",
+    "id": "f.walking_route",
+    "label": "Walking route",
+    "parent": "c.walking_cycling"
+   },
+   "f.washing_hands": {
+    "description": "",
+    "id": "f.washing_hands",
+    "label": "Washing hands",
+    "parent": "c.reuse_repair"
+   },
+   "f.water": {
+    "description": "",
+    "id": "f.water",
+    "label": "Water",
+    "parent": "c.home_energy_utilities"
+   },
+   "f.wild_animals": {
+    "description": "",
+    "id": "f.wild_animals",
+    "label": "Wild animals",
+    "parent": "c.wildlife_conservation"
+   },
+   "f.wildlife": {
+    "description": "",
+    "id": "f.wildlife",
+    "label": "Wildlife",
+    "parent": "c.wildlife_conservation"
+   },
+   "f.workplace_training": {
+    "description": "",
+    "id": "f.workplace_training",
+    "label": "Workplace training",
+    "parent": "c.vocational_training"
+   },
+   "f.worldview": {
+    "description": "",
+    "id": "f.worldview",
+    "label": "Worldview",
+    "parent": "c.life_purpose"
+   }
+  },
+  "leaf": {}
+ },
+ "version": 1
+}

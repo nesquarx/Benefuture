@@ -3,7 +3,9 @@
 
 Usage (from lifeImage/):
   python3 tools/generation_loop.py dry-run [--round N] [--json]       stage 1 and the round's batch count on the current data (writes nothing)
-  python3 tools/generation_loop.py batches --round N [--out DIR]      stage 2: gen_events.v1 batches (default DIR data/batches/gen<NN>/, gitignored)
+  python3 tools/generation_loop.py batches --round N [--out DIR] [--targets FILE]
+                                                                       stage 2: gen_events.v1 batches (default DIR data/batches/gen<NN>/, gitignored); with --targets the orders are the
+                                                                       domains of a targets file (data/events/loop_targets_v1.json, from tools/fine_expand.py) instead of the under-minimum ones
   python3 tools/generation_loop.py validate BATCH.jsonl ANSWERS.jsonl  the gen_events.v1 validator (prints 'ok' or the problems; exit 1 on problems)
   python3 tools/generation_loop.py rows --round N BATCH ANSWERS...     valid answers -> catalogue rows data/events/generated_r<NN>.jsonl (wave 100 + N)
   python3 tools/generation_loop.py blind --round N [--out DIR]         stage 3: blind.v7 batches over data/events/generated_r<NN>.jsonl, set gen<NN>
@@ -37,6 +39,7 @@ def main(argv):
     cmd, a = argv[0], list(argv[1:])
     rnd = _opt(a, "--round", 1, int)
     out = _opt(a, "--out")
+    targets = _opt(a, "--targets")
     js = "--json" in a
     if js:
         a.remove("--json")
@@ -50,9 +53,12 @@ def main(argv):
             for k, v in rep.items():
                 print(f"{k}: {v}")
     elif cmd == "batches":
-        uni = gl.domain_universe()
-        counts = gl.counts_from_gaps(uni)
-        under, _ = gl.underserved(counts)
+        if targets:
+            uni, under = gl.load_targets(targets)
+        else:
+            uni = gl.domain_universe()
+            counts = gl.counts_from_gaps(uni)
+            under, _ = gl.underserved(counts)
         orders, cut = gl.generation_orders(uni, under, rnd)
         paths = gl.write_gen_batches(gl.build_gen_batches(orders, rnd), out or ROOT / "data" / "batches" / nn)
         print(f"{len(paths)} batches, {len(orders)} domains, {cut} left for the next round")

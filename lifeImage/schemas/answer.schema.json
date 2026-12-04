@@ -23,6 +23,7 @@
     "blind": {"type": "object"},
     "events": {"type": "array", "items": {"type": "object"}},
     "run_ref": {"type": ["string", "null"]},
+    "name": {"type": "string", "minLength": 1},
     "matches": {"type": "array", "items": {"type": "object"}},
     "best_rejected": {"type": "string"},
     "relational": {"type": "object"},
