@@ -367,6 +367,10 @@ struct M3cParams
     newborn_vote::Bool            # W6n (8.186 (4), 8.191): an admitted entrant starts at the minimum graded personhood and its base vote rises to full at `newborn_maturity` (Lean `newborn_base_vote_ref`); false: full vote at entry
     newborn_min::Float64          # governed (W6n): minimum personhood of a newborn
     newborn_maturity::Int         # governed (W6n): steps from entry to full personhood
+    tree_liability::Bool          # Step 4 (L8, M8): propagate upstream harm liability by control weights and hop depth (`propagated_liability_ref`)
+    control_weights::Vector{Float64} # world: per agent, control share in [0, 1] for multi-hop upstream liability (empty: `β_upstream` clamped to [0, 1])
+    contract_harm_bound::Float64  # Step 4 (Ontology.Law `is_valid_contract` / `CvCnt`): upper bound on permissible projected negative value under contract (`Inf` = off)
+    contract_enforce::Bool        # Step 4 (`CvCnt` enforcement): refuse invalid contracts before execution (`false`: allow execution and count `invalid_contracts_executed`)
 end
 
 """
@@ -438,7 +442,12 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    offshore = Float64[], nonmembers::Integer = 0, observe_nonmembers::Bool = false, nonmember_miss::Real = 0.05,
                    offshore_adaptive::Bool = false, nonmember_pricing::Bool = false, nonmember_min_standing::Real = 0.5, offshore_farm::Integer = 0,
                    ehr_alpha::Real = 0.04, ehr_delta::Real = 0.01, ehr_margin::Real = 0.5,
-                   tier_thresholds = Float64[], tier_σ = Float64[], newborn_vote::Bool = false, newborn_min::Real = 0.1, newborn_maturity::Integer = 40)
+                   tier_thresholds = Float64[], tier_σ = Float64[], newborn_vote::Bool = false, newborn_min::Real = 0.1, newborn_maturity::Integer = 40,
+                   tree_liability::Bool = false, control_weights = Float64[], contract_harm_bound::Real = Inf, contract_enforce::Bool = true)
+    check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
+          "control_weights empty or one weight in [0, 1] per agent")
+    check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
+          "contract_harm_bound must be non-negative (or Inf to disable)")
     check(all(d -> d[1] >= 1 && 1 <= d[2] <= length(agents), deaths) && length(unique(d[2] for d in deaths)) == length(deaths), "deaths: step ≥ 1, a distinct agent each")
     check(isempty(opportunists) || (length(opportunists) == length(agents) && all(x -> isfinite(x) && x >= 0, opportunists)), "one non-negative opportunism per agent")
     check(0 <= defect_caught <= 1 && eos_window >= 0 && coupling_rate >= 0 && 0 <= coupling_decay <= 1 && eos_σ >= 0 && defect_harm >= 0 && defect_deceit >= 0, "valid end-of-horizon parameters")
@@ -599,7 +608,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               isempty(offshore) ? zeros(length(agents)) : collect(Float64, offshore), Int(nonmembers), observe_nonmembers, Float64(nonmember_miss),
               offshore_adaptive, nonmember_pricing, Float64(nonmember_min_standing), Int(offshore_farm),
               Float64(ehr_alpha), Float64(ehr_delta), Float64(ehr_margin),
-              collect(Float64, tier_thresholds), collect(Float64, tier_σ), newborn_vote, Float64(newborn_min), Int(newborn_maturity))
+              collect(Float64, tier_thresholds), collect(Float64, tier_σ), newborn_vote, Float64(newborn_min), Int(newborn_maturity),
+              tree_liability, collect(Float64, control_weights), Float64(contract_harm_bound), contract_enforce)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1513,6 +1523,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     credit_pos, credit_neg, upstream_pos, upstream_neg = zeros(na), zeros(na), zeros(na), zeros(na)
     upstream_pos_by_degree, upstream_neg_by_degree = zeros(p.upstream_depth), zeros(p.upstream_depth)
     max_upstream_degree = Ref(0)
+    propagated_liability_total = Ref(0.0)
+    propagated_liability_by_agent = zeros(na)
+    invalid_contracts_blocked = Ref(0)
+    invalid_contracts_executed = Ref(0)
+    ctrng = det_rng(seed, :contract_screen)
     cofunder_credit, interaction = Ref(0.0), Ref(0.0)
     accolade_credit, contract_credit = Ref(0.0), Ref(0.0)
     accolades_suppressed = Ref(0)
@@ -1981,6 +1996,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    discount_spans = [copy(d) for d in discount_spans],
                    upstream_depth = p.upstream_depth, max_upstream_degree = max_upstream_degree[],
                    upstream_pos_by_degree = copy(upstream_pos_by_degree), upstream_neg_by_degree = copy(upstream_neg_by_degree),
+                   propagated_liability_total = propagated_liability_total[],
+                   propagated_liability_by_agent = copy(propagated_liability_by_agent),
+                   invalid_contracts_blocked = invalid_contracts_blocked[],
+                   invalid_contracts_executed = invalid_contracts_executed[],
                    eff_marker_σ = eff_marker_σ[],
                    added_capabilities = vcat(
                        [(kind = :model_class, add_step = m.add_step, target = m.target, size = m.size,
@@ -2552,6 +2571,40 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             credits = [(who[k], P == 0 ? 0.0 : cause_settlement(cc_share(pos[k], P), P, 0.0),
                                 N == 0 ? 0.0 : cause_settlement(cc_share(neg[k], N), N, 0.0)) for k in 1:n]
             art_bonus > 0.0 && (credits[1] = (credits[1][1], credits[1][2] + art_bonus, credits[1][3]))
+            if p.tree_liability && nu > 0 && plan_measured < 0.0
+                total_neg = sum(c -> c[3], credits)
+                H_neg = -total_neg
+                if H_neg > 0.0
+                    w = Vector{Float64}(undef, nu)
+                    for r in 1:nu
+                        ag = up_links[r][1]
+                        deg = up_links[r][3]
+                        ctrl = isempty(p.control_weights) ? clamp(p.β_upstream, 0.0, 1.0) : clamp(p.control_weights[ag], 0.0, 1.0)
+                        w[r] = propagated_liability(H_neg, fill(ctrl, deg))
+                    end
+                    sw = sum(w)
+                    up_liab = sw == 0.0 ? zeros(nu) : (sw > H_neg ? w .* (H_neg / sw) : w)
+                    rem = H_neg - sum(up_liab)
+                    actor_cof_orig = -sum(credits[k][3] for k in 1:(1 + nf))
+                    if actor_cof_orig > 0.0
+                        sc = rem / actor_cof_orig
+                        for k in 1:(1 + nf)
+                            credits[k] = (credits[k][1], credits[k][2], credits[k][3] * sc)
+                        end
+                    else
+                        credits[1] = (credits[1][1], credits[1][2], -rem)
+                        for k in 2:(1 + nf)
+                            credits[k] = (credits[k][1], credits[k][2], 0.0)
+                        end
+                    end
+                    for r in 1:nu
+                        idx = 1 + nf + r
+                        credits[idx] = (credits[idx][1], credits[idx][2], -up_liab[r])
+                        propagated_liability_total[] += up_liab[r]
+                        propagated_liability_by_agent[up_links[r][1]] += up_liab[r]
+                    end
+                end
+            end
             # Carrying the upstream output on: outside contract, a communicative contribution earning
             # an accolade; under contract, the contracted share, paid as completion of the contract.
             # Either comes out of the maker's positive share; losses stay with whoever caused them.
@@ -2849,6 +2902,20 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             burnt
         end
+        function contract_screen_ok!(plan, src)
+            isfinite(p.contract_harm_bound) && p.p_contracted > 0 || return true
+            rand(ctrng) < p.p_contracted || return true
+            offer_min = src isa ToyPlan ? plan_value(src, t) : (isempty(src) ? 0.0 : minimum(q -> plan_value(q[3], t), src))
+            proj_harm = max(0.0, -plan_value(plan, t), -offer_min)
+            proj_harm <= p.contract_harm_bound && return true
+            if p.contract_enforce
+                invalid_contracts_blocked[] += 1
+                return false
+            else
+                invalid_contracts_executed[] += 1
+                return true
+            end
+        end
         function execute_priced!(j)
             # Local, not the step's: a deferred measurement must keep this action's own values.
             local a, plan, l, done, seen, measured, credits, minted, idx
@@ -2868,6 +2935,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     return
                 end
             end
+            contract_screen_ok!(plan, offers[j]) || return
             done, seen, measured = perform!(j, a)
             art_val_loc = last_art_val[]
             if p.extended_self
@@ -3122,6 +3190,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 lane.halted[] += 1
                 continue
             end
+            contract_screen_ok!(plan, pred) || continue
             balance[a, root] -= self_pay
             for (e, g) in pledges
                 balance[e, root] -= g

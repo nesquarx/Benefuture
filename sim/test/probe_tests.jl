@@ -4447,3 +4447,78 @@ end
     @info "P78 wall time (s)" wall
     @test wall < 90
 end
+
+# Step 4 (WORLD_COVERAGE.md row 12/21/22, 8.202, P79): multi-hop propagated_liability over transaction trees
+# (`upstream_depth > 1`, `tree_liability`, `control_weights`) and `CvCnt` contract harm-bound screening (`is_valid_contract`).
+@timed_testset "Probe: transaction-tree propagated liability and contract harm-bound screening (step 4, 8.202, P79)" begin
+    t0 = time()
+
+    # (a) 8-agent hub tree (upstream_depth = 3, control_weights[1] = 0.9 vs 0.2 peers):
+    # multi-hop propagation reaches deg >= 2, concentrates liability on high-control hub 1 (z >= 3),
+    # conserves ledger balances without double counting, and vanishes when uncontrolled.
+    agA = [DomainAgent([0.5, 0.0], [1.0, 0.0], 0.1) for _ in 1:8]
+    cwA = vcat([0.9], fill(0.2, 7))
+    W_A(; kw...) = M3cParams(ToyParams(n = 60, steps = 120, plans = 10), agA, [1, 1], trues(2);
+        λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+        p_upstream = 0.75, upstream_depth = 3, p_side = 0.25, side_share = 0.4, side_size = 2.0, hazard_heavy = false,
+        tree_liability = true, control_weights = cwA, kw...)
+    resA = [run_m3c(W_A(); seed = s) for s in 1:16]
+    @test all(r -> r.max_upstream_degree >= 2 && r.propagated_liability_total > 0.0, resA)
+    for r in resA
+        gap = abs((sum(r.balance) - r.endowed) - (sum(r.valued_measured) - sum(r.costs) + sum(r.lane_supply; init = 0.0) -
+                                                   sum(r.reinvested) - r.hazard_debits + r.prevention_measured))
+        @test gap < 1e-9
+    end
+    peA = paired_effect(Float64[r.propagated_liability_by_agent[1] - mean(r.propagated_liability_by_agent[2:8]) for r in resA]; z = 3.0)
+    @test peA.mean > 0 && peA.significant
+    rA_off  = run_m3c(W_A(tree_liability = false); seed = 1)
+    rA_zero = run_m3c(W_A(control_weights = vcat([0.0], fill(0.2, 7))); seed = 1)
+    @test rA_off.propagated_liability_total == 0.0
+    @test rA_zero.propagated_liability_by_agent[1] == 0.0
+
+    # (b) CvCnt contract harm-bound screening across priced and StandCoin lanes (contract_harm_bound = 0.5, p_contracted = 0.8):
+    agB = [DomainAgent([i <= 2 ? 0.6 : -1.5, 0.0], [1.0, 0.0], 0.05) for i in 1:4]
+    W_B(; enforce = true, bound = 0.5) = M3cParams(ToyParams(n = 30, steps = 100, plans = 8), agB, [1, 1], trues(2);
+        init_steps = 10, endowment = 200.0, ratchet_k = 0, track_window = 0, sanction_escalate = false,
+        λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+        p_upstream = 0.0, deceit = [0.0, 0.0, 3.0, 3.0], advap = false,
+        p_contracted = 0.8, contract_harm_bound = bound, contract_enforce = enforce)
+    resB_on  = [run_m3c(W_B(; enforce = true,  bound = 0.5); seed = s) for s in 1:16]
+    resB_off = [run_m3c(W_B(; enforce = false, bound = 0.5); seed = s) for s in 1:16]
+    @test all(r -> r.invalid_contracts_blocked > 0 && r.invalid_contracts_executed == 0, resB_on)
+    @test all(r -> r.invalid_contracts_blocked == 0 && r.invalid_contracts_executed > 0, resB_off)
+    @test paired_effect(Float64[a.floor_u[end] - b.floor_u[end] for (a, b) in zip(resB_on, resB_off)]; z = 3.0).significant
+    @test paired_effect(Float64[a.floor_h[end] - b.floor_h[end] for (a, b) in zip(resB_on, resB_off)]; z = 3.0).significant
+
+    # (c) Composed :bf world exercises Step 4 (upstream_depth = 2, tree_liability = true, p_contracted = 0.25, contract_harm_bound = 5.0)
+    lh = Module()
+    withenv("BF_WORLD_ONLY" => "1") do
+        Base.include(lh, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
+    end
+    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
+    rs = [let w = wfn(s; arm = :bf, stress = :stressed, steps = 120, decisions = 60);
+              @test w.econ.upstream_depth == 2 && w.econ.tree_liability && w.econ.p_contracted == 0.25 && w.econ.contract_harm_bound == 5.0;
+              run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified) end for s in 1:3]
+    for tr in rs
+        et = tr.econ_trace
+        @test et.max_upstream_degree >= 2 && et.propagated_liability_total >= 0.0
+        @test tr.success.floor_u > 0 && tr.success.floor_h > 0 && tr.gov_acc > 0.85 && all(isfinite, et.balance)
+    end
+    @test sum(r -> r.econ_trace.propagated_liability_total, rs) > 0.0
+    @test sum(r -> r.econ_trace.invalid_contracts_blocked, rs) > 0
+
+    # (d) Default-off bit-identical parity and parameter validation
+    @test isequal(run_m3c(W_B(; enforce = true, bound = Inf); seed = 1),
+                  run_m3c(M3cParams(ToyParams(n = 30, steps = 100, plans = 8), agB, [1, 1], trues(2);
+                          init_steps = 10, endowment = 200.0, ratchet_k = 0, track_window = 0, sanction_escalate = false,
+                          λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
+                          p_upstream = 0.0, deceit = [0.0, 0.0, 3.0, 3.0], advap = false, p_contracted = 0.8); seed = 1))
+    @test_throws ArgumentError W_A(control_weights = [0.5, 0.5])
+    @test_throws ArgumentError W_A(control_weights = vcat([1.2], fill(0.2, 7)))
+    @test_throws ArgumentError W_B(bound = -0.1)
+    @test_throws ArgumentError W_B(bound = NaN)
+
+    wall = time() - t0
+    @info "P79 wall time (s)" wall
+    @test wall < 90
+end
