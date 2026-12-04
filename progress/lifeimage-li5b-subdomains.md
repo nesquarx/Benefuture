@@ -19,7 +19,7 @@ Acceptance: predictions first (`lifeImage/data/fine/expansion_v1_predictions.md`
 ## Done
 - Predictions written and pushed before the code ran. Result in `data/fine/expansion_v1.md`: 8 in range, 2 near, 4 miss of 14 (see the file for the lessons: first-link versus placement counts, permissive step rule, gap rows add almost nothing, descriptions are the largest source).
 - 85 thin fields (66 under k, 19 event-thin), 13 harm fields, all reached by at least one candidate; 318 candidates (descriptions 217, refinement 86, O*NET 34, gaps 2; some have two sources), 15 batches.
-- Tests: `tests/test_fine_expand.py` (44).
+- Tests: `tests/test_fine_expand.py` (44); full suite `cd lifeImage && python3 -m pytest -q`: 2061 passed (baseline 2017); `tests/test_responsibility.py` unitless prefixes gained `fineexpand.`.
 
 ## In progress
 none
