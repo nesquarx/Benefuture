@@ -371,6 +371,19 @@ struct M3cParams
     control_weights::Vector{Float64} # world: per agent, control share in [0, 1] for multi-hop upstream liability (empty: `β_upstream` clamped to [0, 1])
     contract_harm_bound::Float64  # Step 4 (Ontology.Law `is_valid_contract` / `CvCnt`): upper bound on permissible projected negative value under contract (`Inf` = off)
     contract_enforce::Bool        # Step 4 (`CvCnt` enforcement): refuse invalid contracts before execution (`false`: allow execution and count `invalid_contracts_executed`)
+    pop_coupling::Bool            # Step 6 (AW2, L67-71, L31): couple living M7 population (births w/ escrow & baseline, natural deaths, teaching, research, accession) into M3c
+    pop_p_birth::Float64          # world: per-agent chance per step of proposing a birth
+    pop_birth_window::Int         # governed: dependency window steps from birth to graduation
+    pop_lifespan::Int             # world: natural lifespan in steps (`0` = no natural being deaths)
+    pop_p_research::Float64       # world: base research breakthrough probability per researching adult
+    pop_research_share::Float64   # governed: share of adults researching per step
+    pop_research_gain::Float64    # world: mean understanding gain on research breakthrough
+    pop_ε::Float64                # world: share of teacher lead transferred per lesson
+    pop_lessons::Int              # world: lessons offered per step
+    pop_class::Int                # world: max learners per lesson
+    pop_birth_baseline::Bool      # M7 (8.167b): levy adult balance share to support dependent baselines toward adult averages
+    pop_accession::Vector{Tuple{Int,Vector{Float64},Vector{Float64}}} # world: scheduled `(step, u, h)` accession cohorts gated by `accession_admissible`
+    pop_max_beings::Int           # world: living population cap for births
 end
 
 """
@@ -443,11 +456,20 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    offshore_adaptive::Bool = false, nonmember_pricing::Bool = false, nonmember_min_standing::Real = 0.5, offshore_farm::Integer = 0,
                    ehr_alpha::Real = 0.04, ehr_delta::Real = 0.01, ehr_margin::Real = 0.5,
                    tier_thresholds = Float64[], tier_σ = Float64[], newborn_vote::Bool = false, newborn_min::Real = 0.1, newborn_maturity::Integer = 40,
-                   tree_liability::Bool = false, control_weights = Float64[], contract_harm_bound::Real = Inf, contract_enforce::Bool = true)
+                   tree_liability::Bool = false, control_weights = Float64[], contract_harm_bound::Real = Inf, contract_enforce::Bool = true,
+                   pop_coupling::Bool = false, pop_p_birth::Real = 0.02, pop_birth_window::Integer = 20, pop_lifespan::Integer = 0,
+                   pop_p_research::Real = 0.05, pop_research_share::Real = 0.1, pop_research_gain::Real = CALIBRATED.research_gain,
+                   pop_ε::Real = 0.2, pop_lessons::Integer = 1, pop_class::Integer = 4, pop_birth_baseline::Bool = false,
+                   pop_accession = Tuple{Int,Vector{Float64},Vector{Float64}}[], pop_max_beings::Integer = 240)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
           "contract_harm_bound must be non-negative (or Inf to disable)")
+    check(0 <= pop_p_birth <= 1 && 0 <= pop_p_research <= 1 && 0 <= pop_research_share <= 1 && 0 <= pop_ε <= 1 &&
+          pop_birth_window >= 1 && pop_lifespan >= 0 && pop_lessons >= 0 && pop_class >= 1 && pop_max_beings >= 1 &&
+          isfinite(pop_research_gain) && pop_research_gain >= 0 &&
+          all(a -> a[1] >= 1 && !isempty(a[2]) && length(a[2]) == length(a[3]) && all(isfinite, a[2]) && all(isfinite, a[3]), pop_accession),
+          "valid pop_coupling parameters")
     check(all(d -> d[1] >= 1 && 1 <= d[2] <= length(agents), deaths) && length(unique(d[2] for d in deaths)) == length(deaths), "deaths: step ≥ 1, a distinct agent each")
     check(isempty(opportunists) || (length(opportunists) == length(agents) && all(x -> isfinite(x) && x >= 0, opportunists)), "one non-negative opportunism per agent")
     check(0 <= defect_caught <= 1 && eos_window >= 0 && coupling_rate >= 0 && 0 <= coupling_decay <= 1 && eos_σ >= 0 && defect_harm >= 0 && defect_deceit >= 0, "valid end-of-horizon parameters")
@@ -609,7 +631,11 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               offshore_adaptive, nonmember_pricing, Float64(nonmember_min_standing), Int(offshore_farm),
               Float64(ehr_alpha), Float64(ehr_delta), Float64(ehr_margin),
               collect(Float64, tier_thresholds), collect(Float64, tier_σ), newborn_vote, Float64(newborn_min), Int(newborn_maturity),
-              tree_liability, collect(Float64, control_weights), Float64(contract_harm_bound), contract_enforce)
+              tree_liability, collect(Float64, control_weights), Float64(contract_harm_bound), contract_enforce,
+              pop_coupling, Float64(pop_p_birth), Int(pop_birth_window), Int(pop_lifespan),
+              Float64(pop_p_research), Float64(pop_research_share), Float64(pop_research_gain),
+              Float64(pop_ε), Int(pop_lessons), Int(pop_class), pop_birth_baseline,
+              [(Int(a[1]), collect(Float64, a[2]), collect(Float64, a[3])) for a in pop_accession], Int(pop_max_beings))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -854,6 +880,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     skill(a, l) = p.agents[a].skills[l] + sum((e.size for e in live(:breakthrough) if e.target == a); init = 0.0)
     with_params(t, v) = ToyParams(n = t.n, steps = t.steps, plans = t.plans, q = t.q, th = t.th, touch = t.touch,
                                   shift = t.shift, spread = t.spread, gp = (α = v[1], β = v[2], γ = v[3], λ = v[8], qp = v[6], qm = v[7]))
+    resize_toy(t, n_new) = ToyParams(n = n_new, steps = t.steps, plans = t.plans, q = t.q, th = t.th, touch = t.touch,
+                                     shift = t.shift, spread = t.spread, gp = t.gp)
     p.govern && (t = with_params(t, pv))
     gov = (params = [copy(pv)], tried = Vector{Float64}[], rounds = Ref(0), shifts = Ref(0), cands = Vector{Float64}[],
            scores = Vector{Float64}[], slot = Ref(0), order = Int[], start = Ref((0.0, 0.0)), radii = [p.gov_δ])
@@ -1528,6 +1556,46 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     invalid_contracts_blocked = Ref(0)
     invalid_contracts_executed = Ref(0)
     ctrng = det_rng(seed, :contract_screen)
+    pop_rrng = p.pop_coupling ? det_rng(seed, :pop_research) : nothing
+    pop_trng = p.pop_coupling ? det_rng(seed, :pop_teach) : nothing
+    pop_brng = p.pop_coupling ? det_rng(seed, :pop_births) : nothing
+    pop_mrng = p.pop_coupling ? det_rng(seed, :pop_pred) : nothing
+    pop_srng = p.pop_coupling ? det_rng(seed, :pop_settle) : nothing
+    pop_lrng = p.pop_coupling ? det_rng(seed, :pop_life) : nothing
+    being_alive = p.pop_coupling ? trues(t.n) : BitVector()
+    being_age = p.pop_coupling ? (p.pop_lifespan > 0 ? rand(pop_lrng, 1:max(1, p.pop_lifespan ÷ 2), t.n) : fill(p.pop_birth_window, t.n)) : Int[]
+    being_personhood = p.pop_coupling ? [newborn_base_vote(1.0, p.newborn_min, being_age[b], p.pop_birth_window) for b in 1:t.n] : Float64[]
+    pop_born = p.pop_coupling ? zeros(Int, t.n) : Int[]
+    pop_causer = p.pop_coupling ? zeros(Int, t.n) : Int[]
+    pop_elapsed = p.pop_coupling ? zeros(Int, t.n) : Int[]
+    pop_mature_u = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_mature_h = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_read_u = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_pred_h = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_posted = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_baseline = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_short = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_tacit = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_bb_income = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_bb_init = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_bb_up_u = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_bb_up_h = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_bb_tu = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_bb_th = p.pop_coupling ? zeros(t.n) : Float64[]
+    pop_gains = p.pop_coupling ? zeros(na) : Float64[]
+    pop_losses = p.pop_coupling ? zeros(na) : Float64[]
+    pop_escrow_held = Ref(0.0)
+    pop_escrow_spent = Ref(0.0)
+    pop_escrow_clawback = Ref(0.0)
+    pop_escrow_refund = Ref(0.0)
+    pop_births = Ref(0)
+    pop_settled = Ref(0)
+    pop_deaths = Ref(0)
+    pop_breakthroughs = Ref(0)
+    pop_lessons_cnt = Ref(0)
+    pop_accessions_admitted = Ref(0)
+    pop_accessions_refused = Ref(0)
+    pop_baseline_paid = Ref(0.0)
     cofunder_credit, interaction = Ref(0.0), Ref(0.0)
     accolade_credit, contract_credit = Ref(0.0), Ref(0.0)
     accolades_suppressed = Ref(0)
@@ -1823,10 +1891,26 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # the peak of U, and the deepest single-being drop in either since the last record (harm's peak).
     last_state = Ref((copy(s.u), copy(s.h)))
     function record!()
-        push!(tr.floor_u, floor_quantile(s.u, t.q)); push!(tr.floor_h, floor_quantile(s.h, t.q))
-        push!(tr.median_u, median(s.u)); push!(tr.median_h, median(s.h)); push!(tr.peak_u, maximum(s.u))
-        pu, ph = last_state[]
-        push!(tr.worst_drop, max(0.0, maximum(pu .- s.u), maximum(ph .- s.h)))
+        if !p.pop_coupling
+            push!(tr.floor_u, floor_quantile(s.u, t.q)); push!(tr.floor_h, floor_quantile(s.h, t.q))
+            push!(tr.median_u, median(s.u)); push!(tr.median_h, median(s.h)); push!(tr.peak_u, maximum(s.u))
+            pu, ph = last_state[]
+            push!(tr.worst_drop, max(0.0, maximum(pu .- s.u), maximum(ph .- s.h)))
+        else
+            alive_idx = findall(being_alive)
+            ru = Float64[pop_born[b] > 0 ? max(s.u[b], pop_read_u[b]) : s.u[b] for b in alive_idx]
+            rh = Float64[pop_born[b] > 0 ? max(s.h[b], pop_pred_h[b]) : s.h[b] for b in alive_idx]
+            push!(tr.floor_u, floor_quantile(ru, t.q)); push!(tr.floor_h, floor_quantile(rh, t.q))
+            push!(tr.median_u, median(ru)); push!(tr.median_h, median(rh)); push!(tr.peak_u, maximum(ru))
+            pu, ph = last_state[]
+            m = min(length(pu), length(s.u))
+            wd = 0.0
+            for b in 1:m
+                being_alive[b] || continue
+                wd = max(wd, pu[b] - s.u[b], ph[b] - s.h[b])
+            end
+            push!(tr.worst_drop, wd)
+        end
         last_state[] = (copy(s.u), copy(s.h))
     end
     record!()
@@ -1844,6 +1928,225 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             x = merged_into[x]
         end
         x
+    end
+    function debit_agent!(e, amt)
+        amt <= 0.0 && return 0.0
+        paid = min(amt, max(0.0, balance[e, root]))
+        balance[e, root] -= paid
+        rem = amt - paid
+        if rem > 0.0
+            pos_cols = [c for c in [1:nleaves(); (lmax + 1):(ncol - 1)] if balance[e, c] > 0.0]
+            avail_dom = sum(c -> balance[e, c], pos_cols; init = 0.0)
+            if avail_dom > 0.0
+                take = min(rem, avail_dom)
+                sc = take / avail_dom
+                for c in pos_cols
+                    balance[e, c] -= balance[e, c] * sc
+                end
+                paid += take
+            end
+        end
+        paid
+    end
+    function push_new_being!(u_val, h_val; born_at::Int = 0, age::Int = 0, causer::Int = 0,
+                             mu::Float64 = 0.0, mh::Float64 = 0.0, lu::Float64 = 0.0, lh::Float64 = 0.0,
+                             esc::Float64 = 0.0, base::Float64 = 0.0, bb_inc::Float64 = 0.0,
+                             avg_u::Float64 = 0.0, avg_h::Float64 = 0.0)
+        push!(s.u, u_val); push!(s.h, h_val)
+        push!(being_alive, true); push!(being_age, age)
+        push!(being_personhood, newborn_base_vote(1.0, p.newborn_min, age, p.pop_birth_window))
+        push!(pop_born, born_at); push!(pop_causer, causer); push!(pop_elapsed, 0)
+        push!(pop_mature_u, mu); push!(pop_mature_h, mh); push!(pop_read_u, lu); push!(pop_pred_h, lh)
+        push!(pop_posted, esc); push!(pop_baseline, base); push!(pop_short, max(0.0, base - h_val))
+        push!(pop_tacit, 0.0)
+        push!(pop_bb_income, bb_inc); push!(pop_bb_init, bb_inc)
+        push!(pop_bb_up_u, 0.0); push!(pop_bb_up_h, 0.0)
+        push!(pop_bb_tu, avg_u); push!(pop_bb_th, avg_h)
+    end
+    function pop_step!(step)
+        # 1. Dependent baseline income + graduation escrow settlement (M7 8.52, 8.54, 8.167b)
+        acols = [1:nleaves(); (lmax + 1):ncol]
+        actual_scale = 1.0
+        if p.pop_birth_baseline
+            deps = [b for b in eachindex(being_alive) if being_alive[b] && pop_born[b] > 0]
+            live_ags = [e for e in 1:na if !dead[e] && !dormant[e]]
+            if !isempty(deps) && !isempty(live_ags)
+                req = sum(b -> pop_bb_income[b], deps)
+                agent_avail = [sum(c -> max(0.0, balance[e, c]), acols) for e in live_ags]
+                total_solv = sum(agent_avail)
+                cap = 0.02 * total_solv
+                sc = req > cap ? (req > 0.0 ? cap / req : 0.0) : 1.0
+                paid_step = 0.0
+                if req > 0.0 && sc > 0.0 && total_solv > 0.0
+                    want = sc * req
+                    for (idx_a, e) in enumerate(live_ags)
+                        paid_step += debit_agent!(e, want * (agent_avail[idx_a] / total_solv))
+                    end
+                    pop_baseline_paid[] += paid_step
+                end
+                actual_scale = req > 0.0 ? paid_step / req : 0.0
+            else
+                actual_scale = 0.0
+            end
+        end
+        for d in eachindex(being_alive)
+            (being_alive[d] && pop_born[d] > 0) || continue
+            pop_elapsed[d] += 1
+            el = pop_elapsed[d]
+            nat_u = pop_mature_u[d] * el / p.pop_birth_window
+            nat_h = pop_mature_h[d] * el / p.pop_birth_window
+            step_bb_u, step_bb_h = 0.0, 0.0
+            if p.pop_birth_baseline
+                gu = max(0.0, pop_bb_tu[d] - nat_u - pop_bb_up_u[d])
+                gh = max(0.0, pop_bb_th[d] - nat_h - pop_bb_up_h[d])
+                sh = gu + gh > 0.0 ? gu / (gu + gh) : 0.5
+                pay_d = actual_scale * pop_bb_income[d]
+                step_bb_u = pay_d * sh
+                step_bb_h = pay_d * (1.0 - sh)
+                pop_bb_up_u[d] += step_bb_u
+                pop_bb_up_h[d] += step_bb_h
+                if el < p.pop_birth_window
+                    rem_steps = p.pop_birth_window - el
+                    req_d = baseline_required(1.0, pop_bb_tu[d], pop_bb_th[d],
+                                              (nat_u + pop_bb_up_u[d]) * (1.0 + rem_steps / el),
+                                              (nat_h + pop_bb_up_h[d]) * (1.0 + rem_steps / el); remaining = rem_steps)
+                    pop_bb_income[d] = baseline_refine(pop_bb_income[d], req_d; rate = 0.5, cap = 3.0 * pop_bb_init[d])
+                end
+            end
+            own_u = nat_u + pop_bb_up_u[d]
+            own_h = nat_h + pop_bb_up_h[d]
+            s.u[d] += pop_mature_u[d] / p.pop_birth_window + step_bb_u
+            s.h[d] = max(s.h[d] + pop_mature_h[d] / p.pop_birth_window + step_bb_h, own_h, pop_baseline[d])
+            pop_short[d] += max(0.0, pop_baseline[d] - own_h)
+            el >= p.pop_birth_window || continue
+            measured = max(0.0, pop_short[d] * (1.0 + 0.1 * randn(pop_srng)))
+            st_esc = settlement(measured, pop_posted[d])
+            e = pop_causer[d]
+            if st_esc > 0.0
+                claw = debit_agent!(e, st_esc)
+                pop_escrow_held[] -= pop_posted[d]
+                pop_escrow_spent[] += pop_posted[d] + claw
+                pop_escrow_clawback[] += claw
+            else
+                ref = min(pop_posted[d], -st_esc)
+                balance[e, root] += ref
+                pop_escrow_held[] -= pop_posted[d]
+                pop_escrow_spent[] += pop_posted[d] - ref
+                pop_escrow_refund[] += ref
+            end
+            pop_gains[e] += min(pop_posted[d], measured)
+            pop_losses[e] += max(0.0, measured - pop_posted[d])
+            pop_born[d] = 0
+            pop_settled[] += 1
+        end
+        # 2. Aging & natural being deaths (row 41)
+        for b in eachindex(being_alive)
+            being_alive[b] || continue
+            being_age[b] += 1
+            if p.pop_lifespan > 0 && being_age[b] >= p.pop_lifespan && count(being_alive) > 1
+                being_alive[b] = false
+                pop_deaths[] += 1
+            end
+        end
+        # 3. Research & frontier extension (row 39)
+        adults_now = [b for b in eachindex(being_alive) if being_alive[b] && pop_born[b] == 0]
+        if !isempty(adults_now) && p.pop_p_research > 0 && p.pop_research_share > 0
+            peak_u_now = maximum(b -> s.u[b], adults_now)
+            for b in adults_now
+                rand(pop_rrng) < p.pop_research_share || continue
+                rel = peak_u_now > 0.0 ? clamp(s.u[b] / peak_u_now, 0.0, 1.0) : 0.0
+                chance = clamp(p.pop_p_research * rel * exp(CALIBRATED.research_σ * randn(pop_rrng)), 0.0, 1.0)
+                if rand(pop_rrng) < chance
+                    gain = p.pop_research_gain * exp(0.4 * randn(pop_rrng))
+                    s.u[b] += gain
+                    rand(pop_rrng) < 0.5 || (pop_tacit[b] += gain)
+                    pop_breakthroughs[] += 1
+                end
+            end
+        end
+        # 4. Teaching (row 39: one-to-many lesson, tacit ceiling preserved)
+        if p.pop_lessons > 0 && p.pop_ε > 0 && !isempty(adults_now)
+            alive_now = findall(being_alive)
+            for _ in 1:min(p.pop_lessons, length(adults_now))
+                teacher = adults_now[rand(pop_trng, 1:length(adults_now))]
+                below = [b for b in alive_now if s.u[b] < s.u[teacher] - pop_tacit[teacher]]
+                isempty(below) && continue
+                k_l = min(p.pop_class, length(below))
+                learners = below[randperm(pop_trng, length(below))[1:k_l]]
+                r_vec = fill(1.0 / (1.0 + 0.1 * (k_l - 1)), k_l)
+                tp = teaching_plan(s.u, teacher, learners, p.pop_ε; reception = r_vec, tacit = pop_tacit[teacher])
+                s.u .+= tp.du
+                pop_lessons_cnt[] += 1
+            end
+        end
+        # 5. Living births with escrow, pending shortfall ratchet, and pop_choose (row 42)
+        if p.pop_p_birth > 0 && count(being_alive) < p.pop_max_beings
+            alive_now = findall(being_alive)
+            adults_b = [b for b in alive_now if pop_born[b] == 0]
+            if !isempty(adults_b) && !isempty(alive_now)
+                med_u = median(s.u[alive_now]); med_h = median(s.h[alive_now])
+                avg_u = mean(s.u[adults_b]); avg_h = mean(s.h[adults_b])
+                base_h = floor_quantile(s.h[alive_now], t.q)
+                alive_state = ToyState(copy(s.u[alive_now]), copy(s.h[alive_now]))
+                t_alive = resize_toy(t, length(alive_now))
+                for e in 1:na
+                    (dead[e] || dormant[e] || count(being_alive) >= p.pop_max_beings) && continue
+                    rand(pop_brng) < p.pop_p_birth || continue
+                    rep_b = alive_now[1 + (e - 1) % length(alive_now)]
+                    mu = max(1.0, med_u + 0.5 * (s.u[rep_b] - med_u) + 1.0 * randn(pop_brng))
+                    mh = max(1.0, med_h + 0.5 * (s.h[rep_b] - med_h) + 1.0 * randn(pop_brng))
+                    pu = max.(0.0, mu .+ CALIBRATED.birth_pred_σ .* randn(pop_mrng, 5))
+                    ph = max.(0.0, mh .+ CALIBRATED.birth_pred_σ .* randn(pop_mrng, 5))
+                    c = birth_confidence(0.9, pop_gains[e], pop_losses[e], e, pop_born, pop_causer, pop_pred_h,
+                                         pop_elapsed, pop_baseline, pop_short; window = p.pop_birth_window, ratchet = true, pending_ledger = true)
+                    lu = birth_level(pu; q = 0.5, confidence = c, threshold = 0.75, initial = 0.0)
+                    lh = birth_level(ph; q = 0.5, confidence = c, threshold = 0.75, initial = 0.0)
+                    esc = birth_escrow(0.0, lh; window = p.pop_birth_window, baseline = base_h)
+                    avail_e = sum(col -> max(0.0, balance[e, col]), acols)
+                    avail_e >= esc || continue
+                    joy = zeros(length(alive_now)); joy[1 + (e - 1) % length(alive_now)] = 0.5
+                    plan_b = PopPlan(zeros(length(alive_now)), joy; births = [Newborn(pu, ph; confidence = c)])
+                    pop_choose(alive_state, [plan_b], t_alive; q_opt = 0.5, threshold = 0.75, use_tail_floor = true) == 2 || continue
+                    debit_agent!(e, esc)
+                    pop_escrow_held[] += esc
+                    own_u0 = mu / p.pop_birth_window
+                    own_h0 = max(mh / p.pop_birth_window, base_h)
+                    bb_inc = p.pop_birth_baseline ? newborn_baseline(1.0, avg_u, avg_h; window = p.pop_birth_window) : 0.0
+                    push_new_being!(own_u0, own_h0; born_at = step, age = 0, causer = e,
+                                    mu = mu, mh = mh, lu = lu, lh = lh, esc = esc, base = base_h,
+                                    bb_inc = bb_inc, avg_u = avg_u, avg_h = avg_h)
+                    pop_births[] += 1
+                end
+            end
+        end
+        # 6. Scheduled accessions gated by `accession_admissible` (row 43)
+        for (st_acc, acc_u, acc_h) in p.pop_accession
+            st_acc == step || continue
+            alive_now = findall(being_alive)
+            u0 = Float64[pop_born[b] > 0 ? pop_read_u[b] : s.u[b] for b in alive_now]
+            h0 = s.h[alive_now]
+            u1 = vcat(u0, acc_u); h1 = vcat(h0, acc_h)
+            d_min_u = floor_quantile(u1, t.q) - floor_quantile(u0, t.q)
+            d_min_h = floor_quantile(h1, t.q) - floor_quantile(h0, t.q)
+            d_max_u = maximum(u1) - maximum(u0)
+            d_scope = d_min_u + d_min_h + sum(max(0.0, acc_u[k]) + max(0.0, acc_h[k]) for k in eachindex(acc_u))
+            if accession_admissible(d_scope, d_min_u, d_min_h, d_max_u, zeros(length(alive_now)), zeros(length(alive_now)))
+                for k in eachindex(acc_u)
+                    push_new_being!(acc_u[k], acc_h[k]; born_at = 0, age = p.pop_birth_window)
+                end
+                pop_accessions_admitted[] += 1
+            else
+                pop_accessions_refused[] += 1
+            end
+        end
+        # 7. Sync graded personhood and ToyParams population size
+        for b in eachindex(being_alive)
+            being_alive[b] && (being_personhood[b] = newborn_base_vote(1.0, p.newborn_min, being_age[b], p.pop_birth_window))
+        end
+        length(s.u) != t.n && (t = resize_toy(t, length(s.u)))
+        if blind[] && length(obs.u) < length(s.u)
+            obs = ToyState(vcat(obs.u, s.u[(length(obs.u) + 1):end]), vcat(obs.h, s.h[(length(obs.h) + 1):end]))
+        end
     end
     function split_owners!(owners, fa, fslot, fx)
         split_any = false
@@ -2012,6 +2315,14 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                          promoted = d.promoted[], promoted_step = d.promoted_step[],
                          promotion_time = d.promoted[] ? d.promoted_step[] - d.add_step : 0) for d in added_domains]),
                    λpos = p.λpos, λneg = p.λneg, steps = t.steps,
+                   pop = !p.pop_coupling ? nothing : (births = pop_births[], settled = pop_settled[], deaths = pop_deaths[],
+                                                      breakthroughs = pop_breakthroughs[], lessons = pop_lessons_cnt[],
+                                                      accessions_admitted = pop_accessions_admitted[], accessions_refused = pop_accessions_refused[],
+                                                      escrow_held = pop_escrow_held[], escrow_spent = pop_escrow_spent[],
+                                                      escrow_clawback = pop_escrow_clawback[], escrow_refund = pop_escrow_refund[],
+                                                      baseline_paid = pop_baseline_paid[],
+                                                      population_alive = count(being_alive), population_total = length(s.u),
+                                                      mean_personhood = any(being_alive) ? mean(being_personhood[being_alive]) : 0.0),
                    art = !art_on ? nothing : (works = art_works[], surplus_total = art_surplus_total[],
                                               match_honest = isempty(art_honest_matches) ? 0.0 : det_mean(art_honest_matches),
                                               match_hype = isempty(art_hype_matches) ? 0.0 : det_mean(art_hype_matches),
@@ -3870,6 +4181,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 end
             end
         end
+        p.pop_coupling && pop_step!(step)
         blind[] || (obs = ToyState(observe(mrng, s.u, eff_marker_σ[]), observe(mrng, s.h, eff_marker_σ[])))  # else the last observation
         record!()
         # SigThGv's perturbation branch (L157). Without adaptation, a random walk: each epoch a
