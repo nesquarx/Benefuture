@@ -4583,3 +4583,70 @@ end
     @info "P80 wall time (s)" wall
     @test wall < 90
 end
+
+# Unified Phase C -> D (WORLD_COVERAGE.md Phase B/C/D, 8.204, P81): closed-loop fractal governance
+# with overlapping cluster memberships (`soft_memberships`, `overlapping = true`), reputation-weighted
+# citizen ballots (`ballots = true` via Lean `voting_weight`), and `scoped = true, settle = true` in `bf_unified()`.
+@timed_testset "Probe: closed-loop fractal governance, overlapping memberships & ballots (8.204, P81)" begin
+    t0 = time()
+
+    # (a) Soft memberships + overlapping run_fractal ledger + reputation-weighted ballot accuracy across 16 seeds
+    n = 16
+    labs = [collect(1:n) .|> i -> 1 + (i - 1) ÷ 4, collect(1:n) .|> i -> 1 + (i - 1) ÷ 8, ones(Int, n)]
+    p_ov = FractalParams(overlapping = true, decisions = 24)
+    frac_seen = false; diff_rs = Float64[]
+    for s in 1:16
+        net = build_trust_network(n; communities = 4, n_contacts = 4, homophily = 0.75, seed = s)
+        A = zeros(n, n)
+        for i in 1:n, j in net.contacts[i]; A[i, j] += 1.0; end
+        M = soft_memberships(attention_normalise(A), labs)
+        for m in M; @test all(i -> abs(sum(@view m[i, :]) - 1.0) < 1e-12, 1:n); end
+        frac_seen |= any(m -> any(x -> 0.01 < x < 0.99, m), M[1:2])
+        r = run_fractal(labs, p_ov; seed = s, memberships = M)
+        @test abs(sum(values(r.balances)) - (r.reserve + r.minted - r.burnt)) < 1e-9
+        @test minimum(values(r.balances)) >= 0.0
+
+        p_base = FractalParams(decisions = 30, ballots = false, view_σ = 1.0, bias = [0.0, 0.0], severity = [1.0, 1.5])
+        p_bal  = FractalParams(decisions = 30, ballots = true,  view_σ = 1.0, bias = [0.0, 0.0], severity = [1.0, 1.5])
+        w0 = fractal_world(n, p_base; seed = 100 + s)
+        eps_het = copy(w0.eps)
+        rep = [i <= n ÷ 2 ? 5.0 : 0.05 for i in 1:n]
+        for i in 1:n; eps_het[:, i] .*= (i <= n ÷ 2 ? 0.25 : 4.5); end
+        wh = merge(w0, (eps = eps_het,))
+        r0 = run_fractal(labs, p_base; seed = 100 + s, world = wh, reputation = rep)
+        r1 = run_fractal(labs, p_bal;  seed = 100 + s, world = wh, reputation = rep)
+        push!(diff_rs, r1.right_share - r0.right_share)
+    end
+    @test frac_seen
+    @test mean(diff_rs) / (std(diff_rs) / sqrt(length(diff_rs))) >= 3.0
+
+    # (b) Default-off bit-identical parity and parameter validation
+    @test isequal(run_fractal(labs, FractalParams(); seed = 1),
+                  run_fractal(labs, FractalParams(overlapping = false, ballots = false); seed = 1))
+    @test_throws ArgumentError run_fractal(labs, FractalParams(); memberships = [ones(2, 2)])
+    @test_throws ArgumentError run_fractal(labs, FractalParams(); reputation = [1.0])
+
+    # (c) Composed :bf closed-loop Phase D (`bf_unified()` sets scoped=true, settle=true, overlapping=true, ballots=true)
+    lh = Module()
+    withenv("BF_WORLD_ONLY" => "1") do
+        Base.include(lh, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
+    end
+    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
+    for s in 1:2
+        w = wfn(s; arm = :bf, stress = :stressed, steps = 120, decisions = 60)
+        @test w.unified.scoped && w.unified.settle && w.unified.fractal.overlapping && w.unified.fractal.ballots
+        tr = run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
+        @test tr.unified !== nothing && !isempty(tr.unified.fractal)
+        @test any(fr -> fr.decisions > 0 && haskey(fr, :settle_gap) && haskey(fr, :scope), tr.unified.fractal)
+        for fr in tr.unified.fractal
+            @test abs(fr.ledger_gap) < 1e-9
+            haskey(fr, :settle_gap) && @test abs(fr.settle_gap) < 1e-9
+        end
+        @test tr.success.floor_u > 0 && tr.success.floor_h > 0 && tr.gov_acc > 0.85
+        @test all(isfinite, [tr.success.floor_u, tr.success.floor_h, tr.success.worst_drop, tr.gov_acc])
+    end
+
+    wall = time() - t0
+    @info "P81 wall time (s)" wall
+    @test wall < 90
+end

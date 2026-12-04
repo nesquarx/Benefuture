@@ -233,13 +233,14 @@ function unified_record!(U, ep::Integer, reputation::AbstractMatrix, tr = nothin
     h = cluster_hierarchy(W); lv = cluster_levels(h)
     na = U.net.n
     s = U.claims.voter_snapshots[e]
-    readings = (led_astray = s.led_astray, accuracy = s.accuracy, rumour_deferral = U.claims.voter_defer, reputation = vec(mean(max.(reputation, 0.0); dims = 2)))
+    rep_raw = vec(mean(max.(reputation, 0.0); dims = 2))
+    readings = (led_astray = s.led_astray, accuracy = s.accuracy, rumour_deferral = U.claims.voter_defer, reputation = rep_raw)
     br = tr === nothing ? nothing : being_readings(tr, na)
     br === nothing || (readings = merge(readings, br))
     push!(U.epochs, (epoch = ep, levels = lv, nested = levels_nested(lv), interaction = sum(reduce(+, U.claims.interaction[1:e]) .+ U.gov_inter),
                      agreement = adjusted_rand_index(lv[findfirst(l -> l.k == h.best, lv)].labels[1:na], U.net.planted),
                      readings = [(k = l.k, clusters = cluster_readings(l.labels[1:na], readings)) for l in lv], identity = isnap))
-    tr !== nothing && U.up.fractal !== nothing && unified_fractal_epoch!(U, ep, tr)
+    tr !== nothing && U.up.fractal !== nothing && unified_fractal_epoch!(U, ep, tr; W = W, reputation = unified_vote_scale(U, rep_raw))
 end
 
 "A member's vote weight is its own; an economy-mapped newcomer or sybil votes with the ballot weight of its identity confidence (none below the working confidence, 8.72)."
@@ -253,13 +254,41 @@ end
 "A sybil economy agent votes against the candidate's merit (as the identity layer's ballots do), any other agent as it reads."
 unified_sybil(U, i::Integer) = U.economy && U.ident !== nothing && U.ident.kind[i] == :sybil
 
+"Soft cluster membership weights per level from the interaction matrix `W`: row `i` distributes across clusters proportionally to self + attention strength."
+function soft_memberships(W::AbstractMatrix, levels)
+    labs = [collect(Int, l isa NamedTuple ? l.labels : l) for l in levels]
+    n = length(labs[1])
+    check(size(W, 1) >= n && size(W, 2) >= n, "soft_memberships: attention matrix smaller than labels")
+    Wn = @view W[1:n, 1:n]
+    [begin
+         cids = sort(unique(lab))
+         M = zeros(Float64, n, length(cids))
+         idxs = [findall(==(c), lab) for c in cids]
+         for i in 1:n
+             for (col, c) in enumerate(cids)
+                 base = lab[i] == c ? 1.0 : 0.0
+                 ext = sum((max(0.0, Wn[i, j]) + max(0.0, Wn[j, i])) for j in idxs[col] if j != i; init = 0.0)
+                 M[i, col] = base + ext
+             end
+             s = sum(@view M[i, :])
+             if s > 0
+                 M[i, :] ./= s
+             else
+                 col = findfirst(==(lab[i]), cids)
+                 M[i, col] = 1.0
+             end
+         end
+         M
+     end for lab in labs]
+end
+
 """
-Phase C (b): the epoch's fractal run. The nested clusters just measured decide `decisions_per_epoch` decisions (`run_fractal`), funded from the
+Phase C + D: the epoch's fractal run. The nested clusters just measured decide `decisions_per_epoch` decisions (`run_fractal`), funded from the
 economy's own commons: the root reserve is `draw_frac` of the commons not yet drawn (`sum(tr.reinvested)`, what overflow above the identity
 ceiling and the accumulation allowance returned), so the clusters together never spend beyond what the economy put in the commons, and each
 level's reserves are shares of its parent's (one currency). The tree's ledger is exact (`sum(balances) = reserve + minted - burnt`).
 """
-function unified_fractal_epoch!(U, ep::Integer, tr)
+function unified_fractal_epoch!(U, ep::Integer, tr; W = nothing, reputation = nothing)
     na = U.net.n; fp = U.up.fractal; up = U.up
     U.commons[] = sum(max.(tr.reinvested, 0.0))
     # settled draws leave the commons for real, so the draw is a share of what is there; unsettled draws are tracked (`drawn`) against it
@@ -270,9 +299,11 @@ function unified_fractal_epoch!(U, ep::Integer, tr)
         return
     end
     p = _with_fields(fp, Dict{Symbol,Any}(:reserve => root, :decisions => up.decisions_per_epoch))
-    W = fractal_world(na, p; seed = ep)
-    up.fractal_truth === nothing || (W = merge(W, (τ = copy(up.fractal_truth),)))
-    r = run_fractal(labs, p; seed = ep, world = W)
+    Wf = fractal_world(na, p; seed = ep)
+    up.fractal_truth === nothing || (Wf = merge(Wf, (τ = copy(up.fractal_truth),)))
+    mem = fp.overlapping && W !== nothing ? soft_memberships(W, labs) : nothing
+    rep = fp.ballots ? reputation : nothing
+    r = run_fractal(labs, p; seed = ep, world = Wf, memberships = mem, reputation = rep)
     up.settle || (U.drawn[] += root)
     bkeys = sort!(collect(keys(r.balances)))
     skeys = sort!(collect(keys(r.spent)))
@@ -289,7 +320,13 @@ function unified_fractal_epoch!(U, ep::Integer, tr)
         for (l, c) in bkeys
             b = r.balances[(l, c)]
             if l == 1
-                m = findall(==(c), r.levels[1]); purses[m] .+= b / length(m)
+                w1 = r.memberships[1][:, r.cidx[1][c]]
+                sw = sum(w1)
+                if sw > 0
+                    purses .+= b .* (w1 ./ sw)
+                else
+                    m = findall(==(c), r.levels[1]); purses[m] .+= b / length(m)
+                end
             else
                 back += b
             end

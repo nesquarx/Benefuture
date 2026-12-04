@@ -47,6 +47,8 @@ Base.@kwdef struct FractalParams
     mint_rate::Float64 = 0.2
     divergent::Bool = true       # false: the society decides every decision as one (the limiting case, phase A's single choice)
     scoped::Bool = true          # false: every decision goes to the root
+    overlapping::Bool = false    # true: fractional cluster memberships M[l][i, c] across sibling boundaries
+    ballots::Bool = false        # true: tally decisions using Lean voting_weight from member reputation and impact
     origin::Union{Nothing,Int} = nothing   # fixed origin member (tests); otherwise drawn per decision
 end
 
@@ -83,24 +85,72 @@ entries; the all-in-one root is appended when absent). Returns per decision the 
 uncertainty, divergence weight, the clusters that departed, the verdict; the clusters' reserves; the per-being outcomes (`welfare`,
 `harm_peak` the deepest single-being drawdown, `floor`, `median`); the ledger (`minted`, `burnt`, `balances`) and `degraded` entries.
 """
-function run_fractal(levels, p::FractalParams; seed::Integer = 1, world = nothing)
+function run_fractal(levels, p::FractalParams; seed::Integer = 1, world = nothing, memberships = nothing, reputation = nothing)
     labs = [collect(Int, l isa NamedTuple ? l.labels : l) for l in levels]
     n = length(labs[1]); check(all(l -> length(l) == n, labs), "fractal: every level labels the same members")
-    maximum(labs[end]) == 1 && minimum(labs[end]) == 1 || push!(labs, ones(Int, n))   # the root
+    appended_root = !(maximum(labs[end]) == 1 && minimum(labs[end]) == 1)
+    appended_root && push!(labs, ones(Int, n))   # the root
     L = length(labs)
     K = length(p.severity)
     check(K >= 1 && length(p.bias) == K && p.decisions >= 1 && 0 <= p.budget_frac <= 1 && 0 <= p.spill <= 1, "fractal: parameters")
     W = world === nothing ? fractal_world(n, p; seed) : world
     members(l, c) = findall(==(c), labs[l])
+    cids = [sort(unique(labs[l])) for l in 1:L]
+    cidx = [Dict(c => j for (j, c) in enumerate(cids[l])) for l in 1:L]
+    soft_mode = p.overlapping || memberships !== nothing
+    M = if memberships === nothing
+        [begin
+             mat = zeros(Float64, n, length(cids[l]))
+             for i in 1:n; mat[i, cidx[l][labs[l][i]]] = 1.0; end
+             mat
+         end for l in 1:L]
+    else
+        ms = [Matrix{Float64}(m) for m in memberships]
+        appended_root && length(ms) == L - 1 && push!(ms, ones(Float64, n, 1))
+        check(length(ms) == L, "fractal: memberships per level")
+        [begin
+             ml = ms[l]
+             check(size(ml, 1) == n && size(ml, 2) >= length(cids[l]) && all(x -> isfinite(x) && x >= 0, ml), "fractal: membership matrix")
+             # align columns to cids[l]: direct 1:k indexing when labels are canonical 1..k, otherwise positional 1..length(cids[l])
+             use_labels = maximum(cids[l]) <= size(ml, 2) && minimum(cids[l]) >= 1
+             sub = zeros(Float64, n, length(cids[l]))
+             for (j, c) in enumerate(cids[l]); sub[:, j] .= @view ml[:, use_labels ? c : j]; end
+             for i in 1:n
+                 s = sum(@view sub[i, :])
+                 if s > 0; sub[i, :] ./= s
+                 else; sub[i, cidx[l][labs[l][i]]] = 1.0
+                 end
+             end
+             sub
+         end for l in 1:L]
+    end
+    rep = if reputation === nothing
+        ones(Float64, n)
+    else
+        check(length(reputation) == n && all(isfinite, reputation), "fractal: reputation per member")
+        max.(Float64.(reputation), 0.0)
+    end
     # the account tree (one currency): a node is (level, label); the root holds the reserve and delegates `budget_frac` of its balance, by size share, to each child
     bal = Dict{Tuple{Int,Int},Float64}(); alloc = Dict{Tuple{Int,Int},Float64}(); parent = Dict{Tuple{Int,Int},Tuple{Int,Int}}()
-    for l in 1:L, c in unique(labs[l]); bal[(l, c)] = 0.0; end
+    for l in 1:L, c in cids[l]; bal[(l, c)] = 0.0; end
     bal[(L, 1)] = p.reserve; alloc[(L, 1)] = p.reserve
-    for l in (L - 1):-1:1, c in unique(labs[l])
-        m = members(l, c); pc = labs[l + 1][m[1]]; pn = (l + 1, pc)
-        parent[(l, c)] = pn
-        a = p.budget_frac * (length(m) / count(==(pc), labs[l + 1])) * alloc[pn]
-        alloc[(l, c)] = a; bal[(l, c)] = a; bal[pn] -= a
+    for l in (L - 1):-1:1
+        kid_mass = Dict{Tuple{Int,Int},Float64}()
+        kid_cnt = Dict{Tuple{Int,Int},Int}()
+        for c in cids[l]
+            m = members(l, c); pc = labs[l + 1][m[1]]; pn = (l + 1, pc)
+            parent[(l, c)] = pn
+            sz = soft_mode ? sum(@view M[l][:, cidx[l][c]]) : Float64(length(m))
+            kid_mass[pn] = get(kid_mass, pn, 0.0) + sz
+            kid_cnt[pn] = get(kid_cnt, pn, 0) + 1
+        end
+        for c in cids[l]
+            pn = parent[(l, c)]
+            sz = soft_mode ? sum(@view M[l][:, cidx[l][c]]) : Float64(length(members(l, c)))
+            frac = soft_mode ? (kid_mass[pn] > 0 ? sz / kid_mass[pn] : 1.0 / kid_cnt[pn]) : (length(members(l, c)) / count(==(pn[2]), labs[l + 1]))
+            a = p.budget_frac * frac * alloc[pn]
+            alloc[(l, c)] = a; bal[(l, c)] = a; bal[pn] -= a
+        end
     end
     minted = 0.0; burnt = 0.0; spent = Dict(k => 0.0 for k in keys(bal)); degraded = NamedTuple[]
     hist = [Dict(1 => Float64[], -1 => Float64[]) for _ in 1:K]; paired = [Float64[] for _ in 1:K]
@@ -110,24 +160,43 @@ function run_fractal(levels, p::FractalParams; seed::Integer = 1, world = nothin
         c = 1 + (t - 1) % K; m_c = p.severity[c]; τ = W.τ[c]
         o = p.origin === nothing ? W.origin[t] : p.origin
         # measured impact per member: the origin's finest cluster bears 1 - spill, the rest share the spillover
-        home = members(1, labs[1][o]); a = fill(p.spill / max(1, n - length(home)), n); a[home] .= (1 - p.spill) / length(home)
-        length(home) == n && (a .= 1 / n)
-        shares = [sum(a[members(l, labs[l][o])]) for l in 1:L]
+        if !soft_mode
+            home = members(1, labs[1][o]); a = fill(p.spill / max(1, n - length(home)), n); a[home] .= (1 - p.spill) / length(home)
+            length(home) == n && (a .= 1 / n)
+            shares = [sum(a[members(l, labs[l][o])]) for l in 1:L]
+        else
+            home_w = vec(M[1] * M[1][o, :])
+            away_w = max.(0.0, 1.0 .- home_w)
+            shw = sum(home_w); saw = sum(away_w)
+            if saw > 1e-12 && shw > 0
+                a = (1 - p.spill) .* (home_w ./ shw) .+ p.spill .* (away_w ./ saw)
+            else
+                a = shw > 0 ? home_w ./ shw : fill(1 / n, n)
+            end
+            shares = [sum(a .* @view M[l][:, cidx[l][labs[l][o]]]) for l in 1:L]
+        end
         lvl = p.scoped ? deciding_scope(shares, trues(L); share_min = p.share_min) : L
-        dnode = (lvl, labs[lvl][o]); D = members(lvl, labs[lvl][o])
+        dnode = (lvl, labs[lvl][o]); D_hard = members(lvl, labs[lvl][o])
+        D = soft_mode ? findall(>(0), @view M[lvl][:, cidx[lvl][labs[lvl][o]]]) : D_hard
+        isempty(D) && (D = D_hard)
         reading = [m_c * (τ * (1 + p.bias[c]) + p.view_σ * W.eps[t, i]) for i in 1:n]   # each member's own noisy view
         verdict = fractal_verdict(paired[c], hist[c]; z = p.trial_z, min_records = p.min_records)
-        aD = a[D]; sD = sum(aD)
-        wD = sD > 0 ? aD ./ sD : fill(1 / length(D), length(D))
-        d = verdict != 0 ? verdict : (sum(wD .* reading[D]) >= 0 ? 1 : -1)   # the cluster's own tally, impact-weighted within it
+        vw = p.ballots ? [voting_weight(1.0, 1.0, [1.0], [rep[i]], 1.0, n * a[i]; optional_below = 0.0, need_optional = false)[1] for i in 1:n] : ones(Float64, n)
+        mD = soft_mode ? (M[lvl][D, cidx[lvl][labs[lvl][o]]] .* a[D]) : a[D]
+        raw_wD = p.ballots ? (mD .* vw[D]) : mD
+        sD = sum(raw_wD)
+        wD = sD > 0 ? raw_wD ./ sD : fill(1 / length(D), length(D))
+        d = verdict != 0 ? verdict : (sum(wD .* reading[D]) >= 0 ? 1 : -1)   # the cluster's own tally, impact- (and ballot-) weighted within it
         pos = sum(wD[reading[D] .> 0]); u = verdict != 0 ? 0.0 : 2 * min(pos, 1 - pos)   # measured disagreement; settled records leave nothing to learn
         w = (p.divergent && lvl > 1) ? divergence_weight(u, m_c; severity_slope = p.severity_slope) : 0.0
         opt = fill(d, n); departed = Int[]
         if w > 0
             b = w * p.bonus_max
-            kids = unique(labs[lvl - 1][D])
+            kids = unique(labs[lvl - 1][D_hard])
             for k in kids[sortperm(W.order[t][1:length(kids)])]
-                mk = members(lvl - 1, k); mk = [i for i in mk if i in D]; ak = a[mk]; sum(ak) > 0 || continue
+                mk = [i for i in members(lvl - 1, k) if i in D_hard]
+                ak = p.ballots ? (a[mk] .* vw[mk]) : a[mk]
+                sum(ak) > 0 || continue
                 rk = sum(ak .* reading[mk]) / sum(ak) / m_c              # the sibling's own view, in units of severity
                 d * rk < b - p.conviction || continue
                 pay = b * m_c * length(mk); kn = (lvl - 1, k)
@@ -149,8 +218,9 @@ function run_fractal(levels, p::FractalParams; seed::Integer = 1, world = nothin
         for i in 1:n; cum[i] += val[i]; peak[i] = max(peak[i], cum[i]); drawdown[i] = max(drawdown[i], peak[i] - cum[i]); end
         welfare_total += sum(val) / n
         # the clusters' reserves follow the outcomes they bear: positive outcomes mint, negative burn (capped at the balance, loudly)
-        for c1 in unique(labs[1])
-            v = p.mint_rate * sum(val[members(1, c1)]); kn = (1, c1)
+        for c1 in cids[1]
+            v = soft_mode ? p.mint_rate * sum(M[1][i, cidx[1][c1]] * val[i] for i in 1:n; init = 0.0) : p.mint_rate * sum(val[members(1, c1)])
+            kn = (1, c1)
             if v >= 0; bal[kn] += v; minted += v
             else
                 cut = min(-v, bal[kn]); bal[kn] -= cut; burnt += cut
@@ -162,7 +232,7 @@ function run_fractal(levels, p::FractalParams; seed::Integer = 1, world = nothin
                      harm_share = count(i -> opt[i] != τ, 1:n) / n))
     end
     sorted = sort(cum)
-    (decisions = decs, levels = labs, balances = bal, allocations = alloc, parents = parent, spent = spent, minted = minted, burnt = burnt, reserve = p.reserve,
+    (decisions = decs, levels = labs, memberships = M, cidx = cidx, balances = bal, allocations = alloc, parents = parent, spent = spent, minted = minted, burnt = burnt, reserve = p.reserve,
      degraded = degraded, welfare = welfare_total, per_being = cum, harm_peak = maximum(drawdown), floor = minimum(cum), median = median(cum),
      right_share = mean(d.right for d in decs), world = W)
 end
