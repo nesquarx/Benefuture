@@ -1,7 +1,7 @@
 # Task: fine_audit (tidy the list of fine domains of human life)
 
 The fine level is a list of domains: disciplines, occupation and skill groups, kinds of everyday activity, places, harms, rituals. Each domain sits under a coarse field (a broad area such as
-"cooking" or "criminal justice"). The list was gathered from public classifications, and some entries do not belong or sit in the wrong place. Each task asks one question
+"gardening" or "banking"). The list was gathered from public classifications, and some entries do not belong or sit in the wrong place. Each task asks one question
 about one or two domains; `input.question` names it. Judge from the task's own content and what you know of human life; do not guess what other tasks said.
 
 A domain belongs when an ordinary person's life, in any era we are building a record for (today and the recent past), can involve it: doing it, undergoing it, learning it, working in it, living with it. It
