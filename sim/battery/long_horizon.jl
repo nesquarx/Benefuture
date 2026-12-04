@@ -25,6 +25,7 @@ const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rul
     :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
     :converge_init, :bar_rule, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ, :admin_view_σ,
     :deaths, :extended_self, :opportunists, :defect_harm, :nonmembers, :observe_nonmembers, :nonmember_pricing,   # W8 (8.187), W11 (8.188), R2/L3 (8.197, 8.201): :bf-only mechanisms (status_quo keeps baseline without morality/nonmembers/pricing)
+    :upstream_depth, :tree_liability, :p_contracted, :contract_harm_bound,                                 # AW1/Step 4 (8.202, P79): multi-hop transaction-tree liability & CvCnt contract harm-bound screening (:bf-only)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
 const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote)
 const WORLD_ARMS = (:bf, :status_quo)
@@ -99,7 +100,8 @@ function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, ste
         agents, [1, 1, 2, 2], trues(4);
         init_steps = 50, λpos = 0.05, λneg = 0.02,
         transactions = true, causal_distribution = true,
-        p_upstream = 0.4, guardians = [1, 2, 3, 4],
+        p_upstream = 0.4, upstream_depth = bf ? 2 : 1, tree_liability = bf, p_contracted = bf ? 0.25 : 0.0, contract_harm_bound = bf ? 5.0 : Inf,
+        guardians = [1, 2, 3, 4],
         p_hazard = 0.10, p_side = 0.02, repair_efficiency = 0.5,
         deceit = deceit, on_off = 25, frivolous = frivolous, slander = zeros(Int, na_all),
         p_new_model = 0.01, events = world_events(stress; steps = steps),

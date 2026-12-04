@@ -35,7 +35,8 @@ function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, o
         agents, [1, 1, 2, 2], trues(4);
         init_steps = 50, λpos = 0.05, λneg = 0.02,
         transactions = true, causal_distribution = true,
-        p_upstream = 0.4, guardians = [1, 2, 3, 4],
+        p_upstream = 0.4, upstream_depth = bf ? 2 : 1, tree_liability = bf, p_contracted = bf ? 0.25 : 0.0, contract_harm_bound = bf ? 5.0 : Inf,
+        guardians = [1, 2, 3, 4],
         p_hazard = 0.10, p_side = 0.02, repair_efficiency = 0.5,
         deceit = deceit, on_off = 25, frivolous = frivolous, slander = zeros(Int, na),
         p_new_model = Float64(p_new_model), events = world_events(:stressed; steps = steps),
