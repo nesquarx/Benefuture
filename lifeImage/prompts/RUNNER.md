@@ -38,6 +38,8 @@ For a `label_map` batch the line also carries `"matches"` (1 to 3 objects `{doma
 
 For a `fine_audit` batch the line carries no extra keys: the verdict is one of the task's `allowed_verdicts` (`prune`/`keep`, `reparent:<id>`/`keep_provisional`/`prune`, `merge_into:<id>`/`keep_separate`) and the reason names what decided it.
 
+For a `fine_expand` batch the line carries no extra keys but `name` with the verdict `rename` (the new phrasal name, one line, at most eight words); the other verdicts are `accept`, `reject` and `reparent:<field id>` (an id of the task's `fields`), and the reason names what decided it.
+
 For a `blind` batch (pass 1 of two-pass extraction) the line also carries `"blind"` and `"relational"` as the prefix describes (free labels, no
 domain ids); for a `map` batch (pass 2) it carries `"types"`, `"ranks"` and `"labels"` (ids from the pack in the prefix, one `labels` entry per blind
 label of the task).

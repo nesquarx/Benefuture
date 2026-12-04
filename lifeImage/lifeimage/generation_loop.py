@@ -80,6 +80,14 @@ def domain_universe(data=DATA, min_parent_score=None):
     return {"coarse": coarse, "fine": fine, "leaf": kept}
 
 
+def load_targets(path):
+    """(universe, ids) of a targets file (`lifeimage.fine.expand.loop_targets`, `data/events/loop_targets_v1.json`): the domains to generate for, as `generation_orders` reads them, in place of
+    the domains found under the minimum (thin fields and fine domains that expansion proposes or leaves unreached, pending candidates among them)."""
+    t = json.loads(Path(path).read_text(encoding="utf-8"))
+    uni = {lv: t["universe"].get(lv, {}) for lv in LEVELS}
+    return uni, {lv: list(t["ids"].get(lv, [])) for lv in LEVELS}
+
+
 def counts_from_gaps(universe, gaps_path=GAPS):
     """{level: {id: statements or None}} from the wave-1 gap report: coarse = mapped events per field (an upper bound on statements, so 'under 3' is a lower bound);
     fine = 0 for the unreached list and None (at least one, exact count unknown without the answers) otherwise; leaf = the items its label was seen on."""

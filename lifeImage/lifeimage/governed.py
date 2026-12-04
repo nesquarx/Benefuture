@@ -524,3 +524,59 @@ from .eventgen.governed import GOVERNED_EVENTGEN  # noqa: E402
 
 GOVERNED.update(GOVERNED_EVENTGEN)
 GOVERNED.update(GOVERNED_DEPTH)
+
+# Fine expansion (LI.86, LI.54, `lifeimage/fine/expand.py`): thresholds of the subdomain candidate generator. All are assumptions to be governed.
+GOVERNED_FINEEXPAND = {
+    "fineexpand.thin_k": {
+        "default": 3,
+        "source": "LI.54 (every coarse field has fine domains) and LI.86: a coarse field with fewer fine children than this is thin, children counted by placement (a fine domain under its strongest-tie "
+                  "upstream parent only, LI.72). 3 is the first quartile of the audit's any-link count in the v2 draft (`audit_v1.json`, granularity: Q1 3.0, median 6.0); by placement the quartiles are "
+                  "2, 5 and 7, so the bar is just above the lower quartile. Assumption.",
+    },
+    "fineexpand.gap_k": {
+        "default": 5,
+        "source": "LI.86, LI.77: a field that wave 1 left unreached or thin in events (`gaps_wave1.json`) is also thin when it has fewer fine children than this (just under the median of 6). Assumption.",
+    },
+    "fineexpand.min_tie": {
+        "default": 0.5,
+        "source": "LI.71, LI.72 (a leaf sits under its strongest-tie parent): least name-evidence tie of a candidate with a field for the field to be a proposed parent. Same bar as "
+                  "`fineaudit.reparent_min_name`, calibrated on a hold-out at precision 0.85 (`audit_v1.md`). Assumption.",
+    },
+    "fineexpand.dup_jaccard": {
+        "default": 0.8,
+        "source": "LI.84, LI.86: least Jaccard similarity of stemmed label words between a candidate and an existing domain (or coarse field) for the candidate to be a near-duplicate and dropped. "
+                  "Same bar as `fineaudit.dup_jaccard`. Assumption.",
+    },
+    "fineexpand.near_jaccard": {
+        "default": 0.5,
+        "source": "LI.86: least Jaccard similarity at which an existing domain is listed beside a candidate as a neighbour for the reviewer (never a verdict). Assumption.",
+    },
+    "fineexpand.target_children": {
+        "default": 6,
+        "source": "LI.86, LI.84 (homogeneous granularity): the fine children a thin field is lifted to (the median per coarse field in the audit's any-link count is 6.0); a field takes at most "
+                  "this minus its current children, and at least one, so a thin field is lifted to about the median and never padded past it. Assumption.",
+    },
+    "fineexpand.leaf_min_items": {
+        "default": 2,
+        "source": "LI.76 (`refine.leaf_min_count`): least statements a refinement leaf candidate was seen on to be proposed. Same bar. Assumption.",
+    },
+    "fineexpand.leaf_min_parent_score": {
+        "default": 0.4,
+        "source": "LI.78 (`loop.leaf_parent_score_floor`): least strongest-tie parent score of a refinement leaf candidate to be proposed. Same bar. Assumption.",
+    },
+    "fineexpand.min_content_words": {
+        "default": 1,
+        "source": "LI.86: least domain-bearing words (after the leading verb, generic nouns such as information, materials, reports, and task modifiers are dropped) for an O*NET work activity to name a "
+                  "domain of activity and not a task step. A communication or paperwork verb needs two. Assumption.",
+    },
+    "fineexpand.batch_tasks": {
+        "default": 25,
+        "source": "LI.86 and `prompts/RUNNER.md`: tasks per runner batch (the size at which runners judge each task, as `fine_audit.v1`). Cost bound, not a quality bar.",
+    },
+    "fineexpand.probe_size": {
+        "default": 20,
+        "source": "LI.86 (as `fine_audit.v1` probes): tasks per probe kind mixed into the batches: DWAs the rule rejected as task steps, and candidates dropped as duplicates; a runner `accept` on either "
+                  "measures a false rejection of the rule. Cost bound. Assumption.",
+    },
+}
+GOVERNED.update(GOVERNED_FINEEXPAND)
