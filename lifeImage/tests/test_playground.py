@@ -1,5 +1,6 @@
 """Tests for the Life Image local interactive playground (LI.2, LI.52, LI.53): acceptance and counterexamples."""
 import json
+import re
 import threading
 import urllib.error
 import urllib.request
@@ -150,3 +151,52 @@ def test_http_server_endpoints_range_requests_and_errors(state):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_plaintext_event_lines_and_full_details_for_entities(state):
+    """LI.85 #2: every sample event renders a human-readable plaintext line and carries expandable details."""
+    for patch in (
+        {"type": "person", "id": "p023"},
+        {"type": "org", "id": state.catalog()["orgs"][0]["id"]},
+        {"type": "public", "id": "marie-curie"},
+    ):
+        res = state.compose({"patches": [patch], "disclosure": "full"})
+        rows_by_dom = res["levels"]["rows"]
+        assert rows_by_dom
+        for items in rows_by_dom.values():
+            for item in items:
+                txt = item.get("t", "").strip()
+                assert txt
+                assert not txt.startswith("ev:")
+                assert not re.fullmatch(r"L\d+", txt)
+                for key in ("src", "span", "mag", "conf", "rel", "prod", "rt", "m"):
+                    assert key in item
+                assert isinstance(item["m"], list) and item["m"]
+                assert all({"id", "l", "r", "w"} <= set(m) for m in item["m"])
+
+
+def test_dual_domain_learning_physics_preset_and_counterexample(state):
+    """LI.83 #6: learning about physics imprints both Learning (form) and Physics (content)."""
+    res = state.compose({"patches": [{"type": "credential", "id": "cred:learn-physics"}], "disclosure": "full"})
+    ids = res["levels"]["ids"]
+    assert "c.physics" in ids and ids["c.physics"][0] > 0.0
+    assert "c.self_directed_learning" in ids and ids["c.self_directed_learning"][0] > 0.0
+    assert ids["c.physics"][1] == 0.0
+
+    # Counterexample: a single-domain physics patch must not silently add Learning.
+    single = state.compose({
+        "patches": [{"type": "custom", "label": "Pure physics check", "domain": "c.physics", "channel": "knowledge", "tier": "claimed", "magnitude": 0.4}],
+        "disclosure": "full",
+    })
+    assert "c.physics" in single["levels"]["ids"]
+    assert "c.self_directed_learning" not in single["levels"]["ids"]
+
+
+def test_ui_seamless_grid_expandable_details_and_soft_blur():
+    """LI.85 #1, #2, #8: seamless polar grid without tile seams, expandable details, and blur slider."""
+    html = pg.render_html()
+    assert 'id="blur-px"' in html
+    assert "function drawGrid()" in html
+    assert "function slicePath(" in html
+    assert '<details class="row-card">' in html
+    assert "if (GRID_ON) {\n            const gs = GRID_STYLE[L];" not in html

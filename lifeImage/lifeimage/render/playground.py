@@ -174,6 +174,37 @@ def _credential_presets(by, version):
                 _make_row("patch:finance-overclaim", ["c.finance_accounting"], "prediction", "claimed", 0.85, "2026-09-01", "credential:fin", "Forecasts outperforming benchmark equity portfolios", version),
             ],
         },
+        {
+            "id": "cred:learn-physics",
+            "label": "Learning Physics (Learning + Physics)",
+            "summary": "Studying physics leaves red imprints in both Learning (form) and Physics (content)",
+            "rows": [
+                {
+                    "entity": "patch:learn-physics",
+                    "entity_kind": "person",
+                    "relation": "impacted",
+                    "memberships": [
+                        {"domain": "c.self_directed_learning", "rel": "form", "weight": 1.0},
+                        {"domain": "c.physics", "rel": "content", "weight": 1.0},
+                    ],
+                    "basemap_version": version,
+                    "channel": "positive",
+                    "sign": 1,
+                    "magnitude": 0.62,
+                    "valid_time": "2026-09-15",
+                    "record_time": "2026-09-15",
+                    "tier": "attested",
+                    "confidence": 0.82,
+                    "provenance": {
+                        "source": "credential:study",
+                        "span": "Completed self-directed coursework and problem sets in classical and modern physics",
+                    },
+                    "revoked": False,
+                    "production": "consumed",
+                    "test_kind": "knowing",
+                },
+            ],
+        },
     ]
     valid = []
     for s in specs:
@@ -219,6 +250,8 @@ class PlaygroundState:
         self._presets = _credential_presets(self.by, self.bm_default.version)
         self._presets_by_id = {p["id"]: p for p in self._presets}
         self._meta_list = im.load_entities(self.root)
+        self._syn_events = it._events(self.root)
+        self._public_traces = {}
 
     def basemap(self, layout=bmod.DEFAULT_LAYOUT):
         if layout not in bmod.LAYOUTS:
@@ -252,6 +285,29 @@ class PlaygroundState:
             if m["domain"] not in self.by:
                 raise ValueError(f"unknown domain id {m['domain']!r}")
         return row
+
+    def _trace_for(self, patch):
+        if isinstance(patch, dict) and patch.get("type") == "public":
+            eid = patch.get("id")
+            if eid not in self._public_traces:
+                self._public_traces[eid] = bmod.read_jsonl(self.root / f"data/public/{eid}.trace.jsonl")
+            return self._public_traces[eid]
+        return None
+
+    def _with_reasons(self, rows, trace=None):
+        """Return shallow copies of evidence rows with guaranteed human-readable plaintext `reason` lines."""
+        out = []
+        for i, r in enumerate(rows):
+            reason = r.get("reason")
+            if not reason:
+                tr = trace[i] if trace and i < len(trace) else None
+                span = str(r.get("provenance", {}).get("span") or "").strip()
+                if tr is None and span and not span.startswith("ev:") and not re.fullmatch(r"L\d+", span):
+                    reason = span
+                else:
+                    reason = it.row_reason(r, self.by, self._syn_events, tr)
+            out.append({**r, "reason": reason})
+        return out
 
     def resolve_patch(self, patch, basemap_version=None):
         """Resolve a patch spec dict into `(rows, patch_label, asof_date)`."""
@@ -319,7 +375,7 @@ class PlaygroundState:
         for p in patches:
             rows, label, asof = self.resolve_patch(p, basemap_version)
             total_rows += len(rows)
-            member = {"id": label, "name": label, "kind": p.get("type", "patch"), "asof": asof, "rows": rows}
+            member = {"id": label, "name": label, "kind": p.get("type", "patch"), "asof": asof, "rows": self._with_reasons(rows, self._trace_for(p))}
             analyses.append(it.analyse(self.ctx, member))
             patch_labels.append(label)
         return analyses, patch_labels, total_rows
@@ -342,7 +398,17 @@ class PlaygroundState:
                 for ri, _one in a["singles"]:
                     r = a["member"]["rows"][ri]
                     direct = {m["domain"] for m in r["memberships"]}
-                    reason = r.get("reason") or r["provenance"].get("span") or r["provenance"].get("source", "")
+                    reason = r.get("reason") or it.row_reason(r, self.by, self._syn_events)
+                    mems = [
+                        {
+                            "id": m["domain"],
+                            "l": self.by[m["domain"]]["label"],
+                            "r": m["rel"],
+                            "w": round(float(m["weight"]), 4),
+                        }
+                        for m in r["memberships"]
+                        if m["domain"] in self.by
+                    ]
                     for d, v in contrib[(mi, ri)].items():
                         if is_sector(self.by[d]):
                             continue
@@ -350,7 +416,17 @@ class PlaygroundState:
                             "t": reason,
                             "k": r["tier"],
                             "d": r["valid_time"],
+                            "rt": r.get("record_time", r["valid_time"]),
                             "c": it._channels(r),
+                            "ch": r["channel"],
+                            "prod": lv.production(r),
+                            "tk": r.get("test_kind") or "",
+                            "rel": r["relation"],
+                            "mag": round(float(r["magnitude"]), 4),
+                            "conf": round(float(r["confidence"]), 3),
+                            "src": r["provenance"].get("source", ""),
+                            "span": r["provenance"].get("span", ""),
+                            "m": mems,
                             "v": {k: round(x, 4) for k, x in sorted(v.items())},
                             "patch": pname,
                         }
@@ -842,7 +918,45 @@ details.drawer summary {
 .bar-track { block-size: .5rem; background: #1d2130; border-radius: 99px; overflow: clip; }
 .bar-fill { block-size: 100%; inline-size: var(--pct, 0%); background: var(--bar-col, var(--accent)); }
 .sw { display: inline-block; inline-size: .75rem; block-size: .75rem; border-radius: 2px; vertical-align: -1px; margin-inline-end: .3rem; }
-.row-card { border-block-start: 1px solid var(--line); padding-block: .38rem; font-size: .8rem; }
+.row-card { border-block-start: 1px solid var(--line); padding-block: .22rem; font-size: .8rem; }
+details.row-card > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: .25rem .2rem;
+  border-radius: 4px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .15rem .45rem;
+  align-items: baseline;
+}
+details.row-card > summary:hover, details.row-card[open] > summary { background: #191d2b; }
+details.row-card > summary::before {
+  content: "▾";
+  display: inline-block;
+  color: var(--mut);
+  rotate: -90deg;
+  grid-row: 1 / span 3;
+}
+details.row-card[open] > summary::before { rotate: 0deg; }
+@media (prefers-reduced-motion: no-preference) {
+  details.row-card > summary::before { transition: rotate .16s ease-out; }
+}
+details.row-card .sum-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+details.row-card .sum-text { font-weight: 600; color: var(--fg); }
+details.row-card .sum-sub { color: var(--mut); font-size: .75rem; }
+.row-detail {
+  margin: .3rem 0 .25rem .95rem;
+  padding: .4rem .5rem;
+  background: #0c0e15;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  display: grid;
+  gap: .25rem;
+  font-size: .75rem;
+}
+.row-kv { display: grid; grid-template-columns: 5.5rem 1fr; gap: .35rem; align-items: baseline; }
+.row-kv > dt { color: var(--mut); margin: 0; }
+.row-kv > dd { margin: 0; word-break: break-word; }
 .tag { display: inline-block; padding: .05rem .35rem; background: #1d2334; border-radius: 4px; font-size: .72rem; color: #b8c7e0; margin-inline-end: .25rem; }
 .field-grid { display: grid; gap: .38rem; margin-block-start: .4rem; }
 .field-grid label { display: grid; gap: .15rem; font-size: .78rem; color: var(--mut); }
@@ -903,6 +1017,7 @@ _PLAYGROUND_JS = r"""
   let CMP_VIEW = 'a';
   let DISCLOSURE = 'full';
   let GRID_ON = true;
+  let BLUR_PX = 3;
   let CH = { r: true, g: true, b: true, grain: true };
   let PATCHES = [];
   let COMPARE_B = [];
@@ -1158,45 +1273,100 @@ _PLAYGROUND_JS = r"""
     });
   }
 
-  let gl = null, gc = null;
+  let cl = null, gl = null, gc = null;
   const GRID_STYLE = {
-    sector: ['rgba(148,163,184,0.34)', 1.15],
-    field: ['rgba(148,163,184,0.18)', 0.75],
-    fine: ['rgba(148,163,184,0.12)', 0.55],
-    aggregate: ['rgba(148,163,184,0.14)', 0.55],
+    0: ['rgba(148,163,184,0.34)', 1.15],
+    1: ['rgba(148,163,184,0.18)', 0.75],
+    2: ['rgba(148,163,184,0.12)', 0.55],
   };
+
+  function slicePath(c, s) {
+    const o = origin(), ppu = cam.wpx / (2 * EXT);
+    const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
+    const R0 = s[2] * ppu, R1 = s[3] * ppu;
+    c.beginPath();
+    if (s[1] >= 359.999) {
+      c.arc(cx, cy, R1, 0, Math.PI * 2, false);
+      if (R0 > 0) { c.moveTo(cx + R0, cy); c.arc(cx, cy, R0, 0, Math.PI * 2, true); }
+    } else {
+      const a0 = -rad(s[0]), a1 = -rad(s[0] + s[1]);
+      c.arc(cx, cy, R1, a0, a1, true);
+      if (R0 > 0) c.arc(cx, cy, R0, a1, a0, false);
+      else c.lineTo(cx, cy);
+      c.closePath();
+    }
+  }
+
+  function drawGrid() {
+    if (!GRID_ON) return;
+    const o = origin(), ppu = cam.wpx / (2 * EXT);
+    const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
+    for (let ring = 0; ring <= 2; ring++) {
+      const gs = GRID_STYLE[ring];
+      ctx.strokeStyle = gs[0]; ctx.lineWidth = gs[1];
+      for (const id in IDX) {
+        const s = IDX[id];
+        if (s[4] !== ring) continue;
+        const R1 = s[3] * ppu, R0 = s[2] * ppu;
+        if (cx + R1 < -4 || cy + R1 < -4 || cx - R1 > W + 4 || cy - R1 > H + 4) continue;
+        const arcPx = (R0 + R1) * 0.5 * rad(s[1]);
+        if (ring > 0 && Math.min(arcPx, R1 - R0) < 1.5) continue;
+        slicePath(ctx, s);
+        ctx.stroke();
+      }
+    }
+  }
 
   function drawVector() {
     const z = tileZ(), k = TILE * Math.pow(2, z) / cam.wpx, o = origin();
     const need = viewTiles(z, o[0] * k, o[1] * k, W * k, H * k);
     const claimed = [];
+    if (!cl) cl = document.createElement('canvas');
+    if (cl.width !== cv.width || cl.height !== cv.height) { cl.width = cv.width; cl.height = cv.height; }
+    const sg = cl.getContext('2d');
+    sg.setTransform(1, 0, 0, 1, 0, 0);
+    sg.clearRect(0, 0, cl.width, cl.height);
+    sg.setTransform(DPR, 0, 0, DPR, 0, 0);
+
     need.forEach(t => {
       let T0 = getTile(z, t[0], t[1]), zt = z, x = t[0], y = t[1];
       while (T0.state !== 1 && zt > 0) { zt--; x >>= 1; y >>= 1; T0 = tiles.get(zt + '/' + x + '/' + y) || { state: 0 }; }
       if (T0.state !== 1 || !T0.data) return;
+      const tx0 = sx(zt, x, 0), ty0 = sy(zt, y, 0), tw0 = Math.pow(2, -zt) * cam.wpx;
+      sg.save();
+      sg.beginPath(); sg.rect(tx0, ty0, tw0, tw0); sg.clip();
       LAYERS.forEach(L => {
         (T0.data[L] || []).forEach(f => {
           const fc = fcol(f, L);
           if (fc[0]) {
-            ctx.fillStyle = fc[0]; ctx.strokeStyle = fc[0]; ctx.lineWidth = 0.6;
-            pathOf(ctx, zt, x, y, f.rings); ctx.fill(); ctx.stroke();
+            sg.fillStyle = fc[0]; sg.strokeStyle = fc[0]; sg.lineWidth = 0.4;
+            pathOf(sg, zt, x, y, f.rings); sg.fill(); sg.stroke();
           }
           if (fc[1]) claimed.push([f, zt, x, y, fc[1]]);
-          if (GRID_ON) {
-            const gs = GRID_STYLE[L];
-            ctx.strokeStyle = gs[0]; ctx.lineWidth = gs[1];
-            pathOf(ctx, zt, x, y, f.rings); ctx.stroke();
-          }
         });
       });
+      sg.restore();
     });
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (BLUR_PX > 0) ctx.filter = 'blur(' + (BLUR_PX * DPR) + 'px)';
+    ctx.drawImage(cl, 0, 0);
+    ctx.filter = 'none';
+    ctx.restore();
 
     if (claimed.length) {
       if (!gl) { gl = document.createElement('canvas'); gc = document.createElement('canvas'); }
       gl.width = cv.width; gl.height = cv.height;
       const g = gl.getContext('2d');
       g.setTransform(DPR, 0, 0, DPR, 0, 0);
-      claimed.forEach(c => { g.fillStyle = 'rgb(' + Math.round(255 * c[4]) + ',0,0)'; pathOf(g, c[1], c[2], c[3], c[0].rings); g.fill(); });
+      claimed.forEach(c => {
+        const tx0 = sx(c[1], c[2], 0), ty0 = sy(c[1], c[2], 0), tw0 = Math.pow(2, -c[1]) * cam.wpx;
+        g.save(); g.beginPath(); g.rect(tx0, ty0, tw0, tw0); g.clip();
+        g.fillStyle = 'rgb(' + Math.round(255 * c[4]) + ',0,0)';
+        pathOf(g, c[1], c[2], c[3], c[0].rings); g.fill();
+        g.restore();
+      });
       const ppu = cam.wpx / (2 * EXT), P = Math.max(2, Math.round(0.014 * ppu)), D = Math.max(1, Math.round(P * 0.006 / 0.014));
       gc.width = P; gc.height = P;
       const q = gc.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, D, D);
@@ -1212,19 +1382,14 @@ _PLAYGROUND_JS = r"""
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(gl, 0, 0); ctx.restore();
     }
 
+    drawGrid();
+
     [HOV, SEL].forEach((id, n) => {
-      if (!id) return;
+      if (!id || !IDX[id]) return;
       ctx.strokeStyle = n ? '#ffd84a' : '#ffffff';
       ctx.lineWidth = n ? 2.4 : 1.5;
-      need.forEach(t => {
-        const T0 = tiles.get(z + '/' + t[0] + '/' + t[1]);
-        if (!T0 || !T0.data) return;
-        LAYERS.forEach(L => {
-          (T0.data[L] || []).forEach(f => {
-            if (f.tags.id === id && L !== 'aggregate') { pathOf(ctx, z, t[0], t[1], f.rings); ctx.stroke(); }
-          });
-        });
-      });
+      slicePath(ctx, IDX[id]);
+      ctx.stroke();
     });
     drawLabels();
   }
@@ -1398,9 +1563,20 @@ _PLAYGROUND_JS = r"""
     if (rows && rows.length) {
       h += '<h3>Evidence Rows (' + rows.length + ')</h3>';
       rows.slice(0, 20).forEach(r => {
-        h += '<div class="row-card"><div><span class="tag">' + esc(r.patch || 'row') + '</span><span class="tag">' + esc(r.k) + '</span><span class="mut">' + esc(r.d) + '</span></div>';
-        h += '<div><strong>' + esc(r.t) + '</strong></div>';
-        h += '<div class="mut">' + esc(r.c) + (r.b ? ' · carried up' : '') + '</div></div>';
+        const contribTxt = Object.entries(r.v || {}).map(([k, val]) => k + ': ' + Number(val).toFixed(3)).join(' · ') || 'none';
+        const memHtml = (r.m || []).map(m => '<a href="#" data-go="' + esc(m.id) + '">' + esc(m.l) + '</a> <span class="mut">[' + esc(m.r) + ' ' + m.w + ']</span>').join(', ') || 'none';
+        const modeTxt = (r.ch || '') + (r.prod ? ' / ' + r.prod : '') + (r.tk ? ' (' + r.tk + ')' : '');
+        h += '<details class="row-card"><summary>';
+        h += '<span class="sum-meta"><span class="tag">' + esc(r.patch || 'row') + '</span><span class="tag">' + esc(r.k) + '</span><span class="mut">' + esc(r.d) + '</span></span>';
+        h += '<span class="sum-text">' + esc(r.t) + '</span>';
+        h += '<span class="sum-sub">' + esc(r.c) + (r.b ? ' · carried up' : '') + '</span>';
+        h += '</summary><div class="row-detail"><dl class="row-kv">';
+        h += '<dt>Source</dt><dd>' + esc(r.src || '—') + (r.span ? ' <code>' + esc(r.span) + '</code>' : '') + '</dd>';
+        h += '<dt>Channel</dt><dd>' + esc(modeTxt) + ' · rel <code>' + esc(r.rel || '—') + '</code></dd>';
+        h += '<dt>Weighting</dt><dd>mag ' + (r.mag != null ? Number(r.mag).toFixed(2) : '—') + ' · conf ' + (r.conf != null ? Number(r.conf).toFixed(2) : '—') + (r.rt ? ' · rec ' + esc(r.rt) : '') + '</dd>';
+        h += '<dt>Imprint here</dt><dd>' + esc(contribTxt) + (r.b ? ' (bled up)' : '') + '</dd>';
+        h += '<dt>Domains</dt><dd>' + memHtml + '</dd>';
+        h += '</dl></div></details>';
       });
     }
     infoEl.innerHTML = h;
@@ -1644,6 +1820,11 @@ _PLAYGROUND_JS = r"""
   });
   document.getElementById('disc-sel').addEventListener('change', e => { DISCLOSURE = e.target.value; recompose(); });
   document.getElementById('ch-grid').addEventListener('change', e => { GRID_ON = e.target.checked; schedule(); });
+  document.getElementById('blur-px').addEventListener('input', e => {
+    BLUR_PX = Number(e.target.value) || 0;
+    document.getElementById('blur-val').textContent = BLUR_PX + 'px';
+    schedule();
+  });
   [['ch-red', 'r'], ['ch-green', 'g'], ['ch-blue', 'b'], ['ch-grain', 'grain']].forEach(([id, k]) => {
     document.getElementById(id).addEventListener('change', e => { CH[k] = e.target.checked; schedule(); });
   });
@@ -1781,6 +1962,7 @@ def render_html():
     </div>
     <div class="group">
       <label><input type="checkbox" id="ch-grid" checked> Basemap Grid</label>
+      <label>Soft Blur <input type="range" id="blur-px" min="0" max="12" step="1" value="3" style="inline-size:4.5rem" aria-label="Soft edge blur radius"><span id="blur-val" class="mut">3px</span></label>
       <label><input type="checkbox" id="ch-red" checked> R</label>
       <label><input type="checkbox" id="ch-green" checked> G</label>
       <label><input type="checkbox" id="ch-blue" checked> B</label>
@@ -1805,7 +1987,7 @@ def render_html():
     <div id="active-patches" class="pill-bar"></div>
 
     <details class="drawer" open>
-      <summary>Credentials &amp; Milestones (9)</summary>
+      <summary>Credentials &amp; Milestones (10)</summary>
       <div id="list-creds" class="list-scroll"></div>
     </details>
     <details class="drawer">
@@ -1861,7 +2043,7 @@ def render_html():
       <button type="button" data-cmp="a_only">Only A</button>
       <button type="button" data-cmp="b_only">Only B</button>
     </div>
-    <canvas id="c" aria-label="Zoomable Life Image circular basemap"></canvas>
+    <canvas id="c" role="img" aria-label="Zoomable Life Image circular basemap"></canvas>
     <div id="pos" class="hud-bottom">Loading basemap...</div>
   </main>
 
