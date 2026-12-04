@@ -316,6 +316,27 @@ deleted. Numbering is stable (LI.n).
   relations (prerequisite, enables, causes, part-of) estimated from temporal order in lives (A before B within a window, against
   B's base rate) and from extracted event-to-event causes links, with the usual cautions (common causes, selection). Symmetric
   co-occurrence stays a stopgap until then. RELATIONS, PLAN.
+- **LI.80** (2026-12-04; author, amends LI.24) Axes orientation: North (top, 90 deg) is personal/social, South (bottom, 270 deg)
+  is public/global, East (right, 0 deg) is abstract, and West (left, 180 deg) is tangible (180-degree flip of both prior axes).
+  DESIGN, PLAN, `layout.py`, `basemap.py`.
+- **LI.81** (2026-12-04; author, amends LI.26, LI.51, LI.52) Overlapping multi-level full-circle tessellation: subdomains overlap
+  their parents rather than occupying disjoint outer rings, and each hierarchy level (sectors, coarse fields, subdomains/leaves)
+  generally tessellates the full circle `[0, R]` on its own, so the composite Life Image of all of humanity is a full white
+  circle. DESIGN, PLAN, `basemap.py`, `tiles.py`.
+- **LI.82** (2026-12-04; author, extends LI.26, LI.72, LI.76) Event-driven radial depth and non-uniform subdomain radial profiles:
+  radial position reflects developmental/frontier depth of the supporting activity (e.g. a child learning preschool science sits
+  near the centre; a researcher uncovering new facets of the same field sits at the outer rim). Subdomains map across the radial
+  range `[r_min, r_max]` where their supporting events occur and take a non-uniform radial width/density profile (a diamond or
+  stretched dual-bellcurve dictated by supporting events): e.g. Newtonian mechanics starts mid-close to centre and ends before
+  the rim (rarely discovering new Newtonian mechanics today), while vehicle driving starts early-mid and tapers to a point at the
+  rim (e.g. a megastructure carrier driver). DESIGN, PLAN, `radius.py`, `basemap.py`, `tiles.py`.
+- **LI.84** (2026-12-04; author, extends LI.54, LI.78) Taxonomy cleanup and homogeneity: audit and prune irrelevant,
+  historical, fictional, or oddly placed fine domains (e.g. `f.cursus_honorum` and noisy Wikidata subclasses), fix
+  misplacements (including the 99 unparented overlap-fallback fine domains), and make subdomain granularity and naming
+  homogeneous across sectors. PLAN, `data/fine/`.
+- **LI.86** (2026-12-04; author, extends LI.77, LI.78) Scale up subdomains, sample event generator, and event bank: expand
+  subdomain coverage across thin fields and scale up the sample event generator and event bank, coordinated across local and
+  remote (`claude-cloud`) agents. PLAN, `WAVES.md`, `COORDINATION.md`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
@@ -371,6 +392,13 @@ deleted. Numbering is stable (LI.n).
   predicted/measured one. DESIGN, PLAN.
 - **LI.35** (2026-11-20) The negative channel comes later; the contract carries sign, tiers and revocation from v0.
   DESIGN.
+- **LI.83** (2026-12-04; author, reinforces LI.21, LI.37) Dual-domain imprinting for learning: learning about a subject leaves
+  imprints in both the Learning domain (`rel = "form"`) and the subject domain (`rel = "content"`), e.g. learning about physics
+  imprints both Learning and Physics. DESIGN, PLAN, `levels.py`, `generators/`, `playground.py`.
+- **LI.85** (2026-12-04; author, extends LI.52, LI.53) Viewer and Playground visuals and event inspection: (1) eliminate
+  double lines at MVT tile-clipping boundaries inside domain sectors; (2) every sample event displays a human-readable
+  plaintext line, and clicking an event in the right-hand inspector expands to show its full details; (3) support softer domain
+  edges (subtle edge blur) for visual continuity. DESIGN, PLAN, `playground.py`.
 
 ### Relations
 - **LI.40** (2026-11-23) Responsibility follows freedom at the moment of producing the outcome; the outcome is

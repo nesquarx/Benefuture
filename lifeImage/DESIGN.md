@@ -50,8 +50,9 @@ Everything before v1.0 is open to experiment (author, 2026-11-20); `[R]` marks t
   yearly; non-raster images update automatically** (author, 2026-11-20). Rows keep their original domain identifiers
   and basemap version; each release ships a migration table (split with weights, merge, rename, deprecate) and
   migration is a pure function. Raster images carry their basemap version (the flange is a natural place).
-- **[R] Top level by the concept's axes first** (author, 2026-11-20): abstract ↔ tangible (left ↔ right), personal
-  and social ↔ global and professional (bottom ↔ top). Other arrangements may be tried before v1.0.
+- **[R] Top level by the concept's axes first** (author, 2026-11-20; orientation amended 2026-12-04, `LI.80`): North (top) = personal/social, South (bottom) = public/global, East (right) = abstract, West (left) = tangible (180-degree flip from the v0 basemap orientation; pending basemap migration v1).
+- **[R] Overlapping multi-level full-circle tessellation** (author, 2026-12-04, `LI.81`): subdomains overlap their parents rather than occupying disjoint outer rings, and each hierarchy level (sectors, coarse fields, subdomains/leaves) generally tessellates the full circle `[0, R]` on its own, so the composite Life Image of all humanity is a full white circle.
+- **[R] Event-driven radial depth and non-uniform profiles** (author, 2026-12-04, `LI.82`, extends LI.26): radial position within a domain reflects the developmental/frontier depth of the activity (preschool science near the centre; frontier research near the rim). Each subdomain maps over `[r_min, r_max]` with a non-uniform angular-width/density profile (diamond or stretched dual-bellcurve) dictated by its supporting events (e.g. Newtonian mechanics ends before the rim; vehicle driving tapers to a point at the rim for frontier machinery).
 - **[R] The axes dictate sectors; domain pressure dictates slices** (author, 2026-11-21). Sectors are not a frozen
   list: they emerge from domains' approximate positions on the axes. A domain's slice width follows its pressure (how
   much recorded activity it carries), and each yearly version adjusts slightly: AI was a niche slice inside computer
@@ -82,8 +83,10 @@ carry domain ids only and are public; colour comes from a per-entity levels file
 levels file exists. The vector page is a map (search and fly-to, selection with a panel, hover, labels by zoom without
 collisions, channel toggles, legend, position indicator, linkable URL hash, group and comparison views) and exists online (static
 folder, range requests) and offline (one file); the raster version covers 1x to 4x only (zoom 0 to 2). New basemap releases recolour
-vector pages from a migrated levels file and re-render the raster pyramid. Code: `render/tiles.py`, `render/tileview.py`,
+vector pages recolour from a migrated levels file and re-render the raster pyramid. Code: `render/tiles.py`, `render/tileview.py`,
 `tools/build_tiles.py`.
+
+- **[R] Seamless grids, expandable event inspection, and soft edges** (author, 2026-12-04, `LI.85`): basemap grid outlines render without MVT tile-clip boundary seams, every sample event exposes a plaintext line with expandable inspector details, and domain fills support configurable soft-edge blur.
 
 Stated convention: interactive depth 0 to 3 (disc, sector, field, fine domain) is read at pyramid zoom 0, 2, 4, 6 (each depth is
 four times the magnification, the step from the whole disc to one sector, to a field, to a fine domain; zoom 6 is where every
@@ -122,6 +125,7 @@ slice reaches a pixel). It is a convention for tests and measurements, not somet
   today mainly for public figures and convicted offenders, so it comes later and resolves the negative-channel colour.
 - **[R] The negative channel comes later** (author, 2026-11-20), as criminal history, known impacts and background
   checks begin to supply it. The contract carries sign, tiers and revocation from v0, so adding it breaks nothing.
+- **[R] Dual-domain imprinting for learning** (author, 2026-12-04, `LI.83`, reinforces LI.21): learning about a subject imprints both the Learning domain (`form`) and the subject domain (`content`), e.g. studying physics lights up both Learning and Physics.
 - **[P] Obligations for negatives:** gating of sensitive personal data (Benefuture L133), legal erasure (spent
   convictions, expungement, right to erasure) through revocation and per-jurisdiction expiry, and decay with
   rehabilitation (Benefuture L117) as a tested property.
