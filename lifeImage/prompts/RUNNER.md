@@ -36,6 +36,8 @@ For a `label_match` batch the line also carries `"run_ref"` (the ref of the run 
 
 For a `label_map` batch the line also carries `"matches"` (1 to 3 objects `{domain, kind, confidence}`, ids from the task's shortlist) for the verdict `matches`, or `"best_rejected"` (a shortlist id) for the verdict `none`, as the prefix describes.
 
+For a `fine_audit` batch the line carries no extra keys: the verdict is one of the task's `allowed_verdicts` (`prune`/`keep`, `reparent:<id>`/`keep_provisional`/`prune`, `merge_into:<id>`/`keep_separate`) and the reason names what decided it.
+
 For a `blind` batch (pass 1 of two-pass extraction) the line also carries `"blind"` and `"relational"` as the prefix describes (free labels, no
 domain ids); for a `map` batch (pass 2) it carries `"types"`, `"ranks"` and `"labels"` (ids from the pack in the prefix, one `labels` entry per blind
 label of the task).

@@ -228,6 +228,45 @@ GOVERNED = {
         "default": 0.1,
         "source": "LI.77 (`label_map.v1`): share of the labels re-run as a second variant to measure agreement on the top match (`label_map.check_sample`). Cost bound, not a quality bar. Assumption.",
     },
+    "fineaudit.support_protect": {
+        "default": 5,
+        "source": "LI.84 (`lifeimage/fine/audit.py`): least life-event support (statements whose blind labels matched the domain, the maximum of the label co-occurrence, synonym and blind-synonym logs) at which a keyword class flag "
+                  "(historical, fictional, honorific, meta) is `review` and never `prune`: a domain that real statements reach is not removed by a keyword. 134 of 1,634 fine domains reach 5. Assumption.",
+    },
+    "fineaudit.reparent_min_name": {
+        "default": 0.5,
+        "source": "LI.84: least name-evidence score (IDF-weighted share of a fine label's words found in a field's label and aliases, half weight for its description, or 0.9 of the best sibling overlap) at which an "
+                  "unparented fine domain is placed under the top field mechanically. Set on the hold-out of `calibrate_parent` (the 1,535 parented domains with their placement hidden). Assumption.",
+    },
+    "fineaudit.reparent_margin": {
+        "default": 0.2,
+        "source": "LI.84: least lead of the top field's name-evidence score over the runner-up for a single strong parent. Set with `fineaudit.reparent_min_name` on the same hold-out. Assumption.",
+    },
+    "fineaudit.reparent_min_cooc": {
+        "default": 3,
+        "source": "LI.84, LI.72 (a multi-parent leaf is placed by co-occurrence): fewest statements a (fine domain, field) pair must co-occur in for the pair to place an unparented domain. Same bar as `refine.pair_min_count` plus one. Assumption.",
+    },
+    "fineaudit.reparent_cooc_share": {
+        "default": 0.6,
+        "source": "LI.84: least share of an unparented domain's field co-occurrence the top field must hold (a single strong parent, not one of several). Assumption.",
+    },
+    "fineaudit.dup_jaccard": {
+        "default": 0.8,
+        "source": "LI.84: least Jaccard similarity of the stemmed words of two fine labels under one field for a near-duplicate (merge proposal). Same bar as the wording overlap in `weak_assoc.is_near_duplicate`, raised from 0.34 "
+                  "because here the pairs are siblings. Assumption.",
+    },
+    "fineaudit.outlier_iqr": {
+        "default": 1.5,
+        "source": "LI.84: a coarse field with more fine children than Q3 + this times the interquartile range of children per field is a granularity outlier (Tukey's fence). Assumption.",
+    },
+    "fineaudit.max_label_words": {
+        "default": 6,
+        "source": "LI.84: most words of a fine label before it counts as verbose for the naming rule (the coarse labels run to 6; `blind.max_labels` is 6 as well). Assumption.",
+    },
+    "fineaudit.check_share": {
+        "default": 0.15,
+        "source": "LI.84: share of the mechanical prunes and resolutions sent to the runners as a check sample (precision of the rules), drawn by hash. Cost bound, not a quality bar. Assumption.",
+    },
     "blind.v4.short_reason_ceiling": {
         "default": 0.15,
         "source": "LI.73: most share of facets (over all events) that may carry a `short_reason` before the minimums are read as unmet by the prompt rather than "
