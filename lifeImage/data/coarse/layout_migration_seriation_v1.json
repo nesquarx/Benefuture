@@ -1,0 +1,1307 @@
+{
+ "exceptions": [
+  {
+   "metric": "mean",
+   "reason": "the seriation lambda trades stability for adjacency; the mean shift of 28.7 degrees from the axes angle exceeds the LI.25 target of 25, accepted by the author in LI.80 and refined in the placement clean-up",
+   "ref": "LI.80",
+   "status": "deferred to the placement clean-up",
+   "target": 25.0,
+   "value": 28.6922
+  },
+  {
+   "metric": "p95",
+   "reason": "the seriation lambda trades stability for adjacency; the p95 shift of 79.7 degrees from the axes angle exceeds the LI.25 target of 60, accepted by the author in LI.80 and refined in the placement clean-up",
+   "ref": "LI.80",
+   "status": "deferred to the placement clean-up",
+   "target": 60.0,
+   "value": 79.7022
+  },
+  {
+   "metric": "max",
+   "reason": "the seriation lambda trades stability for adjacency; the max shift of 122.8 degrees from the axes angle exceeds the guard (layout_sim.shift_max) of 120, accepted by the author in LI.80 and refined in the placement clean-up",
+   "ref": "LI.80",
+   "status": "deferred to the placement clean-up",
+   "target": 120.0,
+   "value": 122.7807
+  }
+ ],
+ "fields": {
+  "c.academic_dishonesty": {
+   "new": 48.8388,
+   "old": 228.8388,
+   "shift": 180.0
+  },
+  "c.accident_injury": {
+   "new": 160.7067,
+   "old": 340.7067,
+   "shift": 180.0
+  },
+  "c.ageing_body": {
+   "new": 172.8506,
+   "old": 352.8506,
+   "shift": 180.0
+  },
+  "c.agri_forestry_fishing_work": {
+   "new": 243.0061,
+   "old": 63.0061,
+   "shift": 180.0
+  },
+  "c.agricultural_science": {
+   "new": 244.5116,
+   "old": 64.5116,
+   "shift": 180.0
+  },
+  "c.ai_ml": {
+   "new": 298.8772,
+   "old": 118.8772,
+   "shift": 180.0
+  },
+  "c.air_travel": {
+   "new": 219.8235,
+   "old": 39.8235,
+   "shift": 180.0
+  },
+  "c.alternative_medicine": {
+   "new": 56.8936,
+   "old": 236.8936,
+   "shift": 180.0
+  },
+  "c.animal_care_husbandry": {
+   "new": 242.3281,
+   "old": 62.3281,
+   "shift": 180.0
+  },
+  "c.anthropology": {
+   "new": 331.5906,
+   "old": 151.5906,
+   "shift": 180.0
+  },
+  "c.arts_humanities_studies": {
+   "new": 331.9857,
+   "old": 151.9857,
+   "shift": 180.0
+  },
+  "c.astronomy_space": {
+   "new": 246.805,
+   "old": 66.805,
+   "shift": 180.0
+  },
+  "c.banking_payments": {
+   "new": 326.8036,
+   "old": 146.8036,
+   "shift": 180.0
+  },
+  "c.basic_skills": {
+   "new": 36.7596,
+   "old": 216.7596,
+   "shift": 180.0
+  },
+  "c.bereavement": {
+   "new": 84.5741,
+   "old": 264.5741,
+   "shift": 180.0
+  },
+  "c.biotechnology": {
+   "new": 244.8979,
+   "old": 64.8979,
+   "shift": 180.0
+  },
+  "c.birth_of_child": {
+   "new": 113.7409,
+   "old": 293.7409,
+   "shift": 180.0
+  },
+  "c.border_migration_admin": {
+   "new": 252.6734,
+   "old": 72.6734,
+   "shift": 180.0
+  },
+  "c.borrowing_debt": {
+   "new": 19.7463,
+   "old": 199.7463,
+   "shift": 180.0
+  },
+  "c.bullying_harassment": {
+   "new": 9.3711,
+   "old": 189.3711,
+   "shift": 180.0
+  },
+  "c.business_administration": {
+   "new": 267.1699,
+   "old": 87.1699,
+   "shift": 180.0
+  },
+  "c.business_science": {
+   "new": 272.4773,
+   "old": 92.4773,
+   "shift": 180.0
+  },
+  "c.care_of_ill_disabled": {
+   "new": 227.1362,
+   "old": 47.1362,
+   "shift": 180.0
+  },
+  "c.celebrations": {
+   "new": 77.4204,
+   "old": 257.4204,
+   "shift": 180.0
+  },
+  "c.charity_giving": {
+   "new": 82.1546,
+   "old": 262.1546,
+   "shift": 180.0
+  },
+  "c.chemistry": {
+   "new": 245.7516,
+   "old": 65.7516,
+   "shift": 180.0
+  },
+  "c.child_abuse_neglect": {
+   "new": 106.4587,
+   "old": 286.4587,
+   "shift": 180.0
+  },
+  "c.childcare_other": {
+   "new": 110.9444,
+   "old": 290.9444,
+   "shift": 180.0
+  },
+  "c.children_play": {
+   "new": 112.6526,
+   "old": 292.6526,
+   "shift": 180.0
+  },
+  "c.civil_engineering": {
+   "new": 248.3605,
+   "old": 68.3605,
+   "shift": 180.0
+  },
+  "c.civil_society_advocacy": {
+   "new": 319.9338,
+   "old": 139.9338,
+   "shift": 180.0
+  },
+  "c.cleaning_laundry": {
+   "new": 105.5321,
+   "old": 285.5321,
+   "shift": 180.0
+  },
+  "c.clothing_footwear": {
+   "new": 133.7556,
+   "old": 313.7556,
+   "shift": 180.0
+  },
+  "c.coming_of_age": {
+   "new": 49.1715,
+   "old": 229.1715,
+   "shift": 180.0
+  },
+  "c.community_groups": {
+   "new": 90.5501,
+   "old": 270.5501,
+   "shift": 180.0
+  },
+  "c.commuting": {
+   "new": 220.7616,
+   "old": 40.7616,
+   "shift": 180.0
+  },
+  "c.computer_science": {
+   "new": 298.2845,
+   "old": 118.2845,
+   "shift": 180.0
+  },
+  "c.conflict_interpersonal": {
+   "new": 57.9346,
+   "old": 237.9346,
+   "shift": 180.0
+  },
+  "c.construction_trades": {
+   "new": 143.0703,
+   "old": 323.0703,
+   "shift": 180.0
+  },
+  "c.cooking": {
+   "new": 203.897,
+   "old": 23.897,
+   "shift": 180.0
+  },
+  "c.corruption": {
+   "new": 251.3445,
+   "old": 71.3445,
+   "shift": 180.0
+  },
+  "c.counselling_therapy": {
+   "new": 54.3262,
+   "old": 234.3262,
+   "shift": 180.0
+  },
+  "c.crafts_hobbies": {
+   "new": 138.2824,
+   "old": 318.2824,
+   "shift": 180.0
+  },
+  "c.creative_writing": {
+   "new": 31.8135,
+   "old": 211.8135,
+   "shift": 180.0
+  },
+  "c.cultural_identity": {
+   "new": 72.7095,
+   "old": 252.7095,
+   "shift": 180.0
+  },
+  "c.cultural_visits": {
+   "new": 131.1913,
+   "old": 311.1913,
+   "shift": 180.0
+  },
+  "c.customer_service": {
+   "new": 269.9654,
+   "old": 89.9654,
+   "shift": 180.0
+  },
+  "c.cybercrime": {
+   "new": 325.78,
+   "old": 145.78,
+   "shift": 180.0
+  },
+  "c.cybersecurity": {
+   "new": 325.4279,
+   "old": 145.4279,
+   "shift": 180.0
+  },
+  "c.death_dying": {
+   "new": 84.9634,
+   "old": 264.9634,
+   "shift": 180.0
+  },
+  "c.digital_tool_use": {
+   "new": 47.9078,
+   "old": 227.9078,
+   "shift": 180.0
+  },
+  "c.disability_adaptation": {
+   "new": 249.2312,
+   "old": 69.2312,
+   "shift": 180.0
+  },
+  "c.disaster_experience": {
+   "new": 152.8584,
+   "old": 332.8584,
+   "shift": 180.0
+  },
+  "c.divorce": {
+   "new": 59.7883,
+   "old": 239.7883,
+   "shift": 180.0
+  },
+  "c.domestic_abuse": {
+   "new": 106.1535,
+   "old": 286.1535,
+   "shift": 180.0
+  },
+  "c.driving": {
+   "new": 157.7327,
+   "old": 337.7327,
+   "shift": 180.0
+  },
+  "c.drug_crime": {
+   "new": 107.4137,
+   "old": 287.4137,
+   "shift": 180.0
+  },
+  "c.early_childhood_education": {
+   "new": 111.7438,
+   "old": 291.7438,
+   "shift": 180.0
+  },
+  "c.earth_sciences": {
+   "new": 247.1187,
+   "old": 67.1187,
+   "shift": 180.0
+  },
+  "c.eating_drinking": {
+   "new": 59.1594,
+   "old": 239.1594,
+   "shift": 180.0
+  },
+  "c.ecology_science": {
+   "new": 241.1177,
+   "old": 61.1177,
+   "shift": 180.0
+  },
+  "c.economics": {
+   "new": 330.2907,
+   "old": 150.2907,
+   "shift": 180.0
+  },
+  "c.eldercare": {
+   "new": 225.0231,
+   "old": 45.0231,
+   "shift": 180.0
+  },
+  "c.electrical_engineering": {
+   "new": 144.1681,
+   "old": 324.1681,
+   "shift": 180.0
+  },
+  "c.elementary_occupations": {
+   "new": 223.5082,
+   "old": 43.5082,
+   "shift": 180.0
+  },
+  "c.employment_job": {
+   "new": 289.593,
+   "old": 109.593,
+   "shift": 180.0
+  },
+  "c.employment_transition": {
+   "new": 292.4109,
+   "old": 112.4109,
+   "shift": 180.0
+  },
+  "c.energy_systems": {
+   "new": 144.6139,
+   "old": 324.6139,
+   "shift": 180.0
+  },
+  "c.entrepreneurship": {
+   "new": 262.9986,
+   "old": 82.9986,
+   "shift": 180.0
+  },
+  "c.environmental_harm": {
+   "new": 154.8919,
+   "old": 334.8919,
+   "shift": 180.0
+  },
+  "c.environmental_stewardship": {
+   "new": 154.0222,
+   "old": 334.0222,
+   "shift": 180.0
+  },
+  "c.ethical_choice": {
+   "new": 42.4992,
+   "old": 222.4992,
+   "shift": 180.0
+  },
+  "c.etiquette_norms": {
+   "new": 58.5525,
+   "old": 238.5525,
+   "shift": 180.0
+  },
+  "c.everyday_conversation": {
+   "new": 11.0165,
+   "old": 191.0165,
+   "shift": 180.0
+  },
+  "c.exams_assessment": {
+   "new": 5.3429,
+   "old": 185.3429,
+   "shift": 180.0
+  },
+  "c.exercise_fitness": {
+   "new": 188.6064,
+   "old": 8.6064,
+   "shift": 180.0
+  },
+  "c.exploitation_trafficking": {
+   "new": 107.0887,
+   "old": 287.0887,
+   "shift": 180.0
+  },
+  "c.extremism_terrorism": {
+   "new": 334.3315,
+   "old": 154.3315,
+   "shift": 180.0
+  },
+  "c.family_rituals": {
+   "new": 68.7601,
+   "old": 248.7601,
+   "shift": 180.0
+  },
+  "c.family_ties": {
+   "new": 62.463,
+   "old": 242.463,
+   "shift": 180.0
+  },
+  "c.festivals_events": {
+   "new": 122.3317,
+   "old": 302.3317,
+   "shift": 180.0
+  },
+  "c.film_tv_video": {
+   "new": 23.6695,
+   "old": 203.6695,
+   "shift": 180.0
+  },
+  "c.finance_accounting": {
+   "new": 328.6101,
+   "old": 148.6101,
+   "shift": 180.0
+  },
+  "c.fishing_hunting_foraging": {
+   "new": 201.978,
+   "old": 21.978,
+   "shift": 180.0
+  },
+  "c.folk_belief": {
+   "new": 56.5839,
+   "old": 236.5839,
+   "shift": 180.0
+  },
+  "c.food_purchasing": {
+   "new": 134.6607,
+   "old": 314.6607,
+   "shift": 180.0
+  },
+  "c.fraud_deception": {
+   "new": 326.0852,
+   "old": 146.0852,
+   "shift": 180.0
+  },
+  "c.friendship": {
+   "new": 10.5915,
+   "old": 190.5915,
+   "shift": 180.0
+  },
+  "c.funeral_mourning": {
+   "new": 84.2144,
+   "old": 264.2144,
+   "shift": 180.0
+  },
+  "c.gambling": {
+   "new": 20.359,
+   "old": 200.359,
+   "shift": 180.0
+  },
+  "c.games_play": {
+   "new": 20.9923,
+   "old": 200.9923,
+   "shift": 180.0
+  },
+  "c.geography_science": {
+   "new": 247.4324,
+   "old": 67.4324,
+   "shift": 180.0
+  },
+  "c.gifts_exchange": {
+   "new": 80.0473,
+   "old": 260.0473,
+   "shift": 180.0
+  },
+  "c.government_services": {
+   "new": 302.4891,
+   "old": 122.4891,
+   "shift": 180.0
+  },
+  "c.harassment_discrimination": {
+   "new": 9.6762,
+   "old": 189.6762,
+   "shift": 180.0
+  },
+  "c.healthcare_work": {
+   "new": 249.8314,
+   "old": 69.8314,
+   "shift": 180.0
+  },
+  "c.higher_education": {
+   "new": 277.7268,
+   "old": 97.7268,
+   "shift": 180.0
+  },
+  "c.history_science": {
+   "new": 332.3712,
+   "old": 152.3712,
+   "shift": 180.0
+  },
+  "c.home_energy_utilities": {
+   "new": 145.3879,
+   "old": 325.3879,
+   "shift": 180.0
+  },
+  "c.home_organisation": {
+   "new": 105.1504,
+   "old": 285.1504,
+   "shift": 180.0
+  },
+  "c.home_repair_diy": {
+   "new": 103.7078,
+   "old": 283.7078,
+   "shift": 180.0
+  },
+  "c.horticulture_farming": {
+   "new": 243.8521,
+   "old": 63.8521,
+   "shift": 180.0
+  },
+  "c.hospitality_hosting": {
+   "new": 87.6573,
+   "old": 267.6573,
+   "shift": 180.0
+  },
+  "c.hospitality_work": {
+   "new": 205.7349,
+   "old": 25.7349,
+   "shift": 180.0
+  },
+  "c.household_budgeting": {
+   "new": 16.4778,
+   "old": 196.4778,
+   "shift": 180.0
+  },
+  "c.household_gardening": {
+   "new": 136.7351,
+   "old": 316.7351,
+   "shift": 180.0
+  },
+  "c.household_planning": {
+   "new": 13.5565,
+   "old": 193.5565,
+   "shift": 180.0
+  },
+  "c.housing_search": {
+   "new": 147.4531,
+   "old": 327.4531,
+   "shift": 180.0
+  },
+  "c.human_rights": {
+   "new": 322.9832,
+   "old": 142.9832,
+   "shift": 180.0
+  },
+  "c.hygiene_grooming": {
+   "new": 133.1454,
+   "old": 313.1454,
+   "shift": 180.0
+  },
+  "c.identity_change": {
+   "new": 73.0146,
+   "old": 253.0146,
+   "shift": 180.0
+  },
+  "c.incarceration": {
+   "new": 220.1367,
+   "old": 40.1367,
+   "shift": 180.0
+  },
+  "c.inclusion_discrimination": {
+   "new": 9.9813,
+   "old": 189.9813,
+   "shift": 180.0
+  },
+  "c.income_earning": {
+   "new": 346.6135,
+   "old": 166.6135,
+   "shift": 180.0
+  },
+  "c.informal_gig": {
+   "new": 261.9566,
+   "old": 81.9566,
+   "shift": 180.0
+  },
+  "c.insurance_risk": {
+   "new": 339.9624,
+   "old": 159.9624,
+   "shift": 180.0
+  },
+  "c.it_operations": {
+   "new": 324.8159,
+   "old": 144.8159,
+   "shift": 180.0
+  },
+  "c.job_loss": {
+   "new": 293.3733,
+   "old": 113.3733,
+   "shift": 180.0
+  },
+  "c.job_search": {
+   "new": 286.8546,
+   "old": 106.8546,
+   "shift": 180.0
+  },
+  "c.journalism": {
+   "new": 333.4046,
+   "old": 153.4046,
+   "shift": 180.0
+  },
+  "c.labour_organising": {
+   "new": 294.6343,
+   "old": 114.6343,
+   "shift": 180.0
+  },
+  "c.language_learning": {
+   "new": 37.679,
+   "old": 217.679,
+   "shift": 180.0
+  },
+  "c.legal_profession": {
+   "new": 324.1958,
+   "old": 144.1958,
+   "shift": 180.0
+  },
+  "c.legal_system": {
+   "new": 323.8356,
+   "old": 143.8356,
+   "shift": 180.0
+  },
+  "c.life_purpose": {
+   "new": 41.6273,
+   "old": 221.6273,
+   "shift": 180.0
+  },
+  "c.life_sciences": {
+   "new": 240.5908,
+   "old": 60.5908,
+   "shift": 180.0
+  },
+  "c.linguistics_literature": {
+   "new": 332.7084,
+   "old": 152.7084,
+   "shift": 180.0
+  },
+  "c.loneliness_isolation": {
+   "new": 10.2864,
+   "old": 190.2864,
+   "shift": 180.0
+  },
+  "c.maker_tinkering": {
+   "new": 43.266,
+   "old": 223.266,
+   "shift": 180.0
+  },
+  "c.management_executive": {
+   "new": 264.6146,
+   "old": 84.6146,
+   "shift": 180.0
+  },
+  "c.manufacturing": {
+   "new": 141.7233,
+   "old": 321.7233,
+   "shift": 180.0
+  },
+  "c.marriage_cohabitation": {
+   "new": 74.217,
+   "old": 254.217,
+   "shift": 180.0
+  },
+  "c.marriage_wedding": {
+   "new": 74.7424,
+   "old": 254.7424,
+   "shift": 180.0
+  },
+  "c.materials_science": {
+   "new": 245.2744,
+   "old": 65.2744,
+   "shift": 180.0
+  },
+  "c.mathematics": {
+   "new": 297.4038,
+   "old": 117.4038,
+   "shift": 180.0
+  },
+  "c.mechanical_engineering": {
+   "new": 248.8939,
+   "old": 68.8939,
+   "shift": 180.0
+  },
+  "c.media_publishing": {
+   "new": 333.0691,
+   "old": 153.0691,
+   "shift": 180.0
+  },
+  "c.mediation_dispute_resolution": {
+   "new": 57.6217,
+   "old": 237.6217,
+   "shift": 180.0
+  },
+  "c.medical_care": {
+   "new": 233.3436,
+   "old": 53.3436,
+   "shift": 180.0
+  },
+  "c.medication_adherence": {
+   "new": 57.26,
+   "old": 237.26,
+   "shift": 180.0
+  },
+  "c.medicine_science": {
+   "new": 239.2917,
+   "old": 59.2917,
+   "shift": 180.0
+  },
+  "c.mental_health": {
+   "new": 55.4577,
+   "old": 235.4577,
+   "shift": 180.0
+  },
+  "c.mentoring_peer_support": {
+   "new": 7.1783,
+   "old": 187.1783,
+   "shift": 180.0
+  },
+  "c.migration": {
+   "new": 252.2806,
+   "old": 72.2806,
+   "shift": 180.0
+  },
+  "c.military_defence": {
+   "new": 251.6497,
+   "old": 71.6497,
+   "shift": 180.0
+  },
+  "c.misinformation_defamation": {
+   "new": 8.4558,
+   "old": 188.4558,
+   "shift": 180.0
+  },
+  "c.moving_relocation": {
+   "new": 150.2937,
+   "old": 330.2937,
+   "shift": 180.0
+  },
+  "c.music_listening": {
+   "new": 25.4833,
+   "old": 205.4833,
+   "shift": 180.0
+  },
+  "c.music_making": {
+   "new": 28.3087,
+   "old": 208.3087,
+   "shift": 180.0
+  },
+  "c.mutual_aid": {
+   "new": 100.8662,
+   "old": 280.8662,
+   "shift": 180.0
+  },
+  "c.negligence_recklessness": {
+   "new": 42.8644,
+   "old": 222.8644,
+   "shift": 180.0
+  },
+  "c.neighbours_community": {
+   "new": 95.5613,
+   "old": 275.5613,
+   "shift": 180.0
+  },
+  "c.neuroscience": {
+   "new": 273.1938,
+   "old": 93.1938,
+   "shift": 180.0
+  },
+  "c.news_media": {
+   "new": 333.7097,
+   "old": 153.7097,
+   "shift": 180.0
+  },
+  "c.nightlife": {
+   "new": 108.0239,
+   "old": 288.0239,
+   "shift": 180.0
+  },
+  "c.nutrition_diet": {
+   "new": 135.4675,
+   "old": 315.4675,
+   "shift": 180.0
+  },
+  "c.occupational_safety": {
+   "new": 294.9764,
+   "old": 114.9764,
+   "shift": 180.0
+  },
+  "c.online_commerce": {
+   "new": 253.3508,
+   "old": 73.3508,
+   "shift": 180.0
+  },
+  "c.online_harassment": {
+   "new": 9.066,
+   "old": 189.066,
+   "shift": 180.0
+  },
+  "c.outdoor_recreation": {
+   "new": 200.0435,
+   "old": 20.0435,
+   "shift": 180.0
+  },
+  "c.parenting_adolescents": {
+   "new": 108.7278,
+   "old": 288.7278,
+   "shift": 180.0
+  },
+  "c.parenting_young_children": {
+   "new": 109.8747,
+   "old": 289.8747,
+   "shift": 180.0
+  },
+  "c.partnership_romance": {
+   "new": 73.7075,
+   "old": 253.7075,
+   "shift": 180.0
+  },
+  "c.performing_arts": {
+   "new": 128.2166,
+   "old": 308.2166,
+   "shift": 180.0
+  },
+  "c.personal_appearance": {
+   "new": 133.4505,
+   "old": 313.4505,
+   "shift": 180.0
+  },
+  "c.personal_finance": {
+   "new": 18.2089,
+   "old": 198.2089,
+   "shift": 180.0
+  },
+  "c.personal_services_work": {
+   "new": 223.9401,
+   "old": 43.9401,
+   "shift": 180.0
+  },
+  "c.pet_ownership": {
+   "new": 241.7993,
+   "old": 61.7993,
+   "shift": 180.0
+  },
+  "c.philosophical_inquiry": {
+   "new": 42.1178,
+   "old": 222.1178,
+   "shift": 180.0
+  },
+  "c.physical_health": {
+   "new": 166.4157,
+   "old": 346.4157,
+   "shift": 180.0
+  },
+  "c.physics": {
+   "new": 246.3568,
+   "old": 66.3568,
+   "shift": 180.0
+  },
+  "c.policing_enforcement": {
+   "new": 251.0394,
+   "old": 71.0394,
+   "shift": 180.0
+  },
+  "c.political_discourse": {
+   "new": 334.0206,
+   "old": 154.0206,
+   "shift": 180.0
+  },
+  "c.political_participation": {
+   "new": 316.9616,
+   "old": 136.9616,
+   "shift": 180.0
+  },
+  "c.political_science": {
+   "new": 330.8833,
+   "old": 150.8833,
+   "shift": 180.0
+  },
+  "c.poverty_scarcity": {
+   "new": 132.7645,
+   "old": 312.7645,
+   "shift": 180.0
+  },
+  "c.pregnancy_birth": {
+   "new": 115.1057,
+   "old": 295.1057,
+   "shift": 180.0
+  },
+  "c.preventive_health": {
+   "new": 179.0356,
+   "old": 359.0356,
+   "shift": 180.0
+  },
+  "c.psychology": {
+   "new": 272.8329,
+   "old": 92.8329,
+   "shift": 180.0
+  },
+  "c.public_administration": {
+   "new": 307.9747,
+   "old": 127.9747,
+   "shift": 180.0
+  },
+  "c.public_health_science": {
+   "new": 295.3707,
+   "old": 115.3707,
+   "shift": 180.0
+  },
+  "c.public_safety_emergency": {
+   "new": 250.4292,
+   "old": 70.4292,
+   "shift": 180.0
+  },
+  "c.public_transport": {
+   "new": 221.1211,
+   "old": 41.1211,
+   "shift": 180.0
+  },
+  "c.reading": {
+   "new": 34.7759,
+   "old": 214.7759,
+   "shift": 180.0
+  },
+  "c.reconciliation": {
+   "new": 58.2474,
+   "old": 238.2474,
+   "shift": 180.0
+  },
+  "c.religion_worship": {
+   "new": 50.5562,
+   "old": 230.5562,
+   "shift": 180.0
+  },
+  "c.religious_community": {
+   "new": 51.6319,
+   "old": 231.6319,
+   "shift": 180.0
+  },
+  "c.rent_mortgage": {
+   "new": 146.514,
+   "old": 326.514,
+   "shift": 180.0
+  },
+  "c.reproduction_fertility": {
+   "new": 116.0477,
+   "old": 296.0477,
+   "shift": 180.0
+  },
+  "c.reputation_gossip": {
+   "new": 8.7609,
+   "old": 188.7609,
+   "shift": 180.0
+  },
+  "c.research_training": {
+   "new": 275.1876,
+   "old": 95.1876,
+   "shift": 180.0
+  },
+  "c.restaurants_dining": {
+   "new": 208.2825,
+   "old": 28.2825,
+   "shift": 180.0
+  },
+  "c.retail_shopping": {
+   "new": 256.7594,
+   "old": 76.7594,
+   "shift": 180.0
+  },
+  "c.retail_work": {
+   "new": 260.901,
+   "old": 80.901,
+   "shift": 180.0
+  },
+  "c.retirement": {
+   "new": 347.6196,
+   "old": 167.6196,
+   "shift": 180.0
+  },
+  "c.reuse_repair": {
+   "new": 156.3027,
+   "old": 336.3027,
+   "shift": 180.0
+  },
+  "c.rites_of_passage": {
+   "new": 49.6797,
+   "old": 229.6797,
+   "shift": 180.0
+  },
+  "c.road_safety": {
+   "new": 159.6944,
+   "old": 339.6944,
+   "shift": 180.0
+  },
+  "c.sales_marketing": {
+   "new": 271.6139,
+   "old": 91.6139,
+   "shift": 180.0
+  },
+  "c.saving_investing": {
+   "new": 345.924,
+   "old": 165.924,
+   "shift": 180.0
+  },
+  "c.school_education": {
+   "new": 359.7121,
+   "old": 179.7121,
+   "shift": 180.0
+  },
+  "c.science_research_work": {
+   "new": 274.1821,
+   "old": 94.1821,
+   "shift": 180.0
+  },
+  "c.security_services": {
+   "new": 250.7343,
+   "old": 70.7343,
+   "shift": 180.0
+  },
+  "c.self_directed_learning": {
+   "new": 39.5014,
+   "old": 219.5014,
+   "shift": 180.0
+  },
+  "c.self_harm_suicide": {
+   "new": 85.2981,
+   "old": 265.2981,
+   "shift": 180.0
+  },
+  "c.self_provisioning": {
+   "new": 202.6161,
+   "old": 22.6161,
+   "shift": 180.0
+  },
+  "c.self_reflection": {
+   "new": 41.1213,
+   "old": 221.1213,
+   "shift": 180.0
+  },
+  "c.serious_illness": {
+   "new": 172.1184,
+   "old": 352.1184,
+   "shift": 180.0
+  },
+  "c.sexual_violence": {
+   "new": 106.7638,
+   "old": 286.7638,
+   "shift": 180.0
+  },
+  "c.sexuality": {
+   "new": 73.3197,
+   "old": 253.3197,
+   "shift": 180.0
+  },
+  "c.shopping_errands": {
+   "new": 134.1028,
+   "old": 314.1028,
+   "shift": 180.0
+  },
+  "c.skilled_trades": {
+   "new": 140.0962,
+   "old": 320.0962,
+   "shift": 180.0
+  },
+  "c.sleep": {
+   "new": 108.329,
+   "old": 288.329,
+   "shift": 180.0
+  },
+  "c.social_media": {
+   "new": 7.9908,
+   "old": 187.9908,
+   "shift": 180.0
+  },
+  "c.socialising": {
+   "new": 89.6002,
+   "old": 269.6002,
+   "shift": 180.0
+  },
+  "c.sociology": {
+   "new": 331.2287,
+   "old": 151.2287,
+   "shift": 180.0
+  },
+  "c.software_development": {
+   "new": 45.3221,
+   "old": 225.3221,
+   "shift": 180.0
+  },
+  "c.spirituality": {
+   "new": 56.1812,
+   "old": 236.1812,
+   "shift": 180.0
+  },
+  "c.sport_participation": {
+   "new": 195.3424,
+   "old": 15.3424,
+   "shift": 180.0
+  },
+  "c.sport_spectating": {
+   "new": 116.7155,
+   "old": 296.7155,
+   "shift": 180.0
+  },
+  "c.stalking_privacy": {
+   "new": 105.8484,
+   "old": 285.8484,
+   "shift": 180.0
+  },
+  "c.statistics_data": {
+   "new": 296.2708,
+   "old": 116.2708,
+   "shift": 180.0
+  },
+  "c.subscriptions_telecom": {
+   "new": 253.0456,
+   "old": 73.0456,
+   "shift": 180.0
+  },
+  "c.substance_use": {
+   "new": 107.7188,
+   "old": 287.7188,
+   "shift": 180.0
+  },
+  "c.taxation_compliance": {
+   "new": 299.9443,
+   "old": 119.9443,
+   "shift": 180.0
+  },
+  "c.teaching_profession": {
+   "new": 351.3497,
+   "old": 171.3497,
+   "shift": 180.0
+  },
+  "c.theft_property_crime": {
+   "new": 85.9083,
+   "old": 265.9083,
+   "shift": 180.0
+  },
+  "c.therapy_social_work": {
+   "new": 52.9274,
+   "old": 232.9274,
+   "shift": 180.0
+  },
+  "c.tourism_travel": {
+   "new": 214.8329,
+   "old": 34.8329,
+   "shift": 180.0
+  },
+  "c.traffic_offences": {
+   "new": 159.024,
+   "old": 339.024,
+   "shift": 180.0
+  },
+  "c.transport_logistics": {
+   "new": 222.2839,
+   "old": 42.2839,
+   "shift": 180.0
+  },
+  "c.tutoring_teaching": {
+   "new": 6.5381,
+   "old": 186.5381,
+   "shift": 180.0
+  },
+  "c.urban_planning": {
+   "new": 247.7973,
+   "old": 67.7973,
+   "shift": 180.0
+  },
+  "c.video_gaming": {
+   "new": 22.0665,
+   "old": 202.0665,
+   "shift": 180.0
+  },
+  "c.violence_assault": {
+   "new": 85.6032,
+   "old": 265.6032,
+   "shift": 180.0
+  },
+  "c.visual_arts": {
+   "new": 129.3064,
+   "old": 309.3064,
+   "shift": 180.0
+  },
+  "c.vocational_training": {
+   "new": 283.2844,
+   "old": 103.2844,
+   "shift": 180.0
+  },
+  "c.volunteering": {
+   "new": 91.5134,
+   "old": 271.5134,
+   "shift": 180.0
+  },
+  "c.voting_elections": {
+   "new": 314.0845,
+   "old": 134.0845,
+   "shift": 180.0
+  },
+  "c.walking_cycling": {
+   "new": 220.4531,
+   "old": 40.4531,
+   "shift": 180.0
+  },
+  "c.war_experience": {
+   "new": 251.9548,
+   "old": 71.9548,
+   "shift": 180.0
+  },
+  "c.waste_recycling": {
+   "new": 155.5231,
+   "old": 335.5231,
+   "shift": 180.0
+  },
+  "c.weather_climate_adaptation": {
+   "new": 153.1635,
+   "old": 333.1635,
+   "shift": 180.0
+  },
+  "c.welfare_benefits": {
+   "new": 347.0954,
+   "old": 167.0954,
+   "shift": 180.0
+  },
+  "c.wildlife_conservation": {
+   "new": 241.4322,
+   "old": 61.4322,
+   "shift": 180.0
+  },
+  "c.workplace_relations": {
+   "new": 294.2023,
+   "old": 114.2023,
+   "shift": 180.0
+  },
+  "c.youth_culture": {
+   "new": 7.5259,
+   "old": 187.5259,
+   "shift": 180.0
+  }
+ },
+ "from": "0.0.0-draft+seriation_v0",
+ "ids": "unchanged (identity id migration table)",
+ "stats": {
+  "field": {
+   "max": 180.0,
+   "mean": 180.0,
+   "n": 247,
+   "p95": 180.0
+  },
+  "fine": {
+   "max": 180.0,
+   "mean": 180.0,
+   "n": 1634,
+   "p95": 180.0
+  },
+  "sector": {
+   "max": 180.0,
+   "mean": 180.0,
+   "n": 16,
+   "p95": 180.0
+  }
+ },
+ "stats_vs_axes_angle": {
+  "new": {
+   "max": 122.7807,
+   "mean": 28.6922,
+   "n": 247,
+   "p95": 79.7022
+  },
+  "old": {
+   "max": 122.7807,
+   "mean": 28.6922,
+   "n": 247,
+   "p95": 79.7022
+  }
+ },
+ "targets": {
+  "max": 120.0,
+  "mean": 25.0,
+  "p95": 60.0
+ },
+ "to": "0.0.0-draft+seriation_v1"
+}

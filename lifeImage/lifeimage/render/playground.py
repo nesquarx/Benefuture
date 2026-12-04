@@ -226,8 +226,9 @@ class PlaygroundState:
         self.by = self.ctx["by"]
         self.ents = self.ctx["ents"]
         self.asof = self.ctx["asof"]
-        self.bm_default = self.ctx["bm"]
-        self._bms = {bmod.DEFAULT_LAYOUT: self.bm_default}
+        self.default_layout = bmod.V1_DEFAULT_LAYOUT
+        self.bm_default = bmod.build_v1(self.root)
+        self._bms = {bmod.DEFAULT_LAYOUT: self.ctx["bm"], self.default_layout: self.bm_default}
         self._pmtiles = {}
         self._children = {}
         for c in self.cards:
@@ -253,20 +254,22 @@ class PlaygroundState:
         self._syn_events = it._events(self.root)
         self._public_traces = {}
 
-    def basemap(self, layout=bmod.DEFAULT_LAYOUT):
+    def basemap(self, layout=None):
+        layout = layout or self.default_layout
         if layout not in bmod.LAYOUTS:
             raise KeyError(f"unknown layout {layout!r}")
         if layout not in self._bms:
             self._bms[layout] = bmod.build_v0(self.root, layout=layout)
         return self._bms[layout]
 
-    def pmtiles_bytes(self, layout=bmod.DEFAULT_LAYOUT):
+    def pmtiles_bytes(self, layout=None):
+        layout = layout or self.default_layout
         if layout not in bmod.LAYOUTS:
             raise KeyError(f"unknown layout {layout!r}")
         if layout not in self._pmtiles:
             bm = self.basemap(layout)
             pre = self.root / "data" / "tiles" / "basemap.pmtiles"
-            if layout == bmod.DEFAULT_LAYOUT and pre.exists():
+            if pre.exists():
                 data = pre.read_bytes()
                 if T.PMTiles(data).metadata.get("basemap") == bm.version:
                     self._pmtiles[layout] = data
@@ -443,7 +446,7 @@ class PlaygroundState:
         """Compose overlay patches (single mode) or A-vs-B comparison views on the chosen layout and disclosure."""
         if not isinstance(payload, dict):
             raise ValueError("request body must be a JSON object")
-        layout = payload.get("layout") or bmod.DEFAULT_LAYOUT
+        layout = payload.get("layout") or self.default_layout
         bm = self.basemap(layout)
         mode = payload.get("mode") or "overlay"
         if mode not in ("overlay", "compare"):
@@ -508,7 +511,7 @@ class PlaygroundState:
             },
         }
 
-    def domain_detail(self, domain_id, layout=bmod.DEFAULT_LAYOUT):
+    def domain_detail(self, domain_id, layout=None):
         if domain_id not in self.by:
             raise KeyError(f"unknown domain {domain_id!r}")
         card = self.by[domain_id]
@@ -610,8 +613,8 @@ class PlaygroundState:
             key=lambda x: (x["ring"], x["label"].lower()),
         )
         return {
-            "layouts": list(bmod.LAYOUTS),
-            "default_layout": bmod.DEFAULT_LAYOUT,
+            "layouts": ["seriation_v1", "axes_v1", "seriation_v0", "axes_v0"],
+            "default_layout": self.default_layout,
             "basemap_version": self.bm_default.version,
             "personas": personas,
             "orgs": orgs,
@@ -1012,7 +1015,7 @@ _PLAYGROUND_JS = r"""
   window.addEventListener('unhandledrejection', e => pg.errors.push(String(e.reason)));
 
   let CAT = null;
-  let LAYOUT = 'seriation_v0';
+  let LAYOUT = 'seriation_v1';
   let MODE = 'overlay';
   let CMP_VIEW = 'a';
   let DISCLOSURE = 'full';
@@ -1448,13 +1451,45 @@ _PLAYGROUND_JS = r"""
     });
   }
 
+  function drawCompass() {
+    if (!META) return;
+    const o = origin(), ppu = cam.wpx / (2 * EXT);
+    const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
+    const rim = Math.min(EXT - 0.08, 1.36) * ppu;
+    const v1 = LAYOUT.endsWith('_v1');
+    const poles = v1
+      ? [
+          ['N · Personal', 0, -1, 'center', 'bottom', 0, -8],
+          ['S · Public / Global', 0, 1, 'center', 'top', 0, 8],
+          ['E · Abstract', 1, 0, 'left', 'middle', 10, 0],
+          ['W · Tangible', -1, 0, 'right', 'middle', -10, 0],
+        ]
+      : [
+          ['N · Global', 0, -1, 'center', 'bottom', 0, -8],
+          ['S · Personal', 0, 1, 'center', 'top', 0, 8],
+          ['E · Tangible', 1, 0, 'left', 'middle', 10, 0],
+          ['W · Abstract', -1, 0, 'right', 'middle', -10, 0],
+        ];
+    ctx.save();
+    ctx.font = '600 11.5px system-ui,sans-serif';
+    ctx.fillStyle = '#94a0b8';
+    poles.forEach(([txt, dx, dy, align, base, ox, oy]) => {
+      const px = cx + dx * rim + ox, py = cy + dy * rim + oy;
+      if (px < 10 || py < 10 || px > W - 10 || py > H - 10) return;
+      ctx.textAlign = align;
+      ctx.textBaseline = base;
+      ctx.fillText(txt, px, py);
+    });
+    ctx.restore();
+  }
+
   function draw() {
     drawQ = false;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
-    if (pm) drawVector();
+    if (pm) { drawVector(); drawCompass(); }
     const z = zoomOf(), e = (cam.cx - 0.5) * 2 * EXT, f = -(cam.cy - 0.5) * 2 * EXT;
     const r = Math.hypot(e, f), ang = (Math.atan2(f, e) * 180 / Math.PI + 360) % 360;
     posEl.textContent = 'zoom ' + z.toFixed(2) + ' (' + (cam.wpx / fitW()).toFixed(1) + 'x) · r ' + r.toFixed(3) + ' · ' + ang.toFixed(1) + '° · ' + LAYOUT;
@@ -1934,6 +1969,8 @@ def render_html():
       </search>
       <label>Layout
         <select id="layout-sel">
+          <option value="seriation_v1" selected>seriation_v1 (LI.80)</option>
+          <option value="axes_v1">axes_v1 (LI.80)</option>
           <option value="seriation_v0">seriation_v0</option>
           <option value="axes_v0">axes_v0</option>
         </select>
@@ -2057,7 +2094,7 @@ def render_html():
     <p><span class="sw" style="background:var(--red)"></span><strong>Red:</strong> knowledge taken in (solid) &amp; claimed potential (grain)</p>
     <p><span class="sw" style="background:var(--green)"></span><strong>Green:</strong> demonstrated skill (doing / producing)</p>
     <p><span class="sw" style="background:var(--blue)"></span><strong>Blue:</strong> observed impact on outcomes</p>
-    <p class="mut">Rings from centre outward: 16 sectors, 247 coarse fields, 1,634 fine domains. Saturation reflects tier (measured &gt; attested &gt; claimed). Drag to pan, scroll to zoom, click any slice to inspect.</p>
+    <p class="mut">Axes (LI.80): North = personal, South = public/global, East = abstract, West = tangible. Rings from centre outward: 16 sectors, 247 coarse fields, 1,634 fine domains. Saturation reflects tier (measured &gt; attested &gt; claimed). Drag to pan, scroll to zoom, click any slice to inspect.</p>
   </div>
 
   <dialog id="json-dialog" closedby="any">
