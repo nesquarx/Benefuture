@@ -100,6 +100,51 @@ def world_of_ext(r, angle_deg, ext):
     return 0.5 + r * math.cos(a) / (2 * ext), 0.5 - r * math.sin(a) / (2 * ext)
 
 
+def profile_width_factor(r, profile):
+    """Normalized angular width multiplier in [0, 1] at radius `r` for a domain's diamond or dual_bell depth profile."""
+    if not profile:
+        return 1.0
+    shape = profile.get("shape")
+    params = profile.get("params") or {}
+    if shape == "diamond":
+        a, m, b = float(params["a"]), float(params["mode"]), float(params["b"])
+        if r <= a or r >= b:
+            return 0.0
+        if r < m:
+            return max(0.0, min(1.0, (r - a) / (m - a))) if m > a else 1.0
+        return max(0.0, min(1.0, (b - r) / (b - m))) if b > m else 1.0
+    if shape == "dual_bell":
+        r0, r1 = float(profile.get("r_min", 0.0)), float(profile.get("r_max", 1.0))
+        if r <= r0 or r >= r1:
+            return 0.0
+        mu, sd, w = params["mu"], params["sd"], params["w"]
+
+        def gmm(x):
+            return math.fsum(wk * math.exp(-0.5 * ((x - mk) / sk) ** 2) / sk for wk, mk, sk in zip(w, mu, sd))
+
+        span = max(1e-9, r1 - r0)
+        peak = max(gmm(r0 + span * i / 40.0) for i in range(41)) or 1.0
+        u = (r - r0) / span
+        taper = min(1.0, u / 0.06, (1.0 - u) / 0.06)
+        return min(1.0, gmm(r) / peak) * taper
+    return 1.0
+
+
+def profile_polygon(a0, a1, r0, r1, profile, z, ext):
+    """World-unit polygon of a slice shaped by its LI.82 radial width profile (`diamond` or `dual_bell`)."""
+    n = 16 if z <= 2 else 32
+    mid = 0.5 * (a0 + a1)
+    hw = 0.5 * (a1 - a0)
+    right = []
+    left = []
+    for i in range(n + 1):
+        r = r0 + (r1 - r0) * i / n
+        f = profile_width_factor(r, profile)
+        right.append(world_of_ext(r, mid + hw * f, ext))
+        left.append(world_of_ext(r, mid - hw * f, ext))
+    return right + list(reversed(left))
+
+
 def _clip_edge(poly, inside, cross):
     out = []
     for i, p in enumerate(poly):
@@ -379,9 +424,25 @@ def slice_index(bm):
 
 def build_pyramid(bm, maxzoom=None):
     maxzoom = max_zoom(bm) if maxzoom is None else maxzoom
-    pyr = Pyramid(meta={"basemap": bm.version, "extent": bm.extent, "minzoom": 0, "maxzoom": maxzoom, "tile_px": TILE_PX,
-                        "min_slice_px": MIN_SLICE_PX, "layers": list(LAYERS),
-                        "index": slice_index(bm)})
+    profs = {
+        s.id: s.profile
+        for s in sorted([*bm.slices.values(), *bm.fine.values()], key=lambda x: x.id)
+        if getattr(s, "profile", None)
+    }
+    meta = {
+        "basemap": bm.version,
+        "extent": bm.extent,
+        "minzoom": 0,
+        "maxzoom": maxzoom,
+        "tile_px": TILE_PX,
+        "min_slice_px": MIN_SLICE_PX,
+        "layers": list(LAYERS),
+        "index": slice_index(bm),
+    }
+    if profs or "tessellation" in bm.version:
+        meta["overlapping"] = True
+        meta["profiles"] = profs
+    pyr = Pyramid(meta=meta)
     for z in range(maxzoom + 1):
         for (x, y), layers in build_zoom(bm, z).items():
             pyr.tiles[(z, x, y)] = encode_mvt(layers)

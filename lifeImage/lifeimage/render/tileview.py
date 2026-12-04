@@ -21,7 +21,7 @@ import math
 from html import escape
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 from . import tiles as T
 
@@ -68,19 +68,38 @@ def render_tile(archive, lf, z, x, y, ss=2):
     """PNG bytes of one tile, or None when it is all black. Supersampled, then box-filtered; claimed red is drawn as grain."""
     layers = archive.decoded(z, x, y)
     S = T.TILE_PX * ss
+    overlapping = bool(archive.metadata.get("overlapping"))
     img, claimed = Image.new("RGB", (S, S)), Image.new("RGB", (S, S))
     d, dc, has_claim = ImageDraw.Draw(img), ImageDraw.Draw(claimed), False
     for name in T.LAYERS:
-        for f in layers.get(name, []):
-            col = T.feature_colour(lf, name, f["tags"], archive.order)
-            grain = T.feature_claimed(lf, name, f["tags"], archive.order)
-            for ring in f["rings"]:
-                pts = [(px * S / T.MVT_EXTENT, py * S / T.MVT_EXTENT) for px, py in ring]
-                if any(col):
-                    d.polygon(pts, fill=col)
-                if grain:
-                    dc.polygon(pts, fill=(int(round(255 * grain)), 0, 0))
-                    has_claim = True
+        feats = layers.get(name, [])
+        if not feats:
+            continue
+        if overlapping:
+            layer_img = Image.new("RGB", (S, S))
+            ld = ImageDraw.Draw(layer_img)
+            for f in feats:
+                col = T.feature_colour(lf, name, f["tags"], archive.order)
+                grain = T.feature_claimed(lf, name, f["tags"], archive.order)
+                for ring in f["rings"]:
+                    pts = [(px * S / T.MVT_EXTENT, py * S / T.MVT_EXTENT) for px, py in ring]
+                    if any(col):
+                        ld.polygon(pts, fill=col)
+                    if grain:
+                        dc.polygon(pts, fill=(int(round(255 * grain)), 0, 0))
+                        has_claim = True
+            img = ImageChops.lighter(img, layer_img)
+        else:
+            for f in feats:
+                col = T.feature_colour(lf, name, f["tags"], archive.order)
+                grain = T.feature_claimed(lf, name, f["tags"], archive.order)
+                for ring in f["rings"]:
+                    pts = [(px * S / T.MVT_EXTENT, py * S / T.MVT_EXTENT) for px, py in ring]
+                    if any(col):
+                        d.polygon(pts, fill=col)
+                    if grain:
+                        dc.polygon(pts, fill=(int(round(255 * grain)), 0, 0))
+                        has_claim = True
     out = _downsample_linear(np.asarray(img), ss)
     if has_claim:
         ext = archive.metadata["extent"]

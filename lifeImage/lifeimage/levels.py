@@ -211,3 +211,72 @@ def channel_levels(rows, cards, governed=DEFAULT, asof=None):
         total = math.fsum(tm.values())
         out["solid"][d]["saturation"] = math.fsum(governed.saturation(t) * m for t, m in tm.items()) / total if total > 0 else 1.0
     return out
+
+
+def _radial_kernel(depth_val, bins, sigma):
+    d = min(1.0, max(0.0, float(depth_val)))
+    ws = [math.exp(-0.5 * (((k + 0.5) / bins - d) / sigma) ** 2) for k in range(bins)]
+    tot = math.fsum(ws) or 1.0
+    return [w / tot for w in ws]
+
+
+def radial_channel_levels(rows, cards, governed=DEFAULT, asof=None, bins=None):
+    """Project events into radial depth bands across [0, 1] per domain (LI.82): preschool/novice near core, frontier near rim.
+
+    Returns {"bins": B, "solid": {domain: [[r, g, b, sat], ...]}, "claimed": {domain: [cl, ...]}}.
+    """
+    from . import depth as dp
+
+    n_bins = int(gv.governed("tessellation.radial_bins") if bins is None else bins)
+    sigma = float(gv.governed("tessellation.kernel_sigma"))
+    imps = imprints(rows, cards, governed, asof)
+    buckets = {}
+    for imp in imps:
+        r = imp["row"]
+        if r.get("depth") is not None:
+            d_val = float(r["depth"])
+        else:
+            txt = r.get("reason") or r.get("provenance", {}).get("span", "")
+            d_val = float(dp.event_depth(txt)["depth"])
+        q_depth = round(min(1.0, max(0.0, d_val)) * 50.0) / 50.0
+        buckets.setdefault(q_depth, []).append(imp)
+
+    solid_sums = {}
+    claimed_sums = {}
+    tier_mass = {}
+    for q_depth, bucket in sorted(buckets.items()):
+        weights = _radial_kernel(q_depth, n_bins, sigma)
+        folded = _fold(bucket, cards, governed)
+        for (layer, tier), sums in folded.items():
+            for d, ch in sums.items():
+                if layer == "solid":
+                    arr = solid_sums.setdefault(d, [[0.0, 0.0, 0.0] for _ in range(n_bins)])
+                    tm_arr = tier_mass.setdefault(d, [{} for _ in range(n_bins)])
+                    m_base = math.fsum(ch[k] for k in CHANNELS)
+                    for b in range(n_bins):
+                        wb = weights[b]
+                        for ki, k in enumerate(CHANNELS):
+                            arr[b][ki] += wb * ch[k]
+                        tm_arr[b][tier] = tm_arr[b].get(tier, 0.0) + wb * m_base
+                else:
+                    arr = claimed_sums.setdefault(d, [0.0 for _ in range(n_bins)])
+                    c_val = ch["red"]
+                    for b in range(n_bins):
+                        arr[b] += weights[b] * c_val
+
+    out_solid = {}
+    for d, arr in sorted(solid_sums.items()):
+        tm_arr = tier_mass.get(d, [{} for _ in range(n_bins)])
+        row_bins = []
+        for b in range(n_bins):
+            vals = [round(tone(arr[b][ki], governed), 4) for ki in range(3)]
+            tot = math.fsum(tm_arr[b].values())
+            sat = math.fsum(governed.saturation(t) * m for t, m in tm_arr[b].items()) / tot if tot > 0 else 1.0
+            row_bins.append([vals[0], vals[1], vals[2], round(sat, 4)])
+        out_solid[d] = row_bins
+
+    out_claimed = {
+        d: [round(tone(arr[b], governed), 4) for b in range(n_bins)]
+        for d, arr in sorted(claimed_sums.items())
+    }
+    return {"bins": n_bins, "solid": out_solid, "claimed": out_claimed}

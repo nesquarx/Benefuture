@@ -202,17 +202,23 @@ def test_ui_seamless_grid_expandable_details_and_soft_blur():
     assert "if (GRID_ON) {\n            const gs = GRID_STYLE[L];" not in html
 
 
-def test_playground_defaults_to_seriation_v1_and_draws_compass(state):
-    """LI.80: Playground defaults to seriation_v1, exposes all 4 layouts, and draws axis compass labels."""
+def test_playground_defaults_to_tessellation_v1_profiles_and_presets(state):
+    """LI.81/LI.82: Playground defaults to tessellation_v1, exposes all 5 layouts, All Humanity, and radial presets."""
     cat = state.catalog()
-    assert cat["default_layout"] == "seriation_v1"
-    assert {"seriation_v1", "axes_v1", "seriation_v0", "axes_v0"} <= set(cat["layouts"])
+    assert cat["default_layout"] == "tessellation_v1"
+    assert {"tessellation_v1", "seriation_v1", "axes_v1", "seriation_v0", "axes_v0"} <= set(cat["layouts"])
 
-    res = state.compose({"patches": [{"type": "person", "id": "p023"}], "disclosure": "full"})
-    assert res["layout"] == "seriation_v1"
-    assert res["basemap"] == "0.0.0-draft+seriation_v1"
+    res = state.compose({"patches": [{"type": "credential", "id": "cred:preschool-science"}, {"type": "credential", "id": "cred:frontier-physics"}], "disclosure": "full"})
+    assert res["layout"] == "tessellation_v1"
+    assert res["basemap"] == "0.0.0-draft+tessellation_v1"
+    bins = res["levels"]["radial"]["solid"]["c.physics"]
+    assert bins[0][0] > bins[5][0] and bins[9][1] > bins[5][1]
+
+    all_h = state.compose({"patches": [{"type": "all_humanity"}], "disclosure": "summary"})
+    assert all_h["stats"]["lit_domains"] == len(state.by)
+    assert all(v[:3] == [1.0, 1.0, 1.0] for v in all_h["levels"]["ids"].values())
 
     html = pg.render_html()
     assert "function drawCompass()" in html
-    for tok in ("Personal", "Public / Global", "Abstract", "Tangible"):
+    for tok in ("Personal", "Public / Global", "Abstract", "Tangible", 'id="shape-sel"', 'id="ch-sec"', 'id="ch-fld"', 'id="ch-fin"', "all-humanity", "preschool-frontier"):
         assert tok in html

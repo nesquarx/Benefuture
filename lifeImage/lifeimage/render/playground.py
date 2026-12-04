@@ -205,6 +205,72 @@ def _credential_presets(by, version):
                 },
             ],
         },
+        {
+            "id": "cred:preschool-science",
+            "label": "Preschool Science Explorer (core depth)",
+            "summary": "Early childhood curiosity in Learning + Physics — sits near disc centre (LI.82, LI.83)",
+            "rows": [
+                {
+                    "entity": "patch:preschool-science",
+                    "entity_kind": "person",
+                    "relation": "impacted",
+                    "memberships": [
+                        {"domain": "c.self_directed_learning", "rel": "form", "weight": 1.0},
+                        {"domain": "c.physics", "rel": "content", "weight": 1.0},
+                    ],
+                    "basemap_version": version,
+                    "channel": "positive",
+                    "sign": 1,
+                    "magnitude": 0.72,
+                    "valid_time": "2026-09-01",
+                    "record_time": "2026-09-01",
+                    "tier": "attested",
+                    "confidence": 0.85,
+                    "provenance": {
+                        "source": "credential:early-learning",
+                        "span": "Preschool child exploring magnets and falling objects in science play",
+                    },
+                    "revoked": False,
+                    "production": "consumed",
+                    "test_kind": "knowing",
+                    "depth": 0.08,
+                    "depth_basis": "stated",
+                },
+            ],
+        },
+        {
+            "id": "cred:frontier-physics",
+            "label": "Frontier Physics Discovery (outer rim)",
+            "summary": "Published novel physics breakthrough — sits near outer rim (LI.82)",
+            "rows": [
+                {
+                    "entity": "patch:frontier-physics",
+                    "entity_kind": "person",
+                    "relation": "agent",
+                    "memberships": [
+                        {"domain": "c.physics", "rel": "form", "weight": 1.0},
+                        {"domain": "c.physics", "rel": "outcome", "weight": 1.0},
+                    ],
+                    "basemap_version": version,
+                    "channel": "positive",
+                    "sign": 1,
+                    "magnitude": 0.90,
+                    "valid_time": "2026-10-01",
+                    "record_time": "2026-10-01",
+                    "tier": "measured",
+                    "confidence": 0.95,
+                    "provenance": {
+                        "source": "credential:frontier",
+                        "span": "Discovered new topological phase transition in experimental condensed-matter physics",
+                    },
+                    "revoked": False,
+                    "production": "produced",
+                    "test_kind": "doing",
+                    "depth": 0.95,
+                    "depth_basis": "stated",
+                },
+            ],
+        },
     ]
     valid = []
     for s in specs:
@@ -226,8 +292,8 @@ class PlaygroundState:
         self.by = self.ctx["by"]
         self.ents = self.ctx["ents"]
         self.asof = self.ctx["asof"]
-        self.default_layout = bmod.V1_DEFAULT_LAYOUT
-        self.bm_default = bmod.build_v1(self.root)
+        self.default_layout = bmod.TESSELLATION_LAYOUT
+        self.bm_default = bmod.build_tessellation_v1(self.root)
         self._bms = {bmod.DEFAULT_LAYOUT: self.ctx["bm"], self.default_layout: self.bm_default}
         self._pmtiles = {}
         self._children = {}
@@ -318,6 +384,9 @@ class PlaygroundState:
             raise ValueError("patch must be an object")
         ptype = patch.get("type")
         ver = basemap_version or self.bm_default.version
+
+        if ptype == "all_humanity":
+            return [], patch.get("label") or "All Humanity (composite)", None
 
         if ptype in ("person", "org", "public"):
             eid = patch.get("id")
@@ -459,12 +528,21 @@ class PlaygroundState:
         analyses_a, labels_a, count_a = self._analyse_patches(patches_a, bm.version)
 
         if mode == "overlay":
-            if analyses_a:
+            all_h = any(p.get("type") == "all_humanity" for p in patches_a)
+            if all_h:
+                levels = {"solid": {i: {"red": 1.0, "green": 1.0, "blue": 1.0, "saturation": 1.0} for i in self.by}, "claimed": {}}
+                nb = int(lv.gv.governed("tessellation.radial_bins"))
+                radial = {"bins": nb, "solid": {i: [[1.0, 1.0, 1.0, 1.0] for _ in range(nb)] for i in self.by}, "claimed": {}}
+            elif analyses_a:
                 levels = it.levels_from_raw(it.sum_raw([a["raw"] for a in analyses_a]))
+                all_rows_a = [r for a in analyses_a for r in a["member"]["rows"]]
+                radial = lv.radial_channel_levels(all_rows_a, self.cards)
             else:
                 levels = {"solid": {}, "claimed": {}}
+                radial = {"bins": int(lv.gv.governed("tessellation.radial_bins")), "solid": {}, "claimed": {}}
             title = " + ".join(labels_a) if labels_a else "Bare basemap (no patches)"
             lf = T.check_levels_ids(self._attach_disclosure(T.levels_file(levels, bm.version, title), disclosure, analyses_a, levels), set(self.by))
+            lf["radial"] = radial
             totals = {k: round(v, 3) for k, v in T.luminosity_totals(lf).items()}
             return {
                 "mode": "overlay",
@@ -533,6 +611,7 @@ class PlaygroundState:
             "parents": parents,
             "children": children,
             "overlaps": overlaps[:15],
+            "profile": sl.profile if sl else None,
             "slice": {
                 "start": round(sl.start, 4),
                 "width": round(sl.width, 4),
@@ -613,7 +692,7 @@ class PlaygroundState:
             key=lambda x: (x["ring"], x["label"].lower()),
         )
         return {
-            "layouts": ["seriation_v1", "axes_v1", "seriation_v0", "axes_v0"],
+            "layouts": ["tessellation_v1", "seriation_v1", "axes_v1", "seriation_v0", "axes_v0"],
             "default_layout": self.default_layout,
             "basemap_version": self.bm_default.version,
             "personas": personas,
@@ -1015,12 +1094,14 @@ _PLAYGROUND_JS = r"""
   window.addEventListener('unhandledrejection', e => pg.errors.push(String(e.reason)));
 
   let CAT = null;
-  let LAYOUT = 'seriation_v1';
+  let LAYOUT = 'tessellation_v1';
+  let SHAPE_MODE = 'profile';
   let MODE = 'overlay';
   let CMP_VIEW = 'a';
   let DISCLOSURE = 'full';
   let GRID_ON = true;
   let BLUR_PX = 3;
+  let RINGS = { 0: true, 1: true, 2: true };
   let CH = { r: true, g: true, b: true, grain: true };
   let PATCHES = [];
   let COMPARE_B = [];
@@ -1283,10 +1364,36 @@ _PLAYGROUND_JS = r"""
     2: ['rgba(148,163,184,0.12)', 0.55],
   };
 
-  function slicePath(c, s) {
+  function profileFactor(r, prof) {
+    if (!prof || SHAPE_MODE !== 'profile') return 1.0;
+    const sh = prof.shape, ps = prof.params || {};
+    if (sh === 'diamond') {
+      const a = ps.a, m = ps.mode, b = ps.b;
+      if (r <= a || r >= b) return 0.0;
+      if (r < m) return m > a ? Math.max(0, Math.min(1, (r - a) / (m - a))) : 1.0;
+      return b > m ? Math.max(0, Math.min(1, (b - r) / (b - m))) : 1.0;
+    }
+    if (sh === 'dual_bell') {
+      const r0 = prof.r_min || 0, r1 = prof.r_max || 1, sp = Math.max(1e-9, r1 - r0);
+      if (r <= r0 || r >= r1) return 0.0;
+      const mu = ps.mu, sd = ps.sd, w = ps.w;
+      const gmm = x => w[0] * Math.exp(-0.5 * Math.pow((x - mu[0]) / sd[0], 2)) / sd[0] + w[1] * Math.exp(-0.5 * Math.pow((x - mu[1]) / sd[1], 2)) / sd[1];
+      let pk = prof._pk;
+      if (!pk) {
+        pk = 1e-9;
+        for (let i = 0; i <= 40; i++) pk = Math.max(pk, gmm(r0 + sp * i / 40));
+        prof._pk = pk;
+      }
+      const u = (r - r0) / sp, tap = Math.min(1, u / 0.06, (1 - u) / 0.06);
+      return Math.min(1, gmm(r) / pk) * tap;
+    }
+    return 1.0;
+  }
+
+  function sliceBandPath(c, s, r0, r1) {
     const o = origin(), ppu = cam.wpx / (2 * EXT);
     const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
-    const R0 = s[2] * ppu, R1 = s[3] * ppu;
+    const R0 = r0 * ppu, R1 = r1 * ppu;
     c.beginPath();
     if (s[1] >= 359.999) {
       c.arc(cx, cy, R1, 0, Math.PI * 2, false);
@@ -1300,11 +1407,37 @@ _PLAYGROUND_JS = r"""
     }
   }
 
+  function profilePath(c, s, prof, r0, r1) {
+    if (!prof || SHAPE_MODE !== 'profile') { sliceBandPath(c, s, r0, r1); return; }
+    const o = origin(), ppu = cam.wpx / (2 * EXT);
+    const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
+    const mid = s[0] + s[1] / 2, hw = s[1] / 2, N = 16;
+    const ptsR = [], ptsL = [];
+    for (let i = 0; i <= N; i++) {
+      const r = r0 + (r1 - r0) * i / N, R = r * ppu;
+      const f = profileFactor(r, prof);
+      const ar = -rad(mid + hw * f), al = -rad(mid - hw * f);
+      ptsR.push([cx + R * Math.cos(ar), cy + R * Math.sin(ar)]);
+      ptsL.push([cx + R * Math.cos(al), cy + R * Math.sin(al)]);
+    }
+    c.beginPath();
+    ptsR.forEach((p, idx) => idx ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]));
+    for (let i = ptsL.length - 1; i >= 0; i--) c.lineTo(ptsL[i][0], ptsL[i][1]);
+    c.closePath();
+  }
+
+  function slicePath(c, s, id) {
+    const prof = META && META.profiles && id && META.profiles[id];
+    if (prof && SHAPE_MODE === 'profile') profilePath(c, s, prof, prof.r_min, prof.r_max);
+    else sliceBandPath(c, s, s[2], s[3]);
+  }
+
   function drawGrid() {
     if (!GRID_ON) return;
     const o = origin(), ppu = cam.wpx / (2 * EXT);
     const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
     for (let ring = 0; ring <= 2; ring++) {
+      if (!RINGS[ring]) continue;
       const gs = GRID_STYLE[ring];
       ctx.strokeStyle = gs[0]; ctx.lineWidth = gs[1];
       for (const id in IDX) {
@@ -1314,7 +1447,7 @@ _PLAYGROUND_JS = r"""
         if (cx + R1 < -4 || cy + R1 < -4 || cx - R1 > W + 4 || cy - R1 > H + 4) continue;
         const arcPx = (R0 + R1) * 0.5 * rad(s[1]);
         if (ring > 0 && Math.min(arcPx, R1 - R0) < 1.5) continue;
-        slicePath(ctx, s);
+        slicePath(ctx, s, id);
         ctx.stroke();
       }
     }
@@ -1331,25 +1464,60 @@ _PLAYGROUND_JS = r"""
     sg.clearRect(0, 0, cl.width, cl.height);
     sg.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-    need.forEach(t => {
-      let T0 = getTile(z, t[0], t[1]), zt = z, x = t[0], y = t[1];
-      while (T0.state !== 1 && zt > 0) { zt--; x >>= 1; y >>= 1; T0 = tiles.get(zt + '/' + x + '/' + y) || { state: 0 }; }
-      if (T0.state !== 1 || !T0.data) return;
-      const tx0 = sx(zt, x, 0), ty0 = sy(zt, y, 0), tw0 = Math.pow(2, -zt) * cam.wpx;
-      sg.save();
-      sg.beginPath(); sg.rect(tx0, ty0, tw0, tw0); sg.clip();
-      LAYERS.forEach(L => {
-        (T0.data[L] || []).forEach(f => {
-          const fc = fcol(f, L);
-          if (fc[0]) {
-            sg.fillStyle = fc[0]; sg.strokeStyle = fc[0]; sg.lineWidth = 0.4;
-            pathOf(sg, zt, x, y, f.rings); sg.fill(); sg.stroke();
+    if (META && META.overlapping) {
+      sg.globalCompositeOperation = 'lighter';
+      const radMap = LV && LV.radial && LV.radial.solid;
+      const nBins = (LV && LV.radial && LV.radial.bins) || 10;
+      for (let ring = 0; ring <= 2; ring++) {
+        if (!RINGS[ring]) continue;
+        for (const id in IDX) {
+          const v = IDS[id];
+          if (!v) continue;
+          const s = IDX[id];
+          if (s[4] !== ring) continue;
+          const prof = (META.profiles && META.profiles[id]) || null;
+          const rbins = radMap && radMap[id];
+          if (rbins && SHAPE_MODE === 'profile') {
+            const d0 = prof ? prof.r_min : s[2], d1 = prof ? prof.r_max : s[3];
+            for (let b = 0; b < nBins; b++) {
+              const bv = rbins[b];
+              if (!lit(bv)) continue;
+              const br0 = Math.max(d0, b / nBins), br1 = Math.min(d1, (b + 1) / nBins);
+              if (br1 <= br0 + 1e-4) continue;
+              sg.fillStyle = colour(bv);
+              profilePath(sg, s, prof, br0, br1);
+              sg.fill();
+            }
+          } else if (lit(v)) {
+            sg.fillStyle = colour(v);
+            slicePath(sg, s, id);
+            sg.fill();
           }
-          if (fc[1]) claimed.push([f, zt, x, y, fc[1]]);
+          if (CH.r && CH.grain && v[4] > 0) claimed.push([s, id, v[4]]);
+        }
+      }
+      sg.globalCompositeOperation = 'source-over';
+    } else {
+      need.forEach(t => {
+        let T0 = getTile(z, t[0], t[1]), zt = z, x = t[0], y = t[1];
+        while (T0.state !== 1 && zt > 0) { zt--; x >>= 1; y >>= 1; T0 = tiles.get(zt + '/' + x + '/' + y) || { state: 0 }; }
+        if (T0.state !== 1 || !T0.data) return;
+        const tx0 = sx(zt, x, 0), ty0 = sy(zt, y, 0), tw0 = Math.pow(2, -zt) * cam.wpx;
+        sg.save();
+        sg.beginPath(); sg.rect(tx0, ty0, tw0, tw0); sg.clip();
+        LAYERS.forEach(L => {
+          (T0.data[L] || []).forEach(f => {
+            const fc = fcol(f, L);
+            if (fc[0]) {
+              sg.fillStyle = fc[0]; sg.strokeStyle = fc[0]; sg.lineWidth = 0.4;
+              pathOf(sg, zt, x, y, f.rings); sg.fill(); sg.stroke();
+            }
+            if (fc[1]) claimed.push([f, zt, x, y, fc[1]]);
+          });
         });
+        sg.restore();
       });
-      sg.restore();
-    });
+    }
 
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1363,13 +1531,21 @@ _PLAYGROUND_JS = r"""
       gl.width = cv.width; gl.height = cv.height;
       const g = gl.getContext('2d');
       g.setTransform(DPR, 0, 0, DPR, 0, 0);
-      claimed.forEach(c => {
-        const tx0 = sx(c[1], c[2], 0), ty0 = sy(c[1], c[2], 0), tw0 = Math.pow(2, -c[1]) * cam.wpx;
-        g.save(); g.beginPath(); g.rect(tx0, ty0, tw0, tw0); g.clip();
-        g.fillStyle = 'rgb(' + Math.round(255 * c[4]) + ',0,0)';
-        pathOf(g, c[1], c[2], c[3], c[0].rings); g.fill();
-        g.restore();
-      });
+      if (META && META.overlapping) {
+        claimed.forEach(c => {
+          g.fillStyle = 'rgb(' + Math.round(255 * c[2]) + ',0,0)';
+          slicePath(g, c[0], c[1]);
+          g.fill();
+        });
+      } else {
+        claimed.forEach(c => {
+          const tx0 = sx(c[1], c[2], 0), ty0 = sy(c[1], c[2], 0), tw0 = Math.pow(2, -c[1]) * cam.wpx;
+          g.save(); g.beginPath(); g.rect(tx0, ty0, tw0, tw0); g.clip();
+          g.fillStyle = 'rgb(' + Math.round(255 * c[4]) + ',0,0)';
+          pathOf(g, c[1], c[2], c[3], c[0].rings); g.fill();
+          g.restore();
+        });
+      }
       const ppu = cam.wpx / (2 * EXT), P = Math.max(2, Math.round(0.014 * ppu)), D = Math.max(1, Math.round(P * 0.006 / 0.014));
       gc.width = P; gc.height = P;
       const q = gc.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, D, D);
@@ -1391,7 +1567,7 @@ _PLAYGROUND_JS = r"""
       if (!id || !IDX[id]) return;
       ctx.strokeStyle = n ? '#ffd84a' : '#ffffff';
       ctx.lineWidth = n ? 2.4 : 1.5;
-      slicePath(ctx, IDX[id]);
+      slicePath(ctx, IDX[id], id);
       ctx.stroke();
     });
     drawLabels();
@@ -1456,7 +1632,7 @@ _PLAYGROUND_JS = r"""
     const o = origin(), ppu = cam.wpx / (2 * EXT);
     const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
     const rim = Math.min(EXT - 0.08, 1.36) * ppu;
-    const v1 = LAYOUT.endsWith('_v1');
+    const v1 = LAYOUT.endsWith('_v1') || LAYOUT === 'tessellation_v1';
     const poles = v1
       ? [
           ['N · Personal', 0, -1, 'center', 'bottom', 0, -8],
@@ -1592,6 +1768,10 @@ _PLAYGROUND_JS = r"""
     }
     if (detail && detail.slice) {
       h += '<h3>Geometry</h3><p class="mut">Angle ' + detail.slice.start.toFixed(1) + '° + ' + detail.slice.width.toFixed(2) + '° · r [' + detail.slice.r0.toFixed(3) + ', ' + detail.slice.r1.toFixed(3) + '] · src ' + esc(detail.slice.source) + '</p>';
+    }
+    if (detail && detail.profile) {
+      const p = detail.profile;
+      h += '<p class="mut">Profile: <strong>' + esc(p.shape) + '</strong> · r [' + p.r_min.toFixed(3) + ', ' + p.r_max.toFixed(3) + '] · n=' + esc(p.n) + '</p>';
     }
 
     const rows = LV && LV.rows && LV.rows[id];
@@ -1848,6 +2028,7 @@ _PLAYGROUND_JS = r"""
   });
 
   document.getElementById('layout-sel').addEventListener('change', async e => { await loadLayout(e.target.value); recompose(); });
+  document.getElementById('shape-sel').addEventListener('change', e => { SHAPE_MODE = e.target.value; schedule(); });
   document.getElementById('mode-sel').addEventListener('change', e => {
     MODE = e.target.value;
     document.getElementById('cmp-target-wrap').style.display = MODE === 'compare' ? 'inline-flex' : 'none';
@@ -1860,6 +2041,9 @@ _PLAYGROUND_JS = r"""
     document.getElementById('blur-val').textContent = BLUR_PX + 'px';
     schedule();
   });
+  [['ch-sec', 0], ['ch-fld', 1], ['ch-fin', 2]].forEach(([id, r]) => {
+    document.getElementById(id).addEventListener('change', e => { RINGS[r] = e.target.checked; schedule(); });
+  });
   [['ch-red', 'r'], ['ch-green', 'g'], ['ch-blue', 'b'], ['ch-grain', 'grain']].forEach(([id, k]) => {
     document.getElementById(id).addEventListener('change', e => { CH[k] = e.target.checked; schedule(); });
   });
@@ -1869,7 +2053,13 @@ _PLAYGROUND_JS = r"""
   document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
     const p = btn.getAttribute('data-preset');
     if (p === 'bare') { MODE = 'overlay'; document.getElementById('mode-sel').value = 'overlay'; PATCHES = []; COMPARE_B = []; }
-    else if (p === 'researcher') {
+    else if (p === 'all-humanity') {
+      MODE = 'overlay'; document.getElementById('mode-sel').value = 'overlay';
+      PATCHES = [{ type: 'all_humanity', label: 'All Humanity (composite)' }]; COMPARE_B = [];
+    } else if (p === 'preschool-frontier') {
+      MODE = 'overlay'; document.getElementById('mode-sel').value = 'overlay';
+      PATCHES = [{ type: 'credential', id: 'cred:preschool-science', label: 'Preschool Science (core)' }, { type: 'credential', id: 'cred:frontier-physics', label: 'Frontier Physics (rim)' }]; COMPARE_B = [];
+    } else if (p === 'researcher') {
       MODE = 'overlay'; document.getElementById('mode-sel').value = 'overlay';
       PATCHES = [{ type: 'person', id: 'p023', label: 'p023 (researcher)' }, { type: 'credential', id: 'cred:phd-molbio', label: 'PhD in Molecular Biology (attested)' }, { type: 'credential', id: 'cred:claimed-ai-guru', label: 'Self-Claimed AI Breakthroughs (claimed prediction)' }];
     } else if (p === 'team') {
@@ -1969,10 +2159,17 @@ def render_html():
       </search>
       <label>Layout
         <select id="layout-sel">
-          <option value="seriation_v1" selected>seriation_v1 (LI.80)</option>
+          <option value="tessellation_v1" selected>tessellation_v1 (LI.81/82)</option>
+          <option value="seriation_v1">seriation_v1 (LI.80)</option>
           <option value="axes_v1">axes_v1 (LI.80)</option>
           <option value="seriation_v0">seriation_v0</option>
           <option value="axes_v0">axes_v0</option>
+        </select>
+      </label>
+      <label>Shape
+        <select id="shape-sel">
+          <option value="profile" selected>Profile (diamond / dual-bell)</option>
+          <option value="tessellation">Tessellation (full wedges)</option>
         </select>
       </label>
       <label>Mode
@@ -1999,6 +2196,9 @@ def render_html():
     </div>
     <div class="group">
       <label><input type="checkbox" id="ch-grid" checked> Basemap Grid</label>
+      <label><input type="checkbox" id="ch-sec" checked> Sec</label>
+      <label><input type="checkbox" id="ch-fld" checked> Fld</label>
+      <label><input type="checkbox" id="ch-fin" checked> Sub</label>
       <label>Soft Blur <input type="range" id="blur-px" min="0" max="12" step="1" value="3" style="inline-size:4.5rem" aria-label="Soft edge blur radius"><span id="blur-val" class="mut">3px</span></label>
       <label><input type="checkbox" id="ch-red" checked> R</label>
       <label><input type="checkbox" id="ch-green" checked> G</label>
@@ -2014,6 +2214,8 @@ def render_html():
     <h2>Overlay Patches</h2>
     <div class="pill-bar">
       <button type="button" data-preset="bare">Bare Basemap</button>
+      <button type="button" data-preset="all-humanity">All Humanity (white)</button>
+      <button type="button" data-preset="preschool-frontier">Preschool vs Frontier</button>
       <button type="button" data-preset="researcher">p023 + PhD + Claim</button>
       <button type="button" data-preset="team">4-Person Team</button>
       <button type="button" data-preset="compare-public">Curie vs Ramanujan</button>
@@ -2024,7 +2226,7 @@ def render_html():
     <div id="active-patches" class="pill-bar"></div>
 
     <details class="drawer" open>
-      <summary>Credentials &amp; Milestones (10)</summary>
+      <summary>Credentials &amp; Milestones (12)</summary>
       <div id="list-creds" class="list-scroll"></div>
     </details>
     <details class="drawer">
