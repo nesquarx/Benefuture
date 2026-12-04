@@ -200,3 +200,19 @@ def test_ui_seamless_grid_expandable_details_and_soft_blur():
     assert "function slicePath(" in html
     assert '<details class="row-card">' in html
     assert "if (GRID_ON) {\n            const gs = GRID_STYLE[L];" not in html
+
+
+def test_playground_defaults_to_seriation_v1_and_draws_compass(state):
+    """LI.80: Playground defaults to seriation_v1, exposes all 4 layouts, and draws axis compass labels."""
+    cat = state.catalog()
+    assert cat["default_layout"] == "seriation_v1"
+    assert {"seriation_v1", "axes_v1", "seriation_v0", "axes_v0"} <= set(cat["layouts"])
+
+    res = state.compose({"patches": [{"type": "person", "id": "p023"}], "disclosure": "full"})
+    assert res["layout"] == "seriation_v1"
+    assert res["basemap"] == "0.0.0-draft+seriation_v1"
+
+    html = pg.render_html()
+    assert "function drawCompass()" in html
+    for tok in ("Personal", "Public / Global", "Abstract", "Tangible"):
+        assert tok in html
