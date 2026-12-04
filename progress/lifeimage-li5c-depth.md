@@ -1,6 +1,6 @@
 # lifeimage-li5c-depth (LI.82 event depth and per-domain radial profiles)
 
-Status: DONE pending the final full-suite run noted below
+Status: DONE. Full suite: 2017 passed, 7 skipped, 1 xfailed (baseline 2001 passed). The eventgen golden fingerprint was regenerated for an intended output change (rows gain depth; only rows1 and rows2 hashes moved) and the governed-values test lists the `depth.` prefix as unitless (counts and ages).
 
 ## Goal and acceptance checks
 Each event carries a normalised `depth` in [0, 1] with `depth_basis` (stated | derived | default); per-domain depth quantiles and an `[r_min, r_max]` proposal with a
