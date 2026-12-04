@@ -10,6 +10,8 @@ import json
 import re
 from pathlib import Path
 
+from .depth import event_depth
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 BANDS = ("momentary", "minutes", "hours-day", "weeks-months", "years", "lifetime-generations")
@@ -133,6 +135,7 @@ def make_row(text, scale, span, field_hints, harm, seed, fieldset, sector_of, wa
     for f in fields:
         if f not in fieldset:
             raise ValueError(f"unknown field {f} in: {text}")
+    d = event_depth(text)   # LI.82: depth with basis from the text (seeded statements state few stages, so mostly default, flagged)
     return {
         "id": make_id(text, wave=wave),
         "wave": wave,
@@ -147,6 +150,8 @@ def make_row(text, scale, span, field_hints, harm, seed, fieldset, sector_of, wa
         "extreme": None,
         "shapes": _shapes(text, scale, span),
         "seed": seed,
+        "depth": d["depth"],
+        "depth_basis": d["basis"],
     }
 
 

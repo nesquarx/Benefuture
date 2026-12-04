@@ -9,6 +9,7 @@ from lifeimage import wave2_templates as w2
 ROOT = Path(__file__).resolve().parents[1]
 BANDS = {"momentary", "minutes", "hours-day", "weeks-months", "years", "lifetime-generations"}
 KEYS = {"id", "wave", "text", "scale_band", "span_band", "sector_hint", "field_hints", "harm", "source", "lang", "extreme", "shapes", "seed"}
+DEPTH_KEYS = {"depth", "depth_basis"}
 
 
 def test_wave2_seeded_draft_matches_schema_orders_and_has_no_wave1_collisions():
@@ -29,7 +30,7 @@ def test_wave2_seeded_draft_matches_schema_orders_and_has_no_wave1_collisions():
     fieldset = set(fields)
     sector_ids = set(sectors.values())
     for r in rows:
-        assert set(r) == KEYS
+        assert set(r) == KEYS | DEPTH_KEYS
         assert r["wave"] == 2 and r["id"].startswith("w2-")
         assert r["source"] == "seeded"
         assert r["scale_band"] in BANDS and r["span_band"] in BANDS

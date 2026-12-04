@@ -13,8 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT))
 BANDS = ["momentary", "minutes", "hours-day", "weeks-months", "years", "lifetime-generations"]
 KEYS = {"id", "wave", "text", "scale_band", "span_band", "sector_hint", "field_hints", "harm", "source", "lang", "extreme", "shapes", "seed"}
+OPTIONAL_KEYS = {"heldout_seed", "depth", "depth_basis"}   # depth: LI.82, optional and backwards compatible
 SOURCES = {"eventgen", "authored", "seeded"}
 LANGS = {"es", "hi", "sw", "ja", "ar", "pt"}
 SHAPES = ["compound", "quantity", "repetition", "profile", "long-span"]
@@ -62,7 +64,12 @@ def schema_problems(rows):
     if len(set(ids)) != len(ids): p.append("duplicate ids")
     fields, sectors = universe()
     for r in rows:
-        if set(r) - KEYS - {"heldout_seed"} or KEYS - set(r): p.append(f"keys {r['id']}")
+        if set(r) - KEYS - OPTIONAL_KEYS or KEYS - set(r): p.append(f"keys {r['id']}")
+        if ("depth" in r) != ("depth_basis" in r): p.append(f"depth pair {r['id']}")
+        elif "depth" in r:
+            from lifeimage.depth import check_fields
+            try: check_fields(r)
+            except ValueError as e: p.append(f"depth {r['id']}: {e}")
         if r["scale_band"] not in BANDS or r["span_band"] not in BANDS: p.append(f"band {r['id']}")
         if r["source"] not in SOURCES: p.append(f"source {r['id']}")
         if r["lang"] != "en" and r["lang"] not in LANGS: p.append(f"lang {r['id']}")

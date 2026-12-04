@@ -8,6 +8,7 @@ import datetime as dt
 import re
 from functools import lru_cache
 
+from ..depth import kind_depth
 from ..generators.common import BASEMAP_VERSION, validate_row
 
 
@@ -84,5 +85,7 @@ def make_row(entity, region, key, birth, age, event_id):
         _TEMPLATES[(key, region)] = base
     if not (isinstance(entity, str) and entity and isinstance(event_id, str) and _VALID_TIME.match(t)):
         validate_row({**base, "entity": entity, "valid_time": t, "record_time": t, "provenance": {"source": f"synthetic-eventgen:{region}", "span": event_id}})
+    depth, basis = kind_depth(key, age)   # LI.82: depth with its basis (default is flagged, never stated)
     return {"entity": entity, **{k: (dict(v) if isinstance(v, dict) else [dict(m) for m in v] if k == "memberships" else v) for k, v in base.items()},
-            "valid_time": t, "record_time": t, "provenance": {"source": f"synthetic-eventgen:{region}", "span": event_id}}
+            "valid_time": t, "record_time": t, "provenance": {"source": f"synthetic-eventgen:{region}", "span": event_id},
+            "depth": depth, "depth_basis": basis}

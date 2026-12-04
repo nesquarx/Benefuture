@@ -1,0 +1,2669 @@
+{
+ "domains": {
+  "c.ageing_body": {
+   "bic": {
+    "diamond": -213.63,
+    "dual_bell": -208.58
+   },
+   "n": 69,
+   "n_default": 62,
+   "params": {
+    "a": 0.6217,
+    "b": 0.835,
+    "mode": 0.8136
+   },
+   "quantiles": {
+    "25": 0.7367,
+    "5": 0.6403,
+    "50": 0.7671,
+    "75": 0.801,
+    "95": 0.8215
+   },
+   "r_max": 0.8306,
+   "r_min": 0.6312,
+   "shape": "diamond"
+  },
+  "c.agri_forestry_fishing_work": {
+   "bic": {
+    "diamond": -198.87,
+    "dual_bell": -323.49
+   },
+   "n": 126,
+   "n_default": 29,
+   "params": {
+    "a": 0.1893,
+    "b": 0.6957,
+    "mode": 0.2146
+   },
+   "quantiles": {
+    "25": 0.2178,
+    "5": 0.2,
+    "50": 0.2661,
+    "75": 0.3166,
+    "95": 0.6798
+   },
+   "r_max": 0.7038,
+   "r_min": 0.176,
+   "shape": "diamond"
+  },
+  "c.animal_care_husbandry": {
+   "bic": {
+    "diamond": -57.18,
+    "dual_bell": -93.92
+   },
+   "n": 43,
+   "n_default": 83,
+   "params": {
+    "a": 0.1077,
+    "b": 0.6973,
+    "mode": 0.1961
+   },
+   "quantiles": {
+    "25": 0.2165,
+    "5": 0.2,
+    "50": 0.266,
+    "75": 0.3165,
+    "95": 0.6465
+   },
+   "r_max": 0.6688,
+   "r_min": 0.1777,
+   "shape": "diamond"
+  },
+  "c.basic_skills": {
+   "bic": {
+    "diamond": -394.46,
+    "dual_bell": -753.62
+   },
+   "n": 156,
+   "n_default": 144,
+   "params": {
+    "a": 0.1144,
+    "b": 0.3556,
+    "mode": 0.1265
+   },
+   "quantiles": {
+    "25": 0.12,
+    "5": 0.12,
+    "50": 0.12,
+    "75": 0.12,
+    "95": 0.12
+   },
+   "r_max": 0.145,
+   "r_min": 0.095,
+   "shape": "diamond"
+  },
+  "c.bereavement": {
+   "bic": {
+    "diamond": -66.87,
+    "dual_bell": -40.24
+   },
+   "n": 10,
+   "n_default": 43,
+   "params": {
+    "a": 0.025,
+    "b": 0.075,
+    "mode": 0.05
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.05,
+    "95": 0.05
+   },
+   "r_max": 0.075,
+   "r_min": 0.025,
+   "shape": "diamond"
+  },
+  "c.birth_of_child": {
+   "bic": {
+    "diamond": -1334.5,
+    "dual_bell": -921.02
+   },
+   "n": 183,
+   "n_default": 98,
+   "params": {
+    "a": 0.025,
+    "b": 0.075,
+    "mode": 0.05
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.05,
+    "95": 0.05
+   },
+   "r_max": 0.075,
+   "r_min": 0.025,
+   "shape": "diamond"
+  },
+  "c.business_administration": {
+   "bic": {
+    "diamond": -101.21,
+    "dual_bell": -113.24
+   },
+   "n": 38,
+   "n_default": 16,
+   "params": {
+    "mu": [
+     0.225,
+     0.314
+    ],
+    "sd": [
+     0.03,
+     0.03
+    ],
+    "w": [
+     0.5369,
+     0.4631
+    ]
+   },
+   "quantiles": {
+    "25": 0.2237,
+    "5": 0.2,
+    "50": 0.2628,
+    "75": 0.312,
+    "95": 0.3346
+   },
+   "r_max": 0.3414,
+   "r_min": 0.1933,
+   "shape": "dual_bell"
+  },
+  "c.children_play": {
+   "bic": {
+    "diamond": -650.62,
+    "dual_bell": -581.43
+   },
+   "n": 118,
+   "n_default": 69,
+   "params": {
+    "a": 0.0476,
+    "b": 0.1224,
+    "mode": 0.0513
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.05,
+    "95": 0.05
+   },
+   "r_max": 0.075,
+   "r_min": 0.025,
+   "shape": "diamond"
+  },
+  "c.construction_trades": {
+   "bic": {
+    "diamond": -25.05,
+    "dual_bell": -83.49
+   },
+   "n": 35,
+   "n_default": 44,
+   "params": {
+    "a": 0.186,
+    "b": 0.864,
+    "mode": 0.2199
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.2,
+    "50": 0.2423,
+    "75": 0.2878,
+    "95": 0.35
+   },
+   "r_max": 0.3575,
+   "r_min": 0.1925,
+   "shape": "diamond"
+  },
+  "c.cooking": {
+   "bic": {
+    "diamond": -11.46,
+    "dual_bell": -27.88
+   },
+   "n": 24,
+   "n_default": 628,
+   "params": {
+    "a": 0.1028,
+    "b": 0.9472,
+    "mode": 0.145
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.12,
+    "50": 0.2,
+    "75": 0.35,
+    "95": 0.35
+   },
+   "r_max": 0.3615,
+   "r_min": 0.1085,
+   "shape": "diamond"
+  },
+  "c.customer_service": {
+   "bic": {
+    "diamond": -62.03,
+    "dual_bell": -86.31
+   },
+   "n": 36,
+   "n_default": 6,
+   "params": {
+    "a": 0.1894,
+    "b": 0.6906,
+    "mode": 0.2145
+   },
+   "quantiles": {
+    "25": 0.2321,
+    "5": 0.2,
+    "50": 0.2812,
+    "75": 0.3224,
+    "95": 0.4022
+   },
+   "r_max": 0.4123,
+   "r_min": 0.1899,
+   "shape": "diamond"
+  },
+  "c.digital_tool_use": {
+   "bic": {
+    "diamond": -22.05,
+    "dual_bell": -23.58
+   },
+   "n": 12,
+   "n_default": 1268,
+   "params": {
+    "a": 0.1144,
+    "b": 0.3556,
+    "mode": 0.1265
+   },
+   "quantiles": {
+    "25": 0.12,
+    "5": 0.12,
+    "50": 0.12,
+    "75": 0.2,
+    "95": 0.2675
+   },
+   "r_max": 0.2749,
+   "r_min": 0.1126,
+   "shape": "diamond"
+  },
+  "c.disaster_experience": {
+   "bic": {
+    "diamond": -52.78,
+    "dual_bell": -31.0
+   },
+   "n": 8,
+   "n_default": 15,
+   "params": {
+    "a": 0.825,
+    "b": 0.875,
+    "mode": 0.85
+   },
+   "quantiles": {
+    "25": 0.85,
+    "5": 0.85,
+    "50": 0.85,
+    "75": 0.85,
+    "95": 0.85
+   },
+   "r_max": 0.875,
+   "r_min": 0.825,
+   "shape": "diamond"
+  },
+  "c.eating_drinking": {
+   "bic": {
+    "diamond": -10.01,
+    "dual_bell": -25.56
+   },
+   "n": 23,
+   "n_default": 1327,
+   "params": {
+    "a": 0.1028,
+    "b": 0.9472,
+    "mode": 0.145
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.12,
+    "50": 0.2,
+    "75": 0.35,
+    "95": 0.35
+   },
+   "r_max": 0.3615,
+   "r_min": 0.1085,
+   "shape": "diamond"
+  },
+  "c.employment_job": {
+   "bic": {
+    "diamond": -1633.62,
+    "dual_bell": -1786.4
+   },
+   "n": 1959,
+   "n_default": 1053,
+   "params": {
+    "mu": [
+     0.2846,
+     0.5484
+    ],
+    "sd": [
+     0.0487,
+     0.1455
+    ],
+    "w": [
+     0.3761,
+     0.6239
+    ]
+   },
+   "quantiles": {
+    "25": 0.3024,
+    "5": 0.2227,
+    "50": 0.4223,
+    "75": 0.5816,
+    "95": 0.7688
+   },
+   "r_max": 0.7961,
+   "r_min": 0.1954,
+   "shape": "dual_bell"
+  },
+  "c.employment_transition": {
+   "bic": {
+    "diamond": -1138.73,
+    "dual_bell": -1122.78
+   },
+   "n": 1274,
+   "n_default": 490,
+   "params": {
+    "a": 0.1858,
+    "b": 0.8724,
+    "mode": 0.2888
+   },
+   "quantiles": {
+    "25": 0.319,
+    "5": 0.2404,
+    "50": 0.4564,
+    "75": 0.609,
+    "95": 0.7766
+   },
+   "r_max": 0.8034,
+   "r_min": 0.2136,
+   "shape": "diamond"
+  },
+  "c.entrepreneurship": {
+   "bic": {
+    "diamond": -210.26,
+    "dual_bell": -408.71
+   },
+   "n": 145,
+   "n_default": 22,
+   "params": {
+    "a": 0.135,
+    "b": 0.865,
+    "mode": 0.208
+   },
+   "quantiles": {
+    "25": 0.2252,
+    "5": 0.2,
+    "50": 0.2705,
+    "75": 0.3245,
+    "95": 0.3371
+   },
+   "r_max": 0.3439,
+   "r_min": 0.1931,
+   "shape": "diamond"
+  },
+  "c.everyday_conversation": {
+   "bic": {
+    "diamond": -23.66,
+    "dual_bell": -24.7
+   },
+   "n": 9,
+   "n_default": 375,
+   "params": {
+    "a": 0.1174,
+    "b": 0.2026,
+    "mode": 0.1217
+   },
+   "quantiles": {
+    "25": 0.12,
+    "5": 0.12,
+    "50": 0.12,
+    "75": 0.2,
+    "95": 0.2
+   },
+   "r_max": 0.204,
+   "r_min": 0.116,
+   "shape": "diamond"
+  },
+  "c.exams_assessment": {
+   "bic": {
+    "diamond": -488.02,
+    "dual_bell": -1311.05
+   },
+   "n": 434,
+   "n_default": 79,
+   "params": {
+    "mu": [
+     0.2053,
+     0.3804
+    ],
+    "sd": [
+     0.0541,
+     0.03
+    ],
+    "w": [
+     0.346,
+     0.654
+    ]
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.2,
+    "50": 0.38,
+    "75": 0.38,
+    "95": 0.38
+   },
+   "r_max": 0.389,
+   "r_min": 0.191,
+   "shape": "dual_bell"
+  },
+  "c.family_ties": {
+   "bic": {
+    "diamond": -648.83,
+    "dual_bell": -893.85
+   },
+   "n": 182,
+   "n_default": 1818,
+   "params": {
+    "a": 0.046,
+    "b": 0.204,
+    "mode": 0.0539
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.05,
+    "95": 0.05
+   },
+   "r_max": 0.075,
+   "r_min": 0.025,
+   "shape": "diamond"
+  },
+  "c.government_services": {
+   "bic": {
+    "diamond": -109.23,
+    "dual_bell": -158.49
+   },
+   "n": 72,
+   "n_default": 607,
+   "params": {
+    "a": 0.1864,
+    "b": 0.8435,
+    "mode": 0.8106
+   },
+   "quantiles": {
+    "25": 0.7318,
+    "5": 0.6329,
+    "50": 0.7663,
+    "75": 0.8009,
+    "95": 0.8211
+   },
+   "r_max": 0.8305,
+   "r_min": 0.6234,
+   "shape": "diamond"
+  },
+  "c.healthcare_work": {
+   "bic": {
+    "diamond": 4.37,
+    "dual_bell": -3.5
+   },
+   "n": 13,
+   "n_default": 48,
+   "params": {
+    "mu": [
+     0.2678,
+     0.752
+    ],
+    "sd": [
+     0.0747,
+     0.1786
+    ],
+    "w": [
+     0.8414,
+     0.1586
+    ]
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.2,
+    "50": 0.35,
+    "75": 0.35,
+    "95": 0.732
+   },
+   "r_max": 0.7586,
+   "r_min": 0.1734,
+   "shape": "dual_bell"
+  },
+  "c.higher_education": {
+   "bic": {
+    "diamond": -597.82,
+    "dual_bell": -1036.72
+   },
+   "n": 329,
+   "n_default": 75,
+   "params": {
+    "a": 0.188,
+    "b": 0.762,
+    "mode": 0.4463
+   },
+   "quantiles": {
+    "25": 0.45,
+    "5": 0.2,
+    "50": 0.45,
+    "75": 0.45,
+    "95": 0.55
+   },
+   "r_max": 0.5675,
+   "r_min": 0.1825,
+   "shape": "diamond"
+  },
+  "c.home_organisation": {
+   "bic": {
+    "diamond": -93.73,
+    "dual_bell": -157.52
+   },
+   "n": 71,
+   "n_default": 4769,
+   "params": {
+    "a": 0.1048,
+    "b": 0.8451,
+    "mode": 0.8081
+   },
+   "quantiles": {
+    "25": 0.734,
+    "5": 0.6381,
+    "50": 0.7666,
+    "75": 0.801,
+    "95": 0.8213
+   },
+   "r_max": 0.8304,
+   "r_min": 0.6289,
+   "shape": "diamond"
+  },
+  "c.horticulture_farming": {
+   "bic": {
+    "diamond": -125.1,
+    "dual_bell": -206.08
+   },
+   "n": 85,
+   "n_default": 98,
+   "params": {
+    "a": 0.1077,
+    "b": 0.6973,
+    "mode": 0.1961
+   },
+   "quantiles": {
+    "25": 0.2178,
+    "5": 0.2,
+    "50": 0.266,
+    "75": 0.3166,
+    "95": 0.6798
+   },
+   "r_max": 0.7038,
+   "r_min": 0.176,
+   "shape": "diamond"
+  },
+  "c.hospitality_work": {
+   "bic": {
+    "diamond": -133.91,
+    "dual_bell": -195.89
+   },
+   "n": 70,
+   "n_default": 9,
+   "params": {
+    "a": 0.1894,
+    "b": 0.6906,
+    "mode": 0.2145
+   },
+   "quantiles": {
+    "25": 0.2306,
+    "5": 0.2,
+    "50": 0.2779,
+    "75": 0.3209,
+    "95": 0.3361
+   },
+   "r_max": 0.3429,
+   "r_min": 0.1932,
+   "shape": "diamond"
+  },
+  "c.household_budgeting": {
+   "bic": {
+    "diamond": -213.63,
+    "dual_bell": -208.58
+   },
+   "n": 69,
+   "n_default": 295,
+   "params": {
+    "a": 0.6217,
+    "b": 0.835,
+    "mode": 0.8136
+   },
+   "quantiles": {
+    "25": 0.7367,
+    "5": 0.6403,
+    "50": 0.7671,
+    "75": 0.801,
+    "95": 0.8215
+   },
+   "r_max": 0.8306,
+   "r_min": 0.6312,
+   "shape": "diamond"
+  },
+  "c.income_earning": {
+   "bic": {
+    "diamond": -709.66,
+    "dual_bell": -684.6
+   },
+   "n": 755,
+   "n_default": 188,
+   "params": {
+    "a": 0.1858,
+    "b": 0.8724,
+    "mode": 0.2202
+   },
+   "quantiles": {
+    "25": 0.2963,
+    "5": 0.2163,
+    "50": 0.4087,
+    "75": 0.5782,
+    "95": 0.7664
+   },
+   "r_max": 0.7939,
+   "r_min": 0.1888,
+   "shape": "diamond"
+  },
+  "c.informal_gig": {
+   "bic": {
+    "diamond": -104.73,
+    "dual_bell": -100.59
+   },
+   "n": 36,
+   "n_default": 7,
+   "params": {
+    "a": 0.195,
+    "b": 0.405,
+    "mode": 0.2055
+   },
+   "quantiles": {
+    "25": 0.23,
+    "5": 0.2,
+    "50": 0.2712,
+    "75": 0.3246,
+    "95": 0.3356
+   },
+   "r_max": 0.3424,
+   "r_min": 0.1932,
+   "shape": "diamond"
+  },
+  "c.job_search": {
+   "bic": {
+    "diamond": -546.2,
+    "dual_bell": -537.93
+   },
+   "n": 628,
+   "n_default": 510,
+   "params": {
+    "a": 0.192,
+    "b": 0.8722,
+    "mode": 0.26
+   },
+   "quantiles": {
+    "25": 0.3185,
+    "5": 0.241,
+    "50": 0.4607,
+    "75": 0.6103,
+    "95": 0.7782
+   },
+   "r_max": 0.8051,
+   "r_min": 0.2141,
+   "shape": "diamond"
+  },
+  "c.manufacturing": {
+   "bic": {
+    "diamond": -88.54,
+    "dual_bell": -86.59
+   },
+   "n": 29,
+   "n_default": 20,
+   "params": {
+    "a": 0.1964,
+    "b": 0.3314,
+    "mode": 0.2032
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.2,
+    "50": 0.2423,
+    "75": 0.2853,
+    "95": 0.3228
+   },
+   "r_max": 0.329,
+   "r_min": 0.1939,
+   "shape": "diamond"
+  },
+  "c.medical_care": {
+   "bic": {
+    "diamond": 140.23,
+    "dual_bell": -2469.76
+   },
+   "n": 524,
+   "n_default": 1091,
+   "params": {
+    "a": 0.0314,
+    "b": 0.9486,
+    "mode": 0.0773
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.05,
+    "95": 0.05
+   },
+   "r_max": 0.075,
+   "r_min": 0.025,
+   "shape": "diamond"
+  },
+  "c.medicine_science": {
+   "bic": {
+    "diamond": 13.14,
+    "dual_bell": -20.34
+   },
+   "n": 9,
+   "n_default": 7,
+   "params": {
+    "mu": [
+     0.1875,
+     0.856
+    ],
+    "sd": [
+     0.03,
+     0.03
+    ],
+    "w": [
+     0.4444,
+     0.5556
+    ]
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.17,
+    "50": 0.85,
+    "75": 0.85,
+    "95": 0.868
+   },
+   "r_max": 0.9029,
+   "r_min": 0.1351,
+   "shape": "dual_bell"
+  },
+  "c.migration": {
+   "bic": {
+    "diamond": 20.26,
+    "dual_bell": -3.55
+   },
+   "n": 8,
+   "n_default": 48,
+   "params": {
+    "mu": [
+     0.2,
+     0.7687
+    ],
+    "sd": [
+     0.03,
+     0.1408
+    ],
+    "w": [
+     0.5,
+     0.5
+    ]
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.2,
+    "50": 0.3625,
+    "75": 0.85,
+    "95": 0.85
+   },
+   "r_max": 0.8825,
+   "r_min": 0.1675,
+   "shape": "dual_bell"
+  },
+  "c.occupational_safety": {
+   "bic": {
+    "diamond": -39.35,
+    "dual_bell": -36.58
+   },
+   "n": 14,
+   "n_default": 10,
+   "params": {
+    "a": 0.1964,
+    "b": 0.3314,
+    "mode": 0.2032
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.2,
+    "50": 0.2437,
+    "75": 0.2851,
+    "95": 0.3197
+   },
+   "r_max": 0.3257,
+   "r_min": 0.194,
+   "shape": "diamond"
+  },
+  "c.parenting_young_children": {
+   "bic": {
+    "diamond": -12.7,
+    "dual_bell": -24.29
+   },
+   "n": 12,
+   "n_default": 589,
+   "params": {
+    "mu": [
+     0.05,
+     0.2357
+    ],
+    "sd": [
+     0.03,
+     0.0672
+    ],
+    "w": [
+     0.6634,
+     0.3366
+    ]
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.2,
+    "95": 0.2675
+   },
+   "r_max": 0.2784,
+   "r_min": 0.0391,
+   "shape": "dual_bell"
+  },
+  "c.personal_services_work": {
+   "bic": {
+    "diamond": -64.67,
+    "dual_bell": -92.18
+   },
+   "n": 36,
+   "n_default": 7,
+   "params": {
+    "a": 0.1894,
+    "b": 0.6906,
+    "mode": 0.2145
+   },
+   "quantiles": {
+    "25": 0.2321,
+    "5": 0.2,
+    "50": 0.2812,
+    "75": 0.3224,
+    "95": 0.3397
+   },
+   "r_max": 0.3466,
+   "r_min": 0.193,
+   "shape": "diamond"
+  },
+  "c.physical_health": {
+   "bic": {
+    "diamond": -167.11,
+    "dual_bell": -151.6
+   },
+   "n": 37,
+   "n_default": 2186,
+   "params": {
+    "a": 0.0468,
+    "b": 0.1632,
+    "mode": 0.1225
+   },
+   "quantiles": {
+    "25": 0.12,
+    "5": 0.05,
+    "50": 0.12,
+    "75": 0.12,
+    "95": 0.12
+   },
+   "r_max": 0.1235,
+   "r_min": 0.0465,
+   "shape": "diamond"
+  },
+  "c.pregnancy_birth": {
+   "bic": {
+    "diamond": -1319.78,
+    "dual_bell": -910.73
+   },
+   "n": 181,
+   "n_default": 214,
+   "params": {
+    "a": 0.025,
+    "b": 0.075,
+    "mode": 0.05
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.05,
+    "95": 0.05
+   },
+   "r_max": 0.075,
+   "r_min": 0.025,
+   "shape": "diamond"
+  },
+  "c.preventive_health": {
+   "bic": {
+    "diamond": -2675.97,
+    "dual_bell": -2421.99
+   },
+   "n": 475,
+   "n_default": 180,
+   "params": {
+    "a": 0.0476,
+    "b": 0.1224,
+    "mode": 0.0513
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.05,
+    "95": 0.05
+   },
+   "r_max": 0.075,
+   "r_min": 0.025,
+   "shape": "diamond"
+  },
+  "c.public_health_science": {
+   "bic": {
+    "diamond": -1157.86,
+    "dual_bell": -797.52
+   },
+   "n": 159,
+   "n_default": 20,
+   "params": {
+    "a": 0.025,
+    "b": 0.075,
+    "mode": 0.05
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.05,
+    "95": 0.05
+   },
+   "r_max": 0.075,
+   "r_min": 0.025,
+   "shape": "diamond"
+  },
+  "c.religion_worship": {
+   "bic": {
+    "diamond": -17.86,
+    "dual_bell": -20.53
+   },
+   "n": 8,
+   "n_default": 525,
+   "params": {
+    "mu": [
+     0.1301,
+     0.1925
+    ],
+    "sd": [
+     0.03,
+     0.03
+    ],
+    "w": [
+     0.4602,
+     0.5398
+    ]
+   },
+   "quantiles": {
+    "25": 0.12,
+    "5": 0.12,
+    "50": 0.175,
+    "75": 0.2,
+    "95": 0.2
+   },
+   "r_max": 0.204,
+   "r_min": 0.116,
+   "shape": "dual_bell"
+  },
+  "c.retail_work": {
+   "bic": {
+    "diamond": -138.98,
+    "dual_bell": -202.88
+   },
+   "n": 74,
+   "n_default": 20,
+   "params": {
+    "a": 0.1894,
+    "b": 0.6906,
+    "mode": 0.2145
+   },
+   "quantiles": {
+    "25": 0.226,
+    "5": 0.2,
+    "50": 0.2741,
+    "75": 0.3209,
+    "95": 0.3362
+   },
+   "r_max": 0.343,
+   "r_min": 0.1932,
+   "shape": "diamond"
+  },
+  "c.retirement": {
+   "bic": {
+    "diamond": -643.86,
+    "dual_bell": -661.88
+   },
+   "n": 208,
+   "n_default": 6,
+   "params": {
+    "mu": [
+     0.6559,
+     0.7774
+    ],
+    "sd": [
+     0.03,
+     0.0316
+    ],
+    "w": [
+     0.1744,
+     0.8256
+    ]
+   },
+   "quantiles": {
+    "25": 0.7367,
+    "5": 0.6391,
+    "50": 0.7671,
+    "75": 0.8011,
+    "95": 0.8226
+   },
+   "r_max": 0.8318,
+   "r_min": 0.6299,
+   "shape": "dual_bell"
+  },
+  "c.school_education": {
+   "bic": {
+    "diamond": -2969.29,
+    "dual_bell": -4965.06
+   },
+   "n": 2227,
+   "n_default": 649,
+   "params": {
+    "mu": [
+     0.1599,
+     0.3342
+    ],
+    "sd": [
+     0.0404,
+     0.0396
+    ],
+    "w": [
+     0.5378,
+     0.4622
+    ]
+   },
+   "quantiles": {
+    "25": 0.12,
+    "5": 0.12,
+    "50": 0.2,
+    "75": 0.3,
+    "95": 0.38
+   },
+   "r_max": 0.393,
+   "r_min": 0.107,
+   "shape": "dual_bell"
+  },
+  "c.self_directed_learning": {
+   "bic": {
+    "diamond": 9.55,
+    "dual_bell": -11.07
+   },
+   "n": 8,
+   "n_default": 347,
+   "params": {
+    "mu": [
+     0.2,
+     0.624
+    ],
+    "sd": [
+     0.03,
+     0.2964
+    ],
+    "w": [
+     0.7406,
+     0.2594
+    ]
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.2,
+    "50": 0.2,
+    "75": 0.2375,
+    "95": 0.727
+   },
+   "r_max": 0.7534,
+   "r_min": 0.1736,
+   "shape": "dual_bell"
+  },
+  "c.self_provisioning": {
+   "bic": {
+    "diamond": -60.87,
+    "dual_bell": -99.61
+   },
+   "n": 43,
+   "n_default": 114,
+   "params": {
+    "a": 0.1893,
+    "b": 0.6957,
+    "mode": 0.2146
+   },
+   "quantiles": {
+    "25": 0.2165,
+    "5": 0.2,
+    "50": 0.266,
+    "75": 0.3165,
+    "95": 0.6465
+   },
+   "r_max": 0.6688,
+   "r_min": 0.1777,
+   "shape": "diamond"
+  },
+  "c.serious_illness": {
+   "bic": {
+    "diamond": 20.17,
+    "dual_bell": 7.78
+   },
+   "n": 8,
+   "n_default": 88,
+   "params": {
+    "mu": [
+     0.125,
+     0.7687
+    ],
+    "sd": [
+     0.075,
+     0.1409
+    ],
+    "w": [
+     0.4999,
+     0.5001
+    ]
+   },
+   "quantiles": {
+    "25": 0.1625,
+    "5": 0.05,
+    "50": 0.3625,
+    "75": 0.85,
+    "95": 0.85
+   },
+   "r_max": 0.89,
+   "r_min": 0.01,
+   "shape": "dual_bell"
+  },
+  "c.skilled_trades": {
+   "bic": {
+    "diamond": -69.0,
+    "dual_bell": -91.85
+   },
+   "n": 32,
+   "n_default": 22,
+   "params": {
+    "mu": [
+     0.2131,
+     0.337
+    ],
+    "sd": [
+     0.03,
+     0.03
+    ],
+    "w": [
+     0.2934,
+     0.7066
+    ]
+   },
+   "quantiles": {
+    "25": 0.2444,
+    "5": 0.2,
+    "50": 0.35,
+    "75": 0.35,
+    "95": 0.35
+   },
+   "r_max": 0.3575,
+   "r_min": 0.1925,
+   "shape": "dual_bell"
+  },
+  "c.sport_participation": {
+   "bic": {
+    "diamond": 22.41,
+    "dual_bell": -34.92
+   },
+   "n": 15,
+   "n_default": 496,
+   "params": {
+    "mu": [
+     0.152,
+     0.868
+    ],
+    "sd": [
+     0.0392,
+     0.03
+    ],
+    "w": [
+     0.3333,
+     0.6667
+    ]
+   },
+   "quantiles": {
+    "25": 0.2,
+    "5": 0.12,
+    "50": 0.85,
+    "75": 0.88,
+    "95": 0.88
+   },
+   "r_max": 0.918,
+   "r_min": 0.082,
+   "shape": "dual_bell"
+  },
+  "c.transport_logistics": {
+   "bic": {
+    "diamond": -62.66,
+    "dual_bell": -90.79
+   },
+   "n": 35,
+   "n_default": 12,
+   "params": {
+    "a": 0.1894,
+    "b": 0.6906,
+    "mode": 0.2145
+   },
+   "quantiles": {
+    "25": 0.2313,
+    "5": 0.2,
+    "50": 0.2779,
+    "75": 0.3197,
+    "95": 0.336
+   },
+   "r_max": 0.3428,
+   "r_min": 0.1932,
+   "shape": "diamond"
+  },
+  "c.vocational_training": {
+   "bic": {
+    "diamond": -284.14,
+    "dual_bell": -323.56
+   },
+   "n": 72,
+   "n_default": 16,
+   "params": {
+    "a": 0.195,
+    "b": 0.405,
+    "mode": 0.3525
+   },
+   "quantiles": {
+    "25": 0.35,
+    "5": 0.35,
+    "50": 0.35,
+    "75": 0.35,
+    "95": 0.35
+   },
+   "r_max": 0.375,
+   "r_min": 0.325,
+   "shape": "diamond"
+  },
+  "c.war_experience": {
+   "bic": {
+    "diamond": -7.9,
+    "dual_bell": -24.98
+   },
+   "n": 8,
+   "n_default": 14,
+   "params": {
+    "a": 0.594,
+    "b": 0.856,
+    "mode": 0.8429
+   },
+   "quantiles": {
+    "25": 0.85,
+    "5": 0.6875,
+    "50": 0.85,
+    "75": 0.85,
+    "95": 0.85
+   },
+   "r_max": 0.8581,
+   "r_min": 0.6794,
+   "shape": "diamond"
+  },
+  "c.welfare_benefits": {
+   "bic": {
+    "diamond": -213.63,
+    "dual_bell": -208.58
+   },
+   "n": 69,
+   "n_default": 960,
+   "params": {
+    "a": 0.6217,
+    "b": 0.835,
+    "mode": 0.8136
+   },
+   "quantiles": {
+    "25": 0.7367,
+    "5": 0.6403,
+    "50": 0.7671,
+    "75": 0.801,
+    "95": 0.8215
+   },
+   "r_max": 0.8306,
+   "r_min": 0.6312,
+   "shape": "diamond"
+  },
+  "c.workplace_relations": {
+   "bic": {
+    "diamond": -115.58,
+    "dual_bell": -118.15
+   },
+   "n": 165,
+   "n_default": 192,
+   "params": {
+    "mu": [
+     0.3173,
+     0.5952
+    ],
+    "sd": [
+     0.065,
+     0.1223
+    ],
+    "w": [
+     0.368,
+     0.632
+    ]
+   },
+   "quantiles": {
+    "25": 0.3417,
+    "5": 0.2391,
+    "50": 0.4925,
+    "75": 0.645,
+    "95": 0.7672
+   },
+   "r_max": 0.7936,
+   "r_min": 0.2127,
+   "shape": "dual_bell"
+  },
+  "f.death": {
+   "bic": {
+    "diamond": -138.57,
+    "dual_bell": -88.53
+   },
+   "n": 20,
+   "n_default": 72,
+   "params": {
+    "a": 0.025,
+    "b": 0.075,
+    "mode": 0.05
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.05,
+    "95": 0.05
+   },
+   "r_max": 0.075,
+   "r_min": 0.025,
+   "shape": "diamond"
+  },
+  "f.preschool": {
+   "bic": {
+    "diamond": -2549.9,
+    "dual_bell": -1771.72
+   },
+   "n": 348,
+   "n_default": 0,
+   "params": {
+    "a": 0.025,
+    "b": 0.075,
+    "mode": 0.05
+   },
+   "quantiles": {
+    "25": 0.05,
+    "5": 0.05,
+    "50": 0.05,
+    "75": 0.05,
+    "95": 0.05
+   },
+   "r_max": 0.075,
+   "r_min": 0.025,
+   "shape": "diamond"
+  }
+ },
+ "meta": {
+  "basis_counts": {
+   "default": 2002,
+   "derived": 321,
+   "stated": 128
+  },
+  "domains_reaching_above_0.9": [
+   "c.cooking",
+   "c.creative_writing",
+   "c.eating_drinking",
+   "c.healthcare_work",
+   "c.mathematics",
+   "c.media_publishing",
+   "c.medical_care",
+   "c.physics",
+   "c.reading",
+   "c.science_research_work",
+   "c.self_directed_learning"
+  ],
+  "eventgen_basis_counts": {
+   "default": 8547,
+   "derived": 823,
+   "stated": 1137
+  },
+  "eventgen_rows": 10507,
+  "events": 2451,
+  "median_depth_research": 0.75,
+  "median_depth_school_learning": 0.2,
+  "n_research": 29,
+  "n_school_learning": 17,
+  "no_profile": 196,
+  "profiles": 57,
+  "profiles_coarse": 55,
+  "profiles_fine": 2,
+  "shapes": {
+   "diamond": 42,
+   "dual_bell": 15
+  },
+  "version": 1
+ },
+ "min_support": 8,
+ "no_profile": [
+  {
+   "domain": "c.academic_dishonesty",
+   "n": 4,
+   "n_default": 23,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.accident_injury",
+   "n": 2,
+   "n_default": 24,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.agricultural_science",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.ai_ml",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.air_travel",
+   "n": 1,
+   "n_default": 6,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.alternative_medicine",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.anthropology",
+   "n": 1,
+   "n_default": 6,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.arts_humanities_studies",
+   "n": 2,
+   "n_default": 56,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.astronomy_space",
+   "n": 5,
+   "n_default": 3,
+   "reason": "5 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.banking_payments",
+   "n": 2,
+   "n_default": 95,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.biotechnology",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.border_migration_admin",
+   "n": 2,
+   "n_default": 23,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.borrowing_debt",
+   "n": 0,
+   "n_default": 11,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.bullying_harassment",
+   "n": 4,
+   "n_default": 6,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.business_science",
+   "n": 1,
+   "n_default": 6,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.care_of_ill_disabled",
+   "n": 0,
+   "n_default": 519,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.celebrations",
+   "n": 0,
+   "n_default": 443,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.charity_giving",
+   "n": 0,
+   "n_default": 57,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.chemistry",
+   "n": 0,
+   "n_default": 6,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.child_abuse_neglect",
+   "n": 1,
+   "n_default": 11,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.childcare_other",
+   "n": 5,
+   "n_default": 110,
+   "reason": "5 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.civil_engineering",
+   "n": 1,
+   "n_default": 8,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.civil_society_advocacy",
+   "n": 1,
+   "n_default": 80,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.cleaning_laundry",
+   "n": 4,
+   "n_default": 806,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.clothing_footwear",
+   "n": 2,
+   "n_default": 6,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.coming_of_age",
+   "n": 4,
+   "n_default": 3,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.community_groups",
+   "n": 0,
+   "n_default": 265,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.commuting",
+   "n": 2,
+   "n_default": 1110,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.computer_science",
+   "n": 1,
+   "n_default": 5,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.conflict_interpersonal",
+   "n": 0,
+   "n_default": 10,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.corruption",
+   "n": 2,
+   "n_default": 10,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.counselling_therapy",
+   "n": 0,
+   "n_default": 284,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.crafts_hobbies",
+   "n": 6,
+   "n_default": 190,
+   "reason": "6 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.creative_writing",
+   "n": 5,
+   "n_default": 58,
+   "reason": "5 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.cultural_identity",
+   "n": 2,
+   "n_default": 135,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.cultural_visits",
+   "n": 1,
+   "n_default": 549,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.cybercrime",
+   "n": 0,
+   "n_default": 18,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.cybersecurity",
+   "n": 1,
+   "n_default": 10,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.death_dying",
+   "n": 1,
+   "n_default": 10,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.disability_adaptation",
+   "n": 1,
+   "n_default": 163,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.divorce",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.domestic_abuse",
+   "n": 0,
+   "n_default": 565,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.driving",
+   "n": 3,
+   "n_default": 568,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.drug_crime",
+   "n": 0,
+   "n_default": 42,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.early_childhood_education",
+   "n": 5,
+   "n_default": 1,
+   "reason": "5 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.earth_sciences",
+   "n": 1,
+   "n_default": 4,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.ecology_science",
+   "n": 1,
+   "n_default": 5,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.economics",
+   "n": 2,
+   "n_default": 5,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.eldercare",
+   "n": 0,
+   "n_default": 163,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.electrical_engineering",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.elementary_occupations",
+   "n": 1,
+   "n_default": 6,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.energy_systems",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.environmental_harm",
+   "n": 0,
+   "n_default": 14,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.environmental_stewardship",
+   "n": 1,
+   "n_default": 131,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.ethical_choice",
+   "n": 0,
+   "n_default": 6,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.etiquette_norms",
+   "n": 3,
+   "n_default": 4,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.exercise_fitness",
+   "n": 4,
+   "n_default": 372,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.exploitation_trafficking",
+   "n": 0,
+   "n_default": 12,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.extremism_terrorism",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.family_rituals",
+   "n": 0,
+   "n_default": 711,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.festivals_events",
+   "n": 1,
+   "n_default": 175,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.film_tv_video",
+   "n": 0,
+   "n_default": 1487,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.finance_accounting",
+   "n": 0,
+   "n_default": 13,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.fishing_hunting_foraging",
+   "n": 1,
+   "n_default": 42,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.folk_belief",
+   "n": 1,
+   "n_default": 6,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.food_purchasing",
+   "n": 1,
+   "n_default": 405,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.fraud_deception",
+   "n": 0,
+   "n_default": 83,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.friendship",
+   "n": 0,
+   "n_default": 1439,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.funeral_mourning",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.gambling",
+   "n": 0,
+   "n_default": 47,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.games_play",
+   "n": 3,
+   "n_default": 112,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.geography_science",
+   "n": 1,
+   "n_default": 6,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.gifts_exchange",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.harassment_discrimination",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.history_science",
+   "n": 0,
+   "n_default": 59,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.home_energy_utilities",
+   "n": 1,
+   "n_default": 13,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.home_repair_diy",
+   "n": 6,
+   "n_default": 152,
+   "reason": "6 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.hospitality_hosting",
+   "n": 0,
+   "n_default": 217,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.household_gardening",
+   "n": 1,
+   "n_default": 145,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.household_planning",
+   "n": 0,
+   "n_default": 360,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.housing_search",
+   "n": 0,
+   "n_default": 22,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.human_rights",
+   "n": 1,
+   "n_default": 29,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.hygiene_grooming",
+   "n": 6,
+   "n_default": 1570,
+   "reason": "6 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.identity_change",
+   "n": 0,
+   "n_default": 16,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.incarceration",
+   "n": 1,
+   "n_default": 89,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.inclusion_discrimination",
+   "n": 2,
+   "n_default": 7,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.insurance_risk",
+   "n": 0,
+   "n_default": 58,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.it_operations",
+   "n": 1,
+   "n_default": 6,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.job_loss",
+   "n": 1,
+   "n_default": 952,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.journalism",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.labour_organising",
+   "n": 0,
+   "n_default": 9,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.language_learning",
+   "n": 7,
+   "n_default": 17,
+   "reason": "7 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.legal_profession",
+   "n": 4,
+   "n_default": 16,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.legal_system",
+   "n": 3,
+   "n_default": 463,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.life_purpose",
+   "n": 0,
+   "n_default": 142,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.life_sciences",
+   "n": 4,
+   "n_default": 3,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.linguistics_literature",
+   "n": 0,
+   "n_default": 6,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.loneliness_isolation",
+   "n": 1,
+   "n_default": 366,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.maker_tinkering",
+   "n": 0,
+   "n_default": 26,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.management_executive",
+   "n": 5,
+   "n_default": 21,
+   "reason": "5 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.marriage_cohabitation",
+   "n": 0,
+   "n_default": 13,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.marriage_wedding",
+   "n": 1,
+   "n_default": 11,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.materials_science",
+   "n": 2,
+   "n_default": 5,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.mathematics",
+   "n": 4,
+   "n_default": 4,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.mechanical_engineering",
+   "n": 2,
+   "n_default": 6,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.media_publishing",
+   "n": 6,
+   "n_default": 18,
+   "reason": "6 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.mediation_dispute_resolution",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.medication_adherence",
+   "n": 2,
+   "n_default": 171,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.mental_health",
+   "n": 4,
+   "n_default": 1652,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.mentoring_peer_support",
+   "n": 1,
+   "n_default": 6,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.military_defence",
+   "n": 5,
+   "n_default": 7,
+   "reason": "5 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.misinformation_defamation",
+   "n": 0,
+   "n_default": 9,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.moving_relocation",
+   "n": 1,
+   "n_default": 15,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.music_listening",
+   "n": 2,
+   "n_default": 212,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.music_making",
+   "n": 3,
+   "n_default": 67,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.mutual_aid",
+   "n": 0,
+   "n_default": 187,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.negligence_recklessness",
+   "n": 0,
+   "n_default": 15,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.neighbours_community",
+   "n": 0,
+   "n_default": 161,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.neuroscience",
+   "n": 2,
+   "n_default": 4,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.news_media",
+   "n": 2,
+   "n_default": 980,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.nightlife",
+   "n": 0,
+   "n_default": 143,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.nutrition_diet",
+   "n": 1,
+   "n_default": 1570,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.online_commerce",
+   "n": 0,
+   "n_default": 297,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.online_harassment",
+   "n": 1,
+   "n_default": 11,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.outdoor_recreation",
+   "n": 0,
+   "n_default": 453,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.parenting_adolescents",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.partnership_romance",
+   "n": 1,
+   "n_default": 54,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.performing_arts",
+   "n": 3,
+   "n_default": 134,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.personal_appearance",
+   "n": 2,
+   "n_default": 781,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.personal_finance",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.pet_ownership",
+   "n": 2,
+   "n_default": 88,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.philosophical_inquiry",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.physics",
+   "n": 3,
+   "n_default": 6,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.policing_enforcement",
+   "n": 1,
+   "n_default": 198,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.political_discourse",
+   "n": 0,
+   "n_default": 105,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.political_participation",
+   "n": 3,
+   "n_default": 258,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.political_science",
+   "n": 1,
+   "n_default": 5,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.poverty_scarcity",
+   "n": 1,
+   "n_default": 545,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.psychology",
+   "n": 2,
+   "n_default": 4,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.public_administration",
+   "n": 6,
+   "n_default": 127,
+   "reason": "6 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.public_safety_emergency",
+   "n": 1,
+   "n_default": 87,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.public_transport",
+   "n": 1,
+   "n_default": 328,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.reading",
+   "n": 6,
+   "n_default": 349,
+   "reason": "6 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.reconciliation",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.religious_community",
+   "n": 1,
+   "n_default": 427,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.rent_mortgage",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.reproduction_fertility",
+   "n": 1,
+   "n_default": 151,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.reputation_gossip",
+   "n": 0,
+   "n_default": 63,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.research_training",
+   "n": 7,
+   "n_default": 2,
+   "reason": "7 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.restaurants_dining",
+   "n": 1,
+   "n_default": 633,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.retail_shopping",
+   "n": 0,
+   "n_default": 434,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.reuse_repair",
+   "n": 0,
+   "n_default": 26,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.rites_of_passage",
+   "n": 2,
+   "n_default": 28,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.road_safety",
+   "n": 0,
+   "n_default": 238,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.sales_marketing",
+   "n": 1,
+   "n_default": 6,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.saving_investing",
+   "n": 0,
+   "n_default": 10,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.science_research_work",
+   "n": 5,
+   "n_default": 18,
+   "reason": "5 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.security_services",
+   "n": 1,
+   "n_default": 7,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.self_harm_suicide",
+   "n": 2,
+   "n_default": 8,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.self_reflection",
+   "n": 0,
+   "n_default": 192,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.sexual_violence",
+   "n": 1,
+   "n_default": 7,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.sexuality",
+   "n": 0,
+   "n_default": 57,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.shopping_errands",
+   "n": 5,
+   "n_default": 1083,
+   "reason": "5 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.sleep",
+   "n": 4,
+   "n_default": 1281,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.social_media",
+   "n": 2,
+   "n_default": 286,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.socialising",
+   "n": 3,
+   "n_default": 1468,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.sociology",
+   "n": 1,
+   "n_default": 7,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.software_development",
+   "n": 5,
+   "n_default": 29,
+   "reason": "5 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.spirituality",
+   "n": 5,
+   "n_default": 139,
+   "reason": "5 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.sport_spectating",
+   "n": 1,
+   "n_default": 163,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.stalking_privacy",
+   "n": 0,
+   "n_default": 12,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.statistics_data",
+   "n": 1,
+   "n_default": 7,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.subscriptions_telecom",
+   "n": 0,
+   "n_default": 556,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.substance_use",
+   "n": 0,
+   "n_default": 17,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.taxation_compliance",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.teaching_profession",
+   "n": 4,
+   "n_default": 26,
+   "reason": "4 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.theft_property_crime",
+   "n": 0,
+   "n_default": 124,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.therapy_social_work",
+   "n": 1,
+   "n_default": 6,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.tourism_travel",
+   "n": 1,
+   "n_default": 937,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.traffic_offences",
+   "n": 2,
+   "n_default": 6,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.tutoring_teaching",
+   "n": 1,
+   "n_default": 67,
+   "reason": "1 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.urban_planning",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.video_gaming",
+   "n": 2,
+   "n_default": 134,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.violence_assault",
+   "n": 0,
+   "n_default": 334,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.visual_arts",
+   "n": 0,
+   "n_default": 64,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.volunteering",
+   "n": 0,
+   "n_default": 83,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.voting_elections",
+   "n": 3,
+   "n_default": 249,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.walking_cycling",
+   "n": 3,
+   "n_default": 705,
+   "reason": "3 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.waste_recycling",
+   "n": 2,
+   "n_default": 5,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.weather_climate_adaptation",
+   "n": 2,
+   "n_default": 6,
+   "reason": "2 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.wildlife_conservation",
+   "n": 0,
+   "n_default": 8,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "c.youth_culture",
+   "n": 0,
+   "n_default": 7,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "f.childbirth",
+   "n": 0,
+   "n_default": 207,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "f.divorce",
+   "n": 0,
+   "n_default": 46,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "f.marriage",
+   "n": 0,
+   "n_default": 146,
+   "reason": "0 non-default events < minimum support 8"
+  },
+  {
+   "domain": "f.wedding",
+   "n": 0,
+   "n_default": 146,
+   "reason": "0 non-default events < minimum support 8"
+  }
+ ]
+}

@@ -33,6 +33,9 @@
       "properties": {"source": {"type": "string", "minLength": 1}, "span": {"type": "string"}}},
     "revoked": {"type": "boolean"},
     "production": {"enum": ["produced", "consumed"]},
-    "test_kind": {"enum": ["knowing", "doing"]}
-  }
+    "test_kind": {"enum": ["knowing", "doing"]},
+    "depth": {"type": "number", "minimum": 0, "maximum": 1, "description": "LI.82: normalised developmental or frontier depth of the supporting activity (0 centre, 1 rim); optional, with depth_basis."},
+    "depth_basis": {"enum": ["stated", "derived", "default"], "description": "How depth was obtained: stated in the event, derived from indirect evidence, or the governed default (flagged, never support)."}
+  },
+  "dependentRequired": {"depth": ["depth_basis"], "depth_basis": ["depth"]}
 }

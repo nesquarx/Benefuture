@@ -474,7 +474,53 @@ def membership_fit_floor(prompt_version):
     """The fit floor of a membership prompt version (LI.67): v3 keeps `membership.fit_floor`, v4 and later use `membership.fit_floor.v4`."""
     return governed("membership.fit_floor.v4") if prompt_version >= 4 else governed("membership.fit_floor")
 
+# Event depth (LI.82, `lifeimage/depth.py`): anchors of the normalised depth in [0, 1] (0 the centre: a newborn's or preschooler's
+# activity; 1 the rim: frontier work), the default, and the profile thresholds. All are assumptions to be governed; the ordering
+# (stage ladder, credential tiers, frontier on top) follows the education ladder (ISCED 2011 levels 0-8) and the author's LI.82 examples.
+_ISCED = "ISCED 2011 level ladder (0 early childhood, 1 primary, 2-3 secondary, 5-6 bachelor, 7 master, 8 doctoral) rescaled to [0, 1]; assumption."
+GOVERNED_DEPTH = {
+    "depth.anchor.preschool": {"default": 0.05, "source": "LI.82 (a child learning preschool science sits near the centre); " + _ISCED},
+    "depth.anchor.primary": {"default": 0.12, "source": _ISCED},
+    "depth.anchor.primary_end": {"default": 0.20, "source": _ISCED},
+    "depth.anchor.secondary": {"default": 0.30, "source": _ISCED},
+    "depth.anchor.secondary_end": {"default": 0.38, "source": _ISCED},
+    "depth.anchor.undergraduate": {"default": 0.45, "source": _ISCED},
+    "depth.anchor.bachelor_end": {"default": 0.55, "source": _ISCED},
+    "depth.anchor.graduate": {"default": 0.60, "source": _ISCED},
+    "depth.anchor.doctoral": {"default": 0.75, "source": _ISCED},
+    "depth.anchor.postdoctoral": {"default": 0.80, "source": _ISCED},
+    "depth.anchor.vocational": {"default": 0.35, "source": "Assumption: vocational and on-the-job training sits between lower and upper secondary and a bachelor (ISCED 3-4)."},
+    "depth.anchor.novice": {"default": 0.15, "source": "Dreyfus skill model (novice, advanced beginner), rescaled; assumption."},
+    "depth.anchor.certified": {"default": 0.40, "source": "Dreyfus competent level; a certificate or licence marks entry-level competence; assumption."},
+    "depth.anchor.experienced": {"default": 0.60, "source": "Dreyfus proficient/expert boundary; seniority words; assumption."},
+    "depth.anchor.master": {"default": 0.75, "source": "Dreyfus expert; master craftsperson, professor, chief; assumption."},
+    "depth.anchor.world_class": {"default": 0.88, "source": "Top of recognised practice: record, Olympic, Nobel, world-class; below the frontier; assumption."},
+    "depth.anchor.frontier": {"default": 0.93, "source": "LI.82: a researcher uncovering new facets sits at the rim; new knowledge or method stated in the text."},
+    "depth.anchor.routine": {"default": 0.20, "source": "Derived evidence only: a stated routine or daily habit is everyday competence; assumption."},
+    "depth.anchor.trivial": {"default": 0.12, "source": "Derived evidence only: the catalogue's near-trivial flag (a breath, a sip); assumption."},
+    "depth.anchor.peak": {"default": 0.85, "source": "Derived evidence only: the catalogue's rare-peak flag (an Olympic gold); assumption."},
+    "depth.anchor.role_junior": {"default": 0.20, "source": "Derived evidence only: junior or student role words in a wave-1 answer's role layer; assumption."},
+    "depth.anchor.role_senior": {"default": 0.60, "source": "Derived evidence only: senior or lead role words in a wave-1 answer's role layer; assumption."},
+    "depth.default": {"default": 0.30, "source": "Everyday competence when the event states nothing about depth; flagged `default` in output, never counted as support; assumption."},
+    "depth.child_age_preschool_max": {"default": 5, "source": "ISCED level 0 ends at the start of primary (5-6 years); an explicit age at or under this reads as preschool stage."},
+    "depth.child_age_primary_max": {"default": 11, "source": "ISCED primary typically ends at 11-12; an explicit age at or under this reads as primary stage."},
+    "depth.child_age_secondary_max": {"default": 17, "source": "Age of majority (UN CRC art. 1); an explicit age up to it reads as secondary stage."},
+    "depth.frontier_school_cap": {"default": 0.5, "source": "Assumption: below this stage anchor a frontier word lifts depth by `depth.frontier_school_bump` only (a child's discovery is not frontier work)."},
+    "depth.frontier_school_bump": {"default": 0.10, "source": "Assumption: lift of a frontier word on a school-stage event."},
+    "depth.work_base": {"default": 0.20, "source": "Assumption: depth of a first job at the minimum working age; experience (age) is the only derived evidence for work kinds in the generator."},
+    "depth.work_slope_per_year": {"default": 0.012, "source": "Assumption, low confidence: depth gained per year of age beyond the minimum working age (to about 0.6 at 50)."},
+    "depth.min_support": {"default": 8, "source": "Assumption: fewest non-default events behind a domain's depth profile (a 5th-95th percentile span needs a spread); thinner domains get none."},
+    "depth.profile_pad": {"default": 0.05, "source": "Assumption: share of the 5th-95th percentile spread added each side for the proposed r_min and r_max."},
+    "depth.min_width": {"default": 0.05, "source": "Assumption: least proposed r_max - r_min (a domain whose events all sit at one depth still has a width)."},
+    "depth.bic_margin": {"default": 2.0, "source": "Assumption: BIC advantage the dual bell needs over the diamond to be chosen (Kass and Raftery 1995: 2 is positive evidence)."},
+    "depth.bell_min_weight": {"default": 0.15, "source": "Assumption: least mixture weight of either bell of a dual bell."},
+    "depth.bell_min_sep_sd": {"default": 2.0, "source": "Assumption: least distance between the two bell centres, in pooled standard deviations."},
+    "depth.bell_sd_floor": {"default": 0.03, "source": "Assumption: lower bound on a bell's standard deviation (anchors are discrete, so a bell cannot collapse on one)."},
+}
+
+
 # Event generator thresholds and noise parameters (`eventgen/governed.py`).
 from .eventgen.governed import GOVERNED_EVENTGEN  # noqa: E402
 
 GOVERNED.update(GOVERNED_EVENTGEN)
+GOVERNED.update(GOVERNED_DEPTH)

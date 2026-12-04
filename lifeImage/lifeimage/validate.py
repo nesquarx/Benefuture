@@ -81,6 +81,12 @@ def validate_evidence(row, allow_negative=False, relations=EVENT_RELATIONS, memb
         raise ValidationError("sign is -1 exactly when the channel is negative")
     if row["channel"] == "negative" and not allow_negative:
         raise ValidationError("the negative channel is reserved")
+    if "depth" in row:   # LI.82: a default depth must be the governed default, so it cannot pass as measured
+        from .depth import check_fields
+        try:
+            check_fields(row)
+        except ValueError as e:
+            raise ValidationError(str(e)) from e
     return row
 
 
