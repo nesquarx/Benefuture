@@ -62,18 +62,30 @@ FINE_BAND = 0.5  # governed: a fine domain's radial band as a share of its (narr
 EXTENT_MARGIN = 0.25  # room outside the outermost ring for the orientation flange
 SMOOTHING = 1.0  # governed: additive pressure smoothing (`pressure.py`)
 
-# Coarse ring order (LI.66). A layout is a pinned file holding the field order and the slot angles the tiling is turned to;
-# "axes_v0" is the earlier order (circular order of the axes angles, no file) and keeps the bare card version. The default
-# is the seriation order (LI.60); a new layout never changes a domain id, so the id migration table between versions is identity.
-LAYOUTS = {"axes_v0": None, "seriation_v0": "data/coarse/layout_seriation_v0.json"}
+# Coarse ring order (LI.66, LI.80). A layout is a pinned file holding the field order and the slot angles the tiling is turned to;
+# "axes_v0" is the earlier order (circular order of the axes angles, no file) and keeps the bare card version.
+# "axes_v1" and "seriation_v1" apply LI.80 (180-degree axes flip: North=personal, South=public/global, East=abstract, West=tangible).
+LAYOUTS = {
+    "axes_v0": None,
+    "seriation_v0": "data/coarse/layout_seriation_v0.json",
+    "axes_v1": None,
+    "seriation_v1": "data/coarse/layout_seriation_v1.json",
+}
+LAYOUT_ORIENTATION = {
+    "axes_v0": "v0",
+    "seriation_v0": "v0",
+    "axes_v1": "v1",
+    "seriation_v1": "v1",
+}
 DEFAULT_LAYOUT = "seriation_v0"
+V1_DEFAULT_LAYOUT = "seriation_v1"
 
 
 def layout_version(card_version, layout):
-    """The basemap version id: the card version for the axes layout, `<card version>+<layout>` for a pinned one."""
+    """The basemap version id: bare card version for legacy `axes_v0`, `<card version>+<layout>` otherwise."""
     if layout not in LAYOUTS:
         raise ValueError(f"unknown layout {layout!r}; known: {sorted(LAYOUTS)}")
-    return card_version if LAYOUTS[layout] is None else f"{card_version}+{layout}"
+    return card_version if layout == "axes_v0" else f"{card_version}+{layout}"
 
 
 def load_layout(layout, root=None):
@@ -175,9 +187,9 @@ def axes_means(cards, answers_path=ANSWERS, legacy=LEGACY_CARDS, v3_paths=None, 
     return dict(sorted(out.items()))
 
 
-def _own(ax):
+def _own(ax, orientation="v0"):
     if ax and math.hypot(ax["abstract_tangible"], ax["personal_global"]) >= AXES_MIN:
-        return angle_from_axes(ax)
+        return angle_from_axes(ax, orientation=orientation)
     return None
 
 
@@ -185,13 +197,13 @@ def _upstream(card):
     return [(l["id"], l["weight"]) for l in card["links"] if l["rel"] == "upstream"]
 
 
-def place_angles(cards, axes):
+def place_angles(cards, axes, orientation="v0"):
     """({id: degrees}, {id: source}, [inherited field ids]). Fields: own axes, else upstream mean once the upstream is
     placed (sectors place from their children first). Sectors: weighted mean of the fields placed under them."""
     by = {c["id"]: c for c in cards}
     angle, source = {}, {}
     for c in cards:
-        if not is_sector(c) and (a := _own(axes.get(c["id"]))) is not None:
+        if not is_sector(c) and (a := _own(axes.get(c["id"]), orientation=orientation)) is not None:
             angle[c["id"]], source[c["id"]] = a, "axes"
     for c in cards:
         if is_sector(c):
@@ -285,13 +297,13 @@ def pinned_order(fields, angle, ring_order, log=None):
     return [(i, target[i]) for i in order]
 
 
-def build(cards, axes, rows, version="0.0.0-draft", log=None, by_depth=False, fine_cards=None, ring_order=None):
+def build(cards, axes, rows, version="0.0.0-draft", log=None, by_depth=False, fine_cards=None, ring_order=None, orientation="v0"):
     """`ring_order` ({"order", "angles"}, see `load_layout`) fixes the order of the field ring (LI.66); none: the circular
     order of the axes angles. Widths follow pressure either way, sectors always follow their axes angles."""
     by = {c["id"]: c for c in cards}
     if fine_cards:
         rows = coarsen_rows(rows, fine_cards)  # pressure is counted at the coarse fields
-    angle, source, inherited = place_angles(cards, axes)
+    angle, source, inherited = place_angles(cards, axes, orientation=orientation)
     ids = sorted(by)
     p = evidence_pressure(rows, ids)
     primary = {}
@@ -402,8 +414,14 @@ def build_v0(root=ROOT, by_depth=False, fine=True, log=None, layout=DEFAULT_LAYO
                                  [root / "data/answers/axis_at.jsonl", root / "data/answers/axis_pg.jsonl"]),
                coarsen_rows(evidence_rows(root), fine_cards),  # pressure is counted at the coarse fields either way
                layout_version(cards[0]["basemap_version"], layout), log=log, by_depth=by_depth,
-               fine_cards=fine_cards if fine else None, ring_order=load_layout(layout, root))
+               fine_cards=fine_cards if fine else None, ring_order=load_layout(layout, root),
+               orientation=LAYOUT_ORIENTATION[layout])
     return bm
+
+
+def build_v1(root=ROOT, by_depth=False, fine=True, log=None, layout=V1_DEFAULT_LAYOUT):
+    """Basemap with the LI.80 axes orientation (`seriation_v1` default: North=personal, South=public/global, East=abstract, West=tangible)."""
+    return build_v0(root=root, by_depth=by_depth, fine=fine, log=log, layout=layout)
 
 
 def load_all_cards(root=ROOT):
