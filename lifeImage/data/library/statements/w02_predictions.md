@@ -39,3 +39,23 @@ the rr01 pilot changed 9 of 19 roles, mostly towards producer). Paired by statem
 8. Every v9 answer names exactly one focus participant (structural; the validator enforces it).
 Risk noted beforehand: the review leans towards producer for self-directed making (a child drawing, a pupil doing homework); if producer
 agreement rises while subject and participant fall, that leaning, not the extractor, is the cause, and it goes to the author.
+
+## LI.98 paired re-measure: verdicts (2026-12-05; `w02.agency_check.json`, `w02.agency_check.v9.json`)
+
+5. Met: v9 on the reviewed labels agrees on 81 of 100 (Wilson 95% 0.72 to 0.87), 18 points above v8 on the original labels (0.63).
+6. Met on the stated thresholds, but the extractor's share is not established: relabelling alone takes v8 from 0.63 to 0.76 (+13); v9 adds
+   +5 on the reviewed labels (0.76 to 0.81), with v9-only against v8-only agreements at 9 to 4. Paired, that is 0.05 with standard error 0.036
+   (z 1.4), under the z = 2 rule, so the gain from focus is not yet shown. On the original labels v9 scores 0.67 (8 to 4).
+7. Missed: subject agreement is 2 of 8. Two of the drift statements stay wrong (the site owner and the technology users) and the roofing crew
+   is a new miss.
+8. Met: every v9 answer names exactly one focus participant (the validator enforces it).
+
+Reading of the 19 remaining disagreements (lead's; not adjudicated by a second reader):
+- About 7 are review faults, the leaning flagged beforehand: the review made a patient, a golfer, a conversation partner and a committee member
+  producers, and a toddler at play a subject.
+- About 3 depend on whether making something for oneself counts as producing (a child painting in an art lesson, a teenager writing travel notes
+  for fun, a performer in rehearsal). This needs the author's ruling.
+- About 5 are extractor faults on people acted on, who are read as taking part: an infant weighed, a retiree presented with a gift, a voice
+  breaking, a grandchild cared for, and a visitor read as a producer.
+- About 3 are writer drift (fixed by writer v3 from now on, and not testable on these statements).
+Subject is the extractor's remaining weak class; the review needs a second reader before its labels serve as truth.
