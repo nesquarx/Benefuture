@@ -396,6 +396,14 @@ deleted. Numbering is stable (LI.n).
   `0.75r` with no jump. Exceptional band (lead's formula, consistent with the ruling): `r = 0.75 + 0.25 * log(0.01 / p) / log(0.01 * N_world)`
   for prevalence `p <= 0.01` (1 in 10^4 at about 0.81, 1 in 10^6 at about 0.87, the one person in the world at 1.0). `governed.py` (`radius.*`),
   `depth.py`, DESIGN.
+- **LI.101** (2026-12-05; author, extends LI.76, LI.96, LI.100) Prevalence baselines are part of the event bank's metadata: each event type
+  carries how many people do it and how often, with its source and confidence, so radius (LI.100) follows from the bank, not from the
+  extractor alone. Once the extractors are more reliable, a reference extraction bank is built: deterministic algorithms extract the standard
+  matches from it, and only exceptions and contested extractions go to the neural extractors, whose settled answers grow the bank.
+  `data/library/`, `lifeimage/library.py`, `depth.py`, PLAN.
+- **LI.102** (2026-12-05; author, with LI.101) Standardized academic and professional credentials and scorecards (qualifications, licences,
+  certifications, standardized test scores) are a reliable source for the deterministic bank: they are matched deterministically rather than
+  read by the neural extractors. `data/library/`, credentials, PLAN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
