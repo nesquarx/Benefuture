@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TASK = "statement"
-VERSION = 1
+VERSION = 2  # v2: the perspective person's own act unmistakable (w01: a terse log hid who cooked)
 MODEL = "haiku-subagent-low"
 VOICES = ("diary", "message", "report", "life_story", "log")
 REGIONS = ("South Asia", "East Asia", "Southeast Asia", "Sub-Saharan Africa", "North Africa and West Asia", "Europe", "North America",
@@ -32,15 +32,15 @@ def compose(et, role, seed):
             "voice": VOICES[_r(seed, et["name"], role, "voice") % len(VOICES)]}, r["agency"]
 
 
-def build_batch(pairs, stage, prompts_dir=ROOT / "prompts"):
+def build_batch(pairs, stage, prompts_dir=ROOT / "prompts", version=VERSION):
     """`pairs`: [(task_input, agency)] -> (batch lines, {task_id: agency}); the agency is never shown to the writer."""
-    prefix = (Path(prompts_dir) / f"{TASK}.v{VERSION}.md").read_text(encoding="utf-8")
-    lines = [{"kind": "header", "task_type": TASK, "model": MODEL, "prompt_version": VERSION, "prefix": prefix}]
+    prefix = (Path(prompts_dir) / f"{TASK}.v{version}.md").read_text(encoding="utf-8")
+    lines = [{"kind": "header", "task_type": TASK, "model": MODEL, "prompt_version": version, "prefix": prefix}]
     truth = {}
     for i, (inp, ag) in enumerate(pairs):
         tid = f"st.{stage}.{i:04d}"
         h = hashlib.sha256(json.dumps(inp, sort_keys=True).encode()).hexdigest()[:16]
-        lines.append({"kind": "task", "task_id": tid, "task_type": TASK, "prompt_version": VERSION, "input_hash": h, "variant": 0, "k": 1,
+        lines.append({"kind": "task", "task_id": tid, "task_type": TASK, "prompt_version": version, "input_hash": h, "variant": 0, "k": 1,
                       "input": inp, "allowed_verdicts": ["written"]})
         truth[tid] = ag
     return lines, truth

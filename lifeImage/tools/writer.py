@@ -24,7 +24,21 @@ W01 = [("celebrating a birthday", "birthday person"), ("celebrating a birthday",
        ("preparing a family meal", "family diner"), ("teaching a class of pupils", "pupil"), ("teaching a class of pupils", "teacher"),
        ("being bullied at school", "targeted pupil"), ("learning to code", "learner"), ("babysitting for neighbours", "babysitter"),
        ("being read a bedtime story", "child")]
-STAGES = {"w01": W01}
+STAGES = {"w01": W01, "w02": None}
+STAGE_VERSION = {"w01": 1, "w02": 2}
+
+
+def w02(n=100, seed=2):
+    """One perspective per library type, the role rotated by a hash so every agency appears; types from s01 and s02 not used in w01."""
+    import hashlib
+    used = {x for x, _ in W01}
+    out = []
+    for name, et in sorted(types().items()):
+        if name in used:
+            continue
+        roles = [r["role"] for r in et["roles"]]
+        out.append((name, roles[int(hashlib.sha256(f"{seed}:{name}".encode()).hexdigest(), 16) % len(roles)]))
+    return out[:n]
 
 
 def types():
@@ -33,35 +47,39 @@ def types():
 
 def pairs(stage, seed=1):
     t = types()
-    return [wr.compose(t[n], role, seed) for n, role in STAGES[stage]]
+    rows = STAGES[stage] if STAGES[stage] is not None else w02()
+    return [wr.compose(t[n], role, seed) for n, role in rows]
 
 
 def main(argv):
     cmd, stage = argv[0], argv[argv.index("--stage") + 1]
-    name = f"{wr.TASK}.v{wr.VERSION}.{stage}.jsonl"
+    name = f"{wr.TASK}.v{STAGE_VERSION[stage]}.{stage}.jsonl"
     OUT.mkdir(parents=True, exist_ok=True)
     if cmd == "build":
-        lines, truth = wr.build_batch(pairs(stage), stage)
-        p = BATCHES / name
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lines), encoding="utf-8")
-        shutil.copy(p, OUT / name)
+        lines, truth = wr.build_batch(pairs(stage), stage, version=STAGE_VERSION[stage])
+        BATCHES.mkdir(parents=True, exist_ok=True)
+        for k in range(0, len(lines) - 1, 25):  # one tiny batch per Haiku runner (LI.97)
+            part = name if len(lines) <= 26 else name.replace(".jsonl", f".part{k // 25}.jsonl")
+            (BATCHES / part).write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in [lines[0]] + lines[1 + k:26 + k]), encoding="utf-8")
+            shutil.copy(BATCHES / part, OUT / part)
         (OUT / f"{stage}.truth.json").write_text(json.dumps(truth, indent=1) + "\n")
-        print(p, len(lines) - 1, "tasks")
+        print(name, len(lines) - 1, "tasks")
     elif cmd == "ingest":
-        b = (BATCHES / name).read_text(encoding="utf-8").splitlines()
-        a = (BATCHES / name.replace(".jsonl", ".answers.jsonl")).read_text(encoding="utf-8").splitlines()
-        err = validate_answers(b, a)
-        if err:
-            print(json.dumps(err[:10])); return 1
-        tasks = {json.loads(l)["task_id"]: json.loads(l) for l in b[1:]}
-        rows = [{"id": x["task_id"], "text": x["statement"], "input": tasks[x["task_id"]]["input"]} for x in map(json.loads, a)]
+        rows = []
+        for bp in sorted(p for p in BATCHES.glob(name.replace(".jsonl", "*.jsonl")) if not p.name.endswith(".answers.jsonl")):
+            ap = bp.with_name(bp.name.replace(".jsonl", ".answers.jsonl"))
+            b, a = bp.read_text(encoding="utf-8").splitlines(), ap.read_text(encoding="utf-8").splitlines()
+            err = validate_answers(b, a)
+            if err:
+                print(bp.name, json.dumps(err[:10])); return 1
+            tasks = {json.loads(l)["task_id"]: json.loads(l) for l in b[1:]}
+            rows += [{"id": x["task_id"], "text": x["statement"], "input": tasks[x["task_id"]]["input"]} for x in map(json.loads, a)]
+            shutil.copy(ap, OUT / ap.name)
         (OUT / f"{stage}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-        shutil.copy(BATCHES / name.replace(".jsonl", ".answers.jsonl"), OUT / name.replace(".jsonl", ".answers.jsonl"))
         print(len(rows), "statements")
     elif cmd == "blind":
         items = [{"id": r["id"], "text": r["text"]} for r in map(json.loads, (OUT / f"{stage}.jsonl").read_text(encoding="utf-8").splitlines())]
-        bb = tp.build_blind_batches(items, variants=1, prompt_version=8)
+        bb = tp.build_blind_batches(items, variants=1, prompt_version=8, max_tasks=25)
         for (v, part), lines in bb.items():
             p = BATCHES / f"blind.v8.{stage}.var{v}.part{part}.jsonl"
             p.write_text("".join(l if isinstance(l, str) else json.dumps(l) for l in [x + ("" if str(x).endswith("\n") else "\n") for x in lines]), encoding="utf-8")
@@ -69,12 +87,16 @@ def main(argv):
             print(p)
     elif cmd == "check":
         truth = json.loads((OUT / f"{stage}.truth.json").read_text())
-        b = (BATCHES / f"blind.v8.{stage}.var0.part0.jsonl").read_text(encoding="utf-8").splitlines()
-        a = (BATCHES / f"blind.v8.{stage}.var0.part0.answers.jsonl").read_text(encoding="utf-8").splitlines()
-        err = validate_answers(b, a)
-        if err:
-            print(json.dumps(err[:10])); return 1
-        shutil.copy(BATCHES / f"blind.v8.{stage}.var0.part0.answers.jsonl", OUT / f"blind.v8.{stage}.var0.part0.answers.jsonl")
+        b, a = [], []
+        for bp in sorted(p for p in BATCHES.glob(f"blind.v8.{stage}.var0.part*.jsonl") if not p.name.endswith(".answers.jsonl")):
+            ap = bp.with_name(bp.name.replace(".jsonl", ".answers.jsonl"))
+            bl, al = bp.read_text(encoding="utf-8").splitlines(), ap.read_text(encoding="utf-8").splitlines()
+            err = validate_answers(bl, al)
+            if err:
+                print(bp.name, json.dumps(err[:10])); return 1
+            shutil.copy(ap, OUT / ap.name)
+            b += bl[1:]; a += al
+        b = [None] + b
         item = {json.loads(l)["task_id"]: json.loads(l)["input"]["item"]["id"] for l in b[1:]}
         rows, agree = [], 0
         for x in map(json.loads, a):

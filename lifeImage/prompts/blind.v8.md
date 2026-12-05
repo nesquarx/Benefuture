@@ -46,6 +46,8 @@ the statement is about) in `layers.agency`, one of:
 - `subject`: the act is done about or to the entity, who does little of it: the person whose birthday is celebrated, the patient operated on, the
   child being bathed, the person honoured.
 - `beneficiary`: the entity receives the result without taking part: the recipient of a gift, a payment or a ruling.
+- `affected`: the entity is changed by the event without taking part or receiving anything planned: neighbours of a noisy building site, a
+  sibling whose routine changes when a baby is born.
 
 The agency changes the whole answer. The person whose birthday is celebrated did not produce a birthday party: the form is being celebrated, the
 outcome is the experience of being celebrated (and gifts held, if stated), and the competence is at most the social skill of receiving it;
@@ -162,7 +164,7 @@ The verdict is the string `blind`. Besides the usual keys the answer line carrie
 `{"id", "text", "mode", "layers", "blind", "relational", "quantities"}` and, only when a facet is short, `"short_reason"`. `mode` is one of the six above. `blind` is an object
 with exactly the keys `form`, `content`, `outcome`, `setting`, `competence` (each a list of `{"label", "weight", "gloss"}` from the most specific to the most
 generic, a competence entry also carrying `"basis_hint"` (`shown` or `implied`); `outcome`, `setting` and `competence` may be `null` only with a `short_reason`) and `relational` is the block above. `layers` is an object with exactly the keys
-`agency`, `role`, `purpose` and `sub_skill`: `agency` is one of `producer`, `participant`, `subject`, `beneficiary` (above); `role` and `purpose` each name, exactly as written, a different label of the form list (the actor's role in the act and the
+`agency`, `role`, `purpose` and `sub_skill`: `agency` is one of `producer`, `participant`, `subject`, `beneficiary`, `affected` (above); `role` and `purpose` each name, exactly as written, a different label of the form list (the actor's role in the act and the
 act's purpose), and `sub_skill` names a label of the competence list within its first half (the concrete skill: perceiving, recognising, operating,
 navigating, reading or following a procedure); where the statement implies no role, or no purpose beyond the act itself, or involves no concrete sub-skill, the key
 is `{"none": "one line saying why"}` instead of a label. `quantities` is the block above. `short_reason` is an object naming only the facets that fall below

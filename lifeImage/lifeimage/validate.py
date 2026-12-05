@@ -248,7 +248,7 @@ def validate_ranked_membership_answer(answer, vocab, ids=None, floor=None):
 BLIND_RELS = ("form", "content", "outcome", "setting")
 BLIND_RELS_V4 = BLIND_RELS + ("competence",)  # `blind.v4` (LI.73): the skills and know-how the event requires of the acting entity
 BLIND_MODES = ("occurred", "claim", "plan", "credential", "role", "self_assessment")  # `blind.v5` (LI.74): what kind of statement an event is
-BLIND_AGENCY = ("producer", "participant", "subject", "beneficiary")  # `blind.v8` (LI.92-93): who did what; production and impact follow it
+BLIND_AGENCY = ("producer", "participant", "subject", "beneficiary", "affected")  # `blind.v8` (LI.92-93): who did what; production and impact follow it
 BLIND_LAYERS = ("role", "purpose", "sub_skill")  # `blind.v5`: the form labels naming the actor's role and the act's purpose, the concrete competence
 BASIS_HINTS = ("shown", "implied")  # `blind.v6` (LI.75): per competence label, whether the statement shows the skill exercised or only implies it
 BLIND_LINK_TYPES = ("part_of", "causes", "re_description", "concurrent")
