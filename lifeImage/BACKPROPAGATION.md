@@ -388,6 +388,11 @@ deleted. Numbering is stable (LI.n).
   counts as production: a child painting in an art lesson, a teenager writing travel notes for fun and a pupil doing homework produce. Reach is
   impact: who a product reaches, not whether it was made for others, sets its impact (a work kept to oneself produces with little or no reach).
   The producer is no longer defined as making for others or the world. `prompts/blind.*`, `prompts/role_review.*`, `lifeimage/review.py`.
+- **LI.100** (2026-12-05; author, narrows LI.90) Radial calibration anchors: what everyone of every age does all the time sits at the centre
+  (`r = 0`); the average baby's events at `0.05r`, the average adolescent's at `0.1r`, the average teenager's at `0.25r`; the average adult's
+  between `0.3r` and `0.7r`; the exceptional from the top 1% at `0.75r` out to the truly unique at the edge (`1.0r`), on a log scale.
+  Lead's reading, pending confirmation: the exceptional band is `r = 0.75 + 0.25 * log(0.01 / p) / log(0.01 * N_world)` for prevalence
+  `p <= 0.01` (1 in 10^4 at about 0.81, 1 in 10^6 at about 0.87, the one person in the world at 1.0). `governed.py` (`radius.*`), `depth.py`, DESIGN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
