@@ -109,3 +109,14 @@ the Haiku cloud dispatcher. Confidence 0.6; ETA one hour.
 15. v9 against itself agrees on 85 to 92 of 100: same-version churn is 8 to 15 statements, so v9 against v10's 18 is at most modestly above noise.
 16. The judge against itself agrees on at least 88 of 100.
 17. The statements that churn are concentrated in the same classes as the version differences (participant against producer or subject).
+
+## Noise floor: verdicts (2026-12-05; `w02.agency_check.v9.rep2.json`, `w02.judge.rep2.json`, run by the first cloud dispatcher)
+
+15. Met: v9 against its own second reading agrees on 91 of 100 (churn 9). v9 against v10 churned 18, about twice the same-version churn,
+    so the version difference is real in part, not noise alone.
+16. Met: the judge against its own second reading agrees on 94 of 100.
+17. Met: the churn sits in the same classes as the version differences (participant against producer 4, against subject 2, affected 2,
+    beneficiary 1).
+Consequence: one reading of v9 scores 0.83 to 0.86 against the judge, so v10's 0.82 is within one version's run-to-run spread; neither
+version is shown better overall. A version comparison at this size needs at least two readings per arm, or a larger statement set (about
+300 for a 5-point difference at z = 2). The judge is steadier than the extractor (94 against 91) and serves as truth for agency.
