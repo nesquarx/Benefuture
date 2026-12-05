@@ -617,3 +617,34 @@ Author rulings `LI.80`–`LI.90` (2026-12-04) define the next wave of basemap ge
   - `LI5b`: Subdomain expansion (`LI.86`) over thin fields using `onet_dwa.jsonl` + curated life sources.
   - `LI5c`: Event-bank & generator scale-up (`LI.82`, `LI.83`, `LI.86`, `LI.87`) — re-run Wave-1 `label_map.v1`, scale Wave-2 event bank + `generation_loop.py` Round 1, and annotate/calibrate event `depth` `[0, 1]` bands and world repetition counts so `[r_min, r_max]` profiles and composite event positioning are empirically anchored.
 - **Shared data contracts:** `data/fine/fine_v2.jsonl` + migration table bridges `LI5a/b` -> `LI4b/c`; event `depth` `[0, 1]`, repetition counts (`LI.76`/`LI.87`), + per-domain depth quantiles bridge `LI5c` -> `LI4c`.
+
+## Deterministic bank (LI.101, LI.102) [P]
+
+Purpose: standard events are matched by deterministic rules against a reference bank, so the neural extractors see only exceptions and
+contested statements, and their settled answers grow the bank (LI.101). Standardized credentials and scorecards are the first bank,
+because their names, levels and scales are fixed by the issuers (LI.102).
+
+1. **Credentials and scorecards bank (`data/library/credentials/`), first.** One record per standard instrument: its names and abbreviations
+   across languages and regions, issuer, kind (qualification, licence, certification, test score, ranking), level on a public frame where
+   one exists (ISCED 2011 for education levels, EQF for European qualifications, CEFR A1-C2 for language, ISCO-08 for the occupation a licence
+   gates), score scale and bands where it is a scorecard (e.g. a test's range and its published percentile tables), the domains it evidences
+   (a skill channel; LI.37: a test of knowing is red, an assessment of doing is green), the cohort and share who hold it (LI.101 prevalence,
+   so radius follows LI.100: a near-universal school certificate sits by its stage anchor, a top-1% score in the exceptional band), and source
+   with URL and confidence. Sources: the public frames above (ISCED, EQF, CEFR, ISCO via ESCO, already partly in `data/fine/sources/`),
+   issuers' published score scales, and national qualification registers. No invented figures; a record without a source is an estimate
+   with capped confidence.
+2. **Matcher (`lifeimage/bank.py`).** Deterministic: normalise the statement, find a bank alias with word boundaries, read the level or score
+   with a fixed pattern per instrument, and emit the same event shape the extractor emits (mode `credential` or `occurred` for a test sat,
+   agency from LI.98-99, domains from the record, quantities for the score), with `basis: bank`. A statement matches cleanly only when
+   exactly one record matches and every slot it needs is read; otherwise it goes to the neural extractor, with the partial match attached.
+3. **Contest and growth.** A sample of bank matches also goes through the extractor; disagreements are contested and adjudicated (the judge,
+   then the author for disputes). A neural answer enters the bank only when settled: the extractor and the judge agree on it across two readings
+   (the noise floor: one reading of the extractor reproduces itself 0.91 of the time, the judge 0.94).
+4. **Order.** (a) Credentials bank schema, validator and tests, with 10 records first (ISCED levels, CEFR, a driving licence, one standardized
+   test), then 100, staged as LI.97. (b) Matcher with acceptance cases (exact alias, level read, score read) and counterexamples (two records
+   match; an alias inside another word; a score outside the scale). (c) Wire into the two-pass pipeline as a pre-pass with loud degradation
+   when the bank is missing. (d) The event-type reference bank (LI.101) waits until the extractor is reliable: agency against the judge at or
+   above the judge's own reproducibility on a statement set large enough to show it (about 300 statements).
+
+Gaming: a statement can name a credential falsely; the bank reads only what is stated (outputs only), so the mode stays `credential`
+(a claim on record) until attested, and attestation, not the match, raises the tier (LI.37).
