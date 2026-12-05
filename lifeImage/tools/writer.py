@@ -56,6 +56,7 @@ def pairs(stage, seed=1):
 def main(argv):
     cmd, stage = argv[0], argv[argv.index("--stage") + 1]
     bv = int(argv[argv.index("--version") + 1]) if "--version" in argv else 8
+    tag = f".{argv[argv.index('--tag') + 1]}" if "--tag" in argv else ""  # a replicate reading (fresh answers, same inputs)
     name = f"{wr.TASK}.v{STAGE_VERSION[stage]}.{stage}.jsonl"
     OUT.mkdir(parents=True, exist_ok=True)
     if cmd == "build":
@@ -88,7 +89,7 @@ def main(argv):
                  for r in map(json.loads, (OUT / f"{stage}.jsonl").read_text(encoding="utf-8").splitlines())]
         bb = tp.build_blind_batches(items, variants=1, prompt_version=bv, max_tasks=25)
         for (v, part), lines in bb.items():
-            p = BATCHES / f"blind.v{bv}.{stage}.var{v}.part{part}.jsonl"
+            p = BATCHES / f"blind.v{bv}.{stage}{tag}.var{v}.part{part}.jsonl"
             p.write_text("".join(l if isinstance(l, str) else json.dumps(l) for l in [x + ("" if str(x).endswith("\n") else "\n") for x in lines]), encoding="utf-8")
             shutil.copy(p, OUT / p.name)
             print(p)
@@ -100,7 +101,7 @@ def main(argv):
         jp = OUT / f"{stage}.judge.json"
         judge = json.loads(jp.read_text()) if jp.exists() else {}
         stm = {r["id"]: r for r in map(json.loads, (OUT / f"{stage}.jsonl").read_text(encoding="utf-8").splitlines())}
-        for bp in sorted(p for p in BATCHES.glob(f"blind.v{bv}.{stage}.var0.part*.jsonl") if not p.name.endswith(".answers.jsonl")):
+        for bp in sorted(p for p in BATCHES.glob(f"blind.v{bv}.{stage}{tag}.var0.part*.jsonl") if not p.name.endswith(".answers.jsonl")):
             ap = bp.with_name(bp.name.replace(".jsonl", ".answers.jsonl"))
             bl, al = bp.read_text(encoding="utf-8").splitlines(), ap.read_text(encoding="utf-8").splitlines()
             err = validate_answers(bl, al)
@@ -127,7 +128,7 @@ def main(argv):
         rep = {"stage": stage, "blind_version": bv, "n": len(rows), "agency_agreement": round(agree / len(rows), 3),
                "agency_agreement_reviewed": round(agree_rev / len(rows), 3),
                "agency_agreement_judge": round(agree_j / len(rows), 3) if judge else None, "rows": rows}
-        (OUT / (f"{stage}.agency_check.json" if bv == 8 else f"{stage}.agency_check.v{bv}.json")).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
+        (OUT / (f"{stage}.agency_check{tag}.json" if bv == 8 else f"{stage}.agency_check.v{bv}{tag}.json")).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
         print(json.dumps({k: rep[k] for k in ("n", "agency_agreement", "agency_agreement_reviewed", "agency_agreement_judge")}))
     return 0
 

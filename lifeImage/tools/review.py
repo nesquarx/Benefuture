@@ -101,6 +101,7 @@ def main(argv):
 
 
 JUDGE = STM / "w02.judge.json"
+JUDGE_REP = STM / "w02.judge.rep2.json"  # aj03: a second full reading of all 100, for the judge's own run-to-run agreement
 
 
 def judge(cmd, stage):
@@ -112,16 +113,17 @@ def judge(cmd, stage):
         miss = [r for r in rows if not chk[r["id"]]["ok_reviewed"]][:7]
         hit = [r for r in rows if chk[r["id"]]["ok_reviewed"]][:3]
         pilot = {r["id"] for r in miss + hit}
-        pick = [r for r in rows if r["id"] in pilot] if stage == "aj01" else [r for r in rows if r["id"] not in pilot]
+        pick = rows if stage == "aj03" else [r for r in rows if r["id"] in pilot] if stage == "aj01" else [r for r in rows if r["id"] not in pilot]
         lines = rv.build_judge_batch(pick, json.loads(FOCUS.read_text()), stage)
         for p in _write(lines, name):
             print(p)
         print(len(lines) - 1, "tasks")
     else:
-        rec = json.loads(JUDGE.read_text()) if JUDGE.exists() else {}
+        out = JUDGE_REP if stage == "aj03" else JUDGE
+        rec = json.loads(out.read_text()) if out.exists() else {}
         for t, a in _answers(name):
             rec[t["input"]["statement"]["id"]] = {"agency": a["agency"], "reason": a["reason"]}
-        JUDGE.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        out.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(len(rec), "judged")
     return 0
 

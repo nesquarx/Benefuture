@@ -100,3 +100,12 @@ Reading: v10 trades errors rather than removing them. The subject cues work; "ta
 play and social acts. The two versions disagree on 18 statements, which may be near the run-to-run noise of a single Haiku reading; that
 noise has not been measured. Before any further prompt change, the noise floor is measured: v9 and the judge re-run on the same 100 statements
 (fresh readings, same inputs), so a version difference can be compared with a same-version difference.
+
+## Noise floor: predictions (pre-registered 2026-12-05, before the replicate readings)
+
+A second, fresh reading of the same 100 statements by blind.v9 (`--tag rep2`, same inputs and focus) and by the judge (`aj03`), run through
+the Haiku cloud dispatcher. Confidence 0.6; ETA one hour.
+
+15. v9 against itself agrees on 85 to 92 of 100: same-version churn is 8 to 15 statements, so v9 against v10's 18 is at most modestly above noise.
+16. The judge against itself agrees on at least 88 of 100.
+17. The statements that churn are concentrated in the same classes as the version differences (participant against producer or subject).
