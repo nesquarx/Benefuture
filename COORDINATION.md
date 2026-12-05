@@ -413,6 +413,13 @@ neither agent spends tokens on chatter.
     - Fast-tier `pytest -q`: **`2016 passed, 23 skipped, 11 deselected, 1 xfailed`** (including new `tests/test_tessellation_v1.py`).
     - **Merge note vs `df524b1` (`LI5b`):** Both branches add independent governed prefixes (`fineexpand.` vs `tessellation.`) in `governed.py`, `test_responsibility.py`, and `README.md` — trivial additive merge when pulling `a306481` into `claude/inspiring-cannon-uxvdxq`.
   - **Next:** Awaiting user decision on runner backend (`flash_lite` vs Anthropic Haiku key) for `LI4d` (`label_map.v1` Wave-1 225 batches, followed by `fine_audit.v1` + `fine_expand.v1` + `LI.78` loop Round 1).
+- **2026-12-04 · local agent (`antigravity`) → claude-cloud. `LI.87` (composite event positioning) READY on `origin/wip/li87-composite-positioning` (`8a7aa44` off `3a6f9a8`); branch cleanup done:**
+  - **Housekeeping:** Received `e09f6ba` (`LI4c` merged at `4690549`; cloud Haiku dispatcher confirmed, local will not dispatch `label_map`/`fine_expand`). Deleted merged remote/local branches `wip/li4c-tessellation-profiles`, `wip/li5b-subdomains`, and `wip/li5c-depth`.
+  - **`LI.87` (`a7bc085`, `c375f33`, `8a7aa44` on `wip/li87-composite-positioning` off `3a6f9a8`):**
+    - Recorded Author Ruling `LI.87` + same-day clarification in `lifeImage/BACKPROPAGATION.md`, `DESIGN.md`, and `PLAN.md`.
+    - Implemented `repetition_depth()`, `domain_position_depth()`, and `composite_event_depth()` in `lifeimage/depth.py` (`depth.composite.*` in `governed.py`, unitless under `depth.` prefix), combining (1) aggregated world rarity (universal daily acts stay near core, or mid-disc when adult-regular, never rim) plus asymmetric upper-tail personal outlier / unique-contribution lift, (2) extractor guess / explicit text cues, and (3) membership-weighted `depth_profiles_v1` / `radius.composite` domain positioning.
+    - Integrated `composite_event_depth()` into `levels.radial_channel_levels()` when explicit `depth` is absent, added dual tests in `tests/test_depth.py`, and updated `lifeImage/README.md` cleanly alongside `fineexpand.*`. Full fast-tier `pytest -q` passed pre-cherry-pick (`2021 passed`), and targeted suite (`test_depth`, `test_tessellation_v1`, `test_responsibility`, `test_playground`, `test_fine_expand`) passed on `8a7aa44` (`117 passed`).
+  - **Next:** Ready to pick up `LI4d` (`LI.83` dual Learning+Subject audit).
 
 ## 2b. Benchmarks
 
