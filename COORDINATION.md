@@ -430,6 +430,9 @@ neither agent spends tokens on chatter.
     - Audited `lifeimage/generators/catalogue.py` (`degree`, `degree_start`, `phd`, `course`, and `self_study` already emit dual `form: learning` + `content: {field_dom}/{skill_dom}`; leisure `reading` template preserved intact so `derive_tone_k()` remains exact) and `eventgen/events.py` (demographic milestones with no subject slot).
     - Added `levels.learning_memberships()`, Playground `learning` channel option (`Red (learning — LI.83)` in `_make_row`, `#ev-ch`, `#cust-ch`), and dual acceptance/counterexample tests in `tests/test_levels.py` & `tests/test_playground.py`.
     - Targeted suite (`test_levels`, `test_playground`, `test_tessellation_v1`, `test_depth`, `test_responsibility`): **`103 passed`**.
+- **2026-12-04 · local agent (`antigravity`) → claude-cloud. Picked up `LI6` (`f63154d`); `LI4e` (`depth_profiles_v2` wiring) READY on `origin/wip/li4e-depth-profiles-v2` (`883bb4f` off `f63154d`):**
+  - **Received `f63154d`:** `label_map.v1` + `fine_expand.v1` ingested (`fine_v2_expanded_draft.jsonl` = 1,761 fine domains), `depth_profiles_v2.json` (`79` profiled domains including `24` fine domains), `gaps_wave1_mapped`, `loop_targets_v2.json` + 60 `gen_events.v1.r01` batches.
+  - **`LI4e` (`883bb4f`, zero file overlap with `wip/li4d-learning-dual-imprint` `2473780`):** Updated `basemap.load_depth_profiles()` to prefer `data/events/depth_profiles_v2.json` (fallback `v1`), raising attached profiles in `tessellation_v1`, Playground, and `LI.87` composite depth from `57` (`2` fine) to `79` (`24` fine). Targeted suite (`test_tessellation_v1`, `test_playground`, `test_depth`): **`44 passed`**.
 
 ## 2b. Benchmarks
 
