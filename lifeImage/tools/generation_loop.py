@@ -3,6 +3,7 @@
 
 Usage (from lifeImage/):
   python3 tools/generation_loop.py dry-run [--round N] [--json]       stage 1 and the round's batch count on the current data (writes nothing)
+  python3 tools/generation_loop.py targets [--out FILE]                round-1 targets on mapped coverage (data/events/loop_targets_v2.json): under-minimum coarse, unreached fine (expanded draft), leaf at the floor
   python3 tools/generation_loop.py batches --round N [--out DIR] [--targets FILE]
                                                                        stage 2: gen_events.v1 batches (default DIR data/batches/gen<NN>/, gitignored); with --targets the orders are the
                                                                        domains of a targets file (data/events/loop_targets_v1.json, from tools/fine_expand.py) instead of the under-minimum ones
@@ -52,6 +53,11 @@ def main(argv):
         else:
             for k, v in rep.items():
                 print(f"{k}: {v}")
+    elif cmd == "targets":
+        t = gl.mapped_targets()
+        path = Path(out) if out else ROOT / "data" / "events" / "loop_targets_v2.json"
+        path.write_text(json.dumps(t, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(path, {lv: len(t["ids"][lv]) for lv in gl.LEVELS}, "pending", len(t["pending"]), "unknown counts", t["unknown_counts"])
     elif cmd == "batches":
         if targets:
             uni, under = gl.load_targets(targets)

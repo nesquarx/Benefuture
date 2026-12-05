@@ -88,6 +88,37 @@ def load_targets(path):
     return uni, {lv: list(t["ids"].get(lv, [])) for lv in LEVELS}
 
 
+def mapped_targets(gaps_path=None, draft_path=None, data=DATA, min_parent_score=None):
+    """The round-1 targets file (`load_targets` format) on mapped coverage: the coarse fields with under `loop.min_statements` mapped events (`gaps_wave1_mapped.json`, `tools/gap_report.py --mapped`),
+    the fine domains of the expanded draft (`fine_v2_expanded_draft.jsonl`: the audit draft plus the accepted `fine_expand.v1` domains, so pruned and merged domains are not ordered) that no mapped
+    event reaches (an accepted domain no wave-1 event could have reached counts as unreached), and the leaf candidates over the parent-score floor (`loop.leaf_parent_score_floor`) seen on fewer items than
+    the minimum. `pending` lists the accepted expansion domains among them."""
+    gaps = json.loads(Path(gaps_path or data / "events" / "gaps_wave1_mapped.json").read_text(encoding="utf-8"))
+    uni = domain_universe(data, min_parent_score)
+    draft = read_jsonl(draft_path or data / "fine" / "fine_v2_expanded_draft.jsonl")
+    fine = {}
+    for r in draft:
+        up = [pid for pid, _ in upstream(r)][:1]
+        fine[r["id"]] = {"id": r["id"], "label": r["label"], "description": r.get("description", ""), "parent": up[0] if up else None}
+    uni["fine"] = fine
+    reached_known = {r["id"] for r in gaps["fine"]["unreached_list"]}
+    base = {r["id"] for r in read_jsonl(data / "fine" / "fine_v1.jsonl")}   # the domains the gap report counted
+    counts = {"coarse": {i: gaps["fields"]["events_per_field_with_fine"].get(i, 0) for i in uni["coarse"]},
+              "fine": {i: (0 if i in reached_known or i not in base else None) for i in fine},
+              "leaf": {i: v["items"] for i, v in uni["leaf"].items()}}
+    under, unknown = underserved(counts)
+    pending = sorted(i for i in under["fine"] if i not in base)
+    need = {lv: {i: uni[lv][i] for i in under[lv]} for lv in LEVELS}
+    for lv in ("fine", "leaf"):   # the parent fields stay in the universe so an order can name its parent
+        for v in need[lv].values():
+            if v.get("parent") in uni["coarse"] and v["parent"] not in need["coarse"]:
+                need["coarse"][v["parent"]] = uni["coarse"][v["parent"]]
+    leaf = {i: {k: v for k, v in c.items() if k != "_items"} for i, c in need["leaf"].items()}
+    return {"version": 2, "basis": "gaps_wave1_mapped.json (label_map.v1 mapped events), fine_v2_expanded_draft.jsonl, candidates_v1.jsonl leaf candidates at the parent-score floor",
+            "pending": pending, "universe": {"coarse": dict(sorted(need["coarse"].items())), "fine": dict(sorted(need["fine"].items())), "leaf": dict(sorted(leaf.items()))},
+            "ids": {lv: sorted(under[lv]) for lv in LEVELS}, "unknown_counts": unknown}
+
+
 def counts_from_gaps(universe, gaps_path=GAPS):
     """{level: {id: statements or None}} from the wave-1 gap report: coarse = mapped events per field (an upper bound on statements, so 'under 3' is a lower bound);
     fine = 0 for the unreached list and None (at least one, exact count unknown without the answers) otherwise; leaf = the items its label was seen on."""

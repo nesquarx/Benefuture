@@ -79,6 +79,20 @@ Round 1's targets are rebuilt after the label_map.v1 ingest (mapped coverage) an
 7. The rebuilt round-1 target set (under 3 statements, leaf floor 0.4, plus accepted LI5b candidates) is between 900 and 1,500 domains, so round 1 fits in at most 60 batches of 25 without the cap cutting it.
 8. Fine domains LI5a flagged for pruning (34) gain no mapped support; if more than 3 gain support of 3 or more, the prune rule is too loose and is revised before the fine_audit batches run.
 
+### Verdicts on 6 to 8 (2026-12-05, after the label_map.v1 wave-1 ingest, task LI6)
+
+Measured by `tools/gap_report.py --mapped` (`gaps_wave1_mapped.json|md`: exact matches, the synonym log with the label-map synonyms, and the label map's per-event domains), `tools/fine_audit.py run`
+(`data/fine/audit_v1.md`, "Re-run on mapped support") and `tools/generation_loop.py targets` (`loop_targets_v2.json`).
+6. Met on the label map's own measure. Fine domains with no mapped event: 1,256 to 854 (any positive domain weight, the measure of the ingest's `coverage_after`; at most 900). On the stricter weight
+   above 0.1 it is 922, which would miss; the reading that counts an event as mapped to every domain it was given is the pre-registered one, and the margin is thin, not comfortable. Coarse fields
+   unreached 26 to 1 (`c.negligence_recklessness`); thin 36 to 5.
+7. Not met. The rebuilt round-1 target set is 1,629 domains (6 coarse fields, 988 fine domains of which the 164 accepted LI5b candidates are all unreached, 635 leaf candidates at floor 0.4), above the
+   1,500 bound: 66 batches uncapped. The cap (`loop.round_domain_cap`) cuts it to 60 batches of 25 and 129 domains roll into round 2. The fine side fell as predicted (1,256 to 988 with the accepted domains
+   included); the surprise is the leaf side, 635 under three items against 182 ordered before, because the label map's `narrower` matches added leaf candidates (each seen on few items). The leaf
+   candidates are the weakest targets (their parent-score floor is 0.4 and they are labels the events already carry), so round 1 keeps its cap and order (coarse, fine, leaf) and the leaf tail is what waits.
+8. Met. Of the 34 domains LI5a flagged for pruning, two gain mapped support of 3 or more (`f.medal` 4 at either weight, `f.concept_mathematical` 4 at any positive weight and 0 above 0.1); none reaches the
+   protect bar of 5, so all 34 stay prune proposals (the re-run audit's prune set is the same 34). Two is not more than three, so the rule stays; the two go to the runners' check sample as they were.
+
 ## From co-occurrence to typed, directed relations (LI.79)
 
 The loop's maps also feed domain-domain relations. Association between domains is a causal relation, to be treated as such eventually; co-occurrence is evidence, not the relation.

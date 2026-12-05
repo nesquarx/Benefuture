@@ -159,3 +159,24 @@ def test_dry_run_reports_leaf_parent_score_floor_and_filtered_count(dry):
     assert dry["leaf_filtered_out"] > 0
     unfiltered = gl.domain_universe(min_parent_score=0.0)["leaf"]
     assert dry["domains"]["leaf"] + dry["leaf_filtered_out"] == len(unfiltered)
+
+
+# ---- round-1 targets on mapped coverage (task LI6) ----
+def test_round1_targets_v2_are_sound_and_the_committed_batches_are_their_first_cap():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    path = root / "data" / "events" / "loop_targets_v2.json"
+    uni, ids = gl.load_targets(path)
+    t = json.loads(path.read_text(encoding="utf-8"))
+    draft = {json.loads(l)["id"] for l in (root / "data" / "fine" / "fine_v2_expanded_draft.jsonl").read_text(encoding="utf-8").splitlines()}
+    assert set(ids["fine"]) <= draft                               # a pruned or merged domain is never ordered
+    assert set(t["pending"]) <= set(ids["fine"]) and len(t["pending"]) == 164   # every accepted expansion domain has no wave-1 event
+    for lv in gl.LEVELS:
+        assert set(ids[lv]) <= set(uni[lv])
+    orders, cut = gl.generation_orders(uni, ids, 1)
+    assert len(orders) == 1500 and cut == sum(len(v) for v in ids.values()) - 1500
+    batches = gl.build_gen_batches(orders, 1)
+    d = root / "data" / "answers" / "loop_round1" / "inputs"
+    assert sorted(p.name for p in d.iterdir()) == sorted(batches)
+    for name, lines in batches.items():
+        assert (d / name).read_text(encoding="utf-8") == "\n".join(lines) + "\n"
