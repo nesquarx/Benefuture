@@ -242,3 +242,32 @@ def test_the_tone_constant_is_the_derived_governed_value():
     from lifeimage import governed
     assert im.DEFAULT.levels.tone_k == pytest.approx(governed.governed("levels.tone_k"))
     assert governed.derive_tone_k() == pytest.approx(governed.governed("levels.tone_k"), rel=1e-3)
+
+
+def test_li83_dual_learning_and_subject_imprints_and_catalogue_audit():
+    """LI.83: learning about a subject imprints both Learning (form) and the subject (content)."""
+    mems = lv.learning_memberships(["c.physics"])
+    assert mems == [
+        {"domain": "c.self_directed_learning", "rel": "form", "weight": 1.0},
+        {"domain": "c.physics", "rel": "content", "weight": 1.0},
+    ]
+    r = row(relation="impacted", production="consumed", test_kind="knowing", memberships=mems)
+    res = lv.channel_levels([r], cards(), lv.DEFAULT, "2026-11")["solid"]
+    assert res["c.self_directed_learning"]["red"] > 0.05 and res["c.self_directed_learning"]["green"] == 0.0
+    assert res["c.physics"]["red"] > 0.05 and res["c.physics"]["green"] == 0.0 and res["c.physics"]["blue"] == 0.0
+
+    # Counterexample: single-domain content-only physics row must not silently imprint Learning, and empty subjects fail
+    single = row(relation="impacted", production="consumed", test_kind="knowing", memberships=[membership("c.physics", "content")])
+    res_single = lv.channel_levels([single], cards(), lv.DEFAULT, "2026-11")["solid"]
+    assert "c.self_directed_learning" not in res_single
+    with pytest.raises(ValueError):
+        lv.learning_memberships([])
+
+    # Audit over synthetic generator subject-learning templates
+    from lifeimage.generators import catalogue as cat
+    by_key = {t.key: t for t in cat.L}
+    learning_forms = {"c.higher_education", "c.research_training", "c.vocational_training", "c.self_directed_learning"}
+    for key in ("degree", "degree_start", "phd", "course", "self_study"):
+        m = by_key[key].mem
+        assert set(m["form"]) & learning_forms
+        assert "{field_dom}" in m["content"] or "{skill_dom}" in m["content"]
