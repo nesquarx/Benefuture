@@ -153,3 +153,58 @@ def test_event_driven_radial_depth_separates_preschool_and_frontier_events(cards
     rad_fb = lv.radial_channel_levels([row_no_depth], cards, bins=10)
     assert dp.event_depth(row_no_depth["provenance"]["span"])["depth"] < 0.2
     assert max(range(10), key=lambda i: rad_fb["solid"]["c.physics"][i][0]) <= 2
+
+
+def test_event_points_fuzzy_dots_parent_bleed_and_counterexample(bm_tess, cards):
+    """LI.89: events become positioned point sets inside member domains + dimmer parent bleed, never unrelated domains."""
+    row_pre = {
+        "entity": "x:pre",
+        "entity_kind": "person",
+        "relation": "impacted",
+        "memberships": [
+            {"domain": "c.self_directed_learning", "rel": "form", "weight": 1.0},
+            {"domain": "c.physics", "rel": "content", "weight": 1.0},
+        ],
+        "basemap_version": "0.0.0-draft+tessellation_v1",
+        "channel": "positive",
+        "sign": 1,
+        "magnitude": 0.65,
+        "valid_time": "2026-09-01",
+        "record_time": "2026-09-01",
+        "tier": "attested",
+        "confidence": 0.85,
+        "provenance": {"source": "test", "span": "Preschool child exploring magnets in science class"},
+        "revoked": False,
+        "production": "consumed",
+        "test_kind": "knowing",
+        "depth": 0.08,
+        "depth_basis": "stated",
+    }
+    row_front = {
+        **row_pre,
+        "entity": "x:front",
+        "relation": "agent",
+        "memberships": [{"domain": "c.physics", "rel": "form", "weight": 1.0}],
+        "production": "produced",
+        "test_kind": "doing",
+        "provenance": {"source": "test", "span": "Discovered new topological phase in condensed-matter physics"},
+        "depth": 0.95,
+        "depth_basis": "stated",
+    }
+    res = lv.event_points([row_pre, row_front], cards, bm_tess)
+    assert len(res["events"]) == 2
+    pts = res["points"]
+    direct_pre = [p for p in pts if p["ei"] == 0 and p["bleed"] == 0]
+    direct_front = [p for p in pts if p["ei"] == 1 and p["bleed"] == 0]
+    bleed_pre = [p for p in pts if p["ei"] == 0 and p["bleed"] == 1]
+
+    assert {p["id"] for p in direct_pre} == {"c.self_directed_learning", "c.physics"}
+    assert all(p["r"] < 0.25 for p in direct_pre)
+    assert [p["id"] for p in direct_front] == ["c.physics"]
+    assert direct_front[0]["r"] > 0.80
+    assert (direct_pre[0]["x"], direct_pre[0]["y"]) != (direct_front[0]["x"], direct_front[0]["y"])
+    # Subtle parent bleed exists and is strictly dimmer than direct dots
+    assert bleed_pre and max(max(b["rgb"]) for b in bleed_pre) < max(max(d["rgb"]) for d in direct_pre)
+    # Counterexample: unrelated domains emit zero points
+    all_ids = {p["id"] for p in pts}
+    assert "c.cooking_food_prep" not in all_ids and "s.home_family" not in all_ids

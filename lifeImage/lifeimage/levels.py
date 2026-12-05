@@ -32,6 +32,7 @@ record is full. Tier never changes a level and never makes grain.
 A row's `production` is `produced` or `consumed`; where the field is absent (extracted rows) the relation decides:
 `impacted` is consumed, anything else produced. `test_kind` is `knowing` or `doing` on a test or assessment row.
 """
+import hashlib
 import math
 from dataclasses import dataclass
 from datetime import date
@@ -289,3 +290,214 @@ def radial_channel_levels(rows, cards, governed=DEFAULT, asof=None, bins=None, p
         for d, arr in sorted(claimed_sums.items())
     }
     return {"bins": n_bins, "solid": out_solid, "claimed": out_claimed}
+
+
+def _circular_mean_deg(angles):
+    if not angles:
+        return None
+    sx = math.fsum(math.cos(math.radians(a)) for a in angles)
+    sy = math.fsum(math.sin(math.radians(a)) for a in angles)
+    if sx == 0.0 and sy == 0.0:
+        return angles[0] % 360.0
+    return math.degrees(math.atan2(sy, sx)) % 360.0
+
+
+def event_points(rows, cards, bm, governed=DEFAULT, asof=None, profiles=None):
+    """Map live evidence rows to positioned fuzzy-dot point sets `(r, theta)` inside member domains (LI.89).
+
+    Returns {"events": [...], "points": [...], "hit_px": int}. Each direct point carries `bleed=0` and subtle
+    parent-domain bleed points carry `bleed=1` with attenuated intensity (`tessellation.bleed_weight`).
+    """
+    from . import depth as dp
+    from .render import tiles as T
+
+    by = {c["id"]: c for c in cards}
+    known = set(by)
+    live = [r for r in rows if not r.get("revoked") and r.get("channel") in ("positive", "prediction")]
+    for r in live:
+        for m in r["memberships"]:
+            if m["domain"] not in known:
+                raise ValueError(f"unknown domain {m['domain']}")
+
+    base_rad = float(gv.governed("tessellation.point_radius"))
+    bleed_rad = float(gv.governed("tessellation.bleed_point_radius"))
+    bleed_w = float(gv.governed("tessellation.bleed_weight"))
+    hit_px = int(gv.governed("tessellation.point_hit_px"))
+
+    events_out = []
+    points_out = []
+    for r in live:
+        if r.get("depth") is not None:
+            d_val = float(r["depth"])
+            d_basis = r.get("depth_basis", "stated")
+        else:
+            txt = r.get("reason") or r.get("provenance", {}).get("span", "")
+            comp = dp.composite_event_depth(
+                txt,
+                counts=r.get("counts"),
+                extractor_guess=r.get("extractor_depth"),
+                memberships=r["memberships"],
+                cards=cards,
+                profiles=profiles,
+            )
+            d_val = float(comp["depth"])
+            d_basis = comp["basis"]
+
+        row_imps = imprints([r], cards, governed, asof)
+        direct_solid = {}
+        direct_claimed = {}
+        for imp in row_imps:
+            for m in imp["memberships"]:
+                dom = m["domain"]
+                amt = max(0.0, imp["amount"] * m["weight"])
+                if imp["layer"] == "solid":
+                    row_rgb = direct_solid.setdefault(dom, [0.0, 0.0, 0.0])
+                    row_rgb[CHANNELS.index(imp["channel"])] += amt
+                else:
+                    direct_claimed[dom] = direct_claimed.get(dom, 0.0) + amt
+
+        direct_doms = []
+        seen_doms = set()
+        for m in r["memberships"]:
+            d = m["domain"]
+            if d not in seen_doms and (d in bm.slices or d in bm.fine):
+                seen_doms.add(d)
+                direct_doms.append(d)
+        if not direct_doms:
+            continue
+
+        ei = len(events_out)
+        sat = round(governed.saturation(r["tier"]), 4)
+        mag = float(r["magnitude"])
+        scale_r = base_rad * (0.75 + 0.5 * min(1.0, mag))
+
+        sl_angles = {d: ((bm.slices.get(d) or bm.fine.get(d)).start + (bm.slices.get(d) or bm.fine.get(d)).width / 2.0) % 360.0 for d in direct_doms}
+        span_txt = str(r.get("provenance", {}).get("span") or "")
+        reason_txt = str(r.get("reason") or span_txt or r.get("relation") or "event")
+
+        mems_meta = [
+            {
+                "id": m["domain"],
+                "l": by[m["domain"]]["label"] if m["domain"] in by else m["domain"],
+                "r": m["rel"],
+                "w": round(float(m["weight"]), 4),
+            }
+            for m in r["memberships"]
+            if m["domain"] in by
+        ]
+
+        ev_rgb_max = [0.0, 0.0, 0.0]
+        ev_cl_max = 0.0
+        for d in direct_doms:
+            sl = bm.slices.get(d) or bm.fine.get(d)
+            raw_rgb = direct_solid.get(d, [0.0, 0.0, 0.0])
+            rgb = [round(tone(raw_rgb[k], governed), 4) for k in range(3)]
+            cl = round(tone(direct_claimed.get(d, 0.0), governed), 4)
+            if not any(rgb) and cl <= 0.0:
+                continue
+            for k in range(3):
+                if rgb[k] > ev_rgb_max[k]:
+                    ev_rgb_max[k] = rgb[k]
+            if cl > ev_cl_max:
+                ev_cl_max = cl
+
+            r0, r1 = (float(sl.profile["r_min"]), float(sl.profile["r_max"])) if sl.profile else (float(sl.r0), float(sl.r1))
+            r_span = max(0.0, r1 - r0)
+            margin = min(0.015, 0.15 * r_span)
+            lo_r = r0 + margin
+            hi_r = max(lo_r, r1 - margin)
+
+            digest = hashlib.sha256(f"{ei}:{r.get('valid_time', '')}:{span_txt}:{d}".encode("utf-8")).digest()
+            u_ang = (int.from_bytes(digest[:4], "big") / 0xFFFFFFFF) * 2.0 - 1.0
+            u_rad = (int.from_bytes(digest[4:8], "big") / 0xFFFFFFFF) * 2.0 - 1.0
+
+            rad_pos = min(hi_r, max(lo_r, d_val + u_rad * min(0.02, 0.15 * r_span)))
+            mid = sl_angles[d]
+            wf = T.profile_width_factor(rad_pos, sl.profile) if sl.profile else 1.0
+            hw = (sl.width / 2.0) * wf
+            if hw <= 1e-6:
+                hw = sl.width / 2.0
+
+            other_angs = [sl_angles[od] for od in direct_doms if od != d]
+            co_mid = _circular_mean_deg(other_angs) if other_angs else mid
+            diff = ((co_mid - mid + 540.0) % 360.0) - 180.0
+            pull = 0.35 * hw * math.tanh(diff / 45.0)
+            offset = max(-0.85 * hw, min(0.85 * hw, pull + 0.40 * hw * u_ang))
+            ang_deg = (mid + offset) % 360.0
+            rad_rad = math.radians(ang_deg)
+            x = rad_pos * math.cos(rad_rad)
+            y = rad_pos * math.sin(rad_rad)
+
+            points_out.append({
+                "ei": ei,
+                "id": d,
+                "x": round(x, 5),
+                "y": round(y, 5),
+                "r": round(rad_pos, 4),
+                "a": round(ang_deg, 2),
+                "rgb": rgb,
+                "sat": sat,
+                "cl": cl,
+                "rad": round(scale_r, 4),
+                "bleed": 0,
+            })
+
+            if d in by:
+                for pid, pw in upstream(by[d]):
+                    psl = bm.slices.get(pid) or bm.fine.get(pid)
+                    if psl is None:
+                        continue
+                    pr0, pr1 = (float(psl.profile["r_min"]), float(psl.profile["r_max"])) if psl.profile else (float(psl.r0), float(psl.r1))
+                    pmargin = min(0.015, 0.15 * max(0.0, pr1 - pr0))
+                    plo_r = pr0 + pmargin
+                    phi_r = max(plo_r, pr1 - pmargin)
+                    prad = min(phi_r, max(plo_r, rad_pos))
+                    pmid = (psl.start + psl.width / 2.0) % 360.0
+                    pdiff = ((pmid - ang_deg + 540.0) % 360.0) - 180.0
+                    pang = (ang_deg + 0.22 * pdiff) % 360.0
+                    prad_rad = math.radians(pang)
+                    att = bleed_w * float(pw)
+                    b_rgb = [round(c * att, 4) for c in rgb]
+                    b_cl = round(cl * att, 4)
+                    if not any(b_rgb) and b_cl <= 0.0:
+                        continue
+                    points_out.append({
+                        "ei": ei,
+                        "id": pid,
+                        "from": d,
+                        "x": round(prad * math.cos(prad_rad), 5),
+                        "y": round(prad * math.sin(prad_rad), 5),
+                        "r": round(prad, 4),
+                        "a": round(pang, 2),
+                        "rgb": b_rgb,
+                        "sat": sat,
+                        "cl": b_cl,
+                        "rad": round(bleed_rad, 4),
+                        "bleed": 1,
+                    })
+
+        if not any(ev_rgb_max) and ev_cl_max <= 0.0:
+            continue
+        events_out.append({
+            "ei": ei,
+            "t": reason_txt,
+            "d": r.get("valid_time", ""),
+            "rt": r.get("record_time", r.get("valid_time", "")),
+            "k": r.get("tier", ""),
+            "ch": r.get("channel", ""),
+            "prod": production(r),
+            "tk": r.get("test_kind") or "",
+            "rel": r.get("relation", ""),
+            "mag": round(mag, 4),
+            "conf": round(float(r.get("confidence", 0.0)), 3),
+            "depth": round(d_val, 4),
+            "depth_basis": d_basis,
+            "src": str(r.get("provenance", {}).get("source", "")),
+            "span": span_txt,
+            "patch": str(r.get("_patch") or ""),
+            "rgb": [round(x, 4) for x in ev_rgb_max],
+            "cl": round(ev_cl_max, 4),
+            "m": mems_meta,
+        })
+
+    return {"events": events_out, "points": points_out, "hit_px": hit_px}

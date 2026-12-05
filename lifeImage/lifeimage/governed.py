@@ -544,6 +544,22 @@ GOVERNED_TESSELLATION = {
         "default": 0.08,
         "source": "LI.82: Gaussian radial kernel standard deviation around an event's normalized depth across radial bins; assumption.",
     },
+    "tessellation.point_radius": {
+        "default": 0.032,
+        "source": "LI.89: base fuzzy-dot radius in normalised unit-disc coordinates for a direct event point; assumption.",
+    },
+    "tessellation.bleed_point_radius": {
+        "default": 0.055,
+        "source": "LI.89/LI.30: wider fuzzy-dot radius for subtle parent-domain bleed glow; assumption.",
+    },
+    "tessellation.bleed_weight": {
+        "default": 0.25,
+        "source": "LI.89/LI.30: intensity multiplier for parent-domain bleed points relative to direct event points; assumption.",
+    },
+    "tessellation.point_hit_px": {
+        "default": 22,
+        "source": "LI.89: screen pixel search radius for closest-event hover/click hit calculation; assumption.",
+    },
 }
 
 GOVERNED.update(GOVERNED_EVENTGEN)

@@ -318,6 +318,7 @@ class PlaygroundState:
         self._presets_by_id = {p["id"]: p for p in self._presets}
         self._meta_list = im.load_entities(self.root)
         self._syn_events = it._events(self.root)
+        self._depth_profiles = bmod.load_depth_profiles(self.root)
         self._public_traces = {}
 
     def basemap(self, layout=None):
@@ -529,6 +530,7 @@ class PlaygroundState:
 
         if mode == "overlay":
             all_h = any(p.get("type") == "all_humanity" for p in patches_a)
+            ev_data = {"events": [], "points": [], "hit_px": int(lv.gv.governed("tessellation.point_hit_px"))}
             if all_h:
                 levels = {"solid": {i: {"red": 1.0, "green": 1.0, "blue": 1.0, "saturation": 1.0} for i in self.by}, "claimed": {}}
                 nb = int(lv.gv.governed("tessellation.radial_bins"))
@@ -536,13 +538,19 @@ class PlaygroundState:
             elif analyses_a:
                 levels = it.levels_from_raw(it.sum_raw([a["raw"] for a in analyses_a]))
                 all_rows_a = [r for a in analyses_a for r in a["member"]["rows"]]
-                radial = lv.radial_channel_levels(all_rows_a, self.cards)
+                annotated_rows = [{**r, "_patch": a["member"]["name"]} for a in analyses_a for r in a["member"]["rows"]]
+                radial = lv.radial_channel_levels(all_rows_a, self.cards, profiles=self._depth_profiles)
+                ev_data = lv.event_points(annotated_rows, self.cards, bm, profiles=self._depth_profiles)
             else:
                 levels = {"solid": {}, "claimed": {}}
                 radial = {"bins": int(lv.gv.governed("tessellation.radial_bins")), "solid": {}, "claimed": {}}
             title = " + ".join(labels_a) if labels_a else "Bare basemap (no patches)"
             lf = T.check_levels_ids(self._attach_disclosure(T.levels_file(levels, bm.version, title), disclosure, analyses_a, levels), set(self.by))
             lf["radial"] = radial
+            lf["all_humanity"] = bool(all_h)
+            lf["points"] = ev_data["points"]
+            lf["hit_px"] = ev_data["hit_px"]
+            lf["events"] = ev_data["events"] if disclosure == "full" else []
             totals = {k: round(v, 3) for k, v in T.luminosity_totals(lf).items()}
             return {
                 "mode": "overlay",
@@ -1089,13 +1097,13 @@ _PLAYGROUND_JS = r"""
   const errEl = document.getElementById('compose-err');
   const TILE = 256;
   const LAYERS = ['sector', 'aggregate', 'field', 'fine'];
-  const pg = window.__pg = { ready: false, idle: false, errors: [], selected: null, hover: null, litDomains: 0 };
+  const pg = window.__pg = { ready: false, idle: false, errors: [], selected: null, hover: null, selectedEvent: null, hoverEvent: null, litDomains: 0, eventPoints: 0 };
   window.addEventListener('error', e => pg.errors.push(String(e.message)));
   window.addEventListener('unhandledrejection', e => pg.errors.push(String(e.reason)));
 
   let CAT = null;
   let LAYOUT = 'tessellation_v1';
-  let SHAPE_MODE = 'profile';
+  let SHAPE_MODE = 'points';
   let MODE = 'overlay';
   let CMP_VIEW = 'a';
   let DISCLOSURE = 'full';
@@ -1118,7 +1126,7 @@ _PLAYGROUND_JS = r"""
   const tiles = new Map();
   let W = 1, H = 1, DPR = 1;
   const cam = { wpx: 512, cx: 0.5, cy: 0.5 };
-  let SEL = null, HOV = null, LAST_STACK = [], pending = 0, anim = false, drawQ = false;
+  let SEL = null, HOV = null, SEL_EV = null, HOV_EV = null, LAST_STACK = [], pending = 0, anim = false, drawQ = false;
 
   const rad = d => d * Math.PI / 180;
   const fitW = () => Math.min(W, H) * 0.92;
@@ -1466,34 +1474,62 @@ _PLAYGROUND_JS = r"""
 
     if (META && META.overlapping) {
       sg.globalCompositeOperation = 'lighter';
-      const radMap = LV && LV.radial && LV.radial.solid;
-      const nBins = (LV && LV.radial && LV.radial.bins) || 10;
-      for (let ring = 0; ring <= 2; ring++) {
-        if (!RINGS[ring]) continue;
-        for (const id in IDX) {
-          const v = IDS[id];
-          if (!v) continue;
-          const s = IDX[id];
-          if (s[4] !== ring) continue;
-          const prof = (META.profiles && META.profiles[id]) || null;
-          const rbins = radMap && radMap[id];
-          if (rbins && SHAPE_MODE === 'profile') {
-            const d0 = prof ? prof.r_min : s[2], d1 = prof ? prof.r_max : s[3];
-            for (let b = 0; b < nBins; b++) {
-              const bv = rbins[b];
-              if (!lit(bv)) continue;
-              const br0 = Math.max(d0, b / nBins), br1 = Math.min(d1, (b + 1) / nBins);
-              if (br1 <= br0 + 1e-4) continue;
-              sg.fillStyle = colour(bv);
-              profilePath(sg, s, prof, br0, br1);
-              sg.fill();
-            }
-          } else if (lit(v)) {
-            sg.fillStyle = colour(v);
-            slicePath(sg, s, id);
+      const ptsMode = SHAPE_MODE === 'points' && LV && Array.isArray(LV.points) && !LV.all_humanity;
+      if (ptsMode) {
+        const oPt = origin(), ppuPt = cam.wpx / (2 * EXT);
+        const cxPt = 0.5 * cam.wpx - oPt[0], cyPt = 0.5 * cam.wpx - oPt[1];
+        LV.points.forEach(p => {
+          const sl = IDX[p.id];
+          if (!sl || !RINGS[sl[4]]) return;
+          const v = [p.rgb[0], p.rgb[1], p.rgb[2], p.sat];
+          const clv = (CH.r && CH.grain) ? p.cl : 0;
+          const px = cxPt + p.x * ppuPt, py = cyPt - p.y * ppuPt;
+          const rPx = Math.max(p.bleed ? 8 : 5, p.rad * ppuPt);
+          if (px + rPx < -4 || py + rPx < -4 || px - rPx > W + 4 || py - rPx > H + 4) return;
+          if (lit(v)) {
+            const c = rgbv(v);
+            const a0 = p.bleed ? 0.36 : 0.90;
+            const grad = sg.createRadialGradient(px, py, 0, px, py, rPx);
+            grad.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a0 + ')');
+            grad.addColorStop(0.45, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a0 * 0.42).toFixed(3) + ')');
+            grad.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
+            sg.fillStyle = grad;
+            sg.beginPath();
+            sg.arc(px, py, rPx, 0, Math.PI * 2);
             sg.fill();
           }
-          if (CH.r && CH.grain && v[4] > 0) claimed.push([s, id, v[4]]);
+          if (clv > 0) claimed.push({ pt: true, px, py, rPx, cl: clv });
+        });
+      } else {
+        const radMap = LV && LV.radial && LV.radial.solid;
+        const nBins = (LV && LV.radial && LV.radial.bins) || 10;
+        for (let ring = 0; ring <= 2; ring++) {
+          if (!RINGS[ring]) continue;
+          for (const id in IDX) {
+            const v = IDS[id];
+            if (!v) continue;
+            const s = IDX[id];
+            if (s[4] !== ring) continue;
+            const prof = (META.profiles && META.profiles[id]) || null;
+            const rbins = radMap && radMap[id];
+            if (rbins && SHAPE_MODE === 'profile') {
+              const d0 = prof ? prof.r_min : s[2], d1 = prof ? prof.r_max : s[3];
+              for (let b = 0; b < nBins; b++) {
+                const bv = rbins[b];
+                if (!lit(bv)) continue;
+                const br0 = Math.max(d0, b / nBins), br1 = Math.min(d1, (b + 1) / nBins);
+                if (br1 <= br0 + 1e-4) continue;
+                sg.fillStyle = colour(bv);
+                profilePath(sg, s, prof, br0, br1);
+                sg.fill();
+              }
+            } else if (lit(v)) {
+              sg.fillStyle = colour(v);
+              slicePath(sg, s, id);
+              sg.fill();
+            }
+            if (CH.r && CH.grain && v[4] > 0) claimed.push([s, id, v[4]]);
+          }
         }
       }
       sg.globalCompositeOperation = 'source-over';
@@ -1532,11 +1568,22 @@ _PLAYGROUND_JS = r"""
       const g = gl.getContext('2d');
       g.setTransform(DPR, 0, 0, DPR, 0, 0);
       if (META && META.overlapping) {
+        g.globalCompositeOperation = 'lighter';
         claimed.forEach(c => {
-          g.fillStyle = 'rgb(' + Math.round(255 * c[2]) + ',0,0)';
-          slicePath(g, c[0], c[1]);
-          g.fill();
+          if (c.pt) {
+            const grad = g.createRadialGradient(c.px, c.py, 0, c.px, c.py, c.rPx);
+            const a = Math.min(1, c.cl);
+            grad.addColorStop(0, 'rgba(255,0,0,' + a + ')');
+            grad.addColorStop(1, 'rgba(255,0,0,0)');
+            g.fillStyle = grad;
+            g.beginPath(); g.arc(c.px, c.py, c.rPx, 0, Math.PI * 2); g.fill();
+          } else {
+            g.fillStyle = 'rgb(' + Math.round(255 * c[2]) + ',0,0)';
+            slicePath(g, c[0], c[1]);
+            g.fill();
+          }
         });
+        g.globalCompositeOperation = 'source-over';
       } else {
         claimed.forEach(c => {
           const tx0 = sx(c[1], c[2], 0), ty0 = sy(c[1], c[2], 0), tw0 = Math.pow(2, -c[1]) * cam.wpx;
@@ -1570,6 +1617,38 @@ _PLAYGROUND_JS = r"""
       slicePath(ctx, IDX[id], id);
       ctx.stroke();
     });
+
+    if (LV && Array.isArray(LV.points)) {
+      const ppuH = cam.wpx / (2 * EXT);
+      const cxH = 0.5 * cam.wpx - o[0], cyH = 0.5 * cam.wpx - o[1];
+      [HOV_EV, SEL_EV].forEach((ei, n) => {
+        if (ei === null || ei === undefined) return;
+        const pts = LV.points.filter(p => !p.bleed && p.ei === ei);
+        if (!pts.length) return;
+        const seen = new Set();
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = n ? 'rgba(255,216,74,0.48)' : 'rgba(255,255,255,0.34)';
+        ctx.lineWidth = 1.2;
+        pts.forEach(p => {
+          if (seen.has(p.id) || !IDX[p.id] || !RINGS[IDX[p.id][4]]) return;
+          seen.add(p.id);
+          slicePath(ctx, IDX[p.id], p.id);
+          ctx.stroke();
+        });
+        ctx.restore();
+        pts.forEach(p => {
+          if (!IDX[p.id] || !RINGS[IDX[p.id][4]]) return;
+          const px = cxH + p.x * ppuH, py = cyH - p.y * ppuH;
+          const rr = Math.max(6, Math.min(18, p.rad * ppuH * 0.55));
+          ctx.strokeStyle = n ? '#ffd84a' : '#ffffff';
+          ctx.lineWidth = n ? 2.4 : 1.8;
+          ctx.beginPath();
+          ctx.arc(px, py, rr, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      });
+    }
     drawLabels();
   }
 
@@ -1720,9 +1799,34 @@ _PLAYGROUND_JS = r"""
     return { id: primary.id, agg: 0, stack };
   }
 
+  function hitEvent(px, py) {
+    if (!LV || !Array.isArray(LV.points) || !LV.points.length) return null;
+    const o = origin(), ppu = cam.wpx / (2 * EXT);
+    const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
+    const maxD = Number(LV.hit_px || 22);
+    let best = null, bestD = maxD + 1e-6;
+    for (let i = 0; i < LV.points.length; i++) {
+      const p = LV.points[i];
+      if (p.bleed) continue;
+      const sl = IDX[p.id];
+      if (!sl || !RINGS[sl[4]]) continue;
+      const qx = cx + p.x * ppu, qy = cy - p.y * ppu;
+      const d = Math.hypot(px - qx, py - qy);
+      if (d <= bestD) { bestD = d; best = p; }
+    }
+    if (!best) return null;
+    return { kind: 'event', ei: best.ei, id: best.id, pt: best, dist: bestD, agg: 0 };
+  }
+
   function hit(px, py) {
     if (!pm) return null;
-    if (META && META.overlapping) return hitOverlapping(px, py);
+    if (META && META.overlapping) {
+      if (SHAPE_MODE === 'points' && !LV?.all_humanity && LV && Array.isArray(LV.points) && LV.points.length) {
+        const evHit = hitEvent(px, py);
+        if (evHit) return evHit;
+      }
+      return hitOverlapping(px, py);
+    }
     const z = tileZ(), k = TILE * Math.pow(2, z) / cam.wpx, o = origin();
     const wx = (o[0] + px) * k, wy = (o[1] + py) * k, x = Math.floor(wx / TILE), y = Math.floor(wy / TILE);
     const T0 = tiles.get(z + '/' + x + '/' + y);
@@ -1773,10 +1877,46 @@ _PLAYGROUND_JS = r"""
 
   async function select(id) {
     if (!LAST_STACK.includes(id)) LAST_STACK = [];
+    SEL_EV = null;
+    pg.selectedEvent = null;
     SEL = id;
     pg.selected = id;
     schedule();
     await renderInspector(id);
+  }
+
+  function renderEventInspector(ei) {
+    const ev = LV && Array.isArray(LV.events) ? LV.events[ei] : null;
+    if (!ev) {
+      renderInspector(SEL);
+      return;
+    }
+    const pts = (LV.points || []).filter(p => p.ei === ei);
+    const directPts = pts.filter(p => !p.bleed);
+    const bleedPts = pts.filter(p => p.bleed);
+    let h = '<h3>Closest Event</h3>';
+    h += '<p><strong>' + esc(ev.t) + '</strong></p>';
+    h += '<p><span class="tag">' + esc(ev.patch || 'event') + '</span> <span class="tag">' + esc(ev.k) + '</span> <span class="mut">' + esc(ev.d) + '</span></p>';
+    h += '<h3>Channels &amp; Position</h3>';
+    const cv = ev.rgb || [0, 0, 0];
+    [['Red (knowledge)', 'var(--red)', cv[0] || 0], ['Green (skill)', 'var(--green)', cv[1] || 0], ['Blue (impact)', 'var(--blue)', cv[2] || 0], ['Grain (claimed)', '#fb923c', ev.cl || 0]].forEach(b => {
+      h += '<div class="bar-row"><span>' + b[0].split(' ')[0] + '</span><div class="bar-track"><div class="bar-fill" style="--pct:' + (b[2] * 100).toFixed(1) + '%;--bar-col:' + b[1] + '"></div></div><b>' + b[2].toFixed(3) + '</b></div>';
+    });
+    h += '<p class="mut">Depth: <strong>' + Number(ev.depth).toFixed(3) + '</strong> (' + esc(ev.depth_basis || 'derived') + ') · mag ' + Number(ev.mag).toFixed(2) + ' · conf ' + Number(ev.conf).toFixed(2) + '</p>';
+    h += '<p class="mut">Channel: ' + esc(ev.ch || '') + (ev.prod ? ' / ' + esc(ev.prod) : '') + (ev.tk ? ' (' + esc(ev.tk) + ')' : '') + ' · rel <code>' + esc(ev.rel || '—') + '</code></p>';
+    if (ev.src || ev.span) h += '<p class="mut">Source: ' + esc(ev.src || '—') + (ev.span ? ' <code>' + esc(ev.span) + '</code>' : '') + '</p>';
+    if (ev.m && ev.m.length) {
+      h += '<h3>Member Domains (' + ev.m.length + ')</h3><p>' + ev.m.map(m => '<a href="#" data-go="' + esc(m.id) + '">' + esc(m.l) + '</a> <span class="mut">[' + esc(m.r) + ' ' + m.w + ']</span>').join(', ') + '</p>';
+    }
+    if (directPts.length) {
+      h += '<h3>Point Set (' + directPts.length + ' direct, ' + bleedPts.length + ' bleed)</h3>';
+      h += directPts.map(p => '<p class="mut"><a href="#" data-go="' + esc(p.id) + '">' + esc(domainName(p.id)) + '</a> · r=' + p.r.toFixed(3) + ' · ' + p.a.toFixed(1) + '°</p>').join('');
+    }
+    infoEl.innerHTML = h;
+    infoEl.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      flyTo(a.getAttribute('data-go'), true);
+    }));
   }
 
   async function renderInspector(id) {
@@ -1908,16 +2048,22 @@ _PLAYGROUND_JS = r"""
     }
     IDS = (LV && LV.ids) || {};
     pg.litDomains = Object.keys(IDS).length;
+    pg.eventPoints = (LV && Array.isArray(LV.points)) ? LV.points.length : 0;
     if (COMPOSED.mode === 'overlay') {
       const s = COMPOSED.stats;
-      statsEl.textContent = s.lit_domains + ' lit domains · ' + s.total_rows + ' rows · L(R/G/B/Gr) ' + s.luminosity.red + '/' + s.luminosity.green + '/' + s.luminosity.blue + '/' + s.luminosity.claimed;
+      statsEl.textContent = s.lit_domains + ' lit domains · ' + s.total_rows + ' rows · ' + pg.eventPoints + ' pts · L(R/G/B/Gr) ' + s.luminosity.red + '/' + s.luminosity.green + '/' + s.luminosity.blue + '/' + s.luminosity.claimed;
     } else {
       const s = COMPOSED.stats;
       statsEl.textContent = 'Compare: A=' + s.lit_a + ' · B=' + s.lit_b + ' · Overlap=' + s.lit_overlap + ' (' + CMP_VIEW + ')';
     }
     renderPatchPills();
+    if (SEL_EV !== null && !(COMPOSED.mode === 'overlay' && LV && Array.isArray(LV.events) && SEL_EV < LV.events.length)) {
+      SEL_EV = null; HOV_EV = null; pg.selectedEvent = null; pg.hoverEvent = null;
+    }
     schedule();
-    if (SEL) renderInspector(SEL);
+    if (SEL_EV !== null) renderEventInspector(SEL_EV);
+    else if (SEL) renderInspector(SEL);
+    else renderInspector(null);
   }
 
   async function recompose() {
@@ -2050,22 +2196,35 @@ _PLAYGROUND_JS = r"""
       if (drag.moved) { cam.cx = drag.cx - dx / cam.wpx; cam.cy = drag.cy - dy / cam.wpx; clampCam(); pg.idle = false; schedule(); }
       return;
     }
-    const h = hit(e.offsetX, e.offsetY), id = h && !h.agg ? h.id : null;
-    cv.style.cursor = id ? 'pointer' : 'grab';
-    if (id !== HOV) { HOV = id; pg.hover = id; schedule(); }
+    const h = hit(e.offsetX, e.offsetY);
+    const id = (h && !h.agg && h.kind !== 'event') ? h.id : null;
+    const hei = (h && h.kind === 'event') ? h.ei : null;
+    cv.style.cursor = h ? 'pointer' : 'grab';
+    if (id !== HOV || hei !== HOV_EV) {
+      HOV = id; HOV_EV = hei;
+      pg.hover = id; pg.hoverEvent = hei;
+      schedule();
+    }
   });
   cv.addEventListener('pointerup', e => {
     delete ptrs[e.pointerId];
     cv.style.cursor = 'grab';
     if (drag && !drag.moved) {
       const h = hit(e.offsetX, e.offsetY);
-      if (h && h.agg) { LAST_STACK = []; flyTo(h.id, true); }
-      else if (h) { LAST_STACK = h.stack || []; select(h.id); }
-      else { LAST_STACK = []; SEL = null; pg.selected = null; renderInspector(null); schedule(); }
+      if (h && h.agg) { LAST_STACK = []; SEL_EV = null; pg.selectedEvent = null; flyTo(h.id, true); }
+      else if (h && h.kind === 'event') {
+        LAST_STACK = []; SEL = null; pg.selected = null;
+        SEL_EV = h.ei; pg.selectedEvent = h.ei;
+        schedule();
+        renderEventInspector(h.ei);
+      } else if (h) { LAST_STACK = h.stack || []; select(h.id); }
+      else { LAST_STACK = []; SEL = null; SEL_EV = null; pg.selected = null; pg.selectedEvent = null; renderInspector(null); schedule(); }
     }
     if (!Object.keys(ptrs).length) drag = null;
   });
-  cv.addEventListener('pointerleave', () => { if (HOV) { HOV = null; pg.hover = null; schedule(); } });
+  cv.addEventListener('pointerleave', () => {
+    if (HOV || HOV_EV !== null) { HOV = null; HOV_EV = null; pg.hover = null; pg.hoverEvent = null; schedule(); }
+  });
   cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015))); }, { passive: false });
   cv.addEventListener('dblclick', e => zoomAt(e.offsetX, e.offsetY, 2));
   window.addEventListener('resize', resize);
@@ -2226,7 +2385,8 @@ def render_html():
       </label>
       <label>Shape
         <select id="shape-sel">
-          <option value="profile" selected>Profile (diamond / dual-bell)</option>
+          <option value="points" selected>Event Points (LI.89 fuzzy dots)</option>
+          <option value="profile">Profile (diamond / dual-bell wedges)</option>
           <option value="tessellation">Tessellation (full wedges)</option>
         </select>
       </label>

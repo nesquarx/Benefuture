@@ -236,3 +236,28 @@ def test_playground_borders_off_by_default_and_overlapping_inspector_hit(state):
     detail = state.domain_detail("c.physics")
     assert detail["id"] == "c.physics" and detail["slice"] is not None
     assert detail["slice"]["r0"] == 0.0 and detail["slice"]["r1"] == 1.0
+
+
+def test_playground_event_points_fuzzy_dots_and_closest_hit(state):
+    """LI.89: compose returns event point sets with parent bleed and Playground defaults to closest-event fuzzy-dot mode."""
+    html = pg.render_html()
+    assert "let SHAPE_MODE = 'points';" in html
+    assert '<option value="points" selected>' in html
+    assert "createRadialGradient" in html
+    assert "function hitEvent(" in html
+    assert "function renderEventInspector(" in html
+
+    res = state.compose({"patches": [{"type": "credential", "id": "cred:preschool-science"}, {"type": "credential", "id": "cred:frontier-physics"}], "disclosure": "full"})
+    lf = res["levels"]
+    assert len(lf["events"]) == 2
+    assert lf["hit_px"] > 0
+    direct = [p for p in lf["points"] if p["bleed"] == 0]
+    bleed = [p for p in lf["points"] if p["bleed"] == 1]
+    assert len(direct) == 3 and len(bleed) >= 1
+    assert {p["id"] for p in direct if p["ei"] == 0} == {"c.self_directed_learning", "c.physics"}
+    assert all(p["r"] < 0.25 for p in direct if p["ei"] == 0)
+    assert any(p["id"] == "c.physics" and p["r"] > 0.80 for p in direct if p["ei"] == 1)
+    assert "c.cooking_food_prep" not in {p["id"] for p in lf["points"]}
+
+    all_h = state.compose({"patches": [{"type": "all_humanity"}], "disclosure": "summary"})
+    assert all_h["levels"]["all_humanity"] is True and all_h["levels"]["points"] == []
