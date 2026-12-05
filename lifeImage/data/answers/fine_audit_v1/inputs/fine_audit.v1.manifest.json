@@ -5,6 +5,12 @@
   "question": "prune",
   "role": "probe"
  },
+ "00b9090370d76d43-v0": {
+  "key": "f.care_health_home_outside_service_using|f.care_health_home_service_using",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
  "0146f466b270f405-v0": {
   "key": "f.samskara",
   "proposal": null,
@@ -23,8 +29,8 @@
   "question": "reparent",
   "role": "borderline"
  },
- "05b0a7e269eec1a3-v0": {
-  "key": "f.community",
+ "05e2a58bfd346295-v0": {
+  "key": "f.maintenance_repair_vehicle",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -34,12 +40,6 @@
   "proposal": null,
   "question": "prune",
   "role": "probe"
- },
- "06de4f4e9ac975a3-v0": {
-  "key": "f.art_entertainment",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
  },
  "06e3fda653cf5e21-v0": {
   "key": "f.lore_weather",
@@ -71,20 +71,8 @@
   "question": "prune",
   "role": "probe"
  },
- "0a77aa4b5e83dd36-v0": {
-  "key": "f.information_skill",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
  "0bbfc4eb428ec55a-v0": {
   "key": "f.squatting",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "0c32b8953cff9e8c-v0": {
-  "key": "f.mode_transport",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -103,12 +91,6 @@
  },
  "0d50936e47a24e23-v0": {
   "key": "f.hinduism",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "0de54b95f493e2c2-v0": {
-  "key": "f.vehicle",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -137,20 +119,32 @@
   "question": "prune",
   "role": "probe"
  },
+ "10d750e7271f4ce5-v0": {
+  "key": "f.liaising_networking",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "10f42f66336cf3f3-v0": {
+  "key": "f.art_entertainment",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "117aa7990ad68866-v0": {
   "key": "f.appliance_tool_toy",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
  },
- "126f8163dbda1a15-v0": {
-  "key": "f.consumer_purchase",
+ "13c1cfe06b163d5c-v0": {
+  "key": "f.crime_immigration",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
  },
- "13c1cfe06b163d5c-v0": {
-  "key": "f.crime_immigration",
+ "14cd0270f57ea29c-v0": {
+  "key": "f.civic_obligation_participation",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -179,6 +173,30 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
+ "17f40f715fb44c66-v0": {
+  "key": "f.activity_household",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "18f8ea2923858620-v0": {
+  "key": "f.child_development",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "1977c6eb439b90c2-v0": {
+  "key": "f.faculty",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "1a5599ceeb590c33-v0": {
+  "key": "f.business_model_subscription",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "1a8a869d57bdc8ab-v0": {
   "key": "f.exchange_prisoner",
   "proposal": null,
@@ -199,12 +217,6 @@
  },
  "1d04e1fdddad3845-v0": {
   "key": "f.activity_children_education_nonhh_related_s",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "1d660023f18d5f66-v0": {
-  "key": "f.civic_obligation_participation",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -233,12 +245,6 @@
   "question": "reparent",
   "role": "borderline"
  },
- "1ef4d5fed2c67617-v0": {
-  "key": "f.engineering_general",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
  "1efb6ff37266d3d3-v0": {
   "key": "f.event_extreme_weather",
   "proposal": null,
@@ -251,16 +257,16 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
- "20890847a7d8fd82-v0": {
-  "key": "f.health_literacy",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
  "209638906044b7bd-v0": {
   "key": "f.international_organization",
   "proposal": null,
   "question": "prune",
+  "role": "borderline"
+ },
+ "210ce520881b1c6d-v0": {
+  "key": "f.community",
+  "proposal": null,
+  "question": "reparent",
   "role": "borderline"
  },
  "21eb21db41996221-v0": {
@@ -271,12 +277,6 @@
  },
  "2369d19214bdad10-v0": {
   "key": "f.parenting_tiger",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "2498c8a83b1ee525-v0": {
-  "key": "f.lifting_moving",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -311,14 +311,8 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
- "298de2f0b856c1ec-v0": {
-  "key": "f.admission_fee",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "29d4265e543d2eb4-v0": {
-  "key": "f.health",
+ "298932d044555842-v0": {
+  "key": "f.information_skill",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -383,8 +377,26 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
+ "31f2d445ee1bb262-v0": {
+  "key": "f.adult_care_household_non_physical|f.adult_care_household_physical",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
  "3271929527428d48-v0": {
   "key": "f.maint_repair_service_vehicle",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "32825160c28626e5-v0": {
+  "key": "f.health",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "341d33b5ee61cc70-v0": {
+  "key": "f.lease_operating",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -419,8 +431,8 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
- "37d774a723a653b3-v0": {
-  "key": "f.liaising_networking",
+ "3775c19991afd44a-v0": {
+  "key": "f.mode_transport",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -449,10 +461,22 @@
   "question": "prune",
   "role": "check"
  },
+ "3d09d25d7e6f8cc8-v0": {
+  "key": "f.housing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "3d6bb407d1100bd7-v0": {
   "key": "f.care_children_household_medical_non_providing|f.care_children_household_medical_providing",
   "proposal": null,
   "question": "merge",
+  "role": "borderline"
+ },
+ "3d8a82d48f87236f-v0": {
+  "key": "f.leisure_relaxing",
+  "proposal": null,
+  "question": "reparent",
   "role": "borderline"
  },
  "3ddd2a8d1830d149-v0": {
@@ -473,10 +497,10 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
- "42266feb436e3525-v0": {
-  "key": "f.children_household_non_not_playing_sport|f.children_household_not_playing_sport",
+ "439e3c3eed6b67b3-v0": {
+  "key": "f.activity_children_health_nonhh_related_s",
   "proposal": null,
-  "question": "merge",
+  "question": "reparent",
   "role": "borderline"
  },
  "44a6daa32cde6861-v0": {
@@ -497,26 +521,14 @@
   "question": "reparent",
   "role": "borderline"
  },
- "46137c8dee5e3cdc-v0": {
-  "key": "f.operating_watercraft",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "4774335150d11fac-v0": {
-  "key": "f.information_library_science",
+ "46564cb7ecb849d1-v0": {
+  "key": "f.composing_writing",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
  },
  "47bf20f80dd6d191-v0": {
   "key": "f.anticyclone",
-  "proposal": null,
-  "question": "prune",
-  "role": "probe"
- },
- "49648896d2da2345-v0": {
-  "key": "f.prestige_social",
   "proposal": null,
   "question": "prune",
   "role": "probe"
@@ -539,17 +551,11 @@
   "question": "prune",
   "role": "probe"
  },
- "4b7cc9a9b635cd37-v0": {
-  "key": "f.activity_personal",
+ "4bd2692c70dc4f31-v0": {
+  "key": "f.lying_repose",
   "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "4b951cdac9b25ad3-v0": {
-  "key": "f.parent_single",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
+  "question": "prune",
+  "role": "probe"
  },
  "4e59fa305d599971-v0": {
   "key": "f.research_safety",
@@ -605,12 +611,6 @@
   "question": "reparent",
   "role": "borderline"
  },
- "54c04a18e5a309ff-v0": {
-  "key": "f.call_care_from_personal_professional_provider_service_telephone",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
  "551bfe1eb11a6c42-v0": {
   "key": "f.incest",
   "proposal": null,
@@ -633,12 +633,6 @@
   "key": "c.construction_trades|c.urban_planning",
   "proposal": null,
   "question": "merge_coarse",
-  "role": "borderline"
- },
- "57a6043cecea8239-v0": {
-  "key": "f.problem_solving",
-  "proposal": null,
-  "question": "reparent",
   "role": "borderline"
  },
  "57bae739bad52e42-v0": {
@@ -665,22 +659,22 @@
   "question": "reparent",
   "role": "borderline"
  },
- "59f90affde5d62e1-v0": {
-  "key": "f.activity_generating_income_property_rental",
+ "58e16a30bdf6cf37-v0": {
+  "key": "f.adult_caring_household",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
+ },
+ "58e96421c9b65076-v0": {
+  "key": "f.birth_multiple",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
  },
  "5b46c5ac6f73db58-v0": {
   "key": "c.construction_trades|c.skilled_trades",
   "proposal": null,
   "question": "merge_coarse",
-  "role": "borderline"
- },
- "5de295ed68aa7cfa-v0": {
-  "key": "f.adult_care_household_non_physical|f.adult_care_household_physical",
-  "proposal": null,
-  "question": "merge",
   "role": "borderline"
  },
  "5de740351a56fbb2-v0": {
@@ -713,6 +707,12 @@
   "question": "reparent",
   "role": "borderline"
  },
+ "62ad543490449721-v0": {
+  "key": "f.information_library_science",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "631c62d060866343-v0": {
   "key": "f.joke_practical",
   "proposal": null,
@@ -725,26 +725,14 @@
   "question": "prune",
   "role": "borderline"
  },
- "6358ebfecb99cae1-v0": {
-  "key": "f.artistic_associate_culinary_cultural_professional",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
  "63b8cd62dc2520c1-v0": {
   "key": "c.agricultural_science|c.life_sciences",
   "proposal": null,
   "question": "merge_coarse",
   "role": "borderline"
  },
- "63e30c49cb02ca0a-v0": {
-  "key": "f.kitchen_soup",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "64dbf350fbc56dac-v0": {
-  "key": "f.attending_conference_meeting_training",
+ "647b8a80308bc76a-v0": {
+  "key": "f.activity_personal_private",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -754,6 +742,12 @@
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
+ },
+ "653134f7be19fcb6-v0": {
+  "key": "f.activity_related_work|f.activity_related_work_work",
+  "proposal": "merge_into:f.activity_related_work",
+  "question": "merge",
+  "role": "check"
  },
  "65629675f06157cc-v0": {
   "key": "f.general_material_science|c.materials_science",
@@ -765,12 +759,6 @@
   "key": "f.fraternity",
   "proposal": null,
   "question": "prune",
-  "role": "borderline"
- },
- "66ce8f2622772cd0-v0": {
-  "key": "f.maintaining_repairing_sewing_textile",
-  "proposal": null,
-  "question": "reparent",
   "role": "borderline"
  },
  "66d7e18f04d61542-v0": {
@@ -787,6 +775,18 @@
  },
  "6890e1404741f463-v0": {
   "key": "f.morality_victorian",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "6898a08fd004e231-v0": {
+  "key": "f.care_health_related_self",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "696a6f62f6628fff-v0": {
+  "key": "f.purchase_researching",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -857,17 +857,29 @@
   "question": "prune",
   "role": "borderline"
  },
+ "720cfa9dac33af41-v0": {
+  "key": "f.collaboration_communication_creativity",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "7251690a8798053c-v0": {
+  "key": "f.vehicle",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "72f1adba37409f20-v0": {
   "key": "f.friendship_people",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
  },
- "734e383bb973b66d-v0": {
-  "key": "f.consumer_direct",
+ "73ae227f945906c9-v0": {
+  "key": "f.polypharmacy",
   "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
+  "question": "prune",
+  "role": "probe"
  },
  "743f3062b1e264e9-v0": {
   "key": "f.elevator",
@@ -881,34 +893,22 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
+ "751c6780e86b6aa4-v0": {
+  "key": "f.microcredit",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
  "754e1d05916f9084-v0": {
   "key": "f.award_human_right",
   "proposal": "prune",
   "question": "prune",
   "role": "check"
  },
- "755f8c8091db5f7a-v0": {
-  "key": "f.family",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
  "760eb35f09e8fded-v0": {
   "key": "c.electrical_engineering|c.energy_systems",
   "proposal": null,
   "question": "merge_coarse",
-  "role": "borderline"
- },
- "775b904abe1e2899-v0": {
-  "key": "f.insurance_social",
-  "proposal": null,
-  "question": "prune",
-  "role": "probe"
- },
- "77bfd6a0ee64de6c-v0": {
-  "key": "f.care_health_related_self",
-  "proposal": null,
-  "question": "reparent",
   "role": "borderline"
  },
  "783eb1d4fa6c850e-v0": {
@@ -923,14 +923,14 @@
   "question": "reparent",
   "role": "borderline"
  },
- "79bcc9058d288eea-v0": {
-  "key": "f.zud",
+ "7900b0f3ced8a8de-v0": {
+  "key": "f.dwelling",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
  },
- "79c4b949b2a0f968-v0": {
-  "key": "f.lease_operating",
+ "79bcc9058d288eea-v0": {
+  "key": "f.zud",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -983,10 +983,16 @@
   "question": "reparent",
   "role": "borderline"
  },
- "80992a6757749105-v0": {
-  "key": "f.kidnapping",
+ "8029e14af78a153a-v0": {
+  "key": "f.pyramid_scheme",
   "proposal": null,
   "question": "reparent",
+  "role": "borderline"
+ },
+ "80de7f6e3dfa4946-v0": {
+  "key": "f.adult_care_household_medical_non_obtaining_service|f.adult_care_household_medical_obtaining_service",
+  "proposal": null,
+  "question": "merge",
   "role": "borderline"
  },
  "82ae22b301fe9cc8-v0": {
@@ -1000,6 +1006,12 @@
   "proposal": "reparent:c.crafts_hobbies",
   "question": "reparent",
   "role": "check"
+ },
+ "838c518a4fbcd9ee-v0": {
+  "key": "f.attending_conference_meeting_training",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
  },
  "84b24f9672c19bca-v0": {
   "key": "f.stagecoach",
@@ -1024,6 +1036,18 @@
   "proposal": null,
   "question": "prune",
   "role": "probe"
+ },
+ "8778261059059995-v0": {
+  "key": "f.artistic_associate_culinary_cultural_professional",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "87cc8ddb7199363c-v0": {
+  "key": "f.consumer_direct",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
  },
  "87eec00ec79be9e4-v0": {
   "key": "f.subculture_youth",
@@ -1055,20 +1079,14 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
- "8b092f5626712cef-v0": {
-  "key": "f.restoration",
+ "8a9418f0a2e3717c-v0": {
+  "key": "f.activity_related_work",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
  },
  "8b7dddab1b1e97eb-v0": {
   "key": "f.community_international",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "8ec76b5aa801c007-v0": {
-  "key": "f.activity_personal_private",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1091,6 +1109,12 @@
   "question": "reparent",
   "role": "borderline"
  },
+ "8ffd5fcf054a65c8-v0": {
+  "key": "f.children_household_not_playing_sport|f.children_household_playing_sport",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
  "901b5bb91ef96888-v0": {
   "key": "f.neet",
   "proposal": null,
@@ -1103,14 +1127,26 @@
   "question": "reparent",
   "role": "borderline"
  },
+ "92493e55434f576a-v0": {
+  "key": "f.consumer_purchase",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "928ac3af4c6106ac-v0": {
   "key": "c.earth_sciences|c.weather_climate_adaptation",
   "proposal": null,
   "question": "merge_coarse",
   "role": "borderline"
  },
- "935289d9b5488f1b-v0": {
-  "key": "f.business_model_subscription",
+ "9310c94d071c8659-v0": {
+  "key": "f.sport",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9334044e3032a5b1-v0": {
+  "key": "f.activity_administrative_registration",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1121,11 +1157,11 @@
   "question": "reparent",
   "role": "borderline"
  },
- "95baa095b19cdbee-v0": {
-  "key": "f.collaboration_communication_creativity",
+ "96619cbeadc8b76c-v0": {
+  "key": "f.ryokan",
   "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
+  "question": "prune",
+  "role": "probe"
  },
  "97ec40992507b758-v0": {
   "key": "f.animal_cruelty",
@@ -1145,8 +1181,8 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
- "98b4240f4a28a8e5-v0": {
-  "key": "f.inspecting_monitoring_testing",
+ "983eacb16605259c-v0": {
+  "key": "f.caring_helping_household_member",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1169,8 +1205,26 @@
   "question": "prune",
   "role": "probe"
  },
+ "9bf28c5d22e771df-v0": {
+  "key": "f.assisting_caring",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9c0058aeeee01fcb-v0": {
+  "key": "f.activity_generating_income_property_rental",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "9c619b3c016dd5ad-v0": {
   "key": "f.civic_government_obligation_service",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9e1586b6e6413810-v0": {
+  "key": "f.maintaining_repairing_sewing_textile",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1199,12 +1253,6 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
- "a054f4d5b0186c79-v0": {
-  "key": "f.caring_helping_member_nonhousehold",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
  "a14702e31ef951d6-v0": {
   "key": "c.elementary_occupations|c.personal_services_work",
   "proposal": null,
@@ -1217,16 +1265,16 @@
   "question": "reparent",
   "role": "borderline"
  },
+ "a43f15e4f43dbc9a-v0": {
+  "key": "f.homework_research",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "a4d179a898577f77-v0": {
   "key": "c.electrical_engineering|c.mechanical_engineering",
   "proposal": null,
   "question": "merge_coarse",
-  "role": "borderline"
- },
- "a4e3fd482a1cac4c-v0": {
-  "key": "f.homework_research",
-  "proposal": null,
-  "question": "reparent",
   "role": "borderline"
  },
  "a52c7b89bf835cea-v0": {
@@ -1241,6 +1289,12 @@
   "question": "merge_coarse",
   "role": "borderline"
  },
+ "a66ba5dd631291b6-v0": {
+  "key": "f.kitchen_soup",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "a6f298a2079e8640-v0": {
   "key": "f.get",
   "proposal": null,
@@ -1253,16 +1307,16 @@
   "question": "reparent",
   "role": "borderline"
  },
- "a74a2ca27d752ed3-v0": {
-  "key": "f.cold_wave",
-  "proposal": null,
-  "question": "prune",
-  "role": "probe"
- },
  "a790947ee4698d40-v0": {
   "key": "c.earth_sciences|c.geography_science",
   "proposal": null,
   "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "a80ddcf0c7c099ff-v0": {
+  "key": "f.family",
+  "proposal": null,
+  "question": "reparent",
   "role": "borderline"
  },
  "a81fafa035be99f9-v0": {
@@ -1283,12 +1337,6 @@
   "question": "merge",
   "role": "borderline"
  },
- "aa03e8514c7214ee-v0": {
-  "key": "f.purchase_researching",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
  "aa23822eeffd6c2b-v0": {
   "key": "f.phreaking",
   "proposal": null,
@@ -1306,12 +1354,6 @@
   "proposal": null,
   "question": "merge_coarse",
   "role": "borderline"
- },
- "b07daa5df934329b-v0": {
-  "key": "f.marketplace_online",
-  "proposal": null,
-  "question": "prune",
-  "role": "probe"
  },
  "b125c4a236f134a7-v0": {
   "key": "c.medicine_science|c.physical_health",
@@ -1343,17 +1385,17 @@
   "question": "reparent",
   "role": "borderline"
  },
- "b427ccc450cfcbbd-v0": {
-  "key": "f.adult_caring_household",
+ "b3a302fdc372c3b5-v0": {
+  "key": "f.leisure_relaxing_socializing",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
  },
- "b45f335f29fb191e-v0": {
-  "key": "f.maintenance_repair_vehicle",
+ "b440c2791eb7ddec-v0": {
+  "key": "f.islamophobia",
   "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
+  "question": "prune",
+  "role": "probe"
  },
  "b4b7239c4ba34a00-v0": {
   "key": "f.murdersuicide",
@@ -1373,35 +1415,11 @@
   "question": "reparent",
   "role": "borderline"
  },
- "b55655f579b8da86-v0": {
-  "key": "f.housing",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "b60d9f5bcc50da7e-v0": {
-  "key": "f.activity_related_work|f.activity_related_work_work",
-  "proposal": "merge_into:f.activity_related_work",
-  "question": "merge",
-  "role": "check"
- },
  "b66a9b3f2f074ba3-v0": {
   "key": "f.adult_helping_household",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
- },
- "b92503fa19b78f42-v0": {
-  "key": "f.adult_care_household_medical_non_obtaining_service|f.adult_care_household_medical_obtaining_service",
-  "proposal": null,
-  "question": "merge",
-  "role": "borderline"
- },
- "b9dcc503e21bae53-v0": {
-  "key": "f.applied_ethics",
-  "proposal": null,
-  "question": "prune",
-  "role": "probe"
  },
  "ba90bd29cea33bf4-v0": {
   "key": "c.civil_engineering|c.urban_planning",
@@ -1421,8 +1439,38 @@
   "question": "prune",
   "role": "probe"
  },
+ "bd4d4b5241c48e33-v0": {
+  "key": "f.restoration",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "be836aecb450b4c4-v0": {
   "key": "f.culture_hip_hop",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "bf0850fa465f63d1-v0": {
+  "key": "f.decision_making",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "bfb4b57087a726f1-v0": {
+  "key": "f.operating_watercraft",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "bfcb84dc6806bc5b-v0": {
+  "key": "f.inspecting_monitoring_testing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c0387091894af1ba-v0": {
+  "key": "f.kidnapping",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1437,12 +1485,6 @@
   "key": "c.air_travel|c.transport_logistics",
   "proposal": null,
   "question": "merge_coarse",
-  "role": "borderline"
- },
- "c24434ad8eb2ddb3-v0": {
-  "key": "f.pyramid_scheme",
-  "proposal": null,
-  "question": "reparent",
   "role": "borderline"
  },
  "c2f794851e4eccde-v0": {
@@ -1469,8 +1511,8 @@
   "question": "reparent",
   "role": "borderline"
  },
- "c5519a2046b8abb5-v0": {
-  "key": "f.parenting",
+ "c4992cd446674e12-v0": {
+  "key": "f.health_literacy",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1505,38 +1547,26 @@
   "question": "merge",
   "role": "borderline"
  },
- "c8a2feb83997d33d-v0": {
-  "key": "f.noise_pollution",
-  "proposal": null,
-  "question": "prune",
-  "role": "probe"
- },
- "ca2a2487ccb98b07-v0": {
-  "key": "f.caring_helping_household_member",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
  "ca701ab8f80bdc52-v0": {
   "key": "f.engagement_ring",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
  },
- "ccbb64dc5b704058-v0": {
-  "key": "f.leisure_relaxing",
+ "ca7493e0b5fc3db7-v0": {
+  "key": "f.children_household_not_playing_sport|f.children_household_non_not_playing_sport",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "cc93ab45620ebd7b-v0": {
+  "key": "f.engineering_general",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
  },
  "ccf26fdeb1681cc6-v0": {
   "key": "f.false_flag",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "ccf3dd35e8fb107d-v0": {
-  "key": "f.decision_making",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1565,12 +1595,6 @@
   "question": "reparent",
   "role": "borderline"
  },
- "d008943ca4fb5262-v0": {
-  "key": "f.care_health_home_outside_service_using|f.care_health_home_service_using",
-  "proposal": null,
-  "question": "merge",
-  "role": "borderline"
- },
  "d05337e07da363ee-v0": {
   "key": "f.award_science",
   "proposal": "prune",
@@ -1581,6 +1605,12 @@
   "key": "c.business_administration|c.customer_service",
   "proposal": null,
   "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "d14d740b43534753-v0": {
+  "key": "f.admission_fee",
+  "proposal": null,
+  "question": "reparent",
   "role": "borderline"
  },
  "d2843f62f570cd48-v0": {
@@ -1601,14 +1631,14 @@
   "question": "merge",
   "role": "borderline"
  },
- "d38789c95bb807ac-v0": {
-  "key": "f.activity_administrative_registration",
+ "d4a1018d05143ddb-v0": {
+  "key": "f.counterculture",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
  },
- "d4a1018d05143ddb-v0": {
-  "key": "f.counterculture",
+ "d4badc7e357ec295-v0": {
+  "key": "f.caring_helping_member_nonhousehold",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1637,16 +1667,16 @@
   "question": "merge",
   "role": "borderline"
  },
- "d9bc1e741b4b5f42-v0": {
-  "key": "f.composing_writing",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
  "d9e608133c9e3821-v0": {
   "key": "c.ecology_science|c.environmental_stewardship",
   "proposal": null,
   "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "da66ea752d4cc719-v0": {
+  "key": "f.parent_single",
+  "proposal": null,
+  "question": "reparent",
   "role": "borderline"
  },
  "db6beaf4a05f1a54-v0": {
@@ -1673,12 +1703,6 @@
   "question": "prune",
   "role": "probe"
  },
- "df87778c3c08a1bb-v0": {
-  "key": "f.faculty",
-  "proposal": null,
-  "question": "prune",
-  "role": "borderline"
- },
  "df9ecce704ec92b1-v0": {
   "key": "c.mental_health|c.psychology",
   "proposal": null,
@@ -1691,8 +1715,8 @@
   "question": "reparent",
   "role": "borderline"
  },
- "dfb009db96cc1480-v0": {
-  "key": "f.activity_related_work",
+ "e004b8a98d6d8f33-v0": {
+  "key": "f.area_development_expertise_monitoring",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1739,20 +1763,14 @@
   "question": "reparent",
   "role": "borderline"
  },
+ "e3f5979943145792-v0": {
+  "key": "f.call_care_from_personal_professional_provider_service_telephone",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "e416f4c008a7c02e-v0": {
   "key": "f.care_emergency_personal",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "e49e3af97b994db5-v0": {
-  "key": "f.child_development",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "e604014dc6981277-v0": {
-  "key": "f.sport",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1823,8 +1841,8 @@
   "question": "prune",
   "role": "probe"
  },
- "f0b6a88a2a0324cc-v0": {
-  "key": "f.activity_household",
+ "f0bc5639fe9a3943-v0": {
+  "key": "f.parenting",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1835,26 +1853,8 @@
   "question": "prune",
   "role": "borderline"
  },
- "f204257393db7bfa-v0": {
-  "key": "f.activity_children_health_nonhh_related_s",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "f414bd0de42ba62b-v0": {
-  "key": "f.associate_complementary_medicine_professional_traditional|f.complementary_medicine_professional_traditional",
-  "proposal": null,
-  "question": "merge",
-  "role": "borderline"
- },
  "f44e582752cc3b53-v0": {
   "key": "f.estate_real",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "f47399b923320381-v0": {
-  "key": "f.area_development_expertise_monitoring",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1875,24 +1875,6 @@
   "key": "f.baby_shaken_syndrome",
   "proposal": null,
   "question": "reparent",
-  "role": "borderline"
- },
- "f602373058b9e6bf-v0": {
-  "key": "f.leisure_relaxing_socializing",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "f6aec06d00245733-v0": {
-  "key": "f.class_taking",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "f81f3b864b63f115-v0": {
-  "key": "f.children_household_not_playing_sport|f.children_household_playing_sport",
-  "proposal": null,
-  "question": "merge",
   "role": "borderline"
  },
  "f83a77ff28f7ed6f-v0": {
@@ -1925,6 +1907,18 @@
   "question": "reparent",
   "role": "borderline"
  },
+ "fa192cafc1551439-v0": {
+  "key": "f.class_taking",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "fa40ea7b58d617e5-v0": {
+  "key": "f.activity_personal",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
  "faa46b61ef2ec0d7-v0": {
   "key": "f.caring_children_helping_nonhh",
   "proposal": null,
@@ -1937,14 +1931,8 @@
   "question": "reparent",
   "role": "borderline"
  },
- "fb88d7ea94d9dc29-v0": {
-  "key": "f.dwelling",
-  "proposal": null,
-  "question": "reparent",
-  "role": "borderline"
- },
- "fb94e636b37f2ffd-v0": {
-  "key": "f.assisting_caring",
+ "fca405177ef1cf89-v0": {
+  "key": "f.lifting_moving",
   "proposal": null,
   "question": "reparent",
   "role": "borderline"
@@ -1961,7 +1949,7 @@
   "question": "prune",
   "role": "check"
  },
- "fdc48a66968ea042-v0": {
+ "fda6ba9df7d3c79d-v0": {
   "key": "f.agreement_contract_negotiate",
   "proposal": null,
   "question": "reparent",
@@ -1971,6 +1959,18 @@
   "key": "f.care_personal_professional_service",
   "proposal": null,
   "question": "reparent",
+  "role": "borderline"
+ },
+ "fef51457fbac6892-v0": {
+  "key": "f.problem_solving",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "ff17e309a8811483-v0": {
+  "key": "f.complementary_medicine_professional_traditional|f.associate_complementary_medicine_professional_traditional",
+  "proposal": null,
+  "question": "merge",
   "role": "borderline"
  },
  "fffa580dc002b000-v0": {

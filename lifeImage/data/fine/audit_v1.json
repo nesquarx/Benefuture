@@ -703,7 +703,7 @@
   "meta": 19,
   "name_case": 1110,
   "name_struct": 192,
-  "no_support": 1241,
+  "no_support": 919,
   "resolved": 7,
   "restates_coarse": 3,
   "sector_only": 117,
@@ -814,8 +814,7 @@
    ],
    "id": "f.activity_administrative_registration",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Registration/Administrative activities",
    "parent_candidates": [
@@ -866,7 +865,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 4,
    "verdict": "review"
   },
   "f.activity_children_education_hh_related_s": {
@@ -1086,8 +1085,7 @@
    "id": "f.activity_children_health_nonhh_related_s",
    "info": [
     "name.abbrev",
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Activities Related to Nonhh Children's Health",
    "parent_candidates": [
@@ -1138,7 +1136,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 1,
    "verdict": "review"
   },
   "f.activity_education_religious": {
@@ -1284,9 +1282,7 @@
     }
    ],
    "id": "f.activity_generating_income_property_rental",
-   "info": [
-    "support.none"
-   ],
+   "info": [],
    "label": "Income-generating rental property activities",
    "parent_candidates": [
     {
@@ -1336,7 +1332,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 5,
    "verdict": "review"
   },
   "f.activity_household": {
@@ -1351,8 +1347,7 @@
    ],
    "id": "f.activity_household",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Household Activities",
    "parent_candidates": [
@@ -1403,7 +1398,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 11,
    "verdict": "review"
   },
   "f.activity_personal": {
@@ -1418,8 +1413,7 @@
    ],
    "id": "f.activity_personal",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Personal Activities",
    "parent_candidates": [
@@ -1470,7 +1464,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 1,
    "verdict": "review"
   },
   "f.activity_personal_private": {
@@ -1485,8 +1479,7 @@
    ],
    "id": "f.activity_personal_private",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Personal/Private activities",
    "parent_candidates": [
@@ -1537,7 +1530,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 122,
    "verdict": "review"
   },
   "f.activity_related_work": {
@@ -1553,8 +1546,7 @@
    "id": "f.activity_related_work",
    "info": [
     "dup.near_name",
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Work-Related Activities",
    "parent_candidates": [
@@ -1605,7 +1597,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 10,
    "verdict": "review"
   },
   "f.activity_related_work_work": {
@@ -1753,9 +1745,7 @@
     }
    ],
    "id": "f.admission_fee",
-   "info": [
-    "support.none"
-   ],
+   "info": [],
    "label": "Fees and admissions",
    "parent_candidates": [
     {
@@ -1784,7 +1774,7 @@
    "sources": [
     "bls_cex"
    ],
-   "support": 0,
+   "support": 4,
    "verdict": "review"
   },
   "f.adult_after_household_looking_non": {
@@ -1868,15 +1858,14 @@
    "id": "f.adult_care_household_medical_non_obtaining_service",
    "info": [
     "gran.crowded_parent",
-    "name.long",
-    "support.none"
+    "name.long"
    ],
    "label": "Obtaining medical and care services for non-household adult",
    "resolution": null,
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.adult_care_household_medical_non_providing": {
@@ -1914,15 +1903,14 @@
    "id": "f.adult_care_household_medical_obtaining_service",
    "info": [
     "gran.crowded_parent",
-    "name.long",
-    "support.none"
+    "name.long"
    ],
    "label": "Obtaining medical and care services for household adult",
    "resolution": null,
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.adult_care_household_medical_providing": {
@@ -1958,15 +1946,13 @@
     }
    ],
    "id": "f.adult_care_household_non_physical",
-   "info": [
-    "support.none"
-   ],
+   "info": [],
    "label": "Physical care for non-household adults",
    "resolution": null,
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 3,
    "verdict": "review"
   },
   "f.adult_care_household_physical": {
@@ -2003,8 +1989,7 @@
    ],
    "id": "f.adult_caring_household",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Caring for Household Adults",
    "parent_candidates": [
@@ -2055,7 +2040,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 4,
    "verdict": "review"
   },
   "f.adult_caring_nonhousehold": {
@@ -2371,9 +2356,7 @@
     }
    ],
    "id": "f.agreement_contract_negotiate",
-   "info": [
-    "support.none"
-   ],
+   "info": [],
    "label": "Negotiate contracts or agreements",
    "parent_candidates": [
     {
@@ -2395,7 +2378,7 @@
    "sources": [
     "onet"
    ],
-   "support": 0,
+   "support": 19,
    "verdict": "review"
   },
   "f.almost_integer": {
@@ -2674,8 +2657,7 @@
    ],
    "id": "f.area_development_expertise_monitoring",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "monitoring developments in area of expertise",
    "parent_candidates": [
@@ -2726,7 +2708,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 0,
+   "support": 1,
    "verdict": "review"
   },
   "f.armed_commissioned_force_non_officer": {
@@ -2830,8 +2812,7 @@
    "id": "f.art_entertainment",
    "info": [
     "name.case",
-    "name.paren",
-    "support.none"
+    "name.paren"
    ],
    "label": "Arts and Entertainment (other than sports)",
    "parent_candidates": [
@@ -2882,7 +2863,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 27,
    "verdict": "review"
   },
   "f.artistic_associate_culinary_cultural_professional": {
@@ -2897,8 +2878,7 @@
    ],
    "id": "f.artistic_associate_culinary_cultural_professional",
    "info": [
-    "name.inversion",
-    "support.none"
+    "name.inversion"
    ],
    "label": "Artistic, cultural and culinary associate professionals",
    "parent_candidates": [
@@ -2949,7 +2929,7 @@
    "sources": [
     "esco_isco"
    ],
-   "support": 0,
+   "support": 3,
    "verdict": "review"
   },
   "f.as_exercise_job_part_sport": {
@@ -3099,8 +3079,7 @@
    ],
    "id": "f.assisting_caring",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "assisting and caring",
    "parent_candidates": [
@@ -3151,7 +3130,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 0,
+   "support": 9,
    "verdict": "review"
   },
   "f.associate_complementary_medicine_professional_traditional": {
@@ -3159,7 +3138,7 @@
    "flags": [
     {
      "class": "duplicate",
-     "evidence": "keep: near-duplicate of f.complementary_medicine_professional_traditional under c.alternative_medicine (word Jaccard 0.8)",
+     "evidence": "absorb: near-duplicate of f.complementary_medicine_professional_traditional under c.alternative_medicine (word Jaccard 0.8)",
      "rule": "dup.near_name",
      "severity": "review"
     }
@@ -3361,8 +3340,7 @@
    "info": [
     "name.abbrev",
     "name.case",
-    "name.inversion",
-    "support.none"
+    "name.inversion"
    ],
    "label": "Attending Meetings, Conferences, & Training",
    "parent_candidates": [
@@ -3413,7 +3391,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 19,
    "verdict": "review"
   },
   "f.award_chemistry": {
@@ -3934,9 +3912,7 @@
    ],
    "id": "f.business_model_subscription",
    "info": [
-    "name.case",
-    "prov.weak_source",
-    "support.none"
+    "name.case"
    ],
    "label": "subscription business model",
    "parent_candidates": [
@@ -3987,7 +3963,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.call_care_from_personal_professional_provider_service_telephone": {
@@ -4002,8 +3978,7 @@
    ],
    "id": "f.call_care_from_personal_professional_provider_service_telephone",
    "info": [
-    "name.long",
-    "support.none"
+    "name.long"
    ],
    "label": "Telephone calls to/from professional or personal care services providers",
    "parent_candidates": [
@@ -4054,7 +4029,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.camp_concentration": {
@@ -4343,15 +4318,14 @@
    "id": "f.care_health_home_outside_service_using",
    "info": [
     "gran.crowded_parent",
-    "name.long",
-    "support.none"
+    "name.long"
    ],
    "label": "Using health and care services outside the home",
    "resolution": null,
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 7,
    "verdict": "review"
   },
   "f.care_health_home_service_using": {
@@ -4366,15 +4340,14 @@
    ],
    "id": "f.care_health_home_service_using",
    "info": [
-    "gran.crowded_parent",
-    "support.none"
+    "gran.crowded_parent"
    ],
    "label": "Using in-home health and care services",
    "resolution": null,
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.care_health_related_self": {
@@ -4389,8 +4362,7 @@
    ],
    "id": "f.care_health_related_self",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Health-related Self Care",
    "parent_candidates": [
@@ -4441,7 +4413,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 30,
    "verdict": "review"
   },
   "f.care_personal_professional_service": {
@@ -4662,8 +4634,7 @@
     "name.abbrev",
     "name.case",
     "name.long",
-    "name.paren",
-    "support.none"
+    "name.paren"
    ],
    "label": "Caring For & Helping Household (HH) Members",
    "parent_candidates": [
@@ -4714,7 +4685,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 4,
    "verdict": "review"
   },
   "f.caring_helping_member_nonhousehold": {
@@ -4732,8 +4703,7 @@
     "name.abbrev",
     "name.case",
     "name.long",
-    "name.paren",
-    "support.none"
+    "name.paren"
    ],
    "label": "Caring For & Helping Nonhousehold (NonHH) Members",
    "parent_candidates": [
@@ -4763,7 +4733,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 1,
    "verdict": "review"
   },
   "f.change_climate": {
@@ -4908,7 +4878,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 5,
+   "support": 9,
    "verdict": "review"
   },
   "f.child_marriage": {
@@ -5229,7 +5199,7 @@
    "sources": [
     "atus"
    ],
-   "support": 2,
+   "support": 17,
    "verdict": "keep"
   },
   "f.children_household_non_not_playing_sport": {
@@ -5237,7 +5207,7 @@
    "flags": [
     {
      "class": "duplicate",
-     "evidence": "keep: near-duplicate of f.children_household_not_playing_sport under c.children_play (word Jaccard 0.8333)",
+     "evidence": "absorb: near-duplicate of f.children_household_not_playing_sport under c.children_play (word Jaccard 0.8333)",
      "rule": "dup.near_name",
      "severity": "review"
     }
@@ -5283,7 +5253,7 @@
    "flags": [
     {
      "class": "duplicate",
-     "evidence": "absorb: near-duplicate of f.children_household_non_not_playing_sport under c.children_play (word Jaccard 0.8333)",
+     "evidence": "keep: near-duplicate of f.children_household_non_not_playing_sport under c.children_play (word Jaccard 0.8333)",
      "rule": "dup.near_name",
      "severity": "review"
     },
@@ -5296,15 +5266,14 @@
    ],
    "id": "f.children_household_not_playing_sport",
    "info": [
-    "name.inversion",
-    "support.none"
+    "name.inversion"
    ],
    "label": "Playing with household children, not sports",
    "resolution": null,
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 4,
    "verdict": "review"
   },
   "f.children_household_playing_sport": {
@@ -5468,7 +5437,7 @@
    "sources": [
     "atus"
    ],
-   "support": 8,
+   "support": 17,
    "verdict": "review"
   },
   "f.civil_decoration": {
@@ -5669,7 +5638,7 @@
    "sources": [
     "atus"
    ],
-   "support": 4,
+   "support": 16,
    "verdict": "review"
   },
   "f.climate_finance": {
@@ -5807,8 +5776,7 @@
    "id": "f.collaboration_communication_creativity",
    "info": [
     "name.case",
-    "name.inversion",
-    "support.none"
+    "name.inversion"
    ],
    "label": "communication, collaboration and creativity",
    "parent_candidates": [
@@ -5859,7 +5827,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 0,
+   "support": 6,
    "verdict": "review"
   },
   "f.college_fellowship": {
@@ -6026,7 +5994,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 74,
+   "support": 98,
    "verdict": "review"
   },
   "f.community_international": {
@@ -6234,22 +6202,21 @@
    "flags": [
     {
      "class": "duplicate",
-     "evidence": "absorb: near-duplicate of f.associate_complementary_medicine_professional_traditional under c.alternative_medicine (word Jaccard 0.8)",
+     "evidence": "keep: near-duplicate of f.associate_complementary_medicine_professional_traditional under c.alternative_medicine (word Jaccard 0.8)",
      "rule": "dup.near_name",
      "severity": "review"
     }
    ],
    "id": "f.complementary_medicine_professional_traditional",
    "info": [
-    "gran.crowded_parent",
-    "support.none"
+    "gran.crowded_parent"
    ],
    "label": "Traditional and complementary medicine professionals",
    "resolution": null,
    "sources": [
     "esco_isco"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.composing_writing": {
@@ -6264,8 +6231,7 @@
    ],
    "id": "f.composing_writing",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "writing and composing",
    "parent_candidates": [
@@ -6295,7 +6261,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 0,
+   "support": 33,
    "verdict": "review"
   },
   "f.composition_musical_work": {
@@ -6717,9 +6683,7 @@
    ],
    "id": "f.consumer_direct",
    "info": [
-    "name.case",
-    "prov.weak_source",
-    "support.none"
+    "name.case"
    ],
    "label": "direct-to-consumer",
    "parent_candidates": [
@@ -6742,7 +6706,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 0,
+   "support": 3,
    "verdict": "review"
   },
   "f.consumer_purchase": {
@@ -6787,7 +6751,7 @@
    "sources": [
     "atus"
    ],
-   "support": 2,
+   "support": 34,
    "verdict": "review"
   },
   "f.controversy": {
@@ -7471,7 +7435,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 1,
+   "support": 15,
    "verdict": "review"
   },
   "f.decoration": {
@@ -7625,7 +7589,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 4,
+   "support": 245,
    "verdict": "review"
   },
   "f.edition_translation_version": {
@@ -7727,7 +7691,7 @@
    "sources": [
     "openalex"
    ],
-   "support": 34,
+   "support": 112,
    "verdict": "keep"
   },
   "f.electoral_fraud": {
@@ -7950,7 +7914,7 @@
    "sources": [
     "openalex"
    ],
-   "support": 4,
+   "support": 17,
    "verdict": "review"
   },
   "f.ergonomics_factor_human": {
@@ -8269,7 +8233,7 @@
    "sources": [
     "atus"
    ],
-   "support": 2,
+   "support": 10,
    "verdict": "keep"
   },
   "f.extinction": {
@@ -8312,16 +8276,14 @@
    ],
    "id": "f.faculty",
    "info": [
-    "name.case",
-    "prov.weak_source",
-    "support.none"
+    "name.case"
    ],
    "label": "faculty",
    "resolution": null,
    "sources": [
     "wikidata"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.false_flag": {
@@ -8439,7 +8401,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 52,
+   "support": 142,
    "verdict": "review"
   },
   "f.family_nuclear": {
@@ -9374,7 +9336,7 @@
    "sources": [
     "openalex"
    ],
-   "support": 19,
+   "support": 49,
    "verdict": "review"
   },
   "f.health_informatics": {
@@ -9572,7 +9534,7 @@
    "sources": [
     "lcsh"
    ],
-   "support": 4,
+   "support": 7,
    "verdict": "review"
   },
   "f.health_mutagenesis_toxicology": {
@@ -9658,8 +9620,7 @@
     "name.abbrev",
     "name.case",
     "name.long",
-    "name.paren",
-    "support.none"
+    "name.paren"
    ],
    "label": "HH & personal mail & messages (except e-mail)",
    "parent_candidates": [
@@ -9721,7 +9682,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 7,
    "verdict": "keep"
   },
   "f.hinduism": {
@@ -9789,8 +9750,7 @@
    ],
    "id": "f.homework_research",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Research/Homework",
    "parent_candidates": [
@@ -9841,7 +9801,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 1,
    "verdict": "review"
   },
   "f.hospitality_service": {
@@ -10063,7 +10023,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 26,
+   "support": 44,
    "verdict": "review"
   },
   "f.identity_mistaken": {
@@ -10203,8 +10163,7 @@
    ],
    "id": "f.information_library_science",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Library and Information Sciences",
    "parent_candidates": [
@@ -10255,7 +10214,7 @@
    "sources": [
     "openalex"
    ],
-   "support": 0,
+   "support": 4,
    "verdict": "review"
   },
   "f.information_presenting": {
@@ -10347,8 +10306,7 @@
    ],
    "id": "f.information_skill",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "information skills",
    "parent_candidates": [
@@ -10399,7 +10357,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 0,
+   "support": 11,
    "verdict": "review"
   },
   "f.inspecting_monitoring_testing": {
@@ -10415,8 +10373,7 @@
    "id": "f.inspecting_monitoring_testing",
    "info": [
     "name.case",
-    "name.inversion",
-    "support.none"
+    "name.inversion"
    ],
    "label": "monitoring, inspecting and testing",
    "parent_candidates": [
@@ -10432,7 +10389,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 0,
+   "support": 14,
    "verdict": "review"
   },
   "f.international_organization": {
@@ -10558,9 +10515,7 @@
    ],
    "id": "f.kidnapping",
    "info": [
-    "name.case",
-    "prov.weak_source",
-    "support.none"
+    "name.case"
    ],
    "label": "kidnapping",
    "parent_candidates": [],
@@ -10568,7 +10523,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.kitchen_soup": {
@@ -10583,9 +10538,7 @@
    ],
    "id": "f.kitchen_soup",
    "info": [
-    "name.case",
-    "prov.weak_source",
-    "support.none"
+    "name.case"
    ],
    "label": "soup kitchen",
    "parent_candidates": [
@@ -10608,7 +10561,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 0,
+   "support": 1,
    "verdict": "review"
   },
   "f.lease_operating": {
@@ -10623,9 +10576,7 @@
    ],
    "id": "f.lease_operating",
    "info": [
-    "name.case",
-    "prov.weak_source",
-    "support.none"
+    "name.case"
    ],
    "label": "operating lease",
    "parent_candidates": [
@@ -10662,7 +10613,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.lecture_series": {
@@ -10769,7 +10720,7 @@
    "sources": [
     "atus"
    ],
-   "support": 97,
+   "support": 102,
    "verdict": "review"
   },
   "f.leisure_relaxing_socializing": {
@@ -10785,8 +10736,7 @@
    "id": "f.leisure_relaxing_socializing",
    "info": [
     "name.case",
-    "name.inversion",
-    "support.none"
+    "name.inversion"
    ],
    "label": "Socializing, Relaxing, and Leisure",
    "parent_candidates": [
@@ -10837,7 +10787,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 39,
    "verdict": "review"
   },
   "f.liaising_networking": {
@@ -10852,8 +10802,7 @@
    ],
    "id": "f.liaising_networking",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "liaising and networking",
    "parent_candidates": [
@@ -10876,7 +10825,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 0,
+   "support": 13,
    "verdict": "review"
   },
   "f.lifting_moving": {
@@ -10891,8 +10840,7 @@
    ],
    "id": "f.lifting_moving",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "moving and lifting",
    "parent_candidates": [
@@ -10929,7 +10877,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 0,
+   "support": 17,
    "verdict": "review"
   },
   "f.locust_plague": {
@@ -11092,8 +11040,7 @@
    "info": [
     "name.abbrev",
     "name.case",
-    "name.inversion",
-    "support.none"
+    "name.inversion"
    ],
    "label": "Sewing, repairing, & maintaining textiles",
    "parent_candidates": [
@@ -11144,7 +11091,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 4,
    "verdict": "review"
   },
   "f.maintenance_repair_service_using_vehicle": {
@@ -11225,8 +11172,7 @@
    ],
    "id": "f.maintenance_repair_vehicle",
    "info": [
-    "name.paren",
-    "support.none"
+    "name.paren"
    ],
    "label": "Vehicle repair and maintenance (by self)",
    "parent_candidates": [
@@ -11277,7 +11223,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 6,
    "verdict": "review"
   },
   "f.management_online_reputation": {
@@ -11473,7 +11419,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 2,
+   "support": 4,
    "verdict": "prune"
   },
   "f.method_scout": {
@@ -11513,9 +11459,7 @@
    ],
    "id": "f.mode_transport",
    "info": [
-    "name.case",
-    "prov.weak_source",
-    "support.none"
+    "name.case"
    ],
    "label": "mode of transport",
    "parent_candidates": [
@@ -11566,7 +11510,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 0,
+   "support": 21,
    "verdict": "review"
   },
   "f.model": {
@@ -11911,8 +11855,7 @@
    ],
    "id": "f.operating_watercraft",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "operating watercraft",
    "parent_candidates": [
@@ -11956,7 +11899,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 0,
+   "support": 3,
    "verdict": "review"
   },
   "f.order": {
@@ -12087,9 +12030,7 @@
    ],
    "id": "f.parent_single",
    "info": [
-    "name.case",
-    "prov.weak_source",
-    "support.none"
+    "name.case"
    ],
    "label": "single parent",
    "parent_candidates": [
@@ -12126,7 +12067,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.parenting": {
@@ -12192,7 +12133,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 16,
+   "support": 24,
    "verdict": "review"
   },
   "f.parenting_tiger": {
@@ -12380,7 +12321,7 @@
    "sources": [
     "esco_skills"
    ],
-   "support": 5,
+   "support": 11,
    "verdict": "review"
   },
   "f.propaganda": {
@@ -12493,8 +12434,7 @@
    ],
    "id": "f.purchase_researching",
    "info": [
-    "name.case",
-    "support.none"
+    "name.case"
    ],
    "label": "Researching Purchases",
    "parent_candidates": [
@@ -12524,7 +12464,7 @@
    "sources": [
     "atus"
    ],
-   "support": 0,
+   "support": 1,
    "verdict": "review"
   },
   "f.pyramid_scheme": {
@@ -12539,9 +12479,7 @@
    ],
    "id": "f.pyramid_scheme",
    "info": [
-    "name.case",
-    "prov.weak_source",
-    "support.none"
+    "name.case"
    ],
    "label": "pyramid scheme",
    "parent_candidates": [],
@@ -12549,7 +12487,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 0,
+   "support": 2,
    "verdict": "review"
   },
   "f.quackery": {
@@ -12763,7 +12701,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 6,
+   "support": 19,
    "verdict": "keep"
   },
   "f.research_safety": {
@@ -12845,9 +12783,7 @@
    ],
    "id": "f.restoration",
    "info": [
-    "name.case",
-    "prov.weak_source",
-    "support.none"
+    "name.case"
    ],
    "label": "restoration",
    "parent_candidates": [],
@@ -12855,7 +12791,7 @@
    "sources": [
     "wikidata"
    ],
-   "support": 0,
+   "support": 1,
    "verdict": "review"
   },
   "f.revolution": {
@@ -13377,7 +13313,7 @@
    "sources": [
     "getty_aat"
    ],
-   "support": 32,
+   "support": 50,
    "verdict": "review"
   },
   "f.squatting": {
@@ -13720,7 +13656,7 @@
    "sources": [
     "atus"
    ],
-   "support": 3,
+   "support": 7,
    "verdict": "review"
   },
   "f.witchcraft": {
@@ -13821,7 +13757,7 @@
    "sources": [
     "atus"
    ],
-   "support": 7,
+   "support": 113,
    "verdict": "keep"
   },
   "f.writing": {
@@ -13875,7 +13811,7 @@
    "sources": [
     "atus"
    ],
-   "support": 11,
+   "support": 32,
    "verdict": "keep"
   },
   "f.zud": {
@@ -13949,13 +13885,6 @@
     "keep": "f.art_children_craft_household"
    },
    {
-    "absorb": "f.complementary_medicine_professional_traditional",
-    "field": "c.alternative_medicine",
-    "identical": false,
-    "jaccard": 0.8,
-    "keep": "f.associate_complementary_medicine_professional_traditional"
-   },
-   {
     "absorb": "f.care_children_household_medical_obtaining",
     "field": "c.medical_care",
     "identical": false,
@@ -13991,13 +13920,6 @@
     "keep": "f.children_home_household_non_schooling"
    },
    {
-    "absorb": "f.children_household_not_playing_sport",
-    "field": "c.children_play",
-    "identical": false,
-    "jaccard": 0.8333,
-    "keep": "f.children_household_non_not_playing_sport"
-   },
-   {
     "absorb": "f.children_household_playing_sport",
     "field": "c.sport_participation",
     "identical": false,
@@ -14005,11 +13927,25 @@
     "keep": "f.children_household_non_playing_sport"
    },
    {
+    "absorb": "f.children_household_non_not_playing_sport",
+    "field": "c.children_play",
+    "identical": false,
+    "jaccard": 0.8333,
+    "keep": "f.children_household_not_playing_sport"
+   },
+   {
     "absorb": "f.children_household_playing_sport",
     "field": "s.family",
     "identical": false,
     "jaccard": 0.8,
     "keep": "f.children_household_not_playing_sport"
+   },
+   {
+    "absorb": "f.associate_complementary_medicine_professional_traditional",
+    "field": "c.alternative_medicine",
+    "identical": false,
+    "jaccard": 0.8,
+    "keep": "f.complementary_medicine_professional_traditional"
    },
    {
     "absorb": "f.general_strike",
@@ -14047,6 +13983,7 @@
  "governed": {
   "fineaudit.check_share": 0.15,
   "fineaudit.dup_jaccard": 0.8,
+  "fineaudit.mapped_min_weight": 0.1,
   "fineaudit.max_label_words": 6,
   "fineaudit.outlier_iqr": 1.5,
   "fineaudit.reparent_cooc_share": 0.6,

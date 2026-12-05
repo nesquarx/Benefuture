@@ -789,7 +789,7 @@
     "merge"
    ],
    "reason": [
-    "keep: near-duplicate of f.complementary_medicine_professional_traditional under c.alternative_medicine (word Jaccard 0.8)"
+    "absorb: near-duplicate of f.complementary_medicine_professional_traditional under c.alternative_medicine (word Jaccard 0.8)"
    ],
    "status": "pending_review"
   },
@@ -2029,7 +2029,7 @@
     "merge"
    ],
    "reason": [
-    "absorb: near-duplicate of f.associate_complementary_medicine_professional_traditional under c.alternative_medicine (word Jaccard 0.8)"
+    "keep: near-duplicate of f.associate_complementary_medicine_professional_traditional under c.alternative_medicine (word Jaccard 0.8)"
    ],
    "status": "pending_review"
   },
@@ -7345,7 +7345,7 @@
     "merge"
    ],
    "reason": [
-    "keep: near-duplicate of f.children_household_not_playing_sport under c.children_play (word Jaccard 0.8333)"
+    "absorb: near-duplicate of f.children_household_not_playing_sport under c.children_play (word Jaccard 0.8333)"
    ],
    "status": "pending_review"
   },
@@ -7395,7 +7395,7 @@
     "merge"
    ],
    "reason": [
-    "absorb: near-duplicate of f.children_household_non_not_playing_sport under c.children_play (word Jaccard 0.8333)",
+    "keep: near-duplicate of f.children_household_non_not_playing_sport under c.children_play (word Jaccard 0.8333)",
     "keep: near-duplicate of f.children_household_playing_sport under s.family (word Jaccard 0.8)"
    ],
    "status": "pending_review"

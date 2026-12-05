@@ -233,6 +233,11 @@ GOVERNED = {
         "source": "LI.84 (`lifeimage/fine/audit.py`): least life-event support (statements whose blind labels matched the domain, the maximum of the label co-occurrence, synonym and blind-synonym logs) at which a keyword class flag "
                   "(historical, fictional, honorific, meta) is `review` and never `prune`: a domain that real statements reach is not removed by a keyword. 134 of 1,634 fine domains reach 5. Assumption.",
     },
+    "fineaudit.mapped_min_weight": {
+        "default": 0.1,
+        "source": "LI.84 re-run on mapped support (task LI6, LI.77 `label_map.v1`): least weight a fine domain needs in an event's label-map view (`label_map_events_v1.jsonl`, label weight x match confidence / 10, summed) for the event to "
+                  "count as the domain's support. The stricter of the label-map ingest's two measures (any positive weight, and over 0.1); a low weight is one weak label among many and should not protect a domain from a prune. Assumption.",
+    },
     "fineaudit.reparent_min_name": {
         "default": 0.5,
         "source": "LI.84: least name-evidence score (IDF-weighted share of a fine label's words found in a field's label and aliases, half weight for its description, or 0.9 of the best sibling overlap) at which an "

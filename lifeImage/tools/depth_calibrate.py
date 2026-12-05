@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Calibrate event depth (LI.82) and write the per-domain depth profiles.
 
-Usage: python3 tools/depth_calibrate.py [--no-eventgen] [--eventgen-people N] [--eventgen-seeds K] [--check]
+Usage: python3 tools/depth_calibrate.py [--no-eventgen] [--eventgen-people N] [--eventgen-seeds K] [--check] [--mapped [MIN_WEIGHT]]
 
 Reads the event catalogues (`data/events/catalogue_v1.jsonl`, `catalogue_v1_heldout.jsonl`, `catalogue_v2_seeded_draft.jsonl`), takes role text of
 wave-1 answers (`data/answers/wave1_blind_v7/`) as derived evidence, and adds a small deterministic eventgen sample (its kinds carry fine and
@@ -84,11 +84,21 @@ def median(xs):
     return D.quantile(xs, 50) if xs else None
 
 
-def run(eventgen=True, people=60, seeds=1):
+def mapped_fine(min_weight):
+    """{item id: sorted fine domain ids} the label map (`label_map_events_v1.jsonl`, `label_map.v1`) maps an item's events to, with domain weight above `min_weight`."""
+    out = {}
+    for line in open(ROOT / "data/refinement/label_map_events_v1.jsonl", encoding="utf-8"):
+        r = json.loads(line)
+        out.setdefault(r["item"], set()).update(d for d, w in r["domains"].items() if d.startswith("f.") and w > min_weight)
+    return {k: sorted(v) for k, v in sorted(out.items())}
+
+
+def run(eventgen=True, people=60, seeds=1, mapped_w=None):
     rows = load_events()
     cal_rows = calibrate(rows, load_roles())
     by_id = {c["id"]: c for c in cal_rows}
-    items = [(r["field_hints"], by_id[r["id"]]["depth"], by_id[r["id"]]["depth_basis"]) for r in rows]
+    extra = mapped_fine(mapped_w) if mapped_w is not None else {}
+    items = [(sorted(set(r["field_hints"]) | set(extra.get(r["id"], ()))), by_id[r["id"]]["depth"], by_id[r["id"]]["depth_basis"]) for r in rows]
     n_cat = len(items)
     if eventgen:
         items += eventgen_items(people, seeds)
@@ -103,7 +113,7 @@ def run(eventgen=True, people=60, seeds=1):
     eg_basis = Counter(b for _, _, b in items[n_cat:])
     pooled = lambda ids: [d for doms, d, b in items[:n_cat] if b != "default" and set(doms) & set(ids)]   # noqa: E731
     meta = {
-        "version": 1, "events": len(cal_rows), "basis_counts": dict(sorted(basis.items())), "eventgen_rows": len(items) - n_cat,
+        "version": 2 if mapped_w is not None else 1, **({"mapped_min_weight": mapped_w} if mapped_w is not None else {}), "events": len(cal_rows), "basis_counts": dict(sorted(basis.items())), "eventgen_rows": len(items) - n_cat,
         "eventgen_basis_counts": dict(sorted(eg_basis.items())),
         "median_depth_school_learning": median(pooled(SCHOOL)), "median_depth_research": median(pooled(RESEARCH)),
         "n_school_learning": len(pooled(SCHOOL)), "n_research": len(pooled(RESEARCH)),
@@ -126,15 +136,18 @@ def main():
     ap.add_argument("--eventgen-people", type=int, default=60)
     ap.add_argument("--eventgen-seeds", type=int, default=1)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--mapped", type=float, nargs="?", const=0.1, default=None, metavar="MIN_WEIGHT",
+                    help="add the fine domains the label map assigns each item's events (weight above MIN_WEIGHT, default 0.1); writes depth_profiles_v2.json beside v1 and leaves v1 untouched")
     a = ap.parse_args()
-    cal_rows, prof = run(not a.no_eventgen, a.eventgen_people, a.eventgen_seeds)
+    cal_rows, prof = run(not a.no_eventgen, a.eventgen_people, a.eventgen_seeds, a.mapped)
     side, pj = dumps_rows(cal_rows), json.dumps(prof, indent=1, sort_keys=True) + "\n"
-    sp, pp = ROOT / "data/events/depth_v1.jsonl", ROOT / "data/events/depth_profiles_v1.json"
+    sp, pp = ROOT / "data/events/depth_v1.jsonl", ROOT / f"data/events/depth_profiles_v{2 if a.mapped is not None else 1}.json"
     if a.check:
         ok = sp.read_text() == side and pp.read_text() == pj
         print("depth files up to date" if ok else "depth files differ from a fresh run")
         return 0 if ok else 1
-    sp.write_text(side)
+    if a.mapped is None:
+        sp.write_text(side)
     pp.write_text(pj)
     m = prof["meta"]
     n = m["events"]

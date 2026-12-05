@@ -34,6 +34,19 @@ COARSE = DATA / "coarse" / "seed_v3.jsonl"
 GAPS = DATA / "events" / "gaps_wave1.json"
 REFINEMENT = DATA / "refinement" / "candidates_v1.jsonl"
 DWA = DATA / "fine" / "sources" / "onet_dwa.jsonl"
+# the inputs the committed expansion (and its runner answers) was built from, pinned: the live files move (the audit re-run changes the draft, the label-map ingest changes the refinement log),
+# the answers stay tied to the candidate set of this snapshot (`tools/fine_expand.py run` rewrites it)
+SNAPSHOT = DATA / "answers" / "fine_expand_v1" / "inputs" / "source"
+
+
+def load_snapshot():
+    """The pinned build inputs: {cards, coarse, gaps, dwa, records, migration_rows}."""
+    rj = lambda n: [json.loads(l) for l in (SNAPSHOT / n).read_text(encoding="utf-8").splitlines() if l.strip()]
+    return {"cards": rj("fine_v2_draft.jsonl"), "coarse": {c["id"]: c for c in rj("seed_v3.jsonl")}, "gaps": json.loads((SNAPSHOT / "gaps_wave1.json").read_text(encoding="utf-8")),
+            "dwa": rj("onet_dwa.jsonl"), "records": rj("candidates_v1.jsonl"),
+            "migration_rows": json.loads((SNAPSHOT / "fine_v1_to_v2_migration.json").read_text(encoding="utf-8"))["rows"]}
+
+
 SOURCES = ("refinement", "description", "onet", "gaps")   # ranking priority when a field has more candidates than the cap
 
 # words that make an O*NET activity a task step rather than a domain: generic objects of work and task modifiers (stemmed forms, as `audit.tokens` returns them)

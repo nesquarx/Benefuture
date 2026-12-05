@@ -93,11 +93,11 @@ def load_coarse(path=COARSE):
 
 
 def load_support(refinement=REFINEMENT):
-    """{fine id: {"events": n, "synonym": n, "blind_synonym": n, "support": max of the three}} and {(fine id, coarse id): events together} over the refinement files.
+    """{fine id: {"events": n, "synonym": n, "blind_synonym": n, "mapped": n, "support": max of the four}} and {(fine id, coarse id): events together} over the refinement files.
     `events` is the label co-occurrence count of the domain (statements whose blind labels matched it); the three logs overlap, so the support is their maximum, not the sum."""
     d = Path(refinement)
     lc = json.loads((d / "label_cooccurrence_v1.json").read_text(encoding="utf-8"))
-    sup = defaultdict(lambda: {"events": 0, "synonym": 0, "blind_synonym": 0})
+    sup = defaultdict(lambda: {"events": 0, "synonym": 0, "blind_synonym": 0, "mapped": 0})
     for k, n in lc["domains"].items():
         if k.startswith("f."):
             sup[k]["events"] = n
@@ -105,8 +105,15 @@ def load_support(refinement=REFINEMENT):
         for r in _read(d / name):
             if r["domain"].startswith("f."):
                 sup[r["domain"]][key] += r.get("count", 0)
+    mapped = d / "label_map_events_v1.jsonl"   # label_map.v1 (LI.77): the domains each event's labels map to, a weight per domain; events of a domain above the governed weight
+    if mapped.exists():
+        floor = governed("fineaudit.mapped_min_weight")
+        for r in _read(mapped):
+            for dom, w in r["domains"].items():
+                if dom.startswith("f.") and w > floor:
+                    sup[dom]["mapped"] += 1
     for v in sup.values():
-        v["support"] = max(v["events"], v["synonym"], v["blind_synonym"])
+        v["support"] = max(v["events"], v["synonym"], v["blind_synonym"], v["mapped"])
     pairs = defaultdict(int)
     for a, b, n in lc["domain_pairs"]:
         for x, y in ((a, b), (b, a)):

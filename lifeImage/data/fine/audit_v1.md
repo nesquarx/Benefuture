@@ -12,7 +12,7 @@ Rules: `lifeimage/fine/audit.py`; predictions written first in `audit_v1_predict
 | flagged meta (template, Wikimedia, abstract classes) | 40 (20 to 90) | 19 | near (within x1.5) |
 | distinct domains with a class flag | 150 (90 to 260) | 51 | miss |
 | of these, prune severity (no event support) | 120 (70 to 220) | 34 | miss |
-| domains with no event support | 1200 (1000 to 1400) | 1,241 | in range |
+| domains with no event support | 1200 (1000 to 1400) | 919 | near (within x1.5) |
 | unparented (overlap-only) domains | 99 (99 to 99) | 99 | in range |
 | unparented resolved mechanically | 40 (20 to 70) | 7 | miss |
 | unparented needing review | 59 (29 to 79) | 91 | near (within x1.5) |
@@ -22,7 +22,7 @@ Rules: `lifeimage/fine/audit.py`; predictions written first in `audit_v1_predict
 | granularity outlier parents (high or single child) | 45 (20 to 90) | 35 | in range |
 | fine domains under a sector only | 90 (40 to 160) | 117 | in range |
 
-Tally: 7 in range, 3 near, 5 miss, of 15.
+Tally: 6 in range, 4 near, 5 miss, of 15.
 
 Lessons from the misses: flagged historical (3 against 35); flagged fictional or mythical (3 against 30); distinct domains with a class flag (51 against 150); of these, prune severity (no event support) (34 against 120); unparented resolved mechanically (7 against 40). The data held far fewer historical, fictional and title domains than expected: the pool's Wikidata classes are mostly modern concepts, and the noise is of other kinds (record classes such as awards and works, science objects, weakly placed concepts), which the rules catch only in part. The recall probe in the batches measures what they miss.
 
@@ -43,6 +43,7 @@ Lessons from the misses: flagged historical (3 against 35); flagged fictional or
 
 - `fineaudit.check_share` = 0.15
 - `fineaudit.dup_jaccard` = 0.8
+- `fineaudit.mapped_min_weight` = 0.1
 - `fineaudit.max_label_words` = 6
 - `fineaudit.outlier_iqr` = 1.5
 - `fineaudit.reparent_cooc_share` = 0.6
@@ -73,3 +74,25 @@ Lessons from the misses: flagged historical (3 against 35); flagged fictional or
 
 Review of the keyword rules by a hand sample is the job of the check sample and the probe; `cls.fictional.fiction` caught `f.witchcraft` (a belief, arguably real), which is the kind of error the runner is there to catch.
 
+
+## Re-run on mapped support
+
+Task LI6 (2026-12-05), after the `label_map.v1` wave-1 ingest. The audit had never gone to runners; support now also counts the events whose blind labels the label map placed on a fine domain
+(`data/refinement/label_map_events_v1.jsonl`, events with the domain at weight above `fineaudit.mapped_min_weight` = 0.1; the support is still the maximum over the logs, so it never falls). The audit reads the 1,634
+v0 domains, so the 164 domains `fine_expand.v1` accepted (the 1,761-domain `fine_v2_expanded_draft.jsonl`) are outside it; they were judged by their own runners. Outputs, draft, migration and the 14 batches (also
+under `data/answers/fine_audit_v1/inputs/`) were regenerated. Rules, thresholds other than the new one, and the hold-out calibration (precision 0.845 at coverage 0.187) are unchanged.
+
+| Count | Before (committed run) | Re-run on mapped support |
+|---|---|---|
+| Domains with no support | 1,241 (1,130 once the label-map synonyms entered the synonym log alone) | 919 |
+| Prune verdicts (all class flags with support under 5) | 34 | 34 |
+| Review verdicts / pending runner verdicts | 229 / 229 | 229 / 229 |
+| Unparented domains resolved mechanically (of 99) | 7 | 7 |
+| Unparented needing review | 91 | 91 |
+| Draft domains / migration (keep, pruned, merged) | 1,597 / 1,597, 34, 3 | 1,597 / 1,597, 34, 3 |
+| Batches (tasks) | 14 (330) | 14 (330) |
+
+Reading: mapped support changes what has support (322 more domains, 25%), not what the rules decide. The keyword prunes were already domains no event reaches, parent resolution reads the co-occurrence
+pairs, which the label map does not feed here, and the reviewed-list rules do not read support. Only the 50 recall probes (drawn from support-free domains) change their members. Of the 34 prune-flagged
+domains, two gain mapped support of 3 or more (`f.concept_mathematical` at any positive weight, `f.medal` at both), none reaches the protect bar of 5, so all 34 stay prune proposals for the runners'
+check sample (LOOP.md item 8).

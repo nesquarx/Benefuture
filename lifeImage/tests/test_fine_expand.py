@@ -56,10 +56,8 @@ def build_mini(m, **kw):
 # ---- acceptance: the real data ----
 @pytest.fixture(scope="module")
 def real():
-    cards = ex.read_jsonl(ex.DRAFT)
-    coarse = {c["id"]: c for c in ex.read_jsonl(ex.COARSE)}
-    gaps = json.loads(ex.GAPS.read_text(encoding="utf-8"))
-    return {"cards": cards, "coarse": coarse, "gaps": gaps, "exp": ex.build(cards, coarse, gaps)}
+    s = ex.load_snapshot()   # pinned to the inputs the runner answers were built from (data/answers/fine_expand_v1/inputs/source)
+    return {"cards": s["cards"], "coarse": s["coarse"], "gaps": s["gaps"], "dwa": s["dwa"], "records": s["records"], "exp": ex.build(s["cards"], s["coarse"], s["gaps"], s["dwa"], s["records"])}
 
 
 def test_every_thin_field_has_a_candidate_or_an_explicit_reason(real):
@@ -129,7 +127,7 @@ def test_candidates_per_field_never_exceed_the_fill_to_target(real):
 
 
 def test_the_build_is_deterministic_and_the_committed_result_is_current(real):
-    again = ex.build(real["cards"], real["coarse"], real["gaps"])
+    again = ex.build(real["cards"], real["coarse"], real["gaps"], real["dwa"], real["records"])
     assert again == real["exp"]
     committed = json.loads((FINE / "expansion_v1.json").read_text(encoding="utf-8"))
     assert [c["id"] for c in committed["candidates"]] == [c["id"] for c in real["exp"]["candidates"]]

@@ -1,7 +1,7 @@
 """LI.77 gap report of a mapped wave: `data/events/gaps_wave<n>.json` and the measured sections of `data/events/gaps_wave<n>.md`. No model is run.
 
 Usage (from the repository root):
-  python3 lifeImage/tools/gap_report.py [--wave 1] [--answers-dir DIR] [--people N] [--no-eventgen] [--dry-run]
+  python3 lifeImage/tools/gap_report.py [--wave 1] [--answers-dir DIR] [--people N] [--no-eventgen] [--dry-run] [--mapped [MIN_WEIGHT]]
 
 Reads the catalogue (`catalogue_v<wave>.jsonl`, development rows), the validated `blind.v7.wave<wave>.var0.part*.answers.jsonl` in the answers directory (default
 `data/batches`, gitignored), the domain cards, the source pools (`data/fine/sources`, `data/events/calibration`) and, for the life-level co-occurrence sizing, the event
@@ -567,9 +567,12 @@ def render(rep):
     return "\n".join(o)
 
 
-def write_md(rep, wave):
-    path = EV / f"gaps_wave{wave}.md"
-    text = path.read_text(encoding="utf-8")
+def write_md(rep, wave, suffix=""):
+    path = EV / f"gaps_wave{wave}{suffix}.md"
+    text = path.read_text(encoding="utf-8") if path.exists() else (
+        f"# Gap report of wave {wave} on mapped coverage\n\nSame definitions as `gaps_wave{wave}.md`, but an event also reaches the domains its blind labels map to in `label_map.v1` "
+        f"(`data/refinement/label_map_events_v1.jsonl`, domain weight above {rep['mapped']['min_weight']}), and the synonym log includes the label-map synonyms. Written by "
+        f"`tools/gap_report.py --mapped`; the exact-match report stays in `gaps_wave{wave}.md`.\n\n" + GEN_ROW[1] + "\n")
     head = text.split(GEN_ROW[1])[0].rstrip() + "\n\n"
     reading = ""
     if GEN_ROW[2] in text:
@@ -581,6 +584,13 @@ def write_md(rep, wave):
 def main(argv):
     wave, answers_dir, people, eventgen, dry = 1, DEFAULT_OUT, 2000, True, False
     a = list(argv)
+    mapped_w = None   # --mapped [W]: add the label-map event domains of weight above W (default 0, the label-map ingest's own measure; 0.1 is its stricter one)
+    if "--mapped" in a:
+        i = a.index("--mapped")
+        mapped_w = 0.0
+        del a[i]
+        if i < len(a) and not a[i].startswith("--"):
+            mapped_w = float(a.pop(i))
     if "--wave" in a:
         i = a.index("--wave")
         wave = int(a[i + 1])
@@ -610,6 +620,11 @@ def main(argv):
     ups_strict = {c["id"]: [p for p, _ in upstream(c)] for c in fine_cards}
     fields = sorted(c["id"] for c in cards if c["id"].startswith("c."))
     resolved = g.resolve_events(events, cards, read_log(tp.SYNONYMS))
+    if mapped_w is not None:
+        for r in jl(DATA / "refinement" / "label_map_events_v1.jsonl"):
+            k = (r["item"], r["variant"], r["event"])
+            if k in resolved:
+                resolved[k] = set(resolved[k]) | {d for d, w in r["domains"].items() if w > mapped_w}
     ev_fields = {k: ({d for d in ds if d.startswith("c.")}, g.to_fields(ds, ups)) for k, ds in resolved.items()}
     strict_unreached = sorted(set(fields) - set().union(*(g.to_fields(ds, ups_strict) for ds in resolved.values())))
     fine_events = Counter(d for ds in resolved.values() for d in ds if d.startswith("f."))
@@ -626,6 +641,8 @@ def main(argv):
         for r in jl(DATA / "fine" / f):
             pools[r["id"]] = pool
     rep = {"wave": wave, "corpus": {"statements": len(cat), "events": len(events), "distinct_labels": len(label_events), "answers": "blind.v7 variant 0"}}
+    if mapped_w is not None:
+        rep["mapped"] = {"min_weight": mapped_w, "source": "data/refinement/label_map_events_v1.jsonl"}
     rep["fields"] = dim_fields(cat, ev_fields, fields, labels)
     rep["fields"]["unreached_upstream_links_only"] = strict_unreached
     rep["fields"]["fine_domains_without_upstream_link"] = sum(1 for c in fine_cards if not ups_strict[c["id"]])
@@ -649,9 +666,10 @@ def main(argv):
     if dry:
         print(json.dumps({k: rep[k] for k in ("corpus", "prereg")}, indent=1))
         return rep
-    (EV / f"gaps_wave{wave}.json").write_text(out, encoding="utf-8")
-    print("wrote", EV / f"gaps_wave{wave}.json")
-    print("wrote", write_md(rep, wave))
+    suffix = "_mapped" if mapped_w is not None else ""
+    (EV / f"gaps_wave{wave}{suffix}.json").write_text(out, encoding="utf-8")
+    print("wrote", EV / f"gaps_wave{wave}{suffix}.json")
+    print("wrote", write_md(rep, wave, suffix))
     return rep
 
 

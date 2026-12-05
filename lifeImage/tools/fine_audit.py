@@ -26,6 +26,7 @@ from lifeimage.governed import GOVERNED  # noqa: E402
 FINE = ROOT / "data" / "fine"
 BATCHES = ROOT / "data" / "batches"
 INPUTS = ROOT / "data" / "answers" / "fine_audit_v1" / "inputs"
+RERUN_MARK = "## Re-run on mapped support"
 GOVERNED_KEYS = [k for k in sorted(GOVERNED) if k.startswith("fineaudit.")]
 
 # the pre-registered predictions (`data/fine/audit_v1_predictions.md`): key, label, predicted, low, high
@@ -151,7 +152,11 @@ def run(write=True):
            "tasks": {"total": len(tasks), "by_role_question": dict(sorted(Counter(f"{t['_meta']['role']}/{t['_meta']['question']}" for t in tasks).items())), "batches": len(parts)}}
     if write:
         (FINE / "audit_v1.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-        (FINE / "audit_v1.md").write_text(report_md(counts, calib, audit, tasks, rows, draft), encoding="utf-8")
+        md = FINE / "audit_v1.md"
+        keep = ""
+        if md.exists() and RERUN_MARK in md.read_text(encoding="utf-8"):   # the hand-written re-run record survives a regeneration
+            keep = "\n" + RERUN_MARK + md.read_text(encoding="utf-8").split(RERUN_MARK, 1)[1]
+        md.write_text(report_md(counts, calib, audit, tasks, rows, draft) + keep, encoding="utf-8")
         (FINE / "fine_v2_draft.jsonl").write_text("".join(json.dumps(c, sort_keys=True, ensure_ascii=False) + "\n" for c in draft), encoding="utf-8")
         (FINE / "fine_v1_to_v2_migration.json").write_text(json.dumps({"version": 1, "source": "fine_v0.jsonl", "target": "fine_v2_draft.jsonl", "status": "proposed",
                                                                          "counts": dict(sorted(Counter(r["action"] for r in rows).items())), "rows": rows}, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")

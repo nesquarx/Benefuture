@@ -25,7 +25,8 @@ FINE = ROOT / "data" / "fine"
 EVENTS = ROOT / "data" / "events"
 BATCHES = ROOT / "data" / "batches"
 INPUTS = ROOT / "data" / "answers" / "fine_expand_v1" / "inputs"
-INPUT_FILES = {"fine_v2_draft.jsonl": ex.DRAFT, "seed_v3.jsonl": ex.COARSE, "onet_dwa.jsonl": ex.DWA, "gaps_wave1.json": ex.GAPS}
+INPUT_FILES = {"fine_v2_draft.jsonl": ex.DRAFT, "seed_v3.jsonl": ex.COARSE, "onet_dwa.jsonl": ex.DWA, "gaps_wave1.json": ex.GAPS,
+               "candidates_v1.jsonl": ex.REFINEMENT, "fine_v1_to_v2_migration.json": FINE / "fine_v1_to_v2_migration.json"}
 GOVERNED_KEYS = [k for k in sorted(GOVERNED) if k.startswith("fineexpand.")]
 
 # the pre-registered predictions (`data/fine/expansion_v1_predictions.md`): key, label, predicted, low, high
@@ -151,8 +152,8 @@ def run(write=True):
 
 
 def ingest(answers_dir):
-    cards = ex.read_jsonl(ex.DRAFT)
-    coarse = {c["id"]: c for c in ex.read_jsonl(ex.COARSE)}
+    snap = ex.load_snapshot()   # the inputs the batches were built from, not the live files
+    cards, coarse = snap["cards"], snap["coarse"]
     exp = json.loads((FINE / "expansion_v1.json").read_text(encoding="utf-8"))
     manifest = json.loads((INPUTS / f"{ex.TASK}.v{ex.VERSION}.manifest.json").read_text(encoding="utf-8"))
     answers, errors, missing = ex.read_answers(BATCHES if answers_dir is None else answers_dir)
@@ -169,8 +170,7 @@ def ingest(answers_dir):
             main_verdicts[a["verdict"].split(":")[0]] += 1
         else:
             probes[m["role"]][a["verdict"].split(":")[0]] += 1
-    migration = json.loads((FINE / "fine_v1_to_v2_migration.json").read_text(encoding="utf-8"))
-    draft, rows, rep = ex.apply_expansion(cards, migration["rows"], exp, decisions, coarse)
+    draft, rows, rep = ex.apply_expansion(cards, snap["migration_rows"], exp, decisions, coarse)
     from lifeimage.fine.audit_draft import graph_problems
     from lifeimage.validate import validate_card
     problems = [p for p in graph_problems(draft, [r for r in rows if r["action"] != "new"], coarse)]
