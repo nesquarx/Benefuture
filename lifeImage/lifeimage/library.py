@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TASK = "event_type"
-VERSION = 1
+VERSION = 2  # v2: `span` (process vs episode), the direction of follows, prevalence in the main role
 MODEL = "haiku-subagent-low"
 ALLOWED = ["drafted", "skip"]
 AGENCY = ("producer", "participant", "subject", "beneficiary", "affected")
@@ -35,13 +35,16 @@ def _num(x, lo, hi):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and lo <= x <= hi
 
 
-def validate_event_type(et):
-    """Raise LibraryError unless `et` is a well-formed event type."""
+def validate_event_type(et, version=VERSION):
+    """Raise ValidationError unless `et` is a well-formed event type of prompt `version`."""
     from .validate import ValidationError
     def bad(msg):
         raise ValidationError(f"event_type: {msg}")
-    if not isinstance(et, dict) or set(et) != KEYS:
-        bad(f"keys must be exactly {sorted(KEYS)}")
+    keys = KEYS | ({"span"} if version >= 2 else set())
+    if not isinstance(et, dict) or set(et) != keys:
+        bad(f"keys must be exactly {sorted(keys)}")
+    if version >= 2 and et["span"] is not None and not (isinstance(et["span"], dict) and set(et["span"]) == {"value", "unit"} and _num(et["span"]["value"], 0, 10000) and et["span"]["unit"] in UNITS):
+        bad("span is null (one episode) or {value, unit} for a process")
     if DOMAIN_ID.search(json.dumps(et)):
         bad("names a domain id; types never carry domains (LI.92)")
     for k in ("name", "summary", "setting_hint", "variants_note"):
@@ -94,7 +97,7 @@ def validate_event_type_answer(answer, task):
     if v == "drafted":
         if "event_type" not in answer:
             raise ValidationError("a drafted answer carries `event_type`")
-        validate_event_type(answer["event_type"])
+        validate_event_type(answer["event_type"], task["prompt_version"])
     elif "event_type" in answer:
         raise ValidationError("`event_type` only goes with the verdict drafted")
     return answer
@@ -104,12 +107,12 @@ def _hash(inp):
     return hashlib.sha256(json.dumps(inp, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def build_batch(anchors, stage, prompts_dir=ROOT / "prompts"):
+def build_batch(anchors, stage, prompts_dir=ROOT / "prompts", version=VERSION):
     """Header + tasks for one stage's anchors (each {"area", "anchor": {"source", "label"}, "known": [...]}), task ids `et.<stage>.<nnnn>`."""
-    prefix = (Path(prompts_dir) / f"{TASK}.v{VERSION}.md").read_text(encoding="utf-8")
-    lines = [{"kind": "header", "task_type": TASK, "model": MODEL, "prompt_version": VERSION, "prefix": prefix}]
+    prefix = (Path(prompts_dir) / f"{TASK}.v{version}.md").read_text(encoding="utf-8")
+    lines = [{"kind": "header", "task_type": TASK, "model": MODEL, "prompt_version": version, "prefix": prefix}]
     for i, inp in enumerate(anchors):
-        lines.append({"kind": "task", "task_id": f"et.{stage}.{i:04d}", "task_type": TASK, "prompt_version": VERSION, "input_hash": _hash(inp),
+        lines.append({"kind": "task", "task_id": f"et.{stage}.{i:04d}", "task_type": TASK, "prompt_version": version, "input_hash": _hash(inp),
                       "variant": 0, "k": 1, "input": inp, "allowed_verdicts": ALLOWED})
     return lines
 
