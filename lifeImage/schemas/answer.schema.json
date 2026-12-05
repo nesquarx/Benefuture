@@ -153,6 +153,10 @@
     "event_type": {
       "type": "object",
       "description": "event_type batches (LI.96): one drafted event type, checked by lifeimage/library.py"
+    },
+    "statement": {
+      "type": "string",
+      "description": "statement batches (LI.96-97): one written statement, checked by lifeimage/writer.py"
     }
   }
 }

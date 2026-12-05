@@ -951,6 +951,12 @@ def validate_answers(batch_lines, answer_lines):
                 validate_label_map_answer(a, t)
             except ValidationError as e:
                 errors.append(f"line {n}: {e}")
+        if header["task_type"] == "statement":
+            try:
+                from .writer import validate_statement_answer
+                validate_statement_answer(a, t)
+            except ValidationError as e:
+                errors.append(f"line {n}: {e}")
         if header["task_type"] == "event_type":
             try:
                 from .library import validate_event_type_answer
