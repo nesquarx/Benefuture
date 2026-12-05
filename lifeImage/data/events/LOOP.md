@@ -72,6 +72,13 @@ Confidence 0.6 as one bundle; ETA one day of runner time after the batches exist
 4. Drift agreement of the re-map sample is at least 0.7.
 5. ATUS exact coverage rises from 15.1% by at least 10 points over the loop (the generated statements for the time-use fields are the main path), and O*NET stays low until its full list is loaded.
 
+## Addendum before round 1: targets after label_map and LI5b (pre-registered 2026-12-05, before the label_map ingest)
+
+Round 1's targets are rebuilt after the label_map.v1 ingest (mapped coverage) and LI5b's accepted candidates (`loop_targets_v1.json`, 648 targets now). Confidence 0.6 each; ETA when the dispatcher's label_map ingest lands.
+6. Fine domains with no mapped event fall from 1,256 to at most 900 once wave-1 labels are mapped to fine domains (label_map shortlist recall 0.92; most of the gap is mapping, not coverage).
+7. The rebuilt round-1 target set (under 3 statements, leaf floor 0.4, plus accepted LI5b candidates) is between 900 and 1,500 domains, so round 1 fits in at most 60 batches of 25 without the cap cutting it.
+8. Fine domains LI5a flagged for pruning (34) gain no mapped support; if more than 3 gain support of 3 or more, the prune rule is too loose and is revised before the fine_audit batches run.
+
 ## From co-occurrence to typed, directed relations (LI.79)
 
 The loop's maps also feed domain-domain relations. Association between domains is a causal relation, to be treated as such eventually; co-occurrence is evidence, not the relation.
