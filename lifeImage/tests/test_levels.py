@@ -271,3 +271,98 @@ def test_li83_dual_learning_and_subject_imprints_and_catalogue_audit():
         m = by_key[key].mem
         assert set(m["form"]) & learning_forms
         assert "{field_dom}" in m["content"] or "{skill_dom}" in m["content"]
+
+
+def test_li7a_row_agency_extraction_validation_and_blind_v9_events():
+    import json
+    from pathlib import Path
+
+    # Accepts top-level agency, layers.agency, and relational.participants focus participant
+    assert lv.row_agency({"agency": "producer"}) == "producer"
+    assert lv.row_agency({"layers": {"agency": "participant"}}) == "participant"
+    assert lv.row_agency({
+        "layers": {"agency": "subject"},
+        "relational": {"participants": [{"ref": "p1", "agency": "subject", "focus": True}, {"ref": "p2", "agency": "producer"}]},
+    }) == "subject"
+    assert lv.row_agency({"relational": {"participants": [{"ref": "p1", "agency": "beneficiary", "focus": True}]}}) == "beneficiary"
+    assert lv.row_agency(row()) is None  # legacy row
+
+    # Counterexamples: bad agency, multiple focus participants, or conflicting layers vs focus agency
+    with pytest.raises(ValueError):
+        lv.row_agency({"agency": "bystander"})
+    with pytest.raises(ValueError):
+        lv.row_agency({"relational": {"participants": [{"ref": "p1", "agency": "producer", "focus": True}, {"ref": "p2", "agency": "subject", "focus": True}]}})
+    with pytest.raises(ValueError):
+        lv.row_agency({"layers": {"agency": "producer"}, "relational": {"participants": [{"ref": "p1", "agency": "participant", "focus": True}]}})
+
+    # Reads real cloud blind.v9 answers cleanly
+    ans_path = Path(__file__).resolve().parents[1] / "data/library/statements/blind.v9.w02.var0.part0.answers.jsonl"
+    ans = [json.loads(l) for l in ans_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert ans
+    seen = 0
+    for item in ans:
+        for ev in item["events"]:
+            assert lv.row_agency(ev) == ev["layers"]["agency"]
+            seen += 1
+    assert seen > 0
+
+
+def test_li7a_agency_routing_producer_reach_pending_and_non_producer_counterexamples():
+    from lifeimage.degradation import reset_warned
+
+    # LI.99 producer lights green skill, keeps red = 0, keeps blue = 0 while loudly degrading (reach pending)
+    reset_warned()
+    log = []
+    prod = row(
+        layers={"agency": "producer"},
+        relational={"participants": [{"ref": "p1", "role": "painter", "agency": "producer", "focus": True}]},
+    )
+    with pytest.warns(RuntimeWarning, match="degraded"):
+        res = lv.channel_levels([prod], cards(), lv.DEFAULT, "2026-11", log=log)
+    assert res["solid"][D]["green"] > 0.05
+    assert res["solid"][D]["red"] == 0.0
+    assert res["solid"][D]["blue"] == 0.0
+    assert any(r["mechanism"] == "agency_blue_impact" and "reach" in r["reason"].lower() for r in log)
+
+    # Counterexamples: participant / subject / beneficiary / affected NEVER light green or blue, even with relation="causal" + outcome
+    for ag in ("participant", "subject", "beneficiary", "affected"):
+        non_prod = row(relation="causal", production="produced", layers={"agency": ag})
+        lv_res = lv.channel_levels([non_prod], cards(), lv.DEFAULT, "2026-11")["solid"][D]
+        assert lv_res["red"] > 0.05, ag
+        assert lv_res["green"] == 0.0, ag
+        assert lv_res["blue"] == 0.0, ag
+
+
+def test_li7a_learner_never_lights_teaching_impact_and_event_points_metadata():
+    # Counterexample: learner taking a course (both agency="participant" and legacy row naming outcome=teaching) shows 0 blue in teaching
+    course_mems = [
+        membership("c.vocational_training", "form"),
+        membership("c.physics", "content"),
+        membership("c.teaching_profession", "outcome"),
+    ]
+    learner_ag = row(memberships=course_mems, layers={"agency": "participant"})
+    learner_legacy = row(memberships=course_mems, relation="causal", production="produced")
+    res_ag = lv.channel_levels([learner_ag], cards(), lv.DEFAULT, "2026-11")["solid"]
+    res_leg = lv.channel_levels([learner_legacy], cards(), lv.DEFAULT, "2026-11")["solid"]
+    assert res_ag.get("c.teaching_profession", {}).get("blue", 0.0) == 0.0
+    assert res_leg.get("c.teaching_profession", {}).get("blue", 0.0) == 0.0
+    assert res_leg.get("c.tutoring_teaching", {}).get("blue", 0.0) == 0.0
+
+    # Acceptance counterpoint: actual tutor (form=tutoring_teaching, outcome=school_education, legacy produced) lights blue school impact
+    tutor = row(
+        memberships=[membership("c.tutoring_teaching", "form"), membership("c.school_education", "content"), membership("c.school_education", "outcome")],
+        relation="causal",
+        production="produced",
+    )
+    res_tutor = lv.channel_levels([tutor], cards(), lv.DEFAULT, "2026-11")["solid"]
+    assert res_tutor["c.school_education"]["blue"] > 0.05
+
+    # event_points carries agency and blue_pending metadata for Playground LI7c
+    bm = bmod.build_tessellation_v1(log=[])
+    prod = row(layers={"agency": "producer"})
+    ep_log = []
+    pts = lv.event_points([prod, learner_ag], cards(), bm, lv.DEFAULT, "2026-11", log=ep_log)
+    assert len(pts["events"]) == 2
+    assert pts["events"][0]["agency"] == "producer" and pts["events"][0]["blue_pending"] is True
+    assert pts["events"][1]["agency"] == "participant" and pts["events"][1]["blue_pending"] is False
+    assert any(r["mechanism"] == "agency_blue_impact" for r in ep_log)

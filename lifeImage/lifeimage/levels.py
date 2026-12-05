@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from . import governed as gv
+from .degradation import record_degradation
 from .fine.cards import is_fine, upstream
 from .projection import DEFAULT as PROJECTION
 from .projection import project
@@ -45,8 +46,19 @@ from .projection import project
 CHANNELS = ("red", "green", "blue")
 PRODUCTION = ("produced", "consumed")
 TEST_KINDS = ("knowing", "doing")
+AGENCIES = ("producer", "participant", "subject", "beneficiary", "affected")
 ALL_RELS = frozenset({"form", "content", "outcome"})
 KNOWLEDGE_RELS = ("form", "content")
+LEARNING_DOMAINS = frozenset({
+    "c.early_childhood_education",
+    "c.school_education",
+    "c.higher_education",
+    "c.vocational_training",
+    "c.self_directed_learning",
+    "c.language_learning",
+    "c.research_training",
+})
+TEACHING_DOMAINS = frozenset({"c.tutoring_teaching", "c.teaching_profession"})
 
 
 @dataclass(frozen=True)
@@ -78,7 +90,41 @@ def years_between(a, b):
     return (a - b).days / 365.25
 
 
+def row_agency(row):
+    """Canonical focus agency from top-level `agency`, `layers.agency`, or focus participant in `relational.participants`.
+
+    Returns one of `AGENCIES`, or None for legacy rows with no agency metadata. Validates consistency and focus uniqueness.
+    """
+    direct = row.get("agency")
+    layers = row.get("layers")
+    layer_ag = layers.get("agency") if isinstance(layers, dict) else None
+    for val in (direct, layer_ag):
+        if val is not None and val not in AGENCIES:
+            raise ValueError(f"unknown agency {val!r}; expected one of {AGENCIES}")
+    if direct is not None and layer_ag is not None and direct != layer_ag:
+        raise ValueError(f"conflicting row agency {direct!r} vs layers.agency {layer_ag!r}")
+    top = direct if direct is not None else layer_ag
+
+    rel = row.get("relational")
+    parts = rel.get("participants") if isinstance(rel, dict) else None
+    focus_ag = None
+    if isinstance(parts, list):
+        focus_parts = [p for p in parts if isinstance(p, dict) and p.get("focus") is True]
+        if len(focus_parts) > 1:
+            raise ValueError("at most one participant may have focus=True")
+        if focus_parts:
+            focus_ag = focus_parts[0].get("agency")
+            if focus_ag is not None and focus_ag not in AGENCIES:
+                raise ValueError(f"unknown focus participant agency {focus_ag!r}; expected one of {AGENCIES}")
+    if top is not None and focus_ag is not None and top != focus_ag:
+        raise ValueError(f"conflicting focus agency {top!r} vs relational focus participant {focus_ag!r}")
+    return top if top is not None else focus_ag
+
+
 def production(row):
+    ag = row_agency(row)
+    if ag is not None:
+        return "produced" if ag == "producer" else "consumed"
     return row.get("production") or ("consumed" if row["relation"] == "impacted" else "produced")
 
 
@@ -95,7 +141,7 @@ def claimed_amount(level, governed=DEFAULT):
     return -governed.tone_k * math.log(1.0 - min(max(level, 0.0), governed.max_claimed_level))
 
 
-def route(r):
+def route(r, *, log=None):
     """[(layer, channel, rels, weight factor)] a live positive or prediction row imprints in, before decay."""
     if r["channel"] == "prediction":
         return [("claimed", "red", ("form", "content", "outcome"), 1.0)]
@@ -105,12 +151,26 @@ def route(r):
         return [("solid", "red", KNOWLEDGE_RELS, 1.0)]
     if kind == "doing":
         return [("solid", "green", KNOWLEDGE_RELS, 1.0)]
+    ag = row_agency(r)
+    if ag is not None:
+        if ag == "producer":
+            if any(m["rel"] == "outcome" for m in r.get("memberships", [])):
+                item = r.get("id") or (r.get("provenance") or {}).get("span") or "event"
+                record_degradation(
+                    item,
+                    "agency_blue_impact",
+                    "no blue impact (reach pending)",
+                    "LI.99 reach not extracted yet; blue impact withheld until reach field exists",
+                    log,
+                )
+            return [("solid", "green", KNOWLEDGE_RELS, 1.0)]
+        return [("solid", "red", KNOWLEDGE_RELS, 1.0)]
     if consumed:
         return [("solid", "red", KNOWLEDGE_RELS, 1.0)]
     return [("solid", "green", KNOWLEDGE_RELS, 1.0), ("solid", "blue", ("outcome",), 1.0)]
 
 
-def imprints(rows, cards, governed=DEFAULT, asof=None):
+def imprints(rows, cards, governed=DEFAULT, asof=None, log=None):
     """[{layer, channel, row, amount, memberships}]: one per row and channel, amount = luminosity (weight x decay)."""
     known = {c["id"] for c in cards}
     live = [r for r in rows if not r["revoked"] and r["channel"] in ("positive", "prediction")]
@@ -124,8 +184,12 @@ def imprints(rows, cards, governed=DEFAULT, asof=None):
         dim = decay(years_between(ref, parse_time(r["valid_time"])), governed)
         base = claimed_amount(r["magnitude"], governed) if r["channel"] == "prediction" else r["magnitude"]
         w_consumed = governed.consumed_weight if r["channel"] == "positive" and production(r) == "consumed" else 1.0
-        for layer, channel, rels, f in route(r):
+        form_doms = {m["domain"] for m in r["memberships"] if m["rel"] == "form"}
+        learner_only = bool(form_doms & LEARNING_DOMAINS) and not bool(form_doms & TEACHING_DOMAINS)
+        for layer, channel, rels, f in route(r, log=log):
             ms = [m for m in r["memberships"] if m["rel"] in rels]
+            if channel == "blue" and learner_only:
+                ms = [m for m in ms if m["domain"] not in TEACHING_DOMAINS]
             n = len({m["rel"] for m in ms})
             if ms:
                 out.append({"layer": layer, "channel": channel, "row": r, "amount": base * dim * f * w_consumed,
@@ -159,10 +223,10 @@ def _fold(imps, cards, governed):
     return out
 
 
-def raw_sums(rows, cards, governed=DEFAULT, asof=None):
+def raw_sums(rows, cards, governed=DEFAULT, asof=None, log=None):
     """{"solid": {domain: {channel: sum}}, "claimed": {...}, "tier_mass": {domain: {tier: mass}}}: summed luminosity before
     the tone map (the solid layer over all tiers; tier_mass is the solid sum over channels by tier)."""
-    folded = _fold(imprints(rows, cards, governed, asof), cards, governed)
+    folded = _fold(imprints(rows, cards, governed, asof, log=log), cards, governed)
     out = {"solid": {}, "claimed": {}, "tier_mass": {}}
     for (layer, tier), sums in folded.items():
         for d, ch in sums.items():
@@ -200,10 +264,10 @@ def touched_with_parents(rows, cards, governed=DEFAULT, asof=None):
     return touched_domains(rows, cards, governed, asof) | touched_coarse(rows, cards, governed, asof)
 
 
-def channel_levels(rows, cards, governed=DEFAULT, asof=None):
+def channel_levels(rows, cards, governed=DEFAULT, asof=None, log=None):
     """{"solid": {domain: {red, green, blue, saturation}}, "claimed": {domain: {red, green, blue}}}: per-domain levels in
     [0, 1] and the solid layer's saturation (imprint-weighted mean of the tier saturations)."""
-    raw = raw_sums(rows, cards, governed, asof)
+    raw = raw_sums(rows, cards, governed, asof, log=log)
     out = {"solid": {}, "claimed": {}}
     for layer in out:
         for d, row in raw[layer].items():
@@ -221,7 +285,7 @@ def _radial_kernel(depth_val, bins, sigma):
     return [w / tot for w in ws]
 
 
-def radial_channel_levels(rows, cards, governed=DEFAULT, asof=None, bins=None, profiles=None):
+def radial_channel_levels(rows, cards, governed=DEFAULT, asof=None, bins=None, profiles=None, log=None):
     """Project events into radial depth bands across [0, 1] per domain (LI.82, LI.87): preschool/novice near core, frontier near rim.
 
     Returns {"bins": B, "solid": {domain: [[r, g, b, sat], ...]}, "claimed": {domain: [cl, ...]}}.
@@ -230,7 +294,7 @@ def radial_channel_levels(rows, cards, governed=DEFAULT, asof=None, bins=None, p
 
     n_bins = int(gv.governed("tessellation.radial_bins") if bins is None else bins)
     sigma = float(gv.governed("tessellation.kernel_sigma"))
-    imps = imprints(rows, cards, governed, asof)
+    imps = imprints(rows, cards, governed, asof, log=log)
     buckets = {}
     for imp in imps:
         r = imp["row"]
@@ -302,7 +366,7 @@ def _circular_mean_deg(angles):
     return math.degrees(math.atan2(sy, sx)) % 360.0
 
 
-def event_points(rows, cards, bm, governed=DEFAULT, asof=None, profiles=None):
+def event_points(rows, cards, bm, governed=DEFAULT, asof=None, profiles=None, log=None):
     """Map live evidence rows to positioned fuzzy-dot point sets `(r, theta)` inside member domains (LI.89).
 
     Returns {"events": [...], "points": [...], "hit_px": int}. Each direct point carries `bleed=0` and subtle
@@ -343,7 +407,8 @@ def event_points(rows, cards, bm, governed=DEFAULT, asof=None, profiles=None):
             d_val = float(comp["depth"])
             d_basis = comp["basis"]
 
-        row_imps = imprints([r], cards, governed, asof)
+        ag = row_agency(r)
+        row_imps = imprints([r], cards, governed, asof, log=log)
         direct_solid = {}
         direct_claimed = {}
         for imp in row_imps:
@@ -482,6 +547,8 @@ def event_points(rows, cards, bm, governed=DEFAULT, asof=None, profiles=None):
             "k": r.get("tier", ""),
             "ch": r.get("channel", ""),
             "prod": production(r),
+            "agency": ag or "",
+            "blue_pending": bool(ag == "producer" and any(m["rel"] == "outcome" for m in r["memberships"])),
             "tk": r.get("test_kind") or "",
             "rel": r.get("relation", ""),
             "mag": round(mag, 4),
