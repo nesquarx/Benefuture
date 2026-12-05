@@ -375,6 +375,10 @@ deleted. Numbering is stable (LI.n).
 - **LI.96** (2026-12-05; author, answers LI.92) Improve or drop the current event generator: build a large library of event types with
   metadata and structural placeholders, plus the things that can fill the placeholders; alternatives and improvements are welcome.
   PLAN, `eventgen/`.
+- **LI.97** (2026-12-05; author, answers LI.96) Event sources: the event-type library with a statement writer (A) together with real
+  statements (C) as the primary sources; free writing from area hints (B) fills the gaps that remain. Subagent runs are really tiny,
+  task-controlled and always Haiku, and scale in stages: about 10 first, then 100 more, then 500 more, and so on. PLAN, CLAUDE.md
+  (Life Image), `prompts/`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
