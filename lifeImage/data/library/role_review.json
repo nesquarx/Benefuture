@@ -1,0 +1,117 @@
+{
+ "crawling on hands and knees": {
+  "crawler": {
+   "agency": "participant",
+   "reason": "the infant moves across the floor by its own effort, an act that yields nothing for others",
+   "old": "participant"
+  },
+  "carer": {
+   "agency": "producer",
+   "reason": "watches over the baby and clears the space, arranging the safe setting for the crawling",
+   "old": "affected"
+  }
+ },
+ "building with blocks": {
+  "builder": {
+   "agency": "producer",
+   "reason": "stacks, joins and arranges blocks into towers, bridges or enclosures",
+   "old": "participant"
+  },
+  "companion": {
+   "agency": "producer",
+   "reason": "builds alongside the child, adding to the structure when present",
+   "old": "participant"
+  }
+ },
+ "drawing and colouring": {
+  "artist": {
+   "agency": "producer",
+   "reason": "makes marks, lines and pictures with crayons, pencils, paint or chalk",
+   "old": "participant"
+  }
+ },
+ "doing homework": {
+  "pupil": {
+   "agency": "producer",
+   "reason": "works through the written tasks set by the teacher, producing the homework",
+   "old": "participant"
+  },
+  "helper": {
+   "agency": "producer",
+   "reason": "may help the pupil with the tasks, contributing to the work being produced",
+   "old": "participant"
+  }
+ },
+ "doing a school science project": {
+  "pupil": {
+   "agency": "producer",
+   "reason": "plans and carries out the investigation, records results and presents the report",
+   "old": "producer"
+  },
+  "teacher": {
+   "agency": "producer",
+   "reason": "guides the pupil and marks the work, a service for the pupil's learning",
+   "old": "participant"
+  }
+ },
+ "choosing school subjects": {
+  "student": {
+   "agency": "producer",
+   "reason": "selects which subjects to study in the next stage, making the choice itself",
+   "old": "producer"
+  },
+  "adviser": {
+   "agency": "producer",
+   "reason": "advises on the options in the meeting, shaping the student's choice",
+   "old": "participant"
+  }
+ },
+ "attending a meeting, conference or training session": {
+  "attendee": {
+   "agency": "participant",
+   "reason": "goes to and takes part in the meeting or training held by others",
+   "old": "participant"
+  },
+  "organiser": {
+   "agency": "producer",
+   "reason": "chairs, trains or hosts the event, making it happen for the attendees",
+   "old": "producer"
+  }
+ },
+ "advising someone on a legal or regulatory matter": {
+  "adviser": {
+   "agency": "producer",
+   "reason": "explains what the law requires and recommends what to do, an advisory service for the client",
+   "old": "producer"
+  },
+  "client": {
+   "agency": "participant",
+   "reason": "seeks guidance and takes part in the consultation run by the adviser",
+   "old": "beneficiary"
+  }
+ },
+ "caring for grandchildren": {
+  "carer": {
+   "agency": "producer",
+   "reason": "takes charge of the grandchildren, providing meals, supervision, school runs and play",
+   "old": "producer"
+  },
+  "grandchild": {
+   "agency": "subject",
+   "reason": "is looked after, fed and driven about, doing little of the caring themselves",
+   "old": "subject"
+  }
+ },
+ "a hospital stay": {
+  "patient": {
+   "agency": "subject",
+   "reason": "receives inpatient treatment or surgery done to them under medical care",
+   "old": "subject"
+  },
+  "carer or visitor": {
+   "agency": "affected",
+   "reason": "visits or stays and adjusts their own routine, changed by the admission without a planned role in the treatment",
+   "old": "affected"
+  }
+ }
+}

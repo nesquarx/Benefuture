@@ -25,3 +25,17 @@ Diagnosis (lead's reading of the 37 disagreements; an estimate, not adjudicated 
 - About 8 are extractor faults: infants being fed or vaccinated read as participants; a visitor sitting with a new mother read as producer.
 - The rest are borderline (a crawler, a carer holding a tricycle seat).
 The extractor reads the most active entity in the text, and nothing tells it whose record the statement belongs to.
+
+## LI.98 paired re-measure: predictions (pre-registered 2026-12-05, before blind.v9 runs on w02)
+
+The same 100 w02 statements, extracted again by blind.v9 with each statement's focus (recovered by the `focus` task: fx01 gave 9 narrator and
+1 named in 10), in four batches of 25. Truth is scored twice: the original library labels, and the reviewed role agencies (`role_review`;
+the rr01 pilot changed 9 of 19 roles, mostly towards producer). Paired by statement against the v8 run. Confidence 0.6 each; ETA two hours.
+
+5. v9 against the reviewed labels agrees on at least 0.80 (Wilson interval reported), at least 15 points above v8 against the original labels (0.63).
+6. Most of the gain comes from the labels, not the extractor: v8 rescored against the reviewed labels gains at least 8 points over 0.63, and
+   v9 gains at least 5 more over v8 on the reviewed labels (paired: v9-only agreements outnumber v8-only ones at least 2 to 1).
+7. Subject agreement (reviewed labels) at least 0.6; the four writer-drift statements stay wrong under v9 (focus follows the text's narrator).
+8. Every v9 answer names exactly one focus participant (structural; the validator enforces it).
+Risk noted beforehand: the review leans towards producer for self-directed making (a child drawing, a pupil doing homework); if producer
+agreement rises while subject and participant fall, that leaning, not the extractor, is the cause, and it goes to the author.

@@ -1,0 +1,81 @@
+"""Review micro-tasks for LI.98, both Haiku and tiny (LI.97).
+
+`role_review`: re-label each role of a library event type with its agency under the tightened definitions, blind to the old label; the result
+revises the truth labels of the agency check. `focus`: say how a written statement refers to its perspective person ("the narrator" or the
+phrase it uses), so statements written before writer v3 can be extracted with blind.v9's `focus`."""
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MODEL = "haiku-subagent-low"
+ROLE_TASK, ROLE_VERSION = "role_review", 1
+FOCUS_TASK, FOCUS_VERSION = "focus", 1
+NARRATOR = "the narrator"
+
+
+def _header(task, version, prompts_dir):
+    prefix = (Path(prompts_dir) / f"{task}.v{version}.md").read_text(encoding="utf-8")
+    return {"kind": "header", "task_type": task, "model": MODEL, "prompt_version": version, "prefix": prefix}
+
+
+def _task(tid, task, version, inp, verdicts):
+    h = hashlib.sha256(json.dumps(inp, sort_keys=True).encode()).hexdigest()[:16]
+    return {"kind": "task", "task_id": tid, "task_type": task, "prompt_version": version, "input_hash": h, "variant": 0, "k": 1,
+            "input": inp, "allowed_verdicts": verdicts}
+
+
+def role_input(et):
+    """The type with every role's agency hidden."""
+    return {"event": {"name": et["name"], "summary": et["summary"], "setting_hint": et.get("setting_hint"),
+                      "roles": [{"role": r["role"], "who": r["who"]} for r in et["roles"]]}}
+
+
+def build_role_batch(types, stage, prompts_dir=ROOT / "prompts", version=ROLE_VERSION):
+    lines = [_header(ROLE_TASK, version, prompts_dir)]
+    for i, et in enumerate(types):
+        lines.append(_task(f"rr.{stage}.{i:04d}", ROLE_TASK, version, role_input(et), ["reviewed"]))
+    return lines
+
+
+def validate_role_review_answer(answer, task):
+    from .library import AGENCY
+    from .validate import ValidationError
+    roles = [r["role"] for r in task["input"]["event"]["roles"]]
+    ag = answer.get("agencies")
+    if not isinstance(ag, list) or [x.get("role") if isinstance(x, dict) else None for x in ag] != roles:
+        raise ValidationError(f"`agencies` lists every role of the type once, in the given order: {roles}")
+    for x in ag:
+        if set(x) != {"role", "agency", "reason"} or x["agency"] not in AGENCY or not isinstance(x["reason"], str) or not x["reason"].strip():
+            raise ValidationError(f"each entry is {{role, agency, reason}} with agency in {list(AGENCY)} and a one-line reason")
+    return answer
+
+
+def build_focus_batch(rows, stage, prompts_dir=ROOT / "prompts", version=FOCUS_VERSION):
+    """`rows`: written statements ({id, text, input}); the perspective role and its `who` are shown, its agency never."""
+    lines = [_header(FOCUS_TASK, version, prompts_dir)]
+    for i, r in enumerate(rows):
+        role = next(x for x in r["input"]["event"]["roles"] if x["role"] == r["input"]["perspective"])
+        inp = {"statement": {"id": r["id"], "text": r["text"]}, "perspective": {"role": role["role"], "who": role["who"]}}
+        lines.append(_task(f"fx.{stage}.{i:04d}", FOCUS_TASK, version, inp, ["found", "absent"]))
+    return lines
+
+
+def check_focus(focus, text):
+    """A focus is "the narrator" (the statement speaks in the first person, possibly with the subject left out, as in a log) or a phrase the
+    statement uses word for word."""
+    from .validate import ValidationError
+    if not isinstance(focus, str) or not focus.strip() or "\n" in focus or len(focus.split()) > 8:
+        raise ValidationError("`focus` is one short phrase")
+    if focus != NARRATOR and focus.lower() not in text.lower():
+        raise ValidationError(f"`focus` is {NARRATOR!r} or a phrase the statement uses word for word")
+
+
+def validate_focus_answer(answer, task):
+    from .validate import ValidationError
+    if answer.get("verdict") == "absent":
+        if "focus" in answer:
+            raise ValidationError("an `absent` answer carries no focus")
+        return answer
+    check_focus(answer.get("focus"), task["input"]["statement"]["text"])
+    return answer

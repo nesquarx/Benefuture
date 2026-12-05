@@ -1,0 +1,102 @@
+"""LI.98 review stages, staged 10 then the rest (LI.97), one batch of at most 25 per Haiku runner.
+
+  python3 tools/review.py build --stage rr01     role_review over 10 library types (the first w02 agency disagreements)
+  python3 tools/review.py build --stage rr02     role_review over the remaining types
+  python3 tools/review.py ingest --stage rr01    -> data/library/role_review.json ({type: {role: {agency, reason, old}}}, merged across stages)
+  python3 tools/review.py build --stage fx01     focus over the first 10 w02 statements; fx02 the other 90
+  python3 tools/review.py ingest --stage fx01    -> data/library/statements/w02.focus.json ({statement id: focus or null}, merged)
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from lifeimage import review as rv  # noqa: E402
+from lifeimage.validate import validate_answers  # noqa: E402
+
+LIB = ROOT / "data" / "library" / "event_types_v1.jsonl"
+STM = ROOT / "data" / "library" / "statements"
+BATCHES = ROOT / "data" / "batches" / "library"
+ROLES = ROOT / "data" / "library" / "role_review.json"
+FOCUS = STM / "w02.focus.json"
+
+
+def types():
+    return [json.loads(l) for l in LIB.read_text(encoding="utf-8").splitlines()]
+
+
+def w02():
+    return [json.loads(l) for l in (STM / "w02.jsonl").read_text(encoding="utf-8").splitlines()]
+
+
+def rr_types(stage):
+    chk = json.loads((STM / "w02.agency_check.json").read_text())
+    rows = {r["id"]: r for r in w02()}
+    first = []
+    for r in chk["rows"]:
+        n = rows[r["id"]]["input"]["event"]["name"]
+        if not r["ok"] and n not in first:
+            first.append(n)
+    first = first[:10]
+    ts = types()
+    return [t for t in ts if t["name"] in first] if stage == "rr01" else [t for t in ts if t["name"] not in first]
+
+
+def _write(lines, name):
+    BATCHES.mkdir(parents=True, exist_ok=True)
+    out = []
+    for k in range(0, len(lines) - 1, 25):
+        part = name if len(lines) <= 26 else name.replace(".jsonl", f".part{k // 25}.jsonl")
+        (BATCHES / part).write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in [lines[0]] + lines[1 + k:26 + k]), encoding="utf-8")
+        out.append(part)
+    return out
+
+
+def _answers(name):
+    got = []
+    for bp in sorted(p for p in BATCHES.glob(name.replace(".jsonl", "*.jsonl")) if not p.name.endswith(".answers.jsonl")):
+        b = bp.read_text(encoding="utf-8").splitlines()
+        a = bp.with_name(bp.name.replace(".jsonl", ".answers.jsonl")).read_text(encoding="utf-8").splitlines()
+        err = validate_answers(b, a)
+        if err:
+            raise SystemExit(f"{bp.name}: {json.dumps(err[:10])}")
+        tasks = {json.loads(l)["task_id"]: json.loads(l) for l in b[1:]}
+        got += [(tasks[x["task_id"]], x) for x in map(json.loads, a)]
+    return got
+
+
+def main(argv):
+    cmd, stage = argv[0], argv[argv.index("--stage") + 1]
+    rr = stage.startswith("rr")
+    name = f"{rv.ROLE_TASK if rr else rv.FOCUS_TASK}.v1.{stage}.jsonl"
+    if cmd == "build":
+        if rr:
+            lines = rv.build_role_batch(rr_types(stage), stage)
+        else:
+            rows = w02()
+            lines = rv.build_focus_batch(rows[:10] if stage == "fx01" else rows[10:], stage)
+        for p in _write(lines, name):
+            print(p)
+        print(len(lines) - 1, "tasks")
+    elif cmd == "ingest":
+        if rr:
+            old = {t["name"]: {r["role"]: r["agency"] for r in t["roles"]} for t in types()}
+            rec = json.loads(ROLES.read_text()) if ROLES.exists() else {}
+            for t, a in _answers(name):
+                n = t["input"]["event"]["name"]
+                rec[n] = {x["role"]: {"agency": x["agency"], "reason": x["reason"], "old": old[n][x["role"]]} for x in a["agencies"]}
+            ROLES.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            ch = sum(v["agency"] != v["old"] for d in rec.values() for v in d.values())
+            print(len(rec), "types,", sum(len(d) for d in rec.values()), "roles,", ch, "changed")
+        else:
+            rec = json.loads(FOCUS.read_text()) if FOCUS.exists() else {}
+            for t, a in _answers(name):
+                rec[t["input"]["statement"]["id"]] = a.get("focus")
+            FOCUS.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(len(rec), "statements,", sum(v == rv.NARRATOR for v in rec.values()), "narrator,", sum(v is None for v in rec.values()), "absent")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

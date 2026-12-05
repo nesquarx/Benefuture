@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TASK = "statement"
-VERSION = 2  # v2: the perspective person's own act unmistakable (w01: a terse log hid who cooked)
+VERSION = 3  # v3 (LI.98): the perspective person is the speaker or the grammatical subject, and the answer names them in `focus`; v2: the perspective person's own act unmistakable (w01: a terse log hid who cooked)
 MODEL = "haiku-subagent-low"
 VOICES = ("diary", "message", "report", "life_story", "log")
 REGIONS = ("South Asia", "East Asia", "Southeast Asia", "Sub-Saharan Africa", "North Africa and West Asia", "Europe", "North America",
@@ -57,4 +57,9 @@ def validate_statement_answer(answer, task):
         raise ValidationError("statement names a domain id")
     if task["input"]["event"]["name"].lower() in s.lower():
         raise ValidationError("statement copies the event type's name word for word")
+    if task.get("prompt_version", 1) >= 3:
+        from .review import check_focus
+        check_focus(answer.get("focus"), s)
+    elif "focus" in answer:
+        raise ValidationError("`focus` belongs to statement v3 onward")
     return answer

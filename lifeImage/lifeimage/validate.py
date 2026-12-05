@@ -975,6 +975,12 @@ def validate_answers(batch_lines, answer_lines):
                 validate_statement_answer(a, t)
             except ValidationError as e:
                 errors.append(f"line {n}: {e}")
+        if header["task_type"] in ("role_review", "focus"):
+            try:
+                from .review import validate_focus_answer, validate_role_review_answer
+                (validate_role_review_answer if header["task_type"] == "role_review" else validate_focus_answer)(a, t)
+            except ValidationError as e:
+                errors.append(f"line {n}: {e}")
         if header["task_type"] == "event_type":
             try:
                 from .library import validate_event_type_answer

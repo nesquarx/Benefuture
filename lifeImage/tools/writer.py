@@ -4,6 +4,8 @@
   python3 tools/writer.py ingest --stage w01      validated statements -> data/library/statements/w01.jsonl
   python3 tools/writer.py blind --stage w01       blind.v8 batch over those statements (one reading)
   python3 tools/writer.py check --stage w01       extractor's layers.agency of e1 vs the written perspective's agency
+  --version 9 (blind and check): blind.v9 with each statement's focus (writer v3 answers, or <stage>.focus.json for earlier statements);
+  check also scores against the reviewed role agencies (data/library/role_review.json, LI.98) where a type has been reviewed
 """
 import json
 import shutil
@@ -53,6 +55,7 @@ def pairs(stage, seed=1):
 
 def main(argv):
     cmd, stage = argv[0], argv[argv.index("--stage") + 1]
+    bv = int(argv[argv.index("--version") + 1]) if "--version" in argv else 8
     name = f"{wr.TASK}.v{STAGE_VERSION[stage]}.{stage}.jsonl"
     OUT.mkdir(parents=True, exist_ok=True)
     if cmd == "build":
@@ -73,22 +76,29 @@ def main(argv):
             if err:
                 print(bp.name, json.dumps(err[:10])); return 1
             tasks = {json.loads(l)["task_id"]: json.loads(l) for l in b[1:]}
-            rows += [{"id": x["task_id"], "text": x["statement"], "input": tasks[x["task_id"]]["input"]} for x in map(json.loads, a)]
+            rows += [{"id": x["task_id"], "text": x["statement"], "input": tasks[x["task_id"]]["input"], **({"focus": x["focus"]} if "focus" in x else {})}
+                     for x in map(json.loads, a)]
             shutil.copy(ap, OUT / ap.name)
         (OUT / f"{stage}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         print(len(rows), "statements")
     elif cmd == "blind":
-        items = [{"id": r["id"], "text": r["text"]} for r in map(json.loads, (OUT / f"{stage}.jsonl").read_text(encoding="utf-8").splitlines())]
-        bb = tp.build_blind_batches(items, variants=1, prompt_version=8, max_tasks=25)
+        fx = OUT / f"{stage}.focus.json"
+        focus = json.loads(fx.read_text()) if bv >= 9 and fx.exists() else {}
+        items = [{"id": r["id"], "text": r["text"], **({"focus": r.get("focus") or focus.get(r["id"])} if bv >= 9 and (r.get("focus") or focus.get(r["id"])) else {})}
+                 for r in map(json.loads, (OUT / f"{stage}.jsonl").read_text(encoding="utf-8").splitlines())]
+        bb = tp.build_blind_batches(items, variants=1, prompt_version=bv, max_tasks=25)
         for (v, part), lines in bb.items():
-            p = BATCHES / f"blind.v8.{stage}.var{v}.part{part}.jsonl"
+            p = BATCHES / f"blind.v{bv}.{stage}.var{v}.part{part}.jsonl"
             p.write_text("".join(l if isinstance(l, str) else json.dumps(l) for l in [x + ("" if str(x).endswith("\n") else "\n") for x in lines]), encoding="utf-8")
             shutil.copy(p, OUT / p.name)
             print(p)
     elif cmd == "check":
         truth = json.loads((OUT / f"{stage}.truth.json").read_text())
         b, a = [], []
-        for bp in sorted(p for p in BATCHES.glob(f"blind.v8.{stage}.var0.part*.jsonl") if not p.name.endswith(".answers.jsonl")):
+        rr = ROOT / "data" / "library" / "role_review.json"
+        reviewed = json.loads(rr.read_text()) if rr.exists() else {}
+        stm = {r["id"]: r for r in map(json.loads, (OUT / f"{stage}.jsonl").read_text(encoding="utf-8").splitlines())}
+        for bp in sorted(p for p in BATCHES.glob(f"blind.v{bv}.{stage}.var0.part*.jsonl") if not p.name.endswith(".answers.jsonl")):
             ap = bp.with_name(bp.name.replace(".jsonl", ".answers.jsonl"))
             bl, al = bp.read_text(encoding="utf-8").splitlines(), ap.read_text(encoding="utf-8").splitlines()
             err = validate_answers(bl, al)
@@ -98,17 +108,22 @@ def main(argv):
             b += bl[1:]; a += al
         b = [None] + b
         item = {json.loads(l)["task_id"]: json.loads(l)["input"]["item"]["id"] for l in b[1:]}
-        rows, agree = [], 0
+        rows, agree, agree_rev = [], 0, 0
         for x in map(json.loads, a):
             sid = item[x["task_id"]]
             got = x["events"][0]["layers"]["agency"]
+            inp = stm[sid]["input"]
+            rev = reviewed.get(inp["event"]["name"], {}).get(inp["perspective"], {}).get("agency", truth[sid])
             ok = got == truth[sid]
             agree += ok
-            rows.append({"id": sid, "want": truth[sid], "got": got, "ok": ok, "form": [f["label"] for f in x["events"][0]["blind"]["form"][:3]],
+            agree_rev += got == rev
+            rows.append({"id": sid, "want": truth[sid], "want_reviewed": rev, "got": got, "ok": ok, "ok_reviewed": got == rev,
+                         "form": [f["label"] for f in x["events"][0]["blind"]["form"][:3]],
                          "outcome": [f["label"] for f in (x["events"][0]["blind"]["outcome"] or [])[:2]]})
-        rep = {"stage": stage, "n": len(rows), "agency_agreement": round(agree / len(rows), 3), "rows": rows}
-        (OUT / f"{stage}.agency_check.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
-        print(json.dumps({k: rep[k] for k in ("n", "agency_agreement")}))
+        rep = {"stage": stage, "blind_version": bv, "n": len(rows), "agency_agreement": round(agree / len(rows), 3),
+               "agency_agreement_reviewed": round(agree_rev / len(rows), 3), "rows": rows}
+        (OUT / (f"{stage}.agency_check.json" if bv == 8 else f"{stage}.agency_check.v{bv}.json")).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
+        print(json.dumps({k: rep[k] for k in ("n", "agency_agreement", "agency_agreement_reviewed")}))
     return 0
 
 
