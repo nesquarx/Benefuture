@@ -88,6 +88,7 @@ vector pages recolour from a migrated levels file and re-render the raster pyram
 `tools/build_tiles.py`.
 
 - **[R] Seamless grids, expandable event inspection, and soft edges** (author, 2026-12-04, `LI.85`): domain outlines default to off at rest and render only on hover or selection (with optional seam-free full basemap grid toggle), every sample event exposes a plaintext line with expandable inspector details, and domain fills support configurable soft-edge blur.
+- **[R] Event-as-point-set fuzzy-dot rendering and closest-event hit** (author, 2026-12-04, `LI.89`, amends LI.36, LI.51, LI.82): an event record places a point per member domain inside that domain's `(r, θ)` footprint from its positioning estimate (`LI.87`) and renders as soft fuzzy dots with slight parent-domain bleed glow rather than lighting up whole domain wedges; hover and click highlight and inspect the closest event point (falling back to domain inspection when no event point is near).
 
 Stated convention: interactive depth 0 to 3 (disc, sector, field, fine domain) is read at pyramid zoom 0, 2, 4, 6 (each depth is
 four times the magnification, the step from the whole disc to one sector, to a field, to a fine domain; zoom 6 is where every

@@ -58,6 +58,10 @@ deleted. Numbering is stable (LI.n).
   never distributed, never a source of shipped domains). Where it shows something is needed, the domain comes from the
   corresponding elements of the four open sources (OpenAlex, ESCO/ISCO, Wikidata, ATUS) and other openly licensed
   sources. PLAN, `lifeimage/fine/sources.py`.
+- **LI.88** (2026-12-04; author, extends LI.16) Always commit author rulings (`lifeImage/BACKPROPAGATION.md`, plus
+  affected `DESIGN.md` / `PLAN.md` ruling summaries) and coordination notes (`COORDINATION.md`) to `main` immediately so
+  they are visible to everyone across all sessions and branches (implementation code continues on `wip/*` ->
+  `claude/inspiring-cannon-uxvdxq`). `BACKPROPAGATION.md`, `COORDINATION.md`.
 
 ### Domains and basemap
 - **LI.20** (2026-11-20) Domains concern everything, not only work: the backbone of Benefuture's behavioural
@@ -411,6 +415,13 @@ deleted. Numbering is stable (LI.n).
   plaintext line, and clicking an event in the right-hand inspector expands to show its full details; (3) support softer domain
   edges (subtle edge blur) for visual continuity; (4) domain borders stay off at rest and appear only on hover or selection
   (with an optional off-by-default toggle for the full basemap grid). DESIGN, PLAN, `playground.py`.
+- **LI.89** (2026-12-04; author, amends LI.36, LI.51, LI.81, LI.82, LI.85) Event-as-point-set fuzzy-dot rendering and
+  closest-event hit highlighting: an event record does not light up whole domain wedges; instead it finds its position(s)
+  `(r, θ)` inside its member domain areas from positioning estimates (`LI.87` composite radial depth + domain profile/angular
+  footprint) and is represented as a set of points rendered as soft fuzzy dots (additive glows on black), with subtle bleed
+  reaching out slightly to parent domains (`LI.30`, `LI.51`). Hit calculation (hover and click) highlights the closest event
+  point and inspects that event (falling back to domain inspection only where no event point is near). DESIGN, PLAN,
+  `levels.py`, `playground.py`.
 
 ### Relations
 - **LI.40** (2026-11-23) Responsibility follows freedom at the moment of producing the outcome; the outcome is
