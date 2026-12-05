@@ -344,3 +344,27 @@ def test_composite_degradation_and_radial_levels_integration():
     peak_low = max(range(10), key=lambda i: out_low["solid"]["c.low_dom"][i][1])
     peak_high = max(range(10), key=lambda i: out_high["solid"]["c.high_dom"][i][1])
     assert peak_low <= 2 and peak_high >= 7
+
+
+def test_li90_radial_depth_calibration_scale_and_validation():
+    """LI.90: birth/universal-daily sit near core; 50%-prevalence daily or half-log irregular near 0.5; global awards/world records near edge."""
+    import math
+
+    birth = D.event_depth("Birth of a newborn baby in the maternity ward.")
+    assert birth["basis"] == "stated" and birth["depth"] <= 0.05
+
+    assert D.calibrated_prevalence_depth(population_share=1.0, regularity_per_year=365.0) == pytest.approx(0.0, abs=1e-4)
+    assert D.calibrated_prevalence_depth(population_share=0.5, regularity_per_year=365.0) == pytest.approx(0.5, abs=1e-4)
+    half_log_f = math.sqrt(governed("depth.calibration.daily_freq") / governed("depth.calibration.lifetime_span_years"))
+    assert D.calibrated_prevalence_depth(population_share=1.0, regularity_per_year=half_log_f) == pytest.approx(0.5, abs=1e-4)
+    assert D.calibrated_prevalence_depth(population_share=1e-9, regularity_per_year=1.0 / 80.0) >= 0.95
+
+    award = D.event_depth("Won a global award for a one-time unique achievement.")
+    rec = D.event_depth("Set a world record in 100m sprint.")
+    assert award["basis"] == "stated" and award["depth"] >= 0.94
+    assert rec["basis"] == "stated" and rec["depth"] >= 0.94
+
+    # Counterexamples: invalid shares / negative frequencies rejected
+    for bad in ({"population_share": 0.0}, {"population_share": 1.2}, {"population_share": True}, {"regularity_per_year": 0.0}, {"regularity_per_year": -1.0}):
+        with pytest.raises(ValueError):
+            D.calibrated_prevalence_depth(**bad)

@@ -284,3 +284,23 @@ def test_playground_learning_channel_emits_dual_imprint_and_points(state):
         "disclosure": "full",
     })
     assert "c.self_directed_learning" not in single["levels"]["ids"]
+
+
+def test_playground_exterior_333_and_p010_bleed_stays_attached_and_selectable(state):
+    """LI.85/LI.89: exterior outside circle is #333, hitEvent includes bleed fallback, and p010 bleed stays near its direct points."""
+    html = pg.render_html()
+    assert "ctx.fillStyle = '#333';" in html
+    assert "function discRadius()" in html
+    assert "findClosest(false) || findClosest(true)" in html
+
+    res = state.compose({"patches": [{"type": "person", "id": "p010"}], "disclosure": "full"})
+    pts = res["levels"]["points"]
+    dir_by_ei = {}
+    for p in pts:
+        if p["bleed"] == 0:
+            dir_by_ei.setdefault(p["ei"], {})[p["id"]] = p
+    phys_bleed = [p for p in pts if p["bleed"] == 1 and p["id"] == "c.physical_health"]
+    assert phys_bleed
+    for b in phys_bleed:
+        dpt = dir_by_ei[b["ei"]][b["from"]]
+        assert abs(b["r"] - dpt["r"]) <= 0.05

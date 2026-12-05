@@ -484,6 +484,7 @@ def membership_fit_floor(prompt_version):
 # (stage ladder, credential tiers, frontier on top) follows the education ladder (ISCED 2011 levels 0-8) and the author's LI.82 examples.
 _ISCED = "ISCED 2011 level ladder (0 early childhood, 1 primary, 2-3 secondary, 5-6 bachelor, 7 master, 8 doctoral) rescaled to [0, 1]; assumption."
 GOVERNED_DEPTH = {
+    "depth.anchor.birth": {"default": 0.02, "source": "LI.90: birth sits right at the centre of the disc."},
     "depth.anchor.preschool": {"default": 0.05, "source": "LI.82 (a child learning preschool science sits near the centre); " + _ISCED},
     "depth.anchor.primary": {"default": 0.12, "source": _ISCED},
     "depth.anchor.primary_end": {"default": 0.20, "source": _ISCED},
@@ -498,9 +499,10 @@ GOVERNED_DEPTH = {
     "depth.anchor.novice": {"default": 0.15, "source": "Dreyfus skill model (novice, advanced beginner), rescaled; assumption."},
     "depth.anchor.certified": {"default": 0.40, "source": "Dreyfus competent level; a certificate or licence marks entry-level competence; assumption."},
     "depth.anchor.experienced": {"default": 0.60, "source": "Dreyfus proficient/expert boundary; seniority words; assumption."},
+    "depth.anchor.adult_average": {"default": 0.50, "source": "LI.90: average adult activities sit halfway from centre to rim."},
     "depth.anchor.master": {"default": 0.75, "source": "Dreyfus expert; master craftsperson, professor, chief; assumption."},
-    "depth.anchor.world_class": {"default": 0.88, "source": "Top of recognised practice: record, Olympic, Nobel, world-class; below the frontier; assumption."},
-    "depth.anchor.frontier": {"default": 0.93, "source": "LI.82: a researcher uncovering new facets sits at the rim; new knowledge or method stated in the text."},
+    "depth.anchor.world_class": {"default": 0.95, "source": "LI.90: one-time unique accomplishments, world records, and global awards rate near the outer edge."},
+    "depth.anchor.frontier": {"default": 0.96, "source": "LI.82/LI.90: frontier research, breakthroughs, and unique discoveries sit at the outer edge."},
     "depth.anchor.routine": {"default": 0.20, "source": "Derived evidence only: a stated routine or daily habit is everyday competence; assumption."},
     "depth.anchor.trivial": {"default": 0.12, "source": "Derived evidence only: the catalogue's near-trivial flag (a breath, a sip); assumption."},
     "depth.anchor.peak": {"default": 0.85, "source": "Derived evidence only: the catalogue's rare-peak flag (an Olympic gold); assumption."},
@@ -530,6 +532,8 @@ GOVERNED_DEPTH = {
     "depth.composite.entity_nth": {"default": 0.40, "source": "LI.87/LI.76: depth contribution for an unnumbered repeat (`nth`) token from `blind.v6` quantities."},
     "depth.composite.entity_outlier_percentile_floor": {"default": 0.90, "source": "LI.87: personal repetition below this population percentile adds no rim lift; only extreme upper-tail outliers lift toward the edge."},
     "depth.composite.entity_outlier_log10_scale": {"default": 2.5, "source": "LI.87: log10 multiple above population median personal count (~316x) that reaches full rim lift."},
+    "depth.calibration.daily_freq": {"default": 365.0, "source": "LI.90: high-regularity daily frequency (occurrences/year) anchoring universal actions near core."},
+    "depth.calibration.lifetime_span_years": {"default": 80.0, "source": "LI.90: reference human lifespan (years) setting once-in-a-lifetime irregularity 1/80 per year."},
 }
 
 

@@ -208,6 +208,10 @@ def test_event_points_fuzzy_dots_parent_bleed_and_counterexample(bm_tess, cards)
     assert (direct_pre[0]["x"], direct_pre[0]["y"]) != (direct_front[0]["x"], direct_front[0]["y"])
     # Subtle parent bleed exists and is strictly dimmer than direct dots
     assert bleed_pre and max(max(b["rgb"]) for b in bleed_pre) < max(max(d["rgb"]) for d in direct_pre)
+    # Parent bleed must remain radially attached to its own event's direct point (never teleported to a core cluster)
+    dir_r_by_dom = {p["id"]: p["r"] for p in direct_pre}
+    for b in bleed_pre:
+        assert abs(b["r"] - dir_r_by_dom[b["from"]]) <= 0.05
     # Counterexample: unrelated domains emit zero points
     all_ids = {p["id"] for p in pts}
     assert "c.cooking_food_prep" not in all_ids and "s.home_family" not in all_ids

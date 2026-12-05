@@ -932,7 +932,7 @@ main.stage {
   position: relative;
   min-inline-size: 0;
   min-block-size: 0;
-  background: #000;
+  background: #333;
 }
 canvas#c {
   display: block;
@@ -1560,6 +1560,10 @@ _PLAYGROUND_JS = r"""
 
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const oC = origin(), ppuC = cam.wpx / (2 * EXT), rdC = discRadius() * ppuC;
+    ctx.beginPath();
+    ctx.arc((0.5 * cam.wpx - oC[0]) * DPR, (0.5 * cam.wpx - oC[1]) * DPR, rdC * DPR, 0, Math.PI * 2);
+    ctx.clip();
     if (BLUR_PX > 0) ctx.filter = 'blur(' + (BLUR_PX * DPR) + 'px)';
     ctx.drawImage(cl, 0, 0);
     ctx.filter = 'none';
@@ -1608,7 +1612,12 @@ _PLAYGROUND_JS = r"""
       g.globalCompositeOperation = 'destination-in';
       g.drawImage(m, 0, 0);
       g.globalCompositeOperation = 'source-over';
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(gl, 0, 0); ctx.restore();
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const oG = origin(), ppuG = cam.wpx / (2 * EXT), rdG = discRadius() * ppuG;
+      ctx.beginPath();
+      ctx.arc((0.5 * cam.wpx - oG[0]) * DPR, (0.5 * cam.wpx - oG[1]) * DPR, rdG * DPR, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.globalCompositeOperation = 'screen'; ctx.drawImage(gl, 0, 0); ctx.restore();
     }
 
     drawGrid();
@@ -1709,11 +1718,18 @@ _PLAYGROUND_JS = r"""
     });
   }
 
+  function discRadius() {
+    if (META && META.overlapping) return 1.0;
+    let m = 1.0;
+    for (const id in IDX) { if (IDX[id][3] > m) m = IDX[id][3]; }
+    return m;
+  }
+
   function drawCompass() {
     if (!META) return;
     const o = origin(), ppu = cam.wpx / (2 * EXT);
     const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
-    const rim = Math.min(EXT - 0.08, 1.36) * ppu;
+    const rim = (discRadius() + 0.04) * ppu;
     const v1 = LAYOUT.endsWith('_v1') || LAYOUT === 'tessellation_v1';
     const poles = v1
       ? [
@@ -1730,7 +1746,7 @@ _PLAYGROUND_JS = r"""
         ];
     ctx.save();
     ctx.font = '600 11.5px system-ui,sans-serif';
-    ctx.fillStyle = '#94a0b8';
+    ctx.fillStyle = '#e2e8f0';
     poles.forEach(([txt, dx, dy, align, base, ox, oy]) => {
       const px = cx + dx * rim + ox, py = cy + dy * rim + oy;
       if (px < 10 || py < 10 || px > W - 10 || py > H - 10) return;
@@ -1745,9 +1761,18 @@ _PLAYGROUND_JS = r"""
     drawQ = false;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = '#333';
     ctx.fillRect(0, 0, W, H);
-    if (pm) { drawVector(); drawCompass(); }
+    if (pm) {
+      const o = origin(), ppu = cam.wpx / (2 * EXT);
+      const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
+      ctx.beginPath();
+      ctx.arc(cx, cy, discRadius() * ppu, 0, Math.PI * 2);
+      ctx.fillStyle = '#000';
+      ctx.fill();
+      drawVector();
+      drawCompass();
+    }
     const z = zoomOf(), e = (cam.cx - 0.5) * 2 * EXT, f = -(cam.cy - 0.5) * 2 * EXT;
     const r = Math.hypot(e, f), ang = (Math.atan2(f, e) * 180 / Math.PI + 360) % 360;
     posEl.textContent = 'zoom ' + z.toFixed(2) + ' (' + (cam.wpx / fitW()).toFixed(1) + 'x) · r ' + r.toFixed(3) + ' · ' + ang.toFixed(1) + '° · ' + LAYOUT;
@@ -1777,7 +1802,7 @@ _PLAYGROUND_JS = r"""
     const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
     const dx = px - cx, dy = -(py - cy);
     const r = Math.hypot(dx, dy) / ppu;
-    if (r > EXT) return null;
+    if (r > discRadius()) return null;
     const ang = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
     const byRing = { 2: [], 1: [], 0: [] };
     for (const id in IDX) {
@@ -1807,18 +1832,21 @@ _PLAYGROUND_JS = r"""
     const o = origin(), ppu = cam.wpx / (2 * EXT);
     const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
     const maxD = Number(LV.hit_px || 22);
-    let best = null, bestD = maxD + 1e-6;
-    for (let i = 0; i < LV.points.length; i++) {
-      const p = LV.points[i];
-      if (p.bleed) continue;
-      const sl = IDX[p.id];
-      if (!sl || !RINGS[sl[4]]) continue;
-      const qx = cx + p.x * ppu, qy = cy - p.y * ppu;
-      const d = Math.hypot(px - qx, py - qy);
-      if (d <= bestD) { bestD = d; best = p; }
-    }
-    if (!best) return null;
-    return { kind: 'event', ei: best.ei, id: best.id, pt: best, dist: bestD, agg: 0 };
+    const findClosest = wantBleed => {
+      let best = null, bestD = Infinity;
+      for (let i = 0; i < LV.points.length; i++) {
+        const p = LV.points[i];
+        if (Boolean(p.bleed) !== wantBleed) continue;
+        const sl = IDX[p.id];
+        if (!sl || !RINGS[sl[4]]) continue;
+        const qx = cx + p.x * ppu, qy = cy - p.y * ppu;
+        const effR = Math.max(maxD, Math.max(wantBleed ? 8 : 5, p.rad * ppu));
+        const d = Math.hypot(px - qx, py - qy);
+        if (d <= effR && d < bestD) { bestD = d; best = p; }
+      }
+      return best ? { kind: 'event', ei: best.ei, id: best.id, pt: best, dist: bestD, agg: 0 } : null;
+    };
+    return findClosest(false) || findClosest(true);
   }
 
   function hit(px, py) {
