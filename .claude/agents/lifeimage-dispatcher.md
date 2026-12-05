@@ -22,5 +22,6 @@ finishing commands, the branch to push to, the commit trailer lines, and the ses
    trailer lines you were given), then `git push -q origin <branch>`, retrying up to four times with a short wait on network errors. If
    the push is rejected because the branch moved, `git fetch origin <branch> && git merge --no-edit FETCH_HEAD` and push again. Never
    push to `main`, never force-push.
-5. Report once, briefly, with `send_message` to the session your instructions name (and as your final reply): the batches run and validated, any replacement runs, the finishing commands' printed results (verbatim, short),
+5. Report once, briefly, as your final reply and with `send_message` to the session your instructions name (the message may wait on the
+   owner's approval; the pushed stage commit is the durable report, so push before messaging): the batches run and validated, any replacement runs, the finishing commands' printed results (verbatim, short),
    the commit hash pushed, and anything that failed.
