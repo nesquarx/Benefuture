@@ -368,3 +368,127 @@ def test_li90_radial_depth_calibration_scale_and_validation():
     for bad in ({"population_share": 0.0}, {"population_share": 1.2}, {"population_share": True}, {"regularity_per_year": 0.0}, {"regularity_per_year": -1.0}):
         with pytest.raises(ValueError):
             D.calibrated_prevalence_depth(**bad)
+
+
+# ---- LI.100 / LI.101 / LI7b prevalence radius & anchor calibration ----
+
+def test_li100_anchors_and_v0_reproducibility():
+    teen_v1 = D.event_depth("A teenager studies algebra in secondary school.")
+    teen_v0 = D.event_depth("A teenager studies algebra in secondary school.", version="v0")
+    assert teen_v1["basis"] == "stated" and teen_v1["depth"] == pytest.approx(0.25, abs=1e-4)
+    assert teen_v0["basis"] == "stated" and teen_v0["depth"] == pytest.approx(0.30, abs=1e-4)
+    with pytest.raises(ValueError):
+        D.event_depth("A teenager studies algebra.", version="v99")
+
+    expected = {
+        "radius.anchor.universal": 0.0,
+        "radius.anchor.baby": 0.05,
+        "radius.anchor.child": 0.10,
+        "radius.anchor.teen": 0.25,
+        "radius.anchor.adult_common": 0.30,
+        "radius.anchor.adult_rare": 0.70,
+        "radius.anchor.exceptional": 0.75,
+        "radius.anchor.unique": 1.0,
+    }
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for key, val in expected.items():
+        assert governed(key) == pytest.approx(val, abs=1e-6)
+        assert GOVERNED[key]["source"].strip()
+        assert key in readme
+
+
+def test_prevalence_radius_anchors_continuity_and_monotonicity():
+    n_world = 8_000_000_000
+    assert D.prevalence_radius("all", 1.0, n_world) == pytest.approx(0.0, abs=1e-4)
+    assert D.prevalence_radius("all", 1.0, n_world, frequency_per_year=365.0) == pytest.approx(0.0, abs=1e-4)
+    assert D.prevalence_radius("baby", 1.0, n_world) == pytest.approx(0.05, abs=1e-4)
+    assert D.prevalence_radius("child", 1.0, n_world) == pytest.approx(0.10, abs=1e-4)
+    assert D.prevalence_radius("teen", 1.0, n_world) == pytest.approx(0.25, abs=1e-4)
+    assert D.prevalence_radius("adult", 1.0, n_world) == pytest.approx(0.30, abs=1e-4)
+    assert D.prevalence_radius("adult", 0.05, n_world) == pytest.approx(0.70, abs=1e-4)
+    assert D.prevalence_radius("adult", 0.01, n_world) == pytest.approx(0.75, abs=1e-4)
+    assert D.prevalence_radius("adult", 1e-4, n_world) == pytest.approx(0.8133, abs=0.005)
+    assert D.prevalence_radius("adult", 1e-6, n_world) == pytest.approx(0.8765, abs=0.01)
+    assert D.prevalence_radius("adult", 1.0 / n_world, n_world) == pytest.approx(1.0, abs=1e-4)
+
+    # Continuous at p = 0.05 (adult) and p = 0.01 (all stages)
+    assert abs(D.prevalence_radius("adult", 0.05 + 1e-6, n_world) - D.prevalence_radius("adult", 0.05 - 1e-6, n_world)) <= 1e-3
+    for st in ("all", "baby", "child", "teen", "adult"):
+        assert abs(D.prevalence_radius(st, 0.01 + 1e-6, n_world) - D.prevalence_radius(st, 0.01 - 1e-6, n_world)) <= 1e-3
+
+    # Monotone non-increasing in p across every stage
+    ps = [1e-9, 1e-6, 1e-4, 0.01, 0.02, 0.05, 0.1, 0.5, 1.0]
+    for st in ("all", "baby", "child", "teen", "adult"):
+        rs = [D.prevalence_radius(st, p, n_world) for p in ps]
+        assert all(rs[i] >= rs[i + 1] for i in range(len(rs) - 1)), (st, rs)
+
+    # Unruled [P] behaviors: child/teen move outward toward 0.75 at 1%; frequency only affects centre condition
+    assert 0.10 < D.prevalence_radius("child", 0.05, n_world) < 0.75
+    assert 0.25 < D.prevalence_radius("teen", 0.05, n_world) < 0.75
+    assert D.prevalence_radius("adult", 0.5, frequency_per_year=1.0) == D.prevalence_radius("adult", 0.5, frequency_per_year=365.0)
+
+
+def test_li100_counterexamples_personal_repetition_rare_adult_and_invalid_p():
+    from lifeimage.degradation import reset_warned
+
+    # Personal repetition never lowers radius
+    for p in (0.05, 0.50):
+        vals = [D.repetition_depth(stage="adult", population_share=p, entity_count=ec) for ec in (1, 10, 1000, 10000)]
+        assert all(vals[i] <= vals[i + 1] for i in range(len(vals) - 1)), (p, vals)
+        comp_vals = [
+            D.composite_event_depth("Practices a craft skill", counts={"stage": "adult", "population_share": p, "entity": ec})["depth"]
+            for ec in (1, 10, 1000, 10000)
+        ]
+        assert all(comp_vals[i] <= comp_vals[i + 1] for i in range(len(comp_vals) - 1)), (p, comp_vals)
+
+    # Rare adult act (p <= 0.05) never falls under 0.70, even with low domain/extractor clues
+    low_cards = [{"id": "c.everyday", "radius": {"composite": 0.10}}]
+    low_prof = {"domains": {"c.everyday": {"quantiles": {"50": 0.15}}}}
+    for p in (0.05, 0.02, 0.01, 1e-4):
+        assert D.prevalence_radius("adult", p) >= 0.70
+        assert D.repetition_depth(stage="adult", population_share=p) >= 0.70
+        res = D.composite_event_depth(
+            "Performs an adult specialty",
+            counts={"stage": "adult", "population_share": p, "entity": 5},
+            extractor_guess=0.20,
+            memberships=[{"domain": "c.everyday", "weight": 1.0}],
+            cards=low_cards,
+            profiles=low_prof,
+        )
+        assert res["depth"] >= 0.70
+
+    # p outside (0, 1] degrades loudly and returns governed fallback
+    for bad_p in (0.0, -0.2, 1.5, float("nan"), float("inf"), True, None):
+        reset_warned()
+        log = []
+        with pytest.warns(RuntimeWarning, match="degraded"):
+            r = D.prevalence_radius("adult", bad_p, log=log, item="test:bad_p")
+        assert r == pytest.approx(governed("radius.fallback_invalid_p"), abs=1e-6)
+        assert len(log) == 1
+
+
+def test_library_event_radius_on_v1_catalog_and_v3_cohort():
+    lib_path = ROOT / "data/library/event_types_v1.jsonl"
+    entries = [json.loads(l) for l in lib_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert len(entries) >= 100
+
+    log = []
+    by_id = {}
+    for entry in entries:
+        res = D.library_event_radius(entry, log=log)
+        assert 0.0 <= res["radius"] <= 1.0
+        assert res["stage"] in ("all", "baby", "child", "teen", "adult")
+        by_id[entry["task_id"]] = res
+    assert not [r for r in log if "outside (0, 1]" in r["reason"]]
+    assert by_id["et.s01.0000"]["stage"] == "baby" and by_id["et.s01.0000"]["radius"] <= 0.12
+
+    # v3 prevalence.cohort override respected
+    synth_rare_adult = {
+        "task_id": "et.test.rare_adult",
+        "prevalence": {"share_engaged": 0.02, "cohort": "adult"},
+        "frequency": {"per": "year", "typical": 1},
+        "life_stages": ["adulthood"],
+        "age_range": [25, 65],
+    }
+    res_rare = D.library_event_radius(synth_rare_adult)
+    assert res_rare["stage"] == "adult" and res_rare["radius"] >= 0.70

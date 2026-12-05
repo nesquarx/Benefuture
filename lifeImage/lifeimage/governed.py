@@ -484,12 +484,15 @@ def membership_fit_floor(prompt_version):
 # (stage ladder, credential tiers, frontier on top) follows the education ladder (ISCED 2011 levels 0-8) and the author's LI.82 examples.
 _ISCED = "ISCED 2011 level ladder (0 early childhood, 1 primary, 2-3 secondary, 5-6 bachelor, 7 master, 8 doctoral) rescaled to [0, 1]; assumption."
 GOVERNED_DEPTH = {
-    "depth.anchor.birth": {"default": 0.02, "source": "LI.90: birth sits right at the centre of the disc."},
-    "depth.anchor.preschool": {"default": 0.05, "source": "LI.82 (a child learning preschool science sits near the centre); " + _ISCED},
-    "depth.anchor.primary": {"default": 0.12, "source": _ISCED},
-    "depth.anchor.primary_end": {"default": 0.20, "source": _ISCED},
-    "depth.anchor.secondary": {"default": 0.30, "source": _ISCED},
-    "depth.anchor.secondary_end": {"default": 0.38, "source": _ISCED},
+    "depth.anchor.birth": {"default": 0.05, "source": "LI.100/LI.90: birth/newborn sits at the baby core anchor (v0: 0.02)."},
+    "depth.anchor.baby": {"default": 0.05, "source": "LI.100: average baby (ages 0-2) event anchor."},
+    "depth.anchor.preschool": {"default": 0.05, "source": "LI.82/LI.100 (a child learning preschool science sits near the centre); " + _ISCED},
+    "depth.anchor.child": {"default": 0.10, "source": "LI.100: average school-age child (ages 3-12) event anchor."},
+    "depth.anchor.primary": {"default": 0.10, "source": "LI.100 (school-age child anchor 0.10; v0: 0.12); " + _ISCED},
+    "depth.anchor.primary_end": {"default": 0.18, "source": "LI.100 transition toward teen anchor (v0: 0.20); " + _ISCED},
+    "depth.anchor.teen": {"default": 0.25, "source": "LI.100: average teenager (ages 13-19) event anchor."},
+    "depth.anchor.secondary": {"default": 0.25, "source": "LI.100 (teenager anchor 0.25; v0: 0.30); " + _ISCED},
+    "depth.anchor.secondary_end": {"default": 0.28, "source": "LI.100 upper-secondary transition toward adult band (v0: 0.38); " + _ISCED},
     "depth.anchor.undergraduate": {"default": 0.45, "source": _ISCED},
     "depth.anchor.bachelor_end": {"default": 0.55, "source": _ISCED},
     "depth.anchor.graduate": {"default": 0.60, "source": _ISCED},
@@ -509,6 +512,9 @@ GOVERNED_DEPTH = {
     "depth.anchor.role_junior": {"default": 0.20, "source": "Derived evidence only: junior or student role words in a wave-1 answer's role layer; assumption."},
     "depth.anchor.role_senior": {"default": 0.60, "source": "Derived evidence only: senior or lead role words in a wave-1 answer's role layer; assumption."},
     "depth.default": {"default": 0.30, "source": "Everyday competence when the event states nothing about depth; flagged `default` in output, never counted as support; assumption."},
+    "depth.child_age_baby_max": {"default": 2, "source": "LI.100: upper age bound (0-2 years) mapped to `baby` under v1 calibration."},
+    "depth.child_age_child_max": {"default": 12, "source": "LI.100: upper age bound (3-12 years) mapped to `child` under v1 calibration."},
+    "depth.child_age_teen_max": {"default": 19, "source": "LI.100: upper age bound (13-19 years) mapped to `teen` under v1 calibration."},
     "depth.child_age_preschool_max": {"default": 5, "source": "ISCED level 0 ends at the start of primary (5-6 years); an explicit age at or under this reads as preschool stage."},
     "depth.child_age_primary_max": {"default": 11, "source": "ISCED primary typically ends at 11-12; an explicit age at or under this reads as primary stage."},
     "depth.child_age_secondary_max": {"default": 17, "source": "Age of majority (UN CRC art. 1); an explicit age up to it reads as secondary stage."},
@@ -628,5 +634,23 @@ GOVERNED_FINEEXPAND = {
                   "measures a false rejection of the rule. Cost bound. Assumption.",
     },
 }
+GOVERNED_RADIUS = {
+    "radius.anchor.universal": {"default": 0.0, "source": "LI.100: what everyone of every age does all the time sits at the centre (r = 0)."},
+    "radius.anchor.baby": {"default": 0.05, "source": "LI.100: average baby (ages 0-2) event sits at 0.05r."},
+    "radius.anchor.child": {"default": 0.10, "source": "LI.100: average school-age child (ages 3-12) event sits at 0.10r."},
+    "radius.anchor.teen": {"default": 0.25, "source": "LI.100: average teenager (ages 13-19) event sits at 0.25r."},
+    "radius.anchor.adult_common": {"default": 0.30, "source": "LI.100: nearly all adults (~100%) sit at 0.30r (inner edge of the adult band)."},
+    "radius.anchor.adult_rare": {"default": 0.70, "source": "LI.100: ~5% adult prevalence boundary sits at 0.70r."},
+    "radius.anchor.exceptional": {"default": 0.75, "source": "LI.100: top 1% exceptional boundary sits at 0.75r."},
+    "radius.anchor.unique": {"default": 1.0, "source": "LI.100: the one person in the world (p = 1 / N_world) sits at the outer rim (1.0r)."},
+    "radius.p.adult_rare": {"default": 0.05, "source": "LI.100: prevalence boundary separating the adult log band (100%..5%) from the 5%..1% bridge."},
+    "radius.p.exceptional": {"default": 0.01, "source": "LI.100: prevalence boundary entering the exceptional outer log band (p <= 1%)."},
+    "radius.n_world": {"default": 8_000_000_000, "source": "LI.100: world population scale N_world anchoring unique p = 1/N_world at r = 1.0."},
+    "radius.stage_typical_p": {"default": 1.0, "source": "[P] LI.100/LI7b unruled proposal: cohort prevalence anchoring baby/child/teen before log-interpolating outward to 0.75 at 1%."},
+    "radius.frequency_centre_only": {"default": 1, "source": "[P] LI.100/LI7b unruled proposal: recurrence frequency enters only for the universal-daily centre condition (r = 0)."},
+    "radius.fallback_invalid_p": {"default": 0.30, "source": "LI.100/LI7b: governed fallback radius when prevalence p is outside (0, 1] after loud degradation."},
+}
+
 GOVERNED.update(GOVERNED_FINEEXPAND)
 GOVERNED.update(GOVERNED_TESSELLATION)
+GOVERNED.update(GOVERNED_RADIUS)
