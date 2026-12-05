@@ -357,6 +357,17 @@ deleted. Numbering is stable (LI.n).
   average adult activities, or actions done highly regularly by ~half the population (`p ≈ 0.5`), or actions everyone does
   with half (log-measure) irregularity; (c) outer edge (`r ≈ 1.0`): one-time unique achievements and accomplishments, world
   records, global awards, and frontier breakthroughs. DESIGN, PLAN, `depth.py`, `governed.py`.
+- **LI.91** (2026-12-05; author, extends LI.20, LI.71, LI.76, LI.84, LI.90) Domains need a practicality and depth screen. The current
+  fine domains mix things done, things happening, things that are only categories, and items that belong several levels down placed as
+  big ones (e.g. one hyper-specific cancer type under medicine; one Korean first-birthday celebration, `f.doljanchi`). The calibration
+  and rarity rulings (LI.76 world repetition, LI.87, LI.90) are not being applied correctly to domains. PLAN, `data/fine/`.
+- **LI.92** (2026-12-05; author, reinforces LI.67, LI.78) Event statements are produced first and extracted after; a statement is never
+  written to fit an expected extraction. A generator may be given areas to cover, never how to cover them. The common-sense bar must
+  hold: a planner produces a birthday celebration; someone celebrating their own birthday is its subject and gains only some
+  experience of being celebrated, not of producing a birthday (likewise cooking and similar samples). PLAN, `eventgen/`, `prompts/`.
+- **LI.93** (2026-12-05; author, extends LI.31, LI.32, LI.73) Event relationships need to be better. Badly named or structured domains
+  hurt relationships, especially skill (competence) and impact: people taking courses currently show impact in teaching categories,
+  which they do not have. Fitness is relatively good; childhood and teenage life is far too sparse. PLAN, `levels.py`, `eventgen/`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
