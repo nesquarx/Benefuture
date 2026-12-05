@@ -1,15 +1,45 @@
 {
-  "name": "Harmonised European Time Use Surveys (HETUS), participation rate in the main activity by sex and age group (Eurostat tus_00age)",
-  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tus_00age?format=JSON&lang=en&unit=PTP_RT&sex=T",
-  "retrieved": "2026-12-05",
-  "raw": "hetus_tus_00age_ptp_rt.json",
-  "review": "Reviewed mapping, never fuzzy matching at run time (LI.101). The table gives the share of people (sex total) who did the activity on an average diary day, so only types whose frequency is per day fit; a lifetime or weekly event does not, and is left to the estimate task. Age group Y20-74 is read as cohort adulthood (it spans young adulthood to older age, so confidence is held below the strongest fit). Year 2010 is the round with data in the 2024-03-22 release (the 2000 round has no value for these rows).",
-  "rows": [
-    {"type_id": "et.s01.0008", "name": "preparing a family meal", "acl00": "AC31A", "age": "Y20-74", "year": 2010, "cohort": "adulthood", "confidence": 0.7,
-     "fit": "Food management except dish washing is cooking and meal preparation; the type is the same act, per day. Good fit; the cohort is wider than one stage."},
-    {"type_id": "et.s02.0060", "name": "clearing up after a meal", "acl00": "AC313", "age": "Y20-74", "year": 2010, "cohort": "adulthood", "confidence": 0.5,
-     "fit": "Dish washing is the main part of clearing up after a meal; tidying and loading a dishwasher may be coded elsewhere, so the rate may understate the type."},
-    {"type_id": "et.s02.0065", "name": "talking and chatting with someone", "acl00": "AC51B", "age": "Y20-74", "year": 2010, "cohort": "adulthood", "confidence": 0.3,
-     "fit": "Other social life holds conversation as a main activity; talking while doing something else is not a main activity in a diary, so the rate understates the type. Weak fit."}
-  ]
+ "name": "Harmonised European Time Use Surveys (HETUS), participation rate in the main activity by sex and age group (Eurostat tus_00age)",
+ "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tus_00age?format=JSON&lang=en&unit=PTP_RT&sex=T",
+ "retrieved": "2026-12-05",
+ "raw": "hetus_tus_00age_ptp_rt.json",
+ "review": "Reviewed mapping, never fuzzy matching at run time (LI.101). The table gives the share of people (sex total) who did the activity on an average diary day, so only types whose frequency is per day fit; a lifetime or weekly event does not, and is left to the estimate task. Age group Y20-74 is read as cohort adulthood (it spans young adulthood to older age, so confidence is held below the strongest fit). Year 2010 is the round with data in the 2024-03-22 release (the 2000 round has no value for these rows).",
+ "rows": [
+  {
+   "type_id": "et.s01.0008",
+   "name": "preparing a family meal",
+   "acl00": "AC31A",
+   "age": "Y20-74",
+   "year": 2010,
+   "cohort": "adulthood",
+   "confidence": 0.7,
+   "fit": "Food management except dish washing is cooking and meal preparation; the type is the same act, per day. Good fit; the cohort is wider than one stage.",
+   "type_cohort": "adulthood"
+  },
+  {
+   "type_id": "et.s02.0060",
+   "name": "clearing up after a meal",
+   "acl00": "AC313",
+   "age": "Y20-74",
+   "year": 2010,
+   "cohort": "adulthood",
+   "confidence": 0.5,
+   "fit": "Dish washing is the main part of clearing up after a meal; tidying and loading a dishwasher may be coded elsewhere, so the rate may understate the type.",
+   "type_cohort": "adulthood"
+  },
+  {
+   "type_id": "et.s02.0065",
+   "name": "talking and chatting with someone",
+   "acl00": "AC51B",
+   "age": "Y20-74",
+   "year": 2010,
+   "cohort": "adulthood",
+   "confidence": 0.3,
+   "fit": "Other social life holds conversation as a main activity; talking while doing something else is not a main activity in a diary, so the rate understates the type. Weak fit.",
+   "type_cohort": "all"
+  }
+ ],
+ "notes": [
+  "type_cohort (2026-12-05, LI.101 fix): the cohort the type's share engaged is of; `cohort` is the survey's age group, which the per-day rate (frequency evidence) is of. Talking is done at every age, so its type cohort is all."
+ ]
 }

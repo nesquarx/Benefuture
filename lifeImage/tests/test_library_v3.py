@@ -195,12 +195,18 @@ def test_hetus_map_rows_exist_in_the_raw_table_and_the_types_exist():
         assert pv.hetus_share(raw, r["acl00"], r["age"], r["year"])[0] > 0
 
 
-def test_real_data_records_are_survey_sourced_and_valid():
+def test_real_data_records_carry_the_per_day_rate_as_frequency_evidence_not_as_share_engaged():
+    """A per-diary-day participation rate counts who do it on a given day, not who ever do it: stored as share engaged it put chatting,
+    near-universal, at radius 0.42. It rides on `frequency.daily_participation` with its survey source; the share engaged stays the estimate."""
+    v1 = {t["task_id"]: t for t in v1_types()}
     recs = pv.real_records(v1_types())
     assert recs and len(recs) < len(v1_types())
     for r in recs:
+        d = r["frequency"]["daily_participation"]
+        assert d["source"]["kind"] == "survey" and d["source"]["url"] and d["source"]["name"] and d["source"]["year"] and d["source"]["region"]
+        assert 0 < d["share_per_day"] <= 1
         p = r["prevalence"]
-        assert p["source"]["kind"] == "survey" and p["source"]["url"] and p["source"]["name"] and p["source"]["year"] and p["source"]["region"]
+        assert p["share_engaged"] == v1[r["task_id"]]["prevalence"]["share_engaged"] and p["source"]["kind"] == "estimate"
         lb.validate_event_type_v3({k: v for k, v in r.items() if k not in ("task_id", "anchor", "area")})
 
 

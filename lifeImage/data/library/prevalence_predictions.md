@@ -33,3 +33,17 @@ Anchors A-D all met: saying first words 0.95 (infancy), losing a milk tooth 0.95
 (adulthood), testing a site for environmental hazards 0.003 (adulthood). Confidence stays within the cap (0.15 to 0.5; the universal milestones
 at 0.5, the region-dependent acts at 0.15). Radii move little against v1 (largest: posting on social media 0.35 to 0.42 as its share drops
 0.7 to 0.4 of young adults).
+
+## pr02 verdicts and a fix (2026-12-05; 94 estimates ingested by the cloud dispatcher, `9570cfa`)
+
+- Coverage: as predicted, 3 of 107 types meet published data (HETUS). But the three records were mis-specified: a per-diary-day participation
+  rate (how many do it on a given day) was stored as the share engaged (how many do it at all), which put talking, near-universal, at radius
+  0.42. Fixed: the per-day rate now rides on `frequency.daily_participation` with its survey source, the share engaged stays the library
+  estimate, and the reviewed map names the type's cohort apart from the survey's age group (`type_cohort`; talking: all). Talking now sits at
+  0.002, meal preparation 0.31, clearing up 0.31. Real-data coverage of the share engaged itself is therefore 0 of 107; lifetime, weekly and
+  childhood types need other sources (birth and milestone statistics, enrolment, licence counts).
+- Median confidence: 0.15, under the predicted 0.3 (missed low): the estimates rate themselves as uncertain, which the cap allows.
+- Cohorts: adulthood 34, middle childhood 20, adolescence 17, early childhood 13, infancy 7, young adulthood 7, older age 6, all 3.
+- Radius bands over the library: centre 1, baby or child 29, teen 11, adult 62, exceptional 4.
+- Open: a type's cohort follows its main role; for care types (giving physical care to a household child) the estimate took the child's
+  cohort, not the carer's. A role-aware cohort is a follow-up for library v4.

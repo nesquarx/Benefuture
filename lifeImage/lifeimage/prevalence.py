@@ -67,8 +67,16 @@ def real_records(v1_types, map_path=MAP):
         age = raw["data"]["dimension"]["age"]["category"]["label"][r["age"]].lower()
         basis = f"HETUS {label} participation rate per diary day, {age}, median of {n} countries, {r['year']} round"
         rec = dict(t)
-        rec["prevalence"] = {"share_engaged": share, "basis": basis, "cohort": r["cohort"], "confidence": r["confidence"],
-                             "source": {"kind": "survey", "name": m["name"], "url": m["url"], "year": r["year"], "region": f"Europe (median of {n} countries)"}}
+        # A per-diary-day participation rate is how many do it on a given day, not how many ever do it (LI.101, LI.100): it is frequency
+        # evidence. The share engaged stays the library's estimate (capped confidence); the survey figure rides on `frequency`.
+        from .library import estimate_confidence_cap
+        cap = estimate_confidence_cap()
+        rec["prevalence"] = {"share_engaged": t["prevalence"]["share_engaged"], "basis": t["prevalence"].get("basis", "estimate"),
+                             "cohort": r.get("type_cohort", r["cohort"]), "confidence": min(cap, r["confidence"]),
+                             "source": {"kind": "estimate", "name": None, "url": None, "year": None, "region": None}}
+        rec["frequency"] = dict(t["frequency"], daily_participation={
+            "share_per_day": share, "basis": basis, "confidence": r["confidence"],
+            "source": {"kind": "survey", "name": m["name"], "url": m["url"], "year": r["year"], "region": f"Europe (median of {n} countries)"}})
         out.append(rec)
     return out
 

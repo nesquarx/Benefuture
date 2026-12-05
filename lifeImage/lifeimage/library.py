@@ -207,6 +207,14 @@ def validate_event_type_v3(et):
     et = {k: v for k, v in et.items() if k not in ("task_id", "anchor", "area")}
     pv = et.get("prevalence")
     validate_prevalence_v3(pv)
+    fr = et.get("frequency")
+    if isinstance(fr, dict) and "daily_participation" in fr:  # LI.101: a survey's per-day rate is frequency evidence, sourced like a baseline
+        d = fr["daily_participation"]
+        if not isinstance(d, dict) or set(d) != {"share_per_day", "basis", "confidence", "source"}:
+            raise ValidationError("event_type: frequency.daily_participation is {share_per_day, basis, confidence, source}")
+        validate_prevalence_v3({"share_engaged": d["share_per_day"], "basis": d["basis"], "cohort": "all", "confidence": d["confidence"],
+                                "source": d["source"]})
+        et = dict(et, frequency={k: v for k, v in fr.items() if k != "daily_participation"})
     v2 = dict(et, prevalence={"share_engaged": pv["share_engaged"], "basis": pv["basis"]})
     validate_event_type(v2, 2 if "span" in et else 1)  # the library mixes prompt v1 types (stage s01, no span) and v2 types
     return et
