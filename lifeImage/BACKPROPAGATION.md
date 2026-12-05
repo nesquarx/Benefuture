@@ -391,8 +391,11 @@ deleted. Numbering is stable (LI.n).
 - **LI.100** (2026-12-05; author, narrows LI.90) Radial calibration anchors: what everyone of every age does all the time sits at the centre
   (`r = 0`); the average baby's events at `0.05r`, the average adolescent's at `0.1r`, the average teenager's at `0.25r`; the average adult's
   between `0.3r` and `0.7r`; the exceptional from the top 1% at `0.75r` out to the truly unique at the edge (`1.0r`), on a log scale.
-  Lead's reading, pending confirmation: the exceptional band is `r = 0.75 + 0.25 * log(0.01 / p) / log(0.01 * N_world)` for prevalence
-  `p <= 0.01` (1 in 10^4 at about 0.81, 1 in 10^6 at about 0.87, the one person in the world at 1.0). `governed.py` (`radius.*`), `depth.py`, DESIGN.
+  Confirmed by the author the same day: adolescent means the school-age child (about 3 to 12; baby 0 to 2, teenager 13 to 19); within the adult
+  band radius follows log prevalence among adults, from nearly all adults at `0.3r` to about 5% at `0.7r`, then 5% to 1% bridges `0.7r` to
+  `0.75r` with no jump. Exceptional band (lead's formula, consistent with the ruling): `r = 0.75 + 0.25 * log(0.01 / p) / log(0.01 * N_world)`
+  for prevalence `p <= 0.01` (1 in 10^4 at about 0.81, 1 in 10^6 at about 0.87, the one person in the world at 1.0). `governed.py` (`radius.*`),
+  `depth.py`, DESIGN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
