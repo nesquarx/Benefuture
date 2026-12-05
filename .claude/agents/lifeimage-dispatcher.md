@@ -18,7 +18,7 @@ finishing commands, the branch to push to, the commit trailer lines, and the ses
    replacement runner for that batch (once). Never write or edit answers yourself.
 3. Run the finishing commands from your instructions, in order, from `lifeImage/`. If one fails, stop and report
    its last lines.
-4. Commit everything the stage changed under `lifeImage/` (`git add lifeImage && git commit`, the message naming the stage, ending with the
+4. Commit everything the stage changed under `lifeImage/` (`git add lifeImage && git add -f lifeImage/data/batches && git commit`; batch files are gitignored, the message naming the stage, ending with the
    trailer lines you were given), then `git push -q origin <branch>`, retrying up to four times with a short wait on network errors. If
    the push is rejected because the branch moved, `git fetch origin <branch> && git merge --no-edit FETCH_HEAD` and push again. Never
    push to `main`, never force-push.
