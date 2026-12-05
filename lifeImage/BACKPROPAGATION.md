@@ -379,6 +379,11 @@ deleted. Numbering is stable (LI.n).
   statements (C) as the primary sources; free writing from area hints (B) fills the gaps that remain. Subagent runs are really tiny,
   task-controlled and always Haiku, and scale in stages: about 10 first, then 100 more, then 500 more, and so on. PLAN, CLAUDE.md
   (Life Image), `prompts/`.
+- **LI.98** (2026-12-05; author, approves the lead's proposal after the w02 agency check, extends LI.92-93) The extractor is told whose record a
+  statement belongs to (its focus: the narrator or a named person; a record's owner is itself a recorded fact, so outputs-only holds) and gives an
+  agency for every participant, not one per statement. The library's role agencies are reviewed under tightened definitions (a spectator takes
+  part; whoever gives, hires or advises produces). The writer keeps the record's owner as the grammatical focus of the statement. The change is
+  re-measured on the same statements. `prompts/blind.*`, `prompts/statement.*`, `data/library/`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
