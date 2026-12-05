@@ -338,9 +338,12 @@ deleted. Numbering is stable (LI.n).
   subdomain coverage across thin fields and scale up the sample event generator and event bank, coordinated across local and
   remote (`claude-cloud`) agents. PLAN, `WAVES.md`, `COORDINATION.md`.
 - **LI.87** (2026-12-04; author, extends LI.26, LI.76, LI.82) Composite event positioning: an event's radial/map position is
-  estimated jointly from three signals combined together rather than any single cue alone — (1) repetition counts (LI.76: world
-  repetition/commonality count, where rarer acts sit closer to the rim, and entity repetition count, tracking accumulated
-  practice/familiarity without pushing universal routines to the frontier), (2) the extractor's depth/position guess (explicit
+  estimated jointly from three signals combined together rather than any single cue alone — (1) aggregated repetition counts
+  (LI.76: world/population repetition count anchors the baseline, so an action taken daily by ~90% of the population stays near
+  the centre — or near the middle via stage/domain positioning when regular for adults yet learned by children — never near
+  the edge; rarer acts sit outward), while personal repetition counts feature asymmetrically (ordinary personal repetition adds
+  no rim lift, whereas an extreme upper-tail personal outlier — doing it more times than anyone else, or making something
+  uniquely contributive out of it — lifts toward the outer rim), (2) the extractor's depth/position guess (explicit
   stage/tier/frontier cues and/or extractor estimate), and (3) the positioning of the event's domains on the basemap
   (membership-weighted domain depth profiles and `radius.py` composites, plus angular anchors). Combination weights and
   missing-signal fallbacks are governed and loudly degraded when signals are absent. DESIGN, PLAN, `depth.py`, `levels.py`,
