@@ -409,7 +409,8 @@ deleted. Numbering is stable (LI.n).
 - **LI.85** (2026-12-04; author, extends LI.52, LI.53) Viewer and Playground visuals and event inspection: (1) eliminate
   double lines at MVT tile-clipping boundaries inside domain sectors; (2) every sample event displays a human-readable
   plaintext line, and clicking an event in the right-hand inspector expands to show its full details; (3) support softer domain
-  edges (subtle edge blur) for visual continuity. DESIGN, PLAN, `playground.py`.
+  edges (subtle edge blur) for visual continuity; (4) domain borders stay off at rest and appear only on hover or selection
+  (with an optional off-by-default toggle for the full basemap grid). DESIGN, PLAN, `playground.py`.
 
 ### Relations
 - **LI.40** (2026-11-23) Responsibility follows freedom at the moment of producing the outcome; the outcome is

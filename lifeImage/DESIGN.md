@@ -87,7 +87,7 @@ folder, range requests) and offline (one file); the raster version covers 1x to 
 vector pages recolour from a migrated levels file and re-render the raster pyramid. Code: `render/tiles.py`, `render/tileview.py`,
 `tools/build_tiles.py`.
 
-- **[R] Seamless grids, expandable event inspection, and soft edges** (author, 2026-12-04, `LI.85`): basemap grid outlines render without MVT tile-clip boundary seams, every sample event exposes a plaintext line with expandable inspector details, and domain fills support configurable soft-edge blur.
+- **[R] Seamless grids, expandable event inspection, and soft edges** (author, 2026-12-04, `LI.85`): domain outlines default to off at rest and render only on hover or selection (with optional seam-free full basemap grid toggle), every sample event exposes a plaintext line with expandable inspector details, and domain fills support configurable soft-edge blur.
 
 Stated convention: interactive depth 0 to 3 (disc, sector, field, fine domain) is read at pyramid zoom 0, 2, 4, 6 (each depth is
 four times the magnification, the step from the whole disc to one sector, to a field, to a fine domain; zoom 6 is where every
