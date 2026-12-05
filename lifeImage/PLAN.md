@@ -589,11 +589,11 @@ Built (`lifeimage/render/tiles.py`, `render/tileview.py`, `tools/build_tiles.py`
   throttled (their fields are covered by other roots). Pending: a runner pass on the 30 `fine_parent.v1.gap.*` batches,
   then `tools/fine_apply.py` (its `SETS` lists `gap`) reports the fields that gained children.
 
-## Next Wave: Visual Overhaul, Geometry v1, Taxonomy Cleanup & Scale-Up (LI.80–LI.86)
+## Next Wave: Visual Overhaul, Geometry v1, Taxonomy Cleanup & Scale-Up (LI.80–LI.87)
 
-Author rulings `LI.80`–`LI.86` (2026-12-04) define the next wave of basemap geometry, renderer, taxonomy, and event-bank work, partitioned across local (`antigravity`) and remote (`claude-cloud`) sessions to avoid merge collisions:
+Author rulings `LI.80`–`LI.87` (2026-12-04) define the next wave of basemap geometry, renderer, taxonomy, and event-bank work, partitioned across local (`antigravity`) and remote (`claude-cloud`) sessions to avoid merge collisions:
 
-### Design Targets (`LI.80`–`LI.86`)
+### Design Targets (`LI.80`–`LI.87`)
 - **`LI.80` Axes orientation (v1):** Flip both axes 180 degrees so North (`90°`) = personal/social, South (`270°`) = public/global, East (`0°`) = abstract, and West (`180°`) = tangible (`angle_from_axes` in `layout.py`, regenerated `layout_seriation_v1.json`, plus migration table from v0).
 - **`LI.81` Overlapping full-circle tessellation:** Each level (`sector`, `field`, `fine`/subdomain) tessellates `[0, R]` by itself while subdomains overlap their parents' angular/radial footprint, so summing all of humanity yields a solid full white disc.
 - **`LI.82` Event-driven radial depth & non-uniform profiles:** Evidence rows and catalogue events carry a normalized developmental/frontier `depth` in `[0, 1]` (or anchored depth band); subdomains span `[r_min, r_max]` with a diamond / stretched dual-bellcurve angular profile fitted to their supporting events' depth distribution, and individual events imprint at their own radial depth.
@@ -601,15 +601,16 @@ Author rulings `LI.80`–`LI.86` (2026-12-04) define the next wave of basemap ge
 - **`LI.84` Taxonomy cleanup & homogeneity:** Audit and prune irrelevant, historical, fictional, or noisy Wikidata subclasses (e.g. `f.cursus_honorum`), resolve the 99 unparented overlap-only fine domains, and homogenize subdomain granularity across sectors (`fine_v2.jsonl` + migration table).
 - **`LI.85` Viewer / Playground visuals & inspection:** Seamless vector grid arcs (zero MVT tile-clip double lines), guaranteed plaintext event lines with expandable `<details>` inspection panels, and configurable soft-edge blur rendering.
 - **`LI.86` Subdomain & event-bank scale-up:** Expand subdomains over thin fields (using `onet_dwa.jsonl` and life-coverage gaps), recover/re-run Wave-1 `label_map.v1`, execute Wave-2 generators and `LOOP.md` Round 1, and tag event depth bands.
+- **`LI.87` Composite event positioning:** Estimate event radial/map depth jointly from repetition counts (world rarity + entity repetition), extractor depth/position guesses, and the basemap positioning of the event's domains (`depth_profiles_v1` / `radius.py`), with governed weights and loud missing-signal degradation (`depth.py`, `levels.py`).
 
 ### Local vs. Remote Task Division & Shared Contracts
 - **Local (`antigravity`)**:
   - `LI4a` (immediate): Playground polish (`LI.85` #1 seamless grid, #2 plaintext + expandable `<details>` event rows, #8 soft-edge blur slider) + `LI.83` Learning+Physics demo preset.
   - `LI4b`: Axes 180-degree flip (`LI.80`) in `layout.py`, `basemap.py`, seriation v1, and MVT tiles + migration table.
-  - `LI4c`: Geometry v1 prototype (`LI.81` overlapping full-circle tessellation + `LI.82` diamond/dual-bellcurve radial profiles + "All Humanity" full white disc test) in `lifeimage/render/`.
+  - `LI4c`: Geometry v1 prototype (`LI.81` overlapping full-circle tessellation + `LI.82` diamond/dual-bellcurve radial profiles + `LI.87` composite event depth positioning + "All Humanity" full white disc test) in `lifeimage/render/`, `depth.py`, and `levels.py`.
   - `LI4d`: Dual Learning+Subject memberships (`LI.83`) in `generators/`, `eventgen/`, and `levels.py`.
 - **Remote (`claude-cloud` + Haiku runners)**:
   - `LI5a`: Fine taxonomy audit (`LI.84`) — prune historical/fictional/noise Wikidata domains (`f.cursus_honorum`, etc.), fix misplacements & 99 unparented fine domains, publish `fine_v2.jsonl` + migration table.
   - `LI5b`: Subdomain expansion (`LI.86`) over thin fields using `onet_dwa.jsonl` + curated life sources.
-  - `LI5c`: Event-bank & generator scale-up (`LI.82`, `LI.83`, `LI.86`) — re-run Wave-1 `label_map.v1`, scale Wave-2 event bank + `generation_loop.py` Round 1, and annotate/calibrate event `depth` `[0, 1]` bands so `[r_min, r_max]` profiles are empirically anchored.
-- **Shared data contracts:** `data/fine/fine_v2.jsonl` + migration table bridges `LI5a/b` -> `LI4b/c`; event `depth` `[0, 1]` + per-domain depth quantiles bridge `LI5c` -> `LI4c`.
+  - `LI5c`: Event-bank & generator scale-up (`LI.82`, `LI.83`, `LI.86`, `LI.87`) — re-run Wave-1 `label_map.v1`, scale Wave-2 event bank + `generation_loop.py` Round 1, and annotate/calibrate event `depth` `[0, 1]` bands and world repetition counts so `[r_min, r_max]` profiles and composite event positioning are empirically anchored.
+- **Shared data contracts:** `data/fine/fine_v2.jsonl` + migration table bridges `LI5a/b` -> `LI4b/c`; event `depth` `[0, 1]`, repetition counts (`LI.76`/`LI.87`), + per-domain depth quantiles bridge `LI5c` -> `LI4c`.

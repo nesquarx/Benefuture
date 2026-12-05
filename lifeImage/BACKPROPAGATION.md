@@ -337,6 +337,14 @@ deleted. Numbering is stable (LI.n).
 - **LI.86** (2026-12-04; author, extends LI.77, LI.78) Scale up subdomains, sample event generator, and event bank: expand
   subdomain coverage across thin fields and scale up the sample event generator and event bank, coordinated across local and
   remote (`claude-cloud`) agents. PLAN, `WAVES.md`, `COORDINATION.md`.
+- **LI.87** (2026-12-04; author, extends LI.26, LI.76, LI.82) Composite event positioning: an event's radial/map position is
+  estimated jointly from three signals combined together rather than any single cue alone — (1) repetition counts (LI.76: world
+  repetition/commonality count, where rarer acts sit closer to the rim, and entity repetition count, tracking accumulated
+  practice/familiarity without pushing universal routines to the frontier), (2) the extractor's depth/position guess (explicit
+  stage/tier/frontier cues and/or extractor estimate), and (3) the positioning of the event's domains on the basemap
+  (membership-weighted domain depth profiles and `radius.py` composites, plus angular anchors). Combination weights and
+  missing-signal fallbacks are governed and loudly degraded when signals are absent. DESIGN, PLAN, `depth.py`, `levels.py`,
+  `prompts/`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
