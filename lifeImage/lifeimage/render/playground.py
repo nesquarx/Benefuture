@@ -13,7 +13,7 @@ import json
 import math
 import re
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from jsonschema import Draft202012Validator
 
@@ -799,9 +799,9 @@ def make_handler(state):
                 return
 
             if path.startswith("/api/domain/"):
-                did = path[len("/api/domain/"):]
+                did = unquote(path[len("/api/domain/"):])
                 qs = parse_qs(parsed.query)
-                layout = qs.get("layout", [bmod.DEFAULT_LAYOUT])[0]
+                layout = qs.get("layout", [state.default_layout])[0]
                 try:
                     self._send_json(HTTPStatus.OK, state.domain_detail(did, layout=layout))
                 except KeyError as exc:
@@ -1099,7 +1099,7 @@ _PLAYGROUND_JS = r"""
   let MODE = 'overlay';
   let CMP_VIEW = 'a';
   let DISCLOSURE = 'full';
-  let GRID_ON = true;
+  let GRID_ON = false;
   let BLUR_PX = 3;
   let RINGS = { 0: true, 1: true, 2: true };
   let CH = { r: true, g: true, b: true, grain: true };
@@ -1118,7 +1118,7 @@ _PLAYGROUND_JS = r"""
   const tiles = new Map();
   let W = 1, H = 1, DPR = 1;
   const cam = { wpx: 512, cx: 0.5, cy: 0.5 };
-  let SEL = null, HOV = null, pending = 0, anim = false, drawQ = false;
+  let SEL = null, HOV = null, LAST_STACK = [], pending = 0, anim = false, drawQ = false;
 
   const rad = d => d * Math.PI / 180;
   const fitW = () => Math.min(W, H) * 0.92;
@@ -1590,7 +1590,7 @@ _PLAYGROUND_JS = r"""
     if (labs) {
       for (const id in IDX) {
         const s = IDX[id], lab = labs[id];
-        if (!lab) continue;
+        if (!lab || !RINGS[s[4]]) continue;
         const arc = (s[2] + s[3]) / 2 * rad(s[1]) * ppu, dep = (s[3] - s[2]) * ppu;
         if (arc < fs + 2) continue;
         const c = sector(id), X = c.wx * cam.wpx - o[0], Y = c.wy * cam.wpx - o[1];
@@ -1673,8 +1673,56 @@ _PLAYGROUND_JS = r"""
   }
   function schedule() { if (drawQ) return; drawQ = true; requestAnimationFrame(draw); }
 
+  function sliceContainsPolar(id, s, r, ang) {
+    const prof = (META && META.profiles && META.profiles[id]) || null;
+    if (prof && SHAPE_MODE === 'profile') {
+      if (r < prof.r_min || r > prof.r_max) return false;
+      if (s[1] >= 359.999) return true;
+      const f = profileFactor(r, prof);
+      if (f <= 0) return false;
+      const mid = (s[0] + s[1] / 2) % 360;
+      const da = Math.abs((ang - mid + 540) % 360 - 180);
+      return da <= (s[1] / 2) * f;
+    }
+    if (r < s[2] || r > s[3]) return false;
+    if (s[1] >= 359.999) return true;
+    const da = ((ang - s[0]) % 360 + 360) % 360;
+    return da <= s[1];
+  }
+
+  function hitOverlapping(px, py) {
+    const o = origin(), ppu = cam.wpx / (2 * EXT);
+    const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
+    const dx = px - cx, dy = -(py - cy);
+    const r = Math.hypot(dx, dy) / ppu;
+    if (r > EXT) return null;
+    const ang = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+    const byRing = { 2: [], 1: [], 0: [] };
+    for (const id in IDX) {
+      const s = IDX[id];
+      if (!RINGS[s[4]]) continue;
+      if (!sliceContainsPolar(id, s, r, ang)) continue;
+      const arcPx = r * rad(s[1]) * ppu;
+      const isLit = IDS[id] ? 1 : 0;
+      byRing[s[4]].push({ id, ring: s[4], isLit, arcPx });
+    }
+    [2, 1, 0].forEach(k => byRing[k].sort((a, b) => (b.isLit - a.isLit) || (a.arcPx - b.arcPx) || (a.id < b.id ? -1 : 1)));
+    const p2 = byRing[2][0] || null;
+    const p1 = byRing[1][0] || null;
+    const p0 = byRing[0][0] || null;
+    const stack = [p2, p1, p0].filter(Boolean).map(x => x.id);
+    if (!stack.length) return null;
+    let primary = null;
+    if (p2 && (p2.isLit || p2.arcPx >= 3.0)) primary = p2;
+    else if (p1 && (p1.isLit || p1.arcPx >= 2.0)) primary = p1;
+    else if (p0 && p0.isLit) primary = p0;
+    else primary = p1 || p0 || p2;
+    return { id: primary.id, agg: 0, stack };
+  }
+
   function hit(px, py) {
     if (!pm) return null;
+    if (META && META.overlapping) return hitOverlapping(px, py);
     const z = tileZ(), k = TILE * Math.pow(2, z) / cam.wpx, o = origin();
     const wx = (o[0] + px) * k, wy = (o[1] + py) * k, x = Math.floor(wx / TILE), y = Math.floor(wy / TILE);
     const T0 = tiles.get(z + '/' + x + '/' + y);
@@ -1724,6 +1772,7 @@ _PLAYGROUND_JS = r"""
   function domainName(id) { return (LV && LV.labels && LV.labels[id]) || id; }
 
   async function select(id) {
+    if (!LAST_STACK.includes(id)) LAST_STACK = [];
     SEL = id;
     pg.selected = id;
     schedule();
@@ -1743,7 +1792,11 @@ _PLAYGROUND_JS = r"""
 
     const v = IDS[id];
     const title = (detail && detail.label) || domainName(id);
-    let h = '<h3>Domain</h3><p><strong>' + esc(title) + '</strong></p>';
+    let h = '';
+    if (LAST_STACK.length > 1) {
+      h += '<h3>At this point</h3><p>' + LAST_STACK.map(sid => sid === id ? '<strong>' + esc(domainName(sid)) + '</strong>' : '<a href="#" data-select="' + esc(sid) + '">' + esc(domainName(sid)) + '</a>').join(' · ') + '</p>';
+    }
+    h += '<h3>Domain</h3><p><strong>' + esc(title) + '</strong></p>';
     h += '<p><code>' + esc(id) + '</code>' + (detail ? ' · <span class="tag">' + esc(detail.ring) + '</span>' : '') + '</p>';
     if (detail && detail.description) h += '<p class="mut">' + esc(detail.description) + '</p>';
     if (detail && detail.aliases && detail.aliases.length) {
@@ -1795,6 +1848,10 @@ _PLAYGROUND_JS = r"""
       });
     }
     infoEl.innerHTML = h;
+    infoEl.querySelectorAll('[data-select]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      select(a.getAttribute('data-select'));
+    }));
     infoEl.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
       e.preventDefault();
       flyTo(a.getAttribute('data-go'), true);
@@ -1989,11 +2046,12 @@ _PLAYGROUND_JS = r"""
     }
     if (drag && ptrs[e.pointerId]) {
       const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y;
-      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+      if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
       if (drag.moved) { cam.cx = drag.cx - dx / cam.wpx; cam.cy = drag.cy - dy / cam.wpx; clampCam(); pg.idle = false; schedule(); }
       return;
     }
     const h = hit(e.offsetX, e.offsetY), id = h && !h.agg ? h.id : null;
+    cv.style.cursor = id ? 'pointer' : 'grab';
     if (id !== HOV) { HOV = id; pg.hover = id; schedule(); }
   });
   cv.addEventListener('pointerup', e => {
@@ -2001,9 +2059,9 @@ _PLAYGROUND_JS = r"""
     cv.style.cursor = 'grab';
     if (drag && !drag.moved) {
       const h = hit(e.offsetX, e.offsetY);
-      if (h && h.agg) flyTo(h.id, true);
-      else if (h) select(h.id);
-      else { SEL = null; pg.selected = null; renderInspector(null); schedule(); }
+      if (h && h.agg) { LAST_STACK = []; flyTo(h.id, true); }
+      else if (h) { LAST_STACK = h.stack || []; select(h.id); }
+      else { LAST_STACK = []; SEL = null; pg.selected = null; renderInspector(null); schedule(); }
     }
     if (!Object.keys(ptrs).length) drag = null;
   });
@@ -2195,7 +2253,7 @@ def render_html():
       </label>
     </div>
     <div class="group">
-      <label><input type="checkbox" id="ch-grid" checked> Basemap Grid</label>
+      <label><input type="checkbox" id="ch-grid"> All Borders</label>
       <label><input type="checkbox" id="ch-sec" checked> Sec</label>
       <label><input type="checkbox" id="ch-fld" checked> Fld</label>
       <label><input type="checkbox" id="ch-fin" checked> Sub</label>

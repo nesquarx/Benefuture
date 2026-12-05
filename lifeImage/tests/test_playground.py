@@ -222,3 +222,17 @@ def test_playground_defaults_to_tessellation_v1_profiles_and_presets(state):
     assert "function drawCompass()" in html
     for tok in ("Personal", "Public / Global", "Abstract", "Tangible", 'id="shape-sel"', 'id="ch-sec"', 'id="ch-fld"', 'id="ch-fin"', "all-humanity", "preschool-frontier"):
         assert tok in html
+
+
+def test_playground_borders_off_by_default_and_overlapping_inspector_hit(state):
+    """LI.85: domain borders default to off (hover/select only) and tessellation_v1 polar hit-testing powers Inspector."""
+    html = pg.render_html()
+    assert "let GRID_ON = false;" in html
+    assert '<input type="checkbox" id="ch-grid">' in html
+    assert "function sliceContainsPolar(" in html
+    assert "function hitOverlapping(" in html
+    assert "At this point" in html
+
+    detail = state.domain_detail("c.physics")
+    assert detail["id"] == "c.physics" and detail["slice"] is not None
+    assert detail["slice"]["r0"] == 0.0 and detail["slice"]["r1"] == 1.0
