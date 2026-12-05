@@ -220,8 +220,8 @@ def _radial_kernel(depth_val, bins, sigma):
     return [w / tot for w in ws]
 
 
-def radial_channel_levels(rows, cards, governed=DEFAULT, asof=None, bins=None):
-    """Project events into radial depth bands across [0, 1] per domain (LI.82): preschool/novice near core, frontier near rim.
+def radial_channel_levels(rows, cards, governed=DEFAULT, asof=None, bins=None, profiles=None):
+    """Project events into radial depth bands across [0, 1] per domain (LI.82, LI.87): preschool/novice near core, frontier near rim.
 
     Returns {"bins": B, "solid": {domain: [[r, g, b, sat], ...]}, "claimed": {domain: [cl, ...]}}.
     """
@@ -237,7 +237,16 @@ def radial_channel_levels(rows, cards, governed=DEFAULT, asof=None, bins=None):
             d_val = float(r["depth"])
         else:
             txt = r.get("reason") or r.get("provenance", {}).get("span", "")
-            d_val = float(dp.event_depth(txt)["depth"])
+            d_val = float(
+                dp.composite_event_depth(
+                    txt,
+                    counts=r.get("counts"),
+                    extractor_guess=r.get("extractor_depth"),
+                    memberships=r.get("memberships"),
+                    cards=cards,
+                    profiles=profiles,
+                )["depth"]
+            )
         q_depth = round(min(1.0, max(0.0, d_val)) * 50.0) / 50.0
         buckets.setdefault(q_depth, []).append(imp)
 

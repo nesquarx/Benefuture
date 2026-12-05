@@ -201,3 +201,146 @@ def test_sidecar_and_profiles_files_consistent():
         assert [q[k] for k in ("5", "25", "50", "75", "95")] == sorted(q[k] for k in ("5", "25", "50", "75", "95"))
         assert p["shape"] in ("diamond", "dual_bell")
     assert all(r["n"] < prof["min_support"] for r in prof["no_profile"])
+
+
+# ---- LI.87 composite event positioning (aggregated + personal outlier repetition + extractor + domain positioning) ----
+
+def test_repetition_depth_world_rarity_and_universal_daily_counterexample():
+    rare = D.repetition_depth(world_count=5)
+    mid = D.repetition_depth(world_count=10_000)
+    common = D.repetition_depth(world_count=1_000_000_000)
+    assert rare >= 0.85 and rare > mid > common
+    # Counterexample: an act taken daily by 90% of the population (~1e9/yr), even with 10,000 personal repetitions,
+    # must stay near the core and NEVER approach the rim unless the entity is an extreme outlier or uniquely contributive.
+    for kw in (
+        {"entity_count": 10_000},
+        {"entity_count": 10_000, "entity_percentile": 0.50},
+        {"entity_count": 10_000, "population_median_entity": 10_000},
+    ):
+        d = D.repetition_depth(world_count=1_000_000_000, **kw)
+        assert d is not None and d <= 0.05
+
+
+def test_repetition_depth_personal_outlier_and_unique_contribution_reach_rim():
+    # The one person who has done it far more times than anyone else, or made something uniquely contributive out of it, reaches the rim
+    by_pct = D.repetition_depth(world_count=1_000_000_000, entity_count=500_000, entity_percentile=1.0)
+    by_med = D.repetition_depth(world_count=1_000_000_000, entity_count=1_000_000, population_median_entity=3_000)
+    by_unique = D.repetition_depth(world_count=1_000_000_000, entity_count=10, unique_contribution=True)
+    assert min(by_pct, by_med, by_unique) >= 0.90
+
+
+def test_repetition_depth_tokens_and_validation():
+    assert D.repetition_depth(entity_count="unknown") is None
+    assert D.repetition_depth(entity_count="first") == governed("depth.anchor.novice")
+    assert D.repetition_depth(entity_count="routine") == governed("depth.anchor.routine")
+    assert D.repetition_depth(entity_count="nth") == governed("depth.composite.entity_nth")
+    for bad_kw in (
+        {"world_count": 0},
+        {"world_count": -5},
+        {"world_count": True},
+        {"entity_count": "many"},
+        {"entity_count": 0},
+        {"entity_count": False},
+        {"entity_percentile": -0.1},
+        {"entity_percentile": 1.2},
+        {"entity_percentile": True},
+        {"population_median_entity": 0},
+    ):
+        with pytest.raises(ValueError):
+            D.repetition_depth(**bad_kw)
+
+
+def test_domain_position_and_composite_positioning_adult_mid_and_outlier():
+    profiles = {
+        "domains": {
+            "c.core_craft": {"quantiles": {"50": 0.18}},
+            "c.adult_skill": {"quantiles": {"50": 0.50}},
+            "c.frontier_lab": {"quantiles": {"50": 0.82}},
+        }
+    }
+    cards = [
+        {"id": "c.core_craft", "radius": {"composite": 0.90}},
+        {"id": "c.adult_skill", "radius": {"composite": 0.65}},
+        {"id": "c.frontier_lab", "radius": {"composite": 0.95}},
+        {"id": "c.unprofiled", "radius": {"composite": 0.42}},
+    ]
+    assert D.domain_position_depth([{"domain": "c.core_craft", "weight": 1.0}], cards=cards, profiles=profiles) == pytest.approx(0.18, abs=1e-4)
+    assert D.domain_position_depth([{"domain": "c.unprofiled", "weight": 1.0}], cards=cards, profiles=profiles) == pytest.approx(0.42, abs=1e-4)
+
+    # Regular for adults but kids learn it -> near the middle, never the edge
+    adult_mid = D.composite_event_depth(
+        "Drives to work daily",
+        counts={"world": 1_000_000_000, "entity": 5_000, "entity_percentile": 0.60},
+        extractor_guess=0.48,
+        memberships=[{"domain": "c.adult_skill", "weight": 1.0}],
+        cards=cards,
+        profiles=profiles,
+    )
+    assert 0.25 <= adult_mid["depth"] <= 0.60
+
+    # Extreme outlier or unique contribution on even a low-median common skill pushes to the outer edge
+    outlier = D.composite_event_depth(
+        "Built an extraordinary corpus of craft works",
+        counts={"world": 1_000_000_000, "entity": 1_000_000, "entity_percentile": 1.0},
+        extractor_guess=0.50,
+        memberships=[{"domain": "c.core_craft", "weight": 1.0}],
+        cards=cards,
+        profiles=profiles,
+    )
+    deeper = D.composite_event_depth(
+        "Carries out technical work",
+        counts={"world": 10},
+        extractor_guess=0.50,
+        memberships=[{"domain": "c.frontier_lab", "weight": 1.0}],
+        cards=cards,
+        profiles=profiles,
+    )
+    assert set(adult_mid["signals"]) == {"extractor", "domains", "repetition"}
+    assert adult_mid["missing"] == [] and adult_mid["basis"] in D.DEPTH_BASES
+    assert outlier["depth"] >= 0.90 and deeper["depth"] > adult_mid["depth"] + 0.30
+
+    with pytest.raises(ValueError):
+        D.composite_event_depth("bad", extractor_guess=1.5)
+
+
+def test_composite_degradation_and_radial_levels_integration():
+    from lifeimage import levels as lv
+
+    log = []
+    res_def = D.composite_event_depth("Walks to the station.", log=log, item="ev:walk")
+    assert res_def["basis"] == "default" and res_def["depth"] == governed("depth.default")
+    assert len(log) == 1 and "extractor, domains, repetition" in log[0]["reason"]
+
+    cards = [
+        {"id": "c.low_dom", "level": "coarse", "links": [], "radius": {"composite": 0.20}},
+        {"id": "c.high_dom", "level": "coarse", "links": [], "radius": {"composite": 0.85}},
+    ]
+    profiles = {
+        "domains": {
+            "c.low_dom": {"quantiles": {"50": 0.12}},
+            "c.high_dom": {"quantiles": {"50": 0.88}},
+        }
+    }
+    row_base = {
+        "entity": "x:1",
+        "relation": "agent",
+        "basemap_version": "0.0.0-draft+tessellation_v1",
+        "channel": "positive",
+        "sign": 1,
+        "magnitude": 0.65,
+        "valid_time": "2026-09-01",
+        "record_time": "2026-09-01",
+        "tier": "attested",
+        "confidence": 0.85,
+        "provenance": {"source": "test", "span": "Works on an assignment"},
+        "revoked": False,
+        "production": "produced",
+    }
+    r_low = {**row_base, "memberships": [{"domain": "c.low_dom", "rel": "form", "weight": 1.0}], "counts": {"world": 100_000_000, "entity": 2}}
+    r_high = {**row_base, "memberships": [{"domain": "c.high_dom", "rel": "form", "weight": 1.0}], "counts": {"world": 5, "entity": 500}}
+
+    out_low = lv.radial_channel_levels([r_low], cards, bins=10, profiles=profiles)
+    out_high = lv.radial_channel_levels([r_high], cards, bins=10, profiles=profiles)
+    peak_low = max(range(10), key=lambda i: out_low["solid"]["c.low_dom"][i][1])
+    peak_high = max(range(10), key=lambda i: out_high["solid"]["c.high_dom"][i][1])
+    assert peak_low <= 2 and peak_high >= 7

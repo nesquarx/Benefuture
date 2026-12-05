@@ -516,6 +516,15 @@ GOVERNED_DEPTH = {
     "depth.bell_min_weight": {"default": 0.15, "source": "Assumption: least mixture weight of either bell of a dual bell."},
     "depth.bell_min_sep_sd": {"default": 2.0, "source": "Assumption: least distance between the two bell centres, in pooled standard deviations."},
     "depth.bell_sd_floor": {"default": 0.03, "source": "Assumption: lower bound on a bell's standard deviation (anchors are discrete, so a bell cannot collapse on one)."},
+    "depth.composite.weight_stated": {"default": 0.70, "source": "LI.87/LI.82: explicit stated stage/tier/frontier cue dominates weak structural fallback while still blending with repetition and domain positioning."},
+    "depth.composite.weight_extractor": {"default": 0.45, "source": "LI.87: extractor depth guess or derived text cue share in composite event positioning."},
+    "depth.composite.weight_domains": {"default": 0.25, "source": "LI.87: empirical `depth_profiles_v1` domain median share in composite event positioning."},
+    "depth.composite.weight_domains_fallback": {"default": 0.15, "source": "LI.87: uncalibrated `card['radius']['composite']` v0 ring fallback weight when empirical domain profiles are absent."},
+    "depth.composite.weight_repetition": {"default": 0.25, "source": "LI.87/LI.76: repetition-count signal share (world rarity + entity repetition) in composite event positioning."},
+    "depth.composite.world_log10_scale": {"default": 9.0, "source": "LI.87/LI.76: log10 world repetition scale mapping population-common acts (~1e9) to core 0 and unique frontier acts (1) to rim 1."},
+    "depth.composite.entity_nth": {"default": 0.40, "source": "LI.87/LI.76: depth contribution for an unnumbered repeat (`nth`) token from `blind.v6` quantities."},
+    "depth.composite.entity_outlier_percentile_floor": {"default": 0.90, "source": "LI.87: personal repetition below this population percentile adds no rim lift; only extreme upper-tail outliers lift toward the edge."},
+    "depth.composite.entity_outlier_log10_scale": {"default": 2.5, "source": "LI.87: log10 multiple above population median personal count (~316x) that reaches full rim lift."},
 }
 
 

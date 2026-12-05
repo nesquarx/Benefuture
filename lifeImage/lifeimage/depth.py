@@ -23,6 +23,7 @@ get none and are listed with their counts.
 import math
 import re
 
+from .degradation import record_degradation
 from .governed import governed
 
 DEPTH_BASES = ("stated", "derived", "default")
@@ -286,3 +287,253 @@ def build_profiles(items, min_support=None):
                   "r_max": round(max(r_max, quantile(xs, 50)), 4), "shape": fit["shape"], "shape_params": fit["params"], "bic": fit["bic"]}
         out[d]["params"] = out[d].pop("shape_params")
     return {"min_support": min_support, "domains": out, "no_profile": none}
+
+
+# ---- composite event positioning (LI.87) ----
+
+def _validate_positive_count(val, label):
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val) or val < 1:
+        raise ValueError(f"{label} count must be a finite number >= 1, not {val!r}")
+    return float(val)
+
+
+def _validate_entity_count(entity_count):
+    if entity_count is None or entity_count == "unknown":
+        return None
+    if isinstance(entity_count, str):
+        if entity_count in ("first", "routine", "nth"):
+            return entity_count
+        raise ValueError(f"unknown entity count token {entity_count!r}")
+    return _validate_positive_count(entity_count, "entity")
+
+
+def _personal_outlier_lift(entity_count=None, entity_percentile=None, population_median_entity=None, unique_contribution=False):
+    """Upper-tail personal repetition or unique-contribution lift in [0, 1] (LI.87).
+
+    Ordinary personal repetition adds 0 lift; only an extreme upper-tail outlier (doing it far more than
+    typical practitioners or high population percentile) or making something uniquely contributive lifts toward the rim.
+    """
+    if not isinstance(unique_contribution, bool):
+        raise ValueError(f"unique_contribution must be bool, not {unique_contribution!r}")
+    ent = _validate_entity_count(entity_count)
+    p_lift = 0.0
+    if entity_percentile is not None:
+        if (
+            isinstance(entity_percentile, bool)
+            or not isinstance(entity_percentile, (int, float))
+            or not math.isfinite(entity_percentile)
+            or not 0.0 <= float(entity_percentile) <= 1.0
+        ):
+            raise ValueError(f"entity_percentile must be in [0, 1], not {entity_percentile!r}")
+        floor = governed("depth.composite.entity_outlier_percentile_floor")
+        if float(entity_percentile) > floor:
+            p_lift = _clip((float(entity_percentile) - floor) / (1.0 - floor))
+
+    r_lift = 0.0
+    if population_median_entity is not None:
+        med = _validate_positive_count(population_median_entity, "population_median_entity")
+        if isinstance(ent, float) and ent > med:
+            r_lift = _clip(math.log10(ent / med) / governed("depth.composite.entity_outlier_log10_scale"))
+
+    if unique_contribution:
+        return 1.0
+    return max(p_lift, r_lift)
+
+
+def repetition_depth(
+    world_count=None,
+    entity_count=None,
+    *,
+    entity_percentile=None,
+    population_median_entity=None,
+    unique_contribution=False,
+):
+    """Map LI.76/LI.87 aggregated world rarity & asymmetric personal outlier repetition onto [0, 1], or None."""
+    world_d = None
+    if world_count is not None:
+        w = _validate_positive_count(world_count, "world")
+        world_d = _clip(1.0 - math.log10(w) / governed("depth.composite.world_log10_scale"))
+
+    ent = _validate_entity_count(entity_count)
+    outlier_lift = _personal_outlier_lift(
+        ent,
+        entity_percentile=entity_percentile,
+        population_median_entity=population_median_entity,
+        unique_contribution=unique_contribution,
+    )
+
+    if world_d is not None:
+        frontier = _a("frontier")
+        base = max(world_d, world_d + (frontier - world_d) * outlier_lift) if outlier_lift > 0 else world_d
+        return round(_clip(base), 4)
+
+    if outlier_lift > 0:
+        return round(_clip(outlier_lift * _a("frontier")), 4)
+    if ent == "first" or (isinstance(ent, float) and ent == 1.0):
+        return _a("novice")
+    if ent == "routine":
+        return _a("routine")
+    if ent == "nth" or (isinstance(ent, float) and ent > 1.0):
+        return governed("depth.composite.entity_nth")
+    return None
+
+
+def _domain_position_with_source(memberships, cards=None, profiles=None):
+    """(weight-averaged radial depth in [0, 1], source) across an event's domains, or (None, None)."""
+    if not memberships:
+        return None, None
+    cards_by = {c["id"]: c for c in cards} if isinstance(cards, (list, tuple)) else (cards or {})
+    prof_map = profiles.get("domains", profiles) if isinstance(profiles, dict) else {}
+
+    num = 0.0
+    den = 0.0
+    prof_w = 0.0
+    fb_w = 0.0
+    for item in memberships:
+        if isinstance(item, dict):
+            dom, w = item.get("domain"), float(item.get("weight", 1.0))
+        else:
+            dom, w = item[0], float(item[1])
+        if not dom or w <= 0:
+            continue
+        p_rec = prof_map.get(dom)
+        if isinstance(p_rec, dict) and isinstance(p_rec.get("quantiles"), dict) and "50" in p_rec["quantiles"]:
+            pos = _clip(float(p_rec["quantiles"]["50"]))
+            prof_w += w
+        else:
+            card = cards_by.get(dom)
+            comp = card.get("radius", {}).get("composite") if isinstance(card, dict) else None
+            if comp is None:
+                continue
+            pos = _clip(float(comp))
+            fb_w += w
+        num += w * pos
+        den += w
+
+    if den <= 0:
+        return None, None
+    src = "profile" if prof_w >= fb_w else "radius_composite"
+    return _clip(num / den), src
+
+
+def domain_position_depth(memberships, cards=None, profiles=None):
+    """Membership-weighted baseline radial depth in [0, 1] from domain profiles / basemap radii, or None."""
+    val, _src = _domain_position_with_source(memberships, cards=cards, profiles=profiles)
+    return round(val, 4) if val is not None else None
+
+
+def composite_event_depth(
+    text="",
+    *,
+    counts=None,
+    extractor_guess=None,
+    memberships=None,
+    cards=None,
+    profiles=None,
+    extreme=None,
+    role_text="",
+    log=None,
+    item="event",
+):
+    """Joint radial depth estimation (LI.87): combines extractor guess/cues, repetition counts, and domain positioning."""
+    signals = {}
+    weights = {}
+    evidence = []
+    ext_basis = None
+
+    if extractor_guess is not None:
+        if (
+            isinstance(extractor_guess, bool)
+            or not isinstance(extractor_guess, (int, float))
+            or not math.isfinite(extractor_guess)
+            or not 0.0 <= float(extractor_guess) <= 1.0
+        ):
+            raise ValueError(f"extractor_guess must be in [0, 1], not {extractor_guess!r}")
+        ext_val = float(extractor_guess)
+        ext_basis = "derived"
+        signals["extractor"] = ext_val
+        weights["extractor"] = governed("depth.composite.weight_extractor")
+        evidence.append(("extractor", "guess", round(ext_val, 4)))
+        if text:
+            txt_res = event_depth(text, extreme=extreme, role_text=role_text)
+            if txt_res["basis"] != "default":
+                evidence.extend(txt_res["evidence"])
+    elif text:
+        txt_res = event_depth(text, extreme=extreme, role_text=role_text)
+        if txt_res["basis"] != "default":
+            signals["extractor"] = float(txt_res["depth"])
+            ext_basis = txt_res["basis"]
+            weights["extractor"] = (
+                governed("depth.composite.weight_stated")
+                if ext_basis == "stated"
+                else governed("depth.composite.weight_extractor")
+            )
+            evidence.extend(txt_res["evidence"])
+
+    if memberships:
+        dom_val, dom_src = _domain_position_with_source(memberships, cards=cards, profiles=profiles)
+        if dom_val is not None:
+            signals["domains"] = dom_val
+            weights["domains"] = (
+                governed("depth.composite.weight_domains")
+                if dom_src == "profile"
+                else governed("depth.composite.weight_domains_fallback")
+            )
+            evidence.append(("domains", dom_src, round(dom_val, 4)))
+
+    outlier_lift = 0.0
+    if counts is not None:
+        if not isinstance(counts, dict):
+            raise ValueError("counts must be a dict or None")
+        unique_contrib = bool(counts.get("unique_contribution", False)) if isinstance(counts.get("unique_contribution", False), bool) else counts.get("unique_contribution")
+        outlier_lift = _personal_outlier_lift(
+            counts.get("entity"),
+            entity_percentile=counts.get("entity_percentile"),
+            population_median_entity=counts.get("population_median_entity"),
+            unique_contribution=unique_contrib,
+        )
+        rep_val = repetition_depth(
+            counts.get("world"),
+            counts.get("entity"),
+            entity_percentile=counts.get("entity_percentile"),
+            population_median_entity=counts.get("population_median_entity"),
+            unique_contribution=unique_contrib,
+        )
+        if rep_val is not None:
+            signals["repetition"] = rep_val
+            weights["repetition"] = governed("depth.composite.weight_repetition")
+            evidence.append(("repetition", "counts", round(rep_val, 4)))
+            if outlier_lift > 0:
+                evidence.append(("repetition", "personal_outlier", round(outlier_lift, 4)))
+
+    missing = [k for k in ("extractor", "domains", "repetition") if k not in signals]
+    if log is not None and missing:
+        record_degradation(
+            item,
+            "composite_event_depth",
+            "available signals" if signals else "depth.default",
+            f"missing signals: {', '.join(missing)}",
+            log,
+        )
+
+    if not signals:
+        return {
+            "depth": governed("depth.default"),
+            "basis": "default",
+            "signals": {},
+            "missing": missing,
+            "evidence": [],
+        }
+
+    tot_w = math.fsum(weights[k] for k in signals)
+    val = math.fsum(weights[k] * signals[k] for k in signals) / tot_w
+    if outlier_lift > 0:
+        val = max(val, outlier_lift * _a("frontier"))
+    basis = "stated" if ext_basis == "stated" else "derived"
+    return {
+        "depth": round(_clip(val), 4),
+        "basis": basis,
+        "signals": {k: round(v, 4) for k, v in signals.items()},
+        "missing": missing,
+        "evidence": evidence,
+    }
