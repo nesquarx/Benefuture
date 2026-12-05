@@ -26,3 +26,10 @@ tables refused the request (HTTP 403 Access Denied) and are not used.
    or pr02.
 
 A prediction that fails is recorded with its cause in `lifeImage/BACKPROPAGATION.md` before the prompt changes.
+
+## pr01 verdicts (2026-12-05; 10 estimates ingested into `event_types_v3.jsonl`)
+
+Anchors A-D all met: saying first words 0.95 (infancy), losing a milk tooth 0.95 (middle childhood), making a legal decision in a case 0.002
+(adulthood), testing a site for environmental hazards 0.003 (adulthood). Confidence stays within the cap (0.15 to 0.5; the universal milestones
+at 0.5, the region-dependent acts at 0.15). Radii move little against v1 (largest: posting on social media 0.35 to 0.42 as its share drops
+0.7 to 0.4 of young adults).
