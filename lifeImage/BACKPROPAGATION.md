@@ -352,6 +352,11 @@ deleted. Numbering is stable (LI.n).
   (membership-weighted domain depth profiles and `radius.py` composites, plus angular anchors). Combination weights and
   missing-signal fallbacks are governed and loudly degraded when signals are absent. DESIGN, PLAN, `depth.py`, `levels.py`,
   `prompts/`.
+- **LI.90** (2026-12-04; author, calibrates LI.82, LI.87) Radial depth calibration scale `[0, 1]`: (a) centre (`r ≈ 0.0`): birth,
+  or actions everyone does highly regularly (population prevalence `p ≈ 1`, daily/high regularity); (b) halfway (`r ≈ 0.5`):
+  average adult activities, or actions done highly regularly by ~half the population (`p ≈ 0.5`), or actions everyone does
+  with half (log-measure) irregularity; (c) outer edge (`r ≈ 1.0`): one-time unique achievements and accomplishments, world
+  records, global awards, and frontier breakthroughs. DESIGN, PLAN, `depth.py`, `governed.py`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
@@ -414,7 +419,8 @@ deleted. Numbering is stable (LI.n).
   double lines at MVT tile-clipping boundaries inside domain sectors; (2) every sample event displays a human-readable
   plaintext line, and clicking an event in the right-hand inspector expands to show its full details; (3) support softer domain
   edges (subtle edge blur) for visual continuity; (4) domain borders stay off at rest and appear only on hover or selection
-  (with an optional off-by-default toggle for the full basemap grid). DESIGN, PLAN, `playground.py`.
+  (with an optional off-by-default toggle for the full basemap grid); (5) paint the viewport exterior outside the circular
+  disc dark grey (`#333`) so the disc rim is clearly legible without permanent borders. DESIGN, PLAN, `playground.py`.
 - **LI.89** (2026-12-04; author, amends LI.36, LI.51, LI.81, LI.82, LI.85) Event-as-point-set fuzzy-dot rendering and
   closest-event hit highlighting: an event record does not light up whole domain wedges; instead it finds its position(s)
   `(r, θ)` inside its member domain areas from positioning estimates (`LI.87` composite radial depth + domain profile/angular
