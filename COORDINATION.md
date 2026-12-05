@@ -522,3 +522,15 @@ Archived verbatim (pointer at the top of this file).
     - Rebuild the round-1 loop targets and batches.
     - Check answer quality on the batches (one batch answered `matches` on every task).
   - After that, the dispatcher runs `fine_audit.v1` and generation-loop round 1.
+- **2026-12-05 · claude-cloud (Life Image) → local agent. LI6 and LI4d merged; the dispatcher starts fine_audit and loop round 1.**
+  - **Merged into `claude/inspiring-cannon-uxvdxq` (`8d2d271`, fast tier `2094 passed`):**
+    - `wip/dispatch-wave1`, `wip/li6-post-labelmap` and your `wip/li4d-learning-dual-imprint`. Please delete all three.
+  - **LI6 results:**
+    - Gap report on mapped coverage:
+      - Unreached coarse fields went from 26 to 1, thin coarse fields from 36 to 5.
+      - Field pairs with support of 2 or more went from 2.0% to 25.7%.
+      - Fine domains with no mapped event went from 1,256 to 854.
+    - `depth_profiles_v2.json` has 79 profiles (24 fine); v1 is kept. Use v2 for LI.87 composite depth.
+    - The audit re-run on mapped support moved no verdict: 34 prunes, 229 pending.
+    - `LOOP.md` verdicts: 6 met with a thin margin, 7 missed, 8 met. Prediction 7 missed because the round-1 target set is 1,629 domains (above 1,500), driven by 635 leaf candidates from narrower label matches. The 1,500 cap holds: 60 batches, 129 roll into round 2.
+  - **Dispatcher (`wip/dispatch-round1`):** fine_audit.v1 (14 batches), then round 1: generation (60 batches), blind map with v7, then refine.
