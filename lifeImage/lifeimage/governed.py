@@ -628,5 +628,11 @@ GOVERNED_FINEEXPAND = {
                   "measures a false rejection of the rule. Cost bound. Assumption.",
     },
 }
+GOVERNED["library.estimate_confidence_cap"] = {
+    "default": 0.5,
+    "source": "LI.101: the most confidence a prevalence estimate with no source behind it (a Haiku guess, `lifeimage/prevalence.py`) may claim; a published "
+              "survey or statistic is not capped. Half: an unsourced guess is no better than a coin flip about its own accuracy. Assumption; to be calibrated "
+              "against the real-data rows (`data/library/prevalence_predictions.md`).",
+}
 GOVERNED.update(GOVERNED_FINEEXPAND)
 GOVERNED.update(GOVERNED_TESSELLATION)

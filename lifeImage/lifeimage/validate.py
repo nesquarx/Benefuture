@@ -982,6 +982,12 @@ def validate_answers(batch_lines, answer_lines):
                  "agency_judge": validate_agency_judge_answer}[header["task_type"]](a, t)
             except ValidationError as e:
                 errors.append(f"line {n}: {e}")
+        if header["task_type"] == "prevalence":
+            try:
+                from .prevalence import validate_prevalence_answer
+                validate_prevalence_answer(a, t)
+            except ValidationError as e:
+                errors.append(f"line {n}: {e}")
         if header["task_type"] == "event_type":
             try:
                 from .library import validate_event_type_answer

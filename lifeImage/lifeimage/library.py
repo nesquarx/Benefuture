@@ -23,6 +23,19 @@ KEYS = {"name", "summary", "roles", "placeholders", "life_stages", "age_range", 
 DOMAIN_ID = re.compile(r"\b[csf]\.[a-z][a-z0-9_]+\b")
 
 
+COHORTS = STAGES + ("all",)  # v3 (LI.101): the population a prevalence share is of
+SOURCE_KINDS = ("survey", "statistic", "estimate")
+SOURCE_KEYS = {"kind", "name", "url", "year", "region"}
+PREVALENCE_V3_KEYS = {"share_engaged", "basis", "cohort", "source", "confidence"}
+ESTIMATE_SOURCE = {"kind": "estimate", "name": None, "url": None, "year": None, "region": None}
+
+
+def estimate_confidence_cap():
+    """The most confidence an estimate (no source behind it) may claim: `library.estimate_confidence_cap` (governed, LI.101)."""
+    from .governed import governed
+    return governed("library.estimate_confidence_cap")
+
+
 class LibraryError(ValueError):
     pass
 
@@ -150,3 +163,58 @@ def ingest(batch_path, answers_path, library_path):
                                  **a["event_type"]}, ensure_ascii=False) + "\n")
             added += 1
     return added, skipped, []
+
+
+# ---- library v3: prevalence baselines (LI.101) ----
+def validate_prevalence_v3(pv):
+    """Raise ValidationError unless `pv` is {share_engaged in (0,1], basis, cohort, source, confidence}; the source of a survey or statistic names
+    itself and links; an estimate carries no source and a confidence at most `estimate_confidence_cap()`."""
+    from .validate import ValidationError
+    def bad(msg):
+        raise ValidationError(f"prevalence: {msg}")
+    if not isinstance(pv, dict) or set(pv) != PREVALENCE_V3_KEYS:
+        bad(f"keys must be exactly {sorted(PREVALENCE_V3_KEYS)}")
+    if not (_num(pv["share_engaged"], 0, 1) and pv["share_engaged"] > 0):
+        bad("share_engaged is a number in (0, 1]")
+    if not _line(pv["basis"]):
+        bad("basis is one non-empty line")
+    if pv["cohort"] not in COHORTS:
+        bad(f"cohort is one of {list(COHORTS)}")
+    if not _num(pv["confidence"], 0, 1):
+        bad("confidence is a number in [0, 1]")
+    src = pv["source"]
+    if not isinstance(src, dict) or set(src) != SOURCE_KEYS or src["kind"] not in SOURCE_KINDS:
+        bad(f"source is {{kind, name, url, year, region}} with kind one of {list(SOURCE_KINDS)}")
+    if not (src["year"] is None or (isinstance(src["year"], int) and not isinstance(src["year"], bool) and 1800 <= src["year"] <= 2100)):
+        bad("source year is a whole year or null")
+    if not (src["region"] is None or _line(src["region"], 100)):
+        bad("source region is one line or null")
+    if src["kind"] == "estimate":
+        if src["name"] is not None or src["url"] is not None:
+            bad("an estimate names no source and links none (never invent a citation)")
+        if pv["confidence"] > estimate_confidence_cap():
+            bad(f"an estimate's confidence is at most {estimate_confidence_cap()} (library.estimate_confidence_cap)")
+    elif not (_line(src["name"], 200) and _line(src["url"], 500) and src["url"].startswith(("http://", "https://"))):
+        bad(f"a {src['kind']} source needs a name and an http(s) url")
+    return pv
+
+
+def validate_event_type_v3(et):
+    """A v3 event type: every v2 check, with `prevalence` replaced by the v3 baseline. Library records may carry `task_id`, `anchor` and `area` beside it."""
+    from .validate import ValidationError
+    if not isinstance(et, dict):
+        raise ValidationError("event_type: not an object")
+    et = {k: v for k, v in et.items() if k not in ("task_id", "anchor", "area")}
+    pv = et.get("prevalence")
+    validate_prevalence_v3(pv)
+    v2 = dict(et, prevalence={"share_engaged": pv["share_engaged"], "basis": pv["basis"]})
+    validate_event_type(v2, 2 if "span" in et else 1)  # the library mixes prompt v1 types (stage s01, no span) and v2 types
+    return et
+
+
+def prevalence_baseline(et):
+    """The radius input of a type (LI.100): {cohort, share_engaged, confidence, kind}, or None when the type carries no v3 baseline."""
+    pv = et.get("prevalence") if isinstance(et, dict) else None
+    if not isinstance(pv, dict) or not PREVALENCE_V3_KEYS <= set(pv):
+        return None
+    return {"cohort": pv["cohort"], "share_engaged": pv["share_engaged"], "confidence": pv["confidence"], "kind": pv["source"]["kind"]}

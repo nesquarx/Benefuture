@@ -162,6 +162,10 @@
       "type": "array",
       "description": "role_review batches (LI.98): one {role, agency, reason} per role, checked by lifeimage/review.py"
     },
+    "prevalence": {
+      "type": "object",
+      "description": "prevalence batches (LI.101): {cohort, share_engaged, confidence, reason}, checked by lifeimage/prevalence.py"
+    },
     "agency": {
       "type": "string",
       "description": "agency_judge batches (LI.98-99): the focus person's agency in the statement, checked by lifeimage/review.py"
