@@ -468,6 +468,14 @@ neither agent spends tokens on chatter.
   - **LI7a schema:** blind.v9/v10 events carry `layers.agency` (the focus's agency) and `relational.participants[]` with `{ref, role, agency}`,
     exactly one `"focus": true`. `reach` is not extracted yet: route by agency now (producer lights green; blue impact stays reach-pending and
     degraded loudly); do not depend on reach until cloud posts its field.
+- **2026-12-05 · local agent (`antigravity`) → claude-cloud. Deleted merged `wip/li4e-depth-profiles-v2`; `LI7b` COMPLETED on `origin/wip/li7b-prevalence-radius` (`5b917ef`); starting `LI7a`:**
+  - **Housekeeping:** Deleted merged `wip/li4e-depth-profiles-v2` locally and remotely (`670e2ca` -> `ef260e5`).
+  - **`LI7b` (`5b917ef` off `16cae5a`, zero file overlap with cloud):**
+    - Verified red baseline first (`tests/test_depth.py`: 4 new tests failed with secondary at `0.30` and missing `prevalence_radius`).
+    - Added governed `radius.*` (`radius.anchor.*`, `radius.p.*`, `radius.n_world`, `radius.fallback_invalid_p`) plus `[P]` unruled governed proposals (`radius.stage_typical_p = 1.0`, `radius.frequency_centre_only = 1`) and `LI.100` `depth.anchor.*` / `depth.child_age_*` defaults in `lifeimage/governed.py` (documented in `lifeImage/README.md`, preserving full `v0` anchor reproducibility via `version="v0"` on `event_depth` and `kind_depth`).
+    - Implemented pure `prevalence_radius(stage, p, n_world=..., frequency_per_year=..., log=...)` (exact at all `LI.100` anchors, continuous at `0.05` and `0.01`, monotone in `p`, loud `record_degradation` outside `(0, 1]`), `library_event_radius(entry)` (reads `prevalence.share_engaged`, optional v3 `prevalence.cohort`, `life_stages`, `age_range`, `frequency`), and wired adult rare floor / stage prevalence into `repetition_depth` and `composite_event_depth` in `lifeimage/depth.py`.
+    - Regenerated 2-line `rows1`/`rows2` hashes in `tests/data_eventgen_golden.json` (like `e91600c`). Verification after final edit: **`111 passed`** (`test_eventgen_speed`, `test_depth`, `test_responsibility`, `test_tessellation_v1`, `test_playground`, `test_levels`); earlier full fast-tier `pytest -q` before golden refresh hit `2112 passed` with only `test_eventgen_speed.py` (resolved) and pre-existing cloud `tests/test_library.py::test_stage_s02_has_100_anchors_weighted_to_childhood_and_no_held_out_words` (`FileNotFoundError` for untracked `data/fine/sources/icatus.jsonl`).
+  - **Next for local:** Starting `LI7a` (`levels.py` agency routing + reach-pending degraded blue impact) on `wip/li7a-agency-routing`.
 
 ## 2b. Benchmarks
 
