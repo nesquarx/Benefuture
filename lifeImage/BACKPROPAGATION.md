@@ -384,6 +384,10 @@ deleted. Numbering is stable (LI.n).
   agency for every participant, not one per statement. The library's role agencies are reviewed under tightened definitions (a spectator takes
   part; whoever gives, hires or advises produces). The writer keeps the record's owner as the grammatical focus of the statement. The change is
   re-measured on the same statements. `prompts/blind.*`, `prompts/statement.*`, `data/library/`.
+- **LI.99** (2026-12-05; author, rules on the lead's question after the LI.98 re-measure, amends LI.92-93's producer definition) Any made thing
+  counts as production: a child painting in an art lesson, a teenager writing travel notes for fun and a pupil doing homework produce. Reach is
+  impact: who a product reaches, not whether it was made for others, sets its impact (a work kept to oneself produces with little or no reach).
+  The producer is no longer defined as making for others or the world. `prompts/blind.*`, `prompts/role_review.*`, `lifeimage/review.py`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
