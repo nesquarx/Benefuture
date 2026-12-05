@@ -1,0 +1,157 @@
+{
+ "stage": "w01",
+ "n": 10,
+ "agency_agreement": 0.8,
+ "rows": [
+  {
+   "id": "st.w01.0000",
+   "want": "subject",
+   "got": "subject",
+   "ok": true,
+   "form": [
+    "being celebrated",
+    "birthday celebration",
+    "family meal"
+   ],
+   "outcome": [
+    "meal received",
+    "time spent at the table"
+   ]
+  },
+  {
+   "id": "st.w01.0001",
+   "want": "producer",
+   "got": "producer",
+   "ok": true,
+   "form": [
+    "hosting guests",
+    "family gathering",
+    "entertaining at home"
+   ],
+   "outcome": [
+    "noodles cooked",
+    "ingredients used"
+   ]
+  },
+  {
+   "id": "st.w01.0002",
+   "want": "producer",
+   "got": "producer",
+   "ok": true,
+   "form": [
+    "cooking a meal",
+    "home cooking",
+    "supper preparation"
+   ],
+   "outcome": [
+    "cooked meal",
+    "time spent cooking"
+   ]
+  },
+  {
+   "id": "st.w01.0003",
+   "want": "beneficiary",
+   "got": "producer",
+   "ok": false,
+   "form": [
+    "cooking a meal",
+    "meal preparation",
+    "evening meal"
+   ],
+   "outcome": [
+    "fish and rice cooked",
+    "cooking time spent"
+   ]
+  },
+  {
+   "id": "st.w01.0004",
+   "want": "participant",
+   "got": "participant",
+   "ok": true,
+   "form": [
+    "microscope practical",
+    "observation",
+    "laboratory work"
+   ],
+   "outcome": [
+    "observations written down",
+    "time spent in the lab"
+   ]
+  },
+  {
+   "id": "st.w01.0005",
+   "want": "producer",
+   "got": "producer",
+   "ok": true,
+   "form": [
+    "teaching a lesson",
+    "classroom instruction",
+    "setting a task"
+   ],
+   "outcome": [
+    "task set",
+    "lesson time used"
+   ]
+  },
+  {
+   "id": "st.w01.0006",
+   "want": "subject",
+   "got": "subject",
+   "ok": true,
+   "form": [
+    "being left behind",
+    "break-time routine",
+    "group separation"
+   ],
+   "outcome": [
+    "left alone",
+    "time spent alone"
+   ]
+  },
+  {
+   "id": "st.w01.0007",
+   "want": "participant",
+   "got": "participant",
+   "ok": true,
+   "form": [
+    "attending a club",
+    "after-school club",
+    "coding club"
+   ],
+   "outcome": [
+    "attended session",
+    "time spent after school"
+   ]
+  },
+  {
+   "id": "st.w01.0008",
+   "want": "producer",
+   "got": "producer",
+   "ok": true,
+   "form": [
+    "childminding",
+    "babysitting",
+    "homework help"
+   ],
+   "outcome": [
+    "child looked after",
+    "homework session held"
+   ]
+  },
+  {
+   "id": "st.w01.0009",
+   "want": "subject",
+   "got": "participant",
+   "ok": false,
+   "form": [
+    "story time",
+    "bedtime reading",
+    "being read to"
+   ],
+   "outcome": [
+    "story heard",
+    "time spent with grandmother"
+   ]
+  }
+ ]
+}
