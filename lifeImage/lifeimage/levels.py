@@ -501,3 +501,28 @@ def event_points(rows, cards, bm, governed=DEFAULT, asof=None, profiles=None):
         })
 
     return {"events": events_out, "points": points_out, "hit_px": hit_px}
+
+
+def learning_memberships(subjects, learning_domain="c.self_directed_learning"):
+    """Build LI.83 dual-domain memberships for learning about subject(s): `form` on Learning, `content` on subject(s)."""
+    if not isinstance(learning_domain, str) or not learning_domain.strip():
+        raise ValueError("learning_domain must be a non-empty string")
+    if isinstance(subjects, str):
+        raw = [subjects]
+    else:
+        if isinstance(subjects, (bytes, dict)):
+            raise ValueError("subjects must be a domain id string or sequence of domain ids")
+        raw = list(subjects)
+    cleaned = []
+    for d in raw:
+        if not isinstance(d, str) or not d.strip():
+            raise ValueError(f"invalid subject domain id {d!r}")
+        if d not in cleaned:
+            cleaned.append(d)
+    if not cleaned:
+        raise ValueError("learning_memberships requires at least one subject domain")
+    w = round(1.0 / len(cleaned), 6)
+    weights = [w] * (len(cleaned) - 1) + [round(1.0 - w * (len(cleaned) - 1), 6)]
+    return [{"domain": learning_domain, "rel": "form", "weight": 1.0}] + [
+        {"domain": d, "rel": "content", "weight": wt} for d, wt in zip(cleaned, weights)
+    ]

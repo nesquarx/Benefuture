@@ -261,3 +261,26 @@ def test_playground_event_points_fuzzy_dots_and_closest_hit(state):
 
     all_h = state.compose({"patches": [{"type": "all_humanity"}], "disclosure": "summary"})
     assert all_h["levels"]["all_humanity"] is True and all_h["levels"]["points"] == []
+
+
+def test_playground_learning_channel_emits_dual_imprint_and_points(state):
+    """LI4d/LI.83: Playground `learning` channel emits red dual-domain Learning+Subject imprints and points."""
+    html = pg.render_html()
+    assert html.count('<option value="learning">') == 2
+
+    res = state.compose({
+        "patches": [{"type": "custom", "label": "Study Physics", "domain": "c.physics", "channel": "learning", "tier": "attested", "magnitude": 0.5}],
+        "disclosure": "full",
+    })
+    ids = res["levels"]["ids"]
+    assert ids["c.self_directed_learning"][0] > 0.0 and ids["c.self_directed_learning"][1] == 0.0
+    assert ids["c.physics"][0] > 0.0 and ids["c.physics"][1] == 0.0
+    direct_doms = {p["id"] for p in res["levels"]["points"] if p["bleed"] == 0}
+    assert direct_doms == {"c.self_directed_learning", "c.physics"}
+
+    # Counterexample: single-domain knowledge channel does not add Learning
+    single = state.compose({
+        "patches": [{"type": "custom", "label": "Single Physics", "domain": "c.physics", "channel": "knowledge", "tier": "attested", "magnitude": 0.5}],
+        "disclosure": "full",
+    })
+    assert "c.self_directed_learning" not in single["levels"]["ids"]

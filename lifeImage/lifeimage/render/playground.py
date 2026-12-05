@@ -59,6 +59,9 @@ def _make_row(entity, domain_or_list, channel_kind, tier, magnitude, valid_time,
     elif channel_kind == "knowledge":
         ch, prod, tk, rel_type = "positive", "consumed", "knowing", "impacted"
         mems = [{"domain": d, "rel": "content", "weight": wt} for d, wt in zip(domains, weights)]
+    elif channel_kind == "learning":
+        ch, prod, tk, rel_type = "positive", "consumed", "knowing", "impacted"
+        mems = lv.learning_memberships(domains)
     elif channel_kind == "expertise":
         ch, prod, tk, rel_type = "positive", "produced", "doing", "expert"
         mems = [{"domain": d, "rel": "form", "weight": wt} for d, wt in zip(domains, weights)]
@@ -2470,7 +2473,7 @@ def render_html():
         <select id="ev-sector"><option value="">All sectors</option></select>
         <select id="ev-band"><option value="">All scale bands</option><option value="momentary">momentary</option><option value="minutes">minutes</option><option value="hours-day">hours-day</option><option value="weeks-months">weeks-months</option><option value="years">years</option><option value="lifetime-generations">lifetime-generations</option></select>
         <div class="group">
-          <select id="ev-ch"><option value="expertise">Green (expertise)</option><option value="knowledge">Red (knowledge)</option><option value="impact">Blue (impact)</option><option value="skill_impact">Green+Blue</option><option value="prediction">Red grain (claim)</option></select>
+          <select id="ev-ch"><option value="expertise">Green (expertise)</option><option value="knowledge">Red (knowledge)</option><option value="learning">Red (learning — LI.83)</option><option value="impact">Blue (impact)</option><option value="skill_impact">Green+Blue</option><option value="prediction">Red grain (claim)</option></select>
           <select id="ev-tier"><option value="attested">attested</option><option value="measured">measured</option><option value="claimed">claimed</option></select>
         </div>
       </search>
@@ -2483,7 +2486,7 @@ def render_html():
         <datalist id="domain-list"></datalist>
         <label>Label <input id="cust-label" type="text" placeholder="Short description"></label>
         <div class="group">
-          <select id="cust-ch"><option value="expertise">Green (skill)</option><option value="knowledge">Red (knowledge)</option><option value="impact">Blue (impact)</option><option value="skill_impact">Green+Blue</option><option value="prediction">Red grain (claimed)</option></select>
+          <select id="cust-ch"><option value="expertise">Green (skill)</option><option value="knowledge">Red (knowledge)</option><option value="learning">Red (learning — LI.83)</option><option value="impact">Blue (impact)</option><option value="skill_impact">Green+Blue</option><option value="prediction">Red grain (claimed)</option></select>
           <select id="cust-tier"><option value="claimed">claimed</option><option value="attested">attested</option><option value="measured">measured</option></select>
           <input id="cust-mag" type="number" min="0.01" max="5" step="0.05" value="0.50" style="inline-size:4.5rem" aria-label="Magnitude">
         </div>
