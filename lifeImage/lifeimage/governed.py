@@ -522,6 +522,21 @@ GOVERNED_DEPTH = {
 # Event generator thresholds and noise parameters (`eventgen/governed.py`).
 from .eventgen.governed import GOVERNED_EVENTGEN  # noqa: E402
 
+GOVERNED_TESSELLATION = {
+    "tessellation.radial_bins": {
+        "default": 10,
+        "source": "LI.82: number of radial depth bands across [0, 1] when projecting event developmental/frontier depth onto a domain; assumption.",
+    },
+    "tessellation.fallback_half_span": {
+        "default": 0.22,
+        "source": "LI.81, LI.82: half-width around radius composite when a fine domain lacks an empirical depth profile; assumption.",
+    },
+    "tessellation.kernel_sigma": {
+        "default": 0.08,
+        "source": "LI.82: Gaussian radial kernel standard deviation around an event's normalized depth across radial bins; assumption.",
+    },
+}
+
 GOVERNED.update(GOVERNED_EVENTGEN)
 GOVERNED.update(GOVERNED_DEPTH)
 
@@ -580,3 +595,4 @@ GOVERNED_FINEEXPAND = {
     },
 }
 GOVERNED.update(GOVERNED_FINEEXPAND)
+GOVERNED.update(GOVERNED_TESSELLATION)
