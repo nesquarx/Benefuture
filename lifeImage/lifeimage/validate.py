@@ -423,7 +423,9 @@ def _validate_blind_answer_v3(answer, ids, version=3):
                 _check_quantities(n, e["quantities"])
         else:
             _validate_blind_lists_v2(bl, "blind.v3.max_labels")
-        _validate_relational(e["relational"])
+        focus_agency = _validate_relational(e["relational"], version)
+        if version >= 9 and focus_agency != e["layers"]["agency"]:
+            raise ValidationError(f"{n}: layers agency {e['layers']['agency']!r} differs from the focus participant's agency {focus_agency!r} (blind.v9)")
     linked = False
     for n, e in zip(names, evs):
         for l in e["relational"]["links"]:
@@ -579,15 +581,26 @@ def _check_layers(name, bl, layers, version=5):
         raise ValidationError(f"{name}: layers role and purpose are two different form labels")
 
 
-def _validate_relational(rel):
-    """The relational extraction of one event (LI.65): participants, action, outcome with counterfactual, links."""
+def _validate_relational(rel, version=1):
+    """The relational extraction of one event (LI.65): participants, action, outcome with counterfactual, links. From `blind.v9` (LI.98) each
+    participant also carries its `agency`, exactly one carries `"focus": true` (the record's owner), and the focus participant's agency is returned."""
     if not isinstance(rel, dict) or set(rel) != {"participants", "action", "outcome", "links"}:
         raise ValidationError("relational must have exactly participants, action, outcome and links")
     refs = set()
     if not isinstance(rel["participants"], list):
         raise ValidationError("relational participants must be a list")
+    focus = []
     for p in rel["participants"]:
-        if not isinstance(p, dict) or set(p) != {"ref", "role"} or not _line(p["ref"]) or not _line(p["role"]):
+        if version >= 9:
+            if not isinstance(p, dict) or set(p) - {"focus"} != {"ref", "role", "agency"} or not _line(p["ref"]) or not _line(p["role"]):
+                raise ValidationError("each participant must be {ref, role, agency} and optionally focus (blind.v9)")
+            if p["agency"] not in BLIND_AGENCY:
+                raise ValidationError(f"participant agency must be one of {list(BLIND_AGENCY)}")
+            if "focus" in p:
+                if p["focus"] is not True:
+                    raise ValidationError("participant focus is true or absent")
+                focus.append(p["agency"])
+        elif not isinstance(p, dict) or set(p) != {"ref", "role"} or not _line(p["ref"]) or not _line(p["role"]):
             raise ValidationError("each participant must be {ref, role} with a ref and a role")
         if p["ref"] in refs:
             raise ValidationError(f"participant ref {p['ref']!r} is used twice")
@@ -603,6 +616,11 @@ def _validate_relational(rel):
     for l in rel["links"]:
         if not isinstance(l, dict) or set(l) != {"type", "other"} or l["type"] not in BLIND_LINK_TYPES or not _line(l["other"]):
             raise ValidationError(f"each link must be {{type, other}} with type in {list(BLIND_LINK_TYPES)}")
+    if version >= 9:
+        if len(focus) != 1:
+            raise ValidationError("exactly one participant is the focus (the record's owner) (blind.v9)")
+        return focus[0]
+    return None
 
 
 def validate_blind_answer(answer, ids=None, floor=None, max_labels=None, version=1):

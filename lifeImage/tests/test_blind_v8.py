@@ -51,8 +51,8 @@ def test_v7_answers_still_validate_as_v7():
     validate_blind_answer(good7(1), version=7)
 
 
-def test_latest_blind_version_is_8():
-    assert tp.LATEST_BLIND_VERSION == 8
+def test_latest_blind_version_is_at_least_8():
+    assert tp.LATEST_BLIND_VERSION >= 8
 
 
 # ---- the prompt ----

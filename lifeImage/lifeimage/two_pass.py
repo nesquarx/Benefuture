@@ -40,7 +40,7 @@ from .validate import (BLIND_RELS, BLIND_RELS_V4, BLIND_UNKNOWN, ValidationError
 ROOT = Path(__file__).resolve().parent.parent
 BLIND_TASK, MAP_TASK = "blind", "map"
 BLIND_VERSION = MAP_VERSION = 1  # the defaults keep the first versions reproducible
-LATEST_BLIND_VERSION = 8  # v8, LI.92-94: v7 plus `layers.agency` (producer, participant, subject, beneficiary), the common-sense who-did-what rule and chains that reach fields of skill or impact (`prompts/blind.v8.md`); v7: wave-1 freeze: v5 (content, enforced minimum lengths) plus v6's `quantities` block and per-label `basis_hint` (`prompts/blind.v7.md`); v6, LI.75-76: v5 plus a `basis_hint` per competence label, content as what the event engages, exchanges or consumes, list minimums as guidance, a `quantities` block per event (`prompts/blind.v6.md`); v5, LI.74: v4 plus per-event `mode`, declared role/purpose/sub-skill layers (`prompts/blind.v5.md`); v4 (minimum lengths, competence), LI.73: v3's events with minimum list lengths, the actor's own outcomes, a zero-weight `unknown` (`prompts/blind.v4.md`); v1 (fit), v2 (weights, one event), v3 stay reproducible
+LATEST_BLIND_VERSION = 9  # v9, LI.98: the item's `focus` (whose record it is), per-participant agency with one focus participant; v8: v8, LI.92-94: v7 plus `layers.agency` (producer, participant, subject, beneficiary), the common-sense who-did-what rule and chains that reach fields of skill or impact (`prompts/blind.v8.md`); v7: wave-1 freeze: v5 (content, enforced minimum lengths) plus v6's `quantities` block and per-label `basis_hint` (`prompts/blind.v7.md`); v6, LI.75-76: v5 plus a `basis_hint` per competence label, content as what the event engages, exchanges or consumes, list minimums as guidance, a `quantities` block per event (`prompts/blind.v6.md`); v5, LI.74: v4 plus per-event `mode`, declared role/purpose/sub-skill layers (`prompts/blind.v5.md`); v4 (minimum lengths, competence), LI.73: v3's events with minimum list lengths, the actor's own outcomes, a zero-weight `unknown` (`prompts/blind.v4.md`); v1 (fit), v2 (weights, one event), v3 stay reproducible
 LATEST_MAP_VERSION = 2  # the hybrid pass 2 (`prompts/map.v2.md`): memberships from the event text, labels as hints
 VARIANTS = 2
 MAX_TASKS = 50
@@ -153,7 +153,11 @@ def blind_prefix(variant, prompt_version=BLIND_VERSION, prompts_dir=DEFAULT_PROM
 
 
 def blind_input(item):
-    return {"item": {"id": item["id"], "text": item["text"]}}
+    """The task input; from blind.v9 (LI.98) an item may carry `focus`, whose record the statement is (the narrator or a named person)."""
+    it = {"id": item["id"], "text": item["text"]}
+    if item.get("focus"):
+        it["focus"] = item["focus"]
+    return {"item": it}
 
 
 def build_blind_batches(items, *, variants=VARIANTS, max_tasks=MAX_TASKS, prompt_version=BLIND_VERSION, model=MODEL, prompts_dir=DEFAULT_PROMPTS):
