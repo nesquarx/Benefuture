@@ -113,5 +113,1184 @@
    "reason": "visits or stays and adjusts their own routine, changed by the admission without a planned role in the treatment",
    "old": "affected"
   }
+ },
+ "walking alone for the first time": {
+  "walker": {
+   "agency": "participant",
+   "reason": "the toddler does the act of walking, which yields nothing for others",
+   "old": "participant"
+  },
+  "caregiver": {
+   "agency": "producer",
+   "reason": "sets up a safe space and encourages the steps, bringing about the conditions for the walking",
+   "old": "producer"
+  }
+ },
+ "pretend play with friends": {
+  "player": {
+   "agency": "participant",
+   "reason": "plays the scenario with peers, an act that yields nothing for others",
+   "old": "participant"
+  },
+  "scenario starter": {
+   "agency": "producer",
+   "reason": "proposes the game and assigns parts, bringing the scenario about",
+   "old": "producer"
+  }
+ },
+ "learning to read": {
+  "learner": {
+   "agency": "participant",
+   "reason": "learns to decode and practises reading as a learner",
+   "old": "participant"
+  },
+  "teacher": {
+   "agency": "producer",
+   "reason": "plans and runs the reading lessons, bringing about the teaching",
+   "old": "producer"
+  },
+  "family reader": {
+   "agency": "producer",
+   "reason": "listens to practice and corrects it, giving the child reading help at home",
+   "old": "producer"
+  }
+ },
+ "playing in a children's sports team": {
+  "player": {
+   "agency": "participant",
+   "reason": "trains and plays in matches that the coach runs",
+   "old": "participant"
+  },
+  "coach": {
+   "agency": "producer",
+   "reason": "runs training and selects players, bringing the team's activity about",
+   "old": "producer"
+  }
+ },
+ "sitting a school-leaving exam": {
+  "candidate": {
+   "agency": "participant",
+   "reason": "sits the examinations as an examinee",
+   "old": "participant"
+  },
+  "invigilator": {
+   "agency": "producer",
+   "reason": "runs the exam room and enforces the rules so the examination happens",
+   "old": "producer"
+  }
+ },
+ "working a first part-time job": {
+  "young worker": {
+   "agency": "producer",
+   "reason": "serves customers or helps in the business, producing work for the employer",
+   "old": "producer"
+  },
+  "employer": {
+   "agency": "producer",
+   "reason": "hires the young worker and pays wages, arranging the work",
+   "old": "beneficiary"
+  }
+ },
+ "learning to drive a car": {
+  "learner": {
+   "agency": "participant",
+   "reason": "takes driving lessons and practises operating the vehicle as a learner",
+   "old": "participant"
+  },
+  "instructor": {
+   "agency": "producer",
+   "reason": "gives the lessons and supervises the drive, bringing the teaching about",
+   "old": "producer"
+  }
+ },
+ "celebrating a birthday": {
+  "birthday person": {
+   "agency": "subject",
+   "reason": "is celebrated with a song, cake and gift that are done about them",
+   "old": "subject"
+  },
+  "host": {
+   "agency": "producer",
+   "reason": "organises the party, food and gathering",
+   "old": "producer"
+  },
+  "guest": {
+   "agency": "participant",
+   "reason": "attends the celebration that the host runs",
+   "old": "participant"
+  }
+ },
+ "preparing a family meal": {
+  "cook": {
+   "agency": "producer",
+   "reason": "plans, shops for, cooks and serves the meal",
+   "old": "producer"
+  },
+  "family diner": {
+   "agency": "participant",
+   "reason": "sits down and eats the meal that the cook runs",
+   "old": "beneficiary"
+  }
+ },
+ "teaching a class of pupils": {
+  "teacher": {
+   "agency": "producer",
+   "reason": "plans and delivers the lesson, explaining material and setting tasks",
+   "old": "producer"
+  },
+  "pupil": {
+   "agency": "participant",
+   "reason": "attends the lesson and does the tasks as a learner",
+   "old": "participant"
+  }
+ },
+ "eating first solid foods": {
+  "infant": {
+   "agency": "subject",
+   "reason": "is fed from a spoon, the act done to the baby with little of its own doing",
+   "old": "subject"
+  },
+  "feeder": {
+   "agency": "producer",
+   "reason": "prepares and offers the food, bringing the feeding about",
+   "old": "producer"
+  }
+ },
+ "saying first words": {
+  "speaker": {
+   "agency": "participant",
+   "reason": "makes the first word, an act of their own that yields nothing planned for others",
+   "old": "participant"
+  },
+  "listener": {
+   "agency": "participant",
+   "reason": "hears the word and responds to it, taking part as a witness rather than running an act",
+   "old": "affected"
+  }
+ },
+ "settling a baby to sleep": {
+  "baby": {
+   "agency": "subject",
+   "reason": "is rocked, fed, carried or patted to sleep, with little of its own doing",
+   "old": "subject"
+  },
+  "carer": {
+   "agency": "producer",
+   "reason": "calms the baby and helps it fall asleep, bringing the settling about",
+   "old": "producer"
+  }
+ },
+ "infant vaccination visit": {
+  "infant": {
+   "agency": "subject",
+   "reason": "is vaccinated and weighed, with the treatment done to the baby",
+   "old": "subject"
+  },
+  "clinician": {
+   "agency": "producer",
+   "reason": "gives the scheduled vaccine and runs the weight and growth check",
+   "old": "producer"
+  },
+  "carer": {
+   "agency": "participant",
+   "reason": "brings the infant to a visit that the clinician runs",
+   "old": "participant"
+  }
+ },
+ "bathing a baby": {
+  "baby": {
+   "agency": "subject",
+   "reason": "is washed, dried and dressed, the act done to the baby",
+   "old": "subject"
+  },
+  "carer": {
+   "agency": "producer",
+   "reason": "washes, dries and dresses the baby",
+   "old": "producer"
+  }
+ },
+ "learning to use the toilet": {
+  "learner": {
+   "agency": "participant",
+   "reason": "does the toilet routine themselves, recognising the urge and sitting on the toilet",
+   "old": "subject"
+  },
+  "guide": {
+   "agency": "producer",
+   "reason": "gives reminders and praise, bringing the training about",
+   "old": "producer"
+  }
+ },
+ "starting preschool": {
+  "child": {
+   "agency": "participant",
+   "reason": "joins the group and its daily routine that the teacher runs",
+   "old": "participant"
+  },
+  "teacher": {
+   "agency": "producer",
+   "reason": "runs the group and its daily routine for the children",
+   "old": "producer"
+  },
+  "parent": {
+   "agency": "participant",
+   "reason": "brings and collects the child to a centre that others run",
+   "old": "affected"
+  }
+ },
+ "being read a bedtime story": {
+  "child": {
+   "agency": "subject",
+   "reason": "is read a story aloud, the act done to them while they do little",
+   "old": "subject"
+  },
+  "reader": {
+   "agency": "producer",
+   "reason": "reads the story aloud and shares the pictures and words",
+   "old": "producer"
+  }
+ },
+ "playing at a playground": {
+  "player": {
+   "agency": "participant",
+   "reason": "plays on the swings, slides and climbing frames",
+   "old": "participant"
+  },
+  "watcher": {
+   "agency": "participant",
+   "reason": "watches and supervises from nearby without running the play",
+   "old": "affected"
+  }
+ },
+ "singing a nursery rhyme": {
+  "singer": {
+   "agency": "participant",
+   "reason": "sings or chants the rhyme and does the actions",
+   "old": "participant"
+  },
+  "leader": {
+   "agency": "producer",
+   "reason": "leads the song, bringing the rhyme and actions about",
+   "old": "producer"
+  }
+ },
+ "learning to dress oneself": {
+  "learner": {
+   "agency": "participant",
+   "reason": "practises dressing and fastening clothes themselves",
+   "old": "subject"
+  },
+  "helper": {
+   "agency": "producer",
+   "reason": "shows the steps and helps, bringing the dressing skill about",
+   "old": "producer"
+  }
+ },
+ "a younger sibling is born": {
+  "older child": {
+   "agency": "affected",
+   "reason": "is changed by sharing care, space and attention with the new baby, without taking part in the event",
+   "old": "affected"
+  },
+  "parent": {
+   "agency": "producer",
+   "reason": "brings the new baby into the household and arranges its care",
+   "old": "producer"
+  }
+ },
+ "learning to ride a tricycle or balance bike": {
+  "rider": {
+   "agency": "participant",
+   "reason": "pushes, steers and balances the bike themselves",
+   "old": "subject"
+  },
+  "carer": {
+   "agency": "producer",
+   "reason": "runs alongside and guides the child, bringing the learning about",
+   "old": "producer"
+  }
+ },
+ "learning multiplication tables": {
+  "pupil": {
+   "agency": "participant",
+   "reason": "memorises the facts through their own repeated practice",
+   "old": "participant"
+  },
+  "teacher": {
+   "agency": "producer",
+   "reason": "sets the practice, quizzes or grids for the pupil",
+   "old": "producer"
+  }
+ },
+ "taking part in a school sports day": {
+  "pupil": {
+   "agency": "participant",
+   "reason": "competes in the races and field events that the staff run",
+   "old": "participant"
+  },
+  "organiser": {
+   "agency": "producer",
+   "reason": "runs the events and arranges the sports day",
+   "old": "producer"
+  },
+  "family": {
+   "agency": "participant",
+   "reason": "comes to watch the events that others run",
+   "old": "affected"
+  }
+ },
+ "performing in a school play": {
+  "performer": {
+   "agency": "producer",
+   "reason": "rehearses lines and songs and performs the play or recital that others come to see",
+   "old": "participant"
+  },
+  "director": {
+   "agency": "producer",
+   "reason": "directs the rehearsals, bringing the performance about",
+   "old": "producer"
+  },
+  "audience": {
+   "agency": "participant",
+   "reason": "watches the performance that others run",
+   "old": "affected"
+  }
+ },
+ "learning to play a musical instrument": {
+  "learner": {
+   "agency": "participant",
+   "reason": "attends lessons and practises the instrument to learn it",
+   "old": "subject"
+  },
+  "teacher": {
+   "agency": "producer",
+   "reason": "teaches the lessons and so brings about the learner's technique",
+   "old": "producer"
+  }
+ },
+ "learning to swim": {
+  "learner": {
+   "agency": "participant",
+   "reason": "takes part in the lessons and practises floating, kicking and stroking",
+   "old": "subject"
+  },
+  "instructor": {
+   "agency": "producer",
+   "reason": "teaches or supervises the lessons, bringing about the swimming skill",
+   "old": "producer"
+  }
+ },
+ "playing tag and chasing games": {
+  "player": {
+   "agency": "participant",
+   "reason": "runs, dodges and chases in the game that the players share",
+   "old": "participant"
+  }
+ },
+ "playing video games with friends": {
+  "player": {
+   "agency": "participant",
+   "reason": "plays the game with friends, taking turns or competing as a team",
+   "old": "participant"
+  }
+ },
+ "collecting cards or stickers": {
+  "collector": {
+   "agency": "participant",
+   "reason": "gathers, sorts and fills the album or set, an act that yields nothing for others",
+   "old": "producer"
+  },
+  "swapping friend": {
+   "agency": "participant",
+   "reason": "takes part in the trade with the collector",
+   "old": "participant"
+  }
+ },
+ "doing household chores": {
+  "helper": {
+   "agency": "producer",
+   "reason": "washes up, sweeps or looks after animals, producing the clean home or the meal",
+   "old": "producer"
+  },
+  "household member": {
+   "agency": "beneficiary",
+   "reason": "receives the clean home or the meal without doing the chore",
+   "old": "beneficiary"
+  }
+ },
+ "sleeping over at a friend's home": {
+  "host family": {
+   "agency": "producer",
+   "reason": "takes the visitor in, hosts the evening and provides the bed",
+   "old": "producer"
+  },
+  "visiting child": {
+   "agency": "participant",
+   "reason": "shares the evening activities and the overnight stay",
+   "old": "participant"
+  }
+ },
+ "receiving religious or cultural instruction": {
+  "instructor": {
+   "agency": "producer",
+   "reason": "teaches the texts, language and customs in the lessons",
+   "old": "producer"
+  },
+  "pupil": {
+   "agency": "participant",
+   "reason": "attends the lessons and learns the tradition",
+   "old": "participant"
+  }
+ },
+ "attending a scouting or youth club": {
+  "leader": {
+   "agency": "producer",
+   "reason": "plans and runs the meetings and outings for the group",
+   "old": "producer"
+  },
+  "member": {
+   "agency": "participant",
+   "reason": "joins the meetings and group activities that the leader runs",
+   "old": "participant"
+  }
+ },
+ "losing a milk tooth": {
+  "child": {
+   "agency": "subject",
+   "reason": "the baby tooth comes out and the custom is done about them",
+   "old": "subject"
+  },
+  "parent or carer": {
+   "agency": "producer",
+   "reason": "helps with the loose tooth and carries out the custom",
+   "old": "participant"
+  }
+ },
+ "getting into a playground fight": {
+  "child involved": {
+   "agency": "participant",
+   "reason": "starts or joins the physical clash, taking part in the fight",
+   "old": "participant"
+  },
+  "other child": {
+   "agency": "subject",
+   "reason": "is fought with, so the act is done to them rather than by them",
+   "old": "participant"
+  },
+  "adult who stops it": {
+   "agency": "producer",
+   "reason": "breaks the fight up, bringing about the end of the clash",
+   "old": "producer"
+  }
+ },
+ "giving a class presentation": {
+  "presenter": {
+   "agency": "producer",
+   "reason": "prepares and gives the talk to the class, bringing the presentation about",
+   "old": "producer"
+  },
+  "classmates": {
+   "agency": "participant",
+   "reason": "listen to the talk and ask questions, taking part in the act others run",
+   "old": "participant"
+  }
+ },
+ "being bullied at school": {
+  "targeted pupil": {
+   "agency": "subject",
+   "reason": "is insulted, excluded, hit or harassed, so the act is done to them",
+   "old": "subject"
+  },
+  "bully": {
+   "agency": "producer",
+   "reason": "carries out the insults, exclusion, hitting or online harassment",
+   "old": "producer"
+  },
+  "bystanders": {
+   "agency": "affected",
+   "reason": "see or hear the bullying without taking part and are changed by it",
+   "old": "affected"
+  }
+ },
+ "starting a first romantic relationship": {
+  "partner": {
+   "agency": "participant",
+   "reason": "takes part in the new relationship with the other person",
+   "old": "participant"
+  },
+  "friends and family": {
+   "agency": "affected",
+   "reason": "notice the new relationship without taking part in it or receiving anything planned",
+   "old": "affected"
+  }
+ },
+ "hanging out with friends after school": {
+  "teenager": {
+   "agency": "participant",
+   "reason": "talks, plays games or kicks a ball with friends in the shared time",
+   "old": "participant"
+  }
+ },
+ "posting on social media": {
+  "poster": {
+   "agency": "producer",
+   "reason": "creates and publishes the photo, clip or message for others to see",
+   "old": "producer"
+  },
+  "viewers": {
+   "agency": "participant",
+   "reason": "view and react to the post that the poster publishes",
+   "old": "affected"
+  }
+ },
+ "playing in a competitive school sports match": {
+  "player": {
+   "agency": "participant",
+   "reason": "takes part in the match against the rival school's team",
+   "old": "participant"
+  },
+  "coach": {
+   "agency": "producer",
+   "reason": "organises and runs the team through the season",
+   "old": "producer"
+  }
+ },
+ "playing in a youth band": {
+  "musician": {
+   "agency": "producer",
+   "reason": "plays an instrument and performs with the band, bringing the performance about for listeners",
+   "old": "producer"
+  },
+  "audience": {
+   "agency": "participant",
+   "reason": "listens to the performance that the band gives",
+   "old": "beneficiary"
+  }
+ },
+ "going through puberty": {
+  "young person": {
+   "agency": "subject",
+   "reason": "the body matures through growth, voice change and sexual maturation, done to them rather than by them",
+   "old": "subject"
+  }
+ },
+ "taking part in a coming-of-age ceremony": {
+  "young person": {
+   "agency": "subject",
+   "reason": "is formally recognised and honoured as moving into adult standing",
+   "old": "subject"
+  },
+  "family": {
+   "agency": "producer",
+   "reason": "organises the celebration around the rite",
+   "old": "producer"
+  },
+  "elder or religious leader": {
+   "agency": "producer",
+   "reason": "leads the rite and so brings the recognition about",
+   "old": "producer"
+  }
+ },
+ "babysitting for neighbours": {
+  "babysitter": {
+   "agency": "producer",
+   "reason": "looks after the child, keeping them safe, fed and occupied",
+   "old": "producer"
+  },
+  "parents": {
+   "agency": "beneficiary",
+   "reason": "receive the childcare while they are out, without doing it",
+   "old": "beneficiary"
+  },
+  "child": {
+   "agency": "subject",
+   "reason": "is fed, kept safe and occupied, so the care is done to them",
+   "old": "subject"
+  }
+ },
+ "volunteering in the community": {
+  "volunteer": {
+   "agency": "producer",
+   "reason": "gives unpaid time doing the tasks that help residents and the area",
+   "old": "producer"
+  },
+  "local residents": {
+   "agency": "beneficiary",
+   "reason": "receive the help the project provides without taking part in the work",
+   "old": "beneficiary"
+  }
+ },
+ "trying alcohol for the first time": {
+  "drinker": {
+   "agency": "participant",
+   "reason": "drinks the alcohol, an act that yields nothing for others",
+   "old": "participant"
+  },
+  "offerer": {
+   "agency": "producer",
+   "reason": "pours or offers the drink, bringing the drinking about",
+   "old": "producer"
+  }
+ },
+ "arguing with a parent": {
+  "teenager": {
+   "agency": "participant",
+   "reason": "takes part in the argument over the rule, request or choice",
+   "old": "participant"
+  },
+  "parent": {
+   "agency": "participant",
+   "reason": "takes part in the same argument from the other side",
+   "old": "participant"
+  }
+ },
+ "learning a second language": {
+  "learner": {
+   "agency": "participant",
+   "reason": "attends the lessons and practises the language in courses others run",
+   "old": "participant"
+  },
+  "teacher": {
+   "agency": "producer",
+   "reason": "plans and runs the lessons, bringing the teaching about",
+   "old": "producer"
+  }
+ },
+ "saving pocket money": {
+  "saver": {
+   "agency": "participant",
+   "reason": "takes part in saving, an act that yields nothing for others",
+   "old": "producer"
+  },
+  "giver": {
+   "agency": "producer",
+   "reason": "gives the pocket money, which brings the saving about",
+   "old": "participant"
+  }
+ },
+ "going on a school trip": {
+  "pupil": {
+   "agency": "participant",
+   "reason": "joins the trip and the supervised learning that the teachers run",
+   "old": "participant"
+  },
+  "teacher": {
+   "agency": "producer",
+   "reason": "organises and supervises the trip, making it happen",
+   "old": "producer"
+  }
+ },
+ "learning to code": {
+  "learner": {
+   "agency": "participant",
+   "reason": "writes the programs as an exercise run by others",
+   "old": "participant"
+  },
+  "teacher or mentor": {
+   "agency": "producer",
+   "reason": "plans the exercises and runs the lessons or club, bringing the learning about",
+   "old": "producer"
+  }
+ },
+ "helping a non-household adult with housework": {
+  "helper": {
+   "agency": "producer",
+   "reason": "cleans, cooks, shops or does laundry, producing the help",
+   "old": "producer"
+  },
+  "recipient": {
+   "agency": "beneficiary",
+   "reason": "receives the housework done for them without taking part",
+   "old": "subject"
+  }
+ },
+ "visiting a gambling establishment": {
+  "gambler": {
+   "agency": "participant",
+   "reason": "plays games of chance in a venue others run",
+   "old": "participant"
+  },
+  "operator": {
+   "agency": "producer",
+   "reason": "staff run the casino, betting shop or bingo hall and its games",
+   "old": "producer"
+  }
+ },
+ "collecting and delivering clothing or household goods": {
+  "carrier": {
+   "agency": "producer",
+   "reason": "picks up the goods and carries them to the laundry, shop or charity",
+   "old": "producer"
+  },
+  "owner": {
+   "agency": "beneficiary",
+   "reason": "receives the cleaned or moved goods without taking part in the carrying",
+   "old": "beneficiary"
+  }
+ },
+ "writing for personal interest": {
+  "writer": {
+   "agency": "producer",
+   "reason": "writes the diary, poems, stories or notes themselves",
+   "old": "producer"
+  }
+ },
+ "watching a climbing or caving event": {
+  "spectator": {
+   "agency": "participant",
+   "reason": "attends or views the event and watches what others perform",
+   "old": "participant"
+  },
+  "climber": {
+   "agency": "producer",
+   "reason": "performs the climb, descent or competition that the event consists of",
+   "old": "producer"
+  }
+ },
+ "watching a golf tournament": {
+  "spectator": {
+   "agency": "participant",
+   "reason": "follows the round on the course or on screen and watches it",
+   "old": "participant"
+  },
+  "golfer": {
+   "agency": "producer",
+   "reason": "plays the round or tournament that the spectators follow",
+   "old": "producer"
+  }
+ },
+ "home schooling a child from another household": {
+  "teacher": {
+   "agency": "producer",
+   "reason": "gives the regular lessons at home, bringing the teaching about",
+   "old": "producer"
+  },
+  "learner": {
+   "agency": "participant",
+   "reason": "takes part in the lessons as a learner",
+   "old": "participant"
+  }
+ },
+ "giving physical care to a household child": {
+  "carer": {
+   "agency": "producer",
+   "reason": "feeds, washes, dresses, holds and puts the child to bed",
+   "old": "producer"
+  },
+  "child": {
+   "agency": "subject",
+   "reason": "is fed, washed and held, doing little of the care themselves",
+   "old": "subject"
+  }
+ },
+ "escorting a non-household adult to health services": {
+  "escort": {
+   "agency": "producer",
+   "reason": "arranges the visit and accompanies and helps the adult through it",
+   "old": "producer"
+  },
+  "patient": {
+   "agency": "subject",
+   "reason": "is treated or assessed, the care being done to them",
+   "old": "subject"
+  }
+ },
+ "clearing up after a meal": {
+  "clearer": {
+   "agency": "producer",
+   "reason": "washes up, puts food away and tidies, bringing about a clean space",
+   "old": "producer"
+  }
+ },
+ "watching a gymnastics event": {
+  "spectator": {
+   "agency": "participant",
+   "reason": "attends or watches the gymnastics performance, taking no part in it",
+   "old": "participant"
+  },
+  "gymnast": {
+   "agency": "producer",
+   "reason": "performs the routines that make up the event",
+   "old": "producer"
+  }
+ },
+ "taking part in an equestrian competition or lesson": {
+  "rider": {
+   "agency": "participant",
+   "reason": "rides the set discipline in a lesson or competition that instructors and judges run",
+   "old": "participant"
+  },
+  "coach": {
+   "agency": "producer",
+   "reason": "instructs, judges or grooms, running the lesson or show",
+   "old": "producer"
+  }
+ },
+ "visiting social services or a social worker": {
+  "client": {
+   "agency": "subject",
+   "reason": "seeks support, with the matter handled about them and the outcome given to them",
+   "old": "subject"
+  },
+  "social worker": {
+   "agency": "producer",
+   "reason": "handles the matter and provides the support or arrangement",
+   "old": "producer"
+  }
+ },
+ "escorting a non-household child to school or activities": {
+  "escort": {
+   "agency": "producer",
+   "reason": "drives or walks the child to school or a club and collects them afterwards",
+   "old": "producer"
+  },
+  "child": {
+   "agency": "subject",
+   "reason": "is taken and collected, with the transport done to them and little of it their own act",
+   "old": "subject"
+  }
+ },
+ "talking and chatting with someone": {
+  "conversation partner": {
+   "agency": "producer",
+   "reason": "holds up their side of the conversation, bringing the exchange about",
+   "old": "participant"
+  }
+ },
+ "sorting and disposing of household rubbish": {
+  "sorter": {
+   "agency": "producer",
+   "reason": "separates the waste and takes it out to a bin, collection point or recycling centre",
+   "old": "producer"
+  },
+  "collector": {
+   "agency": "producer",
+   "reason": "runs the refuse crew that collects the household waste",
+   "old": "producer"
+  }
+ },
+ "attending job-related training or a vocational course": {
+  "learner": {
+   "agency": "participant",
+   "reason": "attends the training course or apprenticeship block to learn",
+   "old": "participant"
+  },
+  "trainer": {
+   "agency": "producer",
+   "reason": "instructs and provides the course",
+   "old": "producer"
+  }
+ },
+ "hunting or trapping animals for own use": {
+  "hunter": {
+   "agency": "producer",
+   "reason": "hunts or sets traps, bringing the meat or skins about for the household",
+   "old": "producer"
+  },
+  "household": {
+   "agency": "beneficiary",
+   "reason": "receives the meat or skins without taking part in the hunt",
+   "old": "beneficiary"
+  }
+ },
+ "feeding and tending a young child in childcare": {
+  "carer": {
+   "agency": "producer",
+   "reason": "feeds, changes, settles and supervises the child during the day",
+   "old": "producer"
+  },
+  "child": {
+   "agency": "subject",
+   "reason": "is fed, changed and settled, doing little of the care themselves",
+   "old": "subject"
+  }
+ },
+ "constructing items for sale in a family business": {
+  "builder": {
+   "agency": "producer",
+   "reason": "builds the structures or makes the products by hand for sale",
+   "old": "producer"
+  },
+  "customer": {
+   "agency": "beneficiary",
+   "reason": "receives the built structure or product without taking part in making it",
+   "old": "beneficiary"
+  }
+ },
+ "working unpaid as a trainee or intern": {
+  "trainee": {
+   "agency": "participant",
+   "reason": "takes part in the placement, learning the job under a supervisor",
+   "old": "participant"
+  },
+  "host supervisor": {
+   "agency": "producer",
+   "reason": "sets and checks the work, running the placement",
+   "old": "producer"
+  }
+ },
+ "distributing work supplies to colleagues": {
+  "distributor": {
+   "agency": "producer",
+   "reason": "takes stock and hands out materials so the work of others can happen",
+   "old": "producer"
+  },
+  "recipient": {
+   "agency": "beneficiary",
+   "reason": "receives the supplies handed out without running the distribution",
+   "old": "beneficiary"
+  }
+ },
+ "compiling records and documentation": {
+  "compiler": {
+   "agency": "producer",
+   "reason": "collects notes from several sources and assembles them into the record",
+   "old": "producer"
+  },
+  "user of the record": {
+   "agency": "beneficiary",
+   "reason": "receives the compiled record and relies on it without making it",
+   "old": "beneficiary"
+  }
+ },
+ "directing an organisation's daily operations": {
+  "director": {
+   "agency": "producer",
+   "reason": "sets priorities, assigns tasks and checks procedures so the day's operations happen",
+   "old": "producer"
+  },
+  "staff": {
+   "agency": "participant",
+   "reason": "take part in the daily operations by working within the procedures others set",
+   "old": "affected"
+  }
+ },
+ "calculating financial figures for a budget": {
+  "calculator": {
+   "agency": "producer",
+   "reason": "works out totals, costs and forecasts from the accounts and invoices",
+   "old": "producer"
+  },
+  "decision maker": {
+   "agency": "beneficiary",
+   "reason": "receives the figures and uses them to decide, without doing the calculation",
+   "old": "beneficiary"
+  }
+ },
+ "shaping materials into finished products": {
+  "maker": {
+   "agency": "producer",
+   "reason": "cuts, moulds or forms raw material into the finished product",
+   "old": "producer"
+  },
+  "customer": {
+   "agency": "beneficiary",
+   "reason": "receives the finished product without making it",
+   "old": "beneficiary"
+  }
+ },
+ "making a legal decision in a case": {
+  "decider": {
+   "agency": "producer",
+   "reason": "weighs the evidence and arguments and issues the ruling that settles the matter",
+   "old": "producer"
+  },
+  "party to the case": {
+   "agency": "subject",
+   "reason": "has the matter decided about them while doing little of the act",
+   "old": "subject"
+  }
+ },
+ "testing a site or material for environmental hazards": {
+  "tester": {
+   "agency": "producer",
+   "reason": "takes samples from soil, water, air or materials and runs the tests",
+   "old": "producer"
+  },
+  "site owner": {
+   "agency": "beneficiary",
+   "reason": "receives the test result and acts on it without doing the testing",
+   "old": "beneficiary"
+  }
+ },
+ "discussing a legal matter with a client": {
+  "lawyer": {
+   "agency": "producer",
+   "reason": "hears the facts and talks through options and next steps, providing the legal service",
+   "old": "producer"
+  },
+  "client": {
+   "agency": "participant",
+   "reason": "takes part in the meeting by giving the facts and discussing the options",
+   "old": "participant"
+  }
+ },
+ "testing the characteristics of materials or products": {
+  "tester": {
+   "agency": "producer",
+   "reason": "measures strength, purity or size and compares it with the required standard",
+   "old": "producer"
+  },
+  "producer of the item": {
+   "agency": "beneficiary",
+   "reason": "receives the test result and uses it to accept or fix the batch without doing the test",
+   "old": "beneficiary"
+  }
+ },
+ "advising on environmental sustainability": {
+  "adviser": {
+   "agency": "producer",
+   "reason": "reviews energy, water or material use and recommends changes",
+   "old": "producer"
+  },
+  "advised organisation or household": {
+   "agency": "beneficiary",
+   "reason": "receives the advice and may act on it without doing the review",
+   "old": "beneficiary"
+  }
+ },
+ "evaluating a scholarly work": {
+  "evaluator": {
+   "agency": "producer",
+   "reason": "reads the paper, judges its method and claims, and writes the report",
+   "old": "producer"
+  },
+  "author": {
+   "agency": "subject",
+   "reason": "the work is judged about them and they do little of the act, only receive the report",
+   "old": "affected"
+  }
+ },
+ "researching a technology design or application": {
+  "researcher": {
+   "agency": "producer",
+   "reason": "investigates how the technology is built or used, tests variants and reports",
+   "old": "producer"
+  },
+  "technology users": {
+   "agency": "affected",
+   "reason": "may have their tools or services changed by the research without taking part in it",
+   "old": "affected"
+  }
+ },
+ "examining documents for accuracy or compliance": {
+  "examiner": {
+   "agency": "producer",
+   "reason": "checks the report or record against the facts or rules and notes errors and gaps",
+   "old": "producer"
+  },
+  "document owner": {
+   "agency": "subject",
+   "reason": "their documents are checked and corrected, an act done to them while they do little of it",
+   "old": "affected"
+  }
+ },
+ "selecting materials or equipment for a job": {
+  "selector": {
+   "agency": "producer",
+   "reason": "checks size, grade and availability and decides which tools or supplies suit the planned task",
+   "old": "producer"
+  },
+  "team that does the job": {
+   "agency": "participant",
+   "reason": "takes part in the job by using the equipment another person chose",
+   "old": "beneficiary"
+  }
+ },
+ "retiring from work": {
+  "retiree": {
+   "agency": "subject",
+   "reason": "the departure is marked about them while they stop working and receive the farewell",
+   "old": "subject"
+  },
+  "employer or colleagues": {
+   "agency": "producer",
+   "reason": "mark the departure by arranging the farewell for the retiree",
+   "old": "participant"
+  }
+ },
+ "managing a chronic illness": {
+  "patient": {
+   "agency": "producer",
+   "reason": "takes the medicine, watches their symptoms and adjusts daily habits, doing the work of managing the condition",
+   "old": "subject"
+  },
+  "carer or clinician": {
+   "agency": "producer",
+   "reason": "helps manage the condition through care, checks and advice",
+   "old": "participant"
+  }
+ },
+ "attending a seniors' club": {
+  "member": {
+   "agency": "participant",
+   "reason": "takes part in the regular meeting's games, meals, talks or outings run by others",
+   "old": "participant"
+  },
+  "club leader": {
+   "agency": "producer",
+   "reason": "runs the sessions and so brings the meeting about",
+   "old": "producer"
+  }
+ },
+ "signing a petition": {
+  "signatory": {
+   "agency": "participant",
+   "reason": "adds their name to a petition that others organise and present",
+   "old": "participant"
+  },
+  "petition organiser": {
+   "agency": "producer",
+   "reason": "collects the signatures and presents the written request to the body that can act",
+   "old": "producer"
+  }
+ },
+ "a wedding": {
+  "spouses": {
+   "agency": "subject",
+   "reason": "the ceremony and celebration are done about the couple, who are honoured and do little of the running",
+   "old": "subject"
+  },
+  "guests and family": {
+   "agency": "participant",
+   "reason": "attend and witness the ceremony and meal that others run",
+   "old": "participant"
+  }
+ },
+ "attending a funeral of a family member": {
+  "bereaved family": {
+   "agency": "participant",
+   "reason": "takes part in the service, prayers or rites for the relative who died",
+   "old": "affected"
+  },
+  "mourners": {
+   "agency": "participant",
+   "reason": "attend the service and shared meal that the family and rites organise",
+   "old": "participant"
+  }
+ },
+ "moving house": {
+  "mover": {
+   "agency": "producer",
+   "reason": "packs the belongings and relocates the household to the new home",
+   "old": "subject"
+  },
+  "helper": {
+   "agency": "producer",
+   "reason": "carries and transports the goods, doing the moving work for the household",
+   "old": "participant"
+  }
+ },
+ "serving on a community committee": {
+  "committee member": {
+   "agency": "producer",
+   "reason": "decides shared matters such as a school, water point or market, bringing the arrangement about",
+   "old": "producer"
+  },
+  "community": {
+   "agency": "beneficiary",
+   "reason": "receives the results of the committee's decisions without taking part in making them",
+   "old": "beneficiary"
+  }
  }
 }

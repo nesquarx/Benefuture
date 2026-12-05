@@ -1,13 +1,17 @@
 {
  "stage": "w02",
+ "blind_version": 8,
  "n": 100,
  "agency_agreement": 0.63,
+ "agency_agreement_reviewed": 0.76,
  "rows": [
   {
    "id": "st.w02.0000",
    "want": "affected",
+   "want_reviewed": "affected",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "sitting with a new mother",
     "bedside company",
@@ -21,8 +25,10 @@
   {
    "id": "st.w02.0001",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "attending a rite",
     "temple worship",
@@ -36,8 +42,10 @@
   {
    "id": "st.w02.0002",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "bringing a newborn home",
     "newborn care",
@@ -51,8 +59,10 @@
   {
    "id": "st.w02.0003",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "running a workshop",
     "agricultural training",
@@ -66,8 +76,10 @@
   {
    "id": "st.w02.0004",
    "want": "beneficiary",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "visiting a law office",
     "seeking legal advice",
@@ -81,8 +93,10 @@
   {
    "id": "st.w02.0005",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "arguing with a child",
     "family dispute",
@@ -96,8 +110,10 @@
   {
    "id": "st.w02.0006",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "attending a wake",
     "mourning",
@@ -111,8 +127,10 @@
   {
    "id": "st.w02.0007",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "presenting figures",
     "board reporting",
@@ -126,8 +144,10 @@
   {
    "id": "st.w02.0008",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "running first aid practice",
     "first aid training",
@@ -141,8 +161,10 @@
   {
    "id": "st.w02.0009",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "running an exercise class",
     "exercise instruction",
@@ -156,8 +178,10 @@
   {
    "id": "st.w02.0010",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "running a welding group",
     "welding training",
@@ -171,8 +195,10 @@
   {
    "id": "st.w02.0011",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "bathing a child",
     "child care",
@@ -186,8 +212,10 @@
   {
    "id": "st.w02.0012",
    "want": "participant",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "sitting beside a child",
     "shared play",
@@ -201,8 +229,10 @@
   {
    "id": "st.w02.0013",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "working out a tax estimate",
     "accounting",
@@ -216,8 +246,10 @@
   {
    "id": "st.w02.0014",
    "want": "subject",
+   "want_reviewed": "subject",
    "got": "beneficiary",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "staying with a grandparent",
     "family visit",
@@ -231,8 +263,10 @@
   {
    "id": "st.w02.0015",
    "want": "participant",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "going through course options",
     "advising a child",
@@ -246,8 +280,10 @@
   {
    "id": "st.w02.0016",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "clearing up after dinner",
     "kitchen cleaning",
@@ -261,8 +297,10 @@
   {
    "id": "st.w02.0017",
    "want": "beneficiary",
+   "want_reviewed": "beneficiary",
    "got": "beneficiary",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "laundry service",
     "clothes washing",
@@ -276,8 +314,10 @@
   {
    "id": "st.w02.0018",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "trading cards",
     "bartering",
@@ -291,8 +331,10 @@
   {
    "id": "st.w02.0019",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "typing up patient files",
     "records keeping",
@@ -306,8 +348,10 @@
   {
    "id": "st.w02.0020",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "roof framing",
     "carpentry",
@@ -321,8 +365,10 @@
   {
    "id": "st.w02.0021",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "crawling",
     "reaching for a toy",
@@ -336,8 +382,10 @@
   {
    "id": "st.w02.0022",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "making a shift rota",
     "rota planning",
@@ -351,8 +399,10 @@
   {
    "id": "st.w02.0023",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "video consultation",
     "client consultation",
@@ -366,8 +416,10 @@
   {
    "id": "st.w02.0024",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "counting stock",
     "stock checking",
@@ -381,8 +433,10 @@
   {
    "id": "st.w02.0025",
    "want": "participant",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "reviewing projects",
     "feedback session",
@@ -396,8 +450,10 @@
   {
    "id": "st.w02.0026",
    "want": "participant",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "helping with reading",
     "tutoring",
@@ -411,8 +467,10 @@
   {
    "id": "st.w02.0027",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "folding laundry",
     "household chores",
@@ -426,8 +484,10 @@
   {
    "id": "st.w02.0028",
    "want": "participant",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "painting a scene",
     "art lesson",
@@ -441,8 +501,10 @@
   {
    "id": "st.w02.0029",
    "want": "subject",
+   "want_reviewed": "subject",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "eating a meal",
     "feeding",
@@ -456,8 +518,10 @@
   {
    "id": "st.w02.0030",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "booking a taxi",
     "arranging transport",
@@ -471,8 +535,10 @@
   {
    "id": "st.w02.0031",
    "want": "subject",
+   "want_reviewed": "subject",
    "got": "subject",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "being taken to a lesson",
     "escorted travel",
@@ -486,8 +552,10 @@
   {
    "id": "st.w02.0032",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "reviewing a paper",
     "peer review",
@@ -501,8 +569,10 @@
   {
    "id": "st.w02.0033",
    "want": "affected",
+   "want_reviewed": "subject",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "filling attendance gaps",
     "record keeping",
@@ -516,8 +586,10 @@
   {
    "id": "st.w02.0034",
    "want": "subject",
+   "want_reviewed": "subject",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "supervising outdoor play",
     "childcare",
@@ -531,8 +603,10 @@
   {
    "id": "st.w02.0035",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "breaking up a fight",
     "intervention",
@@ -546,8 +620,10 @@
   {
    "id": "st.w02.0036",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "giving a talk",
     "presentation",
@@ -561,8 +637,10 @@
   {
    "id": "st.w02.0037",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "bedtime care",
     "sibling care",
@@ -576,8 +654,10 @@
   {
    "id": "st.w02.0038",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "school trip",
     "group travel",
@@ -591,8 +671,10 @@
   {
    "id": "st.w02.0039",
    "want": "subject",
+   "want_reviewed": "subject",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "singing in a choir",
     "choir practice",
@@ -606,8 +688,10 @@
   {
    "id": "st.w02.0040",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "playing football",
     "meeting friends",
@@ -621,8 +705,10 @@
   {
    "id": "st.w02.0041",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "house cleaning",
     "domestic help",
@@ -636,8 +722,10 @@
   {
    "id": "st.w02.0042",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "teaching a lesson",
     "science demonstration",
@@ -651,8 +739,10 @@
   {
    "id": "st.w02.0043",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "seal hunting",
     "hunting",
@@ -666,8 +756,10 @@
   {
    "id": "st.w02.0044",
    "want": "subject",
+   "want_reviewed": "subject",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "receiving a vaccination",
     "outreach clinic visit",
@@ -681,8 +773,10 @@
   {
    "id": "st.w02.0045",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "teaching a lesson",
     "drilling",
@@ -696,8 +790,10 @@
   {
    "id": "st.w02.0046",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "leading group practice",
     "chanting times tables",
@@ -711,8 +807,10 @@
   {
    "id": "st.w02.0047",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "helping a child dress",
     "teaching self-care skills",
@@ -726,8 +824,10 @@
   {
    "id": "st.w02.0048",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "driving lesson",
     "manual car instruction",
@@ -741,8 +841,10 @@
   {
    "id": "st.w02.0049",
    "want": "subject",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "practising an instrument",
     "home practice",
@@ -756,8 +858,10 @@
   {
    "id": "st.w02.0050",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "reading aloud",
     "reading lesson",
@@ -771,8 +875,10 @@
   {
    "id": "st.w02.0051",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "riding a tricycle",
     "learning to ride",
@@ -786,8 +892,10 @@
   {
    "id": "st.w02.0052",
    "want": "subject",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "entering the sea",
     "swimming lesson",
@@ -801,8 +909,10 @@
   {
    "id": "st.w02.0053",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "fitting a toilet seat insert",
     "setting up for toilet training",
@@ -816,8 +926,10 @@
   {
    "id": "st.w02.0054",
    "want": "participant",
+   "want_reviewed": "producer",
    "got": "subject",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "losing a milk tooth",
     "tooth shedding",
@@ -831,8 +943,10 @@
   {
    "id": "st.w02.0055",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "hearing a case",
     "judicial ruling",
@@ -846,8 +960,10 @@
   {
    "id": "st.w02.0056",
    "want": "subject",
+   "want_reviewed": "producer",
    "got": "subject",
    "ok": true,
+   "ok_reviewed": false,
    "form": [
     "blood pressure check",
     "clinic visit",
@@ -861,8 +977,10 @@
   {
    "id": "st.w02.0057",
    "want": "participant",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "carrying boxes",
     "house move",
@@ -876,8 +994,10 @@
   {
    "id": "st.w02.0058",
    "want": "participant",
+   "want_reviewed": "producer",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": false,
    "form": [
     "rehearsing a scene",
     "rehearsal",
@@ -891,8 +1011,10 @@
   {
    "id": "st.w02.0059",
    "want": "affected",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "sitting on a bench",
     "watching a child at play",
@@ -906,8 +1028,10 @@
   {
    "id": "st.w02.0060",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "training",
     "football training",
@@ -921,8 +1045,10 @@
   {
    "id": "st.w02.0061",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "selecting a team",
     "team selection",
@@ -936,8 +1062,10 @@
   {
    "id": "st.w02.0062",
    "want": "beneficiary",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "attending a concert",
     "watching a performance",
@@ -951,8 +1079,10 @@
   {
    "id": "st.w02.0063",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "playing tag",
     "chasing game",
@@ -966,8 +1096,10 @@
   {
    "id": "st.w02.0064",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "playing a puzzle game",
     "online gaming",
@@ -981,8 +1113,10 @@
   {
    "id": "st.w02.0065",
    "want": "affected",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "viewing a photo",
     "browsing social media",
@@ -996,8 +1130,10 @@
   {
    "id": "st.w02.0066",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "playing shop",
     "handling cash",
@@ -1011,8 +1147,10 @@
   {
    "id": "st.w02.0067",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "attending school",
     "Hebrew school",
@@ -1026,8 +1164,10 @@
   {
    "id": "st.w02.0068",
    "want": "affected",
+   "want_reviewed": "affected",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "hosting a field trial",
     "testing a crop sensor",
@@ -1041,8 +1181,10 @@
   {
    "id": "st.w02.0069",
    "want": "subject",
+   "want_reviewed": "subject",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "leaving a job",
     "last working day",
@@ -1056,8 +1198,10 @@
   {
    "id": "st.w02.0070",
    "want": "participant",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "giving an allowance",
     "paying pocket money",
@@ -1071,8 +1215,10 @@
   {
    "id": "st.w02.0071",
    "want": "affected",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "saying a first word",
     "saying goodbye",
@@ -1086,8 +1232,10 @@
   {
    "id": "st.w02.0072",
    "want": "beneficiary",
+   "want_reviewed": "participant",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "roof repair",
     "building maintenance",
@@ -1101,8 +1249,10 @@
   {
    "id": "st.w02.0073",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "appointment to a committee",
     "holding an office",
@@ -1116,8 +1266,10 @@
   {
    "id": "st.w02.0074",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "feeding a baby",
     "settling a baby",
@@ -1131,8 +1283,10 @@
   {
    "id": "st.w02.0075",
    "want": "beneficiary",
+   "want_reviewed": "beneficiary",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "ordering a chair",
     "purchase",
@@ -1146,8 +1300,10 @@
   {
    "id": "st.w02.0076",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "collecting signatures",
     "petition campaign",
@@ -1161,8 +1317,10 @@
   {
    "id": "st.w02.0077",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "clapping along",
     "group singing activity",
@@ -1176,8 +1334,10 @@
   {
    "id": "st.w02.0078",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "sitting an exam",
     "multiple-choice assessment",
@@ -1191,8 +1351,10 @@
   {
    "id": "st.w02.0079",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "staying overnight",
     "sleepover",
@@ -1206,8 +1368,10 @@
   {
    "id": "st.w02.0080",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "recycling",
     "waste sorting",
@@ -1221,8 +1385,10 @@
   {
    "id": "st.w02.0081",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "agreeing to meet",
     "arranging a meeting",
@@ -1236,8 +1402,10 @@
   {
    "id": "st.w02.0082",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "joining a group",
     "early learning",
@@ -1251,8 +1419,10 @@
   {
    "id": "st.w02.0083",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "subject",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "blessing ceremony",
     "family ceremony",
@@ -1266,8 +1436,10 @@
   {
    "id": "st.w02.0084",
    "want": "affected",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "attending a sports day",
     "watching a competition",
@@ -1281,8 +1453,10 @@
   {
    "id": "st.w02.0085",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "endurance riding",
     "trail riding",
@@ -1296,8 +1470,10 @@
   {
    "id": "st.w02.0086",
    "want": "participant",
+   "want_reviewed": "producer",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": false,
    "form": [
     "meeting face to face",
     "workplace meeting",
@@ -1311,8 +1487,10 @@
   {
    "id": "st.w02.0087",
    "want": "beneficiary",
+   "want_reviewed": "beneficiary",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "field testing",
     "air quality testing",
@@ -1326,8 +1504,10 @@
   {
    "id": "st.w02.0088",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "quality checking",
     "batch testing",
@@ -1341,8 +1521,10 @@
   {
    "id": "st.w02.0089",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "offering a drink",
     "hospitality",
@@ -1356,8 +1538,10 @@
   {
    "id": "st.w02.0090",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "gambling",
     "slot machine play",
@@ -1371,8 +1555,10 @@
   {
    "id": "st.w02.0091",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "disability assessment",
     "client meeting",
@@ -1386,8 +1572,10 @@
   {
    "id": "st.w02.0092",
    "want": "beneficiary",
+   "want_reviewed": "beneficiary",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "food distribution",
     "food bank work",
@@ -1401,8 +1589,10 @@
   {
    "id": "st.w02.0093",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "cruising",
     "walking",
@@ -1416,8 +1606,10 @@
   {
    "id": "st.w02.0094",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "spectating",
     "watching a contest",
@@ -1431,8 +1623,10 @@
   {
    "id": "st.w02.0095",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "participant",
    "ok": false,
+   "ok_reviewed": false,
    "form": [
     "playing golf",
     "club competition",
@@ -1446,8 +1640,10 @@
   {
    "id": "st.w02.0096",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "spectating",
     "watching a competition",
@@ -1461,8 +1657,10 @@
   {
    "id": "st.w02.0097",
    "want": "beneficiary",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": false,
+   "ok_reviewed": true,
    "form": [
     "hiring",
     "staffing",
@@ -1476,8 +1674,10 @@
   {
    "id": "st.w02.0098",
    "want": "participant",
+   "want_reviewed": "participant",
    "got": "participant",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "stocking shelves",
     "unpaid work",
@@ -1491,8 +1691,10 @@
   {
    "id": "st.w02.0099",
    "want": "producer",
+   "want_reviewed": "producer",
    "got": "producer",
    "ok": true,
+   "ok_reviewed": true,
    "form": [
     "writing",
     "travel writing",
