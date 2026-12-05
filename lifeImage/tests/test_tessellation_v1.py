@@ -78,8 +78,11 @@ def test_all_humanity_tessellation_is_full_white_disc_and_v0_counterexample(bm_t
 
 
 def test_depth_profiles_diamond_and_dual_bell_shapes(bm_tess):
-    """LI.82: domains with LI5c profiles carry diamond/dual_bell shapes and tapered profile polygons."""
-    profs = json.loads((ROOT / "data/events/depth_profiles_v1.json").read_text(encoding="utf-8"))["domains"]
+    """LI.82: domains with LI5c/LI6 profiles carry diamond/dual_bell shapes and tapered profile polygons."""
+    profs = bmod.load_depth_profiles(ROOT)
+    assert len(profs) >= 75
+    fine_profiled = [k for k in profs if k.startswith("f.") and k in bm_tess.fine]
+    assert len(fine_profiled) >= 20 and bm_tess.fine[fine_profiled[0]].profile is not None
     diamonds = [i for i, p in profs.items() if p["shape"] == "diamond" and i in bm_tess.slices]
     bells = [i for i, p in profs.items() if p["shape"] == "dual_bell" and i in bm_tess.slices]
     assert diamonds and bells
