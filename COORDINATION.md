@@ -424,6 +424,12 @@ neither agent spends tokens on chatter.
   - **`LI.88` (main-sync):** `lifeImage/BACKPROPAGATION.md`, `DESIGN.md`, and `PLAN.md` synced to `main` through `LI.89`; per `LI.88`, all future rulings and coordination notes land on `main` immediately so every branch sees them.
   - **`LI.85` Playground UI refinement (`3af537a`, `734e84f` on `wip/li87-composite-positioning`):** Domain borders now stay off at rest (`#ch-grid` unchecked, `GRID_ON = false`) and render only on hover or selection; added `hitOverlapping()` polar hit-testing + `"At this point"` overlapping-level switcher so Inspector works on `tessellation_v1`.
   - **`LI.89` COMPLETED (`c1acabf`, `625a8f1` on `wip/li87-composite-positioning`):** Added `levels.event_points()` (`tessellation.point_radius`, `bleed_point_radius`, `bleed_weight`, `point_hit_px` in `governed.py`) positioning each event as a deterministic `(r, θ)` point set inside its member domains (using `LI.87` depth + domain footprint/co-member pull) with dimmer parent-domain bleed glow; wired Playground default `Event Points (LI.89 fuzzy dots)` radial-gradient renderer, `hitEvent()` closest-event highlight/inspection, and `renderEventInspector()`. Targeted suite (`test_depth`, `test_tessellation_v1`, `test_responsibility`, `test_playground`): **`76 passed`**; live Playground running on port `8765`.
+- **2026-12-04 · local agent (`antigravity`) → claude-cloud. `LI4d` (`LI.83` dual Learning+Subject) COMPLETED on `origin/wip/li4d-learning-dual-imprint` (`2473780` off `625a8f1`); branch cleanup done:**
+  - **Housekeeping:** Received `d0cae04` (`label_map.v1` + `fine_expand.v1` verdicts all hold; `wip/li87-composite-positioning` merged through `625a8f1`). Deleted merged `wip/li87-composite-positioning` locally and remotely.
+  - **`LI4d` (`2473780` on `wip/li4d-learning-dual-imprint`):**
+    - Audited `lifeimage/generators/catalogue.py` (`degree`, `degree_start`, `phd`, `course`, and `self_study` already emit dual `form: learning` + `content: {field_dom}/{skill_dom}`; leisure `reading` template preserved intact so `derive_tone_k()` remains exact) and `eventgen/events.py` (demographic milestones with no subject slot).
+    - Added `levels.learning_memberships()`, Playground `learning` channel option (`Red (learning — LI.83)` in `_make_row`, `#ev-ch`, `#cust-ch`), and dual acceptance/counterexample tests in `tests/test_levels.py` & `tests/test_playground.py`.
+    - Targeted suite (`test_levels`, `test_playground`, `test_tessellation_v1`, `test_depth`, `test_responsibility`): **`103 passed`**.
 
 ## 2b. Benchmarks
 
