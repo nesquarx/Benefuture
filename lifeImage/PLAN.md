@@ -511,3 +511,108 @@ Recorded here until the work confirms them; each goes to `docs/BACKPROPAGATION.m
 ## Open
 
 - Licences of the seed sources, verified before any are used.
+
+## Tiled basemap (LI.52)
+
+Built (`lifeimage/render/tiles.py`, `render/tileview.py`, `tools/build_tiles.py`, `tests/test_tiles.py`, node drivers in
+`tests/js/`; governed `tiles.min_slice_px` = 1 and `tiles.arc_tolerance_px` = 0.25 in `governed.py`). First prediction
+(confidence 0.7): tiled colours match the current renderer at depths 0 to 3 (held), bytes per view constant with depth (held),
+200 px load at least 5x smaller than 4096 px (held at 6.8x while sub-pixel slices were dropped or drawn as parents; **missed at
+4.0x** once every sub-pixel slice became an aggregate, see below; the test now states 3x).
+
+- **Format.** MVT tiles in a PMTiles v3 archive, both written here with no dependency (hand-encoded protobuf, Hilbert tile ids,
+  gzip, directories split into leaves when the root would pass 16 KB), checked once in a scratch venv against the
+  `mapbox-vector-tile` decoder and the `pmtiles` reader (both read the archive, polygons decode). The client is own canvas code
+  (decoder, PMTiles reader with range requests), no MapLibre. Unit-square cartesian quadtree, 256 px tiles, MVT extent 4096 with a
+  64-unit buffer; arcs sampled to a quarter-pixel chord error at the tile's zoom; polygons clipped to tiles so a tile's bytes
+  depend on what is in it. Zoom 0 to 6: zoom 6 is the first where all 1049 slices (263 coarse, 786 fine) reach a pixel.
+- **Full detail for the resolution (ruling after the first build).** The definition, and the test: the tiled render equals a
+  full-detail render (every slice whole, at 4x the target size, box-filtered in linear light) at the target size. A slice under a
+  pixel is therefore never dropped and not painted as its parent (the parent's level aggregates its children, LI.51, but
+  the children do not sit over the parent's area, and the parent's colour is not what the area averages to). Hidden slices of one
+  ring (field or fine) in the same pixel-sized cell (1 px of arc by 1 px of radius) become one `aggregate` polygon (the hull of
+  the members, widened to a pixel) carrying member ids and each member's share of the hull area; its colour is the members'
+  rendered colours averaged by area in linear light, the rest of the hull black. Selecting an aggregate flies to its largest
+  member. Tests (p012, p019, p023 at 200, 1024 and 4096 px): mean absolute error 0.73, 0.58, 0.70 of 255 at 200 px, about 0.1 at
+  1024 and 0.03 at 4096; light within 1.2 to 3.0% at 200 px, 1.1% at 1024, 0.4% at 4096; pixels lit in the reference but black
+  in the tiled render 0.14%, 0.08%, 0.11% at 200 px (stated tolerances before measuring: mean 2, light 4%, missing 0.15%). Red
+  baseline: the dropped fields and parent fallback failed light within 3% on all three at 200 px, and without the aggregates the
+  missing-area bound fails for all three (0.39%, 0.17%, 0.24%). Rendering supersampled edges in linear light also mattered
+  (sRGB averaging lost 4 to 9% of the light on thin slices).
+- **Load per view** (full disc; `tools/build_tiles.py --measure`, basemap 0.0.0-draft; a view of S px reads zoom
+  ceil(log2(S/256))): 200 px (z0, 1 tile) 690 features (307 slices, 383 aggregates), 19.0 KB; 1024 px (z2, 16 tiles) 1100
+  features (651 slices, 308 aggregates), 36.0 KB; 4096 px (z4, 163 tiles) 1763 features (930 slices, 101 aggregates), 76.3 KB.
+  The 4096 px load is 4.0x the 200 px one in bytes (2.6x in features). Per zoom, full-disc bytes at z0 to z6: 19.0, 24.5, 36.0,
+  48.8, 76.3, 134.8, 264.7 KB (aggregates 383, 426, 308, 249, 101, 58, 0). The monolithic viewer ships all 1049 slices (139 KB of
+  geometry JSON) at any size, of which 785 are under a pixel at 200 px.
+- **Bounded per view.** Worst 1024 x 768 viewport, bytes of tile data at z0 to z6: 19.0, 24.5, 36.0, 27.6, 15.2, 13.6, 8.8 KB
+  (bound stated before measuring: 150 KB; z6 at most 1.5x z3). It falls with depth because tiles clip and a viewport sees less.
+- **Render match per slice.** Colour at every shipped slice's centroid, tiled against `render/image.py` from the same levels,
+  personas p023, p012, p019, depths 0 to 3 (zoom 0, 2, 4, 6; 307, 651, 930, 1049 slices): worst error 0 of 255 per channel for two
+  personas and 1 for p019 (the levels file keeps four decimals; tolerance 1).
+- **Depth to zoom (stated convention, DESIGN.md).** Interactive depth 0 to 3 (disc, sector, field, fine domain) is read at pyramid
+  zoom 0, 2, 4, 6; a convention for the tests, not read from the viewer.
+- **Files** (persona p023, full disclosure): `basemap.pmtiles` 629 KB (2180 tiles); `levels-p023.json` 200 KB (labels, parents and up
+  to 25 evidence rows per domain); offline vector page 1.15 MB (whole pyramid and levels), offline raster page 133 KB (zoom 0 to 2,
+  20 PNG tiles, 79 KB); online folders hold the same bytes as separate files. Offline pages hold no http(s) reference and render in
+  Chromium with the network off; the online page fetched exactly the viewport's tiles by range request, none outside.
+- **Map conventions (LI.53, follow-up rulings)**, vector only: search by name or id with fly-to, click to select with a panel
+  (domain, parents, levels, evidence rows where the levels file discloses them), hover highlight, red/green/blue toggles, legend,
+  zoom and position indicator, view in the URL hash restored on load. Labels are placed greedily by on-screen area and a label
+  whose box (the bounding box of its rotated text) overlaps a placed one is dropped; a Chromium test checks no two drawn boxes overlap
+  at ten zooms, with suppression seen. Group view (members switchable) is the re-saturated sum of several levels files
+  (`tiles.group_levels`: luminosities add, tone applies once; checked against `interactive.levels_from_raw`), comparison view
+  shows each image, the overlap and each side's difference (`tiles.compare_levels`, against `interactive.compare_levels`); the
+  page's JavaScript is checked against the Python for both. Rows are shown for single images only. Raster stops at zoom 2.
+- **Recalibration.** `tiles.migrate_levels` moves a levels file to a newer basemap through a `migration` table on luminosities
+  (the inverse tone map adds), conserving each channel's total; a page refuses levels files on different basemap versions.
+  Vector pages recolour from the migrated file; the raster pyramid is re-rendered by the build tool.
+- **Deviations from the lead's design, and why.** (1) No parent fallback: replaced by area-mean aggregates (above), by ruling.
+  Aggregates group by pixel cell within a ring, not within a sector (fields are placed by axes angle, not inside their sector's
+  arc). (2) Draw order is by layer (`sector`, `aggregate`, `field`, `fine`). (3) The slice index (id to angle and radius) sits in
+  the archive metadata so the viewer can fly to a domain before its tile loads; geometry only. (4) Seams between polygons are
+  hidden by a 0.6 px stroke in the fill colour. (5) Guides and the flange of the SVG renderer are not drawn. (6) Aggregate members
+  are coded as indices into the sorted slice ids (the first version, with ids as text, made the 200 px load 3.0x the 4096 px one).
+- **Open.** (a) Cross-platform: raster tiles are Pillow output, not byte-compared. (b) Grain (claimed potential) of an
+  aggregate is the members' area-weighted claimed red; not covered by the downsample test, which compares solid colour. (c) A
+  hull is the members' bounding sector widened to a pixel, so it may colour gaps between sparse members (the shares keep the mean
+  right, the shape is approximate). (d) Rows in group and comparison views.
+
+- **Gap candidates for the childless fields** (LI.19, LI.54, LI.56; `data/fine/candidates_gap_v0.jsonl`, `gap_pool_report.json`;
+  `tools/fine_gap_fetch.py`, `tools/fine_pool.py --gap-only`, `lifeimage/fine/gap.py`): 717 candidates from Wikidata (558
+  rows; direct subclasses of chosen roots, via the MediaWiki API because the Query Service rate-limited to 1000 s waits),
+  LCSH, EuroVoc, BLS Consumer Expenditure categories, Getty AAT, Disease Ontology, MONDO and O*NET, capped per field and
+  source, deduplicated against the coarse labels and both earlier pools (68 merged, 10 dropped). Predicted at least 60 of
+  the 95 childless fields to receive a candidate: 94 do (by the field their root was chosen for; placement is the parent
+  task's). Not fetched: NIBRS (fbi.gov serves automated clients an HTML block page), R-COICOP (no page located), root
+  Q260607 (climate change adaptation; weather_climate_adaptation has no candidate) and ten roots whose API call was
+  throttled (their fields are covered by other roots). Pending: a runner pass on the 30 `fine_parent.v1.gap.*` batches,
+  then `tools/fine_apply.py` (its `SETS` lists `gap`) reports the fields that gained children.
+
+## Next Wave: Visual Overhaul, Geometry v1, Taxonomy Cleanup & Scale-Up (LI.80–LI.89)
+
+Author rulings `LI.80`–`LI.89` (2026-12-04) define the next wave of basemap geometry, renderer, taxonomy, and event-bank work, partitioned across local (`antigravity`) and remote (`claude-cloud`) sessions to avoid merge collisions:
+
+### Design Targets (`LI.80`–`LI.89`)
+- **`LI.80` Axes orientation (v1):** Flip both axes 180 degrees so North (`90°`) = personal/social, South (`270°`) = public/global, East (`0°`) = abstract, and West (`180°`) = tangible (`angle_from_axes` in `layout.py`, regenerated `layout_seriation_v1.json`, plus migration table from v0).
+- **`LI.81` Overlapping full-circle tessellation:** Each level (`sector`, `field`, `fine`/subdomain) tessellates `[0, R]` by itself while subdomains overlap their parents' angular/radial footprint, so summing all of humanity yields a solid full white disc.
+- **`LI.82` Event-driven radial depth & non-uniform profiles:** Evidence rows and catalogue events carry a normalized developmental/frontier `depth` in `[0, 1]` (or anchored depth band); subdomains span `[r_min, r_max]` with a diamond / stretched dual-bellcurve angular profile fitted to their supporting events' depth distribution, and individual events imprint at their own radial depth.
+- **`LI.83` Dual-domain imprinting for learning:** Learning-about-`X` events emit typed memberships on both the Learning domain (`rel = "form"`) and `X` (`rel = "content"`), verified in both Playground presets and synthetic/event generators.
+- **`LI.84` Taxonomy cleanup & homogeneity:** Audit and prune irrelevant, historical, fictional, or noisy Wikidata subclasses (e.g. `f.cursus_honorum`), resolve the 99 unparented overlap-only fine domains, and homogenize subdomain granularity across sectors (`fine_v2.jsonl` + migration table).
+- **`LI.85` Viewer / Playground visuals & inspection:** Seamless vector grid arcs (zero MVT tile-clip double lines), guaranteed plaintext event lines with expandable `<details>` inspection panels, and configurable soft-edge blur rendering.
+- **`LI.86` Subdomain & event-bank scale-up:** Expand subdomains over thin fields (using `onet_dwa.jsonl` and life-coverage gaps), recover/re-run Wave-1 `label_map.v1`, execute Wave-2 generators and `LOOP.md` Round 1, and tag event depth bands.
+- **`LI.87` Composite event positioning:** Estimate event radial/map depth jointly from aggregated repetition counts (universal ~90%-daily acts stay near core or middle when adult-regular, never rim; rare acts sit outward) plus asymmetric personal repetition (extreme upper-tail outlier / unique contribution lifts to rim; ordinary personal repetition does not), extractor depth/position guesses, and the basemap positioning of the event's domains (`depth_profiles_v1` / `radius.py`), with governed weights and loud missing-signal degradation (`depth.py`, `levels.py`).
+- **`LI.88` Main-sync for rulings and coordination:** Commit author rulings (`BACKPROPAGATION.md`, plus `DESIGN.md` / `PLAN.md` summaries) and `COORDINATION.md` to `main` immediately so all sessions see them.
+- **`LI.89` Event-as-point-set fuzzy-dot rendering & closest-event hit:** Position each event as a point set `(r, θ)` inside its member domains (using `LI.87` depth + domain profile/angular footprint), render as additive fuzzy dots with subtle parent-domain bleed glow instead of solid wedge fills, and highlight/inspect the closest event point on hover/click (`levels.py`, `playground.py`).
+
+### Local vs. Remote Task Division & Shared Contracts
+- **Local (`antigravity`)**:
+  - `LI4a` (immediate): Playground polish (`LI.85` #1 seamless grid, #2 plaintext + expandable `<details>` event rows, #8 soft-edge blur slider) + `LI.83` Learning+Physics demo preset.
+  - `LI4b`: Axes 180-degree flip (`LI.80`) in `layout.py`, `basemap.py`, seriation v1, and MVT tiles + migration table.
+  - `LI4c`: Geometry v1 prototype (`LI.81` overlapping full-circle tessellation + `LI.82` diamond/dual-bellcurve radial profiles + `LI.87` composite event depth positioning + "All Humanity" full white disc test) in `lifeimage/render/`, `depth.py`, and `levels.py`.
+  - `LI4d`: Dual Learning+Subject memberships (`LI.83`) in `generators/`, `eventgen/`, and `levels.py`.
+- **Remote (`claude-cloud` + Haiku runners)**:
+  - `LI5a`: Fine taxonomy audit (`LI.84`) — prune historical/fictional/noise Wikidata domains (`f.cursus_honorum`, etc.), fix misplacements & 99 unparented fine domains, publish `fine_v2.jsonl` + migration table.
+  - `LI5b`: Subdomain expansion (`LI.86`) over thin fields using `onet_dwa.jsonl` + curated life sources.
+  - `LI5c`: Event-bank & generator scale-up (`LI.82`, `LI.83`, `LI.86`, `LI.87`) — re-run Wave-1 `label_map.v1`, scale Wave-2 event bank + `generation_loop.py` Round 1, and annotate/calibrate event `depth` `[0, 1]` bands and world repetition counts so `[r_min, r_max]` profiles and composite event positioning are empirically anchored.
+- **Shared data contracts:** `data/fine/fine_v2.jsonl` + migration table bridges `LI5a/b` -> `LI4b/c`; event `depth` `[0, 1]`, repetition counts (`LI.76`/`LI.87`), + per-domain depth quantiles bridge `LI5c` -> `LI4c`.

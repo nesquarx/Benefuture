@@ -50,8 +50,10 @@ Everything before v1.0 is open to experiment (author, 2026-11-20); `[R]` marks t
   yearly; non-raster images update automatically** (author, 2026-11-20). Rows keep their original domain identifiers
   and basemap version; each release ships a migration table (split with weights, merge, rename, deprecate) and
   migration is a pure function. Raster images carry their basemap version (the flange is a natural place).
-- **[R] Top level by the concept's axes first** (author, 2026-11-20): abstract ↔ tangible (left ↔ right), personal
-  and social ↔ global and professional (bottom ↔ top). Other arrangements may be tried before v1.0.
+- **[R] Top level by the concept's axes first** (author, 2026-11-20; orientation amended 2026-12-04, `LI.80`): North (top) = personal/social, South (bottom) = public/global, East (right) = abstract, West (left) = tangible (180-degree flip from the v0 basemap orientation; pending basemap migration v1).
+- **[R] Overlapping multi-level full-circle tessellation** (author, 2026-12-04, `LI.81`): subdomains overlap their parents rather than occupying disjoint outer rings, and each hierarchy level (sectors, coarse fields, subdomains/leaves) generally tessellates the full circle `[0, R]` on its own, so the composite Life Image of all humanity is a full white circle.
+- **[R] Event-driven radial depth and non-uniform profiles** (author, 2026-12-04, `LI.82`, extends LI.26): radial position within a domain reflects the developmental/frontier depth of the activity (preschool science near the centre; frontier research near the rim). Each subdomain maps over `[r_min, r_max]` with a non-uniform angular-width/density profile (diamond or stretched dual-bellcurve) dictated by its supporting events (e.g. Newtonian mechanics ends before the rim; vehicle driving tapers to a point at the rim for frontier machinery).
+- **[R] Composite event positioning** (author, 2026-12-04, `LI.87`, extends LI.76, LI.82): an event's radial/map position is estimated jointly from (1) aggregated repetition counts (daily universal acts by ~90% of the population stay near core — or near mid-disc when regular for adults but learned by children — never near the edge; rare acts sit outward) alongside asymmetric personal repetition (ordinary repetition does not push to the rim, whereas extreme upper-tail personal outliers or uniquely contributive works lift toward the edge), (2) the extractor's depth/position guess, and (3) the positioning of the event's domains on the basemap (`depth_profiles_v1` / `radius.py`), using governed combination weights and loud degradation when any signal is absent.
 - **[R] The axes dictate sectors; domain pressure dictates slices** (author, 2026-11-21). Sectors are not a frozen
   list: they emerge from domains' approximate positions on the axes. A domain's slice width follows its pressure (how
   much recorded activity it carries), and each yearly version adjusts slightly: AI was a niche slice inside computer
@@ -70,6 +72,27 @@ Everything before v1.0 is open to experiment (author, 2026-11-20); `[R]` marks t
   and its neighbours do not close the gap.
 - **[P] Seed sources** (licences to verify before use): OpenAlex topics, ESCO, O*NET, Wikidata, and for the rest of life ICATUS, COICOP, ICF/ICD (later ICCS); overlap weights
   learnt from co-occurrence.
+
+## Tiled basemap
+
+Detail follows resolution (LI.52, LI.53). The disc is mapped into a unit square and cut into a z/x/y tile pyramid (MVT in a
+PMTiles archive). Full detail for a resolution means the view equals a full-detail render downsampled to it (tested): a tile holds
+the slices at least one pixel across at its zoom (a governed value), and slices narrower than that are not dropped but merged,
+per pixel-sized cell, into aggregate polygons coloured by the area-weighted mean of their members in linear light, so a 200 px view
+loads a fraction of what a 4096 px view does and zooming resolves the members until everything that exists is shipped. Tiles
+carry domain ids only and are public; colour comes from a per-entity levels file joined at view time, so disclosure decides which
+levels file exists. The vector page is a map (search and fly-to, selection with a panel, hover, labels by zoom without
+collisions, channel toggles, legend, position indicator, linkable URL hash, group and comparison views) and exists online (static
+folder, range requests) and offline (one file); the raster version covers 1x to 4x only (zoom 0 to 2). New basemap releases recolour
+vector pages recolour from a migrated levels file and re-render the raster pyramid. Code: `render/tiles.py`, `render/tileview.py`,
+`tools/build_tiles.py`.
+
+- **[R] Seamless grids, expandable event inspection, and soft edges** (author, 2026-12-04, `LI.85`): domain outlines default to off at rest and render only on hover or selection (with optional seam-free full basemap grid toggle), every sample event exposes a plaintext line with expandable inspector details, and domain fills support configurable soft-edge blur.
+- **[R] Event-as-point-set fuzzy-dot rendering and closest-event hit** (author, 2026-12-04, `LI.89`, amends LI.36, LI.51, LI.82): an event record places a point per member domain inside that domain's `(r, θ)` footprint from its positioning estimate (`LI.87`) and renders as soft fuzzy dots with slight parent-domain bleed glow rather than lighting up whole domain wedges; hover and click highlight and inspect the closest event point (falling back to domain inspection when no event point is near).
+
+Stated convention: interactive depth 0 to 3 (disc, sector, field, fine domain) is read at pyramid zoom 0, 2, 4, 6 (each depth is
+four times the magnification, the step from the whole disc to one sector, to a field, to a fine domain; zoom 6 is where every
+slice reaches a pixel). It is a convention for tests and measurements, not something the viewer reads.
 
 ## Building the graph
 
@@ -104,6 +127,7 @@ Everything before v1.0 is open to experiment (author, 2026-11-20); `[R]` marks t
   today mainly for public figures and convicted offenders, so it comes later and resolves the negative-channel colour.
 - **[R] The negative channel comes later** (author, 2026-11-20), as criminal history, known impacts and background
   checks begin to supply it. The contract carries sign, tiers and revocation from v0, so adding it breaks nothing.
+- **[R] Dual-domain imprinting for learning** (author, 2026-12-04, `LI.83`, reinforces LI.21): learning about a subject imprints both the Learning domain (`form`) and the subject domain (`content`), e.g. studying physics lights up both Learning and Physics.
 - **[P] Obligations for negatives:** gating of sensitive personal data (Benefuture L133), legal erasure (spent
   convictions, expungement, right to erasure) through revocation and per-jurisdiction expiry, and decay with
   rehabilitation (Benefuture L117) as a tested property.
