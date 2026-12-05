@@ -69,3 +69,22 @@ blind to library labels and to both extractors. Pilot of 10 (7 v9 misses, 3 hits
    producer leaning that LI.99 now partly endorses, so they gain on self-directed making but lose on the patient, the golfer and the like.
 10. Of the 19 v9 misses, the judge sides with v9 on at least 8 and with the reviewed label on at most 7.
 11. People acted on stay the weak class: where the judge says subject, v9 agrees on at most half.
+
+## Second reader: verdicts (2026-12-05; `w02.judge.json`)
+
+The judge agrees with v9 on 86 of 100 (Wilson 0.78 to 0.91), v8 79, the reviewed labels 87, the original labels 69.
+9. Half met: judge against v9 at 0.86 (at least 0.80), but the reviewed labels agree with the judge as often (0.87), not less.
+10. Half met: of the 19 v9 misses the judge sides with v9 on 8 and with the reviewed label on 9 (predicted at most 7).
+11. Met: where the judge says subject, v9 agrees on 2 of 7.
+Against the judge, v9 beats v8 by 0.07 (11 to 4, standard error 0.038, z 1.84): still under z = 2, so focus's gain is suggestive, not shown.
+All 14 of v9's disagreements with the judge are v9 choosing `participant`, or a passive neighbour of it: 8 self-directed makers (LI.99 counts
+them; v9's definition does not), 5 people acted on (examined, weighed, presented with a gift, a voice breaking), 1 owner read as affected.
+
+## blind.v10 on w02: predictions (pre-registered 2026-12-05, before it runs)
+
+blind.v10 = v9 plus LI.99's producer (anything made counts; reach is impact), subject cues, and "taking part is not the fallback". The same 100
+statements and focus, four batches of 25, paired against v9; truth is the judge (`w02.judge.json`). Confidence 0.6; ETA one hour.
+
+12. v10 agrees with the judge on at least 0.90, and beats v9 paired with z at least 2 (v10-only agreements clearly outnumber v9-only ones).
+13. Subject agreement (judge's subjects) at least 5 of 7; producer at least 54 of 58.
+14. The fix overshoots somewhere: at least 2 of the judge's 32 participants become producer or subject under v10 (overcorrection is the cost to watch).

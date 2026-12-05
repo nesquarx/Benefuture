@@ -79,7 +79,7 @@ def test_v8_answers_still_validate_as_v8():
 
 
 def test_latest_is_9_and_the_input_carries_focus():
-    assert tp.LATEST_BLIND_VERSION == 9
+    assert tp.LATEST_BLIND_VERSION >= 9
     assert tp.blind_input({"id": "x", "text": "t", "focus": "the narrator"}) == {"item": {"id": "x", "text": "t", "focus": "the narrator"}}
     assert tp.blind_input({"id": "x", "text": "t"}) == {"item": {"id": "x", "text": "t"}}
 
