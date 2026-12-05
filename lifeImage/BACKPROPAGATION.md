@@ -368,6 +368,13 @@ deleted. Numbering is stable (LI.n).
 - **LI.93** (2026-12-05; author, extends LI.31, LI.32, LI.73) Event relationships need to be better. Badly named or structured domains
   hurt relationships, especially skill (competence) and impact: people taking courses currently show impact in teaching categories,
   which they do not have. Fitness is relatively good; childhood and teenage life is far too sparse. PLAN, `levels.py`, `eventgen/`.
+- **LI.94** (2026-12-05; author, answers LI.91, refines LI.20) A domain is a field an event can relate to; the domains of interest for
+  Life Image are fields in which one can gain meaningful skills or produce meaningful impact. DESIGN, PLAN, `data/fine/`.
+- **LI.95** (2026-12-05; author, answers LI.91, with LI.90) Prevalence or rarity sets radius more than hierarchy depth; a domain's place
+  in the hierarchy generally follows who engages with it or who is affected by it (as in Benefuture). DESIGN, PLAN.
+- **LI.96** (2026-12-05; author, answers LI.92) Improve or drop the current event generator: build a large library of event types with
+  metadata and structural placeholders, plus the things that can fill the placeholders; alternatives and improvements are welcome.
+  PLAN, `eventgen/`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
