@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from jsonschema import Draft202012Validator
 
+from .. import depth as dp
 from .. import levels as lv
 from ..packs import is_sector
 from ..fine.cards import is_fine, upstream as card_upstream
@@ -25,6 +26,37 @@ from . import image as im
 from . import interactive as it
 from . import tiles as T
 from . import tileview as V
+
+
+def radial_band_label(r):
+    """Map normalized radius r in [0, 1] to its human-readable LI.100 calibration band label."""
+    if isinstance(r, bool) or not isinstance(r, (int, float)) or not math.isfinite(float(r)) or not 0.0 <= float(r) <= 1.0:
+        raise ValueError(f"radius must be a finite number in [0, 1], not {r!r}")
+    v = float(r)
+    if v < 0.025:
+        return "centre (universal)"
+    if v <= 0.075:
+        return "baby (0-2)"
+    if v <= 0.175:
+        return "school child (3-12)"
+    if v <= 0.275:
+        return "teen (13-19)"
+    if v <= 0.70:
+        return "adult (100%-5%)"
+    if v <= 0.75:
+        return "adult rare (5%-1%)"
+    return "exceptional (top 1% -> unique)"
+
+
+def _row_agency_meta(row):
+    """Return (agency_str_or_empty, blue_pending_bool) without failing on pre-LI7a levels modules."""
+    if hasattr(lv, "row_agency"):
+        ag = lv.row_agency(row)
+    else:
+        layers = row.get("layers")
+        ag = row.get("agency") or (layers.get("agency") if isinstance(layers, dict) else None)
+    blue_pending = bool(ag == "producer" and any(m.get("rel") == "outcome" for m in row.get("memberships", [])))
+    return (ag or ""), blue_pending
 
 
 def _card_overlap(card):
@@ -485,6 +517,21 @@ class PlaygroundState:
                         for m in r["memberships"]
                         if m["domain"] in self.by
                     ]
+                    if r.get("depth") is not None:
+                        d_val = float(r["depth"])
+                        d_basis = r.get("depth_basis", "stated")
+                    else:
+                        comp = dp.composite_event_depth(
+                            str(reason or r["provenance"].get("span", "")),
+                            counts=r.get("counts"),
+                            extractor_guess=r.get("extractor_depth"),
+                            memberships=r["memberships"],
+                            cards=self.cards,
+                            profiles=self._depth_profiles,
+                        )
+                        d_val = float(comp["depth"])
+                        d_basis = comp["basis"]
+                    ag_val, blue_pend = _row_agency_meta(r)
                     for d, v in contrib[(mi, ri)].items():
                         if is_sector(self.by[d]):
                             continue
@@ -496,10 +543,15 @@ class PlaygroundState:
                             "c": it._channels(r),
                             "ch": r["channel"],
                             "prod": lv.production(r),
+                            "agency": ag_val,
+                            "blue_pending": blue_pend,
                             "tk": r.get("test_kind") or "",
                             "rel": r["relation"],
                             "mag": round(float(r["magnitude"]), 4),
                             "conf": round(float(r["confidence"]), 3),
+                            "depth": round(d_val, 4),
+                            "depth_basis": d_basis,
+                            "radial_band": radial_band_label(d_val),
                             "src": r["provenance"].get("source", ""),
                             "span": r["provenance"].get("span", ""),
                             "m": mems,
@@ -544,6 +596,10 @@ class PlaygroundState:
                 annotated_rows = [{**r, "_patch": a["member"]["name"]} for a in analyses_a for r in a["member"]["rows"]]
                 radial = lv.radial_channel_levels(all_rows_a, self.cards, profiles=self._depth_profiles)
                 ev_data = lv.event_points(annotated_rows, self.cards, bm, profiles=self._depth_profiles)
+                for ev in ev_data["events"]:
+                    ev["radial_band"] = radial_band_label(ev["depth"])
+                    ev["agency"] = ev.get("agency", "")
+                    ev["blue_pending"] = bool(ev.get("blue_pending", False))
             else:
                 levels = {"solid": {}, "claimed": {}}
                 radial = {"bins": int(lv.gv.governed("tessellation.radial_bins")), "solid": {}, "claimed": {}}
@@ -1916,6 +1972,17 @@ _PLAYGROUND_JS = r"""
     await renderInspector(id);
   }
 
+  function radialBandLabel(r) {
+    const v = Number(r);
+    if (!Number.isFinite(v) || v < 0.025) return 'centre (universal)';
+    if (v <= 0.075) return 'baby (0-2)';
+    if (v <= 0.175) return 'school child (3-12)';
+    if (v <= 0.275) return 'teen (13-19)';
+    if (v <= 0.70) return 'adult (100%-5%)';
+    if (v <= 0.75) return 'adult rare (5%-1%)';
+    return 'exceptional (top 1% -> unique)';
+  }
+
   function renderEventInspector(ei) {
     const ev = LV && Array.isArray(LV.events) ? LV.events[ei] : null;
     if (!ev) {
@@ -1933,7 +2000,10 @@ _PLAYGROUND_JS = r"""
     [['Red (knowledge)', 'var(--red)', cv[0] || 0], ['Green (skill)', 'var(--green)', cv[1] || 0], ['Blue (impact)', 'var(--blue)', cv[2] || 0], ['Grain (claimed)', '#fb923c', ev.cl || 0]].forEach(b => {
       h += '<div class="bar-row"><span>' + b[0].split(' ')[0] + '</span><div class="bar-track"><div class="bar-fill" style="--pct:' + (b[2] * 100).toFixed(1) + '%;--bar-col:' + b[1] + '"></div></div><b>' + b[2].toFixed(3) + '</b></div>';
     });
-    h += '<p class="mut">Depth: <strong>' + Number(ev.depth).toFixed(3) + '</strong> (' + esc(ev.depth_basis || 'derived') + ') · mag ' + Number(ev.mag).toFixed(2) + ' · conf ' + Number(ev.conf).toFixed(2) + '</p>';
+    const bandTxt = ev.radial_band || radialBandLabel(ev.depth);
+    const agTxt = ev.agency ? esc(ev.agency) : 'legacy (' + esc(ev.prod || 'produced') + ')';
+    h += '<p class="mut">Depth: <strong>' + Number(ev.depth).toFixed(3) + '</strong> (' + esc(ev.depth_basis || 'derived') + ' · ' + esc(bandTxt) + ') · mag ' + Number(ev.mag).toFixed(2) + ' · conf ' + Number(ev.conf).toFixed(2) + '</p>';
+    h += '<p class="mut">Agency: <strong>' + agTxt + '</strong>' + (ev.blue_pending ? ' · <span class="tag">Blue impact: reach pending (LI.99)</span>' : '') + '</p>';
     h += '<p class="mut">Channel: ' + esc(ev.ch || '') + (ev.prod ? ' / ' + esc(ev.prod) : '') + (ev.tk ? ' (' + esc(ev.tk) + ')' : '') + ' · rel <code>' + esc(ev.rel || '—') + '</code></p>';
     if (ev.src || ev.span) h += '<p class="mut">Source: ' + esc(ev.src || '—') + (ev.span ? ' <code>' + esc(ev.span) + '</code>' : '') + '</p>';
     if (ev.m && ev.m.length) {
@@ -2005,12 +2075,16 @@ _PLAYGROUND_JS = r"""
         const contribTxt = Object.entries(r.v || {}).map(([k, val]) => k + ': ' + Number(val).toFixed(3)).join(' · ') || 'none';
         const memHtml = (r.m || []).map(m => '<a href="#" data-go="' + esc(m.id) + '">' + esc(m.l) + '</a> <span class="mut">[' + esc(m.r) + ' ' + m.w + ']</span>').join(', ') || 'none';
         const modeTxt = (r.ch || '') + (r.prod ? ' / ' + r.prod : '') + (r.tk ? ' (' + r.tk + ')' : '');
+        const rBand = r.radial_band || (r.depth != null ? radialBandLabel(r.depth) : '');
+        const rAg = r.agency ? esc(r.agency) : 'legacy (' + esc(r.prod || 'produced') + ')';
         h += '<details class="row-card"><summary>';
         h += '<span class="sum-meta"><span class="tag">' + esc(r.patch || 'row') + '</span><span class="tag">' + esc(r.k) + '</span><span class="mut">' + esc(r.d) + '</span></span>';
         h += '<span class="sum-text">' + esc(r.t) + '</span>';
         h += '<span class="sum-sub">' + esc(r.c) + (r.b ? ' · carried up' : '') + '</span>';
         h += '</summary><div class="row-detail"><dl class="row-kv">';
         h += '<dt>Source</dt><dd>' + esc(r.src || '—') + (r.span ? ' <code>' + esc(r.span) + '</code>' : '') + '</dd>';
+        if (r.depth != null) h += '<dt>Depth</dt><dd>' + Number(r.depth).toFixed(3) + ' (' + esc(r.depth_basis || 'derived') + ' · ' + esc(rBand) + ')</dd>';
+        h += '<dt>Agency</dt><dd>' + rAg + (r.blue_pending ? ' · <span class="tag">reach pending (LI.99)</span>' : '') + '</dd>';
         h += '<dt>Channel</dt><dd>' + esc(modeTxt) + ' · rel <code>' + esc(r.rel || '—') + '</code></dd>';
         h += '<dt>Weighting</dt><dd>mag ' + (r.mag != null ? Number(r.mag).toFixed(2) : '—') + ' · conf ' + (r.conf != null ? Number(r.conf).toFixed(2) : '—') + (r.rt ? ' · rec ' + esc(r.rt) : '') + '</dd>';
         h += '<dt>Imprint here</dt><dd>' + esc(contribTxt) + (r.b ? ' (bled up)' : '') + '</dd>';

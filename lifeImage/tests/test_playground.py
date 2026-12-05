@@ -304,3 +304,40 @@ def test_playground_exterior_333_and_p010_bleed_stays_attached_and_selectable(st
     for b in phys_bleed:
         dpt = dir_by_ei[b["ei"]][b["from"]]
         assert abs(b["r"] - dpt["r"]) <= 0.05
+
+
+def test_li7c_playground_audit_view_bands_agency_and_reach_pending(state):
+    """LI7c: Event Inspector and row cards expose LI.100 radial bands, agency, and reach-pending status."""
+    assert pg.radial_band_label(0.0) == "centre (universal)"
+    assert pg.radial_band_label(0.05) == "baby (0-2)"
+    assert pg.radial_band_label(0.10) == "school child (3-12)"
+    assert pg.radial_band_label(0.25) == "teen (13-19)"
+    assert pg.radial_band_label(0.50) == "adult (100%-5%)"
+    assert pg.radial_band_label(0.72) == "adult rare (5%-1%)"
+    assert pg.radial_band_label(0.90) == "exceptional (top 1% -> unique)"
+    for bad in (-0.1, 1.2, float("nan"), True):
+        with pytest.raises(ValueError):
+            pg.radial_band_label(bad)
+
+    res = state.compose({"patches": [{"type": "credential", "id": "cred:preschool-science"}, {"type": "credential", "id": "cred:frontier-physics"}], "disclosure": "full"})
+    evs = res["levels"]["events"]
+    assert len(evs) == 2
+    assert evs[0]["radial_band"] in ("baby (0-2)", "school child (3-12)")
+    assert evs[1]["radial_band"] == "exceptional (top 1% -> unique)"
+    assert all(isinstance(ev["agency"], str) and isinstance(ev["blue_pending"], bool) and ev["radial_band"] for ev in evs)
+
+    row_items = res["levels"]["rows"]["c.physics"]
+    assert row_items and all(
+        all(k in it for k in ("depth", "depth_basis", "radial_band", "agency", "blue_pending"))
+        for it in row_items
+    )
+
+    html = pg.render_html()
+    assert "function radialBandLabel(" in html
+    assert "reach pending (LI.99)" in html
+    assert "Agency:" in html
+
+    # Counterexample: summary disclosure suppresses full audit events and row details
+    summ = state.compose({"patches": [{"type": "credential", "id": "cred:preschool-science"}], "disclosure": "summary"})
+    assert summ["levels"]["events"] == []
+    assert "rows" not in summ["levels"]
