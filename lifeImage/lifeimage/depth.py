@@ -37,7 +37,8 @@ def _a(name):
 # ---- markers (text) ----
 
 _STAGES = [   # (anchor, regex); the highest matching stage wins
-    ("preschool", r"\b(pre-?school\w*|kindergarten\w*|nursery|toddler\w*|infant\w*|baby|babies|newborn\w*|playgroup)\b"),
+    ("birth", r"\b(born|birth|newborn\w*)\b"),
+    ("preschool", r"\b(pre-?school\w*|kindergarten\w*|nursery|toddler\w*|infant\w*|baby|babies|playgroup)\b"),
     ("primary", r"\b(primary school\w*|elementary\w*|first[- ]grade\w*|second[- ]grade\w*|third[- ]grade\w*|grade [1-3]\b|reception class|"
                 r"schoolchild\w*|schoolboy|schoolgirl|learns? to (read|write|count|spell|add|tie)\b)"),
     ("primary_end", r"\b(primary school (graduation|leaving)|finish(es)? primary|completes primary)\b"),
@@ -55,7 +56,7 @@ _TIERS = [
     ("experienced", r"\b(experienced|veteran\w*|senior|seasoned|expert\w*|decades? of|years of experience)\b"),
     ("master", r"\b(master (craftsman|craftswoman|carpenter|chef|plumber|mason|\w*smith|builder|electrician)|grandmaster\w*|professor\w*|"
                r"principal (investigator|scientist|engineer)|consultant surgeon|lead (researcher|engineer|surgeon|scientist|designer))\b"),
-    ("world_class", r"\b(world[- ]class|world record\w*|olympic\w*|gold medal\w*|nobel\w*|record-breaking|leading expert\w*|megastructure\w*)\b"),
+    ("world_class", r"\b(world[- ]class|world record\w*|olympic\w*|gold medal\w*|nobel\w*|record-breaking|leading expert\w*|megastructure\w*|global award\w*|fields medal\w*|turing award\w*|pulitzer\w*|world champion\w*|unique achievement\w*)\b"),
 ]
 _FRONTIER = (r"(discover(s|ed|ing)? (a |an |the |some )?(new|previously unknown|novel)|\bnew (method|technique|theory|species|drug|algorithm|material|proof|"
              r"compound|facet|facets|particle|law|treatment|finding)s?\b|first[- ]ever|first in the world|breakthrough\w*|pioneer\w*|\binvent\w*|\bnovel\b|"
@@ -340,6 +341,44 @@ def _personal_outlier_lift(entity_count=None, entity_percentile=None, population
     return max(p_lift, r_lift)
 
 
+def calibrated_prevalence_depth(population_share=None, regularity_per_year=None):
+    """LI.90 calibrated radial depth in [0, 1] from population prevalence and yearly regularity.
+
+    - p = 1.0, daily (f = 365/yr)  -> 0.0 (centre)
+    - p = 0.5, daily (f = 365/yr)  -> 0.5 (halfway)
+    - p = 1.0, half-log irreg      -> 0.5 (halfway)
+    - p -> 0 or f = 1/lifespan     -> ~1.0 (outer edge)
+    Returns None when neither signal is given.
+    """
+    if population_share is None and regularity_per_year is None:
+        return None
+    d_prev = 0.0
+    if population_share is not None:
+        if (
+            isinstance(population_share, bool)
+            or not isinstance(population_share, (int, float))
+            or not math.isfinite(population_share)
+            or not 0.0 < float(population_share) <= 1.0
+        ):
+            raise ValueError(f"population_share must be in (0, 1], not {population_share!r}")
+        u = max(0.0, -math.log10(float(population_share)))
+        d_prev = u / (u + math.log10(2.0))
+    d_irreg = 0.0
+    if regularity_per_year is not None:
+        if (
+            isinstance(regularity_per_year, bool)
+            or not isinstance(regularity_per_year, (int, float))
+            or not math.isfinite(regularity_per_year)
+            or float(regularity_per_year) <= 0.0
+        ):
+            raise ValueError(f"regularity_per_year must be finite > 0, not {regularity_per_year!r}")
+        f_max = governed("depth.calibration.daily_freq")
+        f_min = 1.0 / governed("depth.calibration.lifetime_span_years")
+        ratio = max(1.0, f_max / float(regularity_per_year))
+        d_irreg = _clip(math.log10(ratio) / math.log10(f_max / f_min))
+    return round(_clip(1.0 - (1.0 - d_prev) * (1.0 - d_irreg)), 4)
+
+
 def repetition_depth(
     world_count=None,
     entity_count=None,
@@ -347,10 +386,12 @@ def repetition_depth(
     entity_percentile=None,
     population_median_entity=None,
     unique_contribution=False,
+    population_share=None,
+    regularity_per_year=None,
 ):
-    """Map LI.76/LI.87 aggregated world rarity & asymmetric personal outlier repetition onto [0, 1], or None."""
-    world_d = None
-    if world_count is not None:
+    """Map LI.76/LI.87/LI.90 aggregated rarity/prevalence & asymmetric personal outlier repetition onto [0, 1], or None."""
+    world_d = calibrated_prevalence_depth(population_share=population_share, regularity_per_year=regularity_per_year)
+    if world_d is None and world_count is not None:
         w = _validate_positive_count(world_count, "world")
         world_d = _clip(1.0 - math.log10(w) / governed("depth.composite.world_log10_scale"))
 
@@ -498,6 +539,8 @@ def composite_event_depth(
             entity_percentile=counts.get("entity_percentile"),
             population_median_entity=counts.get("population_median_entity"),
             unique_contribution=unique_contrib,
+            population_share=counts.get("population_share"),
+            regularity_per_year=counts.get("regularity_per_year"),
         )
         if rep_val is not None:
             signals["repetition"] = rep_val

@@ -433,28 +433,30 @@ def build_v1(root=ROOT, by_depth=False, fine=True, log=None, layout=V1_DEFAULT_L
 
 
 def load_depth_profiles(root=ROOT):
-    """Load LI5c per-domain radial profiles (`data/events/depth_profiles_v1.json`) if present."""
-    path = Path(root) / "data/events/depth_profiles_v1.json"
-    if not path.exists():
-        return {}
-    return json.loads(path.read_text(encoding="utf-8")).get("domains", {})
+    """Load per-domain radial profiles (`data/events/depth_profiles_v2.json`, falling back to `_v1.json`) if present."""
+    for fname in ("data/events/depth_profiles_v2.json", "data/events/depth_profiles_v1.json"):
+        path = Path(root) / fname
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8")).get("domains", {})
+    return {}
 
 
 def build_tessellation_v1(root=ROOT, fine=True, log=None):
     """Overlapping multi-level full-circle tessellation on LI.80 axes + LI.82 event-depth profiles (`tessellation_v1`).
 
     Sectors and coarse fields each tessellate [0, 1] completely (`r0=0.0, r1=1.0`), fine domains sit inside their main
-    parent's angular arc and inside [0, 1], and empirical `depth_profiles_v1` metadata is attached where supported.
+    parent's angular arc and inside [0, 1], and empirical `depth_profiles` (`v2`/`v1`) metadata is attached where supported.
     """
     bm = build_v1(root=root, by_depth=False, fine=fine, log=log, layout=V1_DEFAULT_LAYOUT)
     profiles = load_depth_profiles(root)
+    src_tag = "depth_v2" if (Path(root) / "data/events/depth_profiles_v2.json").exists() else "depth_v1"
     hs = float(gv.governed("tessellation.fallback_half_span"))
 
     bm.version = layout_version(load_cards(Path(root) / "data/coarse/seed_v3.jsonl")[0]["basemap_version"], TESSELLATION_LAYOUT)
     new_slices = {}
     for i, s in bm.slices.items():
         p = profiles.get(i)
-        prof = {**p, "source": "depth_v1"} if p else None
+        prof = {**p, "source": src_tag} if p else None
         new_slices[i] = replace(s, r0=0.0, r1=1.0, profile=prof)
     bm.slices = new_slices
 
@@ -464,7 +466,7 @@ def build_tessellation_v1(root=ROOT, fine=True, log=None):
         p = profiles.get(i)
         if p:
             r0, r1 = float(p["r_min"]), float(p["r_max"])
-            prof = {**p, "source": "depth_v1"}
+            prof = {**p, "source": src_tag}
         else:
             fallback_fine.append(i)
             prof = None
@@ -482,7 +484,7 @@ def build_tessellation_v1(root=ROOT, fine=True, log=None):
     if fallback_fine:
         shown = ", ".join(sorted(fallback_fine)[:5]) + (f" and {len(fallback_fine) - 5} more" if len(fallback_fine) > 5 else "")
         record_degradation(f"tessellation_v1: {shown}", "depth_profile", "composite half-span or full radius",
-                           f"no LI5c depth profile on {len(fallback_fine)} of {len(bm.fine)} fine domains", log)
+                           f"no {src_tag} depth profile on {len(fallback_fine)} of {len(bm.fine)} fine domains", log)
     bm.extent = round(1.0 + EXTENT_MARGIN, 3)
     return bm
 

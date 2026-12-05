@@ -447,14 +447,10 @@ def event_points(rows, cards, bm, governed=DEFAULT, asof=None, profiles=None):
                     psl = bm.slices.get(pid) or bm.fine.get(pid)
                     if psl is None:
                         continue
-                    pr0, pr1 = (float(psl.profile["r_min"]), float(psl.profile["r_max"])) if psl.profile else (float(psl.r0), float(psl.r1))
-                    pmargin = min(0.015, 0.15 * max(0.0, pr1 - pr0))
-                    plo_r = pr0 + pmargin
-                    phi_r = max(plo_r, pr1 - pmargin)
-                    prad = min(phi_r, max(plo_r, rad_pos))
+                    prad = min(0.98, max(0.02, rad_pos))
                     pmid = (psl.start + psl.width / 2.0) % 360.0
                     pdiff = ((pmid - ang_deg + 540.0) % 360.0) - 180.0
-                    pang = (ang_deg + 0.22 * pdiff) % 360.0
+                    pang = (ang_deg + 0.15 * pdiff) % 360.0
                     prad_rad = math.radians(pang)
                     att = bleed_w * float(pw)
                     b_rgb = [round(c * att, 4) for c in rgb]

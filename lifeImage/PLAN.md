@@ -589,11 +589,11 @@ Built (`lifeimage/render/tiles.py`, `render/tileview.py`, `tools/build_tiles.py`
   throttled (their fields are covered by other roots). Pending: a runner pass on the 30 `fine_parent.v1.gap.*` batches,
   then `tools/fine_apply.py` (its `SETS` lists `gap`) reports the fields that gained children.
 
-## Next Wave: Visual Overhaul, Geometry v1, Taxonomy Cleanup & Scale-Up (LI.80–LI.89)
+## Next Wave: Visual Overhaul, Geometry v1, Taxonomy Cleanup & Scale-Up (LI.80–LI.90)
 
-Author rulings `LI.80`–`LI.89` (2026-12-04) define the next wave of basemap geometry, renderer, taxonomy, and event-bank work, partitioned across local (`antigravity`) and remote (`claude-cloud`) sessions to avoid merge collisions:
+Author rulings `LI.80`–`LI.90` (2026-12-04) define the next wave of basemap geometry, renderer, taxonomy, and event-bank work, partitioned across local (`antigravity`) and remote (`claude-cloud`) sessions to avoid merge collisions:
 
-### Design Targets (`LI.80`–`LI.89`)
+### Design Targets (`LI.80`–`LI.90`)
 - **`LI.80` Axes orientation (v1):** Flip both axes 180 degrees so North (`90°`) = personal/social, South (`270°`) = public/global, East (`0°`) = abstract, and West (`180°`) = tangible (`angle_from_axes` in `layout.py`, regenerated `layout_seriation_v1.json`, plus migration table from v0).
 - **`LI.81` Overlapping full-circle tessellation:** Each level (`sector`, `field`, `fine`/subdomain) tessellates `[0, R]` by itself while subdomains overlap their parents' angular/radial footprint, so summing all of humanity yields a solid full white disc.
 - **`LI.82` Event-driven radial depth & non-uniform profiles:** Evidence rows and catalogue events carry a normalized developmental/frontier `depth` in `[0, 1]` (or anchored depth band); subdomains span `[r_min, r_max]` with a diamond / stretched dual-bellcurve angular profile fitted to their supporting events' depth distribution, and individual events imprint at their own radial depth.
@@ -604,6 +604,7 @@ Author rulings `LI.80`–`LI.89` (2026-12-04) define the next wave of basemap ge
 - **`LI.87` Composite event positioning:** Estimate event radial/map depth jointly from aggregated repetition counts (universal ~90%-daily acts stay near core or middle when adult-regular, never rim; rare acts sit outward) plus asymmetric personal repetition (extreme upper-tail outlier / unique contribution lifts to rim; ordinary personal repetition does not), extractor depth/position guesses, and the basemap positioning of the event's domains (`depth_profiles_v1` / `radius.py`), with governed weights and loud missing-signal degradation (`depth.py`, `levels.py`).
 - **`LI.88` Main-sync for rulings and coordination:** Commit author rulings (`BACKPROPAGATION.md`, plus `DESIGN.md` / `PLAN.md` summaries) and `COORDINATION.md` to `main` immediately so all sessions see them.
 - **`LI.89` Event-as-point-set fuzzy-dot rendering & closest-event hit:** Position each event as a point set `(r, θ)` inside its member domains (using `LI.87` depth + domain profile/angular footprint), render as additive fuzzy dots with subtle parent-domain bleed glow instead of solid wedge fills, and highlight/inspect the closest event point on hover/click (`levels.py`, `playground.py`).
+- **`LI.90` Radial depth calibration anchors:** Calibrate `[0, 1]` so birth and universal daily acts sit near `0.0`, average adult activities / ~50%-population regular acts / universal half-log-irregular acts sit near `0.5`, and one-time unique achievements, world records, global awards, and frontier breakthroughs rate near `1.0` (`depth.py`, `governed.py`).
 
 ### Local vs. Remote Task Division & Shared Contracts
 - **Local (`antigravity`)**:
