@@ -248,6 +248,7 @@ def validate_ranked_membership_answer(answer, vocab, ids=None, floor=None):
 BLIND_RELS = ("form", "content", "outcome", "setting")
 BLIND_RELS_V4 = BLIND_RELS + ("competence",)  # `blind.v4` (LI.73): the skills and know-how the event requires of the acting entity
 BLIND_MODES = ("occurred", "claim", "plan", "credential", "role", "self_assessment")  # `blind.v5` (LI.74): what kind of statement an event is
+BLIND_AGENCY = ("producer", "participant", "subject", "beneficiary")  # `blind.v8` (LI.92-93): who did what; production and impact follow it
 BLIND_LAYERS = ("role", "purpose", "sub_skill")  # `blind.v5`: the form labels naming the actor's role and the act's purpose, the concrete competence
 BASIS_HINTS = ("shown", "implied")  # `blind.v6` (LI.75): per competence label, whether the statement shows the skill exercised or only implies it
 BLIND_LINK_TYPES = ("part_of", "causes", "re_description", "concurrent")
@@ -417,7 +418,7 @@ def _validate_blind_answer_v3(answer, ids, version=3):
             else:  # v4, v5 and v7 enforce them (v7, the wave-1 freeze, is v5's lengths with v6's quantities and basis hints)
                 _check_minimums(n, bl, e.get("short_reason"))
             if version >= 5:
-                _check_layers(n, bl, e["layers"])
+                _check_layers(n, bl, e["layers"], version)
             if version >= 6:
                 _check_quantities(n, e["quantities"])
         else:
@@ -541,13 +542,17 @@ def _check_quantities(name, q):
         raise ValidationError(f"{name}: counts entity is one of {list(COUNT_WORDS)} or a non-negative number, not {e!r}")
 
 
-def _check_layers(name, bl, layers):
+def _check_layers(name, bl, layers, version=5):
     """`blind.v5`: the event declares which form labels are the actor's role and the act's purpose, and which competence label is its concrete sub-skill:
     `layers` is exactly {role, purpose, sub_skill}, each a label of the matching list (`role` and `purpose` of the form list and two different labels;
     `sub_skill` among the first `blind.v5.concrete_first_share` of the competence list, rounded up, so concrete skills come before broader capabilities) or
     `{"none": one-line reason}` when the statement implies no such layer."""
     import math
     from .governed import governed
+    if version >= 8:
+        if not isinstance(layers, dict) or layers.get("agency") not in BLIND_AGENCY:
+            raise ValidationError(f"{name}: layers agency must be one of {list(BLIND_AGENCY)} (blind.v8)")
+        layers = {k: v for k, v in layers.items() if k != "agency"}
     if not isinstance(layers, dict) or set(layers) != set(BLIND_LAYERS):
         raise ValidationError(f"{name}: layers must be exactly {list(BLIND_LAYERS)}, each a label or {{\"none\": reason}}")
     form = [norm_label(e["label"]) for e in bl["form"] if norm_label(e["label"]) != BLIND_UNKNOWN]
@@ -944,6 +949,12 @@ def validate_answers(batch_lines, answer_lines):
             try:
                 from .label_map import validate_label_map_answer
                 validate_label_map_answer(a, t)
+            except ValidationError as e:
+                errors.append(f"line {n}: {e}")
+        if header["task_type"] == "event_type":
+            try:
+                from .library import validate_event_type_answer
+                validate_event_type_answer(a, t)
             except ValidationError as e:
                 errors.append(f"line {n}: {e}")
         if header["task_type"] == "fine_expand":

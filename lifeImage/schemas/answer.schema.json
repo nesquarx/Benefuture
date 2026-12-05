@@ -4,32 +4,155 @@
   "title": "Answer (one line of an answers file)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["task_id", "task_type", "input_hash", "variant", "model", "prompt_version", "verdict", "reason"],
+  "required": [
+    "task_id",
+    "task_type",
+    "input_hash",
+    "variant",
+    "model",
+    "prompt_version",
+    "verdict",
+    "reason"
+  ],
   "properties": {
-    "task_id": {"type": "string", "minLength": 1},
-    "task_type": {"type": "string", "minLength": 1},
-    "input_hash": {"type": "string", "minLength": 1},
-    "variant": {"type": "integer", "minimum": 0},
-    "model": {"type": "string", "minLength": 1},
-    "prompt_version": {"type": "integer", "minimum": 1},
-    "verdict": {"type": "string", "minLength": 1},
-    "weights": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}},
-    "upstream": {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}},
-    "overlap": {"type": "array", "items": {"type": "string", "minLength": 1}},
-    "types": {"type": "object", "additionalProperties": {"anyOf": [{"type": "null"}, {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}}]}},
-    "ranks": {"type": "object"},
-    "other": {"type": ["string", "null"]},
-    "rows": {"type": "array", "items": {"type": "object"}},
-    "blind": {"type": "object"},
-    "events": {"type": "array", "items": {"type": "object"}},
-    "run_ref": {"type": ["string", "null"]},
-    "name": {"type": "string", "minLength": 1},
-    "matches": {"type": "array", "items": {"type": "object"}},
-    "best_rejected": {"type": "string"},
-    "relational": {"type": "object"},
-    "labels": {"type": "array", "items": {"type": "object"}},
-    "unlabelled_add": {"type": "array", "items": {"type": "object"}},
-    "reason": {"type": "string", "minLength": 1, "pattern": "^[^\\n]*$"},
-    "run_id": {"type": "string"}
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "variant": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "verdict": {
+      "type": "string",
+      "minLength": 1
+    },
+    "weights": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1
+      }
+    },
+    "overlap": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "types": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          }
+        ]
+      }
+    },
+    "ranks": {
+      "type": "object"
+    },
+    "other": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "blind": {
+      "type": "object"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "run_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "best_rejected": {
+      "type": "string"
+    },
+    "relational": {
+      "type": "object"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "unlabelled_add": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\n]*$"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "object",
+      "description": "event_type batches (LI.96): one drafted event type, checked by lifeimage/library.py"
+    }
   }
 }

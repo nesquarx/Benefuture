@@ -1,0 +1,149 @@
+"""The event-type library (LI.96-97): event types with metadata and typed placeholders, and the things that fill them. A type says what happens, to
+whom and how often; it never names a domain (LI.92: statements are written from types and fillers, then extracted blind). Types are drafted by Haiku
+runners in tiny staged runs (about 10, then 100 more, then 500 more), one source anchor per task, and checked here.
+
+    task input: {"area": life-stage area hint, "anchor": {"source", "label"}, "known": [names of types already in the library near this area]}
+    answer: verdict `drafted` with `event_type` (below), or `skip` (the anchor is not something a person does or undergoes)."""
+import hashlib
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TASK = "event_type"
+VERSION = 1
+MODEL = "haiku-subagent-low"
+ALLOWED = ["drafted", "skip"]
+AGENCY = ("producer", "participant", "subject", "beneficiary", "affected")
+STAGES = ("infancy", "early childhood", "middle childhood", "adolescence", "young adulthood", "adulthood", "older age")
+PER = ("day", "week", "month", "year", "lifetime")
+UNITS = ("minute", "hour", "day", "week", "month", "year")
+KEYS = {"name", "summary", "roles", "placeholders", "life_stages", "age_range", "frequency", "prevalence", "duration", "setting_hint",
+        "prerequisites", "follows", "part_of", "regions", "variants_note"}
+DOMAIN_ID = re.compile(r"\b[csf]\.[a-z][a-z0-9_]+\b")
+
+
+class LibraryError(ValueError):
+    pass
+
+
+def _line(x, n=200):
+    return isinstance(x, str) and x.strip() and "\n" not in x and len(x) <= n
+
+
+def _num(x, lo, hi):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and lo <= x <= hi
+
+
+def validate_event_type(et):
+    """Raise LibraryError unless `et` is a well-formed event type."""
+    from .validate import ValidationError
+    def bad(msg):
+        raise ValidationError(f"event_type: {msg}")
+    if not isinstance(et, dict) or set(et) != KEYS:
+        bad(f"keys must be exactly {sorted(KEYS)}")
+    if DOMAIN_ID.search(json.dumps(et)):
+        bad("names a domain id; types never carry domains (LI.92)")
+    for k in ("name", "summary", "setting_hint", "variants_note"):
+        if not _line(et[k]):
+            bad(f"{k} is one non-empty line of at most 200 characters")
+    if len(et["name"].split()) > 8:
+        bad("name is at most eight words")
+    roles = et["roles"]
+    if not isinstance(roles, list) or not 1 <= len(roles) <= 6:
+        bad("roles is a list of 1 to 6")
+    for r in roles:
+        if not isinstance(r, dict) or set(r) != {"role", "agency", "who"} or r["agency"] not in AGENCY or not _line(r["role"], 40) or not _line(r["who"], 80):
+            bad(f"each role is {{role, agency, who}} with agency one of {list(AGENCY)}")
+    if len({r["role"] for r in roles}) != len(roles):
+        bad("role names are distinct")
+    ph = et["placeholders"]
+    if not isinstance(ph, list) or len(ph) > 6:
+        bad("placeholders is a list of at most 6")
+    for p in ph:
+        if not isinstance(p, dict) or set(p) != {"slot", "filler_class", "examples"} or not _line(p["slot"], 30) or not _line(p["filler_class"], 60):
+            bad("each placeholder is {slot, filler_class, examples}")
+        if not isinstance(p["examples"], list) or not 2 <= len(p["examples"]) <= 8 or not all(_line(x, 60) for x in p["examples"]):
+            bad("each placeholder gives 2 to 8 example fillers")
+    st = et["life_stages"]
+    if not isinstance(st, list) or not st or any(s not in STAGES for s in st) or len(set(st)) != len(st):
+        bad(f"life_stages is a non-empty list from {list(STAGES)}")
+    ar = et["age_range"]
+    if not (isinstance(ar, list) and len(ar) == 2 and all(isinstance(x, int) and not isinstance(x, bool) for x in ar) and 0 <= ar[0] <= ar[1] <= 110):
+        bad("age_range is [min, max] whole years within 0 to 110")
+    f = et["frequency"]
+    if not (isinstance(f, dict) and set(f) == {"per", "typical", "basis"} and f["per"] in PER and _num(f["typical"], 0, 10000) and _line(f["basis"])):
+        bad(f"frequency is {{per, typical, basis}} with per one of {list(PER)}")
+    pv = et["prevalence"]
+    if not (isinstance(pv, dict) and set(pv) == {"share_engaged", "basis"} and _num(pv["share_engaged"], 0, 1) and _line(pv["basis"])):
+        bad("prevalence is {share_engaged in [0,1], basis}")
+    d = et["duration"]
+    if not (isinstance(d, dict) and set(d) == {"value", "unit"} and _num(d["value"], 0, 10000) and d["unit"] in UNITS):
+        bad(f"duration is {{value, unit}} with unit one of {list(UNITS)}")
+    for k in ("prerequisites", "follows", "part_of"):
+        if not isinstance(et[k], list) or len(et[k]) > 6 or not all(_line(x, 80) for x in et[k]):
+            bad(f"{k} is a list of at most 6 short names of other event types")
+    if not (et["regions"] == "global" or (isinstance(et["regions"], list) and et["regions"] and all(_line(x, 60) for x in et["regions"]))):
+        bad("regions is \"global\" or a non-empty list of regions")
+    return et
+
+
+def validate_event_type_answer(answer, task):
+    from .validate import ValidationError
+    v = answer.get("verdict")
+    if v == "drafted":
+        if "event_type" not in answer:
+            raise ValidationError("a drafted answer carries `event_type`")
+        validate_event_type(answer["event_type"])
+    elif "event_type" in answer:
+        raise ValidationError("`event_type` only goes with the verdict drafted")
+    return answer
+
+
+def _hash(inp):
+    return hashlib.sha256(json.dumps(inp, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def build_batch(anchors, stage, prompts_dir=ROOT / "prompts"):
+    """Header + tasks for one stage's anchors (each {"area", "anchor": {"source", "label"}, "known": [...]}), task ids `et.<stage>.<nnnn>`."""
+    prefix = (Path(prompts_dir) / f"{TASK}.v{VERSION}.md").read_text(encoding="utf-8")
+    lines = [{"kind": "header", "task_type": TASK, "model": MODEL, "prompt_version": VERSION, "prefix": prefix}]
+    for i, inp in enumerate(anchors):
+        lines.append({"kind": "task", "task_id": f"et.{stage}.{i:04d}", "task_type": TASK, "prompt_version": VERSION, "input_hash": _hash(inp),
+                      "variant": 0, "k": 1, "input": inp, "allowed_verdicts": ALLOWED})
+    return lines
+
+
+def write_batch(lines, path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lines), encoding="utf-8")
+    return path
+
+
+def ingest(batch_path, answers_path, library_path):
+    """Validate a stage's answers and append its drafted types to the library (JSONL, one type per line with its task id and anchor). Returns (added, skipped, errors)."""
+    from .validate import validate_answers
+    bl = Path(batch_path).read_text(encoding="utf-8").splitlines()
+    al = Path(answers_path).read_text(encoding="utf-8").splitlines()
+    errors = validate_answers(bl, al)
+    if errors:
+        return 0, 0, errors
+    tasks = {json.loads(l)["task_id"]: json.loads(l) for l in bl[1:]}
+    lib = Path(library_path)
+    have = set()
+    if lib.exists():
+        have = {json.loads(l)["task_id"] for l in lib.read_text(encoding="utf-8").splitlines() if l.strip()}
+    added = skipped = 0
+    with lib.open("a", encoding="utf-8") as fh:
+        for l in al:
+            a = json.loads(l)
+            if a["verdict"] == "skip":
+                skipped += 1
+                continue
+            if a["task_id"] in have:
+                continue
+            fh.write(json.dumps({"task_id": a["task_id"], "anchor": tasks[a["task_id"]]["input"]["anchor"], "area": tasks[a["task_id"]]["input"]["area"],
+                                 **a["event_type"]}, ensure_ascii=False) + "\n")
+            added += 1
+    return added, skipped, []
