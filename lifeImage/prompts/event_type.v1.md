@@ -18,7 +18,7 @@ Ask who actually does what. Give every role its agency:
 - `beneficiary`: receives the result without taking part (the recipient of a gift or a payment).
 - `affected`: is changed by the event without taking part or receiving anything planned (neighbours of a noisy building site).
 
-Someone celebrating their own birthday is its subject, not the producer of a party. A child learning to read is a participant in learning; the teacher
+Someone celebrating their own birthday is its subject, not the producer of a party. A child learning to swim is a participant in learning; the teacher
 is the producer of the lesson. Keep the roles a sensible person would recognise, at most six.
 
 ## Fields of the type
