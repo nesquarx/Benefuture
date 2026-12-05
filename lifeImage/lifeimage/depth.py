@@ -30,8 +30,43 @@ DEPTH_BASES = ("stated", "derived", "default")
 QUANTILES = (5, 25, 50, 75, 95)
 
 
-def _a(name):
-    return governed(f"depth.anchor.{name}")
+_V0_DEPTH_ANCHORS = {
+    "birth": 0.02,
+    "baby": 0.05,
+    "preschool": 0.05,
+    "child": 0.12,
+    "primary": 0.12,
+    "primary_end": 0.20,
+    "teen": 0.30,
+    "secondary": 0.30,
+    "secondary_end": 0.38,
+    "undergraduate": 0.45,
+    "bachelor_end": 0.55,
+    "graduate": 0.60,
+    "doctoral": 0.75,
+    "postdoctoral": 0.80,
+    "vocational": 0.35,
+    "novice": 0.15,
+    "certified": 0.40,
+    "experienced": 0.60,
+    "adult_average": 0.50,
+    "master": 0.75,
+    "world_class": 0.95,
+    "frontier": 0.96,
+    "routine": 0.20,
+    "trivial": 0.12,
+    "peak": 0.85,
+    "role_junior": 0.20,
+    "role_senior": 0.60,
+}
+
+
+def _a(name, version="v1"):
+    if version == "v1":
+        return governed(f"depth.anchor.{name}")
+    if version == "v0":
+        return _V0_DEPTH_ANCHORS[name]
+    raise ValueError(f"unknown depth anchor version {version!r}")
 
 
 # ---- markers (text) ----
@@ -42,6 +77,7 @@ _STAGES = [   # (anchor, regex); the highest matching stage wins
     ("primary", r"\b(primary school\w*|elementary\w*|first[- ]grade\w*|second[- ]grade\w*|third[- ]grade\w*|grade [1-3]\b|reception class|"
                 r"schoolchild\w*|schoolboy|schoolgirl|learns? to (read|write|count|spell|add|tie)\b)"),
     ("primary_end", r"\b(primary school (graduation|leaving)|finish(es)? primary|completes primary)\b"),
+    ("teen", r"\b(teenager\w*|teens?)\b"),
     ("secondary", r"\b(secondary school\w*|high[- ]school\w*|middle school\w*|junior high|lower secondary|upper secondary)"),
     ("secondary_end", r"\b(secondary school (graduation|leaving)|school[- ]leaving|matriculat\w*|graduates? (from )?high school|completes secondary)\b"),
     ("vocational", r"\b(vocational\w*|apprentice\w*|trainee\w*|on-the-job training)\b"),
@@ -76,29 +112,38 @@ def _clip(x):
     return max(0.0, min(1.0, x))
 
 
-def event_depth(text, *, extreme=None, role_text=""):
+def event_depth(text, *, extreme=None, role_text="", version="v1"):
     """Depth of one event from its text (and, as derived evidence only, the extreme flag and a wave-1 answer's role text).
 
     Returns {"depth", "basis", "evidence": [(kind, name, anchor value)]}; the evidence list is empty exactly when the basis is default."""
+    _a("baby", version=version)  # validates version early
     stated, evidence = {}, []
-    stages = [(n, _a(n)) for n, rx in _STAGE_RE if rx.search(text)]
+    stages = [(n, _a(n, version=version)) for n, rx in _STAGE_RE if rx.search(text)]
     m = _AGE.search(text)
     if m:
         age = int(m.group(1) or m.group(2))
-        if age <= governed("depth.child_age_preschool_max"):
-            stages.append(("age_preschool", _a("preschool")))
-        elif age <= governed("depth.child_age_primary_max"):
-            stages.append(("age_primary", _a("primary")))
-        elif age <= governed("depth.child_age_secondary_max"):
-            stages.append(("age_secondary", _a("secondary")))
-    tiers = [(n, _a(n)) for n, rx in _TIER_RE if rx.search(text)]
+        if version == "v0":
+            if age <= governed("depth.child_age_preschool_max"):
+                stages.append(("age_preschool", _a("preschool", version=version)))
+            elif age <= governed("depth.child_age_primary_max"):
+                stages.append(("age_primary", _a("primary", version=version)))
+            elif age <= governed("depth.child_age_secondary_max"):
+                stages.append(("age_secondary", _a("secondary", version=version)))
+        else:
+            if age <= governed("depth.child_age_baby_max"):
+                stages.append(("age_baby", _a("baby", version=version)))
+            elif age <= governed("depth.child_age_child_max"):
+                stages.append(("age_child", _a("child", version=version)))
+            elif age <= governed("depth.child_age_teen_max"):
+                stages.append(("age_teen", _a("teen", version=version)))
+    tiers = [(n, _a(n, version=version)) for n, rx in _TIER_RE if rx.search(text)]
     frontier = _FRONTIER_RE.search(text) is not None
-    evidence += [("stage", n, v) for n, v in stages] + [("tier", n, v) for n, v in tiers] + ([("frontier", "frontier", _a("frontier"))] if frontier else [])
+    evidence += [("stage", n, v) for n, v in stages] + [("tier", n, v) for n, v in tiers] + ([("frontier", "frontier", _a("frontier", version=version))] if frontier else [])
     stage = max(v for _, v in stages) if stages else None
     tier = sum(v for _, v in tiers) / len(tiers) if tiers else None
     base = stage if tier is None else tier if stage is None else (stage + tier) / 2
     if frontier:
-        f = _a("frontier")
+        f = _a("frontier", version=version)
         if base is None:
             depth = f
         elif base < governed("depth.frontier_school_cap"):
@@ -110,14 +155,14 @@ def event_depth(text, *, extreme=None, role_text=""):
         return {"depth": round(_clip(base), 4), "basis": "stated", "evidence": evidence}
     weak = []
     if _ROUTINE_RE.search(text):
-        weak.append(("routine", "routine", _a("routine")))
+        weak.append(("routine", "routine", _a("routine", version=version)))
     if extreme in ("trivial", "peak"):
-        weak.append(("flag", extreme, _a(extreme)))
+        weak.append(("flag", extreme, _a(extreme, version=version)))
     if role_text:
         if _ROLE_SENIOR_RE.search(role_text):
-            weak.append(("role", "senior", _a("role_senior")))
+            weak.append(("role", "senior", _a("role_senior", version=version)))
         elif _ROLE_JUNIOR_RE.search(role_text):
-            weak.append(("role", "junior", _a("role_junior")))
+            weak.append(("role", "junior", _a("role_junior", version=version)))
     if weak:
         return {"depth": round(_clip(sum(v for _, _, v in weak) / len(weak)), 4), "basis": "derived", "evidence": weak}
     return {"depth": governed("depth.default"), "basis": "default", "evidence": []}
@@ -158,16 +203,17 @@ _WORK_KINDS = frozenset(("industry_work_start", "service_work_start", "farm_work
 MIN_WORKING_AGE_NAME = "eventgen.min_working_age"
 
 
-def kind_depth(key, age):
+def kind_depth(key, age, version="v1"):
     """(depth, basis) of a generated event of kind `key` at person age `age`: education kinds by their stated stage, work kinds by age as
     experience (derived), a child's age as a stage (stated); everything else the default."""
     if key in _KIND_STAGE:
-        return _a(_KIND_STAGE[key]), "stated"
+        return _a(_KIND_STAGE[key], version=version), "stated"
     if key in _WORK_KINDS:
         lo = governed(MIN_WORKING_AGE_NAME)
         return round(_clip(governed("depth.work_base") + governed("depth.work_slope_per_year") * max(0.0, age - lo)), 4), "derived"
-    if age <= governed("depth.child_age_preschool_max"):
-        return _a("preschool"), "stated"
+    max_age = governed("depth.child_age_preschool_max") if version == "v0" else governed("depth.child_age_baby_max")
+    if age <= max_age:
+        return _a("preschool" if version == "v0" else "baby", version=version), "stated"
     return governed("depth.default"), "default"
 
 
@@ -379,6 +425,167 @@ def calibrated_prevalence_depth(population_share=None, regularity_per_year=None)
     return round(_clip(1.0 - (1.0 - d_prev) * (1.0 - d_irreg)), 4)
 
 
+_STAGE_ALIASES = {
+    "all": "all",
+    "universal": "all",
+    "every_age": "all",
+    "everyone": "all",
+    "baby": "baby",
+    "infancy": "baby",
+    "infant": "baby",
+    "child": "child",
+    "school_child": "child",
+    "school_age": "child",
+    "early childhood": "child",
+    "middle childhood": "child",
+    "teen": "teen",
+    "teenager": "teen",
+    "adolescence": "teen",
+    "adult": "adult",
+    "adulthood": "adult",
+    "young adulthood": "adult",
+    "older age": "adult",
+}
+
+
+def _normalize_stage(stage, *, log=None, item="prevalence_radius"):
+    if isinstance(stage, str):
+        key = stage.strip().lower()
+        if key in _STAGE_ALIASES:
+            return _STAGE_ALIASES[key]
+    record_degradation(item, "prevalence_radius", "adult", f"unknown life stage {stage!r}", log)
+    return "adult"
+
+
+def prevalence_radius(stage, p, n_world=None, *, frequency_per_year=None, log=None, item="prevalence_radius"):
+    """LI.100 calibrated radial depth in [0, 1] from life stage, cohort prevalence p in (0, 1], and world population N_world.
+
+    Continuous at p = 0.05 (adult) and p = 0.01 (all stages) and monotonically non-increasing in p.
+    Invalid p outside (0, 1] degrades loudly to `radius.fallback_invalid_p`.
+    """
+    canon_stage = _normalize_stage(stage, log=log, item=item)
+    if isinstance(p, bool) or not isinstance(p, (int, float)) or not math.isfinite(float(p)) or not (0.0 < float(p) <= 1.0):
+        record_degradation(item, "prevalence_radius", "radius.fallback_invalid_p", f"prevalence p={p!r} outside (0, 1]", log)
+        return governed("radius.fallback_invalid_p")
+
+    p_exc = governed("radius.p.exceptional")
+    if n_world is None:
+        nw = float(governed("radius.n_world"))
+    elif (
+        isinstance(n_world, bool)
+        or not isinstance(n_world, (int, float))
+        or not math.isfinite(float(n_world))
+        or p_exc * float(n_world) <= 1.0
+    ):
+        record_degradation(item, "prevalence_radius", "radius.n_world", f"invalid n_world={n_world!r}", log)
+        nw = float(governed("radius.n_world"))
+    else:
+        nw = float(n_world)
+
+    pf = float(p)
+    r_univ = governed("radius.anchor.universal")
+    r_baby = governed("radius.anchor.baby")
+    r_child = governed("radius.anchor.child")
+    r_teen = governed("radius.anchor.teen")
+    r_adult_common = governed("radius.anchor.adult_common")
+    r_adult_rare = governed("radius.anchor.adult_rare")
+    r_exc = governed("radius.anchor.exceptional")
+    r_uniq = governed("radius.anchor.unique")
+    p_adult_rare = governed("radius.p.adult_rare")
+    p_typ = governed("radius.stage_typical_p")
+
+    if pf <= p_exc:
+        r = r_exc + (r_uniq - r_exc) * math.log(p_exc / pf) / math.log(p_exc * nw)
+    elif canon_stage == "adult":
+        if pf >= p_adult_rare:
+            r = r_adult_common + (r_adult_rare - r_adult_common) * math.log(1.0 / pf) / math.log(1.0 / p_adult_rare)
+        else:
+            r = r_adult_rare + (r_exc - r_adult_rare) * math.log(p_adult_rare / pf) / math.log(p_adult_rare / p_exc)
+    elif canon_stage in ("baby", "child", "teen"):
+        r_stage = {"baby": r_baby, "child": r_child, "teen": r_teen}[canon_stage]
+        if pf >= p_typ or p_typ <= p_exc:
+            r = r_stage
+        else:
+            r = r_stage + (r_exc - r_stage) * math.log(p_typ / pf) / math.log(p_typ / p_exc)
+    else:  # "all"
+        r = r_univ + (r_exc - r_univ) * math.log(1.0 / pf) / math.log(1.0 / p_exc)
+        if (
+            frequency_per_year is not None
+            and not isinstance(frequency_per_year, bool)
+            and isinstance(frequency_per_year, (int, float))
+            and math.isfinite(float(frequency_per_year))
+            and float(frequency_per_year) > 0.0
+            and pf >= 1.0 - 1e-9
+        ):
+            f_max = governed("depth.calibration.daily_freq")
+            f_min = 1.0 / governed("depth.calibration.lifetime_span_years")
+            if float(frequency_per_year) < f_max:
+                d_irreg = _clip(math.log10(f_max / float(frequency_per_year)) / math.log10(f_max / f_min))
+                r = r_baby * d_irreg
+    return round(_clip(r), 4)
+
+
+_FREQ_PER_YEAR = {
+    "day": 365.0,
+    "week": 52.0,
+    "month": 12.0,
+    "year": 1.0,
+}
+
+
+def library_event_radius(entry, *, n_world=None, log=None):
+    """Derive LI.100/LI.101 prevalence radius from an event-type library entry."""
+    item = entry.get("task_id", "library_event")
+    prev_obj = entry.get("prevalence") or {}
+    p = prev_obj.get("share_engaged")
+    cohort = prev_obj.get("cohort")
+
+    freq_obj = entry.get("frequency") or {}
+    per = freq_obj.get("per")
+    typical = freq_obj.get("typical", 1)
+    freq_yr = None
+    if not isinstance(typical, bool) and isinstance(typical, (int, float)) and float(typical) > 0:
+        if per in _FREQ_PER_YEAR:
+            freq_yr = float(typical) * _FREQ_PER_YEAR[per]
+        elif per == "lifetime":
+            freq_yr = float(typical) / governed("depth.calibration.lifetime_span_years")
+
+    ages = entry.get("age_range")
+    stages_list = [s.strip().lower() for s in (entry.get("life_stages") or []) if isinstance(s, str)]
+    if isinstance(cohort, str) and cohort.strip():
+        stage = _normalize_stage(cohort, log=log, item=item)
+    elif (
+        (isinstance(ages, (list, tuple)) and len(ages) == 2 and ages[0] <= 2 and ages[1] >= 60)
+        or ("infancy" in stages_list and ("adulthood" in stages_list or "older age" in stages_list))
+    ):
+        stage = "all"
+    elif isinstance(ages, (list, tuple)) and len(ages) == 2:
+        mid = (float(ages[0]) + float(ages[1])) / 2.0
+        if mid <= governed("depth.child_age_baby_max"):
+            stage = "baby"
+        elif mid <= governed("depth.child_age_child_max"):
+            stage = "child"
+        elif mid <= governed("depth.child_age_teen_max"):
+            stage = "teen"
+        else:
+            stage = "adult"
+    elif stages_list:
+        stage = _normalize_stage(stages_list[0], log=log, item=item)
+    else:
+        record_degradation(item, "library_event_radius", "adult", "no life_stages, age_range, or prevalence.cohort", log)
+        stage = "adult"
+
+    r = prevalence_radius(stage, p, n_world=n_world, frequency_per_year=freq_yr, log=log, item=item)
+    valid_p = not isinstance(p, bool) and isinstance(p, (int, float)) and math.isfinite(float(p)) and 0.0 < float(p) <= 1.0
+    return {
+        "radius": r,
+        "stage": stage,
+        "prevalence": float(p) if valid_p else p,
+        "frequency_per_year": freq_yr,
+        "basis": "library" if valid_p else "default",
+    }
+
+
 def repetition_depth(
     world_count=None,
     entity_count=None,
@@ -388,9 +595,22 @@ def repetition_depth(
     unique_contribution=False,
     population_share=None,
     regularity_per_year=None,
+    stage=None,
+    n_world=None,
+    log=None,
 ):
-    """Map LI.76/LI.87/LI.90 aggregated rarity/prevalence & asymmetric personal outlier repetition onto [0, 1], or None."""
-    world_d = calibrated_prevalence_depth(population_share=population_share, regularity_per_year=regularity_per_year)
+    """Map LI.76/LI.87/LI.90/LI.100 aggregated rarity/prevalence & asymmetric personal outlier repetition onto [0, 1], or None."""
+    if stage is not None and population_share is not None:
+        world_d = prevalence_radius(
+            stage,
+            population_share,
+            n_world=n_world,
+            frequency_per_year=regularity_per_year,
+            log=log,
+            item="repetition_depth",
+        )
+    else:
+        world_d = calibrated_prevalence_depth(population_share=population_share, regularity_per_year=regularity_per_year)
     if world_d is None and world_count is not None:
         w = _validate_positive_count(world_count, "world")
         world_d = _clip(1.0 - math.log10(w) / governed("depth.composite.world_log10_scale"))
@@ -473,14 +693,23 @@ def composite_event_depth(
     profiles=None,
     extreme=None,
     role_text="",
+    library_entry=None,
     log=None,
     item="event",
 ):
-    """Joint radial depth estimation (LI.87): combines extractor guess/cues, repetition counts, and domain positioning."""
+    """Joint radial depth estimation (LI.87/LI.100): combines extractor guess/cues, repetition/prevalence, and domain positioning."""
     signals = {}
     weights = {}
     evidence = []
     ext_basis = None
+
+    if library_entry is not None and counts is None:
+        lib_res = library_event_radius(library_entry, log=log)
+        counts = {
+            "stage": lib_res["stage"],
+            "population_share": lib_res["prevalence"],
+            "regularity_per_year": lib_res["frequency_per_year"],
+        }
 
     if extractor_guess is not None:
         if (
@@ -523,6 +752,7 @@ def composite_event_depth(
             evidence.append(("domains", dom_src, round(dom_val, 4)))
 
     outlier_lift = 0.0
+    adult_rare_floor = 0.0
     if counts is not None:
         if not isinstance(counts, dict):
             raise ValueError("counts must be a dict or None")
@@ -533,14 +763,20 @@ def composite_event_depth(
             population_median_entity=counts.get("population_median_entity"),
             unique_contribution=unique_contrib,
         )
+        pop_share = counts.get("population_share", counts.get("prevalence"))
+        rep_stage = counts.get("stage")
+        rep_n_world = counts.get("n_world")
         rep_val = repetition_depth(
             counts.get("world"),
             counts.get("entity"),
             entity_percentile=counts.get("entity_percentile"),
             population_median_entity=counts.get("population_median_entity"),
             unique_contribution=unique_contrib,
-            population_share=counts.get("population_share"),
+            population_share=pop_share,
             regularity_per_year=counts.get("regularity_per_year"),
+            stage=rep_stage,
+            n_world=rep_n_world,
+            log=log,
         )
         if rep_val is not None:
             signals["repetition"] = rep_val
@@ -548,6 +784,15 @@ def composite_event_depth(
             evidence.append(("repetition", "counts", round(rep_val, 4)))
             if outlier_lift > 0:
                 evidence.append(("repetition", "personal_outlier", round(outlier_lift, 4)))
+            if (
+                isinstance(rep_stage, str)
+                and _STAGE_ALIASES.get(rep_stage.strip().lower()) == "adult"
+                and not isinstance(pop_share, bool)
+                and isinstance(pop_share, (int, float))
+                and math.isfinite(float(pop_share))
+                and 0.0 < float(pop_share) <= governed("radius.p.adult_rare")
+            ):
+                adult_rare_floor = prevalence_radius("adult", float(pop_share), n_world=rep_n_world, log=log, item=item)
 
     missing = [k for k in ("extractor", "domains", "repetition") if k not in signals]
     if log is not None and missing:
@@ -570,6 +815,8 @@ def composite_event_depth(
 
     tot_w = math.fsum(weights[k] for k in signals)
     val = math.fsum(weights[k] * signals[k] for k in signals) / tot_w
+    if adult_rare_floor > 0:
+        val = max(val, adult_rare_floor)
     if outlier_lift > 0:
         val = max(val, outlier_lift * _a("frontier"))
     basis = "stated" if ext_basis == "stated" else "derived"
