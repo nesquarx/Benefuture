@@ -88,3 +88,15 @@ statements and focus, four batches of 25, paired against v9; truth is the judge 
 12. v10 agrees with the judge on at least 0.90, and beats v9 paired with z at least 2 (v10-only agreements clearly outnumber v9-only ones).
 13. Subject agreement (judge's subjects) at least 5 of 7; producer at least 54 of 58.
 14. The fix overshoots somewhere: at least 2 of the judge's 32 participants become producer or subject under v10 (overcorrection is the cost to watch).
+
+## blind.v10 on w02: verdicts (2026-12-05; `w02.agency_check.v10.json`)
+
+12. Missed: v10 agrees with the judge on 82 of 100 (v9 86). Paired, v10-only 7 against v9-only 11: a difference of -0.04 with standard error
+    0.042 (z -0.95); no difference is shown either way.
+13. Half met: subjects 5 of 7 (v9 2 of 7); producers 51 of 58 (predicted at least 54; v9 50).
+14. Met, and larger than feared: 7 of the judge's 32 participants moved to producer, subject or affected (children playing shop, trading cards,
+    a couple meeting, a parent on a park bench).
+Reading: v10 trades errors rather than removing them. The subject cues work; "taking part is not the fallback" overshoots into producer for
+play and social acts. The two versions disagree on 18 statements, which may be near the run-to-run noise of a single Haiku reading; that
+noise has not been measured. Before any further prompt change, the noise floor is measured: v9 and the judge re-run on the same 100 statements
+(fresh readings, same inputs), so a version difference can be compared with a same-version difference.
