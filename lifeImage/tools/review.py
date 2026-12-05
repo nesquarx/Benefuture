@@ -69,6 +69,8 @@ def _answers(name):
 def main(argv):
     cmd, stage = argv[0], argv[argv.index("--stage") + 1]
     rr = stage.startswith("rr")
+    if stage.startswith("aj"):
+        return judge(cmd, stage)
     name = f"{rv.ROLE_TASK if rr else rv.FOCUS_TASK}.v1.{stage}.jsonl"
     if cmd == "build":
         if rr:
@@ -95,6 +97,32 @@ def main(argv):
                 rec[t["input"]["statement"]["id"]] = a.get("focus")
             FOCUS.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             print(len(rec), "statements,", sum(v == rv.NARRATOR for v in rec.values()), "narrator,", sum(v is None for v in rec.values()), "absent")
+    return 0
+
+
+JUDGE = STM / "w02.judge.json"
+
+
+def judge(cmd, stage):
+    """aj01: 10 w02 statements (7 v9 disagreements on the reviewed labels, 3 agreements as a control); aj02: the other 90."""
+    name = f"{rv.JUDGE_TASK}.v1.{stage}.jsonl"
+    rows = w02()
+    if cmd == "build":
+        chk = {r["id"]: r for r in json.loads((STM / "w02.agency_check.v9.json").read_text())["rows"]}
+        miss = [r for r in rows if not chk[r["id"]]["ok_reviewed"]][:7]
+        hit = [r for r in rows if chk[r["id"]]["ok_reviewed"]][:3]
+        pilot = {r["id"] for r in miss + hit}
+        pick = [r for r in rows if r["id"] in pilot] if stage == "aj01" else [r for r in rows if r["id"] not in pilot]
+        lines = rv.build_judge_batch(pick, json.loads(FOCUS.read_text()), stage)
+        for p in _write(lines, name):
+            print(p)
+        print(len(lines) - 1, "tasks")
+    else:
+        rec = json.loads(JUDGE.read_text()) if JUDGE.exists() else {}
+        for t, a in _answers(name):
+            rec[t["input"]["statement"]["id"]] = {"agency": a["agency"], "reason": a["reason"]}
+        JUDGE.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(len(rec), "judged")
     return 0
 
 

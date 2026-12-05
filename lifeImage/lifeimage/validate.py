@@ -975,10 +975,11 @@ def validate_answers(batch_lines, answer_lines):
                 validate_statement_answer(a, t)
             except ValidationError as e:
                 errors.append(f"line {n}: {e}")
-        if header["task_type"] in ("role_review", "focus"):
+        if header["task_type"] in ("role_review", "focus", "agency_judge"):
             try:
-                from .review import validate_focus_answer, validate_role_review_answer
-                (validate_role_review_answer if header["task_type"] == "role_review" else validate_focus_answer)(a, t)
+                from .review import validate_agency_judge_answer, validate_focus_answer, validate_role_review_answer
+                {"role_review": validate_role_review_answer, "focus": validate_focus_answer,
+                 "agency_judge": validate_agency_judge_answer}[header["task_type"]](a, t)
             except ValidationError as e:
                 errors.append(f"line {n}: {e}")
         if header["task_type"] == "event_type":

@@ -59,3 +59,13 @@ Reading of the 19 remaining disagreements (lead's; not adjudicated by a second r
   breaking, a grandchild cared for, and a visitor read as a producer.
 - About 3 are writer drift (fixed by writer v3 from now on, and not testable on these statements).
 Subject is the extractor's remaining weak class; the review needs a second reader before its labels serve as truth.
+
+## Second reader under LI.99: predictions (pre-registered 2026-12-05, before agency_judge runs)
+
+An independent Haiku judge (`agency_judge.v1`, LI.99 definitions: any made thing is production) reads each w02 statement with its focus,
+blind to library labels and to both extractors. Pilot of 10 (7 v9 misses, 3 hits), then the other 90. Confidence 0.6; ETA one hour.
+
+9. The judge agrees with v9 on at least 0.80 of the 100, and with the reviewed labels on less: the reviewed labels carry the review's
+   producer leaning that LI.99 now partly endorses, so they gain on self-directed making but lose on the patient, the golfer and the like.
+10. Of the 19 v9 misses, the judge sides with v9 on at least 8 and with the reviewed label on at most 7.
+11. People acted on stay the weak class: where the judge says subject, v9 agrees on at most half.

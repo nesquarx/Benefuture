@@ -162,6 +162,10 @@
       "type": "array",
       "description": "role_review batches (LI.98): one {role, agency, reason} per role, checked by lifeimage/review.py"
     },
+    "agency": {
+      "type": "string",
+      "description": "agency_judge batches (LI.98-99): the focus person's agency in the statement, checked by lifeimage/review.py"
+    },
     "focus": {
       "type": "string",
       "description": "focus batches (LI.98) and statement v3: how the statement refers to its perspective person, checked by lifeimage/review.py"

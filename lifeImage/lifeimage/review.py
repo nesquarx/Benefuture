@@ -79,3 +79,24 @@ def validate_focus_answer(answer, task):
         return answer
     check_focus(answer.get("focus"), task["input"]["statement"]["text"])
     return answer
+
+
+# ---- agency_judge (LI.98 second reader, LI.99 definitions) ----
+JUDGE_TASK, JUDGE_VERSION = "agency_judge", 1
+
+
+def build_judge_batch(rows, focus, stage, prompts_dir=ROOT / "prompts", version=JUDGE_VERSION):
+    """`rows`: statements ({id, text}); `focus`: {id: focus or None}. Blind to library labels and to every extractor answer."""
+    lines = [_header(JUDGE_TASK, version, prompts_dir)]
+    for i, r in enumerate(rows):
+        inp = {"statement": {"id": r["id"], "text": r["text"]}, "focus": focus.get(r["id"]) or NARRATOR}
+        lines.append(_task(f"aj.{stage}.{i:04d}", JUDGE_TASK, version, inp, ["judged"]))
+    return lines
+
+
+def validate_agency_judge_answer(answer, task):
+    from .library import AGENCY
+    from .validate import ValidationError
+    if answer.get("agency") not in AGENCY:
+        raise ValidationError(f"`agency` is one of {list(AGENCY)}")
+    return answer

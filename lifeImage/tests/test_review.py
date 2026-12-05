@@ -73,3 +73,12 @@ def test_writer_v3_requires_focus():
             wr.validate_statement_answer(bad, task)
     with pytest.raises(ValidationError, match="focus"):
         wr.validate_statement_answer(ex, {"prompt_version": 2, "input": task["input"]})
+
+
+def test_agency_judge_is_blind_and_validates():
+    lines = rv.build_judge_batch([{"id": "s1", "text": "Kwame sat the paper."}, {"id": "s2", "text": "Ran the class."}], {"s1": "Kwame"}, "t")
+    assert lines[1]["input"] == {"statement": {"id": "s1", "text": "Kwame sat the paper."}, "focus": "Kwame"} and lines[2]["input"]["focus"] == "the narrator"
+    rv.validate_agency_judge_answer(_ex("agency_judge.v1.md")[0], lines[1])
+    with pytest.raises(ValidationError):
+        rv.validate_agency_judge_answer({"verdict": "judged", "agency": "maker"}, lines[1])
+    assert "Anything made counts" in (ROOT / "prompts" / "agency_judge.v1.md").read_text(encoding="utf-8")
