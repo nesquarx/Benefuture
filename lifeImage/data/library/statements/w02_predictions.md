@@ -194,3 +194,11 @@ lead-written synthetic statements, 6 with a part inside a larger production (som
 Predictions, ETA this session, confidence 0.6: (a) all answers validate; (b) between 10% and 40% of events carry a two-entry mix in each reader
 (the w03-w04 roles include many parts of larger productions: staff, classmates, players, volunteers); (c) causal basis on at most 15%;
 (d) heaviest-agency agreement v11 with judge v2 at least 0.80 (v10 with judge v1 on these sets: 0.835); (e) mean mix overlap at least 0.75.
+
+Verdict 23 (n 106, one reading each): (a) met, all valid; (b) missed: two-entry mixes on 0.9% of v11 events and 5.7% of judge v2 events,
+below the predicted 10% floor; (c) met, no causal basis; (d) missed: v11 agrees with judge v2 0.736 (predicted at least 0.80); (e) missed,
+mean mix overlap 0.741. v10 agrees with judge v2 the same 0.736, so v11 shows no gain over v10 against the new judge. The reference moved:
+judge v2 reads 7 of judge v1's producers as participants (LI.104 working), and both extractors keep them as producers; the commonest
+disagreements are producer and participant in both directions (7 each). On natural statements the mix is rare; on the probe it fires.
+Decision: the remaining readings (w02, w05, second readings) wait. Next: read the 14 producer-participant disagreements and the judge's 6 mixed
+events against LI.104-105, and decide whether v11's scale wording needs strengthening before spending the 600 further tasks.
