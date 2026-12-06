@@ -322,7 +322,7 @@ def _context_rate(rec, key, value):
 
 
 def rarity_scores(rec, context=None, log=None):
-    """{"pure": {p, radius}, "privileged": {p, radius, factors, capped, unsourced}} (LI.111, softening LI.110).
+    """{"pure": {p, radius}, "privileged": {p, radius, factors, capped_up, capped_down, unsourced}} (LI.111, softening LI.110).
 
     Pure: the equivalence class's share of the known population (`prevalence.share_pure`; absent, the record's `share_engaged`, loudly), radius by
     `depth.prevalence_radius`; never regional, never contextual.
@@ -330,14 +330,16 @@ def rarity_scores(rec, context=None, log=None):
     Privileged: pure p moved by soft factors read from an explicit `context` ({stage, region, community, demographics, challenges}; a value is a
     label or a list of labels; never inferred). A factor's rate is sourced (`share_global_by_stage[stage]` with `age_source`, the matching
     `prevalence_by_region` entry, or `prevalence.context_rates`); its log10 shift is `softness * log10(rate / pure p)` (negative when the context
-    is rarer), the total is capped at `rarity.privilege.max_log_shift` decades either way (`capped`), and p stays at most 1. A context value with
+    is rarer). The total is capped asymmetrically (LI.112): p may fall (the score rise) by at most `rarity.privilege.max_log_shift_up` decades when
+    measured access is lower (`capped_up`), and rise by at most `max_log_shift_down` when it is higher (`capped_down`), so underprivileged talent is
+    highlighted while identity cannot significantly disprivilege a legitimate outcome. p stays at most 1. A context value with
     no sourced rate is skipped and listed in `unsourced` as "key:label" (a key outside the five as just the key). No context: privileged == pure.
     """
     import math
     from .depth import prevalence_radius
     p, stage = _pure_share(rec, log)
     pure = {"p": p, "radius": prevalence_radius(stage, p)}
-    soft, cap = governed("rarity.privilege.softness"), governed("rarity.privilege.max_log_shift")
+    soft, up, down = governed("rarity.privilege.softness"), governed("rarity.privilege.max_log_shift_up"), governed("rarity.privilege.max_log_shift_down")
     factors, unsourced = [], []
     for key, val in (context or {}).items():
         if key not in CONTEXT_KEYS:
@@ -350,10 +352,10 @@ def rarity_scores(rec, context=None, log=None):
                 continue
             factors.append({"name": f"{key}:{label}", "source": rate[1], "confidence": rate[2], "log_shift": soft * math.log10(rate[0] / p)})
     total = sum(f["log_shift"] for f in factors)
-    capped = abs(total) > cap
-    total = max(-cap, min(cap, total))
+    capped_up, capped_down = total < -up, total > down
+    total = max(-up, min(down, total))
     pp = min(1.0, p * 10 ** total)
-    return {"pure": pure, "privileged": {"p": pp, "radius": prevalence_radius(stage, pp), "factors": factors, "capped": capped, "unsourced": unsourced}}
+    return {"pure": pure, "privileged": {"p": pp, "radius": prevalence_radius(stage, pp), "factors": factors, "capped_up": capped_up, "capped_down": capped_down, "unsourced": unsourced}}
 
 
 def credential_radius(rec, log=None):

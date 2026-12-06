@@ -442,7 +442,7 @@ def test_no_context_gives_equal_scores():
         s = _rs(r, ctx)
         assert s["privileged"]["p"] == s["pure"]["p"] == 0.02
         assert s["privileged"]["radius"] == s["pure"]["radius"] == D.prevalence_radius("adulthood", 0.02)
-        assert s["privileged"]["factors"] == [] and s["privileged"]["capped"] is False and s["privileged"]["unsourced"] == []
+        assert s["privileged"]["factors"] == [] and s["privileged"]["capped_up"] is False and s["privileged"]["capped_down"] is False and s["privileged"]["unsourced"] == []
 
 
 def test_pure_uses_share_pure_and_degrades_loudly_without_it():
@@ -465,18 +465,18 @@ def test_early_stage_actor_with_far_rarer_stage_share_gets_larger_radius_but_cap
     assert [x["name"] for x in f] == ["stage:adolescence"] and f[0]["source"] == "UN WPP 2024" and f[0]["confidence"] == r["prevalence"]["confidence"]
     raw = math.log10(0.0001 / 0.5)
     assert raw < -3 and f[0]["log_shift"] == pytest.approx(governed("rarity.privilege.softness") * raw)
-    assert s["privileged"]["capped"] is True
-    assert s["privileged"]["p"] == pytest.approx(0.5 * 10 ** -governed("rarity.privilege.max_log_shift"))
+    assert s["privileged"]["capped_up"] is True and s["privileged"]["capped_down"] is False
+    assert s["privileged"]["p"] == pytest.approx(0.5 * 10 ** -governed("rarity.privilege.max_log_shift_up"))
     assert s["privileged"]["radius"] > s["pure"]["radius"]
     assert s["privileged"]["radius"] == pytest.approx(D.prevalence_radius("adulthood", s["privileged"]["p"]))
     adult = _rs(r, {"stage": "adulthood"})
-    assert adult["privileged"]["p"] == 0.5 and adult["privileged"]["capped"] is False
+    assert adult["privileged"]["p"] == 0.5 and adult["privileged"]["capped_up"] is False and adult["privileged"]["capped_down"] is False
 
 
 def test_softness_halves_a_modest_shift_without_capping():
     r = _pure(0.5, share_global_by_stage={"adolescence": 0.05}, age_source="UN WPP 2024")
     s = _rs(r, {"stage": "adolescence"})
-    assert s["privileged"]["factors"][0]["log_shift"] == pytest.approx(-0.5) and s["privileged"]["capped"] is False
+    assert s["privileged"]["factors"][0]["log_shift"] == pytest.approx(-0.5) and s["privileged"]["capped_up"] is False and s["privileged"]["capped_down"] is False
     assert s["privileged"]["p"] == pytest.approx(0.5 * 10 ** -0.5)
 
 
@@ -507,11 +507,30 @@ def test_context_rates_supply_sourced_factors_and_total_is_capped():
     one = _rs(r, {"community": "rural"})["privileged"]
     assert one["factors"] == [{"name": "community:rural", "source": "Example survey 2020", "confidence": 0.4, "log_shift": pytest.approx(-0.5)}]
     both = _rs(r, {"community": "rural", "challenges": "disability"})["privileged"]
-    assert len(both["factors"]) == 2 and both["capped"] is True
-    assert both["p"] == pytest.approx(0.1 * 10 ** -governed("rarity.privilege.max_log_shift"))
+    assert len(both["factors"]) == 2 and both["capped_up"] is True
+    assert both["p"] == pytest.approx(0.1 * 10 ** -governed("rarity.privilege.max_log_shift_up"))
     easier = _pure(0.01, context_rates={"community": {"urban": {"share": 0.5, "source": "Example survey", "confidence": 0.4}}})
     e = _rs(easier, {"community": "urban"})["privileged"]
-    assert e["p"] > 0.01 and e["radius"] < _rs(easier)["pure"]["radius"] and e["p"] <= 0.01 * 10 ** governed("rarity.privilege.max_log_shift") + 1e-12
+    assert e["p"] > 0.01 and e["radius"] < _rs(easier)["pure"]["radius"] and e["p"] <= 0.01 * 10 ** governed("rarity.privilege.max_log_shift_down") + 1e-12
+
+
+def test_high_access_context_moves_privileged_at_most_a_quarter_decade_and_low_access_up_to_one():
+    """LI.112: soft enough that underprivileged talent is highlighted, hard enough that identity cannot significantly disprivilege an outcome."""
+    r = _pure(0.01, context_rates={"community": {"urban": {"share": 0.9, "source": "Example survey", "confidence": 0.4},
+                                                  "remote": {"share": 0.00001, "source": "Example survey", "confidence": 0.4},
+                                                  "mild": {"share": 0.02, "source": "Example survey", "confidence": 0.4}}})
+    pure = _rs(r)["pure"]
+    hi = _rs(r, {"community": "urban"})
+    assert hi["pure"] == pure
+    h = hi["privileged"]
+    assert h["capped_down"] is True and h["capped_up"] is False
+    assert h["p"] == pytest.approx(0.01 * 10 ** governed("rarity.privilege.max_log_shift_down")) and abs(math.log10(h["p"] / 0.01)) <= 0.25 + 1e-12
+    assert h["radius"] < pure["radius"]
+    lo = _rs(r, {"community": "remote"})
+    assert lo["pure"] == pure and lo["privileged"]["capped_up"] is True and lo["privileged"]["capped_down"] is False
+    assert math.log10(lo["privileged"]["p"] / 0.01) == pytest.approx(-1.0) and lo["privileged"]["radius"] > pure["radius"]
+    soft = _rs(r, {"community": "mild"})["privileged"]  # raw log10(2) = 0.30, halved 0.15: under the down cap
+    assert soft["capped_down"] is False and soft["p"] == pytest.approx(0.01 * 10 ** (0.5 * math.log10(2)))
 
 
 def test_context_is_explicit_input_only():
@@ -529,7 +548,7 @@ def test_credential_radius_returns_the_pure_radius():
 
 
 def test_rarity_governed_defaults():
-    assert governed("rarity.privilege.softness") == 0.5 and governed("rarity.privilege.max_log_shift") == 1.0
+    assert governed("rarity.privilege.softness") == 0.5 and governed("rarity.privilege.max_log_shift_up") == 1.0 and governed("rarity.privilege.max_log_shift_down") == 0.25
 
 
 def test_share_pure_and_context_rates_validated():
