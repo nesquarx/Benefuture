@@ -71,9 +71,15 @@ def pairs(stage):
     return [wr.compose(t[n], role, STAGE_SEED[stage]) for n, role in rows_of(stage)]
 
 
+def judge_file(stage, version=1):
+    """The judge readings scored against: v1 `<stage>.judge.json`, v2 (LI.104) `<stage>.judge.v2.json`."""
+    return OUT / (f"{stage}.judge.json" if version == 1 else f"{stage}.judge.v{version}.json")
+
+
 def main(argv):
     cmd, stage = argv[0], argv[argv.index("--stage") + 1]
     bv = int(argv[argv.index("--version") + 1]) if "--version" in argv else 8
+    jv = int(argv[argv.index("--judge-version") + 1]) if "--judge-version" in argv else 1  # check: which judge reading to score against
     tag = f".{argv[argv.index('--tag') + 1]}" if "--tag" in argv else ""  # a replicate reading (fresh answers, same inputs)
     name = f"{wr.TASK}.v{STAGE_VERSION[stage]}.{stage}.jsonl"
     OUT.mkdir(parents=True, exist_ok=True)
@@ -116,7 +122,7 @@ def main(argv):
         b, a = [], []
         rr = ROOT / "data" / "library" / "role_review.json"
         reviewed = json.loads(rr.read_text()) if rr.exists() else {}
-        jp = OUT / f"{stage}.judge.json"
+        jp = judge_file(stage, jv)
         judge = json.loads(jp.read_text()) if jp.exists() else {}
         stm = {r["id"]: r for r in map(json.loads, (OUT / f"{stage}.jsonl").read_text(encoding="utf-8").splitlines())}
         for bp in sorted(p for p in BATCHES.glob(f"blind.v{bv}.{stage}{tag}.var0.part*.jsonl") if not p.name.endswith(".answers.jsonl")):
@@ -140,13 +146,15 @@ def main(argv):
             agree_rev += got == rev
             jw = judge.get(sid, {}).get("agency")
             agree_j += got == jw
-            rows.append({"id": sid, "want": truth[sid], "want_reviewed": rev, "got": got, "ok": ok, "ok_reviewed": got == rev, "want_judge": jw, "ok_judge": got == jw,
+            gm = x["events"][0]["layers"].get("agency_mix")  # v11+ (LI.105): the weighted mix; `got` stays the heaviest agency
+            rows.append({"id": sid, "want": truth[sid], "want_reviewed": rev, "got": got, **({"got_mix": gm, "weight_basis": x["events"][0]["layers"]["weight_basis"]} if gm else {}), "ok": ok, "ok_reviewed": got == rev, "want_judge": jw, "ok_judge": got == jw,
                          "form": [f["label"] for f in x["events"][0]["blind"]["form"][:3]],
                          "outcome": [f["label"] for f in (x["events"][0]["blind"]["outcome"] or [])[:2]]})
         rep = {"stage": stage, "blind_version": bv, "n": len(rows), "agency_agreement": round(agree / len(rows), 3),
                "agency_agreement_reviewed": round(agree_rev / len(rows), 3),
                "agency_agreement_judge": round(agree_j / len(rows), 3) if judge else None, "rows": rows}
-        (OUT / (f"{stage}.agency_check{tag}.json" if bv == 8 else f"{stage}.agency_check.v{bv}{tag}.json")).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
+        jt = "" if jv == 1 else f".j{jv}"  # scored against a v2 judge: its own file, the v1-scored report is kept
+        (OUT / (f"{stage}.agency_check{tag}{jt}.json" if bv == 8 else f"{stage}.agency_check.v{bv}{tag}{jt}.json")).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
         print(json.dumps({k: rep[k] for k in ("n", "agency_agreement", "agency_agreement_reviewed", "agency_agreement_judge")}))
     return 0
 

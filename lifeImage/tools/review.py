@@ -3,7 +3,7 @@
   python3 tools/review.py build --stage rr01     role_review over 10 library types (the first w02 agency disagreements)
   python3 tools/review.py build --stage rr02     role_review over the remaining types
   python3 tools/review.py ingest --stage rr01    -> data/library/role_review.json ({type: {role: {agency, reason, old}}}, merged across stages)
-  python3 tools/review.py build --stage aj.w03.r1 judge reading 1 over w03 (aj.<set>.r<k>: reading k over a writer-v3 set)
+  python3 tools/review.py build --stage aj.w03.r1 [--version 2] judge reading 1 over w03 (aj.<set>.r<k>: reading k over a writer-v3 set)
   python3 tools/review.py build --stage fx01     focus over the first 10 w02 statements; fx02 the other 90
   python3 tools/review.py ingest --stage fx01    -> data/library/statements/w02.focus.json ({statement id: focus or null}, merged)
 """
@@ -71,7 +71,8 @@ def main(argv):
     cmd, stage = argv[0], argv[argv.index("--stage") + 1]
     rr = stage.startswith("rr")
     if stage.startswith("aj."):
-        return judge_set(cmd, stage)
+        ver = int(argv[argv.index("--version") + 1]) if "--version" in argv else 1  # judge prompt version (default v1 keeps the old files)
+        return judge_set(cmd, stage, ver)
     if stage.startswith("aj"):
         return judge(cmd, stage)
     name = f"{rv.ROLE_TASK if rr else rv.FOCUS_TASK}.v1.{stage}.jsonl"
@@ -107,21 +108,28 @@ JUDGE = STM / "w02.judge.json"
 JUDGE_REP = STM / "w02.judge.rep2.json"  # aj03: a second full reading of all 100, for the judge's own run-to-run agreement
 
 
-def judge_set(cmd, stage):
-    """aj.<w>.r<k>: reading k of the judge over statement set <w> (w03-w05, writer v3, whose answers carry `focus`) -> <w>.judge[.rep<k>].json."""
+def judge_paths(stage, version=1):
+    """(batch file name, result path) of an `aj.<set>.r<k>` stage; v1 keeps its original paths, v2 (LI.104) writes `<set>.judge.v2[.rep<k>].json`."""
     _, w, rk = stage.split(".")
-    name = f"{rv.JUDGE_TASK}.v1.{stage}.jsonl"
-    out = STM / (f"{w}.judge.json" if rk == "r1" else f"{w}.judge.rep{rk[1:]}.json")
+    tag = "" if version == 1 else f".v{version}"
+    out = STM / (f"{w}.judge{tag}.json" if rk == "r1" else f"{w}.judge{tag}.rep{rk[1:]}.json")
+    return f"{rv.JUDGE_TASK}.v{version}.{stage}.jsonl", out
+
+
+def judge_set(cmd, stage, version=1):
+    """aj.<w>.r<k>: reading k of the judge (prompt `version`) over statement set <w> (w03-w05, writer v3, whose answers carry `focus`) -> <w>.judge[.v<version>][.rep<k>].json."""
+    name, out = judge_paths(stage, version)
+    w = stage.split(".")[1]
     if cmd == "build":
         rows = [json.loads(l) for l in (STM / f"{w}.jsonl").read_text(encoding="utf-8").splitlines()]
-        lines = rv.build_judge_batch(rows, {r["id"]: r.get("focus") for r in rows}, stage)
+        lines = rv.build_judge_batch(rows, {r["id"]: r.get("focus") for r in rows}, stage, version=version)
         for p in _write(lines, name):
             print(p)
         print(len(lines) - 1, "tasks")
     else:
         rec = json.loads(out.read_text()) if out.exists() else {}
         for t, a in _answers(name):
-            rec[t["input"]["statement"]["id"]] = {"agency": a["agency"], "reason": a["reason"]}
+            rec[t["input"]["statement"]["id"]] = {"agency": a["agency"], "reason": a["reason"], **{k: a[k] for k in ("agency_mix", "weight_basis") if k in a}}
         out.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(len(rec), "judged")
     return 0
@@ -137,7 +145,7 @@ def judge(cmd, stage):
         hit = [r for r in rows if chk[r["id"]]["ok_reviewed"]][:3]
         pilot = {r["id"] for r in miss + hit}
         pick = rows if stage == "aj03" else [r for r in rows if r["id"] in pilot] if stage == "aj01" else [r for r in rows if r["id"] not in pilot]
-        lines = rv.build_judge_batch(pick, json.loads(FOCUS.read_text()), stage)
+        lines = rv.build_judge_batch(pick, json.loads(FOCUS.read_text()), stage, version=1)
         for p in _write(lines, name):
             print(p)
         print(len(lines) - 1, "tasks")

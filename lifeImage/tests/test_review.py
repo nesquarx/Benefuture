@@ -75,6 +75,15 @@ def test_writer_v3_requires_focus():
         wr.validate_statement_answer(ex, {"prompt_version": 2, "input": task["input"]})
 
 
+def test_agency_judge_v2_states_the_scale_rule_and_builds():
+    """LI.104: v2 reads agency at the scale of the event the statement records; v1 stays buildable."""
+    rows = [{"id": "s1", "text": "Kwame sat the paper."}]
+    lines = rv.build_judge_batch(rows, {"s1": "Kwame"}, "t", version=2)
+    assert lines[0]["prompt_version"] == 2 and "scale of the event the statement records" in re.sub(r"\s+", " ", lines[0]["prefix"])
+    assert rv.build_judge_batch(rows, {"s1": "Kwame"}, "t", version=1)[0]["prompt_version"] == 1
+    rv.validate_agency_judge_answer(_ex("agency_judge.v2.md")[0], lines[1])
+
+
 def test_agency_judge_is_blind_and_validates():
     lines = rv.build_judge_batch([{"id": "s1", "text": "Kwame sat the paper."}, {"id": "s2", "text": "Ran the class."}], {"s1": "Kwame"}, "t")
     assert lines[1]["input"] == {"statement": {"id": "s1", "text": "Kwame sat the paper."}, "focus": "Kwame"} and lines[2]["input"]["focus"] == "the narrator"

@@ -554,7 +554,16 @@ def _check_layers(name, bl, layers, version=5):
     if version >= 8:
         if not isinstance(layers, dict) or layers.get("agency") not in BLIND_AGENCY:
             raise ValidationError(f"{name}: layers agency must be one of {list(BLIND_AGENCY)} (blind.v8)")
-        layers = {k: v for k, v in layers.items() if k != "agency"}
+        from .agency_mix import validate_agency_mix, validate_weight_basis
+        extra = {"agency_mix", "weight_basis"} & set(layers)
+        if version >= 11:  # LI.105: one event, a weighted mix of relations; `agency` stays the heaviest
+            if extra != {"agency_mix", "weight_basis"}:
+                raise ValidationError(f"{name}: layers carries agency_mix and weight_basis (blind.v11)")
+            validate_agency_mix(layers["agency_mix"], layers["agency"], name)
+            validate_weight_basis(layers["weight_basis"], name)
+        elif extra:
+            raise ValidationError(f"{name}: layers has no agency_mix or weight_basis before blind.v11")
+        layers = {k: v for k, v in layers.items() if k not in ("agency", "agency_mix", "weight_basis")}
     if not isinstance(layers, dict) or set(layers) != set(BLIND_LAYERS):
         raise ValidationError(f"{name}: layers must be exactly {list(BLIND_LAYERS)}, each a label or {{\"none\": reason}}")
     form = [norm_label(e["label"]) for e in bl["form"] if norm_label(e["label"]) != BLIND_UNKNOWN]

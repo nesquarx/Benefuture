@@ -82,7 +82,7 @@ def validate_focus_answer(answer, task):
 
 
 # ---- agency_judge (LI.98 second reader, LI.99 definitions) ----
-JUDGE_TASK, JUDGE_VERSION = "agency_judge", 1
+JUDGE_TASK, JUDGE_VERSION = "agency_judge", 2  # v2, LI.104: the scale rule; v1 stays buildable (version=1)
 
 
 def build_judge_batch(rows, focus, stage, prompts_dir=ROOT / "prompts", version=JUDGE_VERSION):
@@ -99,4 +99,12 @@ def validate_agency_judge_answer(answer, task):
     from .validate import ValidationError
     if answer.get("agency") not in AGENCY:
         raise ValidationError(f"`agency` is one of {list(AGENCY)}")
+    if "agency_mix" in answer or "weight_basis" in answer:  # LI.105, judge v2: an optional weighted mix, whose heaviest agency is `agency`
+        from .agency_mix import validate_agency_mix, validate_weight_basis
+        if task.get("prompt_version", 1) < 2:
+            raise ValidationError("agency_mix and weight_basis need agency_judge v2")
+        if "agency_mix" not in answer or "weight_basis" not in answer:
+            raise ValidationError("agency_mix comes with weight_basis (and the reverse)")
+        validate_weight_basis(answer["weight_basis"], "judge")
+        validate_agency_mix(answer["agency_mix"], answer["agency"], "judge")
     return answer
