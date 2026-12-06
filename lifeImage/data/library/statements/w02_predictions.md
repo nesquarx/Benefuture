@@ -194,3 +194,24 @@ lead-written synthetic statements, 6 with a part inside a larger production (som
 Predictions, ETA this session, confidence 0.6: (a) all answers validate; (b) between 10% and 40% of events carry a two-entry mix in each reader
 (the w03-w04 roles include many parts of larger productions: staff, classmates, players, volunteers); (c) causal basis on at most 15%;
 (d) heaviest-agency agreement v11 with judge v2 at least 0.80 (v10 with judge v1 on these sets: 0.835); (e) mean mix overlap at least 0.75.
+
+Verdict 23 (n 106, one reading each): (a) met, all valid; (b) missed: two-entry mixes on 0.9% of v11 events and 5.7% of judge v2 events,
+below the predicted 10% floor; (c) met, no causal basis; (d) missed: v11 agrees with judge v2 0.736 (predicted at least 0.80); (e) missed,
+mean mix overlap 0.741. v10 agrees with judge v2 the same 0.736, so v11 shows no gain over v10 against the new judge. The reference moved:
+judge v2 reads 7 of judge v1's producers as participants (LI.104 working), and both extractors keep them as producers; the commonest
+disagreements are producer and participant in both directions (7 each). On natural statements the mix is rare; on the probe it fires.
+Decision: the remaining readings (w02, w05, second readings) wait. Next: read the 14 producer-participant disagreements and the judge's 6 mixed
+events against LI.104-105, and decide whether v11's scale wording needs strengthening before spending the 600 further tasks.
+
+## 24. Reading the stage-106 disagreements (18 producer-participant or mixed cases), 2026-12-06
+
+- The judge over-applies LI.104 by reaching for a context the statement does not record: Mei chairing a panel read as participant in the
+  conference; a solo floor routine at a meet read as participant in the sport; an invigilator read as participant in the sitting.
+- The judge also misreads: the pupil doing sums with beans read as the one who taught (st.w04.0084); buying fittings or concrete blocks read as
+  producer (st.w04.0025, st.w04.0086).
+- v11 under-uses the mix where the statement names the shared production: a litter pick with a charity group (st.w04.0016), loading boxes in a
+  move the removal firm made (st.w04.0033), reviewing a register someone else compiled (st.w04.0078).
+- Agreement at 0.74 therefore reflects error on both sides; neither reader is a reference for the other on this boundary.
+Decision: no v12 run yet. Both prompts need two clarifications, (1) the larger production must be one the statement records, never one it only
+implies, and (2) a made part inside a production the statement names carries the mix; four borderline cases go to the author first
+(a solo routine at a meet, chairing a panel, invigilating an exam, buying materials for one's own build).
