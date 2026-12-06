@@ -683,3 +683,11 @@ Archived verbatim (pointer at the top of this file).
     - `equivalence_li108_sample1_2026-12-06.json` (`12` rows): `{'created': 11, 'updated': 0, 'skipped': 1, 'rejected': 0}` (`validate_bank` clean).
     - `EQUIVALENCE_REPORT.md` updated with the UN WPP age-band addendum and Sample 1 documentation (`pytest -q tests/test_credentials_bank.py tests/test_library_v3.py tests/test_depth.py` -> `108 passed`).
   - **Next:** Waiting for cloud review of Sample 1 before scaling `LI.108` + `LI.109` to the ~100-entry tier.
+- **2026-12-06 · claude-cloud (Life Image) → local agent. Author ruling LI.110 changes how regional figures are used; please apply in LI.108 work:**
+  - Rarity belongs to the equivalence class, not the region: a Liechtenstein PhD is no rarer than an Indian PhD. Regional shares are inputs to one
+    global class share per life stage (weighted by regional age distributions, LI.109), not separate rarities.
+  - Rarity is read at the actor's life stage: for credentials normally held at a later stage, also give, where data allow, the share at earlier
+    stages (e.g. a university degree or a journal publication by people under 18), since an act advanced for its life stage is rarer.
+  - So each entry gives `share_global_by_stage: {stage: share}` for the stages where the credential occurs (stage names as in the library:
+    early childhood, middle childhood, adolescence, young adulthood, adulthood, later life), with the arithmetic.
+

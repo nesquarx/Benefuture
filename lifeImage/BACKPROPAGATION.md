@@ -450,8 +450,18 @@ deleted. Numbering is stable (LI.n).
   mathematics), with a per-stage count by field reported and no field above about a quarter of entries; (2) a share within an age cohort is
   converted to a global share as the sum over regions of (cohort share in region x region's population in that age band) / world population,
   with age bands from UN World Population Prospects and the arithmetic shown; both the cohort share and the global share are stored, with the
-  age-distribution source; (3) every note names its sources inline (the issuer or statistic, year), matching the entry's URLs. Open: which share
-  the radius uses when both exist (lead's default: the cohort share sets the LI.100 stage anchor, the global share decides the exceptional band).
+  age-distribution source; (3) every note names its sources inline (the issuer or statistic, year), matching the entry's URLs. ~~Open: which share
+  the radius uses when both exist (lead's default: the cohort share sets the LI.100 stage anchor, the global share decides the exceptional band).~~
+  Settled by LI.110.
+- **LI.110** (2026-12-06; author, refines LI.100, LI.103, LI.109) Radius is both life stage and rarity. An act advanced for the actor's life stage
+  gets extra rarity: a middle-school child publishing a paper in an international journal is rarer than a middle-aged professor doing it. The basic
+  skill of breathing sits nearly at the centre (barring only people on life support). Rarity pertains to the equivalence class: a Liechtenstein PhD
+  does not become rarer than an Indian PhD through population distribution. Lead's reading [P]: the rarity `p` is the share, among people at the
+  actor's own life stage worldwide, who have done an act of the same equivalence class (LI.107); it is computed once per class and stage from
+  regional cohort shares weighted by regional age distributions (LI.109), never from the size of the actor's country or region. Regional shares
+  are inputs to that global class share, not separate rarities for the radius. The radius then follows LI.100 from that `p` and the stage: a
+  near-universal act at the actor's stage sits by the stage anchor (breathing near the centre), and the same act done at an earlier stage, where
+  it is rarer, sits further out. `depth.py` (`prevalence_radius`), `lifeimage/credentials.py` (`credential_radius_detail`), `data/library/credentials/`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
