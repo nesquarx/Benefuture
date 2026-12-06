@@ -386,5 +386,47 @@ Running all three files sequentially against `credentials_v1.jsonl` (`48` initia
 - `equivalence_li107_skeletons_2026-12-06.json` (`25`): **`{'created': 25, 'updated': 0, 'skipped': 0, 'rejected': 0}`**
 - Resulting bank size: **80** unique records, **0 rejected**, `pytest -q tests/test_credentials_bank.py` -> **45 passed**.
 
+---
+
+## 9. `LI.114` Defect Remediation & `LI.108` Non-Learning Batch 2 (`22` New Records)
+
+In response to cloud review `LI.114` (`origin/claude/inspiring-cannon-uxvdxq` `084914c3` & `origin/main` `77cf9ec`), all four schema/data defects across Sample 1 (`12` entries) and Skeletons (`25` entries) were resolved and verified alongside a `22`-entry non-`s.learning` expansion batch (`equivalence_li108_batch2_2026-12-06.json`).
+
+### A. Fixes Applied to Sample 1 & Skeletons (`37` Entries)
+
+1. **Inline Host Citations (`0` `note_citation_warnings`):** Every `note` now cites literal hostnames matching `note_citation_warnings` (including `kmk.org`, `zdh.de`, `faa.gov`, `kba.de`, `ets.org`, `iru.org`, `worldbank.org`, `europa.eu`, `bundespraesident.de`, `destatis.de`, `oecd.org`, `chinadaily.com.cn`, `sixthtone.com`, `jurcase.com`, `bundesjustizamt.de`, `nasba.org`, `legalnews.com`, `ccbe.eu`, `sra.org.uk`, `brak.de`, `wikipedia.org`, `worldskills.org`).
+2. **Carried `context_rates` Cleanup (`0` dropped):** Removed all non-`_context_split` prefixes (`exam-sitter share:`, `occupation base:`, `annual candidate flow:`, `top expert ceiling:`, `equivalent profession:`, `body-only:`, `4-country aggregate`, `competition cycle:`, `prior 2021 census:`, `test-taker share:`) and unmapped sub-national strings (`Beijing/Tianjin/Shanghai`, `Henan/Guangdong/Anhui`) from `context_rates`, preserving all figures inside `arithmetic` and `doubts`. Fixed parenthesisation on `China`/`United States`/`India` 25+ bachelor stocks inside `cred.cn.gaokao_benke` so `_context_split` carries them cleanly.
+3. **Reconciliation of `cred.de.mittlerer_schulabschluss`:** Destatis 2024 `75.6%` (`32.4%` Abitur + `0.1%` FHR + `43.1%` MSA) covers *general-education schools* (`allgemeinbildende Schulen`) only, excluding later upgrades through *Berufliche Schulen* / *Berufsfachschule*, while World Bank `SE.SEC.CMPT.LO.ZS` (`71.39%` DEU vs `77.62%` global weighted) is a gross intake ratio. Anchored Germany's regional attainment input to **OECD Education at a Glance 2025** (`DF_LSO_NEAC_DISTR_EA`: `1 - 14.0508% = 0.859492` of German adults 25–64 holding ISCED 3+ / `>= MSA`), placing Germany (`0.8595`) strictly above the `0.7762` global class share while documenting all three figures in `arithmetic`, `doubts`, and `note`. *(Note for cloud: `cred.de.mittlerer_schulabschluss` already ingested at `0.756` on `084914c3` should either be re-ingested from pre-`LI.114` or updated to `0.859492`.)*
+4. **Attainment Ages (`typical_age`, `LI.113`):** Populated strictly from verified HTTP 200 primary sources measuring age at graduation/conferral (never confusing stock active-holder mean ages such as FAA Table 13's `45.2`–`50.2` yr active pilot means with licensure attainment ages):
+   - `cred.de.grundschulabschluss`: **`10.0`** (statutory Grade 4 completion, WB `SE.PRM.DURS` DEU `4` yr from age `6`)
+   - `cred.de.mittlerer_schulabschluss`: **`16.0`** (statutory Grade 10 ISCED 2 completion, WB `SE.SEC.DURS` & Destatis)
+   - `cred.de.abitur`: **`19.0`** (statutory 4+9=13 yr schooling from age `6`, WB `SE.PRM.DURS`/`SE.SEC.DURS`)
+   - `cred.de.pflegefachkraft`: **`24.0`** (Destatis Pflegeausbildungsstatistik `21241-04` 2025 median contract-start age `21` yr + 3-yr statutory training)
+   - `cred.isced.7_masters`: **`26.3`** (Destatis `bestandenepruefungen-gruppen.html` Prüfungsjahr 2025 Master median age `26.3` yr)
+   - `cred.de.erstes_staatsexamen_praedikat`: **`25.5`** (Destatis `bestandenepruefungen-gruppen.html` Prüfungsjahr 2025 Universitärer Abschluss/Staatsexamen median age `25.5` yr)
+   - `cred.cn.gaokao_any_tertiary`, `cred.cn.gaokao_benke`, `cred.cn.gaokao_yiben`, `cred.cn.gaokao_double_first_class`, `cred.cn.gaokao_project_985`: **`18.0`** (China 6+6 yr from age 6, WB `SE.PRM.DURS`/`SE.SEC.DURS`)
+   - Omitted cleanly on `cred.de.meisterbrief` (`ZDH` publishes no central Meister age), `cred.award.bundesverdienstkreuz` (`Bundespräsidialamt` publishes no age average), active-holder-only tables (`FAA` / `KBA`), and international awards/certifications lacking verified attainment-age primary tables.
+
+### B. `LI.108` Non-Learning Expansion Batch 2 (`equivalence_li108_batch2_2026-12-06.json`, `22` Records)
+
+All `22` new skeletons use non-`s.learning` first domains (`0` `s.learning` records added), backed by HTTP 200 primary datasets (`api.nobelprize.org`, `runrepeat.com`, `en.chessbase.com`, `ec.europa.eu` `ilc_scp07`/`ilc_scp19`/`cult_emp_sex`/`lfsa_egai2d`, `cfainstitute.org`, `api.worldbank.org`, `nfpa.org`, `who.int`, `scout.org`, `en.wikipedia.org` sovereign legislature table):
+
+| Field (`s.*`) | New Records | Instruments (`id`) & Verified Anchors |
+|---|---:|---|
+| **`s.leisure`** | **5** | `cred.award.nobel_literature` (`123` laureates, `typical_age = 67.0`), `cred.sport.marathon_finisher` (`1.1M/yr`, `typical_age = 36.0`), `cred.chess.fide_rated_player` (`1,643,067` FIDE-rated), `cred.leisure.artistic_practitioner_weekly` (EU `ilc_scp07` `17.4%` weekly+), `cred.leisure.cultural_creative_worker` (EU `cult_emp_sex` `8,885.7k` `2025`) |
+| **`s.work`** | **6** | `cred.work.cfa_charterholder` (`~194k` / `~200k` members), `cred.work.building_trades_worker` (EU ISCO 71 `7,528.6k`), `cred.work.electrical_trades_worker` (EU ISCO 74 `3,156.6k`), `cred.work.metal_machinery_worker` (EU ISCO 72 `7,446.7k`), `cred.work.skilled_agricultural_worker` (WB `26.07% * 58.19%` `2024`), `cred.work.personal_service_worker` (EU ISCO 51 `8,957.7k`) |
+| **`s.public`** | **6** | `cred.award.nobel_peace` (`113` individual laureates, `typical_age = 62.0`), `cred.public.national_parliamentarian` (`46,569` seats across `276` sovereign chambers, `27.25%` women `SG.GEN.PARL.ZS`), `cred.public.volunteer_firefighter` (NFPA `676,900` US volunteers), `cred.public.commissioned_military_officer` (EU ISCO 01 `271.1k`), `cred.public.protective_services_officer` (EU ISCO 54 `3,149.8k`), `cred.public.active_civic_citizen` (EU `ilc_scp19` `AC43A` `7.2%`) |
+| **`s.social`** | **3** | `cred.social.voluntary_blood_donor` (WHO `120.4M` global donations/yr), `cred.social.scout_movement_member` (WOSM `60M` youth + `5M` volunteers, `>500M` lifetime), `cred.social.formal_volunteer` (EU `ilc_scp19` `AC41A` `12.3%`) |
+| **`s.self_care`** | **1** | `cred.self_care.health_associate_practitioner` (EU ISCO 32 `6,205.6k` allied health/paramedic/pharmacy techs) |
+| **`s.family`** | **1** | `cred.family.personal_care_worker` (EU ISCO 53 `6,663.9k` child, elder & disability personal care aides) |
+
+### C. Verification Against Cloud `084914c3` Validator
+Sequential `tools/credentials_equivalence.py --write` from the pre-`LI.114` `48`-record bank across Sample 1 (`12`), Skeletons (`25`), and Batch 2 (`22`):
+- **0 warnings** (`note_citation_warnings` empty on all `59` entries across all `3` files)
+- **0 dropped `context_rates`** (`_context_split` `dropped = 0` across all `59` entries)
+- **0 rejected** (`102` valid records total; `pytest -q tests/test_credentials*.py` -> **`119 passed`** on `/tmp/wt_cloud_084`)
+- **Resulting `field_balance` (`102` records):** `s.learning` `41` (`40.2%`, down `-11.0 pp` from `51.2%`), `s.work` `20` (`19.6%`), `s.leisure` `10` (`9.8%`), `s.public` `8` (`7.8%`), `s.mobility` `7` (`6.9%`), `s.science` `4` (`3.9%`), `s.social` `4` (`3.9%`), `s.technology` `4` (`3.9%`), `s.self_care` `3` (`2.9%`), `s.family` `1` (`1.0%`).
+
+
 
 
