@@ -163,3 +163,10 @@ Two readings per arm and two of the judge; agreement with the judge is the mean 
 
 Decision: v10 stays the latest extractor. The LI.101 gate for the event-type reference bank (agency against the judge at or above the judge's
 own reproducibility, 0.94) is not met at 0.84; the bank waits. Next: the producer-participant boundary, where most of the remaining misses are.
+
+## 21. blind.v11 and agency_judge.v2 pilot (LI.104-105), w03 (10 statements), 2026-12-06
+
+Predictions, ETA this session, confidence 0.6: (a) all 10 answers of each validate on the first run (agency_mix, weight_basis present and
+consistent); (b) at least 2 of 10 events carry a two-entry mix, and every mix has a producer entry with a participant or subject entry;
+(c) `weight_basis` is `production_share` on at least 8 of 10 (the w03 statements rarely claim decisiveness); (d) v11's heaviest agency agrees
+with judge v2's on at least 8 of 10. Stage of 100 (w04) proceeds if (a) holds and (b) shows the mix is used at all.
