@@ -188,3 +188,9 @@ lead-written synthetic statements, 6 with a part inside a larger production (som
   causal on 2 of 2 decisive cases; production-share weights proportionate (guidance code 0.25, one wall 0.15, a chapter of five 0.2). Mechanism
   shown working in both readers. v11's inflated weights match its own mix example (the lander's code at 0.7 producer); the example now reads
   0.8 participant, 0.2 producer under production share, with the causal alternative stated. The stage of 100 (w04) follows.
+
+## 23. Stage of 106 (w03 rerun on the fixed prompts + w04), blind.v11 and agency_judge.v2, one reading each, 2026-12-06
+
+Predictions, ETA this session, confidence 0.6: (a) all answers validate; (b) between 10% and 40% of events carry a two-entry mix in each reader
+(the w03-w04 roles include many parts of larger productions: staff, classmates, players, volunteers); (c) causal basis on at most 15%;
+(d) heaviest-agency agreement v11 with judge v2 at least 0.80 (v10 with judge v1 on these sets: 0.835); (e) mean mix overlap at least 0.75.
