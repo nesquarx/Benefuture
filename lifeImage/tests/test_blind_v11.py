@@ -87,14 +87,15 @@ def test_prompts_state_the_scale_rule_and_both_directions():
     for p in (_norm(_prompt(11)), _norm(_judge(2))):
         assert p.count("## Scale of the event") == 1
         for needle in ("participation when the record is about the larger production", "producer act when the record is about that thing",
-                       "the scale of the event the statement records", "agency_mix", "one event", "<!-- LI.105 weight meaning provisional -->"):
+                       "the scale of the event the statement records", "agency_mix", "one event", "weight_basis"):
             assert needle in p, needle
         for text, _, agency in EXAMPLES:
             assert text in p, text
             assert agency in p[p.index(text):p.index(text) + 600]
-        assert "two events" not in p.split("## Scale of the event")[1].split("\n## ")[0]
-        assert p.count("<!-- LI.105 weight meaning provisional -->") == 1
-        assert "own made part" in p and "production share" in p
+        assert "two events" not in p.split("## Scale of the event")[1].split(" ## ")[0]
+        assert "provisional" not in p and "LI.105" not in p
+        for needle in ("causal contribution", "`production_share`", "`causal`", "decisive", "critical"):
+            assert needle in p, needle
 
 
 def test_v11_and_judge_v2_keep_the_rest_of_their_predecessors():
@@ -102,7 +103,7 @@ def test_v11_and_judge_v2_keep_the_rest_of_their_predecessors():
         return re.sub(r"\n## Scale of the event\n.*?(?=\n## )", "", s, flags=re.S)
 
     def nomix(s):  # the v11 examples differ from v10's only by the `agency_mix` entry
-        return re.sub(r' "agency_mix": \[\{[^\]]*\}\],', "", s)
+        return re.sub(r" \"agency_mix\": \[\{[^\]]*\}\], \"weight_basis\": \"production_share\",", "", s)
 
     assert nomix(strip(_prompt(11))).replace("version 11", "version 10").split("## Step 2")[0] == _prompt(10).split("## Step 2")[0]
     assert nomix(_blocks_text(11)) == _blocks_text(10)
@@ -150,10 +151,13 @@ def test_agency_compare_takes_arms_and_judge():
 
 
 # ---- LI.105: agency_mix ----
-def _ev(mix, agency=None):
+def _ev(mix, agency=None, basis="causal"):
     b = json.loads(json.dumps(_blocks(11)[0]))
     ev = b["events"][0]
     ev["layers"]["agency_mix"] = mix
+    ev["layers"].pop("weight_basis", None)
+    if basis is not None:
+        ev["layers"]["weight_basis"] = basis
     if agency:
         ev["layers"]["agency"] = agency
         for p in ev["relational"]["participants"]:
@@ -162,8 +166,8 @@ def _ev(mix, agency=None):
     return {"verdict": "blind", "reason": "r", **b}
 
 
-def _check(mix, agency=None):
-    validate_blind_answer(_ev(mix, agency), version=11)
+def _check(mix, agency=None, basis="causal"):
+    validate_blind_answer(_ev(mix, agency, basis), version=11)
 
 
 def test_agency_mix_accepts_single_and_weighted_entries():
@@ -194,6 +198,19 @@ def test_agency_mix_counterexamples():
         validate_blind_answer(ev, version=11)
 
 
+def test_weight_basis_causal_or_production_share():
+    one = [{"agency": "producer", "weight": 1, "scope": "the code"}]
+    for b in ("causal", "production_share"):
+        _check(one, "producer", b)
+    for bad in ("share", "", None, 1, "Causal"):
+        with pytest.raises(ValidationError, match="weight_basis"):
+            _check(one, "producer", bad)
+    a = {"verdict": "blind", "reason": "r", **_blocks(10)[0]}
+    a["events"][0]["layers"]["weight_basis"] = "causal"
+    with pytest.raises(ValidationError, match="weight_basis"):
+        validate_blind_answer(a, version=10)
+
+
 def test_agency_mix_tie_goes_to_producer_first():
     with pytest.raises(ValidationError, match="heaviest"):
         _check([{"agency": "producer", "weight": 0.5, "scope": "a"}, {"agency": "participant", "weight": 0.5, "scope": "b"}], "participant")
@@ -214,14 +231,19 @@ def test_judge_v2_agency_mix_optional_and_validated():
     t = rv.build_judge_batch([{"id": "s1", "text": "t"}], {}, "t", version=2)[1]
     ok = {"verdict": "judged", "agency": "producer", "reason": "r"}
     rv.validate_agency_judge_answer(ok, t)
-    rv.validate_agency_judge_answer(dict(ok, agency_mix=[{"agency": "producer", "weight": 0.7, "scope": "the code"}, {"agency": "participant", "weight": 0.3, "scope": "the landing"}]), t)
+    rv.validate_agency_judge_answer(dict(ok, weight_basis="causal", agency_mix=[{"agency": "producer", "weight": 0.7, "scope": "the code"}, {"agency": "participant", "weight": 0.3, "scope": "the landing"}]), t)
     for mix in ([{"agency": "producer", "weight": 0.7, "scope": "c"}], [{"agency": "participant", "weight": 1, "scope": "c"}],
                 [{"agency": "maker", "weight": 1, "scope": "c"}], [{"agency": "producer", "weight": 1, "scope": ""}], []):
         with pytest.raises(ValidationError):
-            rv.validate_agency_judge_answer(dict(ok, agency_mix=mix), t)
+            rv.validate_agency_judge_answer(dict(ok, weight_basis="causal", agency_mix=mix), t)
+    mix1 = [{"agency": "producer", "weight": 1, "scope": "c"}]
+    rv.validate_agency_judge_answer(dict(ok, weight_basis="production_share", agency_mix=mix1), t)
+    for bad in (dict(ok, agency_mix=mix1), dict(ok, weight_basis="share", agency_mix=mix1), dict(ok, weight_basis="causal")):
+        with pytest.raises(ValidationError, match="weight_basis"):
+            rv.validate_agency_judge_answer(bad, t)
     t1 = rv.build_judge_batch([{"id": "s1", "text": "t"}], {}, "t", version=1)[1]
     with pytest.raises(ValidationError, match="agency_mix"):
-        rv.validate_agency_judge_answer(dict(ok, agency_mix=[{"agency": "producer", "weight": 1, "scope": "c"}]), t1)
+        rv.validate_agency_judge_answer(dict(ok, weight_basis="causal", agency_mix=[{"agency": "producer", "weight": 1, "scope": "c"}]), t1)
 
 
 def test_agency_compare_reports_mix_overlap():

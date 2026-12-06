@@ -146,7 +146,8 @@ def main(argv):
             agree_rev += got == rev
             jw = judge.get(sid, {}).get("agency")
             agree_j += got == jw
-            rows.append({"id": sid, "want": truth[sid], "want_reviewed": rev, "got": got, "ok": ok, "ok_reviewed": got == rev, "want_judge": jw, "ok_judge": got == jw,
+            gm = x["events"][0]["layers"].get("agency_mix")  # v11+ (LI.105): the weighted mix; `got` stays the heaviest agency
+            rows.append({"id": sid, "want": truth[sid], "want_reviewed": rev, "got": got, **({"got_mix": gm, "weight_basis": x["events"][0]["layers"]["weight_basis"]} if gm else {}), "ok": ok, "ok_reviewed": got == rev, "want_judge": jw, "ok_judge": got == jw,
                          "form": [f["label"] for f in x["events"][0]["blind"]["form"][:3]],
                          "outcome": [f["label"] for f in (x["events"][0]["blind"]["outcome"] or [])[:2]]})
         rep = {"stage": stage, "blind_version": bv, "n": len(rows), "agency_agreement": round(agree / len(rows), 3),

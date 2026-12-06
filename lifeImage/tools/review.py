@@ -129,7 +129,7 @@ def judge_set(cmd, stage, version=1):
     else:
         rec = json.loads(out.read_text()) if out.exists() else {}
         for t, a in _answers(name):
-            rec[t["input"]["statement"]["id"]] = {"agency": a["agency"], "reason": a["reason"]}
+            rec[t["input"]["statement"]["id"]] = {"agency": a["agency"], "reason": a["reason"], **{k: a[k] for k in ("agency_mix", "weight_basis") if k in a}}
         out.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(len(rec), "judged")
     return 0

@@ -22,9 +22,9 @@ what the statement is mostly about for the focus.
 
 ## Scale of the event
 
-Read the focus person's agency at the scale of the event the statement records, not of the biggest thing in view. A made thing is a producer act
-when the record is about that thing, and participation when the record is about the larger production it serves: a contribution inside someone
-else's or a shared production takes part in it. Ask what the statement is a record of.
+Read the focus person's agency at the scale of the event the statement records, not of the biggest thing in view.
+A made thing is a producer act when the record is about that thing, and participation when the record is about the larger production it serves: a
+contribution inside someone else's or a shared production takes part in it. Ask what the statement is a record of.
 
 - "While Kofi presented his river survey to the class, Dalia put up her hand and asked how the water samples were collected." Focus Dalia: the
   record is of the presentation, and one question inside it is taking part in it: `participant`.
@@ -35,8 +35,19 @@ else's or a shared production takes part in it. Ask what the statement is a reco
 - "Mehmet scored the second goal in Saturday's match against the next village." Focus Mehmet: the record is of the match, and the goal is a
   moment of playing in it: `participant`.
 
-A statement that records both (a section of a group report, and the report) holds two events, each at its own scale with its own agency; judge
-the one the statement is mostly about.
+When one event records both a production and a participation (the code of a lunar lander, which also takes part in the landing; one bond made in a
+new protein, which takes part in the whole synthesis), judge it as one event that carries both relations, each with a `weight`
+and a `scope`, in `agency_mix`: `[{"agency": "producer", "weight": 0.7, "scope": "the lander's code"}, {"agency": "participant", "weight": 0.3,
+"scope": "the landing"}]`. The scope is a short phrase naming what is produced or joined. Weights are above 0 and sum to 1; an event with a single relation has one
+entry of weight 1; `agency` is the heaviest entry's agency (a tie goes to `producer` first). The weight is the person's causal contribution to the event
+where the statement gives grounds for it: it says their part was decisive or critical, or that the whole succeeded or failed because of it (a small part,
+one critical line of code or one critical bond, can weigh heavily), and then `weight_basis` is `causal`. Where the statement gives no such grounds the weight is
+the person's production share, how much of the recorded event their own made part constitutes, the remainder being participation in the larger
+production, and `weight_basis` is `production_share`.
+
+Besides `agency` (the heaviest relation), the answer may carry `agency_mix` and `weight_basis` when the statement records both a production and a
+participation: `[{"agency", "weight", "scope"}]` with 1 to 3 entries of weight above 0 summing to 1, distinct in agency and scope, whose heaviest agency is `agency`
+(a tie goes to `producer` first), and `weight_basis` (`causal` or `production_share`); give both or neither.
 
 ## Answer
 
