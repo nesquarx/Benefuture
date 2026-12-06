@@ -170,3 +170,9 @@ Predictions, ETA this session, confidence 0.6: (a) all 10 answers of each valida
 consistent); (b) at least 2 of 10 events carry a two-entry mix, and every mix has a producer entry with a participant or subject entry;
 (c) `weight_basis` is `production_share` on at least 8 of 10 (the w03 statements rarely claim decisiveness); (d) v11's heaviest agency agrees
 with judge v2's on at least 8 of 10. Stage of 100 (w04) proceeds if (a) holds and (b) shows the mix is used at all.
+
+Verdict 21 (pilot): (a) met, all 20 answers valid; (b) missed: no event in either reader carries a two-entry mix, though at least two
+statements plausibly hold a part inside a larger production (st.w03.0001, rods made on the line then tested; st.w03.0005, desk work inside
+the office's changed operations); (c) met, 10 of 10 production_share; (d) met, 9 of 10 agree (st.w03.0001: v11 producer, judge affected).
+The mix mechanism is not shown working, so the stage of 100 waits. Next: a mechanism probe (CLAUDE.md, mechanism probes first): 10
+lead-written synthetic statements, 6 with a part inside a larger production (some with decisiveness stated), 4 single-relation controls.

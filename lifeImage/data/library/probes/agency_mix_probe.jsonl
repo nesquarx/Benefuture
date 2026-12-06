@@ -1,0 +1,10 @@
+{"id": "st.probe.p01", "text": "Ines wrote the guidance code for the lander that touched down on the Moon last week; the rest of the team built the hull, engines and sensors.", "focus": "Ines", "expect": "mix", "expect_detail": "production_share"}
+{"id": "st.probe.p02", "text": "Tom\u00e1s made a single disulphide bond in the new enzyme; the lab spent two years on the rest of the molecule, and without that bond it would not fold.", "focus": "Tom\u00e1s", "expect": "mix", "expect_detail": "causal"}
+{"id": "st.probe.p03", "text": "Our choir sang the cantata on Sunday; I sang the alto line in the second row.", "focus": "the narrator", "expect": "mix", "expect_detail": "production_share"}
+{"id": "st.probe.p04", "text": "Asha laid the bricks for one wall of the community hall the village built together over the summer.", "focus": "Asha", "expect": "mix", "expect_detail": "production_share"}
+{"id": "st.probe.p05", "text": "Jun fixed the one faulty valve that had kept the whole bridge crane idle, and the crew finished the lift that afternoon.", "focus": "Jun", "expect": "mix", "expect_detail": "causal"}
+{"id": "st.probe.p06", "text": "I translated chapter four of the novel; five of us translated it, one chapter each.", "focus": "the narrator", "expect": "mix", "expect_detail": "production_share"}
+{"id": "st.probe.p07", "text": "Leila baked a lemon cake for her neighbour's birthday.", "focus": "Leila", "expect": "single", "expect_detail": "producer"}
+{"id": "st.probe.p08", "text": "Omar watched the football final on television at his uncle's house.", "focus": "Omar", "expect": "single", "expect_detail": "participant"}
+{"id": "st.probe.p09", "text": "The nurse gave Rhea her second vaccine dose at the clinic.", "focus": "Rhea", "expect": "single", "expect_detail": "subject"}
+{"id": "st.probe.p10", "text": "During Ana's talk on bird migration, Pavel asked where the ringing data came from.", "focus": "Pavel", "expect": "single", "expect_detail": "participant"}
