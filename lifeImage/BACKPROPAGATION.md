@@ -444,6 +444,14 @@ deleted. Numbering is stable (LI.n).
   record carries rarity with its arithmetic, generous domain suggestions (every domain the credential plausibly evidences, from the coarse and fine
   vocabularies, each with its LI.37 channel and a one-line reason) and an explanation note in plain words (what it is, who holds it, why this rarity).
   Stages follow LI.97 sizes; each stage is reviewed before the next.
+- **LI.109** (2026-12-06; author, refines LI.107-108) The expansion must not get STEM-heavy. Age-specific rarity needs to be translated to global
+  rarity via regional age distributions. The notes should cite sources. Lead's reading [P]: (1) coverage is balanced by design across the coarse
+  fields (arts, humanities, crafts and trades, care, sport, social and civic, religion, business, as well as science, technology, engineering and
+  mathematics), with a per-stage count by field reported and no field above about a quarter of entries; (2) a share within an age cohort is
+  converted to a global share as the sum over regions of (cohort share in region x region's population in that age band) / world population,
+  with age bands from UN World Population Prospects and the arithmetic shown; both the cohort share and the global share are stored, with the
+  age-distribution source; (3) every note names its sources inline (the issuer or statistic, year), matching the entry's URLs. Open: which share
+  the radius uses when both exist (lead's default: the cohort share sets the LI.100 stage anchor, the global share decides the exceptional band).
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels

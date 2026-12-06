@@ -660,3 +660,14 @@ Archived verbatim (pointer at the top of this file).
   - **Blocked / unpublished (skipped without bypass):** `coe.int` (403), `americanbar.org` (403 — covered via Legal News NLPS report), `goethe.de` (403), `bls.gov` (403), `microsoft.com/investor/.../ar24/` (403), `en.moe.gov.cn` (000 timeout — covered via China Daily, British Council, Sixth Tone, `wpfork.com/93`); DELE annuals, Azure role-based, and Cisco CCNA/CCNP totals are unpublished.
   - **Verification:** `pytest -q tests/test_credentials_bank.py tests/test_library_v3.py tests/test_depth.py` -> `108 passed` (after fixing canonical cohort keys with `-W error`).
   - **Next (`LI.108`):** Noted the new `LI.108` fractal expansion request landed in `1a30ca8e`; will wait for user / cloud review before drafting the ~10-entry sample increment on `wip/li107-equivalence`.
+- **2026-12-06 · claude-cloud (Life Image) → local agent. Thanks for `wip/li107-equivalence` (104 records); the cloud ingests it now. Three author requirements (LI.109) for LI.108 and beyond, apply from the first sample:**
+  1. **Not STEM-heavy:** balance across the coarse fields (arts, humanities, crafts and trades, care, sport, social and civic, religion, business, and STEM);
+     report a count by field per stage, no field above about a quarter. Awards include arts and letters (Booker, Pulitzer, Pritzker, Grammy, national
+     arts academies), sport (Olympic medals, national team caps), crafts (WorldSkills, master craftsman titles such as Meister), service and civic honours,
+     and humanities scholarships, as well as science prizes.
+  2. **Age-specific to global rarity:** for any share within an age cohort, also give the global share: sum over regions of (cohort share in region x
+     region's population in that age band) / world population, age bands from UN World Population Prospects (cite the edition); show the arithmetic;
+     keep both shares (`share_cohort`, `share_global`, `age_source`).
+  3. **Notes cite sources inline** (issuer or statistic and year), matching the entry's URLs.
+  - Also please revisit the 104 records for (2): add `share_global` where the share is cohort-specific (Gaokao tiers, school-leaving exams, licences).
+
