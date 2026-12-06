@@ -411,8 +411,13 @@ deleted. Numbering is stable (LI.n).
   during another pupil's presentation participates in it. And an individual production can itself be participation in a larger context.
   Lead's reading [P]: agency is relative to the event the record is about. The same made thing is a producer act when the record is about
   that thing (my section of the report), and participation when the record is about the larger production it serves (the group's report,
-  the presentation, the match). The extractor and the judge read agency at the scale of the event the statement records; a statement that
-  records both yields two events. `prompts/blind.v11.md`, `prompts/agency_judge.v2.md`, `data/library/statements/w02_predictions.md` (item 20).
+  the presentation, the match). The extractor and the judge read agency at the scale of the event the statement records. ~~A statement that
+  records both yields two events.~~ (withdrawn by LI.105) `prompts/blind.v11.md`, `prompts/agency_judge.v2.md`, `data/library/statements/w02_predictions.md` (item 20).
+- **LI.105** (2026-12-06; author, refines LI.104) The statement is not split into two events: one event carries both a production and a
+  participation relation, with different weights. Examples: someone writing the code of a lunar lander; synthesising a single bond in a new
+  protein. Lead's reading [P]: the event records `agency_mix: [{agency, weight, scope}]` (weights sum to 1; scope names what is produced or
+  joined: the code, the landing), and `layers.agency` stays the heaviest relation for continuity. Open: what the weight measures (see
+  the open question below). `prompts/blind.v11.md`, `prompts/agency_judge.v2.md`, `lifeimage/validate.py`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
