@@ -404,6 +404,9 @@ deleted. Numbering is stable (LI.n).
 - **LI.102** (2026-12-05; author, with LI.101) Standardized academic and professional credentials and scorecards (qualifications, licences,
   certifications, standardized test scores) are a reliable source for the deterministic bank: they are matched deterministically rather than
   read by the neural extractors. `data/library/`, credentials, PLAN.
+- **LI.103** (2026-12-06; author, refines LI.100) The centre is for what people do from birth at every age; chatting is not done before age 2 to 3,
+  so it is not near the centre. Lead's reading: an act that becomes near-universal only from a later stage sits by that onset stage's anchor
+  (chatting, universal from early childhood, by the child anchor), not at `r = 0`. `data/library/sources/hetus_map.json` (`type_cohort`), `depth.py`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
