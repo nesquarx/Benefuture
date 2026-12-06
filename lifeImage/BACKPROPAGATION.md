@@ -488,7 +488,7 @@ deleted. Numbering is stable (LI.n).
   same relative advance as at 35 for something typical at 70. The factor grows with the relative advance, not with years. (Note: the LI.112 caps
   are in powers of ten of rarity, not years of age; they are renamed `max_rarity_factor_up` (x10) and `max_rarity_factor_down` (x1.8) so no
   reader takes them for ages.) Typical ages come from the credential or event record (`typical_age`, with source); a record without one skips the
-  stage factor and lists it as unsourced.
+  stage factor and lists it as unsourced. Author (same day): the median-achievement rule is fine (typical age = median age of attainment).
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
