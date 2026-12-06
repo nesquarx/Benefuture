@@ -4,6 +4,7 @@
   python3 tools/writer.py ingest --stage w01      validated statements -> data/library/statements/w01.jsonl
   python3 tools/writer.py blind --stage w01       blind.v8 batch over those statements (one reading)
   python3 tools/writer.py check --stage w01       extractor's layers.agency of e1 vs the written perspective's agency
+  stages w03 (writer-v3 pilot, 10), w04 (96), w05 (94 w02 pairs rewritten): the ~300-statement comparison set with w02
   --version 9 (blind and check): blind.v9 with each statement's focus (writer v3 answers, or <stage>.focus.json for earlier statements);
   check also scores against the reviewed role agencies (data/library/role_review.json, LI.98) where a type has been reviewed
 """
@@ -26,8 +27,26 @@ W01 = [("celebrating a birthday", "birthday person"), ("celebrating a birthday",
        ("preparing a family meal", "family diner"), ("teaching a class of pupils", "pupil"), ("teaching a class of pupils", "teacher"),
        ("being bullied at school", "targeted pupil"), ("learning to code", "learner"), ("babysitting for neighbours", "babysitter"),
        ("being read a bedtime story", "child")]
-STAGES = {"w01": W01, "w02": None}
-STAGE_VERSION = {"w01": 1, "w02": 2}
+STAGES = {"w01": W01, "w02": None, "w03": None, "w04": None, "w05": None}
+STAGE_VERSION = {"w01": 1, "w02": 2, "w03": 3, "w04": 3, "w05": 3}
+# The ~300-statement extractor comparison (LI.103 follow-up): w03 is the writer-v3 pilot (10 unused type-role pairs), w04 the other 96 unused
+# pairs, w05 94 w02 pairs written afresh (seed 5: new fillers, persona and voice). Statements sharing a type and role are not independent,
+# so the comparison reports a type-clustered standard error beside the plain one.
+STAGE_SEED = {"w01": 1, "w02": 1, "w03": 3, "w04": 3, "w05": 5}
+
+
+def unused():
+    """Type-role pairs written in neither w01 nor w02, in a fixed order (by hash) so the pilot is not alphabetical."""
+    import hashlib
+    done = set(W01) | set(w02())
+    rest = [(n, r["role"]) for n, et in sorted(types().items()) for r in et["roles"] if (n, r["role"]) not in done]
+    return sorted(rest, key=lambda x: hashlib.sha256(f"u:{x[0]}:{x[1]}".encode()).hexdigest())
+
+
+def rows_of(stage):
+    if STAGES[stage] is not None:
+        return STAGES[stage]
+    return {"w02": w02, "w03": lambda: unused()[:10], "w04": lambda: unused()[10:], "w05": lambda: w02()[:94]}[stage]()
 
 
 def w02(n=100, seed=2):
@@ -47,10 +66,9 @@ def types():
     return {json.loads(l)["name"]: json.loads(l) for l in LIB.read_text(encoding="utf-8").splitlines() if l.strip()}
 
 
-def pairs(stage, seed=1):
+def pairs(stage):
     t = types()
-    rows = STAGES[stage] if STAGES[stage] is not None else w02()
-    return [wr.compose(t[n], role, seed) for n, role in rows]
+    return [wr.compose(t[n], role, STAGE_SEED[stage]) for n, role in rows_of(stage)]
 
 
 def main(argv):

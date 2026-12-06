@@ -120,3 +120,19 @@ the Haiku cloud dispatcher. Confidence 0.6; ETA one hour.
 Consequence: one reading of v9 scores 0.83 to 0.86 against the judge, so v10's 0.82 is within one version's run-to-run spread; neither
 version is shown better overall. A version comparison at this size needs at least two readings per arm, or a larger statement set (about
 300 for a 5-point difference at z = 2). The judge is steadier than the extractor (94 against 91) and serves as truth for agency.
+
+## 18. The ~300-statement comparison set (w03-w05), writer v3 (2026-12-06)
+
+Set: w02 (100) + w03 (pilot, 10 unused type-role pairs) + w04 (96 unused pairs) + w05 (94 w02 pairs rewritten with seed 5). Purpose: v9 against v10
+against the judge with two readings per arm, enough statements to resolve a 0.05 difference (the w02 noise floor showed single readings of 100 cannot).
+
+Predictions for the w03 pilot (writer v3 first run), ETA this session, confidence 0.7:
+- all 10 answers validate (focus present and matching the speaker or subject) on the first run;
+- at least 8 of 10 statements put the perspective role's act in the speaker's or grammatical subject's mouth (lead reads them);
+- no statement names the agency word (subject, producer, participant, beneficiary, affected).
+Stage w04 runs only if the pilot meets the first two.
+
+Verdict (w03 pilot): all 10 validated on the first run; 10 of 10 put the perspective's act with the speaker or subject (two borderline:
+st.w03.0001, where the producer's act is reported through the lab's test, and st.w03.0009, where the mother is the grammatical subject of
+the first clause and the learner of the second); no agency word appears. Met; w04 proceeds. Several written labels look doubtful on reading
+(the carer clearing a crawling space labelled affected, the audience labelled affected): that is what the judge readings are for.
