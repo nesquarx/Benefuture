@@ -1,4 +1,4 @@
 # Battery Results: economy.csv
 
-- **Commit**: `0d5aee1d78f8cf4f6473fa32c00138213c8173c6`
-- **Rows**: 57
+- **Commit**: `778f71b0f77e29882e5bfc079cdb37e9876f4cf8`
+- **Rows**: 52
