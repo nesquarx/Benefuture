@@ -334,6 +334,60 @@ def test_bank_carries_no_radius_for_works():
             assert set(w) == {"kind", "agency", "rarity", "note"}
 
 
+def test_note_level_and_reason_accepted():
+    r = _valid()
+    r.update(note="A plain-words explanation.", level=2)
+    r["domains"][0]["reason"] = "the certificate tests language use"
+    _cr().validate_credential(r)
+
+
+def test_note_too_long_or_not_text_rejected():
+    for note in ("x" * 601, "", 5):
+        r = _valid()
+        r["note"] = note
+        _bad(r, "note")
+
+
+def test_level_outside_one_to_three_rejected():
+    for level in (0, 4, 1.5, True, "2"):
+        r = _valid()
+        r["level"] = level
+        _bad(r, "level")
+
+
+def test_domain_reason_must_be_a_line():
+    r = _valid()
+    r["domains"][0]["reason"] = ""
+    _bad(r, "domain")
+
+
+def test_unknown_domain_id_rejected():
+    r = _valid()
+    r["domains"][0]["id"] = "c.no_such_domain"
+    _bad(r, "domain")
+
+
+def test_fine_domain_id_accepted_and_coarse_too():
+    r = _valid()
+    r["domains"] = [{"id": "f.award_science", "channel": "doing"}, {"id": "c.language_learning", "channel": "doing"}]
+    _cr().validate_credential(r)
+
+
+def test_award_and_scholarship_kinds_accepted_with_population():
+    for kind in ("award", "scholarship"):
+        r = _valid()
+        r["kind"] = kind
+        r["prevalence"]["basis"] = "population: world adults; about 100 recipients a year"
+        _cr().validate_credential(r)
+
+
+def test_award_without_stated_population_rejected():
+    r = _valid()
+    r["kind"] = "award"
+    r["prevalence"]["basis"] = "about 100 recipients a year"
+    _bad(r, "population")
+
+
 def test_accents_fold_in_alias_normalisation():
     n = _cr().normalise_alias
     assert n("Führerschein Klasse B") == n("Fuhrerschein Klasse B") == "fuhrerschein klasse b"

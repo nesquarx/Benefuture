@@ -204,6 +204,53 @@ def test_provisional_main_prevalence_is_not_protected():
     assert not _eq().is_provisional({"basis": "population: EU", "source": {"kind": "statistic"}})
 
 
+def test_ingest_merges_domains_note_and_level_keeping_existing_channel():
+    out, rows = _run()
+    r = {x["id"]: x for x in out}["cred.isced.3_upper_secondary"]
+    ch = {d["id"]: d["channel"] for d in r["domains"]}
+    assert ch["c.school_education"] == "knowing" and ch["c.reading"] == "knowing"
+    assert r["level"] == 1 and r["note"].startswith("Upper secondary completion")
+    assert [d for d in r["domains"] if d["id"] == "c.reading"][0]["reason"] == "school leaving examines reading"
+    row = _row(rows, "cred.isced.3_upper_secondary", "India")[0]
+    assert row["domains_added"] == ["c.reading"] and row["domain_conflicts"] == ["c.school_education"]
+    assert row["level"] == 1 and row["note_set"] is True
+    _cr().validate_bank(out)
+
+
+def test_ingest_creates_level_three_scholarship_from_skeleton():
+    out, rows = _run()
+    r = {x["id"]: x for x in out}["cred.award.rhodes_scholarship"]
+    assert r["kind"] == "scholarship" and r["level"] == 3 and "Oxford" in r["note"]
+    assert {d["id"]: d["channel"] for d in r["domains"]} == {"c.higher_education": "knowing", "f.award_science": "doing"}
+    assert "population:" in r["prevalence"]["basis"]
+    row = _row(rows, "cred.award.rhodes_scholarship", "World")[0]
+    assert row["action"] == "created" and row["domain_conflicts"] == ["c.higher_education"]
+    _cr().validate_bank(out)
+
+
+def test_ingest_rejects_entry_with_unknown_domain_and_changes_nothing():
+    out, rows = _run()
+    row = _row(rows, "cred.isced.3_upper_secondary", "Japan")[0]
+    assert row["action"] == "rejected" and "c.no_such_domain" in row["reason"]
+    r = {x["id"]: x for x in out}["cred.isced.3_upper_secondary"]
+    assert "Japan" not in {x["region"] for x in r["prevalence_by_region"]}
+    assert "c.no_such_domain" not in {d["id"] for d in r["domains"]}
+
+
+def test_ingest_rejects_bad_level_and_long_note():
+    e = _entries()[0]
+    for bad in ({"level": 4}, {"note": "x" * 601}):
+        _, rows = _eq().ingest(_records(), [dict(e, **bad)])
+        assert rows[0]["action"] == "rejected"
+
+
+def test_table_reports_level_domains_and_note():
+    _, rows = _run()
+    t = _eq().format_table(rows)
+    assert "level" in t.splitlines()[0] and "domains" in t.splitlines()[0] and "note" in t.splitlines()[0]
+    assert "+1" in t and "!1" in t
+
+
 def test_cli_dry_run_then_write(tmp_path):
     import shutil
     import subprocess

@@ -12,11 +12,12 @@ from pathlib import Path
 from .library import COHORTS, SOURCE_KEYS, SOURCE_KINDS, _line, _num, estimate_confidence_cap, validate_prevalence_v3
 from .validate import ValidationError
 
-KINDS = ("qualification", "licence", "certification", "test_score", "ranking")
+KINDS = ("qualification", "licence", "certification", "test_score", "ranking", "award", "scholarship")  # award, scholarship: LI.108
+POPULATION_KINDS = ("award", "scholarship")  # their basis states the population (share of it, or a count over it)
 SCORECARD_KINDS = ("test_score", "ranking")
 CHANNELS =("knowing", "doing")  # LI.37: a test of knowing makes red solid; an assessment of doing is green
 REQUIRED = {"id", "names", "issuer", "kind", "frame", "scale", "domains", "prevalence", "source", "confidence"}
-KEYS = REQUIRED | {"implies_work", "prevalence_by_region"}  # optional: implies_work (LI.106), prevalence_by_region (LI.107)
+KEYS = REQUIRED | {"implies_work", "prevalence_by_region", "note", "level"}  # optional: implies_work (LI.106), prevalence_by_region (LI.107)
 REGIONS_FILE = Path(__file__).resolve().parents[1] / "data" / "library" / "credentials" / "regions.json"
 PROVISIONAL_PREFIX = "equivalence:"
 WORK_KEYS = {"kind", "agency", "rarity", "note"}
@@ -42,6 +43,18 @@ def normalise_alias(text):
 def known_regions():
     """Region strings a prevalence_by_region entry may use (`data/library/credentials/regions.json`)."""
     return frozenset(json.loads(REGIONS_FILE.read_text(encoding="utf-8"))["regions"])
+
+
+@lru_cache(maxsize=1)
+def known_domain_ids():
+    """Domain ids of both vocabularies: coarse (`data/coarse/seed_v3.jsonl`) and fine (`fine_v1.jsonl` plus the expanded draft)."""
+    root = Path(__file__).resolve().parents[1] / "data"
+    ids = set()
+    for rel in ("coarse/seed_v3.jsonl", "fine/fine_v1.jsonl", "fine/fine_v2_expanded_draft.jsonl"):
+        p = root / rel
+        if p.exists():
+            ids |= {json.loads(l)["id"] for l in p.read_text(encoding="utf-8").splitlines() if l.strip()}
+    return frozenset(ids)
 
 
 def is_provisional(pv):
@@ -120,10 +133,20 @@ def validate_credential(rec):
     if not isinstance(ds, list) or not ds:
         _bad("domains is a non-empty list of {id, channel}")
     for d in ds:
-        if not isinstance(d, dict) or set(d) != {"id", "channel"} or not (isinstance(d["id"], str) and _DOMAIN.match(d["id"])):
-            _bad("each domain is {id (dotted domain id), channel}")
+        if not isinstance(d, dict) or not {"id", "channel"} <= set(d) <= {"id", "channel", "reason"} or not (isinstance(d["id"], str) and _DOMAIN.match(d["id"])):
+            _bad("each domain is {id (dotted domain id), channel[, reason]}")
+        if d["id"] not in known_domain_ids():
+            _bad(f"domain id {d['id']!r} is in neither the coarse nor the fine vocabulary")
         if d["channel"] not in CHANNELS:
             _bad(f"domain channel is one of {list(CHANNELS)}")
+        if "reason" in d and not _line(d["reason"], 300):
+            _bad("domain reason is one non-empty line of at most 300 characters")
+    if "note" in rec and not (isinstance(rec["note"], str) and rec["note"].strip() and len(rec["note"]) <= 600):
+        _bad("note is a non-empty string of at most 600 characters")
+    if "level" in rec and not (isinstance(rec["level"], int) and not isinstance(rec["level"], bool) and 1 <= rec["level"] <= 3):
+        _bad("level is 1 (national system stage), 2 (graded or tiered credential) or 3 (award or scholarship)")
+    if rec["kind"] in POPULATION_KINDS and "population:" not in str(rec["prevalence"].get("basis", "")):
+        _bad("an award or scholarship states its population in the prevalence basis ('population: ...')")
     if "implies_work" in rec:
         iw = rec["implies_work"]
         if not isinstance(iw, list) or not iw:

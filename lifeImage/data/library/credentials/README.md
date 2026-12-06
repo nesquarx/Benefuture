@@ -11,3 +11,4 @@ The scratch generator that first wrote it is not kept; edit the JSONL (or ingest
 - `local_fetch_2026-12-06.json`: figures fetched by the local agent, the raw input of the sourced records.
 - Equivalence figures (LI.107) enter only as provisional estimates through `tools/credentials_equivalence.py` (dry run by default,
   `--write` to apply); a basis starting "equivalence:" marks them, confidence is capped, and a sourced prevalence is never overwritten.
+- `note` (<= 600 characters) and `level` (1 national system stage, 2 graded or tiered credential, 3 award or scholarship) are optional (LI.108); `domains` entries take an optional `reason` and their ids must be in the coarse or fine vocabulary; kinds `award` and `scholarship` state their population in the prevalence basis.

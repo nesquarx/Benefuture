@@ -5,12 +5,12 @@ Every figure enters as an estimate: basis "equivalence: EQUIVALENCE_REPORT.md §
 for the region a record's sourced prevalence already covers is skipped, and an entry for another region is added beside it.
 
 Entry fields: instrument (a record id or alias), band, equivalent, share, population, region, arithmetic, confidence, doubts, sources, and
-optionally cohort and `record` (a record skeleton without prevalence, needed only to create a record for an unmatched instrument).
+optionally cohort, domains [{id, channel, reason}] (merged by id; the record keeps its channel on a conflict, reported), note, level (1-3) and `record` (a record skeleton without prevalence, needed only to create a record for an unmatched instrument).
 """
 import copy
 from urllib.parse import urlparse
 
-from .credentials import (SCORECARD_KINDS, is_provisional, known_regions, normalise_alias, validate_credential)
+from .credentials import (CHANNELS, SCORECARD_KINDS, is_provisional, known_domain_ids, known_regions, normalise_alias, validate_credential)
 from .library import COHORTS, estimate_confidence_cap
 from .validate import ValidationError
 
@@ -43,7 +43,40 @@ def _check_entry(e):
     src = e["sources"]
     if not isinstance(src, list) or not src or not isinstance(src[0], str) or not src[0].startswith(("http://", "https://")):
         return "no usable source url (sources[0])"
+    for d in e.get("domains", []) if isinstance(e.get("domains", []), list) else [None]:
+        if not isinstance(d, dict) or not {"id", "channel"} <= set(d) <= {"id", "channel", "reason"}:
+            return "domains is a list of {id, channel[, reason]}"
+        if d["id"] not in known_domain_ids():
+            return f"unknown domain id {d['id']!r} (neither coarse nor fine vocabulary)"
+        if d["channel"] not in CHANNELS:
+            return f"domain channel {d['channel']!r} is not one of {list(CHANNELS)}"
+    if "note" in e and not (isinstance(e["note"], str) and e["note"].strip() and len(e["note"]) <= 600):
+        return "note is a non-empty string of at most 600 characters"
+    if "level" in e and not (isinstance(e["level"], int) and not isinstance(e["level"], bool) and 1 <= e["level"] <= 3):
+        return "level is 1, 2 or 3"
     return None
+
+
+def _merge_meta(rec, e):
+    """Union the entry's domains into the record's by id (the record's channel wins a conflict), set note and level; returns the report fields."""
+    have = {d["id"]: d for d in rec["domains"]}
+    added, conflicts = [], []
+    for d in e.get("domains", []):
+        if d["id"] in have:
+            if have[d["id"]]["channel"] != d["channel"]:
+                conflicts.append(d["id"])
+            if "reason" in d and "reason" not in have[d["id"]]:
+                have[d["id"]]["reason"] = d["reason"]
+        else:
+            nd = {k: d[k] for k in ("id", "channel", "reason") if k in d}
+            rec["domains"].append(nd)
+            have[d["id"]] = nd
+            added.append(d["id"])
+    if "note" in e:
+        rec["note"] = e["note"]
+    if "level" in e:
+        rec["level"] = e["level"]
+    return {"domains_added": added, "domain_conflicts": conflicts, "note_set": "note" in e, "level": e.get("level")}
 
 
 def _prevalence(e, cohort):
@@ -63,14 +96,16 @@ def _find(records, inst):
 
 
 def ingest(records, entries):
-    """(new_records, rows): applies `entries` to a deep copy of `records`; rows are {instrument, region, action, reason} with action one of
-    created, updated, skipped (protected or unmatched) or rejected (the entry or the resulting record is invalid)."""
+    """(new_records, rows): applies `entries` to a deep copy of `records`; rows are {instrument, region, action, reason, level, domains_added,
+    domain_conflicts, note_set} with action one of created, updated, skipped (protected or unmatched) or rejected (the entry or the resulting
+    record is invalid). Domains, note and level merge into a matched record even when its prevalence is protected."""
     out = copy.deepcopy(records)
     rows = []
 
-    def row(e, action, reason=""):
-        rows.append({"instrument": e.get("instrument") if isinstance(e, dict) else None, "region": e.get("region") if isinstance(e, dict) else None,
-                     "action": action, "reason": reason})
+    def row(e, action, reason="", meta=None):
+        d = e if isinstance(e, dict) else {}
+        rows.append({"instrument": d.get("instrument"), "region": d.get("region"), "action": action, "reason": reason,
+                     **(meta or {"domains_added": [], "domain_conflicts": [], "note_set": False, "level": None})})
 
     for e in entries:
         bad = _check_entry(e)
@@ -83,10 +118,11 @@ def ingest(records, entries):
             if not sk:
                 row(e, "skipped", "unknown instrument and no `record` skeleton to create it from")
                 continue
-            new = dict(sk, prevalence=_prevalence(e, sk.get("cohort") or "adulthood"))
+            new = dict(copy.deepcopy(sk), prevalence=_prevalence(e, sk.get("cohort") or "adulthood"))
             new.pop("cohort", None)
             if new.get("kind") in SCORECARD_KINDS:
                 new["prevalence"]["band"] = e.get("band")
+            meta = _merge_meta(new, e)
             try:
                 validate_credential(new)
             except ValidationError as ex:
@@ -96,45 +132,54 @@ def ingest(records, entries):
                 row(e, "skipped", "new record's id or alias already in the bank")
                 continue
             out.append(new)
-            row(e, "created", "new record from skeleton")
+            row(e, "created", "new record from skeleton", meta)
             continue
+        saved = copy.deepcopy(rec)
+        meta = _merge_meta(rec, e)
+
+        def undo():
+            rec.clear()
+            rec.update(saved)
+
         main = rec["prevalence"]
         if rec["kind"] in SCORECARD_KINDS and e.get("band") != main.get("band"):
-            row(e, "skipped", f"band {e.get('band')!r} differs from the record's band {main.get('band')!r}")
+            row(e, "skipped", f"band {e.get('band')!r} differs from the record's band {main.get('band')!r}", meta)
             continue
         if not is_provisional(main) and main["source"]["region"] == e["region"]:
-            row(e, "skipped", "sourced prevalence already covers this region; never overwritten")
+            row(e, "skipped", "sourced prevalence already covers this region; never overwritten", meta)
             continue
-        pv = _prevalence(e, main["cohort"])
-        reg = rec.setdefault("prevalence_by_region", [])
+        reg = rec.get("prevalence_by_region", [])
         idx = next((i for i, x in enumerate(reg) if x["region"] == e["region"]), None)
         if idx is not None and not is_provisional(reg[idx]):
-            row(e, "skipped", "sourced regional prevalence; never overwritten")
-            if not reg:
-                rec.pop("prevalence_by_region")
+            row(e, "skipped", "sourced regional prevalence; never overwritten", meta)
             continue
-        trial = copy.deepcopy(rec)
-        entry = dict(pv, region=e["region"])
+        entry = dict(_prevalence(e, main["cohort"]), region=e["region"])
+        regs = copy.deepcopy(reg)
         if idx is None:
-            trial["prevalence_by_region"].append(entry)
+            regs.append(entry)
         else:
-            trial["prevalence_by_region"][idx] = entry
+            regs[idx] = entry
+        rec["prevalence_by_region"] = regs
         try:
-            validate_credential(trial)
+            validate_credential(rec)
         except ValidationError as ex:
+            undo()
             row(e, "rejected", f"resulting record invalid: {ex}")
-            if not rec["prevalence_by_region"]:
-                rec.pop("prevalence_by_region")
             continue
-        rec["prevalence_by_region"] = trial["prevalence_by_region"]
-        row(e, "created" if idx is None else "updated", "regional estimate")
+        row(e, "created" if idx is None else "updated", "regional estimate", meta)
     return out, rows
 
 
 def format_table(rows):
-    """A fixed-width table of created/updated/skipped/rejected rows with their reasons."""
-    cols = ("action", "instrument", "region", "reason")
-    data = [[str(r[c]) for c in cols] for r in rows]
+    """A fixed-width table of created/updated/skipped/rejected rows: level, domains (+added !conflicts), note, reason."""
+    cols = ("action", "instrument", "region", "level", "domains", "note", "reason")
+
+    def cells(r):
+        dom = f"+{len(r['domains_added'])}" + (f" !{len(r['domain_conflicts'])}" if r["domain_conflicts"] else "")
+        conflict = f" (kept existing channel: {', '.join(r['domain_conflicts'])})" if r["domain_conflicts"] else ""
+        return [r["action"], str(r["instrument"]), str(r["region"]), str(r["level"] or "-"), dom, "yes" if r["note_set"] else "-", r["reason"] + conflict]
+
+    data = [cells(r) for r in rows]
     w = [max([len(c)] + [len(d[i]) for d in data]) for i, c in enumerate(cols)]
-    line = lambda cells: "  ".join(c.ljust(w[i]) for i, c in enumerate(cells)).rstrip()
+    line = lambda cs: "  ".join(c.ljust(w[i]) for i, c in enumerate(cs)).rstrip()
     return "\n".join([line(cols)] + [line(d) for d in data])
