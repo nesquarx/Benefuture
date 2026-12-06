@@ -1,6 +1,6 @@
 """`blind.v11` and `agency_judge.v2` (LI.104, refines LI.99): agency is read at the scale of the event the statement records. A made thing is a
 producer act when the record is about that thing, participation when the record is about the larger production it serves; a statement recording
-both yields two events. Baseline: v10 and judge v1 state no scale rule (over 300 statements the commonest v10 disagreement with the judge is
+both is one event with a weighted `agency_mix` (LI.105, which withdraws the two-event reading). Baseline: v10 and judge v1 state no scale rule (over 300 statements the commonest v10 disagreement with the judge is
 producer vs participant, both directions, and the judge reads 59% as producer: `w02_predictions.md` item 20)."""
 import importlib.util
 import json
@@ -29,6 +29,10 @@ EXAMPLES = [
 
 def _norm(s):
     return re.sub(r"\s+", " ", s)
+
+
+def _blocks_text(v):
+    return "\n".join(re.findall(r"```json\n(.*?)\n```", _prompt(v), re.S))
 
 
 def _judge(v):
@@ -83,18 +87,25 @@ def test_prompts_state_the_scale_rule_and_both_directions():
     for p in (_norm(_prompt(11)), _norm(_judge(2))):
         assert p.count("## Scale of the event") == 1
         for needle in ("participation when the record is about the larger production", "producer act when the record is about that thing",
-                       "the scale of the event the statement records", "two events"):
+                       "the scale of the event the statement records", "agency_mix", "one event", "<!-- LI.105 weight meaning provisional -->"):
             assert needle in p, needle
         for text, _, agency in EXAMPLES:
             assert text in p, text
             assert agency in p[p.index(text):p.index(text) + 600]
+        assert "two events" not in p.split("## Scale of the event")[1].split("\n## ")[0]
+        assert p.count("<!-- LI.105 weight meaning provisional -->") == 1
+        assert "own made part" in p and "production share" in p
 
 
 def test_v11_and_judge_v2_keep_the_rest_of_their_predecessors():
     def strip(s):
         return re.sub(r"\n## Scale of the event\n.*?(?=\n## )", "", s, flags=re.S)
 
-    assert strip(_prompt(11)).replace("version 11", "version 10") == _prompt(10)
+    def nomix(s):  # the v11 examples differ from v10's only by the `agency_mix` entry
+        return re.sub(r' "agency_mix": \[\{[^\]]*\}\],', "", s)
+
+    assert nomix(strip(_prompt(11))).replace("version 11", "version 10").split("## Step 2")[0] == _prompt(10).split("## Step 2")[0]
+    assert nomix(_blocks_text(11)) == _blocks_text(10)
     assert strip(_judge(2)).replace("version 2", "version 1") == _judge(1)
 
 
@@ -136,3 +147,87 @@ def test_writer_tool_scores_against_the_chosen_judge_version():
 def test_agency_compare_takes_arms_and_judge():
     src = (ROOT / "tools" / "agency_compare.py").read_text(encoding="utf-8")
     assert "--arms" in src and "--judge" in src
+
+
+# ---- LI.105: agency_mix ----
+def _ev(mix, agency=None):
+    b = json.loads(json.dumps(_blocks(11)[0]))
+    ev = b["events"][0]
+    ev["layers"]["agency_mix"] = mix
+    if agency:
+        ev["layers"]["agency"] = agency
+        for p in ev["relational"]["participants"]:
+            if p.get("focus"):
+                p["agency"] = agency
+    return {"verdict": "blind", "reason": "r", **b}
+
+
+def _check(mix, agency=None):
+    validate_blind_answer(_ev(mix, agency), version=11)
+
+
+def test_agency_mix_accepts_single_and_weighted_entries():
+    for mix, ag in (([{"agency": "producer", "weight": 1, "scope": "the code"}], "producer"),
+                    ([{"agency": "producer", "weight": 0.7, "scope": "the lander's code"}, {"agency": "participant", "weight": 0.3, "scope": "the landing"}], "producer"),
+                    ([{"agency": "participant", "weight": 0.6, "scope": "the landing"}, {"agency": "producer", "weight": 0.4, "scope": "the code"}], "participant"),
+                    ([{"agency": "producer", "weight": 0.5, "scope": "the code"}, {"agency": "participant", "weight": 0.5, "scope": "the landing"}], "producer"),
+                    ([{"agency": "producer", "weight": 0.5, "scope": "a"}, {"agency": "producer", "weight": 0.3, "scope": "b"}, {"agency": "participant", "weight": 0.2, "scope": "c"}], "producer")):
+        _check(mix, ag)
+
+
+def test_agency_mix_counterexamples():
+    one = {"agency": "producer", "weight": 1, "scope": "the code"}
+    pa = {"agency": "participant", "weight": 0.4, "scope": "the landing"}
+    pr = {"agency": "producer", "weight": 0.6, "scope": "the code"}
+    bad = [([dict(one, weight=0.9)], None, "sum"), ([dict(pr, weight=0.5), pa], None, "sum"),
+           ([pr, pa], "participant", "heaviest"), ([dict(pr, weight=0.4), dict(pa, weight=0.6)], "producer", "heaviest"),
+           ([dict(one, agency="maker")], None, "agency"), ([dict(one, scope="")], None, "scope"), ([dict(one, scope="  ")], None, "scope"),
+           ([dict(pr, weight=0), dict(pa, weight=1)], "participant", "weight"), ([dict(pr, weight=-0.2), dict(pa, weight=1.2)], None, "weight"),
+           ([], None, "agency_mix"), ([pr, pa, dict(pa, scope="x"), dict(pa, scope="y")], None, "agency_mix"),
+           ([pr, dict(pr)], None, "distinct"), ("producer", None, "agency_mix"), ([dict(one, extra=1)], None, "agency_mix")]
+    for mix, ag, msg in bad:
+        with pytest.raises(ValidationError, match=msg):
+            _check(mix, ag)
+    ev = _ev([one])
+    del ev["events"][0]["layers"]["agency_mix"]
+    with pytest.raises(ValidationError, match="agency_mix"):
+        validate_blind_answer(ev, version=11)
+
+
+def test_agency_mix_tie_goes_to_producer_first():
+    with pytest.raises(ValidationError, match="heaviest"):
+        _check([{"agency": "producer", "weight": 0.5, "scope": "a"}, {"agency": "participant", "weight": 0.5, "scope": "b"}], "participant")
+    with pytest.raises(ValidationError, match="heaviest"):
+        _check([{"agency": "participant", "weight": 0.5, "scope": "b"}, {"agency": "subject", "weight": 0.5, "scope": "c"}], "subject")
+    _check([{"agency": "participant", "weight": 0.5, "scope": "b"}, {"agency": "subject", "weight": 0.5, "scope": "c"}], "participant")
+
+
+def test_v10_answers_must_not_carry_agency_mix():
+    a = {"verdict": "blind", "reason": "r", **_blocks(10)[0]}
+    validate_blind_answer(a, version=10)
+    a["events"][0]["layers"]["agency_mix"] = [{"agency": "producer", "weight": 1, "scope": "x"}]
+    with pytest.raises(ValidationError, match="agency_mix"):
+        validate_blind_answer(a, version=10)
+
+
+def test_judge_v2_agency_mix_optional_and_validated():
+    t = rv.build_judge_batch([{"id": "s1", "text": "t"}], {}, "t", version=2)[1]
+    ok = {"verdict": "judged", "agency": "producer", "reason": "r"}
+    rv.validate_agency_judge_answer(ok, t)
+    rv.validate_agency_judge_answer(dict(ok, agency_mix=[{"agency": "producer", "weight": 0.7, "scope": "the code"}, {"agency": "participant", "weight": 0.3, "scope": "the landing"}]), t)
+    for mix in ([{"agency": "producer", "weight": 0.7, "scope": "c"}], [{"agency": "participant", "weight": 1, "scope": "c"}],
+                [{"agency": "maker", "weight": 1, "scope": "c"}], [{"agency": "producer", "weight": 1, "scope": ""}], []):
+        with pytest.raises(ValidationError):
+            rv.validate_agency_judge_answer(dict(ok, agency_mix=mix), t)
+    t1 = rv.build_judge_batch([{"id": "s1", "text": "t"}], {}, "t", version=1)[1]
+    with pytest.raises(ValidationError, match="agency_mix"):
+        rv.validate_agency_judge_answer(dict(ok, agency_mix=[{"agency": "producer", "weight": 1, "scope": "c"}]), t1)
+
+
+def test_agency_compare_reports_mix_overlap():
+    import lifeimage.agency_mix as m
+    assert "mix_overlap" in (ROOT / "tools" / "agency_compare.py").read_text(encoding="utf-8")
+    a = [{"agency": "producer", "weight": 0.7, "scope": "x"}, {"agency": "participant", "weight": 0.3, "scope": "y"}]
+    b = [{"agency": "participant", "weight": 0.5, "scope": "z"}, {"agency": "producer", "weight": 0.5, "scope": "w"}]
+    assert abs(m.mix_overlap(a, b) - 0.8) < 1e-9 and m.mix_overlap(a, a) == 1.0
+    assert m.mix_overlap([{"agency": "subject", "weight": 1, "scope": "s"}], a) == 0
