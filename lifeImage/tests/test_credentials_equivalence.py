@@ -33,6 +33,8 @@ def _regional(region="India", share=0.5, **kw):
 
 def _records():
     recs = _cr().load_bank(BANK)
+    for r in recs:
+        r.pop("prevalence_by_region", None)  # a clean base: these tests are about ingesting onto records, not onto what earlier ingests added
     t = _valid()
     t["names"] = [{"text": "Test B2 English Certificate", "language": "en", "region": None}]  # distinct from the shipped B2 record's aliases
     return recs + [t]
@@ -311,6 +313,14 @@ def test_cli_prints_field_balance(tmp_path):
     p = subprocess.run([sys.executable, str(ROOT / "tools" / "credentials_equivalence.py"), "--bank", str(bank), "--equivalence", str(FIXTURE)],
                        capture_output=True, text=True, cwd=ROOT)
     assert "field balance" in p.stdout.lower()
+
+
+def test_shipped_doctorate_keeps_oecd_main_and_has_world_regional_estimate():
+    r = {x["id"]: x for x in _cr().load_bank(BANK)}["cred.isced.8_doctorate"]
+    assert r["prevalence"]["source"]["region"] == "OECD average" and r["prevalence"]["share_engaged"] == 0.013292
+    w = [e for e in r["prevalence_by_region"] if e["region"] == "World"][0]
+    assert w["share_engaged"] < r["prevalence"]["share_engaged"] and w["basis"].startswith("equivalence:")
+    assert _cr().credential_radius(r, "World") > _cr().credential_radius(r)
 
 
 def test_cli_dry_run_then_write(tmp_path):
