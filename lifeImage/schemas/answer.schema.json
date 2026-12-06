@@ -173,6 +173,14 @@
     "focus": {
       "type": "string",
       "description": "focus batches (LI.98) and statement v3: how the statement refers to its perspective person, checked by lifeimage/review.py"
+    },
+    "agency_mix": {
+      "type": "array",
+      "description": "agency_judge v2 (LI.105): optional weighted relations [{agency, weight, scope}], heaviest equals `agency`, checked by lifeimage/agency_mix.py"
+    },
+    "weight_basis": {
+      "type": "string",
+      "description": "agency_judge v2 (LI.105): causal or production_share, given with agency_mix"
     }
   }
 }

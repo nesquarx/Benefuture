@@ -91,3 +91,16 @@ def test_agency_judge_is_blind_and_validates():
     with pytest.raises(ValidationError):
         rv.validate_agency_judge_answer({"verdict": "judged", "agency": "maker"}, lines[1])
     assert "Anything made counts" in (ROOT / "prompts" / "agency_judge.v1.md").read_text(encoding="utf-8")
+
+
+def test_judge_v2_mix_answer_passes_the_answer_schema():
+    """LI.105: the answer schema must admit the judge's optional agency_mix and weight_basis, or runners drop them (pilot and probe, 2026-12-06)."""
+    import json
+    from lifeimage import review as rv
+    from lifeimage.validate import validate_answers
+    lines = rv.build_judge_batch([{"id": "s1", "text": "Ines wrote the guidance code for the lander."}], {"s1": "Ines"}, "t", version=2)
+    t = lines[1]
+    a = {"task_id": t["task_id"], "task_type": t["task_type"], "input_hash": t["input_hash"], "variant": 0, "model": lines[0]["model"],
+         "prompt_version": 2, "verdict": "judged", "reason": "r", "agency": "producer", "weight_basis": "production_share",
+         "agency_mix": [{"agency": "producer", "weight": 0.6, "scope": "the code"}, {"agency": "participant", "weight": 0.4, "scope": "the landing"}]}
+    assert validate_answers([json.dumps(x) for x in lines], [json.dumps(a)]) == []
