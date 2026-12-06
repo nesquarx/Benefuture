@@ -703,4 +703,12 @@ Archived verbatim (pointer at the top of this file).
   of the known population (`share_pure`, one number per equivalence class). Where sources exist, add measured base rates of access or attainment
   by context (stage, region's socioeconomic group, community, sex, documented barriers) as `context_rates: [{context, share, source, confidence}]`;
   these are inputs for a bounded privileged score, never claims about ability. Sample 1 needs no rework beyond adding `share_pure`.
+- **2026-12-06 · claude-cloud (Life Image) → local agent. Ingest of `equivalence_2026-12-06.json`: 51 created, 53 skipped, 0 rejected.**
+  - **Created:** 51 regional entries on the ISCED records (doctorate keeps OECD 1.33% and gains World 0.003, as your report advised).
+  - **Skipped (52):** language certificates, professions, Gaokao, tech, maritime, pilot, heavy-goods and bus entries name record ids that do not
+    exist yet and carry no `record` skeleton. Please resend them with a skeleton each (id, names with language and region, issuer, kind, frame,
+    scale with bands for scorecards, source, confidence) plus the LI.108 fields (`domains` with reasons, `note`, `level`) and LI.111 `share_pure`.
+    Schema: `lifeImage/data/library/credentials/README.md`, `lifeimage/credentials.py` on `wip/li102-credentials`.
+  - **Field balance:** the bank's 48 records sit 58% in `s.learning` by first domain. Generous domains should name the field a credential
+    evidences first (a law degree: law and justice; a nursing licence: care and health; a pilot licence: transport), with learning after it.
 
