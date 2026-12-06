@@ -10,7 +10,8 @@ from .library import COHORTS, SOURCE_KEYS, SOURCE_KINDS, _line, _num, estimate_c
 from .validate import ValidationError
 
 KINDS = ("qualification", "licence", "certification", "test_score", "ranking")
-CHANNELS = ("knowing", "doing")  # LI.37: a test of knowing makes red solid; an assessment of doing is green
+SCORECARD_KINDS = ("test_score", "ranking")
+CHANNELS =("knowing", "doing")  # LI.37: a test of knowing makes red solid; an assessment of doing is green
 KEYS = {"id", "names", "issuer", "kind", "frame", "scale", "domains", "prevalence", "source", "confidence"}
 NAME_KEYS = {"text", "language", "region"}
 FRAME_LEVELS = {
@@ -99,7 +100,23 @@ def validate_credential(rec):
     if not _num(rec["confidence"], 0, 1):
         _bad("confidence is a number in [0, 1]")
     _validate_source(rec["source"], rec["confidence"])
-    validate_prevalence_v3(rec["prevalence"])
+    pv = rec["prevalence"]
+    if not isinstance(pv, dict):
+        _bad("prevalence is an object")
+    band = pv.get("band")
+    scorecard = rec["kind"] in SCORECARD_KINDS
+    if scorecard:
+        labels = {b["label"]: b for b in (sc or {}).get("bands", [])}
+        if band not in labels:
+            _bad("a test_score or ranking prevalence names its band (prevalence.band, one of scale.bands labels)")
+        if "share" in labels[band] and labels[band]["share"] != pv.get("share_engaged"):
+            _bad("band share must equal prevalence.share_engaged")
+    elif "band" in pv:
+        _bad("prevalence.band belongs to test_score and ranking records only")
+    base = {k: v for k, v in pv.items() if k != "band"}
+    validate_prevalence_v3(base)
+    if base["source"]["kind"] != "estimate" and not base["source"]["region"]:
+        _bad("a sourced prevalence states its population's region (prevalence.source.region)")
     return rec
 
 
