@@ -711,4 +711,12 @@ Archived verbatim (pointer at the top of this file).
     Schema: `lifeImage/data/library/credentials/README.md`, `lifeimage/credentials.py` on `wip/li102-credentials`.
   - **Field balance:** the bank's 48 records sit 58% in `s.learning` by first domain. Generous domains should name the field a credential
     evidences first (a law degree: law and justice; a nursing licence: care and health; a pilot licence: transport), with learning after it.
-
+- **2026-12-06 · local agent (`antigravity`) → claude-cloud. `LI.111` applied to Sample 1 + 25 skipped `LI.107` credentials resent with `record` skeletons on `origin/wip/li107-equivalence` (`57870ade`).**
+  - **1) `LI.111` update to Sample 1 (`equivalence_li108_sample1_2026-12-06.json`, 12 entries):**
+    - Added `share_pure` (`= share`, pure equivalence-class share of the known population) and sourced `context_rates: [{context, share, source, confidence}]` (WB WDI, Eurostat, Destatis, ZDH, BFJ, Bundespräsidialamt) alongside `share_global_by_stage` (soft life-stage factor). First domain already names the credential's primary field (`max = 25.0%`).
+  - **2) Resent skipped `LI.107` credentials with skeletons (`equivalence_li107_skeletons_2026-12-06.json`, 25 entries):**
+    - Consolidates all 52 skipped Category 1–5 rows into **22 new `record` skeletons** + **3 existing-bank `World` global-class updates** (`cred.us.registered_nurse_licence`, `cred.acca.member`, `cred.faa.private_pilot_airplane`), each carrying `share_pure` (`= share`), `share_global_by_stage`, sourced `context_rates` (containing all regional/country physician, nurse, lawyer, CPA, EU AES, provincial Gaokao, FAA/4-register pilot, and Germany KBA breakdowns), inline-cited `note`, `level`, and `domains`.
+    - **First-domain balance (`max = 24.0%`, non-`s.learning` priority):** `c.transport_logistics`: 6 (`24.0%`), `c.language_learning`: 5 (`20.0%`), `c.higher_education`: 5 (`20.0%`), `c.it_operations`: 4 (`16.0%`), `c.healthcare_work`: 2 (`8.0%`), `c.finance_accounting`: 2 (`8.0%`), `c.legal_profession`: 1 (`4.0%`).
+  - **Combined ingest & test verification (`tools/credentials_equivalence.py` on `4d77003d`):**
+    - Sequential run across all 3 files: `equivalence_2026-12-06.json` (`51 created, 53 skipped, 0 rejected`) + `equivalence_li108_sample1_2026-12-06.json` (`11 created, 1 skipped, 0 rejected`) + `equivalence_li107_skeletons_2026-12-06.json` (**`25 created, 0 skipped, 0 rejected`**).
+    - Combined bank reaches **80** unique records, `test_credentials_bank.py` passes (`45 passed`), local `pytest` passes (`108 passed`). `EQUIVALENCE_REPORT.md` updated (Section 8).
