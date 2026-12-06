@@ -1,6 +1,7 @@
 """Credentials bank (LI.102): schema, validator, shipped records. Acceptance and counterexample tests."""
 import copy
 import json
+import math
 import re
 import warnings
 from pathlib import Path
@@ -421,37 +422,124 @@ def _staged(by_stage=None, share=0.5, cohort="adulthood"):
     return r
 
 
-def test_radius_detail_reports_shares_stage_and_no_fallback():
-    from lifeimage.depth import prevalence_radius
-    d = _cr().credential_radius_detail(_global(0.5, 0.2), stage="adolescence")
-    assert d["share_cohort"] == 0.5 and d["share_global"] == 0.2 and d["share_used"] == 0.5 and d["stage"] == "adolescence" and d["stage_fallback"] is False
-    assert d["radius"] == prevalence_radius("adolescence", 0.5)
-
-
-def test_actor_stage_with_a_share_at_that_stage_sets_the_radius():
-    """LI.110: an act advanced for the stage is rarer: the adolescent actor's class share is far below the adult's."""
-    from lifeimage.depth import prevalence_radius
-    r = _staged({"adolescence": 0.0005, "adulthood": 0.5})
-    teen = _cr().credential_radius_detail(r, stage="adolescence")
-    adult = _cr().credential_radius_detail(r, stage="adulthood")
-    assert teen["share_used"] == 0.0005 and adult["share_used"] == 0.5 and teen["stage_fallback"] is adult["stage_fallback"] is False
-    assert teen["radius"] == prevalence_radius("adolescence", 0.0005) > adult["radius"] == prevalence_radius("adulthood", 0.5)
-    assert teen["radius"] >= governed("radius.anchor.exceptional")
-
-
-def test_record_share_serves_the_records_own_cohort_stage():
-    d = _cr().credential_radius_detail(_staged(None, 0.5, "adulthood"), stage="adulthood")
-    assert d["share_used"] == 0.5 and d["stage_fallback"] is False
-    assert _cr().credential_radius_detail(_staged(None, 0.5, "adulthood"))["stage_fallback"] is False
-
-
-def test_missing_stage_share_degrades_loudly_and_flags_stage_fallback():
-    log = []
+def _rs(rec, context=None, log=None):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        d = _cr().credential_radius_detail(_staged(None, 0.5, "adulthood"), stage="adolescence", log=log)
-    assert d["stage_fallback"] is True and d["share_used"] == 0.5
-    assert log and log[0]["mechanism"] == "credential_radius" and "adolescence" in log[0]["reason"]
+        return _cr().rarity_scores(rec, context, log)
+
+
+def _pure(share_pure=0.5, **kw):
+    r = _staged(None, 0.5, "adulthood")
+    r["prevalence"]["share_pure"] = share_pure
+    r["prevalence"].update(kw)
+    return r
+
+
+def test_no_context_gives_equal_scores():
+    """LI.111: with no context, privileged == pure."""
+    r = _pure(0.02)
+    for ctx in (None, {}):
+        s = _rs(r, ctx)
+        assert s["privileged"]["p"] == s["pure"]["p"] == 0.02
+        assert s["privileged"]["radius"] == s["pure"]["radius"] == D.prevalence_radius("adulthood", 0.02)
+        assert s["privileged"]["factors"] == [] and s["privileged"]["capped"] is False and s["privileged"]["unsourced"] == []
+
+
+def test_pure_uses_share_pure_and_degrades_loudly_without_it():
+    s = _rs(_pure(0.02))
+    assert s["pure"]["p"] == 0.02
+    log = []
+    r = _staged(None, 0.5, "adulthood")
+    s = _rs(r, None, log)
+    assert s["pure"]["p"] == 0.5 and s["pure"]["radius"] == D.prevalence_radius("adulthood", 0.5)
+    assert log and log[0]["mechanism"] == "credential_radius" and "share_pure" in log[0]["reason"]
+    log2 = []
+    _rs(_pure(0.02), None, log2)
+    assert log2 == []
+
+
+def test_early_stage_actor_with_far_rarer_stage_share_gets_larger_radius_but_capped():
+    r = _pure(0.5, share_global_by_stage={"adolescence": 0.0001, "adulthood": 0.5}, age_source="UN WPP 2024")
+    s = _rs(r, {"stage": "adolescence"})
+    f = s["privileged"]["factors"]
+    assert [x["name"] for x in f] == ["stage:adolescence"] and f[0]["source"] == "UN WPP 2024" and f[0]["confidence"] == r["prevalence"]["confidence"]
+    raw = math.log10(0.0001 / 0.5)
+    assert raw < -3 and f[0]["log_shift"] == pytest.approx(governed("rarity.privilege.softness") * raw)
+    assert s["privileged"]["capped"] is True
+    assert s["privileged"]["p"] == pytest.approx(0.5 * 10 ** -governed("rarity.privilege.max_log_shift"))
+    assert s["privileged"]["radius"] > s["pure"]["radius"]
+    assert s["privileged"]["radius"] == pytest.approx(D.prevalence_radius("adulthood", s["privileged"]["p"]))
+    adult = _rs(r, {"stage": "adulthood"})
+    assert adult["privileged"]["p"] == 0.5 and adult["privileged"]["capped"] is False
+
+
+def test_softness_halves_a_modest_shift_without_capping():
+    r = _pure(0.5, share_global_by_stage={"adolescence": 0.05}, age_source="UN WPP 2024")
+    s = _rs(r, {"stage": "adolescence"})
+    assert s["privileged"]["factors"][0]["log_shift"] == pytest.approx(-0.5) and s["privileged"]["capped"] is False
+    assert s["privileged"]["p"] == pytest.approx(0.5 * 10 ** -0.5)
+
+
+def test_regional_input_never_changes_pure():
+    from tests.test_credentials_equivalence import _regional
+    plain = _pure(0.1)
+    withreg = _pure(0.1)
+    withreg["prevalence_by_region"] = [_regional("India", 0.001), _regional("Brazil", 0.9)]
+    for ctx in (None, {"region": "India"}, {"region": "Brazil"}):
+        assert _rs(withreg, ctx)["pure"] == _rs(plain, ctx)["pure"]
+    s = _rs(withreg, {"region": "India"})
+    assert s["privileged"]["factors"][0]["name"] == "region:India" and s["privileged"]["p"] < 0.1
+    assert _rs(withreg, {"region": "Brazil"})["privileged"]["p"] > 0.1
+
+
+def test_unsourced_context_key_is_skipped_and_reported():
+    r = _pure(0.1)
+    s = _rs(r, {"stage": "adolescence", "community": "rural", "challenges": "disability", "region": "India", "mood": "sad"})
+    pv = s["privileged"]
+    assert pv["factors"] == [] and pv["p"] == 0.1 and pv["radius"] == s["pure"]["radius"]
+    assert sorted(pv["unsourced"]) == ["challenges:disability", "community:rural", "mood", "region:India", "stage:adolescence"]
+
+
+def test_context_rates_supply_sourced_factors_and_total_is_capped():
+    r = _pure(0.1, context_rates={
+        "community": {"rural": {"share": 0.01, "source": "Example survey 2020", "confidence": 0.4}},
+        "challenges": {"disability": {"share": 0.0001, "source": "Example survey 2021", "confidence": 0.3}}})
+    one = _rs(r, {"community": "rural"})["privileged"]
+    assert one["factors"] == [{"name": "community:rural", "source": "Example survey 2020", "confidence": 0.4, "log_shift": pytest.approx(-0.5)}]
+    both = _rs(r, {"community": "rural", "challenges": "disability"})["privileged"]
+    assert len(both["factors"]) == 2 and both["capped"] is True
+    assert both["p"] == pytest.approx(0.1 * 10 ** -governed("rarity.privilege.max_log_shift"))
+    easier = _pure(0.01, context_rates={"community": {"urban": {"share": 0.5, "source": "Example survey", "confidence": 0.4}}})
+    e = _rs(easier, {"community": "urban"})["privileged"]
+    assert e["p"] > 0.01 and e["radius"] < _rs(easier)["pure"]["radius"] and e["p"] <= 0.01 * 10 ** governed("rarity.privilege.max_log_shift") + 1e-12
+
+
+def test_context_is_explicit_input_only():
+    r = _pure(0.1, share_global_by_stage={"adolescence": 0.001}, age_source="UN WPP 2024")
+    assert _rs(r)["privileged"]["factors"] == []  # never inferred from the record's own cohort or stage data
+    with pytest.raises(TypeError):
+        _cr().rarity_scores(r, None, None, region="India")
+
+
+def test_credential_radius_returns_the_pure_radius():
+    r = _pure(0.02)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        assert _cr().credential_radius(r) == _rs(r)["pure"]["radius"] == D.prevalence_radius("adulthood", 0.02)
+
+
+def test_rarity_governed_defaults():
+    assert governed("rarity.privilege.softness") == 0.5 and governed("rarity.privilege.max_log_shift") == 1.0
+
+
+def test_share_pure_and_context_rates_validated():
+    _cr().validate_credential(_pure(0.02, context_rates={"community": {"rural": {"share": 0.1, "source": "S", "confidence": 0.4}}}))
+    for v in (0, -0.1, 1.5, True, "0.1"):
+        _bad(_pure(v), "share_pure")
+    good = {"share": 0.1, "source": "S", "confidence": 0.4}
+    for cr in ({}, {"mood": {"x": good}}, {"community": {}}, {"community": {"": good}}, {"community": {"x": {**good, "share": 0}}},
+               {"community": {"x": {**good, "source": ""}}}, {"community": {"x": {**good, "confidence": 2}}}, {"community": {"x": {"share": 0.1}}}, [good]):
+        _bad(_pure(0.02, context_rates=cr), "context_rates")
 
 
 def test_share_global_by_stage_validated():

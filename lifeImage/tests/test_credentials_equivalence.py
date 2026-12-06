@@ -92,20 +92,15 @@ def test_regional_entry_is_a_prevalence_not_a_free_dict():
     _bad(r, "prevalence")
 
 
-def test_regional_entries_never_change_the_radius():
-    """LI.110: rarity belongs to the equivalence class, not the region; regional entries are provenance and inputs only."""
+def test_regional_entries_never_change_the_pure_score():
+    """LI.110/LI.111: rarity belongs to the equivalence class, not the region; regional entries are provenance and inputs of the privileged score only."""
     plain = _valid()
     withreg = _valid()
     withreg["prevalence_by_region"] = [_regional("India", 0.001), _regional("Brazil", 0.9)]
-    for stage in (None, "adulthood", "adolescence"):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            assert _cr().credential_radius(withreg, stage) == _cr().credential_radius(plain, stage)
-
-
-def test_radius_detail_has_no_region_argument():
-    with pytest.raises(TypeError):
-        _cr().credential_radius_detail(_valid(), region="India")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        assert _cr().credential_radius(withreg) == _cr().credential_radius(plain)
+        assert _cr().rarity_scores(withreg)["pure"] == _cr().rarity_scores(plain)["pure"]
 
 
 # ---- ingest ----

@@ -655,6 +655,8 @@ GOVERNED_RADIUS = {
     "radius.stage_typical_p": {"default": 1.0, "source": "[P] LI.100/LI7b unruled proposal: cohort prevalence anchoring baby/child/teen before log-interpolating outward to 0.75 at 1%."},
     "radius.frequency_centre_only": {"default": 1, "source": "[P] LI.100/LI7b unruled proposal: recurrence frequency enters only for the universal-daily centre condition (r = 0)."},
     "radius.fallback_invalid_p": {"default": 0.30, "source": "LI.100/LI7b: governed fallback radius when prevalence p is outside (0, 1] after loud degradation."},
+    "rarity.privilege.softness": {"default": 0.5, "source": "LI.111 author ruling: share of a context factor's raw log10 shift (log10 of the context rate over the pure share) that enters the privileged score (0.5: half)."},
+    "rarity.privilege.max_log_shift": {"default": 1.0, "source": "LI.111 author ruling: cap, in decades of p, on the total privileged log shift (one decade either way)."},
 }
 
 GOVERNED.update(GOVERNED_FINEEXPAND)

@@ -11,6 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .governed import governed
 from .library import COHORTS, SOURCE_KEYS, SOURCE_KINDS, _line, _num, estimate_confidence_cap, validate_prevalence_v3
 from .validate import ValidationError
 
@@ -107,7 +108,9 @@ def _validate_source(src, conf):
         _bad("source region is one line or null")
 
 
-PREVALENCE_EXTRAS = ("band", "share_global", "age_source", "share_global_by_stage")  # LI.102 band; LI.109 global share and age source; LI.110 class share by actor stage
+PREVALENCE_EXTRAS = ("band", "share_global", "age_source", "share_global_by_stage", "share_pure", "context_rates")  # LI.102 band; LI.109 global share and age source; LI.110 class share by actor stage; LI.111 pure share and sourced context rates
+CONTEXT_RATE_KEYS = ("community", "demographics", "challenges")  # context keys served by prevalence.context_rates; stage and region have their own sources
+CONTEXT_KEYS = ("stage", "region") + CONTEXT_RATE_KEYS
 
 
 def _validate_prevalence_checked(pv):
@@ -132,7 +135,29 @@ def _validate_prevalence_checked(pv):
                 _bad(f"prevalence.share_global_by_stage[{st!r}] is a number in (0, 1]")
         if not _line(pv.get("age_source"), 200):
             _bad("prevalence.age_source (the population-by-age source) is required with share_global_by_stage")
-    elif "age_source" in pv and "share_global" not in pv:
+    if "share_pure" in pv and not (_num(pv["share_pure"], 0, 1) and pv["share_pure"] > 0):
+        _bad("prevalence.share_pure (the class's share of the known population) is a number in (0, 1]")
+    if "context_rates" in pv:
+        cr = pv["context_rates"]
+        if not isinstance(cr, dict) or not cr:
+            _bad("prevalence.context_rates is a non-empty {key: {label: {share, source, confidence}}}")
+        for key, labels in cr.items():
+            if key not in CONTEXT_RATE_KEYS:
+                _bad(f"prevalence.context_rates key {key!r} is not one of {list(CONTEXT_RATE_KEYS)}")
+            if not isinstance(labels, dict) or not labels:
+                _bad(f"prevalence.context_rates[{key!r}] is a non-empty {{label: entry}}")
+            for label, e in labels.items():
+                if not _line(label, 80):
+                    _bad(f"prevalence.context_rates[{key!r}] label {label!r} is a short line")
+                if not isinstance(e, dict) or set(e) != {"share", "source", "confidence"}:
+                    _bad(f"prevalence.context_rates[{key!r}][{label!r}] is exactly {{share, source, confidence}}")
+                if not (_num(e["share"], 0, 1) and e["share"] > 0):
+                    _bad(f"prevalence.context_rates[{key!r}][{label!r}].share is a number in (0, 1]")
+                if not _line(e["source"], 200):
+                    _bad(f"prevalence.context_rates[{key!r}][{label!r}].source names the source")
+                if not _num(e["confidence"], 0, 1):
+                    _bad(f"prevalence.context_rates[{key!r}][{label!r}].confidence is a number in [0, 1]")
+    if "age_source" in pv and "share_global" not in pv and "share_global_by_stage" not in pv:
         _bad("prevalence.age_source belongs with share_global or share_global_by_stage")
     pv = base
     if pv["source"]["kind"] != "estimate" and not pv["source"]["region"]:
@@ -269,39 +294,71 @@ def load_bank(path):
     return validate_bank(recs)
 
 
-def credential_radius_detail(rec, stage=None, log=None):
-    """{radius, stage, stage_fallback, share_used, share_cohort, share_global}: the LI.100 radius of the credential's equivalence class read at the
-    actor's life stage (LI.110).
-
-    Rarity belongs to the equivalence class, not to a region (a Liechtenstein doctorate is no rarer than an Indian one), and is read at the stage of
-    the actor: an act advanced for the stage is rarer (a child publishing in an international journal is rarer than a professor doing it). So the
-    share used is, in order: `prevalence.share_global_by_stage[stage]`; else the record's own `share_engaged` when `stage` is None or equals the
-    record's cohort; else, loudly (a `degraded` entry, `stage_fallback` true), the record's `share_engaged`, read at the actor's stage.
-
-    `prevalence_by_region` entries never change the radius: they are provenance and inputs (how the class share was estimated in a place), kept for
-    the ingest of equivalence reports and for deriving the class share, not an input of this function.
-    """
+def _pure_share(rec, log):
+    """The pure share p and the stage its radius is read at: `prevalence.share_pure`, else (loudly) the record's own `share_engaged`."""
     from .degradation import record_degradation
-    from .depth import prevalence_radius
     pv = rec["prevalence"]
-    cohort = pv["cohort"] if pv["cohort"] in COHORTS else "all"
-    by_stage = pv.get("share_global_by_stage") or {}
-    fallback = False
-    if stage is not None and stage in by_stage:
-        share, at = by_stage[stage], stage
-    elif stage is None or stage == pv["cohort"]:
-        share, at = pv["share_engaged"], cohort if stage is None else stage
-    else:
-        share, at, fallback = pv["share_engaged"], stage, True
-        record_degradation(rec["id"], "credential_radius", "record.prevalence",
-                           f"no share_global_by_stage entry for {stage!r} and the record's cohort is {pv['cohort']!r}; used the record's share", log)
-    return {"radius": prevalence_radius(at, share), "stage": stage, "stage_fallback": fallback, "share_used": share,
-            "share_cohort": pv["share_engaged"], "share_global": pv.get("share_global")}
+    stage = pv["cohort"] if pv["cohort"] in COHORTS else "all"
+    if "share_pure" in pv:
+        return pv["share_pure"], stage
+    record_degradation(rec["id"], "credential_radius", "record.prevalence.share_engaged",
+                       "no prevalence.share_pure; used the record's share_engaged at its cohort", log)
+    return pv["share_engaged"], stage
 
 
-def credential_radius(rec, stage=None):
-    """LI.100 radius of a record at the actor's `stage` (float); see `credential_radius_detail`."""
-    return credential_radius_detail(rec, stage)["radius"]
+def _context_rate(rec, key, value):
+    """(share, source, confidence) of context `key` = `value` from the record's own sourced rates, or None when it has none."""
+    pv = rec["prevalence"]
+    if key == "stage":
+        share = (pv.get("share_global_by_stage") or {}).get(value)
+        return None if share is None else (share, pv.get("age_source"), pv["confidence"])
+    if key == "region":
+        for e in rec.get("prevalence_by_region") or []:
+            if e["region"] == value:
+                return e["share_engaged"], e["source"]["name"] or e["source"]["url"] or e["basis"], e["confidence"]
+        return None
+    e = ((pv.get("context_rates") or {}).get(key) or {}).get(value)
+    return None if e is None else (e["share"], e["source"], e["confidence"])
+
+
+def rarity_scores(rec, context=None, log=None):
+    """{"pure": {p, radius}, "privileged": {p, radius, factors, capped, unsourced}} (LI.111, softening LI.110).
+
+    Pure: the equivalence class's share of the known population (`prevalence.share_pure`; absent, the record's `share_engaged`, loudly), radius by
+    `depth.prevalence_radius`; never regional, never contextual.
+
+    Privileged: pure p moved by soft factors read from an explicit `context` ({stage, region, community, demographics, challenges}; a value is a
+    label or a list of labels; never inferred). A factor's rate is sourced (`share_global_by_stage[stage]` with `age_source`, the matching
+    `prevalence_by_region` entry, or `prevalence.context_rates`); its log10 shift is `softness * log10(rate / pure p)` (negative when the context
+    is rarer), the total is capped at `rarity.privilege.max_log_shift` decades either way (`capped`), and p stays at most 1. A context value with
+    no sourced rate is skipped and listed in `unsourced` as "key:label" (a key outside the five as just the key). No context: privileged == pure.
+    """
+    import math
+    from .depth import prevalence_radius
+    p, stage = _pure_share(rec, log)
+    pure = {"p": p, "radius": prevalence_radius(stage, p)}
+    soft, cap = governed("rarity.privilege.softness"), governed("rarity.privilege.max_log_shift")
+    factors, unsourced = [], []
+    for key, val in (context or {}).items():
+        if key not in CONTEXT_KEYS:
+            unsourced.append(key)
+            continue
+        for label in (val if isinstance(val, (list, tuple)) else [val]):
+            rate = _context_rate(rec, key, label)
+            if rate is None:
+                unsourced.append(f"{key}:{label}")
+                continue
+            factors.append({"name": f"{key}:{label}", "source": rate[1], "confidence": rate[2], "log_shift": soft * math.log10(rate[0] / p)})
+    total = sum(f["log_shift"] for f in factors)
+    capped = abs(total) > cap
+    total = max(-cap, min(cap, total))
+    pp = min(1.0, p * 10 ** total)
+    return {"pure": pure, "privileged": {"p": pp, "radius": prevalence_radius(stage, pp), "factors": factors, "capped": capped, "unsourced": unsourced}}
+
+
+def credential_radius(rec, log=None):
+    """The pure LI.100 radius of a record (float): `rarity_scores(rec)["pure"]["radius"]`."""
+    return rarity_scores(rec, None, log)["pure"]["radius"]
 
 
 @lru_cache(maxsize=1)
