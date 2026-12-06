@@ -6,6 +6,8 @@ reuses `depth.prevalence_radius` (LI.100); nothing here reimplements either.
 import json
 import re
 import unicodedata
+from functools import lru_cache
+from pathlib import Path
 
 from .library import COHORTS, SOURCE_KEYS, SOURCE_KINDS, _line, _num, estimate_confidence_cap, validate_prevalence_v3
 from .validate import ValidationError
@@ -14,7 +16,9 @@ KINDS = ("qualification", "licence", "certification", "test_score", "ranking")
 SCORECARD_KINDS = ("test_score", "ranking")
 CHANNELS =("knowing", "doing")  # LI.37: a test of knowing makes red solid; an assessment of doing is green
 REQUIRED = {"id", "names", "issuer", "kind", "frame", "scale", "domains", "prevalence", "source", "confidence"}
-KEYS = REQUIRED | {"implies_work"}  # implies_work optional (LI.106)
+KEYS = REQUIRED | {"implies_work", "prevalence_by_region"}  # optional: implies_work (LI.106), prevalence_by_region (LI.107)
+REGIONS_FILE = Path(__file__).resolve().parents[1] / "data" / "library" / "credentials" / "regions.json"
+PROVISIONAL_PREFIX = "equivalence:"
 WORK_KEYS = {"kind", "agency", "rarity", "note"}
 NAME_KEYS = {"text", "language", "region"}
 FRAME_LEVELS = {
@@ -32,6 +36,17 @@ def normalise_alias(text):
     """An alias compared case-, space- and punctuation-insensitively."""
     folded = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
     return re.sub(r"[^a-z0-9]+", " ", folded.lower().replace("+", " plus ")).strip()
+
+
+@lru_cache(maxsize=1)
+def known_regions():
+    """Region strings a prevalence_by_region entry may use (`data/library/credentials/regions.json`)."""
+    return frozenset(json.loads(REGIONS_FILE.read_text(encoding="utf-8"))["regions"])
+
+
+def is_provisional(pv):
+    """A prevalence that is an estimate or an equivalence-derived figure: it may be replaced; a sourced one never is."""
+    return pv["source"]["kind"] == "estimate" or str(pv["basis"]).startswith(PROVISIONAL_PREFIX)
 
 
 def _bad(msg):
@@ -52,6 +67,14 @@ def _validate_source(src, conf):
         _bad("source year is a whole year or null")
     if not (src["region"] is None or _line(src["region"], 100)):
         _bad("source region is one line or null")
+
+
+def _validate_prevalence_checked(pv):
+    validate_prevalence_v3(pv)
+    if pv["source"]["kind"] != "estimate" and not pv["source"]["region"]:
+        _bad("a sourced prevalence states its population's region (prevalence.source.region)")
+    if str(pv["basis"]).startswith(PROVISIONAL_PREFIX) and pv["confidence"] > estimate_confidence_cap():
+        _bad(f"an equivalence-derived prevalence's confidence is at most {estimate_confidence_cap()} (equivalence is an estimate)")
 
 
 def validate_credential(rec):
@@ -128,10 +151,21 @@ def validate_credential(rec):
             _bad("band share must equal prevalence.share_engaged")
     elif "band" in pv:
         _bad("prevalence.band belongs to test_score and ranking records only")
-    base = {k: v for k, v in pv.items() if k != "band"}
-    validate_prevalence_v3(base)
-    if base["source"]["kind"] != "estimate" and not base["source"]["region"]:
-        _bad("a sourced prevalence states its population's region (prevalence.source.region)")
+    _validate_prevalence_checked({k: v for k, v in pv.items() if k != "band"})
+    if "prevalence_by_region" in rec:
+        pr = rec["prevalence_by_region"]
+        if not isinstance(pr, list) or not pr:
+            _bad("prevalence_by_region is a non-empty list of {region, library v3 prevalence}")
+        seen = set()
+        for e in pr:
+            if not isinstance(e, dict) or "region" not in e:
+                _bad("each prevalence_by_region entry is a prevalence plus its region")
+            if e["region"] not in known_regions():
+                _bad(f"prevalence_by_region region {e['region']!r} is not in regions.json")
+            if e["region"] in seen:
+                _bad(f"prevalence_by_region repeats region {e['region']!r}")
+            seen.add(e["region"])
+            _validate_prevalence_checked({k: v for k, v in e.items() if k != "region"})
     return rec
 
 
@@ -157,8 +191,22 @@ def load_bank(path):
     return validate_bank(recs)
 
 
-def credential_radius(rec):
-    """LI.100 radius of a record from its prevalence cohort and share (`depth.prevalence_radius`)."""
+def credential_radius_detail(rec, region=None, log=None):
+    """{radius, region, region_fallback}: LI.100 radius from the region's prevalence when `rec` has one for `region`, else from the record's own
+    prevalence (`region_fallback` true and a loud `degraded` entry when a region was asked for and missing)."""
+    from .degradation import record_degradation
     from .depth import prevalence_radius
-    pv = rec["prevalence"]
-    return prevalence_radius(pv["cohort"] if pv["cohort"] in COHORTS else "all", pv["share_engaged"])
+    pv, fallback = rec["prevalence"], False
+    if region is not None:
+        hit = next((e for e in rec.get("prevalence_by_region", []) if e["region"] == region), None)
+        if hit is not None:
+            pv = hit
+        else:
+            fallback = True
+            record_degradation(rec["id"], "credential_radius", "record.prevalence", f"no prevalence_by_region entry for {region!r}", log)
+    return {"radius": prevalence_radius(pv["cohort"] if pv["cohort"] in COHORTS else "all", pv["share_engaged"]), "region": region, "region_fallback": fallback}
+
+
+def credential_radius(rec, region=None):
+    """LI.100 radius of a record (float); `credential_radius_detail` also returns the region fallback flag."""
+    return credential_radius_detail(rec, region)["radius"]
