@@ -144,3 +144,22 @@ ETA this session, confidence 0.6: (a) judge self-agreement on w03-w04 at least 0
 (w02: 0.91); (c) v9 and v10 agreement with the judge (mean of readings) within 0.05 of each other, the difference not significant at z 2
 on 106 alone; (d) agreement with the written labels below agreement with the judge by at least 0.05, as on w02 (labels are a weaker reference).
 The decisive comparison waits for w05 (about 300 statements in all).
+
+Verdict 19 (w03-w04, n 106): (a) judge self-agreement 0.943, met; (b) v9 self-agreement 0.887, met; (c) failed: v10 agrees with the judge
+0.835 against v9's 0.745, a difference of 0.090 (z 3.2, type-clustered z 3.2), larger than predicted; (d) met: agreement with the written labels
+is 0.09 to 0.18 below agreement with the judge for both arms.
+
+## 20. The ~300-statement comparison (w02-w05, n 300; `tools/agency_compare.py`, output `compare300.txt`)
+
+Two readings per arm and two of the judge; agreement with the judge is the mean over the four reading pairs.
+- Reproducibility: judge 0.943, v9 0.893, v10 0.903.
+- Against the judge: v9 0.797, v10 0.841; v10 - v9 = 0.043, se 0.016 (z 2.7; clustered by type, 105 types, z 2.8). By set: w02 0.000,
+  w03-w04 0.090, w05 0.037: the gain is real at z 2 but heterogeneous, so not yet at the z 3 or replication bar for a ratified claim.
+- Where: v10 gains on statements the judge reads as producer (0.83 to 0.89), subject (0.60 to 0.75) and beneficiary (6 statements), and loses on
+  participant (0.93 to 0.87). Its commonest misses: judge producer, v10 participant (19 of a reading's 48), and the reverse (9).
+- The judge reads 59% of statements as producer under LI.99 (any made thing counts); agreement with the judge partly measures sharing that
+  reading, and the judge itself is unvalidated beyond its reproducibility (author disputes remain the reference).
+- Labels: the written labels agree with the judge 0.685 and with either arm about 0.67; they stay a weak reference (LI.98).
+
+Decision: v10 stays the latest extractor. The LI.101 gate for the event-type reference bank (agency against the judge at or above the judge's
+own reproducibility, 0.94) is not met at 0.84; the bank waits. Next: the producer-participant boundary, where most of the remaining misses are.
