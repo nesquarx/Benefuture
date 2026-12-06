@@ -82,7 +82,7 @@ def validate_focus_answer(answer, task):
 
 
 # ---- agency_judge (LI.98 second reader, LI.99 definitions) ----
-JUDGE_TASK, JUDGE_VERSION = "agency_judge", 1
+JUDGE_TASK, JUDGE_VERSION = "agency_judge", 2  # v2, LI.104: the scale rule; v1 stays buildable (version=1)
 
 
 def build_judge_batch(rows, focus, stage, prompts_dir=ROOT / "prompts", version=JUDGE_VERSION):
