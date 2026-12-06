@@ -1,0 +1,216 @@
+"""Credentials bank (LI.102): schema, validator, shipped records. Acceptance and counterexample tests."""
+import copy
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from lifeimage import depth as D
+from lifeimage.governed import governed
+from lifeimage.validate import ValidationError
+
+ROOT = Path(__file__).resolve().parents[1]
+BANK = ROOT / "data" / "library" / "credentials" / "credentials_v1.jsonl"
+
+
+def _cr():
+    from lifeimage import credentials as C
+    return C
+
+
+def _valid():
+    return {
+        "id": "cred.test.b2_english",
+        "names": [{"text": "B2 First", "language": "en", "region": None}, {"text": "First Certificate", "language": "en", "region": "GB"}],
+        "issuer": "Cambridge University Press & Assessment",
+        "kind": "certification",
+        "frame": {"name": "CEFR", "level": "B2"},
+        "scale": None,
+        "domains": [{"id": "c.language_learning", "channel": "doing"}],
+        "prevalence": {"share_engaged": 0.01, "basis": "adults holding the certificate", "cohort": "adulthood", "confidence": 0.3,
+                       "source": {"kind": "estimate", "name": None, "url": None, "year": None, "region": None}},
+        "source": {"kind": "statistic", "name": "CEFR descriptors", "url": "https://www.coe.int/en/web/common-european-framework-reference-languages",
+                   "year": 2020, "region": "Europe"},
+        "confidence": 0.8,
+    }
+
+
+def _bad(rec, match=None):
+    with pytest.raises(ValidationError, match=match):
+        _cr().validate_credential(rec)
+
+
+def _bank():
+    return [json.loads(l) for l in BANK.read_text().splitlines() if l.strip()]
+
+
+# ---- acceptance ----
+
+def test_valid_record_passes():
+    assert _cr().validate_credential(_valid())["id"] == "cred.test.b2_english"
+
+
+def test_scorecard_record_with_bands_passes():
+    r = _valid()
+    r.update(kind="test_score", frame={"name": "none", "level": None},
+             scale={"min": 0, "max": 9, "bands": [{"label": "band 6", "min": 6, "max": 6.5}, {"label": "band 7", "min": 7, "max": 7.5}]})
+    _cr().validate_credential(r)
+
+
+def test_shipped_bank_has_ten_valid_records():
+    recs = _bank()
+    assert len(recs) == 10
+    _cr().validate_bank(recs)
+
+
+def test_shipped_bank_loads_through_loader():
+    assert len(_cr().load_bank(BANK)) == 10
+
+
+def test_shipped_aliases_unique_after_normalisation():
+    seen = {}
+    for r in _bank():
+        for n in r["names"]:
+            k = _cr().normalise_alias(n["text"])
+            assert seen.setdefault(k, r["id"]) == r["id"], k
+
+
+def test_shipped_domains_exist_in_vocabulary():
+    ids = set()
+    for p in (ROOT / "data" / "coarse").glob("*.json*"):
+        ids |= set(re.findall(r"[csf]\.[a-z][a-z0-9_]+", p.read_text()))
+    for r in _bank():
+        for d in r["domains"]:
+            assert d["id"] in ids, d["id"]
+
+
+def test_shipped_every_record_has_sourced_or_capped_confidence():
+    cap = governed("library.estimate_confidence_cap")
+    for r in _bank():
+        pv = r["prevalence"]
+        if pv["source"]["kind"] == "estimate":
+            assert pv["confidence"] <= cap
+        else:
+            assert pv["source"]["url"].startswith("https://")
+
+
+def test_shipped_radius_follows_li100():
+    exc = governed("radius.anchor.exceptional")
+    for r in _bank():
+        rad = _cr().credential_radius(r)
+        assert 0.0 <= rad <= 1.0
+        if r["prevalence"]["share_engaged"] <= governed("radius.p.exceptional"):
+            assert rad >= exc
+
+
+def test_near_universal_school_level_sits_by_stage_anchor():
+    r = _valid()
+    r["prevalence"].update(share_engaged=0.95, cohort="adolescence")
+    assert abs(_cr().credential_radius(r) - governed("radius.anchor.teen")) < 0.1
+
+
+def test_rare_top_score_is_in_exceptional_band():
+    r = _valid()
+    r["prevalence"].update(share_engaged=0.005, cohort="adulthood")
+    assert _cr().credential_radius(r) >= governed("radius.anchor.exceptional")
+
+
+def test_radius_uses_depth_prevalence_radius():
+    r = _valid()
+    r["prevalence"]["cohort"] = "adulthood"
+    assert _cr().credential_radius(r) == D.prevalence_radius("adulthood", r["prevalence"]["share_engaged"])
+
+
+# ---- counterexamples ----
+
+def test_missing_source_rejected():
+    r = _valid()
+    del r["source"]
+    _bad(r)
+
+
+def test_source_without_url_rejected():
+    r = _valid()
+    r["source"]["url"] = None
+    _bad(r, "url")
+
+
+def test_level_not_on_frame_rejected():
+    for frame in ({"name": "CEFR", "level": "D1"}, {"name": "ISCED-2011", "level": "9"}, {"name": "EQF", "level": "0"},
+                  {"name": "none", "level": "3"}, {"name": "CEFR", "level": None}):
+        r = _valid()
+        r["frame"] = frame
+        _bad(r, "frame")
+
+
+def test_unknown_frame_rejected():
+    r = _valid()
+    r["frame"] = {"name": "ABC", "level": "1"}
+    _bad(r, "frame")
+
+
+def test_score_band_outside_scale_rejected():
+    r = _valid()
+    r.update(kind="test_score", frame={"name": "none", "level": None},
+             scale={"min": 0, "max": 9, "bands": [{"label": "band 10", "min": 9, "max": 10}]})
+    _bad(r, "scale")
+
+
+def test_scale_min_not_below_max_rejected():
+    r = _valid()
+    r["scale"] = {"min": 5, "max": 5, "bands": []}
+    _bad(r, "scale")
+
+
+def test_estimate_confidence_above_cap_rejected():
+    r = _valid()
+    r["prevalence"]["confidence"] = governed("library.estimate_confidence_cap") + 0.1
+    _bad(r, "estimate")
+
+
+def test_record_confidence_above_cap_without_source_rejected():
+    r = _valid()
+    r["source"] = {"kind": "estimate", "name": None, "url": None, "year": None, "region": None}
+    r["confidence"] = 0.9
+    _bad(r, "estimate")
+
+
+def test_unknown_kind_rejected():
+    r = _valid()
+    r["kind"] = "diploma_mill"
+    _bad(r, "kind")
+
+
+def test_bad_channel_rejected():
+    r = _valid()
+    r["domains"][0]["channel"] = "purple"
+    _bad(r, "channel")
+
+
+def test_empty_names_rejected():
+    r = _valid()
+    r["names"] = []
+    _bad(r, "names")
+
+
+def test_extra_key_rejected():
+    r = _valid()
+    r["holder"] = "Jane"
+    _bad(r, "keys")
+
+
+def test_duplicate_alias_across_records_rejected():
+    a, b = _valid(), copy.deepcopy(_valid())
+    b["id"] = "cred.test.other"
+    b["names"] = [{"text": "b2  FIRST!", "language": "en", "region": None}]
+    with pytest.raises(ValidationError, match="alias"):
+        _cr().validate_bank([a, b])
+
+
+def test_duplicate_id_rejected():
+    a = _valid()
+    b = copy.deepcopy(a)
+    b["names"] = [{"text": "Other", "language": "en", "region": None}]
+    with pytest.raises(ValidationError, match="id"):
+        _cr().validate_bank([a, b])
