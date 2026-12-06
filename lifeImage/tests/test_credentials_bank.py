@@ -286,3 +286,73 @@ def test_shipped_basis_states_population():
 
 def test_plus_in_alias_is_not_dropped():
     assert _cr().normalise_alias("KCSE C+") != _cr().normalise_alias("KCSE C")
+
+
+def _work(**kw):
+    w = {"kind": "thesis", "agency": "producer", "rarity": "per_work", "note": "one thesis per candidate"}
+    w.update(kw)
+    return w
+
+
+def test_implies_work_accepted():
+    r = _valid()
+    r["implies_work"] = [_work(), _work(kind="capstone project")]
+    _cr().validate_credential(r)
+
+
+def test_implies_work_with_numeric_share_rejected():
+    r = _valid()
+    r["implies_work"] = [_work(rarity=0.013)]
+    _bad(r, "implies_work")
+    r["implies_work"] = [dict(_work(), share=0.013)]
+    _bad(r, "implies_work")
+
+
+def test_implies_work_agency_must_be_producer():
+    r = _valid()
+    r["implies_work"] = [_work(agency="participant")]
+    _bad(r, "implies_work")
+
+
+def test_implies_work_must_be_nonempty_list_when_present():
+    r = _valid()
+    r["implies_work"] = []
+    _bad(r, "implies_work")
+
+
+def test_shipped_doctorate_and_masters_imply_a_thesis():
+    recs = {x["id"]: x for x in _bank()}
+    for i in ("cred.isced.8_doctorate", "cred.isced.7_masters"):
+        w = recs[i]["implies_work"]
+        assert any(x["kind"] in ("thesis", "dissertation", "master's thesis") and x["rarity"] == "per_work" and x["agency"] == "producer" for x in w), i
+    assert "not all" in " ".join(x["note"] for x in recs["cred.isced.7_masters"]["implies_work"]).lower()
+
+
+def test_bank_carries_no_radius_for_works():
+    for r in _bank():
+        for w in r.get("implies_work", []):
+            assert set(w) == {"kind", "agency", "rarity", "note"}
+
+
+def test_accents_fold_in_alias_normalisation():
+    n = _cr().normalise_alias
+    assert n("Führerschein Klasse B") == n("Fuhrerschein Klasse B") == "fuhrerschein klasse b"
+    assert n("Baccalauréat général") == "baccalaureat general"
+
+
+def test_shipped_bank_reaches_forty_records_with_few_estimates():
+    recs = _bank()
+    assert len(recs) >= 40
+    est = [r["id"] for r in recs if r["prevalence"]["source"]["kind"] == "estimate"]
+    assert len(est) <= 6, est
+
+
+def test_shipped_doctorate_uses_oecd_figure():
+    r = {x["id"]: x for x in _bank()}["cred.isced.8_doctorate"]
+    assert r["prevalence"]["source"]["kind"] == "statistic"
+    assert abs(r["prevalence"]["share_engaged"] - 0.0133) < 0.0005
+
+
+def test_shipped_scorecards_cover_major_tests():
+    ids = {x["id"] for x in _bank()}
+    assert {"cred.act.composite_30_plus", "cred.toefl.ibt_100_plus", "cred.gmat.focus_705_plus"} <= ids
