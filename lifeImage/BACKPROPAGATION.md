@@ -416,8 +416,10 @@ deleted. Numbering is stable (LI.n).
 - **LI.105** (2026-12-06; author, refines LI.104) The statement is not split into two events: one event carries both a production and a
   participation relation, with different weights. Examples: someone writing the code of a lunar lander; synthesising a single bond in a new
   protein. Lead's reading [P]: the event records `agency_mix: [{agency, weight, scope}]` (weights sum to 1; scope names what is produced or
-  joined: the code, the landing), and `layers.agency` stays the heaviest relation for continuity. Open: what the weight measures (see
-  the open question below). `prompts/blind.v11.md`, `prompts/agency_judge.v2.md`, `lifeimage/validate.py`.
+  joined: the code, the landing), and `layers.agency` stays the heaviest relation for continuity. Weight (author, same day): the person's
+  causal contribution to the event where it is available (as in causal distribution); otherwise the production share, how much of the recorded
+  event the person's own made part constitutes. Lead's reading: the fallback is recorded loudly (`weight_basis: causal | production_share`),
+  as a coarser substitute, never silently. `prompts/blind.v11.md`, `prompts/agency_judge.v2.md`, `lifeimage/validate.py`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
