@@ -482,6 +482,13 @@ deleted. Numbering is stable (LI.n).
   `rarity.privilege.max_log_shift_down` (default 0.25 decade), with `rarity.privilege.softness` (0.5) damping both; the pure score is always served
   beside it and never altered, so a legitimate outcome keeps its pure standing whatever the context. All three are governed thresholds: their
   defaults are provisional, to be set by Benefuture's own governance (candidates resolved against predicted outcomes, ruling 8.134), not by Life Image.
+- **LI.113** (2026-12-06; author, refines LI.111-112) Do not use decades; use age percentages: a ten-year shift is unimaginable for a 7-year-old
+  and inconsequential for a 70-year-old. Lead's reading [P]: the life-stage factor reads the actor's age relative to the typical age of the act
+  (the median age at which people do or attain it), as a percentage: doing at 15 what is typical at 30 is doing it at 50% of the typical age, the
+  same relative advance as at 35 for something typical at 70. The factor grows with the relative advance, not with years. (Note: the LI.112 caps
+  are in powers of ten of rarity, not years of age; they are renamed `max_rarity_factor_up` (x10) and `max_rarity_factor_down` (x1.8) so no
+  reader takes them for ages.) Typical ages come from the credential or event record (`typical_age`, with source); a record without one skips the
+  stage factor and lists it as unsourced.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
