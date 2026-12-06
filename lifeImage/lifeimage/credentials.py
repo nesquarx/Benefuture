@@ -27,7 +27,7 @@ _ID = re.compile(r"^cred\.[a-z0-9_.]+$")
 
 def normalise_alias(text):
     """An alias compared case-, space- and punctuation-insensitively."""
-    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+    return re.sub(r"[^a-z0-9]+", " ", text.lower().replace("+", " plus ")).strip()
 
 
 def _bad(msg):

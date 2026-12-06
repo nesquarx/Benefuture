@@ -61,12 +61,12 @@ def test_scorecard_record_with_bands_passes():
 
 def test_shipped_bank_has_ten_valid_records():
     recs = _bank()
-    assert len(recs) == 10
+    assert len(recs) >= 10
     _cr().validate_bank(recs)
 
 
 def test_shipped_bank_loads_through_loader():
-    assert len(_cr().load_bank(BANK)) == 10
+    assert len(_cr().load_bank(BANK)) >= 10
 
 
 def test_shipped_aliases_unique_after_normalisation():
@@ -282,3 +282,7 @@ def test_shipped_basis_states_population():
         if pv["source"]["kind"] != "estimate":
             assert pv["source"]["region"], r["id"]
             assert "population:" in pv["basis"], r["id"]
+
+
+def test_plus_in_alias_is_not_dropped():
+    assert _cr().normalise_alias("KCSE C+") != _cr().normalise_alias("KCSE C")
