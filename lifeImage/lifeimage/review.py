@@ -99,7 +99,9 @@ def validate_agency_judge_answer(answer, task):
     from .validate import ValidationError
     if answer.get("agency") not in AGENCY:
         raise ValidationError(f"`agency` is one of {list(AGENCY)}")
-    if "agency_mix" in answer or "weight_basis" in answer:  # LI.105, judge v2: an optional weighted mix, whose heaviest agency is `agency`
+    if task.get("prompt_version", 1) >= 2 and ("agency_mix" not in answer or "weight_basis" not in answer):
+        raise ValidationError("agency_judge v2 answers carry agency_mix and weight_basis (LI.105; one entry of weight 1 for a single relation)")
+    if "agency_mix" in answer or "weight_basis" in answer:  # LI.105, judge v2: the weighted mix, whose heaviest agency is `agency`
         from .agency_mix import validate_agency_mix, validate_weight_basis
         if task.get("prompt_version", 1) < 2:
             raise ValidationError("agency_mix and weight_basis need agency_judge v2")

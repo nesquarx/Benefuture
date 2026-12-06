@@ -68,7 +68,13 @@ def test_judge_version_is_2_and_v1_stays_buildable():
     for v in (1, 2):
         lines = rv.build_judge_batch(rows, {"s1": "Kwame"}, "t", version=v)
         assert lines[0]["prompt_version"] == v and lines[0]["prefix"] == _judge(v)
-        rv.validate_agency_judge_answer({"verdict": "judged", "agency": "participant", "reason": "r"}, lines[1])
+        bare = {"verdict": "judged", "agency": "participant", "reason": "r"}
+        if v == 1:
+            rv.validate_agency_judge_answer(bare, lines[1])
+        else:  # LI.105: v2 always carries the mix (pilot and probe: an optional mix was never given)
+            with pytest.raises(ValidationError, match="agency_mix"):
+                rv.validate_agency_judge_answer(bare, lines[1])
+            rv.validate_agency_judge_answer(dict(bare, weight_basis="production_share", agency_mix=[{"agency": "participant", "weight": 1, "scope": "s"}]), lines[1])
     assert rv.build_judge_batch(rows, {}, "t")[0]["prompt_version"] == 2
 
 
@@ -107,7 +113,8 @@ def test_v11_and_judge_v2_keep_the_rest_of_their_predecessors():
 
     assert nomix(strip(_prompt(11))).replace("version 11", "version 10").split("## Step 2")[0] == _prompt(10).split("## Step 2")[0]
     assert nomix(_blocks_text(11)) == _blocks_text(10)
-    assert strip(_judge(2)).replace("version 2", "version 1") == _judge(1)
+    head = lambda s: s.split("Besides `agency`")[0] if "Besides `agency`" in s else s.split("## Answer")[0]
+    assert head(strip(_judge(2))).replace("version 2", "version 1") == head(_judge(1))
 
 
 def test_scale_examples_leak_nothing():
@@ -227,10 +234,11 @@ def test_v10_answers_must_not_carry_agency_mix():
         validate_blind_answer(a, version=10)
 
 
-def test_judge_v2_agency_mix_optional_and_validated():
+def test_judge_v2_agency_mix_required_and_validated():
     t = rv.build_judge_batch([{"id": "s1", "text": "t"}], {}, "t", version=2)[1]
     ok = {"verdict": "judged", "agency": "producer", "reason": "r"}
-    rv.validate_agency_judge_answer(ok, t)
+    with pytest.raises(ValidationError):
+        rv.validate_agency_judge_answer(ok, t)
     rv.validate_agency_judge_answer(dict(ok, weight_basis="causal", agency_mix=[{"agency": "producer", "weight": 0.7, "scope": "the code"}, {"agency": "participant", "weight": 0.3, "scope": "the landing"}]), t)
     for mix in ([{"agency": "producer", "weight": 0.7, "scope": "c"}], [{"agency": "participant", "weight": 1, "scope": "c"}],
                 [{"agency": "maker", "weight": 1, "scope": "c"}], [{"agency": "producer", "weight": 1, "scope": ""}], []):

@@ -85,7 +85,7 @@ def test_agency_judge_v2_states_the_scale_rule_and_builds():
 
 
 def test_agency_judge_is_blind_and_validates():
-    lines = rv.build_judge_batch([{"id": "s1", "text": "Kwame sat the paper."}, {"id": "s2", "text": "Ran the class."}], {"s1": "Kwame"}, "t")
+    lines = rv.build_judge_batch([{"id": "s1", "text": "Kwame sat the paper."}, {"id": "s2", "text": "Ran the class."}], {"s1": "Kwame"}, "t", version=1)
     assert lines[1]["input"] == {"statement": {"id": "s1", "text": "Kwame sat the paper."}, "focus": "Kwame"} and lines[2]["input"]["focus"] == "the narrator"
     rv.validate_agency_judge_answer(_ex("agency_judge.v1.md")[0], lines[1])
     with pytest.raises(ValidationError):
@@ -94,7 +94,7 @@ def test_agency_judge_is_blind_and_validates():
 
 
 def test_judge_v2_mix_answer_passes_the_answer_schema():
-    """LI.105: the answer schema must admit the judge's optional agency_mix and weight_basis, or runners drop them (pilot and probe, 2026-12-06)."""
+    """LI.105: the answer schema must admit the judge's agency_mix and weight_basis, or runners drop them (pilot and probe, 2026-12-06)."""
     import json
     from lifeimage import review as rv
     from lifeimage.validate import validate_answers

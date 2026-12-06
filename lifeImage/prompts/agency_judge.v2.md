@@ -47,18 +47,27 @@ one critical line of code or one critical bond, can weigh heavily), and then `we
 the person's production share, how much of the recorded event their own made part constitutes, the remainder being participation in the larger
 production, and `weight_basis` is `production_share`.
 
-Besides `agency` (the heaviest relation), the answer may carry `agency_mix` and `weight_basis` when the statement records both a production and a
-participation: `[{"agency", "weight", "scope"}]` with 1 to 3 entries of weight above 0 summing to 1, distinct in agency and scope, whose heaviest agency is `agency`
-(a tie goes to `producer` first), and `weight_basis` (`causal` or `production_share`); give both or neither.
+Besides `agency` (the heaviest relation), the answer always carries `agency_mix` and `weight_basis`: `[{"agency", "weight", "scope"}]` with 1 to 3
+entries of weight above 0 summing to 1, distinct in agency and scope, whose heaviest agency is `agency` (a tie goes to `producer` first), and
+`weight_basis` (`causal` or `production_share`). A statement with a single relation has one entry of weight 1.
 
 ## Answer
 
-The verdict is `judged`, with `agency` (one of the five). Give a one-line reason naming what the focus person did.
+The verdict is `judged`, with `agency` (one of the five), `agency_mix` and `weight_basis`. Give a one-line reason naming what the focus person did.
 
 ## Worked example
 
 Statement: "Mum and the aunties threw me a surprise party for my tenth birthday; I blew out the candles and opened the presents." Focus: the narrator.
 
 ```json
-{"verdict": "judged", "reason": "the party was made for the narrator, who was celebrated", "agency": "subject"}
+{"verdict": "judged", "reason": "the party was made for the narrator, who was celebrated", "agency": "subject",
+ "agency_mix": [{"agency": "subject", "weight": 1, "scope": "the narrator's birthday party"}], "weight_basis": "production_share"}
+```
+
+Statement: "Hiro wired the lighting rig for the school musical, which forty pupils and teachers staged together." Focus: Hiro.
+
+```json
+{"verdict": "judged", "reason": "Hiro made the lighting rig, a small part of the musical the whole school staged", "agency": "participant",
+ "agency_mix": [{"agency": "participant", "weight": 0.85, "scope": "the school musical"}, {"agency": "producer", "weight": 0.15, "scope": "the lighting rig"}],
+ "weight_basis": "production_share"}
 ```

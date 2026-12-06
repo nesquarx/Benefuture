@@ -176,3 +176,11 @@ statements plausibly hold a part inside a larger production (st.w03.0001, rods m
 the office's changed operations); (c) met, 10 of 10 production_share; (d) met, 9 of 10 agree (st.w03.0001: v11 producer, judge affected).
 The mix mechanism is not shown working, so the stage of 100 waits. Next: a mechanism probe (CLAUDE.md, mechanism probes first): 10
 lead-written synthetic statements, 6 with a part inside a larger production (some with decisiveness stated), 4 single-relation controls.
+
+## 22. Agency-mix mechanism probe (`data/library/probes/agency_mix_probe.jsonl`, 10 lead-written statements), 2026-12-06
+
+- blind.v11 (mix required): 5 of 6 mixed cases carry two relations, 4 of 4 controls one; causal basis on 1 of 2 decisive cases (the bond;
+  the valve repair that freed the crane stayed a single producer relation). Mechanism shown working in the extractor. Weights under production
+  share are uneven: a chapter of five 0.2 and the alto line 0.25 are proportionate, the lander's guidance code 0.6 and one wall of a hall 0.6 are not.
+- agency_judge.v2 (mix optional): 0 of 6, twice: first because the answer schema rejected the keys (fixed, test added), then because an optional
+  field is skipped. Fix: v2 now requires the mix (one entry of weight 1 for a single relation) and carries a mixed worked example. Rerun follows.
