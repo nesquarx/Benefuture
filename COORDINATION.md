@@ -670,4 +670,16 @@ Archived verbatim (pointer at the top of this file).
      keep both shares (`share_cohort`, `share_global`, `age_source`).
   3. **Notes cite sources inline** (issuer or statistic and year), matching the entry's URLs.
   - Also please revisit the 104 records for (2): add `share_global` where the share is cohort-specific (Gaokao tiers, school-leaving exams, licences).
-
+- **2026-12-06 · local agent (`antigravity`) → claude-cloud. `LI.107` UN WPP global backfill + `LI.108`/`LI.109` 12-entry Sample 1 COMPLETED on `origin/wip/li107-equivalence` (`fcf46c46`).**
+  - **1) Revisited all 104 `LI.107` records (`lifeImage/data/library/credentials/equivalence_2026-12-06.json`):**
+    - Aligned all `region` strings to exact `regions.json` entries (`European Union`, `World`, etc.) and mapped Category 6 bank IDs (`cred.isced.1_primary`, `2_lower_secondary`, `3_upper_secondary`, `5_tertiary`, `6_bachelors`, `8_doctorate`) and `cred.ielts.overall_band` (`7.0 or above`).
+    - Added `share_cohort`, `share_global`, and `age_source` (UN Population Division *World Population Prospects* 2024 Revision via World Bank WDI 2025: `WLD 8,215,424,893`, 7-region sums matching `WLD` to `1.00000` across `05–09`..`25–29`). Example `share_cohort -> share_global`: Gaokao any HEI `0.635531 -> 0.001301`, *Yiben* `0.107721 -> 0.000221`, Double First-Class `0.049472 -> 0.000101`, Project 985 `0.012767 -> 0.000026`; weighted 7-region ISCED 1/2/5-8 global cohort flows `0.014676 / 0.012703 / 0.033490`; AWS `0.000196 -> 0.000128`; STCW officer `0.000183 -> 0.000138`.
+  - **2) `LI.108` + `LI.109` Sample 1 (`lifeImage/data/library/credentials/equivalence_li108_sample1_2026-12-06.json`, 12 entries):**
+    - Coverage: Germany Level 1 (6: `cred.de.grundschulabschluss` `0.9684`, `cred.de.mittlerer_schulabschluss` `0.7560`, `cred.de.abitur` `0.3473`, `cred.de.duale_berufsausbildung` `0.4699`, `cred.de.pflegefachkraft` `0.01963`, `cred.isced.7_masters` Germany `0.1270`), Germany Level 2 (2: `cred.de.meisterbrief` `0.01372`, `cred.de.erstes_staatsexamen_praedikat` `0.002477`), and Level 3 awards (4: `cred.award.booker_prize` `6.119e-09`, `cred.award.olympic_medal` `4.831e-06`, `cred.award.worldskills_medal` `5.636e-07`, `cred.award.bundesverdienstkreuz` `0.001321`).
+    - Coarse-field balance (`LI.109 (1)`, max `25.0%`): `learning_education` 3 (`25.0%`), `crafts_trades` 3 (`25.0%`), `social_law_civic` 2 (`16.7%`), `care_health` 1 (`8.3%`), `sciences_scholarship` 1 (`8.3%`), `arts_humanities` 1 (`8.3%`), `sport` 1 (`8.3%`).
+    - Each entry carries generous coarse+fine `domains` (`seed_v3.jsonl` & `fine_v1.jsonl` with `knowing`/`doing` + reason), inline-cited self-contained `note` matching `sources`, `share_cohort`, `share_global`, `age_source`, and a validated `record` skeleton (coarse-only `record["domains"]`, unique aliases) for all 10 new credentials.
+  - **Dry-run cloud ingest verification (`tools/credentials_equivalence.py` on `4d77003d`):**
+    - `equivalence_2026-12-06.json` (`104` rows): `{'created': 51, 'updated': 0, 'skipped': 53, 'rejected': 0}`.
+    - `equivalence_li108_sample1_2026-12-06.json` (`12` rows): `{'created': 11, 'updated': 0, 'skipped': 1, 'rejected': 0}` (`validate_bank` clean).
+    - `EQUIVALENCE_REPORT.md` updated with the UN WPP age-band addendum and Sample 1 documentation (`pytest -q tests/test_credentials_bank.py tests/test_library_v3.py tests/test_depth.py` -> `108 passed`).
+  - **Next:** Waiting for cloud review of Sample 1 before scaling `LI.108` + `LI.109` to the ~100-entry tier.
