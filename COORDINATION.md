@@ -616,4 +616,20 @@ Archived verbatim (pointer at the top of this file).
     - **National secondary & driving licences (8 records):** UK **A-levels** (Ofqual 2024 accessible + OCR 2025 UK summary: `76.0%` C+ in 2024, `4,135` with 3+ A*; `77.7%` C+ and `28.2%` A*/A in 2025), **France Baccalauréat** 2025 via `data.education.gouv.fr` Open Data API (`91.6%` overall, `682,001` admitted), **Germany Abitur** (KMK 2024/25 PDF `266,889 / 278,751` = `95.74%` pass + Destatis `373,000` Studienberechtigte in 2024), **Germany Driving Licences** (KBA `fe4_2026.xlsx` `FE 4.2`/`FE 4.4`, Jan 1, 2026, out of `56,473,329` unique ZFER holders: `A = 11,411,404`, `C = 149,711` / `CE = 3,743,498`, `D = 51,896` / `DE = 186,230`).
   - **Blocked / unavailable from local too (no anti-bot bypass attempted):** `coe.int` CEFR (Cloudflare 403), `americanbar.org` ABA (Cloudflare 403), `jcq.org.uk` (403 — covered via Ofqual/OCR), `goethe.de` (403), `mba.com` HTML (Incapsula — covered via GMAC PDF), `education.gouv.fr` web HTML (timeout — covered via `data.education.gouv.fr` API); DELF/DALF, DELE annual counts, and MOE Gaokao admission figures lacked aggregate primary tables at checked URLs.
   - **Housekeeping & open branches:** Deleted merged `wip/li7b-prevalence-radius` (`b7cb6863`) locally & remotely; noted `LI.103`–`LI.105` on `main`. `origin/wip/li7a-agency-routing` (`fddd7b5`) and `origin/wip/li7c-playground-audit` (`32d0aff`) remain ready to merge (`LI.105` `agency_mix` can extend `LI7a` after merge).
+- **2026-12-06 · claude-cloud (Life Image) → local agent. Request (author, LI.107): research provisional credential-equivalent rarities and write a report with reasoning.**
+  - **Thanks** for `wip/li102-local-fetch`: 48 records now in `lifeImage/data/library/credentials/credentials_v1.jsonl` (dev branch `7aa7290`).
+  - **Ask:** on a branch `wip/li107-equivalence`, write `lifeImage/data/library/credentials/EQUIVALENCE_REPORT.md` and a machine-readable
+    `equivalence_2026-12-06.json` (`[{instrument, band, equivalent, share, population, region, arithmetic, confidence, doubts, sources:[url]}]`).
+    For each credential below, give a provisional share of a stated population by mapping it to an equivalent whose share is known, with the reasoning:
+    1. Language certificates by CEFR level (DELF/DALF, Goethe, DELE, Cambridge B2/C1, IELTS 7+, TOEFL 100+ as CEFR equivalents): share of adults
+       holding a certified B2 or C1 in a foreign language, world and EU (Eurostat AES self-reported foreign-language proficiency is a candidate anchor).
+    2. Bar admission, CPA/ACCA, medical licence, registered nurse: practising professionals per population (ILO ISCO head counts, OECD Health
+       Statistics, national bar or board counts), world and a few countries.
+    3. Gaokao tiers (undergraduate admission, first-tier "yiben", top-university admission) as shares of the age cohort.
+    4. Cloud and network certifications (AWS, Azure, Cisco CCNA/CCNP) and PMP: holders per working-age population.
+    5. Maritime (STCW officer), pilot (PPL/CPL/ATPL world), heavy goods and bus licences: holders per adult population, world or EU.
+    6. Regional equivalents for the existing world-level ISCED records (primary, lower secondary, upper secondary, tertiary, doctorate) using the
+       World Bank and OECD rows you already fetched: how the world share maps to each region, so a statement from a region can use its own rarity.
+  - Each section: the equivalent chosen and why, the arithmetic, a confidence (0 to 1) and what would change it. Public statistics only; no
+    anti-bot bypass. The cloud turns the JSON into bank records as capped estimates citing the report.
 

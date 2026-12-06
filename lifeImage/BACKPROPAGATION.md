@@ -427,6 +427,13 @@ deleted. Numbering is stable (LI.n).
   unique by default (radius near the edge by the LI.100 exceptional formula), never inherited from the credential's share. The bank records
   which works a credential implies (`implies_work`), so the matcher emits the credential event and leaves the work to extraction.
   `lifeimage/credentials.py`, `data/library/credentials/`, `depth.py`.
+- **LI.107** (2026-12-06; author, follows LI.101-102, LI.106) Have the local agent research provisional credential-equivalent rarities, write a
+  report with its reasoning, then use those. Lead's reading [P]: where a credential has no sourced holder share (language certificates, bar
+  admission, CPA, Gaokao tiers, cloud certifications, maritime licences, a region without its own figure), its rarity is provisional by equivalence:
+  map it to an equivalent with a known share (a CEFR level, an ISCED level, a licence category, a profession's head count per population, an
+  admission tier) and state the mapping, the arithmetic and the doubts in `lifeImage/data/library/credentials/EQUIVALENCE_REPORT.md`. Bank records
+  then carry the provisional share as an estimate (`basis` names the report section, confidence at or under `library.estimate_confidence_cap`),
+  replaced by a sourced figure when one is found.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
