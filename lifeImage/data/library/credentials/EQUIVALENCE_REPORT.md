@@ -321,6 +321,70 @@ Under author ruling **`LI.110`**, rarity pertains strictly to the **equivalence 
 ### Cloud Ingest Dry-Run Verification (`tools/credentials_equivalence.py`)
 Dry-run validated against `origin/claude/inspiring-cannon-uxvdxq` (`4d77003d`):
 - `equivalence_2026-12-06.json` (`104` records): `{'created': 51, 'updated': 0, 'skipped': 53, 'rejected': 0}`
-- `equivalence_li108_sample1_2026-12-06.json` (`12` `LI.110` entries): `{'created': 11, 'updated': 0, 'skipped': 1, 'rejected': 0}` (`10` new records created from skeletons, `1` `cred.isced.7_masters` `World` global-class entry created, `1` `cred.de.abitur` skipped cleanly as existing sourced bank record; `validate_bank` clean).
+- `equivalence_li108_sample1_2026-12-06.json` (`12` `LI.110`/`LI.111` entries): `{'created': 11, 'updated': 0, 'skipped': 1, 'rejected': 0}` (`10` new records created from skeletons, `1` `cred.isced.7_masters` `World` global-class entry created, `1` `cred.de.abitur` skipped cleanly as existing sourced bank record; `validate_bank` clean).
+
+---
+
+## 8. `LI.111` Update & `LI.107` Skipped-Record Skeleton Resend (`25` Entries)
+
+**Companion file:** `equivalence_li107_skeletons_2026-12-06.json` (`22` new `record` skeletons + `3` existing-bank `World` global-class updates for `cred.us.registered_nurse_licence`, `cred.acca.member`, `cred.faa.private_pilot_airplane`).
+
+### `LI.111` Pure & Privileged Rarity Alignment
+Under author ruling **`LI.111`**, both Sample 1 (`equivalence_li108_sample1_2026-12-06.json`) and the 25-entry skipped-record resend (`equivalence_li107_skeletons_2026-12-06.json`) store:
+1. **`share_pure` (`= share`):** One pure, unprivileged equivalence-class share of the known global population (never multiplied by country population ratio).
+2. **`share_global_by_stage`:** Soft life-stage factors across canonical `library.COHORTS` stage names (`middle childhood`, `adolescence`, `young adulthood`, `adulthood`, `older age`).
+3. **`context_rates: [{context, share, source, confidence}]`:** Sourced base rates of access or attainment across regions, socioeconomic/provincial groups, and sex/demographic splits (World Bank WDI, Eurostat AES/LFS, Destatis, ZDH, BFJ, KBA, FAA, NASBA, SRA, BRAK) so downstream privileged scoring can cite measured base rates without inferring ability.
+4. **Primary-domain-first ordering:** Every credential names the actual field it evidences as its first domain (e.g., `c.language_learning`, `c.healthcare_work`, `c.legal_profession`, `c.finance_accounting`, `c.it_operations`, `c.transport_logistics`), keeping `c.school_education`/`c.higher_education` second except for academic school-leaving/university-admission credentials.
+
+### First-Domain Coarse Balance (`equivalence_li107_skeletons_2026-12-06.json`)
+
+| First Coarse Domain (`domains[0].id`) | Coarse Field | Count | Share of Batch |
+|---|---|---:|---:|
+| `c.transport_logistics` | `transport_logistics` | **6** | `24.0%` |
+| `c.language_learning` | `language` | **5** | `20.0%` |
+| `c.higher_education` | `higher_education` | **5** | `20.0%` |
+| `c.it_operations` | `it_technology` | **4** | `16.0%` |
+| `c.healthcare_work` | `care_health` | **2** | `8.0%` |
+| `c.finance_accounting` | `business` | **2** | `8.0%` |
+| `c.legal_profession` | `social_law_civic` | **1** | `4.0%` |
+| **Total** | **7 Fields** | **25** | **Max = `24.0%`** |
+
+### Entries Overview (`share_pure` & Soft Stage Factors)
+
+| Field / First Domain | Credential (`id`) | Region | `share_pure` | Stage Factors (`share_global_by_stage`) | Conf. |
+|---|---|---|---:|---|---:|
+| `c.language_learning` | `cred.lang.cefr_b2_certified` *(skeleton)* | World | `0.012137` | `adolescence 0.004`, `young adulthood 0.022`, `adulthood 0.009`, `older age 0.003` | `0.20` |
+| `c.language_learning` | `cred.lang.cefr_c1_certified` *(skeleton)* | World | `0.003361` | `adolescence 0.0005`, `young adulthood 0.007`, `adulthood 0.0022`, `older age 0.0006` | `0.20` |
+| `c.language_learning` | `cred.lang.delf_b2_dalf_c1` *(skeleton)* | World | `0.000402` | `adolescence 0.00018`, `young adulthood 0.00075`, `adulthood 0.0003`, `older age 8e-05` | `0.20` |
+| `c.language_learning` | `cred.lang.goethe_b2_c1` *(skeleton)* | World | `0.000654` | `adolescence 0.0002`, `young adulthood 0.0012`, `adulthood 0.0005`, `older age 0.00015` | `0.15` |
+| `c.language_learning` | `cred.lang.dele_b2_c1` *(skeleton)* | World | `0.000224` | `adolescence 8e-05`, `young adulthood 0.00045`, `adulthood 0.00016`, `older age 4e-05` | `0.15` |
+| `c.healthcare_work` | `cred.prof.medical_licence` *(skeleton)* | World | `0.002855` | `young adulthood 0.00144`, `adulthood 0.00352`, `older age 0.00107` | `0.45` |
+| `c.healthcare_work` | `cred.us.registered_nurse_licence` *(bank World)* | World | `0.006027` | `young adulthood 0.00434`, `adulthood 0.00697`, `older age 0.00189` | `0.45` |
+| `c.legal_profession` | `cred.prof.bar_admission` *(skeleton)* | World | `0.001214` | `young adulthood 0.00079`, `adulthood 0.00142`, `older age 0.00046` | `0.25` |
+| `c.finance_accounting` | `cred.prof.cpa_chartered_accountant` *(skeleton)* | World | `0.000747` | `young adulthood 0.00054`, `adulthood 0.00086`, `older age 0.00023` | `0.25` |
+| `c.finance_accounting` | `cred.acca.member` *(bank World)* | World | `4.969e-05` | `young adulthood 4.47e-05`, `adulthood 5.36e-05`, `older age 1.56e-05` | `0.45` |
+| `c.higher_education` | `cred.cn.gaokao_any_tertiary` *(skeleton)* | China | `0.436151` | `adolescence 0.03`, `young adulthood 0.436`, `adulthood 0.34`, `older age 0.16` | `0.40` |
+| `c.higher_education` | `cred.cn.gaokao_benke` *(skeleton)* | China | `0.250` | `adolescence 0.008`, `young adulthood 0.25`, `adulthood 0.195`, `older age 0.085` | `0.35` |
+| `c.higher_education` | `cred.cn.gaokao_yiben` *(skeleton)* | China | `0.075` | `adolescence 0.002`, `young adulthood 0.075`, `adulthood 0.055`, `older age 0.025` | `0.25` |
+| `c.higher_education` | `cred.cn.gaokao_double_first_class` *(skeleton)* | China | `0.032` | `adolescence 0.0008`, `young adulthood 0.032`, `adulthood 0.022`, `older age 0.008` | `0.30` |
+| `c.higher_education` | `cred.cn.gaokao_project_985` *(skeleton)* | China | `0.009` | `adolescence 0.0002`, `young adulthood 0.009`, `adulthood 0.006`, `older age 0.002` | `0.25` |
+| `c.it_operations` | `cred.tech.aws_certified` *(skeleton)* | World | `0.000196` | `adolescence 5e-06`, `young adulthood 0.00038`, `adulthood 0.00014`, `older age 1e-05` | `0.45` |
+| `c.it_operations` | `cred.tech.azure_certified` *(skeleton)* | World | `0.000149` | `adolescence 4e-06`, `young adulthood 0.00029`, `adulthood 0.000105`, `older age 8e-06` | `0.20` |
+| `c.it_operations` | `cred.tech.cisco_ccna` *(skeleton)* | World | `0.000112` | `adolescence 5e-06`, `young adulthood 0.00022`, `adulthood 7.8e-05`, `older age 5e-06` | `0.20` |
+| `c.it_operations` | `cred.tech.cisco_ccnp` *(skeleton)* | World | `2.988e-05` | `young adulthood 4.5e-05`, `adulthood 2.7e-05`, `older age 2e-06` | `0.20` |
+| `c.transport_logistics` | `cred.transport.stcw_officer` *(skeleton)* | World | `0.000183` | `young adulthood 0.00023`, `adulthood 0.00021`, `older age 7e-05` | `0.40` |
+| `c.transport_logistics` | `cred.transport.pilot_atpl` *(skeleton)* | World | `6.602e-05` | `young adulthood 4.5e-05`, `adulthood 9.5e-05`, `older age 1.5e-05` | `0.35` |
+| `c.transport_logistics` | `cred.transport.pilot_cpl` *(skeleton)* | World | `3.865e-05` | `young adulthood 8e-05`, `adulthood 3.2e-05`, `older age 1e-05` | `0.25` |
+| `c.transport_logistics` | `cred.faa.private_pilot_airplane` *(bank World)* | World | `6.924e-05` | `adolescence 2e-06`, `young adulthood 4.5e-05`, `adulthood 8e-05`, `older age 9.5e-05` | `0.25` |
+| `c.transport_logistics` | `cred.transport.hgv_licence_eu` *(skeleton)* | European Union | `0.015396` | `young adulthood 0.008`, `adulthood 0.02`, `older age 0.004` | `0.30` |
+| `c.transport_logistics` | `cred.transport.bus_licence_eu` *(skeleton)* | European Union | `0.003429` | `young adulthood 0.001`, `adulthood 0.0045`, `older age 0.0018` | `0.30` |
+
+### Combined Cloud Ingest Verification (`tools/credentials_equivalence.py` on `4d77003d`)
+Running all three files sequentially against `credentials_v1.jsonl` (`48` initial records):
+- `equivalence_2026-12-06.json` (`104`): `{'created': 51, 'updated': 0, 'skipped': 53, 'rejected': 0}`
+- `equivalence_li108_sample1_2026-12-06.json` (`12`): `{'created': 11, 'updated': 0, 'skipped': 1, 'rejected': 0}`
+- `equivalence_li107_skeletons_2026-12-06.json` (`25`): **`{'created': 25, 'updated': 0, 'skipped': 0, 'rejected': 0}`**
+- Resulting bank size: **80** unique records, **0 rejected**, `pytest -q tests/test_credentials_bank.py` -> **45 passed**.
+
 
 
