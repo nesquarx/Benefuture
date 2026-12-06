@@ -13,7 +13,9 @@ from .validate import ValidationError
 KINDS = ("qualification", "licence", "certification", "test_score", "ranking")
 SCORECARD_KINDS = ("test_score", "ranking")
 CHANNELS =("knowing", "doing")  # LI.37: a test of knowing makes red solid; an assessment of doing is green
-KEYS = {"id", "names", "issuer", "kind", "frame", "scale", "domains", "prevalence", "source", "confidence"}
+REQUIRED = {"id", "names", "issuer", "kind", "frame", "scale", "domains", "prevalence", "source", "confidence"}
+KEYS = REQUIRED | {"implies_work"}  # implies_work optional (LI.106)
+WORK_KEYS = {"kind", "agency", "rarity", "note"}
 NAME_KEYS = {"text", "language", "region"}
 FRAME_LEVELS = {
     "ISCED-2011": tuple(str(i) for i in range(0, 9)),
@@ -54,8 +56,8 @@ def _validate_source(src, conf):
 
 def validate_credential(rec):
     """Raise ValidationError unless `rec` is a well-formed credential record; return it."""
-    if not isinstance(rec, dict) or set(rec) != KEYS:
-        _bad(f"keys must be exactly {sorted(KEYS)}")
+    if not isinstance(rec, dict) or not REQUIRED <= set(rec) <= KEYS:
+        _bad(f"keys must be {sorted(REQUIRED)} plus optionally implies_work")
     if not (isinstance(rec["id"], str) and _ID.match(rec["id"])):
         _bad("id is 'cred.' followed by lowercase letters, digits, dots and underscores")
     names = rec["names"]
@@ -99,6 +101,17 @@ def validate_credential(rec):
             _bad("each domain is {id (dotted domain id), channel}")
         if d["channel"] not in CHANNELS:
             _bad(f"domain channel is one of {list(CHANNELS)}")
+    if "implies_work" in rec:
+        iw = rec["implies_work"]
+        if not isinstance(iw, list) or not iw:
+            _bad("implies_work is a non-empty list of {kind, agency, rarity, note}")
+        for w in iw:
+            if not isinstance(w, dict) or set(w) != WORK_KEYS or not _line(w["kind"], 60) or not _line(w["note"], 200):
+                _bad("implies_work entries are {kind, agency, rarity, note}")
+            if w["agency"] != "producer":
+                _bad("implies_work agency is producer (the holder produced the work)")
+            if w["rarity"] != "per_work":
+                _bad("implies_work rarity is 'per_work', never a share copied from the credential")
     if not _num(rec["confidence"], 0, 1):
         _bad("confidence is a number in [0, 1]")
     _validate_source(rec["source"], rec["confidence"])
