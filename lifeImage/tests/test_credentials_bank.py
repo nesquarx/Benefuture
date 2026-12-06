@@ -2,6 +2,7 @@
 import copy
 import json
 import re
+import warnings
 from pathlib import Path
 
 import pytest
@@ -386,6 +387,80 @@ def test_award_without_stated_population_rejected():
     r["kind"] = "award"
     r["prevalence"]["basis"] = "about 100 recipients a year"
     _bad(r, "population")
+
+
+def _global(share=0.5, glob=0.2, age="UN WPP 2024"):
+    r = _valid()
+    r["prevalence"].update(share_engaged=share, share_global=glob, age_source=age, cohort="adolescence")
+    return r
+
+
+def test_share_global_and_age_source_accepted():
+    _cr().validate_credential(_global())
+
+
+def test_share_global_requires_age_source_and_back():
+    r = _global()
+    del r["prevalence"]["age_source"]
+    _bad(r, "age_source")
+    r = _valid()
+    r["prevalence"]["age_source"] = "UN WPP 2024"
+    _bad(r, "age_source")
+
+
+def test_share_global_out_of_range_or_above_cohort_share_rejected():
+    for glob in (0, -0.1, 1.2, 0.6):
+        _bad(_global(0.5, glob), "share_global")
+
+
+def test_radius_detail_reports_both_shares_and_provisional_flag():
+    d = _cr().credential_radius_detail(_global(0.5, 0.2))
+    assert d["share_cohort"] == 0.5 and d["share_global"] == 0.2 and d["exceptional_by_global"] is False and d["provisional"] is True
+    from lifeimage.depth import prevalence_radius
+    assert d["radius"] == prevalence_radius("adolescence", 0.5)
+
+
+def test_global_share_decides_the_exceptional_band():
+    from lifeimage.depth import prevalence_radius
+    d = _cr().credential_radius_detail(_global(0.5, 0.005))
+    assert d["exceptional_by_global"] is True
+    assert d["radius"] == prevalence_radius("adolescence", governed("radius.p.exceptional")) >= governed("radius.anchor.exceptional")
+    plain = _cr().credential_radius_detail(_global(0.5, 0.2))["radius"]
+    assert d["radius"] > plain
+
+
+def test_coarse_field_of_domains():
+    f = _cr().coarse_field
+    assert f("c.driving").startswith("s.") and f("s.self_care") == "s.self_care"
+    assert f("f.award_science").startswith("s.") and f("c.no_such") is None
+
+
+def test_field_balance_counts_and_flags_over_a_quarter():
+    recs = []
+    for i in range(6):
+        r = _valid()
+        r["id"] = f"cred.t.x{i}"
+        r["domains"] = [{"id": "c.driving" if i < 4 else "c.language_learning", "channel": "doing"}]
+        recs.append(r)
+    b = _cr().field_balance(recs)
+    top = max(b["counts"], key=b["counts"].get)
+    assert b["counts"][top] == 4 and top in b["flagged"] and abs(b["share"][top] - 4 / 6) < 1e-9
+    assert sum(b["counts"].values()) == 6
+
+
+def test_note_without_a_source_warns_but_is_accepted():
+    r = _valid()
+    r["note"] = "A plain explanation with no citation."
+    with pytest.warns(RuntimeWarning, match="note"):
+        _cr().validate_credential(r)
+
+
+def test_note_naming_a_source_domain_does_not_warn():
+    r = _valid()
+    r["note"] = "Defined by the Council of Europe (coe.int) framework."
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        _cr().validate_credential(r)
 
 
 def test_accents_fold_in_alias_normalisation():

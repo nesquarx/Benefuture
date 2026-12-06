@@ -251,6 +251,68 @@ def test_table_reports_level_domains_and_note():
     assert "+1" in t and "!1" in t
 
 
+def _one(**kw):
+    e = dict(_entries()[0], region="Japan", domains=[], **kw)
+    e.pop("domains")
+    e.pop("note", None)
+    e.pop("level", None)
+    return e
+
+
+def test_ingest_stores_cohort_and_global_share_with_age_source():
+    out, rows = _eq().ingest(_records(), [_one(share_cohort=0.6, share_global=0.1, age_source="UN WPP 2024")])
+    r = {x["id"]: x for x in out}["cred.isced.3_upper_secondary"]
+    e = [x for x in r["prevalence_by_region"] if x["region"] == "Japan"][0]
+    assert e["share_engaged"] == 0.6 and e["share_global"] == 0.1 and e["age_source"] == "UN WPP 2024"
+    assert rows[0]["action"] == "created"
+
+
+def test_ingest_rejects_global_share_above_cohort_share_or_without_age_source():
+    _, rows = _eq().ingest(_records(), [_one(share_cohort=0.3, share_global=0.4, age_source="UN WPP 2024"), _one(share_cohort=0.3, share_global=0.1)])
+    assert [r["action"] for r in rows] == ["rejected", "rejected"]
+    assert "share_global" in rows[0]["reason"] and "age_source" in rows[1]["reason"]
+
+
+def test_target_is_read_from_equivalent_when_it_is_a_record_id():
+    e = _one()
+    e.update(instrument="ISCED 3 Regional Equivalent (descriptive label)", equivalent="cred.isced.3_upper_secondary")
+    out, rows = _eq().ingest(_records(), [e])
+    assert rows[0]["action"] == "created" and rows[0]["instrument"] == "cred.isced.3_upper_secondary"
+    r = {x["id"]: x for x in out}["cred.isced.3_upper_secondary"]
+    assert "ISCED 3 Regional Equivalent" in [x for x in r["prevalence_by_region"] if x["region"] == "Japan"][0]["basis"]
+
+
+def test_region_aliases_fold_to_the_vocabulary():
+    e = _one()
+    e.update(region="European Union (EU-27)")
+    _, rows = _eq().ingest(_records(), [e])
+    assert rows[0]["action"] == "skipped" and "sourced" in rows[0]["reason"]
+    e.update(region="World (population-weighted composite)", instrument="cred.isced.8_doctorate", equivalent="cred.isced.8_doctorate")
+    out, rows = _eq().ingest(_records(), [e])
+    assert rows[0]["action"] == "created" and rows[0]["region"] == "World"
+
+
+def test_note_citation_warning_is_reported_not_fatal():
+    e = _one()
+    e.update(note="No citation in this note.")
+    _, rows = _eq().ingest(_records(), [e])
+    assert rows[0]["action"] == "created" and rows[0]["warnings"] and "note" in rows[0]["warnings"][0]
+    e.update(note="Eurostat figure from example.org.", sources=["https://example.org/jp"], region="Brazil")
+    _, rows = _eq().ingest(_records(), [e])
+    assert rows[0]["warnings"] == []
+
+
+def test_cli_prints_field_balance(tmp_path):
+    import shutil
+    import subprocess
+    import sys
+    bank = tmp_path / "credentials_v1.jsonl"
+    shutil.copy(BANK, bank)
+    p = subprocess.run([sys.executable, str(ROOT / "tools" / "credentials_equivalence.py"), "--bank", str(bank), "--equivalence", str(FIXTURE)],
+                       capture_output=True, text=True, cwd=ROOT)
+    assert "field balance" in p.stdout.lower()
+
+
 def test_cli_dry_run_then_write(tmp_path):
     import shutil
     import subprocess

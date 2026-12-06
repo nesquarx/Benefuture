@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from lifeimage import credentials as C  # noqa: E402
-from lifeimage.credentials_equivalence import format_table, ingest  # noqa: E402
+from lifeimage.credentials_equivalence import format_field_balance, format_table, ingest  # noqa: E402
 
 
 def main(argv=None):
@@ -26,6 +26,7 @@ def main(argv=None):
     C.validate_bank(out)
     print(format_table(rows))
     counts = {k: sum(r["action"] == k for r in rows) for k in ("created", "updated", "skipped", "rejected")}
+    print("\n" + format_field_balance(out))
     print(f"\n{counts}  ({'written' if a.write else 'dry run, nothing written; pass --write to apply'})")
     if a.write:
         with open(a.bank, "w", encoding="utf-8") as f:

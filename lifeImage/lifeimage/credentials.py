@@ -6,8 +6,10 @@ reuses `depth.prevalence_radius` (LI.100); nothing here reimplements either.
 import json
 import re
 import unicodedata
+import warnings
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlparse
 
 from .library import COHORTS, SOURCE_KEYS, SOURCE_KINDS, _line, _num, estimate_confidence_cap, validate_prevalence_v3
 from .validate import ValidationError
@@ -57,6 +59,29 @@ def known_domain_ids():
     return frozenset(ids)
 
 
+def _host_keys(url):
+    """Strings a note may use to cite a URL: its host, the host without 'www.', the last two labels, and the second-level label."""
+    host = (urlparse(url).netloc or "").lower().split(":")[0]
+    if not host:
+        return set()
+    labels = host.split(".")
+    keys = {host, host[4:] if host.startswith("www.") else host, ".".join(labels[-2:])}
+    if len(labels) >= 2 and len(labels[-2]) > 3:
+        keys.add(labels[-2])
+    return keys
+
+
+def note_citation_warnings(note, urls):
+    """Warnings (never errors) when `note` names no source: none of the URLs' hosts (or their domain names) appear in it. Notes cite inline (LI.109)."""
+    keys = set().union(*[_host_keys(u) for u in urls if isinstance(u, str)]) if any(isinstance(u, str) for u in urls) else set()
+    if not keys:
+        return []
+    low = note.lower()
+    if any(k in low for k in keys):
+        return []
+    return [f"note names no source; expected one of {sorted(keys)[:4]}"]
+
+
 def is_provisional(pv):
     """A prevalence that is an estimate or an equivalence-derived figure: it may be replaced; a sourced one never is."""
     return pv["source"]["kind"] == "estimate" or str(pv["basis"]).startswith(PROVISIONAL_PREFIX)
@@ -82,8 +107,23 @@ def _validate_source(src, conf):
         _bad("source region is one line or null")
 
 
+PREVALENCE_EXTRAS = ("band", "share_global", "age_source")  # LI.102 band, LI.109 global share and its age source
+
+
 def _validate_prevalence_checked(pv):
-    validate_prevalence_v3(pv)
+    base = {k: v for k, v in pv.items() if k not in PREVALENCE_EXTRAS}
+    validate_prevalence_v3(base)
+    sg = pv.get("share_global")
+    if "share_global" in pv:
+        if not (_num(sg, 0, 1) and sg > 0):
+            _bad("prevalence.share_global is a number in (0, 1]")
+        if sg > base["share_engaged"]:
+            _bad("prevalence.share_global (share of the world) cannot exceed the cohort share_engaged")
+        if not _line(pv.get("age_source"), 200):
+            _bad("prevalence.age_source (the population-by-age source, e.g. the UN WPP edition) is required with share_global")
+    elif "age_source" in pv:
+        _bad("prevalence.age_source belongs with share_global")
+    pv = base
     if pv["source"]["kind"] != "estimate" and not pv["source"]["region"]:
         _bad("a sourced prevalence states its population's region (prevalence.source.region)")
     if str(pv["basis"]).startswith(PROVISIONAL_PREFIX) and pv["confidence"] > estimate_confidence_cap():
@@ -174,7 +214,7 @@ def validate_credential(rec):
             _bad("band share must equal prevalence.share_engaged")
     elif "band" in pv:
         _bad("prevalence.band belongs to test_score and ranking records only")
-    _validate_prevalence_checked({k: v for k, v in pv.items() if k != "band"})
+    _validate_prevalence_checked(pv)
     if "prevalence_by_region" in rec:
         pr = rec["prevalence_by_region"]
         if not isinstance(pr, list) or not pr:
@@ -189,6 +229,10 @@ def validate_credential(rec):
                 _bad(f"prevalence_by_region repeats region {e['region']!r}")
             seen.add(e["region"])
             _validate_prevalence_checked({k: v for k, v in e.items() if k != "region"})
+    if "note" in rec:
+        urls = [rec["source"].get("url"), rec["prevalence"]["source"].get("url")] + [e["source"].get("url") for e in rec.get("prevalence_by_region", [])]
+        for w in note_citation_warnings(rec["note"], urls):
+            warnings.warn(f"{rec['id']}: {w}", RuntimeWarning, stacklevel=2)
     return rec
 
 
@@ -215,10 +259,19 @@ def load_bank(path):
 
 
 def credential_radius_detail(rec, region=None, log=None):
-    """{radius, region, region_fallback}: LI.100 radius from the region's prevalence when `rec` has one for `region`, else from the record's own
-    prevalence (`region_fallback` true and a loud `degraded` entry when a region was asked for and missing)."""
+    """{radius, region, region_fallback, share_cohort, share_global, exceptional_by_global, provisional}.
+
+    LI.100 radius from the region's prevalence when `rec` has one for `region`, else from the record's own prevalence (`region_fallback` true and
+    a loud `degraded` entry when a region was asked for and missing).
+
+    PROVISIONAL (LI.109): the cohort share (`share_engaged`, within its cohort) sets the LI.100 stage anchor; the global share (`share_global`, of
+    the world, when present) decides the exceptional band: a credential whose global share is at or below `radius.p.exceptional` is placed no
+    nearer than the exceptional boundary (the cohort share is clamped down to that boundary), whatever its cohort share. Without a global share
+    only the cohort share is used. Both shares are reported. The rule awaits a ruling and may change.
+    """
     from .degradation import record_degradation
     from .depth import prevalence_radius
+    from .governed import governed
     pv, fallback = rec["prevalence"], False
     if region is not None:
         hit = next((e for e in rec.get("prevalence_by_region", []) if e["region"] == region), None)
@@ -227,9 +280,61 @@ def credential_radius_detail(rec, region=None, log=None):
         else:
             fallback = True
             record_degradation(rec["id"], "credential_radius", "record.prevalence", f"no prevalence_by_region entry for {region!r}", log)
-    return {"radius": prevalence_radius(pv["cohort"] if pv["cohort"] in COHORTS else "all", pv["share_engaged"]), "region": region, "region_fallback": fallback}
+    p_exc = governed("radius.p.exceptional")
+    share, sg = pv["share_engaged"], pv.get("share_global")
+    exceptional_by_global = sg is not None and sg <= p_exc
+    used = min(share, p_exc) if exceptional_by_global else share
+    return {"radius": prevalence_radius(pv["cohort"] if pv["cohort"] in COHORTS else "all", used), "region": region, "region_fallback": fallback,
+            "share_cohort": share, "share_global": sg, "exceptional_by_global": exceptional_by_global, "provisional": True}
 
 
 def credential_radius(rec, region=None):
-    """LI.100 radius of a record (float); `credential_radius_detail` also returns the region fallback flag."""
+    """LI.100 radius of a record (float); `credential_radius_detail` also returns the region fallback flag and both shares."""
     return credential_radius_detail(rec, region)["radius"]
+
+
+@lru_cache(maxsize=1)
+def _upstream_map():
+    """domain id -> its strongest upstream link id, over the coarse and fine vocabularies."""
+    root = Path(__file__).resolve().parents[1] / "data"
+    up = {}
+    for rel in ("coarse/seed_v3.jsonl", "fine/fine_v1.jsonl", "fine/fine_v2_expanded_draft.jsonl"):
+        p = root / rel
+        if not p.exists():
+            continue
+        for l in p.read_text(encoding="utf-8").splitlines():
+            if not l.strip():
+                continue
+            r = json.loads(l)
+            ups = [k for k in (r.get("links") or []) if k.get("rel") == "upstream"]
+            if ups:
+                up.setdefault(r["id"], max(ups, key=lambda k: k.get("weight", 0))["id"])
+            else:
+                up.setdefault(r["id"], None)
+    return up
+
+
+def coarse_field(domain_id):
+    """The coarse field (an `s.` domain) of a domain: itself for `s.`, else follow the strongest upstream link until an `s.` is reached; None if unknown."""
+    up, cur = _upstream_map(), domain_id
+    for _ in range(6):
+        if cur is None or cur not in up:
+            return None
+        if cur.startswith("s."):
+            return cur
+        cur = up[cur]
+    return cur if cur and cur.startswith("s.") else None
+
+
+def field_balance(records, limit=0.25):
+    """{counts, share, flagged, unknown}: records by the coarse field of their first domain; `flagged` lists fields above `limit` (default 25%)."""
+    counts, unknown = {}, 0
+    for r in records:
+        f = coarse_field(r["domains"][0]["id"])
+        if f is None:
+            unknown += 1
+        else:
+            counts[f] = counts.get(f, 0) + 1
+    n = len(records) or 1
+    share = {f: c / n for f, c in counts.items()}
+    return {"counts": dict(sorted(counts.items(), key=lambda kv: -kv[1])), "share": share, "flagged": sorted(f for f, s in share.items() if s > limit), "unknown": unknown}
