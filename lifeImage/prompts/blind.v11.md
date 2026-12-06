@@ -82,11 +82,13 @@ contribution inside someone else's or a shared production takes part in it. Ask 
 - "While Kofi presented his river survey to the class, Dalia put up her hand and asked how the water samples were collected." Focus Dalia: the
   record is of the presentation, and one question inside it is taking part in it: `participant`.
 - "Efe wrote the methods section of the group's lab report, which the four of them handed in as one report." Focus Efe: the record is of the
-  group's report, and his section serves it: `participant`.
+  group's report, and his section serves it: one event, `participant` in the report (heaviest) and `producer` of the section,
+  weighted by his share, about a quarter of a four-person report (`weight_basis` `production_share`).
 - "I wrote the methods section, three pages on how we ran the tests." Focus the narrator: the same section, now recorded as the narrator's own
   writing: `producer`.
 - "Mehmet scored the second goal in Saturday's match against the next village." Focus Mehmet: the record is of the match, and the goal is a
-  moment of playing in it: `participant`.
+  moment of playing in it: one event, `participant` in the match and `producer` of the goal, weighted by his share of the match's
+  making; had the statement said the goal decided the match, the goal's weight would follow that (`weight_basis` `causal`).
 
 When one event records both a production and a participation (the code of a lunar lander, which also takes part in the landing; one bond made in a
 new protein, which takes part in the whole synthesis), do not split it: it stays one event and carries both relations, each with a `weight`
