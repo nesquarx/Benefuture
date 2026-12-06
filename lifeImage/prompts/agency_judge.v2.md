@@ -39,8 +39,9 @@ contribution inside someone else's or a shared production takes part in it. Ask 
 
 When one event records both a production and a participation (the code of a lunar lander, which also takes part in the landing; one bond made in a
 new protein, which takes part in the whole synthesis), judge it as one event that carries both relations, each with a `weight`
-and a `scope`, in `agency_mix`: `[{"agency": "producer", "weight": 0.7, "scope": "the lander's code"}, {"agency": "participant", "weight": 0.3,
-"scope": "the landing"}]`. The scope is a short phrase naming what is produced or joined. Weights are above 0 and sum to 1; an event with a single relation has one
+and a `scope`, in `agency_mix`: `[{"agency": "participant", "weight": 0.8, "scope": "the landing"}, {"agency": "producer", "weight": 0.2,
+"scope": "the lander's code"}]` (production share: the code is one part of a lander many people built; had the statement said the landing
+succeeded because of that code, a causal weight could put `producer` first). The scope is a short phrase naming what is produced or joined. Weights are above 0 and sum to 1; an event with a single relation has one
 entry of weight 1; `agency` is the heaviest entry's agency (a tie goes to `producer` first). The weight is the person's causal contribution to the event
 where the statement gives grounds for it: it says their part was decisive or critical, or that the whole succeeded or failed because of it (a small part,
 one critical line of code or one critical bond, can weigh heavily), and then `weight_basis` is `causal`. Where the statement gives no such grounds the weight is

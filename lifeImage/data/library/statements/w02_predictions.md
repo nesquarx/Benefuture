@@ -184,3 +184,7 @@ lead-written synthetic statements, 6 with a part inside a larger production (som
   share are uneven: a chapter of five 0.2 and the alto line 0.25 are proportionate, the lander's guidance code 0.6 and one wall of a hall 0.6 are not.
 - agency_judge.v2 (mix optional): 0 of 6, twice: first because the answer schema rejected the keys (fixed, test added), then because an optional
   field is skipped. Fix: v2 now requires the mix (one entry of weight 1 for a single relation) and carries a mixed worked example. Rerun follows.
+- agency_judge.v2 rerun (mix required): 5 of 6 mixed cases carry two relations (the alto line stayed single participant), 4 of 4 controls one,
+  causal on 2 of 2 decisive cases; production-share weights proportionate (guidance code 0.25, one wall 0.15, a chapter of five 0.2). Mechanism
+  shown working in both readers. v11's inflated weights match its own mix example (the lander's code at 0.7 producer); the example now reads
+  0.8 participant, 0.2 producer under production share, with the causal alternative stated. The stage of 100 (w04) follows.
