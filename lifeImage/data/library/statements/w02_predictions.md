@@ -136,3 +136,11 @@ Verdict (w03 pilot): all 10 validated on the first run; 10 of 10 put the perspec
 st.w03.0001, where the producer's act is reported through the lab's test, and st.w03.0009, where the mother is the grammatical subject of
 the first clause and the learner of the second); no agency word appears. Met; w04 proceeds. Several written labels look doubtful on reading
 (the carer clearing a crawling space labelled affected, the audience labelled affected): that is what the judge readings are for.
+
+## 19. Readings over w03-w04 and w02 v10 rep2 (2026-12-06)
+
+Arms: v9 and v10, two readings each; the judge, two readings; on w03+w04 (106 statements). Plus a second v10 reading of w02. Predictions,
+ETA this session, confidence 0.6: (a) judge self-agreement on w03-w04 at least 0.90 (w02: 0.94); (b) v9 self-agreement at least 0.85
+(w02: 0.91); (c) v9 and v10 agreement with the judge (mean of readings) within 0.05 of each other, the difference not significant at z 2
+on 106 alone; (d) agreement with the written labels below agreement with the judge by at least 0.05, as on w02 (labels are a weaker reference).
+The decisive comparison waits for w05 (about 300 statements in all).
