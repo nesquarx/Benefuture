@@ -36,10 +36,11 @@
    "cohort": "adulthood",
    "confidence": 0.3,
    "fit": "Other social life holds conversation as a main activity; talking while doing something else is not a main activity in a diary, so the rate understates the type. Weak fit.",
-   "type_cohort": "all"
+   "type_cohort": "early childhood"
   }
  ],
  "notes": [
-  "type_cohort (2026-12-05, LI.101 fix): the cohort the type's share engaged is of; `cohort` is the survey's age group, which the per-day rate (frequency evidence) is of. Talking is done at every age, so its type cohort is all."
+  "type_cohort (2026-12-05, LI.101 fix): the cohort the type's share engaged is of; `cohort` is the survey's age group, which the per-day rate (frequency evidence) is of. Talking is done at every age, so its type cohort is all.",
+  "LI.103 (2026-12-06): talking is not done before age 2 to 3, so its type cohort is early childhood (onset), not all."
  ]
 }
