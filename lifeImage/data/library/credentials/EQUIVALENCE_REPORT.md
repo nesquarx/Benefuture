@@ -231,3 +231,84 @@ All figures and URLs in `equivalence_2026-12-06.json` were verified via direct p
 - **Gaokao & China Higher Ed:** China Daily 2024/2025 Gaokao (`chinadaily.com.cn`), 2024 MOE Statistical Bulletin digest (`wpfork.com/93`), British Council China (`opportunities-insight.britishcouncil.org`), Sixth Tone (`sixthtone.com`)
 - **Tech & PM Certifications:** AWS Certification (`aws.amazon.com/certification/`), PMI 2024 Annual Report PDF (`pmi.org`), CCIE industry analysis (`591lab.com`)
 - **Maritime, Aviation & Road:** BIMCO/ICS 2026 Seafarer Press Release (`bimco.org`), UNCTAD RMT 2021 PDF (`unctad.org`), FAA 2025 Civil Airmen XLSX (`faa.gov`), AviNews/CAE/Boeing pilot summary (`avi-go.com`, `cae.com`), KBA ZFER Jan 2026 XLSX (`kba.de`), IRU Driver Shortage (`iru.org`)
+
+---
+
+## Addendum (`LI.109`): Cohort-to-Global Rarity Translation (`UN WPP 2024 Revision`)
+
+All **104** records in `equivalence_2026-12-06.json` were revisited to align `region` strings with `regions.json` (`"European Union"`, `"World"`, etc.), align bank IDs (`cred.isced.6_bachelors` for national `25+` Bachelor+ stock, `cred.ielts.overall_band` with `"7.0 or above"`), and add `share_cohort`, `share_global`, and `age_source`.
+
+### UN World Population Prospects Reference Bands (`2025` Midyear via World Bank WDI)
+Source: UN Population Division *World Population Prospects* (`https://population.un.org/wpp/`, WDI indicators `SP.POP.TOTL`, `SP.POP.1564.TO`, `SP.POP.0014.TO.ZS`, `SP.POP.0509`–`2529.MA/FE`). Across all five-year bands (`05–09` through `25–29`), the sum over the 7 World Bank regions (`EAS, ECS, LCN, MEA, NAC, SAS, SSF`) matches `WLD` to `1.00000`:
+- `05–09`: `676,010,387` world (`4,052,125` DEU)
+- `10–14`: `686,608,838` world (`3,841,178` DEU)
+- `15–19`: `657,990,303` world (`3,842,082` DEU; `84,092,471` CHN)
+- `20–24`: `623,054,636` world (`4,094,362` DEU)
+- `25–29`: `601,377,217` world (`4,661,255` DEU)
+- Totals: World `8,215,424,893` (`15–64`: `5,355,513,094`; `15+`: `6,210,117,110`; `25+`: `4,929,072,171`); Germany `83,491,249` (`15–64`: `52,107,640`; `15+`: `71,897,736`; `25+`: `63,961,292`).
+
+### Representative Cohort-to-Global Examples Across `LI.107`
+- **Multi-region weighted global sum (`sum_r share_r * cohort_pop_r / WLD_TOT`):**
+  - `cred.isced.1_primary` single-year primary graduation cohort flow: `0.8780` weighted cohort rate -> **`0.014676`** (`~1.47%` of world population per single-year cohort).
+  - `cred.isced.2_lower_secondary` single-year lower-secondary cohort flow: `0.7762` weighted cohort rate -> **`0.012703`** (`~1.27%` of world population per single-year cohort).
+  - `cred.isced.5_tertiary` 5-year tertiary gross enrolment flow (`World`, `SE.TER.ENRR`): `sum_r (GER_r * pop_18_22_r) / WLD_TOT` = **`0.033490`** (`~3.35%` of world population in the 5-yr college cohort).
+- **Gaokao single-year age-18 cohort (`CHN SP.POP.1519 / 5 = 16,818,494`):** Any tertiary `0.635531` cohort -> **`0.001301`** of world pop; `Benke` `0.297843` -> **`0.000610`**; *Yiben* `0.107721` -> **`0.000221`**; Double First-Class `0.049472` -> **`0.000101`**; Project 985 `0.012767` -> **`0.000026`**.
+- **Adult global credentials (`WLD 15–64 = 5,355.5M` / `WLD 15+ = 6,210.1M`):** AWS `0.000196` working-age -> **`0.000128`** global; PMP `0.000280` -> **`0.000183`** global; STCW officers `0.000183` of `15+` -> **`0.000138`** global.
+
+---
+
+## 7. `LI.108` + `LI.109` Sample 1: Germany Levels 1–2 & Cross-Field Level 3 Awards (`12` Entries)
+
+**Companion file:** `equivalence_li108_sample1_2026-12-06.json` (`12` entries for initial cloud review before scaling to `100` then `500`). Every entry carries `level`, `coarse_field`, `domains` (`[{id, channel, reason}]` from `seed_v3.jsonl` and `fine_v1.jsonl`), self-contained `note` with inline source citations, `share_cohort`, `share_global`, `age_source`, and a `record` skeleton (restricting `record["domains"]` to coarse `c.*` IDs) for credentials not already in `credentials_v1.jsonl`.
+
+### Coarse-Field Balance Report (`LI.109 (1)`)
+
+| Coarse Field | Level 1 | Level 2 | Level 3 | Total | Share of Sample |
+|---|---:|---:|---:|---:|---:|
+| `learning_education` | 3 | 0 | 0 | **3** | `25.0%` |
+| `crafts_trades` | 1 | 1 | 1 | **3** | `25.0%` |
+| `social_law_civic` | 0 | 1 | 1 | **2** | `16.7%` |
+| `care_health` | 1 | 0 | 0 | **1** | `8.3%` |
+| `sciences_scholarship` | 1 | 0 | 0 | **1** | `8.3%` |
+| `arts_humanities` | 0 | 0 | 1 | **1** | `8.3%` |
+| `sport` | 0 | 0 | 1 | **1** | `8.3%` |
+| **Total** | **6** | **2** | **4** | **12** | **Max = `25.0%`** |
+
+### Summary Table & Implied `LI.100` Radii
+
+| Level | Field | Instrument (`id`) | Region | `share_cohort` | `share_global` | `LI.100` Radius (`cohort / global`) | Conf. |
+|---:|---|---|---|---|---|---:|---:|
+| 1 | `learning_education` | `cred.de.grundschulabschluss` | Germany | `0.9684` | `9.553e-05` | `0.1045 / 0.8139` | `0.45` |
+| 1 | `learning_education` | `cred.de.mittlerer_schulabschluss` | Germany | `0.7560` | `7.070e-05` | `0.2804 / 0.8180` | `0.45` |
+| 1 | `learning_education` | `cred.de.abitur` | Germany | `0.3473` | `3.249e-05` | `0.3648 / 0.8287` | `0.45` |
+| 1 | `crafts_trades` | `cred.de.duale_berufsausbildung` | Germany | `0.4699` | `4.395e-05` | `0.4008 / 0.8246` | `0.35` |
+| 1 | `care_health` | `cred.de.pflegefachkraft` | Germany | `0.01963` | `0.0001245` | `0.7290 / 0.8103` | `0.45` |
+| 1 | `sciences_scholarship` | `cred.isced.7_masters` | Germany | `0.1270` | `0.0009886` | `0.5756 / 0.7818` | `0.45` |
+| 2 | `crafts_trades` | `cred.de.meisterbrief` | Germany | `0.01372` | `8.702e-05` | `0.7402 / 0.8152` | `0.35` |
+| 2 | `social_law_civic` | `cred.de.erstes_staatsexamen_praedikat` | Germany | `0.002477` | `1.571e-05` | `0.7692 / 0.8387` | `0.35` |
+| 3 | `arts_humanities` | `cred.award.booker_prize` | World | `6.119e-09` | `4.625e-09` | `0.9465 / 0.9504` | `0.35` |
+| 3 | `sport` | `cred.award.olympic_medal` | World | `4.831e-06` | `3.652e-06` | `0.8549 / 0.8587` | `0.25` |
+| 3 | `crafts_trades` | `cred.award.worldskills_medal` | World | `5.636e-07` | `4.260e-07` | `0.8844 / 0.8883` | `0.25` |
+| 3 | `social_law_civic` | `cred.award.bundesverdienstkreuz` | Germany | `0.001321` | `1.156e-05` | `0.7778 / 0.8429` | `0.30` |
+
+### Entry Notes, Domains & Sourced Arithmetic
+
+1. **`cred.de.grundschulabschluss` (`Grundschulabschluss`, L1, `learning_education`):** Completion of German primary school (`ISCED 1`, ages `6–10`). World Bank `SE.PRM.CMPT.ZS` DEU 2024 gives `96.836%` completion; over Germany's age-10 cohort (`810,425` from `SP.POP.0509 / 5`), global share is `0.00009553`. Domains: `c.school_education` (`knowing`), `c.basic_skills` (`knowing`), `f.childhood_early_primary_school_teacher` (`knowing`).
+2. **`cred.de.mittlerer_schulabschluss` (`Mittlerer Schulabschluss / Realschulabschluss`, L1, `learning_education`):** Ten-year intermediate secondary school certificate (`ISCED 2`). Destatis `Absolventen/-innen 2024` records `43.1%` earning MSA directly and `75.6%` (`43.1% + 32.4% AHR + 0.1% FHR`) attaining at least MSA level (vs `71.39%` WB `SE.SEC.CMPT.LO.ZS`); over Germany's age-16 cohort (`768,326`), global share is `0.00007070`. Domains: `c.school_education` (`knowing`), `c.basic_skills` (`knowing`), `f.certification_class_degree_licensure_taking` (`doing`).
+3. **`cred.de.abitur` (`Abitur`, L1, `learning_education` — already in bank):** `KMK 2024/25` reports `266,889` Abitur passes (`95.74%` candidate pass rate; Destatis `PD25_073_213` reports `373,000` total *Studienberechtigte* incl. *Fachhochschulreife*), representing `34.73%` of Germany's single-year age-18 cohort (`768,416`) and `0.00003249` globally. Domains: `c.school_education` (`knowing`), `c.higher_education` (`knowing`), `f.conducting_examination_investigation_study` (`doing`).
+4. **`cred.de.duale_berufsausbildung` (`Duale Berufsausbildung / Gesellenbrief`, L1, `crafts_trades`):** German dual vocational apprenticeship (`ISCED 3–4`). Destatis `PD25_314_212` reports `475,100` newly signed dual contracts in 2024; applying a `0.76` net completion factor (~`361,076` completers/yr) yields `46.99%` of Germany's age-18 cohort and `0.00004395` globally. Domains: `c.vocational_training` (`doing`), `c.skilled_trades` (`doing`), `c.business_administration` (`doing`), `f.handicraft_worker` (`doing`).
+5. **`cred.de.pflegefachkraft` (`Pflegefachfrau / Pflegefachmann`, L1, `care_health`):** State-licensed general nursing qualification (`EQF 4`). Destatis `PD25_099_212` (`GENESIS 21241-0007`) reports `59,500` new contracts and `37,419` exam passes in 2024; active WB `SH.MED.NUMW.P3` nurses/midwives (`12.25/1,000` = `1,022,768`) equal `1.963%` of Germany `15–64` (`52,107,640`) and `0.0001245` globally. Domains: `c.healthcare_work` (`doing`), `c.eldercare` (`doing`), `c.care_of_ill_disabled` (`doing`), `f.midwifery_nursing_professional` (`doing`).
+6. **`cred.isced.7_masters` (`Masterabschluss / Diplom`, L1 Germany region, `sciences_scholarship`):** Second-cycle degree (`ISCED 7`). WB `SE.TER.CUAT.MS.ZS` DEU 2023 reports `12.70%` of `25+` German adults (`63,961,292` -> `~8.12M` holders), or `0.0009886` globally. Domains: `c.higher_education` (`knowing`), `c.research_training` (`knowing`), `f.conducting_examination_investigation_study` (`doing`).
+7. **`cred.de.meisterbrief` (`Meisterbrief im Handwerk`, L2, `crafts_trades`):** Statutory master-craftsman qualification (`DQR/EQF 6`). `ZDH` 2024 reports `20,426` passed Handwerksmeister exams (`+0.4%`); over `~35` working-age cohorts (`~714,910` holders), `1.372%` of Germany `15–64` and `0.00008702` globally. Domains: `c.skilled_trades` (`doing`), `c.construction_trades` (`doing`), `c.entrepreneurship` (`doing`), `c.teaching_profession` (`doing`), `f.handicraft_worker` (`doing`).
+8. **`cred.de.erstes_staatsexamen_praedikat` (`Erstes Juristisches Staatsexamen mit Prädikat`, L2, `social_law_civic`):** Honours grade (`>= 9.0/18`, *vollbefriedigend*+) on Germany's First State Law Exam. BFJ/JurCase 2024 reports `9,255` passes with `36.7%` attaining *Prädikat* (`3,397/yr`); over `~38` career cohorts (`~129,070` holders), `0.248%` of Germany `15–64` and `0.00001571` globally. Domains: `c.legal_profession` (`knowing`), `c.legal_system` (`knowing`), `c.political_science` (`knowing`), `f.legal_professional` (`knowing`).
+9. **`cred.award.booker_prize` (`The Booker Prize`, L3, `arts_humanities`):** Premier English-language fiction prize (`1969–2026`, `58` prize years, `~38` living unique laureates from `thebookerprizes.com`), equal to `6.119e-09` of world `15+` (`6,210.1M`) and `4.625e-09` of total world population. Domains: `c.creative_writing` (`doing`), `c.media_publishing` (`doing`), `c.arts_humanities_studies` (`knowing`), `f.literary_literature_theory` (`knowing`), `f.composing_writing` (`doing`).
+10. **`cred.award.olympic_medal` (`Olympic Medal`, L3, `sport`):** Summer & Winter Olympic Games medalist (`21,675` NOC medals 1896–2026 incl. `1,044` at Paris 2024; `~30,000` estimated living unique individual medalists), `4.831e-06` of world `15+` and `3.652e-06` globally. Domains: `c.sport_participation` (`doing`), `f.medal` (`doing`), `f.fame_hall_sport` (`doing`), `f.fitness_sport_worker` (`doing`).
+11. **`cred.award.worldskills_medal` (`WorldSkills Medal (Gold/Silver/Bronze)`, L3, `crafts_trades`):** Flagship global skilled-trades championship (`WorldSkills Lyon 2024`: `227` G/S/B medals out of `1,333` competitors across `66` countries/regions; `~3,500` estimated living G/S/B medalists across modern biennial editions), `5.636e-07` of world `15+` and `4.260e-07` globally. Domains: `c.skilled_trades` (`doing`), `c.vocational_training` (`doing`), `c.construction_trades` (`doing`), `f.handicraft_worker` (`doing`), `f.medal` (`doing`).
+12. **`cred.award.bundesverdienstkreuz` (`Bundesverdienstkreuz / Order of Merit of the FRG`, L3, `social_law_civic`):** Germany's sole general federal merit decoration (`264,620` awards bestowed 1951–2024 per `Bundespräsidialamt`, `~95,000` estimated living holders), `0.1321%` of German adults `15+` (`71.90M`) and `0.00001156` globally. Domains: `c.volunteering` (`doing`), `c.political_participation` (`doing`), `c.public_administration` (`doing`), `f.civic_obligation_participation` (`doing`), `f.activity_volunteer` (`doing`).
+
+### Cloud Ingest Dry-Run Verification (`tools/credentials_equivalence.py`)
+Dry-run validated against `origin/claude/inspiring-cannon-uxvdxq` (`4d77003d`):
+- `equivalence_2026-12-06.json` (`104` records): `{'created': 51, 'updated': 0, 'skipped': 53, 'rejected': 0}` (skipped records are existing sourced records or world/alias rows already covered without `record` skeletons).
+- `equivalence_li108_sample1_2026-12-06.json` (`12` entries): `{'created': 11, 'updated': 0, 'skipped': 1, 'rejected': 0}` (`10` new records created cleanly from `record` skeletons, `1` `cred.isced.7_masters` Germany regional entry created, `1` `cred.de.abitur` safely skipped as protected sourced record).
+- Applying both with `--write` in an isolated worktree passed `test_credentials_bank.py` (`validate_bank`) with zero schema or alias errors.
+
