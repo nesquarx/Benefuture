@@ -55,6 +55,7 @@ def test_scorecard_record_with_bands_passes():
     r = _valid()
     r.update(kind="test_score", frame={"name": "none", "level": None},
              scale={"min": 0, "max": 9, "bands": [{"label": "band 6", "min": 6, "max": 6.5}, {"label": "band 7", "min": 7, "max": 7.5}]})
+    r["prevalence"]["band"] = "band 7"
     _cr().validate_credential(r)
 
 
@@ -214,3 +215,70 @@ def test_duplicate_id_rejected():
     b["names"] = [{"text": "Other", "language": "en", "region": None}]
     with pytest.raises(ValidationError, match="id"):
         _cr().validate_bank([a, b])
+
+
+# ---- scorecard prevalence names its band; region states the population ----
+
+def _scorecard():
+    r = _valid()
+    r.update(kind="test_score", frame={"name": "none", "level": None},
+             scale={"min": 0, "max": 9, "bands": [{"label": "7.0 or above", "min": 7, "max": 9}]})
+    r["prevalence"]["band"] = "7.0 or above"
+    return r
+
+
+def test_scorecard_with_named_band_passes():
+    _cr().validate_credential(_scorecard())
+
+
+def test_scorecard_without_band_rejected():
+    r = _scorecard()
+    del r["prevalence"]["band"]
+    _bad(r, "band")
+
+
+def test_scorecard_band_not_on_scale_rejected():
+    r = _scorecard()
+    r["prevalence"]["band"] = "8.0 or above"
+    _bad(r, "band")
+
+
+def test_ranking_without_band_rejected():
+    r = _scorecard()
+    r["kind"] = "ranking"
+    del r["prevalence"]["band"]
+    _bad(r, "band")
+
+
+def test_band_on_non_scorecard_rejected():
+    r = _valid()
+    r["prevalence"]["band"] = "7.0 or above"
+    _bad(r, "band")
+
+
+def test_band_share_must_equal_prevalence_share():
+    r = _scorecard()
+    r["scale"]["bands"][0]["share"] = 0.5
+    _bad(r, "band")
+
+
+def test_shipped_scorecards_name_their_band():
+    cards = [r for r in _bank() if r["kind"] in ("test_score", "ranking")]
+    assert len(cards) >= 2
+    for r in cards:
+        assert r["prevalence"]["band"] in {b["label"] for b in r["scale"]["bands"]}
+
+
+def test_sourced_prevalence_without_region_rejected():
+    r = _valid()
+    r["prevalence"]["source"] = {"kind": "statistic", "name": "X", "url": "https://example.org/x", "year": 2024, "region": None}
+    r["prevalence"]["confidence"] = 0.8
+    _bad(r, "region")
+
+
+def test_shipped_basis_states_population():
+    for r in _bank():
+        pv = r["prevalence"]
+        if pv["source"]["kind"] != "estimate":
+            assert pv["source"]["region"], r["id"]
+            assert "population:" in pv["basis"], r["id"]
