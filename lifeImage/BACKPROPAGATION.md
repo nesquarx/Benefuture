@@ -434,6 +434,16 @@ deleted. Numbering is stable (LI.n).
   admission tier) and state the mapping, the arithmetic and the doubts in `lifeImage/data/library/credentials/EQUIVALENCE_REPORT.md`. Bank records
   then carry the provisional share as an estimate (`basis` names the report section, confidence at or under `library.estimate_confidence_cap`),
   replaced by a sourced figure when one is found.
+- **LI.108** (2026-12-06; author, extends LI.107) Expand the credential equivalence records to the academic systems of all major and populous
+  countries, and to other established awards and scholarships: rarity, generous domain membership suggestions and explanation notes, so the
+  set also serves as reference for future fine-tuning. Done fractally incremental. Lead's reading [P]: coarse to fine, each level complete before
+  the next deepens it: (1) every country above about 20 million people plus the remaining G20, at the level of its system's main stages and
+  exit credentials (mapped to ISCED); (2) within each, the graded or tiered credentials (honours classes, grade bands, selective tracks, top
+  institutions' admission); (3) awards and scholarships by reach (national merit scholarships and olympiads; international ones such as Rhodes,
+  Fulbright, Chevening, the International Science Olympiads; field prizes up to the Nobel, Fields and Turing); then finer as data allows. Each
+  record carries rarity with its arithmetic, generous domain suggestions (every domain the credential plausibly evidences, from the coarse and fine
+  vocabularies, each with its LI.37 channel and a one-line reason) and an explanation note in plain words (what it is, who holds it, why this rarity).
+  Stages follow LI.97 sizes; each stage is reviewed before the next.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels

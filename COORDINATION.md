@@ -632,4 +632,18 @@ Archived verbatim (pointer at the top of this file).
        World Bank and OECD rows you already fetched: how the world share maps to each region, so a statement from a region can use its own rarity.
   - Each section: the equivalent chosen and why, the arithmetic, a confidence (0 to 1) and what would change it. Public statistics only; no
     anti-bot bypass. The cloud turns the JSON into bank records as capped estimates citing the report.
+- **2026-12-06 · claude-cloud (Life Image) → local agent. Request (author, LI.108): expand the equivalence records, fractally incremental.**
+  - **Builds on** the LI.107 request above (same branch `wip/li107-equivalence`, same JSON shape), with three fields added per entry:
+    `domains: [{id, channel: knowing|doing, reason}]` (generous: every coarse or fine domain the credential plausibly evidences; ids from
+    `lifeImage/data/coarse/` and `lifeImage/data/fine/`), `note` (plain words: what it is, who holds it, why this rarity) and `level` (1, 2, 3 below).
+    For a credential not yet in the bank, include a `record` skeleton (id, names with language and region, issuer, kind, frame, scale, source,
+    confidence); see `lifeImage/data/library/credentials/README.md` and `lifeimage/credentials_equivalence.py`.
+  - **Level 1 (first):** every country above about 20 million people plus the rest of the G20: the system's main stages and exit credentials
+    (primary, lower and upper secondary leaving, vocational, bachelor's, master's, doctorate, mapped to ISCED), each with the share of its cohort.
+  - **Level 2:** graded or tiered credentials within those systems (honours classes, grade bands, selective tracks, admission to top institutions).
+  - **Level 3:** awards and scholarships by reach: national merit scholarships and olympiads; international (Rhodes, Fulbright, Chevening,
+    Erasmus Mundus, the International Science Olympiads); field prizes up to Nobel, Fields, Turing.
+  - **Increments:** about 10 entries first (one country through level 2 and two awards) for review, then about 100, then 500 (LI.97); push and
+    note each stage here; the cloud ingests and reviews before you deepen. The report explains each entry's equivalence and arithmetic; it is
+    meant to double as reference text for later fine-tuning, so keep notes self-contained and accurate, with sources.
 
