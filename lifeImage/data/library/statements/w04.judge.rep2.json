@@ -1,0 +1,386 @@
+{
+ "st.w04.0000": {
+  "agency": "participant",
+  "reason": "Dinara sat and listened while Aigerim showed slides; her one question was only a learning exchange"
+ },
+ "st.w04.0001": {
+  "agency": "participant",
+  "reason": "the narrator attended the safety induction, took notes and sat the quiz, taking part without making anything"
+ },
+ "st.w04.0002": {
+  "agency": "subject",
+  "reason": "the narrator was given a drink by a cousin and coughed; something was done to them and they did not take part"
+ },
+ "st.w04.0003": {
+  "agency": "producer",
+  "reason": "Lusi brought her son to the health post and arranged the visit; she made the care arrangement while the nurse vaccinated and weighed him"
+ },
+ "st.w04.0004": {
+  "agency": "producer",
+  "reason": "Nina chose biology for next year after the counsellor went through the options; her choice arranged her schooling"
+ },
+ "st.w04.0005": {
+  "agency": "producer",
+  "reason": "Bakyt Omurov tested coating variants on a prototype and wrote up the results; he made the work"
+ },
+ "st.w04.0006": {
+  "agency": "producer",
+  "reason": "the Okafor family arranged and hosted their father's burial and the community feast afterwards"
+ },
+ "st.w04.0007": {
+  "agency": "beneficiary",
+  "reason": "a neighbour cleaned the narrator's house for two hours; the narrator received the service without taking part"
+ },
+ "st.w04.0008": {
+  "agency": "participant",
+  "reason": "Margarethe joined the Tuesday club and attended the study session; she took part without making anything"
+ },
+ "st.w04.0009": {
+  "agency": "producer",
+  "reason": "the narrator arranged the poetry recital by placing the cousins and drilling their lines"
+ },
+ "st.w04.0010": {
+  "agency": "producer",
+  "reason": "the narrator ran the drills and picked the team for Saturday's game, making the session happen"
+ },
+ "st.w04.0011": {
+  "agency": "affected",
+  "reason": "the narrator's routine changed when the baby came home; they were changed by the event without taking part in it"
+ },
+ "st.w04.0012": {
+  "agency": "producer",
+  "reason": "Amara built a clay bridge, knocked it down and rebuilt it; she made the object"
+ },
+ "st.w04.0013": {
+  "agency": "producer",
+  "reason": "Gulnara gave her husband his medicine, checked his sugar and took him to the clinic; she did the caring work"
+ },
+ "st.w04.0014": {
+  "agency": "producer",
+  "reason": "the narrator performed a floor routine at the meet; the performance was their own making"
+ },
+ "st.w04.0015": {
+  "agency": "producer",
+  "reason": "the narrator drove Sami to his friend's house and waited until the door opened; they arranged the transport"
+ },
+ "st.w04.0016": {
+  "agency": "producer",
+  "reason": "the narrator ran the litter pick and bagged fourteen bags of rubbish; the work was theirs"
+ },
+ "st.w04.0017": {
+  "agency": "subject",
+  "reason": "Mario took the narrator to the pharmacy and collected the prescription; the narrator was carried and looked after, doing little"
+ },
+ "st.w04.0018": {
+  "agency": "participant",
+  "reason": "Priya took part in a row with her mum that fizzled out; she joined in without making anything planned"
+ },
+ "st.w04.0019": {
+  "agency": "producer",
+  "reason": "the narrator collected the grandchildren, cared for them and cooked rice and beans for them"
+ },
+ "st.w04.0020": {
+  "agency": "subject",
+  "reason": "Owen's milk tooth came loose and fell out, a change in his own body; he left it under his pillow with help from his mum"
+ },
+ "st.w04.0021": {
+  "agency": "producer",
+  "reason": "Kofi held his sister in the pool and taught her how to kick; he did the teaching while the teacher only watched"
+ },
+ "st.w04.0022": {
+  "agency": "producer",
+  "reason": "after the site visit Gulzhan began sorting waste into three bins; she made the change herself, though the visit itself was done to her"
+ },
+ "st.w04.0023": {
+  "agency": "participant",
+  "reason": "the narrator sat the flash-card quiz at the kitchen table and got nine of twelve right; they took the test"
+ },
+ "st.w04.0024": {
+  "agency": "producer",
+  "reason": "Tane sent mean messages and shouted at a classmate; his own acts made the incident, and the teacher then spoke to his mum"
+ },
+ "st.w04.0025": {
+  "agency": "producer",
+  "reason": "the narrator bought the pipe fittings and checked every size against the drawings for the refit"
+ },
+ "st.w04.0026": {
+  "agency": "producer",
+  "reason": "the narrator opened bingo night, called the games and sold the cards"
+ },
+ "st.w04.0027": {
+  "agency": "producer",
+  "reason": "the narrator did the reading homework, a pupil's own work, with Mum helping"
+ },
+ "st.w04.0028": {
+  "agency": "producer",
+  "reason": "the narrator ran the reading lesson, writing letters and having the class sound out words"
+ },
+ "st.w04.0029": {
+  "agency": "participant",
+  "reason": "the narrator witnessed the bullying in the corridor and group chat and took no action, so was present as an onlooker"
+ },
+ "st.w04.0030": {
+  "agency": "subject",
+  "reason": "Linh's manuscript was sent out and the review report asked for changes, so the review was done about her work"
+ },
+ "st.w04.0031": {
+  "agency": "affected",
+  "reason": "the event is Amina's new relationship; the narrator is only told about it at dinner and is changed without taking part"
+ },
+ "st.w04.0032": {
+  "agency": "participant",
+  "reason": "Marcus played centre back for the full away match, taking part in the game"
+ },
+ "st.w04.0033": {
+  "agency": "producer",
+  "reason": "the narrator loaded the boxes that moved the household to the new flat"
+ },
+ "st.w04.0034": {
+  "agency": "subject",
+  "reason": "the narrator was admitted to hospital and kept on the ward, so treatment was given to her body"
+ },
+ "st.w04.0035": {
+  "agency": "participant",
+  "reason": "Ruth signed the local park petition and gave her name and address, taking part in the campaign"
+ },
+ "st.w04.0036": {
+  "agency": "producer",
+  "reason": "the narrator read the picture book to Arjun twice, an act of care she made happen"
+ },
+ "st.w04.0037": {
+  "agency": "subject",
+  "reason": "the narrator was helped on the potty and praised, so the toileting was done with and to her"
+ },
+ "st.w04.0038": {
+  "agency": "producer",
+  "reason": "The Bekovs arranged for neighbour Aigul to look after their son and bring about the bedtime routine"
+ },
+ "st.w04.0039": {
+  "agency": "subject",
+  "reason": "the narrator was bathed and had her hair washed by Nan, so the care was done to her"
+ },
+ "st.w04.0040": {
+  "agency": "participant",
+  "reason": "the narrator attended the charity golf day and walked the course watching the play"
+ },
+ "st.w04.0041": {
+  "agency": "participant",
+  "reason": "Kofi took part in trading sports cards at Yaw's house across his Saturdays, without making anything new"
+ },
+ "st.w04.0042": {
+  "agency": "producer",
+  "reason": "the narrator set up and ran a backyard school game, assigning every role"
+ },
+ "st.w04.0043": {
+  "agency": "producer",
+  "reason": "Lucía walked her son to nursery and handed him over, a care act she carried out herself"
+ },
+ "st.w04.0044": {
+  "agency": "subject",
+  "reason": "Saule bathed, brushed and read to the narrator, so the bedtime care was done to her"
+ },
+ "st.w04.0045": {
+  "agency": "producer",
+  "reason": "the narrator said the new word Dog at the gate, making the utterance herself"
+ },
+ "st.w04.0046": {
+  "agency": "producer",
+  "reason": "the narrator ran the farewell and gave the speech"
+ },
+ "st.w04.0047": {
+  "agency": "producer",
+  "reason": "the narrator asked Jun to run the payroll totals and checked them against the bank sheet before signing off"
+ },
+ "st.w04.0048": {
+  "agency": "producer",
+  "reason": "Daniel read his portion aloud at the community hall, a performance he gave himself"
+ },
+ "st.w04.0049": {
+  "agency": "producer",
+  "reason": "the narrator ran the first nursery day with the new group, including the storytime that settled the children"
+ },
+ "st.w04.0050": {
+  "agency": "participant",
+  "reason": "the narrator learns the past tense in a class lesson and gets it right in front of the class"
+ },
+ "st.w04.0051": {
+  "agency": "participant",
+  "reason": "Rekha attends her brother's birthday at his house and sings along with the family; the gift is minor"
+ },
+ "st.w04.0052": {
+  "agency": "producer",
+  "reason": "Layla's mother sits with her daughter and corrects the reading, acting as the teacher who makes the lesson happen"
+ },
+ "st.w04.0053": {
+  "agency": "subject",
+  "reason": "Mariana is patted on the back until she drifts off, and is then carried to the nap by her grandmother"
+ },
+ "st.w04.0054": {
+  "agency": "producer",
+  "reason": "Sofia sets aside part of her allowance each week and moves it into her wallet to save for the trip fund"
+ },
+ "st.w04.0055": {
+  "agency": "producer",
+  "reason": "Eduardo Ruiz posts a status about the bus route, making a piece of content that neighbours reply to"
+ },
+ "st.w04.0056": {
+  "agency": "producer",
+  "reason": "the narrator takes charge of six children in the yard, watching them and helping settle Mateo, as the carer"
+ },
+ "st.w04.0057": {
+  "agency": "subject",
+  "reason": "Timur is pushed to the ground by Arman, so something is done to him and he does little of it"
+ },
+ "st.w04.0058": {
+  "agency": "producer",
+  "reason": "Arman pushes Timur over, which is the act that brings the event about; the break-up and the sit-out are results"
+ },
+ "st.w04.0059": {
+  "agency": "producer",
+  "reason": "the Cohen family book the hall, order lunch and bring the cake, arranging the bar mitzvah"
+ },
+ "st.w04.0060": {
+  "agency": "beneficiary",
+  "reason": "Ignacio applies at the office, but the main event is the social worker's approval of a monthly food box delivered to him"
+ },
+ "st.w04.0061": {
+  "agency": "producer",
+  "reason": "the narrator collects the bins with the crew and handles the mixed bags, doing the collection work"
+ },
+ "st.w04.0062": {
+  "agency": "producer",
+  "reason": "Lucía folds the laundry after breakfast, doing the household work herself"
+ },
+ "st.w04.0063": {
+  "agency": "producer",
+  "reason": "Dilnoza sets each day's tasks, checks the trainee's paperwork and goes over every draft before it leaves the office"
+ },
+ "st.w04.0064": {
+  "agency": "participant",
+  "reason": "the narrator voted in the neighbours' hall election and was glad of the say; the committee's spending is not the narrator's act"
+ },
+ "st.w04.0065": {
+  "agency": "participant",
+  "reason": "Anil practises driving with his instructor beside him as a learner in a lesson, ready to book the test"
+ },
+ "st.w04.0066": {
+  "agency": "participant",
+  "reason": "the narrator takes a video call with the lawyer and hears the contract explained; the narrator attends the consultation"
+ },
+ "st.w04.0067": {
+  "agency": "subject",
+  "reason": "Ada is given a river wash, squirming while her aunt rubs her clean; she is bathed and does little of it"
+ },
+ "st.w04.0068": {
+  "agency": "producer",
+  "reason": "Ms Ortega runs the sack race heats for forty pupils in three heats, organising the event"
+ },
+ "st.w04.0069": {
+  "agency": "producer",
+  "reason": "Aziza lets go of the table and takes three steps herself, the change being her own doing"
+ },
+ "st.w04.0070": {
+  "agency": "participant",
+  "reason": "Yasmin rides the train with her class and spends the afternoon in the woods learning with a magnifying glass"
+ },
+ "st.w04.0071": {
+  "agency": "beneficiary",
+  "reason": "the narrator will have the family's deer meat through winter, a result of Dad's hunt that the narrator receives without taking part"
+ },
+ "st.w04.0072": {
+  "agency": "producer",
+  "reason": "the narrator logs rainfall and temperature every morning for three weeks and makes the weather record project"
+ },
+ "st.w04.0073": {
+  "agency": "producer",
+  "reason": "Helen Marsh runs the gymkhana lesson with twelve riders and calls the times, making the session happen"
+ },
+ "st.w04.0074": {
+  "agency": "producer",
+  "reason": "Megan spoons mashed lentils into her son's mouth; she is the feeder, doing the feeding work"
+ },
+ "st.w04.0075": {
+  "agency": "producer",
+  "reason": "Priya ran the exam hall, checking candidates in and enforcing rules, so she arranged the sitting"
+ },
+ "st.w04.0076": {
+  "agency": "producer",
+  "reason": "the narrator taught the Quran group at the community centre"
+ },
+ "st.w04.0077": {
+  "agency": "participant",
+  "reason": "Kofi took part in seesaw play at the park while his mother only watched"
+ },
+ "st.w04.0078": {
+  "agency": "participant",
+  "reason": "Dana reviewed and signed off the register Ilse compiled, taking part in the check without making the register"
+ },
+ "st.w04.0079": {
+  "agency": "producer",
+  "reason": "Somchai led the descent and rigged his own ropes, arranging the climb"
+ },
+ "st.w04.0080": {
+  "agency": "producer",
+  "reason": "Lusia cut and stitched a garment for a customer"
+ },
+ "st.w04.0081": {
+  "agency": "producer",
+  "reason": "the narrator showed Layla how to bake biscuits, making them after tea"
+ },
+ "st.w04.0082": {
+  "agency": "producer",
+  "reason": "the narrator played the guitar solo in the band practice and performance"
+ },
+ "st.w04.0083": {
+  "agency": "producer",
+  "reason": "the narrator advised the client on her contract clauses by phone"
+ },
+ "st.w04.0084": {
+  "agency": "producer",
+  "reason": "the narrator did the adding sums with beans and got the answers right, doing the lesson work"
+ },
+ "st.w04.0085": {
+  "agency": "producer",
+  "reason": "Mei chaired the afternoon panel, running the session"
+ },
+ "st.w04.0086": {
+  "agency": "producer",
+  "reason": "Rafael bought the blocks and arranged their delivery for his own house"
+ },
+ "st.w04.0087": {
+  "agency": "participant",
+  "reason": "Jordan attended the knot tying session and learned a bowline"
+ },
+ "st.w04.0088": {
+  "agency": "subject",
+  "reason": "the narrator's wedding was held and celebrated, with the vows read and a dance, and the narrator was the one honoured"
+ },
+ "st.w04.0089": {
+  "agency": "participant",
+  "reason": "Ravi rode his bike with stabilisers in play, steering while his father held the seat"
+ },
+ "st.w04.0090": {
+  "agency": "producer",
+  "reason": "Aibek taught the erhu to children in his family's front room"
+ },
+ "st.w04.0091": {
+  "agency": "beneficiary",
+  "reason": "Musa attended the hearing, but the main event is the tribunal ruling in his favour delivered to him"
+ },
+ "st.w04.0092": {
+  "agency": "producer",
+  "reason": "Naledi served customers and counted change on her first shift"
+ },
+ "st.w04.0093": {
+  "agency": "beneficiary",
+  "reason": "Elena's team received the reagents delivered on the weekly round, and she only signed the delivery sheet"
+ },
+ "st.w04.0094": {
+  "agency": "producer",
+  "reason": "the narrator gave the oral drops to the baby and weighed her"
+ },
+ "st.w04.0095": {
+  "agency": "producer",
+  "reason": "the narrator collected the goods from Aunt Joan's flat and took them to the drop-off"
+ }
+}

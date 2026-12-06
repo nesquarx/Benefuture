@@ -1,0 +1,200 @@
+{
+ "stage": "w03",
+ "blind_version": 10,
+ "n": 10,
+ "agency_agreement": 0.6,
+ "agency_agreement_reviewed": 0.7,
+ "agency_agreement_judge": 0.9,
+ "rows": [
+  {
+   "id": "st.w03.0000",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "checking a safety log",
+    "compliance checking",
+    "safety inspection"
+   ],
+   "outcome": [
+    "log checked",
+    "missing signatures found"
+   ]
+  },
+  {
+   "id": "st.w03.0001",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "sending goods to testing",
+    "quality testing handover",
+    "production output"
+   ],
+   "outcome": [
+    "rods handed to the lab",
+    "samples taken for testing"
+   ]
+  },
+  {
+   "id": "st.w03.0002",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "competing in a race",
+    "entering an event",
+    "sports day"
+   ],
+   "outcome": [
+    "race entry held",
+    "race place taken"
+   ]
+  },
+  {
+   "id": "st.w03.0003",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a recital",
+    "watching a performance",
+    "applauding"
+   ],
+   "outcome": [
+    "saw the recital",
+    "time spent at the centre"
+   ]
+  },
+  {
+   "id": "st.w03.0004",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "leading a song",
+    "singing with a child",
+    "hand clapping game"
+   ],
+   "outcome": [
+    "verses sung twice",
+    "child's hands clapped along"
+   ]
+  },
+  {
+   "id": "st.w03.0005",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "working an intake desk",
+    "clinic intake",
+    "following a new procedure"
+   ],
+   "outcome": [
+    "clients registered",
+    "intake steps followed"
+   ]
+  },
+  {
+   "id": "st.w03.0006",
+   "want": "affected",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "clearing ground",
+    "yard work",
+    "tidying a garden space"
+   ],
+   "outcome": [
+    "sticks removed",
+    "ground cleared"
+   ]
+  },
+  {
+   "id": "st.w03.0007",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "lesson planning",
+    "curriculum design",
+    "exercise sequencing"
+   ],
+   "outcome": [
+    "weekly exercise sequence",
+    "lesson time planned"
+   ]
+  },
+  {
+   "id": "st.w03.0008",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "water sampling",
+    "nitrate testing",
+    "water quality testing"
+   ],
+   "outcome": [
+    "nitrate level measured",
+    "sample taken"
+   ]
+  },
+  {
+   "id": "st.w03.0009",
+   "want": "subject",
+   "want_reviewed": "participant",
+   "got": "subject",
+   "ok": true,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "receiving instruction",
+    "dressing instruction",
+    "acquiring dressing steps"
+   ],
+   "outcome": [
+    "shown the dressing steps",
+    "instruction received"
+   ]
+  }
+ ]
+}
