@@ -38,15 +38,24 @@ def _region(name):
     return base if base in known_regions() else name
 
 
+OPTIONAL_KEYS = ("share_cohort", "share_global", "share_pure", "regional_input_share", "share_global_by_stage", "context_rates", "typical_age", "age_source", "record")
+LI110_KEYS = ("share_pure", "share_global_by_stage", "context_rates", "typical_age", "share_cohort", "age_source")
+
+
 def _normalise(e):
-    """The entry with its region folded to the vocabulary. The record is `equivalent` when that is a record id ('cred.…', the real report's
-    convention, `instrument` then being the report's section label), else `instrument` (an id or alias, `equivalent` being prose)."""
+    """The entry with its region folded to the vocabulary and null optional fields dropped. `instrument` names the record the entry is about:
+    the skeleton's id when the entry carries a `record` (LI.114: `equivalent` is then the class it maps to, a record id or prose), else the
+    given `instrument` when it is a record id in the bank (decided in `ingest`), else `equivalent` when that is a record id ('cred.…', the first
+    report's convention, `instrument` then being the report's section label)."""
     if not isinstance(e, dict):
         return e
-    e = dict(e)
+    e = {k: v for k, v in e.items() if not (k in OPTIONAL_KEYS and v is None)}
     if isinstance(e.get("region"), str):
         e["region"] = _region(e["region"])
-    if isinstance(e.get("equivalent"), str) and e["equivalent"].startswith("cred."):
+    e["_orig"] = e.get("instrument")
+    if isinstance(e.get("record"), dict) and isinstance(e["record"].get("id"), str):
+        e["_label"], e["_describe"], e["instrument"] = e["record"]["id"], f"class {e.get('equivalent')}", e["record"]["id"]
+    elif isinstance(e.get("equivalent"), str) and e["equivalent"].startswith("cred."):
         e["_label"], e["_describe"], e["instrument"] = e.get("instrument"), e.get("band") or "", e["equivalent"]
     else:
         e["_label"], e["_describe"] = e.get("instrument"), e.get("equivalent")
@@ -54,7 +63,50 @@ def _normalise(e):
 
 
 def _share(e):
-    return e["share_cohort"] if "share_cohort" in e else e["share"]
+    """The cohort share the record's `share_engaged` carries: `share_cohort` when given; for a regional (non-World) entry its
+    `regional_input_share` (the regional figure is an input, LI.110), else `share`."""
+    if "share_cohort" in e:
+        return e["share_cohort"]
+    if e.get("region") != "World" and "regional_input_share" in e:
+        return e["regional_input_share"]
+    return e["share"]
+
+
+def _is_world(e):
+    return e["region"] == "World"
+
+
+def _num01(x):
+    return not isinstance(x, bool) and isinstance(x, (int, float)) and 0 < x <= 1
+
+
+def _context_split(e):
+    """(context_rates dict for the validator, [(region, share, confidence, url, context)] regional inputs, number of contexts not carried).
+
+    `context_rates` is a list of {context, share, source, confidence}. 'sex/demographic:' fills `demographics`, 'barrier/access:' fills `challenges`;
+    'region: <name> (...)' with a name in regions.json becomes a regional input (a `prevalence_by_region` entry); 'stage:' is already in
+    `share_global_by_stage`; other contexts are arithmetic inputs, already in the entry's arithmetic text, and are not carried."""
+    rates, regions, dropped = {}, [], 0
+    for c in e.get("context_rates") or []:
+        ctx, kind = str(c.get("context", "")), str(c.get("context", "")).split(":")[0].strip()
+        ok = _num01(c.get("share")) and isinstance(c.get("source"), str) and c["source"].strip() and not isinstance(c.get("confidence"), bool) \
+            and isinstance(c.get("confidence"), (int, float)) and 0 <= c["confidence"] <= 1
+        if not ok:
+            dropped += 1
+        elif kind in ("sex/demographic", "demographic"):
+            rates.setdefault("demographics", {})[ctx.split(":", 1)[1].strip()[:80]] = {"share": float(c["share"]), "source": c["source"][:200], "confidence": float(c["confidence"])}
+        elif kind == "barrier/access":
+            rates.setdefault("challenges", {})[ctx.split(":", 1)[1].strip()[:80]] = {"share": float(c["share"]), "source": c["source"][:200], "confidence": float(c["confidence"])}
+        elif kind == "region":
+            name = re.split(r"\s+[(]|\s+per\s", ctx.split(":", 1)[1].strip())[0].strip()
+            url = re.search(r"https?://[^\s)]+", c["source"])
+            if _region(name) in known_regions() and url:
+                regions.append((_region(name), float(c["share"]), float(c["confidence"]), url.group(0), ctx))
+            else:
+                dropped += 1
+        elif kind != "stage":
+            dropped += 1
+    return rates, regions, dropped
 
 
 def _check_entry(e):
@@ -66,14 +118,36 @@ def _check_entry(e):
     s = _share(e)
     if isinstance(s, bool) or not isinstance(s, (int, float)) or not 0 < s <= 1:
         return "share is outside (0, 1]"
+    for k in ("share", "share_pure", "regional_input_share"):
+        if k in e and not _num01(e[k]):
+            return f"{k} is outside (0, 1]"
     if "share_global" in e:
         g = e["share_global"]
         if isinstance(g, bool) or not isinstance(g, (int, float)) or not 0 < g <= s:
             return "share_global must be in (0, share_cohort]"
         if not isinstance(e.get("age_source"), str) or not e["age_source"].strip():
             return "age_source (the UN WPP edition) is required with share_global"
-    elif "age_source" in e:
-        return "age_source given without share_global"
+    elif _is_world(e):
+        # LI.110: for the World, `share` is the worldwide equivalence-class share (weighted by the UN WPP age distributions)
+        if not _num01(e["share"]) or e["share"] > s:
+            return "share (the worldwide class share) cannot exceed share_cohort"
+        if any(k in e for k in LI110_KEYS) and not (isinstance(e.get("age_source"), str) and e["age_source"].strip()):
+            return "age_source (the UN WPP edition that weights the worldwide share) is required for a World entry"
+    gs = e.get("share_global_by_stage")
+    if gs is not None:
+        if not isinstance(gs, dict) or not gs:
+            return "share_global_by_stage is a non-empty {stage: share}"
+        for st, v in gs.items():
+            if st not in COHORTS:
+                return f"share_global_by_stage stage {st!r} is not a life stage"
+            if not _num01(v):
+                return f"share_global_by_stage[{st!r}] is outside (0, 1]"
+        if not isinstance(e.get("age_source"), str) or not e["age_source"].strip():
+            return "age_source is required with share_global_by_stage"
+    if "typical_age" in e:
+        ta = e["typical_age"]
+        if not (isinstance(ta, dict) and set(ta) == {"value", "source"}):
+            return "typical_age is {value, source}"
     c = e["confidence"]
     if isinstance(c, bool) or not isinstance(c, (int, float)) or not 0 <= c <= 1:
         return "confidence is outside [0, 1]"
@@ -116,7 +190,10 @@ def _merge_meta(rec, e):
     return {"domains_added": added, "domain_conflicts": conflicts, "note_set": "note" in e, "level": e.get("level")}
 
 
-def _prevalence(e, cohort):
+def _prevalence(e, cohort, rates=None, regional=False):
+    """The prevalence the entry states. World entries (and entries with an explicit `share_global`) carry the worldwide class share as
+    `share_global` with its `age_source`; a regional entry's figure is an input (`share_engaged`) and never a global share. `regional=True` builds a
+    `prevalence_by_region` entry: class-level extras (stage shares, context rates, typical age) belong to the record's main prevalence."""
     host = urlparse(e["sources"][0]).netloc or "source"
     pv = {"share_engaged": float(_share(e)), "basis": _basis(e.get("_label", e["instrument"]), e.get("_describe", e["equivalent"]), e["arithmetic"], e["population"]),
           "cohort": e.get("cohort") or cohort,
@@ -124,7 +201,52 @@ def _prevalence(e, cohort):
           "confidence": min(float(e["confidence"]), estimate_confidence_cap())}
     if "share_global" in e:
         pv["share_global"], pv["age_source"] = float(e["share_global"]), e["age_source"]
+    elif _is_world(e) and e.get("age_source"):
+        pv["share_global"], pv["age_source"] = float(e["share"]), e["age_source"]
+    if "regional_input_share" in e:
+        pv["regional_input_share"] = float(e["regional_input_share"])
+    if not regional:
+        if "share_pure" in e:
+            pv["share_pure"] = float(e["share_pure"])
+        if "share_global_by_stage" in e:
+            pv["share_global_by_stage"] = {k: float(v) for k, v in e["share_global_by_stage"].items()}
+            pv["age_source"] = e["age_source"]
+        if rates:
+            pv["context_rates"] = rates
+        if "typical_age" in e:
+            pv["typical_age"] = copy.deepcopy(e["typical_age"])
     return pv
+
+
+def _context_regions(e, regions, main_region, have):
+    """prevalence_by_region entries for the entry's regional contexts, skipping regions already held (never overwritten) or the main one."""
+    out = []
+    for name, share, conf, url, ctx in regions:
+        if name in have or name == main_region or any(o["region"] == name for o in out):
+            continue
+        host = urlparse(url).netloc or "source"
+        out.append({"share_engaged": share, "basis": _basis(e.get("_label", e["instrument"]), ctx, "sourced regional base rate (context_rates)", e["population"]),
+                    "cohort": e.get("cohort") or "all", "confidence": min(conf, estimate_confidence_cap()), "region": name,
+                    "source": {"kind": "statistic", "name": f"Equivalence report source (provisional): {host}", "url": url, "year": None, "region": name}})
+    return out
+
+
+def _add_class_extras(main, e, rates):
+    """Add-only: class-level fields the record's main prevalence lacks (its sourced numbers are never overwritten). World entries also give the
+    pure share and, when it fits under the cohort share, the global share. Returns the names added."""
+    added = []
+    full = _prevalence(e, main["cohort"], rates)
+    keys = ["share_global_by_stage", "context_rates", "typical_age"] + (["share_pure"] if _is_world(e) else [])
+    for k in keys:
+        if k in full and k not in main:
+            main[k] = full[k]
+            added.append(k)
+    if _is_world(e) and "share_global" in full and "share_global" not in main and full["share_global"] <= main["share_engaged"]:
+        main["share_global"] = full["share_global"]
+        added.append("share_global")
+    if added and "age_source" in full and "age_source" not in main:
+        main["age_source"] = full["age_source"]
+    return added
 
 
 def _find(records, inst):
@@ -154,14 +276,20 @@ def ingest(records, entries):
         if bad:
             row(e, "rejected", bad)
             continue
+        if not e.get("record") and _find(out, e["_orig"] or "") is not None:
+            e["instrument"] = e["_orig"]  # the entry names an existing record by its own id
         rec = _find(out, e["instrument"])
         if rec is None:
             sk = e.get("record")
             if not sk:
                 row(e, "skipped", "unknown instrument and no `record` skeleton to create it from")
                 continue
-            new = dict(copy.deepcopy(sk), prevalence=_prevalence(e, sk.get("cohort") or "adulthood"))
+            rates, regs_in, dropped = _context_split(e)
+            new = dict(copy.deepcopy(sk), prevalence=_prevalence(e, sk.get("cohort") or "adulthood", rates))
             new.pop("cohort", None)
+            extra = _context_regions(e, regs_in, e["region"], set())
+            if extra:
+                new["prevalence_by_region"] = extra
             if new.get("kind") in SCORECARD_KINDS:
                 new["prevalence"]["band"] = e.get("band")
             meta = _merge_meta(new, e)
@@ -174,7 +302,7 @@ def ingest(records, entries):
                 row(e, "skipped", "new record's id or alias already in the bank")
                 continue
             out.append(new)
-            row(e, "created", "new record from skeleton", meta)
+            row(e, "created", "new record from skeleton" + (f"; {dropped} context rates not carried" if dropped else ""), meta)
             continue
         saved = copy.deepcopy(rec)
         meta = _merge_meta(rec, e)
@@ -195,20 +323,23 @@ def ingest(records, entries):
         if idx is not None and not is_provisional(reg[idx]):
             row(e, "skipped", "sourced regional prevalence; never overwritten", meta)
             continue
-        entry = dict(_prevalence(e, main["cohort"]), region=e["region"])
+        rates, regs_in, dropped = _context_split(e)
+        entry = dict(_prevalence(e, main["cohort"], regional=True), region=e["region"])
         regs = copy.deepcopy(reg)
         if idx is None:
             regs.append(entry)
         else:
             regs[idx] = entry
+        regs += _context_regions(e, regs_in, main["source"]["region"] if not is_provisional(main) else None, {x["region"] for x in regs})
         rec["prevalence_by_region"] = regs
+        added = _add_class_extras(main, e, rates)
         try:
             validate_credential(rec)
         except ValidationError as ex:
             undo()
             row(e, "rejected", f"resulting record invalid: {ex}")
             continue
-        row(e, "created" if idx is None else "updated", "regional estimate", meta)
+        row(e, "created" if idx is None else "updated", "regional estimate" + (f"; class fields added: {', '.join(added)}" if added else "") + (f"; {dropped} context rates not carried" if dropped else ""), meta)
     return out, rows
 
 
