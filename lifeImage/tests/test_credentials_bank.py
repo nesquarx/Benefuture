@@ -466,7 +466,7 @@ def test_early_stage_actor_with_far_rarer_stage_share_gets_larger_radius_but_cap
     raw = math.log10(0.0001 / 0.5)
     assert raw < -3 and f[0]["log_shift"] == pytest.approx(governed("rarity.privilege.softness") * raw)
     assert s["privileged"]["capped_up"] is True and s["privileged"]["capped_down"] is False
-    assert s["privileged"]["p"] == pytest.approx(0.5 * 10 ** -governed("rarity.privilege.max_log_shift_up"))
+    assert s["privileged"]["p"] == pytest.approx(0.5 / governed("rarity.privilege.max_rarity_factor_up"))
     assert s["privileged"]["radius"] > s["pure"]["radius"]
     assert s["privileged"]["radius"] == pytest.approx(D.prevalence_radius("adulthood", s["privileged"]["p"]))
     adult = _rs(r, {"stage": "adulthood"})
@@ -508,10 +508,10 @@ def test_context_rates_supply_sourced_factors_and_total_is_capped():
     assert one["factors"] == [{"name": "community:rural", "source": "Example survey 2020", "confidence": 0.4, "log_shift": pytest.approx(-0.5)}]
     both = _rs(r, {"community": "rural", "challenges": "disability"})["privileged"]
     assert len(both["factors"]) == 2 and both["capped_up"] is True
-    assert both["p"] == pytest.approx(0.1 * 10 ** -governed("rarity.privilege.max_log_shift_up"))
+    assert both["p"] == pytest.approx(0.1 / governed("rarity.privilege.max_rarity_factor_up"))
     easier = _pure(0.01, context_rates={"community": {"urban": {"share": 0.5, "source": "Example survey", "confidence": 0.4}}})
     e = _rs(easier, {"community": "urban"})["privileged"]
-    assert e["p"] > 0.01 and e["radius"] < _rs(easier)["pure"]["radius"] and e["p"] <= 0.01 * 10 ** governed("rarity.privilege.max_log_shift_down") + 1e-12
+    assert e["p"] > 0.01 and e["radius"] < _rs(easier)["pure"]["radius"] and e["p"] <= 0.01 * governed("rarity.privilege.max_rarity_factor_down") + 1e-12
 
 
 def test_high_access_context_moves_privileged_at_most_a_quarter_decade_and_low_access_up_to_one():
@@ -524,13 +524,89 @@ def test_high_access_context_moves_privileged_at_most_a_quarter_decade_and_low_a
     assert hi["pure"] == pure
     h = hi["privileged"]
     assert h["capped_down"] is True and h["capped_up"] is False
-    assert h["p"] == pytest.approx(0.01 * 10 ** governed("rarity.privilege.max_log_shift_down")) and abs(math.log10(h["p"] / 0.01)) <= 0.25 + 1e-12
+    assert h["p"] == pytest.approx(0.01 * governed("rarity.privilege.max_rarity_factor_down")) and abs(math.log10(h["p"] / 0.01)) <= 0.25 + 1e-12
     assert h["radius"] < pure["radius"]
     lo = _rs(r, {"community": "remote"})
     assert lo["pure"] == pure and lo["privileged"]["capped_up"] is True and lo["privileged"]["capped_down"] is False
     assert math.log10(lo["privileged"]["p"] / 0.01) == pytest.approx(-1.0) and lo["privileged"]["radius"] > pure["radius"]
     soft = _rs(r, {"community": "mild"})["privileged"]  # raw log10(2) = 0.30, halved 0.15: under the down cap
     assert soft["capped_down"] is False and soft["p"] == pytest.approx(0.01 * 10 ** (0.5 * math.log10(2)))
+
+
+def _aged(typical=30, **kw):
+    r = _pure(0.1, typical_age={"value": typical, "source": "Example median age of attainment"}, **kw)
+    return r
+
+
+def _age_shift(r, age):
+    f = _rs(r, {"age": age})["privileged"]["factors"]
+    return f[0]["log_shift"] if f else None
+
+
+def test_stage_factor_uses_relative_age():
+    """LI.113: 15 for a typical 30 and 35 for a typical 70 are the same relative advance (0.5)."""
+    a, b = _aged(30), _aged(70)
+    assert _age_shift(a, 15) == pytest.approx(_age_shift(b, 35)) == pytest.approx(0.5 * 1.0 * math.log10(0.5))
+    f = _rs(a, {"age": 15})["privileged"]["factors"][0]
+    assert f["name"] == "age:15" and f["source"] == "Example median age of attainment"
+
+
+def test_relative_age_is_steep_for_the_young_and_flat_near_typical():
+    child = _aged(10)
+    adult = _aged(70)
+    young_gap = abs(_age_shift(child, 7) - _age_shift(child, 17))
+    old_gap = abs(_age_shift(adult, 70) - _age_shift(adult, 80))
+    assert young_gap > 5 * old_gap
+    assert _age_shift(child, 7) < 0 < _age_shift(child, 17)  # younger than typical: rarer (p falls); older: p rises
+
+
+def test_older_than_typical_is_subject_to_the_down_cap():
+    s = _rs(_aged(10), {"age": 1000})["privileged"]
+    assert s["capped_down"] is True and s["p"] == pytest.approx(0.1 * governed("rarity.privilege.max_rarity_factor_down"))
+
+
+def test_age_advance_slope_scales_the_curve():
+    a = _aged(30)
+    from lifeimage import governed as G
+    old = G.GOVERNED["rarity.privilege.age_advance_slope"]["default"]
+    G.GOVERNED["rarity.privilege.age_advance_slope"]["default"] = 2.0
+    try:
+        assert _age_shift(a, 15) == pytest.approx(0.5 * 2.0 * math.log10(0.5))
+    finally:
+        G.GOVERNED["rarity.privilege.age_advance_slope"]["default"] = old
+
+
+def test_share_by_relative_age_data_replaces_the_curve():
+    r = _aged(30, share_by_relative_age=[[0.25, 0.001], [1.0, 0.1]])
+    assert _age_shift(r, 30) == pytest.approx(0.0)
+    assert _age_shift(r, 7.5) == pytest.approx(0.5 * math.log10(0.001 / 0.1))
+    mid = _age_shift(r, 15)  # a = 0.5, a third of the way from 0.25 to 1.0: log10 share -3 + 2/3, raw shift -4/3 against pure p 0.1
+    assert mid == pytest.approx(0.5 * (-3 + 2 / 3 + 1))
+    assert _age_shift(r, 7.5) < mid < 0
+
+
+def test_no_typical_age_skips_the_age_factor_and_lists_it():
+    s = _rs(_pure(0.1), {"age": 15})["privileged"]
+    assert s["factors"] == [] and s["unsourced"] == ["age:15"] and s["p"] == 0.1
+
+
+def test_share_global_by_stage_serves_when_age_is_absent():
+    r = _aged(30, share_global_by_stage={"adolescence": 0.05}, age_source="UN WPP 2024")
+    s = _rs(r, {"stage": "adolescence"})["privileged"]
+    assert [f["name"] for f in s["factors"]] == ["stage:adolescence"]
+    both = _rs(r, {"stage": "adolescence", "age": 15})["privileged"]
+    assert [f["name"] for f in both["factors"]] == ["age:15"]  # age wins; the stage is not counted twice
+
+
+def test_typical_age_and_relative_age_data_validated():
+    _cr().validate_credential(_aged(30, share_by_relative_age=[[0.5, 0.01], [1.0, 0.1]]))
+    for ta in (None, {"value": 0, "source": "S"}, {"value": 30}, {"value": 30, "source": ""}, {"value": True, "source": "S"}, 30):
+        r = _pure(0.1)
+        r["prevalence"]["typical_age"] = ta
+        _bad(r, "typical_age")
+    for sra in ([], [[1.0, 0.1]], [[1.0, 0.1], [0.5, 0.01]], [[0, 0.1], [1, 0.2]], [[0.5, 0], [1, 0.2]], [[0.5, 0.1, 1], [1, 0.2]], "x"):
+        _bad(_aged(30, share_by_relative_age=sra), "share_by_relative_age")
+    _bad(_pure(0.1, share_by_relative_age=[[0.5, 0.01], [1.0, 0.1]]), "typical_age")
 
 
 def test_context_is_explicit_input_only():
@@ -548,7 +624,7 @@ def test_credential_radius_returns_the_pure_radius():
 
 
 def test_rarity_governed_defaults():
-    assert governed("rarity.privilege.softness") == 0.5 and governed("rarity.privilege.max_log_shift_up") == 1.0 and governed("rarity.privilege.max_log_shift_down") == 0.25
+    assert governed("rarity.privilege.softness") == 0.5 and governed("rarity.privilege.max_rarity_factor_up") == 10.0 and governed("rarity.privilege.max_rarity_factor_down") == 1.778 and governed("rarity.privilege.age_advance_slope") == 1.0
 
 
 def test_share_pure_and_context_rates_validated():

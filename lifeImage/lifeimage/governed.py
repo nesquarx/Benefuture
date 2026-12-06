@@ -656,8 +656,9 @@ GOVERNED_RADIUS = {
     "radius.frequency_centre_only": {"default": 1, "source": "[P] LI.100/LI7b unruled proposal: recurrence frequency enters only for the universal-daily centre condition (r = 0)."},
     "radius.fallback_invalid_p": {"default": 0.30, "source": "LI.100/LI7b: governed fallback radius when prevalence p is outside (0, 1] after loud degradation."},
     "rarity.privilege.softness": {"default": 0.5, "source": "LI.111/LI.112 author ruling, provisional (to be set by Benefuture governance): share of a context factor's raw log10 shift (log10 of the context rate over the pure share) that enters the privileged score (0.5: half)."},
-    "rarity.privilege.max_log_shift_up": {"default": 1.0, "source": "LI.112 author ruling, provisional (to be set by Benefuture governance): cap, in decades, on how far the privileged p may fall (the score rise) when measured access is lower."},
-    "rarity.privilege.max_log_shift_down": {"default": 0.25, "source": "LI.112 author ruling, provisional (to be set by Benefuture governance): cap, in decades, on how far the privileged p may rise (the score fall) when measured access is higher; hard enough that identity cannot significantly disprivilege a legitimate outcome."},
+    "rarity.privilege.max_rarity_factor_up": {"default": 10.0, "source": "LI.113 author ruling (renamed from LI.112 max_log_shift_up), provisional (to be set by Benefuture governance): largest factor by which the privileged p may fall (the score rise) when measured access is lower."},
+    "rarity.privilege.max_rarity_factor_down": {"default": 1.778, "source": "LI.113 author ruling (renamed from LI.112 max_log_shift_down, 10^0.25), provisional (to be set by Benefuture governance): largest factor by which the privileged p may rise (the score fall) when measured access is higher; hard enough that identity cannot significantly disprivilege a legitimate outcome."},
+    "rarity.privilege.age_advance_slope": {"default": 1.0, "source": "LI.113 author ruling, provisional (to be set by Benefuture governance): decades of raw rarity shift per decade of relative age advance (age over the typical age of attainment) when no share_by_relative_age data exist."},
 }
 
 GOVERNED.update(GOVERNED_FINEEXPAND)

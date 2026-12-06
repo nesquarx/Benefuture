@@ -108,9 +108,9 @@ def _validate_source(src, conf):
         _bad("source region is one line or null")
 
 
-PREVALENCE_EXTRAS = ("band", "share_global", "age_source", "share_global_by_stage", "share_pure", "context_rates")  # LI.102 band; LI.109 global share and age source; LI.110 class share by actor stage; LI.111 pure share and sourced context rates
+PREVALENCE_EXTRAS = ("band", "share_global", "age_source", "share_global_by_stage", "share_pure", "context_rates", "typical_age", "share_by_relative_age")  # LI.102 band; LI.109 global share and age source; LI.110 class share by actor stage; LI.111 pure share and sourced context rates
 CONTEXT_RATE_KEYS = ("community", "demographics", "challenges")  # context keys served by prevalence.context_rates; stage and region have their own sources
-CONTEXT_KEYS = ("stage", "region") + CONTEXT_RATE_KEYS
+CONTEXT_KEYS = ("stage", "age", "region") + CONTEXT_RATE_KEYS  # LI.113: age (years) against prevalence.typical_age gives the stage factor by relative advance
 
 
 def _validate_prevalence_checked(pv):
@@ -157,6 +157,18 @@ def _validate_prevalence_checked(pv):
                     _bad(f"prevalence.context_rates[{key!r}][{label!r}].source names the source")
                 if not _num(e["confidence"], 0, 1):
                     _bad(f"prevalence.context_rates[{key!r}][{label!r}].confidence is a number in [0, 1]")
+    if "typical_age" in pv:
+        ta = pv["typical_age"]
+        if not isinstance(ta, dict) or set(ta) != {"value", "source"} or not (_num(ta["value"], 0, 150) and ta["value"] > 0) or not _line(ta["source"], 200):
+            _bad("prevalence.typical_age is {value, source}: the median age of attainment in years (in (0, 150]) and its source")
+    if "share_by_relative_age" in pv:
+        sra = pv["share_by_relative_age"]
+        if "typical_age" not in pv:
+            _bad("prevalence.share_by_relative_age needs prevalence.typical_age (the age it is relative to)")
+        ok = isinstance(sra, list) and len(sra) >= 2 and all(isinstance(t, (list, tuple)) and len(t) == 2 and _num(t[0], 0, 100) and t[0] > 0
+                                                           and _num(t[1], 0, 1) and t[1] > 0 for t in sra)
+        if not ok or any(sra[i][0] >= sra[i + 1][0] for i in range(len(sra) - 1)):
+            _bad("prevalence.share_by_relative_age is a list of at least two [relative age a > 0, share in (0, 1]] points with a strictly increasing")
     if "age_source" in pv and "share_global" not in pv and "share_global_by_stage" not in pv:
         _bad("prevalence.age_source belongs with share_global or share_global_by_stage")
     pv = base
@@ -321,6 +333,35 @@ def _context_rate(rec, key, value):
     return None if e is None else (e["share"], e["source"], e["confidence"])
 
 
+def _age_rate(rec, age, p):
+    """(raw log10 shift, source, confidence) of the stage factor at actor `age` (years), or None when the record has no typical age (LI.113).
+
+    Relative advance a = age / typical_age. With `share_by_relative_age` data the raw shift is log10(share at a / p), log10 share interpolated
+    linearly in a and held flat beyond the ends; else the governed curve `rarity.privilege.age_advance_slope` * log10(a): younger than typical
+    (a < 1) is negative (p falls, the score rises), older is positive (p rises, subject to the down cap).
+    """
+    import math
+    pv = rec["prevalence"]
+    ta = pv.get("typical_age")
+    if ta is None or isinstance(age, bool) or not isinstance(age, (int, float)) or not math.isfinite(age) or age <= 0:
+        return None
+    a = age / ta["value"]
+    pts = pv.get("share_by_relative_age")
+    if pts:
+        if a <= pts[0][0]:
+            ls = math.log10(pts[0][1])
+        elif a >= pts[-1][0]:
+            ls = math.log10(pts[-1][1])
+        else:
+            i = next(i for i in range(len(pts) - 1) if pts[i][0] <= a <= pts[i + 1][0])
+            t = (a - pts[i][0]) / (pts[i + 1][0] - pts[i][0])
+            ls = math.log10(pts[i][1]) + t * (math.log10(pts[i + 1][1]) - math.log10(pts[i][1]))
+        raw = ls - math.log10(p)
+    else:
+        raw = governed("rarity.privilege.age_advance_slope") * math.log10(a)
+    return raw, ta["source"], pv["confidence"]
+
+
 def rarity_scores(rec, context=None, log=None):
     """{"pure": {p, radius}, "privileged": {p, radius, factors, capped_up, capped_down, unsourced}} (LI.111, softening LI.110).
 
@@ -330,8 +371,8 @@ def rarity_scores(rec, context=None, log=None):
     Privileged: pure p moved by soft factors read from an explicit `context` ({stage, region, community, demographics, challenges}; a value is a
     label or a list of labels; never inferred). A factor's rate is sourced (`share_global_by_stage[stage]` with `age_source`, the matching
     `prevalence_by_region` entry, or `prevalence.context_rates`); its log10 shift is `softness * log10(rate / pure p)` (negative when the context
-    is rarer). The total is capped asymmetrically (LI.112): p may fall (the score rise) by at most `rarity.privilege.max_log_shift_up` decades when
-    measured access is lower (`capped_up`), and rise by at most `max_log_shift_down` when it is higher (`capped_down`), so underprivileged talent is
+    is rarer). The total is capped asymmetrically (LI.112): p may fall (the score rise) by at most a factor of `rarity.privilege.max_rarity_factor_up` when
+    measured access is lower (`capped_up`), and rise by at most a factor of `max_rarity_factor_down` when it is higher (`capped_down`), so underprivileged talent is
     highlighted while identity cannot significantly disprivilege a legitimate outcome. p stays at most 1. A context value with
     no sourced rate is skipped and listed in `unsourced` as "key:label" (a key outside the five as just the key). No context: privileged == pure.
     """
@@ -339,18 +380,27 @@ def rarity_scores(rec, context=None, log=None):
     from .depth import prevalence_radius
     p, stage = _pure_share(rec, log)
     pure = {"p": p, "radius": prevalence_radius(stage, p)}
-    soft, up, down = governed("rarity.privilege.softness"), governed("rarity.privilege.max_log_shift_up"), governed("rarity.privilege.max_log_shift_down")
+    soft = governed("rarity.privilege.softness")
+    up, down = math.log10(governed("rarity.privilege.max_rarity_factor_up")), math.log10(governed("rarity.privilege.max_rarity_factor_down"))
     factors, unsourced = [], []
-    for key, val in (context or {}).items():
+    ctx = context or {}
+    for key, val in ctx.items():
         if key not in CONTEXT_KEYS:
             unsourced.append(key)
             continue
+        if key == "stage" and "age" in ctx:
+            continue  # the age factor serves the stage; counting both would double it
         for label in (val if isinstance(val, (list, tuple)) else [val]):
-            rate = _context_rate(rec, key, label)
+            if key == "age":
+                ar = _age_rate(rec, label, p)
+                rate = None if ar is None else (None, ar[1], ar[2], ar[0])
+            else:
+                rate = _context_rate(rec, key, label)
+                rate = None if rate is None else (*rate, math.log10(rate[0] / p))
             if rate is None:
                 unsourced.append(f"{key}:{label}")
                 continue
-            factors.append({"name": f"{key}:{label}", "source": rate[1], "confidence": rate[2], "log_shift": soft * math.log10(rate[0] / p)})
+            factors.append({"name": f"{key}:{label}", "source": rate[1], "confidence": rate[2], "log_shift": soft * rate[3]})
     total = sum(f["log_shift"] for f in factors)
     capped_up, capped_down = total < -up, total > down
     total = max(-up, min(down, total))
