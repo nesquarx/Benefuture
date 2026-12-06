@@ -461,7 +461,20 @@ deleted. Numbering is stable (LI.n).
   regional cohort shares weighted by regional age distributions (LI.109), never from the size of the actor's country or region. Regional shares
   are inputs to that global class share, not separate rarities for the radius. The radius then follows LI.100 from that `p` and the stage: a
   near-universal act at the actor's stage sits by the stage anchor (breathing near the centre), and the same act done at an earlier stage, where
-  it is rarer, sits further out. `depth.py` (`prevalence_radius`), `lifeimage/credentials.py` (`credential_radius_detail`), `data/library/credentials/`.
+  it is rarer, sits further out (stage softened to one privileged factor by LI.111). `depth.py` (`prevalence_radius`), `lifeimage/credentials.py` (`credential_radius_detail`), `data/library/credentials/`.
+- **LI.111** (2026-12-06; author, refines LI.110) The life-stage adjustment is soft, not strong; so are regional adjustments. Privileged rarity:
+  a pure, unprivileged reading puts an act (publishing a paper) at a single rarity; more context (age group, regional socioeconomics, community and
+  birth demographics, known challenges) affects the privileged rarity. Serve both the pure and the best-known privileged score. The same academic
+  production from a first-world Ashkenazi man of 30 and from a tribal Santhal woman of 15 changes the privileged rarity landscape; it is always
+  relative to much peripheral information, but may be a valuable measure of potential, while the pure score speaks for a neutral outcome relative
+  to the known noosphere. Lead's reading [P]: (1) pure rarity is the equivalence class's share of the known population, one number per class
+  (LI.110: never by country size), and gives the pure radius by LI.100; (2) privileged rarity starts from the pure share and applies soft,
+  bounded factors from known context (life stage, regional socioeconomics, community and demographic base rates of access, known challenges),
+  each factor sourced, with its confidence, and the total shift capped by a governed threshold, so context moves the score but never
+  dominates it; with no context, privileged equals pure; (3) context enters only as stated by the person or their records (outputs only), never
+  inferred from a name or appearance, and group factors are measured base rates of access or attainment, never assumptions about ability;
+  (4) both scores are served side by side, the privileged one with its factors listed, so a reader sees what moved it. Supersedes the strong
+  stage reading in LI.110 (stage becomes one soft factor). `lifeimage/credentials.py`, `depth.py`, `governed.py`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
