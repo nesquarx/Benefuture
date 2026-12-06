@@ -286,3 +286,27 @@ def test_shipped_basis_states_population():
 
 def test_plus_in_alias_is_not_dropped():
     assert _cr().normalise_alias("KCSE C+") != _cr().normalise_alias("KCSE C")
+
+
+def test_accents_fold_in_alias_normalisation():
+    n = _cr().normalise_alias
+    assert n("Führerschein Klasse B") == n("Fuhrerschein Klasse B") == "fuhrerschein klasse b"
+    assert n("Baccalauréat général") == "baccalaureat general"
+
+
+def test_shipped_bank_reaches_forty_records_with_few_estimates():
+    recs = _bank()
+    assert len(recs) >= 40
+    est = [r["id"] for r in recs if r["prevalence"]["source"]["kind"] == "estimate"]
+    assert len(est) <= 6, est
+
+
+def test_shipped_doctorate_uses_oecd_figure():
+    r = {x["id"]: x for x in _bank()}["cred.isced.8_doctorate"]
+    assert r["prevalence"]["source"]["kind"] == "statistic"
+    assert abs(r["prevalence"]["share_engaged"] - 0.0133) < 0.0005
+
+
+def test_shipped_scorecards_cover_major_tests():
+    ids = {x["id"] for x in _bank()}
+    assert {"cred.act.composite_30_plus", "cred.toefl.ibt_100_plus", "cred.gmat.focus_705_plus"} <= ids

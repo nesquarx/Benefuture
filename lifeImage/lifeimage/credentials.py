@@ -5,6 +5,7 @@ reuses `depth.prevalence_radius` (LI.100); nothing here reimplements either.
 """
 import json
 import re
+import unicodedata
 
 from .library import COHORTS, SOURCE_KEYS, SOURCE_KINDS, _line, _num, estimate_confidence_cap, validate_prevalence_v3
 from .validate import ValidationError
@@ -27,7 +28,8 @@ _ID = re.compile(r"^cred\.[a-z0-9_.]+$")
 
 def normalise_alias(text):
     """An alias compared case-, space- and punctuation-insensitively."""
-    return re.sub(r"[^a-z0-9]+", " ", text.lower().replace("+", " plus ")).strip()
+    folded = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", folded.lower().replace("+", " plus ")).strip()
 
 
 def _bad(msg):
