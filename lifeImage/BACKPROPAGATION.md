@@ -420,6 +420,13 @@ deleted. Numbering is stable (LI.n).
   causal contribution to the event where it is available (as in causal distribution); otherwise the production share, how much of the recorded
   event the person's own made part constitutes. Lead's reading: the fallback is recorded loudly (`weight_basis: causal | production_share`),
   as a coarser substitute, never silently. `prompts/blind.v11.md`, `prompts/agency_judge.v2.md`, `lifeimage/validate.py`.
+- **LI.106** (2026-12-06; author, refines LI.101-102) A PhD achievement is its own rarity, but the thesis comes with its own rarity, generally
+  far rarer and often near unique. Lead's reading [P]: the credential and the work it certifies are two made things with two prevalences.
+  The credential record carries the share holding it (doctorate, OECD 25-64, 1.3%, radius about 0.74); the work (thesis, dissertation,
+  a master's thesis, a patent behind a licence) is its own producer event whose rarity is that of its content, estimated per work and near
+  unique by default (radius near the edge by the LI.100 exceptional formula), never inherited from the credential's share. The bank records
+  which works a credential implies (`implies_work`), so the matcher emits the credential event and leaves the work to extraction.
+  `lifeimage/credentials.py`, `data/library/credentials/`, `depth.py`.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
