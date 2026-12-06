@@ -5,8 +5,8 @@ The scratch generator that first wrote it is not kept; edit the JSONL (or ingest
 `python3 -m pytest -q tests/test_credentials_bank.py tests/test_credentials_equivalence.py`.
 
 - `prevalence`: the library v3 shape; a scorecard (`test_score`, `ranking`) names its `band`. Every basis states its population.
-- `prevalence_by_region` (optional): the same shape plus a `region` from `regions.json`; `credential_radius_detail(record, region)` uses it
-  and reports `region_fallback: true` (with a `degraded` entry) when the region is missing.
+- `prevalence_by_region` (optional): the same shape plus a `region` from `regions.json`. Provenance and inputs only (LI.110): it never changes the radius;
+  rarity belongs to the equivalence class. `credential_radius_detail(record, stage)` reads `prevalence.share_global_by_stage[stage]` (else the record share at its own cohort, else a loud `stage_fallback`).
 - `implies_work` (optional, LI.106): the work a credential certifies, always `agency: producer`, `rarity: per_work`.
 - `local_fetch_2026-12-06.json`: figures fetched by the local agent, the raw input of the sourced records.
 - Equivalence figures (LI.107) enter only as provisional estimates through `tools/credentials_equivalence.py` (dry run by default,

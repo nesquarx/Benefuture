@@ -107,7 +107,7 @@ def _validate_source(src, conf):
         _bad("source region is one line or null")
 
 
-PREVALENCE_EXTRAS = ("band", "share_global", "age_source")  # LI.102 band, LI.109 global share and its age source
+PREVALENCE_EXTRAS = ("band", "share_global", "age_source", "share_global_by_stage")  # LI.102 band; LI.109 global share and age source; LI.110 class share by actor stage
 
 
 def _validate_prevalence_checked(pv):
@@ -121,8 +121,19 @@ def _validate_prevalence_checked(pv):
             _bad("prevalence.share_global (share of the world) cannot exceed the cohort share_engaged")
         if not _line(pv.get("age_source"), 200):
             _bad("prevalence.age_source (the population-by-age source, e.g. the UN WPP edition) is required with share_global")
-    elif "age_source" in pv:
-        _bad("prevalence.age_source belongs with share_global")
+    if "share_global_by_stage" in pv:
+        gs = pv["share_global_by_stage"]
+        if not isinstance(gs, dict) or not gs:
+            _bad("prevalence.share_global_by_stage is a non-empty {stage: share}")
+        for st, v in gs.items():
+            if st not in COHORTS:
+                _bad(f"prevalence.share_global_by_stage stage {st!r} is not one of {list(COHORTS)}")
+            if not (_num(v, 0, 1) and v > 0):
+                _bad(f"prevalence.share_global_by_stage[{st!r}] is a number in (0, 1]")
+        if not _line(pv.get("age_source"), 200):
+            _bad("prevalence.age_source (the population-by-age source) is required with share_global_by_stage")
+    elif "age_source" in pv and "share_global" not in pv:
+        _bad("prevalence.age_source belongs with share_global or share_global_by_stage")
     pv = base
     if pv["source"]["kind"] != "estimate" and not pv["source"]["region"]:
         _bad("a sourced prevalence states its population's region (prevalence.source.region)")
@@ -258,39 +269,39 @@ def load_bank(path):
     return validate_bank(recs)
 
 
-def credential_radius_detail(rec, region=None, log=None):
-    """{radius, region, region_fallback, share_cohort, share_global, exceptional_by_global, provisional}.
+def credential_radius_detail(rec, stage=None, log=None):
+    """{radius, stage, stage_fallback, share_used, share_cohort, share_global}: the LI.100 radius of the credential's equivalence class read at the
+    actor's life stage (LI.110).
 
-    LI.100 radius from the region's prevalence when `rec` has one for `region`, else from the record's own prevalence (`region_fallback` true and
-    a loud `degraded` entry when a region was asked for and missing).
+    Rarity belongs to the equivalence class, not to a region (a Liechtenstein doctorate is no rarer than an Indian one), and is read at the stage of
+    the actor: an act advanced for the stage is rarer (a child publishing in an international journal is rarer than a professor doing it). So the
+    share used is, in order: `prevalence.share_global_by_stage[stage]`; else the record's own `share_engaged` when `stage` is None or equals the
+    record's cohort; else, loudly (a `degraded` entry, `stage_fallback` true), the record's `share_engaged`, read at the actor's stage.
 
-    PROVISIONAL (LI.109): the cohort share (`share_engaged`, within its cohort) sets the LI.100 stage anchor; the global share (`share_global`, of
-    the world, when present) decides the exceptional band: a credential whose global share is at or below `radius.p.exceptional` is placed no
-    nearer than the exceptional boundary (the cohort share is clamped down to that boundary), whatever its cohort share. Without a global share
-    only the cohort share is used. Both shares are reported. The rule awaits a ruling and may change.
+    `prevalence_by_region` entries never change the radius: they are provenance and inputs (how the class share was estimated in a place), kept for
+    the ingest of equivalence reports and for deriving the class share, not an input of this function.
     """
     from .degradation import record_degradation
     from .depth import prevalence_radius
-    from .governed import governed
-    pv, fallback = rec["prevalence"], False
-    if region is not None:
-        hit = next((e for e in rec.get("prevalence_by_region", []) if e["region"] == region), None)
-        if hit is not None:
-            pv = hit
-        else:
-            fallback = True
-            record_degradation(rec["id"], "credential_radius", "record.prevalence", f"no prevalence_by_region entry for {region!r}", log)
-    p_exc = governed("radius.p.exceptional")
-    share, sg = pv["share_engaged"], pv.get("share_global")
-    exceptional_by_global = sg is not None and sg <= p_exc
-    used = min(share, p_exc) if exceptional_by_global else share
-    return {"radius": prevalence_radius(pv["cohort"] if pv["cohort"] in COHORTS else "all", used), "region": region, "region_fallback": fallback,
-            "share_cohort": share, "share_global": sg, "exceptional_by_global": exceptional_by_global, "provisional": True}
+    pv = rec["prevalence"]
+    cohort = pv["cohort"] if pv["cohort"] in COHORTS else "all"
+    by_stage = pv.get("share_global_by_stage") or {}
+    fallback = False
+    if stage is not None and stage in by_stage:
+        share, at = by_stage[stage], stage
+    elif stage is None or stage == pv["cohort"]:
+        share, at = pv["share_engaged"], cohort if stage is None else stage
+    else:
+        share, at, fallback = pv["share_engaged"], stage, True
+        record_degradation(rec["id"], "credential_radius", "record.prevalence",
+                           f"no share_global_by_stage entry for {stage!r} and the record's cohort is {pv['cohort']!r}; used the record's share", log)
+    return {"radius": prevalence_radius(at, share), "stage": stage, "stage_fallback": fallback, "share_used": share,
+            "share_cohort": pv["share_engaged"], "share_global": pv.get("share_global")}
 
 
-def credential_radius(rec, region=None):
-    """LI.100 radius of a record (float); `credential_radius_detail` also returns the region fallback flag and both shares."""
-    return credential_radius_detail(rec, region)["radius"]
+def credential_radius(rec, stage=None):
+    """LI.100 radius of a record at the actor's `stage` (float); see `credential_radius_detail`."""
+    return credential_radius_detail(rec, stage)["radius"]
 
 
 @lru_cache(maxsize=1)

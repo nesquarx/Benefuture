@@ -413,20 +413,54 @@ def test_share_global_out_of_range_or_above_cohort_share_rejected():
         _bad(_global(0.5, glob), "share_global")
 
 
-def test_radius_detail_reports_both_shares_and_provisional_flag():
-    d = _cr().credential_radius_detail(_global(0.5, 0.2))
-    assert d["share_cohort"] == 0.5 and d["share_global"] == 0.2 and d["exceptional_by_global"] is False and d["provisional"] is True
+def _staged(by_stage=None, share=0.5, cohort="adulthood"):
+    r = _valid()
+    r["prevalence"].update(share_engaged=share, cohort=cohort)
+    if by_stage is not None:
+        r["prevalence"].update(share_global_by_stage=by_stage, age_source="UN WPP 2024")
+    return r
+
+
+def test_radius_detail_reports_shares_stage_and_no_fallback():
     from lifeimage.depth import prevalence_radius
+    d = _cr().credential_radius_detail(_global(0.5, 0.2), stage="adolescence")
+    assert d["share_cohort"] == 0.5 and d["share_global"] == 0.2 and d["share_used"] == 0.5 and d["stage"] == "adolescence" and d["stage_fallback"] is False
     assert d["radius"] == prevalence_radius("adolescence", 0.5)
 
 
-def test_global_share_decides_the_exceptional_band():
+def test_actor_stage_with_a_share_at_that_stage_sets_the_radius():
+    """LI.110: an act advanced for the stage is rarer: the adolescent actor's class share is far below the adult's."""
     from lifeimage.depth import prevalence_radius
-    d = _cr().credential_radius_detail(_global(0.5, 0.005))
-    assert d["exceptional_by_global"] is True
-    assert d["radius"] == prevalence_radius("adolescence", governed("radius.p.exceptional")) >= governed("radius.anchor.exceptional")
-    plain = _cr().credential_radius_detail(_global(0.5, 0.2))["radius"]
-    assert d["radius"] > plain
+    r = _staged({"adolescence": 0.0005, "adulthood": 0.5})
+    teen = _cr().credential_radius_detail(r, stage="adolescence")
+    adult = _cr().credential_radius_detail(r, stage="adulthood")
+    assert teen["share_used"] == 0.0005 and adult["share_used"] == 0.5 and teen["stage_fallback"] is adult["stage_fallback"] is False
+    assert teen["radius"] == prevalence_radius("adolescence", 0.0005) > adult["radius"] == prevalence_radius("adulthood", 0.5)
+    assert teen["radius"] >= governed("radius.anchor.exceptional")
+
+
+def test_record_share_serves_the_records_own_cohort_stage():
+    d = _cr().credential_radius_detail(_staged(None, 0.5, "adulthood"), stage="adulthood")
+    assert d["share_used"] == 0.5 and d["stage_fallback"] is False
+    assert _cr().credential_radius_detail(_staged(None, 0.5, "adulthood"))["stage_fallback"] is False
+
+
+def test_missing_stage_share_degrades_loudly_and_flags_stage_fallback():
+    log = []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        d = _cr().credential_radius_detail(_staged(None, 0.5, "adulthood"), stage="adolescence", log=log)
+    assert d["stage_fallback"] is True and d["share_used"] == 0.5
+    assert log and log[0]["mechanism"] == "credential_radius" and "adolescence" in log[0]["reason"]
+
+
+def test_share_global_by_stage_validated():
+    _cr().validate_credential(_staged({"adolescence": 0.001, "adulthood": 0.4}))
+    for bad in ({}, {"adolescence": 0}, {"adolescence": 1.5}, {"teenager": 0.1}, {"adolescence": True}, [0.1]):
+        _bad(_staged(bad), "share_global_by_stage")
+    r = _staged({"adolescence": 0.1})
+    del r["prevalence"]["age_source"]
+    _bad(r, "age_source")
 
 
 def test_coarse_field_of_domains():

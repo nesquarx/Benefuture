@@ -92,31 +92,20 @@ def test_regional_entry_is_a_prevalence_not_a_free_dict():
     _bad(r, "prevalence")
 
 
-def test_radius_uses_region_entry_when_present():
-    r = _valid()
-    r["prevalence_by_region"] = [_regional("India", 0.5)]
-    d = _cr().credential_radius_detail(r, region="India")
-    assert d["region_fallback"] is False and d["region"] == "India"
-    from lifeimage.depth import prevalence_radius
-    assert d["radius"] == prevalence_radius("adulthood", 0.5)
-    assert _cr().credential_radius(r, region="India") == d["radius"]
+def test_regional_entries_never_change_the_radius():
+    """LI.110: rarity belongs to the equivalence class, not the region; regional entries are provenance and inputs only."""
+    plain = _valid()
+    withreg = _valid()
+    withreg["prevalence_by_region"] = [_regional("India", 0.001), _regional("Brazil", 0.9)]
+    for stage in (None, "adulthood", "adolescence"):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            assert _cr().credential_radius(withreg, stage) == _cr().credential_radius(plain, stage)
 
 
-def test_radius_falls_back_loudly_for_missing_region():
-    r = _valid()
-    r["prevalence_by_region"] = [_regional("India", 0.5)]
-    log = []
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        d = _cr().credential_radius_detail(r, region="Brazil", log=log)
-    assert d["region_fallback"] is True
-    assert d["radius"] == _cr().credential_radius(r)
-    assert log and log[0]["mechanism"] == "credential_radius"
-
-
-def test_radius_without_region_is_not_a_fallback():
-    d = _cr().credential_radius_detail(_valid())
-    assert d["region_fallback"] is False and d["region"] is None
+def test_radius_detail_has_no_region_argument():
+    with pytest.raises(TypeError):
+        _cr().credential_radius_detail(_valid(), region="India")
 
 
 # ---- ingest ----
@@ -320,7 +309,7 @@ def test_shipped_doctorate_keeps_oecd_main_and_has_world_regional_estimate():
     assert r["prevalence"]["source"]["region"] == "OECD average" and r["prevalence"]["share_engaged"] == 0.013292
     w = [e for e in r["prevalence_by_region"] if e["region"] == "World"][0]
     assert w["share_engaged"] < r["prevalence"]["share_engaged"] and w["basis"].startswith("equivalence:")
-    assert _cr().credential_radius(r, "World") > _cr().credential_radius(r)
+    assert _cr().credential_radius(r) == _cr().credential_radius({**r, "prevalence_by_region": [w]})  # the world entry is provenance, not the radius
 
 
 def test_cli_dry_run_then_write(tmp_path):
