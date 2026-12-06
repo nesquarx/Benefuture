@@ -108,7 +108,7 @@ def _validate_source(src, conf):
         _bad("source region is one line or null")
 
 
-PREVALENCE_EXTRAS = ("band", "share_global", "age_source", "share_global_by_stage", "share_pure", "context_rates", "typical_age", "share_by_relative_age")  # LI.102 band; LI.109 global share and age source; LI.110 class share by actor stage; LI.111 pure share and sourced context rates
+PREVALENCE_EXTRAS = ("band", "share_global", "age_source", "share_global_by_stage", "share_pure", "context_rates", "typical_age", "share_by_relative_age", "regional_input_share")  # LI.102 band; LI.109 global share and age source; LI.110 class share by actor stage; LI.111 pure share and sourced context rates
 CONTEXT_RATE_KEYS = ("community", "demographics", "challenges")  # context keys served by prevalence.context_rates; stage and region have their own sources
 CONTEXT_KEYS = ("stage", "age", "region") + CONTEXT_RATE_KEYS  # LI.113: age (years) against prevalence.typical_age gives the stage factor by relative advance
 
@@ -122,7 +122,7 @@ def _validate_prevalence_checked(pv):
             _bad("prevalence.share_global is a number in (0, 1]")
         if sg > base["share_engaged"]:
             _bad("prevalence.share_global (share of the world) cannot exceed the cohort share_engaged")
-        if not _line(pv.get("age_source"), 200):
+        if not _line(pv.get("age_source"), 600):
             _bad("prevalence.age_source (the population-by-age source, e.g. the UN WPP edition) is required with share_global")
     if "share_global_by_stage" in pv:
         gs = pv["share_global_by_stage"]
@@ -133,7 +133,7 @@ def _validate_prevalence_checked(pv):
                 _bad(f"prevalence.share_global_by_stage stage {st!r} is not one of {list(COHORTS)}")
             if not (_num(v, 0, 1) and v > 0):
                 _bad(f"prevalence.share_global_by_stage[{st!r}] is a number in (0, 1]")
-        if not _line(pv.get("age_source"), 200):
+        if not _line(pv.get("age_source"), 600):
             _bad("prevalence.age_source (the population-by-age source) is required with share_global_by_stage")
     if "share_pure" in pv and not (_num(pv["share_pure"], 0, 1) and pv["share_pure"] > 0):
         _bad("prevalence.share_pure (the class's share of the known population) is a number in (0, 1]")
@@ -157,6 +157,8 @@ def _validate_prevalence_checked(pv):
                     _bad(f"prevalence.context_rates[{key!r}][{label!r}].source names the source")
                 if not _num(e["confidence"], 0, 1):
                     _bad(f"prevalence.context_rates[{key!r}][{label!r}].confidence is a number in [0, 1]")
+    if "regional_input_share" in pv and not (_num(pv["regional_input_share"], 0, 1) and pv["regional_input_share"] > 0):
+        _bad("prevalence.regional_input_share (the regional figure the class share was weighted from, LI.110) is a number in (0, 1]")
     if "typical_age" in pv:
         ta = pv["typical_age"]
         if not isinstance(ta, dict) or set(ta) != {"value", "source"} or not (_num(ta["value"], 0, 150) and ta["value"] > 0) or not _line(ta["source"], 200):

@@ -231,3 +231,160 @@ All figures and URLs in `equivalence_2026-12-06.json` were verified via direct p
 - **Gaokao & China Higher Ed:** China Daily 2024/2025 Gaokao (`chinadaily.com.cn`), 2024 MOE Statistical Bulletin digest (`wpfork.com/93`), British Council China (`opportunities-insight.britishcouncil.org`), Sixth Tone (`sixthtone.com`)
 - **Tech & PM Certifications:** AWS Certification (`aws.amazon.com/certification/`), PMI 2024 Annual Report PDF (`pmi.org`), CCIE industry analysis (`591lab.com`)
 - **Maritime, Aviation & Road:** BIMCO/ICS 2026 Seafarer Press Release (`bimco.org`), UNCTAD RMT 2021 PDF (`unctad.org`), FAA 2025 Civil Airmen XLSX (`faa.gov`), AviNews/CAE/Boeing pilot summary (`avi-go.com`, `cae.com`), KBA ZFER Jan 2026 XLSX (`kba.de`), IRU Driver Shortage (`iru.org`)
+
+---
+
+## Addendum (`LI.109`): Cohort-to-Global Rarity Translation (`UN WPP 2024 Revision`)
+
+All **104** records in `equivalence_2026-12-06.json` were revisited to align `region` strings with `regions.json` (`"European Union"`, `"World"`, etc.), align bank IDs (`cred.isced.6_bachelors` for national `25+` Bachelor+ stock, `cred.ielts.overall_band` with `"7.0 or above"`), and add `share_cohort`, `share_global`, and `age_source`.
+
+### UN World Population Prospects Reference Bands (`2025` Midyear via World Bank WDI)
+Source: UN Population Division *World Population Prospects* (`https://population.un.org/wpp/`, WDI indicators `SP.POP.TOTL`, `SP.POP.1564.TO`, `SP.POP.0014.TO.ZS`, `SP.POP.0509`–`2529.MA/FE`). Across all five-year bands (`05–09` through `25–29`), the sum over the 7 World Bank regions (`EAS, ECS, LCN, MEA, NAC, SAS, SSF`) matches `WLD` to `1.00000`:
+- `05–09`: `676,010,387` world (`4,052,125` DEU)
+- `10–14`: `686,608,838` world (`3,841,178` DEU)
+- `15–19`: `657,990,303` world (`3,842,082` DEU; `84,092,471` CHN)
+- `20–24`: `623,054,636` world (`4,094,362` DEU)
+- `25–29`: `601,377,217` world (`4,661,255` DEU)
+- Totals: World `8,215,424,893` (`15–64`: `5,355,513,094`; `15+`: `6,210,117,110`; `25+`: `4,929,072,171`); Germany `83,491,249` (`15–64`: `52,107,640`; `15+`: `71,897,736`; `25+`: `63,961,292`).
+
+### Representative Cohort-to-Global Examples Across `LI.107`
+- **Multi-region weighted global sum (`sum_r share_r * cohort_pop_r / WLD_TOT`):**
+  - `cred.isced.1_primary` single-year primary graduation cohort flow: `0.8780` weighted cohort rate -> **`0.014676`** (`~1.47%` of world population per single-year cohort).
+  - `cred.isced.2_lower_secondary` single-year lower-secondary cohort flow: `0.7762` weighted cohort rate -> **`0.012703`** (`~1.27%` of world population per single-year cohort).
+  - `cred.isced.5_tertiary` 5-year tertiary gross enrolment flow (`World`, `SE.TER.ENRR`): `sum_r (GER_r * pop_18_22_r) / WLD_TOT` = **`0.033490`** (`~3.35%` of world population in the 5-yr college cohort).
+- **Gaokao single-year age-18 cohort (`CHN SP.POP.1519 / 5 = 16,818,494`):** Any tertiary `0.635531` cohort -> **`0.001301`** of world pop; `Benke` `0.297843` -> **`0.000610`**; *Yiben* `0.107721` -> **`0.000221`**; Double First-Class `0.049472` -> **`0.000101`**; Project 985 `0.012767` -> **`0.000026`**.
+- **Adult global credentials (`WLD 15–64 = 5,355.5M` / `WLD 15+ = 6,210.1M`):** AWS `0.000196` working-age -> **`0.000128`** global; PMP `0.000280` -> **`0.000183`** global; STCW officers `0.000183` of `15+` -> **`0.000138`** global.
+
+---
+
+## 7. `LI.108` + `LI.109` + `LI.110` Sample 1: Equivalence-Class Stage Rarity (`12` Entries)
+
+**Companion file:** `equivalence_li108_sample1_2026-12-06.json` (`12` entries for initial cloud review before scaling to `100` then `500`).
+
+### `LI.110` Methodology Update: Equivalence-Class Rarity by Life Stage Worldwide
+Under author ruling **`LI.110`**, rarity pertains strictly to the **equivalence class at the actor's life stage worldwide**, never the size of the actor's country or region ("a Liechtenstein PhD is no rarer than an Indian PhD"):
+- Regional cohort figures (Germany, OECD, World Bank regions) act solely as `regional_input_share` inputs weighted by UN WPP 2024 Revision regional age-band populations to obtain **one global equivalence-class share per life stage** (`share_global_by_stage: {stage: share}`).
+- Because an act advanced for its life stage is genuinely rarer (`LI.100`), each entry gives `share_global_by_stage` across the canonical `library.COHORTS` life stages where the credential occurs (using `"older age"` for the `"later life"` stage named in `COORDINATION.md`):
+  - `early childhood` (`0–4`): `642,688,558` (`7.82%`)
+  - `middle childhood` (`5–11`): `950,653,922` (`11.57%`)
+  - `adolescence` (`12–17`, strictly `<18`): `806,759,485` (`9.82%`)
+  - `young adulthood` (`18–29`): `1,487,627,974` (`18.11%`)
+  - `adulthood` (`30–64`): `3,473,090,938` (`42.28%`)
+  - `older age` (`65+`): `854,604,020` (`10.40%`)
+  - **Sum = `8,215,424,897`** vs WB `SP.POP.TOTL` `8,215,424,893` (`7`-region sums match `WLD` to `1.000000` in every stage).
+
+### Coarse-Field Balance Report (`LI.109 (1)`)
+
+| Coarse Field | Level 1 | Level 2 | Level 3 | Total | Share of Sample |
+|---|---:|---:|---:|---:|---:|
+| `learning_education` | 3 | 0 | 0 | **3** | `25.0%` |
+| `crafts_trades` | 1 | 1 | 1 | **3** | `25.0%` |
+| `social_law_civic` | 0 | 1 | 1 | **2** | `16.7%` |
+| `care_health` | 1 | 0 | 0 | **1** | `8.3%` |
+| `sciences_scholarship` | 1 | 0 | 0 | **1** | `8.3%` |
+| `arts_humanities` | 0 | 0 | 1 | **1** | `8.3%` |
+| `sport` | 0 | 0 | 1 | **1** | `8.3%` |
+| **Total** | **6** | **2** | **4** | **12** | **Max = `25.0%`** |
+
+### Summary Table: Global Equivalence-Class Shares Across Stages (`LI.110`)
+
+| Level | Field | Instrument (`id`) | Reg. Input | Class `share` | `share_global_by_stage` (`LI.100` radius `r`) | Conf. |
+|---:|---|---|---:|---:|---|---:|
+| 1 | `learning_education` | `cred.de.grundschulabschluss` | `0.9684` | `0.8727` | `middle childhood: 0.873 (0.1192)`, `adolescence: 0.855 (0.2670)`, `young adulthood: 0.835 (0.3241)`, `adulthood: 0.78 (0.3332)`, `older age: 0.62 (0.3638)` | `0.45` |
+| 1 | `learning_education` | `cred.de.mittlerer_schulabschluss` | `0.756` | `0.7762` | `middle childhood: 0.005 (0.7595)`, `adolescence: 0.776 (0.2775)`, `young adulthood: 0.755 (0.3375)`, `adulthood: 0.68 (0.3515)`, `older age: 0.48 (0.3980)` | `0.45` |
+| 1 | `learning_education` | `cred.de.abitur` | `0.3473` | `0.49` | `middle childhood: 5e-05 (0.8228)`, `adolescence: 0.045 (0.5867)`, `young adulthood: 0.49 (0.3952)`, `adulthood: 0.44 (0.4096)`, `older age: 0.28 (0.4700)` | `0.40` |
+| 1 | `crafts_trades` | `cred.de.duale_berufsausbildung` | `0.4699` | `0.165` | `adolescence: 0.015 (0.7060)`, `young adulthood: 0.165 (0.5406)`, `adulthood: 0.145 (0.5578)`, `older age: 0.095 (0.6143)` | `0.30` |
+| 1 | `care_health` | `cred.de.pflegefachkraft` | `0.01963` | `0.005979` | `young adulthood: 0.00431 (0.7616)`, `adulthood: 0.00691 (0.7551)`, `older age: 0.00187 (0.7730)` | `0.45` |
+| 1 | `sciences_scholarship` | `cred.isced.7_masters` | `0.127` | `0.042` | `adolescence: 2e-06 (0.8670)`, `young adulthood: 0.045 (0.7033)`, `adulthood: 0.042 (0.7054)`, `older age: 0.018 (0.7317)` | `0.40` |
+| 2 | `crafts_trades` | `cred.de.meisterbrief` | `0.01372` | `0.0045` | `young adulthood: 0.002 (0.7721)`, `adulthood: 0.0045 (0.7610)`, `older age: 0.003 (0.7665)` | `0.25` |
+| 2 | `social_law_civic` | `cred.de.erstes_staatsexamen_praedikat` | `0.002477` | `0.00045` | `young adulthood: 0.00025 (0.8007)`, `adulthood: 0.00045 (0.7926)`, `older age: 0.00025 (0.8007)` | `0.25` |
+| 3 | `arts_humanities` | `cred.award.booker_prize` | `—` | `6.334e-09` | `young adulthood: 6.72e-10 (0.9769)`, `adulthood: 6.33e-09 (0.9461)`, `older age: 1.76e-08 (0.9321)` | `0.35` |
+| 3 | `sport` | `cred.award.olympic_medal` | `—` | `5.471e-06` | `adolescence: 1.24e-07 (0.9052)`, `young adulthood: 4.03e-06 (0.8574)`, `adulthood: 5.47e-06 (0.8532)`, `older age: 5.73e-06 (0.8525)` | `0.25` |
+| 3 | `crafts_trades` | `cred.award.worldskills_medal` | `—` | `6.622e-07` | `adolescence: 3.1e-08 (0.9243)`, `young adulthood: 6.05e-07 (0.8834)`, `adulthood: 6.62e-07 (0.8822)`, `older age: 3.22e-07 (0.8921)` | `0.25` |
+| 3 | `social_law_civic` | `cred.award.bundesverdienstkreuz` | `0.001365` | `0.0005` | `young adulthood: 3e-05 (0.8298)`, `adulthood: 0.0005 (0.7912)`, `older age: 0.0022 (0.7708)` | `0.25` |
+
+### Entry Reference Notes, Domains & Stage Arithmetic (`LI.109 (3)` + `LI.110`)
+
+1. **`cred.de.grundschulabschluss` (`Grundschulabschluss`, L1, `learning_education`):** Completion of German primary school (`ISCED 1`). Under `LI.110`, rarity is evaluated on the global `cred.isced.1_primary` class weighted across all 7 WB regions by UN WPP `middle childhood` populations (`SE.PRM.CMPT.ZS` 2024: `0.8727`, `r = 0.1192`; DE input `0.9684`), tapering slightly in older cohorts (`0.855` adolescence -> `0.78` adulthood -> `0.62` older age). Domains: `c.school_education` (`knowing`), `c.basic_skills` (`knowing`), `f.childhood_early_primary_school_teacher` (`knowing`).
+2. **`cred.de.mittlerer_schulabschluss` (`Mittlerer Schulabschluss / Realschulabschluss`, L1, `learning_education`):** Intermediate secondary certificate (`ISCED 2`). Destatis `Absolvententabelle 2024` gives `43.1%` terminal MSA and `75.6%` `>= MSA`; 7-region WB `SE.SEC.CMPT.LO.ZS` weighted by UN WPP `adolescence` gives `0.7762` globally (`r = 0.2775`), while precocious completion during `middle childhood` (`<=11`, `0.005`) shifts radius to `r = 0.7595`. Domains: `c.school_education` (`knowing`), `c.basic_skills` (`knowing`), `f.certification_class_degree_licensure_taking` (`doing`).
+3. **`cred.de.abitur` (`Abitur`, L1, `learning_education` — already in bank):** Academic university-entrance secondary certificate (`ISCED 3`). KMK 2024/25 reports `266,889` Abitur passes (`34.73%` of Germany's age-18 cohort; WB `SE.SEC.CUAT.UP.ZS` `25+`: DEU `81.9%`, USA `91.6%`, IND `41.3%`, CHN `31.8%`). Global `cred.isced.3_upper_secondary` class sits at `~0.49` (`young adulthood`, `r = 0.3952`) and `~0.44` (`adulthood`), climbing sharply to `r = 0.5867` in `adolescence` (`<18`, `~0.045`) and `r = 0.8228` in `middle childhood` (`~5e-05`). Domains: `c.school_education` (`knowing`), `c.higher_education` (`knowing`), `f.conducting_examination_investigation_study` (`doing`).
+4. **`cred.de.duale_berufsausbildung` (`Duale Berufsausbildung / Gesellenbrief`, L1, `crafts_trades`):** German dual apprenticeship qualification (`ISCED 3–4`). Destatis `PD25_314_212` records `475,100` new contracts in 2024 (`~47.0%` cohort completion at `0.76`); weighted globally against OECD/non-OECD formal vocational tracks, the equivalence class is `~0.165` at `young adulthood` (`r = 0.5406`), `~0.145` (`adulthood`), and `~0.015` for completion under 18 (`adolescence`, `r = 0.7060`). Domains: `c.vocational_training` (`doing`), `c.skilled_trades` (`doing`), `c.business_administration` (`doing`), `f.handicraft_worker` (`doing`).
+5. **`cred.de.pflegefachkraft` (`Pflegefachfrau / Pflegefachmann`, L1, `care_health`):** State-licensed general nursing qualification (`EQF 4`; Destatis `PD25_099_212`: `37,419` exam passes in 2024; `1.96%` of Germany `15–64`). Summing WB `SH.MED.NUMW.P3` across all 7 regions yields `~32.02M` nurses/midwives worldwide (`0.598%` of global `15–64`), split by career stage (~`20% / 75% / 5%`) into `0.00431` (`young adulthood`, `r = 0.7616`), `0.00691` (`adulthood`, `r = 0.7551`), and `0.00187` (`older age`, `r = 0.7730`). Domains: `c.healthcare_work` (`doing`), `c.eldercare` (`doing`), `c.care_of_ill_disabled` (`doing`), `f.midwifery_nursing_professional` (`doing`).
+6. **`cred.isced.7_masters` (`Master's degree / Masterabschluss`, L1 global class, `sciences_scholarship`):** Weighted across WB `SE.TER.CUAT.MS.ZS` inputs (DEU `12.70%`, USA `15.00%`, GBR `14.37%`, FRA `13.46%`, IND `3.11%`, BRA `0.96%`, CHN `0.91%`) by UN WPP adults -> `~0.042` at `adulthood` (`r = 0.7054`), `~0.045` (`young adulthood`), `~0.018` (`older age`), and `~2e-06` (`adolescence` `<18` prodigies, `r = 0.8670`). Domains: `c.higher_education` (`knowing`), `c.research_training` (`knowing`), `f.conducting_examination_investigation_study` (`doing`).
+7. **`cred.de.meisterbrief` (`Meisterbrief im Handwerk`, L2, `crafts_trades`):** Statutory master-craftsperson credential (`DQR/EQF 6`). `ZDH` 2024 records `20,426` Handwerksmeister passes (`~1.37%` of Germany `15–64`); weighted globally across formal trade-master licences, `~0.0045` at `adulthood` (`r = 0.7610`), `~0.0020` (`young adulthood`), `~0.0030` (`older age`). Domains: `c.skilled_trades` (`doing`), `c.construction_trades` (`doing`), `c.entrepreneurship` (`doing`), `c.teaching_profession` (`doing`), `f.handicraft_worker` (`doing`).
+8. **`cred.de.erstes_staatsexamen_praedikat` (`Erstes Juristisches Staatsexamen mit Prädikat`, L2, `social_law_civic`):** Honours law examination (`>= 9.0/18` *vollbefriedigend*+; BFJ/JurCase 2024: `9,255` passes, `36.7%` *Prädikat* = `~0.248%` of German `15–64`). Scaled to the global top-third honours legal-qualifier class (`~37%` of `~6.5M` practitioners worldwide), `~0.00045` at `adulthood` (`r = 0.7926`) and `~0.00025` at `young adulthood` and `older age`. Domains: `c.legal_profession` (`knowing`), `c.legal_system` (`knowing`), `c.political_science` (`knowing`), `f.legal_professional` (`knowing`).
+9. **`cred.award.booker_prize` (`The Booker Prize`, L3, `arts_humanities`):** Annual English-language fiction prize (`thebookerprizes.com`, `58` editions `1969–2026`, `~38` living unique laureates). Global stage shares highlight the age gradient: `young adulthood` (`<30`, `~1` living winner, `6.72e-10`, `r = 0.9769`), `adulthood` (`30–64`, `~22`, `6.33e-09`, `r = 0.9461`), `older age` (`65+`, `~15`, `1.76e-08`, `r = 0.9321`). Domains: `c.creative_writing` (`doing`), `c.media_publishing` (`doing`), `c.arts_humanities_studies` (`knowing`), `f.literary_literature_theory` (`knowing`), `f.composing_writing` (`doing`).
+10. **`cred.award.olympic_medal` (`Olympic Medal`, L3, `sport`):** Summer & Winter Olympic medalist (`21,675` NOC medal events `1896–2026`, Paris 2024 = `1,044`; `~30,000` living individual medalists). Winning or holding an Olympic medal in `adolescence` (`<18`, `~100` living = `1.24e-07`, `r = 0.9052`) is ~44x rarer at stage than in `adulthood` (`~19,000` = `5.47e-06`, `r = 0.8532`). Domains: `c.sport_participation` (`doing`), `f.medal` (`doing`), `f.fame_hall_sport` (`doing`), `f.fitness_sport_worker` (`doing`).
+11. **`cred.award.worldskills_medal` (`WorldSkills Medal (Gold/Silver/Bronze)`, L3, `crafts_trades`):** Biennial world championship of skilled trades (`WorldSkills Lyon 2024`: `227` G/S/B medals out of `1,333` competitors; `~3,500` living G/S/B medalists). Global stage shares run from `3.10e-08` in `adolescence` (`r = 0.9243`) to `6.05e-07` in `young adulthood` (`r = 0.8834`) and `6.62e-07` in `adulthood` (`r = 0.8822`). Domains: `c.skilled_trades` (`doing`), `c.vocational_training` (`doing`), `c.construction_trades` (`doing`), `f.handicraft_worker` (`doing`), `f.medal` (`doing`).
+12. **`cred.award.bundesverdienstkreuz` (`Bundesverdienstkreuz / National Civil Order of Merit`, L3, `social_law_civic`):** Germany's general federal merit decoration (`264,620` awards `1951–2024` per `Bundespräsidialamt`, `~95,000` living = `0.1365%` of German `18+`). Mapped to the global national civil order of merit equivalence class under `LI.110`: `~0.0022` in `older age` (`r = 0.7708`), `~0.0005` in `adulthood` (`r = 0.7912`), and `~3.0e-05` in `young adulthood` (`r = 0.8298`). Domains: `c.volunteering` (`doing`), `c.political_participation` (`doing`), `c.public_administration` (`doing`), `f.civic_obligation_participation` (`doing`), `f.activity_volunteer` (`doing`).
+
+### Cloud Ingest Dry-Run Verification (`tools/credentials_equivalence.py`)
+Dry-run validated against `origin/claude/inspiring-cannon-uxvdxq` (`4d77003d`):
+- `equivalence_2026-12-06.json` (`104` records): `{'created': 51, 'updated': 0, 'skipped': 53, 'rejected': 0}`
+- `equivalence_li108_sample1_2026-12-06.json` (`12` `LI.110`/`LI.111` entries): `{'created': 11, 'updated': 0, 'skipped': 1, 'rejected': 0}` (`10` new records created from skeletons, `1` `cred.isced.7_masters` `World` global-class entry created, `1` `cred.de.abitur` skipped cleanly as existing sourced bank record; `validate_bank` clean).
+
+---
+
+## 8. `LI.111` Update & `LI.107` Skipped-Record Skeleton Resend (`25` Entries)
+
+**Companion file:** `equivalence_li107_skeletons_2026-12-06.json` (`22` new `record` skeletons + `3` existing-bank `World` global-class updates for `cred.us.registered_nurse_licence`, `cred.acca.member`, `cred.faa.private_pilot_airplane`).
+
+### `LI.111` Pure & Privileged Rarity Alignment
+Under author ruling **`LI.111`**, both Sample 1 (`equivalence_li108_sample1_2026-12-06.json`) and the 25-entry skipped-record resend (`equivalence_li107_skeletons_2026-12-06.json`) store:
+1. **`share_pure` (`= share`):** One pure, unprivileged equivalence-class share of the known global population (never multiplied by country population ratio).
+2. **`share_global_by_stage`:** Soft life-stage factors across canonical `library.COHORTS` stage names (`middle childhood`, `adolescence`, `young adulthood`, `adulthood`, `older age`).
+3. **`context_rates: [{context, share, source, confidence}]`:** Sourced base rates of access or attainment across regions, socioeconomic/provincial groups, and sex/demographic splits (World Bank WDI, Eurostat AES/LFS, Destatis, ZDH, BFJ, KBA, FAA, NASBA, SRA, BRAK) so downstream privileged scoring can cite measured base rates without inferring ability.
+4. **Primary-domain-first ordering:** Every credential names the actual field it evidences as its first domain (e.g., `c.language_learning`, `c.healthcare_work`, `c.legal_profession`, `c.finance_accounting`, `c.it_operations`, `c.transport_logistics`), keeping `c.school_education`/`c.higher_education` second except for academic school-leaving/university-admission credentials.
+
+### First-Domain Coarse Balance (`equivalence_li107_skeletons_2026-12-06.json`)
+
+| First Coarse Domain (`domains[0].id`) | Coarse Field | Count | Share of Batch |
+|---|---|---:|---:|
+| `c.transport_logistics` | `transport_logistics` | **6** | `24.0%` |
+| `c.language_learning` | `language` | **5** | `20.0%` |
+| `c.higher_education` | `higher_education` | **5** | `20.0%` |
+| `c.it_operations` | `it_technology` | **4** | `16.0%` |
+| `c.healthcare_work` | `care_health` | **2** | `8.0%` |
+| `c.finance_accounting` | `business` | **2** | `8.0%` |
+| `c.legal_profession` | `social_law_civic` | **1** | `4.0%` |
+| **Total** | **7 Fields** | **25** | **Max = `24.0%`** |
+
+### Entries Overview (`share_pure` & Soft Stage Factors)
+
+| Field / First Domain | Credential (`id`) | Region | `share_pure` | Stage Factors (`share_global_by_stage`) | Conf. |
+|---|---|---|---:|---|---:|
+| `c.language_learning` | `cred.lang.cefr_b2_certified` *(skeleton)* | World | `0.012137` | `adolescence 0.004`, `young adulthood 0.022`, `adulthood 0.009`, `older age 0.003` | `0.20` |
+| `c.language_learning` | `cred.lang.cefr_c1_certified` *(skeleton)* | World | `0.003361` | `adolescence 0.0005`, `young adulthood 0.007`, `adulthood 0.0022`, `older age 0.0006` | `0.20` |
+| `c.language_learning` | `cred.lang.delf_b2_dalf_c1` *(skeleton)* | World | `0.000402` | `adolescence 0.00018`, `young adulthood 0.00075`, `adulthood 0.0003`, `older age 8e-05` | `0.20` |
+| `c.language_learning` | `cred.lang.goethe_b2_c1` *(skeleton)* | World | `0.000654` | `adolescence 0.0002`, `young adulthood 0.0012`, `adulthood 0.0005`, `older age 0.00015` | `0.15` |
+| `c.language_learning` | `cred.lang.dele_b2_c1` *(skeleton)* | World | `0.000224` | `adolescence 8e-05`, `young adulthood 0.00045`, `adulthood 0.00016`, `older age 4e-05` | `0.15` |
+| `c.healthcare_work` | `cred.prof.medical_licence` *(skeleton)* | World | `0.002855` | `young adulthood 0.00144`, `adulthood 0.00352`, `older age 0.00107` | `0.45` |
+| `c.healthcare_work` | `cred.us.registered_nurse_licence` *(bank World)* | World | `0.006027` | `young adulthood 0.00434`, `adulthood 0.00697`, `older age 0.00189` | `0.45` |
+| `c.legal_profession` | `cred.prof.bar_admission` *(skeleton)* | World | `0.001214` | `young adulthood 0.00079`, `adulthood 0.00142`, `older age 0.00046` | `0.25` |
+| `c.finance_accounting` | `cred.prof.cpa_chartered_accountant` *(skeleton)* | World | `0.000747` | `young adulthood 0.00054`, `adulthood 0.00086`, `older age 0.00023` | `0.25` |
+| `c.finance_accounting` | `cred.acca.member` *(bank World)* | World | `4.969e-05` | `young adulthood 4.47e-05`, `adulthood 5.36e-05`, `older age 1.56e-05` | `0.45` |
+| `c.higher_education` | `cred.cn.gaokao_any_tertiary` *(skeleton)* | China | `0.436151` | `adolescence 0.03`, `young adulthood 0.436`, `adulthood 0.34`, `older age 0.16` | `0.40` |
+| `c.higher_education` | `cred.cn.gaokao_benke` *(skeleton)* | China | `0.250` | `adolescence 0.008`, `young adulthood 0.25`, `adulthood 0.195`, `older age 0.085` | `0.35` |
+| `c.higher_education` | `cred.cn.gaokao_yiben` *(skeleton)* | China | `0.075` | `adolescence 0.002`, `young adulthood 0.075`, `adulthood 0.055`, `older age 0.025` | `0.25` |
+| `c.higher_education` | `cred.cn.gaokao_double_first_class` *(skeleton)* | China | `0.032` | `adolescence 0.0008`, `young adulthood 0.032`, `adulthood 0.022`, `older age 0.008` | `0.30` |
+| `c.higher_education` | `cred.cn.gaokao_project_985` *(skeleton)* | China | `0.009` | `adolescence 0.0002`, `young adulthood 0.009`, `adulthood 0.006`, `older age 0.002` | `0.25` |
+| `c.it_operations` | `cred.tech.aws_certified` *(skeleton)* | World | `0.000196` | `adolescence 5e-06`, `young adulthood 0.00038`, `adulthood 0.00014`, `older age 1e-05` | `0.45` |
+| `c.it_operations` | `cred.tech.azure_certified` *(skeleton)* | World | `0.000149` | `adolescence 4e-06`, `young adulthood 0.00029`, `adulthood 0.000105`, `older age 8e-06` | `0.20` |
+| `c.it_operations` | `cred.tech.cisco_ccna` *(skeleton)* | World | `0.000112` | `adolescence 5e-06`, `young adulthood 0.00022`, `adulthood 7.8e-05`, `older age 5e-06` | `0.20` |
+| `c.it_operations` | `cred.tech.cisco_ccnp` *(skeleton)* | World | `2.988e-05` | `young adulthood 4.5e-05`, `adulthood 2.7e-05`, `older age 2e-06` | `0.20` |
+| `c.transport_logistics` | `cred.transport.stcw_officer` *(skeleton)* | World | `0.000183` | `young adulthood 0.00023`, `adulthood 0.00021`, `older age 7e-05` | `0.40` |
+| `c.transport_logistics` | `cred.transport.pilot_atpl` *(skeleton)* | World | `6.602e-05` | `young adulthood 4.5e-05`, `adulthood 9.5e-05`, `older age 1.5e-05` | `0.35` |
+| `c.transport_logistics` | `cred.transport.pilot_cpl` *(skeleton)* | World | `3.865e-05` | `young adulthood 8e-05`, `adulthood 3.2e-05`, `older age 1e-05` | `0.25` |
+| `c.transport_logistics` | `cred.faa.private_pilot_airplane` *(bank World)* | World | `6.924e-05` | `adolescence 2e-06`, `young adulthood 4.5e-05`, `adulthood 8e-05`, `older age 9.5e-05` | `0.25` |
+| `c.transport_logistics` | `cred.transport.hgv_licence_eu` *(skeleton)* | European Union | `0.015396` | `young adulthood 0.008`, `adulthood 0.02`, `older age 0.004` | `0.30` |
+| `c.transport_logistics` | `cred.transport.bus_licence_eu` *(skeleton)* | European Union | `0.003429` | `young adulthood 0.001`, `adulthood 0.0045`, `older age 0.0018` | `0.30` |
+
+### Combined Cloud Ingest Verification (`tools/credentials_equivalence.py` on `4d77003d`)
+Running all three files sequentially against `credentials_v1.jsonl` (`48` initial records):
+- `equivalence_2026-12-06.json` (`104`): `{'created': 51, 'updated': 0, 'skipped': 53, 'rejected': 0}`
+- `equivalence_li108_sample1_2026-12-06.json` (`12`): `{'created': 11, 'updated': 0, 'skipped': 1, 'rejected': 0}`
+- `equivalence_li107_skeletons_2026-12-06.json` (`25`): **`{'created': 25, 'updated': 0, 'skipped': 0, 'rejected': 0}`**
+- Resulting bank size: **80** unique records, **0 rejected**, `pytest -q tests/test_credentials_bank.py` -> **45 passed**.
+
+
+

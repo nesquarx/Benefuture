@@ -80,7 +80,7 @@ def test_shipped_aliases_unique_after_normalisation():
 
 
 def test_shipped_domains_exist_in_vocabulary():
-    ids = set()
+    ids = set(_cr().known_domain_ids())  # coarse and fine vocabularies (LI.114: records now carry fine ids)
     for p in (ROOT / "data" / "coarse").glob("*.json*"):
         ids |= set(re.findall(r"[csf]\.[a-z][a-z0-9_]+", p.read_text()))
     for r in _bank():
