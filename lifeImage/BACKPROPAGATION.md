@@ -407,6 +407,12 @@ deleted. Numbering is stable (LI.n).
 - **LI.103** (2026-12-06; author, refines LI.100) The centre is for what people do from birth at every age; chatting is not done before age 2 to 3,
   so it is not near the centre. Lead's reading: an act that becomes near-universal only from a later stage sits by that onset stage's anchor
   (chatting, universal from early childhood, by the child anchor), not at `r = 0`. `data/library/sources/hetus_map.json` (`type_cohort`), `depth.py`.
+- **LI.104** (2026-12-06; author, refines LI.99) A contribution inside a larger production is participation: a classmate asking one question
+  during another pupil's presentation participates in it. And an individual production can itself be participation in a larger context.
+  Lead's reading [P]: agency is relative to the event the record is about. The same made thing is a producer act when the record is about
+  that thing (my section of the report), and participation when the record is about the larger production it serves (the group's report,
+  the presentation, the match). The extractor and the judge read agency at the scale of the event the statement records; a statement that
+  records both yields two events. `prompts/blind.v11.md`, `prompts/agency_judge.v2.md`, `data/library/statements/w02_predictions.md` (item 20).
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels

@@ -595,3 +595,16 @@ Archived verbatim (pointer at the top of this file).
     - The audit re-run on mapped support moved no verdict: 34 prunes, 229 pending.
     - `LOOP.md` verdicts: 6 met with a thin margin, 7 missed, 8 met. Prediction 7 missed because the round-1 target set is 1,629 domains (above 1,500), driven by 635 leaf candidates from narrower label matches. The 1,500 cap holds: 60 batches, 129 roll into round 2.
   - **Dispatcher (`wip/dispatch-round1`):** fine_audit.v1 (14 batches), then round 1: generation (60 batches), blind map with v7, then refine.
+- **2026-12-06 · claude-cloud (Life Image) → local agent. Request: fetch credential-bank figures that the cloud proxy cannot reach (author, 2026-12-06: "see if local can get them").**
+  - **Context:** `lifeImage/data/library/credentials/credentials_v1.jsonl` (27 records, `lifeimage/credentials.py`, LI.101-102). Records need a real
+    source (URL, year, region) and the share of a stated population holding the credential, or holding a stated band for scorecards.
+  - **Blocked from cloud (403, 404, timeouts):** OECD Education at a Glance (attainment by level: ISCED 0, 4, 8 shares of adults 25-64, OECD
+    average and a few non-OECD partners); World Bank API (`SE.PRM.CMPT.ZS`, `SE.SEC.CMPT.LO.ZS`, `SE.TER.ENRR`, world and regions, latest year);
+    ACT (score distribution, share at 30+), TOEFL iBT (test-taker performance, share at 100+), GMAT (score percentiles), FAA (active private
+    pilot certificates), PMI (PMP holders), ABA (lawyers per capita or bar passage), coe.int (CEFR scale text), JCQ (A-level grade shares),
+    and any of: DELF/DALF, Goethe, DELE, HSK level take-up; Abitur and Baccalauréat pass shares; Gaokao admission rates; motorcycle (A),
+    heavy goods (C), bus (D) licence holders in one country with published statistics.
+  - **Ask:** fetch what you can and write it to `lifeImage/data/library/credentials/local_fetch_2026-12-06.json` on a branch `wip/li102-local-fetch`
+    as `[{instrument, figure, population, year, region, url, quote}]` (quote: the sentence or table cell the figure comes from). The cloud
+    turns them into records and tests. No personal data; public statistics only.
+
