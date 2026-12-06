@@ -475,6 +475,13 @@ deleted. Numbering is stable (LI.n).
   inferred from a name or appearance, and group factors are measured base rates of access or attainment, never assumptions about ability;
   (4) both scores are served side by side, the privileged one with its factors listed, so a reader sees what moved it. Supersedes the strong
   stage reading in LI.110 (stage becomes one soft factor). `lifeimage/credentials.py`, `depth.py`, `governed.py`.
+- **LI.112** (2026-12-06; author, settles LI.111's softness) Soft enough that underprivileged talents can be highlighted, hard enough that identity
+  politics cannot significantly disprivilege a legitimate outcome; a classic Benefuture governed parameter. Lead's reading [P]: the privilege
+  adjustment is asymmetric and governed: an upward shift (an outcome achieved against lower measured access) may move the privileged score by up
+  to `rarity.privilege.max_log_shift_up` (default 1.0 decade), a downward shift (an outcome achieved with higher measured access) by at most
+  `rarity.privilege.max_log_shift_down` (default 0.25 decade), with `rarity.privilege.softness` (0.5) damping both; the pure score is always served
+  beside it and never altered, so a legitimate outcome keeps its pure standing whatever the context. All three are governed thresholds: their
+  defaults are provisional, to be set by Benefuture's own governance (candidates resolved against predicted outcomes, ruling 8.134), not by Life Image.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
