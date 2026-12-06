@@ -1,0 +1,138 @@
+"""`blind.v11` and `agency_judge.v2` (LI.104, refines LI.99): agency is read at the scale of the event the statement records. A made thing is a
+producer act when the record is about that thing, participation when the record is about the larger production it serves; a statement recording
+both yields two events. Baseline: v10 and judge v1 state no scale rule (over 300 statements the commonest v10 disagreement with the judge is
+producer vs participant, both directions, and the judge reads 59% as producer: `w02_predictions.md` item 20)."""
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+import lifeimage.label_match as lm
+import lifeimage.review as rv
+import lifeimage.two_pass as tp
+from lifeimage.validate import ValidationError, validate_answers, validate_blind_answer
+from test_blind_v9 import _blocks, _prompt
+
+ROOT = Path(__file__).resolve().parent.parent
+STM = ROOT / "data" / "library" / "statements"
+
+# (statement, focus, agency the scale rule gives)
+EXAMPLES = [
+    ("While Kofi presented his river survey to the class, Dalia put up her hand and asked how the water samples were collected.", "Dalia", "participant"),
+    ("Efe wrote the methods section of the group's lab report, which the four of them handed in as one report.", "Efe", "participant"),
+    ("I wrote the methods section, three pages on how we ran the tests.", "the narrator", "producer"),
+    ("Mehmet scored the second goal in Saturday's match against the next village.", "Mehmet", "participant"),
+]
+
+
+def _norm(s):
+    return re.sub(r"\s+", " ", s)
+
+
+def _judge(v):
+    return (ROOT / "prompts" / f"agency_judge.v{v}.md").read_text(encoding="utf-8")
+
+
+def _tool(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# ---- the baseline ----
+def test_baseline_v10_and_judge_v1_state_no_scale_rule():
+    assert "Scale of the event" not in _prompt(10)
+    assert "Scale of the event" not in _judge(1)
+
+
+# ---- versions ----
+def test_latest_is_11_and_examples_still_validate():
+    assert tp.LATEST_BLIND_VERSION == 11
+    blocks = _blocks(11)
+    assert len(blocks) == len(_blocks(10))
+    for b in blocks:
+        validate_blind_answer({"verdict": "blind", "reason": "r", **b}, version=11)
+    validate_blind_answer({"verdict": "blind", "reason": "r", **_blocks(10)[0]}, version=10)
+
+
+def test_judge_version_is_2_and_v1_stays_buildable():
+    assert rv.JUDGE_VERSION == 2
+    rows = [{"id": "s1", "text": "Kwame sat the paper."}]
+    for v in (1, 2):
+        lines = rv.build_judge_batch(rows, {"s1": "Kwame"}, "t", version=v)
+        assert lines[0]["prompt_version"] == v and lines[0]["prefix"] == _judge(v)
+        rv.validate_agency_judge_answer({"verdict": "judged", "agency": "participant", "reason": "r"}, lines[1])
+    assert rv.build_judge_batch(rows, {}, "t")[0]["prompt_version"] == 2
+
+
+def test_judge_v2_examples_validate_through_the_batch_validator():
+    lines = [json.dumps(l) for l in rv.build_judge_batch([{"id": "s1", "text": "Kwame sat the paper."}], {}, "t", version=2)]
+    t = json.loads(lines[1])
+    ex = json.loads(re.findall(r"```json\n(.*?)\n```", _judge(2), re.S)[0])
+    ans = {"task_id": t["task_id"], "task_type": t["task_type"], "input_hash": t["input_hash"], "variant": 0, "model": rv.MODEL, "prompt_version": 2, **ex}
+    assert validate_answers(lines, [json.dumps(ans)]) == []
+    with pytest.raises(ValidationError):
+        rv.validate_agency_judge_answer({"verdict": "judged", "agency": "maker"}, t)
+
+
+# ---- the prompts ----
+def test_prompts_state_the_scale_rule_and_both_directions():
+    for p in (_norm(_prompt(11)), _norm(_judge(2))):
+        assert p.count("## Scale of the event") == 1
+        for needle in ("participation when the record is about the larger production", "producer act when the record is about that thing",
+                       "the scale of the event the statement records", "two events"):
+            assert needle in p, needle
+        for text, _, agency in EXAMPLES:
+            assert text in p, text
+            assert agency in p[p.index(text):p.index(text) + 600]
+
+
+def test_v11_and_judge_v2_keep_the_rest_of_their_predecessors():
+    def strip(s):
+        return re.sub(r"\n## Scale of the event\n.*?(?=\n## )", "", s, flags=re.S)
+
+    assert strip(_prompt(11)).replace("version 11", "version 10") == _prompt(10)
+    assert strip(_judge(2)).replace("version 2", "version 1") == _judge(1)
+
+
+def test_scale_examples_leak_nothing():
+    texts = {json.loads(l)["text"] for w in ("w01", "w02", "w03", "w04", "w05") for l in (STM / f"{w}.jsonl").read_text(encoding="utf-8").splitlines()}
+    assert len(texts) >= 300
+    for ex, _, _ in EXAMPLES:
+        assert ex not in texts
+    for p in (_norm(_prompt(11)), _norm(_judge(2))):
+        for t in texts:
+            assert t not in p, t
+        low = p.lower()
+        for held_out in ("commuter", "commuting", "polling station", "ballot", "voting", "voter", "maize", "electoral", "turnout"):
+            assert held_out not in low, held_out
+        phrases = ["basketball", "html", "check-up", "tutoring", "pedagogy"]
+        for d in lm.HELD_OUT_FRESH.values():
+            phrases.append(d["text"])
+            phrases += [x for r in ("form", "content", "outcome", "setting", "competence") for x in (d.get(r) or []) if " " in x or "-" in x]
+        for t in phrases:
+            assert t.lower() not in low, t
+
+
+# ---- the tools ----
+def test_review_tool_builds_v2_stages_with_their_own_files():
+    t = _tool("review")
+    p1, p2, r2 = t.judge_paths("aj.w03.r1", 1), t.judge_paths("aj.w03.r1", 2), t.judge_paths("aj.w03.r2", 2)
+    assert p1[1].name == "w03.judge.json" and p1[0] == "agency_judge.v1.aj.w03.r1.jsonl"
+    assert p2[1].name == "w03.judge.v2.json" and p2[0] == "agency_judge.v2.aj.w03.r1.jsonl"
+    assert r2[1].name == "w03.judge.v2.rep2.json"
+    assert t.judge_paths("aj.w03.r2", 1)[1].name == "w03.judge.rep2.json"
+
+
+def test_writer_tool_scores_against_the_chosen_judge_version():
+    t = _tool("writer")
+    assert t.judge_file("w03", 1).name == "w03.judge.json"
+    assert t.judge_file("w03", 2).name == "w03.judge.v2.json"
+
+
+def test_agency_compare_takes_arms_and_judge():
+    src = (ROOT / "tools" / "agency_compare.py").read_text(encoding="utf-8")
+    assert "--arms" in src and "--judge" in src

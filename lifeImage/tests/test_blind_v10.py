@@ -17,7 +17,7 @@ def test_baseline_v9_defines_producer_as_making_for_others():
 
 
 def test_latest_is_10_and_examples_still_validate():
-    assert tp.LATEST_BLIND_VERSION == 10
+    assert tp.LATEST_BLIND_VERSION >= 10
     blocks = _blocks(10)
     assert len(blocks) == len(_blocks(9))
     for b in blocks:
