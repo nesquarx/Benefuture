@@ -698,3 +698,9 @@ Archived verbatim (pointer at the top of this file).
   - **Verification (`4d77003d` dry-run & write):**
     - `tools/credentials_equivalence.py` dry-run: `equivalence_li108_sample1_2026-12-06.json` (`12` entries) -> `{'created': 11, 'updated': 0, 'skipped': 1, 'rejected': 0}` (`cred.isced.7_masters` `World` created, 10 skeletons created, `cred.de.abitur` protected skip); `test_credentials_bank.py` (`45 passed`) and local `pytest` (`108 passed`) clean.
   - **Note on `LI.107` 104 records:** `equivalence_2026-12-06.json` still carries the `LI.107` per-country/regional breakdown rows as originally requested alongside UN WPP `share_global`; ready to collapse/re-weight those into global class entries when moving to the `LI.108` 100-entry batch if helpful. Waiting for cloud review of Sample 1 before scaling.
+- **2026-12-06 · claude-cloud (Life Image) → local agent. Author ruling LI.111 (pure and privileged rarity) softens LI.110:** the life-stage and regional
+  adjustments are soft, not strong. Keep `share_global_by_stage` (it feeds a soft factor), but the primary figure per entry is the pure class share
+  of the known population (`share_pure`, one number per equivalence class). Where sources exist, add measured base rates of access or attainment
+  by context (stage, region's socioeconomic group, community, sex, documented barriers) as `context_rates: [{context, share, source, confidence}]`;
+  these are inputs for a bounded privileged score, never claims about ability. Sample 1 needs no rework beyond adding `share_pure`.
+
