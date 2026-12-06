@@ -1,0 +1,127 @@
+{
+ "st.w03.0000": {
+  "agency": "participant",
+  "reason": "the narrator checked the safety log against the plant rules and sent it back, taking part in the review",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the safety log review"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w03.0001": {
+  "agency": "participant",
+  "reason": "the narrator's line made the rods and the narrator took part in the quality check and batch hold that Rosa ran",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 0.7,
+    "scope": "the quality check on the rods"
+   },
+   {
+    "agency": "producer",
+    "weight": 0.3,
+    "scope": "the line's rods"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w03.0002": {
+  "agency": "participant",
+  "reason": "the narrator entered and ran the sack race at sports day, finishing fourth",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the town sports day sack race"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w03.0003": {
+  "agency": "participant",
+  "reason": "the narrator attended and watched the cousin's class poetry recital",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the community centre poetry recital"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w03.0004": {
+  "agency": "producer",
+  "reason": "the carer led the song, sang the verse and clapped the child's hands, making the session",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the at-home singing session"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w03.0005": {
+  "agency": "producer",
+  "reason": "the narrator worked the intake desk by the new sheet and checked each form before it went up",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the checked clinic intake forms"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w03.0006": {
+  "agency": "producer",
+  "reason": "the narrator cleared the yard and laid the blanket down, making the play space",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the cleared play space for the little one"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w03.0007": {
+  "agency": "producer",
+  "reason": "Dana planned the weekly Scratch exercises for the ICT lessons",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the weekly Scratch exercises"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w03.0008": {
+  "agency": "producer",
+  "reason": "the tester took the well water, ran the nitrate check and produced the report sent to the owner",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the nitrate test report"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w03.0009": {
+  "agency": "producer",
+  "reason": "Tane tried each dressing step himself, pulling on his trousers and starting the zip",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "dressing himself"
+   }
+  ],
+  "weight_basis": "production_share"
+ }
+}

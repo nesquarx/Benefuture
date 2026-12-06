@@ -1,0 +1,2607 @@
+{
+ "stage": "w04",
+ "blind_version": 11,
+ "n": 96,
+ "agency_agreement": 0.667,
+ "agency_agreement_reviewed": 0.74,
+ "agency_agreement_judge": 0.74,
+ "rows": [
+  {
+   "id": "st.w04.0000",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "Dinara listens to a slide talk on customs"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a talk",
+    "listening to a presentation",
+    "listener"
+   ],
+   "outcome": [
+    "knowledge of customs gained",
+    "time spent listening"
+   ]
+  },
+  {
+   "id": "st.w04.0001",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "attends a safety induction at the training centre and takes notes"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a training course",
+    "safety induction",
+    "trainee"
+   ],
+   "outcome": [
+    "safety knowledge gained",
+    "notes written"
+   ]
+  },
+  {
+   "id": "st.w04.0002",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "is offered a small glass of spirits at Eid lunch"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "being offered a drink",
+    "family meal",
+    "guest"
+   ],
+   "outcome": [
+    "drink in hand",
+    "drink offered and accepted"
+   ]
+  },
+  {
+   "id": "st.w04.0003",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "takes her son to the health post on Tuesday morning"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "carrying a child to a clinic",
+    "child health visit",
+    "parent"
+   ],
+   "outcome": [
+    "son brought in for care",
+    "time spent travelling"
+   ]
+  },
+  {
+   "id": "st.w04.0004",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "goes through the list of options with the counsellor"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "counselling session",
+    "reviewing options",
+    "student"
+   ],
+   "outcome": [
+    "options reviewed",
+    "understanding of options gained"
+   ]
+  },
+  {
+   "id": "st.w04.0005",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "tests three coating variants on a lab prototype of a wind turbine blade over six weeks"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "testing coatings",
+    "laboratory testing",
+    "tester"
+   ],
+   "outcome": [
+    "three coating variants tested",
+    "six weeks of test data collected"
+   ]
+  },
+  {
+   "id": "st.w04.0006",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "the family takes part in a funeral service for their father at the church"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "attending a funeral",
+    "funeral service",
+    "mourner"
+   ],
+   "outcome": [
+    "father laid to rest",
+    "family takes part in farewell"
+   ]
+  },
+  {
+   "id": "st.w04.0007",
+   "want": "subject",
+   "want_reviewed": "beneficiary",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "a neighbour cleans the narrator's kitchen and floors for two hours"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": false,
+   "want_judge": "beneficiary",
+   "ok_judge": false,
+   "form": [
+    "receiving household help",
+    "household cleaning",
+    "householder"
+   ],
+   "outcome": [
+    "kitchen and floors cleaned",
+    "two hours of cleaning done"
+   ]
+  },
+  {
+   "id": "st.w04.0008",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "joins the Tuesday club at the community hall"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "joining a club",
+    "club membership",
+    "club member"
+   ],
+   "outcome": [
+    "club membership held",
+    "time given to club life"
+   ]
+  },
+  {
+   "id": "st.w04.0009",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "tells cousins where to stand for the poetry recital at the community centre"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "directing a performance",
+    "rehearsal coaching",
+    "coach"
+   ],
+   "outcome": [
+    "cousins placed on stage",
+    "stage ready for recital"
+   ]
+  },
+  {
+   "id": "st.w04.0010",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "runs drills for the little ones at the basketball session"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "running drills",
+    "basketball coaching",
+    "coach"
+   ],
+   "outcome": [
+    "children drilled in skills",
+    "session run for the group"
+   ]
+  },
+  {
+   "id": "st.w04.0011",
+   "want": "affected",
+   "want_reviewed": "affected",
+   "got": "affected",
+   "got_mix": [
+    {
+     "agency": "affected",
+     "weight": 1,
+     "scope": "is affected by mum bringing the baby home from hospital"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "affected",
+   "ok_judge": true,
+   "form": [
+    "arrival of a new sibling",
+    "homecoming",
+    "older sibling"
+   ],
+   "outcome": [
+    "baby is home",
+    "household routine changes"
+   ]
+  },
+  {
+   "id": "st.w04.0012",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "stacks clay blocks into a bridge"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "building with blocks",
+    "construction play",
+    "builder"
+   ],
+   "outcome": [
+    "bridge built",
+    "clay blocks used"
+   ]
+  },
+  {
+   "id": "st.w04.0013",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "gives her husband his daily medicine at eight"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "giving medicine",
+    "medication routine",
+    "caregiver"
+   ],
+   "outcome": [
+    "dose taken",
+    "medicine routine kept"
+   ]
+  },
+  {
+   "id": "st.w04.0014",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "performs a floor routine at the local gymnastics meet"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "performing a routine",
+    "competing in a meet",
+    "competitor"
+   ],
+   "outcome": [
+    "routine completed",
+    "knee held through the routine"
+   ]
+  },
+  {
+   "id": "st.w04.0015",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "picks Sami up from the school gate and drives him to his friend's house"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "collecting a child",
+    "driving a child",
+    "driver"
+   ],
+   "outcome": [
+    "Sami delivered to friend's house",
+    "car journey completed"
+   ]
+  },
+  {
+   "id": "st.w04.0016",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "picks up litter in Riverside Park with the charity group and bags fourteen bags of rubbish"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "litter picking",
+    "volunteer clean-up",
+    "volunteer"
+   ],
+   "outcome": [
+    "litter collected",
+    "fourteen bags of rubbish filled"
+   ]
+  },
+  {
+   "id": "st.w04.0017",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "is taken to the pharmacy this morning by Mario"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "beneficiary",
+   "ok_judge": false,
+   "form": [
+    "being driven to a place",
+    "travel to a pharmacy",
+    "patient"
+   ],
+   "outcome": [
+    "narrator reaches the pharmacy",
+    "time spent travelling"
+   ]
+  },
+  {
+   "id": "st.w04.0018",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "has a big row with her mum in the kitchen over going out with friends"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "arguing",
+    "family argument",
+    "daughter"
+   ],
+   "outcome": [
+    "disagreement voiced to mum",
+    "row ends with no decision"
+   ]
+  },
+  {
+   "id": "st.w04.0019",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "picks up the two grandchildren from school and brings them to the yard"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "collecting from school",
+    "childcare",
+    "grandparent"
+   ],
+   "outcome": [
+    "children brought to the yard",
+    "time spent in their care"
+   ]
+  },
+  {
+   "id": "st.w04.0020",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "loses his first milk tooth at school at lunch"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "tooth loss",
+    "milk tooth shedding",
+    "child growth"
+   ],
+   "outcome": [
+    "tooth is out",
+    "gap left in the gum"
+   ]
+  },
+  {
+   "id": "st.w04.0021",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "holds his little sister's belly and shows her how to kick while she floats at the pool on Saturday"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "teaching a swimming kick",
+    "informal swimming instruction",
+    "older brother"
+   ],
+   "outcome": [
+    "sister held up in the water",
+    "kick shown to sister"
+   ]
+  },
+  {
+   "id": "st.w04.0022",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "the household has a site visit from the district officer who checks their bins and recycling"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "site visit",
+    "inspection",
+    "householder"
+   ],
+   "outcome": [
+    "household bins checked",
+    "site visit on record"
+   ]
+  },
+  {
+   "id": "st.w04.0023",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "answers the sevens flash cards at the kitchen table, nine of twelve right"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "answering flash cards",
+    "practising times tables",
+    "learner"
+   ],
+   "outcome": [
+    "nine of twelve cards right",
+    "times tables practised"
+   ]
+  },
+  {
+   "id": "st.w04.0024",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "sends mean messages to a classmate online"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "sending messages",
+    "online messaging",
+    "abusive communication"
+   ],
+   "outcome": [
+    "messages sent",
+    "classmate receives hurtful messages"
+   ]
+  },
+  {
+   "id": "st.w04.0025",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "buying the pipe fittings"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "buying pipe fittings",
+    "purchase",
+    "materials procurement"
+   ],
+   "outcome": [
+    "fittings held",
+    "money spent"
+   ]
+  },
+  {
+   "id": "st.w04.0026",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "opening the bingo night"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "opening an event",
+    "hosting a game night",
+    "running bingo"
+   ],
+   "outcome": [
+    "session started",
+    "time spent running the night"
+   ]
+  },
+  {
+   "id": "st.w04.0027",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "doing the reading homework"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "doing homework",
+    "reading practice",
+    "answering questions"
+   ],
+   "outcome": [
+    "passage read twice",
+    "two questions wrong"
+   ]
+  },
+  {
+   "id": "st.w04.0028",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "running the reading lesson"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "running a reading lesson",
+    "teaching reading",
+    "teaching a lesson"
+   ],
+   "outcome": [
+    "lesson taught",
+    "letters shown on board"
+   ]
+  },
+  {
+   "id": "st.w04.0029",
+   "want": "affected",
+   "want_reviewed": "affected",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "watching the posts"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "witnessing online bullying",
+    "observing a group chat",
+    "bystander"
+   ],
+   "outcome": [
+    "posts witnessed",
+    "knowledge of the harm"
+   ]
+  },
+  {
+   "id": "st.w04.0030",
+   "want": "affected",
+   "want_reviewed": "subject",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "submitting the manuscript"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "subject",
+   "ok_judge": false,
+   "form": [
+    "submitting a manuscript",
+    "journal submission",
+    "peer review"
+   ],
+   "outcome": [
+    "manuscript in the journal's hands",
+    "submission on record"
+   ]
+  },
+  {
+   "id": "st.w04.0031",
+   "want": "affected",
+   "want_reviewed": "affected",
+   "got": "affected",
+   "got_mix": [
+    {
+     "agency": "affected",
+     "weight": 1,
+     "scope": "the news of the sister's relationship"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "affected",
+   "ok_judge": true,
+   "form": [
+    "being told family news",
+    "learning of a relationship",
+    "family news"
+   ],
+   "outcome": [
+    "news received",
+    "knowledge of a relationship"
+   ]
+  },
+  {
+   "id": "st.w04.0032",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "playing in the away match"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "playing in a match",
+    "competing in a match",
+    "playing centre back"
+   ],
+   "outcome": [
+    "played in the match",
+    "time on the pitch"
+   ]
+  },
+  {
+   "id": "st.w04.0033",
+   "want": "subject",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "loading the boxes"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "loading boxes",
+    "packing",
+    "moving house"
+   ],
+   "outcome": [
+    "boxes loaded",
+    "effort spent"
+   ]
+  },
+  {
+   "id": "st.w04.0034",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "being admitted as a patient"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "admission to hospital",
+    "hospital stay",
+    "patient"
+   ],
+   "outcome": [
+    "admitted as inpatient",
+    "place on the ward held"
+   ]
+  },
+  {
+   "id": "st.w04.0035",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "signing the petition"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "signing a petition",
+    "civic campaigning",
+    "public petition"
+   ],
+   "outcome": [
+    "name added to petition",
+    "address given"
+   ]
+  },
+  {
+   "id": "st.w04.0036",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "reading the book aloud"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "reading aloud to a child",
+    "bedtime story",
+    "shared reading"
+   ],
+   "outcome": [
+    "book read twice",
+    "story shared"
+   ]
+  },
+  {
+   "id": "st.w04.0037",
+   "want": "subject",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "telling Mama of the need"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "subject",
+   "ok_judge": false,
+   "form": [
+    "asking for toilet help",
+    "toilet training",
+    "telling a carer of a need"
+   ],
+   "outcome": [
+    "Mama told of the need",
+    "need voiced"
+   ]
+  },
+  {
+   "id": "st.w04.0038",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "arranging the evening childcare"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "leaving a child with a carer",
+    "arranging childcare",
+    "babysitting arrangement"
+   ],
+   "outcome": [
+    "child placed with neighbour",
+    "evening free"
+   ]
+  },
+  {
+   "id": "st.w04.0039",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "being bathed and having the hair washed"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "being bathed",
+    "bathing",
+    "personal hygiene"
+   ],
+   "outcome": [
+    "body clean",
+    "hair washed"
+   ]
+  },
+  {
+   "id": "st.w04.0040",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "attending the golf day"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a charity event",
+    "charity golf day",
+    "spectating a sporting event"
+   ],
+   "outcome": [
+    "day out taken",
+    "time with grandson"
+   ]
+  },
+  {
+   "id": "st.w04.0041",
+   "want": "producer",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "trading the cards"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "trading sports cards",
+    "swapping",
+    "exchange"
+   ],
+   "outcome": [
+    "cards gained",
+    "time spent trading"
+   ]
+  },
+  {
+   "id": "st.w04.0042",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "running the game of school"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "playing school",
+    "make-believe play",
+    "assigning roles"
+   ],
+   "outcome": [
+    "game set up",
+    "roles assigned"
+   ]
+  },
+  {
+   "id": "st.w04.0043",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "walking the son to nursery"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "escorting a child",
+    "nursery drop-off",
+    "starting nursery"
+   ],
+   "outcome": [
+    "son delivered to nursery",
+    "first morning begun"
+   ]
+  },
+  {
+   "id": "st.w04.0044",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "being bathed, brushed and read to"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "being bathed and put to bed",
+    "bedtime routine",
+    "bedtime story"
+   ],
+   "outcome": [
+    "washed and brushed",
+    "story heard"
+   ]
+  },
+  {
+   "id": "st.w04.0045",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "saying the word for the dog"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "naming a dog",
+    "speaking a word",
+    "pointing at things"
+   ],
+   "outcome": [
+    "word said",
+    "animal identified"
+   ]
+  },
+  {
+   "id": "st.w04.0046",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "running the farewell"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "organising a farewell",
+    "hosting a farewell",
+    "event planning"
+   ],
+   "outcome": [
+    "farewell held",
+    "team gathered"
+   ]
+  },
+  {
+   "id": "st.w04.0047",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "assigning the payroll totals to Jun"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "delegating a task",
+    "assigning payroll work",
+    "payroll check"
+   ],
+   "outcome": [
+    "task handed to Jun",
+    "checking step set"
+   ]
+  },
+  {
+   "id": "st.w04.0048",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "reading the portion aloud"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "subject",
+   "ok_judge": false,
+   "form": [
+    "reading a portion",
+    "public reading",
+    "reciting a passage"
+   ],
+   "outcome": [
+    "portion read",
+    "audience witnessed"
+   ]
+  },
+  {
+   "id": "st.w04.0049",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "starting the day with the group"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "starting a nursery day",
+    "childcare",
+    "early years education"
+   ],
+   "outcome": [
+    "first day begun with new group",
+    "new group met"
+   ]
+  },
+  {
+   "id": "st.w04.0050",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "the narrator repeats verbs in class and gets the past tense right"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "repeating verbs",
+    "language lesson",
+    "learner"
+   ],
+   "outcome": [
+    "past tense answer given",
+    "verb forms practised again"
+   ]
+  },
+  {
+   "id": "st.w04.0051",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "Rekha attends her brother's birthday at his house and sings along with the family"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a birthday",
+    "family celebration",
+    "guest"
+   ],
+   "outcome": [
+    "time spent with family",
+    "singing shared"
+   ]
+  },
+  {
+   "id": "st.w04.0052",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "Layla's mother has her daughter read the school primer aloud each evening"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "home tutoring",
+    "reading practice",
+    "reading aloud"
+   ],
+   "outcome": [
+    "reading session held",
+    "time spent with daughter"
+   ]
+  },
+  {
+   "id": "st.w04.0053",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "Mariana is patted on the back until her breathing slows"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "being patted on the back",
+    "settling a baby",
+    "infant care"
+   ],
+   "outcome": [
+    "breathing slowed",
+    "distress eased"
+   ]
+  },
+  {
+   "id": "st.w04.0054",
+   "want": "producer",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "Sofia sets aside part of her allowance each week and moves it into her mobile money wallet"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "saving money",
+    "mobile money transfer",
+    "setting aside money"
+   ],
+   "outcome": [
+    "money held in wallet",
+    "allowance set aside"
+   ]
+  },
+  {
+   "id": "st.w04.0055",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "Eduardo posts a short status about the new bus route on a microblogging site"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "posting a status",
+    "online posting",
+    "microblogging"
+   ],
+   "outcome": [
+    "status published",
+    "time spent posting"
+   ]
+  },
+  {
+   "id": "st.w04.0056",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "the narrator takes six children out to the yard after lunch and watches them on the slide and swings"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "supervising play",
+    "outdoor play",
+    "childcare"
+   ],
+   "outcome": [
+    "children taken outside",
+    "time spent supervising"
+   ]
+  },
+  {
+   "id": "st.w04.0057",
+   "want": "participant",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "Timur is pushed to the ground by Arman after a name insult on the after-school field"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "being pushed",
+    "physical altercation",
+    "playground conflict"
+   ],
+   "outcome": [
+    "knocked to the ground",
+    "bodily contact received"
+   ]
+  },
+  {
+   "id": "st.w04.0058",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "Arman pushes Timur over on the after-school field after a name insult"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "pushing",
+    "physical altercation",
+    "playground conflict"
+   ],
+   "outcome": [
+    "Timur knocked over",
+    "contact made"
+   ]
+  },
+  {
+   "id": "st.w04.0059",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "the Cohen family books the community hall and orders lunch for the bar mitzvah"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "booking a venue",
+    "ordering catering",
+    "event planning"
+   ],
+   "outcome": [
+    "hall reserved",
+    "lunch ordered"
+   ]
+  },
+  {
+   "id": "st.w04.0060",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "Ignacio walks to the social services office to apply for food assistance"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "beneficiary",
+   "ok_judge": false,
+   "form": [
+    "applying for assistance",
+    "social services contact",
+    "food assistance"
+   ],
+   "outcome": [
+    "application submitted",
+    "time spent travelling"
+   ]
+  },
+  {
+   "id": "st.w04.0061",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "the narrator collects the bins on Tuesday morning with the crew"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "refuse collection",
+    "waste collection",
+    "bin collection round"
+   ],
+   "outcome": [
+    "bins emptied",
+    "load taken up"
+   ]
+  },
+  {
+   "id": "st.w04.0062",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "beneficiary",
+   "got_mix": [
+    {
+     "agency": "beneficiary",
+     "weight": 1,
+     "scope": "the mother comes home from the market and finds the laundry folded on the bed"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "beneficiary",
+   "ok_judge": true,
+   "form": [
+    "returning home",
+    "shopping trip",
+    "finding finished chores"
+   ],
+   "outcome": [
+    "laundry found folded",
+    "time saved on housework"
+   ]
+  },
+  {
+   "id": "st.w04.0063",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "Dilnoza checks the trainee's paperwork and goes over every draft before it leaves the office"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "checking paperwork",
+    "supervising a trainee",
+    "reviewing drafts"
+   ],
+   "outcome": [
+    "draft reviewed",
+    "time spent in review"
+   ]
+  },
+  {
+   "id": "st.w04.0064",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "affected",
+   "got_mix": [
+    {
+     "agency": "affected",
+     "weight": 1,
+     "scope": "the committee spends the savings group's funds on the school roof after a neighbours' vote"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "spending group funds",
+    "funding a school repair",
+    "community decision"
+   ],
+   "outcome": [
+    "group funds reduced",
+    "a say in the spending"
+   ]
+  },
+  {
+   "id": "st.w04.0065",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "Anil practises reverse parking and hill starts on quiet residential streets in the manual car with his instructor beside him"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "driving practice",
+    "reverse parking",
+    "hill start"
+   ],
+   "outcome": [
+    "driving skill practised",
+    "lesson time used"
+   ]
+  },
+  {
+   "id": "st.w04.0066",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "the narrator has a video call with her lawyer about the house sale this morning"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "video call",
+    "legal consultation",
+    "house sale"
+   ],
+   "outcome": [
+    "contract terms heard",
+    "next step told"
+   ]
+  },
+  {
+   "id": "st.w04.0067",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "Ada is given a river wash at dusk"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "bathing",
+    "being bathed",
+    "washing a child"
+   ],
+   "outcome": [
+    "clean body",
+    "wrapped in a towel"
+   ]
+  },
+  {
+   "id": "st.w04.0068",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "Ms Ortega runs the sack race heats at the town stadium with 40 pupils in three heats"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "running races",
+    "sports day",
+    "heat organisation"
+   ],
+   "outcome": [
+    "results posted",
+    "three heats held"
+   ]
+  },
+  {
+   "id": "st.w04.0069",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "Aziza lets go of the table edge and takes three steps before sitting down"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "subject",
+   "ok_judge": false,
+   "form": [
+    "walking",
+    "first steps",
+    "motor learning"
+   ],
+   "outcome": [
+    "three steps taken",
+    "sat down"
+   ]
+  },
+  {
+   "id": "st.w04.0070",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "Yasmin rides the train to the outdoor education centre with her class"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "school trip",
+    "rail travel",
+    "outdoor learning trip"
+   ],
+   "outcome": [
+    "reached the centre",
+    "time spent away from school"
+   ]
+  },
+  {
+   "id": "st.w04.0071",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "beneficiary",
+   "got_mix": [
+    {
+     "agency": "beneficiary",
+     "weight": 1,
+     "scope": "a deer is taken on the ridge yesterday by the narrator's father"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "beneficiary",
+   "ok_judge": true,
+   "form": [
+    "receiving game meat",
+    "family food supply",
+    "winter food stores"
+   ],
+   "outcome": [
+    "meat kept for own use",
+    "winter stock gained"
+   ]
+  },
+  {
+   "id": "st.w04.0072",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "the narrator logs rainfall and temperature every morning for three weeks"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "weather recording",
+    "rainfall logging",
+    "data collection"
+   ],
+   "outcome": [
+    "three-week record made",
+    "project finished"
+   ]
+  },
+  {
+   "id": "st.w04.0073",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "Helen runs the gymkhana lesson at the riding school with twelve riders taking turns at the barrels, calling the times"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "running a lesson",
+    "gymkhana",
+    "timing riders"
+   ],
+   "outcome": [
+    "riders' times called",
+    "lesson time used"
+   ]
+  },
+  {
+   "id": "st.w04.0074",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "Megan spoons mashed lentils into her son's mouth at the kitchen table while he grabs at the spoon"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "spoon-feeding",
+    "infant feeding",
+    "weaning"
+   ],
+   "outcome": [
+    "a mouthful given",
+    "time spent feeding"
+   ]
+  },
+  {
+   "id": "st.w04.0075",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "runs the exam hall for the Abitur paper"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "invigilating an exam",
+    "checking candidates in",
+    "enforcing exam rules"
+   ],
+   "outcome": [
+    "time spent supervising",
+    "paper sat under supervision"
+   ]
+  },
+  {
+   "id": "st.w04.0076",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "teaches the Quran school group"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "running a group class",
+    "teaching a lesson",
+    "Quran instruction"
+   ],
+   "outcome": [
+    "time spent teaching",
+    "group's recitation improved"
+   ]
+  },
+  {
+   "id": "st.w04.0077",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "plays on the seesaw with the older boys"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "playing on a seesaw",
+    "outdoor play",
+    "physical play"
+   ],
+   "outcome": [
+    "time spent playing",
+    "physical exercise"
+   ]
+  },
+  {
+   "id": "st.w04.0078",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "reviews and signs off the sensor register"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "reviewing a register",
+    "quality review",
+    "flagging gauges for recalibration"
+   ],
+   "outcome": [
+    "two gauges marked for recalibration",
+    "register signed off"
+   ]
+  },
+  {
+   "id": "st.w04.0079",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "leads a cave descent and rigs his own ropes"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "leading a cave descent",
+    "caving",
+    "rigging ropes"
+   ],
+   "outcome": [
+    "shaft descended",
+    "ropes rigged for the team"
+   ]
+  },
+  {
+   "id": "st.w04.0080",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "cuts and stitches a cotton garment for a customer"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "garment making",
+    "dressmaking",
+    "tailoring"
+   ],
+   "outcome": [
+    "garment finished",
+    "cotton used"
+   ]
+  },
+  {
+   "id": "st.w04.0081",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "shows Layla how to bake biscuits"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "teaching baking",
+    "baking biscuits",
+    "home cooking"
+   ],
+   "outcome": [
+    "biscuits baked",
+    "Layla shown how to bake"
+   ]
+  },
+  {
+   "id": "st.w04.0082",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 0.6,
+     "scope": "band practice at the community centre"
+    },
+    {
+     "agency": "producer",
+     "weight": 0.4,
+     "scope": "the guitar solo"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "band practice",
+    "playing a guitar solo",
+    "rehearsal"
+   ],
+   "outcome": [
+    "solo rehearsed",
+    "time spent in practice"
+   ]
+  },
+  {
+   "id": "st.w04.0083",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "advises a client by phone on the clauses of her employment contract"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "advising a client",
+    "contract review",
+    "telephone consultation"
+   ],
+   "outcome": [
+    "time spent on the call",
+    "client informed of clauses to contest"
+   ]
+  },
+  {
+   "id": "st.w04.0084",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "does adding with beans in an arithmetic lesson"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "arithmetic lesson",
+    "adding with objects",
+    "tutoring"
+   ],
+   "outcome": [
+    "addition practised",
+    "correct answers given"
+   ]
+  },
+  {
+   "id": "st.w04.0085",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "chairs the afternoon panel at the trade conference"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "chairing a panel",
+    "panel session",
+    "conference session"
+   ],
+   "outcome": [
+    "panel held for about sixty people",
+    "time spent chairing"
+   ]
+  },
+  {
+   "id": "st.w04.0086",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "buys concrete blocks for his own house"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "purchase",
+    "buying building materials",
+    "home building"
+   ],
+   "outcome": [
+    "blocks acquired",
+    "money spent"
+   ]
+  },
+  {
+   "id": "st.w04.0087",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "learns a bowline at the knot tying session"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "knot tying",
+    "learning a knot",
+    "workshop"
+   ],
+   "outcome": [
+    "bowline learned",
+    "time spent at the session"
+   ]
+  },
+  {
+   "id": "st.w04.0088",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "marries at the church service"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "subject",
+   "ok_judge": false,
+   "form": [
+    "getting married",
+    "marriage ceremony",
+    "wedding"
+   ],
+   "outcome": [
+    "married",
+    "time spent in the service"
+   ]
+  },
+  {
+   "id": "st.w04.0089",
+   "want": "subject",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "rides a bike with stabilisers down the street"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "cycling",
+    "learning to ride",
+    "riding with stabilisers"
+   ],
+   "outcome": [
+    "distance ridden",
+    "balance practised"
+   ]
+  },
+  {
+   "id": "st.w04.0090",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "teaches the erhu to younger children"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "teaching music",
+    "instrumental teaching",
+    "music lessons"
+   ],
+   "outcome": [
+    "time spent teaching",
+    "pupils gain playing skill"
+   ]
+  },
+  {
+   "id": "st.w04.0091",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "attends the labour tribunal hearing on his tenancy claim"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "beneficiary",
+   "ok_judge": false,
+   "form": [
+    "attending a hearing",
+    "tribunal hearing",
+    "tenancy dispute"
+   ],
+   "outcome": [
+    "time spent at the hearing",
+    "attended as a party"
+   ]
+  },
+  {
+   "id": "st.w04.0092",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "serves customers and counts change on her first shift"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "serving customers",
+    "retail sale",
+    "kiosk work"
+   ],
+   "outcome": [
+    "time spent on the first shift",
+    "customers served"
+   ]
+  },
+  {
+   "id": "st.w04.0093",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "signs the delivery sheet for lab reagents"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "beneficiary",
+   "ok_judge": false,
+   "form": [
+    "signing a delivery sheet",
+    "receiving deliveries",
+    "goods receipt"
+   ],
+   "outcome": [
+    "reagents received",
+    "delivery sheet signed"
+   ]
+  },
+  {
+   "id": "st.w04.0094",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "gives an oral rotavirus dose to a baby"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "giving oral vaccine",
+    "vaccination",
+    "immunisation"
+   ],
+   "outcome": [
+    "dose given",
+    "vaccine stock used"
+   ]
+  },
+  {
+   "id": "st.w04.0095",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "collects household goods from the flat"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "collecting goods",
+    "clearing a home",
+    "helping a relative"
+   ],
+   "outcome": [
+    "goods removed from the flat",
+    "time spent"
+   ]
+  }
+ ]
+}
