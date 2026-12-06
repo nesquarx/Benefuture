@@ -28,7 +28,7 @@ def _valid():
         "frame": {"name": "CEFR", "level": "B2"},
         "scale": None,
         "domains": [{"id": "c.language_learning", "channel": "doing"}],
-        "prevalence": {"share_engaged": 0.01, "basis": "adults holding the certificate", "cohort": "adult", "confidence": 0.3,
+        "prevalence": {"share_engaged": 0.01, "basis": "adults holding the certificate", "cohort": "adulthood", "confidence": 0.3,
                        "source": {"kind": "estimate", "name": None, "url": None, "year": None, "region": None}},
         "source": {"kind": "statistic", "name": "CEFR descriptors", "url": "https://www.coe.int/en/web/common-european-framework-reference-languages",
                    "year": 2020, "region": "Europe"},
