@@ -498,7 +498,9 @@ deleted. Numbering is stable (LI.n).
   - Lead's proposal [P]: a plain purchase reads `participant` in the exchange with `producer` 0.1 (scope: the choice of what to buy), production
     share basis; the producer weight rises only on stated grounds of skill (compared offers, negotiated, found the scarce part), to at most about
     0.3, on the causal basis when the statement says the choice decided the outcome. The default 0.1 is a governed threshold
-    (`agency.purchase.producer_weight`). Open: does "affected" mean `beneficiary` (receives the goods) here, or a separate effect on the buyer?
+    (`agency.purchase.producer_weight`).
+  - Author (same day): not precisely beneficiary, it is an exchange, but the purchaser gets what they want, so a little benefit. Settled
+    mix for a plain purchase: `participant` 0.8 (the exchange), `producer` 0.1 (the choice), `beneficiary` 0.1 (getting what was wanted).
 - **LI.115** (2026-12-07; author, replaces LI.113's slope) Age is a noisy marker of temporal-experience privilege: adjust for it as for any other
   privilege. Lead's reading [P]: the special `age_advance_slope` is retired; the actor's age enters privileged rarity as one more context rate (the
   attainment share at the actor's relative age or life stage, from `share_by_relative_age` or `share_global_by_stage`), through the same
