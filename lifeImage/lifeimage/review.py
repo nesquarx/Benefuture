@@ -82,7 +82,7 @@ def validate_focus_answer(answer, task):
 
 
 # ---- agency_judge (LI.98 second reader, LI.99 definitions) ----
-JUDGE_TASK, JUDGE_VERSION = "agency_judge", 2  # v2, LI.104: the scale rule; v1 stays buildable (version=1)
+JUDGE_TASK, JUDGE_VERSION = "agency_judge", 3  # v3, LI.114: the same answer schema as v2 (mix and weight_basis from v2 on), with the running-a-body, solo-performance and purchase rules; v2, LI.104: the scale rule; v1 stays buildable (version=1)
 
 
 def build_judge_batch(rows, focus, stage, prompts_dir=ROOT / "prompts", version=JUDGE_VERSION):
@@ -100,11 +100,11 @@ def validate_agency_judge_answer(answer, task):
     if answer.get("agency") not in AGENCY:
         raise ValidationError(f"`agency` is one of {list(AGENCY)}")
     if task.get("prompt_version", 1) >= 2 and ("agency_mix" not in answer or "weight_basis" not in answer):
-        raise ValidationError("agency_judge v2 answers carry agency_mix and weight_basis (LI.105; one entry of weight 1 for a single relation)")
+        raise ValidationError("agency_judge v2+ answers carry agency_mix and weight_basis (LI.105; one entry of weight 1 for a single relation)")
     if "agency_mix" in answer or "weight_basis" in answer:  # LI.105, judge v2: the weighted mix, whose heaviest agency is `agency`
         from .agency_mix import validate_agency_mix, validate_weight_basis
         if task.get("prompt_version", 1) < 2:
-            raise ValidationError("agency_mix and weight_basis need agency_judge v2")
+            raise ValidationError("agency_mix and weight_basis need agency_judge v2 or later")
         if "agency_mix" not in answer or "weight_basis" not in answer:
             raise ValidationError("agency_mix comes with weight_basis (and the reverse)")
         validate_weight_basis(answer["weight_basis"], "judge")

@@ -640,6 +640,12 @@ GOVERNED["library.estimate_confidence_cap"] = {
               "survey or statistic is not capped. Half: an unsourced guess is no better than a coin flip about its own accuracy. Assumption; to be calibrated "
               "against the real-data rows (`data/library/prevalence_predictions.md`).",
 }
+GOVERNED["agency.purchase.producer_weight"] = {
+    "default": 0.1,
+    "source": "LI.114: the `producer` weight of a plain purchase (scope: the choice of what to buy; purchasing is a skill), production-share basis; "
+              "it rises toward about 0.3 only on stated grounds of skill, on the causal basis when the choice decided the outcome. "
+              "Assumption; to be set by Benefuture governance.",
+}
 GOVERNED_RADIUS = {
     "radius.anchor.universal": {"default": 0.0, "source": "LI.100: what everyone of every age does all the time sits at the centre (r = 0)."},
     "radius.anchor.baby": {"default": 0.05, "source": "LI.100: average baby (ages 0-2) event sits at 0.05r."},
