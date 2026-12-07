@@ -533,8 +533,12 @@ _FREQ_PER_YEAR = {
 }
 
 
-def library_event_radius(entry, *, n_world=None, log=None):
-    """Derive LI.100/LI.101 prevalence radius from an event-type library entry."""
+def library_event_radius(entry, *, n_world=None, log=None, actor=None):
+    """Derive LI.100/LI.101 prevalence radius from an event-type library entry.
+
+    `radius` is the pure type-cohort radius. With `actor` ({age, context}, as stated; LI.110-LI.115) the result also carries
+    `privileged_radius` and `privilege` from `actor_radius.actor_radius`; without it the result is unchanged.
+    """
     item = entry.get("task_id", "library_event")
     prev_obj = entry.get("prevalence") or {}
     p = prev_obj.get("share_engaged")
@@ -577,7 +581,13 @@ def library_event_radius(entry, *, n_world=None, log=None):
 
     r = prevalence_radius(stage, p, n_world=n_world, frequency_per_year=freq_yr, log=log, item=item)
     valid_p = not isinstance(p, bool) and isinstance(p, (int, float)) and math.isfinite(float(p)) and 0.0 < float(p) <= 1.0
+    extra = {}
+    if actor is not None:
+        from .actor_radius import actor_radius
+        ar = actor_radius(entry, actor, log=log)
+        extra = {"privileged_radius": ar["privileged"], "privilege": {k: v for k, v in ar.items() if k not in ("pure", "privileged")}}
     return {
+        **extra,
         "radius": r,
         "stage": stage,
         "prevalence": float(p) if valid_p else p,
