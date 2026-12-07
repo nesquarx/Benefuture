@@ -658,7 +658,7 @@ GOVERNED_RADIUS = {
     "rarity.privilege.softness": {"default": 0.5, "source": "LI.111/LI.112 author ruling, provisional (to be set by Benefuture governance): share of a context factor's raw log10 shift (log10 of the context rate over the pure share) that enters the privileged score (0.5: half)."},
     "rarity.privilege.max_rarity_factor_up": {"default": 10.0, "source": "LI.113 author ruling (renamed from LI.112 max_log_shift_up), provisional (to be set by Benefuture governance): largest factor by which the privileged p may fall (the score rise) when measured access is lower."},
     "rarity.privilege.max_rarity_factor_down": {"default": 1.778, "source": "LI.113 author ruling (renamed from LI.112 max_log_shift_down, 10^0.25), provisional (to be set by Benefuture governance): largest factor by which the privileged p may rise (the score fall) when measured access is higher; hard enough that identity cannot significantly disprivilege a legitimate outcome."},
-    "rarity.privilege.age_advance_slope": {"default": 1.0, "source": "LI.113 author ruling, provisional (to be set by Benefuture governance): decades of raw rarity shift per decade of relative age advance (age over the typical age of attainment) when no share_by_relative_age data exist."},
+    "rarity.privilege.age_marker_reliability": {"default": 0.7, "source": "LI.115 author ruling, provisional (to be set by Benefuture governance): weight (0-1) on the raw log10 shift of the age context rate, because age is a noisy marker of temporal-experience privilege; no existing proxy-noise handling in credentials.py, so introduced here."},
 }
 
 GOVERNED.update(GOVERNED_FINEEXPAND)

@@ -335,21 +335,21 @@ def _context_rate(rec, key, value):
     return None if e is None else (e["share"], e["source"], e["confidence"])
 
 
-def _age_rate(rec, age, p):
-    """(raw log10 shift, source, confidence) of the stage factor at actor `age` (years), or None when the record has no typical age (LI.113).
+def _age_rate(rec, age, p, stage=None):
+    """(raw log10 shift, source, confidence) of the age context at actor `age` (years), or None when the record has no data for it (LI.115).
 
-    Relative advance a = age / typical_age. With `share_by_relative_age` data the raw shift is log10(share at a / p), log10 share interpolated
-    linearly in a and held flat beyond the ends; else the governed curve `rarity.privilege.age_advance_slope` * log10(a): younger than typical
-    (a < 1) is negative (p falls, the score rises), older is positive (p rises, subject to the down cap).
+    Age is one more privilege context rate: the attainment share at the actor's relative age a = age / `typical_age`, from
+    `share_by_relative_age` (log10 share interpolated linearly in a, held flat beyond the ends), else the share at the actor's explicit life
+    `stage` from `share_global_by_stage`. Raw shift = log10(share / p), as for any other context rate. No typical age and no stage rate: None
+    (unsourced; the factor is skipped, privileged == pure for it). The discount for age being a noisy marker is applied by the caller.
     """
     import math
     pv = rec["prevalence"]
-    ta = pv.get("typical_age")
-    if ta is None or isinstance(age, bool) or not isinstance(age, (int, float)) or not math.isfinite(age) or age <= 0:
+    ta, pts = pv.get("typical_age"), pv.get("share_by_relative_age")
+    if isinstance(age, bool) or not isinstance(age, (int, float)) or not math.isfinite(age) or age <= 0:
         return None
-    a = age / ta["value"]
-    pts = pv.get("share_by_relative_age")
-    if pts:
+    if ta is not None and pts:
+        a = age / ta["value"]
         if a <= pts[0][0]:
             ls = math.log10(pts[0][1])
         elif a >= pts[-1][0]:
@@ -358,10 +358,9 @@ def _age_rate(rec, age, p):
             i = next(i for i in range(len(pts) - 1) if pts[i][0] <= a <= pts[i + 1][0])
             t = (a - pts[i][0]) / (pts[i + 1][0] - pts[i][0])
             ls = math.log10(pts[i][1]) + t * (math.log10(pts[i + 1][1]) - math.log10(pts[i][1]))
-        raw = ls - math.log10(p)
-    else:
-        raw = governed("rarity.privilege.age_advance_slope") * math.log10(a)
-    return raw, ta["source"], pv["confidence"]
+        return ls - math.log10(p), ta["source"], pv["confidence"]
+    sr = _context_rate(rec, "stage", stage) if isinstance(stage, str) else None
+    return None if sr is None else (math.log10(sr[0] / p), sr[1], sr[2])
 
 
 def rarity_scores(rec, context=None, log=None):
@@ -376,7 +375,7 @@ def rarity_scores(rec, context=None, log=None):
     is rarer). The total is capped asymmetrically (LI.112): p may fall (the score rise) by at most a factor of `rarity.privilege.max_rarity_factor_up` when
     measured access is lower (`capped_up`), and rise by at most a factor of `max_rarity_factor_down` when it is higher (`capped_down`), so underprivileged talent is
     highlighted while identity cannot significantly disprivilege a legitimate outcome. p stays at most 1. A context value with
-    no sourced rate is skipped and listed in `unsourced` as "key:label" (a key outside the five as just the key). No context: privileged == pure.
+    no sourced rate is skipped and listed in `unsourced` as "key:label" (a key outside the five as just the key). `age` is a context rate read at the actor's relative age or life stage (LI.115), its raw shift discounted by `rarity.privilege.age_marker_reliability`. No context: privileged == pure.
     """
     import math
     from .depth import prevalence_radius
@@ -394,8 +393,8 @@ def rarity_scores(rec, context=None, log=None):
             continue  # the age factor serves the stage; counting both would double it
         for label in (val if isinstance(val, (list, tuple)) else [val]):
             if key == "age":
-                ar = _age_rate(rec, label, p)
-                rate = None if ar is None else (None, ar[1], ar[2], ar[0])
+                ar = _age_rate(rec, label, p, ctx.get("stage") if isinstance(ctx.get("stage"), str) else None)
+                rate = None if ar is None else (None, ar[1], ar[2], ar[0] * governed("rarity.privilege.age_marker_reliability"))
             else:
                 rate = _context_rate(rec, key, label)
                 rate = None if rate is None else (*rate, math.log10(rate[0] / p))

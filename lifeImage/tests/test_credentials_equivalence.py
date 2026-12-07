@@ -324,3 +324,15 @@ def test_cli_dry_run_then_write(tmp_path):
     after = [json.loads(l) for l in bank.read_text().splitlines()]
     assert any(r["id"] == "cred.new.cloud_cert" for r in after)
     _cr().validate_bank(after)
+
+
+def test_world_entry_without_age_source_is_accepted_but_flagged():
+    """LI.116: the pre-LI.110 World entries stay accepted and are counted in the ingest report until the local agent backfills age_source."""
+    es = [e for e in _entries() if e.get("region") == "World" and not e.get("age_source")]
+    if not es:
+        pytest.skip("fixture has no age-source-less World entry")
+    _, rows = _run(es)
+    flagged = [r for r in rows if r["missing_age_source"]]
+    assert flagged and all(r["region"] == "World" for r in flagged)
+    assert "NO age_source" in _eq().format_table(rows)
+    assert not any(r["missing_age_source"] for r in _run([e for e in _entries() if e.get("region") != "World"])[1])

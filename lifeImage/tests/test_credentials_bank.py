@@ -543,46 +543,54 @@ def _age_shift(r, age):
     return f[0]["log_shift"] if f else None
 
 
-def test_stage_factor_uses_relative_age():
-    """LI.113: 15 for a typical 30 and 35 for a typical 70 are the same relative advance (0.5)."""
-    a, b = _aged(30), _aged(70)
-    assert _age_shift(a, 15) == pytest.approx(_age_shift(b, 35)) == pytest.approx(0.5 * 1.0 * math.log10(0.5))
-    f = _rs(a, {"age": 15})["privileged"]["factors"][0]
-    assert f["name"] == "age:15" and f["source"] == "Example median age of attainment"
+REL = 0.7  # rarity.privilege.age_marker_reliability default
 
 
-def test_relative_age_is_steep_for_the_young_and_flat_near_typical():
-    child = _aged(10)
-    adult = _aged(70)
-    young_gap = abs(_age_shift(child, 7) - _age_shift(child, 17))
-    old_gap = abs(_age_shift(adult, 70) - _age_shift(adult, 80))
-    assert young_gap > 5 * old_gap
-    assert _age_shift(child, 7) < 0 < _age_shift(child, 17)  # younger than typical: rarer (p falls); older: p rises
+def test_age_has_no_slope_any_more():
+    """LI.115: the special age slope is retired; age with a typical age but no age-share data is unsourced, privileged == pure."""
+    from lifeimage.governed import GOVERNED
+    assert "rarity.privilege.age_advance_slope" not in GOVERNED
+    s = _rs(_aged(30), {"age": 13})["privileged"]
+    assert s["factors"] == [] and s["unsourced"] == ["age:13"] and s["p"] == 0.1
+
+
+def test_age_at_13_against_typical_30_follows_the_age_rate_to_the_up_cap():
+    """LI.115 outcome: a tiny attainment share at the actor's relative age drives the factor to the up-cap (it was a modest slope factor)."""
+    r = _aged(30, share_by_relative_age=[[0.2, 1e-9], [1.0, 0.1]])
+    s = _rs(r, {"age": 13})["privileged"]
+    assert s["capped_up"] is True and s["p"] == pytest.approx(0.1 / governed("rarity.privilege.max_rarity_factor_up"))
+    assert s["factors"][0]["name"] == "age:13" and s["factors"][0]["source"] == "Example median age of attainment"
+
+
+def test_age_rate_is_discounted_for_the_marker_and_shares_the_softness_rule():
+    r = _aged(30, share_by_relative_age=[[0.25, 0.01], [1.0, 0.1]])
+    assert _age_shift(r, 30) == pytest.approx(0.0)
+    assert _age_shift(r, 7.5) == pytest.approx(0.5 * REL * math.log10(0.01 / 0.1))
+
+
+def test_age_uses_the_explicit_life_stage_rate_without_relative_age_data():
+    r = _pure(0.1, share_global_by_stage={"adolescence": 0.01}, age_source="UN WPP 2024")
+    f = _rs(r, {"age": 15, "stage": "adolescence"})["privileged"]["factors"]
+    assert [x["name"] for x in f] == ["age:15"] and f[0]["log_shift"] == pytest.approx(0.5 * REL * math.log10(0.1))
+    assert _rs(r, {"age": 15})["privileged"]["unsourced"] == ["age:15"]
+
+
+def test_age_context_never_exceeds_the_caps_and_never_changes_pure():
+    tiny = _aged(30, share_by_relative_age=[[0.1, 1e-12], [1.0, 0.1]])
+    huge = _aged(30, share_by_relative_age=[[0.1, 0.1], [1.0, 0.1], [3.0, 1.0]])
+    base = _rs(tiny)["pure"]
+    for r, age in ((tiny, 1), (tiny, 13), (huge, 5000)):
+        s = _rs(r, {"age": age})
+        assert s["pure"] == _rs(r)["pure"]
+        ratio = s["privileged"]["p"] / s["pure"]["p"]
+        assert 1 / governed("rarity.privilege.max_rarity_factor_up") - 1e-12 <= ratio <= governed("rarity.privilege.max_rarity_factor_down") + 1e-12
+    assert _rs(tiny, {"age": 13})["pure"] == base
 
 
 def test_older_than_typical_is_subject_to_the_down_cap():
-    s = _rs(_aged(10), {"age": 1000})["privileged"]
+    r = _aged(10, share_by_relative_age=[[0.5, 0.01], [1.0, 0.1], [5.0, 1.0]])
+    s = _rs(r, {"age": 1000})["privileged"]
     assert s["capped_down"] is True and s["p"] == pytest.approx(0.1 * governed("rarity.privilege.max_rarity_factor_down"))
-
-
-def test_age_advance_slope_scales_the_curve():
-    a = _aged(30)
-    from lifeimage import governed as G
-    old = G.GOVERNED["rarity.privilege.age_advance_slope"]["default"]
-    G.GOVERNED["rarity.privilege.age_advance_slope"]["default"] = 2.0
-    try:
-        assert _age_shift(a, 15) == pytest.approx(0.5 * 2.0 * math.log10(0.5))
-    finally:
-        G.GOVERNED["rarity.privilege.age_advance_slope"]["default"] = old
-
-
-def test_share_by_relative_age_data_replaces_the_curve():
-    r = _aged(30, share_by_relative_age=[[0.25, 0.001], [1.0, 0.1]])
-    assert _age_shift(r, 30) == pytest.approx(0.0)
-    assert _age_shift(r, 7.5) == pytest.approx(0.5 * math.log10(0.001 / 0.1))
-    mid = _age_shift(r, 15)  # a = 0.5, a third of the way from 0.25 to 1.0: log10 share -3 + 2/3, raw shift -4/3 against pure p 0.1
-    assert mid == pytest.approx(0.5 * (-3 + 2 / 3 + 1))
-    assert _age_shift(r, 7.5) < mid < 0
 
 
 def test_no_typical_age_skips_the_age_factor_and_lists_it():
@@ -624,7 +632,7 @@ def test_credential_radius_returns_the_pure_radius():
 
 
 def test_rarity_governed_defaults():
-    assert governed("rarity.privilege.softness") == 0.5 and governed("rarity.privilege.max_rarity_factor_up") == 10.0 and governed("rarity.privilege.max_rarity_factor_down") == 1.778 and governed("rarity.privilege.age_advance_slope") == 1.0
+    assert governed("rarity.privilege.softness") == 0.5 and governed("rarity.privilege.max_rarity_factor_up") == 10.0 and governed("rarity.privilege.max_rarity_factor_down") == 1.778 and governed("rarity.privilege.age_marker_reliability") == 0.7
 
 
 def test_share_pure_and_context_rates_validated():

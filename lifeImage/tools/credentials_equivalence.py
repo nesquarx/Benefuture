@@ -27,7 +27,11 @@ def main(argv=None):
     print(format_table(rows))
     counts = {k: sum(r["action"] == k for r in rows) for k in ("created", "updated", "skipped", "rejected")}
     print("\n" + format_field_balance(out))
-    print(f"\n{counts}  ({'written' if a.write else 'dry run, nothing written; pass --write to apply'})")
+    missing = sum(bool(r.get("missing_age_source")) for r in rows)
+    warns = sum(len(r["warnings"]) for r in rows)
+    if missing:
+        print(f"\nWARNING: {missing} World entries lack age_source (accepted, flagged; LI.116 backfill pending)")
+    print(f"\n{counts}, {warns} warnings, {missing} World entries without age_source  ({'written' if a.write else 'dry run, nothing written; pass --write to apply'})")
     if a.write:
         with open(a.bank, "w", encoding="utf-8") as f:
             for r in out:

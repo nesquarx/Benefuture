@@ -267,7 +267,8 @@ def ingest(records, entries):
     def row(e, action, reason="", meta=None):
         d = e if isinstance(e, dict) else {}
         warn = note_citation_warnings(d["note"], d.get("sources") or []) if isinstance(d.get("note"), str) else []
-        rows.append({"instrument": d.get("instrument"), "region": d.get("region"), "action": action, "reason": reason, "warnings": warn,
+        no_age = d.get("region") == "World" and not (isinstance(d.get("age_source"), str) and d["age_source"].strip())  # LI.116: accepted, flagged until backfilled
+        rows.append({"instrument": d.get("instrument"), "region": d.get("region"), "action": action, "reason": reason, "warnings": warn, "missing_age_source": no_age,
                      **(meta or {"domains_added": [], "domain_conflicts": [], "note_set": False, "level": None})})
 
     for e in entries:
@@ -350,7 +351,7 @@ def format_table(rows):
     def cells(r):
         dom = f"+{len(r['domains_added'])}" + (f" !{len(r['domain_conflicts'])}" if r["domain_conflicts"] else "")
         conflict = f" (kept existing channel: {', '.join(r['domain_conflicts'])})" if r["domain_conflicts"] else ""
-        return [r["action"], str(r["instrument"]), str(r["region"]), str(r["level"] or "-"), dom, ("yes" if r["note_set"] else "-") + (f" ({len(r['warnings'])} warn)" if r["warnings"] else ""), r["reason"] + conflict]
+        return [r["action"], str(r["instrument"]), str(r["region"]), str(r["level"] or "-"), dom, ("yes" if r["note_set"] else "-") + (f" ({len(r['warnings'])} warn)" if r["warnings"] else ""), r["reason"] + conflict + ("; NO age_source (LI.116 backfill pending)" if r.get("missing_age_source") else "")]
 
     data = [cells(r) for r in rows]
     w = [max([len(c)] + [len(d[i]) for d in data]) for i, c in enumerate(cols)]
