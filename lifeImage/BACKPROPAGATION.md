@@ -489,6 +489,23 @@ deleted. Numbering is stable (LI.n).
   are in powers of ten of rarity, not years of age; they are renamed `max_rarity_factor_up` (x10) and `max_rarity_factor_down` (x1.8) so no
   reader takes them for ages.) Typical ages come from the credential or event record (`typical_age`, with source); a record without one skips the
   stage factor and lists it as unsourced. Author (same day): the median-achievement rule is fine (typical age = median age of attainment).
+- **LI.114** (2026-12-07; author, settles three LI.104-105 scale cases) Agreed with the lead's readings: a solo floor routine at a meet is
+  `producer` of the routine (heaviest) with `participant` in the meet; chairing a panel and invigilating an exam are `producer` (running a session
+  and supervising candidates are services made; "serving on a body" covers sitting in it, not running it). Buying materials for one's own build is
+  `participant` (and affected) of the purchase unless the build is mentioned and verified; only then is it read at the build's scale. Purchasing is a
+  skill one gets better at, so a purchase may carry a tiny `producer` weight; the lead proposes the weight [P, below]. PROMPTS (blind.v12,
+  agency_judge.v3).
+  - Lead's proposal [P]: a plain purchase reads `participant` in the exchange with `producer` 0.1 (scope: the choice of what to buy), production
+    share basis; the producer weight rises only on stated grounds of skill (compared offers, negotiated, found the scarce part), to at most about
+    0.3, on the causal basis when the statement says the choice decided the outcome. The default 0.1 is a governed threshold
+    (`agency.purchase.producer_weight`). Open: does "affected" mean `beneficiary` (receives the goods) here, or a separate effect on the buyer?
+- **LI.115** (2026-12-07; author, replaces LI.113's slope) Age is a noisy marker of temporal-experience privilege: adjust for it as for any other
+  privilege. Lead's reading [P]: the special `age_advance_slope` is retired; the actor's age enters privileged rarity as one more context rate (the
+  attainment share at the actor's relative age or life stage, from `share_by_relative_age` or `share_global_by_stage`), through the same
+  `softness x log10(rate/p)` rule and the same caps (LI.112), discounted for the marker's noise like any other proxy. Pure rarity is unchanged.
+  CREDENTIALS (rarity_scores), governed thresholds.
+- **LI.116** (2026-12-07; author) The 20 pre-LI.110 `World` equivalence entries without an `age_source` are backfilled by the local agent, not
+  accepted as legacy; until then the ingest keeps them and flags them.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
