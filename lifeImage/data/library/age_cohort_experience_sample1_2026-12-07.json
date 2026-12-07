@@ -1,0 +1,1964 @@
+{
+  "schema_version": "li117.age_cohort_experience.v1",
+  "generated_at": "2026-12-07",
+  "target_branch": "origin/claude/inspiring-cannon-uxvdxq@fa83aa27",
+  "summary": {
+    "event_types_count": 10,
+    "credentials_count": 5,
+    "age_directions": {
+      "falling": 3,
+      "rising": 2,
+      "inverted_u": 4,
+      "flat_adult_drop_elderly": 1
+    },
+    "prior_experience_gap": "Public Eurostat (HETUS, EU-SILC, ISOC, AES, LFS) and OECD (EAG, TENURE) API tables publish cross-sectional participation by age and repeated-wave cohort trends, as well as workforce job-tenure survival (OECD DF_TENURE_FREQ below), but do not cross-tabulate event participation rates by years of prior practice. Per LI.117 discipline, share_by_prior_experience is omitted where no conditional participation survey exists."
+  },
+  "event_types": [
+    {
+      "task_id": "et.s02.0024",
+      "name": "playing video games with friends",
+      "age_range": [
+        8,
+        25
+      ],
+      "cohort": "adolescence",
+      "share_engaged": 0.35,
+      "age_direction": "falling",
+      "age_confidence": 0.7,
+      "cohort_confidence": 0.65,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 47.0,
+          "source": "HETUS 2010 tus_00age AC733 computer games (18 countries median), scaled to p via Y20-74"
+        },
+        "share_by_relative_age": [
+          [
+            0.3723,
+            1.0
+          ],
+          [
+            0.4681,
+            0.998529
+          ],
+          [
+            0.734,
+            0.391176
+          ],
+          [
+            1.1596,
+            0.190441
+          ],
+          [
+            1.5319,
+            0.0875
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "Eurostat isoc_ci_ac_i I_IUGM EU-27 Y25_34 games/media (2007-2014), scaled to p at 2010",
+          "points": [
+            [
+              1978,
+              0.268438
+            ],
+            [
+              1981,
+              0.35
+            ],
+            [
+              1983,
+              0.447979
+            ],
+            [
+              1985,
+              0.514346
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 3.4,
+        "age_points": [
+          [
+            17.5,
+            16.35
+          ],
+          [
+            22.0,
+            9.7
+          ],
+          [
+            34.5,
+            3.8
+          ],
+          [
+            54.5,
+            1.85
+          ],
+          [
+            72.0,
+            0.85
+          ]
+        ],
+        "cohort_ref_val": 40.08,
+        "cohort_points": [
+          [
+            1978,
+            30.74
+          ],
+          [
+            1981,
+            40.08
+          ],
+          [
+            1983,
+            51.3
+          ],
+          [
+            1985,
+            58.9
+          ]
+        ]
+      },
+      "hetus_map_candidate": {
+        "type_id": "et.s02.0024",
+        "acl00": "AC733",
+        "year": "2010"
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.364,
+        "cred_rarity_scores_samples": {
+          "age_18_b1985": {
+            "radius": 0.3032,
+            "p": 0.61265
+          },
+          "age_45_b1978": {
+            "radius": 0.3885,
+            "p": 0.2792
+          },
+          "age_70_b1978": {
+            "radius": 0.4277,
+            "p": 0.19464
+          }
+        },
+        "actor_radius_with_birth_cohort": {
+          "pure": 0.364,
+          "privileged": 0.3431,
+          "factors": [
+            {
+              "name": "birth_year:1985",
+              "source": "Eurostat isoc_ci_ac_i I_IUGM EU-27 Y25_34 games/media (2007-2014), scaled to p at 2010",
+              "confidence": 0.15,
+              "log_shift": 0.08359366119171227
+            }
+          ],
+          "note": "actor_radius._record currently reads typical_age/share_by_relative_age only from hetus_map.json, whereas credentials.rarity_scores reads them directly from prevalence"
+        }
+      },
+      "notes": "HETUS 2010 daily participation falls 19x from age 17.5 (16.35%) to 65+ (0.85%); fixed-age cohort uptake nearly doubled from b~1978 to b~1985."
+    },
+    {
+      "task_id": "et.s02.0026",
+      "name": "doing household chores",
+      "age_range": [
+        5,
+        14
+      ],
+      "cohort": "middle childhood",
+      "share_engaged": 0.7,
+      "age_direction": "rising",
+      "age_confidence": 0.7,
+      "cohort_confidence": 0.55,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 47.0,
+          "source": "HETUS 2010 tus_00age AC321 cleaning dwelling (18 countries median), scaled to p via Y20-74"
+        },
+        "share_by_relative_age": [
+          [
+            0.3723,
+            0.385601
+          ],
+          [
+            0.4681,
+            0.457728
+          ],
+          [
+            0.734,
+            0.662087
+          ],
+          [
+            1.1596,
+            0.748085
+          ],
+          [
+            1.5319,
+            0.851651
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "HETUS tus_00age AC321 cleaning dwelling Y20-24 (2000 vs 2010, n=14 vs 18), scaled to p=0.70",
+          "points": [
+            [
+              1978,
+              0.7
+            ],
+            [
+              1988,
+              0.574627
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 37.85,
+        "age_points": [
+          [
+            17.5,
+            20.85
+          ],
+          [
+            22.0,
+            24.75
+          ],
+          [
+            34.5,
+            35.8
+          ],
+          [
+            54.5,
+            40.45
+          ],
+          [
+            72.0,
+            46.05
+          ]
+        ],
+        "cohort_ref_val": 30.15,
+        "cohort_points": [
+          [
+            1978,
+            30.15
+          ],
+          [
+            1988,
+            24.75
+          ]
+        ]
+      },
+      "hetus_map_candidate": {
+        "type_id": "et.s02.0026",
+        "acl00": "AC321",
+        "year": "2010"
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.1503,
+        "cred_rarity_scores_samples": {
+          "age_18_b1988": {
+            "radius": 0.1928,
+            "p": 0.51822
+          },
+          "age_45_b1978": {
+            "radius": 0.1499,
+            "p": 0.70207
+          },
+          "age_70_b1978": {
+            "radius": 0.1414,
+            "p": 0.74585
+          }
+        },
+        "actor_radius_with_birth_cohort": {
+          "pure": 0.1503,
+          "privileged": 0.1643,
+          "factors": [
+            {
+              "name": "birth_year:1988",
+              "source": "HETUS tus_00age AC321 cleaning dwelling Y20-24 (2000 vs 2010, n=14 vs 18), scaled to p=0.70",
+              "confidence": 0.2,
+              "log_shift": -0.042856005841604525
+            }
+          ],
+          "note": "actor_radius._record currently reads typical_age/share_by_relative_age only from hetus_map.json, whereas credentials.rarity_scores reads them directly from prevalence"
+        }
+      },
+      "notes": "Daily dwelling cleaning rises monotonically across adulthood (20.85% -> 46.05%); young-adult participation fell across cohorts (1978 -> 1988)."
+    },
+    {
+      "task_id": "et.s02.0058",
+      "name": "giving physical care to a household child",
+      "age_range": [
+        16,
+        80
+      ],
+      "cohort": "early childhood",
+      "share_engaged": 0.95,
+      "age_direction": "inverted_u",
+      "age_confidence": 0.75,
+      "cohort_confidence": 0.55,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 47.0,
+          "source": "HETUS 2010 tus_00age AC38A childcare (18 countries median), scaled to p via Y20-74"
+        },
+        "share_by_relative_age": [
+          [
+            0.3723,
+            0.144684
+          ],
+          [
+            0.4681,
+            0.376724
+          ],
+          [
+            0.734,
+            1.0
+          ],
+          [
+            1.1596,
+            0.338506
+          ],
+          [
+            1.5319,
+            0.051868
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "HETUS tus_00age AC38A childcare Y20-24 (2000 vs 2010 medians), scaled to p=0.95 at 2000",
+          "points": [
+            [
+              1978,
+              0.95
+            ],
+            [
+              1988,
+              0.744886
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 17.4,
+        "age_points": [
+          [
+            17.5,
+            2.65
+          ],
+          [
+            22.0,
+            6.9
+          ],
+          [
+            34.5,
+            34.85
+          ],
+          [
+            54.5,
+            6.2
+          ],
+          [
+            72.0,
+            0.95
+          ]
+        ],
+        "cohort_ref_val": 8.8,
+        "cohort_points": [
+          [
+            1978,
+            8.8
+          ],
+          [
+            1988,
+            6.9
+          ]
+        ]
+      },
+      "hetus_map_candidate": {
+        "type_id": "et.s02.0058",
+        "acl00": "AC38A",
+        "year": "2010"
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.1072,
+        "cred_rarity_scores_samples": {
+          "age_18_b1988": {
+            "radius": 0.2121,
+            "p": 0.45192
+          },
+          "age_45_b1978": {
+            "radius": 0.1328,
+            "p": 0.79264
+          },
+          "age_70_b1978": {
+            "radius": 0.2403,
+            "p": 0.3701
+          }
+        },
+        "actor_radius_with_birth_cohort": {
+          "pure": 0.1072,
+          "privileged": 0.1244,
+          "factors": [
+            {
+              "name": "birth_year:1988",
+              "source": "HETUS tus_00age AC38A childcare Y20-24 (2000 vs 2010 medians), scaled to p=0.95 at 2000",
+              "confidence": 0.4,
+              "log_shift": -0.052816896712763364
+            }
+          ],
+          "note": "actor_radius._record currently reads typical_age/share_by_relative_age only from hetus_map.json, whereas credentials.rarity_scores reads them directly from prevalence"
+        }
+      },
+      "notes": "Sharp inverted-U peaking at parenting ages 25-44 (34.85% vs 2.65% teens and 0.95% 65+); early-20s childcare fell with delayed childbearing."
+    },
+    {
+      "task_id": "et.s02.0051",
+      "name": "helping a non-household adult with housework",
+      "age_range": [
+        18,
+        90
+      ],
+      "cohort": "older age",
+      "share_engaged": 0.1,
+      "age_direction": "inverted_u",
+      "age_confidence": 0.65,
+      "cohort_confidence": 0.65,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 47.0,
+          "source": "HETUS 2010 tus_00age AC42 informal help to households (18 countries median), scaled via Y20-74"
+        },
+        "share_by_relative_age": [
+          [
+            0.3723,
+            0.037313
+          ],
+          [
+            0.4681,
+            0.058209
+          ],
+          [
+            0.734,
+            0.06194
+          ],
+          [
+            1.1596,
+            0.132836
+          ],
+          [
+            1.5319,
+            0.102985
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "Eurostat EU-SILC ilc_scp19 AC42A informal help EU-27 Y45-54 (2015 vs 2022), scaled to p=0.10",
+          "points": [
+            [
+              1966,
+              0.1
+            ],
+            [
+              1973,
+              0.060924
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 6.7,
+        "age_points": [
+          [
+            17.5,
+            2.5
+          ],
+          [
+            22.0,
+            3.9
+          ],
+          [
+            34.5,
+            4.15
+          ],
+          [
+            54.5,
+            8.9
+          ],
+          [
+            72.0,
+            6.9
+          ]
+        ],
+        "cohort_ref_val": 23.8,
+        "cohort_points": [
+          [
+            1966,
+            23.8
+          ],
+          [
+            1973,
+            14.5
+          ]
+        ]
+      },
+      "hetus_map_candidate": {
+        "type_id": "et.s02.0051",
+        "acl00": "AC42",
+        "year": "2010"
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.6074,
+        "cred_rarity_scores_samples": {
+          "age_18_b1973": {
+            "radius": 0.6843,
+            "p": 0.05624
+          },
+          "age_45_b1966": {
+            "radius": 0.6111,
+            "p": 0.09729
+          },
+          "age_70_b1966": {
+            "radius": 0.6047,
+            "p": 0.10207
+          }
+        },
+        "actor_radius_with_birth_cohort": {
+          "pure": 0.6074,
+          "privileged": 0.6405,
+          "factors": [
+            {
+              "name": "birth_year:1973",
+              "source": "Eurostat EU-SILC ilc_scp19 AC42A informal help EU-27 Y45-54 (2015 vs 2022), scaled to p=0.10",
+              "confidence": 0.1,
+              "log_shift": -0.10760579527388503
+            }
+          ],
+          "note": "actor_radius._record currently reads typical_age/share_by_relative_age only from hetus_map.json, whereas credentials.rarity_scores reads them directly from prevalence"
+        }
+      },
+      "notes": "Peaks in mid-to-late working age 45-64 (8.90% daily); EU-SILC annual informal help fell from 23.8% (2015) to 14.5% (2022) at ages 45-54."
+    },
+    {
+      "task_id": "et.s02.0043",
+      "name": "volunteering in the community",
+      "age_range": [
+        14,
+        25
+      ],
+      "cohort": "young adulthood",
+      "share_engaged": 0.2,
+      "age_direction": "flat_adult_drop_elderly",
+      "age_confidence": 0.8,
+      "cohort_confidence": 0.75,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 20.0,
+          "source": "Eurostat EU-SILC ilc_scp19 AC41A formal volunteering EU-27 2022, anchored to p=0.20 at Y16-24"
+        },
+        "share_by_relative_age": [
+          [
+            1.0,
+            0.2
+          ],
+          [
+            1.475,
+            0.173913
+          ],
+          [
+            1.975,
+            0.195652
+          ],
+          [
+            2.475,
+            0.186957
+          ],
+          [
+            2.975,
+            0.178261
+          ],
+          [
+            3.475,
+            0.185507
+          ],
+          [
+            3.975,
+            0.115942
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "Eurostat ilc_scp19 AC41A EU-27 Y25-34 (2015 vs 2022), anchored to p=0.20 at 2022 (12.0%)",
+          "points": [
+            [
+              1986,
+              0.29
+            ],
+            [
+              1993,
+              0.2
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 13.8,
+        "age_points": [
+          [
+            20.0,
+            13.8
+          ],
+          [
+            29.5,
+            12.0
+          ],
+          [
+            39.5,
+            13.5
+          ],
+          [
+            49.5,
+            12.9
+          ],
+          [
+            59.5,
+            12.3
+          ],
+          [
+            69.5,
+            12.8
+          ],
+          [
+            79.5,
+            8.0
+          ]
+        ],
+        "cohort_ref_val": 12.0,
+        "cohort_points": [
+          [
+            1986,
+            17.4
+          ],
+          [
+            1993,
+            12.0
+          ]
+        ]
+      },
+      "hetus_map_candidate": {
+        "type_id": "et.s02.0043",
+        "acl00": "AC41",
+        "year": "2010",
+        "note": "daily minutes/participation rises with age (0.7%->2.05%) while annual membership (ilc_scp19) drops after 75"
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.5149,
+        "cred_rarity_scores_samples": {
+          "age_18_b1993": {
+            "radius": 0.5149,
+            "p": 0.2
+          },
+          "age_45_b1986": {
+            "radius": 0.4923,
+            "p": 0.2369
+          },
+          "age_70_b1986": {
+            "radius": 0.4947,
+            "p": 0.23265
+          }
+        },
+        "actor_radius_with_birth_cohort": {
+          "pure": 0.5149,
+          "privileged": 0.5149,
+          "factors": [
+            {
+              "name": "birth_year:1993",
+              "source": "Eurostat ilc_scp19 AC41A EU-27 Y25-34 (2015 vs 2022), anchored to p=0.20 at 2022 (12.0%)",
+              "confidence": 0.15,
+              "log_shift": 0.0
+            }
+          ],
+          "note": "actor_radius._record currently reads typical_age/share_by_relative_age only from hetus_map.json, whereas credentials.rarity_scores reads them directly from prevalence"
+        }
+      },
+      "notes": "EU-27 annual formal volunteering (12.0%-13.8% across ages 16-74, falling to 8.0% at 75-84), anchored to p=0.20 at Y16-24 (13.8%) and at 2022 Y25-34 (12.0%); young-adult cohort drop 17.4% (2015) -> 12.0% (2022)."
+    },
+    {
+      "task_id": "et.s02.0037",
+      "name": "posting on social media",
+      "age_range": [
+        13,
+        70
+      ],
+      "cohort": "young adulthood",
+      "share_engaged": 0.4,
+      "age_direction": "falling",
+      "age_confidence": 0.8,
+      "cohort_confidence": 0.85,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 24.0,
+          "source": "Eurostat isoc_ci_ac_i I_IUSNET EU-27 2025 social networks, anchored to p=0.40 at Y16_24"
+        },
+        "share_by_relative_age": [
+          [
+            0.8333,
+            0.4
+          ],
+          [
+            1.2292,
+            0.378242
+          ],
+          [
+            1.6458,
+            0.345782
+          ],
+          [
+            2.0625,
+            0.30178
+          ],
+          [
+            2.4792,
+            0.230978
+          ],
+          [
+            2.8958,
+            0.150802
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "Eurostat isoc_ci_ac_i I_IUSNET EU-27 Y25_34 (2011-2025), anchored to p=0.40 at 2025",
+          "points": [
+            [
+              1982,
+              0.275178
+            ],
+            [
+              1986,
+              0.345002
+            ],
+            [
+              1991,
+              0.374886
+            ],
+            [
+              1996,
+              0.4
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 90.45,
+        "age_points": [
+          [
+            20.0,
+            90.45
+          ],
+          [
+            29.5,
+            85.53
+          ],
+          [
+            39.5,
+            78.19
+          ],
+          [
+            49.5,
+            68.24
+          ],
+          [
+            59.5,
+            52.23
+          ],
+          [
+            69.5,
+            34.1
+          ]
+        ],
+        "cohort_ref_val": 85.53,
+        "cohort_points": [
+          [
+            1982,
+            58.84
+          ],
+          [
+            1986,
+            73.77
+          ],
+          [
+            1991,
+            80.16
+          ],
+          [
+            1996,
+            85.53
+          ]
+        ]
+      },
+      "hetus_map_candidate": null,
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.4223,
+        "cred_rarity_scores_samples": {
+          "age_18_b1996": {
+            "radius": 0.4223,
+            "p": 0.4
+          },
+          "age_45_b1982": {
+            "radius": 0.4576,
+            "p": 0.30713
+          },
+          "age_70_b1982": {
+            "radius": 0.4929,
+            "p": 0.23581
+          }
+        },
+        "actor_radius_with_birth_cohort": {
+          "pure": 0.4223,
+          "privileged": 0.4223,
+          "factors": [
+            {
+              "name": "birth_year:1996",
+              "source": "Eurostat isoc_ci_ac_i I_IUSNET EU-27 Y25_34 (2011-2025), anchored to p=0.40 at 2025",
+              "confidence": 0.15,
+              "log_shift": 0.0
+            }
+          ],
+          "note": "actor_radius._record currently reads typical_age/share_by_relative_age only from hetus_map.json, whereas credentials.rarity_scores reads them directly from prevalence"
+        }
+      },
+      "notes": "Steep monotonic age decline (90.45% at 16-24 to 34.10% at 65-74) paired with strong cohort expansion at Y25-34 (58.84% in 2011 to 85.53% in 2025)."
+    },
+    {
+      "task_id": "et.s02.0038",
+      "name": "playing in a competitive school sports match",
+      "age_range": [
+        11,
+        18
+      ],
+      "cohort": "adolescence",
+      "share_engaged": 0.25,
+      "age_direction": "falling",
+      "age_confidence": 0.65,
+      "cohort_confidence": 0.65,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 17.5,
+          "source": "HETUS 2010 tus_00age AC6A sports and outdoor activities (18 countries), anchored to Y15-20"
+        },
+        "share_by_relative_age": [
+          [
+            1.0,
+            0.25
+          ],
+          [
+            1.2571,
+            0.20892
+          ],
+          [
+            1.9714,
+            0.153756
+          ],
+          [
+            3.1143,
+            0.120892
+          ],
+          [
+            4.1143,
+            0.109155
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "Eurostat EHIS hlth_ehis_pe3e MV_AERO_SPRT EU-27 Y25-34 (2014 vs 2019), scaled to p=0.25 at 2019",
+          "points": [
+            [
+              1985,
+              0.230337
+            ],
+            [
+              1990,
+              0.25
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 21.3,
+        "age_points": [
+          [
+            17.5,
+            21.3
+          ],
+          [
+            22.0,
+            17.8
+          ],
+          [
+            34.5,
+            13.1
+          ],
+          [
+            54.5,
+            10.3
+          ],
+          [
+            72.0,
+            9.3
+          ]
+        ],
+        "cohort_ref_val": 53.4,
+        "cohort_points": [
+          [
+            1985,
+            49.2
+          ],
+          [
+            1990,
+            53.4
+          ]
+        ]
+      },
+      "hetus_map_candidate": {
+        "type_id": "et.s02.0038",
+        "acl00": "AC6A",
+        "year": "2010"
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.4005,
+        "cred_rarity_scores_samples": {
+          "age_18_b1990": {
+            "radius": 0.4013,
+            "p": 0.24826
+          },
+          "age_45_b1985": {
+            "radius": 0.4282,
+            "p": 0.19368
+          },
+          "age_70_b1985": {
+            "radius": 0.436,
+            "p": 0.18029
+          }
+        },
+        "actor_radius_with_birth_cohort": {
+          "pure": 0.4005,
+          "privileged": 0.4005,
+          "factors": [
+            {
+              "name": "birth_year:1990",
+              "source": "Eurostat EHIS hlth_ehis_pe3e MV_AERO_SPRT EU-27 Y25-34 (2014 vs 2019), scaled to p=0.25 at 2019",
+              "confidence": 0.15,
+              "log_shift": 0.0
+            }
+          ],
+          "note": "actor_radius._record currently reads typical_age/share_by_relative_age only from hetus_map.json, whereas credentials.rarity_scores reads them directly from prevalence"
+        }
+      },
+      "notes": "Sports participation declines steadily from adolescence (21.3% daily / 62.8% EHIS) through older adulthood (9.3% daily / 25.6% EHIS); young-adult cohort rose modestly 2014->2019."
+    },
+    {
+      "task_id": "et.s02.0068",
+      "name": "attending job-related training or a vocational course",
+      "age_range": [
+        16,
+        65
+      ],
+      "cohort": "young adulthood",
+      "share_engaged": 0.3,
+      "age_direction": "inverted_u",
+      "age_confidence": 0.85,
+      "cohort_confidence": 0.85,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 27.0,
+          "source": "Eurostat AES trng_aes_100 NFE EU-27 2022 non-formal training, scaled to p=0.30 at Y25-29"
+        },
+        "share_by_relative_age": [
+          [
+            0.7778,
+            0.284462
+          ],
+          [
+            1.0,
+            0.3
+          ],
+          [
+            1.5556,
+            0.279084
+          ],
+          [
+            2.2037,
+            0.207968
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "Eurostat AES trng_aes_100 NFE EU-27 Y30-54 (2007-2022), scaled to p=0.30 at 2022",
+          "points": [
+            [
+              1965,
+              0.210707
+            ],
+            [
+              1969,
+              0.264026
+            ],
+            [
+              1974,
+              0.285225
+            ],
+            [
+              1980,
+              0.3
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 50.2,
+        "age_points": [
+          [
+            21.0,
+            47.6
+          ],
+          [
+            27.0,
+            50.2
+          ],
+          [
+            42.0,
+            46.7
+          ],
+          [
+            59.5,
+            34.8
+          ]
+        ],
+        "cohort_ref_val": 46.7,
+        "cohort_points": [
+          [
+            1965,
+            32.8
+          ],
+          [
+            1969,
+            41.1
+          ],
+          [
+            1974,
+            44.4
+          ],
+          [
+            1980,
+            46.7
+          ]
+        ]
+      },
+      "hetus_map_candidate": null,
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.4608,
+        "cred_rarity_scores_samples": {
+          "age_18_b1980": {
+            "radius": 0.4632,
+            "p": 0.29447
+          },
+          "age_45_b1965": {
+            "radius": 0.4901,
+            "p": 0.24085
+          },
+          "age_70_b1965": {
+            "radius": 0.5015,
+            "p": 0.22116
+          }
+        },
+        "actor_radius_with_birth_cohort": {
+          "pure": 0.4608,
+          "privileged": 0.4608,
+          "factors": [
+            {
+              "name": "birth_year:1980",
+              "source": "Eurostat AES trng_aes_100 NFE EU-27 Y30-54 (2007-2022), scaled to p=0.30 at 2022",
+              "confidence": 0.2,
+              "log_shift": 0.0
+            }
+          ],
+          "note": "actor_radius._record currently reads typical_age/share_by_relative_age only from hetus_map.json, whereas credentials.rarity_scores reads them directly from prevalence"
+        }
+      },
+      "notes": "Peaks in late 20s (50.2% NFE at Y25-29) then declines to 34.8% at Y55-64; mid-career cohort participation rose 32.8% (2007) -> 46.7% (2022). Prior-experience conditional training rates are omitted (OECD DF_TENURE_FREQ measures tenure stock, not training by tenure)."
+    },
+    {
+      "task_id": "et.s02.0092",
+      "name": "managing a chronic illness",
+      "age_range": [
+        35,
+        85
+      ],
+      "cohort": "older age",
+      "share_engaged": 0.45,
+      "age_direction": "rising",
+      "age_confidence": 0.9,
+      "cohort_confidence": 0.85,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 59.5,
+          "source": "Eurostat EU-SILC hlth_silc_04 EU-27 2024 long-standing illness POP (direct shares; Y55-64=59.5 yr)"
+        },
+        "share_by_relative_age": [
+          [
+            0.3361,
+            0.146
+          ],
+          [
+            0.4958,
+            0.196
+          ],
+          [
+            0.6639,
+            0.238
+          ],
+          [
+            0.8319,
+            0.323
+          ],
+          [
+            1.0,
+            0.448
+          ],
+          [
+            1.1681,
+            0.549
+          ],
+          [
+            1.3361,
+            0.652
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "Eurostat EU-SILC hlth_silc_04 EU-27 Y55-64 POP (2015, 2022, 2024, direct shares)",
+          "points": [
+            [
+              1956,
+              0.473
+            ],
+            [
+              1963,
+              0.456
+            ],
+            [
+              1965,
+              0.448
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": null,
+        "age_points": [
+          [
+            20.0,
+            0.146
+          ],
+          [
+            29.5,
+            0.196
+          ],
+          [
+            39.5,
+            0.238
+          ],
+          [
+            49.5,
+            0.323
+          ],
+          [
+            59.5,
+            0.448
+          ],
+          [
+            69.5,
+            0.549
+          ],
+          [
+            79.5,
+            0.652
+          ]
+        ],
+        "cohort_ref_val": null,
+        "cohort_points": [
+          [
+            1956,
+            0.473
+          ],
+          [
+            1963,
+            0.456
+          ],
+          [
+            1965,
+            0.448
+          ]
+        ]
+      },
+      "hetus_map_candidate": null,
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.4066,
+        "cred_rarity_scores_samples": {
+          "age_35_b1965": {
+            "radius": 0.4408,
+            "p": 0.34845
+          },
+          "age_45_b1956": {
+            "radius": 0.4252,
+            "p": 0.39151
+          },
+          "age_70_b1956": {
+            "radius": 0.3936,
+            "p": 0.4961
+          }
+        },
+        "actor_radius_with_birth_cohort": {
+          "pure": 0.4066,
+          "privileged": 0.4069,
+          "factors": [
+            {
+              "name": "birth_year:1965",
+              "source": "Eurostat EU-SILC hlth_silc_04 EU-27 Y55-64 POP (2015, 2022, 2024, direct shares)",
+              "confidence": 0.25,
+              "log_shift": -0.000967249888599836
+            }
+          ],
+          "note": "actor_radius._record currently reads typical_age/share_by_relative_age only from hetus_map.json, whereas credentials.rarity_scores reads them directly from prevalence"
+        }
+      },
+      "notes": "Direct EU-27 chronic-illness prevalence rises 4.5x from age 16-24 (14.6%) to 75-84 (65.2%), matching baseline p=0.45 at Y55-64 (44.8%); slight cohort decline at fixed Y55-64."
+    },
+    {
+      "task_id": "et.s02.0094",
+      "name": "signing a petition",
+      "age_range": [
+        18,
+        85
+      ],
+      "cohort": "adulthood",
+      "share_engaged": 0.2,
+      "age_direction": "inverted_u",
+      "age_confidence": 0.7,
+      "cohort_confidence": 0.7,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 42.0,
+          "source": "Eurostat EU-SILC ilc_scp19 AC43A active citizenship EU-27 2022, scaled to p=0.20 at Y30-54"
+        },
+        "share_by_relative_age": [
+          [
+            0.4762,
+            0.173171
+          ],
+          [
+            0.6429,
+            0.204878
+          ],
+          [
+            0.9405,
+            0.204878
+          ],
+          [
+            1.1786,
+            0.195122
+          ],
+          [
+            1.4167,
+            0.187805
+          ],
+          [
+            1.6548,
+            0.160976
+          ],
+          [
+            1.8929,
+            0.082927
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "Eurostat EU-SILC ilc_scp19 AC43A EU-27 Y30-54 (2015 vs 2022), scaled to p=0.20 at 2015",
+          "points": [
+            [
+              1973,
+              0.2
+            ],
+            [
+              1980,
+              0.123308
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 8.2,
+        "age_points": [
+          [
+            20.0,
+            7.1
+          ],
+          [
+            27.0,
+            8.4
+          ],
+          [
+            39.5,
+            8.4
+          ],
+          [
+            49.5,
+            8.0
+          ],
+          [
+            59.5,
+            7.7
+          ],
+          [
+            69.5,
+            6.6
+          ],
+          [
+            79.5,
+            3.4
+          ]
+        ],
+        "cohort_ref_val": 13.3,
+        "cohort_points": [
+          [
+            1973,
+            13.3
+          ],
+          [
+            1980,
+            8.2
+          ]
+        ]
+      },
+      "hetus_map_candidate": {
+        "type_id": "et.s02.0094",
+        "acl00": "AC43",
+        "year": "2010",
+        "note": "HETUS daily participatory work rises with age (2.1%->8.05%) while annual active citizenship drops after 65"
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.5149,
+        "cred_rarity_scores_samples": {
+          "age_18_b1980": {
+            "radius": 0.5539,
+            "p": 0.14932
+          },
+          "age_45_b1973": {
+            "radius": 0.515,
+            "p": 0.19981
+          },
+          "age_70_b1973": {
+            "radius": 0.5266,
+            "p": 0.18324
+          }
+        },
+        "actor_radius_with_birth_cohort": {
+          "pure": 0.5149,
+          "privileged": 0.5472,
+          "factors": [
+            {
+              "name": "birth_year:1980",
+              "source": "Eurostat EU-SILC ilc_scp19 AC43A EU-27 Y30-54 (2015 vs 2022), scaled to p=0.20 at 2015",
+              "confidence": 0.1,
+              "log_shift": -0.10501937095688302
+            }
+          ],
+          "note": "actor_radius._record currently reads typical_age/share_by_relative_age only from hetus_map.json, whereas credentials.rarity_scores reads them directly from prevalence"
+        }
+      },
+      "notes": "Plateau across ages 25-54 (7.7%-8.4%) dropping sharply at 75-84 (3.4%); EU-27 active citizenship declined between 2015 and 2022 waves."
+    }
+  ],
+  "credentials": [
+    {
+      "credential_id": "cred.isced.3_upper_secondary",
+      "name": "upper secondary school diploma",
+      "cohort": "adulthood",
+      "share_engaged": 0.788,
+      "share_pure": 0.788,
+      "age_confidence": 0.85,
+      "cohort_confidence": 0.9,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 19.0,
+          "source": "Germany statutory upper-secondary ISCED 3 completion (age 19, WB SE.SEC.DURS) w/ EU LFS shape"
+        },
+        "share_by_relative_age": [
+          [
+            1.5526,
+            0.865
+          ],
+          [
+            2.0789,
+            0.84
+          ],
+          [
+            2.6053,
+            0.802
+          ],
+          [
+            3.1316,
+            0.751
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "Eurostat edat_lfse_03 ED3-8 EU-27 at fixed age Y25-34 (2005-2025, direct attainment shares)",
+          "points": [
+            [
+              1975,
+              0.784
+            ],
+            [
+              1980,
+              0.806
+            ],
+            [
+              1985,
+              0.831
+            ],
+            [
+              1990,
+              0.853
+            ],
+            [
+              1995,
+              0.865
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": null,
+        "age_points": [
+          [
+            29.5,
+            0.865
+          ],
+          [
+            39.5,
+            0.84
+          ],
+          [
+            49.5,
+            0.802
+          ],
+          [
+            59.5,
+            0.751
+          ]
+        ],
+        "cohort_ref_val": null,
+        "cohort_points": [
+          [
+            1975,
+            0.784
+          ],
+          [
+            1980,
+            0.806
+          ],
+          [
+            1985,
+            0.831
+          ],
+          [
+            1990,
+            0.853
+          ],
+          [
+            1995,
+            0.865
+          ]
+        ]
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.3318,
+        "age_29.5_b1995": {
+          "radius": 0.3212,
+          "p": 0.85299
+        },
+        "age_59.5_b1975": {
+          "radius": 0.3344,
+          "p": 0.77288
+        }
+      },
+      "notes": "EU-27 at-least-upper-secondary share aligns directly with cred.isced.3_upper_secondary p=0.788 (Y25-74 EU LFS); Y25-34 cohort attainment rose 78.4% (2005) -> 86.5% (2025)."
+    },
+    {
+      "credential_id": "cred.isced.6_bachelors",
+      "name": "bachelor's degree",
+      "cohort": "young adulthood",
+      "share_engaged": 0.4,
+      "share_pure": 0.4,
+      "age_confidence": 0.85,
+      "cohort_confidence": 0.9,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 23.6,
+          "source": "Destatis Bestandene Abschlusspruefungen (2025): Bachelor median graduation age 23.6 yr"
+        },
+        "share_by_relative_age": [
+          [
+            1.25,
+            0.4
+          ],
+          [
+            1.6737,
+            0.354319
+          ],
+          [
+            2.0975,
+            0.281261
+          ],
+          [
+            2.5212,
+            0.206688
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "OECD EAG 2025 DF_LSO_NEAC_DISTR_EA ISCED11A_6 10-yr cohorts, anchored to p=0.40 at Y25T34",
+          "points": [
+            [
+              1965,
+              0.206688
+            ],
+            [
+              1975,
+              0.281261
+            ],
+            [
+              1985,
+              0.354319
+            ],
+            [
+              1995,
+              0.4
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 26.138,
+        "age_points": [
+          [
+            29.5,
+            26.138
+          ],
+          [
+            39.5,
+            23.153
+          ],
+          [
+            49.5,
+            18.379
+          ],
+          [
+            59.5,
+            13.506
+          ]
+        ],
+        "cohort_ref_val": 26.138,
+        "cohort_points": [
+          [
+            1965,
+            13.506
+          ],
+          [
+            1975,
+            18.379
+          ],
+          [
+            1985,
+            23.153
+          ],
+          [
+            1995,
+            26.138
+          ]
+        ]
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.4223,
+        "age_29.5_b1995": {
+          "radius": 0.4223,
+          "p": 0.4
+        },
+        "age_59.5_b1965": {
+          "radius": 0.4973,
+          "p": 0.22821
+        }
+      },
+      "notes": "OECD 2025 ISCED 6 attainment rises strongly in younger cohorts (13.506% for 1965 cohort to 26.138% for 1995 cohort), anchored to p=0.40 at Y25T34 (US 25-29 BA+ base); unscaled OECD percentages preserved in raw_survey_data.",
+      "apc_note": "Single-wave 2025 cross-sectional adult attainment mixes cohort expansion with age-of-completion; do not double-apply share_by_relative_age and share_by_birth_cohort on post-graduation adults without longitudinal decomposition."
+    },
+    {
+      "credential_id": "cred.isced.7_masters",
+      "name": "master's degree",
+      "cohort": "young adulthood",
+      "share_engaged": 0.1,
+      "share_pure": 0.042,
+      "age_confidence": 0.85,
+      "cohort_confidence": 0.9,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 26.3,
+          "source": "Destatis Bestandene Abschlusspruefungen (2025): Master median age 26.3 yr"
+        },
+        "share_by_relative_age": [
+          [
+            1.1217,
+            0.042
+          ],
+          [
+            1.5019,
+            0.04638
+          ],
+          [
+            1.8821,
+            0.039633
+          ],
+          [
+            2.2624,
+            0.028951
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "OECD EAG 2025 DF_LSO_NEAC_DISTR_EA ISCED11A_7 10-yr cohorts, anchored to p_pure=0.042 at Y25T34",
+          "points": [
+            [
+              1965,
+              0.028951
+            ],
+            [
+              1975,
+              0.039633
+            ],
+            [
+              1985,
+              0.04638
+            ],
+            [
+              1995,
+              0.042
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 16.463,
+        "age_points": [
+          [
+            29.5,
+            16.463
+          ],
+          [
+            39.5,
+            18.18
+          ],
+          [
+            49.5,
+            15.535
+          ],
+          [
+            59.5,
+            11.348
+          ]
+        ],
+        "cohort_ref_val": 16.463,
+        "cohort_points": [
+          [
+            1965,
+            11.348
+          ],
+          [
+            1975,
+            15.535
+          ],
+          [
+            1985,
+            18.18
+          ],
+          [
+            1995,
+            16.463
+          ]
+        ]
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.7054,
+        "age_29.5_b1995": {
+          "radius": 0.7054,
+          "p": 0.042
+        },
+        "age_59.5_b1965": {
+          "radius": 0.7152,
+          "p": 0.03061
+        }
+      },
+      "notes": "Inverted-U across OECD 2025 age bands peaking at 35-44 (18.180%, b~1985), slightly lower in 25-34 (16.463%) due to ongoing late-20s completion; anchored to global share_pure=0.042 at Y25T34 while preserving unscaled OECD shares in raw_survey_data.",
+      "apc_note": "Single-wave 2025 cross-sectional adult attainment mixes cohort expansion with age-of-completion; do not double-apply share_by_relative_age and share_by_birth_cohort on post-graduation adults without longitudinal decomposition."
+    },
+    {
+      "credential_id": "cred.isced.8_doctorate",
+      "name": "doctorate",
+      "cohort": "adulthood",
+      "share_engaged": 0.013292,
+      "share_pure": 0.013292,
+      "age_confidence": 0.9,
+      "cohort_confidence": 0.9,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 30.7,
+          "source": "Destatis Bestandene Abschlusspruefungen (2025): Promotionen median age 30.7 yr"
+        },
+        "share_by_relative_age": [
+          [
+            0.9609,
+            0.0067
+          ],
+          [
+            1.2866,
+            0.01763
+          ],
+          [
+            1.6124,
+            0.01684
+          ],
+          [
+            1.9381,
+            0.01293
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "OECD EAG 2025 DF_LSO_NEAC_DISTR_EA ISCED11A_8 OECD avg across 10-yr cohorts (direct shares)",
+          "points": [
+            [
+              1965,
+              0.01293
+            ],
+            [
+              1975,
+              0.01684
+            ],
+            [
+              1985,
+              0.01763
+            ],
+            [
+              1995,
+              0.0067
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": null,
+        "age_points": [
+          [
+            29.5,
+            0.0067
+          ],
+          [
+            39.5,
+            0.01763
+          ],
+          [
+            49.5,
+            0.01684
+          ],
+          [
+            59.5,
+            0.01293
+          ]
+        ],
+        "cohort_ref_val": null,
+        "cohort_points": [
+          [
+            1965,
+            0.01293
+          ],
+          [
+            1975,
+            0.01684
+          ],
+          [
+            1985,
+            0.01763
+          ],
+          [
+            1995,
+            0.0067
+          ]
+        ]
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.7412,
+        "age_29.5_b1995": {
+          "radius": 0.7541,
+          "p": 0.00743
+        },
+        "age_59.5_b1965": {
+          "radius": 0.7419,
+          "p": 0.01298
+        }
+      },
+      "notes": "Direct OECD 2025 ISCED 8 attainment matches baseline p=0.013292 (Y25-64); Y25-34 is 0.67% because median conferral age is 30.7 yr, peaking at Y35-44 (1.763%).",
+      "apc_note": "Single-wave 2025 cross-sectional adult attainment mixes cohort expansion with age-of-completion (especially 25-34 completion lag around median 30.7 yr); do not double-apply share_by_relative_age and share_by_birth_cohort on post-graduation adults without longitudinal decomposition."
+    },
+    {
+      "credential_id": "cred.lang.cefr_b2_certified",
+      "name": "CEFR B2 foreign-language certificate",
+      "cohort": "adulthood",
+      "share_engaged": 0.012137,
+      "share_pure": 0.012137,
+      "age_confidence": 0.55,
+      "cohort_confidence": 0.55,
+      "prevalence_patch": {
+        "typical_age": {
+          "value": 21.0,
+          "source": "Eurostat AES edat_aes_l31 EU-27 2022 PROF proficiency, scaled to p=0.012137 via Y25-64"
+        },
+        "share_by_relative_age": [
+          [
+            1.0,
+            0.015347
+          ],
+          [
+            1.2857,
+            0.015963
+          ],
+          [
+            2.0,
+            0.012577
+          ],
+          [
+            2.8333,
+            0.008971
+          ]
+        ],
+        "share_by_birth_cohort": {
+          "source": "Eurostat AES edat_aes_l31 PROF EU-27 Y25-29 (2007-2022), scaled to world certified p=0.012137",
+          "points": [
+            [
+              1980,
+              0.010906
+            ],
+            [
+              1984,
+              0.012445
+            ],
+            [
+              1989,
+              0.013808
+            ],
+            [
+              1995,
+              0.015963
+            ]
+          ]
+        }
+      },
+      "raw_survey_data": {
+        "age_ref_val": 27.6,
+        "age_points": [
+          [
+            21.0,
+            34.9
+          ],
+          [
+            27.0,
+            36.3
+          ],
+          [
+            42.0,
+            28.6
+          ],
+          [
+            59.5,
+            20.4
+          ]
+        ],
+        "cohort_ref_val": 27.6,
+        "cohort_points": [
+          [
+            1980,
+            24.8
+          ],
+          [
+            1984,
+            28.3
+          ],
+          [
+            1989,
+            31.4
+          ],
+          [
+            1995,
+            36.3
+          ]
+        ]
+      },
+      "verification": {
+        "validator_ok": true,
+        "pure_radius": 0.744,
+        "age_29.5_b1995": {
+          "radius": 0.7372,
+          "p": 0.01511
+        },
+        "age_59.5_b1980": {
+          "radius": 0.7489,
+          "p": 0.01035
+        }
+      },
+      "notes": "Eurostat AES 2022 PROF proficiency (Y18-24=34.9%, Y25-29=36.3%, Y30-54=28.6%, Y55-64=20.4%, ref Y25-64=27.6%) scaled to world certified B2 p=0.012137."
+    }
+  ],
+  "tenure_benchmarks": {
+    "source": "OECD SDMX DSD_TENURE@DF_TENURE_FREQ (2024, OECD total employed SEX=_T AGE=_T)",
+    "unit": "share of total employment",
+    "interval_distribution": {
+      "lt_1yr": 0.18379,
+      "1_to_2yr": 0.15786,
+      "3_to_4yr": 0.13561,
+      "5_to_9yr": 0.18565,
+      "ge_10yr": 0.33438
+    },
+    "cumulative_survival_points": [
+      [
+        0,
+        1.0
+      ],
+      [
+        1,
+        0.8135
+      ],
+      [
+        3,
+        0.65564
+      ],
+      [
+        5,
+        0.52003
+      ],
+      [
+        10,
+        0.33438
+      ]
+    ],
+    "note": "Exact workforce survival (>=y years with current employer), sum of bands=0.99729; suitable for tenure-milestone events rather than conditional training participation."
+  }
+}
