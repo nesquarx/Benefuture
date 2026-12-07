@@ -81,3 +81,54 @@ def test_type_without_prevalence_baseline_degrades_loudly():
     del e["prevalence"]
     res = _r(e, 13, log=log)
     assert res["privileged_radius"] is None and any(x["mechanism"] == "library_event_radius.actor_prevalence" for x in log)
+
+
+def test_adult_cohort_older_actor_never_rarer_than_younger():
+    e = _etype()
+    rs = [_r(e, a)["privileged_radius"] for a in (8, 13, 18, 22, 26, 30, 45, 70)]
+    assert all(rs[i] >= rs[i + 1] - 1e-12 for i in range(len(rs) - 1))
+    assert rs[0] > rs[-1]
+
+
+def test_degraded_age_profile_is_recorded_loudly():
+    e, log = _etype(), []
+    _r(e, 13, log=log)
+    rec = [x for x in log if x["mechanism"] == "library_event_radius.actor_age_profile"]
+    assert len(rec) == 1 and rec[0]["step"] == e["task_id"] and rec[0]["substitute"] and rec[0]["reason"]
+
+
+def test_from_birth_type_unmoved_by_age_and_logs_no_age_profile():
+    e = _etype(age_range=[0, 100], life_stages=["infancy", "adulthood"],
+               prevalence={"share_engaged": 0.5, "cohort": "all", "confidence": 0.5, "basis": "t", "source": SRC})
+    log = []
+    a, b = _r(e, 3, log=log), _r(e, 70, log=log)
+    assert a["privileged_radius"] == b["privileged_radius"] == a["radius"]
+    assert not [x for x in log if x["mechanism"] == "library_event_radius.actor_age_profile"]
+
+
+def test_sourced_hetus_type_has_survey_age_shape_and_no_degradation():
+    import json
+    rows = {json.loads(l)["task_id"]: json.loads(l) for l in open(D.__file__.replace("lifeimage/depth.py", "data/library/event_types_v3.jsonl"))}
+    e, log = rows["et.s01.0008"], []  # preparing a family meal: HETUS rate 0.29 (15-19) against 0.67 (45-64)
+    young, mid = _r(e, 17, log=log), _r(e, 55, log=log)
+    assert young["privileged_radius"] > mid["privileged_radius"]
+    assert not [x for x in log if x["mechanism"] == "library_event_radius.actor_age_profile"]
+    cap = D.prevalence_radius(young["stage"], e["prevalence"]["share_engaged"] / governed("rarity.privilege.max_rarity_factor_up"))
+    assert young["privileged_radius"] <= cap + 1e-9
+
+
+def test_age_shift_is_capped_for_any_actor_age():
+    e = _etype()
+    cap = D.prevalence_radius("adult", 0.2 / governed("rarity.privilege.max_rarity_factor_up"))
+    for age in (1, 5, 13, 100):
+        assert _r(e, age)["privileged_radius"] <= cap + 1e-9
+
+
+def test_composite_carries_privileged_depth_when_actor_stated_pure_stays_default():
+    e = _etype()
+    base = D.composite_event_depth(library_entry=e)
+    res = D.composite_event_depth(library_entry=e, actor={"age": 13})
+    assert res["depth"] == base["depth"] and "privileged_depth" not in base
+    assert res["privileged_depth"] > res["depth"]
+    old = D.composite_event_depth(library_entry=e, actor={"age": 60})
+    assert old["privileged_depth"] <= old["depth"] + 1e-9

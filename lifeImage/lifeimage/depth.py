@@ -693,7 +693,7 @@ def domain_position_depth(memberships, cards=None, profiles=None):
     return round(val, 4) if val is not None else None
 
 
-def composite_event_depth(
+def _composite_event_depth(
     text="",
     *,
     counts=None,
@@ -837,3 +837,19 @@ def composite_event_depth(
         "missing": missing,
         "evidence": evidence,
     }
+
+
+def composite_event_depth(text="", *, library_entry=None, counts=None, actor=None, log=None, item="event", **kw):
+    """Joint radial depth estimation (LI.87/LI.100). With a stated `actor` ({age, context}, LI.110-LI.117) and a library entry, the result also
+    carries `privileged_depth` (+ `privilege`): the same composite with the repetition signal read at the actor's privileged share. `depth` stays pure."""
+    res = _composite_event_depth(text, library_entry=library_entry, counts=counts, log=log, item=item, **kw)
+    if actor is not None and library_entry is not None and counts is None:
+        lib = library_event_radius(library_entry, actor=actor, log=log)
+        pv = lib.get("privilege") or {}
+        if pv.get("p") is None:
+            res["privileged_depth"] = res["depth"]
+        else:
+            c = {"stage": lib["stage"], "population_share": pv["p"], "regularity_per_year": lib["frequency_per_year"]}
+            res["privileged_depth"] = _composite_event_depth(text, counts=c, log=None, item=item, **kw)["depth"]
+        res["privilege"] = pv
+    return res
