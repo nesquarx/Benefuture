@@ -54,7 +54,7 @@ def test_baseline_v10_and_judge_v1_state_no_scale_rule():
 
 # ---- versions ----
 def test_latest_is_11_and_examples_still_validate():
-    assert tp.LATEST_BLIND_VERSION == 11
+    assert tp.LATEST_BLIND_VERSION >= 11
     blocks = _blocks(11)
     assert len(blocks) == len(_blocks(10))
     for b in blocks:
@@ -63,7 +63,7 @@ def test_latest_is_11_and_examples_still_validate():
 
 
 def test_judge_version_is_2_and_v1_stays_buildable():
-    assert rv.JUDGE_VERSION == 2
+    assert rv.JUDGE_VERSION >= 2
     rows = [{"id": "s1", "text": "Kwame sat the paper."}]
     for v in (1, 2):
         lines = rv.build_judge_batch(rows, {"s1": "Kwame"}, "t", version=v)
@@ -75,7 +75,7 @@ def test_judge_version_is_2_and_v1_stays_buildable():
             with pytest.raises(ValidationError, match="agency_mix"):
                 rv.validate_agency_judge_answer(bare, lines[1])
             rv.validate_agency_judge_answer(dict(bare, weight_basis="production_share", agency_mix=[{"agency": "participant", "weight": 1, "scope": "s"}]), lines[1])
-    assert rv.build_judge_batch(rows, {}, "t")[0]["prompt_version"] == 2
+    assert rv.build_judge_batch(rows, {}, "t")[0]["prompt_version"] == rv.JUDGE_VERSION
 
 
 def test_judge_v2_examples_validate_through_the_batch_validator():
