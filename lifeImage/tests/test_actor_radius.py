@@ -24,16 +24,12 @@ def _r(entry, age=None, ctx=None, log=None):
     return D.library_event_radius(entry, actor=actor, log=log)
 
 
-def test_same_type_stated_young_and_old_actor_differ_in_privileged_radius_only():
+def test_unsourced_age_leaves_young_and_old_actor_at_the_pure_radius():
     e = _etype()
     young, old = _r(e, 13), _r(e, 45)
     assert young["radius"] == old["radius"] == D.library_event_radius(e)["radius"]  # pure default is the type cohort radius
-    assert young["privileged_radius"] > old["privileged_radius"]  # advanced for the age is rarer
-    assert young["privilege"]["basis"] == "actor"
-    # bounded by the cap: p falls at most by max_rarity_factor_up
-    capped = D.prevalence_radius("adult", 0.2 / governed("rarity.privilege.max_rarity_factor_up"))
-    assert young["radius"] <= young["privileged_radius"] <= capped + 1e-9
-    assert old["privileged_radius"] <= old["radius"]  # older than typical: never rarer
+    assert young["privileged_radius"] == old["privileged_radius"] == young["radius"]  # no sourced age rate: no age factor (LI.117)
+    assert young["privilege"]["basis"] == "type_cohort" and "age:13" in young["privilege"]["unsourced"]
 
 
 def test_unstated_age_falls_back_to_type_cohort_loudly():
@@ -83,18 +79,10 @@ def test_type_without_prevalence_baseline_degrades_loudly():
     assert res["privileged_radius"] is None and any(x["mechanism"] == "library_event_radius.actor_prevalence" for x in log)
 
 
-def test_adult_cohort_older_actor_never_rarer_than_younger():
-    e = _etype()
-    rs = [_r(e, a)["privileged_radius"] for a in (8, 13, 18, 22, 26, 30, 45, 70)]
-    assert all(rs[i] >= rs[i + 1] - 1e-12 for i in range(len(rs) - 1))
-    assert rs[0] > rs[-1]
 
 
-def test_degraded_age_profile_is_recorded_loudly():
-    e, log = _etype(), []
-    _r(e, 13, log=log)
-    rec = [x for x in log if x["mechanism"] == "library_event_radius.actor_age_profile"]
-    assert len(rec) == 1 and rec[0]["step"] == e["task_id"] and rec[0]["substitute"] and rec[0]["reason"]
+
+
 
 
 def test_from_birth_type_unmoved_by_age_and_logs_no_age_profile():
@@ -117,11 +105,7 @@ def test_sourced_hetus_type_has_survey_age_shape_and_no_degradation():
     assert young["privileged_radius"] <= cap + 1e-9
 
 
-def test_age_shift_is_capped_for_any_actor_age():
-    e = _etype()
-    cap = D.prevalence_radius("adult", 0.2 / governed("rarity.privilege.max_rarity_factor_up"))
-    for age in (1, 5, 13, 100):
-        assert _r(e, age)["privileged_radius"] <= cap + 1e-9
+
 
 
 def test_composite_carries_privileged_depth_when_actor_stated_pure_stays_default():
@@ -129,6 +113,37 @@ def test_composite_carries_privileged_depth_when_actor_stated_pure_stays_default
     base = D.composite_event_depth(library_entry=e)
     res = D.composite_event_depth(library_entry=e, actor={"age": 13})
     assert res["depth"] == base["depth"] and "privileged_depth" not in base
-    assert res["privileged_depth"] > res["depth"]
-    old = D.composite_event_depth(library_entry=e, actor={"age": 60})
-    assert old["privileged_depth"] <= old["depth"] + 1e-9
+    assert res["privileged_depth"] == res["depth"]  # unsourced age: no factor
+
+
+def test_unsourced_age_is_recorded_loudly_as_no_age_factor():
+    e, log = _etype(), []
+    _r(e, 13, log=log)
+    rec = [x for x in log if x["mechanism"] == "library_event_radius.actor_age_profile"]
+    assert len(rec) == 1 and rec[0]["step"] == e["task_id"] and rec[0]["substitute"] == "no age factor" and rec[0]["reason"]
+
+
+def _programming(share_exp, share_cohort=None):
+    e = _etype(task_id="et.test.programming")
+    e["prevalence"]["share_by_prior_experience"] = {"source": "test survey", "points": share_exp}
+    if share_cohort:
+        e["prevalence"]["share_by_birth_cohort"] = {"source": "test census", "points": share_cohort}
+    return e
+
+
+def test_first_acquisition_at_45_is_at_least_as_rare_as_13_with_eight_years_of_practice():
+    e = _programming([[0, 0.02], [8, 0.5]], [[1950, 0.05], [2013, 0.6]])
+    old = _r(e, 45, {"prior_experience_years": 0, "birth_year": 1981})
+    young = _r(e, 13, {"prior_experience_years": 8, "birth_year": 2013})
+    assert old["radius"] == young["radius"]
+    assert old["privileged_radius"] >= young["privileged_radius"]
+    assert old["privileged_radius"] > old["radius"] >= young["privileged_radius"]  # rarer than pure; the practised teen is not
+    assert old["privilege"]["basis"] == "actor"
+
+
+def test_sourced_experience_rate_is_capped_and_unsourced_experience_is_listed():
+    e = _programming([[0, 0.0001], [8, 0.5]])
+    cap = D.prevalence_radius("adult", 0.2 / governed("rarity.privilege.max_rarity_factor_up"))
+    assert _r(e, 45, {"prior_experience_years": 0})["privileged_radius"] <= cap + 1e-9
+    plain = _r(_etype(), 45, {"prior_experience_years": 0})
+    assert plain["privileged_radius"] == plain["radius"] and "prior_experience_years:0" in plain["privilege"]["unsourced"]

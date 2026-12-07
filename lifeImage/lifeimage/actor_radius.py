@@ -1,8 +1,7 @@
-"""Radius of a library event for its statement actor (LI.110-LI.115): life stage and rarity together, soft, from the stated actor only.
+"""Radius of a library event for its statement actor (LI.110-LI.117): life stage and rarity together, soft, from the stated actor only.
 
 The event type's cohort radius (`depth.library_event_radius`) is the pure default and is unchanged by the actor. The privileged radius
-is read from `credentials.rarity_scores` on a record built from the type's own prevalence, with the actor's stated age (against the
-type's typical age: the age_range midpoint) and stated context ({region, community, demographics, challenges}; never inferred) as the
+is read from `credentials.rarity_scores` on a record built from the type's own prevalence, with the actor's stated age (against a sourced rate by age only; none, no age factor, LI.117) and stated context ({region, community, demographics, challenges, birth_year, prior_experience_years}; never inferred) as the
 privilege context. Nothing here reimplements the rarity rule, its caps or the radius formula.
 
 Actor: {"age": years, "context": {...}} or None. An actor without a stated age falls back to the type cohort, recorded loudly.
@@ -14,9 +13,9 @@ from .governed import governed
 
 # Sourced age profiles: the HETUS participation rate by age group (Eurostat tus_00age, 2010 round, median over the reporting countries) for the
 # types `hetus_map.json` maps. The group rate relative to the Y20-74 rate scales the type's own share_engaged (the table is a per-day rate, the
-# type's share is of the cohort, so only the age shape is borrowed). Group mid-ages are the group centres; "65 years or over" is read at 72.
-_HETUS_GROUPS = (("Y15-20", 17.5), ("Y20-24", 22.0), ("Y25-44", 34.5), ("Y45-64", 54.5), ("Y_GE65", 72.0))
-_HETUS_REF, _HETUS_REF_AGE = "Y20-74", 47.0
+# type's share is of the cohort, so only the age shape is borrowed). Group mid-ages are the group centres; "65 years or over" and the 20-74 reference are read at the governed ages.
+_HETUS_GROUPS = (("Y15-20", 17.5), ("Y20-24", 22.0), ("Y25-44", 34.5), ("Y45-64", 54.5), ("Y_GE65", None))  # None: governed rarity.hetus_open_group_age
+_HETUS_REF = "Y20-74"
 _HETUS = {}
 
 
@@ -29,43 +28,38 @@ def _hetus_rows():
         raw = raw if "data" in raw else {"data": raw}
         for r in m["rows"]:
             ref = hetus_share(raw, r["acl00"], _HETUS_REF, r["year"])[0]
-            pts = [(a, hetus_share(raw, r["acl00"], g, r["year"])[0]) for g, a in _HETUS_GROUPS]
-            _HETUS[r["type_id"]] = {"points": [(a / _HETUS_REF_AGE, v / ref) for a, v in pts if v > 0 and ref > 0], "name": m["name"]}
+            pts = [(a if a is not None else governed("rarity.hetus_open_group_age"), hetus_share(raw, r["acl00"], g, r["year"])[0]) for g, a in _HETUS_GROUPS]
+            _HETUS[r["type_id"]] = {"points": [(a, v / ref) for a, v in pts if v > 0 and ref > 0], "name": m["name"]}
     return _HETUS
 
 
-def age_profile(entry, p):
-    """(typical_age, share_by_relative_age, kind) for a type with a from-here age (age_range starting above the baby ages), else None.
-
-    kind "sourced": the HETUS age shape above (source named; the mapping's own confidence applies to the type's share). kind "degraded": a coarse
-    profile from the type's own age_range [lo, hi], mid = (lo + hi) / 2: the share is p at and beyond the midpoint, p/2 at age lo and p/10 at
-    age lo/2 (little participation well before the range opens), held flat beyond the ends. Never decreasing with age."""
+def _from_here(entry):
     ar = entry.get("age_range")
-    if not (isinstance(ar, (list, tuple)) and len(ar) == 2 and ar[0] > governed("depth.child_age_baby_max")):
+    return isinstance(ar, (list, tuple)) and len(ar) == 2 and ar[0] > governed("depth.child_age_baby_max")
+
+
+def age_profile(entry, p):
+    """(typical_age, share_by_relative_age) from the sourced HETUS age shape for a from-here type that has one, else None (LI.117).
+
+    The shape is data and enforces no direction. No sourced shape means no age factor: no assumed profile substitutes for data."""
+    row = _hetus_rows().get(entry.get("task_id")) if _from_here(entry) else None
+    if not (row and len(row["points"]) >= 2):
         return None
-    row = _hetus_rows().get(entry.get("task_id"))
-    if row and len(row["points"]) >= 2:
-        pts = [[a, min(1.0, p * r)] for a, r in row["points"]]
-        return {"value": _HETUS_REF_AGE, "source": f"{row['name']}, by age group, scaled to the type's share"}, pts, "sourced"
-    lo, mid = float(ar[0]), (ar[0] + ar[1]) / 2.0
-    if not 0 < lo < mid:
-        return {"value": max(mid, 0.5), "source": "event type age_range midpoint"}, None, "degraded"
-    pts = [[lo / 2 / mid, p / 10], [lo / mid, p / 2], [1.0, p]]
-    return {"value": mid, "source": "coarse profile from the type's age_range (degraded: no sourced age shape)"}, pts, "degraded"
+    ref_age = governed("rarity.hetus_reference_age")
+    return ({"value": ref_age, "source": f"{row['name']}, by age group, scaled to the type's share"},
+            [[a / ref_age, min(1.0, p * r)] for a, r in row["points"]])
 
 
 def _record(entry, with_typical_age, log=None):
     pv = entry.get("prevalence") or {}
-    pr = {k: pv[k] for k in ("share_engaged", "cohort", "confidence", "basis", "source", "context_rates") if k in pv}
+    pr = {k: pv[k] for k in ("share_engaged", "cohort", "confidence", "basis", "source", "context_rates", "share_by_prior_experience", "share_by_birth_cohort") if k in pv}
     if with_typical_age and "share_engaged" in pr:
         prof = age_profile(entry, pr["share_engaged"])
         if prof:
-            pr["typical_age"] = prof[0]
-            if prof[1]:
-                pr["share_by_relative_age"] = prof[1]
-            if prof[2] == "degraded":
-                record_degradation(entry.get("task_id", "library_event"), "library_event_radius.actor_age_profile", "coarse profile from age_range",
-                                   "no sourced participation-by-age shape for this type", log)
+            pr["typical_age"], pr["share_by_relative_age"] = prof
+        elif _from_here(entry):
+            record_degradation(entry.get("task_id", "library_event"), "library_event_radius.actor_age_profile", "no age factor",
+                               "no sourced attainment rate by age for this type; age is never assumed to carry a direction (LI.117)", log)
     return {"id": entry.get("task_id", "library_event"), "prevalence": pr, "prevalence_by_region": entry.get("prevalence_by_region") or []}
 
 

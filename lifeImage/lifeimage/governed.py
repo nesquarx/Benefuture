@@ -665,6 +665,8 @@ GOVERNED_RADIUS = {
     "rarity.privilege.max_rarity_factor_up": {"default": 10.0, "source": "LI.113 author ruling (renamed from LI.112 max_log_shift_up), provisional (to be set by Benefuture governance): largest factor by which the privileged p may fall (the score rise) when measured access is lower."},
     "rarity.privilege.max_rarity_factor_down": {"default": 1.778, "source": "LI.113 author ruling (renamed from LI.112 max_log_shift_down, 10^0.25), provisional (to be set by Benefuture governance): largest factor by which the privileged p may rise (the score fall) when measured access is higher; hard enough that identity cannot significantly disprivilege a legitimate outcome."},
     "rarity.privilege.age_marker_reliability": {"default": 0.7, "source": "LI.115 author ruling, provisional (to be set by Benefuture governance): weight (0-1) on the raw log10 shift of the age context rate, because age is a noisy marker of temporal-experience privilege; no existing proxy-noise handling in credentials.py, so introduced here."},
+    "rarity.hetus_open_group_age": {"default": 72.0, "source": "LI.117 assumption, low confidence: age at which the HETUS '65 years or over' participation rate is read (a group centre; Eurostat tus_00age)."},
+    "rarity.hetus_reference_age": {"default": 47.0, "source": "LI.117 assumption, low confidence: age at which the HETUS 20-74 reference rate is read (the group centre; Eurostat tus_00age)."},
 }
 
 GOVERNED.update(GOVERNED_FINEEXPAND)

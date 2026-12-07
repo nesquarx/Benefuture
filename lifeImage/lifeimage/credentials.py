@@ -108,9 +108,9 @@ def _validate_source(src, conf):
         _bad("source region is one line or null")
 
 
-PREVALENCE_EXTRAS = ("band", "share_global", "age_source", "share_global_by_stage", "share_pure", "context_rates", "typical_age", "share_by_relative_age", "regional_input_share")  # LI.102 band; LI.109 global share and age source; LI.110 class share by actor stage; LI.111 pure share and sourced context rates
+PREVALENCE_EXTRAS = ("band", "share_global", "age_source", "share_global_by_stage", "share_pure", "context_rates", "typical_age", "share_by_relative_age", "share_by_birth_cohort", "share_by_prior_experience", "regional_input_share")  # LI.102 band; LI.109 global share and age source; LI.110 class share by actor stage; LI.111 pure share and sourced context rates
 CONTEXT_RATE_KEYS = ("community", "demographics", "challenges")  # context keys served by prevalence.context_rates; stage and region have their own sources
-CONTEXT_KEYS = ("stage", "age", "region") + CONTEXT_RATE_KEYS  # LI.113: age (years) against prevalence.typical_age gives the stage factor by relative advance
+CONTEXT_KEYS = ("stage", "age", "region", "birth_year", "prior_experience_years") + CONTEXT_RATE_KEYS  # LI.117: birth_year and prior_experience_years are read from sourced point rates only  # LI.113: age (years) against prevalence.typical_age gives the stage factor by relative advance
 
 
 def _validate_prevalence_checked(pv):
@@ -171,6 +171,14 @@ def _validate_prevalence_checked(pv):
                                                            and _num(t[1], 0, 1) and t[1] > 0 for t in sra)
         if not ok or any(sra[i][0] >= sra[i + 1][0] for i in range(len(sra) - 1)):
             _bad("prevalence.share_by_relative_age is a list of at least two [relative age a > 0, share in (0, 1]] points with a strictly increasing")
+    for k, lo in (("share_by_birth_cohort", 1000), ("share_by_prior_experience", 0)):
+        if k in pv:
+            sp = pv[k]
+            pts = sp.get("points") if isinstance(sp, dict) else None
+            if not (isinstance(sp, dict) and set(sp) == {"source", "points"} and _line(sp["source"], 200) and isinstance(pts, list) and len(pts) >= 2
+                    and all(isinstance(t, (list, tuple)) and len(t) == 2 and _num(t[0], lo, 3000) and _num(t[1], 0, 1) and t[1] > 0 for t in pts)
+                    and all(pts[i][0] < pts[i + 1][0] for i in range(len(pts) - 1))):
+                _bad(f"prevalence.{k} is {{source, points}}: at least two [{'birth year' if lo else 'years of prior experience'}, share in (0, 1]] points, strictly increasing")
     if "age_source" in pv and "share_global" not in pv and "share_global_by_stage" not in pv:
         _bad("prevalence.age_source belongs with share_global or share_global_by_stage")
     pv = base
@@ -335,6 +343,27 @@ def _context_rate(rec, key, value):
     return None if e is None else (e["share"], e["source"], e["confidence"])
 
 
+def _log_interp(pts, x):
+    """log10 of the share at `x`, interpolated linearly in x between [x, share] points, held flat beyond the ends."""
+    import math
+    if x <= pts[0][0]:
+        return math.log10(pts[0][1])
+    if x >= pts[-1][0]:
+        return math.log10(pts[-1][1])
+    i = next(i for i in range(len(pts) - 1) if pts[i][0] <= x <= pts[i + 1][0])
+    t = (x - pts[i][0]) / (pts[i + 1][0] - pts[i][0])
+    return math.log10(pts[i][1]) + t * (math.log10(pts[i + 1][1]) - math.log10(pts[i][1]))
+
+
+def _point_rate(rec, key, x, p):
+    """(raw log10 shift, source, confidence) of context `key` (birth_year, prior_experience_years) = x from its sourced points, else None (LI.117)."""
+    import math
+    sp = rec["prevalence"].get({"birth_year": "share_by_birth_cohort", "prior_experience_years": "share_by_prior_experience"}[key])
+    if sp is None or isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
+        return None
+    return _log_interp(sp["points"], x) - math.log10(p), sp["source"], rec["prevalence"]["confidence"]
+
+
 def _age_rate(rec, age, p, stage=None):
     """(raw log10 shift, source, confidence) of the age context at actor `age` (years), or None when the record has no data for it (LI.115).
 
@@ -349,15 +378,7 @@ def _age_rate(rec, age, p, stage=None):
     if isinstance(age, bool) or not isinstance(age, (int, float)) or not math.isfinite(age) or age <= 0:
         return None
     if ta is not None and pts:
-        a = age / ta["value"]
-        if a <= pts[0][0]:
-            ls = math.log10(pts[0][1])
-        elif a >= pts[-1][0]:
-            ls = math.log10(pts[-1][1])
-        else:
-            i = next(i for i in range(len(pts) - 1) if pts[i][0] <= a <= pts[i + 1][0])
-            t = (a - pts[i][0]) / (pts[i + 1][0] - pts[i][0])
-            ls = math.log10(pts[i][1]) + t * (math.log10(pts[i + 1][1]) - math.log10(pts[i][1]))
+        ls = _log_interp(pts, age / ta["value"])
         return ls - math.log10(p), ta["source"], pv["confidence"]
     sr = _context_rate(rec, "stage", stage) if isinstance(stage, str) else None
     return None if sr is None else (math.log10(sr[0] / p), sr[1], sr[2])
@@ -395,6 +416,9 @@ def rarity_scores(rec, context=None, log=None):
             if key == "age":
                 ar = _age_rate(rec, label, p, ctx.get("stage") if isinstance(ctx.get("stage"), str) else None)
                 rate = None if ar is None else (None, ar[1], ar[2], ar[0] * governed("rarity.privilege.age_marker_reliability"))
+            elif key in ("birth_year", "prior_experience_years"):
+                pr = _point_rate(rec, key, label, p)
+                rate = None if pr is None else (None, pr[1], pr[2], pr[0])
             else:
                 rate = _context_rate(rec, key, label)
                 rate = None if rate is None else (*rate, math.log10(rate[0] / p))
