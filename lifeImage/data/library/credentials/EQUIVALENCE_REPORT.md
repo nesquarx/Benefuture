@@ -427,6 +427,17 @@ Sequential `tools/credentials_equivalence.py --write` from the pre-`LI.114` `48`
 - **0 rejected** (`102` valid records total; `pytest -q tests/test_credentials*.py` -> **`119 passed`** on `/tmp/wt_cloud_084`)
 - **Resulting `field_balance` (`102` records):** `s.learning` `41` (`40.2%`, down `-11.0 pp` from `51.2%`), `s.work` `20` (`19.6%`), `s.leisure` `10` (`9.8%`), `s.public` `8` (`7.8%`), `s.mobility` `7` (`6.9%`), `s.science` `4` (`3.9%`), `s.social` `4` (`3.9%`), `s.technology` `4` (`3.9%`), `s.self_care` `3` (`2.9%`), `s.family` `1` (`1.0%`).
 
+---
+
+## 10. `LI.116` Backfill on `equivalence_2026-12-06.json` (`22` `World` Entries)
+
+In response to cloud coordination `LI.116` (`origin/main` `d9a678e`), updated all `22` `World` entries in `equivalence_2026-12-06.json` (plus standardized `age_source` across all `104` entries) to match Sample 1 and `LI.110`–`LI.113` structure:
+1. **`age_source` edition & 6-stage breakdown:** Updated to cite `UN World Population Prospects (2024 Revision) via World Bank WDI 2025` with explicit 6-stage global population counts (`424` chars `<= 600`).
+2. **`share_pure` & `share_global_by_stage`:** Populated across all `22` `World` entries (`16` matched directly from `equivalence_li107_skeletons_2026-12-06.json`; `6` remaining filled for `cred.ielts.overall_band`, `TOEFL iBT 100+`, `Cambridge English B2 First / C1 Advanced`, `PMI Project Management Professional`, `cred.isced.5_tertiary`, and `cred.isced.8_doctorate`, all checked against `prevalence_radius`).
+3. **`typical_age` (`LI.113`) for `cred.isced.8_doctorate`:** Added `{"value": 30.7, "source": "Destatis Bestandene Abschlussprüfungen (bestandenepruefungen-gruppen.html, 2025): Promotionen median age 30.7 yr (destatis.de)"}`.
+4. **Verification against `origin/claude/inspiring-cannon-uxvdxq` (`084914c3`):** Dry-run on `084914c3` (`{'created': 18, 'updated': 54, 'skipped': 32, 'rejected': 0}`) and sequential `--write` from pre-`LI.114` `48`-record bank (`8 created, 43 updated` on `equivalence_2026-12-06.json`, adding `share_global_by_stage`, `share_pure` on `cred.isced.5_tertiary` and `cred.isced.8_doctorate`, plus `typical_age` on `cred.isced.8_doctorate`; `119 passed` in cloud `tests/test_credentials*.py` and `45 passed` locally).
+
+
 
 
 
