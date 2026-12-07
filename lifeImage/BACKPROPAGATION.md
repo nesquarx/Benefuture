@@ -508,6 +508,12 @@ deleted. Numbering is stable (LI.n).
   CREDENTIALS (rarity_scores), governed thresholds.
 - **LI.116** (2026-12-07; author) The 20 pre-LI.110 `World` equivalence entries without an `age_source` are backfilled by the local agent, not
   accepted as legacy; until then the ingest keeps them and flags them.
+- **LI.117** (2026-12-07; author, sharpens LI.115) Treat age as just another privilege: a 45-year-old non-digital-native's first acquisition of
+  programming may well be less privileged than a 13-year-old who has programmed since age 5. Lead's reading [P]: age carries no direction of its
+  own; no rule may make an older actor never rarer (or never less rare) than a younger one. The age context reads the attainment rate for people of
+  the actor's age and, where sourced, birth cohort (cohort exposure such as digital nativity is part of the age privilege); stated prior experience
+  (years since the actor first did it) is temporal-experience privilege and enters the same way. Without a sourced age rate there is no age factor
+  (listed unsourced); no assumed age-profile shape substitutes for data. Same softness and caps (LI.112). ACTOR RADIUS, CREDENTIALS.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
