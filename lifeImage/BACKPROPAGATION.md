@@ -518,6 +518,13 @@ deleted. Numbering is stable (LI.n).
   reading [P]: age is a stronger marker of temporal experience where development dominates and a weaker one in adulthood, so the governed
   reliability scales by life stage: early childhood 0.9, middle childhood 0.85, adolescence 0.75, young adulthood 0.6, adulthood 0.5, older age 0.6
   (age-related change makes it somewhat informative again); a governed table, default by stage, source LI.118, for Benefuture governance to tune.
+- **LI.119** (2026-12-08; author) Event-domain expansion loop ("GANesque"), run by the local agent with its lightest model tier ("hydrogen": local
+  runs Gemini; our Haiku is its hydrogen): (1) generate events, each with provisional rarity research notes; the notes are hidden from the blind
+  extractor but used by the matcher; (2) blind-extract the generated events; (3) see whether new domains arise; (4) find which domains lack events;
+  (5) generate events for them; recurse. Alongside, build a deterministic extractor that reports a confidence; below a governed confidence it
+  escalates to an LLM extractor, which can later be a symbolic model. DESIGN, PLAN, tools. Lead's notes [P]: the escalation threshold is a governed
+  threshold; the deterministic extractor is scored against held-out gold it never reads (gold stays out of its construction), so its confidence is
+  calibrated, not asserted; the blind/matcher separation follows the existing runner read restrictions.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
