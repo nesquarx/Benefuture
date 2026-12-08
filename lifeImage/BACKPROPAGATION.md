@@ -555,6 +555,14 @@ deleted. Numbering is stable (LI.n).
   (deterministic matcher, LLM extractor, final matcher, bank admission) is built for strong credence: failing is acceptable as long as it is not
   unexpected, so each layer states its expected failure rate, which is monitored against reviews and check variants; a failure rate beyond its
   stated bound is a loud degradation. Confidences are calibrated against lead reviews and check agreement. FINAL MATCHER, BANK, NOTES FORMAT.
+- **LI.125** (2026-12-08; author, direction) The domain map and the life image are built universally, but their greatest utility is in talents and
+  accomplishments in the academic, professional, educational and industrial settings of each field. So the work always keeps a good-enough universal
+  event spread, and in parallel concentrates on high-value targets where applicability would be significant, especially, from a Benefuture view, the
+  domains that can provide high future value. The domain map keeps negative-utility domains too (deception, crime, fraud and so on), because a
+  negative reputation image is planned. Lead's reading [P]: generation runs two tracks: a universal floor (every sector and life stage above a
+  governed minimum share of events) and a high-value track weighted toward accomplishments in every field (not STEM-heavy, LI.109), ranked by
+  expected future value. Negative domains keep the actor's role explicit (perpetrator, victim, investigator), since reputation reads the
+  perpetrator's outputs; victims are not marked negative. GENERATION, DOMAIN MAP, PLAN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
