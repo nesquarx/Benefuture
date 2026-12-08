@@ -182,6 +182,40 @@ def admit_floor():
     return governed("bank.admit_confidence")
 
 
+GATES = ("domain", "rarity", "relations", "depth")
+
+
+def gates(floor=None):
+    """{claim: least confidence} of the LI.124 gates (`bank.gate.*`); an explicit `floor` (the deprecated single floor) overrides all four."""
+    from .governed import governed
+    return {k: (governed(f"bank.gate.{k}") if floor is None else floor) for k in GATES}
+
+
+def admit_gated(entry, gt=None):
+    """(bank entry or None, candidate rows) under the claim-specific gates (LI.124): a domain below `gate.domain` leaves the entry as a candidate (a level whose remaining weights no longer sum to 1 leaves
+    whole, never renormalised); the entry needs at least one domain (fine or coarse) left and `rarity.share_pure`, whose confidence the caller has gated against `gate.rarity`, else it is wholly a candidate.
+    The entry's own `provenance.confidence` names no claim and is not gated."""
+    gt = gates() if gt is None else gt
+    e, out, keep = copy.deepcopy(entry), [], []
+    for d in e["domains"]:
+        c = d.get("confidence")
+        if c is None or c < gt["domain"]:
+            out.append(_cand(entry, f"domains.{domain_level(d['id'])}", d, c, f"domain confidence {c} is below the gate bank.gate.domain {gt['domain']}"))
+        else:
+            keep.append(d)
+    for level in {domain_level(d["id"]) for d in e["domains"]}:
+        ds = [d for d in keep if domain_level(d["id"]) == level]
+        if ds and len(ds) != len([d for d in e["domains"] if domain_level(d["id"]) == level]) and abs(sum(d["weight"] for d in ds) - 1) > TOL:
+            out.append(_cand(entry, f"domains.{level}", ds, None, f"the {level} weights no longer sum to 1 after dropping below-gate domains; not renormalised"))
+            keep = [d for d in keep if domain_level(d["id"]) != level]
+    e["domains"] = keep
+    if not keep or "share_pure" not in (e.get("rarity") or {}):
+        out.append(_cand(entry, "entry", entry, (entry.get("provenance") or {}).get("confidence"),
+                         "an entry needs at least one domain at or above bank.gate.domain and rarity.share_pure at or above bank.gate.rarity"))
+        return None, out
+    return e, out
+
+
 def _cand(entry, field, value, confidence, reason):
     return {"id": entry.get("task_id", entry.get("name")), "field": field, "value": value, "confidence": confidence, "reason": reason,
             "sources": (entry.get("provenance") or {}).get("sources", [])}

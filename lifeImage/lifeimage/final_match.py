@@ -1,5 +1,5 @@
 """LI.122 the final matcher: the ONLY step that reads rarity research notes (LI.119). It creates bank v4 values (LI.120) for events and for existing entries, admits them only at or above the
-floor `bank.admit_confidence` (LI.121), and proposes domains the map may grow by.
+the claim-specific gates `bank.gate.*` (LI.124; the single floor `bank.admit_confidence` is a deprecated alias), and proposes domains the map may grow by.
 
 Flow. A source (a generated event with its notes and blind extraction, or an existing entry with its v3 text and prevalence as notes) -> `Builder.task`: statement, focus, notes, the blind labels,
 the roles and a SHORTLIST of candidate domains (`finalmatch.shortlist_k` per level: the deterministic extractor's top domains read from the statement alone, domains matched from the blind labels,
@@ -42,7 +42,8 @@ EVENTS_V4 = ROOT / "data" / "library" / "event_types_v4_events.jsonl"
 PROMPTS = ROOT / "prompts"
 RELATIONS = ("form", "content", "outcome", "setting", "competence")
 RARITY_FIELDS = ("share_pure", "typical_age", "share_global_by_stage", "share_by_relative_age", "share_by_birth_cohort", "share_by_prior_experience")
-ANSWER_KEYS_V2 = {"no_fine_fits", "no_fine_reason"}
+ANSWER_KEYS_V2 = {"no_fine_fits", "no_fine_reason", "frequency", "duration"}
+DEPTH_FIELDS = {"frequency": ("per", "typical"), "duration": ("value", "unit")}  # the notes' figure and the parts of it the bank keeps (depth); `duration_basis` / `frequency.basis` is its named source
 ANSWER_KEYS = {"task_id", "task_type", "input_hash", "variant", "model", "prompt_version", "verdict", "reason", "domains", "roles", "rarity", "confidence", "new_domains"}
 MAX_ROLES = 6
 DESC_CHARS = 160
@@ -182,7 +183,7 @@ class Builder:
         intended = [d["id"] for d in source.get("intended_domains") or [] if d["id"] in self.by_id]
         ranked_text = None
         chosen = []
-        for lv in ("coarse", "fine"):
+        for lv in (("fine", "coarse") if self.version >= 2 else ("coarse", "fine")):
             part = [d for d in dict.fromkeys(intended) if self.level(d) == lv and self._listable(d)][:k]
             for d in sorted(sup, key=lambda x: (-sup[x], x)):
                 if len(part) < k and self.level(d) == lv and d not in part and self._listable(d):
@@ -195,6 +196,9 @@ class Builder:
                     if self.level(d) == lv and d not in part and self._listable(d):
                         part.append(d)
             chosen += part
+        if self.version >= 2:  # fine first; the chosen fines' known parents join the coarse candidates, unmarked (parentage is soft membership, never required)
+            for d in [d for d in chosen if self.level(d) == "fine"]:
+                chosen += [p for p, _ in self.fine_parents(d) if p not in chosen]
         order = sorted(chosen, key=lambda d: ((self.level(d) != "fine") if self.version >= 2 else 0, hashlib.sha256(f"{source['id']}:{variant}:{d}".encode()).hexdigest()))
         return [self._entry(d) for d in order]
 
@@ -211,9 +215,6 @@ class Builder:
 
     def _entry(self, did):
         c, p = self.by_id[did], self.sl.parents.get(did)
-        if self.version >= 2 and c.get("level") == "fine":
-            return {"id": did, "label": c["label"], "level": "fine", "parents": [{"id": i, "label": self.by_id[i]["label"], "weight": round(w, 6)} for i, w in self.fine_parents(did)],
-                    "description": (c.get("description") or "")[:DESC_CHARS]}
         return {"id": did, "label": c["label"], "level": c.get("level", "coarse"), "parent": {"id": p, "label": self.by_id[p]["label"]} if p else None,
                 "description": (c.get("description") or "")[:DESC_CHARS]}
 
@@ -262,86 +263,14 @@ def _resolve(notes, path):
     return cur
 
 
-def _validate_domains_v2(answer, inp, by_level, cap):
-    """Version 2, fine first: the fine entries carry the weights (summing to 1); the coarse level follows from their parents (`derive_coarse`), so a coarse entry is an extra beyond the derived parents, given only where membership is clear and carrying its own
-    `reason`, from the shortlist, never one of the derived parents (those are always present in the expanded answer). With no fine entry the shortlist's fine candidates must be declined (`no_fine_fits` with a reason)."""
-    fine, coarse = by_level.get("fine", []), by_level.get("coarse", [])
-    for lv, xs in (("fine", fine), ("coarse", coarse)):
-        if len({x["id"] for x in xs}) != len(xs):
-            raise ValidationError(f"{lv} domains repeat an id")
-        if len(xs) > cap:
-            raise ValidationError(f"at most {cap} {lv} domains (finalmatch.max_domains), got {len(xs)}")
-    stated = answer.get("no_fine_fits")
-    if stated is not None and stated is not True:
-        raise ValidationError("no_fine_fits is true or absent")
-    if stated and fine:
-        raise ValidationError("no_fine_fits is true but fine domains are given: give them or drop the claim")
-    if stated and not _line(answer.get("no_fine_reason")):
-        raise ValidationError("no_fine_fits needs a one-line no_fine_reason")
-    if not fine and not stated and any(c["level"] == "fine" for c in inp["shortlist"]):
-        raise ValidationError("the shortlist has fine domains: give at least one that fits a clear part of the event (fine first), or state no_fine_fits: true with a no_fine_reason")
-    if fine and abs(sum(x["weight"] for x in fine) - 1) > 1e-6:
-        raise ValidationError(f"fine domain weights must sum to 1, not {sum(x['weight'] for x in fine)}")
-    derived = {d["id"] for d in derive_coarse(answer, inp["shortlist"])}
-    dup = [x["id"] for x in coarse if x["id"] in derived]
-    if dup:
-        raise ValidationError(f"coarse {dup} follow from the fine domains' parents already: give a coarse entry only for a further domain that clearly applies")
-    tot = sum(x["weight"] for x in coarse)
-    if coarse and fine and tot >= 1:
-        raise ValidationError("extra coarse weights are the share of the event given to them beyond the fine domains' parents: they sum to less than 1")
-    if coarse and not fine and abs(tot - 1) > 1e-6:
-        raise ValidationError(f"with no fine domain the coarse weights sum to 1, not {tot}")
-    if not derived and not coarse:
-        raise ValidationError("no coarse domain follows from the fine entries (they have no coarse parent): give a coarse entry with its reason")
-
-
-def derive_coarse(answer, shortlist, cap=None):
-    """The coarse domains a v2 answer implies: each fine entry's weight split over its shortlist entry's `parents` (never sectors), merged per coarse id; its confidence the contribution-weighted mean of
-    the fines'; its channel that of its heaviest contribution. Extra coarse entries of the answer keep their weights as their share of the event and the fines' parents share the rest.
-    Deterministic; at most `cap` (finalmatch.max_domains) by weight (ties by id), renormalised. Returns [{id, channel, weight, reason, confidence}]."""
-    cap = governed("finalmatch.max_domains") if cap is None else cap
-    parents = {c["id"]: c.get("parents") or [] for c in shortlist if c["level"] == "fine"}
-    fine = [d for d in answer["domains"] if d["id"] in parents]
-    only = [d for d in answer["domains"] if d["id"] not in parents]
-    share = 1.0 - sum(d["weight"] for d in only) if fine else 0.0
-    acc = {}
-    for d in sorted(fine, key=lambda d: d["id"]):
-        for p in parents[d["id"]]:
-            w = d["weight"] * p["weight"]
-            a = acc.setdefault(p["id"], {"w": 0.0, "cw": 0.0, "top": (-1.0, "", ""), "fines": []})
-            a["w"] += w
-            a["cw"] += w * d["confidence"]
-            a["top"] = max(a["top"], (w, d["channel"], d["id"]), key=lambda t: (t[0], t[2]))
-            a["fines"].append(d["id"])
-    out = [{"id": i, "channel": a["top"][1], "weight": a["w"] * share, "reason": "follows from " + ", ".join(sorted(set(a["fines"]))), "confidence": a["cw"] / a["w"]} for i, a in acc.items()]
-    if len(out) > cap:
-        out = sorted(out, key=lambda d: (-d["weight"], d["id"]))[:cap]
-        tot = sum(d["weight"] for d in out)
-        out = [dict(d, weight=d["weight"] / tot * share) for d in out]
-    return sorted(out, key=lambda d: (-d["weight"], d["id"]))
-
-
-def expand_answer(answer, task):
-    """A v2 answer as the v1-shaped answer the record builder reads: its fine entries, the derived coarse domains and its extra coarse entries (coarse weights sum to 1). v1 answers pass unchanged."""
-    if task.get("prompt_version", 1) < 2:
-        return answer
-    sl = task["input"]["shortlist"]
-    fine_ids = {c["id"] for c in sl if c["level"] == "fine"}
-    fine = [d for d in answer["domains"] if d["id"] in fine_ids]
-    only = [d for d in answer["domains"] if d["id"] not in fine_ids]
-    out = dict(answer, domains=derive_coarse(answer, sl) + only + fine)
-    for k in ("no_fine_fits", "no_fine_reason"):
-        out.pop(k, None)
-    return out
-
-
-def coarse_disagreement(answer, parents_of):
-    """How a v1-shaped answer's coarse level departs from what its fine domains imply: {extra: coarse ids that are no fine domain's parent, missing: parents of a fine domain not given}. `parents_of(fine id)` lists
-    (coarse id, weight) pairs (`Builder.fine_parents`). Both empty means the levels agree; an `extra` coarse id is judged by its stated reason (v2: allowed with a reason)."""
+def parent_overlap(answer, parents_of):
+    """Informational, deterministic: how a v1-shaped answer's coarse domains sit against the known parents of its fine domains (parentage is soft membership, so nothing is required or rejected):
+    `parents` (known parents of the chosen fines), `chosen_parents` (those the answer also chose), `unchosen_parents`, `coarse_not_parents` (chosen coarse domains that are no known parent). `parents_of(fine id)` lists
+    (coarse id, weight) pairs (`Builder.fine_parents`). Kept per entry so parentage can be reassessed from how the bank evolves."""
     fine = [d["id"] for d in answer["domains"] if d["id"].startswith("f.")]
     coarse = {d["id"] for d in answer["domains"] if not d["id"].startswith("f.")}
-    implied = {p for f in fine for p, _ in parents_of(f)}
-    return {"extra": sorted(coarse - implied), "missing": sorted(implied - coarse)}
+    par = sorted({p for f in fine for p, _ in parents_of(f)})
+    return {"parents": par, "chosen_parents": sorted(coarse & set(par)), "unchosen_parents": sorted(set(par) - coarse), "coarse_not_parents": sorted(coarse - set(par))}
 
 
 def validate_final_match_answer(answer, task):
@@ -374,26 +303,36 @@ def validate_final_match_answer(answer, task):
             raise ValidationError(f"domain {d['id']!r} is a sector: sectors are not coarse domains (version 2)")
         by_level.setdefault(ids[d["id"]]["level"], []).append(d)
     cap = governed("finalmatch.max_domains")
+    for lv, xs in by_level.items():
+        if len({x["id"] for x in xs}) != len(xs):
+            raise ValidationError(f"{lv} domains repeat an id")
+        if len(xs) > cap:
+            raise ValidationError(f"at most {cap} {lv} domains (finalmatch.max_domains), got {len(xs)}")
+        if abs(sum(x["weight"] for x in xs) - 1) > 1e-6:
+            raise ValidationError(f"{lv} domain weights must sum to 1, not {sum(x['weight'] for x in xs)}")
+    if "coarse" not in by_level:
+        raise ValidationError("at least one coarse domain is needed")
     if version >= 2:
-        _validate_domains_v2(answer, inp, by_level, cap)
-    else:
-        for lv, xs in by_level.items():
-            if len({x["id"] for x in xs}) != len(xs):
-                raise ValidationError(f"{lv} domains repeat an id")
-            if len(xs) > cap:
-                raise ValidationError(f"at most {cap} {lv} domains (finalmatch.max_domains), got {len(xs)}")
-            if abs(sum(x["weight"] for x in xs) - 1) > 1e-6:
-                raise ValidationError(f"{lv} domain weights must sum to 1, not {sum(x['weight'] for x in xs)}")
-        if "coarse" not in by_level:
-            raise ValidationError("at least one coarse domain is needed")
+        stated = answer.get("no_fine_fits")
+        if stated is not None and stated is not True:
+            raise ValidationError("no_fine_fits is true or absent")
+        if stated and "fine" in by_level:
+            raise ValidationError("no_fine_fits is true but fine domains are given: give them or drop the claim")
+        if stated and not _line(answer.get("no_fine_reason")):
+            raise ValidationError("no_fine_fits needs a one-line no_fine_reason")
+        if "fine" not in by_level and not stated and any(c["level"] == "fine" for c in inp["shortlist"]):
+            raise ValidationError("the shortlist has fine domains: give at least one that fits a clear part of the event (fine first), or state no_fine_fits: true with a no_fine_reason")
     if not _conf(answer["confidence"]):
         raise ValidationError("overall confidence is a number in [0, 1]")
     roles, seen = answer["roles"], set()
     if not isinstance(roles, list) or not roles:
         raise ValidationError("roles is a non-empty list")
     for r in roles:
-        if not isinstance(r, dict) or set(r) != {"role", "agency_mix", "weight_basis"}:
-            raise ValidationError("each role is exactly {role, agency_mix, weight_basis}")
+        want = {"role", "agency_mix", "weight_basis"} | ({"confidence"} if version >= 2 else set())
+        if not isinstance(r, dict) or set(r) != want:
+            raise ValidationError(f"each role is exactly {{{', '.join(sorted(want))}}}")
+        if version >= 2 and not _conf(r["confidence"]):
+            raise ValidationError(f"{r.get('role')}: confidence (P each weight is within +/-0.15) is a number in [0, 1]")
         if r["role"] not in inp["roles"] or r["role"] in seen:
             raise ValidationError(f"role {r['role']!r} is not one of the task's roles {inp['roles']} (or is repeated)")
         seen.add(r["role"])
@@ -420,6 +359,24 @@ def validate_final_match_answer(answer, task):
             raise ValidationError(f"rarity {key}: the path {f['from']!r} names another figure")
         if json.dumps(src, sort_keys=True) != json.dumps(f["value"], sort_keys=True):
             raise ValidationError(f"rarity {key}: the value is not the notes' figure at {f['from']!r}; copy it, never estimate it")
+    for key, parts in DEPTH_FIELDS.items():
+        if key not in answer:
+            continue
+        f = answer[key]
+        if not isinstance(f, dict) or set(f) != {"from", "value", "confidence"}:
+            raise ValidationError(f"{key}: exactly {{from, value, confidence}}")
+        if f["from"] != key:
+            raise ValidationError(f"{key}: the path is {key!r} (the notes' own {key})")
+        if not _conf(f["confidence"]):
+            raise ValidationError(f"{key}: confidence is a number in [0, 1]")
+        src = inp["notes"].get(key)
+        if not isinstance(src, dict) or not all(k in src for k in parts):
+            raise ValidationError(f"{key}: the notes carry no {key} with {list(parts)}")
+        named = src.get("basis") if key == "frequency" else inp["notes"].get("duration_basis")
+        if not _line(named):
+            raise ValidationError(f"{key}: the notes name no source (basis) for it; leave it out")
+        if json.dumps(f["value"], sort_keys=True) != json.dumps({k: src[k] for k in parts}, sort_keys=True):
+            raise ValidationError(f"{key}: the value is not the notes' {list(parts)}; copy it, never estimate it")
     nds = answer.get("new_domains", [])
     if not isinstance(nds, list) or len(nds) > governed("finalmatch.max_new_domains"):
         raise ValidationError(f"new_domains is a list of at most {governed('finalmatch.max_new_domains')} (finalmatch.max_new_domains)")
@@ -462,7 +419,7 @@ def validate_record(rec):
         return b.validate_event_type_v4(rec)
     name = rec.get("task_id", "record")
     keys = {"task_id", "statement", "roles", "prevalence", "domains", "rarity", "provenance"}
-    if set(rec) != keys:
+    if not keys <= set(rec) <= keys | set(DEPTH_FIELDS):
         raise ValidationError(f"{name}: an event-born record is exactly {sorted(keys)}")
     for r in rec["roles"]:
         validate_agency_mix(r["agency_mix"], r["agency"], f"{name}/{r['role']}")
@@ -479,6 +436,7 @@ class Result:
     candidates: list = field(default_factory=list)
     proposals: list = field(default_factory=list)
     degraded: list = field(default_factory=list)
+    parent_overlap: dict = field(default_factory=dict)  # {source id: parent_overlap of its main answer}: informational, only when `parents_of` is given
 
 
 def _notes_prevalence(source):
@@ -489,11 +447,12 @@ def _cand(source, field_, value, conf, reason):
     return {"id": source["id"], "field": field_, "value": value, "confidence": conf, "reason": reason, "sources": [_notes_prevalence(source)["source"]]}
 
 
-def build_record(source, main, check, floor):
+def build_record(source, main, check, floor=None):
     """(record, extra candidate rows, degraded notes) of a source from its validated answer (and check variant). Domain confidences are the minima over the variants; a domain the check variant
     does not give at the same level is unconfirmed and becomes a candidate; a rarity figure below the floor becomes a candidate; the entry's confidence is the least of the answers' and of the
     confidence of the notes' prevalence it rests on."""
     cands, deg = [], []
+    gt = b.gates(floor)
     pv = _notes_prevalence(source)
     conf = main["confidence"] if check is None else min(main["confidence"], check["confidence"])
     if pv["confidence"] < conf:
@@ -523,15 +482,37 @@ def build_record(source, main, check, floor):
     rarity = {}
     for key, f in main["rarity"].items():
         c = f["confidence"] if check is None or key not in check["rarity"] else min(f["confidence"], check["rarity"][key]["confidence"])
+        c = min(c, pv["confidence"])  # a figure never exceeds the confidence of the notes it rests on
         if check is not None and key not in check["rarity"]:
             cands.append(_cand(source, f"rarity.{key}", f["value"], f["confidence"], "not confirmed by the check variant"))
-        elif c < floor:
-            cands.append(_cand(source, f"rarity.{key}", f["value"], c, f"rarity.{key} confidence {c} is below the admission floor {floor}"))
+        elif c < gt["rarity"]:
+            cands.append(_cand(source, f"rarity.{key}", f["value"], c, f"rarity.{key} confidence {c} is below the gate bank.gate.rarity {gt['rarity']}"))
         else:
             rarity[key] = f["value"]
+    depth = {}
+    for key in DEPTH_FIELDS:
+        f = main.get(key)
+        if f is None:
+            continue
+        c = f["confidence"] if check is None or key not in check else min(f["confidence"], check[key]["confidence"])
+        if check is not None and key not in check:
+            cands.append(_cand(source, key, f["value"], f["confidence"], "not confirmed by the check variant"))
+        elif c < gt["depth"]:
+            cands.append(_cand(source, key, f["value"], c, f"{key} confidence {c} is below the gate bank.gate.depth {gt['depth']}"))
+        else:
+            depth[key] = f["value"]
     if "share_by_relative_age" in rarity and "typical_age" not in rarity:
         cands.append(_cand(source, "rarity.share_by_relative_age", rarity.pop("share_by_relative_age"), None, "share_by_relative_age needs typical_age, which was not admitted"))
-    roles_by = {r["role"]: r for r in main["roles"]}
+    roles_by = {}
+    for r in main["roles"]:
+        c = r.get("confidence")
+        if c is not None and check is not None:
+            other = next((x for x in check["roles"] if x["role"] == r["role"]), None)
+            c = min(c, other["confidence"]) if other and other.get("confidence") is not None else c
+        if c is not None and c < gt["relations"]:
+            cands.append(_cand(source, f"roles.{r['role']}", r["agency_mix"], c, f"relation confidence {c} is below the gate bank.gate.relations {gt['relations']}"))
+        else:
+            roles_by[r["role"]] = {k: v for k, v in r.items() if k != "confidence"}
     if source["kind"] == "entry":
         roles = []
         for r in source["entry"]["roles"]:
@@ -542,25 +523,26 @@ def build_record(source, main, check, floor):
                 r.pop("migrated", None)
             roles.append(r)
     else:
-        roles = [{"role": r["role"], "agency": heaviest(r["agency_mix"]), "agency_mix": r["agency_mix"], "weight_basis": r["weight_basis"]} for r in main["roles"]]
+        roles = [{"role": r["role"], "agency": heaviest(r["agency_mix"]), "agency_mix": r["agency_mix"], "weight_basis": r["weight_basis"]} for r in roles_by.values()]
     note = " | ".join(notes_texts(source) + [f"final match: {main['reason']}"])
     if source["kind"] == "entry":
         rec = json.loads(json.dumps(source["entry"]))
         rec["roles"] = roles
         rec["domains"] = domains
         rec["rarity"] = rarity
+        rec.update(depth)
         rec["provenance"] = dict(rec["provenance"], confidence=conf, notes=note)
     else:
         needs_age = "share_global_by_stage" in rarity  # age_source belongs with the global-by-stage figure only (credentials check)
         rec = {"task_id": source["id"], "statement": source["statement"], "roles": roles, "prevalence": {k: pv[k] for k in EVENT_PREV_KEYS if k in pv and (k != "age_source" or needs_age)}, "domains": domains,
-               "rarity": rarity, "provenance": {"sources": [pv["source"]], "confidence": conf, "notes": note}}
+               "rarity": rarity, "provenance": {"sources": [pv["source"]], "confidence": conf, "notes": note}, **depth}
     return rec, cands, deg
 
 
-def ingest(sources, mains, checks=None, floor=None):
+def ingest(sources, mains, checks=None, floor=None, parents_of=None):
     """Result over `sources`: admitted records (those at or above the floor), candidate rows with reasons, proposal rows of every answer (variant 0 main, 1 check), and the loud `degraded`
     substitutions. A source without a main answer is skipped and said; a record that fails validation is a candidate with the error as its reason."""
-    floor = b.admit_floor() if floor is None else floor
+    gt = b.gates(floor)  # `floor` is the deprecated single floor (LI.121): when given it stands for all four gates
     checks = checks or {}
     res = Result()
     missing = [s["id"] for s in sources if s["id"] not in mains]
@@ -574,6 +556,8 @@ def ingest(sources, mains, checks=None, floor=None):
             continue
         main, chk = mains[s["id"]], checks.get(s["id"])
         res.proposals += proposal_rows(s["id"], 0, main) + (proposal_rows(s["id"], 1, chk) if chk else [])
+        if parents_of is not None:
+            res.parent_overlap[s["id"]] = parent_overlap(main, parents_of)
         rec, cands, deg = build_record(s, main, chk, floor)
         res.candidates += cands
         res.degraded += deg
@@ -585,17 +569,14 @@ def ingest(sources, mains, checks=None, floor=None):
         except ValidationError as e:
             res.candidates.append(_cand(s, "entry", rec, rec["provenance"]["confidence"], f"fails validation: {e}"))
             continue
-        e, rows = b.admit(rec, floor)
+        e, rows = b.admit_gated(rec, gt)
         res.candidates += rows
-        if e is not None and not any(not d["id"].startswith("f.") for d in e["domains"]):
-            res.candidates.append(_cand(s, "entry", rec, rec["provenance"]["confidence"], "no coarse domain was admitted: no angle, so the record cannot be drawn; a candidate for the refinement mechanism"))
-            continue
         if e is not None:
             res.admitted.append(e)
-    born = [e for e in res.admitted if "placeholders" not in e]
+    born = [e for e in res.admitted if "placeholders" not in e and not ("frequency" in e and "duration" in e)]
     if born:
-        res.degraded.append({"mechanism": "depth (frequency, duration)", "substitute": "none: event-born records carry no frequency or duration", "entries": len(born),
-                             "reason": "generated events state a statement and rarity notes only; depth needs a later source"})
+        res.degraded.append({"mechanism": "depth (frequency, duration)", "substitute": "none: these event-born records carry no frequency or duration", "entries": len(born),
+                             "reason": "the notes source no frequency or duration (or below the floor); depth needs a later source"})
     return res
 
 
@@ -666,6 +647,39 @@ def append_proposals(path, rows, cards):
 
 
 # ---- measures ----
+def gate_failure_rates(sources, mains, checks=None, floor=None):
+    """Per gate (`bank.gate.*`, LI.124): how many fields were tested and how many failed it (a field the check variant did not confirm fails), with the share, so each layer's failure rate can be set
+    against its stated expectation. Confidences are the minima over the variants, a rarity figure also capped by the notes' own confidence."""
+    gt, checks = b.gates(floor), checks or {}
+    out = {k: {"fields": 0, "failing": 0, "share": None, "gate": gt[k]} for k in b.GATES}
+
+    def tally(kind, eff):
+        out[kind]["fields"] += 1
+        out[kind]["failing"] += eff is None or eff < gt[kind]
+
+    for s in sources:
+        m = mains.get(s["id"])
+        if m is None:
+            continue
+        c = checks.get(s["id"])
+        pvc = _notes_prevalence(s)["confidence"]
+        cd = {d["id"]: d for d in c["domains"]} if c else None
+        for d in m["domains"]:
+            tally("domain", d["confidence"] if cd is None else (min(d["confidence"], cd[d["id"]]["confidence"]) if d["id"] in cd else None))
+        for key, f in m["rarity"].items():
+            tally("rarity", min(f["confidence"], pvc) if c is None else (min(f["confidence"], pvc, c["rarity"][key]["confidence"]) if key in c["rarity"] else None))
+        for r in m["roles"]:
+            if "confidence" in r:
+                o = next((x for x in c["roles"] if x["role"] == r["role"]), None) if c else None
+                tally("relations", r["confidence"] if c is None else (min(r["confidence"], o["confidence"]) if o and "confidence" in o else None))
+        for key in DEPTH_FIELDS:
+            if key in m:
+                tally("depth", m[key]["confidence"] if c is None else (min(m[key]["confidence"], c[key]["confidence"]) if key in c else None))
+    for k, v in out.items():
+        v["share"] = v["failing"] / v["fields"] if v["fields"] else None
+    return out
+
+
 def report(sources, mains, checks, res, bank=None, base_counts=None, sector_of=None, cards=None):
     """The measures of a stage. Agreement with `intended_domains` is agreement with the generator's intent, NOT with gold. `bank` (the current bank entries) or `base_counts` gives map_ready before."""
     checks = checks or {}
@@ -713,7 +727,7 @@ def report(sources, mains, checks, res, bank=None, base_counts=None, sector_of=N
             "proposals": len(props), "promotions": promos,
             "field_balance": {"channels": dict(sorted(chan.items())), "top_coarse_by_sector": dict(sorted(sectors.items())),
                               "max_sector_share": max(sectors.values()) / sum(sectors.values()) if sectors else None, "heaviest_agency_of_roles": dict(sorted(agencies.items()))},
-            "degraded": res.degraded}
+            "gate_failure_rates": gate_failure_rates(sources, mains, checks), "parent_overlap": res.parent_overlap, "degraded": res.degraded}
 
 
 # ---- stages ----
@@ -758,10 +772,9 @@ def load_stage(name, out_dir=STAGE_DIR, events=None, entries=None, version=VERSI
             errs = validate_answers(lines, al)
             if errs:
                 raise ValidationError(f"{ans.name}: {errs[:3]}")
-            tasks = {t["task_id"]: t for t in map(json.loads, lines[1:])}
-            by_task = {k: t["input"]["id"] for k, t in tasks.items()}
+            by_task = {json.loads(l)["task_id"]: json.loads(l)["input"]["id"] for l in lines[1:]}
             ids += list(by_task.values())
-            out.update({by_task[a["task_id"]]: expand_answer(a, tasks[a["task_id"]]) for a in map(json.loads, al)})
+            out.update({by_task[a["task_id"]]: a for a in map(json.loads, al)})
         return out, ids
 
     main_files, check_files = stage_files(name, out_dir, version)

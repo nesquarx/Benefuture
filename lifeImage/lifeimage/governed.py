@@ -696,9 +696,13 @@ GOVERNED.update({
     "finalmatch.promote_label_jaccard": {"default": 0.5, "source": "LI.122 assumption: least token Jaccard (`label_map` tokens) between two proposed labels for them to count as the same proposed domain; same bar as `fineexpand.near_jaccard`."},
     "finalmatch.check_share": {"default": 1.0, "source": "LI.122 assumption: share of the final-match tasks re-run as a check variant (variant 1, shortlist in another order). 1.0 while stages are small (10 to 100 tasks); `labelmap.check_share` (0.1) is the analogue at scale."},
 })
+GOVERNED["bank.gate.domain"] = {"default": 0.8, "source": "LI.124: least domain confidence, P(a reviewer would accept this membership), for a domain to enter a bank entry; below it the domain is a candidate with its reason (no renormalisation)."}
+GOVERNED["bank.gate.rarity"] = {"default": 0.8, "source": "LI.124: least rarity confidence, P(the true share is within x2), for a rarity figure (share_pure first) to enter a bank entry; the entry needs share_pure at or above it."}
+GOVERNED["bank.gate.relations"] = {"default": 0.7, "source": "LI.124: least relation-weight confidence, P(each weight within +/-0.15), for a role's agency mix to enter a bank entry."}
+GOVERNED["bank.gate.depth"] = {"default": 0.7, "source": "LI.124: least frequency or duration confidence, P(within x2), for the figure to enter a bank entry."}
 GOVERNED["bank.admit_confidence"] = {
     "default": 0.5,
-    "source": "LI.121 provisional (author: the bank holds no low-confidence entries): least `provenance.confidence` (and least per-field confidence) for an event-type "
+    "source": "DEPRECATED by LI.124 (kept as an alias: the migrated v3 bank and `admit_bank` still use it; the final matcher uses the four `bank.gate.*` gates). LI.121 provisional (author: the bank holds no low-confidence entries): least `provenance.confidence` (and least per-field confidence) for an event-type "
               "entry or field to be admitted into `event_types_v4.jsonl`; below it, or with no stated confidence, it goes to `bank_v4_candidates.jsonl` for the later "
               "refinement mechanism. Equal to `library.estimate_confidence_cap`, so a plain unsourced estimate at its cap is admitted. To be set by Benefuture governance.",
 }
