@@ -673,3 +673,9 @@ GOVERNED_RADIUS = {
 GOVERNED.update(GOVERNED_FINEEXPAND)
 GOVERNED.update(GOVERNED_TESSELLATION)
 GOVERNED.update(GOVERNED_RADIUS)
+GOVERNED["bank.admit_confidence"] = {
+    "default": 0.5,
+    "source": "LI.121 provisional (author: the bank holds no low-confidence entries): least `provenance.confidence` (and least per-field confidence) for an event-type "
+              "entry or field to be admitted into `event_types_v4.jsonl`; below it, or with no stated confidence, it goes to `bank_v4_candidates.jsonl` for the later "
+              "refinement mechanism. Equal to `library.estimate_confidence_cap`, so a plain unsourced estimate at its cap is admitted. To be set by Benefuture governance.",
+}
