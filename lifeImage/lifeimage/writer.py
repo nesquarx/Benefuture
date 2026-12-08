@@ -28,6 +28,7 @@ def compose(et, role, seed):
     regions = list(REGIONS) if et["regions"] == "global" else et["regions"]
     persona = {"age": lo + _r(seed, et["name"], "age") % (hi - lo + 1), "region": regions[_r(seed, et["name"], "region") % len(regions)]}
     event = {k: et[k] for k in ("name", "summary", "roles", "setting_hint")}
+    event["roles"] = [{k: x[k] for k in ("role", "agency", "who")} for x in et["roles"]]  # v3 role keys only: a v4 bank's mix, basis and notes never reach the writer (LI.120)
     return {"event": event, "perspective": role, "fillers": fillers, "persona": persona,
             "voice": VOICES[_r(seed, et["name"], role, "voice") % len(VOICES)]}, r["agency"]
 

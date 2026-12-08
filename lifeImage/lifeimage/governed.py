@@ -686,3 +686,9 @@ GOVERNED.update({
     "detextract.precision_target": {"default": 0.88, "source": "LI.119: precision the deterministic top-1 must reach on the calibration split at the escalation threshold: the hybrid LLM memberships' precision against gold "
                                     "(`data/gold/membership_wide_predictions.md`, v4 hybrid 0.881). Assumption."},
 })
+GOVERNED["bank.admit_confidence"] = {
+    "default": 0.5,
+    "source": "LI.121 provisional (author: the bank holds no low-confidence entries): least `provenance.confidence` (and least per-field confidence) for an event-type "
+              "entry or field to be admitted into `event_types_v4.jsonl`; below it, or with no stated confidence, it goes to `bank_v4_candidates.jsonl` for the later "
+              "refinement mechanism. Equal to `library.estimate_confidence_cap`, so a plain unsourced estimate at its cap is admitted. To be set by Benefuture governance.",
+}
