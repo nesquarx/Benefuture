@@ -548,6 +548,13 @@ deleted. Numbering is stable (LI.n).
   constrained to our version of domains, which grow along with the bank. Lead's reading [P]: the final matcher picks fines first, then coarse
   domains by clear membership (each with a reason), with no parent requirement; each entry records `parent_overlap` (which chosen coarse domains
   are current parents of its fines), and the refinement mechanism re-weights fine-to-coarse membership from bank co-occurrence. FINAL MATCHER, REFINEMENT.
+- **LI.124** (2026-12-08; author) Predictions and bank confidences name a sharp claim with a committed confidence (never P0.5 on a range); a bare
+  0.5 gate is weird. Adopted: every bank confidence names its claim and tolerance, and each gate is governed by the cost of a wrong entry against a
+  missing one: domain membership P(a reviewer accepts it) >= 0.8; prevalence and rarity P(true share within x2) >= 0.8; relation weights P(each
+  within +/-0.15) >= 0.7; frequency and duration P(within x2) >= 0.7. These replace the single `bank.admit_confidence` 0.5. Each escalation layer
+  (deterministic matcher, LLM extractor, final matcher, bank admission) is built for strong credence: failing is acceptable as long as it is not
+  unexpected, so each layer states its expected failure rate, which is monitored against reviews and check variants; a failure rate beyond its
+  stated bound is a loud degradation. Confidences are calibrated against lead reviews and check agreement. FINAL MATCHER, BANK, NOTES FORMAT.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
