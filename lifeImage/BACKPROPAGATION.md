@@ -514,6 +514,10 @@ deleted. Numbering is stable (LI.n).
   the actor's age and, where sourced, birth cohort (cohort exposure such as digital nativity is part of the age privilege); stated prior experience
   (years since the actor first did it) is temporal-experience privilege and enters the same way. Without a sourced age rate there is no age factor
   (listed unsourced); no assumed age-profile shape substitutes for data. Same softness and caps (LI.112). ACTOR RADIUS, CREDENTIALS.
+- **LI.118** (2026-12-08; author) `rarity.privilege.age_marker_reliability` (provisional 0.7): just govern it, with plausible scaling. Lead's
+  reading [P]: age is a stronger marker of temporal experience where development dominates and a weaker one in adulthood, so the governed
+  reliability scales by life stage: early childhood 0.9, middle childhood 0.85, adolescence 0.75, young adulthood 0.6, adulthood 0.5, older age 0.6
+  (age-related change makes it somewhat informative again); a governed table, default by stage, source LI.118, for Benefuture governance to tune.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
