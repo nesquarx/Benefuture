@@ -525,6 +525,8 @@ deleted. Numbering is stable (LI.n).
   escalates to an LLM extractor, which can later be a symbolic model. DESIGN, PLAN, tools. Lead's notes [P]: the escalation threshold is a governed
   threshold; the deterministic extractor is scored against held-out gold it never reads (gold stays out of its construction), so its confidence is
   calibrated, not asserted; the blind/matcher separation follows the existing runner read restrictions.
+  - Author (same day): the final matcher, which creates the bank values, reads the notes. The deterministic matcher does not; it can only match a
+    given event with the bank.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
