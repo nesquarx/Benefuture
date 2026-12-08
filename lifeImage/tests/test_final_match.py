@@ -14,8 +14,8 @@ from lifeimage.governed import governed
 from lifeimage.validate import ValidationError
 
 V3 = b.load(b.V3)
-FLOOR = b.admit_floor()
-SOURCED = [e for e in V3 if e["prevalence"]["confidence"] >= FLOOR]  # the v3 entries whose rarity input already clears the floor
+GATES = b.gates()
+SOURCED = [e for e in V3 if e["prevalence"]["confidence"] >= GATES["rarity"]]  # the v3 entries whose rarity input already clears the rarity gate (LI.124)
 
 
 @pytest.fixture(scope="module")
@@ -78,20 +78,25 @@ def test_current_bank_has_no_map_complete_entries():
 
 # ---- the outcome: admitted entries are map-complete ----
 def test_admitted_entries_are_map_complete_and_validate(builder):
-    srcs = [fm.source_from_entry(b.migrate_v3(e)) for e in SOURCED[:3]]
-    before = b.map_ready_counts([b.migrate_v3(e) for e in SOURCED[:3]])["complete"]
+    old = [e for e in V3 if e["prevalence"]["confidence"] >= 0.5][:3]
+    assert old and not SOURCED  # LI.124: no v3 entry reaches the rarity gate (0.8) as it stands: the old 0.5 entries do not pass
+    raised = [dict(e, prevalence=dict(e["prevalence"], confidence=0.85, source=dict(e["prevalence"]["source"], kind="survey", name="Synthetic survey", url="https://example.org/s", year=2020, region="EU-27"))) for e in old]  # the same entries once re-sourced to the gate
+    srcs = [fm.source_from_entry(b.migrate_v3(e)) for e in raised]
+    before = b.map_ready_counts([b.migrate_v3(e) for e in raised])["complete"]
     assert before == 0
     mains = {}
     for s in srcs:
         t = builder.task(s)
         mains[s["id"]] = fm.validate_final_match_answer(answer_for(t), t)
+    stale = [fm.source_from_entry(b.migrate_v3(e)) for e in old]
+    assert fm.ingest(stale, {x["id"]: mains[y["id"]] for x, y in zip(stale, srcs)}).admitted == []
     res = fm.ingest(srcs, mains)
     assert [e["task_id"] for e in res.admitted] == [s["id"] for s in srcs]
     for e in res.admitted:
         b.validate_event_type_v4(e)
         assert all(b.map_ready(e).values()) and e["provenance"]["notes"]
         assert not e["roles"][0].get("migrated") and e["roles"][0]["agency_mix"][0]["agency"] == "participant"
-    assert b.map_ready_counts(res.admitted)["complete"] == 3
+    assert b.map_ready_counts(res.admitted)["complete"] == len(srcs)
 
 
 def test_event_born_records_validate_and_report_what_they_lack(builder):
@@ -108,23 +113,56 @@ def test_event_born_records_validate_and_report_what_they_lack(builder):
 
 
 # ---- the floor ----
-def test_below_floor_answer_never_enters_the_bank(builder):
+def test_domain_gate_075_is_a_candidate_08_is_admitted_and_old_05_entries_no_longer_pass(builder):
     ev = event()
     s = fm.source_from_event(ev)
     t = builder.task(s, blind_for(ev))
-    res = fm.ingest([s], {s["id"]: answer_for(t, conf=0.3, rarity_conf=0.8)})
-    assert res.admitted == [] and res.candidates and res.candidates[0]["field"] == "entry" and "floor" in res.candidates[0]["reason"]
-    # a confident answer cannot lift a low-confidence source: the entry's confidence is capped by the notes it rests on
+    assert GATES == {"domain": 0.8, "rarity": 0.8, "relations": 0.7, "depth": 0.7}
+    for conf, ok in ((0.75, False), (0.8, True), (0.5, False)):
+        res = fm.ingest([s], {s["id"]: answer_for(t, conf=conf)})
+        assert bool(res.admitted) is ok, conf
+        if not ok:
+            assert any(c["field"] == "domains.coarse" and "bank.gate.domain" in c["reason"] for c in res.candidates)
+            assert any(c["field"] == "entry" and "at least one domain" in c["reason"] for c in res.candidates)
+    # a rarity figure at 0.75 is no radius input: the entry is a candidate; a source of confidence 0.5 caps the figure (an old 0.5 entry no longer passes)
+    res = fm.ingest([s], {s["id"]: answer_for(t, rarity_conf=0.75)})
+    assert res.admitted == [] and any("bank.gate.rarity" in c["reason"] for c in res.candidates)
     low = event(1)
-    low["notes"]["prevalence"]["confidence"] = 0.4
+    low["notes"]["prevalence"]["confidence"] = 0.5
     s2 = fm.source_from_event(low)
     t2 = builder.task(s2, blind_for(low))
-    res2 = fm.ingest([s2], {s2["id"]: answer_for(t2, conf=0.95)})
-    assert res2.admitted == [] and "floor" in res2.candidates[0]["reason"]
-    assert any(d["mechanism"].startswith("confidence cap") for d in res2.degraded)
+    res2 = fm.ingest([s2], {s2["id"]: answer_for(t2, conf=0.95, rarity_conf=0.95)})
+    assert res2.admitted == [] and any("share_pure" in c["reason"] for c in res2.candidates)
+    assert fm.ingest([s2], {s2["id"]: answer_for(t2, conf=0.95, rarity_conf=0.95)}, floor=0.5).admitted  # the deprecated single floor still stands in for all gates
 
 
-def test_below_floor_fields_become_candidates_not_renormalised(builder):
+def test_relation_and_depth_gates_hold_fields_back_as_candidates(builder2):
+    ev = depth_event()
+    s = fm.source_from_event(ev)
+    t = builder2.task(s, blind_for(ev))
+    freq = {"from": "frequency", "value": {"per": "month", "typical": 2}, "confidence": 0.7}
+    a = v2_answer(t, frequency=freq)
+    a["roles"][0]["confidence"] = 0.7
+    res = fm.ingest([s], {s["id"]: a})
+    assert res.admitted[0]["frequency"] == {"per": "month", "typical": 2} and res.admitted[0]["roles"]  # at their gates: admitted
+    a["roles"][0]["confidence"] = 0.65
+    a["frequency"]["confidence"] = 0.65
+    res = fm.ingest([s], {s["id"]: a})
+    assert "frequency" not in res.admitted[0] and res.admitted[0]["roles"] == []
+    assert {c["field"] for c in res.candidates} >= {"frequency", f"roles.{t['input']['roles'][0]}"}
+
+
+def test_gate_failure_rates_are_reported_per_gate(builder2):
+    ev = event()
+    s = fm.source_from_event(ev)
+    t = builder2.task(s, blind_for(ev))
+    a = v2_answer(t)
+    a["domains"][1]["confidence"] = 0.6
+    r = fm.gate_failure_rates([s], {s["id"]: a})
+    assert r["domain"]["fields"] == 2 and r["domain"]["failing"] == 1 and r["domain"]["share"] == 0.5 and r["rarity"]["failing"] == 0 and r["relations"]["fields"] == 1 and r["depth"]["share"] is None
+
+
+def test_below_gate_fields_become_candidates_not_renormalised(builder):
     ev = event()
     s = fm.source_from_event(ev)
     t = builder.task(s, blind_for(ev))
@@ -133,14 +171,12 @@ def test_below_floor_fields_become_candidates_not_renormalised(builder):
                                {"id": co[1], "channel": "doing", "weight": 0.4, "reason": "y", "confidence": 0.3},
                                {"id": pick(t, "fine")[0], "channel": "knowing", "weight": 1, "reason": "z", "confidence": 0.9}])
     res = fm.ingest([s], {s["id"]: a})
-    assert res.admitted == [] and any(c["field"] == "domains.coarse" for c in res.candidates)  # the coarse level left whole (0.6 alone is no 1): no angle, so no bank entry
-    assert any(c["field"] == "entry" and "no coarse domain" in c["reason"] for c in res.candidates)
+    assert [d["id"] for d in res.admitted[0]["domains"]] == [pick(t, "fine")[0]] and any(c["field"] == "domains.coarse" for c in res.candidates)  # the coarse level left whole (0.6 alone is no 1)
     a2 = answer_for(t, domains=[{"id": co[0], "channel": "doing", "weight": 1, "reason": "x", "confidence": 0.9}, {"id": pick(t, "fine", 2)[0], "channel": "knowing", "weight": 0.5, "reason": "y", "confidence": 0.9},
                                 {"id": pick(t, "fine", 2)[1], "channel": "knowing", "weight": 0.5, "reason": "z", "confidence": 0.3}])
     res3 = fm.ingest([s], {s["id"]: a2})
     assert len(res3.admitted) == 1 and [d["id"] for d in res3.admitted[0]["domains"]] == [co[0]]  # the fine level left whole: angle only, never renormalised
     assert any(c["field"] == "domains.fine" for c in res3.candidates) and b.map_ready(res3.admitted[0]) == {"angle": False, "colour": False, "radius": True, "depth": False}
-    # a rarity figure below the floor leaves the entry (no radius input without share_pure): the entry is a candidate
     res2 = fm.ingest([s], {s["id"]: answer_for(t, rarity_conf=0.2)})
     assert res2.admitted == [] and any("share_pure" in c["reason"] for c in res2.candidates)
 
@@ -155,7 +191,7 @@ def test_check_variant_disagreement_demotes_unconfirmed_domains(builder):
     chk = answer_for(t, domains=[{"id": co[2], "channel": "doing", "weight": 1, "reason": "x", "confidence": 0.9},
                                  {"id": pick(t, "fine")[0], "channel": "knowing", "weight": 1, "reason": "z", "confidence": 0.9}])
     res = fm.ingest([s], {s["id"]: main}, {s["id"]: chk})
-    assert res.admitted == [] and any("check variant" in c["reason"] for c in res.candidates)  # the coarse domain the check did not give is unconfirmed: no angle left
+    assert [d["id"] for d in res.admitted[0]["domains"]] == [pick(t, "fine")[0]] and any("check variant" in c["reason"] for c in res.candidates)  # the coarse domain the check did not give is unconfirmed: no angle left
     chk2 = answer_for(t, domains=[main["domains"][0], {"id": pick(t, "fine", 2)[1], "channel": "knowing", "weight": 1, "reason": "z", "confidence": 0.9}])
     res2 = fm.ingest([s], {s["id"]: main}, {s["id"]: chk2})
     assert [d["id"] for d in res2.admitted[0]["domains"]] == [co[0]] and any(c["field"] == "domains.fine" for c in res2.candidates)
@@ -371,3 +407,165 @@ def test_stage1_batches_are_ready_and_hide_the_intent():
     man = json.loads((fm.STAGE_DIR / "final_match.v1.stage1.manifest.json").read_text())
     assert len(man["events"]) == len(m) - 1 and len({e["sector"] for e in man["events"]}) >= 8  # the sectors live in the manifest, never in a task
     assert man["validate"] and man["ingest"]
+
+
+# ---- version 2 (lead review of stage 1: purchase mix leak, sectors at coarse, missing fine; author: fine first, parentage is soft, depth from the notes) ----
+@pytest.fixture(scope="module")
+def builder2():
+    return fm.Builder(version=2)
+
+
+def v2_task(builder2, ev=None):
+    ev = ev or event()
+    return builder2.task(fm.source_from_event(ev), blind_for(ev))
+
+
+def v2_answer(task, **over):
+    """A valid v2 answer: the first fine and the first coarse shortlist domain."""
+    a = answer_for(task, prompt_version=2, **over)
+    a["roles"] = [dict(r, confidence=r.get("confidence", 0.8)) for r in a["roles"]]
+    return a
+
+
+def as_v1(a):
+    return dict(a, roles=[{k: v for k, v in r.items() if k != "confidence"} for r in a["roles"]])
+
+
+def sector_entry(builder):
+    c = next(c for c in builder.cards if c["id"].startswith("s."))
+    return {"id": c["id"], "label": c["label"], "level": "coarse", "parent": None, "description": ""}
+
+
+def test_v1_answer_with_beneficiary_on_a_class_passes_v1_but_the_v2_prompt_carries_the_rule():
+    v1, v2 = fm.read_prefix(version=1), fm.read_prefix(version=2)
+    assert "beneficiary" in v1 and "exchange" not in v1.lower()  # the v1 text gave the purchase mix with no bound (the leak)
+    low = " ".join(v2.lower().split())
+    assert "exchange" in low and "attending a class" in low and "no beneficiary" in low and "received" in low  # participation without exchange: no beneficiary unless receipt is stated
+    assert "walking the family dog" in low and "producer" in low and "care" in low
+    assert "no_fine_fits" in v2 and "network" in low and "frequency" in low and len(v2) <= len(v1) * 1.25
+    d = low.index("- `domains`")
+    assert low.index("fine", d) < low.index("coarse", d)  # narrow first: the domains rule names fine before coarse
+
+
+def test_v2_shortlist_has_no_sector_lists_fine_first_adds_the_fines_parents_and_v1_is_unchanged(world, builder2):
+    events, blind = world
+    b1 = fm.Builder(version=1)
+    srcs = [fm.source_from_event(e) for e in events[:6]]
+    for s in srcs:
+        sl = builder2.shortlist(s, blind.get(s["id"]))
+        assert not any(c["id"].startswith("s.") for c in sl)
+        levels = [c["level"] for c in sl]
+        assert levels == sorted(levels, key=lambda l: l != "fine")  # fine entries first
+        ids = {c["id"] for c in sl}
+        assert all(p in ids for c in sl if c["level"] == "fine" for p, _ in builder2.fine_parents(c["id"]))  # known parents are candidates, unmarked
+        assert all(set(c) == {"id", "label", "level", "parent", "description"} for c in sl)
+    assert builder2.task(srcs[0], blind.get(srcs[0]["id"]))["prompt_version"] == 2 and b1.task(srcs[0], blind.get(srcs[0]["id"]))["prompt_version"] == 1
+
+
+def test_v2_validator_rejects_a_sector_at_the_coarse_level_and_v1_accepts_it(builder2):
+    t = v2_task(builder2)
+    sec = sector_entry(builder2)
+    t["input"]["shortlist"].append(sec)
+    a = v2_answer(t, domains=[{"id": sec["id"], "channel": "doing", "weight": 1, "reason": "x", "confidence": 0.7},
+                              {"id": pick(t, "fine")[0], "channel": "doing", "weight": 1, "reason": "y", "confidence": 0.7}])
+    with pytest.raises(ValidationError, match="sector"):
+        fm.validate_final_match_answer(a, t)
+    t1 = copy.deepcopy(t)
+    t1["prompt_version"] = 1
+    fm.validate_final_match_answer(as_v1(a), t1)  # v1 keeps working
+
+
+def test_v2_validator_requires_a_fine_domain_or_a_stated_reason(builder2):
+    t = v2_task(builder2)
+    only = [{"id": pick(t, "coarse")[0], "channel": "doing", "weight": 1, "reason": "x", "confidence": 0.7}]
+    none_fine = v2_answer(t, domains=only)
+    assert any(c["level"] == "fine" for c in t["input"]["shortlist"])
+    with pytest.raises(ValidationError, match="fine"):
+        fm.validate_final_match_answer(none_fine, t)
+    fm.validate_final_match_answer(dict(none_fine, no_fine_fits=True, no_fine_reason="no fine domain names the cooking"), t)
+    with pytest.raises(ValidationError, match="reason"):
+        fm.validate_final_match_answer(dict(none_fine, no_fine_fits=True), t)
+    with pytest.raises(ValidationError, match="no_fine_fits"):  # contradiction: a fine entry and the claim that none fits
+        fm.validate_final_match_answer(v2_answer(t, no_fine_fits=True, no_fine_reason="none"), t)
+    t1 = copy.deepcopy(t)
+    t1["prompt_version"] = 1
+    fm.validate_final_match_answer(as_v1(none_fine), t1)  # v1 accepts a missing fine level
+    t["input"]["shortlist"] = [c for c in t["input"]["shortlist"] if c["level"] == "coarse"]
+    fm.validate_final_match_answer(none_fine, t)  # no fine candidate on the shortlist: nothing is owed
+
+
+def test_a_coarse_level_that_omits_a_fines_parent_is_accepted_and_parent_overlap_reports_it(builder2):
+    t = v2_task(builder2)
+    a = v2_answer(t)
+    fine = a["domains"][1]["id"]
+    parents = [p for p, _ in builder2.fine_parents(fine)]
+    assert parents, "the chosen fine domain has a known coarse parent"
+    stray = next(c["id"] for c in t["input"]["shortlist"] if c["level"] == "coarse" and c["id"] not in parents)
+    a["domains"][0]["id"] = stray
+    fm.validate_final_match_answer(a, t)  # accepted: parentage is soft membership, never required
+    o = fm.parent_overlap(a, builder2.fine_parents)
+    assert o["coarse_not_parents"] == [stray] and o["chosen_parents"] == [] and o["unchosen_parents"] == sorted(parents) and o["parents"] == sorted(parents)
+    a["domains"][0]["id"] = parents[0]
+    o2 = fm.parent_overlap(a, builder2.fine_parents)
+    assert o2["chosen_parents"] == [parents[0]] and o2["coarse_not_parents"] == [] and fm.parent_overlap(a, builder2.fine_parents) == o2  # deterministic
+
+
+def test_ingest_records_parent_overlap_per_entry(builder2):
+    ev = event()
+    s = fm.source_from_event(ev)
+    t = builder2.task(s, blind_for(ev))
+    res = fm.ingest([s], {s["id"]: v2_answer(t)}, parents_of=builder2.fine_parents)
+    assert set(res.parent_overlap) == {s["id"]} and set(res.parent_overlap[s["id"]]) == {"parents", "chosen_parents", "unchosen_parents", "coarse_not_parents"}
+    assert fm.ingest([s], {s["id"]: v2_answer(t)}).parent_overlap == {}
+
+
+def depth_event():
+    ev = event()
+    ev["notes"]["frequency"] = {"per": "month", "typical": 2, "basis": "synthetic ordering diary: about two orders a month"}
+    ev["notes"]["duration"] = {"value": 20, "unit": "minute"}
+    ev["notes"]["duration_basis"] = "synthetic diary: a single order takes about twenty minutes"
+    return ev
+
+
+def test_depth_is_copied_from_the_notes_with_a_named_source_and_enters_the_entry(builder2):
+    ev = depth_event()
+    s = fm.source_from_event(ev)
+    t = builder2.task(s, blind_for(ev))
+    freq = {"from": "frequency", "value": {"per": "month", "typical": 2}, "confidence": 0.8}
+    dur = {"from": "duration", "value": {"value": 20, "unit": "minute"}, "confidence": 0.8}
+    a = v2_answer(t, frequency=freq, duration=dur)
+    fm.validate_final_match_answer(a, t)
+    res = fm.ingest([s], {s["id"]: a})
+    assert res.admitted[0]["frequency"] == {"per": "month", "typical": 2} and res.admitted[0]["duration"] == {"value": 20, "unit": "minute"}
+    assert b.map_ready(res.admitted[0])["depth"] is True
+    assert not any(d["mechanism"].startswith("depth") for d in res.degraded)
+    for bad, msg in ((dict(freq, value={"per": "month", "typical": 9}), "copy it"), (dict(freq, **{"from": "prevalence"}), "path"), (dict(freq, confidence=2), "confidence")):
+        with pytest.raises(ValidationError, match=msg):
+            fm.validate_final_match_answer(v2_answer(t, frequency=bad), t)
+    low = fm.ingest([s], {s["id"]: v2_answer(t, frequency=dict(freq, confidence=0.1))})
+    assert "frequency" not in low.admitted[0] and any(c["field"] == "frequency" for c in low.candidates)  # below the floor: a candidate, as for rarity
+    ev2 = depth_event()
+    del ev2["notes"]["duration_basis"]
+    t2 = builder2.task(fm.source_from_event(ev2), blind_for(ev2))
+    with pytest.raises(ValidationError, match="source"):
+        fm.validate_final_match_answer(v2_answer(t2, duration=dur), t2)  # no named source in the notes: leave it out
+    t1 = copy.deepcopy(t)
+    t1["prompt_version"] = 1
+    with pytest.raises(ValidationError, match="keys"):
+        fm.validate_final_match_answer(a, t1)  # v1 has no depth keys
+
+
+def test_stage1_v2_batches_are_built_and_deterministic(world):
+    import pathlib
+    events, blind = world
+    main = fm.STAGE_DIR / "final_match.v2.stage1.jsonl"
+    assert main.exists(), "v2 stage-1 batches are not written (tools/build_final_match_batches.py --stage stage1 --n 10 --version 2)"
+    m = [json.loads(l) for l in pathlib.Path(main).read_text().splitlines()]
+    assert m[0]["prompt_version"] == 2 and m[0]["prefix"] == fm.read_prefix(version=2) and len(m) - 1 == 10
+    assert all(t["prompt_version"] == 2 for t in m[1:]) and not any(c["id"].startswith("s.") for t in m[1:] for c in t["input"]["shortlist"])
+    b2 = fm.Builder(version=2)
+    chosen = fm.select_stage([fm.source_from_event(e) for e in events], b2, 10)
+    tasks = [b2.task(s, blind.get(s["id"]), 0) for s in chosen]
+    assert [t["input_hash"] for t in m[1:]] == [t["input_hash"] for t in tasks]
+    assert main.read_text() == "\n".join(fm.batch_lines(tasks, version=2)) + "\n"
+    assert any("frequency" in t["input"]["notes"] for t in m[1:]), "the re-sourced notes (frequency, duration) are in the tasks"

@@ -32,10 +32,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", required=True)
     ap.add_argument("--source", choices=("events", "candidates"), default="events")
+    ap.add_argument("--version", type=int, default=fm.VERSION)
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
-    builder = fm.Builder()
-    sources, mains, checks, res, rep = stage_report(a.stage, a.source, builder)
+    builder = fm.Builder(version=a.version)
+    sources, mains, checks, res, rep = stage_report(a.stage, a.source, builder, a.version)
     for kind in dict.fromkeys(d["mechanism"] for d in res.degraded):
         warnings.warn(f"DEGRADED {kind}: " + "; ".join(d["reason"] for d in res.degraded if d["mechanism"] == kind)[:300])
     if a.write:
@@ -48,7 +49,7 @@ def main(argv=None):
         if res.candidates:
             _replace(b.CANDIDATES, res.candidates, lambda r: (r["id"], r["field"]))
         fm.append_proposals(fm.PROPOSALS, res.proposals, builder.cards)
-        out = fm.ROOT / "data" / "library" / f"final_match_{a.stage}_report.json"
+        out = fm.ROOT / "data" / "library" / (f"final_match_{a.stage}_report.json" if a.version == 1 else f"final_match_v{a.version}_{a.stage}_report.json")
         out.write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(rep, indent=1, ensure_ascii=False))
 
