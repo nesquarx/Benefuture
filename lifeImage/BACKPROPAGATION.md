@@ -538,6 +538,10 @@ deleted. Numbering is stable (LI.n).
   admission floor (`bank.admit_confidence`, provisional 0.5) on an entry's confidence and on each field's (domain, rarity figure); anything below it,
   or with no stated confidence, goes to a candidates file with its reason and sources, never into the bank. The later refinement mechanism consumes
   the candidates (new evidence, re-extraction, the final matcher) and promotes or retires them. PLAN.
+- **LI.122** (2026-12-08; author) Build the bank with the final matcher and grow the domain map. The lead personally looks through the first 100
+  bank entries to ensure the direction is correct and to fine-tune, then reviews 50 random samples at 500, 1,000 and onward. PROCESS (CLAUDE.md,
+  PLAN). Lead's reading [P]: "onward" is each doubling (2,000, 4,000, ...) unless the author says otherwise; each review records its findings and
+  any prompt or threshold changes before the next stage runs.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
