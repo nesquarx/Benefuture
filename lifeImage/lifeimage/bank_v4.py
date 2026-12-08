@@ -9,7 +9,7 @@ v4 entry = every v3 field, plus
       validated by the credentials validators (against the entry's own prevalence block: cohort, basis, source);
   provenance {sources, confidence, notes?}; `notes` are the final matcher's research notes (LI.119-120), stored here and never shown to the blind
       extractor, the statement writer, the task builders or the deterministic extractor: those read `blind_view(entry)` or check `assert_notes_absent`.
-`map_ready(entry)` reports which map inputs an entry has: angle and colour (domains at both levels), radius (rarity.share_pure), depth (frequency, duration)."""
+`map_ready(entry)` reports which map inputs an entry has: angle and colour (a domain at either level), radius (rarity.share_pure), depth (frequency, duration)."""
 import copy
 import json
 from pathlib import Path
@@ -24,6 +24,7 @@ V3 = ROOT / "data" / "library" / "event_types_v3.jsonl"
 V4 = ROOT / "data" / "library" / "event_types_v4.jsonl"
 GAPS = ROOT / "data" / "library" / "bank_v4_gaps.json"
 V4_ENTRY_KEYS = ("domains", "rarity", "provenance")
+V4_OPTIONAL_KEYS = ("unassigned_weight", "bank_id")  # `unassigned_weight` {level: weight}: what a level's dropped domains held (LI.124 bank write); `bank_id`: the stable bank id
 V3_ROLE_KEYS = ("role", "agency", "who")
 ROLE_V4_KEYS = ("agency_mix", "weight_basis", "migrated")
 DOMAIN_KEYS = {"id", "channel", "weight", "reason"}  # optional: confidence (LI.121: below the admission floor a domain is a candidate)
@@ -42,12 +43,28 @@ def domain_level(domain_id):
 
 def v3_view(entry):
     """The entry as v3 stores it (v4 additions removed)."""
-    e = {k: v for k, v in entry.items() if k not in V4_ENTRY_KEYS}
+    e = {k: v for k, v in entry.items() if k not in V4_ENTRY_KEYS and k not in V4_OPTIONAL_KEYS}
     e["roles"] = [{k: v for k, v in r.items() if k in V3_ROLE_KEYS} for r in entry["roles"]]
     return e
 
 
-def validate_domains(domains, name="entry"):
+def validate_unassigned(unassigned, domains, name="entry"):
+    """`unassigned_weight` is {coarse|fine: weight in (0, 1]}: the weight of the level's domains that did not survive confirmation or a gate, never renormalised onto the survivors. Per level, the
+    survivors' weights plus the unassigned weight sum to 1; a level with no surviving domain carries 1."""
+    if unassigned in (None, {}):
+        return {}
+    if not isinstance(unassigned, dict) or not set(unassigned) <= {"coarse", "fine"}:
+        _bad(f"{name}: unassigned_weight is {{coarse?, fine?}}")
+    for lv, w in unassigned.items():
+        if not _num(w, 0, 1) or not w > 0:
+            _bad(f"{name}: unassigned_weight.{lv} is a number in (0, 1]")
+        have = sum(d["weight"] for d in domains if domain_level(d["id"]) == lv)
+        if abs(have + w - 1) > TOL:
+            _bad(f"{name}: {lv} domain weights {have} plus unassigned_weight {w} must sum to 1")
+    return unassigned
+
+
+def validate_domains(domains, name="entry", unassigned=None):
     if not isinstance(domains, list):
         _bad(f"{name}: domains is a list ([] when not yet mapped)")
     by_level = {}
@@ -65,10 +82,11 @@ def validate_domains(domains, name="entry"):
         if not _line(d["reason"], 300):
             _bad(f"{name}: domain reason is one non-empty line")
         by_level.setdefault(domain_level(d["id"]), []).append(d)
+    un = validate_unassigned(unassigned, domains, name)
     for level, ds in by_level.items():
         if len({d["id"] for d in ds}) != len(ds):
             _bad(f"{name}: {level} domains repeat an id")
-        if abs(sum(d["weight"] for d in ds) - 1) > TOL:
+        if level not in un and abs(sum(d["weight"] for d in ds) - 1) > TOL:
             _bad(f"{name}: {level} domain weights must sum to 1, not {sum(d['weight'] for d in ds)}")
     return domains
 
@@ -112,7 +130,7 @@ def validate_event_type_v4(entry):
         if "migrated" in r and r["migrated"] is not True:
             _bad(f"{name}: role.migrated is true or absent")
     validate_event_type_v3(v3_view(entry))
-    validate_domains(entry["domains"], name)
+    validate_domains(entry["domains"], name, entry.get("unassigned_weight"))
     validate_rarity(entry["rarity"], entry, name)
     validate_provenance(entry["provenance"], name)
     return entry
@@ -137,12 +155,16 @@ def migrate_v3(et):
     return e
 
 
+def map_placed_by(entry):
+    """Which level places the entry on the map (angle, colour): "fine" when it has a fine domain (fine preferred), else "coarse", else None."""
+    levels = {domain_level(d["id"]) for d in entry.get("domains") or [] if isinstance(d, dict) and "id" in d}
+    return "fine" if "fine" in levels else "coarse" if "coarse" in levels else None
+
+
 def map_ready(entry):
-    """{angle, colour, radius, depth}: which map inputs the entry carries. Angle and colour need domains at both levels; radius needs
-    `rarity.share_pure`; depth needs frequency (per, typical) and duration (value, unit)."""
-    ds = entry.get("domains") or []
-    levels = {domain_level(d["id"]) for d in ds if isinstance(d, dict) and "id" in d}
-    dom = levels == {"coarse", "fine"}
+    """{angle, colour, radius, depth}: which map inputs the entry carries. Angle and colour need at least one domain at either level (`map_placed_by` says which placed it; fine preferred, since a level
+    keeps only its confirmed domains); radius needs `rarity.share_pure`; depth needs frequency (per, typical) and duration (value, unit)."""
+    dom = map_placed_by(entry) is not None
     r = entry.get("rarity")
     fr, du = entry.get("frequency"), entry.get("duration")
     depth = (isinstance(fr, dict) and "per" in fr and "typical" in fr and isinstance(du, dict) and "value" in du and "unit" in du)
@@ -192,23 +214,24 @@ def gates(floor=None):
 
 
 def admit_gated(entry, gt=None):
-    """(bank entry or None, candidate rows) under the claim-specific gates (LI.124): a domain below `gate.domain` leaves the entry as a candidate (a level whose remaining weights no longer sum to 1 leaves
-    whole, never renormalised); the entry needs at least one domain (fine or coarse) left and `rarity.share_pure`, whose confidence the caller has gated against `gate.rarity`, else it is wholly a candidate.
-    The entry's own `provenance.confidence` names no claim and is not gated."""
+    """(bank entry or None, candidate rows) under the claim-specific gates (LI.124): a domain below `gate.domain` leaves the entry as a candidate with its reason; the others stay with their original weights
+    (never renormalised) and the weight the leavers held is recorded per level as `unassigned_weight` (added to any the entry already carries). A level is absent only when no domain in it survives. The entry needs at
+    least one domain (fine or coarse) left and `rarity.share_pure`, whose confidence the caller has gated against `gate.rarity`, else it is wholly a candidate. The entry's own `provenance.confidence` names no claim and is not gated."""
     gt = gates() if gt is None else gt
     e, out, keep = copy.deepcopy(entry), [], []
+    un = dict(e.get("unassigned_weight") or {})
     for d in e["domains"]:
         c = d.get("confidence")
         if c is None or c < gt["domain"]:
-            out.append(_cand(entry, f"domains.{domain_level(d['id'])}", d, c, f"domain confidence {c} is below the gate bank.gate.domain {gt['domain']}"))
+            lv = domain_level(d["id"])
+            out.append(_cand(entry, f"domains.{lv}", d, c, f"domain confidence {c} is below the gate bank.gate.domain {gt['domain']}"))
+            un[lv] = round(un.get(lv, 0) + d["weight"], 9)
         else:
             keep.append(d)
-    for level in {domain_level(d["id"]) for d in e["domains"]}:
-        ds = [d for d in keep if domain_level(d["id"]) == level]
-        if ds and len(ds) != len([d for d in e["domains"] if domain_level(d["id"]) == level]) and abs(sum(d["weight"] for d in ds) - 1) > TOL:
-            out.append(_cand(entry, f"domains.{level}", ds, None, f"the {level} weights no longer sum to 1 after dropping below-gate domains; not renormalised"))
-            keep = [d for d in keep if domain_level(d["id"]) != level]
     e["domains"] = keep
+    e.pop("unassigned_weight", None)
+    if un:
+        e["unassigned_weight"] = un
     if not keep or "share_pure" not in (e.get("rarity") or {}):
         out.append(_cand(entry, "entry", entry, (entry.get("provenance") or {}).get("confidence"),
                          "an entry needs at least one domain at or above bank.gate.domain and rarity.share_pure at or above bank.gate.rarity"))
