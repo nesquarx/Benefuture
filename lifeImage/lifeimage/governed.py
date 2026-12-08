@@ -673,3 +673,22 @@ GOVERNED_RADIUS = {
 GOVERNED.update(GOVERNED_FINEEXPAND)
 GOVERNED.update(GOVERNED_TESSELLATION)
 GOVERNED.update(GOVERNED_RADIUS)
+
+# LI.119 deterministic extractor (`lifeimage/det_extract.py`, probe stage). Defaults set on the calibration split only (`tools/detextract_probe.py`); see README (Deterministic extractor).
+GOVERNED.update({
+    "detextract.lsa_rank": {"default": 800, "source": "LI.119: rank of the truncated SVD of the stage-2 matrix (1,897 domains). Best of 100/200/400/800 on the calibration split (LSA top-1 0.27/0.33/0.40/0.41, still rising: at this rank LSA is close to lexical). Assumption."},
+    "detextract.knn_k": {"default": 10, "source": "LI.119: neighbours voting in kNN label transfer. Best of 5/10/20/40 on the calibration split (kNN top-1 0.45/0.48/0.40/0.40). Assumption."},
+    "detextract.fusion_weights": {"default": {"match": 0.1, "lexical": 0.4, "lsa": 0.0, "knn": 0.5}, "source": "LI.119: weights of the four stages in the fused score; grid of step 0.1 on calibration-split top-1 (top-3 as tie-break). LSA gets 0 here: it adds nothing the lexical and kNN stages do not already give on this gold. Assumption."},
+    "detextract.exemplar_weight": {"default": 1.0, "source": "LI.119: term weight of one labelled exemplar statement relative to a domain label token (alias 2, description 1). Assumption."},
+    "detextract.stage1_weights": {"default": {"exact_label": 1.0, "exact_alias": 0.9, "normalised_label": 0.8, "normalised_alias": 0.7, "len1": 0.6, "len2": 0.85, "len3": 1.0},
+                                  "source": "LI.119: stage-1 score of a match by kind (exact label, exact alias, normalised label, normalised alias) and by n-gram length (1, 2, 3 or more words), divided by the root of the number of domains it names. Assumption."},
+    "detextract.escalate_below": {"default": 0.8571428571428571, "source": "LI.119: confidence below which the statement goes to the LLM extractor: the lowest confidence whose calibration-split precision over the items at or above it reaches `detextract.precision_target` with at least 20 items (cal coverage 0.26, precision 0.935; test coverage 0.21, precision 0.814). Refit with the calibrator (`tools/detextract_probe.py --write`). Assumption."},
+    "detextract.precision_target": {"default": 0.88, "source": "LI.119: precision the deterministic top-1 must reach on the calibration split at the escalation threshold: the hybrid LLM memberships' precision against gold "
+                                    "(`data/gold/membership_wide_predictions.md`, v4 hybrid 0.881). Assumption."},
+})
+GOVERNED["bank.admit_confidence"] = {
+    "default": 0.5,
+    "source": "LI.121 provisional (author: the bank holds no low-confidence entries): least `provenance.confidence` (and least per-field confidence) for an event-type "
+              "entry or field to be admitted into `event_types_v4.jsonl`; below it, or with no stated confidence, it goes to `bank_v4_candidates.jsonl` for the later "
+              "refinement mechanism. Equal to `library.estimate_confidence_cap`, so a plain unsourced estimate at its cap is admitted. To be set by Benefuture governance.",
+}

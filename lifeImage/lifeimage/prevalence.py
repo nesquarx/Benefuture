@@ -92,11 +92,13 @@ def stage_types(v1_types, map_path=MAP):
 # ---- the micro-task ----
 def task_input(et):
     """The type with its old share hidden: the estimate is made afresh, not anchored on the drafted one."""
-    return {"type_id": et["task_id"],
-            "event": {"name": et["name"], "summary": et["summary"], "roles": [{"role": r["role"], "who": r["who"]} for r in et["roles"]],
-                      "life_stages": et["life_stages"], "age_range": et["age_range"],
-                      "frequency": {"per": et["frequency"]["per"], "typical": et["frequency"]["typical"]},
-                      "regions": et["regions"], "setting_hint": et["setting_hint"]}}
+    from .bank_v4 import assert_notes_absent
+    inp = {"type_id": et["task_id"],
+           "event": {"name": et["name"], "summary": et["summary"], "roles": [{"role": r["role"], "who": r["who"]} for r in et["roles"]],
+                     "life_stages": et["life_stages"], "age_range": et["age_range"],
+                     "frequency": {"per": et["frequency"]["per"], "typical": et["frequency"]["typical"]},
+                     "regions": et["regions"], "setting_hint": et["setting_hint"]}}
+    return assert_notes_absent(inp, et)  # LI.120: the final matcher's notes never reach a task
 
 
 def build_batch(types, stage, prompts_dir=ROOT / "prompts", version=VERSION):
