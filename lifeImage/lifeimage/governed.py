@@ -686,6 +686,16 @@ GOVERNED.update({
     "detextract.precision_target": {"default": 0.88, "source": "LI.119: precision the deterministic top-1 must reach on the calibration split at the escalation threshold: the hybrid LLM memberships' precision against gold "
                                     "(`data/gold/membership_wide_predictions.md`, v4 hybrid 0.881). Assumption."},
 })
+# LI.122 the final matcher (`lifeimage/final_match.py`): the only step that reads rarity research notes; creates bank v4 values. Defaults are provisional assumptions, to be set by Benefuture governance.
+GOVERNED.update({
+    "finalmatch.shortlist_k": {"default": 12, "source": "LI.122 assumption: most candidate domains per level (coarse, fine) on a final-match shortlist, so up to 24 in all; the union of the deterministic extractor's top domains, the domains matched from the blind labels and the generator's intended domains, padded with statement-similar domains. Same order of size as `labelmap.shortlist_size` (10) plus parents."},
+    "finalmatch.det_top_k": {"default": 5, "source": "LI.122 assumption: top domains per level of `det_extract` that enter the shortlist (the extractor's own `top` default)."},
+    "finalmatch.max_domains": {"default": 3, "source": "LI.122 assumption: most domains the matcher may give per level; the blind extractions give 3 to 5 labels per relation and a map point is read through its few heaviest domains."},
+    "finalmatch.max_new_domains": {"default": 2, "source": "LI.122 gaming guard: most new-domain proposals one answer may carry (a runner proposing many domains is rejected, not truncated)."},
+    "finalmatch.promote_min_variants": {"default": 2, "source": "LI.122: independent variant runs of one event that must each propose a matching label under the same parent before a proposal is promoted (the second-variant check)."},
+    "finalmatch.promote_label_jaccard": {"default": 0.5, "source": "LI.122 assumption: least token Jaccard (`label_map` tokens) between two proposed labels for them to count as the same proposed domain; same bar as `fineexpand.near_jaccard`."},
+    "finalmatch.check_share": {"default": 1.0, "source": "LI.122 assumption: share of the final-match tasks re-run as a check variant (variant 1, shortlist in another order). 1.0 while stages are small (10 to 100 tasks); `labelmap.check_share` (0.1) is the analogue at scale."},
+})
 GOVERNED["bank.admit_confidence"] = {
     "default": 0.5,
     "source": "LI.121 provisional (author: the bank holds no low-confidence entries): least `provenance.confidence` (and least per-field confidence) for an event-type "

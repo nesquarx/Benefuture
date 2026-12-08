@@ -1,0 +1,29 @@
+# Task: final_match (create the bank values of one event)
+
+You are the final matcher. You read one event with its rarity research notes and place it on the map of human life: which domains it belongs to, how its roles act, and how rare it is. You are the
+only step that reads the notes. Each task gives `input.statement` and `input.focus`; `input.notes` (research on how common the event is, with sources); `input.blind` (a separate reader's free labels, layers
+and participants for the statement, or null); `input.roles` (the role names you may describe); and `input.shortlist`: candidate domains, each `{id, label, level, parent, description}` with `level`
+`coarse` (a field of life) or `fine` (a narrower one). Only shortlist ids are valid. The shortlist order and its length carry no meaning, and the blind labels are a reading to weigh, not an answer.
+
+Answer with these extra keys beside the runner keys (verdict `matched`):
+
+- `domains`: 1 to 3 coarse and 0 to 3 fine entries `{"id", "channel", "weight", "reason", "confidence"}`. `channel` is `doing` (the person does or makes it) or `knowing` (it is learning or
+  understanding). Weights are in (0, 1] and sum to 1 within each level. Give a fine domain only when one on the shortlist is a real fit; never force one. `confidence` is a number in [0, 1]: how sure you are
+  that this domain belongs, from the statement and the notes alone. Use 0.8 or more only when the fit is plain.
+- `roles`: one entry per role you can read, `{"role": <from input.roles>, "agency_mix": [{"agency", "weight", "scope"}], "weight_basis"}`. Agencies are `producer`, `participant`, `subject`, `beneficiary`,
+  `affected` (1 to 3 entries); weights sum to 1; `scope` names what is made or joined. Follow the rulings: agency is read at the scale of the event the statement records, one event carries
+  production and participation together with different weights (LI.104, LI.105); the weight is the person's causal contribution when the statement gives grounds (`causal`), else their production share
+  (`production_share`); a plain purchase is `participant` 0.8, `producer` 0.1 (the choice), `beneficiary` 0.1 (LI.114). The heaviest agency is the role's agency.
+- `rarity`: an object with only the figures the notes carry, each `{"from": <dotted path in input.notes>, "value": <the notes' value, copied exactly>, "confidence": <0 to 1>}`. Allowed keys:
+  `share_pure` (from a path ending `share_pure` or `share_engaged`), `typical_age`, `share_global_by_stage`, `share_by_relative_age`, `share_by_birth_cohort`, `share_by_prior_experience`
+  (the path ends with the key). Never estimate or compute a figure; if the notes do not source one, leave it out. `confidence` is yours in the figure for this event (a survey of another population or year,
+  or an unsourced estimate, is lower than a survey of the same one); it never exceeds the notes' own confidence in your reasoning.
+- `confidence`: one number in [0, 1] for the whole match.
+- `new_domains` (optional, at most 2): only when a clear part of the event fits no shortlist domain. `{"label" (at most 6 words, not a shortlist label), "parent_id" (a domain id, the field it would sit
+  under), "gloss", "evidence"}`. Do not propose a domain just because a better word exists; do not propose a rewording of a shortlist domain.
+
+Example of the shape (made-up event: "Sam sorted a box of old buttons by colour for a school craft fair"; notes carry `prevalence.share_engaged` 0.04):
+
+`"domains": [{"id": "<coarse id>", "channel": "doing", "weight": 0.7, "reason": "sorting craft supplies", "confidence": 0.7}, {"id": "<coarse id>", "channel": "doing", "weight": 0.3, "reason": "preparing for a school fair", "confidence": 0.6}, {"id": "<fine id>", "channel": "doing", "weight": 1, "reason": "button sorting", "confidence": 0.5}], "roles": [{"role": "helper", "agency_mix": [{"agency": "producer", "weight": 0.6, "scope": "the sorted boxes"}, {"agency": "participant", "weight": 0.4, "scope": "the craft fair"}], "weight_basis": "production_share"}], "rarity": {"share_pure": {"from": "prevalence.share_engaged", "value": 0.04, "confidence": 0.5}}, "confidence": 0.6, "new_domains": []`
+
+The reason is one line naming what decided the main domain. Judge each task on its own card; do not build a lookup table or script that assigns domains in bulk, and do not reuse earlier answers. Read the card, decide, write the answer, then read the next.
