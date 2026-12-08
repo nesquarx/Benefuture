@@ -384,6 +384,35 @@ def _age_rate(rec, age, p, stage=None):
     return None if sr is None else (math.log10(sr[0] / p), sr[1], sr[2])
 
 
+def _validate_age_reliability(table):
+    """Raise ValueError unless `table` gives every life stage of the table a reliability in [0, 1] (LI.118)."""
+    want = ("early childhood", "middle childhood", "adolescence", "young adulthood", "adulthood", "older age")
+    if not isinstance(table, dict) or set(table) != set(want):
+        raise ValueError(f"age_marker_reliability needs exactly the stages {list(want)}")
+    for k, v in table.items():
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0.0 <= v <= 1.0:
+            raise ValueError(f"age_marker_reliability[{k!r}] must be a number in [0, 1], got {v!r}")
+
+
+def _age_reliability(age, stage, log=None):
+    """The age marker's reliability (LI.118): the governed table value for the actor's stated `stage`, else the stage containing `age`
+    (`rarity.privilege.age_stage_upper`; infancy reads early childhood), else, with neither, the adulthood value, recorded loudly in `log`."""
+    from .degradation import record_degradation
+    table = governed("rarity.privilege.age_marker_reliability")
+    _validate_age_reliability(table)
+    if isinstance(stage, str):
+        st = "early childhood" if stage == "infancy" else stage
+        if st in table:
+            return table[st]
+    if isinstance(age, (int, float)) and not isinstance(age, bool) and age > 0:
+        for st, hi in governed("rarity.privilege.age_stage_upper").items():
+            if age <= hi:
+                return table["early childhood" if st == "infancy" else st]
+        return table["older age"]
+    record_degradation("age_marker_reliability", "age_marker_reliability", "adulthood", "no stated stage and no usable age", log)
+    return table["adulthood"]
+
+
 def rarity_scores(rec, context=None, log=None):
     """{"pure": {p, radius}, "privileged": {p, radius, factors, capped_up, capped_down, unsourced}} (LI.111, softening LI.110).
 
@@ -396,7 +425,7 @@ def rarity_scores(rec, context=None, log=None):
     is rarer). The total is capped asymmetrically (LI.112): p may fall (the score rise) by at most a factor of `rarity.privilege.max_rarity_factor_up` when
     measured access is lower (`capped_up`), and rise by at most a factor of `max_rarity_factor_down` when it is higher (`capped_down`), so underprivileged talent is
     highlighted while identity cannot significantly disprivilege a legitimate outcome. p stays at most 1. A context value with
-    no sourced rate is skipped and listed in `unsourced` as "key:label" (a key outside the five as just the key). `age` is a context rate read at the actor's relative age or life stage (LI.115), its raw shift discounted by `rarity.privilege.age_marker_reliability`. No context: privileged == pure.
+    no sourced rate is skipped and listed in `unsourced` as "key:label" (a key outside the five as just the key). `age` is a context rate read at the actor's relative age or life stage (LI.115), its raw shift discounted by `rarity.privilege.age_marker_reliability` for the actor's life stage (LI.118: the stated stage, else the stage of the stated age, else adulthood, loudly). No context: privileged == pure.
     """
     import math
     from .depth import prevalence_radius
@@ -415,7 +444,8 @@ def rarity_scores(rec, context=None, log=None):
         for label in (val if isinstance(val, (list, tuple)) else [val]):
             if key == "age":
                 ar = _age_rate(rec, label, p, ctx.get("stage") if isinstance(ctx.get("stage"), str) else None)
-                rate = None if ar is None else (None, ar[1], ar[2], ar[0] * governed("rarity.privilege.age_marker_reliability"))
+                stated = ctx.get("stage") if isinstance(ctx.get("stage"), str) else None
+                rate = None if ar is None else (None, ar[1], ar[2], ar[0] * _age_reliability(label, stated, log))
             elif key in ("birth_year", "prior_experience_years"):
                 pr = _point_rate(rec, key, label, p)
                 rate = None if pr is None else (None, pr[1], pr[2], pr[0])

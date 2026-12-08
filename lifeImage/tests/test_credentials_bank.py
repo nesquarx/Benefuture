@@ -565,13 +565,13 @@ def test_age_at_13_against_typical_30_follows_the_age_rate_to_the_up_cap():
 def test_age_rate_is_discounted_for_the_marker_and_shares_the_softness_rule():
     r = _aged(30, share_by_relative_age=[[0.25, 0.01], [1.0, 0.1]])
     assert _age_shift(r, 30) == pytest.approx(0.0)
-    assert _age_shift(r, 7.5) == pytest.approx(0.5 * REL * math.log10(0.01 / 0.1))
+    assert _age_shift(r, 7.5) == pytest.approx(0.5 * 0.85 * math.log10(0.01 / 0.1))  # age 7.5 is middle childhood (LI.118)
 
 
 def test_age_uses_the_explicit_life_stage_rate_without_relative_age_data():
     r = _pure(0.1, share_global_by_stage={"adolescence": 0.01}, age_source="UN WPP 2024")
     f = _rs(r, {"age": 15, "stage": "adolescence"})["privileged"]["factors"]
-    assert [x["name"] for x in f] == ["age:15"] and f[0]["log_shift"] == pytest.approx(0.5 * REL * math.log10(0.1))
+    assert [x["name"] for x in f] == ["age:15"] and f[0]["log_shift"] == pytest.approx(0.5 * 0.75 * math.log10(0.1))  # the stated stage, adolescence (LI.118)
     assert _rs(r, {"age": 15})["privileged"]["unsourced"] == ["age:15"]
 
 
