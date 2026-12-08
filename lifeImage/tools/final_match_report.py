@@ -14,13 +14,13 @@ from lifeimage import bank_v4 as b  # noqa: E402
 from lifeimage import final_match as fm  # noqa: E402
 
 
-def stage_report(stage, source="events", builder=None):
+def stage_report(stage, source="events", builder=None, version=fm.VERSION):
     builder = builder or fm.Builder()
     entries = None
     if source == "candidates":
         from build_final_match_batches import candidate_entries
         entries = candidate_entries()
-    sources, mains, checks = fm.load_stage(stage, entries=entries)
+    sources, mains, checks = fm.load_stage(stage, entries=entries, version=version)
     res = fm.ingest(sources, mains, checks)
     rep = fm.report(sources, mains, checks, res, bank=b.load(b.V4), sector_of=builder.sector_of, cards=builder.cards)
     return sources, mains, checks, res, rep
@@ -29,6 +29,7 @@ def stage_report(stage, source="events", builder=None):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", required=True)
+    ap.add_argument("--version", type=int, default=fm.VERSION)
     ap.add_argument("--source", choices=("events", "candidates"), default="events")
     a = ap.parse_args()
-    print(json.dumps(stage_report(a.stage, a.source)[4], indent=1, ensure_ascii=False))
+    print(json.dumps(stage_report(a.stage, a.source, version=a.version)[4], indent=1, ensure_ascii=False))

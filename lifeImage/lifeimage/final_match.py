@@ -42,6 +42,7 @@ EVENTS_V4 = ROOT / "data" / "library" / "event_types_v4_events.jsonl"
 PROMPTS = ROOT / "prompts"
 RELATIONS = ("form", "content", "outcome", "setting", "competence")
 RARITY_FIELDS = ("share_pure", "typical_age", "share_global_by_stage", "share_by_relative_age", "share_by_birth_cohort", "share_by_prior_experience")
+ANSWER_KEYS_V2 = {"no_fine_fits", "no_fine_reason", "coarse_only_reason"}
 ANSWER_KEYS = {"task_id", "task_type", "input_hash", "variant", "model", "prompt_version", "verdict", "reason", "domains", "roles", "rarity", "confidence", "new_domains"}
 MAX_ROLES = 6
 DESC_CHARS = 160
@@ -123,7 +124,8 @@ def _label_pairs(ans):
 class Builder:
     """Shortlists and tasks over the domain cards. `ex` (the deterministic extractor) is built on first use."""
 
-    def __init__(self, cards=None, ex=None, root=ROOT):
+    def __init__(self, cards=None, ex=None, root=ROOT, version=VERSION):
+        self.version = version  # 2 and later: sector ids stay off the shortlist (a sector is not a coarse domain)
         from .domain_refine import domain_index
         from .label_map import Shortlister
         from .render.basemap import load_all_cards
@@ -181,23 +183,37 @@ class Builder:
         ranked_text = None
         chosen = []
         for lv in ("coarse", "fine"):
-            part = [d for d in dict.fromkeys(intended) if self.level(d) == lv][:k]
+            part = [d for d in dict.fromkeys(intended) if self.level(d) == lv and self._listable(d)][:k]
             for d in sorted(sup, key=lambda x: (-sup[x], x)):
-                if len(part) < k and self.level(d) == lv and d not in part:
+                if len(part) < k and self.level(d) == lv and d not in part and self._listable(d):
                     part.append(d)
             if len(part) < k:
                 ranked_text = ranked_text or [d for _, d in self.sl.ranked(source["statement"], "")]
                 for d in ranked_text:
                     if len(part) >= k:
                         break
-                    if self.level(d) == lv and d not in part:
+                    if self.level(d) == lv and d not in part and self._listable(d):
                         part.append(d)
             chosen += part
-        order = sorted(chosen, key=lambda d: hashlib.sha256(f"{source['id']}:{variant}:{d}".encode()).hexdigest())
+        order = sorted(chosen, key=lambda d: ((self.level(d) != "fine") if self.version >= 2 else 0, hashlib.sha256(f"{source['id']}:{variant}:{d}".encode()).hexdigest()))
         return [self._entry(d) for d in order]
+
+    def fine_parents(self, did):
+        """[(coarse id, weight)] heaviest first: the fine domain's placement (upstream) parents that are coarse domains (never a sector), weights summing to 1."""
+        from .fine.cards import placement_parents
+        c = self.by_id[did]
+        ps = [(i, w) for i, w in (placement_parents(c)[0] if c.get("links") else []) if i in self.by_id and not i.startswith("s.") and w > 0]
+        tot = sum(w for _, w in ps)
+        return [(i, w / tot) for i, w in ps] if tot else []
+
+    def _listable(self, did):
+        return self.version < 2 or not did.startswith("s.")
 
     def _entry(self, did):
         c, p = self.by_id[did], self.sl.parents.get(did)
+        if self.version >= 2 and c.get("level") == "fine":
+            return {"id": did, "label": c["label"], "level": "fine", "parents": [{"id": i, "label": self.by_id[i]["label"], "weight": round(w, 6)} for i, w in self.fine_parents(did)],
+                    "description": (c.get("description") or "")[:DESC_CHARS]}
         return {"id": did, "label": c["label"], "level": c.get("level", "coarse"), "parent": {"id": p, "label": self.by_id[p]["label"]} if p else None,
                 "description": (c.get("description") or "")[:DESC_CHARS]}
 
@@ -207,16 +223,16 @@ class Builder:
         base = {"id": source["id"], "statement": source["statement"], "focus": source.get("focus"), "notes": source["notes"], "blind": blind_payload(blind),
                 "roles": _roles(source, blind), "shortlist": sorted(sl, key=lambda c: c["id"])}
         h = content_hash(base)
-        return {"kind": "task", "task_id": f"{h[:16]}-v{variant}", "task_type": TASK, "prompt_version": VERSION, "input_hash": h, "variant": variant, "k": 1,
+        return {"kind": "task", "task_id": f"{h[:16]}-v{variant}", "task_type": TASK, "prompt_version": self.version, "input_hash": h, "variant": variant, "k": 1,
                 "input": dict(base, shortlist=sl), "allowed_verdicts": ["matched"]}
 
 
-def read_prefix(prompts_dir=PROMPTS):
-    return (Path(prompts_dir) / f"{TASK}.v{VERSION}.md").read_text(encoding="utf-8")
+def read_prefix(prompts_dir=PROMPTS, version=VERSION):
+    return (Path(prompts_dir) / f"{TASK}.v{version}.md").read_text(encoding="utf-8")
 
 
-def batch_lines(tasks, model=MODEL, prompts_dir=PROMPTS):
-    header = json.dumps({"kind": "header", "task_type": TASK, "model": model, "prompt_version": VERSION, "prefix": read_prefix(prompts_dir)}, sort_keys=True, ensure_ascii=False)
+def batch_lines(tasks, model=MODEL, prompts_dir=PROMPTS, version=VERSION):
+    header = json.dumps({"kind": "header", "task_type": TASK, "model": model, "prompt_version": version, "prefix": read_prefix(prompts_dir, version)}, sort_keys=True, ensure_ascii=False)
     return [header] + [canonical_json(t) for t in tasks]
 
 
@@ -246,11 +262,99 @@ def _resolve(notes, path):
     return cur
 
 
+def _validate_domains_v2(answer, inp, by_level, cap):
+    """Version 2, fine first: the fine entries carry the weights (summing to 1); the coarse level follows from their parents (`derive_coarse`), so a coarse entry is given only for a clear part of the event
+    no fine domain covers, stated by `coarse_only_reason`, and never one of the derived parents. With no fine entry the shortlist's fine candidates must be declined (`no_fine_fits` with a reason)."""
+    fine, coarse = by_level.get("fine", []), by_level.get("coarse", [])
+    for lv, xs in (("fine", fine), ("coarse", coarse)):
+        if len({x["id"] for x in xs}) != len(xs):
+            raise ValidationError(f"{lv} domains repeat an id")
+        if len(xs) > cap:
+            raise ValidationError(f"at most {cap} {lv} domains (finalmatch.max_domains), got {len(xs)}")
+    stated = answer.get("no_fine_fits")
+    if stated is not None and stated is not True:
+        raise ValidationError("no_fine_fits is true or absent")
+    if stated and fine:
+        raise ValidationError("no_fine_fits is true but fine domains are given: give them or drop the claim")
+    if stated and not _line(answer.get("no_fine_reason")):
+        raise ValidationError("no_fine_fits needs a one-line no_fine_reason")
+    if not fine and not stated and any(c["level"] == "fine" for c in inp["shortlist"]):
+        raise ValidationError("the shortlist has fine domains: give at least one that fits a clear part of the event (fine first), or state no_fine_fits: true with a no_fine_reason")
+    if bool(coarse) != ("coarse_only_reason" in answer):
+        raise ValidationError("a coarse entry is given only for a part of the event no fine domain covers, with a one-line coarse_only_reason (and the reason only with such an entry)")
+    if coarse and not _line(answer["coarse_only_reason"]):
+        raise ValidationError("coarse_only_reason is one non-empty line")
+    if fine and abs(sum(x["weight"] for x in fine) - 1) > 1e-6:
+        raise ValidationError(f"fine domain weights must sum to 1, not {sum(x['weight'] for x in fine)}")
+    derived = {d["id"] for d in derive_coarse(answer, inp["shortlist"])}
+    dup = [x["id"] for x in coarse if x["id"] in derived]
+    if dup:
+        raise ValidationError(f"coarse {dup} follow from the fine domains' parents already: give a coarse entry only for what no fine domain covers")
+    tot = sum(x["weight"] for x in coarse)
+    if coarse and fine and tot >= 1:
+        raise ValidationError("coarse-only weights are the share of the event the fine domains do not cover: they sum to less than 1")
+    if coarse and not fine and abs(tot - 1) > 1e-6:
+        raise ValidationError(f"with no fine domain the coarse weights sum to 1, not {tot}")
+    if not derived and not coarse:
+        raise ValidationError("no coarse domain follows from the fine entries (they have no coarse parent): give a coarse entry with a coarse_only_reason")
+
+
+def derive_coarse(answer, shortlist, cap=None):
+    """The coarse domains a v2 answer implies: each fine entry's weight split over its shortlist entry's `parents` (never sectors), merged per coarse id; its confidence the contribution-weighted mean of
+    the fines'; its channel that of its heaviest contribution. Coarse-only entries of the answer keep their weights as the share of the event no fine domain covers and the fines' parents share the rest.
+    Deterministic; at most `cap` (finalmatch.max_domains) by weight (ties by id), renormalised. Returns [{id, channel, weight, reason, confidence}]."""
+    cap = governed("finalmatch.max_domains") if cap is None else cap
+    parents = {c["id"]: c.get("parents") or [] for c in shortlist if c["level"] == "fine"}
+    fine = [d for d in answer["domains"] if d["id"] in parents]
+    only = [d for d in answer["domains"] if d["id"] not in parents]
+    share = 1.0 - sum(d["weight"] for d in only) if fine else 0.0
+    acc = {}
+    for d in sorted(fine, key=lambda d: d["id"]):
+        for p in parents[d["id"]]:
+            w = d["weight"] * p["weight"]
+            a = acc.setdefault(p["id"], {"w": 0.0, "cw": 0.0, "top": (-1.0, "", ""), "fines": []})
+            a["w"] += w
+            a["cw"] += w * d["confidence"]
+            a["top"] = max(a["top"], (w, d["channel"], d["id"]), key=lambda t: (t[0], t[2]))
+            a["fines"].append(d["id"])
+    out = [{"id": i, "channel": a["top"][1], "weight": a["w"] * share, "reason": "follows from " + ", ".join(sorted(set(a["fines"]))), "confidence": a["cw"] / a["w"]} for i, a in acc.items()]
+    if len(out) > cap:
+        out = sorted(out, key=lambda d: (-d["weight"], d["id"]))[:cap]
+        tot = sum(d["weight"] for d in out)
+        out = [dict(d, weight=d["weight"] / tot * share) for d in out]
+    return sorted(out, key=lambda d: (-d["weight"], d["id"]))
+
+
+def expand_answer(answer, task):
+    """A v2 answer as the v1-shaped answer the record builder reads: its fine entries, the derived coarse domains and its coarse-only entries (coarse weights sum to 1). v1 answers pass unchanged."""
+    if task.get("prompt_version", 1) < 2:
+        return answer
+    sl = task["input"]["shortlist"]
+    fine_ids = {c["id"] for c in sl if c["level"] == "fine"}
+    fine = [d for d in answer["domains"] if d["id"] in fine_ids]
+    only = [d for d in answer["domains"] if d["id"] not in fine_ids]
+    out = dict(answer, domains=derive_coarse(answer, sl) + only + fine)
+    for k in ("coarse_only_reason", "no_fine_fits", "no_fine_reason"):
+        out.pop(k, None)
+    return out
+
+
+def coarse_disagreement(answer, parents_of):
+    """How a v1-shaped answer's coarse level departs from what its fine domains imply: {extra: coarse ids that are no fine domain's parent, missing: parents of a fine domain not given}. `parents_of(fine id)` lists
+    (coarse id, weight) pairs (`Builder.fine_parents`). Both empty means the levels agree; a coarse-only part is `extra` and is judged by its stated reason."""
+    fine = [d["id"] for d in answer["domains"] if d["id"].startswith("f.")]
+    coarse = {d["id"] for d in answer["domains"] if not d["id"].startswith("f.")}
+    implied = {p for f in fine for p, _ in parents_of(f)}
+    return {"extra": sorted(coarse - implied), "missing": sorted(implied - coarse)}
+
+
 def validate_final_match_answer(answer, task):
     """Schema, shortlist-only ids, weights per level, channels, confidences in [0, 1], roles of the task with a valid `agency_mix` and `weight_basis`, rarity only as figures copied from a path in the
     notes (each with a confidence), and at most `finalmatch.max_new_domains` new domains that are not on the shortlist. Raises `ValidationError`."""
     inp = task["input"]
-    if not set(answer) <= ANSWER_KEYS or not {"domains", "roles", "rarity", "confidence"} <= set(answer):
+    version = task.get("prompt_version", 1)
+    allowed = ANSWER_KEYS | ANSWER_KEYS_V2 if version >= 2 else ANSWER_KEYS
+    if not set(answer) <= allowed or not {"domains", "roles", "rarity", "confidence"} <= set(answer):
         raise ValidationError(f"final_match answer keys are the runner keys plus domains, roles, rarity, confidence[, new_domains]; got {sorted(answer)}")
     ids = {c["id"]: c for c in inp["shortlist"]}
     ds = answer["domains"]
@@ -270,17 +374,22 @@ def validate_final_match_answer(answer, task):
             raise ValidationError("domain confidence is a number in [0, 1]")
         if not _line(d["reason"]):
             raise ValidationError("domain reason is one non-empty line")
+        if version >= 2 and d["id"].startswith("s."):
+            raise ValidationError(f"domain {d['id']!r} is a sector: sectors are not coarse domains (version 2)")
         by_level.setdefault(ids[d["id"]]["level"], []).append(d)
     cap = governed("finalmatch.max_domains")
-    for lv, xs in by_level.items():
-        if len({x["id"] for x in xs}) != len(xs):
-            raise ValidationError(f"{lv} domains repeat an id")
-        if len(xs) > cap:
-            raise ValidationError(f"at most {cap} {lv} domains (finalmatch.max_domains), got {len(xs)}")
-        if abs(sum(x["weight"] for x in xs) - 1) > 1e-6:
-            raise ValidationError(f"{lv} domain weights must sum to 1, not {sum(x['weight'] for x in xs)}")
-    if "coarse" not in by_level:
-        raise ValidationError("at least one coarse domain is needed")
+    if version >= 2:
+        _validate_domains_v2(answer, inp, by_level, cap)
+    else:
+        for lv, xs in by_level.items():
+            if len({x["id"] for x in xs}) != len(xs):
+                raise ValidationError(f"{lv} domains repeat an id")
+            if len(xs) > cap:
+                raise ValidationError(f"at most {cap} {lv} domains (finalmatch.max_domains), got {len(xs)}")
+            if abs(sum(x["weight"] for x in xs) - 1) > 1e-6:
+                raise ValidationError(f"{lv} domain weights must sum to 1, not {sum(x['weight'] for x in xs)}")
+        if "coarse" not in by_level:
+            raise ValidationError("at least one coarse domain is needed")
     if not _conf(answer["confidence"]):
         raise ValidationError("overall confidence is a number in [0, 1]")
     roles, seen = answer["roles"], set()
@@ -627,15 +736,15 @@ def select_stage(sources, builder, n):
     return out
 
 
-def stage_files(name, out_dir=STAGE_DIR):
+def stage_files(name, out_dir=STAGE_DIR, version=VERSION):
     """(main batch files, check batch files) of a stage, in part order."""
     out = Path(out_dir)
-    pat = f"{TASK}.v{VERSION}.{name}"
+    pat = f"{TASK}.v{version}.{name}"
     allf = sorted(p for p in out.glob(f"{pat}*.jsonl") if not p.name.endswith(".answers.jsonl"))
     return [p for p in allf if ".check" not in p.name], [p for p in allf if ".check" in p.name]
 
 
-def load_stage(name, out_dir=STAGE_DIR, events=None, entries=None):
+def load_stage(name, out_dir=STAGE_DIR, events=None, entries=None, version=VERSION):
     """(sources, {id: main answer}, {id: check answer}) of a stage from its batch files and `<batch>.answers.jsonl`; answers are validated by `validate_answers` first (raises on any error).
     Sources are found by the task input's id among the events (and `entries`, the second input set)."""
     from .validate import validate_answers
@@ -653,19 +762,21 @@ def load_stage(name, out_dir=STAGE_DIR, events=None, entries=None):
             errs = validate_answers(lines, al)
             if errs:
                 raise ValidationError(f"{ans.name}: {errs[:3]}")
-            by_task = {json.loads(l)["task_id"]: json.loads(l)["input"]["id"] for l in lines[1:]}
+            tasks = {t["task_id"]: t for t in map(json.loads, lines[1:])}
+            by_task = {k: t["input"]["id"] for k, t in tasks.items()}
             ids += list(by_task.values())
-            out.update({by_task[a["task_id"]]: a for a in map(json.loads, al)})
+            out.update({by_task[a["task_id"]]: expand_answer(a, tasks[a["task_id"]]) for a in map(json.loads, al)})
         return out, ids
 
-    main_files, check_files = stage_files(name, out_dir)
+    main_files, check_files = stage_files(name, out_dir, version)
     mains, ids = read(main_files)
     checks, _ = read(check_files)
     return [src[i] for i in dict.fromkeys(ids)], mains, checks
 
 
-def write_stage(sources, blind_by_id, builder, name, out_dir=STAGE_DIR, max_tasks=25):
-    """Writes `final_match.v1.<name>[.partN].jsonl` (variant 0) and the `.check` files (variant 1, the shortlists in another order), at most `max_tasks` tasks per file; returns the paths."""
+def write_stage(sources, blind_by_id, builder, name, out_dir=STAGE_DIR, max_tasks=25, version=None):
+    """Writes `final_match.v<version>.<name>[.partN].jsonl` (variant 0) and the `.check` files (variant 1, the shortlists in another order), at most `max_tasks` tasks per file; returns the paths."""
+    version = version or builder.version
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     paths = {"main": [], "check": []}
@@ -675,7 +786,7 @@ def write_stage(sources, blind_by_id, builder, name, out_dir=STAGE_DIR, max_task
         parts = [tasks[i:i + max_tasks] for i in range(0, len(tasks), max_tasks)] or [[]]
         for i, part in enumerate(parts):
             suffix = ("" if len(parts) == 1 else f".part{i}") + (".check" if kind == "check" else "")
-            path = out / f"{TASK}.v{VERSION}.{name}{suffix}.jsonl"
-            path.write_text("\n".join(batch_lines(part)) + "\n", encoding="utf-8")
+            path = out / f"{TASK}.v{version}.{name}{suffix}.jsonl"
+            path.write_text("\n".join(batch_lines(part, version=version)) + "\n", encoding="utf-8")
             paths[kind].append(path)
     return paths

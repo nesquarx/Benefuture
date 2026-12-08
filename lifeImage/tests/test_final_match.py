@@ -371,3 +371,145 @@ def test_stage1_batches_are_ready_and_hide_the_intent():
     man = json.loads((fm.STAGE_DIR / "final_match.v1.stage1.manifest.json").read_text())
     assert len(man["events"]) == len(m) - 1 and len({e["sector"] for e in man["events"]}) >= 8  # the sectors live in the manifest, never in a task
     assert man["validate"] and man["ingest"]
+
+
+# ---- version 2 (lead review of stage 1: purchase mix leak, sectors at coarse, missing fine; author: fine first, coarse follows) ----
+@pytest.fixture(scope="module")
+def builder2():
+    return fm.Builder(version=2)
+
+
+def v2_task(builder2, ev=None):
+    ev = ev or event()
+    return builder2.task(fm.source_from_event(ev), blind_for(ev))
+
+
+def fine_answer(task, n=1, **over):
+    """A valid v2 answer: `n` fine entries (weights equal), no coarse entry."""
+    fines = pick(task, "fine", n)
+    a = answer_for(task, domains=[{"id": f, "channel": "doing", "weight": 1 / n, "reason": "the act", "confidence": 0.7} for f in fines], prompt_version=2)
+    a.update(over)
+    return a
+
+
+def sector_entry(builder):
+    c = next(c for c in builder.cards if c["id"].startswith("s."))
+    return {"id": c["id"], "label": c["label"], "level": "coarse", "parent": None, "description": ""}
+
+
+def test_v1_answer_with_beneficiary_on_a_class_passes_v1_but_the_v2_prompt_carries_the_rule():
+    v1, v2 = fm.read_prefix(version=1), fm.read_prefix(version=2)
+    assert "beneficiary" in v1 and "exchange" not in v1.lower()  # the v1 text gave the purchase mix with no bound (the leak)
+    low = " ".join(v2.lower().split())
+    assert "exchange" in low and "attending a class" in low and "no beneficiary" in low and "received" in low  # participation without exchange: no beneficiary unless receipt is stated
+    assert "walking the family dog" in low and "producer" in low and "care" in low
+    assert "no_fine_fits" in v2 and "coarse_only_reason" in v2 and len(v2) <= len(v1) * 1.2
+    assert low.index("fine") < low.index("coarse", low.index("- `domains`"))  # narrow first: the domains rule names fine before coarse
+
+
+def test_v2_shortlist_has_no_sector_lists_fine_first_and_v1_is_unchanged(world, builder2):
+    events, blind = world
+    b1 = fm.Builder(version=1)
+    srcs = [fm.source_from_event(e) for e in events[:6]]
+    for s in srcs:
+        sl = builder2.shortlist(s, blind.get(s["id"]))
+        assert not any(c["id"].startswith("s.") for c in sl)
+        levels = [c["level"] for c in sl]
+        assert levels == sorted(levels, key=lambda l: l != "fine")  # fine entries first
+        assert all(c["parents"] for c in sl if c["level"] == "fine" and builder2.fine_parents(c["id"]))
+    assert builder2.task(srcs[0], blind.get(srcs[0]["id"]))["prompt_version"] == 2 and b1.task(srcs[0], blind.get(srcs[0]["id"]))["prompt_version"] == 1
+
+
+def test_v2_validator_rejects_a_sector_at_the_coarse_level_and_v1_accepts_it(builder2):
+    t = v2_task(builder2)
+    sec = sector_entry(builder2)
+    t["input"]["shortlist"].append(sec)
+    a = fine_answer(t, coarse_only_reason="a sector, not a field")
+    a["domains"].append({"id": sec["id"], "channel": "doing", "weight": 0.2, "reason": "x", "confidence": 0.7})
+    with pytest.raises(ValidationError, match="sector"):
+        fm.validate_final_match_answer(a, t)
+    a1 = answer_for(t, domains=[{"id": sec["id"], "channel": "doing", "weight": 1, "reason": "x", "confidence": 0.7},
+                                {"id": pick(t, "fine")[0], "channel": "doing", "weight": 1, "reason": "y", "confidence": 0.7}])
+    t1 = copy.deepcopy(t)
+    t1["prompt_version"] = 1
+    fm.validate_final_match_answer(a1, t1)  # v1 keeps working
+
+
+def test_v2_validator_requires_a_fine_domain_or_a_stated_reason(builder2):
+    t = v2_task(builder2)
+    co = pick(t, "coarse")[0]
+    only = [{"id": co, "channel": "doing", "weight": 1, "reason": "x", "confidence": 0.7}]
+    none_fine = fine_answer(t, domains=only, coarse_only_reason="no fine domain covers it")
+    assert any(c["level"] == "fine" for c in t["input"]["shortlist"])
+    with pytest.raises(ValidationError, match="fine"):
+        fm.validate_final_match_answer(none_fine, t)
+    fm.validate_final_match_answer(dict(none_fine, no_fine_fits=True, no_fine_reason="no fine domain names the cooking"), t)
+    with pytest.raises(ValidationError, match="reason"):
+        fm.validate_final_match_answer(dict(none_fine, no_fine_fits=True), t)
+    with pytest.raises(ValidationError, match="no_fine_fits"):  # contradiction: a fine entry and the claim that none fits
+        fm.validate_final_match_answer(fine_answer(t, no_fine_fits=True, no_fine_reason="none"), t)
+    t1 = copy.deepcopy(t)
+    t1["prompt_version"] = 1
+    a1 = answer_for(t, domains=only)
+    fm.validate_final_match_answer(a1, t1)  # v1 accepts a missing fine level
+    t["input"]["shortlist"] = [c for c in t["input"]["shortlist"] if c["level"] == "coarse"]
+    fm.validate_final_match_answer(dict(none_fine), t)  # no fine candidate on the shortlist: nothing is owed
+
+
+def test_v1_answer_whose_coarse_level_disagrees_with_its_fines_parents_is_flagged(builder):
+    t = builder.task(fm.source_from_event(event()), blind_for(event()))
+    a = answer_for(t)
+    fine = a["domains"][1]["id"]
+    parents = [p for p, _ in builder.fine_parents(fine)] if hasattr(builder, "fine_parents") else []
+    assert parents, "the chosen fine domain has a coarse parent"
+    stray = next(c["id"] for c in t["input"]["shortlist"] if c["level"] == "coarse" and c["id"] not in parents)
+    a["domains"][0]["id"] = stray
+    fm.validate_final_match_answer(a, t)  # v1 accepts it: the levels are chosen independently
+    d = fm.coarse_disagreement(a, builder.fine_parents)
+    assert d["extra"] == [stray] and set(d["missing"]) == set(parents)
+    a["domains"][0]["id"] = parents[0]
+    assert fm.coarse_disagreement(a, builder.fine_parents)["extra"] == []
+
+
+def test_v2_coarse_equals_the_fines_parents_plus_justified_coarse_only_entries(builder2):
+    t = v2_task(builder2)
+    fines = pick(t, "fine", 2)
+    sl = {c["id"]: c for c in t["input"]["shortlist"]}
+    a = fine_answer(t, n=2)
+    fm.validate_final_match_answer(a, t)
+    ex = fm.expand_answer(a, t)
+    coarse = [d for d in ex["domains"] if not d["id"].startswith("f.")]
+    want = {p["id"] for f in fines for p in sl[f]["parents"]}
+    assert {d["id"] for d in coarse} <= want and want <= {d["id"] for d in coarse} or len(coarse) == governed("finalmatch.max_domains")
+    assert abs(sum(d["weight"] for d in coarse) - 1) < 1e-9 and sum(d["weight"] for d in ex["domains"] if d["id"].startswith("f.")) == pytest.approx(1)
+    assert fm.expand_answer(a, t) == ex  # deterministic
+    only = next(c["id"] for c in t["input"]["shortlist"] if c["level"] == "coarse" and c["id"] not in want)
+    b2 = fine_answer(t, n=2, coarse_only_reason="a part no fine domain covers")
+    b2["domains"].append({"id": only, "channel": "doing", "weight": 0.25, "reason": "x", "confidence": 0.7})
+    fm.validate_final_match_answer(b2, t)
+    ex2 = fm.expand_answer(b2, t)
+    cw = {d["id"]: d["weight"] for d in ex2["domains"] if not d["id"].startswith("f.")}
+    assert cw[only] == pytest.approx(0.25) and sum(cw.values()) == pytest.approx(1) and set(cw) - {only} <= want
+    par = sorted(p["id"] for p in sl[fines[0]]["parents"])[0]
+    t["input"]["shortlist"].append({"id": par, "label": par, "level": "coarse", "parent": None, "description": ""})
+    dup = fine_answer(t, n=1, coarse_only_reason="again")
+    dup["domains"].append({"id": par, "channel": "doing", "weight": 0.2, "reason": "x", "confidence": 0.7})
+    with pytest.raises(ValidationError, match="follow from"):
+        fm.validate_final_match_answer(dup, t)
+    with pytest.raises(ValidationError, match="coarse_only_reason"):
+        fm.validate_final_match_answer(dict({k: v for k, v in b2.items() if k != "coarse_only_reason"}), t)
+
+
+def test_stage1_v2_batches_are_built_and_deterministic(world):
+    import pathlib
+    events, blind = world
+    main = fm.STAGE_DIR / "final_match.v2.stage1.jsonl"
+    assert main.exists(), "v2 stage-1 batches are not written (tools/build_final_match_batches.py --stage stage1 --n 10 --version 2)"
+    m = [json.loads(l) for l in pathlib.Path(main).read_text().splitlines()]
+    assert m[0]["prompt_version"] == 2 and m[0]["prefix"] == fm.read_prefix(version=2) and len(m) - 1 == 10
+    assert all(t["prompt_version"] == 2 for t in m[1:]) and not any(c["id"].startswith("s.") for t in m[1:] for c in t["input"]["shortlist"])
+    b2 = fm.Builder(version=2)
+    chosen = fm.select_stage([fm.source_from_event(e) for e in events], b2, 10)
+    tasks = [b2.task(s, blind.get(s["id"]), 0) for s in chosen]
+    assert [t["input_hash"] for t in m[1:]] == [t["input_hash"] for t in tasks]
+    assert main.read_text() == "\n".join(fm.batch_lines(tasks, version=2)) + "\n"
