@@ -19,6 +19,12 @@ prospectus fills the API contract, at the lowest evidence tier.
   views). From the image's per-domain levels a classifier recovers a persona's archetype at about 0.8 (chance 0.125);
   estimation style is carried by grain and tier (about 0.55, chance 0.33). Details and every measurement: PLAN.md.
 
+## Deterministic extractor (LI.119, probe)
+
+Governed thresholds (default and source in `lifeimage/governed.py`): `detextract.lsa_rank` 800 (best of 100-800 on the calibration split), `detextract.fusion_weights` match 0.1, lexical 0.4, LSA 0.0, kNN 0.5 (grid on the calibration split), `detextract.knn_k` 10, `detextract.exemplar_weight` 1.0, `detextract.stage1_weights`, `detextract.precision_target` 0.88 (the hybrid LLM memberships' precision against gold), `detextract.escalate_below` 0.857 (the lowest confidence whose calibration-split precision reaches the target with at least 20 items). Gold splits: sha256 of the item id (`det_extract.split_of`); exemplars are bank statements (catalogue v1 and the seeded v2 draft with their field hints), never gold.
+
+Parsimony audit (introduced, candidates for removal): the LSA stage (weight 0 on this gold; at high rank it matches lexical), the stage-1 n-gram match (weight 0.1; top-1 0.13 alone), the stored Platt-plus-isotonic calibrator (`data/library/detextract_calibration_v1.json`, refit by `tools/detextract_probe.py --write`). Native mechanisms reused: `Shortlister` card text and weights, `match_label`, `domain_index`.
+
 ## Build and test
 
 Python 3.11+, with `jsonschema` and `pytest`; nothing from the parent repository is imported.
@@ -37,6 +43,7 @@ Tiers: tests marked `full` (large worlds, many seeds; `pyproject.toml` markers) 
 - `lifeimage/cache.py`, `lifeimage/tasks.py`: the answer cache (committed JSONL in `data/answers/`) and batch files
   built from cards with a fixed prompt prefix from `prompts/<task_type>.v<N>.md`. `prompts/RUNNER.md` tells a runner
   how to turn a batch file into an answers file; `validate_answers` checks it.
+- `lifeimage/det_extract.py` (LI.119, probe stage): the deterministic event-to-domain extractor (four stages, fused, calibrated confidence, escalation below `detextract.escalate_below`); it reads the statement alone, never rarity research notes. `tools/detextract_probe.py` fits and measures it; results in `data/library/statements/detextract_probe.md`.
 - `lifeimage/domain_refine.py` (LI.76): the refinement feed; validated blind answers (`blind.v5` and later) become label frequency, co-occurrence, synonym and leaf candidates in the refinement log (`tools/domain_refine.py`, `data/refinement/README.md`).
 - `lifeimage/label_map.py` (LI.77): `label_map.v1`, the mapping pass for blind labels that match no domain text: label set, deterministic TF-IDF shortlist with parents, batches (25 tasks; a 10% second-variant check set), validator and ingest into the synonym log, refinement log and per-event domain view (`tools/label_map.py`, `data/refinement/label_map_predictions.md`); no model is run by the tool.
 - `lifeimage/gold.py`: gold sets and the accuracy gate for serving a task type (default 0.9, governed).
