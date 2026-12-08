@@ -73,3 +73,24 @@ Per-round breakdown (`det_extract` vs blind `flash_lite` vs `intended_domains`):
 - `lifeImage/data/library/li119/detextract_vs_local_r1_r3.json` (per-event and aggregate `det_extract` vs blind `flash_lite` benchmark)
 - `lifeImage/data/library/li119/LI119_LOOP_REPORT.md` (this report)
 - Retained R1+R2 & deferred embedding inputs: `events_r1_r2_2026-12-08.jsonl`, `blind_v12_r1_r2_batch.jsonl`, `blind_v12_r1_r2_answers.jsonl`, `r1_r2_gap_analysis.json`, `domain_cards_embed_input_v1.jsonl`, `tools/embed_gemini_reference.py`.
+
+---
+
+## 5. `LI.122` Notes Enrichment Pass (Post-Stage-1 Review)
+
+In response to `origin/main` `a0633f5` (`LI.122` Stage 1 review), all 54 events in `events_r1_r3_2026-12-08.jsonl` (and the first 22 in `events_r1_r2_2026-12-08.jsonl`) were enriched while keeping `id`, `statement`, `focus`, and `intended_domains` byte-identical (preserving all `blind.v12`, `events_llm_coarse_ref_r1_r3.jsonl`, and `detextract_vs_local_r1_r3.json` evaluations):
+
+| Metric | Before (`1acfd1c1`) | After (`LI.122` Enrichment) |
+|---|---:|---:|
+| Sourced `survey` / `statistic` records | 16 / 54 | **49 / 54** (`5` honest estimates) |
+| Records clearing `bank.admit_confidence >= 0.5` | 48 / 54 (`32` at `0.5` estimate cap) | **50 / 54** (`48` strictly `> 0.5`) |
+| Records with sourced `frequency` (`{per, typical, basis}`) | 0 / 54 | **54 / 54** (`29` with `daily_participation`) |
+| Records with sourced `duration` (`{value, unit}` + `duration_basis`) | 0 / 54 | **54 / 54** |
+| Unique cited official URLs verified HTTP 200 | — | **43 / 43** |
+
+### Key Substantive Corrections
+1. **No diary-day or indirect proxies in `prevalence`:**
+   - Moved all Eurostat HETUS `tus_00age` (`PTP_RT`) diary-day participation rates cleanly out of `prevalence.share_engaged` into `frequency.daily_participation`, and derived episode durations using HETUS `TIME_SP` / BLS ATUS participant minutes.
+   - Replaced proxies and weak estimates with direct primary statistics for exact populations and stated denominators (every `basis` `<= 200` chars states the exact numerator/denominator population): `r2.06` Eurostat `hlth_ehis_md1e` (`47.9%` EU-27 15+ prescribed medicines in past 2 weeks); `r2.07` FEDIAF (`25%` European dog-owning households); `r1.12` Census SIPP (`>= 80%` parents eating dinner with children 5+ nights/wk); `r1.06` Census AHS/JCHS (`36%` DIY project share); `r1.07` NGA (`55%` U.S. households gardening); `r1.08` Eurostat `isoc_cisci_ax` (`0.55%` internet financial loss); `r1.05` NSCH (`78.4%` U.S. children 0–17 preventive checkup); `r1.04` Pew Research (`33%` monthly / `25%` weekly attendance); `r2.09` PSU/Knight (`~20%` U.S. big-city municipal voter turnout); plus direct World Bank WDI / Eurostat (`lfsa_egai2d`, `hlth_ehis_ac1e`, `ilc_scp19`, `migr_resfirst`), BLS OEWS May 2024, CDC NHIS 2024, AARP/NAC, AAA 2024, ECB SPACE 2024, Triple-I/ISO, ICAI/McCabe, Reuters Institute 2024, Census Pulse/Fam, and A4A/Ipsos figures across Round 3.
+2. **Honest below-floor `confidence = 0.45` retained on 4 unmeasured niches:** `li119.r2.04` (bird-count citizen science subset), `li119.r3.14` (botanical-garden journaling), `li119.r3.25` (milestone family wedding anniversary host), and `li119.r3.28` (community workshop soldering/3D-printing) lack a direct demographic prevalence survey and stay honestly at `confidence = 0.45` for `LI.121` candidate routing.
+3. **Final matcher Stage 1 readiness:** Verified against `origin/wip/li122-final-match` (`27dc5e88`): `final_match.source_from_event`, `select_stage`, and `write_stage` ingest all `notes` (`prevalence`, `frequency`, `duration`) cleanly with `0` blind-extractor leakage (`blind_v12_r1_r3_answers.jsonl` `54/54` valid, `0` errors).
