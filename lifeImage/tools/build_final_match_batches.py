@@ -29,29 +29,33 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", required=True)
     ap.add_argument("--n", type=int, default=10)
+    ap.add_argument("--version", type=int, default=fm.VERSION)
     ap.add_argument("--source", choices=("events", "candidates"), default="events")
     ap.add_argument("--out", default=str(fm.STAGE_DIR))
+    ap.add_argument("--exclude", nargs="*", default=[], help="stage manifests whose events are left out (events already matched)")
     a = ap.parse_args(argv)
-    builder = fm.Builder()
+    builder = fm.Builder(version=a.version)
     if a.source == "events":
         pool = [fm.source_from_event(e) for e in fm.load_events()]
         blind = fm.load_blind()
     else:
         pool = [fm.source_from_entry(e) for e in candidate_entries()]
         blind = {}
+    used = {e["id"] for m in a.exclude for e in json.loads(Path(m).read_text())["events"]}
+    pool = [s for s in pool if s["id"] not in used]
     chosen = fm.select_stage(pool, builder, a.n)
-    paths = fm.write_stage(chosen, blind, builder, a.stage, a.out)
+    paths = fm.write_stage(chosen, blind, builder, a.stage, a.out, version=a.version)
     rel = lambda p: str(Path(p).resolve().relative_to(fm.ROOT))  # noqa: E731
     tools = "python3 tools/final_match_ingest.py"
-    man = {"stage": a.stage, "source": a.source, "model": fm.MODEL, "prompt": "prompts/final_match.v1.md",
+    man = {"stage": a.stage, "source": a.source, "model": fm.MODEL, "prompt": f"prompts/final_match.v{a.version}.md", "version": a.version,
            "events": [{"id": s["id"], "sector": builder.sector_of(s["intended_domains"][0]["id"]) if s["intended_domains"] else "unplaced"} for s in chosen],
            "batches": {"main": [rel(p) for p in paths["main"]], "check": [rel(p) for p in paths["check"]]},
            "validate": [f"cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); "
                         f"e=v(b,a); print('\\n'.join(e) or 'ok')\" {rel(p)} {rel(p)[:-len('.jsonl')]}.answers.jsonl" for p in paths["main"] + paths["check"]],
-           "ingest": f"cd lifeImage && {tools} --stage {a.stage} --source {a.source}            # dry run: prints the report, writes nothing\n"
-                     f"cd lifeImage && {tools} --stage {a.stage} --source {a.source} --write    # writes the bank, candidates, proposals and the stage report",
-           "report": f"cd lifeImage && python3 tools/final_match_report.py --stage {a.stage} --source {a.source}"}
-    (Path(a.out) / f"{fm.TASK}.v{fm.VERSION}.{a.stage}.manifest.json").write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+           "ingest": f"cd lifeImage && {tools} --stage {a.stage} --version {a.version} --source {a.source}            # dry run: prints the report, writes nothing\n"
+                     f"cd lifeImage && {tools} --stage {a.stage} --version {a.version} --source {a.source} --write    # writes the bank, candidates, proposals and the stage report",
+           "report": f"cd lifeImage && python3 tools/final_match_report.py --stage {a.stage} --version {a.version} --source {a.source}"}
+    (Path(a.out) / f"{fm.TASK}.v{a.version}.{a.stage}.manifest.json").write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"tasks": len(chosen), "main": man["batches"]["main"], "check": man["batches"]["check"], "sectors": len({e["sector"] for e in man["events"]})}))
 
 

@@ -191,8 +191,8 @@
       "description": "final_match batches (LI.122): [{role, agency_mix, weight_basis}]"
     },
     "rarity": {
-      "type": "object",
-      "description": "final_match batches (LI.122): {field: {from, value, confidence}} copied from the notes"
+      "type": ["object", "array"],
+      "description": "final_match batches (LI.122): the notes paths of the rarity figures that apply, e.g. [\"prevalence.share_pure\", \"typical_age\"] (ingest copies value and confidence from the notes); the older {field: {from, value}} form is still read"
     },
     "confidence": {
       "type": "number",
@@ -203,6 +203,22 @@
     "new_domains": {
       "type": "array",
       "description": "final_match batches (LI.122): [{label, parent_id, gloss, evidence}] proposals, logged never adopted"
+    },
+    "frequency": {
+      "type": ["object", "string"],
+      "description": "final_match v2 (LI.122-124): the name of the notes field that applies (\"frequency\"; ingest copies value and confidence from the notes); the older {from, value} form is still read"
+    },
+    "duration": {
+      "type": ["object", "string"],
+      "description": "final_match v2 (LI.122-124): the name of the notes field that applies (\"duration\"; ingest copies value and confidence from the notes); the older {from, value} form is still read"
+    },
+    "no_fine_fits": {
+      "type": "boolean",
+      "description": "final_match v2 (LI.123): true when no shortlisted fine domain fits; requires no_fine_reason"
+    },
+    "no_fine_reason": {
+      "type": "string",
+      "description": "final_match v2 (LI.123): why no shortlisted fine domain fits"
     }
   }
 }
