@@ -631,3 +631,96 @@ def test_runner_confidence_for_notes_figures_is_ignored_and_absence_allowed():
     a = {"rarity": {"share_pure": {"from": "prevalence.share_engaged", "value": 0.7, "confidence": 0.9}}}  # copy error: the field is rejected, loudly
     out, rej = fm.adopt_notes_confidence(s, a)
     assert "share_pure" not in out["rarity"] and rej[0]["field"] == "rarity.share_pure"
+
+
+# ---- lead-review actions: a reviewer's holds and corrections reapply deterministically on every ingest ----
+HELD, CORRECTED = "li119.r2.08", "li119.r2.06"
+MIX = [{"agency": "producer", "weight": 0.7, "scope": "taking the prescribed tablet with water"}, {"agency": "participant", "weight": 0.3, "scope": "taking the prescribed tablet with water"}]
+OUTS = ("events.jsonl", "v4.jsonl", "candidates.jsonl")
+
+
+def _ingest_stage2(tmp_path, monkeypatch, actions, name="run"):
+    """Runs the ingest tool on stage 2 (v2) into a scratch library with `actions` as the review file; returns (dir, report, warning texts)."""
+    import shutil
+    import sys
+    import warnings
+    sys.path.insert(0, str(fm.ROOT / "tools"))
+    import final_match_ingest as ing
+    d = tmp_path / name
+    (d / "data" / "library").mkdir(parents=True)
+    shutil.copy(b.V4, d / "v4.jsonl")
+    acts = d / "review_actions.jsonl"
+    acts.write_text("".join(json.dumps(a) + "\n" for a in actions), encoding="utf-8")
+    monkeypatch.setattr(fm, "REVIEW_ACTIONS", acts, raising=False)
+    monkeypatch.setattr(fm, "EVENTS_V4", d / "events.jsonl")
+    monkeypatch.setattr(fm, "PROPOSALS", d / "proposals.jsonl")
+    monkeypatch.setattr(fm, "ROOT", d)
+    monkeypatch.setattr(b, "V4", d / "v4.jsonl")
+    monkeypatch.setattr(b, "CANDIDATES", d / "candidates.jsonl")
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        ing.main(["--stage", "stage2", "--version", "2", "--write"])
+    return d, json.loads((d / "data" / "library" / "final_match_v2_stage2_report.json").read_text()), [str(x.message) for x in w]
+
+
+def _rows(p):
+    return [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
+
+
+HOLD = {"id": HELD, "action": "hold", "reason": "denominator: a test hold", "reviewer": "lead", "review": "reviews/test.md"}
+CORRECT = {"id": CORRECTED, "action": "correct", "field": "roles.patient.agency_mix", "value": MIX, "reason": "solo routine (LI.114)", "reviewer": "lead", "review": "reviews/test.md"}
+
+
+def test_review_hold_moves_the_event_to_candidates_with_the_reason(tmp_path, monkeypatch):
+    base, _, _ = _ingest_stage2(tmp_path, monkeypatch, [], "base")
+    assert HELD in {r["task_id"] for r in _rows(base / "events.jsonl")}  # admitted without a review
+    d, rep, _ = _ingest_stage2(tmp_path, monkeypatch, [HOLD])
+    assert HELD not in {r["task_id"] for r in _rows(d / "events.jsonl")} | {r["task_id"] for r in _rows(d / "v4.jsonl")}
+    held = [c for c in _rows(d / "candidates.jsonl") if c["id"] == HELD and c["field"] == "entry"]
+    assert len(held) == 1 and held[0]["reason"] == "review hold: denominator: a test hold"
+    assert rep["review_holds"] == 1 and rep["review_corrections"] == 0
+
+
+def test_review_correction_lands_with_provenance(tmp_path, monkeypatch):
+    d, rep, _ = _ingest_stage2(tmp_path, monkeypatch, [CORRECT])
+    rec = next(r for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl") if r["task_id"] == CORRECTED)
+    assert rec["roles"][0]["agency_mix"] == MIX and rec["roles"][0]["agency"] == "producer"
+    old = [{"agency": "producer", "weight": 1.0, "scope": "taking the prescribed tablet with water"}]
+    assert rec["provenance"]["review"] == [{"field": "roles.patient.agency_mix", "old": old, "new": MIX, "reason": "solo routine (LI.114)", "reviewer": "lead"}]
+    assert rep["review_corrections"] == 1 and rep["review_holds"] == 0
+
+
+def test_review_actions_are_idempotent(tmp_path, monkeypatch):
+    d1, r1, _ = _ingest_stage2(tmp_path, monkeypatch, [HOLD, CORRECT], "one")
+    d2, r2, _ = _ingest_stage2(tmp_path, monkeypatch, [HOLD, CORRECT], "two")
+    for n in OUTS:
+        assert (d1 / n).read_bytes() == (d2 / n).read_bytes(), n
+    assert r1 == r2 and r1["review_holds"] == 1 and r1["review_corrections"] == 1
+    import final_match_ingest as ing  # a second ingest into the same library changes nothing: the correction is not appended twice
+    before = {n: (d2 / n).read_bytes() for n in OUTS}
+    ing.main(["--stage", "stage2", "--version", "2", "--write"])
+    assert before == {n: (d2 / n).read_bytes() for n in OUTS}
+
+
+def test_review_hold_removes_an_entry_written_by_an_earlier_ingest(tmp_path, monkeypatch):
+    d, _, _ = _ingest_stage2(tmp_path, monkeypatch, [], "late")
+    assert HELD in {r["task_id"] for r in _rows(d / "events.jsonl")}
+    (d / "review_actions.jsonl").write_text(json.dumps(HOLD) + "\n", encoding="utf-8")
+    import final_match_ingest as ing
+    ing.main(["--stage", "stage2", "--version", "2", "--write"])
+    assert HELD not in {r["task_id"] for r in _rows(d / "events.jsonl")}
+
+
+def test_review_action_on_an_unknown_id_warns_loudly_not_errors(tmp_path, monkeypatch):
+    d, rep, warns = _ingest_stage2(tmp_path, monkeypatch, [dict(HOLD, id="li119.nope.99")])
+    assert any(x["mechanism"] == "review action" and "li119.nope.99" in x["reason"] for x in rep["degraded"])
+    assert any("DEGRADED review action" in w for w in warns) and rep["review_holds"] == 0
+    assert HELD in {r["task_id"] for r in _rows(d / "events.jsonl")}  # nothing else was held
+
+
+def test_review_correction_that_breaks_the_schema_or_a_gate_is_an_error(tmp_path, monkeypatch):
+    bad_mix = [{"agency": "participant", "weight": 0.7, "scope": "x"}, {"agency": "producer", "weight": 0.3, "scope": "x"}]  # heaviest is no longer the role's agency
+    bad = (dict(CORRECT, value=bad_mix), dict(CORRECT, field="roles.patient.nonsense_key.deeper"), dict(CORRECT, field="domains.0.weight", value=7), dict(CORRECT, field="domains.0.confidence", value=0.01))
+    for i, act in enumerate(bad):
+        with pytest.raises(ValidationError):
+            _ingest_stage2(tmp_path, monkeypatch, [act], f"bad{i}")
