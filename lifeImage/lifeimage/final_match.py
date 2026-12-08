@@ -263,6 +263,36 @@ def _resolve(notes, path):
     return cur
 
 
+def adopt_notes_confidence(source, answer):
+    """(answer', rejected): every rarity, frequency and duration field takes its value AND confidence from the notes (LI.124): the figures and their confidences belong to the notes, the runner only
+    decides which fields apply, so a confidence it states is ignored. Rarity figures take the notes' prevalence confidence, frequency and duration their own. A field whose value differs from the notes'
+    is a copy error: it is dropped and listed in `rejected` ({field, reason}), never silently kept. Domain and relation confidences stay the runner's. Idempotent; the input is not modified."""
+    notes, out, rej = source["notes"], dict(answer), []
+    rar = {}
+    for key, f in answer.get("rarity", {}).items():
+        try:
+            src, conf = _resolve(notes, f["from"]), notes["prevalence"]["confidence"]
+        except (KeyError, TypeError):
+            rej.append({"field": f"rarity.{key}", "reason": f"path {f.get('from')!r} or the notes' prevalence confidence is not in the notes"})
+            continue
+        if json.dumps(src, sort_keys=True) != json.dumps(f["value"], sort_keys=True):
+            rej.append({"field": f"rarity.{key}", "reason": f"copy error: the value differs from the notes' figure at {f['from']!r}"})
+            continue
+        rar[key] = {"from": f["from"], "value": f["value"], "confidence": conf}
+    out["rarity"] = rar
+    for key, parts in DEPTH_FIELDS.items():
+        f = answer.get(key)
+        if f is None:
+            continue
+        src = notes.get(key)
+        if not isinstance(src, dict) or not _conf(src.get("confidence")) or json.dumps(f["value"], sort_keys=True) != json.dumps({k: src.get(k) for k in parts}, sort_keys=True):
+            out.pop(key)
+            rej.append({"field": key, "reason": f"copy error or no confidence in the notes' {key}: the value must equal the notes' {list(parts)}"})
+            continue
+        out[key] = {"from": key, "value": f["value"], "confidence": src["confidence"]}
+    return out, rej
+
+
 def parent_overlap(answer, parents_of):
     """Informational, deterministic: how a v1-shaped answer's coarse domains sit against the known parents of its fine domains (parentage is soft membership, so nothing is required or rejected):
     `parents` (known parents of the chosen fines), `chosen_parents` (those the answer also chose), `unchosen_parents`, `coarse_not_parents` (chosen coarse domains that are no known parent). `parents_of(fine id)` lists
@@ -346,9 +376,9 @@ def validate_final_match_answer(answer, task):
     for key, f in rar.items():
         if key not in RARITY_FIELDS:
             raise ValidationError(f"rarity field {key!r} is not one the matcher fills ({list(RARITY_FIELDS)})")
-        if not isinstance(f, dict) or set(f) != {"from", "value", "confidence"}:
-            raise ValidationError(f"rarity {key}: exactly {{from, value, confidence}}")
-        if not _conf(f["confidence"]):
+        if not isinstance(f, dict) or not {"from", "value"} <= set(f) <= {"from", "value", "confidence"}:
+            raise ValidationError(f"rarity {key}: {{from, value}} (a stated confidence is ignored: the notes' own is taken)")
+        if "confidence" in f and not _conf(f["confidence"]):
             raise ValidationError(f"rarity {key}: confidence is a number in [0, 1]")
         try:
             src = _resolve(inp["notes"], f["from"])
@@ -363,11 +393,11 @@ def validate_final_match_answer(answer, task):
         if key not in answer:
             continue
         f = answer[key]
-        if not isinstance(f, dict) or set(f) != {"from", "value", "confidence"}:
-            raise ValidationError(f"{key}: exactly {{from, value, confidence}}")
+        if not isinstance(f, dict) or not {"from", "value"} <= set(f) <= {"from", "value", "confidence"}:
+            raise ValidationError(f"{key}: {{from, value}} (a stated confidence is ignored: the notes' own is taken)")
         if f["from"] != key:
             raise ValidationError(f"{key}: the path is {key!r} (the notes' own {key})")
-        if not _conf(f["confidence"]):
+        if "confidence" in f and not _conf(f["confidence"]):
             raise ValidationError(f"{key}: confidence is a number in [0, 1]")
         src = inp["notes"].get(key)
         if not isinstance(src, dict) or not all(k in src for k in parts):
@@ -454,6 +484,10 @@ def build_record(source, main, check, floor=None):
     cands, deg = [], []
     gt = b.gates(floor)
     pv = _notes_prevalence(source)
+    main, rj = adopt_notes_confidence(source, main)
+    check, rj2 = (None, []) if check is None else adopt_notes_confidence(source, check)
+    for r in rj + rj2:
+        deg.append({"mechanism": "notes figure copy", "substitute": "field left out", "entries": 1, "reason": f"{source['id']}: {r['field']}: {r['reason']}"})
     conf = main["confidence"] if check is None else min(main["confidence"], check["confidence"])
     if pv["confidence"] < conf:
         deg.append({"mechanism": "confidence cap (notes source)", "substitute": f"the notes' prevalence confidence {pv['confidence']}", "entries": 1,
@@ -661,7 +695,9 @@ def gate_failure_rates(sources, mains, checks=None, floor=None):
         m = mains.get(s["id"])
         if m is None:
             continue
+        m = adopt_notes_confidence(s, m)[0]
         c = checks.get(s["id"])
+        c = None if c is None else adopt_notes_confidence(s, c)[0]
         pvc = _notes_prevalence(s)["confidence"]
         cd = {d["id"]: d for d in c["domains"]} if c else None
         for d in m["domains"]:
