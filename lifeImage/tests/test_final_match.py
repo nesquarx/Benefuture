@@ -124,9 +124,15 @@ def test_domain_gate_075_is_a_candidate_08_is_admitted_and_old_05_entries_no_lon
         if not ok:
             assert any(c["field"] == "domains.coarse" and "bank.gate.domain" in c["reason"] for c in res.candidates)
             assert any(c["field"] == "entry" and "at least one domain" in c["reason"] for c in res.candidates)
-    # a rarity figure at 0.75 is no radius input: the entry is a candidate; a source of confidence 0.5 caps the figure (an old 0.5 entry no longer passes)
-    res = fm.ingest([s], {s["id"]: answer_for(t, rarity_conf=0.75)})
+    # a rarity figure's confidence is the notes' (LI.124), the runner's stated one is ignored: notes at 0.75 are no radius input and the entry is a candidate (a stated 0.99 does not lift it);
+    # a source of confidence 0.5 caps the figure (an old 0.5 entry no longer passes)
+    mid = event(2)
+    mid["notes"]["prevalence"]["confidence"] = 0.75
+    s3 = fm.source_from_event(mid)
+    t3 = builder.task(s3, blind_for(mid))
+    res = fm.ingest([s3], {s3["id"]: answer_for(t3, rarity_conf=0.99)})
     assert res.admitted == [] and any("bank.gate.rarity" in c["reason"] for c in res.candidates)
+    assert fm.ingest([s], {s["id"]: answer_for(t, rarity_conf=0.1)}).admitted, "a stated 0.1 does not lower the notes' 0.8"
     low = event(1)
     low["notes"]["prevalence"]["confidence"] = 0.5
     s2 = fm.source_from_event(low)
@@ -137,16 +143,19 @@ def test_domain_gate_075_is_a_candidate_08_is_admitted_and_old_05_entries_no_lon
 
 
 def test_relation_and_depth_gates_hold_fields_back_as_candidates(builder2):
-    ev = depth_event()
+    ev = depth_event(0.7)  # the depth confidence is the notes' own
     s = fm.source_from_event(ev)
     t = builder2.task(s, blind_for(ev))
-    freq = {"from": "frequency", "value": {"per": "month", "typical": 2}, "confidence": 0.7}
+    freq = {"from": "frequency", "value": {"per": "month", "typical": 2}}
     a = v2_answer(t, frequency=freq)
     a["roles"][0]["confidence"] = 0.7
     res = fm.ingest([s], {s["id"]: a})
     assert res.admitted[0]["frequency"] == {"per": "month", "typical": 2} and res.admitted[0]["roles"]  # at their gates: admitted
+    ev = depth_event(0.65)
+    s = fm.source_from_event(ev)
+    t = builder2.task(s, blind_for(ev))
+    a = v2_answer(t, frequency=freq)
     a["roles"][0]["confidence"] = 0.65
-    a["frequency"]["confidence"] = 0.65
     res = fm.ingest([s], {s["id"]: a})
     assert "frequency" not in res.admitted[0] and res.admitted[0]["roles"] == []
     assert {c["field"] for c in res.candidates} >= {"frequency", f"roles.{t['input']['roles'][0]}"}
@@ -177,7 +186,11 @@ def test_below_gate_fields_become_candidates_not_renormalised(builder):
     res3 = fm.ingest([s], {s["id"]: a2})
     assert len(res3.admitted) == 1 and [d["id"] for d in res3.admitted[0]["domains"]] == [co[0]]  # the fine level left whole: angle only, never renormalised
     assert any(c["field"] == "domains.fine" for c in res3.candidates) and b.map_ready(res3.admitted[0]) == {"angle": False, "colour": False, "radius": True, "depth": False}
-    res2 = fm.ingest([s], {s["id"]: answer_for(t, rarity_conf=0.2)})
+    lowev = event(3)
+    lowev["notes"]["prevalence"]["confidence"] = 0.2
+    sl = fm.source_from_event(lowev)
+    tl = builder.task(sl, blind_for(lowev))
+    res2 = fm.ingest([sl], {sl["id"]: answer_for(tl)})
     assert res2.admitted == [] and any("share_pure" in c["reason"] for c in res2.candidates)
 
 
@@ -519,10 +532,10 @@ def test_ingest_records_parent_overlap_per_entry(builder2):
     assert fm.ingest([s], {s["id"]: v2_answer(t)}).parent_overlap == {}
 
 
-def depth_event():
+def depth_event(conf=0.8):
     ev = event()
-    ev["notes"]["frequency"] = {"per": "month", "typical": 2, "basis": "synthetic ordering diary: about two orders a month"}
-    ev["notes"]["duration"] = {"value": 20, "unit": "minute"}
+    ev["notes"]["frequency"] = {"per": "month", "typical": 2, "basis": "synthetic ordering diary: about two orders a month", "confidence": conf}
+    ev["notes"]["duration"] = {"value": 20, "unit": "minute", "confidence": conf}
     ev["notes"]["duration_basis"] = "synthetic diary: a single order takes about twenty minutes"
     return ev
 
@@ -542,7 +555,9 @@ def test_depth_is_copied_from_the_notes_with_a_named_source_and_enters_the_entry
     for bad, msg in ((dict(freq, value={"per": "month", "typical": 9}), "copy it"), (dict(freq, **{"from": "prevalence"}), "path"), (dict(freq, confidence=2), "confidence")):
         with pytest.raises(ValidationError, match=msg):
             fm.validate_final_match_answer(v2_answer(t, frequency=bad), t)
-    low = fm.ingest([s], {s["id"]: v2_answer(t, frequency=dict(freq, confidence=0.1))})
+    lev = depth_event(0.1)
+    sl = fm.source_from_event(lev)
+    low = fm.ingest([sl], {sl["id"]: v2_answer(builder2.task(sl, blind_for(lev)), frequency=freq)})
     assert "frequency" not in low.admitted[0] and any(c["field"] == "frequency" for c in low.candidates)  # below the floor: a candidate, as for rarity
     ev2 = depth_event()
     del ev2["notes"]["duration_basis"]
@@ -579,3 +594,37 @@ def test_v2_optional_keys_pass_the_answer_schema():
     props = schema["properties"]
     for key, typ in (("frequency", "object"), ("duration", "object"), ("no_fine_fits", "boolean"), ("no_fine_reason", "string")):
         assert props[key]["type"] == typ, key
+
+
+# ---- LI.124: rarity, frequency and duration confidences are the notes', never the runner's ----
+def _stage1_v2_fixture():
+    import pathlib
+    d = pathlib.Path(__file__).parent / "fixtures" / "final_match_v2_stage1"
+    events = []
+    for l in (d / "final_match.v2.stage1.jsonl").read_text().splitlines()[1:]:
+        inp = json.loads(l)["input"]
+        events.append({"id": inp["id"], "statement": inp["statement"], "focus": inp["focus"], "notes": inp["notes"], "intended_domains": []})
+    return events, d
+
+
+def test_stage1_v2_rarity_confidence_is_the_notes_not_the_runners():
+    """Outcome: the lead's stage-1 v2 review found every rarity field failing the 0.8 gate because runners restated 0.6 under notes saying 0.82. Red baseline: 0 admitted, 18/18 rarity fields fail.
+    After: rarity fields carry the notes' confidence, so events whose notes prevalence confidence clears the gate are admitted when their domains pass."""
+    events, d = _stage1_v2_fixture()
+    srcs, mains, checks = fm.load_stage("stage1", out_dir=d, events=events, version=2)
+    rates = fm.gate_failure_rates(srcs, mains, checks)
+    assert rates["rarity"]["fields"] > 0
+    assert rates["rarity"]["failing"] < rates["rarity"]["fields"], f"all {rates['rarity']['failing']} rarity fields fail: the runner's stated confidence overrode the notes"
+    assert fm.ingest(srcs, mains, checks).admitted, "nothing admitted although some notes confidence clears the gate"
+
+
+def test_runner_confidence_for_notes_figures_is_ignored_and_absence_allowed():
+    ev = event(0)
+    ev["notes"]["frequency"] = {"per": "month", "typical": 2, "basis": "synthetic panel", "confidence": 0.75}
+    s = fm.source_from_event(ev)
+    a = {"rarity": {"share_pure": {"from": "prevalence.share_engaged", "value": 0.6}}, "frequency": {"from": "frequency", "value": {"per": "month", "typical": 2}, "confidence": 0.1}}
+    out, rej = fm.adopt_notes_confidence(s, a)
+    assert out["rarity"]["share_pure"]["confidence"] == 0.8 and out["frequency"]["confidence"] == 0.75 and not rej
+    a = {"rarity": {"share_pure": {"from": "prevalence.share_engaged", "value": 0.7, "confidence": 0.9}}}  # copy error: the field is rejected, loudly
+    out, rej = fm.adopt_notes_confidence(s, a)
+    assert "share_pure" not in out["rarity"] and rej[0]["field"] == "rarity.share_pure"
