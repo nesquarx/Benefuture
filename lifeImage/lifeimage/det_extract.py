@@ -181,9 +181,9 @@ class Extractor:
                 got = match_label(s, [s], self.index)
                 if not got:
                     continue
-                lw = self.s1["len"][min(n, len(self.s1["len"])) - 1]
+                lw = self.s1[f"len{min(n, 3)}"]
                 for d, kind in got.items():
-                    sc[self.pos[d]] = max(sc[self.pos[d]], self.s1["kind"][KIND_ORDER.index(kind)] * lw / math.sqrt(len(got)))
+                    sc[self.pos[d]] = max(sc[self.pos[d]], self.s1[kind] * lw / math.sqrt(len(got)))
         return sc
 
     def _knn(self, sims):

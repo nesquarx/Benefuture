@@ -2,6 +2,8 @@
 
 Gold items 384: calibration 177, test 207 (sha256 of the item id, `det_extract.split_of`); exemplars 2204 bank statements (never gold).
 
+Pre-registration (before measuring): hypothesis, fused coarse top-1 beats cards-only lexical by at least 0.05 paired at z = 2 (met: +0.126, se 0.034). Prediction: fused coarse top-1 0.55-0.75, fine lower; 40-60% handled deterministically at LLM-level precision. Outcome: fused test top-1 0.512 (interval 0.44-0.58), slightly below the predicted range; at the escalation threshold (target precision 0.88 on cal) only 21% of test events are handled, at test precision 0.81 (calibration precision 0.935 did not hold: small n); 72% are handled at precision 0.63. The prediction was too optimistic. Gold caveat: heldout labels are authored field hints and coverage labels are unreviewed; exemplars from the same catalogue family share wording with the heldout set only partly (169 of 207 test items have no near-duplicate exemplar, and there accuracy is 0.44).
+
 Baseline (the existing `Shortlister`, cards only, coarse via fine ancestors): top-1 cal 0.333, test 0.348; top-3 cal 0.463, test 0.517.
 
 Rank sweep (cal top-1 of LSA / kNN): {"100": [0.266, 0.39], "200": [0.333, 0.407], "400": [0.395, 0.441], "800": [0.407, 0.475]}; chosen rank 800. k sweep (cal kNN top-1): {"5": 0.446, "10": 0.475, "20": 0.401, "40": 0.401}; chosen k 10.
