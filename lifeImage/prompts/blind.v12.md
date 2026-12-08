@@ -57,7 +57,7 @@ each participant carries its own agency, one of:
 - `subject`: something is done about or to the entity, who does little of it: the person whose birthday is celebrated, the person honoured or
   presented with a gift, the patient examined, weighed, vaccinated, treated or operated on, the child fed, bathed, collected or looked after, a
   change in the entity's own body (a voice breaking, a tooth falling out).
-- `beneficiary`: the entity receives the result without taking part: the recipient of a gift, a payment or a ruling.
+- `beneficiary`: the entity receives the result without taking part: the recipient of a gift, a payment or a ruling; also, a little, the party who gets what they wanted in an exchange (a purchase).
 - `affected`: the entity is changed by the event without taking part or receiving anything planned: neighbours of a noisy building site, a
   sibling whose routine changes when a baby is born.
 

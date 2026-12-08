@@ -13,7 +13,7 @@ the focus person's agency in it: what that person actually did. Use only these i
   exam, being a customer or a guest, holding a credential, sitting on a body (not running it: chairing a panel or invigilating is a service made, `producer`).
 - `subject`: something is done about or to them and they do little of it: being celebrated, honoured, presented with something, treated,
   examined, weighed, vaccinated, fed, carried, bathed, collected, looked after; a change in their own body.
-- `beneficiary`: receives a result without taking part: a gift, a payment, a repair, a ruling, delivered to them.
+- `beneficiary`: receives a result without taking part: a gift, a payment, a repair, a ruling, delivered to them; also, a little, the party who gets what they wanted in an exchange (a purchase).
 - `affected`: is changed by the event without taking part or receiving anything planned (neighbours of a building site, a sibling whose
   routine changes).
 
