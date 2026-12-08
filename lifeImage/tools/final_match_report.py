@@ -1,0 +1,34 @@
+"""LI.122 final-match measures of a stage (read only). Agreement with `intended_domains` is agreement with the generator's INTENT, not with gold.
+
+  python3 tools/final_match_report.py --stage stage1 [--source events|candidates]
+
+Prints: agreement of the chosen coarse domains with the generator's intent, check-variant agreement, admitted vs candidates, map_ready counts before and after, proposals and promotions, field balance.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lifeimage import bank_v4 as b  # noqa: E402
+from lifeimage import final_match as fm  # noqa: E402
+
+
+def stage_report(stage, source="events", builder=None):
+    builder = builder or fm.Builder()
+    entries = None
+    if source == "candidates":
+        from build_final_match_batches import candidate_entries
+        entries = candidate_entries()
+    sources, mains, checks = fm.load_stage(stage, entries=entries)
+    res = fm.ingest(sources, mains, checks)
+    rep = fm.report(sources, mains, checks, res, bank=b.load(b.V4), sector_of=builder.sector_of, cards=builder.cards)
+    return sources, mains, checks, res, rep
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", required=True)
+    ap.add_argument("--source", choices=("events", "candidates"), default="events")
+    a = ap.parse_args()
+    print(json.dumps(stage_report(a.stage, a.source)[4], indent=1, ensure_ascii=False))
