@@ -203,6 +203,22 @@
     "new_domains": {
       "type": "array",
       "description": "final_match batches (LI.122): [{label, parent_id, gloss, evidence}] proposals, logged never adopted"
+    },
+    "frequency": {
+      "type": "object",
+      "description": "final_match v2 (LI.122-124): frequency copied from a named notes source, with confidence P(within x2)"
+    },
+    "duration": {
+      "type": "object",
+      "description": "final_match v2 (LI.122-124): duration copied from a named notes source, with confidence P(within x2)"
+    },
+    "no_fine_fits": {
+      "type": "boolean",
+      "description": "final_match v2 (LI.123): true when no shortlisted fine domain fits; requires no_fine_reason"
+    },
+    "no_fine_reason": {
+      "type": "string",
+      "description": "final_match v2 (LI.123): why no shortlisted fine domain fits"
     }
   }
 }

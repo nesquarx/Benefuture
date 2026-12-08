@@ -569,3 +569,13 @@ def test_stage1_v2_batches_are_built_and_deterministic(world):
     assert [t["input_hash"] for t in m[1:]] == [t["input_hash"] for t in tasks]
     assert main.read_text() == "\n".join(fm.batch_lines(tasks, version=2)) + "\n"
     assert any("frequency" in t["input"]["notes"] for t in m[1:]), "the re-sourced notes (frequency, duration) are in the tasks"
+
+
+def test_v2_optional_keys_pass_the_answer_schema():
+    """The v2 prompt offers frequency, duration and no_fine_fits; the shared answer schema must admit them (stage 1 runners dropped depth when it did not)."""
+    import json
+    from pathlib import Path
+    schema = json.loads((Path(__file__).resolve().parents[1] / "schemas" / "answer.schema.json").read_text())
+    props = schema["properties"]
+    for key, typ in (("frequency", "object"), ("duration", "object"), ("no_fine_fits", "boolean"), ("no_fine_reason", "string")):
+        assert props[key]["type"] == typ, key
