@@ -57,6 +57,7 @@ def test_gap_counts_are_exact_and_map_ready_reports_them():
         assert g["missing"][f"rarity.{k}"] == n
     assert g["map_ready"] == {"angle": 0, "colour": 0, "radius": n, "depth": n, "complete": 0, "entries": n}
     cands = [json.loads(l) for l in b.CANDIDATES.read_text(encoding="utf-8").splitlines() if l.strip()]
+    cands = [c for c in cands if c["id"].startswith("et.")]  # the v3 migration's rows; the final matcher (LI.122) shares this file for the refinement mechanism
     assert g["candidates"] == {"rows": len(cands), "entries": len(V3) - n} and len(cands) == len(V3) - n
     assert b.gap_report(rows, cands)["missing"] == g["missing"]
     assert any(d["mechanism"].startswith("domains") for d in g["degraded"])
@@ -65,6 +66,7 @@ def test_gap_counts_are_exact_and_map_ready_reports_them():
 def test_below_floor_never_in_bank_and_candidates_keep_shape():
     bank_ids = {r["task_id"] for r in v4()}
     cands = [json.loads(l) for l in b.CANDIDATES.read_text(encoding="utf-8").splitlines() if l.strip()]
+    cands = [c for c in cands if c["id"].startswith("et.")]  # the v3 migration's rows only
     assert not bank_ids & {c["id"] for c in cands}
     assert bank_ids | {c["id"] for c in cands} == {e["task_id"] for e in V3}
     for c in cands:
