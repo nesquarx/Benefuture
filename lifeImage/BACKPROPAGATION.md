@@ -542,6 +542,12 @@ deleted. Numbering is stable (LI.n).
   bank entries to ensure the direction is correct and to fine-tune, then reviews 50 random samples at 500, 1,000 and onward. PROCESS (CLAUDE.md,
   PLAN). Lead's reading [P]: "onward" is each doubling (2,000, 4,000, ...) unless the author says otherwise; each review records its findings and
   any prompt or threshold changes before the next stage runs.
+- **LI.123** (2026-12-08; author) Fine domains first: narrow down as much as possible, then go wider; more than one coarse domain is fine where
+  membership is clear. Domains are a network, not a tree: parentage is soft membership (are shrimps a subdomain of fisheries or cooking?), so do not
+  go hard on it. Let classification place; reassess parentage from how the bank evolves. The bank captures real-life relationships and is not
+  constrained to our version of domains, which grow along with the bank. Lead's reading [P]: the final matcher picks fines first, then coarse
+  domains by clear membership (each with a reason), with no parent requirement; each entry records `parent_overlap` (which chosen coarse domains
+  are current parents of its fines), and the refinement mechanism re-weights fine-to-coarse membership from bank co-occurrence. FINAL MATCHER, REFINEMENT.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
