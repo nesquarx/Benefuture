@@ -1,0 +1,341 @@
+{
+ "intent_is_not_gold": true,
+ "events": 10,
+ "events_with_intent": 10,
+ "agreement_with_intent": {
+  "top_coarse": 0.9,
+  "any_coarse": 1.0,
+  "intended_recall": 0.75
+ },
+ "check_agreement": {
+  "n": 10,
+  "top_coarse_equal": 1.0,
+  "coarse_jaccard": 0.7666666666666667
+ },
+ "admitted": 4,
+ "candidates": 6,
+ "candidate_rows": 25,
+ "admitted_entries": [
+  {
+   "id": "li119.r1.01",
+   "bank_id": "bk.90ffc4b04529",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r1.09",
+   "bank_id": "bk.a409fb4479df",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.2
+   }
+  },
+  {
+   "id": "li119.r1.10",
+   "bank_id": "bk.6837f818e637",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3,
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r1.02",
+   "bank_id": "bk.fe44c335178c",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  }
+ ],
+ "map_ready_before": {
+  "angle": 0,
+  "colour": 0,
+  "radius": 5,
+  "depth": 5,
+  "complete": 0,
+  "entries": 5
+ },
+ "map_ready_after": {
+  "angle": 4,
+  "colour": 4,
+  "radius": 9,
+  "depth": 9,
+  "complete": 4,
+  "entries": 9
+ },
+ "proposals": 0,
+ "promotions": 0,
+ "field_balance": {
+  "channels": {
+   "doing": 30,
+   "knowing": 5
+  },
+  "top_coarse_by_sector": {
+   "s.consumption": 1,
+   "s.family": 1,
+   "s.harm": 1,
+   "s.home": 1,
+   "s.learning": 1,
+   "s.leisure": 1,
+   "s.meaning": 1,
+   "s.mobility": 1,
+   "s.nature": 1,
+   "s.public": 1
+  },
+  "max_sector_share": 0.1,
+  "heaviest_agency_of_roles": {
+   "participant": 5,
+   "producer": 3,
+   "subject": 2
+  }
+ },
+ "gate_failure_rates": {
+  "domain": {
+   "fields": 35,
+   "failing": 9,
+   "share": 0.2571428571428571,
+   "gate": 0.8
+  },
+  "rarity": {
+   "fields": 10,
+   "failing": 6,
+   "share": 0.6,
+   "gate": 0.8
+  },
+  "relations": {
+   "fields": 10,
+   "failing": 2,
+   "share": 0.2,
+   "gate": 0.7
+  },
+  "depth": {
+   "fields": 12,
+   "failing": 1,
+   "share": 0.08333333333333333,
+   "gate": 0.7
+  }
+ },
+ "parent_overlap": {
+  "li119.r1.01": {
+   "parents": [
+    "c.online_commerce",
+    "c.shopping_errands"
+   ],
+   "chosen_parents": [
+    "c.online_commerce",
+    "c.shopping_errands"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r1.09": {
+   "parents": [
+    "c.birth_of_child"
+   ],
+   "chosen_parents": [
+    "c.birth_of_child"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mental_health"
+   ]
+  },
+  "li119.r1.08": {
+   "parents": [
+    "c.banking_payments",
+    "c.fraud_deception"
+   ],
+   "chosen_parents": [
+    "c.banking_payments",
+    "c.fraud_deception"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.cybercrime"
+   ]
+  },
+  "li119.r1.06": {
+   "parents": [
+    "c.construction_trades",
+    "c.reuse_repair"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.construction_trades",
+    "c.reuse_repair"
+   ],
+   "coarse_not_parents": [
+    "c.home_repair_diy"
+   ]
+  },
+  "li119.r2.03": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.language_learning"
+   ]
+  },
+  "li119.r1.10": {
+   "parents": [
+    "c.cultural_visits",
+    "c.history_science"
+   ],
+   "chosen_parents": [
+    "c.cultural_visits"
+   ],
+   "unchosen_parents": [
+    "c.history_science"
+   ],
+   "coarse_not_parents": [
+    "c.cultural_identity"
+   ]
+  },
+  "li119.r1.04": {
+   "parents": [
+    "c.religion_worship"
+   ],
+   "chosen_parents": [
+    "c.religion_worship"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r1.03": {
+   "parents": [
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.transport_logistics"
+   ],
+   "coarse_not_parents": [
+    "c.family_ties",
+    "c.public_transport"
+   ]
+  },
+  "li119.r2.07": {
+   "parents": [
+    "c.pet_ownership"
+   ],
+   "chosen_parents": [
+    "c.pet_ownership"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.walking_cycling"
+   ]
+  },
+  "li119.r1.02": {
+   "parents": [
+    "c.government_services",
+    "c.taxation_compliance"
+   ],
+   "chosen_parents": [
+    "c.government_services",
+    "c.taxation_compliance"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  }
+ },
+ "degraded": [
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r1.01: rarity.typical_age: copy error: the value differs from the notes' figure at 'typical_age'"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r1.09: rarity.typical_age: copy error: the value differs from the notes' figure at 'typical_age'"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r1.08: rarity.typical_age: copy error: the value differs from the notes' figure at 'typical_age'"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r1.08: the matcher stated 0.75, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r1.06: rarity.typical_age: copy error: the value differs from the notes' figure at 'typical_age'"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.6",
+   "entries": 1,
+   "reason": "li119.r1.06: the matcher stated 0.7, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r2.03: rarity.typical_age: copy error: the value differs from the notes' figure at 'typical_age'"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "li119.r2.03: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r1.04: rarity.typical_age: copy error: the value differs from the notes' figure at 'typical_age'"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.6",
+   "entries": 1,
+   "reason": "li119.r1.04: the matcher stated 0.7, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r2.07: rarity.typical_age: copy error: the value differs from the notes' figure at 'typical_age'"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r1.02: rarity.typical_age: copy error: the value differs from the notes' figure at 'typical_age'"
+  }
+ ]
+}
