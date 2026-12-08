@@ -531,7 +531,8 @@ deleted. Numbering is stable (LI.n).
   [P]: a bank entry is an event type with, per role, an `agency_mix` (agency, weight, scope, `weight_basis`); domains `{id, channel, weight, reason}`
   at coarse and fine level (angle, colour, spread); rarity (`share_pure`, sourced privileged inputs per LI.111-118, `typical_age`) for the radius;
   frequency and duration for depth; sources, confidence and the final matcher's notes (stored, never shown to either extractor). `event_types_v3`
-  lacks the mix, domain weights and rarity fields; the bank schema (v4) adds them. Keep a very small research note on how Life Image pieces can be
+  lacks the mix, domain weights and rarity fields; the bank schema (v4) adds them. Keep one very small research note, for the whole framework (not per
+  entry), on how Life Image pieces can be
   reused for Benefuture (`lifeImage/BF_REUSE.md`).
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
