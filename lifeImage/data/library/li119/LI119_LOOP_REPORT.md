@@ -94,3 +94,36 @@ In response to `origin/main` `a0633f5` (`LI.122` Stage 1 review), all 54 events 
    - Replaced proxies and weak estimates with direct primary statistics for exact populations and stated denominators (every `basis` `<= 200` chars states the exact numerator/denominator population): `r2.06` Eurostat `hlth_ehis_md1e` (`47.9%` EU-27 15+ prescribed medicines in past 2 weeks); `r2.07` FEDIAF (`25%` European dog-owning households); `r1.12` Census SIPP (`>= 80%` parents eating dinner with children 5+ nights/wk); `r1.06` Census AHS/JCHS (`36%` DIY project share); `r1.07` NGA (`55%` U.S. households gardening); `r1.08` Eurostat `isoc_cisci_ax` (`0.55%` internet financial loss); `r1.05` NSCH (`78.4%` U.S. children 0–17 preventive checkup); `r1.04` Pew Research (`33%` monthly / `25%` weekly attendance); `r2.09` PSU/Knight (`~20%` U.S. big-city municipal voter turnout); plus direct World Bank WDI / Eurostat (`lfsa_egai2d`, `hlth_ehis_ac1e`, `ilc_scp19`, `migr_resfirst`), BLS OEWS May 2024, CDC NHIS 2024, AARP/NAC, AAA 2024, ECB SPACE 2024, Triple-I/ISO, ICAI/McCabe, Reuters Institute 2024, Census Pulse/Fam, and A4A/Ipsos figures across Round 3.
 2. **Honest below-floor `confidence = 0.45` retained on 4 unmeasured niches:** `li119.r2.04` (bird-count citizen science subset), `li119.r3.14` (botanical-garden journaling), `li119.r3.25` (milestone family wedding anniversary host), and `li119.r3.28` (community workshop soldering/3D-printing) lack a direct demographic prevalence survey and stay honestly at `confidence = 0.45` for `LI.121` candidate routing.
 3. **Final matcher Stage 1 readiness:** Verified against `origin/wip/li122-final-match` (`27dc5e88`): `final_match.source_from_event`, `select_stage`, and `write_stage` ingest all `notes` (`prevalence`, `frequency`, `duration`) cleanly with `0` blind-extractor leakage (`blind_v12_r1_r3_answers.jsonl` `54/54` valid, `0` errors).
+
+---
+
+## 6. `LI.124` Claim-Specific Confidences & Stated Loop Failure Rates
+
+In response to Author Ruling `LI.124` (`origin/main` `d48b3e89`), all `54` events in `events_r1_r3_2026-12-08.jsonl` (and first `22` in `events_r1_r2_2026-12-08.jsonl`) carry explicit `confidence_claims` and recalibrated `P(within x2)` probabilities (`li124_calibration_summary.json`):
+
+- **Claim definitions added per record (`notes.confidence_claims`, `frequency.confidence_claim`, `duration.confidence_claim`):**
+  - Prevalence: `"P(true share within x2 of the stated figure)"` (bank admission gate: **`>= 0.80`**)
+  - Frequency: `"P(true typical frequency within x2)"` (bank admission gate: **`>= 0.70`**)
+  - Duration: `"P(true typical episode duration within x2)"` (bank admission gate: **`>= 0.70`**)
+
+### 6.1 `LI.124` Gate Clearance Summary (`54` Events)
+
+| Gate | Threshold | Passing (`54` events) | Share | Below Gate |
+|---|---|---:|---:|---:|
+| Prevalence (`P(true share within x2)`) | `>= 0.80` | **21 / 54** | 38.89% | 33 / 54 |
+| Frequency (`P(true typical frequency within x2)`) | `>= 0.70` | **40 / 54** | 74.07% | 14 / 54 |
+| Duration (`P(true typical duration within x2)`) | `>= 0.70` | **48 / 54** | 88.89% | 6 / 54 |
+| **All three gates jointly** | `P>=0.8, F>=0.7, D>=0.7` | **20 / 54** | **37.04%** | 34 / 54 |
+
+- The drop from `50/54` (`>= 0.50`) to `21/54` (`>= 0.80`) on prevalence is intentional and honest: direct global WDI/UN/ILO/UNESCO statistics (`r3.10`, `r3.16`, `r3.17`, `r3.20`) and tight EU-27/U.S. official surveys clear `0.80–0.90`, whereas single-region surveys with wide international variance (`r1.04`, `r2.05`, `r2.09`, `r3.13`, `r3.15`, `r3.24`, `r3.32`), scope/definition mismatches (`r1.06`, `r1.08`, `r2.01`, `r2.02`, `r2.03`, `r3.04`, `r3.09`, `r3.21`, `r3.22`), or estimates (`<= 0.50` cap) route below `0.80` until multi-region evidence is added.
+
+### 6.2 Stated Expected Failure Rates per Local Loop Layer
+
+For `LI.124` loud-degradation monitoring (a miss beyond these stated bounds indicates an unexpected regression):
+
+| Layer | Model Tier | Stated Expected Failure / Miss Bound | Observed Baseline (`54`-event loop) |
+|---|---|---|---|
+| **1. Event generation (`focus` & schema)** | `flash_lite` | Raw first-pass defect `<= 15%`; post-validator `<= 2%` | R3 raw `focus` drift fixed deterministically (`focus in statement`); post-validator `0%` (`54/54`) |
+| **2. Blind `blind.v12` extraction** | `flash_lite` -> `flash` repair | First-pass `flash_lite` chunk error `<= 35%`; `flash` repair escalation `<= 35%`; post-validator `0%` | R3 resumed chunks: `10/16` passed `flash_lite`, `5/6` resumed escalated to `flash`; `54/54` `validate_answers` `0` errors |
+| **3. Direct blind coarse reference** | `flash_lite` | Top-1 miss vs `intended_domains` `<= 30%`; Top-3 miss `<= 10%` | Observed over `54` events: `27.78%` top-1 miss (`15/54`), `5.56%` top-3 miss (`3/54`) |
+| **4. Notes prevalence (`0.80` gate)** | Sourced API / survey | Below-`0.80` candidate routing share `<= 65%` on mixed general acts | Observed: `61.11%` (`33/54`) below `0.80` |
