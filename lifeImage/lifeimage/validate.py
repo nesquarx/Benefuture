@@ -978,6 +978,12 @@ def validate_answers(batch_lines, answer_lines):
                 validate_label_map_answer(a, t)
             except ValidationError as e:
                 errors.append(f"line {n}: {e}")
+        if header["task_type"] == "final_match":
+            try:
+                from .final_match import validate_final_match_answer
+                validate_final_match_answer(a, t)
+            except ValidationError as e:
+                errors.append(f"line {n}: {e}")
         if header["task_type"] == "statement":
             try:
                 from .writer import validate_statement_answer

@@ -133,8 +133,13 @@ def test_below_floor_fields_become_candidates_not_renormalised(builder):
                                {"id": co[1], "channel": "doing", "weight": 0.4, "reason": "y", "confidence": 0.3},
                                {"id": pick(t, "fine")[0], "channel": "knowing", "weight": 1, "reason": "z", "confidence": 0.9}])
     res = fm.ingest([s], {s["id"]: a})
-    assert len(res.admitted) == 1 and [d["id"] for d in res.admitted[0]["domains"]] == [pick(t, "fine")[0]]
-    assert any(c["field"] == "domains.coarse" for c in res.candidates) and not b.map_ready(res.admitted[0])["angle"]
+    assert res.admitted == [] and any(c["field"] == "domains.coarse" for c in res.candidates)  # the coarse level left whole (0.6 alone is no 1): no angle, so no bank entry
+    assert any(c["field"] == "entry" and "no coarse domain" in c["reason"] for c in res.candidates)
+    a2 = answer_for(t, domains=[{"id": co[0], "channel": "doing", "weight": 1, "reason": "x", "confidence": 0.9}, {"id": pick(t, "fine", 2)[0], "channel": "knowing", "weight": 0.5, "reason": "y", "confidence": 0.9},
+                                {"id": pick(t, "fine", 2)[1], "channel": "knowing", "weight": 0.5, "reason": "z", "confidence": 0.3}])
+    res3 = fm.ingest([s], {s["id"]: a2})
+    assert len(res3.admitted) == 1 and [d["id"] for d in res3.admitted[0]["domains"]] == [co[0]]  # the fine level left whole: angle only, never renormalised
+    assert any(c["field"] == "domains.fine" for c in res3.candidates) and b.map_ready(res3.admitted[0]) == {"angle": False, "colour": False, "radius": True, "depth": False}
     # a rarity figure below the floor leaves the entry (no radius input without share_pure): the entry is a candidate
     res2 = fm.ingest([s], {s["id"]: answer_for(t, rarity_conf=0.2)})
     assert res2.admitted == [] and any("share_pure" in c["reason"] for c in res2.candidates)
@@ -150,8 +155,10 @@ def test_check_variant_disagreement_demotes_unconfirmed_domains(builder):
     chk = answer_for(t, domains=[{"id": co[2], "channel": "doing", "weight": 1, "reason": "x", "confidence": 0.9},
                                  {"id": pick(t, "fine")[0], "channel": "knowing", "weight": 1, "reason": "z", "confidence": 0.9}])
     res = fm.ingest([s], {s["id"]: main}, {s["id"]: chk})
-    assert [d["id"] for d in res.admitted[0]["domains"]] == [pick(t, "fine")[0]]
-    assert any("check variant" in c["reason"] for c in res.candidates)
+    assert res.admitted == [] and any("check variant" in c["reason"] for c in res.candidates)  # the coarse domain the check did not give is unconfirmed: no angle left
+    chk2 = answer_for(t, domains=[main["domains"][0], {"id": pick(t, "fine", 2)[1], "channel": "knowing", "weight": 1, "reason": "z", "confidence": 0.9}])
+    res2 = fm.ingest([s], {s["id"]: main}, {s["id"]: chk2})
+    assert [d["id"] for d in res2.admitted[0]["domains"]] == [co[0]] and any(c["field"] == "domains.fine" for c in res2.candidates)
     assert fm.agreement(main, chk)["top_coarse_equal"] is False and fm.agreement(main, main)["top_coarse_equal"] is True
 
 
@@ -251,7 +258,8 @@ def test_shortlist_does_not_reveal_which_ids_are_intended(world, builder):
         s = fm.source_from_event(ev)
         t = builder.task(s, blind[ev["id"]])
         text = json.dumps(t)
-        assert "intended" not in text
+        assert "intended_domains" not in text and '"intended"' not in text
+        assert all(d["reason"] not in text for d in ev["intended_domains"])  # the generator's own wording of its intent never rides along
         sl = t["input"]["shortlist"]
         assert {d["id"] for d in ev["intended_domains"]} <= {c["id"] for c in sl}  # recall: the agreement measure is defined
         for lv in ("coarse", "fine"):
@@ -358,7 +366,7 @@ def test_stage1_batches_are_ready_and_hide_the_intent():
     m = [json.loads(l) for l in pathlib.Path(main).read_text().splitlines()]
     c = [json.loads(l) for l in pathlib.Path(chk).read_text().splitlines()]
     assert 8 <= len(m) - 1 <= 12 and len(c) == len(m)
-    assert "intended" not in json.dumps(m) + json.dumps(c) and m[0]["task_type"] == "final_match"
+    assert "intended_domains" not in json.dumps(m) + json.dumps(c) and m[0]["task_type"] == "final_match"
     assert [t["input_hash"] for t in m[1:]] == [t["input_hash"] for t in c[1:]] and {t["variant"] for t in c[1:]} == {1}
     man = json.loads((fm.STAGE_DIR / "final_match.v1.stage1.manifest.json").read_text())
     assert len(man["events"]) == len(m) - 1 and len({e["sector"] for e in man["events"]}) >= 8  # the sectors live in the manifest, never in a task

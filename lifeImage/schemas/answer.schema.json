@@ -181,6 +181,28 @@
     "weight_basis": {
       "type": "string",
       "description": "agency_judge v2 (LI.105): causal or production_share, given with agency_mix"
+    },
+    "domains": {
+      "type": "array",
+      "description": "final_match batches (LI.122): [{id, channel, weight, reason, confidence}], checked by lifeimage/final_match.py"
+    },
+    "roles": {
+      "type": "array",
+      "description": "final_match batches (LI.122): [{role, agency_mix, weight_basis}]"
+    },
+    "rarity": {
+      "type": "object",
+      "description": "final_match batches (LI.122): {field: {from, value, confidence}} copied from the notes"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "final_match batches (LI.122): the whole match's confidence"
+    },
+    "new_domains": {
+      "type": "array",
+      "description": "final_match batches (LI.122): [{label, parent_id, gloss, evidence}] proposals, logged never adopted"
     }
   }
 }
