@@ -543,7 +543,7 @@ def _age_shift(r, age):
     return f[0]["log_shift"] if f else None
 
 
-REL = 0.7  # rarity.privilege.age_marker_reliability default
+REL = 0.5  # rarity.privilege.age_marker_reliability for the adulthood stage (age 30, used by most tests below)
 
 
 def test_age_has_no_slope_any_more():
@@ -632,7 +632,7 @@ def test_credential_radius_returns_the_pure_radius():
 
 
 def test_rarity_governed_defaults():
-    assert governed("rarity.privilege.softness") == 0.5 and governed("rarity.privilege.max_rarity_factor_up") == 10.0 and governed("rarity.privilege.max_rarity_factor_down") == 1.778 and governed("rarity.privilege.age_marker_reliability") == 0.7
+    assert governed("rarity.privilege.softness") == 0.5 and governed("rarity.privilege.max_rarity_factor_up") == 10.0 and governed("rarity.privilege.max_rarity_factor_down") == 1.778 and governed("rarity.privilege.age_marker_reliability") == {"early childhood": 0.9, "middle childhood": 0.85, "adolescence": 0.75, "young adulthood": 0.6, "adulthood": 0.5, "older age": 0.6}
 
 
 def test_share_pure_and_context_rates_validated():
@@ -710,3 +710,42 @@ def test_shipped_doctorate_uses_oecd_figure():
 def test_shipped_scorecards_cover_major_tests():
     ids = {x["id"] for x in _bank()}
     assert {"cred.act.composite_30_plus", "cred.toefl.ibt_100_plus", "cred.gmat.focus_705_plus"} <= ids
+
+
+# ---- LI.118: the age marker's reliability is governed by life stage ----
+def test_same_sourced_age_rate_shifts_a_child_further_than_an_adult():
+    """LI.118 outcome: one sourced age rate, reliability 0.85 at 9 and 0.5 at 40, so the child's privileged score moves further."""
+    flat = _aged(30, share_by_relative_age=[[0.1, 0.01], [2.0, 0.01]])  # the same rate (0.01 vs p 0.1) at every age
+    raw = math.log10(0.01 / 0.1)
+    assert _age_shift(flat, 9) == pytest.approx(0.5 * 0.85 * raw)
+    assert _age_shift(flat, 40) == pytest.approx(0.5 * 0.5 * raw)
+    assert abs(_age_shift(flat, 9)) > abs(_age_shift(flat, 40))
+
+
+def test_age_reliability_uses_stated_stage_else_the_age_stage_else_adulthood_loudly():
+    base = math.log10(0.1)
+    r = _pure(0.1, share_global_by_stage={"adolescence": 0.01}, age_source="UN WPP 2024")
+    f = _rs(r, {"age": 40, "stage": "adolescence"})["privileged"]["factors"][0]
+    assert f["log_shift"] == pytest.approx(0.5 * 0.75 * base)  # the stated stage wins over the stage containing 40
+    ra = _aged(30, share_by_relative_age=[[0.1, 0.01], [2.0, 0.01]])
+    assert _age_shift(ra, 15) == pytest.approx(0.5 * 0.75 * base)
+    assert _age_shift(ra, 70) == pytest.approx(0.5 * 0.6 * base)
+    log = []
+    assert _cr()._age_reliability(None, None, log) == 0.5
+    assert log and log[-1]["mechanism"] == "age_marker_reliability" and log[-1]["substitute"] == "adulthood"
+
+
+def test_pure_never_changes_with_the_reliability_table():
+    ra = _aged(30, share_by_relative_age=[[0.1, 0.0001], [1.0, 0.1]])
+    assert _rs(ra, {"age": 9})["pure"] == _rs(ra)["pure"]
+
+
+def test_reliability_table_values_outside_unit_interval_are_rejected():
+    c = _cr()
+    good = governed("rarity.privilege.age_marker_reliability")
+    c._validate_age_reliability(good)
+    for bad in (1.5, -0.1, True, "0.5"):
+        with pytest.raises(ValueError):
+            c._validate_age_reliability(dict(good, adulthood=bad))
+    with pytest.raises(ValueError):
+        c._validate_age_reliability({"early childhood": 0.9})  # every stage needs a value
