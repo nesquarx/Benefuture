@@ -127,3 +127,47 @@ For `LI.124` loud-degradation monitoring (a miss beyond these stated bounds indi
 | **2. Blind `blind.v12` extraction** | `flash_lite` -> `flash` repair | First-pass `flash_lite` chunk error `<= 35%`; `flash` repair escalation `<= 35%`; post-validator `0%` | R3 resumed chunks: `10/16` passed `flash_lite`, `5/6` resumed escalated to `flash`; `54/54` `validate_answers` `0` errors |
 | **3. Direct blind coarse reference** | `flash_lite` | Top-1 miss vs `intended_domains` `<= 30%`; Top-3 miss `<= 10%` | Observed over `54` events: `27.78%` top-1 miss (`15/54`), `5.56%` top-3 miss (`3/54`) |
 | **4. Notes prevalence (`0.80` gate)** | Sourced API / survey | Below-`0.80` candidate routing share `<= 65%` on mixed general acts | Observed: `61.11%` (`33/54`) below `0.80` |
+
+---
+
+## 7. Stage 2 Review Backfill (`95b03885`) & Round 4 `LI.125` Dual-Track Expansion (`84` Events)
+
+In response to Stage 2 review (`origin/main` `95b03885`, `bank_review_stage2.md`) and Author Ruling `LI.125` (`origin/main` `57301b4e`), we backfilled structured denominators on R1–R3 (`54/54`), generated **`30` new Round 4 events** (`li119.r4.01`–`li119.r4.30`) across `30` previously untouched coarse domains and all `16` sectors (`events_r1_r4_2026-12-08.jsonl`, `84` cumulative events), and ran `blind.v12` + blind `flash_lite` + `det_extract` benchmarks.
+
+### 7.1 Stage 2 `denominator` Backfill (`R1–R3`, `54/54`)
+
+- Added structured `prevalence.denominator = {"population", "share_of_population", "source"}` on all `54/54` R1–R3 events (and mirrored the first `22` in `events_r1_r2_2026-12-08.jsonl`).
+- Converted all `16` subpopulations with `share_of_population < 0.50` (`li119.r1.05`, `r1.06`, `r1.12`, `r2.02`, `r3.01`, `r3.02`, `r3.05`, `r3.10`, `r3.11`, `r3.17`, `r3.20`, `r3.21`, `r3.22`, `r3.27`, `r3.29`, `r3.31`) to whole-population `share_pure` (`cohort = "all"`), retaining subpopulation rates inside `share_global_by_stage` + `age_source` and/or `context_rates["demographics"]`.
+- Replaced transaction-count proxy on `li119.r3.01` with per-person 30-day U.S. adult debit card usage (`0.74`, Federal Reserve 2024 Diary of Consumer Payment Choice, `conf=0.80`) and fixed `li119.r3.03` frequency `2 -> 1/week` (`"every Tuesday"`).
+
+### 7.2 Round 4 `LI.125` Dual-Track Coverage (`84` Events)
+
+- **Coverage (`r1_r4_gap_analysis.json`):** **`96 / 247` coarse domains touched** (`30` new lacking domains in R4, `0` overlap with R1–R3), **`151` lacking**, **`16 / 16` sectors covered** in both R4 alone (`max_sector_share = 0.2333 < 0.25`) and combined `84` events (`max_sector_share = 0.1310`).
+- **Track & Role Split (`30` R4 events):**
+  - `universal_floor` (`8`): `c.sleep`, `c.cooking`, `c.early_childhood_education`, `c.retirement`, `c.friendship`, `c.commuting`, `c.food_purchasing`, `c.marriage_wedding`.
+  - `high_value` (`16`): arts (`c.music_making`, `c.visual_arts`, `c.creative_writing`, `c.performing_arts`), skilled/construction trades (`c.skilled_trades`, `c.construction_trades`), care/teaching/law/leadership (`c.healthcare_work`, `c.teaching_profession`, `c.legal_profession`, `c.entrepreneurship`, `c.management_executive`), journalism/conservation/ethics (`c.journalism`, `c.wildlife_conservation`, `c.ethical_choice`), and `2` STEM domains (`c.medicine_science`, `c.software_development`).
+  - `negative_utility` (`6` across explicit roles): `2` `perpetrator` (`c.corruption`, `c.theft_property_crime`), `2` `victim` (`c.online_harassment`, `c.misinformation_defamation`, `channel="happening"`), `2` `investigator` (`c.policing_enforcement`, `c.occupational_safety`).
+
+### 7.3 `LI.124` Calibration & Structured Denominators (`84` Events)
+
+Across all `84` events (`li124_calibration_summary.json`):
+- Structured `denominator` coverage: **`84 / 84`**, with **`25 / 84`** subpopulation events (`share_of_population < 0.50`) converted to whole-population `share_pure`.
+- **Gate clearance (`84` total):** Prevalence `>= 0.80`: **`28 / 84` (`33.33%`)**; Frequency `>= 0.70`: **`55 / 84` (`65.48%`)**; Duration `>= 0.70`: **`56 / 84` (`66.67%`)**; All three jointly: **`27 / 84` (`32.14%`)**.
+- **R4 per-track gate breakdown:** `universal_floor` (`8`): `7/8` prev, `8/8` freq, `7/8` dur (`7/8` all three); `high_value` (`16`): `0/16` prev (honest `<= 0.55` estimates for rare credentials/works), `7/16` freq, `1/16` dur; `negative_utility` (`6`): `0/6` prev (honest `0.35–0.65` estimates for crime/victimization/roles).
+- **`blind.v12` validation:** `blind_v12_r1_r4_batch.jsonl` / `blind_v12_r1_r4_answers.jsonl` **`84 / 84` valid, `0` errors**, `0` metadata leaks; `final_match.source_from_event` + `select_stage` clean on `84/84`.
+
+### 7.4 `det_extract` vs Blind `flash_lite` (`84` Events, `detextract_vs_local_r1_r4.json`)
+
+| Slice | `N` | Unescalated | `det_extract` Top-1 | `det_extract` Top-3 | Blind `flash_lite` Top-1 | Blind `flash_lite` Top-3 | Top-1 Agreement |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **All `R1–R4`** | **84** | **12 (14.29%)** | **38.10%** | **60.71%** | **80.95%** | **96.43%** | **41.67%** |
+| `Unescalated` (`>= 0.8571`) | 12 | 12 | **75.00%** | **91.67%** | — | — | **83.33%** |
+| `Escalated` (`< 0.8571`) | 72 | 0 | 31.94% | 55.56% | — | — | 34.72% |
+| `R4 universal_floor` | 8 | 0 | 37.50% | 50.00% | **100.00%** | **100.00%** | 37.50% |
+| `R4 high_value` | 16 | 0 | 31.25% | 62.50% | **93.75%** | **100.00%** | 31.25% |
+| `R4 negative_utility` | 6 | 2 | 50.00% | 66.67% | **100.00%** | **100.00%** | 50.00% |
+| **`R4 total`** | **30** | **2 (6.67%)** | **36.67%** | **60.00%** | **96.67%** | **100.00%** | **36.67%** |
+
+- On unescalated `12` events (`confidence >= 0.8571`), `det_extract` top-1 agrees with blind `flash_lite` top-1 at **`83.33%`** (`det1 in llm3` and `top3 overlap` both **`100.00%`**; across all `84` events: `det1 in llm3 = 59.52%`, `top3 overlap = 73.81%`).
+- `final_match.v1.stage1*` and `final_match.v2.stage1*` were rebuilt on the Stage-2-backfilled `events_r1_r3_2026-12-08.jsonl` (`stage2` untouched).
+
