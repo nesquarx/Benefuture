@@ -263,11 +263,63 @@ def _resolve(notes, path):
     return cur
 
 
-def adopt_notes_confidence(source, answer):
+def _sourced_depth(notes, key):
+    """The notes' frequency or duration as `{from, value}` when they carry it with its parts, a named source and a confidence, else None."""
+    src = notes.get(key)
+    named = src.get("basis") if key == "frequency" and isinstance(src, dict) else notes.get("duration_basis")
+    parts = DEPTH_FIELDS[key]
+    if not isinstance(src, dict) or not all(k in src for k in parts) or not _line(named) or not _conf(src.get("confidence")):
+        return None
+    return {"from": key, "value": {k: src[k] for k in parts}}
+
+
+def expand_named(notes, answer, fill_depth=False):
+    """(answer', errors): the answer with the notes fields it NAMES expanded to `{from, value}` (LI.124 bank write: the runner names the notes fields that apply and never copies a value, since copies were
+    mangled: typical_age `{value, source}` written as a bare number, frequency and duration dropped). `rarity` is a list of notes paths (the key is the path's last segment; `share_engaged` is `share_pure`) and
+    `frequency` / `duration` are their own names; answers that still carry values pass through (their values are verified as before). `fill_depth` also takes a frequency or duration the answer leaves out when
+    the notes source it (a named basis and a confidence): they are single figures of the event's notes, with nothing for the runner to choose. `errors` is a list of `(field, reason)`. The input is not modified."""
+    out, errs = dict(answer), []
+    rar = answer.get("rarity")
+    if isinstance(rar, list):
+        out["rarity"] = {}
+        for path in rar:
+            key = path.rsplit(".", 1)[-1] if isinstance(path, str) else None
+            key = "share_pure" if key == "share_engaged" else key
+            if key not in RARITY_FIELDS:
+                errs.append(("rarity", f"rarity {path!r} names no figure the matcher fills ({list(RARITY_FIELDS)}): name a notes path ending in one"))
+            elif key in out["rarity"]:
+                errs.append(("rarity", f"rarity names {key} twice"))
+            else:
+                try:
+                    out["rarity"][key] = {"from": path, "value": _resolve(notes, path)}
+                except KeyError:
+                    errs.append(("rarity", f"rarity: path {path!r} is not in the notes"))
+    for key in DEPTH_FIELDS:
+        f = answer.get(key)
+        if isinstance(f, str):
+            if f != key:
+                errs.append((key, f"{key} names the notes' own {key!r}, not {f!r}"))
+                out.pop(key)
+                continue
+            got = _sourced_depth(notes, key)
+            if got is None:
+                errs.append((key, f"the notes carry no {key} with a named source and a confidence; leave it out"))
+                out.pop(key)
+            else:
+                out[key] = got
+        elif f is None and fill_depth:
+            got = _sourced_depth(notes, key)
+            if got is not None:
+                out[key] = got
+    return out, errs
+
+
+def adopt_notes_confidence(source, answer, fill_depth=False):
     """(answer', rejected): every rarity, frequency and duration field takes its value AND confidence from the notes (LI.124): the figures and their confidences belong to the notes, the runner only
-    decides which fields apply, so a confidence it states is ignored. Rarity figures take the notes' prevalence confidence, frequency and duration their own. A field whose value differs from the notes'
-    is a copy error: it is dropped and listed in `rejected` ({field, reason}), never silently kept. Domain and relation confidences stay the runner's. Idempotent; the input is not modified."""
-    notes, out, rej = source["notes"], dict(answer), []
+    decides which fields apply (it names them: `expand_named`), so a confidence it states is ignored. Rarity figures take the notes' prevalence confidence, frequency and duration their own. A field whose value
+    differs from the notes' is a copy error: it is dropped and listed in `rejected` ({field, reason}), never silently kept. Domain and relation confidences stay the runner's. Idempotent; the input is not modified."""
+    answer, errs = expand_named(source["notes"], answer, fill_depth)
+    notes, out, rej = source["notes"], dict(answer), [{"field": f, "reason": f"copy error: {r}"} for f, r in errs]
     rar = {}
     for key, f in answer.get("rarity", {}).items():
         try:
@@ -311,6 +363,9 @@ def validate_final_match_answer(answer, task):
     allowed = ANSWER_KEYS | ANSWER_KEYS_V2 if version >= 2 else ANSWER_KEYS
     if not set(answer) <= allowed or not {"domains", "roles", "rarity", "confidence"} <= set(answer):
         raise ValidationError(f"final_match answer keys are the runner keys plus domains, roles, rarity, confidence[, new_domains]; got {sorted(answer)}")
+    ans, errs = expand_named(inp["notes"], answer)
+    if errs:
+        raise ValidationError(errs[0][1])
     ids = {c["id"]: c for c in inp["shortlist"]}
     ds = answer["domains"]
     if not isinstance(ds, list) or not ds:
@@ -370,7 +425,7 @@ def validate_final_match_answer(answer, task):
             raise ValidationError(f"{r['role']}: agency_mix is a non-empty list")
         validate_agency_mix(r["agency_mix"], heaviest(r["agency_mix"]) if all(isinstance(m, dict) and "agency" in m and isinstance(m.get("weight"), (int, float)) for m in r["agency_mix"]) else None, r["role"])
         validate_weight_basis(r["weight_basis"], r["role"])
-    rar = answer["rarity"]
+    rar = ans["rarity"]
     if not isinstance(rar, dict):
         raise ValidationError("rarity is an object (empty when the notes source nothing)")
     for key, f in rar.items():
@@ -390,9 +445,9 @@ def validate_final_match_answer(answer, task):
         if json.dumps(src, sort_keys=True) != json.dumps(f["value"], sort_keys=True):
             raise ValidationError(f"rarity {key}: the value is not the notes' figure at {f['from']!r}; copy it, never estimate it")
     for key, parts in DEPTH_FIELDS.items():
-        if key not in answer:
+        if key not in ans:
             continue
-        f = answer[key]
+        f = ans[key]
         if not isinstance(f, dict) or not {"from", "value"} <= set(f) <= {"from", "value", "confidence"}:
             raise ValidationError(f"{key}: {{from, value}} (a stated confidence is ignored: the notes' own is taken)")
         if f["from"] != key:
@@ -443,18 +498,26 @@ def agreement(main, check):
             "top_fine_equal": (tf == cf) if tf and cf else None}
 
 
+def bank_id(statement):
+    """The stable bank id of an entry: `bk.` and the first 12 hex digits of the sha-256 of its whitespace-normalised statement. It does not depend on the event id, the stage or the run, so a re-ingest or a re-numbered
+    event keeps the entry's identity; two events with the same statement are one bank entry."""
+    return "bk." + hashlib.sha256(" ".join(statement.split()).encode("utf-8")).hexdigest()[:12]
+
+
 def validate_record(rec):
     """A full entry validates as a v4 entry; an event-born record (no v3 body) is checked on the fields the matcher creates."""
     if "placeholders" in rec:
         return b.validate_event_type_v4(rec)
     name = rec.get("task_id", "record")
-    keys = {"task_id", "statement", "roles", "prevalence", "domains", "rarity", "provenance"}
-    if not keys <= set(rec) <= keys | set(DEPTH_FIELDS):
-        raise ValidationError(f"{name}: an event-born record is exactly {sorted(keys)}")
+    keys = {"id", "bank_id", "task_id", "statement", "roles", "prevalence", "domains", "rarity", "provenance"}
+    if not keys <= set(rec) <= keys | set(DEPTH_FIELDS) | {"unassigned_weight"}:
+        raise ValidationError(f"{name}: an event-born record is {sorted(keys)} plus optional frequency, duration, unassigned_weight")
+    if rec["bank_id"] != bank_id(rec["statement"]) or rec["id"] != rec["task_id"]:
+        raise ValidationError(f"{name}: id is the event's id and bank_id is derived from the statement")
     for r in rec["roles"]:
         validate_agency_mix(r["agency_mix"], r["agency"], f"{name}/{r['role']}")
         validate_weight_basis(r["weight_basis"], f"{name}/{r['role']}")
-    b.validate_domains(rec["domains"], name)
+    b.validate_domains(rec["domains"], name, rec.get("unassigned_weight"))
     b.validate_rarity(rec["rarity"], rec, name)
     b.validate_provenance(rec["provenance"], name)
     return rec
@@ -484,8 +547,8 @@ def build_record(source, main, check, floor=None):
     cands, deg = [], []
     gt = b.gates(floor)
     pv = _notes_prevalence(source)
-    main, rj = adopt_notes_confidence(source, main)
-    check, rj2 = (None, []) if check is None else adopt_notes_confidence(source, check)
+    main, rj = adopt_notes_confidence(source, main, fill_depth=main.get("prompt_version", 1) >= 2)
+    check, rj2 = (None, []) if check is None else adopt_notes_confidence(source, check, fill_depth=check.get("prompt_version", 1) >= 2)
     for r in rj + rj2:
         deg.append({"mechanism": "notes figure copy", "substitute": "field left out", "entries": 1, "reason": f"{source['id']}: {r['field']}: {r['reason']}"})
     conf = main["confidence"] if check is None else min(main["confidence"], check["confidence"])
@@ -494,25 +557,24 @@ def build_record(source, main, check, floor=None):
                     "reason": f"{source['id']}: the matcher stated {conf}, but the entry's radius rests on a source of {pv['confidence']}"})
         conf = pv["confidence"]
     cdom = {d["id"]: d for d in (check["domains"] if check else [])}
-    domains = []
+    domains, unassigned = [], {}
     for lv in ("coarse", "fine"):
         level = [d for d in main["domains"] if (d["id"].startswith("f.") == (lv == "fine"))]
         if not level:
             continue
-        keep = []
+        dropped = 0
         for d in level:
             d = dict(d)
             if check is not None:
                 c = cdom.get(d["id"])
                 if c is None:
                     cands.append(_cand(source, f"domains.{lv}", d, d["confidence"], "not confirmed by the check variant"))
+                    dropped += d["weight"]
                     continue
                 d["confidence"] = min(d["confidence"], c["confidence"])
-            keep.append(d)
-        if len(keep) != len(level):
-            cands.append(_cand(source, f"domains.{lv}", keep, None, f"the {lv} weights no longer sum to 1 after dropping domains the check variant did not confirm; not renormalised"))
-            continue
-        domains += keep
+            domains.append(d)
+        if dropped:
+            unassigned[lv] = round(dropped, 9)  # the survivors keep their weights; what the leavers held is recorded, never renormalised onto them
     rarity = {}
     for key, f in main["rarity"].items():
         c = f["confidence"] if check is None or key not in check["rarity"] else min(f["confidence"], check["rarity"][key]["confidence"])
@@ -563,13 +625,17 @@ def build_record(source, main, check, floor=None):
         rec = json.loads(json.dumps(source["entry"]))
         rec["roles"] = roles
         rec["domains"] = domains
+        if unassigned:
+            rec["unassigned_weight"] = unassigned
         rec["rarity"] = rarity
         rec.update(depth)
         rec["provenance"] = dict(rec["provenance"], confidence=conf, notes=note)
     else:
         needs_age = "share_global_by_stage" in rarity  # age_source belongs with the global-by-stage figure only (credentials check)
-        rec = {"task_id": source["id"], "statement": source["statement"], "roles": roles, "prevalence": {k: pv[k] for k in EVENT_PREV_KEYS if k in pv and (k != "age_source" or needs_age)}, "domains": domains,
+        rec = {"id": source["id"], "bank_id": bank_id(source["statement"]), "task_id": source["id"], "statement": source["statement"], "roles": roles, "prevalence": {k: pv[k] for k in EVENT_PREV_KEYS if k in pv and (k != "age_source" or needs_age)}, "domains": domains,
                "rarity": rarity, "provenance": {"sources": [pv["source"]], "confidence": conf, "notes": note}, **depth}
+        if unassigned:
+            rec["unassigned_weight"] = unassigned
     return rec, cands, deg
 
 
@@ -759,6 +825,7 @@ def report(sources, mains, checks, res, bank=None, base_counts=None, sector_of=N
             "check_agreement": {"n": len(chk), "top_coarse_equal": sum(c["top_coarse_equal"] for c in chk) / len(chk) if chk else None,
                                 "coarse_jaccard": sum(c["coarse_jaccard"] for c in chk) / len(chk) if chk else None},
             "admitted": len(res.admitted), "candidates": len(cand_entries), "candidate_rows": len(res.candidates),
+            "admitted_entries": [{"id": e.get("id", e["task_id"]), "bank_id": e.get("bank_id"), "map_ready": b.map_ready(e), "placed_by": b.map_placed_by(e), "unassigned_weight": e.get("unassigned_weight", {})} for e in res.admitted],
             "map_ready_before": before, "map_ready_after": after,
             "proposals": len(props), "promotions": promos,
             "field_balance": {"channels": dict(sorted(chan.items())), "top_coarse_by_sector": dict(sorted(sectors.items())),

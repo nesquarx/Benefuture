@@ -180,12 +180,15 @@ def test_below_gate_fields_become_candidates_not_renormalised(builder):
                                {"id": co[1], "channel": "doing", "weight": 0.4, "reason": "y", "confidence": 0.3},
                                {"id": pick(t, "fine")[0], "channel": "knowing", "weight": 1, "reason": "z", "confidence": 0.9}])
     res = fm.ingest([s], {s["id"]: a})
-    assert [d["id"] for d in res.admitted[0]["domains"]] == [pick(t, "fine")[0]] and any(c["field"] == "domains.coarse" for c in res.candidates)  # the coarse level left whole (0.6 alone is no 1)
+    kept = {d["id"]: d["weight"] for d in res.admitted[0]["domains"]}
+    assert kept == {co[0]: 0.6, pick(t, "fine")[0]: 1} and any(c["field"] == "domains.coarse" for c in res.candidates)  # the survivor keeps its weight 0.6 (never renormalised); the 0.4 is unassigned
+    assert res.admitted[0]["unassigned_weight"] == {"coarse": pytest.approx(0.4)}
     a2 = answer_for(t, domains=[{"id": co[0], "channel": "doing", "weight": 1, "reason": "x", "confidence": 0.9}, {"id": pick(t, "fine", 2)[0], "channel": "knowing", "weight": 0.5, "reason": "y", "confidence": 0.9},
                                 {"id": pick(t, "fine", 2)[1], "channel": "knowing", "weight": 0.5, "reason": "z", "confidence": 0.3}])
     res3 = fm.ingest([s], {s["id"]: a2})
-    assert len(res3.admitted) == 1 and [d["id"] for d in res3.admitted[0]["domains"]] == [co[0]]  # the fine level left whole: angle only, never renormalised
-    assert any(c["field"] == "domains.fine" for c in res3.candidates) and b.map_ready(res3.admitted[0]) == {"angle": False, "colour": False, "radius": True, "depth": False}
+    assert len(res3.admitted) == 1 and {d["id"]: d["weight"] for d in res3.admitted[0]["domains"]} == {co[0]: 1, pick(t, "fine", 2)[0]: 0.5}  # the fine survivor keeps 0.5, never renormalised
+    assert res3.admitted[0]["unassigned_weight"] == {"fine": pytest.approx(0.5)}
+    assert any(c["field"] == "domains.fine" for c in res3.candidates) and b.map_ready(res3.admitted[0]) == {"angle": True, "colour": True, "radius": True, "depth": False}
     lowev = event(3)
     lowev["notes"]["prevalence"]["confidence"] = 0.2
     sl = fm.source_from_event(lowev)
@@ -592,8 +595,8 @@ def test_v2_optional_keys_pass_the_answer_schema():
     from pathlib import Path
     schema = json.loads((Path(__file__).resolve().parents[1] / "schemas" / "answer.schema.json").read_text())
     props = schema["properties"]
-    for key, typ in (("frequency", "object"), ("duration", "object"), ("no_fine_fits", "boolean"), ("no_fine_reason", "string")):
-        assert props[key]["type"] == typ, key
+    for key, typ in (("frequency", ["object", "string"]), ("duration", ["object", "string"]), ("rarity", ["object", "array"]), ("no_fine_fits", "boolean"), ("no_fine_reason", "string")):
+        assert props[key]["type"] == typ, key  # frequency, duration and rarity may be names of notes fields (LI.124 bank write)
 
 
 # ---- LI.124: rarity, frequency and duration confidences are the notes', never the runner's ----
