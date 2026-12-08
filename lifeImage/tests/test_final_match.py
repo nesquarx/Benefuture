@@ -403,7 +403,7 @@ def test_v1_answer_with_beneficiary_on_a_class_passes_v1_but_the_v2_prompt_carri
     low = " ".join(v2.lower().split())
     assert "exchange" in low and "attending a class" in low and "no beneficiary" in low and "received" in low  # participation without exchange: no beneficiary unless receipt is stated
     assert "walking the family dog" in low and "producer" in low and "care" in low
-    assert "no_fine_fits" in v2 and "coarse_only_reason" in v2 and len(v2) <= len(v1) * 1.2
+    assert "no_fine_fits" in v2 and "further field" in low and len(v2) <= len(v1) * 1.2
     assert low.index("fine") < low.index("coarse", low.index("- `domains`"))  # narrow first: the domains rule names fine before coarse
 
 
@@ -424,7 +424,7 @@ def test_v2_validator_rejects_a_sector_at_the_coarse_level_and_v1_accepts_it(bui
     t = v2_task(builder2)
     sec = sector_entry(builder2)
     t["input"]["shortlist"].append(sec)
-    a = fine_answer(t, coarse_only_reason="a sector, not a field")
+    a = fine_answer(t)
     a["domains"].append({"id": sec["id"], "channel": "doing", "weight": 0.2, "reason": "x", "confidence": 0.7})
     with pytest.raises(ValidationError, match="sector"):
         fm.validate_final_match_answer(a, t)
@@ -439,7 +439,7 @@ def test_v2_validator_requires_a_fine_domain_or_a_stated_reason(builder2):
     t = v2_task(builder2)
     co = pick(t, "coarse")[0]
     only = [{"id": co, "channel": "doing", "weight": 1, "reason": "x", "confidence": 0.7}]
-    none_fine = fine_answer(t, domains=only, coarse_only_reason="no fine domain covers it")
+    none_fine = fine_answer(t, domains=only)
     assert any(c["level"] == "fine" for c in t["input"]["shortlist"])
     with pytest.raises(ValidationError, match="fine"):
         fm.validate_final_match_answer(none_fine, t)
@@ -471,7 +471,7 @@ def test_v1_answer_whose_coarse_level_disagrees_with_its_fines_parents_is_flagge
     assert fm.coarse_disagreement(a, builder.fine_parents)["extra"] == []
 
 
-def test_v2_coarse_equals_the_fines_parents_plus_justified_coarse_only_entries(builder2):
+def test_v2_coarse_equals_the_fines_parents_plus_justified_extras(builder2):
     t = v2_task(builder2)
     fines = pick(t, "fine", 2)
     sl = {c["id"]: c for c in t["input"]["shortlist"]}
@@ -484,7 +484,7 @@ def test_v2_coarse_equals_the_fines_parents_plus_justified_coarse_only_entries(b
     assert abs(sum(d["weight"] for d in coarse) - 1) < 1e-9 and sum(d["weight"] for d in ex["domains"] if d["id"].startswith("f.")) == pytest.approx(1)
     assert fm.expand_answer(a, t) == ex  # deterministic
     only = next(c["id"] for c in t["input"]["shortlist"] if c["level"] == "coarse" and c["id"] not in want)
-    b2 = fine_answer(t, n=2, coarse_only_reason="a part no fine domain covers")
+    b2 = fine_answer(t, n=2)
     b2["domains"].append({"id": only, "channel": "doing", "weight": 0.25, "reason": "x", "confidence": 0.7})
     fm.validate_final_match_answer(b2, t)
     ex2 = fm.expand_answer(b2, t)
@@ -492,12 +492,14 @@ def test_v2_coarse_equals_the_fines_parents_plus_justified_coarse_only_entries(b
     assert cw[only] == pytest.approx(0.25) and sum(cw.values()) == pytest.approx(1) and set(cw) - {only} <= want
     par = sorted(p["id"] for p in sl[fines[0]]["parents"])[0]
     t["input"]["shortlist"].append({"id": par, "label": par, "level": "coarse", "parent": None, "description": ""})
-    dup = fine_answer(t, n=1, coarse_only_reason="again")
+    dup = fine_answer(t, n=1)
     dup["domains"].append({"id": par, "channel": "doing", "weight": 0.2, "reason": "x", "confidence": 0.7})
     with pytest.raises(ValidationError, match="follow from"):
         fm.validate_final_match_answer(dup, t)
-    with pytest.raises(ValidationError, match="coarse_only_reason"):
-        fm.validate_final_match_answer(dict({k: v for k, v in b2.items() if k != "coarse_only_reason"}), t)
+    assert {d["id"] for d in fm.expand_answer(fine_answer(t, n=2), t)["domains"] if not d["id"].startswith("f.")} >= {fm.derive_coarse(fine_answer(t, n=2), t["input"]["shortlist"])[0]["id"]}  # the derived parents are always present
+    # a v1-shaped coarse level missing a chosen fine's parent is flagged as missing (and an answer cannot omit a parent in v2: the expansion adds it)
+    v1a = answer_for(t)
+    assert fm.coarse_disagreement(v1a, builder2.fine_parents)["missing"], "the stray coarse level misses the fine domain's parent"
 
 
 def test_stage1_v2_batches_are_built_and_deterministic(world):

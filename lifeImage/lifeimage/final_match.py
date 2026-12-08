@@ -42,7 +42,7 @@ EVENTS_V4 = ROOT / "data" / "library" / "event_types_v4_events.jsonl"
 PROMPTS = ROOT / "prompts"
 RELATIONS = ("form", "content", "outcome", "setting", "competence")
 RARITY_FIELDS = ("share_pure", "typical_age", "share_global_by_stage", "share_by_relative_age", "share_by_birth_cohort", "share_by_prior_experience")
-ANSWER_KEYS_V2 = {"no_fine_fits", "no_fine_reason", "coarse_only_reason"}
+ANSWER_KEYS_V2 = {"no_fine_fits", "no_fine_reason"}
 ANSWER_KEYS = {"task_id", "task_type", "input_hash", "variant", "model", "prompt_version", "verdict", "reason", "domains", "roles", "rarity", "confidence", "new_domains"}
 MAX_ROLES = 6
 DESC_CHARS = 160
@@ -263,8 +263,8 @@ def _resolve(notes, path):
 
 
 def _validate_domains_v2(answer, inp, by_level, cap):
-    """Version 2, fine first: the fine entries carry the weights (summing to 1); the coarse level follows from their parents (`derive_coarse`), so a coarse entry is given only for a clear part of the event
-    no fine domain covers, stated by `coarse_only_reason`, and never one of the derived parents. With no fine entry the shortlist's fine candidates must be declined (`no_fine_fits` with a reason)."""
+    """Version 2, fine first: the fine entries carry the weights (summing to 1); the coarse level follows from their parents (`derive_coarse`), so a coarse entry is an extra beyond the derived parents, given only where membership is clear and carrying its own
+    `reason`, from the shortlist, never one of the derived parents (those are always present in the expanded answer). With no fine entry the shortlist's fine candidates must be declined (`no_fine_fits` with a reason)."""
     fine, coarse = by_level.get("fine", []), by_level.get("coarse", [])
     for lv, xs in (("fine", fine), ("coarse", coarse)):
         if len({x["id"] for x in xs}) != len(xs):
@@ -280,28 +280,24 @@ def _validate_domains_v2(answer, inp, by_level, cap):
         raise ValidationError("no_fine_fits needs a one-line no_fine_reason")
     if not fine and not stated and any(c["level"] == "fine" for c in inp["shortlist"]):
         raise ValidationError("the shortlist has fine domains: give at least one that fits a clear part of the event (fine first), or state no_fine_fits: true with a no_fine_reason")
-    if bool(coarse) != ("coarse_only_reason" in answer):
-        raise ValidationError("a coarse entry is given only for a part of the event no fine domain covers, with a one-line coarse_only_reason (and the reason only with such an entry)")
-    if coarse and not _line(answer["coarse_only_reason"]):
-        raise ValidationError("coarse_only_reason is one non-empty line")
     if fine and abs(sum(x["weight"] for x in fine) - 1) > 1e-6:
         raise ValidationError(f"fine domain weights must sum to 1, not {sum(x['weight'] for x in fine)}")
     derived = {d["id"] for d in derive_coarse(answer, inp["shortlist"])}
     dup = [x["id"] for x in coarse if x["id"] in derived]
     if dup:
-        raise ValidationError(f"coarse {dup} follow from the fine domains' parents already: give a coarse entry only for what no fine domain covers")
+        raise ValidationError(f"coarse {dup} follow from the fine domains' parents already: give a coarse entry only for a further domain that clearly applies")
     tot = sum(x["weight"] for x in coarse)
     if coarse and fine and tot >= 1:
-        raise ValidationError("coarse-only weights are the share of the event the fine domains do not cover: they sum to less than 1")
+        raise ValidationError("extra coarse weights are the share of the event given to them beyond the fine domains' parents: they sum to less than 1")
     if coarse and not fine and abs(tot - 1) > 1e-6:
         raise ValidationError(f"with no fine domain the coarse weights sum to 1, not {tot}")
     if not derived and not coarse:
-        raise ValidationError("no coarse domain follows from the fine entries (they have no coarse parent): give a coarse entry with a coarse_only_reason")
+        raise ValidationError("no coarse domain follows from the fine entries (they have no coarse parent): give a coarse entry with its reason")
 
 
 def derive_coarse(answer, shortlist, cap=None):
     """The coarse domains a v2 answer implies: each fine entry's weight split over its shortlist entry's `parents` (never sectors), merged per coarse id; its confidence the contribution-weighted mean of
-    the fines'; its channel that of its heaviest contribution. Coarse-only entries of the answer keep their weights as the share of the event no fine domain covers and the fines' parents share the rest.
+    the fines'; its channel that of its heaviest contribution. Extra coarse entries of the answer keep their weights as their share of the event and the fines' parents share the rest.
     Deterministic; at most `cap` (finalmatch.max_domains) by weight (ties by id), renormalised. Returns [{id, channel, weight, reason, confidence}]."""
     cap = governed("finalmatch.max_domains") if cap is None else cap
     parents = {c["id"]: c.get("parents") or [] for c in shortlist if c["level"] == "fine"}
@@ -326,7 +322,7 @@ def derive_coarse(answer, shortlist, cap=None):
 
 
 def expand_answer(answer, task):
-    """A v2 answer as the v1-shaped answer the record builder reads: its fine entries, the derived coarse domains and its coarse-only entries (coarse weights sum to 1). v1 answers pass unchanged."""
+    """A v2 answer as the v1-shaped answer the record builder reads: its fine entries, the derived coarse domains and its extra coarse entries (coarse weights sum to 1). v1 answers pass unchanged."""
     if task.get("prompt_version", 1) < 2:
         return answer
     sl = task["input"]["shortlist"]
@@ -334,14 +330,14 @@ def expand_answer(answer, task):
     fine = [d for d in answer["domains"] if d["id"] in fine_ids]
     only = [d for d in answer["domains"] if d["id"] not in fine_ids]
     out = dict(answer, domains=derive_coarse(answer, sl) + only + fine)
-    for k in ("coarse_only_reason", "no_fine_fits", "no_fine_reason"):
+    for k in ("no_fine_fits", "no_fine_reason"):
         out.pop(k, None)
     return out
 
 
 def coarse_disagreement(answer, parents_of):
     """How a v1-shaped answer's coarse level departs from what its fine domains imply: {extra: coarse ids that are no fine domain's parent, missing: parents of a fine domain not given}. `parents_of(fine id)` lists
-    (coarse id, weight) pairs (`Builder.fine_parents`). Both empty means the levels agree; a coarse-only part is `extra` and is judged by its stated reason."""
+    (coarse id, weight) pairs (`Builder.fine_parents`). Both empty means the levels agree; an `extra` coarse id is judged by its stated reason (v2: allowed with a reason)."""
     fine = [d["id"] for d in answer["domains"] if d["id"].startswith("f.")]
     coarse = {d["id"] for d in answer["domains"] if not d["id"].startswith("f.")}
     implied = {p for f in fine for p, _ in parents_of(f)}

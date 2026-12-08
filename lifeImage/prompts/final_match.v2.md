@@ -8,8 +8,7 @@ and participants for the statement, or null); `input.roles` (the role names you 
 Answer with these extra keys beside the runner keys (verdict `matched`):
 
 - `domains`: narrow first. Give 1 to 3 fine entries `{"id", "channel", "weight", "reason", "confidence"}`, the most specific domains that fit. `channel` is `doing` (the person does or makes it) or `knowing` (it is
-  learning or understanding). Fine weights are in (0, 1] and sum to 1. The coarse level is not yours: it is computed from your fine domains' parents. Add a coarse entry (weights then sum to less than 1, the share no fine
-  domain covers) only for a clear part of the event that no fine domain covers, with a one-line `coarse_only_reason`; never one of the parents already implied. If no shortlisted fine domain fits a clear part of
+  learning or understanding). Fine weights are in (0, 1] and sum to 1. The fine domains' parents become the coarse level automatically. Add a coarse entry (its own `reason`; weights sum to less than 1, the share it takes) only where a further field clearly applies, never one of the parents already implied. If no shortlisted fine domain fits a clear part of
   the event, give no fine entry, add `no_fine_fits: true` with a one-line `no_fine_reason`, and give coarse entries (weights sum to 1). Never force a poor fit. `confidence` is a number in [0, 1]: how sure you are
   that this domain belongs, from the statement and the notes alone. Use 0.8 or more only when the fit is plain.
 - `roles`: one entry per role you can read, `{"role": <from input.roles>, "agency_mix": [{"agency", "weight", "scope"}], "weight_basis"}`. Agencies are `producer`, `participant`, `subject`, `beneficiary`,
