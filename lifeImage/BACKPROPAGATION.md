@@ -534,6 +534,10 @@ deleted. Numbering is stable (LI.n).
   lacks the mix, domain weights and rarity fields; the bank schema (v4) adds them. Keep one very small research note, for the whole framework (not per
   entry), on how Life Image pieces can be
   reused for Benefuture (`lifeImage/BF_REUSE.md`).
+- **LI.121** (2026-12-08; author) The bank holds no low-confidence entries; a bank refinement mechanism comes later. Lead's reading [P]: a governed
+  admission floor (`bank.admit_confidence`, provisional 0.5) on an entry's confidence and on each field's (domain, rarity figure); anything below it,
+  or with no stated confidence, goes to a candidates file with its reason and sources, never into the bank. The later refinement mechanism consumes
+  the candidates (new evidence, re-extraction, the final matcher) and promotes or retires them. PLAN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
