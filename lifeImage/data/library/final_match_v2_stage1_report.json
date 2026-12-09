@@ -12,8 +12,8 @@
   "top_coarse_equal": 1.0,
   "coarse_jaccard": 0.7666666666666667
  },
- "admitted": 4,
- "candidates": 6,
+ "admitted": 3,
+ "candidates": 7,
  "candidate_rows": 25,
  "admitted_entries": [
   {
@@ -28,20 +28,6 @@
    "placed_by": "fine",
    "unassigned_weight": {
     "fine": 0.3
-   }
-  },
-  {
-   "id": "li119.r1.09",
-   "bank_id": "bk.a409fb4479df",
-   "map_ready": {
-    "angle": true,
-    "colour": true,
-    "radius": true,
-    "depth": true
-   },
-   "placed_by": "fine",
-   "unassigned_weight": {
-    "coarse": 0.2
    }
   },
   {
@@ -81,15 +67,17 @@
   "entries": 5
  },
  "map_ready_after": {
-  "angle": 4,
-  "colour": 4,
-  "radius": 9,
-  "depth": 9,
-  "complete": 4,
-  "entries": 9
+  "angle": 3,
+  "colour": 3,
+  "radius": 8,
+  "depth": 8,
+  "complete": 3,
+  "entries": 8
  },
  "proposals": 0,
  "promotions": 0,
+ "review_holds": 0,
+ "review_corrections": 0,
  "field_balance": {
   "channels": {
    "doing": 30,
@@ -122,9 +110,9 @@
    "gate": 0.8
   },
   "rarity": {
-   "fields": 10,
-   "failing": 6,
-   "share": 0.6,
+   "fields": 9,
+   "failing": 5,
+   "share": 0.5555555555555556,
    "gate": 0.8
   },
   "relations": {
@@ -293,7 +281,19 @@
    "mechanism": "notes figure copy",
    "substitute": "field left out",
    "entries": 1,
+   "reason": "li119.r1.06: rarity.share_pure: copy error: the value differs from the notes' figure at 'prevalence.share_pure'"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
    "reason": "li119.r1.06: rarity.typical_age: copy error: the value differs from the notes' figure at 'typical_age'"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r1.06: rarity.share_pure: copy error: the value differs from the notes' figure at 'prevalence.share_pure'"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -336,6 +336,30 @@
    "substitute": "field left out",
    "entries": 1,
    "reason": "li119.r1.02: rarity.typical_age: copy error: the value differs from the notes' figure at 'typical_age'"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.06: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r3.03: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.05: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r3.01: correct not in the stage"
   }
  ]
 }
