@@ -12,10 +12,36 @@
   "top_coarse_equal": 0.8863636363636364,
   "coarse_jaccard": 0.8484848484848485
  },
- "admitted": 8,
- "candidates": 36,
- "candidate_rows": 100,
+ "admitted": 15,
+ "candidates": 29,
+ "candidate_rows": 93,
  "admitted_entries": [
+  {
+   "id": "li119.r3.01",
+   "bank_id": "bk.d9a83dc3265f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r1.12",
+   "bank_id": "bk.16653dd97f88",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
   {
    "id": "li119.r2.08",
    "bank_id": "bk.af6a5bf7fbbf",
@@ -29,6 +55,18 @@
    "unassigned_weight": {
     "coarse": 0.4
    }
+  },
+  {
+   "id": "li119.r1.05",
+   "bank_id": "bk.78f1ed1a4974",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
   },
   {
    "id": "li119.r1.11",
@@ -81,6 +119,18 @@
    "unassigned_weight": {}
   },
   {
+   "id": "li119.r3.17",
+   "bank_id": "bk.1e01d11ecafd",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
    "id": "li119.r3.03",
    "bank_id": "bk.e037a226332b",
    "map_ready": {
@@ -93,6 +143,42 @@
    "unassigned_weight": {
     "coarse": 0.4
    }
+  },
+  {
+   "id": "li119.r3.10",
+   "bank_id": "bk.e8406e330fc1",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r3.20",
+   "bank_id": "bk.d2ea18911e39",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r3.31",
+   "bank_id": "bk.75eeb807385a",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
   },
   {
    "id": "li119.r3.23",
@@ -128,17 +214,17 @@
   "entries": 5
  },
  "map_ready_after": {
-  "angle": 8,
-  "colour": 8,
-  "radius": 13,
-  "depth": 13,
-  "complete": 8,
-  "entries": 13
+  "angle": 15,
+  "colour": 15,
+  "radius": 20,
+  "depth": 20,
+  "complete": 15,
+  "entries": 20
  },
  "proposals": 1,
  "promotions": 0,
- "review_holds": 7,
- "review_corrections": 2,
+ "review_holds": 0,
+ "review_corrections": 1,
  "field_balance": {
   "channels": {
    "doing": 126,

@@ -841,3 +841,30 @@ def test_a_correction_that_already_holds_is_a_no_op_without_error(tmp_path, monk
     d, rep, _ = _ingest_stage2(tmp_path, monkeypatch, [act])
     rec = next(r for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl") if r["task_id"] == "li119.r3.03")
     assert rec["frequency"]["typical"] == 1 and "review" not in rec["provenance"] and rep["review_corrections"] == 0
+
+
+def test_a_lifted_hold_leaves_no_stale_entry_candidate(tmp_path, monkeypatch):
+    """Outcome: an entry held by an earlier run and admitted once the hold is gone appears both in the bank and as a held candidate; the candidate row must go."""
+    d, _, _ = _ingest_stage2(tmp_path, monkeypatch, [HOLD], "lift")
+    assert [c for c in _rows(d / "candidates.jsonl") if c["id"] == HELD and c["field"] == "entry"]
+    (d / "review_actions.jsonl").write_text("", encoding="utf-8")
+    import final_match_ingest as ing
+    ing.main(["--stage", "stage2", "--version", "2", "--write"])
+    assert HELD in {r["task_id"] for r in _rows(d / "events.jsonl")}
+    assert not [c for c in _rows(d / "candidates.jsonl") if c["id"] == HELD and c["field"] == "entry"], "a held candidate row outlived the hold"
+
+
+def test_stage3_v2_batches_hold_the_r4_events_and_the_seven_rematched_ones():
+    man = json.loads((fm.STAGE_DIR / "final_match.v2.stage3.manifest.json").read_text())
+    ids = [e["id"] for e in man["events"]]
+    assert len(ids) == 37 and sum(".r4." in i for i in ids) == 30
+    assert {i for i in ids if ".r4." not in i} == {f"li119.{x}" for x in ("r3.01", "r3.17", "r3.20", "r3.31", "r1.05", "r3.10", "r1.12")}
+    main, check = fm.stage_files("stage3", version=2)
+    assert len(main) == len(check) == 2
+    for f in main + check:
+        lines = f.read_text().splitlines()
+        assert 1 < len(lines) - 1 <= 25 and "intended_domains" not in "".join(lines)
+    got = [json.loads(l)["input"]["id"] for f in main for l in f.read_text().splitlines()[1:]]
+    assert got == [i for i in got if i in set(ids)] and set(got) == set(ids)
+    pv = {json.loads(l)["input"]["id"]: json.loads(l)["input"]["notes"]["prevalence"] for f in main for l in f.read_text().splitlines()[1:]}
+    assert all("denominator" in p for p in pv.values())  # the revised notes, not the stage-2 text

@@ -47,8 +47,8 @@ def main(argv=None):
             _replace(fm.EVENTS_V4, fm_events, lambda r: r["task_id"], held)
         if full or held:
             _replace(b.V4, full, lambda r: r["task_id"], held)
-        if res.candidates:
-            _replace(b.CANDIDATES, res.candidates, lambda r: (r["id"], r["field"]))
+        if res.candidates or res.admitted:
+            _replace(b.CANDIDATES, res.candidates, lambda r: (r["id"], r["field"]), {(e["task_id"], "entry") for e in res.admitted})  # an admitted entry leaves its held-entry candidate row
         fm.append_proposals(fm.PROPOSALS, res.proposals, builder.cards)
         out = fm.ROOT / "data" / "library" / (f"final_match_{a.stage}_report.json" if a.version == 1 else f"final_match_v{a.version}_{a.stage}_report.json")
         out.write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

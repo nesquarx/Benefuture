@@ -33,6 +33,7 @@ def main(argv=None):
     ap.add_argument("--source", choices=("events", "candidates"), default="events")
     ap.add_argument("--out", default=str(fm.STAGE_DIR))
     ap.add_argument("--exclude", nargs="*", default=[], help="stage manifests whose events are left out (events already matched)")
+    ap.add_argument("--rematch", nargs="*", default=[], help="event ids kept in the pool although an excluded manifest names them (re-matched on revised notes)")
     a = ap.parse_args(argv)
     builder = fm.Builder(version=a.version)
     if a.source == "events":
@@ -41,7 +42,7 @@ def main(argv=None):
     else:
         pool = [fm.source_from_entry(e) for e in candidate_entries()]
         blind = {}
-    used = {e["id"] for m in a.exclude for e in json.loads(Path(m).read_text())["events"]}
+    used = {e["id"] for m in a.exclude for e in json.loads(Path(m).read_text())["events"]} - set(a.rematch)
     pool = [s for s in pool if s["id"] not in used]
     chosen = fm.select_stage(pool, builder, a.n)
     paths = fm.write_stage(chosen, blind, builder, a.stage, a.out, version=a.version)
