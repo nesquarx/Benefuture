@@ -224,7 +224,7 @@
  "proposals": 1,
  "promotions": 0,
  "review_holds": 0,
- "review_corrections": 1,
+ "review_corrections": 2,
  "field_balance": {
   "channels": {
    "doing": 126,
@@ -910,6 +910,12 @@
    "substitute": "the notes' prevalence confidence 0.6",
    "entries": 1,
    "reason": "li119.r3.24: the matcher stated 0.8, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.05: hold not in the stage"
   }
  ]
 }
