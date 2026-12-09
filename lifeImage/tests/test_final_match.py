@@ -157,7 +157,9 @@ def test_relation_and_depth_gates_hold_fields_back_as_candidates(builder2):
     a = v2_answer(t, frequency=freq)
     a["roles"][0]["confidence"] = 0.65
     res = fm.ingest([s], {s["id"]: a})
-    assert "frequency" not in res.admitted[0] and res.admitted[0]["roles"] == []
+    assert res.admitted == []  # the relations gate leaves no role, and an entry without relations is a candidate (frequency is gated the same way)
+    assert [c["field"] for c in res.candidates if c["id"] == s["id"]].count("frequency") == 1
+    assert [c["reason"] for c in res.candidates if c["id"] == s["id"] and c["field"] == "entry"] == ["relations: no role with an agency mix"]
     assert {c["field"] for c in res.candidates} >= {"frequency", f"roles.{t['input']['roles'][0]}"}
 
 
@@ -832,8 +834,10 @@ def test_a_withdrawn_correction_does_not_apply_and_the_withdrawal_needs_a_reason
 def test_the_denominator_holds_in_the_review_file_are_withdrawn_and_the_other_actions_are_kept():
     acts = fm.load_review_actions()
     holds = [a for a in acts if a["action"] == "hold"]
-    assert len(holds) == 7 and all(a["withdrawn"].startswith("superseded by the denominator gate") for a in holds)
-    assert {a["id"] for a in acts if a["action"] == "correct" and "withdrawn" not in a} == {"li119.r2.06", "li119.r3.03"}
+    old = [a for a in holds if a["review"].endswith("bank_review_stage2.md")]
+    assert len(old) == 7 and all(a["withdrawn"].startswith("superseded by the denominator gate") for a in old)
+    assert {a["id"] for a in acts if a["action"] == "correct" and "withdrawn" not in a} == {"li119.r2.06", "li119.r3.03", "li119.r3.01"}
+    assert {a["id"] for a in holds if "withdrawn" not in a} == {"li119.r4.05"}
 
 
 def test_a_correction_that_already_holds_is_a_no_op_without_error(tmp_path, monkeypatch):
@@ -868,3 +872,140 @@ def test_stage3_v2_batches_hold_the_r4_events_and_the_seven_rematched_ones():
     assert got == [i for i in got if i in set(ids)] and set(got) == set(ids)
     pv = {json.loads(l)["input"]["id"]: json.loads(l)["input"]["notes"]["prevalence"] for f in main for l in f.read_text().splitlines()[1:]}
     assert all("denominator" in p for p in pv.values())  # the revised notes, not the stage-2 text
+
+
+# ---- stage 3 review fixes: converted share, required relations, review actions ----
+CONVERTED = {"context_rates": {"demographics": {"preprimary_age_3_5": {"share": 0.6086, "source": "synthetic", "confidence": 0.82}}}}
+
+
+def _converted_source(builder, named="prevalence.share_engaged", cohort="all", kept=CONVERTED):
+    """A notes block as li119.r4.03: share_engaged is the subpopulation rate (0.6086), share_pure the whole-population value (0.0286); the runner names `named`."""
+    ev = event(7)
+    pv = ev["notes"]["prevalence"]
+    pv.update(cohort=cohort, share_engaged=0.6086, share_pure=0.0286, denominator={"population": "synthetic preschool-age children", "share_of_population": 0.047, "source": "synthetic census"})
+    pv.update(kept or {})
+    s = fm.source_from_event(ev)
+    a = answer_for(builder.task(s, blind_for(ev)))
+    a["rarity"] = {"share_pure": {"from": named, "value": pv[named.split(".", 1)[1]], "confidence": 0.8}}
+    return s, a
+
+
+def test_a_converted_share_is_used_whichever_path_the_runner_named(builder):
+    """Outcome: the entry carries the notes' whole-population share_pure (0.0286), not the subpopulation rate the runner's named path holds (0.6086)."""
+    s, a = _converted_source(builder)
+    res = fm.ingest([s], {s["id"]: a})
+    assert len(res.admitted) == 1
+    assert res.admitted[0]["rarity"]["share_pure"] == 0.0286
+
+
+def test_a_differing_runner_value_is_a_loud_degraded_entry(builder):
+    s, a = _converted_source(builder)
+    res = fm.ingest([s], {s["id"]: a})
+    d = [x for x in res.degraded if x["mechanism"] == "converted share"]
+    assert len(d) == 1 and s["id"] in d[0]["reason"] and "0.6086" in d[0]["reason"] and "0.0286" in d[0]["reason"]
+
+
+def test_a_runner_that_names_the_converted_value_is_not_degraded(builder):
+    s, a = _converted_source(builder, named="prevalence.share_pure")
+    res = fm.ingest([s], {s["id"]: a})
+    assert res.admitted[0]["rarity"]["share_pure"] == 0.0286
+    assert not [x for x in res.degraded if x["mechanism"] == "converted share"]
+
+
+@pytest.mark.parametrize("cohort,kept", [("adulthood", CONVERTED), ("all", None)])
+def test_without_the_conversion_marker_the_runners_figure_stands(builder, cohort, kept):
+    """Adversarial: the notes' share_pure replaces the runner's only where the notes state a whole-population conversion."""
+    s, a = _converted_source(builder, cohort=cohort, kept=kept)
+    res = fm.ingest([s], {s["id"]: a})
+    assert not [x for x in res.degraded if x["mechanism"] == "converted share"]
+    assert [e["rarity"]["share_pure"] for e in res.admitted if e] in ([0.6086], [])
+
+
+def test_a_converted_share_without_a_stated_share_pure_is_left_to_the_runner(builder):
+    s, a = _converted_source(builder)
+    del s["notes"]["prevalence"]["share_pure"]
+    res = fm.ingest([s], {s["id"]: a})
+    assert not [x for x in res.degraded if x["mechanism"] == "converted share"]
+
+
+def test_an_entry_without_a_role_carrying_an_agency_mix_never_enters_the_bank(builder):
+    """Outcome: a role below the relations gate leaves roles [], and that entry is admitted today; it must wait as a candidate with the reason."""
+    s, a = _converted_source(builder, named="prevalence.share_pure")
+    a["roles"][0]["confidence"] = 0.5  # below bank.gate.relations
+    res = fm.ingest([s], {s["id"]: a})
+    assert res.admitted == [], "an entry with roles [] was admitted"
+    c = [x for x in res.candidates if x["id"] == s["id"] and x["field"] == "entry"]
+    assert len(c) == 1 and c[0]["reason"] == "relations: no role with an agency mix"
+
+
+def test_an_entry_with_one_gated_in_role_still_enters(builder):
+    s, a = _converted_source(builder, named="prevalence.share_pure")
+    a["roles"][0]["confidence"] = 0.9
+    assert len(fm.ingest([s], {s["id"]: a}).admitted) == 1
+
+
+def _ingest_stage(tmp_path, monkeypatch, stage, actions=None, name="run"):
+    import shutil
+    import sys
+    import warnings
+    sys.path.insert(0, str(fm.ROOT / "tools"))
+    import final_match_ingest as ing
+    d = tmp_path / name
+    (d / "data" / "library").mkdir(parents=True)
+    shutil.copy(b.V4, d / "v4.jsonl")
+    acts = d / "review_actions.jsonl"
+    acts.write_text("".join(json.dumps(a) + "\n" for a in (fm.load_review_actions() if actions is None else actions)), encoding="utf-8")
+    monkeypatch.setattr(fm, "REVIEW_ACTIONS", acts, raising=False)
+    monkeypatch.setattr(fm, "EVENTS_V4", d / "events.jsonl")
+    monkeypatch.setattr(fm, "PROPOSALS", d / "proposals.jsonl")
+    monkeypatch.setattr(fm, "ROOT", d)
+    monkeypatch.setattr(b, "V4", d / "v4.jsonl")
+    monkeypatch.setattr(b, "CANDIDATES", d / "candidates.jsonl")
+    with warnings.catch_warnings(record=True):
+        warnings.simplefilter("always")
+        ing.main(["--stage", stage, "--version", "2", "--write"])
+    return d, json.loads((d / "data" / "library" / f"final_match_v2_{stage}_report.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def stage3(tmp_path_factory):
+    mp = pytest.MonkeyPatch()
+    try:
+        yield _ingest_stage(tmp_path_factory.mktemp("s3"), mp, "stage3")
+    finally:
+        mp.undo()
+
+
+def test_stage3_r4_03_carries_the_converted_share(stage3):
+    d, _ = stage3
+    rec = next(r for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl") if r["task_id"] == "li119.r4.03")
+    assert rec["rarity"]["share_pure"] == 0.0286
+
+
+def test_stage3_r1_12_is_a_candidate_not_a_bank_entry(stage3):
+    d, _ = stage3
+    assert "li119.r1.12" not in {r["task_id"] for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl")}
+    assert [c for c in _rows(d / "candidates.jsonl") if c["id"] == "li119.r1.12" and c["field"] == "entry" and c["reason"] == "relations: no role with an agency mix"]
+
+
+def test_stage3_r4_05_is_held_and_r3_01_is_weekly(stage3):
+    d, _ = stage3
+    bank = {r["task_id"]: r for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl")}
+    assert "li119.r4.05" not in bank
+    held = [c for c in _rows(d / "candidates.jsonl") if c["id"] == "li119.r4.05" and c["field"] == "entry"]
+    assert len(held) == 1 and held[0]["reason"].startswith("review hold: proxy: share_pure 0.91")
+    assert bank["li119.r3.01"]["frequency"]["per"] == "week" and bank["li119.r3.01"]["frequency"]["typical"] == 1
+
+
+def test_stage3_bank_has_no_duplicate_ids_and_every_entry_has_relations(stage3):
+    d, _ = stage3
+    ids = [r["task_id"] for r in _rows(d / "events.jsonl")]
+    assert len(ids) == len(set(ids))
+    for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl"):
+        assert any(x.get("agency_mix") for x in r["roles"]), r["task_id"]
+
+
+def test_the_review_file_holds_the_stage3_actions():
+    acts = [a for a in fm.load_review_actions() if "withdrawn" not in a]
+    assert {(a["id"], a["action"]) for a in acts} >= {("li119.r4.05", "hold"), ("li119.r3.01", "correct")}
+    assert all(a["review"].endswith("bank_review_stage3.md") for a in acts if a["id"] in ("li119.r4.05", "li119.r3.01"))
