@@ -21,7 +21,7 @@ def stage_report(stage, source="events", builder=None, version=fm.VERSION):
         from build_final_match_batches import candidate_entries
         entries = candidate_entries()
     sources, mains, checks = fm.load_stage(stage, entries=entries, version=version)
-    res = fm.ingest(sources, mains, checks, parents_of=builder.fine_parents)
+    res = fm.ingest(sources, mains, checks, parents_of=builder.fine_parents, actions=fm.load_review_actions())
     rep = fm.report(sources, mains, checks, res, bank=b.load(b.V4), sector_of=builder.sector_of, cards=builder.cards)
     return sources, mains, checks, res, rep
 

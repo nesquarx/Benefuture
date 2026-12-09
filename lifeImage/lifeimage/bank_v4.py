@@ -99,7 +99,7 @@ def validate_rarity(rarity, entry, name="entry"):
 
 
 def validate_provenance(pv, name="entry"):
-    if not isinstance(pv, dict) or not {"sources", "confidence"} <= set(pv) <= {"sources", "confidence", "notes"}:
+    if not isinstance(pv, dict) or not {"sources", "confidence"} <= set(pv) <= {"sources", "confidence", "notes", "review"}:
         _bad(f"{name}: provenance is {{sources, confidence[, notes]}}")
     if not _num(pv["confidence"], 0, 1):
         _bad(f"{name}: provenance.confidence is a number in [0, 1]")
@@ -109,6 +109,9 @@ def validate_provenance(pv, name="entry"):
         cr._validate_source(s, pv["confidence"])
     if "notes" in pv and not (isinstance(pv["notes"], str) and pv["notes"].strip()):
         _bad(f"{name}: provenance.notes is non-empty text")
+    for rv in pv.get("review", []):
+        if not isinstance(rv, dict) or set(rv) != {"field", "old", "new", "reason", "reviewer"}:
+            _bad(f"{name}: provenance.review is a list of {{field, old, new, reason, reviewer}}")
     return pv
 
 

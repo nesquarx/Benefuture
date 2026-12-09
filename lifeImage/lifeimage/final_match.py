@@ -39,6 +39,7 @@ BLIND_ANSWERS = LI119 / "blind_v12_r1_r3_answers.jsonl"
 STAGE_DIR = ROOT / "data" / "batches" / "library"
 PROPOSALS = ROOT / "data" / "library" / "domain_proposals.jsonl"
 EVENTS_V4 = ROOT / "data" / "library" / "event_types_v4_events.jsonl"
+REVIEW_ACTIONS = ROOT / "data" / "library" / "reviews" / "review_actions.jsonl"
 PROMPTS = ROOT / "prompts"
 RELATIONS = ("form", "content", "outcome", "setting", "competence")
 RARITY_FIELDS = ("share_pure", "typical_age", "share_global_by_stage", "share_by_relative_age", "share_by_birth_cohort", "share_by_prior_experience")
@@ -529,6 +530,8 @@ class Result:
     candidates: list = field(default_factory=list)
     proposals: list = field(default_factory=list)
     degraded: list = field(default_factory=list)
+    review_holds: int = 0
+    review_corrections: int = 0
     parent_overlap: dict = field(default_factory=dict)  # {source id: parent_overlap of its main answer}: informational, only when `parents_of` is given
 
 
@@ -639,7 +642,74 @@ def build_record(source, main, check, floor=None):
     return rec, cands, deg
 
 
-def ingest(sources, mains, checks=None, floor=None, parents_of=None):
+REVIEW_KEYS = {"hold": {"id", "action", "reason", "reviewer", "review"}, "correct": {"id", "action", "field", "value", "reason", "reviewer", "review"}}
+
+
+def load_review_actions(path=None):
+    """The lead-review actions (`reviews/review_actions.jsonl`), validated: each row is a hold or a correction (with its dotted `field` and new `value`) with its reason, reviewer and review file."""
+    path = Path(path or REVIEW_ACTIONS)
+    rows = _rd(path) if path.exists() else []
+    for r in rows:
+        if r.get("action") not in REVIEW_KEYS or set(r) != REVIEW_KEYS[r["action"]] or not all(isinstance(r[k], str) and r[k].strip() for k in REVIEW_KEYS[r["action"]] - {"value"}):
+            raise ValidationError(f"review action {r.get('id')!r}: a hold is {sorted(REVIEW_KEYS['hold'])}, a correction {sorted(REVIEW_KEYS['correct'])}, each text non-empty")
+    return rows
+
+
+def _set_path(rec, path, value):
+    """Sets the value at the dotted `path` of `rec` and returns the old one; a list step is an index or the `role` name of an item. A path that does not exist is an error."""
+    node, parts = rec, path.split(".")
+    for i, p in enumerate(parts):
+        last = i == len(parts) - 1
+        if isinstance(node, list):
+            ix = int(p) if p.isdigit() else next((j for j, x in enumerate(node) if isinstance(x, dict) and x.get("role") == p), None)
+            if ix is None or ix >= len(node):
+                raise ValidationError(f"review correction: no item {p!r} on the path {path!r}")
+            key = ix
+        elif isinstance(node, dict) and p in node:
+            key = p
+        else:
+            raise ValidationError(f"review correction: no field {p!r} on the path {path!r}")
+        if last:
+            old, node[key] = node[key], value
+            return old
+        node = node[key]
+
+
+def apply_review(res, actions, sources, gt=None):
+    """Applies the reviewer's `actions` to the admitted records of `res`, after the gates. A hold moves the entry to the candidates under `review hold: <reason>`; a correction replaces the value and
+    appends {field, old, new, reason, reviewer} to `provenance.review`. A correction that breaks the record's schema or a gate raises `ValidationError`; an action on an id the stage lacks (or that
+    was not admitted) is a loud `degraded` entry. Fresh records are built on every ingest, so the same actions give the same bytes."""
+    gt = b.gates() if gt is None else gt
+    by_id = {e["task_id"]: i for i, e in enumerate(res.admitted)}
+    src = {s["id"]: s for s in sources}
+    for a in actions:
+        i = by_id.get(a["id"])
+        if i is None:
+            why = "not in the stage" if a["id"] not in src else "not admitted by the gates, so there is nothing to review"
+            res.degraded.append({"mechanism": "review action", "substitute": "none: action skipped", "entries": 1, "reason": f"{a['id']}: {a['action']} {why}"})
+            continue
+        e = res.admitted[i]
+        if a["action"] == "hold":
+            res.admitted[i] = None
+            res.candidates.append(_cand(src[a["id"]], "entry", e, e["provenance"]["confidence"], "review hold: " + a["reason"]))
+            res.review_holds += 1
+            continue
+        new = json.loads(json.dumps(e))
+        old = _set_path(new, a["field"], json.loads(json.dumps(a["value"])))
+        new["provenance"].setdefault("review", []).append({"field": a["field"], "old": old, "new": a["value"], "reason": a["reason"], "reviewer": a["reviewer"]})
+        try:
+            validate_record(new)
+            kept, rows = b.admit_gated(new, gt)
+        except ValidationError as err:
+            raise ValidationError(f"review correction of {a['id']} {a['field']}: breaks the schema: {err}") from err
+        if kept is None or rows or kept["domains"] != new["domains"]:
+            raise ValidationError(f"review correction of {a['id']} {a['field']}: breaks a gate: {[r['reason'] for r in rows] or 'the entry would not be admitted'}")
+        res.admitted[i] = new
+        res.review_corrections += 1
+    res.admitted = [e for e in res.admitted if e is not None]
+
+
+def ingest(sources, mains, checks=None, floor=None, parents_of=None, actions=None):
     """Result over `sources`: admitted records (those at or above the floor), candidate rows with reasons, proposal rows of every answer (variant 0 main, 1 check), and the loud `degraded`
     substitutions. A source without a main answer is skipped and said; a record that fails validation is a candidate with the error as its reason."""
     gt = b.gates(floor)  # `floor` is the deprecated single floor (LI.121): when given it stands for all four gates
@@ -673,6 +743,8 @@ def ingest(sources, mains, checks=None, floor=None, parents_of=None):
         res.candidates += rows
         if e is not None:
             res.admitted.append(e)
+    if actions:
+        apply_review(res, actions, sources, gt)
     born = [e for e in res.admitted if "placeholders" not in e and not ("frequency" in e and "duration" in e)]
     if born:
         res.degraded.append({"mechanism": "depth (frequency, duration)", "substitute": "none: these event-born records carry no frequency or duration", "entries": len(born),
@@ -827,7 +899,7 @@ def report(sources, mains, checks, res, bank=None, base_counts=None, sector_of=N
             "admitted": len(res.admitted), "candidates": len(cand_entries), "candidate_rows": len(res.candidates),
             "admitted_entries": [{"id": e.get("id", e["task_id"]), "bank_id": e.get("bank_id"), "map_ready": b.map_ready(e), "placed_by": b.map_placed_by(e), "unassigned_weight": e.get("unassigned_weight", {})} for e in res.admitted],
             "map_ready_before": before, "map_ready_after": after,
-            "proposals": len(props), "promotions": promos,
+            "proposals": len(props), "promotions": promos, "review_holds": res.review_holds, "review_corrections": res.review_corrections,
             "field_balance": {"channels": dict(sorted(chan.items())), "top_coarse_by_sector": dict(sorted(sectors.items())),
                               "max_sector_share": max(sectors.values()) / sum(sectors.values()) if sectors else None, "heaviest_agency_of_roles": dict(sorted(agencies.items()))},
             "gate_failure_rates": gate_failure_rates(sources, mains, checks), "parent_overlap": res.parent_overlap, "degraded": res.degraded}

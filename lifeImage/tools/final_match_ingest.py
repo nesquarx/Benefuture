@@ -22,10 +22,10 @@ from lifeimage import bank_v4 as b  # noqa: E402
 from lifeimage import final_match as fm  # noqa: E402
 
 
-def _replace(path, rows, key):
+def _replace(path, rows, key, drop=()):
     old = b.load(path) if Path(path).exists() else []
     new = {key(r) for r in rows}
-    Path(path).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [r for r in old if key(r) not in new] + rows), encoding="utf-8")
+    Path(path).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [r for r in old if key(r) not in new and key(r) not in drop] + rows), encoding="utf-8")
 
 
 def main(argv=None):
@@ -42,10 +42,11 @@ def main(argv=None):
     if a.write:
         fm_events = [e for e in res.admitted if "placeholders" not in e]
         full = [e for e in res.admitted if "placeholders" in e]
-        if fm_events:
-            _replace(fm.EVENTS_V4, fm_events, lambda r: r["task_id"])
-        if full:
-            _replace(b.V4, full, lambda r: r["task_id"])
+        held = {c["id"] for c in res.candidates if c["field"] == "entry" and c["reason"].startswith("review hold: ")}  # a held entry an earlier ingest wrote leaves the bank
+        if fm_events or (held and Path(fm.EVENTS_V4).exists()):
+            _replace(fm.EVENTS_V4, fm_events, lambda r: r["task_id"], held)
+        if full or held:
+            _replace(b.V4, full, lambda r: r["task_id"], held)
         if res.candidates:
             _replace(b.CANDIDATES, res.candidates, lambda r: (r["id"], r["field"]))
         fm.append_proposals(fm.PROPOSALS, res.proposals, builder.cards)
