@@ -1,0 +1,3640 @@
+{
+  "total_events": 84,
+  "escalate_below": 0.8571,
+  "unescalated_count": 12,
+  "escalated_count": 72,
+  "deterministic_coverage": 0.1429,
+  "det_extract_vs_intended": {
+    "overall_top1": 0.381,
+    "overall_top3": 0.6071,
+    "unescalated_top1": 0.75,
+    "unescalated_top3": 0.9167,
+    "escalated_top1": 0.3194,
+    "escalated_top3": 0.5556,
+    "stage_top1": {
+      "match": 0.0595,
+      "lexical": 0.25,
+      "lsa": 0.3214,
+      "knn": 0.3095
+    }
+  },
+  "blind_flash_lite_vs_intended": {
+    "overall_top1": 0.8095,
+    "overall_top3": 0.9643
+  },
+  "head_to_head_agreement_det_vs_llm": {
+    "overall_top1_exact": 0.4167,
+    "overall_det1_in_llm3": 0.5952,
+    "overall_top3_any_overlap": 0.7381,
+    "unescalated_top1_exact": 0.8333,
+    "unescalated_det1_in_llm3": 1.0,
+    "unescalated_top3_any_overlap": 1.0,
+    "escalated_top1_exact": 0.3472,
+    "escalated_top3_any_overlap": 0.6944
+  },
+  "per_round": {
+    "r1": {
+      "n": 12,
+      "det_top1": 0.5,
+      "det_top3": 0.6667,
+      "llm_top1": 0.8333,
+      "llm_top3": 0.8333,
+      "agree_top1": 0.5
+    },
+    "r2": {
+      "n": 10,
+      "det_top1": 0.6,
+      "det_top3": 0.8,
+      "llm_top1": 0.8,
+      "llm_top3": 1.0,
+      "agree_top1": 0.6
+    },
+    "r3": {
+      "n": 32,
+      "det_top1": 0.2812,
+      "det_top3": 0.5312,
+      "llm_top1": 0.6562,
+      "llm_top3": 0.9688,
+      "agree_top1": 0.375
+    },
+    "r4": {
+      "n": 30,
+      "det_top1": 0.3667,
+      "det_top3": 0.6,
+      "llm_top1": 0.9667,
+      "llm_top3": 1.0,
+      "agree_top1": 0.3667
+    }
+  },
+  "per_track_r4": {
+    "universal_floor": {
+      "n": 8,
+      "unescalated": 0,
+      "det_top1": 0.375,
+      "det_top3": 0.5,
+      "llm_top1": 1.0,
+      "llm_top3": 1.0,
+      "agree_top1": 0.375
+    },
+    "high_value": {
+      "n": 16,
+      "unescalated": 0,
+      "det_top1": 0.3125,
+      "det_top3": 0.625,
+      "llm_top1": 0.9375,
+      "llm_top3": 1.0,
+      "agree_top1": 0.3125
+    },
+    "negative_utility": {
+      "n": 6,
+      "unescalated": 2,
+      "det_top1": 0.5,
+      "det_top3": 0.6667,
+      "llm_top1": 1.0,
+      "llm_top3": 1.0,
+      "agree_top1": 0.5
+    }
+  },
+  "items": [
+    {
+      "id": "li119.r1.01",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.retail_shopping",
+        "c.shopping_errands"
+      ],
+      "det_top1": "c.retail_shopping",
+      "det_top3": [
+        "c.retail_shopping",
+        "c.occupational_safety",
+        "c.video_gaming"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.borrowing_debt",
+        "lsa": "c.borrowing_debt",
+        "knn": "c.occupational_safety"
+      },
+      "llm_top1": "c.retail_shopping",
+      "llm_top3": [
+        "c.retail_shopping",
+        "c.online_commerce",
+        "c.shopping_errands"
+      ],
+      "llm_top5": [
+        "c.retail_shopping",
+        "c.online_commerce",
+        "c.shopping_errands",
+        "c.digital_tool_use",
+        "c.subscriptions_telecom"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r1.02",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.taxation_compliance",
+        "c.government_services"
+      ],
+      "det_top1": "c.taxation_compliance",
+      "det_top3": [
+        "c.taxation_compliance",
+        "c.income_earning",
+        "c.community_groups"
+      ],
+      "det_conf": 1.0,
+      "det_escalate": false,
+      "det_stages": {
+        "match": "c.income_earning",
+        "lexical": "c.taxation_compliance",
+        "lsa": "c.taxation_compliance",
+        "knn": "c.taxation_compliance"
+      },
+      "llm_top1": "c.taxation_compliance",
+      "llm_top3": [
+        "c.taxation_compliance",
+        "c.government_services",
+        "c.public_administration"
+      ],
+      "llm_top5": [
+        "c.taxation_compliance",
+        "c.government_services",
+        "c.public_administration",
+        "c.personal_finance",
+        "c.business_administration"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r1.03",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.public_transport",
+        "c.tourism_travel"
+      ],
+      "det_top1": "c.air_travel",
+      "det_top3": [
+        "c.air_travel",
+        "c.tourism_travel",
+        "c.games_play"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.games_play",
+        "lsa": "c.air_travel",
+        "knn": "c.air_travel"
+      },
+      "llm_top1": "c.public_transport",
+      "llm_top3": [
+        "c.public_transport",
+        "c.tourism_travel",
+        "c.commuting"
+      ],
+      "llm_top5": [
+        "c.public_transport",
+        "c.tourism_travel",
+        "c.commuting",
+        "c.moving_relocation",
+        "c.walking_cycling"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r1.04",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.religion_worship",
+        "c.religious_community"
+      ],
+      "det_top1": "c.cooking",
+      "det_top3": [
+        "c.cooking",
+        "c.cleaning_laundry",
+        "c.parenting_young_children"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.funeral_mourning",
+        "lsa": "c.religion_worship",
+        "knn": "c.cleaning_laundry"
+      },
+      "llm_top1": "c.religion_worship",
+      "llm_top3": [
+        "c.religion_worship",
+        "c.religious_community",
+        "c.family_rituals"
+      ],
+      "llm_top5": [
+        "c.religion_worship",
+        "c.religious_community",
+        "c.family_rituals",
+        "c.spirituality",
+        "c.community_groups"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r1.05",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.preventive_health",
+        "c.medical_care"
+      ],
+      "det_top1": "c.preventive_health",
+      "det_top3": [
+        "c.preventive_health",
+        "c.electrical_engineering",
+        "c.mentoring_peer_support"
+      ],
+      "det_conf": 0.0,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.medicine_science",
+        "lsa": "c.neuroscience",
+        "knn": "c.electrical_engineering"
+      },
+      "llm_top1": "c.medical_care",
+      "llm_top3": [
+        "c.medical_care",
+        "c.preventive_health",
+        "c.physical_health"
+      ],
+      "llm_top5": [
+        "c.medical_care",
+        "c.preventive_health",
+        "c.physical_health",
+        "c.healthcare_work",
+        "c.parenting_young_children"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r1.06",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.home_repair_diy",
+        "c.household_planning"
+      ],
+      "det_top1": "c.computer_science",
+      "det_top3": [
+        "c.computer_science",
+        "c.political_discourse",
+        "c.electrical_engineering"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.computer_science",
+        "lexical": "c.cleaning_laundry",
+        "lsa": "c.charity_giving",
+        "knn": "c.political_discourse"
+      },
+      "llm_top1": "c.home_repair_diy",
+      "llm_top3": [
+        "c.home_repair_diy",
+        "c.home_organisation",
+        "c.skilled_trades"
+      ],
+      "llm_top5": [
+        "c.home_repair_diy",
+        "c.home_organisation",
+        "c.skilled_trades",
+        "c.shopping_errands",
+        "c.housing_search"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r1.07",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.household_gardening",
+        "c.outdoor_recreation"
+      ],
+      "det_top1": "c.household_gardening",
+      "det_top3": [
+        "c.household_gardening",
+        "c.pet_ownership",
+        "c.horticulture_farming"
+      ],
+      "det_conf": 0.8571,
+      "det_escalate": false,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.household_gardening",
+        "lsa": "c.household_gardening",
+        "knn": "c.household_gardening"
+      },
+      "llm_top1": "c.household_gardening",
+      "llm_top3": [
+        "c.household_gardening",
+        "c.horticulture_farming",
+        "c.home_repair_diy"
+      ],
+      "llm_top5": [
+        "c.household_gardening",
+        "c.horticulture_farming",
+        "c.home_repair_diy",
+        "c.outdoor_recreation",
+        "c.crafts_hobbies"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r1.08",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.fraud_deception",
+        "c.cybercrime"
+      ],
+      "det_top1": "c.income_earning",
+      "det_top3": [
+        "c.income_earning",
+        "c.welfare_benefits",
+        "c.banking_payments"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.banking_payments",
+        "lsa": "c.income_earning",
+        "knn": "c.income_earning"
+      },
+      "llm_top1": "c.fraud_deception",
+      "llm_top3": [
+        "c.fraud_deception",
+        "c.cybercrime",
+        "c.banking_payments"
+      ],
+      "llm_top5": [
+        "c.fraud_deception",
+        "c.cybercrime",
+        "c.banking_payments",
+        "c.personal_finance",
+        "c.theft_property_crime"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r1.09",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.birth_of_child",
+        "c.family_ties"
+      ],
+      "det_top1": "c.birth_of_child",
+      "det_top3": [
+        "c.birth_of_child",
+        "c.sexuality",
+        "c.parenting_young_children"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.birth_of_child",
+        "lsa": "c.birth_of_child",
+        "knn": "c.birth_of_child"
+      },
+      "llm_top1": "c.birth_of_child",
+      "llm_top3": [
+        "c.birth_of_child",
+        "c.pregnancy_birth",
+        "c.medical_care"
+      ],
+      "llm_top5": [
+        "c.birth_of_child",
+        "c.pregnancy_birth",
+        "c.medical_care",
+        "c.family_ties",
+        "c.life_purpose"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r1.10",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.cultural_visits",
+        "c.cultural_identity"
+      ],
+      "det_top1": "c.cultural_visits",
+      "det_top3": [
+        "c.cultural_visits",
+        "c.reading",
+        "c.history_science"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.history_science",
+        "lexical": "c.cultural_visits",
+        "lsa": "c.cultural_visits",
+        "knn": "c.cultural_visits"
+      },
+      "llm_top1": "c.cultural_visits",
+      "llm_top3": [
+        "c.cultural_visits",
+        "c.history_science",
+        "c.outdoor_recreation"
+      ],
+      "llm_top5": [
+        "c.cultural_visits",
+        "c.history_science",
+        "c.outdoor_recreation",
+        "c.arts_humanities_studies",
+        "c.tourism_travel"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r1.11",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.digital_tool_use",
+        "c.cybersecurity"
+      ],
+      "det_top1": "c.banking_payments",
+      "det_top3": [
+        "c.banking_payments",
+        "c.home_energy_utilities",
+        "c.digital_tool_use"
+      ],
+      "det_conf": 0.8571,
+      "det_escalate": false,
+      "det_stages": {
+        "match": "c.banking_payments",
+        "lexical": "c.home_energy_utilities",
+        "lsa": "c.banking_payments",
+        "knn": "c.banking_payments"
+      },
+      "llm_top1": "c.banking_payments",
+      "llm_top3": [
+        "c.banking_payments",
+        "c.personal_finance",
+        "c.subscriptions_telecom"
+      ],
+      "llm_top5": [
+        "c.banking_payments",
+        "c.personal_finance",
+        "c.subscriptions_telecom",
+        "c.digital_tool_use",
+        "c.home_energy_utilities"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": false,
+      "llm_hit3": false,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r1.12",
+      "round": "r1",
+      "track": null,
+      "intended": [
+        "c.family_rituals",
+        "c.parenting_young_children"
+      ],
+      "det_top1": "c.exams_assessment",
+      "det_top3": [
+        "c.exams_assessment",
+        "c.child_abuse_neglect",
+        "c.reconciliation"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.exams_assessment",
+        "lexical": "c.divorce",
+        "lsa": "c.divorce",
+        "knn": "c.child_abuse_neglect"
+      },
+      "llm_top1": "c.eating_drinking",
+      "llm_top3": [
+        "c.eating_drinking",
+        "c.restaurants_dining",
+        "c.childcare_other"
+      ],
+      "llm_top5": [
+        "c.eating_drinking",
+        "c.restaurants_dining",
+        "c.childcare_other",
+        "c.family_ties",
+        "c.early_childhood_education"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": false,
+      "llm_hit3": false,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r2.01",
+      "round": "r2",
+      "track": null,
+      "intended": [
+        "c.socialising"
+      ],
+      "det_top1": "c.hospitality_hosting",
+      "det_top3": [
+        "c.hospitality_hosting",
+        "c.partnership_romance",
+        "c.restaurants_dining"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.partnership_romance",
+        "lsa": "c.hospitality_hosting",
+        "knn": "c.hospitality_hosting"
+      },
+      "llm_top1": "c.socialising",
+      "llm_top3": [
+        "c.socialising",
+        "c.neighbours_community",
+        "c.hospitality_hosting"
+      ],
+      "llm_top5": [
+        "c.socialising",
+        "c.neighbours_community",
+        "c.hospitality_hosting",
+        "c.eating_drinking",
+        "c.cooking"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r2.02",
+      "round": "r2",
+      "track": null,
+      "intended": [
+        "c.job_search"
+      ],
+      "det_top1": "c.job_search",
+      "det_top3": [
+        "c.job_search",
+        "c.academic_dishonesty",
+        "c.sales_marketing"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.sales_marketing",
+        "lexical": "c.job_search",
+        "lsa": "c.job_search",
+        "knn": "c.academic_dishonesty"
+      },
+      "llm_top1": "c.job_search",
+      "llm_top3": [
+        "c.job_search",
+        "c.employment_transition",
+        "c.employment_job"
+      ],
+      "llm_top5": [
+        "c.job_search",
+        "c.employment_transition",
+        "c.employment_job",
+        "c.sales_marketing",
+        "c.business_administration"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r2.03",
+      "round": "r2",
+      "track": null,
+      "intended": [
+        "c.language_learning"
+      ],
+      "det_top1": "c.everyday_conversation",
+      "det_top3": [
+        "c.everyday_conversation",
+        "c.religion_worship",
+        "c.language_learning"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.everyday_conversation",
+        "lexical": "c.everyday_conversation",
+        "lsa": "c.everyday_conversation",
+        "knn": "c.religion_worship"
+      },
+      "llm_top1": "c.language_learning",
+      "llm_top3": [
+        "c.language_learning",
+        "c.school_education",
+        "c.community_groups"
+      ],
+      "llm_top5": [
+        "c.language_learning",
+        "c.school_education",
+        "c.community_groups",
+        "c.higher_education",
+        "c.self_directed_learning"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r2.04",
+      "round": "r2",
+      "track": null,
+      "intended": [
+        "c.ecology_science"
+      ],
+      "det_top1": "c.ecology_science",
+      "det_top3": [
+        "c.ecology_science",
+        "c.wildlife_conservation",
+        "c.environmental_stewardship"
+      ],
+      "det_conf": 0.8571,
+      "det_escalate": false,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.ecology_science",
+        "lsa": "c.ecology_science",
+        "knn": "c.ecology_science"
+      },
+      "llm_top1": "c.wildlife_conservation",
+      "llm_top3": [
+        "c.wildlife_conservation",
+        "c.ecology_science",
+        "c.science_research_work"
+      ],
+      "llm_top5": [
+        "c.wildlife_conservation",
+        "c.ecology_science",
+        "c.science_research_work",
+        "c.outdoor_recreation",
+        "c.volunteering"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r2.05",
+      "round": "r2",
+      "track": null,
+      "intended": [
+        "c.walking_cycling"
+      ],
+      "det_top1": "c.commuting",
+      "det_top3": [
+        "c.commuting",
+        "c.reuse_repair",
+        "c.walking_cycling"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.commuting",
+        "lsa": "c.commuting",
+        "knn": "c.reuse_repair"
+      },
+      "llm_top1": "c.commuting",
+      "llm_top3": [
+        "c.commuting",
+        "c.walking_cycling",
+        "c.employment_job"
+      ],
+      "llm_top5": [
+        "c.commuting",
+        "c.walking_cycling",
+        "c.employment_job",
+        "c.exercise_fitness",
+        "c.road_safety"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r2.06",
+      "round": "r2",
+      "track": null,
+      "intended": [
+        "c.medication_adherence"
+      ],
+      "det_top1": "c.medication_adherence",
+      "det_top3": [
+        "c.medication_adherence",
+        "c.medical_care",
+        "c.preventive_health"
+      ],
+      "det_conf": 0.8571,
+      "det_escalate": false,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.medication_adherence",
+        "lsa": "c.medication_adherence",
+        "knn": "c.medication_adherence"
+      },
+      "llm_top1": "c.medication_adherence",
+      "llm_top3": [
+        "c.medication_adherence",
+        "c.medical_care",
+        "c.physical_health"
+      ],
+      "llm_top5": [
+        "c.medication_adherence",
+        "c.medical_care",
+        "c.physical_health",
+        "c.preventive_health",
+        "c.eating_drinking"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r2.07",
+      "round": "r2",
+      "track": null,
+      "intended": [
+        "c.pet_ownership"
+      ],
+      "det_top1": "c.pet_ownership",
+      "det_top3": [
+        "c.pet_ownership",
+        "c.school_education",
+        "c.parenting_young_children"
+      ],
+      "det_conf": 0.25,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.school_education",
+        "lsa": "c.self_directed_learning",
+        "knn": "c.pet_ownership"
+      },
+      "llm_top1": "c.pet_ownership",
+      "llm_top3": [
+        "c.pet_ownership",
+        "c.walking_cycling",
+        "c.outdoor_recreation"
+      ],
+      "llm_top5": [
+        "c.pet_ownership",
+        "c.walking_cycling",
+        "c.outdoor_recreation",
+        "c.school_education",
+        "c.neighbours_community"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r2.08",
+      "round": "r2",
+      "track": null,
+      "intended": [
+        "c.music_listening"
+      ],
+      "det_top1": "c.music_listening",
+      "det_top3": [
+        "c.music_listening",
+        "c.music_making",
+        "c.festivals_events"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.music_making",
+        "lexical": "c.music_making",
+        "lsa": "c.music_listening",
+        "knn": "c.music_listening"
+      },
+      "llm_top1": "c.music_listening",
+      "llm_top3": [
+        "c.music_listening",
+        "c.socialising",
+        "c.restaurants_dining"
+      ],
+      "llm_top5": [
+        "c.music_listening",
+        "c.socialising",
+        "c.restaurants_dining",
+        "c.nightlife",
+        "c.friendship"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r2.09",
+      "round": "r2",
+      "track": null,
+      "intended": [
+        "c.voting_elections"
+      ],
+      "det_top1": "c.voting_elections",
+      "det_top3": [
+        "c.voting_elections",
+        "c.commuting",
+        "c.walking_cycling"
+      ],
+      "det_conf": 1.0,
+      "det_escalate": false,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.voting_elections",
+        "lsa": "c.voting_elections",
+        "knn": "c.voting_elections"
+      },
+      "llm_top1": "c.voting_elections",
+      "llm_top3": [
+        "c.voting_elections",
+        "c.political_participation",
+        "c.government_services"
+      ],
+      "llm_top5": [
+        "c.voting_elections",
+        "c.political_participation",
+        "c.government_services",
+        "c.walking_cycling",
+        "c.public_administration"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r2.10",
+      "round": "r2",
+      "track": null,
+      "intended": [
+        "c.eldercare"
+      ],
+      "det_top1": "c.waste_recycling",
+      "det_top3": [
+        "c.waste_recycling",
+        "c.socialising",
+        "c.medical_care"
+      ],
+      "det_conf": 0.25,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.medical_care",
+        "lsa": "c.medication_adherence",
+        "knn": "c.waste_recycling"
+      },
+      "llm_top1": "c.eldercare",
+      "llm_top3": [
+        "c.eldercare",
+        "c.care_of_ill_disabled",
+        "c.food_purchasing"
+      ],
+      "llm_top5": [
+        "c.eldercare",
+        "c.care_of_ill_disabled",
+        "c.food_purchasing",
+        "c.medication_adherence",
+        "c.family_ties"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.01",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.banking_payments"
+      ],
+      "det_top1": "c.banking_payments",
+      "det_top3": [
+        "c.banking_payments",
+        "c.food_purchasing",
+        "c.fraud_deception"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.food_purchasing",
+        "lsa": "c.food_purchasing",
+        "knn": "c.banking_payments"
+      },
+      "llm_top1": "c.banking_payments",
+      "llm_top3": [
+        "c.banking_payments",
+        "c.food_purchasing",
+        "c.shopping_errands"
+      ],
+      "llm_top5": [
+        "c.banking_payments",
+        "c.food_purchasing",
+        "c.shopping_errands",
+        "c.online_commerce",
+        "c.personal_finance"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.02",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.insurance_risk"
+      ],
+      "det_top1": "c.insurance_risk",
+      "det_top3": [
+        "c.insurance_risk",
+        "c.taxation_compliance",
+        "c.legal_system"
+      ],
+      "det_conf": 1.0,
+      "det_escalate": false,
+      "det_stages": {
+        "match": "c.insurance_risk",
+        "lexical": "c.insurance_risk",
+        "lsa": "c.insurance_risk",
+        "knn": "c.insurance_risk"
+      },
+      "llm_top1": "c.insurance_risk",
+      "llm_top3": [
+        "c.insurance_risk",
+        "c.home_repair_diy",
+        "c.driving"
+      ],
+      "llm_top5": [
+        "c.insurance_risk",
+        "c.home_repair_diy",
+        "c.driving",
+        "c.digital_tool_use",
+        "c.personal_finance"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.03",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.care_of_ill_disabled"
+      ],
+      "det_top1": "c.healthcare_work",
+      "det_top3": [
+        "c.healthcare_work",
+        "c.medical_care",
+        "c.medicine_science"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.healthcare_work",
+        "lexical": "c.healthcare_work",
+        "lsa": "c.medication_adherence",
+        "knn": "c.academic_dishonesty"
+      },
+      "llm_top1": "c.care_of_ill_disabled",
+      "llm_top3": [
+        "c.care_of_ill_disabled",
+        "c.eldercare",
+        "c.medication_adherence"
+      ],
+      "llm_top5": [
+        "c.care_of_ill_disabled",
+        "c.eldercare",
+        "c.medication_adherence",
+        "c.physical_health",
+        "c.family_ties"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.04",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.marriage_cohabitation"
+      ],
+      "det_top1": "c.rent_mortgage",
+      "det_top3": [
+        "c.rent_mortgage",
+        "c.partnership_romance",
+        "c.borrowing_debt"
+      ],
+      "det_conf": 0.2,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.restaurants_dining",
+        "lsa": "c.legal_system",
+        "knn": "c.rent_mortgage"
+      },
+      "llm_top1": "c.marriage_cohabitation",
+      "llm_top3": [
+        "c.marriage_cohabitation",
+        "c.housing_search",
+        "c.moving_relocation"
+      ],
+      "llm_top5": [
+        "c.marriage_cohabitation",
+        "c.housing_search",
+        "c.moving_relocation",
+        "c.partnership_romance",
+        "c.rent_mortgage"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.05",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.academic_dishonesty"
+      ],
+      "det_top1": "c.physics",
+      "det_top3": [
+        "c.physics",
+        "c.academic_dishonesty",
+        "c.exams_assessment"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.physics",
+        "lexical": "c.physics",
+        "lsa": "c.physics",
+        "knn": "c.academic_dishonesty"
+      },
+      "llm_top1": "c.academic_dishonesty",
+      "llm_top3": [
+        "c.academic_dishonesty",
+        "c.exams_assessment",
+        "c.school_education"
+      ],
+      "llm_top5": [
+        "c.academic_dishonesty",
+        "c.exams_assessment",
+        "c.school_education",
+        "c.ethical_choice",
+        "c.higher_education"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.06",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.negligence_recklessness"
+      ],
+      "det_top1": "c.negligence_recklessness",
+      "det_top3": [
+        "c.negligence_recklessness",
+        "c.physical_health",
+        "c.preventive_health"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.driving",
+        "lexical": "c.road_safety",
+        "lsa": "c.road_safety",
+        "knn": "c.physical_health"
+      },
+      "llm_top1": "c.driving",
+      "llm_top3": [
+        "c.driving",
+        "c.traffic_offences",
+        "c.road_safety"
+      ],
+      "llm_top5": [
+        "c.driving",
+        "c.traffic_offences",
+        "c.road_safety",
+        "c.negligence_recklessness",
+        "c.everyday_conversation"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": false,
+      "llm_hit3": false,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.07",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.cleaning_laundry"
+      ],
+      "det_top1": "c.skilled_trades",
+      "det_top3": [
+        "c.skilled_trades",
+        "c.cleaning_laundry",
+        "c.clothing_footwear"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.clothing_footwear",
+        "lsa": "c.clothing_footwear",
+        "knn": "c.skilled_trades"
+      },
+      "llm_top1": "c.cleaning_laundry",
+      "llm_top3": [
+        "c.cleaning_laundry",
+        "c.home_organisation",
+        "c.household_planning"
+      ],
+      "llm_top5": [
+        "c.cleaning_laundry",
+        "c.home_organisation",
+        "c.household_planning",
+        "c.everyday_conversation",
+        "c.clothing_footwear"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.08",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.hospitality_hosting"
+      ],
+      "det_top1": "c.accident_injury",
+      "det_top3": [
+        "c.accident_injury",
+        "c.weather_climate_adaptation",
+        "c.cooking"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.weather_climate_adaptation",
+        "lsa": "c.restaurants_dining",
+        "knn": "c.accident_injury"
+      },
+      "llm_top1": "c.hospitality_hosting",
+      "llm_top3": [
+        "c.hospitality_hosting",
+        "c.neighbours_community",
+        "c.socialising"
+      ],
+      "llm_top5": [
+        "c.hospitality_hosting",
+        "c.neighbours_community",
+        "c.socialising",
+        "c.cooking",
+        "c.family_rituals"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.09",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.basic_skills"
+      ],
+      "det_top1": "c.exams_assessment",
+      "det_top3": [
+        "c.exams_assessment",
+        "c.basic_skills",
+        "c.divorce"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.exams_assessment",
+        "lexical": "c.exams_assessment",
+        "lsa": "c.basic_skills",
+        "knn": "c.political_discourse"
+      },
+      "llm_top1": "c.tutoring_teaching",
+      "llm_top3": [
+        "c.tutoring_teaching",
+        "c.basic_skills",
+        "c.family_ties"
+      ],
+      "llm_top5": [
+        "c.tutoring_teaching",
+        "c.basic_skills",
+        "c.family_ties",
+        "c.parenting_young_children",
+        "c.reading"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.10",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.school_education"
+      ],
+      "det_top1": "c.environmental_harm",
+      "det_top3": [
+        "c.environmental_harm",
+        "c.moving_relocation",
+        "c.political_participation"
+      ],
+      "det_conf": 0.2,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.environmental_harm",
+        "lsa": "c.environmental_harm",
+        "knn": "c.hygiene_grooming"
+      },
+      "llm_top1": "c.school_education",
+      "llm_top3": [
+        "c.school_education",
+        "c.earth_sciences",
+        "c.higher_education"
+      ],
+      "llm_top5": [
+        "c.school_education",
+        "c.earth_sciences",
+        "c.higher_education",
+        "c.science_research_work",
+        "c.self_directed_learning"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.11",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.children_play"
+      ],
+      "det_top1": "c.environmental_stewardship",
+      "det_top3": [
+        "c.environmental_stewardship",
+        "c.children_play",
+        "c.materials_science"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.environmental_harm",
+        "lsa": "c.materials_science",
+        "knn": "c.environmental_stewardship"
+      },
+      "llm_top1": "c.children_play",
+      "llm_top3": [
+        "c.children_play",
+        "c.games_play",
+        "c.maker_tinkering"
+      ],
+      "llm_top5": [
+        "c.children_play",
+        "c.games_play",
+        "c.maker_tinkering",
+        "c.crafts_hobbies",
+        "c.home_repair_diy"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.12",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.news_media"
+      ],
+      "det_top1": "c.news_media",
+      "det_top3": [
+        "c.news_media",
+        "c.music_listening",
+        "c.parenting_young_children"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.chemistry",
+        "lexical": "c.news_media",
+        "lsa": "c.news_media",
+        "knn": "c.parenting_young_children"
+      },
+      "llm_top1": "c.commuting",
+      "llm_top3": [
+        "c.commuting",
+        "c.public_transport",
+        "c.news_media"
+      ],
+      "llm_top5": [
+        "c.commuting",
+        "c.public_transport",
+        "c.news_media",
+        "c.media_publishing",
+        "c.economics"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.13",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.alternative_medicine"
+      ],
+      "det_top1": "c.borrowing_debt",
+      "det_top3": [
+        "c.borrowing_debt",
+        "c.socialising",
+        "c.cultural_visits"
+      ],
+      "det_conf": 0.2,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.borrowing_debt",
+        "lsa": "c.borrowing_debt",
+        "knn": "c.socialising"
+      },
+      "llm_top1": "c.alternative_medicine",
+      "llm_top3": [
+        "c.alternative_medicine",
+        "c.retail_shopping",
+        "c.shopping_errands"
+      ],
+      "llm_top5": [
+        "c.alternative_medicine",
+        "c.retail_shopping",
+        "c.shopping_errands",
+        "c.sleep",
+        "c.nutrition_diet"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.14",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.life_purpose"
+      ],
+      "det_top1": "c.household_gardening",
+      "det_top3": [
+        "c.household_gardening",
+        "c.physical_health",
+        "c.earth_sciences"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.care_of_ill_disabled",
+        "lsa": "c.household_gardening",
+        "knn": "c.household_gardening"
+      },
+      "llm_top1": "c.self_reflection",
+      "llm_top3": [
+        "c.self_reflection",
+        "c.life_purpose",
+        "c.employment_transition"
+      ],
+      "llm_top5": [
+        "c.self_reflection",
+        "c.life_purpose",
+        "c.employment_transition",
+        "c.outdoor_recreation",
+        "c.cultural_visits"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.15",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.air_travel"
+      ],
+      "det_top1": "c.air_travel",
+      "det_top3": [
+        "c.air_travel",
+        "c.community_groups",
+        "c.cybersecurity"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.games_play",
+        "lsa": "c.air_travel",
+        "knn": "c.air_travel"
+      },
+      "llm_top1": "c.air_travel",
+      "llm_top3": [
+        "c.air_travel",
+        "c.tourism_travel",
+        "c.employment_job"
+      ],
+      "llm_top5": [
+        "c.air_travel",
+        "c.tourism_travel",
+        "c.employment_job",
+        "c.science_research_work",
+        "c.business_administration"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.16",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.migration"
+      ],
+      "det_top1": "c.moving_relocation",
+      "det_top3": [
+        "c.moving_relocation",
+        "c.border_migration_admin",
+        "c.restaurants_dining"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.moving_relocation",
+        "lexical": "c.moving_relocation",
+        "lsa": "c.moving_relocation",
+        "knn": "c.border_migration_admin"
+      },
+      "llm_top1": "c.moving_relocation",
+      "llm_top3": [
+        "c.moving_relocation",
+        "c.migration",
+        "c.housing_search"
+      ],
+      "llm_top5": [
+        "c.moving_relocation",
+        "c.migration",
+        "c.housing_search",
+        "c.border_migration_admin",
+        "c.home_organisation"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.17",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.agri_forestry_fishing_work"
+      ],
+      "det_top1": "c.horticulture_farming",
+      "det_top3": [
+        "c.horticulture_farming",
+        "c.food_purchasing",
+        "c.fishing_hunting_foraging"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.political_discourse",
+        "lsa": "c.political_discourse",
+        "knn": "c.horticulture_farming"
+      },
+      "llm_top1": "c.horticulture_farming",
+      "llm_top3": [
+        "c.horticulture_farming",
+        "c.agri_forestry_fishing_work",
+        "c.self_provisioning"
+      ],
+      "llm_top5": [
+        "c.horticulture_farming",
+        "c.agri_forestry_fishing_work",
+        "c.self_provisioning",
+        "c.household_gardening",
+        "c.skilled_trades"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.18",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.environmental_stewardship"
+      ],
+      "det_top1": "c.household_gardening",
+      "det_top3": [
+        "c.household_gardening",
+        "c.waste_recycling",
+        "c.chemistry"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.chemistry",
+        "lsa": "c.physics",
+        "knn": "c.household_gardening"
+      },
+      "llm_top1": "c.household_gardening",
+      "llm_top3": [
+        "c.household_gardening",
+        "c.waste_recycling",
+        "c.environmental_stewardship"
+      ],
+      "llm_top5": [
+        "c.household_gardening",
+        "c.waste_recycling",
+        "c.environmental_stewardship",
+        "c.home_repair_diy",
+        "c.horticulture_farming"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.19",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.border_migration_admin"
+      ],
+      "det_top1": "c.border_migration_admin",
+      "det_top3": [
+        "c.border_migration_admin",
+        "c.migration",
+        "c.business_administration"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.migration",
+        "lexical": "c.border_migration_admin",
+        "lsa": "c.migration",
+        "knn": "c.border_migration_admin"
+      },
+      "llm_top1": "c.border_migration_admin",
+      "llm_top3": [
+        "c.border_migration_admin",
+        "c.migration",
+        "c.government_services"
+      ],
+      "llm_top5": [
+        "c.border_migration_admin",
+        "c.migration",
+        "c.government_services",
+        "c.employment_job",
+        "c.public_administration"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.20",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.military_defence"
+      ],
+      "det_top1": "c.occupational_safety",
+      "det_top3": [
+        "c.occupational_safety",
+        "c.sales_marketing",
+        "c.management_executive"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.sales_marketing",
+        "lexical": "c.policing_enforcement",
+        "lsa": "c.military_defence",
+        "knn": "c.occupational_safety"
+      },
+      "llm_top1": "c.military_defence",
+      "llm_top3": [
+        "c.military_defence",
+        "c.security_services",
+        "c.transport_logistics"
+      ],
+      "llm_top5": [
+        "c.military_defence",
+        "c.security_services",
+        "c.transport_logistics",
+        "c.employment_job",
+        "c.occupational_safety"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.21",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.anthropology"
+      ],
+      "det_top1": "c.anthropology",
+      "det_top3": [
+        "c.anthropology",
+        "c.cultural_identity",
+        "c.rites_of_passage"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.migration",
+        "lsa": "c.migration",
+        "knn": "c.cultural_identity"
+      },
+      "llm_top1": "c.anthropology",
+      "llm_top3": [
+        "c.anthropology",
+        "c.cultural_identity",
+        "c.cultural_visits"
+      ],
+      "llm_top5": [
+        "c.anthropology",
+        "c.cultural_identity",
+        "c.cultural_visits",
+        "c.arts_humanities_studies",
+        "c.crafts_hobbies"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.22",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.materials_science"
+      ],
+      "det_top1": "c.materials_science",
+      "det_top3": [
+        "c.materials_science",
+        "c.creative_writing",
+        "c.reading"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.healthcare_work",
+        "lsa": "c.materials_science",
+        "knn": "c.materials_science"
+      },
+      "llm_top1": "c.materials_science",
+      "llm_top3": [
+        "c.materials_science",
+        "c.science_research_work",
+        "c.higher_education"
+      ],
+      "llm_top5": [
+        "c.materials_science",
+        "c.science_research_work",
+        "c.higher_education",
+        "c.physics",
+        "c.chemistry"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.23",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.accident_injury"
+      ],
+      "det_top1": "c.walking_cycling",
+      "det_top3": [
+        "c.walking_cycling",
+        "c.commuting",
+        "c.food_purchasing"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.walking_cycling",
+        "lexical": "c.food_purchasing",
+        "lsa": "c.walking_cycling",
+        "knn": "c.commuting"
+      },
+      "llm_top1": "c.accident_injury",
+      "llm_top3": [
+        "c.accident_injury",
+        "c.medical_care",
+        "c.walking_cycling"
+      ],
+      "llm_top5": [
+        "c.accident_injury",
+        "c.medical_care",
+        "c.walking_cycling",
+        "c.shopping_errands",
+        "c.physical_health"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.24",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.mental_health"
+      ],
+      "det_top1": "c.counselling_therapy",
+      "det_top3": [
+        "c.counselling_therapy",
+        "c.mental_health",
+        "c.therapy_social_work"
+      ],
+      "det_conf": 1.0,
+      "det_escalate": false,
+      "det_stages": {
+        "match": "c.counselling_therapy",
+        "lexical": "c.counselling_therapy",
+        "lsa": "c.counselling_therapy",
+        "knn": "c.mental_health"
+      },
+      "llm_top1": "c.counselling_therapy",
+      "llm_top3": [
+        "c.counselling_therapy",
+        "c.mental_health",
+        "c.medical_care"
+      ],
+      "llm_top5": [
+        "c.counselling_therapy",
+        "c.mental_health",
+        "c.medical_care",
+        "c.preventive_health",
+        "c.employment_job"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.25",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.celebrations"
+      ],
+      "det_top1": "c.family_ties",
+      "det_top3": [
+        "c.family_ties",
+        "c.family_rituals",
+        "c.marriage_wedding"
+      ],
+      "det_conf": 0.8571,
+      "det_escalate": false,
+      "det_stages": {
+        "match": "c.family_ties",
+        "lexical": "c.family_ties",
+        "lsa": "c.family_ties",
+        "knn": "c.family_ties"
+      },
+      "llm_top1": "c.family_rituals",
+      "llm_top3": [
+        "c.family_rituals",
+        "c.family_ties",
+        "c.celebrations"
+      ],
+      "llm_top5": [
+        "c.family_rituals",
+        "c.family_ties",
+        "c.celebrations",
+        "c.socialising",
+        "c.cooking"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.26",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.mutual_aid"
+      ],
+      "det_top1": "c.mutual_aid",
+      "det_top3": [
+        "c.mutual_aid",
+        "c.food_purchasing",
+        "c.everyday_conversation"
+      ],
+      "det_conf": 0.8571,
+      "det_escalate": false,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.mutual_aid",
+        "lsa": "c.mutual_aid",
+        "knn": "c.mutual_aid"
+      },
+      "llm_top1": "c.mutual_aid",
+      "llm_top3": [
+        "c.mutual_aid",
+        "c.volunteering",
+        "c.eldercare"
+      ],
+      "llm_top5": [
+        "c.mutual_aid",
+        "c.volunteering",
+        "c.eldercare",
+        "c.neighbours_community",
+        "c.shopping_errands"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.27",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.ai_ml"
+      ],
+      "det_top1": "c.it_operations",
+      "det_top3": [
+        "c.it_operations",
+        "c.household_gardening",
+        "c.waste_recycling"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.it_operations",
+        "lexical": "c.it_operations",
+        "lsa": "c.it_operations",
+        "knn": "c.household_gardening"
+      },
+      "llm_top1": "c.ai_ml",
+      "llm_top3": [
+        "c.ai_ml",
+        "c.software_development",
+        "c.computer_science"
+      ],
+      "llm_top5": [
+        "c.ai_ml",
+        "c.software_development",
+        "c.computer_science",
+        "c.community_groups",
+        "c.digital_tool_use"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.28",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.maker_tinkering"
+      ],
+      "det_top1": "c.household_gardening",
+      "det_top3": [
+        "c.household_gardening",
+        "c.maker_tinkering",
+        "c.eating_drinking"
+      ],
+      "det_conf": 0.25,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.skilled_trades",
+        "lsa": "c.volunteering",
+        "knn": "c.household_gardening"
+      },
+      "llm_top1": "c.maker_tinkering",
+      "llm_top3": [
+        "c.maker_tinkering",
+        "c.crafts_hobbies",
+        "c.community_groups"
+      ],
+      "llm_top5": [
+        "c.maker_tinkering",
+        "c.crafts_hobbies",
+        "c.community_groups",
+        "c.home_repair_diy",
+        "c.electrical_engineering"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.29",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.bereavement"
+      ],
+      "det_top1": "c.exams_assessment",
+      "det_top3": [
+        "c.exams_assessment",
+        "c.games_play",
+        "c.restaurants_dining"
+      ],
+      "det_conf": 0.2,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.exams_assessment",
+        "lexical": "c.restaurants_dining",
+        "lsa": "c.restaurants_dining",
+        "knn": "c.political_discourse"
+      },
+      "llm_top1": "c.bereavement",
+      "llm_top3": [
+        "c.bereavement",
+        "c.family_ties",
+        "c.cooking"
+      ],
+      "llm_top5": [
+        "c.bereavement",
+        "c.family_ties",
+        "c.cooking",
+        "c.self_reflection",
+        "c.loneliness_isolation"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r3.30",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.disaster_experience"
+      ],
+      "det_top1": "c.weather_climate_adaptation",
+      "det_top3": [
+        "c.weather_climate_adaptation",
+        "c.disaster_experience",
+        "c.public_safety_emergency"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.public_safety_emergency",
+        "lsa": "c.public_safety_emergency",
+        "knn": "c.weather_climate_adaptation"
+      },
+      "llm_top1": "c.disaster_experience",
+      "llm_top3": [
+        "c.disaster_experience",
+        "c.public_safety_emergency",
+        "c.weather_climate_adaptation"
+      ],
+      "llm_top5": [
+        "c.disaster_experience",
+        "c.public_safety_emergency",
+        "c.weather_climate_adaptation",
+        "c.pet_ownership",
+        "c.neighbours_community"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.31",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.business_administration"
+      ],
+      "det_top1": "c.finance_accounting",
+      "det_top3": [
+        "c.finance_accounting",
+        "c.personal_finance",
+        "c.self_directed_learning"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.finance_accounting",
+        "lexical": "c.finance_accounting",
+        "lsa": "c.finance_accounting",
+        "knn": "c.personal_finance"
+      },
+      "llm_top1": "c.finance_accounting",
+      "llm_top3": [
+        "c.finance_accounting",
+        "c.business_administration",
+        "c.employment_job"
+      ],
+      "llm_top5": [
+        "c.finance_accounting",
+        "c.business_administration",
+        "c.employment_job",
+        "c.statistics_data",
+        "c.management_executive"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r3.32",
+      "round": "r3",
+      "track": null,
+      "intended": [
+        "c.informal_gig"
+      ],
+      "det_top1": "c.restaurants_dining",
+      "det_top3": [
+        "c.restaurants_dining",
+        "c.informal_gig",
+        "c.household_gardening"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.restaurants_dining",
+        "lexical": "c.restaurants_dining",
+        "lsa": "c.mutual_aid",
+        "knn": "c.informal_gig"
+      },
+      "llm_top1": "c.transport_logistics",
+      "llm_top3": [
+        "c.transport_logistics",
+        "c.informal_gig",
+        "c.hospitality_work"
+      ],
+      "llm_top5": [
+        "c.transport_logistics",
+        "c.informal_gig",
+        "c.hospitality_work",
+        "c.restaurants_dining",
+        "c.driving"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.01",
+      "round": "r4",
+      "track": "universal_floor",
+      "intended": [
+        "c.sleep"
+      ],
+      "det_top1": "c.public_transport",
+      "det_top3": [
+        "c.public_transport",
+        "c.sexual_violence",
+        "c.labour_organising"
+      ],
+      "det_conf": 0.2,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.public_transport",
+        "lsa": "c.public_transport",
+        "knn": "c.sexual_violence"
+      },
+      "llm_top1": "c.sleep",
+      "llm_top3": [
+        "c.sleep",
+        "c.physical_health",
+        "c.employment_job"
+      ],
+      "llm_top5": [
+        "c.sleep",
+        "c.physical_health",
+        "c.employment_job",
+        "c.mental_health",
+        "c.hygiene_grooming"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r4.02",
+      "round": "r4",
+      "track": "universal_floor",
+      "intended": [
+        "c.cooking"
+      ],
+      "det_top1": "c.charity_giving",
+      "det_top3": [
+        "c.charity_giving",
+        "c.hospitality_work",
+        "c.divorce"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.charity_giving",
+        "lsa": "c.charity_giving",
+        "knn": "c.hospitality_work"
+      },
+      "llm_top1": "c.cooking",
+      "llm_top3": [
+        "c.cooking",
+        "c.eating_drinking",
+        "c.food_purchasing"
+      ],
+      "llm_top5": [
+        "c.cooking",
+        "c.eating_drinking",
+        "c.food_purchasing",
+        "c.household_planning",
+        "c.hospitality_hosting"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r4.03",
+      "round": "r4",
+      "track": "universal_floor",
+      "intended": [
+        "c.early_childhood_education"
+      ],
+      "det_top1": "c.early_childhood_education",
+      "det_top3": [
+        "c.early_childhood_education",
+        "c.children_play",
+        "c.maker_tinkering"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.early_childhood_education",
+        "lexical": "c.early_childhood_education",
+        "lsa": "c.early_childhood_education",
+        "knn": "c.children_play"
+      },
+      "llm_top1": "c.early_childhood_education",
+      "llm_top3": [
+        "c.early_childhood_education",
+        "c.games_play",
+        "c.children_play"
+      ],
+      "llm_top5": [
+        "c.early_childhood_education",
+        "c.games_play",
+        "c.children_play",
+        "c.school_education",
+        "c.crafts_hobbies"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.04",
+      "round": "r4",
+      "track": "universal_floor",
+      "intended": [
+        "c.retirement"
+      ],
+      "det_top1": "c.healthcare_work",
+      "det_top3": [
+        "c.healthcare_work",
+        "c.finance_accounting",
+        "c.civil_engineering"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.civil_engineering",
+        "lsa": "c.finance_accounting",
+        "knn": "c.healthcare_work"
+      },
+      "llm_top1": "c.retirement",
+      "llm_top3": [
+        "c.retirement",
+        "c.employment_transition",
+        "c.celebrations"
+      ],
+      "llm_top5": [
+        "c.retirement",
+        "c.employment_transition",
+        "c.celebrations",
+        "c.workplace_relations",
+        "c.employment_job"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r4.05",
+      "round": "r4",
+      "track": "universal_floor",
+      "intended": [
+        "c.friendship"
+      ],
+      "det_top1": "c.friendship",
+      "det_top3": [
+        "c.friendship",
+        "c.partnership_romance",
+        "c.violence_assault"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.friendship",
+        "lsa": "c.friendship",
+        "knn": "c.friendship"
+      },
+      "llm_top1": "c.friendship",
+      "llm_top3": [
+        "c.friendship",
+        "c.school_education",
+        "c.self_directed_learning"
+      ],
+      "llm_top5": [
+        "c.friendship",
+        "c.school_education",
+        "c.self_directed_learning",
+        "c.socialising",
+        "c.tutoring_teaching"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.06",
+      "round": "r4",
+      "track": "universal_floor",
+      "intended": [
+        "c.commuting"
+      ],
+      "det_top1": "c.finance_accounting",
+      "det_top3": [
+        "c.finance_accounting",
+        "c.air_travel",
+        "c.games_play"
+      ],
+      "det_conf": 0.25,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.finance_accounting",
+        "lexical": "c.games_play",
+        "lsa": "c.finance_accounting",
+        "knn": "c.air_travel"
+      },
+      "llm_top1": "c.commuting",
+      "llm_top3": [
+        "c.commuting",
+        "c.public_transport",
+        "c.employment_job"
+      ],
+      "llm_top5": [
+        "c.commuting",
+        "c.public_transport",
+        "c.employment_job",
+        "c.finance_accounting",
+        "c.road_safety"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r4.07",
+      "round": "r4",
+      "track": "universal_floor",
+      "intended": [
+        "c.food_purchasing"
+      ],
+      "det_top1": "c.retail_shopping",
+      "det_top3": [
+        "c.retail_shopping",
+        "c.food_purchasing",
+        "c.exams_assessment"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.chemistry",
+        "lsa": "c.chemistry",
+        "knn": "c.retail_shopping"
+      },
+      "llm_top1": "c.food_purchasing",
+      "llm_top3": [
+        "c.food_purchasing",
+        "c.shopping_errands",
+        "c.retail_shopping"
+      ],
+      "llm_top5": [
+        "c.food_purchasing",
+        "c.shopping_errands",
+        "c.retail_shopping",
+        "c.nutrition_diet",
+        "c.household_budgeting"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.08",
+      "round": "r4",
+      "track": "universal_floor",
+      "intended": [
+        "c.marriage_wedding"
+      ],
+      "det_top1": "c.marriage_wedding",
+      "det_top3": [
+        "c.marriage_wedding",
+        "c.celebrations",
+        "c.family_ties"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.marriage_wedding",
+        "lexical": "c.marriage_wedding",
+        "lsa": "c.marriage_wedding",
+        "knn": "c.theft_property_crime"
+      },
+      "llm_top1": "c.marriage_wedding",
+      "llm_top3": [
+        "c.marriage_wedding",
+        "c.marriage_cohabitation",
+        "c.family_ties"
+      ],
+      "llm_top5": [
+        "c.marriage_wedding",
+        "c.marriage_cohabitation",
+        "c.family_ties",
+        "c.family_rituals",
+        "c.rites_of_passage"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.09",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.music_making"
+      ],
+      "det_top1": "c.school_education",
+      "det_top3": [
+        "c.school_education",
+        "c.music_making",
+        "c.bullying_harassment"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.physics",
+        "lsa": "c.physics",
+        "knn": "c.school_education"
+      },
+      "llm_top1": "c.music_making",
+      "llm_top3": [
+        "c.music_making",
+        "c.school_education",
+        "c.performing_arts"
+      ],
+      "llm_top5": [
+        "c.music_making",
+        "c.school_education",
+        "c.performing_arts",
+        "c.arts_humanities_studies",
+        "c.youth_culture"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.10",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.visual_arts"
+      ],
+      "det_top1": "c.urban_planning",
+      "det_top3": [
+        "c.urban_planning",
+        "c.visual_arts",
+        "c.civil_engineering"
+      ],
+      "det_conf": 0.25,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.civil_engineering",
+        "lexical": "c.civil_engineering",
+        "lsa": "c.urban_planning",
+        "knn": "c.visual_arts"
+      },
+      "llm_top1": "c.visual_arts",
+      "llm_top3": [
+        "c.visual_arts",
+        "c.arts_humanities_studies",
+        "c.cultural_visits"
+      ],
+      "llm_top5": [
+        "c.visual_arts",
+        "c.arts_humanities_studies",
+        "c.cultural_visits",
+        "c.urban_planning",
+        "c.crafts_hobbies"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.11",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.creative_writing"
+      ],
+      "det_top1": "c.creative_writing",
+      "det_top3": [
+        "c.creative_writing",
+        "c.media_publishing",
+        "c.urban_planning"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.creative_writing",
+        "lsa": "c.migration",
+        "knn": "c.creative_writing"
+      },
+      "llm_top1": "c.creative_writing",
+      "llm_top3": [
+        "c.creative_writing",
+        "c.media_publishing",
+        "c.linguistics_literature"
+      ],
+      "llm_top5": [
+        "c.creative_writing",
+        "c.media_publishing",
+        "c.linguistics_literature",
+        "c.migration",
+        "c.reading"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.12",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.performing_arts"
+      ],
+      "det_top1": "c.performing_arts",
+      "det_top3": [
+        "c.performing_arts",
+        "c.therapy_social_work",
+        "c.urban_planning"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.performing_arts",
+        "lsa": "c.performing_arts",
+        "knn": "c.therapy_social_work"
+      },
+      "llm_top1": "c.performing_arts",
+      "llm_top3": [
+        "c.performing_arts",
+        "c.arts_humanities_studies",
+        "c.linguistics_literature"
+      ],
+      "llm_top5": [
+        "c.performing_arts",
+        "c.arts_humanities_studies",
+        "c.linguistics_literature",
+        "c.nightlife",
+        "c.cultural_visits"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.13",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.skilled_trades"
+      ],
+      "det_top1": "c.research_training",
+      "det_top3": [
+        "c.research_training",
+        "c.higher_education",
+        "c.school_education"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.research_training",
+        "lsa": "c.vocational_training",
+        "knn": "c.research_training"
+      },
+      "llm_top1": "c.skilled_trades",
+      "llm_top3": [
+        "c.skilled_trades",
+        "c.vocational_training",
+        "c.crafts_hobbies"
+      ],
+      "llm_top5": [
+        "c.skilled_trades",
+        "c.vocational_training",
+        "c.crafts_hobbies",
+        "c.employment_job",
+        "c.maker_tinkering"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r4.14",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.construction_trades"
+      ],
+      "det_top1": "c.electrical_engineering",
+      "det_top3": [
+        "c.electrical_engineering",
+        "c.negligence_recklessness",
+        "c.occupational_safety"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.exams_assessment",
+        "lsa": "c.construction_trades",
+        "knn": "c.negligence_recklessness"
+      },
+      "llm_top1": "c.construction_trades",
+      "llm_top3": [
+        "c.construction_trades",
+        "c.skilled_trades",
+        "c.vocational_training"
+      ],
+      "llm_top5": [
+        "c.construction_trades",
+        "c.skilled_trades",
+        "c.vocational_training",
+        "c.electrical_engineering",
+        "c.occupational_safety"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r4.15",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.healthcare_work"
+      ],
+      "det_top1": "c.medicine_science",
+      "det_top3": [
+        "c.medicine_science",
+        "c.public_safety_emergency",
+        "c.air_travel"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.medicine_science",
+        "lexical": "c.medicine_science",
+        "lsa": "c.medicine_science",
+        "knn": "c.air_travel"
+      },
+      "llm_top1": "c.healthcare_work",
+      "llm_top3": [
+        "c.healthcare_work",
+        "c.medicine_science",
+        "c.medical_care"
+      ],
+      "llm_top5": [
+        "c.healthcare_work",
+        "c.medicine_science",
+        "c.medical_care",
+        "c.higher_education",
+        "c.employment_job"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.16",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.teaching_profession"
+      ],
+      "det_top1": "c.chemistry",
+      "det_top3": [
+        "c.chemistry",
+        "c.exams_assessment",
+        "c.sport_participation"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.chemistry",
+        "lexical": "c.healthcare_work",
+        "lsa": "c.chemistry",
+        "knn": "c.sport_participation"
+      },
+      "llm_top1": "c.teaching_profession",
+      "llm_top3": [
+        "c.teaching_profession",
+        "c.school_education",
+        "c.chemistry"
+      ],
+      "llm_top5": [
+        "c.teaching_profession",
+        "c.school_education",
+        "c.chemistry",
+        "c.science_research_work",
+        "c.higher_education"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.17",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.legal_profession"
+      ],
+      "det_top1": "c.human_rights",
+      "det_top3": [
+        "c.human_rights",
+        "c.legal_profession",
+        "c.political_discourse"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.human_rights",
+        "lsa": "c.human_rights",
+        "knn": "c.human_rights"
+      },
+      "llm_top1": "c.legal_system",
+      "llm_top3": [
+        "c.legal_system",
+        "c.legal_profession",
+        "c.human_rights"
+      ],
+      "llm_top5": [
+        "c.legal_system",
+        "c.legal_profession",
+        "c.human_rights",
+        "c.employment_job",
+        "c.public_administration"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": false,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.18",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.entrepreneurship"
+      ],
+      "det_top1": "c.energy_systems",
+      "det_top3": [
+        "c.energy_systems",
+        "c.entrepreneurship",
+        "c.saving_investing"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.energy_systems",
+        "lsa": "c.energy_systems",
+        "knn": "c.policing_enforcement"
+      },
+      "llm_top1": "c.entrepreneurship",
+      "llm_top3": [
+        "c.entrepreneurship",
+        "c.business_administration",
+        "c.energy_systems"
+      ],
+      "llm_top5": [
+        "c.entrepreneurship",
+        "c.business_administration",
+        "c.energy_systems",
+        "c.saving_investing",
+        "c.employment_job"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.19",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.management_executive"
+      ],
+      "det_top1": "c.family_ties",
+      "det_top3": [
+        "c.family_ties",
+        "c.friendship",
+        "c.partnership_romance"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.earth_sciences",
+        "lsa": "c.weather_climate_adaptation",
+        "knn": "c.family_ties"
+      },
+      "llm_top1": "c.management_executive",
+      "llm_top3": [
+        "c.management_executive",
+        "c.business_administration",
+        "c.employment_job"
+      ],
+      "llm_top5": [
+        "c.management_executive",
+        "c.business_administration",
+        "c.employment_job",
+        "c.business_science",
+        "c.workplace_relations"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r4.20",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.journalism"
+      ],
+      "det_top1": "c.journalism",
+      "det_top3": [
+        "c.journalism",
+        "c.corruption",
+        "c.media_publishing"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.corruption",
+        "lexical": "c.corruption",
+        "lsa": "c.corruption",
+        "knn": "c.journalism"
+      },
+      "llm_top1": "c.journalism",
+      "llm_top3": [
+        "c.journalism",
+        "c.corruption",
+        "c.news_media"
+      ],
+      "llm_top5": [
+        "c.journalism",
+        "c.corruption",
+        "c.news_media",
+        "c.legal_system",
+        "c.public_administration"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.21",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.wildlife_conservation"
+      ],
+      "det_top1": "c.ecology_science",
+      "det_top3": [
+        "c.ecology_science",
+        "c.environmental_stewardship",
+        "c.wildlife_conservation"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.wildlife_conservation",
+        "lsa": "c.wildlife_conservation",
+        "knn": "c.ecology_science"
+      },
+      "llm_top1": "c.wildlife_conservation",
+      "llm_top3": [
+        "c.wildlife_conservation",
+        "c.ecology_science",
+        "c.environmental_stewardship"
+      ],
+      "llm_top5": [
+        "c.wildlife_conservation",
+        "c.ecology_science",
+        "c.environmental_stewardship",
+        "c.geography_science",
+        "c.agricultural_science"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.22",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.ethical_choice"
+      ],
+      "det_top1": "c.occupational_safety",
+      "det_top3": [
+        "c.occupational_safety",
+        "c.journalism",
+        "c.medical_care"
+      ],
+      "det_conf": 0.2,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.public_safety_emergency",
+        "lsa": "c.ethical_choice",
+        "knn": "c.occupational_safety"
+      },
+      "llm_top1": "c.ethical_choice",
+      "llm_top3": [
+        "c.ethical_choice",
+        "c.occupational_safety",
+        "c.employment_job"
+      ],
+      "llm_top5": [
+        "c.ethical_choice",
+        "c.occupational_safety",
+        "c.employment_job",
+        "c.workplace_relations",
+        "c.human_rights"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.23",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.medicine_science"
+      ],
+      "det_top1": "c.medicine_science",
+      "det_top3": [
+        "c.medicine_science",
+        "c.reproduction_fertility",
+        "c.traffic_offences"
+      ],
+      "det_conf": 0.5316,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.medicine_science",
+        "lsa": "c.medicine_science",
+        "knn": "c.reproduction_fertility"
+      },
+      "llm_top1": "c.medicine_science",
+      "llm_top3": [
+        "c.medicine_science",
+        "c.healthcare_work",
+        "c.medical_care"
+      ],
+      "llm_top5": [
+        "c.medicine_science",
+        "c.healthcare_work",
+        "c.medical_care",
+        "c.life_sciences",
+        "c.science_research_work"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.24",
+      "round": "r4",
+      "track": "high_value",
+      "intended": [
+        "c.software_development"
+      ],
+      "det_top1": "c.software_development",
+      "det_top3": [
+        "c.software_development",
+        "c.cybersecurity",
+        "c.it_operations"
+      ],
+      "det_conf": 0.2,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.cybersecurity",
+        "lsa": "c.it_operations",
+        "knn": "c.software_development"
+      },
+      "llm_top1": "c.software_development",
+      "llm_top3": [
+        "c.software_development",
+        "c.computer_science",
+        "c.digital_tool_use"
+      ],
+      "llm_top5": [
+        "c.software_development",
+        "c.computer_science",
+        "c.digital_tool_use",
+        "c.it_operations",
+        "c.science_research_work"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.25",
+      "round": "r4",
+      "track": "negative_utility",
+      "intended": [
+        "c.corruption"
+      ],
+      "det_top1": "c.corruption",
+      "det_top3": [
+        "c.corruption",
+        "c.home_repair_diy",
+        "c.banking_payments"
+      ],
+      "det_conf": 0.2,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.civil_engineering",
+        "lsa": "c.ethical_choice",
+        "knn": "c.corruption"
+      },
+      "llm_top1": "c.corruption",
+      "llm_top3": [
+        "c.corruption",
+        "c.public_administration",
+        "c.fraud_deception"
+      ],
+      "llm_top5": [
+        "c.corruption",
+        "c.public_administration",
+        "c.fraud_deception",
+        "c.legal_system",
+        "c.government_services"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.26",
+      "round": "r4",
+      "track": "negative_utility",
+      "intended": [
+        "c.theft_property_crime"
+      ],
+      "det_top1": "c.retail_work",
+      "det_top3": [
+        "c.retail_work",
+        "c.shopping_errands",
+        "c.electrical_engineering"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": "c.electrical_engineering",
+        "lexical": "c.physics",
+        "lsa": "c.electrical_engineering",
+        "knn": "c.retail_work"
+      },
+      "llm_top1": "c.theft_property_crime",
+      "llm_top3": [
+        "c.theft_property_crime",
+        "c.retail_shopping",
+        "c.shopping_errands"
+      ],
+      "llm_top5": [
+        "c.theft_property_crime",
+        "c.retail_shopping",
+        "c.shopping_errands",
+        "c.policing_enforcement",
+        "c.legal_system"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.27",
+      "round": "r4",
+      "track": "negative_utility",
+      "intended": [
+        "c.online_harassment"
+      ],
+      "det_top1": "c.online_harassment",
+      "det_top3": [
+        "c.online_harassment",
+        "c.cybercrime",
+        "c.online_commerce"
+      ],
+      "det_conf": 0.8571,
+      "det_escalate": false,
+      "det_stages": {
+        "match": "c.online_harassment",
+        "lexical": "c.online_harassment",
+        "lsa": "c.online_harassment",
+        "knn": "c.online_harassment"
+      },
+      "llm_top1": "c.online_harassment",
+      "llm_top3": [
+        "c.online_harassment",
+        "c.stalking_privacy",
+        "c.cybercrime"
+      ],
+      "llm_top5": [
+        "c.online_harassment",
+        "c.stalking_privacy",
+        "c.cybercrime",
+        "c.mental_health",
+        "c.social_media"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.28",
+      "round": "r4",
+      "track": "negative_utility",
+      "intended": [
+        "c.misinformation_defamation"
+      ],
+      "det_top1": "c.manufacturing",
+      "det_top3": [
+        "c.manufacturing",
+        "c.online_commerce",
+        "c.taxation_compliance"
+      ],
+      "det_conf": 0.1429,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.manufacturing",
+        "lsa": "c.online_commerce",
+        "knn": "c.taxation_compliance"
+      },
+      "llm_top1": "c.misinformation_defamation",
+      "llm_top3": [
+        "c.misinformation_defamation",
+        "c.reputation_gossip",
+        "c.online_harassment"
+      ],
+      "llm_top5": [
+        "c.misinformation_defamation",
+        "c.reputation_gossip",
+        "c.online_harassment",
+        "c.social_media",
+        "c.legal_system"
+      ],
+      "det_hit1": false,
+      "det_hit3": false,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": false
+    },
+    {
+      "id": "li119.r4.29",
+      "round": "r4",
+      "track": "negative_utility",
+      "intended": [
+        "c.policing_enforcement"
+      ],
+      "det_top1": "c.science_research_work",
+      "det_top3": [
+        "c.science_research_work",
+        "c.policing_enforcement",
+        "c.negligence_recklessness"
+      ],
+      "det_conf": 0.2,
+      "det_escalate": true,
+      "det_stages": {
+        "match": null,
+        "lexical": "c.science_research_work",
+        "lsa": "c.science_research_work",
+        "knn": "c.digital_tool_use"
+      },
+      "llm_top1": "c.policing_enforcement",
+      "llm_top3": [
+        "c.policing_enforcement",
+        "c.theft_property_crime",
+        "c.legal_system"
+      ],
+      "llm_top5": [
+        "c.policing_enforcement",
+        "c.theft_property_crime",
+        "c.legal_system",
+        "c.security_services",
+        "c.public_safety_emergency"
+      ],
+      "det_hit1": false,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": false,
+      "agree_top1_in_llm3": false,
+      "agree_top3_overlap": true
+    },
+    {
+      "id": "li119.r4.30",
+      "round": "r4",
+      "track": "negative_utility",
+      "intended": [
+        "c.occupational_safety"
+      ],
+      "det_top1": "c.occupational_safety",
+      "det_top3": [
+        "c.occupational_safety",
+        "c.accident_injury",
+        "c.exploitation_trafficking"
+      ],
+      "det_conf": 0.8571,
+      "det_escalate": false,
+      "det_stages": {
+        "match": "c.occupational_safety",
+        "lexical": "c.occupational_safety",
+        "lsa": "c.occupational_safety",
+        "knn": "c.occupational_safety"
+      },
+      "llm_top1": "c.occupational_safety",
+      "llm_top3": [
+        "c.occupational_safety",
+        "c.accident_injury",
+        "c.public_administration"
+      ],
+      "llm_top5": [
+        "c.occupational_safety",
+        "c.accident_injury",
+        "c.public_administration",
+        "c.manufacturing",
+        "c.legal_system"
+      ],
+      "det_hit1": true,
+      "det_hit3": true,
+      "llm_hit1": true,
+      "llm_hit3": true,
+      "agree_top1": true,
+      "agree_top1_in_llm3": true,
+      "agree_top3_overlap": true
+    }
+  ]
+}

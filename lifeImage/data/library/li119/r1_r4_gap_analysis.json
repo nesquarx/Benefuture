@@ -1,0 +1,561 @@
+{
+  "round4_only": {
+    "events_kept": 30,
+    "blind_phrases_total": 594,
+    "blind_phrases_matched_card": 5,
+    "new_domain_candidates_count": 589,
+    "first_domain_sector_counts": {
+      "s.consumption": 1,
+      "s.family": 1,
+      "s.harm": 3,
+      "s.home": 1,
+      "s.learning": 2,
+      "s.leisure": 4,
+      "s.meaning": 1,
+      "s.mobility": 1,
+      "s.nature": 1,
+      "s.public": 3,
+      "s.science": 1,
+      "s.self_care": 1,
+      "s.social": 1,
+      "s.technology": 1,
+      "s.transitions": 1,
+      "s.work": 7
+    },
+    "max_sector_share": 0.2333,
+    "over_25pct_sectors": [],
+    "uncovered_sectors": [],
+    "touched_coarse_count": 30,
+    "lacking_coarse_count": 217,
+    "new_domain_candidates_sample": [
+      {
+        "event": "li119.r4.01",
+        "relation": "form",
+        "label": "sleep",
+        "best_card": "c.sleep",
+        "best_card_jaccard": 0.14,
+        "gloss": "natural state of bodily and mental rest"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "form",
+        "label": "rest and recovery",
+        "best_card": "c.accident_injury",
+        "best_card_jaccard": 0.29,
+        "gloss": "the purpose: regaining energy after exertion"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "form",
+        "label": "self-care",
+        "best_card": "f.employment_income_self",
+        "best_card_jaccard": 0.25,
+        "gloss": "personal activity maintaining health and wellbeing"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "form",
+        "label": "sleeper",
+        "best_card": null,
+        "best_card_jaccard": 0.0,
+        "gloss": "the actor role: the person who is sleeping"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "form",
+        "label": "physiological process",
+        "best_card": "f.childbirth",
+        "best_card_jaccard": 0.17,
+        "gloss": "natural biological restorative function"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "content",
+        "label": "slumber",
+        "best_card": null,
+        "best_card_jaccard": 0.0,
+        "gloss": "deep uninterrupted period of sleeping"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "content",
+        "label": "eight-hour duration",
+        "best_card": "f.course_life_life_span_study",
+        "best_card_jaccard": 0.07,
+        "gloss": "length of time spent asleep"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "content",
+        "label": "workweek fatigue",
+        "best_card": null,
+        "best_card_jaccard": 0.0,
+        "gloss": "exhaustion accumulated from demanding work"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "content",
+        "label": "physical restoration",
+        "best_card": "f.chemistry_physical_theoretical",
+        "best_card_jaccard": 0.14,
+        "gloss": "replenishment of bodily energy"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "outcome",
+        "label": "rested state",
+        "best_card": "f.weather",
+        "best_card_jaccard": 0.17,
+        "gloss": "renewed energy and alertness after sleeping"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "outcome",
+        "label": "fatigue alleviated",
+        "best_card": null,
+        "best_card_jaccard": 0.0,
+        "gloss": "recovery from the demanding workweek"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "setting",
+        "label": "bedroom",
+        "best_card": null,
+        "best_card_jaccard": 0.0,
+        "gloss": "sleeping room in a residence"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "setting",
+        "label": "home",
+        "best_card": "f.away_food_from_home",
+        "best_card_jaccard": 0.25,
+        "gloss": "private domestic residence"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "setting",
+        "label": "private sphere",
+        "best_card": "f.government_private_retirement_security_social",
+        "best_card_jaccard": 0.14,
+        "gloss": "personal non-public environment"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "setting",
+        "label": "indoor environment",
+        "best_card": "f.engineering_ocean",
+        "best_card_jaccard": 0.12,
+        "gloss": "sheltered interior space"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "competence",
+        "label": "sleep hygiene",
+        "best_card": "s.self_care",
+        "best_card_jaccard": 0.17,
+        "gloss": "maintaining habits that support sound sleep"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "competence",
+        "label": "personal health management",
+        "best_card": "f.health_information_management",
+        "best_card_jaccard": 0.25,
+        "gloss": "attending to rest needs after heavy work"
+      },
+      {
+        "event": "li119.r4.01",
+        "relation": "competence",
+        "label": "time allocation",
+        "best_card": "f.clock_speaking",
+        "best_card_jaccard": 0.12,
+        "gloss": "setting aside eight hours for rest"
+      },
+      {
+        "event": "li119.r4.02",
+        "relation": "form",
+        "label": "meal preparation",
+        "best_card": "f.meal_preparation_service_using",
+        "best_card_jaccard": 0.12,
+        "gloss": "the purpose: making food ready for eating"
+      },
+      {
+        "event": "li119.r4.02",
+        "relation": "form",
+        "label": "home cooking",
+        "best_card": "f.away_food_from_home",
+        "best_card_jaccard": 0.2,
+        "gloss": "preparing a dish in a domestic kitchen"
+      },
+      {
+        "event": "li119.r4.02",
+        "relation": "form",
+        "label": "culinary activity",
+        "best_card": "f.activity_household",
+        "best_card_jaccard": 0.12,
+        "gloss": "combining and heating ingredients into a dish"
+      },
+      {
+        "event": "li119.r4.02",
+        "relation": "form",
+        "label": "domestic chore",
+        "best_card": "c.domestic_abuse",
+        "best_card_jaccard": 0.1,
+        "gloss": "routine household food task"
+      },
+      {
+        "event": "li119.r4.02",
+        "relation": "form",
+        "label": "cook",
+        "best_card": "f.cook",
+        "best_card_jaccard": 0.03,
+        "gloss": "the actor role: the person who prepares the meal"
+      },
+      {
+        "event": "li119.r4.02",
+        "relation": "content",
+        "label": "vegetable soup",
+        "best_card": "f.kitchen_soup",
+        "best_card_jaccard": 0.08,
+        "gloss": "hearty cooked soup made with vegetables"
+      },
+      {
+        "event": "li119.r4.02",
+        "relation": "content",
+        "label": "vegetables",
+        "best_card": "f.crop_gardener_grower_market",
+        "best_card_jaccard": 0.03,
+        "gloss": "plant-based food ingredients"
+      }
+    ]
+  },
+  "combined_r1_r4": {
+    "events_kept": 84,
+    "blind_phrases_total": 1648,
+    "blind_phrases_matched_card": 14,
+    "new_domain_candidates_count": 1634,
+    "first_domain_sector_counts": {
+      "s.consumption": 4,
+      "s.family": 6,
+      "s.harm": 5,
+      "s.home": 4,
+      "s.learning": 6,
+      "s.leisure": 8,
+      "s.meaning": 3,
+      "s.mobility": 4,
+      "s.nature": 3,
+      "s.public": 7,
+      "s.science": 4,
+      "s.self_care": 6,
+      "s.social": 5,
+      "s.technology": 4,
+      "s.transitions": 4,
+      "s.work": 11
+    },
+    "max_sector_share": 0.131,
+    "over_25pct_sectors": [],
+    "uncovered_sectors": [],
+    "touched_coarse_count": 96,
+    "lacking_coarse_count": 151,
+    "new_domain_candidates_sample": [
+      {
+        "event": "li119.r1.01",
+        "relation": "form",
+        "label": "purchase",
+        "best_card": "f.hire_purchase",
+        "best_card_jaccard": 0.2,
+        "gloss": "buying good"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "form",
+        "label": "online shopping",
+        "best_card": "f.online_shopping",
+        "best_card_jaccard": 0.33,
+        "gloss": "browsing web"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "form",
+        "label": "price comparison",
+        "best_card": "f.business_model_subscription",
+        "best_card_jaccard": 0.17,
+        "gloss": "comparing costs"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "form",
+        "label": "customer",
+        "best_card": "c.customer_service",
+        "best_card_jaccard": 0.12,
+        "gloss": "buyer role"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "form",
+        "label": "purchasing a charger",
+        "best_card": "f.gas_purchasing",
+        "best_card_jaccard": 0.07,
+        "gloss": "buying a replacement phone charger"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "content",
+        "label": "smartphone charger",
+        "best_card": "f.screen_time",
+        "best_card_jaccard": 0.06,
+        "gloss": "charger item"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "content",
+        "label": "replacement part",
+        "best_card": "f.shirt",
+        "best_card_jaccard": 0.09,
+        "gloss": "replacement"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "content",
+        "label": "online storefront",
+        "best_card": "f.management_online_reputation",
+        "best_card_jaccard": 0.25,
+        "gloss": "shop interface"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "content",
+        "label": "consumer goods",
+        "best_card": "c.shopping_errands",
+        "best_card_jaccard": 0.12,
+        "gloss": "goods"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "outcome",
+        "label": "prices compared",
+        "best_card": null,
+        "best_card_jaccard": 0.0,
+        "gloss": "compared"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "outcome",
+        "label": "checkout completed",
+        "best_card": null,
+        "best_card_jaccard": 0.0,
+        "gloss": "checked out"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "setting",
+        "label": "e-commerce website",
+        "best_card": "f.marketplace_online",
+        "best_card_jaccard": 0.14,
+        "gloss": "digital shop interface"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "setting",
+        "label": "internet",
+        "best_card": "f.forum_internet",
+        "best_card_jaccard": 0.2,
+        "gloss": "net"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "setting",
+        "label": "ecommerce platform",
+        "best_card": "c.informal_gig",
+        "best_card_jaccard": 0.11,
+        "gloss": "platform"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "setting",
+        "label": "retail",
+        "best_card": "c.retail_work",
+        "best_card_jaccard": 0.14,
+        "gloss": "retail"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "competence",
+        "label": "using an online storefront",
+        "best_card": "f.management_online_reputation",
+        "best_card_jaccard": 0.17,
+        "gloss": "storefront nav"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "competence",
+        "label": "comparing prices",
+        "best_card": "f.analysing_data_evaluating_information",
+        "best_card_jaccard": 0.03,
+        "gloss": "price check"
+      },
+      {
+        "event": "li119.r1.01",
+        "relation": "competence",
+        "label": "making an online payment",
+        "best_card": "f.management_online_reputation",
+        "best_card_jaccard": 0.17,
+        "gloss": "payment"
+      },
+      {
+        "event": "li119.r1.02",
+        "relation": "form",
+        "label": "tax filing",
+        "best_card": "c.taxation_compliance",
+        "best_card_jaccard": 0.22,
+        "gloss": "submitting tax documents"
+      },
+      {
+        "event": "li119.r1.02",
+        "relation": "form",
+        "label": "administrative procedure",
+        "best_card": "c.business_administration",
+        "best_card_jaccard": 0.14,
+        "gloss": "handling official paperwork"
+      },
+      {
+        "event": "li119.r1.02",
+        "relation": "form",
+        "label": "compliance",
+        "best_card": "c.taxation_compliance",
+        "best_card_jaccard": 0.11,
+        "gloss": "meeting regulatory requirements"
+      },
+      {
+        "event": "li119.r1.02",
+        "relation": "form",
+        "label": "taxpayer",
+        "best_card": null,
+        "best_card_jaccard": 0.0,
+        "gloss": "role"
+      },
+      {
+        "event": "li119.r1.02",
+        "relation": "form",
+        "label": "government service",
+        "best_card": "f.assistance_directory",
+        "best_card_jaccard": 0.2,
+        "gloss": "using a public administration service"
+      },
+      {
+        "event": "li119.r1.02",
+        "relation": "content",
+        "label": "annual income tax declaration",
+        "best_card": "f.employment_income_self",
+        "best_card_jaccard": 0.17,
+        "gloss": "yearly earnings report"
+      },
+      {
+        "event": "li119.r1.02",
+        "relation": "content",
+        "label": "tax form",
+        "best_card": "f.child_neglect",
+        "best_card_jaccard": 0.17,
+        "gloss": "document for tax reporting"
+      }
+    ]
+  },
+  "li125_track_breakdown": {
+    "universal_floor": {
+      "count": 8,
+      "events": [
+        "li119.r4.01",
+        "li119.r4.02",
+        "li119.r4.03",
+        "li119.r4.04",
+        "li119.r4.05",
+        "li119.r4.06",
+        "li119.r4.07",
+        "li119.r4.08"
+      ],
+      "domains": [
+        "c.sleep",
+        "c.cooking",
+        "c.early_childhood_education",
+        "c.retirement",
+        "c.friendship",
+        "c.commuting",
+        "c.food_purchasing",
+        "c.marriage_wedding"
+      ]
+    },
+    "high_value": {
+      "count": 16,
+      "events": [
+        "li119.r4.09",
+        "li119.r4.10",
+        "li119.r4.11",
+        "li119.r4.12",
+        "li119.r4.13",
+        "li119.r4.14",
+        "li119.r4.15",
+        "li119.r4.16",
+        "li119.r4.17",
+        "li119.r4.18",
+        "li119.r4.19",
+        "li119.r4.20",
+        "li119.r4.21",
+        "li119.r4.22",
+        "li119.r4.23",
+        "li119.r4.24"
+      ],
+      "domains": [
+        "c.music_making",
+        "c.visual_arts",
+        "c.creative_writing",
+        "c.performing_arts",
+        "c.skilled_trades",
+        "c.construction_trades",
+        "c.healthcare_work",
+        "c.teaching_profession",
+        "c.legal_profession",
+        "c.entrepreneurship",
+        "c.management_executive",
+        "c.journalism",
+        "c.wildlife_conservation",
+        "c.ethical_choice",
+        "c.medicine_science",
+        "c.software_development"
+      ]
+    },
+    "negative_utility": {
+      "count": 6,
+      "events": [
+        "li119.r4.25",
+        "li119.r4.26",
+        "li119.r4.27",
+        "li119.r4.28",
+        "li119.r4.29",
+        "li119.r4.30"
+      ],
+      "domains": [
+        "c.corruption",
+        "c.theft_property_crime",
+        "c.online_harassment",
+        "c.misinformation_defamation",
+        "c.policing_enforcement",
+        "c.occupational_safety"
+      ]
+    }
+  },
+  "negative_utility_roles": {
+    "perpetrator": [
+      "li119.r4.25",
+      "li119.r4.26"
+    ],
+    "victim": [
+      "li119.r4.27",
+      "li119.r4.28"
+    ],
+    "investigator": [
+      "li119.r4.29",
+      "li119.r4.30"
+    ]
+  }
+}

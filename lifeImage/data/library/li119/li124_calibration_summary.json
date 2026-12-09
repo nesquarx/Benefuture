@@ -1,0 +1,889 @@
+{
+  "ruling": "LI.124",
+  "stage2_denominator_backfill": "84/84",
+  "subpop_under_0_50_converted_to_whole_pop": 25,
+  "gates": {
+    "prevalence_within_x2": 0.8,
+    "frequency_within_x2": 0.7,
+    "duration_within_x2": 0.7
+  },
+  "total_events": 84,
+  "prevalence_clear_08": 28,
+  "prevalence_below_08": 56,
+  "frequency_clear_07": 55,
+  "duration_clear_07": 56,
+  "all_three_gates_clear": 27,
+  "r4_by_track": {
+    "universal_floor": {
+      "n": 8,
+      "prev_clear_08": 7,
+      "freq_clear_07": 8,
+      "dur_clear_07": 7,
+      "all_three": 7
+    },
+    "high_value": {
+      "n": 16,
+      "prev_clear_08": 0,
+      "freq_clear_07": 7,
+      "dur_clear_07": 1,
+      "all_three": 0
+    },
+    "negative_utility": {
+      "n": 6,
+      "prev_clear_08": 0,
+      "freq_clear_07": 0,
+      "dur_clear_07": 0,
+      "all_three": 0
+    }
+  },
+  "final_match_select_stage_ok": 10,
+  "blind_v12_validate_errors": 0,
+  "expected_layer_failure_rates": {
+    "generation_flash_lite": "raw first-pass focus/schema defect <= 15%; post-validator <= 2%",
+    "blind_v12_extraction": "first-pass flash_lite chunk error <= 35%; flash repair escalation <= 35%; post-validator 0%",
+    "blind_coarse_semantic_ref_flash_lite": "top-1 miss vs intended <= 30%; top-3 miss <= 10%",
+    "notes_prevalence_sourcing_li124": "below-0.80 gate share higher on high_value/negative_utility specific events"
+  },
+  "items": [
+    {
+      "id": "li119.r1.01",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.75,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.74,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r1.02",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.8,
+      "freq_conf": 0.95,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.74,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r1.03",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.8,
+      "freq_conf": 0.65,
+      "dur_conf": 0.72,
+      "den_share_of_pop": 0.7559,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r1.04",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.6,
+      "freq_conf": 0.75,
+      "dur_conf": 0.82,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r1.05",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.85,
+      "freq_conf": 0.85,
+      "dur_conf": 0.8,
+      "den_share_of_pop": 0.2921,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r1.06",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.6,
+      "freq_conf": 0.55,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.446,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r1.07",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.7,
+      "freq_conf": 0.72,
+      "dur_conf": 0.8,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r1.08",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.55,
+      "freq_conf": 0.7,
+      "dur_conf": 0.6,
+      "den_share_of_pop": 0.74,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r1.09",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.95,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.7079,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r1.10",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.8,
+      "freq_conf": 0.7,
+      "dur_conf": 0.8,
+      "den_share_of_pop": 0.745,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r1.11",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.7,
+      "dur_conf": 0.72,
+      "den_share_of_pop": 0.74,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r1.12",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.9,
+      "dur_conf": 0.85,
+      "den_share_of_pop": 0.2921,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r2.01",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.55,
+      "freq_conf": 0.65,
+      "dur_conf": 0.8,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r2.02",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.55,
+      "freq_conf": 0.55,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.4548,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r2.03",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.65,
+      "freq_conf": 0.82,
+      "dur_conf": 0.85,
+      "den_share_of_pop": 0.74,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r2.04",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.55,
+      "dur_conf": 0.78,
+      "den_share_of_pop": 0.745,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r2.05",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.6,
+      "freq_conf": 0.82,
+      "dur_conf": 0.82,
+      "den_share_of_pop": 0.7559,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r2.06",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.92,
+      "dur_conf": 0.88,
+      "den_share_of_pop": 0.7559,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r2.07",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.75,
+      "freq_conf": 0.85,
+      "dur_conf": 0.8,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r2.08",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.8,
+      "freq_conf": 0.7,
+      "dur_conf": 0.8,
+      "den_share_of_pop": 0.745,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r2.09",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.55,
+      "freq_conf": 0.9,
+      "dur_conf": 0.8,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r2.10",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.8,
+      "freq_conf": 0.72,
+      "dur_conf": 0.78,
+      "den_share_of_pop": 0.745,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.01",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.8,
+      "freq_conf": 0.78,
+      "dur_conf": 0.82,
+      "den_share_of_pop": 0.7079,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.02",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.65,
+      "freq_conf": 0.72,
+      "dur_conf": 0.65,
+      "den_share_of_pop": 0.51,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.03",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.8,
+      "freq_conf": 0.85,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.7079,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.04",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.55,
+      "freq_conf": 0.85,
+      "dur_conf": 0.7,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.05",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.65,
+      "freq_conf": 0.6,
+      "dur_conf": 0.65,
+      "den_share_of_pop": 0.0982,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.06",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.7,
+      "freq_conf": 0.65,
+      "dur_conf": 0.72,
+      "den_share_of_pop": 0.745,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.07",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.5,
+      "freq_conf": 0.85,
+      "dur_conf": 0.85,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.08",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.55,
+      "freq_conf": 0.62,
+      "dur_conf": 0.78,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.09",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.5,
+      "freq_conf": 0.65,
+      "dur_conf": 0.72,
+      "den_share_of_pop": 0.7559,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.10",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.88,
+      "freq_conf": 0.95,
+      "dur_conf": 0.9,
+      "den_share_of_pop": 0.1157,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.11",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.5,
+      "freq_conf": 0.85,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.1157,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.12",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.75,
+      "freq_conf": 0.75,
+      "dur_conf": 0.95,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.13",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.55,
+      "freq_conf": 0.6,
+      "dur_conf": 0.7,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.14",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.5,
+      "dur_conf": 0.6,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.15",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.55,
+      "freq_conf": 0.7,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.16",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.9,
+      "freq_conf": 0.92,
+      "dur_conf": 0.7,
+      "den_share_of_pop": 1.0,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.17",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.88,
+      "freq_conf": 0.88,
+      "dur_conf": 0.85,
+      "den_share_of_pop": 0.4389,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.18",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.6,
+      "freq_conf": 0.7,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.19",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.65,
+      "freq_conf": 0.75,
+      "dur_conf": 0.7,
+      "den_share_of_pop": 1.0,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.20",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.86,
+      "freq_conf": 0.85,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.4548,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.21",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.65,
+      "freq_conf": 0.7,
+      "dur_conf": 0.92,
+      "den_share_of_pop": 0.4535,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.22",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.65,
+      "freq_conf": 0.82,
+      "dur_conf": 0.78,
+      "den_share_of_pop": 0.4535,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.23",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.72,
+      "dur_conf": 0.7,
+      "den_share_of_pop": 0.7559,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.24",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.6,
+      "freq_conf": 0.88,
+      "dur_conf": 0.92,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.25",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.45,
+      "freq_conf": 0.65,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.26",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.8,
+      "freq_conf": 0.7,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.745,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.27",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.5,
+      "freq_conf": 0.7,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.444,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.28",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.55,
+      "dur_conf": 0.65,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.29",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.7,
+      "dur_conf": 0.7,
+      "den_share_of_pop": 0.104,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.30",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.6,
+      "freq_conf": 0.65,
+      "dur_conf": 0.65,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r3.31",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.9,
+      "dur_conf": 0.88,
+      "den_share_of_pop": 0.444,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r3.32",
+      "track": null,
+      "negative_role": null,
+      "prev_conf": 0.55,
+      "freq_conf": 0.72,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.01",
+      "track": "universal_floor",
+      "negative_role": null,
+      "prev_conf": 0.95,
+      "freq_conf": 0.95,
+      "dur_conf": 0.92,
+      "den_share_of_pop": 1.0,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r4.02",
+      "track": "universal_floor",
+      "negative_role": null,
+      "prev_conf": 0.8,
+      "freq_conf": 0.75,
+      "dur_conf": 0.8,
+      "den_share_of_pop": 0.7559,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r4.03",
+      "track": "universal_floor",
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.85,
+      "dur_conf": 0.72,
+      "den_share_of_pop": 0.047,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r4.04",
+      "track": "universal_floor",
+      "negative_role": null,
+      "prev_conf": 0.72,
+      "freq_conf": 0.85,
+      "dur_conf": 0.5,
+      "den_share_of_pop": 0.104,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.05",
+      "track": "universal_floor",
+      "negative_role": null,
+      "prev_conf": 0.85,
+      "freq_conf": 0.72,
+      "dur_conf": 0.7,
+      "den_share_of_pop": 0.7079,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r4.06",
+      "track": "universal_floor",
+      "negative_role": null,
+      "prev_conf": 0.8,
+      "freq_conf": 0.85,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.7559,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r4.07",
+      "track": "universal_floor",
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.8,
+      "dur_conf": 0.75,
+      "den_share_of_pop": 0.7079,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r4.08",
+      "track": "universal_floor",
+      "negative_role": null,
+      "prev_conf": 0.82,
+      "freq_conf": 0.88,
+      "dur_conf": 0.7,
+      "den_share_of_pop": 0.7079,
+      "all_gates": true
+    },
+    {
+      "id": "li119.r4.09",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.4,
+      "freq_conf": 0.45,
+      "dur_conf": 0.35,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.10",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.4,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.11",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.85,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.12",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.4,
+      "dur_conf": 0.72,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.13",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.45,
+      "freq_conf": 0.85,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 0.4389,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.14",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.55,
+      "freq_conf": 0.8,
+      "dur_conf": 0.6,
+      "den_share_of_pop": 1.0,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.15",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.45,
+      "freq_conf": 0.9,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 1.0,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.16",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.4,
+      "freq_conf": 0.45,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 0.4389,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.17",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.4,
+      "dur_conf": 0.6,
+      "den_share_of_pop": 0.4389,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.18",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.7,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.19",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.55,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 0.4389,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.20",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.45,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 0.4389,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.21",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.5,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.22",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.7,
+      "dur_conf": 0.35,
+      "den_share_of_pop": 0.4389,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.23",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.7,
+      "dur_conf": 0.35,
+      "den_share_of_pop": 1.0,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.24",
+      "track": "high_value",
+      "negative_role": null,
+      "prev_conf": 0.35,
+      "freq_conf": 0.65,
+      "dur_conf": 0.35,
+      "den_share_of_pop": 0.4389,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.25",
+      "track": "negative_utility",
+      "negative_role": "perpetrator",
+      "prev_conf": 0.35,
+      "freq_conf": 0.3,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 0.4389,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.26",
+      "track": "negative_utility",
+      "negative_role": "perpetrator",
+      "prev_conf": 0.4,
+      "freq_conf": 0.3,
+      "dur_conf": 0.4,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.27",
+      "track": "negative_utility",
+      "negative_role": "victim",
+      "prev_conf": 0.6,
+      "freq_conf": 0.45,
+      "dur_conf": 0.35,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.28",
+      "track": "negative_utility",
+      "negative_role": "victim",
+      "prev_conf": 0.35,
+      "freq_conf": 0.5,
+      "dur_conf": 0.3,
+      "den_share_of_pop": 0.7079,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.29",
+      "track": "negative_utility",
+      "negative_role": "investigator",
+      "prev_conf": 0.65,
+      "freq_conf": 0.5,
+      "dur_conf": 0.55,
+      "den_share_of_pop": 1.0,
+      "all_gates": false
+    },
+    {
+      "id": "li119.r4.30",
+      "track": "negative_utility",
+      "negative_role": "investigator",
+      "prev_conf": 0.45,
+      "freq_conf": 0.5,
+      "dur_conf": 0.55,
+      "den_share_of_pop": 0.4389,
+      "all_gates": false
+    }
+  ]
+}
