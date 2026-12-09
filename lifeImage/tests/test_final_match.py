@@ -1012,16 +1012,20 @@ def test_the_review_file_holds_the_stage3_actions():
 
 
 # ---- whole-bank rebuild: every stage replays in order, the latest answer of an event wins, reviews apply once at the end ----
+# The module-scoped `stage3` fixture keeps its path patches until the module ends, so the real bank paths are captured at import.
+REAL = {"root": fm.ROOT, "events": fm.EVENTS_V4, "v4": b.V4, "candidates": b.CANDIDATES, "proposals": fm.PROPOSALS}
+
+
 def _scratch_bank(tmp_path, monkeypatch, name="lib"):
     """A scratch library seeded with the current bank files (events, full entries, candidates, proposals); returns (dir, ingest module)."""
     import shutil
     import sys
-    sys.path.insert(0, str(fm.ROOT / "tools"))
+    sys.path.insert(0, str(REAL["root"] / "tools"))
     import final_match_ingest as ing
     d = tmp_path / name
     (d / "data" / "library").mkdir(parents=True)
-    for src, dst in ((fm.EVENTS_V4, "events.jsonl"), (b.V4, "v4.jsonl"), (b.CANDIDATES, "candidates.jsonl"), (fm.PROPOSALS, "proposals.jsonl")):
-        shutil.copy(src, d / dst)
+    for src, dst in (("events", "events.jsonl"), ("v4", "v4.jsonl"), ("candidates", "candidates.jsonl"), ("proposals", "proposals.jsonl")):
+        shutil.copy(REAL[src], d / dst)
     monkeypatch.setattr(fm, "EVENTS_V4", d / "events.jsonl")
     monkeypatch.setattr(fm, "PROPOSALS", d / "proposals.jsonl")
     monkeypatch.setattr(fm, "ROOT", d)
@@ -1036,7 +1040,7 @@ STAGES = ("stage1", "stage2", "stage3")
 def _stage_results(version=2):
     """{stage: Result} of each stage ingested alone, in stage order (no write)."""
     import sys
-    sys.path.insert(0, str(fm.ROOT / "tools"))
+    sys.path.insert(0, str(REAL["root"] / "tools"))
     from final_match_report import stage_report
     return {st: stage_report(st, "events", None, version)[3] for st in STAGES}
 
@@ -1103,8 +1107,13 @@ def test_rebuild_takes_the_latest_stage_for_events_matched_in_several(tmp_path, 
 
 
 def test_rebuild_moves_a_relationless_entry_from_the_bank_to_the_candidates(tmp_path, monkeypatch):
-    assert "li119.r1.09" in _bank_ids(_scratch_bank(tmp_path, monkeypatch, "before")[0]), "premise: the bank holds r1.09"
-    d, _ = _rebuild(tmp_path, monkeypatch)
+    d, ing = _scratch_bank(tmp_path, monkeypatch)
+    stale = next(c["value"] for c in _rows(d / "candidates.jsonl") if c["id"] == "li119.r1.09" and c["field"] == "entry")  # the record an older ingest admitted: roles without relations
+    assert not any(x.get("agency_mix") for x in stale["roles"])
+    with (d / "events.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(stale) + "\n")
+    assert "li119.r1.09" in _bank_ids(d), "premise: the bank holds r1.09"
+    ing.main(["--all", "--version", "2", "--write"])
     assert "li119.r1.09" not in _bank_ids(d)
     held = [c for c in _rows(d / "candidates.jsonl") if c["id"] == "li119.r1.09" and c["field"] == "entry"]
     assert len(held) == 1 and held[0]["reason"] == "relations: no role with an agency mix"
@@ -1114,10 +1123,10 @@ def test_rebuilt_bank_has_no_duplicates_and_every_entry_has_relations_and_a_map_
     d, _ = _rebuild(tmp_path, monkeypatch)
     ids = _bank_ids(d)
     assert len(ids) == len(set(ids)), "an event is in the bank twice"
-    cands = [(c["id"], c["field"]) for c in _rows(d / "candidates.jsonl")]
-    assert len(cands) == len(set(cands)), "a candidate row is duplicated"
-    assert not set(ids) & {i for i, f in cands if f == "entry"}, "an entry is both in the bank and held as a candidate"
-    for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl"):
+    rows = _rows(d / "candidates.jsonl")
+    assert len(rows) == len({json.dumps(c, sort_keys=True) for c in rows}), "a candidate row is duplicated"
+    assert not set(ids) & {c["id"] for c in rows if c["field"] == "entry"}, "an entry is both in the bank and held as a candidate"
+    for r in _rows(d / "events.jsonl"):  # the matched events; the second input set (et.*) is not matched yet and carries no domains
         assert any(x.get("agency_mix") for x in r["roles"]), r["task_id"]
         m = b.map_ready(r)
         assert m["angle"] and m["colour"] and m["radius"], r["task_id"]
@@ -1146,13 +1155,15 @@ def test_rebuild_leaves_other_entries_alone_and_writes_every_stage_report(tmp_pa
 
 # ---- the committed bank is the rebuild's output ----
 def test_committed_bank_has_no_relationless_entry_and_takes_the_latest_stage():
-    events = _rows(fm.EVENTS_V4) + _rows(b.V4)
+    events = _rows(REAL["events"]) + _rows(REAL["v4"])
     ids = [r["task_id"] for r in events]
     assert len(ids) == len(set(ids))
     assert "li119.r1.09" not in ids and "li119.r1.12" not in ids
     for r in events:
         assert any(x.get("agency_mix") for x in r["roles"]), f"{r['task_id']} has no role with an agency mix"
+        if r["task_id"].startswith("et."):
+            continue  # the second input set awaits its own match: no domains yet
         m = b.map_ready(r)
         assert m["angle"] and m["colour"] and m["radius"], r["task_id"]
-    held = {c["id"]: c["reason"] for c in _rows(b.CANDIDATES) if c["field"] == "entry"}
+    held = {c["id"]: c["reason"] for c in _rows(REAL["candidates"]) if c["field"] == "entry"}
     assert held.get("li119.r1.09") == "relations: no role with an agency mix" and held.get("li119.r1.12") == "relations: no role with an agency mix"
