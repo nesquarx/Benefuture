@@ -171,3 +171,22 @@ Across all `84` events (`li124_calibration_summary.json`):
 - On unescalated `12` events (`confidence >= 0.8571`), `det_extract` top-1 agrees with blind `flash_lite` top-1 at **`83.33%`** (`det1 in llm3` and `top3 overlap` both **`100.00%`**; across all `84` events: `det1 in llm3 = 59.52%`, `top3 overlap = 73.81%`).
 - `final_match.v1.stage1*` and `final_match.v2.stage1*` were rebuilt on the Stage-2-backfilled `events_r1_r3_2026-12-08.jsonl` (`stage2` untouched).
 
+---
+
+## 8. Stage 3 Review Response (`396f4e09`): `r4.05` Activity Conversion, `r3.01` `1/week`, & Direct Sources per Track
+
+In response to Cloud's Stage 3 review (`origin/main` `c67aadc`, `lifeImage/data/library/reviews/bank_review_stage3.md`), we replaced the `r4.05` adult close-friend proxy, synced the `r3.01` `1/week` frequency fix, and ran a systematic official-register lookup (`BLS OEWS May 2025`, `Pew Teens 2022`, `FBI UCR/NIBRS`, `OSHA FY2024`, `WDI USA 2025`) across all `16` `high_value` and `6` `negative_utility` Round 4 events:
+
+1. **`li119.r4.05` (`c.friendship`, teen studying with friend after school):** Replaced adult close-friend proxy (`0.91`) with **Eurostat HETUS `tus_00age` `AC212 Homework` (`Y15-20`, median `38.6%/day` across 18 EU series)** converted to total population via **UN WPP 2024 ages `12–17` (`0.0982`)**: `share_pure = 0.0379` (`cohort = "all"`, `conf = 0.80`), `share_engaged = 0.0628` (`64%` Pew teens hanging out with friends in person at least every few days × `0.0982`), keeping both adolescent rates in `share_global_by_stage` / `context_rates["demographics"]`.
+2. **`li119.r3.01` (`bank_review_stage3.md` Finding #4):** Updated `notes.frequency` to `1/week` (`conf = 0.85`, `"weekly household grocery bill"`) in both `events_r1_r3_2026-12-08.jsonl` and `events_r1_r4_2026-12-08.jsonl`.
+3. **Direct Per-Person Source Counts per Track (`R4`, `30` events):**
+
+| `LI.125` Track | `N` | Direct Official Source (`kind != "estimate"`) | Official-Register Context Anchored | Prev `>= 0.80` | Freq `>= 0.70` | Dur `>= 0.70` | All 3 Gates |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `universal_floor` | 8 | **8 / 8** (`r4.01–r4.08`) | 8 / 8 | 7 / 8 | 8 / 8 | 7 / 8 | **7 / 8** |
+| `high_value` | 16 | **6 / 16** (`r4.10–r4.15`, BLS OEWS May 2025) | **14 / 16** (14 BLS-anchored) | 1 / 16 (`r4.15`) | 7 / 16 | 3 / 16 | **1 / 16** (`r4.15`) |
+| `negative_utility` | 6 | **3 / 6** (`r4.27` Pew Teens 2022, `r4.29`–`r4.30` BLS OEWS 2025) | 4 / 6 (`+r4.26` FBI NIBRS offense ctx) | **3 / 6** | 1 / 6 | 2 / 6 | **1 / 6** (`r4.30`) |
+
+- Under `LI.124` honesty, only registers that tightly bound the stated feat within `x2` receive `>= 0.80` prevalence (`r4.15` Emergency Medicine Physicians BLS `29-1214` `32,880 / 341.78M` + ABEM `46,293`; `r4.27` Pew teen rumor-targeting `22%` × `0.0982`; `r4.29` BLS Detectives `33-3021` `114,430 / 341.78M`; `r4.30` BLS OHS Specialists `19-5011` `140,610 / 341.78M`). The remaining `10/16` singular achievements (e.g., arguing at a state supreme court, closing Series A, 3-continent corporate restructuring, breakthrough clinical trial PI) and `3/6` perpetrator/defamation events retain official occupational/crime benchmarks in `context_rates["demographics"]` while keeping honest `estimate` confidence (`<= 0.45`) and avoiding transaction/offense-count conflation (`FBI NIBRS` larceny offenses).
+
+
