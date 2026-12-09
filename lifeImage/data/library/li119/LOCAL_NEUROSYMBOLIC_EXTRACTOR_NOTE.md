@@ -122,4 +122,10 @@ The following formal author targets (`COORDINATION.md`) govern scaling and integ
 2. **Endorsed Levers (Aliasing + Low/No-GPU Embeddings):** Systematic **domain aliasing** and **low/no-GPU local embedding solutions** (CPU/ONNX/quantized) are endorsed for the extractor upgrade path *(vector generation stays deferred until the embedding phase is activated)*.
 3. **Domain Equilibrium (`< 1 / 2,000` novel suggestions):** Continue `LI.76` refinement until blind extraction generates **fewer than `1` novel domain suggestion per `2,000` events (`< 0.05%`)**, paired with a **clear integration pathway** promoting validated leaf/synonym proposals into canonical domain files.
 4. **Public-Profile & Outcome End-to-End Test Pipeline (`>= 99%` fidelity):** Build an end-to-end validation pipeline that ingests **publicly available data of a person** together with **general time-use, academic, professional, educational, and industrial outcomes**, renders them onto the Life Image map, measures **extraction fidelity (`>= 99%` target)**, and feeds any residual misses through a concrete **refinement pathway**.
+5. **Expected Shape of Extractions (Target Confidence Distribution):** Across steady-state event extraction (aligning with `>= 99%` extracted fidelity):
+   - **`>= 85%` high confidence** — resolved directly on-device by Layer 1+2 (symbolic hierarchy/cadence + calibrated CPU classifiers / local embeddings) without cloud escalation.
+   - **`~10%` moderate confidence** — confirmed or disambiguated locally via Layer 3 (grammar-constrained small local LLM or check variant).
+   - **`~4%` low confidence** — escalated to cloud/frontier extraction and logged for active-learning / alias refinement.
+   - **`<= 1%` can't extract** — abstained cleanly rather than hallucinated, feeding the `LI.76` novel-domain and refinement gap pathway.
+
 
