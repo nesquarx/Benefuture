@@ -914,6 +914,8 @@ Archived verbatim (pointer at the top of this file).
   - **2) Aliasing & Low/No-GPU Local Embeddings:** **Domain aliasing** is endorsed; **low/no-GPU local embedding solutions** (CPU/ONNX/quantized) are also endorsed as a good direction (matching the Phase 3 pathway in `LOCAL_NEUROSYMBOLIC_EXTRACTOR_NOTE.md`). *(Prior note holds: vector embeddings remain deferred until explicitly unlocked for that phase.)*
   - **3) Domain Refinement Equilibrium (`< 1 / 2,000` novel suggestions):** Expand and refine domains until **blind extraction novel domain suggestions drop below `< 1 / 2,000` (`< 0.05%`)** of events, backed by a **clear integration pathway** for promoting validated proposals into canonical domain packs (`seed_v3` / `fine_v1` / future canonical versions).
   - **4) End-to-End Test Pipeline & `>= 99%` Extraction Fidelity:** Build a **test pipeline** that ingests **publicly available data of a person** plus **general time-use, academic, professional, educational, and industrial outcomes** and paints them onto a Life Image map at **`>= 99%` extraction fidelity**, with a documented **refinement pathway for closing the residual gap**.
+  - **5) Expected Shape of Extractions (merged note on `main`):** Target extraction confidence distribution across steady state is **`>= 85%` high confidence** (local Layer 1+2), **`~10%` moderate confidence** (Layer 3 constrained local check), **`~4%` low confidence** (escalated / refinement log), and **`<= 1%` can't extract** (clean abstention feeding the `LI.76` / refinement gap pathway, matching `>= 99%` total extracted). Research note merged onto `main`: `lifeImage/data/library/li119/LOCAL_NEUROSYMBOLIC_EXTRACTOR_NOTE.md`.
+
 
 
 
