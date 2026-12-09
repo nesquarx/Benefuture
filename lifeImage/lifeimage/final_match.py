@@ -332,6 +332,11 @@ def adopt_notes_confidence(source, answer, fill_depth=False):
             rej.append({"field": f"rarity.{key}", "reason": f"copy error: the value differs from the notes' figure at {f['from']!r}"})
             continue
         rar[key] = {"from": f["from"], "value": f["value"], "confidence": conf}
+    cv = converted_share(notes["prevalence"]) if isinstance(notes.get("prevalence"), dict) else None
+    if cv is not None and "share_pure" in rar and rar["share_pure"]["value"] != cv:  # the `share_engaged` alias carried the subpopulation rate into the radius input
+        rej.append({"field": "rarity.share_pure", "mechanism": "converted share", "substitute": "the notes' converted share_pure",
+                    "reason": f"the runner named {rar['share_pure']['from']!r} ({rar['share_pure']['value']}), the subpopulation rate; the notes state the whole-population share_pure {cv}"})
+        rar["share_pure"] = dict(rar["share_pure"], **{"from": "prevalence.share_pure", "value": cv})
     out["rarity"] = rar
     for key, parts in DEPTH_FIELDS.items():
         f = answer.get(key)
@@ -535,6 +540,15 @@ class Result:
     parent_overlap: dict = field(default_factory=dict)  # {source id: parent_overlap of its main answer}: informational, only when `parents_of` is given
 
 
+def converted_share(pv):
+    """The notes' whole-population `share_pure` when the prevalence is stated as converted (cohort `all` with the subpopulation rate kept in `context_rates` or `share_global_by_stage`) and carries a
+    numeric `share_pure`, else None. There `share_engaged` is the subpopulation rate; without this the matcher's `share_engaged` alias for `share_pure` puts that rate in the radius input."""
+    v = pv.get("share_pure")
+    if pv.get("cohort") == "all" and (pv.get("context_rates") or pv.get("share_global_by_stage")) and isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= 1:
+        return v
+    return None
+
+
 def _notes_prevalence(source):
     return (source["entry"]["prevalence"] if source["kind"] == "entry" else source["notes"]["prevalence"])
 
@@ -570,8 +584,8 @@ def build_record(source, main, check, floor=None):
     pv = _notes_prevalence(source)
     main, rj = adopt_notes_confidence(source, main, fill_depth=main.get("prompt_version", 1) >= 2)
     check, rj2 = (None, []) if check is None else adopt_notes_confidence(source, check, fill_depth=check.get("prompt_version", 1) >= 2)
-    for r in rj + rj2:
-        deg.append({"mechanism": "notes figure copy", "substitute": "field left out", "entries": 1, "reason": f"{source['id']}: {r['field']}: {r['reason']}"})
+    for r in rj + [x for x in rj2 if x.get("mechanism") != "converted share"]:  # a converted share is logged once, from the main answer
+        deg.append({"mechanism": r.get("mechanism", "notes figure copy"), "substitute": r.get("substitute", "field left out"), "entries": 1, "reason": f"{source['id']}: {r['field']}: {r['reason']}"})
     conf = main["confidence"] if check is None else min(main["confidence"], check["confidence"])
     if pv["confidence"] < conf:
         deg.append({"mechanism": "confidence cap (notes source)", "substitute": f"the notes' prevalence confidence {pv['confidence']}", "entries": 1,
@@ -757,6 +771,9 @@ def ingest(sources, mains, checks=None, floor=None, parents_of=None, actions=Non
         res.degraded += deg
         if "share_pure" not in rec["rarity"]:
             res.candidates.append(_cand(s, "entry", rec, rec["provenance"]["confidence"], "rarity.share_pure was not admitted: no radius input, so the record cannot be drawn; a candidate for the refinement mechanism"))
+            continue
+        if not any(r.get("agency_mix") for r in rec["roles"]):  # an entry without relations is not a bank entry (LI.120)
+            res.candidates.append(_cand(s, "entry", rec, rec["provenance"]["confidence"], "relations: no role with an agency mix"))
             continue
         try:
             validate_record(rec)

@@ -157,7 +157,9 @@ def test_relation_and_depth_gates_hold_fields_back_as_candidates(builder2):
     a = v2_answer(t, frequency=freq)
     a["roles"][0]["confidence"] = 0.65
     res = fm.ingest([s], {s["id"]: a})
-    assert "frequency" not in res.admitted[0] and res.admitted[0]["roles"] == []
+    assert res.admitted == []  # the relations gate leaves no role, and an entry without relations is a candidate (frequency is gated the same way)
+    assert [c["field"] for c in res.candidates if c["id"] == s["id"]].count("frequency") == 1
+    assert [c["reason"] for c in res.candidates if c["id"] == s["id"] and c["field"] == "entry"] == ["relations: no role with an agency mix"]
     assert {c["field"] for c in res.candidates} >= {"frequency", f"roles.{t['input']['roles'][0]}"}
 
 
@@ -832,8 +834,10 @@ def test_a_withdrawn_correction_does_not_apply_and_the_withdrawal_needs_a_reason
 def test_the_denominator_holds_in_the_review_file_are_withdrawn_and_the_other_actions_are_kept():
     acts = fm.load_review_actions()
     holds = [a for a in acts if a["action"] == "hold"]
-    assert len(holds) == 7 and all(a["withdrawn"].startswith("superseded by the denominator gate") for a in holds)
-    assert {a["id"] for a in acts if a["action"] == "correct" and "withdrawn" not in a} == {"li119.r2.06", "li119.r3.03"}
+    old = [a for a in holds if a["review"].endswith("bank_review_stage2.md")]
+    assert len(old) == 7 and all(a["withdrawn"].startswith("superseded by the denominator gate") for a in old)
+    assert {a["id"] for a in acts if a["action"] == "correct" and "withdrawn" not in a} == {"li119.r2.06", "li119.r3.03", "li119.r3.01"}
+    assert {a["id"] for a in holds if "withdrawn" not in a} == {"li119.r4.05"}
 
 
 def test_a_correction_that_already_holds_is_a_no_op_without_error(tmp_path, monkeypatch):
