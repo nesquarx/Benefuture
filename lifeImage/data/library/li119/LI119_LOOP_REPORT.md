@@ -189,4 +189,43 @@ In response to Cloud's Stage 3 review (`origin/main` `c67aadc`, `lifeImage/data/
 
 - Under `LI.124` honesty, only registers that tightly bound the stated feat within `x2` receive `>= 0.80` prevalence (`r4.15` Emergency Medicine Physicians BLS `29-1214` `32,880 / 341.78M` + ABEM `46,293`; `r4.27` Pew teen rumor-targeting `22%` × `0.0982`; `r4.29` BLS Detectives `33-3021` `114,430 / 341.78M`; `r4.30` BLS OHS Specialists `19-5011` `140,610 / 341.78M`). The remaining `10/16` singular achievements (e.g., arguing at a state supreme court, closing Series A, 3-continent corporate restructuring, breakthrough clinical trial PI) and `3/6` perpetrator/defamation events retain official occupational/crime benchmarks in `context_rates["demographics"]` while keeping honest `estimate` confidence (`<= 0.45`) and avoiding transaction/offense-count conflation (`FBI NIBRS` larceny offenses).
 
+---
+
+## 9. Round 5 Source-First Expansion (`150` Events → `234` Cumulative, `223 / 247` Coarse Domains)
+
+In response to Cloud's Round 5 request (`origin/main` `4335a7d`, reach 100 bank entries via source-first construction), we built **`150` new source-first synthetic events** (`li119.r5.001`–`li119.r5.150` in `events_r5_2026-12-09.jsonl`, combined with R1–R4 in `events_r1_r5_2026-12-09.jsonl` = **`234` cumulative events**) grounded primarily in zero-quota official cross-national APIs (`Eurostat` `lfsa_egai2d`, `lfsa_eisn2`, `crim_just_job`, `tus_00age`, `hlth_ehis_*`, `ilc_*`, `isoc_*`, `edat_lfse_03`, `World Bank WDI`) and verified surveys (`Pew Teens 2022`, `BJS NCVS 2023`, `UNODC SDG 16.5.1`, `AAA TSCI`), with `35/35` cited URLs verified HTTP `200` (`curl` GET).
+
+### 9.1 Coverage & `LI.125` Track Breakdown (`r1_r5_gap_analysis.json`)
+
+- **Domain & sector coverage:** Round 5 added **`127` newly touched lacking coarse domains**, bringing cumulative coverage to **`223 / 247` coarse domains (`90.28%`, `24` lacking)** across **`16 / 16` sectors** (`R5 max_sector_share = 0.1467`; `R1–R5 max_sector_share = 0.1368`, zero sectors over 25%).
+- **Blind `blind.v12` validation:** `blind_v12_r5_batch.jsonl` / `blind_v12_r5_answers.jsonl` (**`150/150` valid, `0` errors**) and cumulative `blind_v12_r1_r5_batch.jsonl` / `blind_v12_r1_r5_answers.jsonl` (**`234/234` valid, `0` errors**, `0` leaks of `notes`/`intended_domains`/`track`/`negative_role`).
+
+### 9.2 Direct-Source & `LI.124` Gate-Pass Counts by Track (`li124_calibration_summary.json`)
+
+| Slice / `LI.125` Track | `N` | Direct Source (`kind != "estimate"`) | Prev `>= 0.80` | Freq `>= 0.70` | Dur `>= 0.70` | All 3 Gates |
+|---|---:|---:|---:|---:|---:|---:|
+| **`R5 universal_floor`** | 60 | **60 / 60 (100.0%)** | 49 / 60 | 60 / 60 | 60 / 60 | **49 / 60** |
+| **`R5 high_value`** | 70 | **55 / 70 (78.6%)** | **55 / 70** | 61 / 70 | 55 / 70 | **55 / 70** |
+| **`R5 negative_utility`** | 20 | **14 / 20 (70.0%)** | **14 / 20** | 13 / 20 | 8 / 20 | **8 / 20** |
+| **`R5 total`** | **150** | **129 / 150 (86.0%)** | **118 / 150** | **134 / 150** | **123 / 150** | **112 / 150** |
+| **`R1–R5 cumulative`** | **234** | **195 / 234 (83.3%)** | **150 / 234** | **190 / 234** | **183 / 234** | **141 / 234** |
+
+- `R5 high_value` holds **`15 / 70` (`21.4% <= 25%`)** singular-achievement `estimate` events (`<= 0.35`, BLS/Eurostat-anchored in `context_rates["demographics"]`) and is balanced across fields (not STEM-heavy: natural/engineering/CS/tech direct + singular is `<= 21/70`).
+- `R5 negative_utility` splits cleanly across explicit roles: `7` `investigator` (`7/7` direct Eurostat `crim_just_job` / `lfsa_*`), `7` `victim` (`channel = "happening"`, `6/7` direct BJS NCVS / Pew Teens / UNODC / Eurostat), `6` `perpetrator` (`1/6` direct AAA TSCI self-report speeding converted to whole pop; `5/6` honest `estimate <= 0.35`).
+- All `34 / 234` events with `denominator.share_of_population < 0.50` convert `share_pure` to whole population (`cohort = "all"`) while preserving subpopulation rates in `share_global_by_stage` / `context_rates["demographics"]`.
+
+### 9.3 `det_extract` vs Blind `flash_lite` Across `234` Events (`detextract_vs_local_r1_r5.json`)
+
+| Slice | `N` | Unescalated | `det_extract` Top-1 | `det_extract` Top-3 | Blind `flash_lite` Top-1 | Blind `flash_lite` Top-3 | Top-1 Agreement |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **All `R1–R5`** | **234** | **52 (22.22%)** | **35.90%** | **58.12%** | **66.67%** | **87.18%** | **44.87%** |
+| `Unescalated` (`>= 0.8571`) | 52 | 52 | **65.38%** | **78.85%** | — | — | **75.00%** |
+| `R5 universal_floor` | 60 | 18 | 38.33% | 58.33% | 63.33% | 83.33% | 48.33% |
+| `R5 high_value` | 70 | 16 | 25.71% | 54.29% | 48.57% | 80.00% | 44.29% |
+| `R5 negative_utility` | 20 | 6 | **55.00%** | 60.00% | **80.00%** | 85.00% | 50.00% |
+| **`R5 total`** | **150** | **40 (26.67%)** | **34.67%** | **56.67%** | **58.67%** | **82.00%** | **46.67%** |
+
+- On the `52` unescalated events (`confidence >= 0.8571`), `det_extract` achieves **`92.31%` `det_top1 in llm_top3`** and **`98.08%` `top-3` overlap** with blind `flash_lite` (`82.05%` top-3 overlap across all `234`).
+
+
 
