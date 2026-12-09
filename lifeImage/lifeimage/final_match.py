@@ -33,9 +33,9 @@ TASK = "final_match"
 VERSION = 1
 MODEL = "haiku-subagent-low"
 LI119 = ROOT / "data" / "library" / "li119"
-EVENTS = LI119 / "events_r1_r3_2026-12-08.jsonl"
-BLIND_BATCH = LI119 / "blind_v12_r1_r3_batch.jsonl"
-BLIND_ANSWERS = LI119 / "blind_v12_r1_r3_answers.jsonl"
+EVENTS = LI119 / "events_r1_r4_2026-12-08.jsonl"
+BLIND_BATCH = LI119 / "blind_v12_r1_r4_batch.jsonl"
+BLIND_ANSWERS = LI119 / "blind_v12_r1_r4_answers.jsonl"
 STAGE_DIR = ROOT / "data" / "batches" / "library"
 PROPOSALS = ROOT / "data" / "library" / "domain_proposals.jsonl"
 EVENTS_V4 = ROOT / "data" / "library" / "event_types_v4_events.jsonl"
@@ -539,6 +539,24 @@ def _notes_prevalence(source):
     return (source["entry"]["prevalence"] if source["kind"] == "entry" else source["notes"]["prevalence"])
 
 
+def denominator_check(source):
+    """`(status, reason)` of the denominator gate (LI.111(1)): "ok", "unstated" (the notes carry no denominator) or "fail" with the reason. The share of the population the denominator is must reach
+    `finalmatch.denominator_min_share`, unless the figure is stated as converted to the whole population: cohort `all` with the subpopulation rate kept in `context_rates` or `share_global_by_stage`."""
+    pv = _notes_prevalence(source)
+    den = pv.get("denominator")
+    if den is None:
+        return "unstated", "denominator unstated"
+    share = den.get("share_of_population") if isinstance(den, dict) else None
+    if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 < share <= 1:
+        return "fail", f"denominator: share_of_population {share!r} is not a number in (0, 1]"
+    low = governed("finalmatch.denominator_min_share")
+    if share >= low:
+        return "ok", ""
+    if pv.get("cohort") == "all" and (pv.get("context_rates") or pv.get("share_global_by_stage")):
+        return "ok", ""
+    return "fail", f"denominator: {den.get('population', 'the denominator')} is {share} of the population, below finalmatch.denominator_min_share {low} (more than x2 off pure rarity)"
+
+
 def _cand(source, field_, value, conf, reason):
     return {"id": source["id"], "field": field_, "value": value, "confidence": conf, "reason": reason, "sources": [_notes_prevalence(source)["source"]]}
 
@@ -643,6 +661,7 @@ def build_record(source, main, check, floor=None):
 
 
 REVIEW_KEYS = {"hold": {"id", "action", "reason", "reviewer", "review"}, "correct": {"id", "action", "field", "value", "reason", "reviewer", "review"}}
+OPTIONAL_REVIEW_KEYS = {"withdrawn"}  # a withdrawn action stays in the file with its reason and no longer applies
 
 
 def load_review_actions(path=None):
@@ -650,8 +669,8 @@ def load_review_actions(path=None):
     path = Path(path or REVIEW_ACTIONS)
     rows = _rd(path) if path.exists() else []
     for r in rows:
-        if r.get("action") not in REVIEW_KEYS or set(r) != REVIEW_KEYS[r["action"]] or not all(isinstance(r[k], str) and r[k].strip() for k in REVIEW_KEYS[r["action"]] - {"value"}):
-            raise ValidationError(f"review action {r.get('id')!r}: a hold is {sorted(REVIEW_KEYS['hold'])}, a correction {sorted(REVIEW_KEYS['correct'])}, each text non-empty")
+        if r.get("action") not in REVIEW_KEYS or set(r) - OPTIONAL_REVIEW_KEYS != REVIEW_KEYS[r["action"]] or not all(isinstance(r[k], str) and r[k].strip() for k in (REVIEW_KEYS[r["action"]] - {"value"}) | (set(r) & OPTIONAL_REVIEW_KEYS)):
+            raise ValidationError(f"review action {r.get('id')!r}: a hold is {sorted(REVIEW_KEYS['hold'])}, a correction {sorted(REVIEW_KEYS['correct'])}, each text non-empty, plus an optional non-empty `withdrawn` reason")
     return rows
 
 
@@ -683,6 +702,8 @@ def apply_review(res, actions, sources, gt=None):
     by_id = {e["task_id"]: i for i, e in enumerate(res.admitted)}
     src = {s["id"]: s for s in sources}
     for a in actions:
+        if "withdrawn" in a:
+            continue
         i = by_id.get(a["id"])
         if i is None:
             why = "not in the stage" if a["id"] not in src else "not admitted by the gates, so there is nothing to review"
@@ -696,6 +717,8 @@ def apply_review(res, actions, sources, gt=None):
             continue
         new = json.loads(json.dumps(e))
         old = _set_path(new, a["field"], json.loads(json.dumps(a["value"])))
+        if old == a["value"]:
+            continue  # the record already holds the corrected value: nothing to change or record
         new["provenance"].setdefault("review", []).append({"field": a["field"], "old": old, "new": a["value"], "reason": a["reason"], "reviewer": a["reviewer"]})
         try:
             validate_record(new)
@@ -721,6 +744,7 @@ def ingest(sources, mains, checks=None, floor=None, parents_of=None, actions=Non
     nocheck = [s["id"] for s in sources if s["id"] in mains and s["id"] not in checks]
     if nocheck:
         res.degraded.append({"mechanism": "check variant", "substitute": "main answer alone: no agreement test", "entries": len(nocheck), "reason": "the check run covers a share of the tasks (finalmatch.check_share)"})
+    unstated = []
     for s in sources:
         if s["id"] not in mains:
             continue
@@ -739,10 +763,18 @@ def ingest(sources, mains, checks=None, floor=None, parents_of=None, actions=Non
         except ValidationError as e:
             res.candidates.append(_cand(s, "entry", rec, rec["provenance"]["confidence"], f"fails validation: {e}"))
             continue
+        status, why = denominator_check(s)
+        if status == "fail":
+            res.candidates.append(_cand(s, "entry", rec, rec["provenance"]["confidence"], why))
+            continue
+        if status == "unstated":
+            unstated.append(s["id"])
         e, rows = b.admit_gated(rec, gt)
         res.candidates += rows
         if e is not None:
             res.admitted.append(e)
+    if unstated:
+        res.degraded.append({"mechanism": "denominator", "substitute": "none: admitted without the denominator gate", "entries": len(unstated), "reason": f"denominator unstated in the notes of {unstated[:5]}"})
     if actions:
         apply_review(res, actions, sources, gt)
     born = [e for e in res.admitted if "placeholders" not in e and not ("frequency" in e and "duration" in e)]

@@ -724,3 +724,120 @@ def test_review_correction_that_breaks_the_schema_or_a_gate_is_an_error(tmp_path
     for i, act in enumerate(bad):
         with pytest.raises(ValidationError):
             _ingest_stage2(tmp_path, monkeypatch, [act], f"bad{i}")
+
+
+# ---- LI.111(1) the denominator gate: pure rarity is the class's share of the known population ----
+def _den_source(builder, share, cohort="adulthood", kept=None, den="__default__", i=0):
+    """A synthetic event whose notes state `share` as the denominator's share of the population; `kept` is a {key: value} of fields added to the prevalence (the subpopulation rate kept beside a converted share)."""
+    ev = event(i)
+    pv = ev["notes"]["prevalence"]
+    pv["cohort"] = cohort
+    if den == "__default__":
+        pv["denominator"] = {"population": "synthetic subpopulation", "share_of_population": share, "source": "synthetic census"}
+    elif den is not None:
+        pv["denominator"] = den
+    pv.update(kept or {})
+    s = fm.source_from_event(ev)
+    t = builder.task(s, blind_for(ev))
+    return s, {s["id"]: answer_for(t)}
+
+
+def _den_ingest(builder, *args, **kw):
+    s, mains = _den_source(builder, *args, **kw)
+    return s, fm.ingest([s], mains)
+
+
+def test_denominator_min_share_is_governed_at_one_half():
+    assert governed("finalmatch.denominator_min_share") == 0.5
+
+
+def test_an_entry_resting_on_a_subpopulation_over_x2_off_the_population_is_a_candidate_not_admitted(builder):
+    """Outcome: a share of children (29% of the population) written as the class's pure rarity is admitted today; it must wait as a candidate with reason `denominator: ...`."""
+    s, res = _den_ingest(builder, 0.29)
+    assert res.admitted == [], "an entry whose denominator is 29% of the population was admitted as pure rarity"
+    c = [x for x in res.candidates if x["id"] == s["id"] and x["field"] == "entry"]
+    assert len(c) == 1 and c[0]["reason"].startswith("denominator: ") and "0.29" in c[0]["reason"] and "finalmatch.denominator_min_share" in c[0]["reason"]
+
+
+def test_the_denominator_gate_boundary_is_one_half_inclusive(builder):
+    assert len(_den_ingest(builder, 0.5)[1].admitted) == 1
+    s, res = _den_ingest(builder, 0.49)
+    assert res.admitted == [] and any(x["reason"].startswith("denominator: ") for x in res.candidates if x["field"] == "entry")
+    assert len(_den_ingest(builder, 0.7079)[1].admitted) == 1 and len(_den_ingest(builder, 1.0)[1].admitted) == 1  # adult denominators stay
+
+
+def test_the_denominator_threshold_is_read_from_the_governed_value(builder, monkeypatch):
+    from lifeimage import governed as g
+    monkeypatch.setitem(g.GOVERNED, "finalmatch.denominator_min_share", dict(g.GOVERNED["finalmatch.denominator_min_share"], default=0.3))
+    assert len(_den_ingest(builder, 0.4)[1].admitted) == 1 and _den_ingest(builder, 0.29)[1].admitted == []
+
+
+def test_a_missing_denominator_is_admitted_with_a_loud_degraded_entry(builder):
+    res = _den_ingest(builder, None, den=None)[1]
+    assert len(res.admitted) == 1
+    d = [x for x in res.degraded if x["mechanism"] == "denominator"]
+    assert len(d) == 1 and "denominator unstated" in d[0]["reason"] and d[0]["entries"] == 1
+
+
+@pytest.mark.parametrize("den", [{"population": "x", "share_of_population": 0}, {"population": "x", "share_of_population": 1.5}, {"population": "x", "share_of_population": "0.7"}, {"population": "x"}, {}])
+def test_a_malformed_denominator_never_passes_the_gate_silently(builder, den):
+    s, res = _den_ingest(builder, None, den=den)
+    assert res.admitted == [] and any(x["id"] == s["id"] and x["field"] == "entry" and x["reason"].startswith("denominator: ") for x in res.candidates)
+
+
+def test_a_share_stated_as_converted_to_the_whole_population_passes(builder):
+    """The marker local writes (LI.119 backfill): `cohort == "all"` with the subpopulation rate kept in `context_rates` or `share_global_by_stage`."""
+    rates = {"context_rates": {"demographics": {"children_0_17": {"share": 0.784, "source": "synthetic", "confidence": 0.85}}}}
+    s, res = _den_ingest(builder, 0.2921, cohort="all", kept=rates)
+    assert len(res.admitted) == 1 and not [x for x in res.candidates if x["reason"].startswith("denominator")]
+    assert not [x for x in res.degraded if x["mechanism"] == "denominator"]
+    kept = {"share_global_by_stage": {"middle childhood": 0.9}, "age_source": "synthetic"}
+    assert len(_den_ingest(builder, 0.1157, cohort="all", kept=kept)[1].admitted) == 1
+
+
+def test_the_converted_marker_needs_both_the_all_cohort_and_a_kept_rate(builder):
+    """Adversarial: claiming `all` without the subpopulation rate, or keeping a rate under another cohort, is not a conversion."""
+    assert _den_ingest(builder, 0.29, cohort="all")[1].admitted == []
+    assert _den_ingest(builder, 0.29, cohort="all", kept={"context_rates": {}})[1].admitted == []
+    assert _den_ingest(builder, 0.29, cohort="adulthood", kept={"context_rates": {"demographics": {"x": {"share": 0.8}}}})[1].admitted == []
+
+
+def test_the_r1_r4_events_state_their_denominators_and_the_marker_holds_on_every_small_one():
+    events = fm.load_events()
+    assert len(events) == 84
+    small = [e for e in events if e["notes"]["prevalence"].get("denominator", {}).get("share_of_population", 1) < 0.5]
+    assert len(small) >= 20
+    for e in small:
+        p = e["notes"]["prevalence"]
+        assert p["cohort"] == "all" and (p.get("context_rates") or p.get("share_global_by_stage")), e["id"]
+    assert all("denominator" in e["notes"]["prevalence"] for e in events)
+
+
+# ---- withdrawn review actions ----
+def test_a_withdrawn_hold_does_not_apply(tmp_path, monkeypatch):
+    d, rep, _ = _ingest_stage2(tmp_path, monkeypatch, [dict(HOLD, withdrawn="superseded by the denominator gate")])
+    assert HELD in {r["task_id"] for r in _rows(d / "events.jsonl")} and rep["review_holds"] == 0
+    assert not [c for c in _rows(d / "candidates.jsonl") if c["id"] == HELD and c["field"] == "entry"]
+
+
+def test_a_withdrawn_correction_does_not_apply_and_the_withdrawal_needs_a_reason(tmp_path, monkeypatch):
+    d, rep, _ = _ingest_stage2(tmp_path, monkeypatch, [dict(CORRECT, withdrawn="superseded")])
+    rec = next(r for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl") if r["task_id"] == CORRECTED)
+    assert "review" not in rec["provenance"] and rep["review_corrections"] == 0
+    for i, bad in enumerate(("", "  ", 7)):
+        with pytest.raises(ValidationError):
+            _ingest_stage2(tmp_path, monkeypatch, [dict(HOLD, withdrawn=bad)], f"bad{i}")
+
+
+def test_the_denominator_holds_in_the_review_file_are_withdrawn_and_the_other_actions_are_kept():
+    acts = fm.load_review_actions()
+    holds = [a for a in acts if a["action"] == "hold"]
+    assert len(holds) == 7 and all(a["withdrawn"].startswith("superseded by the denominator gate") for a in holds)
+    assert {a["id"] for a in acts if a["action"] == "correct" and "withdrawn" not in a} == {"li119.r2.06", "li119.r3.03"}
+
+
+def test_a_correction_that_already_holds_is_a_no_op_without_error(tmp_path, monkeypatch):
+    act = {"id": "li119.r3.03", "action": "correct", "field": "frequency.typical", "value": 1, "reason": "every Tuesday is once a week", "reviewer": "lead", "review": "reviews/test.md"}
+    d, rep, _ = _ingest_stage2(tmp_path, monkeypatch, [act])
+    rec = next(r for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl") if r["task_id"] == "li119.r3.03")
+    assert rec["frequency"]["typical"] == 1 and "review" not in rec["provenance"] and rep["review_corrections"] == 0

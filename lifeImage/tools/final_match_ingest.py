@@ -42,7 +42,7 @@ def main(argv=None):
     if a.write:
         fm_events = [e for e in res.admitted if "placeholders" not in e]
         full = [e for e in res.admitted if "placeholders" in e]
-        held = {c["id"] for c in res.candidates if c["field"] == "entry" and c["reason"].startswith("review hold: ")}  # a held entry an earlier ingest wrote leaves the bank
+        held = {c["id"] for c in res.candidates if c["field"] == "entry" and c["reason"].startswith(("review hold: ", "denominator: "))}  # a held or denominator-gated entry an earlier ingest wrote leaves the bank
         if fm_events or (held and Path(fm.EVENTS_V4).exists()):
             _replace(fm.EVENTS_V4, fm_events, lambda r: r["task_id"], held)
         if full or held:
