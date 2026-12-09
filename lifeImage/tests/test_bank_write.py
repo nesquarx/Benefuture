@@ -73,7 +73,9 @@ def test_stage1_v2_admitted_entries_are_drawable_and_at_least_two_complete():
     """Predicted: the 3 first-write entries admitted, at least 2 map-complete. Every admitted entry reports angle, colour and radius, and depth wherever its notes carry sourced frequency and duration at the depth gate."""
     srcs, mains, checks, res = _ingest()
     notes = {s["id"]: s["notes"] for s in srcs}
-    assert {"li119.r1.01", "li119.r1.09", "li119.r1.02"} <= {e["id"] for e in res.admitted}  # the 3 the first write admitted stay admitted; keeping partial levels may admit more (r1.10)
+    assert {"li119.r1.01", "li119.r1.02"} <= {e["id"] for e in res.admitted}  # keeping partial levels may admit more (r1.10)
+    assert "li119.r1.09" not in {e["id"] for e in res.admitted}  # its role is below the relations gate: no relations, no bank entry
+    assert any(c["id"] == "li119.r1.09" and c["reason"] == "relations: no role with an agency mix" for c in res.candidates)
     for e in res.admitted:
         m = b.map_ready(e)
         assert m["angle"] and m["colour"] and m["radius"], (e["id"], m)
