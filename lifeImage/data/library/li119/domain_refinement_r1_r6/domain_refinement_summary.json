@@ -1,0 +1,407 @@
+{
+  "corpus": "li119.r1_r6.blind.v12",
+  "corpus_events": 297,
+  "corpus_items": 294,
+  "distinct_labels": 5210,
+  "labels_per_facet": {
+    "form": 1496,
+    "content": 1177,
+    "outcome": 699,
+    "setting": 967,
+    "competence": 971
+  },
+  "matched_labels": 68,
+  "synonym_candidates": 70,
+  "synonym_candidates_new_alias": 1,
+  "leaf_candidates_min_count": 276,
+  "leaf_candidates_with_parent": 247,
+  "domain_pairs": 444,
+  "label_pairs": 170,
+  "top_10_leaves": [
+    {
+      "label": "domestic sphere",
+      "rel": "setting",
+      "items": 14,
+      "parent": "s.home",
+      "score": 0.4
+    },
+    {
+      "label": "time management",
+      "rel": "competence",
+      "items": 13,
+      "parent": "f.diner",
+      "score": 0.25
+    },
+    {
+      "label": "healthcare sector",
+      "rel": "setting",
+      "items": 10,
+      "parent": "c.medical_care",
+      "score": 0.4615
+    },
+    {
+      "label": "shift work",
+      "rel": "form",
+      "items": 6,
+      "parent": "f.other_working",
+      "score": 0.2857
+    },
+    {
+      "label": "student",
+      "rel": "form",
+      "items": 6,
+      "parent": "s.learning",
+      "score": 0.3158
+    },
+    {
+      "label": "digital literacy",
+      "rel": "competence",
+      "items": 5,
+      "parent": "c.online_harassment",
+      "score": 0.3333
+    },
+    {
+      "label": "internet",
+      "rel": "setting",
+      "items": 5,
+      "parent": "f.cyberbullying",
+      "score": 0.5714
+    },
+    {
+      "label": "living room",
+      "rel": "setting",
+      "items": 5,
+      "parent": "c.crafts_hobbies",
+      "score": 0.3333
+    },
+    {
+      "label": "regulatory compliance",
+      "rel": "competence",
+      "items": 5,
+      "parent": "c.transport_logistics",
+      "score": 0.3333
+    },
+    {
+      "label": "customer",
+      "rel": "form",
+      "items": 4,
+      "parent": "c.retail_shopping",
+      "score": 0.6667
+    }
+  ],
+  "top_10_domain_pairs": [
+    [
+      "f.dwelling",
+      "s.home",
+      16
+    ],
+    [
+      "c.banking_payments",
+      "c.household_planning",
+      4
+    ],
+    [
+      "c.household_planning",
+      "s.home",
+      4
+    ],
+    [
+      "c.school_education",
+      "s.learning",
+      4
+    ],
+    [
+      "c.walking_cycling",
+      "f.walking",
+      4
+    ],
+    [
+      "f.leisure_relaxing",
+      "s.leisure",
+      4
+    ],
+    [
+      "c.banking_payments",
+      "c.personal_finance",
+      3
+    ],
+    [
+      "c.cooking",
+      "f.cooking",
+      3
+    ],
+    [
+      "c.cooking",
+      "s.home",
+      3
+    ],
+    [
+      "c.mental_health",
+      "c.self_reflection",
+      3
+    ]
+  ],
+  "top_10_new_alias_synonyms": [
+    {
+      "label": "engineering practice",
+      "domain": "f.engineering_general",
+      "kind": "normalised_alias",
+      "via": "alias",
+      "new_alias": true,
+      "count": 2,
+      "items": 2,
+      "facets": {
+        "form": 2
+      }
+    }
+  ],
+  "fine_v1_structural": {
+    "total_fine": 1634,
+    "sector_only_unparented": 216,
+    "unparented_high_conf_parent_proposals": 47,
+    "coarse_with_le2_fine_children": 46,
+    "zero_alias_fine_alias_proposals": 152,
+    "top_10_alias_proposals": [
+      {
+        "domain_id": "f.domestic_violence",
+        "domain_label": "domestic violence",
+        "proposed_alias": "domestic sphere",
+        "relation": "setting",
+        "items": 14,
+        "events": 14,
+        "similarity": 0.7274
+      },
+      {
+        "domain_id": "f.screen_time",
+        "domain_label": "screen time",
+        "proposed_alias": "time management",
+        "relation": "competence",
+        "items": 13,
+        "events": 13,
+        "similarity": 0.4869
+      },
+      {
+        "domain_id": "f.student_union",
+        "domain_label": "students' union",
+        "proposed_alias": "student",
+        "relation": "form",
+        "items": 6,
+        "events": 6,
+        "similarity": 0.7753
+      },
+      {
+        "domain_id": "f.activity_related_work_work",
+        "domain_label": "Work & Work Related Activities",
+        "proposed_alias": "shift work",
+        "relation": "form",
+        "items": 6,
+        "events": 6,
+        "similarity": 0.3851
+      },
+      {
+        "domain_id": "f.etiquette_internet",
+        "domain_label": "Internet etiquette",
+        "proposed_alias": "internet",
+        "relation": "setting",
+        "items": 5,
+        "events": 5,
+        "similarity": 0.5803
+      },
+      {
+        "domain_id": "f.functional_literacy",
+        "domain_label": "Functional literacy",
+        "proposed_alias": "digital literacy",
+        "relation": "competence",
+        "items": 5,
+        "events": 5,
+        "similarity": 0.5714
+      },
+      {
+        "domain_id": "f.communicating_socializing",
+        "domain_label": "Socializing and Communicating",
+        "proposed_alias": "socializing",
+        "relation": "form",
+        "items": 4,
+        "events": 4,
+        "similarity": 0.682
+      },
+      {
+        "domain_id": "f.engineering_environmental",
+        "domain_label": "Environmental Engineering",
+        "proposed_alias": "software engineering",
+        "relation": "form",
+        "items": 4,
+        "events": 4,
+        "similarity": 0.4782
+      },
+      {
+        "domain_id": "f.burial_space",
+        "domain_label": "space burial",
+        "proposed_alias": "outdoor public space",
+        "relation": "setting",
+        "items": 4,
+        "events": 4,
+        "similarity": 0.4277
+      },
+      {
+        "domain_id": "f.disability_physical",
+        "domain_label": "physical disability",
+        "proposed_alias": "physical stamina",
+        "relation": "competence",
+        "items": 4,
+        "events": 4,
+        "similarity": 0.4166
+      }
+    ],
+    "clean_lexical_alias_proposals": 14,
+    "shortlister_collision_traps": 86,
+    "top_clean_alias_proposals": [
+      {
+        "domain_id": "f.activity_household",
+        "domain_label": "Household Activities",
+        "proposed_alias": "household setup",
+        "relation": "form",
+        "items": 2,
+        "events": 2,
+        "similarity": 0.8691
+      },
+      {
+        "domain_id": "f.activity_household",
+        "domain_label": "Household Activities",
+        "proposed_alias": "household upkeep",
+        "relation": "form",
+        "items": 2,
+        "events": 2,
+        "similarity": 0.8691
+      },
+      {
+        "domain_id": "f.theft",
+        "domain_label": "theft",
+        "proposed_alias": "property theft",
+        "relation": "form",
+        "items": 2,
+        "events": 2,
+        "similarity": 0.8655
+      },
+      {
+        "domain_id": "f.management_online_reputation",
+        "domain_label": "Online reputation management",
+        "proposed_alias": "reputation management",
+        "relation": "competence",
+        "items": 2,
+        "events": 2,
+        "similarity": 0.8549
+      },
+      {
+        "domain_id": "f.job_other_work",
+        "domain_label": "Work, other job(s)",
+        "proposed_alias": "job seeker",
+        "relation": "form",
+        "items": 2,
+        "events": 2,
+        "similarity": 0.8392
+      },
+      {
+        "domain_id": "f.banking",
+        "domain_label": "Banking",
+        "proposed_alias": "online banking portal",
+        "relation": "setting",
+        "items": 2,
+        "events": 2,
+        "similarity": 0.7301
+      },
+      {
+        "domain_id": "f.banking",
+        "domain_label": "Banking",
+        "proposed_alias": "retail banking",
+        "relation": "setting",
+        "items": 2,
+        "events": 2,
+        "similarity": 0.6617
+      },
+      {
+        "domain_id": "f.medication",
+        "domain_label": "medication",
+        "proposed_alias": "medication management",
+        "relation": "competence",
+        "items": 2,
+        "events": 2,
+        "similarity": 0.6254
+      },
+      {
+        "domain_id": "f.fraud",
+        "domain_label": "fraud",
+        "proposed_alias": "fraud victim",
+        "relation": "form",
+        "items": 2,
+        "events": 2,
+        "similarity": 0.6137
+      },
+      {
+        "domain_id": "f.architecture",
+        "domain_label": "Architecture",
+        "proposed_alias": "system architecture",
+        "relation": "form",
+        "items": 2,
+        "events": 2,
+        "similarity": 0.6098
+      }
+    ],
+    "top_collision_traps": [
+      {
+        "domain_id": "f.domestic_violence",
+        "domain_label": "domestic violence",
+        "proposed_alias": "domestic sphere",
+        "relation": "setting",
+        "items": 14,
+        "events": 14,
+        "similarity": 0.7274
+      },
+      {
+        "domain_id": "f.screen_time",
+        "domain_label": "screen time",
+        "proposed_alias": "time management",
+        "relation": "competence",
+        "items": 13,
+        "events": 13,
+        "similarity": 0.4869
+      },
+      {
+        "domain_id": "f.student_union",
+        "domain_label": "students' union",
+        "proposed_alias": "student",
+        "relation": "form",
+        "items": 6,
+        "events": 6,
+        "similarity": 0.7753
+      },
+      {
+        "domain_id": "f.activity_related_work_work",
+        "domain_label": "Work & Work Related Activities",
+        "proposed_alias": "shift work",
+        "relation": "form",
+        "items": 6,
+        "events": 6,
+        "similarity": 0.3851
+      },
+      {
+        "domain_id": "f.etiquette_internet",
+        "domain_label": "Internet etiquette",
+        "proposed_alias": "internet",
+        "relation": "setting",
+        "items": 5,
+        "events": 5,
+        "similarity": 0.5803
+      },
+      {
+        "domain_id": "f.functional_literacy",
+        "domain_label": "Functional literacy",
+        "proposed_alias": "digital literacy",
+        "relation": "competence",
+        "items": 5,
+        "events": 5,
+        "similarity": 0.5714
+      }
+    ]
+  }
+}

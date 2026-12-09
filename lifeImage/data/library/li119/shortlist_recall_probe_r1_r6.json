@@ -1,0 +1,40 @@
+{
+  "baseline": {
+    "mode": "expand_fine_children=False",
+    "events": 294,
+    "blind_exact_fine": {
+      "total": 83,
+      "hits": 83,
+      "recall": 1.0
+    },
+    "best_child_of_intended_coarse": {
+      "total": 276,
+      "hits": 178,
+      "recall": 0.6449
+    },
+    "intended_coarse_blind_only": {
+      "total": 306,
+      "hits": 270,
+      "recall": 0.8824
+    }
+  },
+  "expanded": {
+    "mode": "expand_fine_children=True",
+    "events": 294,
+    "blind_exact_fine": {
+      "total": 83,
+      "hits": 83,
+      "recall": 1.0
+    },
+    "best_child_of_intended_coarse": {
+      "total": 276,
+      "hits": 231,
+      "recall": 0.837
+    },
+    "intended_coarse_blind_only": {
+      "total": 306,
+      "hits": 266,
+      "recall": 0.8693
+    }
+  }
+}

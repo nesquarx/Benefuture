@@ -1,0 +1,76 @@
+{
+  "all_r1_r6": {
+    "n": 294,
+    "unescalated": 66,
+    "unescalated_rate": 0.2245,
+    "det_top1_vs_intent": 0.3469,
+    "det_top3_vs_intent": 0.585,
+    "blind_only_top1_vs_intent": 0.3401,
+    "blind_only_top3_vs_intent": 0.602,
+    "top1_agreement": 0.2959,
+    "det1_in_blind3": 0.517,
+    "top3_overlap": 0.7313
+  },
+  "unescalated_r1_r6": {
+    "n": 66,
+    "unescalated": 66,
+    "unescalated_rate": 1.0,
+    "det_top1_vs_intent": 0.6212,
+    "det_top3_vs_intent": 0.7727,
+    "blind_only_top1_vs_intent": 0.3636,
+    "blind_only_top3_vs_intent": 0.6212,
+    "top1_agreement": 0.4394,
+    "det1_in_blind3": 0.6818,
+    "top3_overlap": 0.8788
+  },
+  "r6_only": {
+    "n": 60,
+    "unescalated": 14,
+    "unescalated_rate": 0.2333,
+    "det_top1_vs_intent": 0.3,
+    "det_top3_vs_intent": 0.5833,
+    "blind_only_top1_vs_intent": 0.35,
+    "blind_only_top3_vs_intent": 0.65,
+    "top1_agreement": 0.1833,
+    "det1_in_blind3": 0.4167,
+    "top3_overlap": 0.6833
+  },
+  "r6_by_track": {
+    "universal_floor": {
+      "n": 25,
+      "unescalated": 5,
+      "unescalated_rate": 0.2,
+      "det_top1_vs_intent": 0.24,
+      "det_top3_vs_intent": 0.56,
+      "blind_only_top1_vs_intent": 0.44,
+      "blind_only_top3_vs_intent": 0.68,
+      "top1_agreement": 0.08,
+      "det1_in_blind3": 0.24,
+      "top3_overlap": 0.56
+    },
+    "high_value": {
+      "n": 20,
+      "unescalated": 4,
+      "unescalated_rate": 0.2,
+      "det_top1_vs_intent": 0.25,
+      "det_top3_vs_intent": 0.5,
+      "blind_only_top1_vs_intent": 0.25,
+      "blind_only_top3_vs_intent": 0.55,
+      "top1_agreement": 0.25,
+      "det1_in_blind3": 0.5,
+      "top3_overlap": 0.7
+    },
+    "negative_utility": {
+      "n": 15,
+      "unescalated": 5,
+      "unescalated_rate": 0.3333,
+      "det_top1_vs_intent": 0.4667,
+      "det_top3_vs_intent": 0.7333,
+      "blind_only_top1_vs_intent": 0.3333,
+      "blind_only_top3_vs_intent": 0.7333,
+      "top1_agreement": 0.2667,
+      "det1_in_blind3": 0.6,
+      "top3_overlap": 0.8667
+    }
+  }
+}

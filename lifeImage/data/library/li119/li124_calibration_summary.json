@@ -1,15 +1,28 @@
 {
   "r5_post_t1": {
     "total": 150,
-    "clear_all_three_gates": 70,
+    "direct_sources": 129,
     "clear_rarity_08": 75,
-    "clear_frequency_07": 134,
-    "clear_duration_07": 123
+    "clear_freq_07": 134,
+    "clear_dur_07": 123,
+    "clear_all_3": 70
   },
-  "r1_r5_post_t1": {
-    "total": 234,
-    "clear_rarity_08": 107
+  "r6": {
+    "total": 60,
+    "direct_sources": 53,
+    "clear_rarity_08": 36,
+    "clear_freq_07": 48,
+    "clear_dur_07": 49,
+    "clear_all_3": 35
   },
-  "blind_v12_r5_errors": 0,
-  "blind_v12_r1_r5_errors": 0
+  "r1_r6_cumulative": {
+    "total": 294,
+    "direct_sources": 248,
+    "clear_rarity_08": 143,
+    "clear_freq_07": 238,
+    "clear_dur_07": 232,
+    "clear_all_3": 134
+  },
+  "blind_v12_r6_errors": 0,
+  "blind_v12_r1_r6_errors": 0
 }

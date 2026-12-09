@@ -1199,3 +1199,23 @@ def test_shortlist_downward_fine_expansion_offers_live_music_and_classroom_fines
 
     assert {"f.concert", "f.art_attending_performing"} <= fine_ids("li119.r2.08")
     assert "f.class_taking" in fine_ids("li119.r3.10")
+
+
+# ---- Round 6 (247/247 coarse coverage, T1 compliance, & LI.76 domain refinement) ----
+def test_round6_closes_all_coarse_domains_with_t1_compliance_and_valid_domain_refine():
+    from lifeimage import domain_refine as dr
+    from lifeimage.render.basemap import load_all_cards
+    root = REAL["root"]
+    lib = root / "data" / "library" / "li119"
+    ev16 = fm.load_events(lib / "events_r1_r6_2026-12-09.jsonl")
+    ev6 = fm.load_events(lib / "events_r6_2026-12-09.jsonl")
+    assert len(ev6) == 60 and len(ev16) == 294
+    coarse = {c["id"] for c in load_all_cards(root) if c["id"].startswith("c.")}
+    covered = {d["id"] for e in ev16 for d in e.get("intended_domains", []) if d["id"].startswith("c.")}
+    assert coarse <= covered and len(coarse) == 247
+    for e in ev6:
+        pv = e["notes"]["prevalence"]
+        assert pv["cohort"] == "all" and fm.denominator_check(fm.source_from_event(e))[0] == "ok"
+        assert pv["share_engaged"] >= pv["share_pure"] - 1e-9
+    evs = dr.collect_events([(lib / "blind_v12_r1_r6_batch.jsonl", lib / "blind_v12_r1_r6_answers.jsonl")], min_version=5)
+    assert len({e["item"] for e in evs}) == 294 and len(evs) == 297

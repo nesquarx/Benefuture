@@ -264,6 +264,46 @@ Post-T1 coverage is **`221 / 247` coarse domains (`26` lacking = `24` originally
 - **`negative_utility` (`11`, incl. `c.waste_recycling` reopened by T1b):** `c.child_abuse_neglect` (WHO Child Maltreatment, non-graphic prevention), `c.exploitation_trafficking` (UNODC GLOTIP / compliance), `c.sexual_violence` (WHO VAW / BJS NCVS crisis-support), `c.extremism_terrorism` (Eurostat `crim_off_cat` enforcement), `c.self_harm_suicide` (WDI `SH.STA.SUIC.P5` / Eurostat `hlth_cd_acdr2` crisis helpline), `c.gambling` (UK Gambling Commission PGSI), `c.conflict_interpersonal` (Pew Research), `c.reputation_gossip` (Pew Online Harassment), `c.war_experience` (WDI/UNHCR `SM.POP.REFG` displacement/veteran support), `c.road_safety` (WDI `SH.STA.TRAF.P5` / Eurostat `tran_sf_roadus`), `c.waste_recycling` (Eurostat `env_wasmun`).
 - **`universal_floor` (`11`, incl. `c.sport_spectating` reopened by T1b):** `c.death_dying`, `c.folk_belief`, `c.funeral_mourning`, `c.identity_change`, `c.nightlife`, `c.reproduction_fertility`, `c.rites_of_passage`, `c.sexuality`, `c.spirituality`, `c.sport_spectating`, `c.youth_culture` (full verified URLs in `r5_lacking_gap_list.json`).
 
+---
+
+## 11. Round 6 Source-First Expansion (`60` Events -> `294` Cumulative, `247 / 247` Coarse Coverage)
+
+### 11.1 Scope, Live Official Sourcing & T1 Compliance
+- **Files added (existing `events_r1_r4_2026-12-08.jsonl`, `events_r1_r5_2026-12-09.jsonl`, and `final_match.v2.stage4*` left untouched):**
+  - `events_r6_2026-12-09.jsonl` (`60` source-first events `li119.r6.001`–`li119.r6.060`: **`20` `high_value`**, **`15` `negative_utility`** [`6` investigator / `5` victim / `4` perpetrator], **`25` `universal_floor`** across all 6 life stages).
+  - `events_r1_r6_2026-12-09.jsonl` (`294` cumulative events), `blind_v12_r6_{batch,answers}.jsonl` (`60`), `blind_v12_r1_r6_{batch,answers}.jsonl` (`294`, `0` validation errors via `validate.validate_answers`, `0` JSON key leaks).
+- **100% Coarse Domain Closure (`r1_r6_gap_analysis.json`):** Closed all **`26`** post-T1 lacking coarse domains (`r6.001`–`r6.026`), reaching **`247 / 247` (`100.0%`) coarse coverage** (`0` lacking) across **`16 / 16` sectors** (`R6 max_sector_share = 0.15`; `R1–R6 max_sector_share = 0.1054`).
+- **Live Official Statistics & HTTP-200 Verification:** Sourced from live Eurostat Dissemination API (`lfsa_eisn2`, `edat_lfse_03`, `env_ac_egss1`, `env_wasmun`, `ilc_scp03`, `ilc_scp19`, `isoc_ci_ac_i`, `crim_off_cat`, `tus_00age`), World Bank WDI (`SP.DYN.CDRT.IN`, `SP.DYN.CBRT.IN`, `SH.STA.SUIC.P5`, `SH.STA.TRAF.P5`, `MS.MIL.TOTL.TF.ZS`, `SE.PRE.ENRR`, `SE.PRM.NENR`, Global Findex), UK Gambling Commission (2023), Pew Research (`2021/2022/2024`), CDC NCHS (`NSFG`, `DB501`, `Deaths`), WHO, UNODC GLOTIP, and BJS NCVS. All **`31 / 31` unique cited URLs verified live HTTP `200`** via `/usr/bin/curl`.
+- **Strict T1 `(a)–(d)` & Safety Compliance:** `60/60` carry structured `denominator` with `cohort = "all"` and converted whole-population `share_pure` (`context_rates["demographics"]` preserving raw subpopulation rates); `0` literal cadence mismatches; `0` neighboring-class proxies rated `>= 0.80`; all `s.harm` / `c.self_harm_suicide` / `c.war_experience` events written with non-graphic protective/crisis-helpline/compliance/humanitarian framing.
+
+### 11.2 `LI.124` Gate Summary, `det_extract`, and Shortlist Probe (`294` Events)
+
+| Slice | `N` | Direct Sources | Rarity `>= 0.80` | Freq `>= 0.70` | Dur `>= 0.70` | All 3 Gates |
+|---|---:|---:|---:|---:|---:|---:|
+| **`R5` (post-T1)** | 150 | 129 (86.0%) | 75 (50.0%) | 134 (89.3%) | 123 (82.0%) | **70 (46.7%)** |
+| **`R6`** | **60** | **53 (88.3%)** | **36 (60.0%)** | **48 (80.0%)** | **49 (81.7%)** | **35 (58.3%)** |
+| **`R1–R6` Cumulative** | **294** | **248 (84.4%)** | **143 (48.6%)** | **238 (81.0%)** | **232 (78.9%)** | **134 (45.6%)** |
+
+- **`det_extract` vs pure blind-only `flash_lite` (`detextract_vs_local_r1_r6.json`, `294` events):** **`66 / 294` (`22.45%`)** unescalated (`62.12%` top-1 / `77.27%` top-3 vs intent; `43.94%` pure top-1 agreement and `87.88%` top-3 overlap w/ blind `flash_lite`); overall `34.69%` top-1 / `58.50%` top-3 vs intent (`73.13%` top-3 overlap with blind-only `flash_lite`).
+- **Shortlist recall probe (`shortlist_recall_probe_r1_r6.json`, `294` events):** With `expand_fine_children=True`, best fine child of intended coarse domain rises from **`178 / 276` (`64.49%`) -> `231 / 276` (`83.70%`, `+19.21 pp`)**, while `blind_exact_fine` holds **`83 / 83` (`100.0%`)**.
+
+---
+
+## 12. Domain Refinement (`LI.76` on `R1–R6` + `fine_v1` Structural Audit)
+
+All outputs written under `lifeImage/data/library/li119/domain_refinement_r1_r6/` (canonical `seed_v3.jsonl`, `fine_v1.jsonl`, and Cloud's `data/refinement/` untouched):
+
+- **`lifeimage.domain_refine` on `li119.r1_r6.blind.v12` (`297` extracted sub-events across `294` items):**
+  - **`5,210` distinct normalized blind labels** (`form=1,496`, `content=1,177`, `outcome=699`, `setting=967`, `competence=971`).
+  - **`70` synonym candidates** (`1` net-new alias: `"engineering practice"` -> `f.engineering_general`), **`68` matched labels**.
+  - **`276` emerging leaf candidates** (`>= 2` items, **`247` with co-occurring proposed parent**, top leaves: `domestic sphere` [`14`, `s.home`], `time management` [`13`, `f.diner`], `healthcare sector` [`10`, `c.medical_care`], `shift work` [`6`], `student` [`6`, `s.learning`]).
+  - **`444` domain co-occurrence pairs** and **`170` label pairs** in `label_cooccurrence_v1.json`.
+- **Structural audit & refinement proposals on all `1,634` `fine_v1.jsonl` cards (`fine_v1_refinement_proposals.json`):**
+  - **Parentless / sector-only fine domains (`216` / `1,634`):** Ranked top-3 candidate `c.*` parents via `Shortlister` inside upstream sector pools (`47` high-confidence `similarity >= 0.30` proposals ready for author review).
+  - **Thin coarse children:** Identified **`46`** coarse domains with `<= 2` fine children.
+  - **Zero-alias fine alias proposals (`152` raw matches at `sc >= 0.35`) with Lexical Trap Separation:** Separated **`14` clean multi-token/morphological alias candidates** (e.g., `"property theft"` -> `f.theft` `0.8655`, `"reputation management"` -> `f.management_online_reputation` `0.8549`, `"online banking portal"` -> `f.banking` `0.7301`, `"household setup"`/`"household upkeep"` -> `f.activity_household` `0.8691`) from **`86` single-token `Shortlister` collision traps** (e.g., `"domestic sphere"` -> `f.domestic_violence` `0.7274`, `"screen time"` <-> `"time management"` `0.4869`, `"student"` -> `f.student_union` `0.7753`, `"outdoor public space"` -> `f.burial_space` `0.4277`), directly illuminating why raw `Shortlister` fallback needs fine-hierarchy / multi-token gating.
+
+
 
 
 
