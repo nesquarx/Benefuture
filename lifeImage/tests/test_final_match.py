@@ -1009,3 +1009,151 @@ def test_the_review_file_holds_the_stage3_actions():
     acts = [a for a in fm.load_review_actions() if "withdrawn" not in a]
     assert {(a["id"], a["action"]) for a in acts} >= {("li119.r4.05", "hold"), ("li119.r3.01", "correct")}
     assert all(a["review"].endswith("bank_review_stage3.md") for a in acts if a["id"] in ("li119.r4.05", "li119.r3.01"))
+
+
+# ---- whole-bank rebuild: every stage replays in order, the latest answer of an event wins, reviews apply once at the end ----
+def _scratch_bank(tmp_path, monkeypatch, name="lib"):
+    """A scratch library seeded with the current bank files (events, full entries, candidates, proposals); returns (dir, ingest module)."""
+    import shutil
+    import sys
+    sys.path.insert(0, str(fm.ROOT / "tools"))
+    import final_match_ingest as ing
+    d = tmp_path / name
+    (d / "data" / "library").mkdir(parents=True)
+    for src, dst in ((fm.EVENTS_V4, "events.jsonl"), (b.V4, "v4.jsonl"), (b.CANDIDATES, "candidates.jsonl"), (fm.PROPOSALS, "proposals.jsonl")):
+        shutil.copy(src, d / dst)
+    monkeypatch.setattr(fm, "EVENTS_V4", d / "events.jsonl")
+    monkeypatch.setattr(fm, "PROPOSALS", d / "proposals.jsonl")
+    monkeypatch.setattr(fm, "ROOT", d)
+    monkeypatch.setattr(b, "V4", d / "v4.jsonl")
+    monkeypatch.setattr(b, "CANDIDATES", d / "candidates.jsonl")
+    return d, ing
+
+
+STAGES = ("stage1", "stage2", "stage3")
+
+
+def _stage_results(version=2):
+    """{stage: Result} of each stage ingested alone, in stage order (no write)."""
+    import sys
+    sys.path.insert(0, str(fm.ROOT / "tools"))
+    from final_match_report import stage_report
+    return {st: stage_report(st, "events", None, version)[3] for st in STAGES}
+
+
+def _events_of(r):
+    return {c["id"] for c in r.candidates} | {e["task_id"] for e in r.admitted}
+
+
+def _latest_stage_expectation(version=2):
+    """({event: its latest stage}, {stage: Result alone})."""
+    res = _stage_results(version)
+    latest = {}
+    for st, r in res.items():
+        for e in _events_of(r):
+            latest[e] = st
+    return latest, res
+
+
+def _bank_ids(d):
+    return [r["task_id"] for n in ("events.jsonl", "v4.jsonl") for r in _rows(d / n)]
+
+
+def test_rewriting_an_earlier_stage_cannot_regress_a_later_one(tmp_path, monkeypatch):
+    """Outcome: li119.r1.12 is admitted by stage 2 and held back by stage 3 (no role with relations). After stage 3 holds it, re-writing stage 2 must leave stage 3's verdict:
+    r1.12 stays out of the bank. A single-stage write that would regress a later stage refuses and names `--all`."""
+    d, ing = _scratch_bank(tmp_path, monkeypatch)
+    for st in STAGES:
+        ing.main(["--stage", st, "--version", "2", "--write"])
+    assert "li119.r1.12" not in _bank_ids(d), "stage 3's hold of r1.12 did not take"
+    with pytest.raises(SystemExit) as ex:
+        ing.main(["--stage", "stage2", "--version", "2", "--write"])
+    assert "--all" in str(ex.value) and "stage3" in str(ex.value)
+    assert "li119.r1.12" not in _bank_ids(d), "stage 2 overwrote stage 3's r1.12"
+
+
+def test_dry_run_of_an_earlier_stage_still_works(tmp_path, monkeypatch, capsys):
+    d, ing = _scratch_bank(tmp_path, monkeypatch)
+    before = {n: (d / n).read_bytes() for n in OUTS}
+    ing.main(["--stage", "stage2", "--version", "2"])
+    assert json.loads(capsys.readouterr().out)["events"] > 0 and before == {n: (d / n).read_bytes() for n in OUTS}
+
+
+def _rebuild(tmp_path, monkeypatch, name="lib"):
+    d, ing = _scratch_bank(tmp_path, monkeypatch, name)
+    ing.main(["--all", "--version", "2", "--write"])
+    return d, ing
+
+
+def test_rebuild_takes_the_latest_stage_for_events_matched_in_several(tmp_path, monkeypatch):
+    latest, res = _latest_stage_expectation()
+    multi = {e for e in latest if sum(e in _events_of(r) for r in res.values()) > 1}
+    assert "li119.r1.12" in multi and len(multi) >= 7
+    d, _ = _rebuild(tmp_path, monkeypatch)
+    cands = _rows(d / "candidates.jsonl")
+    bank = {r["task_id"]: r for n in ("events.jsonl", "v4.jsonl") for r in _rows(d / n)}
+    for e in multi:
+        r = res[latest[e]]
+        want_c = sorted(json.dumps(c, sort_keys=True) for c in r.candidates if c["id"] == e)
+        assert sorted(json.dumps(c, sort_keys=True) for c in cands if c["id"] == e) == want_c, f"{e}: candidates are not exactly {latest[e]}'s"
+        want_a = [a for a in r.admitted if a["task_id"] == e]
+        assert (e in bank) == bool(want_a), e
+        if want_a:
+            assert bank[e] == want_a[0], f"{e}: the bank entry is not {latest[e]}'s"
+    assert "li119.r1.12" not in bank and any(c["id"] == "li119.r1.12" and c["field"] == "entry" and c["reason"] == "relations: no role with an agency mix" for c in cands)
+
+
+def test_rebuild_moves_a_relationless_entry_from_the_bank_to_the_candidates(tmp_path, monkeypatch):
+    assert "li119.r1.09" in _bank_ids(_scratch_bank(tmp_path, monkeypatch, "before")[0]), "premise: the bank holds r1.09"
+    d, _ = _rebuild(tmp_path, monkeypatch)
+    assert "li119.r1.09" not in _bank_ids(d)
+    held = [c for c in _rows(d / "candidates.jsonl") if c["id"] == "li119.r1.09" and c["field"] == "entry"]
+    assert len(held) == 1 and held[0]["reason"] == "relations: no role with an agency mix"
+
+
+def test_rebuilt_bank_has_no_duplicates_and_every_entry_has_relations_and_a_map_position(tmp_path, monkeypatch):
+    d, _ = _rebuild(tmp_path, monkeypatch)
+    ids = _bank_ids(d)
+    assert len(ids) == len(set(ids)), "an event is in the bank twice"
+    cands = [(c["id"], c["field"]) for c in _rows(d / "candidates.jsonl")]
+    assert len(cands) == len(set(cands)), "a candidate row is duplicated"
+    assert not set(ids) & {i for i, f in cands if f == "entry"}, "an entry is both in the bank and held as a candidate"
+    for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl"):
+        assert any(x.get("agency_mix") for x in r["roles"]), r["task_id"]
+        m = b.map_ready(r)
+        assert m["angle"] and m["colour"] and m["radius"], r["task_id"]
+
+
+def test_rebuild_is_deterministic_and_applies_review_actions_once(tmp_path, monkeypatch):
+    d1, ing = _rebuild(tmp_path, monkeypatch, "one")
+    first = {n: (d1 / n).read_bytes() for n in OUTS}
+    ing.main(["--all", "--version", "2", "--write"])
+    assert first == {n: (d1 / n).read_bytes() for n in OUTS}, "a second rebuild changed bytes"
+    d2, _ = _rebuild(tmp_path, monkeypatch, "two")
+    assert first == {n: (d2 / n).read_bytes() for n in OUTS}, "the rebuild depends on the bank it started from"
+    for r in _rows(d1 / "events.jsonl") + _rows(d1 / "v4.jsonl"):
+        rv = r["provenance"].get("review", [])
+        assert len({json.dumps(x, sort_keys=True) for x in rv}) == len(rv), f"{r['task_id']}: a review correction is recorded twice"
+
+
+def test_rebuild_leaves_other_entries_alone_and_writes_every_stage_report(tmp_path, monkeypatch):
+    d, ing = _scratch_bank(tmp_path, monkeypatch)
+    before = [r for r in _rows(d / "v4.jsonl") if r["task_id"].startswith("et.")]
+    ing.main(["--all", "--version", "2", "--write"])
+    assert [r for r in _rows(d / "v4.jsonl") if r["task_id"].startswith("et.")] == before
+    for st in STAGES:
+        assert (d / "data" / "library" / f"final_match_v2_{st}_report.json").exists(), st
+
+
+# ---- the committed bank is the rebuild's output ----
+def test_committed_bank_has_no_relationless_entry_and_takes_the_latest_stage():
+    events = _rows(fm.EVENTS_V4) + _rows(b.V4)
+    ids = [r["task_id"] for r in events]
+    assert len(ids) == len(set(ids))
+    assert "li119.r1.09" not in ids and "li119.r1.12" not in ids
+    for r in events:
+        assert any(x.get("agency_mix") for x in r["roles"]), f"{r['task_id']} has no role with an agency mix"
+        m = b.map_ready(r)
+        assert m["angle"] and m["colour"] and m["radius"], r["task_id"]
+    held = {c["id"]: c["reason"] for c in _rows(b.CANDIDATES) if c["field"] == "entry"}
+    assert held.get("li119.r1.09") == "relations: no role with an agency mix" and held.get("li119.r1.12") == "relations: no role with an agency mix"
