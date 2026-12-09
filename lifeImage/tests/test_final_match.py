@@ -661,7 +661,7 @@ def _ingest_stage2(tmp_path, monkeypatch, actions, name="run"):
     monkeypatch.setattr(b, "CANDIDATES", d / "candidates.jsonl")
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        ing.main(["--stage", "stage2", "--version", "2", "--write"])
+        ing.main(["--all", "--version", "2", "--write"])
     return d, json.loads((d / "data" / "library" / "final_match_v2_stage2_report.json").read_text()), [str(x.message) for x in w]
 
 
@@ -700,7 +700,7 @@ def test_review_actions_are_idempotent(tmp_path, monkeypatch):
     assert r1 == r2 and r1["review_holds"] == 1 and r1["review_corrections"] == 1
     import final_match_ingest as ing  # a second ingest into the same library changes nothing: the correction is not appended twice
     before = {n: (d2 / n).read_bytes() for n in OUTS}
-    ing.main(["--stage", "stage2", "--version", "2", "--write"])
+    ing.main(["--all", "--version", "2", "--write"])
     assert before == {n: (d2 / n).read_bytes() for n in OUTS}
 
 
@@ -709,7 +709,7 @@ def test_review_hold_removes_an_entry_written_by_an_earlier_ingest(tmp_path, mon
     assert HELD in {r["task_id"] for r in _rows(d / "events.jsonl")}
     (d / "review_actions.jsonl").write_text(json.dumps(HOLD) + "\n", encoding="utf-8")
     import final_match_ingest as ing
-    ing.main(["--stage", "stage2", "--version", "2", "--write"])
+    ing.main(["--all", "--version", "2", "--write"])
     assert HELD not in {r["task_id"] for r in _rows(d / "events.jsonl")}
 
 
@@ -853,7 +853,7 @@ def test_a_lifted_hold_leaves_no_stale_entry_candidate(tmp_path, monkeypatch):
     assert [c for c in _rows(d / "candidates.jsonl") if c["id"] == HELD and c["field"] == "entry"]
     (d / "review_actions.jsonl").write_text("", encoding="utf-8")
     import final_match_ingest as ing
-    ing.main(["--stage", "stage2", "--version", "2", "--write"])
+    ing.main(["--all", "--version", "2", "--write"])
     assert HELD in {r["task_id"] for r in _rows(d / "events.jsonl")}
     assert not [c for c in _rows(d / "candidates.jsonl") if c["id"] == HELD and c["field"] == "entry"], "a held candidate row outlived the hold"
 
@@ -1060,11 +1060,10 @@ def _bank_ids(d):
 
 
 def test_rewriting_an_earlier_stage_cannot_regress_a_later_one(tmp_path, monkeypatch):
-    """Outcome: li119.r1.12 is admitted by stage 2 and held back by stage 3 (no role with relations). After stage 3 holds it, re-writing stage 2 must leave stage 3's verdict:
+    """Outcome: li119.r1.12 is admitted by stage 2 and held back by stage 3 (no role with relations). After stage 3 is written, re-writing stage 2 must leave stage 3's verdict:
     r1.12 stays out of the bank. A single-stage write that would regress a later stage refuses and names `--all`."""
     d, ing = _scratch_bank(tmp_path, monkeypatch)
-    for st in STAGES:
-        ing.main(["--stage", st, "--version", "2", "--write"])
+    ing.main(["--stage", "stage3", "--version", "2", "--write"])
     assert "li119.r1.12" not in _bank_ids(d), "stage 3's hold of r1.12 did not take"
     with pytest.raises(SystemExit) as ex:
         ing.main(["--stage", "stage2", "--version", "2", "--write"])
