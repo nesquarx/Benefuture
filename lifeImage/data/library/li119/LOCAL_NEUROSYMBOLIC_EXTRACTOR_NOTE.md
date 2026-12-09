@@ -111,3 +111,15 @@ Each phase stays reversible behind a `governed(...)` key in `lifeimage/governed.
   2. Benchmark agreement against cloud Haiku Stage 2–4 answers on exact coarse, fine, `channel`, and `agency_mix`, plus CPU ms/event latency.
 - **Phase 3 — Local Quantized ONNX Dense Encoder & Shortlist Reranker (Deferred Until Vector Milestone Is Unlocked):**
   1. Combine pre-computed INT8 CPU embeddings over domain cards (`1,881` total cards — tiny `< 5 MB` index) with a tiny shortlist cross-encoder for fine-grained paraphrase disambiguation.
+
+---
+
+## 7. Author Ruling Targets Logged on `main` (2026-12-09)
+
+The following formal author targets (`COORDINATION.md`) govern scaling and integration of this architecture toward V1:
+
+1. **V1 Bank Scale (`>= 10,000` events):** Preliminary target of at least **`10,000` events** (**`5,000` universal sphere** + **`5,000` high-impact domains**), each carrying **definite pure rarity (`share_pure`)** plus **privileged rarities** (`share_global_by_stage`, `context_rates`, `share_by_relative_age`, `share_by_birth_cohort`, `share_by_prior_experience`) wherever sourced.
+2. **Endorsed Levers (Aliasing + Low/No-GPU Embeddings):** Systematic **domain aliasing** and **low/no-GPU local embedding solutions** (CPU/ONNX/quantized) are endorsed for the extractor upgrade path *(vector generation stays deferred until the embedding phase is activated)*.
+3. **Domain Equilibrium (`< 1 / 2,000` novel suggestions):** Continue `LI.76` refinement until blind extraction generates **fewer than `1` novel domain suggestion per `2,000` events (`< 0.05%`)**, paired with a **clear integration pathway** promoting validated leaf/synonym proposals into canonical domain files.
+4. **Public-Profile & Outcome End-to-End Test Pipeline (`>= 99%` fidelity):** Build an end-to-end validation pipeline that ingests **publicly available data of a person** together with **general time-use, academic, professional, educational, and industrial outcomes**, renders them onto the Life Image map, measures **extraction fidelity (`>= 99%` target)**, and feeds any residual misses through a concrete **refinement pathway**.
+
