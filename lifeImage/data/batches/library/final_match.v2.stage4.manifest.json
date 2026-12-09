@@ -1,0 +1,687 @@
+{
+ "stage": "stage4",
+ "source": "events",
+ "model": "haiku-subagent-low",
+ "prompt": "prompts/final_match.v2.md",
+ "version": 2,
+ "events": [
+  {
+   "id": "li119.r5.007",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.011",
+   "sector": "s.family"
+  },
+  {
+   "id": "li119.r4.27",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.004",
+   "sector": "s.home"
+  },
+  {
+   "id": "li119.r5.039",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r4.10",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.017",
+   "sector": "s.meaning"
+  },
+  {
+   "id": "li119.r5.045",
+   "sector": "s.mobility"
+  },
+  {
+   "id": "li119.r5.052",
+   "sector": "s.nature"
+  },
+  {
+   "id": "li119.r4.29",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.083",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.001",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r4.05",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.100",
+   "sector": "s.technology"
+  },
+  {
+   "id": "li119.r4.13",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.010",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.012",
+   "sector": "s.family"
+  },
+  {
+   "id": "li119.r5.136",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.005",
+   "sector": "s.home"
+  },
+  {
+   "id": "li119.r5.040",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r4.11",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.055",
+   "sector": "s.mobility"
+  },
+  {
+   "id": "li119.r5.075",
+   "sector": "s.nature"
+  },
+  {
+   "id": "li119.r5.042",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.099",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.002",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r5.013",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.102",
+   "sector": "s.technology"
+  },
+  {
+   "id": "li119.r4.14",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.029",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.043",
+   "sector": "s.family"
+  },
+  {
+   "id": "li119.r5.137",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.006",
+   "sector": "s.home"
+  },
+  {
+   "id": "li119.r5.041",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r4.12",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.092",
+   "sector": "s.mobility"
+  },
+  {
+   "id": "li119.r5.059",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.101",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.003",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r5.015",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.103",
+   "sector": "s.technology"
+  },
+  {
+   "id": "li119.r4.15",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.031",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.044",
+   "sector": "s.family"
+  },
+  {
+   "id": "li119.r5.138",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.028",
+   "sector": "s.home"
+  },
+  {
+   "id": "li119.r5.072",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r5.008",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.062",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.107",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.023",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r5.030",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.104",
+   "sector": "s.technology"
+  },
+  {
+   "id": "li119.r4.30",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.032",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.058",
+   "sector": "s.family"
+  },
+  {
+   "id": "li119.r5.139",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.038",
+   "sector": "s.home"
+  },
+  {
+   "id": "li119.r5.077",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r5.014",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.074",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.109",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.024",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r5.047",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.105",
+   "sector": "s.technology"
+  },
+  {
+   "id": "li119.r5.009",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.033",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.140",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.056",
+   "sector": "s.home"
+  },
+  {
+   "id": "li119.r5.085",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r5.016",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.081",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.110",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.025",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r5.048",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.106",
+   "sector": "s.technology"
+  },
+  {
+   "id": "li119.r5.034",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.037",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.142",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.057",
+   "sector": "s.home"
+  },
+  {
+   "id": "li119.r5.086",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r5.018",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.082",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.111",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.026",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r5.049",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.035",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.046",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.143",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.108",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r5.019",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.112",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.113",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.027",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r5.050",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.036",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.060",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.144",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.020",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.130",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.114",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.053",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r5.051",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.061",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.079",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.145",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.021",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.131",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.115",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.054",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r5.093",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.063",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.080",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.146",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.022",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.132",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.116",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.078",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r5.098",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.064",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.094",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r5.148",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.084",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r5.133",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.117",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.127",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.065",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.149",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.134",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.118",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.128",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.066",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.150",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r5.135",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.119",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.129",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r5.067",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.141",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.120",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.068",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.147",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r5.121",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.069",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.122",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.070",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.123",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.071",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.124",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.073",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.125",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.076",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.126",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r5.087",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.088",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.089",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.090",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.091",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.095",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.096",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r5.097",
+   "sector": "s.work"
+  }
+ ],
+ "batches": {
+  "main": [
+   "data/batches/library/final_match.v2.stage4.part0.jsonl",
+   "data/batches/library/final_match.v2.stage4.part1.jsonl",
+   "data/batches/library/final_match.v2.stage4.part2.jsonl",
+   "data/batches/library/final_match.v2.stage4.part3.jsonl",
+   "data/batches/library/final_match.v2.stage4.part4.jsonl",
+   "data/batches/library/final_match.v2.stage4.part5.jsonl",
+   "data/batches/library/final_match.v2.stage4.part6.jsonl"
+  ],
+  "check": [
+   "data/batches/library/final_match.v2.stage4.part0.check.jsonl",
+   "data/batches/library/final_match.v2.stage4.part1.check.jsonl",
+   "data/batches/library/final_match.v2.stage4.part2.check.jsonl",
+   "data/batches/library/final_match.v2.stage4.part3.check.jsonl",
+   "data/batches/library/final_match.v2.stage4.part4.check.jsonl",
+   "data/batches/library/final_match.v2.stage4.part5.check.jsonl",
+   "data/batches/library/final_match.v2.stage4.part6.check.jsonl"
+  ]
+ },
+ "validate": [
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part0.jsonl data/batches/library/final_match.v2.stage4.part0.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part1.jsonl data/batches/library/final_match.v2.stage4.part1.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part2.jsonl data/batches/library/final_match.v2.stage4.part2.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part3.jsonl data/batches/library/final_match.v2.stage4.part3.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part4.jsonl data/batches/library/final_match.v2.stage4.part4.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part5.jsonl data/batches/library/final_match.v2.stage4.part5.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part6.jsonl data/batches/library/final_match.v2.stage4.part6.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part0.check.jsonl data/batches/library/final_match.v2.stage4.part0.check.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part1.check.jsonl data/batches/library/final_match.v2.stage4.part1.check.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part2.check.jsonl data/batches/library/final_match.v2.stage4.part2.check.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part3.check.jsonl data/batches/library/final_match.v2.stage4.part3.check.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part4.check.jsonl data/batches/library/final_match.v2.stage4.part4.check.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part5.check.jsonl data/batches/library/final_match.v2.stage4.part5.check.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage4.part6.check.jsonl data/batches/library/final_match.v2.stage4.part6.check.answers.jsonl"
+ ],
+ "ingest": "cd lifeImage && python3 tools/final_match_ingest.py --stage stage4 --version 2 --source events            # dry run: prints the report, writes nothing\ncd lifeImage && python3 tools/final_match_ingest.py --stage stage4 --version 2 --source events --write    # writes the bank, candidates, proposals and the stage report",
+ "report": "cd lifeImage && python3 tools/final_match_report.py --stage stage4 --version 2 --source events"
+}

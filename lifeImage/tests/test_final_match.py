@@ -1167,3 +1167,35 @@ def test_committed_bank_has_no_relationless_entry_and_takes_the_latest_stage():
         assert m["angle"] and m["colour"] and m["radius"], r["task_id"]
     held = {c["id"]: c["reason"] for c in _rows(REAL["candidates"]) if c["field"] == "entry"}
     assert held.get("li119.r1.09") == "relations: no role with an agency mix" and held.get("li119.r1.12") == "relations: no role with an agency mix"
+
+
+# ---- T3 shortlist fine-recall probe: live music (r2.08) and classroom (r3.10) ----
+def test_shortlist_v2_baseline_misses_live_music_and_classroom_fines(world, builder2):
+    events, blind = world
+    by_id = {e["id"]: e for e in events}
+    for eid, missed in (("li119.r2.08", ("f.concert", "f.art_attending_performing")), ("li119.r3.10", ("f.class_taking",))):
+        s = fm.source_from_event(by_id[eid])
+        fines = {c["id"] for c in builder2.shortlist(s, blind.get(eid)) if c["level"] == "fine"}
+        for fid in missed:
+            assert fid not in fines, f"{eid} baseline unexpectedly offered {fid}"
+
+
+def test_shortlist_downward_fine_expansion_offers_live_music_and_classroom_fines(world):
+    events, blind = world
+    by_id = {e["id"]: e for e in events}
+    bx = fm.Builder(version=2, expand_fine_children=True)
+    k = governed("finalmatch.shortlist_k")
+
+    def fine_ids(eid):
+        sl = bx.shortlist(fm.source_from_event(by_id[eid]), blind.get(eid))
+        assert not any(c["id"].startswith("s.") for c in sl)
+        levels = [c["level"] for c in sl]
+        assert levels == sorted(levels, key=lambda l: l != "fine")
+        fines = [c["id"] for c in sl if c["level"] == "fine"]
+        assert len(fines) <= k
+        all_ids = {c["id"] for c in sl}
+        assert all(p in all_ids for fid in fines for p, _ in bx.fine_parents(fid))
+        return set(fines)
+
+    assert {"f.concert", "f.art_attending_performing"} <= fine_ids("li119.r2.08")
+    assert "f.class_taking" in fine_ids("li119.r3.10")

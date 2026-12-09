@@ -1,0 +1,332 @@
+{
+  "total_coarse_domains": 247,
+  "covered_post_t1": 221,
+  "lacking_post_t1": 26,
+  "originally_lacking_24": 24,
+  "reopened_by_t1b_2": [
+    "c.sport_spectating",
+    "c.waste_recycling"
+  ],
+  "counts_by_track": {
+    "high_value": [
+      "c.business_science",
+      "c.coming_of_age",
+      "c.political_participation",
+      "c.weather_climate_adaptation"
+    ],
+    "negative_utility": [
+      "c.child_abuse_neglect",
+      "c.conflict_interpersonal",
+      "c.exploitation_trafficking",
+      "c.extremism_terrorism",
+      "c.gambling",
+      "c.reputation_gossip",
+      "c.road_safety",
+      "c.self_harm_suicide",
+      "c.sexual_violence",
+      "c.war_experience",
+      "c.waste_recycling"
+    ],
+    "universal_floor": [
+      "c.death_dying",
+      "c.folk_belief",
+      "c.funeral_mourning",
+      "c.identity_change",
+      "c.nightlife",
+      "c.reproduction_fertility",
+      "c.rites_of_passage",
+      "c.sexuality",
+      "c.spirituality",
+      "c.sport_spectating",
+      "c.youth_culture"
+    ]
+  },
+  "domains": [
+    {
+      "id": "c.business_science",
+      "label": "Business and management research",
+      "sector": "s.science",
+      "primary_track": "high_value",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lfsa_eisn2?geo=EU27_2020",
+      "http_verified": 200,
+      "notes": "Eurostat LFS lfsa_eisn2 (M x OC2 / P x OC2 business & management research / higher-ed professionals, EU pop denominator)"
+    },
+    {
+      "id": "c.child_abuse_neglect",
+      "label": "Child abuse and neglect",
+      "sector": "s.family",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.who.int/news-room/fact-sheets/detail/child-maltreatment",
+      "http_verified": 200,
+      "notes": "WHO Child Maltreatment Fact Sheet & Eurostat ilc_scp19 / child-protection caseworker safety-prevention framing (non-graphic)"
+    },
+    {
+      "id": "c.coming_of_age",
+      "label": "Coming of age and graduation",
+      "sector": "s.transitions",
+      "primary_track": "high_value",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/edat_lfse_03?geo=EU27_2020",
+      "http_verified": 200,
+      "notes": "Eurostat edat_lfse_03 & WDI SE.SEC.CMPT.LO.ZS (upper-secondary/tertiary graduation & cohort transition converted to whole pop)"
+    },
+    {
+      "id": "c.conflict_interpersonal",
+      "label": "Interpersonal conflict",
+      "sector": "s.social",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.pewresearch.org/internet/2021/01/13/the-state-of-online-harassment/",
+      "http_verified": 200,
+      "notes": "Pew Research Center interpersonal/online conflict survey & Eurostat social tension / workplace mediation indicators"
+    },
+    {
+      "id": "c.death_dying",
+      "label": "Dying and death",
+      "sector": "s.transitions",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.CDRT.IN?format=json",
+      "http_verified": 200,
+      "notes": "World Bank WDI Crude Death Rate SP.DYN.CDRT.IN & CDC NCHS Fastats Deaths (https://www.cdc.gov/nchs/fastats/deaths.htm)"
+    },
+    {
+      "id": "c.exploitation_trafficking",
+      "label": "Exploitation and trafficking",
+      "sector": "s.harm",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.unodc.org/unodc/en/data-and-analysis/glotip.html",
+      "http_verified": 200,
+      "notes": "UNODC Global Report on Trafficking in Persons (GLOTIP) & SDG 16.2.2 detection / compliance inspection framing (non-graphic)"
+    },
+    {
+      "id": "c.extremism_terrorism",
+      "label": "Extremism and terrorism",
+      "sector": "s.harm",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/crim_off_cat?geo=DE",
+      "http_verified": 200,
+      "notes": "Eurostat crim_off_cat (counter-terrorism / threat-prevention investigative & judicial security enforcement)"
+    },
+    {
+      "id": "c.folk_belief",
+      "label": "Folk belief and superstition",
+      "sector": "s.meaning",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.pewresearch.org/religion/",
+      "http_verified": 200,
+      "notes": "Pew Research Center Religion & Public Life surveys (superstition / astrological & folk beliefs converted to whole pop)"
+    },
+    {
+      "id": "c.funeral_mourning",
+      "label": "Funerals and memorial",
+      "sector": "s.meaning",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.cdc.gov/nchs/fastats/deaths.htm",
+      "http_verified": 200,
+      "notes": "CDC NCHS Deaths & Eurostat HETUS AC51A visiting/ceremony proxy (family bereavement / funeral attendance)"
+    },
+    {
+      "id": "c.gambling",
+      "label": "Gambling and betting",
+      "sector": "s.consumption",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.gamblingcommission.gov.uk/statistics-and-research/publication/statistics-on-participation-and-problem-gambling-for-the-year-to-sept-2023",
+      "http_verified": 200,
+      "notes": "UK Gambling Commission Adult Participation & PGSI Problem Gambling Survey (converted from adult 18+ to whole pop)"
+    },
+    {
+      "id": "c.identity_change",
+      "label": "Identity and life change",
+      "sector": "s.meaning",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_scp19?geo=EU27_2020",
+      "http_verified": 200,
+      "notes": "Eurostat EU-SILC ilc_scp19 social/life-stage transition surveys & national civil-registry name/status change counts"
+    },
+    {
+      "id": "c.nightlife",
+      "label": "Nightlife and entertainment venues",
+      "sector": "s.leisure",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tus_00age?geo=DE",
+      "http_verified": 200,
+      "notes": "Eurostat HETUS tus_00age AC51A / AC52 evening entertainment & nightlife venues"
+    },
+    {
+      "id": "c.political_participation",
+      "label": "Political participation",
+      "sector": "s.public",
+      "primary_track": "high_value",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://api.worldbank.org/v2/country/WLD/indicator/SG.GEN.PARL.ZS?format=json",
+      "http_verified": 200,
+      "notes": "World Bank WDI SG.GEN.PARL.ZS & Eurostat ilc_scp19?geo=EU27_2020 (civic/active-citizenship participation & elected/parliamentary governance roles)"
+    },
+    {
+      "id": "c.reproduction_fertility",
+      "label": "Reproduction and fertility",
+      "sector": "s.family",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.cdc.gov/nchs/nsfg/index.htm",
+      "http_verified": 200,
+      "notes": "CDC NCHS National Survey of Family Growth (NSFG) & WDI SP.DYN.CBRT.IN (converted from reproductive-age cohort to whole pop)"
+    },
+    {
+      "id": "c.reputation_gossip",
+      "label": "Reputation and gossip",
+      "sector": "s.social",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.pewresearch.org/internet/2021/01/13/the-state-of-online-harassment/",
+      "http_verified": 200,
+      "notes": "Pew Research Center Online Harassment & reputational rumor-spreading survey (adult 18+ converted to whole pop)"
+    },
+    {
+      "id": "c.rites_of_passage",
+      "label": "Rites of passage",
+      "sector": "s.meaning",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.pewresearch.org/religion/",
+      "http_verified": 200,
+      "notes": "Pew Research Center Religion & Public Life / UNESCO education & cultural initiation ceremonies"
+    },
+    {
+      "id": "c.road_safety",
+      "label": "Road safety and traffic",
+      "sector": "s.mobility",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://api.worldbank.org/v2/country/WLD/indicator/SH.STA.TRAF.P5?format=json",
+      "http_verified": 200,
+      "notes": "World Bank WDI Road Traffic Mortality SH.STA.TRAF.P5 & Eurostat tran_sf_roadus?geo=EU27_2020 (WHO Global Status Report aligned)"
+    },
+    {
+      "id": "c.self_harm_suicide",
+      "label": "Self-harm and suicide",
+      "sector": "s.harm",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://api.worldbank.org/v2/country/WLD/indicator/SH.STA.SUIC.P5?format=json",
+      "http_verified": 200,
+      "notes": "World Bank WDI SDG 3.4.2 SH.STA.SUIC.P5 & Eurostat hlth_cd_acdr2?geo=EU27_2020 (clinical crisis-intervention / helpline counselor framing, non-graphic)"
+    },
+    {
+      "id": "c.sexual_violence",
+      "label": "Sexual violence and abuse",
+      "sector": "s.harm",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.who.int/news-room/fact-sheets/detail/violence-against-women",
+      "http_verified": 200,
+      "notes": "WHO Violence Against Women Fact Sheet & BJS NCVS (https://bjs.ojp.gov/data-collection/ncvs) crisis-support/helpline framing (non-graphic)"
+    },
+    {
+      "id": "c.sexuality",
+      "label": "Sexuality and sex",
+      "sector": "s.self_care",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.cdc.gov/nchs/nsfg/index.htm",
+      "http_verified": 200,
+      "notes": "CDC NCHS National Survey of Family Growth (NSFG) adult sexual health & behavior statistics (converted to whole pop)"
+    },
+    {
+      "id": "c.spirituality",
+      "label": "Spirituality and meditation",
+      "sector": "s.meaning",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.cdc.gov/nchs/products/databriefs/db501.htm",
+      "http_verified": 200,
+      "notes": "CDC NCHS Data Brief DB501 (Meditation/Yoga/Mindfulness U.S. adult prevalence, converted to whole pop) & Pew Religion"
+    },
+    {
+      "id": "c.sport_spectating",
+      "label": "Watching sport",
+      "sector": "s.leisure",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": false,
+      "reopened_by_t1b": true,
+      "candidate_official_source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tus_00age?geo=DE",
+      "http_verified": 200,
+      "notes": "Eurostat HETUS tus_00age & Eurostat EU-SILC cultural/sporting event attendance (reopened after T1(b) fixed r5.016 to c.performing_arts)"
+    },
+    {
+      "id": "c.war_experience",
+      "label": "War, conflict and violence exposure",
+      "sector": "s.harm",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://api.worldbank.org/v2/country/WLD/indicator/SM.POP.REFG?format=json",
+      "http_verified": 200,
+      "notes": "World Bank WDI / UNHCR Refugee Population SM.POP.REFG & Armed Forces MS.MIL.TOTL.TF.ZS (humanitarian/displacement & veteran support framing)"
+    },
+    {
+      "id": "c.waste_recycling",
+      "label": "Waste and recycling",
+      "sector": "s.home",
+      "primary_track": "negative_utility",
+      "originally_lacking_24": false,
+      "reopened_by_t1b": true,
+      "candidate_official_source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/env_wasmun?geo=EU27_2020",
+      "http_verified": 200,
+      "notes": "Eurostat Municipal Waste Management & Recycling env_wasmun?geo=EU27_2020 (reopened after T1(b) fixed r5.004 to c.cleaning_laundry; illegal dumping / household recycling)"
+    },
+    {
+      "id": "c.weather_climate_adaptation",
+      "label": "Weather, climate and adaptation",
+      "sector": "s.nature",
+      "primary_track": "high_value",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/env_ac_egss2?geo=EU27_2020",
+      "http_verified": 200,
+      "notes": "Eurostat env_ac_egss2 & lfsa_eisn2 E x OC2 (environmental goods/services & climate-adaptation professionals, EU pop)"
+    },
+    {
+      "id": "c.youth_culture",
+      "label": "Youth and peer culture",
+      "sector": "s.social",
+      "primary_track": "universal_floor",
+      "originally_lacking_24": true,
+      "reopened_by_t1b": false,
+      "candidate_official_source_url": "https://www.pewresearch.org/internet/2022/08/10/teens-social-media-and-technology-2022/",
+      "http_verified": 200,
+      "notes": "Pew Research Center Teens, Social Media & Technology 2022 (converted 13-17 share to whole pop)"
+    }
+  ]
+}

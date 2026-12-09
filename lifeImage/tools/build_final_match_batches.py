@@ -31,14 +31,17 @@ def main(argv=None):
     ap.add_argument("--n", type=int, default=10)
     ap.add_argument("--version", type=int, default=fm.VERSION)
     ap.add_argument("--source", choices=("events", "candidates"), default="events")
+    ap.add_argument("--events", default=str(fm.EVENTS), help="events jsonl path")
+    ap.add_argument("--blind-batch", default=str(fm.BLIND_BATCH), help="blind v12 batch jsonl path")
+    ap.add_argument("--blind-answers", default=str(fm.BLIND_ANSWERS), help="blind v12 answers jsonl path")
     ap.add_argument("--out", default=str(fm.STAGE_DIR))
     ap.add_argument("--exclude", nargs="*", default=[], help="stage manifests whose events are left out (events already matched)")
     ap.add_argument("--rematch", nargs="*", default=[], help="event ids kept in the pool although an excluded manifest names them (re-matched on revised notes)")
     a = ap.parse_args(argv)
     builder = fm.Builder(version=a.version)
     if a.source == "events":
-        pool = [fm.source_from_event(e) for e in fm.load_events()]
-        blind = fm.load_blind()
+        pool = [fm.source_from_event(e) for e in fm.load_events(a.events)]
+        blind = fm.load_blind(a.blind_batch, a.blind_answers)
     else:
         pool = [fm.source_from_entry(e) for e in candidate_entries()]
         blind = {}

@@ -227,5 +227,43 @@ In response to Cloud's Round 5 request (`origin/main` `4335a7d`, reach 100 bank 
 
 - On the `52` unescalated events (`confidence >= 0.8571`), `det_extract` achieves **`92.31%` `det_top1 in llm_top3`** and **`98.08%` `top-3` overlap** with blind `flash_lite` (`82.05%` top-3 overlap across all `234`).
 
+---
+
+## 10. Tasks T1–T4: R5 Self-Check, Stage 4 Batches, Shortlist Recall Probe & Remaining Gap List
+
+### 10.1 T1: Round 5 Self-Check & Fixes (`t1_r5_selfcheck.json`)
+
+Every note in `events_r5_2026-12-09.jsonl` (`150` events, mirrored identically to `events_r1_r5_2026-12-09.jsonl` with `statement`/`focus` unchanged -> **`0` `blind.v12` validation errors**) was checked and repaired against `bank_review_stage{2,3}.md`:
+
+| Check | Description | Result / Counts |
+|---|---|---|
+| **(a)** Whole-pop `share_pure` & structured `denominator` | Structured `denominator` present: **`150 / 150`** before & after. Subpopulation `share_pure` converted to whole population (`share_pure * denominator.share_of_population`, raw rate saved in `context_rates["demographics"]`, `cohort="all"`): **`49` fixed** (`47` with `cohort != "all"` & `den < 1.0`, plus `r5.141` adult UNODC bribery rate, plus `r5.028` adult bill-payer denominator alignment); **`14`** remaining `den=1.0` entries normalized to `cohort="all"`. | **`150 / 150`** pass `final_match.denominator_check` (`cohort="all"` on all 150). |
+| **(b)** Own class vs neighboring proxy (`stage3 r4.05` rule) | **`2`** mismatched `intended_domains` repaired (`r5.004` dishwashing `AC313` -> `c.cleaning_laundry`; `r5.016` live theatre `AC52` -> `c.performing_arts`). **`43`** indirect proxy or diary-day extrapolation notes lowered below `0.80` (e.g., `r5.026` BMI proxy, `r5.027` smoking proxy, `r5.028` electricity access proxy, `r5.072/078/092-095/106-107/109/111-115/137/142` neighboring occupation/accident proxies, plus HETUS diary-day period extrapolations). | **`75 / 150`** clear rarity `>= 0.80`; **`70 / 150`** clear all 3 `LI.124` gates. |
+| **(c)** Literal statement frequency | Scanned all `150` statements for explicit cadence markers (`weekly`, `daily`, `every night`, `each morning`, `monthly`, `annual`, `quarterly`, `weekend shifts`). | **`17`** literal frequency mismatches fixed (`r5.005, 015, 021, 023, 024, 026, 045, 052, 062, 064, 069, 070, 071, 085, 087, 088, 096`). |
+| **(d)** `share_engaged` vs converted `share_pure` | Audited all **`136`** R5 entries carrying `context_rates` or `share_global_by_stage`: fixed **`52`** unconverted subpopulation `share_engaged` figures (including `r5.023, 033, 034, 036` + newly converted subpop events) so `share_engaged >= share_pure` is whole-population throughout. | **`136 / 136`** pass `converted_share(pv) == share_pure` (`0` anomalies). |
+
+### 10.2 T2: Stage 4 Batches Built (Unanswered)
+
+- Built with `python3 tools/build_final_match_batches.py --stage stage4 --n 160 --version 2 --events ... --exclude final_match.v2.stage{1,2,3}.manifest.json --rematch li119.r4.05 r4.10..15 r4.27 r4.29 r4.30` (`git add -f` under `lifeImage/data/batches/library/final_match.v2.stage4*`).
+- **Totals:** **`160` tasks** (`150` post-T1 R5 + `10` rematched R4 on Stage 3 sources) across **`7` main parts** (`part0`–`part6`, `<= 25` tasks each) and **`7` `.check` parts**, spanning **`15` sectors**, with **`0` `"intended_domains"` leaks**. Left completely **unanswered** for the Cloud Haiku dispatcher.
+
+### 10.3 T3: Shortlist Recall Probe (`shortlist_recall_probe.json`)
+
+- **Root cause:** `Builder.support()` gave a flat `+0.5` only to `sl.ranked(label, gloss)[:1]` across all domain levels combined and capped `det_extract` at `det_top_k=5`. On `li119.r2.08`, `f.concert` (`det_extract` fine rank `3`, `live music` fine rank `3`) and `f.art_attending_performing` (`det_extract` rank `5`, `attending` fine rank `6`) were pushed past slot `12` by coarse matches and noisy single-label top-1 hits (`f.burial_space`, `f.insurance_social`). On `li119.r3.10`, `f.class_taking` links directly upstream to `s.learning` (no coarse parent) and ranked top-10 for 5 blind labels while `all_top1` picked coarse/noisy labels.
+- **Smallest opt-in fix (`lifeimage/final_match.py`):** `Builder(..., expand_fine_children=False)` preserves byte-identical `v2` determinism for Stage 1–4 batches; when `expand_fine_children=True`, `support()` adds downward `+0.6` support to the top-ranked fine child of each of the top-`5` supported coarse domains plus the top-`3` direct sector-only fine domains under the top supported sector (scored via `Shortlister` on `be["text"]` + blind `form`/`setting` labels, zero notes/intent read).
+- **Gold-free probe across `234` R1–R5 events (`events_r1_r5_2026-12-09.jsonl`, `blind_v12_r1_r5_answers.jsonl`):**
+  - Stage 2/3 cases (`li119.r2.08` `{f.concert, f.art_attending_performing}`, `li119.r3.10` `{f.class_taking}`): **`0/3` baseline -> `3/3` with `expand_fine_children=True`** (`test_shortlist_v2_baseline_misses_live_music_and_classroom_fines`, `test_shortlist_downward_fine_expansion_offers_live_music_and_classroom_fines`).
+  - Best fine child of intended coarse domain (via `Shortlister` on blind text + form/setting): **`141 / 220` (`64.09%`) -> `187 / 220` (`85.00%`, `+20.91 pp`)**.
+  - Exact/alias blind fine matches (`match_label`): **`74 / 74` (`100.0%`)** both before & after. Intended fine domains in `R1–R5`: `0`.
+
+### 10.4 T4: Lacking Coarse Domains After R5 (`r5_lacking_gap_list.json`)
+
+Post-T1 coverage is **`221 / 247` coarse domains (`26` lacking = `24` originally lacking after R5 + `2` reopened when T1(b) fixed `r5.004` -> `c.cleaning_laundry` and `r5.016` -> `c.performing_arts`)**. Split by primary track (all `candidate_official_source_url` links verified HTTP `200` via `/usr/bin/curl`):
+
+- **`high_value` (`4`):** `c.business_science` (Eurostat `lfsa_eisn2`), `c.coming_of_age` (Eurostat `edat_lfse_03` / WDI `SE.SEC.CMPT.LO.ZS`), `c.political_participation` (WDI `SG.GEN.PARL.ZS` / Eurostat `ilc_scp19`), `c.weather_climate_adaptation` (Eurostat `env_ac_egss2` / `lfsa_eisn2`).
+- **`negative_utility` (`11`, incl. `c.waste_recycling` reopened by T1b):** `c.child_abuse_neglect` (WHO Child Maltreatment, non-graphic prevention), `c.exploitation_trafficking` (UNODC GLOTIP / compliance), `c.sexual_violence` (WHO VAW / BJS NCVS crisis-support), `c.extremism_terrorism` (Eurostat `crim_off_cat` enforcement), `c.self_harm_suicide` (WDI `SH.STA.SUIC.P5` / Eurostat `hlth_cd_acdr2` crisis helpline), `c.gambling` (UK Gambling Commission PGSI), `c.conflict_interpersonal` (Pew Research), `c.reputation_gossip` (Pew Online Harassment), `c.war_experience` (WDI/UNHCR `SM.POP.REFG` displacement/veteran support), `c.road_safety` (WDI `SH.STA.TRAF.P5` / Eurostat `tran_sf_roadus`), `c.waste_recycling` (Eurostat `env_wasmun`).
+- **`universal_floor` (`11`, incl. `c.sport_spectating` reopened by T1b):** `c.death_dying`, `c.folk_belief`, `c.funeral_mourning`, `c.identity_change`, `c.nightlife`, `c.reproduction_fertility`, `c.rites_of_passage`, `c.sexuality`, `c.spirituality`, `c.sport_spectating`, `c.youth_culture` (full verified URLs in `r5_lacking_gap_list.json`).
+
+
 
 

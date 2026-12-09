@@ -126,8 +126,9 @@ def _label_pairs(ans):
 class Builder:
     """Shortlists and tasks over the domain cards. `ex` (the deterministic extractor) is built on first use."""
 
-    def __init__(self, cards=None, ex=None, root=ROOT, version=VERSION):
+    def __init__(self, cards=None, ex=None, root=ROOT, version=VERSION, expand_fine_children=False):
         self.version = version  # 2 and later: sector ids stay off the shortlist (a sector is not a coarse domain)
+        self.expand_fine_children = expand_fine_children
         from .domain_refine import domain_index
         from .label_map import Shortlister
         from .render.basemap import load_all_cards
@@ -174,6 +175,20 @@ class Builder:
                 top = self.sl.ranked(label, gloss)[:1]
                 if top:
                     sup[top[0][1]] = sup.get(top[0][1], 0.0) + 0.5
+        if self.expand_fine_children:
+            top_c = sorted([d for d in sup if self.level(d) == "coarse"], key=lambda x: (-sup[x], x))[:5]
+            if top_c:
+                parts = [be["text"]] + [x["label"] for e in (blind or {}).get("events", [])
+                                        for rel in ("form", "setting") for x in (e["blind"].get(rel) or [])
+                                        if x["weight"] > 0 and x["label"] != "unknown"]
+                ranked_f = [(sc, d) for sc, d in self.sl.ranked(" ".join(parts), "") if sc > 0 and self.level(d) == "fine"]
+                for c in top_c:
+                    hit = next((d for _, d in ranked_f if any(p == c for p, _ in self.fine_parents(d))), None)
+                    if hit:
+                        sup[hit] = sup.get(hit, 0.0) + 0.6
+                top_sec = self.sector_of(top_c[0])
+                for d in [d for _, d in ranked_f if not self.fine_parents(d) and self.sector_of(d) == top_sec][:3]:
+                    sup[d] = sup.get(d, 0.0) + 0.6
         return sup
 
     def shortlist(self, source, blind=None, variant=0, k=None):
