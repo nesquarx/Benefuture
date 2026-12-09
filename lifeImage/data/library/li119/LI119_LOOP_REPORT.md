@@ -303,6 +303,11 @@ All outputs written under `lifeImage/data/library/li119/domain_refinement_r1_r6/
   - **Thin coarse children:** Identified **`46`** coarse domains with `<= 2` fine children.
   - **Zero-alias fine alias proposals (`152` raw matches at `sc >= 0.35`) with Lexical Trap Separation:** Separated **`14` clean multi-token/morphological alias candidates** (e.g., `"property theft"` -> `f.theft` `0.8655`, `"reputation management"` -> `f.management_online_reputation` `0.8549`, `"online banking portal"` -> `f.banking` `0.7301`, `"household setup"`/`"household upkeep"` -> `f.activity_household` `0.8691`) from **`86` single-token `Shortlister` collision traps** (e.g., `"domestic sphere"` -> `f.domestic_violence` `0.7274`, `"screen time"` <-> `"time management"` `0.4869`, `"student"` -> `f.student_union` `0.7753`, `"outdoor public space"` -> `f.burial_space` `0.4277`), directly illuminating why raw `Shortlister` fallback needs fine-hierarchy / multi-token gating.
 
+### 12.1 Research Note: Local Low/No-GPU Neurosymbolic & Restricted-Output Architecture
+
+- Detailed feasibility & architecture analysis written to `lifeImage/data/library/li119/LOCAL_NEUROSYMBOLIC_EXTRACTOR_NOTE.md`: synthesizes `R1–R6` empirical findings (`det_extract` `22.45%` unescalated coverage, `86` collision traps vs `14` clean aliases, `216` sector-only fine domains + `+19.21 pp` downward expansion gain, Stage 1–3 LLM copy/cadence defects) into a 4-layer CPU/low-RAM design (symbolic scaffold → calibrated CPU classifiers → optional grammar-constrained `1B–3B` local small LLM → deterministic `LI.124` verifier) with concrete gains, limits, and a phased evaluation roadmap.
+
+
 
 
 
