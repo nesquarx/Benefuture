@@ -339,4 +339,18 @@ All proposals staged non-destructively in `tools/domain_network_refine.py` (`tes
   - **`det_extract`:** `unescalated_rate` **`20.05% -> 21.70%` (`+1.65 pp`)**, **`coarse_top1_acc` `33.73% -> 36.56%` (`+2.83 pp`)**, `shortlist_fine_coverage` **`61.79% -> 64.15%` (`+2.36 pp`)** (with `validate_card` passing on `1,897 / 1,897` in-memory cards).
   - **`LI.76` Matching & Leaf Decay (`427` extracted sub-events, `5,256` normalized blind labels):** baseline **`68` matched labels / `0.8806` leaves/event** → staged aliases **`93` matched / `0.8735` leaves/event** → triaged leaf promotion **`224` matched (`3.29x`) / `0.5667` leaves/event (`-35.6%`)**.
 
+---
+
+## 14. Joint Domain-Refinement + Relation-Typed Candidate Event Generation (`domain_refine_events` v1 Pilot)
+
+- **Prompt & Pipeline (`prompts/domain_refine_events.v1.md`, `lifeimage/domain_refine_events.py`, `tools/build_domain_refine_events_batch.py`, `tests/test_domain_refine_events.py`):**
+  - Combines typed multi-parent domain network refinement (`verdict in {"accept_new_fine", "accept_alias", "reparent_multi", "reject"}`, `1..3` coarse `c.*` `upstream` parents summing to `1.0`, secondary `typed_parents` across `via_content`/`via_purpose`/`via_setting`/`via_competence`/`overlap`) with generation of **3–5 natural candidate event statements** showcasing **`>= 3` distinct relation types** (`form`, `content`, `outcome`, `setting`, `competence`, `impacted`) in the same LLM batch task.
+  - Enforces strict `event_statement_lint.lint_statement` compliance (`0` nonsense verb-object errors or acronym leaks), forbids fabricated statistics/URLs, and exports validated events to a bank refinement queue (`status: "awaiting_rarity_sourcing"`, carrying `suggested_source_hint` for downstream Track A rarity sourcing).
+- **20-Domain Pilot (`data/library/li119/domain_refine_events/pilot_20_{batch,answers,candidate_events_queue.jsonl,summary.json}`):**
+  - **`20 / 20`** pilot tasks passed `domain_refine_events.validate_answer` with **`0` errors**: `reparent_multi = 9`, `accept_new_fine = 6`, `accept_alias = 1`, `reject = 4` (`f.assisting_caring`, `new.domestic_sphere`, `new.indoor_space`, `new.personal_sphere`).
+  - **Typed parent edges proposed:** `via_setting` (`22`), `via_purpose` (`10`), `via_competence` (`8`), `overlap` (`7`), `via_content` (`6`).
+  - **Queued candidate events:** **`66`** across **`16`** refined domains (`0` lint errors): `form = 17`, `outcome = 15`, `setting = 10`, `content = 9`, `impacted = 8`, `competence = 7`; tracks: `universal_floor = 37`, `high_value = 23`, `negative_utility = 6`.
+  - **Verification:** `pytest -q tests/test_domain_refine_events.py tests/test_event_statement_lint.py tests/test_domain_network_refine.py tests/test_domain_refine.py tests/test_schemas.py` → **`88 passed, 1 skipped`**.
+
+
 

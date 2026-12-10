@@ -1,0 +1,31 @@
+{
+  "tasks": 20,
+  "verdict_counts": {
+    "reparent_multi": 9,
+    "accept_new_fine": 6,
+    "reject": 4,
+    "accept_alias": 1
+  },
+  "typed_parent_rel_counts": {
+    "via_purpose": 10,
+    "via_setting": 22,
+    "via_content": 6,
+    "overlap": 7,
+    "via_competence": 8
+  },
+  "queued_candidate_events": 66,
+  "event_relation_type_counts": {
+    "impacted": 8,
+    "form": 17,
+    "content": 9,
+    "setting": 10,
+    "outcome": 15,
+    "competence": 7
+  },
+  "event_track_counts": {
+    "universal_floor": 37,
+    "high_value": 23,
+    "negative_utility": 6
+  },
+  "distinct_refined_domains": 16
+}
