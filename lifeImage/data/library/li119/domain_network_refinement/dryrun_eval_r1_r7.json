@@ -1,0 +1,104 @@
+{
+  "det_extract_baseline": {
+    "events": 424,
+    "unescalated_count": 85,
+    "unescalated_rate": 0.2005,
+    "coarse_top1_acc": 0.3373,
+    "coarse_top3_acc": 0.5825,
+    "shortlist_fine_coverage": 0.6179
+  },
+  "det_extract_staged": {
+    "events": 424,
+    "unescalated_count": 92,
+    "unescalated_rate": 0.217,
+    "coarse_top1_acc": 0.3656,
+    "coarse_top3_acc": 0.5755,
+    "shortlist_fine_coverage": 0.6415
+  },
+  "det_extract_delta": {
+    "unescalated_pp": 1.65,
+    "coarse_top1_pp": 2.83,
+    "coarse_top3_pp": -0.7,
+    "shortlist_fine_pp": 2.36
+  },
+  "li76_baseline": {
+    "distinct_labels": 5256,
+    "matched_labels": 68,
+    "matched_share": 0.0129,
+    "leaf_candidates": 376,
+    "leaf_candidates_per_event": 0.8806
+  },
+  "li76_with_staged_aliases": {
+    "distinct_labels": 5256,
+    "matched_labels": 93,
+    "matched_share": 0.0177,
+    "leaf_candidates": 373,
+    "leaf_candidates_per_event": 0.8735
+  },
+  "li76_with_triaged_leaf_promotion": {
+    "distinct_labels": 5256,
+    "matched_labels": 224,
+    "matched_share": 0.0426,
+    "leaf_candidates": 242,
+    "leaf_candidates_per_event": 0.5667
+  },
+  "cumulative_novel_trajectory": [
+    {
+      "up_to_round": "r1",
+      "items": 12,
+      "events": 12,
+      "staged_leaves_per_event": 0.25,
+      "promoted_leaves_per_event": 0.0,
+      "staged_matched_share": 0.0429
+    },
+    {
+      "up_to_round": "r2",
+      "items": 22,
+      "events": 23,
+      "staged_leaves_per_event": 0.4783,
+      "promoted_leaves_per_event": 0.1304,
+      "staged_matched_share": 0.0431
+    },
+    {
+      "up_to_round": "r3",
+      "items": 54,
+      "events": 55,
+      "staged_leaves_per_event": 0.8182,
+      "promoted_leaves_per_event": 0.2909,
+      "staged_matched_share": 0.0306
+    },
+    {
+      "up_to_round": "r4",
+      "items": 84,
+      "events": 85,
+      "staged_leaves_per_event": 0.8118,
+      "promoted_leaves_per_event": 0.3412,
+      "staged_matched_share": 0.0326
+    },
+    {
+      "up_to_round": "r5",
+      "items": 234,
+      "events": 236,
+      "staged_leaves_per_event": 1.0,
+      "promoted_leaves_per_event": 0.5975,
+      "staged_matched_share": 0.0198
+    },
+    {
+      "up_to_round": "r6",
+      "items": 294,
+      "events": 297,
+      "staged_leaves_per_event": 1.0875,
+      "promoted_leaves_per_event": 0.6498,
+      "staged_matched_share": 0.0179
+    },
+    {
+      "up_to_round": "r7",
+      "items": 424,
+      "events": 427,
+      "staged_leaves_per_event": 0.8735,
+      "promoted_leaves_per_event": 0.5667,
+      "staged_matched_share": 0.0177
+    }
+  ],
+  "equilibrium_target_novel_per_event": 0.0005
+}

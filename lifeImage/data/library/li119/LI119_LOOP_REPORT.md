@@ -307,8 +307,36 @@ All outputs written under `lifeImage/data/library/li119/domain_refinement_r1_r6/
 
 - Detailed feasibility & architecture analysis written to `lifeImage/data/library/li119/LOCAL_NEUROSYMBOLIC_EXTRACTOR_NOTE.md`: synthesizes `R1–R6` empirical findings (`det_extract` `22.45%` unescalated coverage, `86` collision traps vs `14` clean aliases, `216` sector-only fine domains + `+19.21 pp` downward expansion gain, Stage 1–3 LLM copy/cadence defects) into a 4-layer CPU/low-RAM design (symbolic scaffold → calibrated CPU classifiers → optional grammar-constrained `1B–3B` local small LLM → deterministic `LI.124` verifier) with concrete gains, limits, and a phased evaluation roadmap.
 
+---
 
+## 13. Track A (Bulk Registry Expansion + Semantic Linter) & Track B (Network-Aware Domain Refinement)
 
+### 13.1 Track A: Anti-Nonsense Semantic Linter & Registry Compiler (`R7`: `130` Events -> `424` Cumulative)
 
+- **Semantic & Provenance Linter (`lifeimage/event_statement_lint.py`, `tests/test_event_statement_lint.py`):**
+  - Enforces deterministic predicate-object/role ontology rules rejecting nonsensical synthetic statements (e.g., `"produced an exam"`, `"consumed a birthday"`, `"participant in a credential"`, `"attended a degree"`, `"consumed a flu"`), template/taxonomy acronym leaks (`ISCO`, `NACE`, `ATUS`, `HETUS`, `ISCED`, `engaged in the activity of`), T1 `(a)–(d)` whole-population conversion & literal cadence checks, strict `credentials._validate_prevalence_checked` schema rules, and canonical domain membership.
+  - Passes cleanly (`0` errors) across all **`294` R1–R6** events (`strict_credentials=False`) and all **`130` R7** events (`strict_credentials=True`).
+- **Source-First Registry Compiler (`tools/build_registry_events.py`):**
+  - Compiles official multi-dimensional Eurostat JSON-stat tables (`tus_00age`, `ilc_scp03`, `ilc_scp07`, `ilc_scp19`, `hlth_ehis_cd1e`, `hlth_ehis_mh1e`, `hlth_ehis_fv3e`, `isoc_ci_ac_i`, `educ_uoe_grad02`, `lfsa_egais`, `lfsa_eisn2`, `crim_off_cat`, `crim_just_job`, `demo_pjanbroad`, `demo_pjangroup`) + `onet_dwa.jsonl` activity framing into structured semantic specs (never Cartesian mechanical templates).
+  - **All `13 / 13` unique cited Eurostat URLs verified live `HTTP/1.1 200 OK`** via `/usr/bin/curl`.
+- **Round 7 Output (`events_r7_2026-12-10.jsonl`, `events_r1_r7_2026-12-10.jsonl`, `blind_v12_r7_{batch,answers}.jsonl`, `blind_v12_r1_r7_{batch,answers}.jsonl`):**
+  - **Count & Track Split (`130` R7 -> `424` R1–R7 cumulative):** **`50` `universal_floor`**, **`66` `high_value`** (Vocational/Bachelor/Master/PhD credentials + O\*NET-framed occupations across arts, trades, care, law, journalism, veterinary, forestry, public service, science), **`14` `negative_utility`** (**`5` `investigator` / `5` `victim` / `4` `perpetrator`**, non-graphic institutional/court framing).
+  - **Domain & Privileged Rarity Depth:** Covers **`91` coarse domains** and **`48` distinct canonical fine domains (`f.*`)** (up from `0` intended fine domains in R1–R6); **`129 / 130` (`99.2%`)** carry multi-stage `share_global_by_stage`, **`88 / 130` (`67.7%`)** carry empirical multi-point `share_by_relative_age` curves, and **`88 / 130` (`67.7%`)** carry `context_rates`.
+  - **`LI.124` Gate Clearance:** On R7 (`130`): **`102` (`78.5%`) `rarity >= 0.80`**, **`130` (`100.0%`) `freq >= 0.70`**, **`130` (`100.0%`) `dur >= 0.70`**, **`102` (`78.5%`) all 3 gates** → **`236 / 424` (`55.7%`)** all 3 gates cumulatively across R1–R7.
+  - **`blind.v12` Validation:** `130 / 130` R7 (`424 / 424` R1–R7) validated via `membership_wide.read_validated` with **`0` errors** and **`0` leaks**.
+
+### 13.2 Track B: Network-Aware Domain-Map Refinement (`data/library/li119/domain_network_refinement/`)
+
+All proposals staged non-destructively in `tools/domain_network_refine.py` (`tests/test_domain_network_refine.py`); canonical `seed_v3.jsonl`, `fine_v1.jsonl`, and `data/refinement/` left completely untouched:
+
+- **Typed Multi-Parent Network Schema & Proposals (`DOMAIN_NETWORK_SCHEMA_NOTE.md`, `network_parent_proposals.jsonl`):**
+  - Proposes normalized 1–3 `upstream` coarse parents (`validate_card`-compliant) PLUS secondary typed cross-cutting parents (`via_content`, `via_purpose`, `via_setting`, `via_competence`) and `overlap` edges for all **`216 / 216` sector-only fine domains (`multi_parent = 216 / 216`)**, preserving the tree-ish non-tree DAG structure per `DESIGN.md` L22.
+- **Collision-Guarded Alias Pack (`alias_proposals_coarse_fine.jsonl`, `alias_collision_rejections.json`):**
+  - **`1,189` multi-token & morphological aliases accepted across `1,130` domains**, while **`468` traps were rejected** by the `1,897`-card `Shortlister` collision guard (`286` cross-proposal conflicts, `124` `Shortlister` collision traps, `35` generic/short single tokens, `23` already owned by another domain). `0` duplicate normalized aliases across distinct domains.
+- **Triage of `fine_v2_expanded_draft` & R1–R7 `LI.76` Leaves (`leaf_and_draft_triage.json`):**
+  - Triaged all **`164` net-new `fine_v2_expanded_draft` cards** (`164 promote_as_new_fine` with multi-parent typed candidates) and **`376` R1–R7 `LI.76` recurring leaves** (`34 promote_as_alias`, `44 promote_as_cross_link`, `98 promote_as_new_fine`, `200 reject_or_defer`).
+- **In-Memory Dry-Run Evaluation over `424` R1–R7 Events (`dryrun_eval_r1_r7.json`):**
+  - **`det_extract`:** `unescalated_rate` **`20.05% -> 21.70%` (`+1.65 pp`)**, **`coarse_top1_acc` `33.73% -> 36.56%` (`+2.83 pp`)**, `shortlist_fine_coverage` **`61.79% -> 64.15%` (`+2.36 pp`)** (with `validate_card` passing on `1,897 / 1,897` in-memory cards).
+  - **`LI.76` Matching & Leaf Decay (`427` extracted sub-events, `5,256` normalized blind labels):** baseline **`68` matched labels / `0.8806` leaves/event** → staged aliases **`93` matched / `0.8735` leaves/event** → triaged leaf promotion **`224` matched (`3.29x`) / `0.5667` leaves/event (`-35.6%`)**.
 
 
