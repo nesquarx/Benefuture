@@ -254,6 +254,10 @@ def lint_event_record(
             did = d.get("id") if isinstance(d, dict) else None
             if did not in known:
                 errs.append(_err("domain.unknown", f"unknown domain id {did!r}"))
+            if isinstance(d, dict) and "confidence" in d:
+                dc = d["confidence"]
+                if not isinstance(dc, (int, float)) or isinstance(dc, bool) or not (0.0 < float(dc) < 1.0):
+                    errs.append(_err("domain.confidence", f"intended_domains confidence must be in (0, 1), got {dc!r}"))
 
     # Negative utility track check (LI.125)
     if rec.get("track") == "negative_utility" and rec.get("negative_role") not in NEGATIVE_ROLES:

@@ -1,8 +1,7 @@
-"""Joint LLM batch schema, builder, validator, and queue exporter for `domain_refine_events` (v1).
+"""Joint LLM batch schema, builder, validator, and queue exporter for `domain_refine_events` (v1 & v2).
 
-Couples typed multi-parent domain network refinement with generation of 3-5 relation-typed
-candidate events (`form`, `content`, `outcome`, `setting`, `competence`, `impacted`) per
-accepted/reparented candidate domain, guarded by `event_statement_lint.lint_statement`.
+Supports v1 (pilot backwards-compatible) and v2 (calibrated confidence scores strictly in `(0, 1)`
+required on every verdict, name, alias, upstream link, typed parent, and candidate event field).
 """
 from __future__ import annotations
 
@@ -18,7 +17,7 @@ from .tasks import DEFAULT_PROMPTS, read_prefix
 from .validate import ValidationError, norm_label
 
 TASK = "domain_refine_events"
-VERSION = 1
+VERSION = 2
 VERDICTS = ("accept_new_fine", "accept_alias", "reparent_multi", "reject")
 EVENT_REL_TYPES = ("form", "content", "outcome", "setting", "competence", "impacted")
 TYPED_LINK_RELS = ("via_content", "via_purpose", "via_setting", "via_competence", "overlap")
@@ -26,6 +25,7 @@ AGENCIES = ("producer", "participant", "consumer", "beneficiary", "victim", "inv
 NEG_AGENCIES = frozenset({"victim", "investigator", "perpetrator"})
 TRACKS = ("universal_floor", "high_value", "negative_utility")
 CADENCES = ("day", "week", "month", "year", "lifetime")
+EVENT_CONF_KEYS = frozenset({"relation_type", "agency", "cadence", "track", "naturalness"})
 
 MIN_EVENTS = 3
 MAX_EVENTS = 5
@@ -36,6 +36,12 @@ WEIGHT_TOL = 1e-4
 
 def _bad(msg: str) -> None:
     raise ValidationError(f"{TASK}: {msg}")
+
+
+def _check_conf(val, where: str) -> float:
+    if not isinstance(val, (int, float)) or isinstance(val, bool) or not (0.0 < float(val) < 1.0):
+        _bad(f"{where} must be a confidence float strictly in (0, 1), got {val!r}")
+    return float(val)
 
 
 def build_batch(
@@ -86,7 +92,7 @@ def validate_answer(
     coarse_ids: set[str],
     fine_ids: set[str] | None = None,
 ) -> dict:
-    """Validate one `domain_refine_events` v1 answer strictly against its task, graph IDs, and semantic lint."""
+    """Validate one `domain_refine_events` answer (v1 or strict confidence-required v2)."""
     if not isinstance(answer, dict):
         _bad("answer is not a dict")
     if answer.get("task_type") not in (None, TASK):
@@ -96,9 +102,15 @@ def validate_answer(
     if answer.get("input_hash") != task.get("input_hash"):
         _bad(f"input_hash mismatch for {task.get('task_id')}")
 
+    pv = int(answer.get("prompt_version") or task.get("prompt_version") or 1)
+    require_conf = pv >= 2
+
     verdict = answer.get("verdict")
     if verdict not in VERDICTS:
         _bad(f"verdict {verdict!r} not in {VERDICTS}")
+    if require_conf:
+        _check_conf(answer.get("verdict_confidence"), "verdict_confidence")
+
     reason = answer.get("reason")
     if not isinstance(reason, str) or not reason.strip():
         _bad("reason must be a non-empty string")
@@ -113,10 +125,11 @@ def validate_answer(
             _bad("verdict='reject' must have empty candidate_events")
         return answer
 
-    # Non-reject: check domain refinement fields
     name = answer.get("name")
     if not isinstance(name, str) or not name.strip() or len(name.split()) > 10:
         _bad(f"invalid name {name!r} (expected concise string)")
+    if require_conf:
+        _check_conf(answer.get("name_confidence"), "name_confidence")
 
     if verdict == "accept_alias":
         at = answer.get("alias_target")
@@ -134,10 +147,28 @@ def validate_answer(
     if abs(math.fsum(up.values()) - 1.0) > WEIGHT_TOL:
         _bad(f"upstream weights sum to {math.fsum(up.values())}, not 1.0")
 
+    if require_conf:
+        up_confs = answer.get("upstream_confidences")
+        if not isinstance(up_confs, dict) or set(up_confs) != set(up):
+            _bad(f"upstream_confidences keys {set(up_confs) if isinstance(up_confs, dict) else up_confs!r} != upstream keys {set(up)!r}")
+        for cid, cval in up_confs.items():
+            _check_conf(cval, f"upstream_confidences[{cid!r}]")
+
+    for i, al in enumerate(answer.get("aliases") or []):
+        if require_conf:
+            if not isinstance(al, dict) or not isinstance(al.get("text"), str) or not al["text"].strip():
+                _bad(f"aliases[{i}] in v2 must be {{text, confidence}}, got {al!r}")
+            _check_conf(al.get("confidence"), f"aliases[{i}].confidence")
+        elif isinstance(al, dict):
+            if not isinstance(al.get("text"), str) or not al["text"].strip():
+                _bad(f"aliases[{i}].text invalid")
+        elif not isinstance(al, str) or not al.strip():
+            _bad(f"aliases[{i}] invalid: {al!r}")
+
     tps = answer.get("typed_parents") or []
     if not isinstance(tps, list):
         _bad("typed_parents must be a list")
-    for tp in tps:
+    for idx_tp, tp in enumerate(tps):
         if not isinstance(tp, dict):
             _bad("typed_parents entry must be a dict")
         if tp.get("id") not in all_domain_ids:
@@ -147,8 +178,9 @@ def validate_answer(
         w = tp.get("weight")
         if not isinstance(w, (int, float)) or isinstance(w, bool) or not (0 < w <= 1.0):
             _bad(f"invalid typed_parents weight {w!r}")
+        if require_conf:
+            _check_conf(tp.get("confidence"), f"typed_parents[{idx_tp}].confidence")
 
-    # Candidate events: 3..5 events covering >=3 distinct relation types, 0 lint errors
     if not (MIN_EVENTS <= len(cand_events) <= MAX_EVENTS):
         _bad(f"expected {MIN_EVENTS}..{MAX_EVENTS} candidate_events, got {len(cand_events)}")
 
@@ -179,6 +211,13 @@ def validate_answer(
         if not isinstance(hint, str) or not hint.strip():
             _bad(f"candidate_events[{idx}].suggested_source_hint must be non-empty")
 
+        if require_conf:
+            ec = ev.get("confidences")
+            if not isinstance(ec, dict) or set(ec) != EVENT_CONF_KEYS:
+                _bad(f"candidate_events[{idx}].confidences must have exact keys {sorted(EVENT_CONF_KEYS)}, got {ec!r}")
+            for ck, cv in ec.items():
+                _check_conf(cv, f"candidate_events[{idx}].confidences[{ck!r}]")
+
         stmt = ev.get("statement", "")
         focus = ev.get("focus", "")
         lint_errs = esl.lint_statement(stmt, focus)
@@ -201,7 +240,7 @@ def extract_bank_event_queue(
     coarse_ids: set[str],
     fine_ids: set[str] | None = None,
 ) -> tuple[list[dict], dict]:
-    """Validate batch+answers and compile relation-typed candidate events into a rarity-sourcing queue."""
+    """Validate batch+answers and export relation-typed candidate events with confidence scores."""
     batch_lines = [json.loads(l) for l in Path(batch_path).read_text(encoding="utf-8").splitlines() if l.strip()]
     tasks = {t["task_id"]: t for t in batch_lines[1:]}
     ans_lines = [json.loads(l) for l in Path(answers_path).read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -216,14 +255,19 @@ def extract_bank_event_queue(
     rel_counts: Counter = Counter()
     track_counts: Counter = Counter()
     all_typed_rels: Counter = Counter()
+    all_confs: list[float] = []
 
     seq = 0
     for tid in tasks:
         task = tasks[tid]
         ans = validate_answer(by_tid[tid], task, coarse_ids=coarse_ids, fine_ids=fine_ids)
         verdict_counts[ans["verdict"]] += 1
+        if "verdict_confidence" in ans:
+            all_confs.append(float(ans["verdict_confidence"]))
         for tp in ans.get("typed_parents") or []:
             all_typed_rels[tp["rel"]] += 1
+            if "confidence" in tp:
+                all_confs.append(float(tp["confidence"]))
 
         if ans["verdict"] == "reject":
             continue
@@ -231,35 +275,53 @@ def extract_bank_event_queue(
         cand = task["input"]["candidate"]
         cand_domain_id = ans.get("alias_target") or cand.get("id") or f"cand.{norm_label(ans['name']).replace(' ', '_')[:40]}"
         top_up = sorted(ans["upstream"].items(), key=lambda x: (-x[1], x[0]))
+        up_confs = ans.get("upstream_confidences") or {}
 
         for ev in ans["candidate_events"]:
             seq += 1
             rel_counts[ev["relation_type"]] += 1
             track_counts[ev["track"]] += 1
-            intended = [{"id": cid, "channel": ev["relation_type"], "weight": w} for cid, w in top_up]
-            queue.append(
+            ev_confs = ev.get("confidences") or {}
+            all_confs.extend(float(v) for v in ev_confs.values())
+            intended = [
                 {
-                    "id": f"dre.q1.{seq:04d}",
-                    "status": "awaiting_rarity_sourcing",
-                    "source_task_id": tid,
-                    "source_candidate_id": cand.get("id"),
-                    "source_candidate_label": cand.get("label"),
-                    "refined_domain_id": cand_domain_id,
-                    "refined_domain_name": ans["name"],
-                    "source_verdict": ans["verdict"],
-                    "relation_type": ev["relation_type"],
-                    "agency": ev["agency"],
-                    "track": ev["track"],
-                    "cadence_hint": ev["cadence_hint"],
-                    "focus": ev["focus"],
-                    "statement": ev["statement"],
-                    "suggested_source_hint": ev["suggested_source_hint"],
-                    "upstream_coarse": ans["upstream"],
-                    "typed_parents": ans.get("typed_parents") or [],
-                    "intended_domains_coarse": intended,
-                    "lint_passed": True,
+                    "id": cid,
+                    "channel": ev["relation_type"],
+                    "weight": w,
+                    **({"confidence": up_confs[cid]} if cid in up_confs else {}),
                 }
-            )
+                for cid, w in top_up
+            ]
+            rec = {
+                "id": f"dre.q.{seq:04d}",
+                "status": "awaiting_rarity_sourcing",
+                "source_task_id": tid,
+                "source_candidate_id": cand.get("id"),
+                "source_candidate_label": cand.get("label"),
+                "refined_domain_id": cand_domain_id,
+                "refined_domain_name": ans["name"],
+                "source_verdict": ans["verdict"],
+                "relation_type": ev["relation_type"],
+                "agency": ev["agency"],
+                "track": ev["track"],
+                "cadence_hint": ev["cadence_hint"],
+                "focus": ev["focus"],
+                "statement": ev["statement"],
+                "suggested_source_hint": ev["suggested_source_hint"],
+                "upstream_coarse": ans["upstream"],
+                "typed_parents": ans.get("typed_parents") or [],
+                "intended_domains_coarse": intended,
+                "lint_passed": True,
+            }
+            if "verdict_confidence" in ans:
+                rec["verdict_confidence"] = ans["verdict_confidence"]
+            if "name_confidence" in ans:
+                rec["name_confidence"] = ans["name_confidence"]
+            if up_confs:
+                rec["upstream_confidences"] = up_confs
+            if ev_confs:
+                rec["event_confidences"] = ev_confs
+            queue.append(rec)
 
     summary = {
         "tasks": len(tasks),
@@ -270,4 +332,11 @@ def extract_bank_event_queue(
         "event_track_counts": dict(track_counts),
         "distinct_refined_domains": len({q["refined_domain_id"] for q in queue}),
     }
+    if all_confs:
+        summary["confidence_stats"] = {
+            "count": len(all_confs),
+            "min": round(min(all_confs), 4),
+            "max": round(max(all_confs), 4),
+            "mean": round(sum(all_confs) / len(all_confs), 4),
+        }
     return queue, summary

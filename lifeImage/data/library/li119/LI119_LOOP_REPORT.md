@@ -352,5 +352,14 @@ All proposals staged non-destructively in `tools/domain_network_refine.py` (`tes
   - **Queued candidate events:** **`66`** across **`16`** refined domains (`0` lint errors): `form = 17`, `outcome = 15`, `setting = 10`, `content = 9`, `impacted = 8`, `competence = 7`; tracks: `universal_floor = 37`, `high_value = 23`, `negative_utility = 6`.
   - **Verification:** `pytest -q tests/test_domain_refine_events.py tests/test_event_statement_lint.py tests/test_domain_network_refine.py tests/test_domain_refine.py tests/test_schemas.py` → **`88 passed, 1 skipped`**.
 
+### 14.1 `domain_refine_events` v2 Strict Confidence Scoring & Wave 1 Staged Batch
+
+- **Confidence-Everywhere Upgrade (`prompts/domain_refine_events.v2.md`, `lifeimage/domain_refine_events.py`, `lifeimage/event_statement_lint.py`, `tests/test_domain_refine_events.py`):**
+  - Enforces calibrated confidence scores strictly in `(0.0, 1.0)` on every `v2` domain refinement field (`verdict_confidence`, `name_confidence`, `aliases[].confidence`, `upstream_confidences`, `typed_parents[].confidence`), every generated candidate event attribute (`confidences: {relation_type, agency, cadence, track, naturalness}`), and optional `intended_domains[].confidence` in `event_statement_lint`.
+  - Preserves all confidence scores through `extract_bank_event_queue` onto exported bank-refinement queue items alongside `summary["confidence_stats"]`.
+- **Staged Unanswered Wave 1 Batch (`data/library/li119/domain_refine_events/wave1_100_batch.jsonl`):**
+  - Generated **`100` fresh candidate domains** (`v2`, excluding `pilot_20_batch.jsonl`), ready to execute upon resume.
+
+
 
 

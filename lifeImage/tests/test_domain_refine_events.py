@@ -126,3 +126,68 @@ def test_pilot_20_answers_and_queue_pass_strict_validation():
     for item in queue:
         assert item["status"] == "awaiting_rarity_sourcing"
         assert esl.lint_statement(item["statement"], item["focus"]) == []
+
+
+def test_v2_confidence_scoring_enforcement():
+    cards = load_all_cards(ROOT)
+    coarse = [c for c in cards if c["id"].startswith(("s.", "c."))]
+    cids = {c["id"] for c in cards if c["id"].startswith("c.")}
+    fids = {c["id"] for c in cards if c["id"].startswith("f.")}
+    lines = dre.build_batch(
+        [{"id": "cand.pottery_throwing", "label": "Wheel-thrown pottery", "kind": "li76_leaf_candidate"}],
+        coarse,
+        prompt_version=2,
+    )
+    task = json.loads(lines[1])
+
+    def _v2_ans():
+        a = _valid_answer(task)
+        a["prompt_version"] = 2
+        a["verdict_confidence"] = 0.88
+        a["name_confidence"] = 0.91
+        a["aliases"] = [{"text": "ceramic wheel throwing", "confidence": 0.85}]
+        a["upstream_confidences"] = {"c.crafts_hobbies": 0.87, "c.visual_arts": 0.79}
+        a["typed_parents"] = [{"id": "c.community_groups", "rel": "via_setting", "weight": 0.4, "confidence": 0.76}]
+        for ev in a["candidate_events"]:
+            ev["confidences"] = {
+                "relation_type": 0.9,
+                "agency": 0.91,
+                "cadence": 0.85,
+                "track": 0.88,
+                "naturalness": 0.92,
+            }
+        return a
+
+    ok = _v2_ans()
+    assert dre.validate_answer(ok, task, coarse_ids=cids, fine_ids=fids) == ok
+
+    # Confidence >= 1.0 rejected ("Confidence never reaches 1")
+    bad_one = _v2_ans()
+    bad_one["verdict_confidence"] = 1.0
+    with pytest.raises(ValidationError, match="strictly in \\(0, 1\\)"):
+        dre.validate_answer(bad_one, task, coarse_ids=cids, fine_ids=fids)
+
+    # Confidence <= 0.0 rejected
+    bad_zero = _v2_ans()
+    bad_zero["typed_parents"][0]["confidence"] = 0.0
+    with pytest.raises(ValidationError, match="strictly in \\(0, 1\\)"):
+        dre.validate_answer(bad_zero, task, coarse_ids=cids, fine_ids=fids)
+
+    # Mismatched upstream_confidences rejected
+    bad_up = _v2_ans()
+    bad_up["upstream_confidences"] = {"c.crafts_hobbies": 0.87}
+    with pytest.raises(ValidationError, match="upstream_confidences keys"):
+        dre.validate_answer(bad_up, task, coarse_ids=cids, fine_ids=fids)
+
+    # Bare string alias rejected in v2
+    bad_al = _v2_ans()
+    bad_al["aliases"] = ["ceramic wheel throwing"]
+    with pytest.raises(ValidationError, match="must be \\{text, confidence\\}"):
+        dre.validate_answer(bad_al, task, coarse_ids=cids, fine_ids=fids)
+
+    # Missing event confidence key rejected
+    bad_ec = _v2_ans()
+    del bad_ec["candidate_events"][0]["confidences"]["naturalness"]
+    with pytest.raises(ValidationError, match="exact keys"):
+        dre.validate_answer(bad_ec, task, coarse_ids=cids, fine_ids=fids)
+
