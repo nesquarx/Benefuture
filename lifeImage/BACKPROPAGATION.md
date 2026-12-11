@@ -590,6 +590,9 @@ deleted. Numbering is stable (LI.n).
   rounds take them first; the credential bank (LI.102) extends to their standard qualifications, licences, grades and awards, each with
   its issuing body and published rates; the end-to-end fidelity test (LI.126) uses document types from these fields first. GENERATION,
   REFINEMENT, CREDENTIALS, PLAN.
+- **LI.131** (2026-12-11; author, answers the lead's two questions on LI.130) Yes to both: early childhood (development, care and pre-primary
+  education) joins the high-value fields as a seventh, on the strength of its evidence (`lifeImage/research/bf_downstream_fields.md`); the
+  arts stay, weighted lower than the other fields, since their measured downstream effect is the weakest. GENERATION, REFINEMENT, PLAN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
