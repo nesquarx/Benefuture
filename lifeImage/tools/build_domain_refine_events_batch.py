@@ -99,6 +99,7 @@ def select_pilot_candidates(
 
 PILOT20 = ROOT / "data/library/li119/domain_refine_events/pilot_20_batch.jsonl"
 CONCEPTS = ROOT / "data/library/li130/credential_standards_concepts.json"
+STANDARDS = ROOT / "data/library/li130/standard_candidates.jsonl"  # tools/build_standard_candidates.py: entries of published international classifications
 REFINEMENT = ROOT / "data/library/li119/domain_refinement_r1_r6/fine_v1_refinement_proposals.json"
 SIZES = [10, 25, 25, 25, 25]
 THIN_MAX_FINE = 2
@@ -139,6 +140,10 @@ def candidate_pools(triage_path: Path, net_path: Path, cards: list[dict], exclud
 
     for c in json.loads(CONCEPTS.read_text(encoding="utf-8"))["concepts"]:
         add("credential", dict(c))
+    if STANDARDS.exists():
+        for line in STANDARDS.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                add("standard", {"kind": "li130_standard_candidate", **json.loads(line)})
     for c in thin_coarse_candidates(cards):
         add("thin", c)
     for p in (json.loads(l) for l in net_path.read_text(encoding="utf-8").splitlines() if l.strip()):
@@ -201,7 +206,7 @@ def build_wave2(pools, cards, cards_by_id, coarse_cards, out_dir: Path, *, total
 
     The share is never diluted: when the in-field candidates run out, fewer tasks are built (the largest number whose every batch still meets the share) and the
     mix says so. Returns the field mix."""
-    order = ("credential", "thin", "sector_only", "unparented", "fine_v2", "li76")
+    order = ("credential", "standard", "thin", "sector_only", "unparented", "fine_v2", "li76")
     in_pools, out_pools = [], []
     for k in order:
         flagged = [(c, li130.field_of(c, cards_by_id)) for c in pools.get(k, [])]

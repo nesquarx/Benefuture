@@ -489,3 +489,10 @@ Each moves to `docs/BACKPROPAGATION.md` when confirmed by the work or the author
   from the stratum's own share fixes it (22.8%). Candidate home: RELATIONS (event model notes) and the corpus's marriage-age statistics.
 - **P.EG3.4** Field pairs co-occur inside one event only (2.1% of the 30381 pairs at 2000 x 3): LI.60's co-membership overlap list will be sparse for most pairs. Composite events
   (a trip that includes shopping and a meal; a workday with its commute, already linked part_of) and life-level co-membership (fields touched in the same person-year) are candidates.
+
+### LI.130 in-field pool from international classifications (proposal, not a ruling)
+- **P.LI130.5** The in-field candidate pool of the seven LI.130/LI.131 fields ran dry in refinement wave 2 (138 eligible; academia 3, early childhood 2). `tools/build_standard_candidates.py` adds a sourced pool,
+  `data/library/li130/standard_candidates.jsonl`, from ISCED 2011 (levels, programme categories, early childhood level 0 criteria), ISCED-F 2013 detailed fields, ISCO-08 unit groups, COFOG groups, the OECD FORD
+  (Frascati 2015, Table 2.2), the UNESCO Framework for Cultural Statistics 2009 and the System of Health Accounts 2011 functions (ICHA-HC). Each row carries its standard, code, edition and the URL fetched
+  (`standard_sources.json` holds status, SHA-256 and the phrases that confirmed each source); an exact label match with an existing card is dropped, a close one is kept with `near_existing` as an alias candidate for the
+  runner to rule on. The ICD/ICHI route for health was not used: SHA 2011 was fetchable. The wave 2 builder takes the pool as a source (`standard`); wave 1 selection is unchanged.

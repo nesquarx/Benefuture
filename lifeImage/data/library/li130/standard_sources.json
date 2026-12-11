@@ -1,0 +1,222 @@
+{
+ "note": "Each source was downloaded for this pool; fetched_url is the URL the download ended at. title_confirmed lists phrases found in the fetched text.",
+ "sources": [
+  {
+   "standard": "ISCED 2011",
+   "edition": "ISCED 2011, UNESCO Institute for Statistics, 2012 (UIS/2012/INS/10/REV), English edition",
+   "requested_url": "https://www.uis.unesco.org/sites/default/files/medias/fichiers/2025/04/international-standard-classification-of-education-isced-2011-en.pdf",
+   "fetched_url": "https://www.uis.unesco.org/sites/default/files/medias/fichiers/2025/04/international-standard-classification-of-education-isced-2011-en.pdf",
+   "redirected_to": "https://www.uis.unesco.org/sites/default/files/medias/fichiers/2025/04/international-standard-classification-of-education-isced-2011-en.pdf",
+   "http_status": 200,
+   "sha256": "b1f98e9526732baad19d9cc0c0f5682958bb2f99008fd58132ad019b0719acf6",
+   "bytes": 1193141,
+   "title_confirmed": [
+    "International Standard Classification of Education",
+    "ISCED 2011",
+    "Early childhood educational development",
+    "Doctoral or equivalent level"
+   ],
+   "all_phrases_found": true,
+   "rows": 36
+  },
+  {
+   "standard": "ISCED-F 2013",
+   "edition": "ISCED Fields of Education and Training 2013 (ISCED-F 2013): Detailed field descriptions, UNESCO Institute for Statistics, 2015",
+   "requested_url": "https://www.uis.unesco.org/sites/default/files/medias/fichiers/2025/04/international-standard-classification-of-education-fields-of-education-and-training-2013-detailed-field-descriptions-2015-en.pdf",
+   "fetched_url": "https://www.uis.unesco.org/sites/default/files/medias/fichiers/2025/04/international-standard-classification-of-education-fields-of-education-and-training-2013-detailed-field-descriptions-2015-en.pdf",
+   "redirected_to": "https://www.uis.unesco.org/sites/default/files/medias/fichiers/2025/04/international-standard-classification-of-education-fields-of-education-and-training-2013-detailed-field-descriptions-2015-en.pdf",
+   "http_status": 200,
+   "sha256": "3f463bb91d7ae89f17f12fcbd53d7746db46c81c140e49183518b8d7804e8564",
+   "bytes": 588969,
+   "title_confirmed": [
+    "Fields of education and training 2013 (ISCED-F 2013)",
+    "Training for pre-school teachers",
+    "List of possible codes"
+   ],
+   "all_phrases_found": true,
+   "rows": 34
+  },
+  {
+   "standard": "ISCO-08",
+   "edition": "ISCO-08, International Standard Classification of Occupations, ILO, English structure and definitions (ILOSTAT file, 2021 documents)",
+   "requested_url": "https://www.ilo.org/ilostat-files/ISCO/newdocs-08-2021/ISCO-08/ISCO-08%20EN%20Structure%20and%20definitions.xlsx",
+   "fetched_url": "https://www.ilo.org/ilostat-files/ISCO/newdocs-08-2021/ISCO-08/ISCO-08%20EN%20Structure%20and%20definitions.xlsx",
+   "redirected_to": "https://webapps.ilo.org/ilostat-files/ISCO/newdocs-08-2021/ISCO-08/ISCO-08%20EN%20Structure%20and%20definitions.xlsx",
+   "http_status": 200,
+   "sha256": "df10744491b4216ed3580e8263b6324502e774c16667a1d7ecdbee50e85505e7",
+   "bytes": 303771,
+   "title_confirmed": [
+    "ISCO 08 Code",
+    "Early Childhood Educators",
+    "University and Higher Education Teachers"
+   ],
+   "all_phrases_found": true,
+   "rows": 105
+  },
+  {
+   "standard": "COFOG",
+   "edition": "COFOG, Classification of the Functions of Government, UN Statistics Division structure file; the standard is published as UN Series M No. 84 (ST/ESA/STAT/SER.M/84), see https://unstats.un.org/unsd/classifications/Family/Detail/4",
+   "requested_url": "https://unstats.un.org/unsd/classifications/Econ/Download/In%20Text/COFOG_English_structure.txt",
+   "fetched_url": "https://unstats.un.org/unsd/classifications/Econ/Download/In%20Text/COFOG_English_structure.txt",
+   "redirected_to": "https://unstats.un.org/unsd/classifications/Econ/Download/In%20Text/COFOG_English_structure.txt",
+   "http_status": 200,
+   "sha256": "5368887bb253a1819bfefc6a9eedc74cb76f50c6a7c35133d2420b1d4a3b39b5",
+   "bytes": 8159,
+   "title_confirmed": [
+    "General public services",
+    "Pre-primary and primary education",
+    "Family and children"
+   ],
+   "all_phrases_found": true,
+   "rows": 41
+  },
+  {
+   "standard": "FORD (Frascati 2015)",
+   "edition": "Frascati Manual 2015: Guidelines for Collecting and Reporting Data on Research and Experimental Development, OECD Publishing, 2015 (Table 2.2, Fields of R&D classification)",
+   "requested_url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2015/10/frascati-manual-2015_g1g57dcb/9789264239012-en.pdf",
+   "fetched_url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2015/10/frascati-manual-2015_g1g57dcb/9789264239012-en.pdf",
+   "redirected_to": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2015/10/frascati-manual-2015_g1g57dcb/9789264239012-en.pdf",
+   "http_status": 200,
+   "sha256": "98e19466a97c2c63e2d8070fe66de7ac8ad18db253429d979349f8a2e72f3775",
+   "bytes": 4974093,
+   "title_confirmed": [
+    "Frascati Manual 2015",
+    "Fields of R&D classification",
+    "Humanities and the arts"
+   ],
+   "all_phrases_found": true,
+   "rows": 42
+  },
+  {
+   "standard": "UNESCO FCS 2009",
+   "edition": "The 2009 UNESCO Framework for Cultural Statistics, UNESCO Institute for Statistics, as UN Statistical Commission 41st session background document (2010)",
+   "requested_url": "https://unstats.un.org/unsd/statcom/doc10/BG-FCS-E.pdf",
+   "fetched_url": "https://unstats.un.org/unsd/statcom/doc10/BG-FCS-E.pdf",
+   "redirected_to": "https://unstats.un.org/unsd/statcom/doc10/BG-FCS-E.pdf",
+   "http_status": 200,
+   "sha256": "aa0eb536e79cdb27450e1408e601c79679b742b73064c2e62a1bf9e25d2f32ba",
+   "bytes": 1664173,
+   "title_confirmed": [
+    "2009 UNESCO Framework for Cultural Statistics",
+    "Performance and Celebration",
+    "Intangible Cultural Heritage"
+   ],
+   "all_phrases_found": true,
+   "rows": 32
+  },
+  {
+   "standard": "SHA 2011",
+   "edition": "A System of Health Accounts 2011: Revised edition, OECD, Eurostat and WHO, OECD Publishing, 2017 (Eurostat KS-05-19-103 copy)",
+   "requested_url": "https://ec.europa.eu/eurostat/documents/3859598/7985806/KS-05-19-103-EN-N.pdf",
+   "fetched_url": "https://ec.europa.eu/eurostat/documents/3859598/7985806/KS-05-19-103-EN-N.pdf",
+   "redirected_to": "https://ec.europa.eu/eurostat/documents/3859598/7985806/KS-05-19-103-EN-N.pdf",
+   "http_status": 200,
+   "sha256": "82fe75aa7a673d8c323cd4bf354b60e662525a353942cfbedc0209c53cbd0663",
+   "bytes": 4437322,
+   "title_confirmed": [
+    "A System of Health Accounts 2011",
+    "Curative care",
+    "Preventive care"
+   ],
+   "all_phrases_found": true,
+   "rows": 49
+  }
+ ],
+ "dropped_duplicates": [
+  {
+   "id": "new.std_iscedf2013_0222_history_and_archaeology",
+   "label": "History and archaeology",
+   "reason": "same label as existing c.history_science"
+  },
+  {
+   "id": "new.std_iscedf2013_0313_psychology",
+   "label": "Psychology",
+   "reason": "same label as existing c.psychology"
+  },
+  {
+   "id": "new.std_iscedf2013_0421_law",
+   "label": "Law",
+   "reason": "same label as existing f.law"
+  },
+  {
+   "id": "new.std_iscedf2013_0512_biochemistry",
+   "label": "Biochemistry",
+   "reason": "same label as existing f.biochemistry"
+  },
+  {
+   "id": "new.std_iscedf2013_0531_chemistry",
+   "label": "Chemistry",
+   "reason": "same label as existing c.chemistry"
+  },
+  {
+   "id": "new.std_iscedf2013_0533_physics",
+   "label": "Physics",
+   "reason": "same label as existing c.physics"
+  },
+  {
+   "id": "new.std_iscedf2013_0541_mathematics",
+   "label": "Mathematics",
+   "reason": "same label as existing c.mathematics"
+  },
+  {
+   "id": "new.std_iscedf2013_0916_pharmacy",
+   "label": "Pharmacy",
+   "reason": "same label as existing f.pharmacy"
+  },
+  {
+   "id": "new.std_isco08_2120_mathematicians_actuaries",
+   "label": "Mathematicians, Actuaries and Statisticians",
+   "reason": "same label as existing f.actuary_mathematician_statistician"
+  },
+  {
+   "id": "new.std_isco08_2230_traditional_and_compleme",
+   "label": "Traditional and Complementary Medicine Professionals",
+   "reason": "same label as existing f.complementary_medicine_professional_traditional"
+  },
+  {
+   "id": "new.std_isco08_2240_paramedical_practitioner",
+   "label": "Paramedical Practitioners",
+   "reason": "same label as existing f.paramedical_practitioner"
+  },
+  {
+   "id": "new.std_isco08_2310_university_and_higher_ed",
+   "label": "University and Higher Education Teachers",
+   "reason": "same label as existing f.education_higher_teacher_university"
+  },
+  {
+   "id": "new.std_isco08_2320_vocational_education_tea",
+   "label": "Vocational Education Teachers",
+   "reason": "same label as existing f.education_teacher_vocational"
+  },
+  {
+   "id": "new.std_isco08_2330_secondary_education_teac",
+   "label": "Secondary Education Teachers",
+   "reason": "same label as existing f.education_secondary_teacher"
+  },
+  {
+   "id": "new.std_isco08_3230_traditional_and_compleme",
+   "label": "Traditional and Complementary Medicine Associate Professionals",
+   "reason": "same label as existing f.associate_complementary_medicine_professional_traditional"
+  },
+  {
+   "id": "new.std_cofog_09_3_post_secondary_non_terti",
+   "label": "Post-secondary non-tertiary education",
+   "reason": "same label as an earlier standard entry"
+  },
+  {
+   "id": "new.std_cofog_10_1_2_disability",
+   "label": "Disability",
+   "reason": "same label as existing f.disability"
+  },
+  {
+   "id": "new.std_cofog_10_5_unemployment",
+   "label": "Unemployment",
+   "reason": "same label as existing f.unemployment"
+  },
+  {
+   "id": "new.std_cofog_10_6_housing",
+   "label": "Housing",
+   "reason": "same label as existing f.housing"
+  }
+ ]
+}
