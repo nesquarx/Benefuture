@@ -10,7 +10,7 @@ import pytest
 
 from lifeimage import bank_v4 as b
 from lifeimage import final_match as fm
-from lifeimage.governed import governed
+from lifeimage.governed import GOVERNED, governed
 from lifeimage.validate import ValidationError
 
 V3 = b.load(b.V3)
@@ -430,7 +430,7 @@ def test_stage1_batches_are_ready_and_hide_the_intent():
 # ---- version 2 (lead review of stage 1: purchase mix leak, sectors at coarse, missing fine; author: fine first, parentage is soft, depth from the notes) ----
 @pytest.fixture(scope="module")
 def builder2():
-    return fm.Builder(version=2)
+    return fm.Builder(version=2, expand_fine_children=False)
 
 
 def v2_task(builder2, ev=None):
@@ -583,7 +583,7 @@ def test_stage1_v2_batches_are_built_and_deterministic(world):
     m = [json.loads(l) for l in pathlib.Path(main).read_text().splitlines()]
     assert m[0]["prompt_version"] == 2 and m[0]["prefix"] == fm.read_prefix(version=2) and len(m) - 1 == 10
     assert all(t["prompt_version"] == 2 for t in m[1:]) and not any(c["id"].startswith("s.") for t in m[1:] for c in t["input"]["shortlist"])
-    b2 = fm.Builder(version=2)
+    b2 = fm.Builder(version=2, expand_fine_children=False)
     chosen = fm.select_stage([fm.source_from_event(e) for e in events], b2, 10)
     tasks = [b2.task(s, blind.get(s["id"]), 0) for s in chosen]
     assert [t["input_hash"] for t in m[1:]] == [t["input_hash"] for t in tasks]
@@ -1219,3 +1219,26 @@ def test_round6_closes_all_coarse_domains_with_t1_compliance_and_valid_domain_re
         assert pv["share_engaged"] >= pv["share_pure"] - 1e-9
     evs = dr.collect_events([(lib / "blind_v12_r1_r6_batch.jsonl", lib / "blind_v12_r1_r6_answers.jsonl")], min_version=5)
     assert len({e["item"] for e in evs}) == 294 and len(evs) == 297
+
+
+# ---- shortlist expansion is on by default, governed, and leaves committed stage 1-3 batches valid ----
+def test_builder_expands_fine_children_by_default_with_governed_constants(world):
+    events, blind = world
+    by_id = {e["id"]: e for e in events}
+    assert (governed("finalmatch.expand_bonus"), governed("finalmatch.expand_top_coarse"), governed("finalmatch.expand_sector_fines")) == (0.6, 5, 3)
+    for k in ("finalmatch.expand_bonus", "finalmatch.expand_top_coarse", "finalmatch.expand_sector_fines"):
+        assert "shortlist_recall_probe_r1_r6" in GOVERNED[k]["source"]
+    sl = fm.Builder(version=2).shortlist(fm.source_from_event(by_id["li119.r2.08"]), blind.get("li119.r2.08"))
+    assert {"f.concert", "f.art_attending_performing"} <= {c["id"] for c in sl if c["level"] == "fine"}
+
+
+def test_committed_stage1_to_3_batches_still_validate_with_expansion_on():
+    from lifeimage.validate import validate_answers as v
+    d = REAL["root"] / "data" / "batches" / "library"
+    files = [p for st in ("stage1", "stage2", "stage3") for p in sorted(d.glob(f"final_match.v2.{st}*.jsonl"))
+             if ".answers" not in p.name and "manifest" not in p.name]
+    assert files
+    for p in files:
+        ans = p.with_name(p.name[:-len(".jsonl")] + ".answers.jsonl")
+        if ans.exists():
+            assert v(p.read_text().splitlines(), ans.read_text().splitlines()) == [], p.name

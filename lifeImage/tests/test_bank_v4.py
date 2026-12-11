@@ -1,5 +1,6 @@
 """LI.120 bank schema v4: the current bank cannot be drawn completely; the migrated one validates, keeps v3's information, and counts its gaps exactly."""
 import copy
+from pathlib import Path
 import json
 
 import pytest
@@ -8,6 +9,7 @@ from lifeimage import bank_v4 as b, prevalence, writer
 from lifeimage.validate import ValidationError
 
 V3 = b.load(b.V3)
+FIXTURE = Path(__file__).parent / "fixtures" / "event_types_v4_v3_migration.jsonl"  # the v3 migration output (domainless), kept apart from the bank
 
 
 FLOOR = b.admit_floor()
@@ -15,8 +17,8 @@ ADMITTED = [e for e in V3 if e["prevalence"]["confidence"] >= FLOOR]
 
 
 def v4():
-    assert b.V4.exists(), "event_types_v4.jsonl is not written (run tools/bank_v4_migrate.py)"
-    return b.load(b.V4)
+    assert FIXTURE.exists(), "the v3 migration fixture is not written (run tools/bank_v4_migrate.py)"
+    return b.load(FIXTURE)
 
 
 def migrated_all():
@@ -57,7 +59,7 @@ def test_gap_counts_are_exact_and_map_ready_reports_them():
         assert g["missing"][f"rarity.{k}"] == n
     assert g["map_ready"] == {"angle": 0, "colour": 0, "radius": n, "depth": n, "complete": 0, "entries": n}
     cands = [json.loads(l) for l in b.CANDIDATES.read_text(encoding="utf-8").splitlines() if l.strip()]
-    cands = [c for c in cands if c["id"].startswith("et.")]  # the v3 migration's rows; the final matcher (LI.122) shares this file for the refinement mechanism
+    cands = [c for c in cands if c["id"].startswith("et.") and not c["reason"].startswith("review hold")]  # the v3 migration's below-floor rows; the final matcher (LI.122) and review holds share this file
     assert g["candidates"] == {"rows": len(cands), "entries": len(V3) - n} and len(cands) == len(V3) - n
     assert b.gap_report(rows, cands)["missing"] == g["missing"]
     assert any(d["mechanism"].startswith("domains") for d in g["degraded"])
@@ -66,7 +68,7 @@ def test_gap_counts_are_exact_and_map_ready_reports_them():
 def test_below_floor_never_in_bank_and_candidates_keep_shape():
     bank_ids = {r["task_id"] for r in v4()}
     cands = [json.loads(l) for l in b.CANDIDATES.read_text(encoding="utf-8").splitlines() if l.strip()]
-    cands = [c for c in cands if c["id"].startswith("et.")]  # the v3 migration's rows only
+    cands = [c for c in cands if c["id"].startswith("et.") and not c["reason"].startswith("review hold")]  # the v3 migration's below-floor rows only
     assert not bank_ids & {c["id"] for c in cands}
     assert bank_ids | {c["id"] for c in cands} == {e["task_id"] for e in V3}
     for c in cands:
@@ -165,3 +167,10 @@ def test_notes_never_reach_task_builders():
     with pytest.raises(ValidationError):
         b.assert_notes_absent({"event": e}, e)
     b.assert_notes_absent(inp, e)
+
+
+def test_no_bank_entry_lacks_domains():
+    """A bank entry without domains cannot be drawn: the bank files hold none (v3 migrations without domains are held as candidates)."""
+    from lifeimage import final_match as fm
+    for path in (b.V4, fm.EVENTS_V4):
+        assert [r["task_id"] for r in b.load(path) if not r.get("domains")] == [], path.name

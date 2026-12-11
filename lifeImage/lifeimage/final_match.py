@@ -126,7 +126,8 @@ def _label_pairs(ans):
 class Builder:
     """Shortlists and tasks over the domain cards. `ex` (the deterministic extractor) is built on first use."""
 
-    def __init__(self, cards=None, ex=None, root=ROOT, version=VERSION, expand_fine_children=False):
+    def __init__(self, cards=None, ex=None, root=ROOT, version=VERSION, expand_fine_children=True):
+        # expand_fine_children: fines under the top coarse candidates join the shortlist support (`finalmatch.expand_*`); off only to reproduce batches built before it existed.
         self.version = version  # 2 and later: sector ids stay off the shortlist (a sector is not a coarse domain)
         self.expand_fine_children = expand_fine_children
         from .domain_refine import domain_index
@@ -176,7 +177,7 @@ class Builder:
                 if top:
                     sup[top[0][1]] = sup.get(top[0][1], 0.0) + 0.5
         if self.expand_fine_children:
-            top_c = sorted([d for d in sup if self.level(d) == "coarse"], key=lambda x: (-sup[x], x))[:5]
+            top_c = sorted([d for d in sup if self.level(d) == "coarse"], key=lambda x: (-sup[x], x))[:governed("finalmatch.expand_top_coarse")]
             if top_c:
                 parts = [be["text"]] + [x["label"] for e in (blind or {}).get("events", [])
                                         for rel in ("form", "setting") for x in (e["blind"].get(rel) or [])
@@ -185,10 +186,10 @@ class Builder:
                 for c in top_c:
                     hit = next((d for _, d in ranked_f if any(p == c for p, _ in self.fine_parents(d))), None)
                     if hit:
-                        sup[hit] = sup.get(hit, 0.0) + 0.6
+                        sup[hit] = sup.get(hit, 0.0) + governed("finalmatch.expand_bonus")
                 top_sec = self.sector_of(top_c[0])
-                for d in [d for _, d in ranked_f if not self.fine_parents(d) and self.sector_of(d) == top_sec][:3]:
-                    sup[d] = sup.get(d, 0.0) + 0.6
+                for d in [d for _, d in ranked_f if not self.fine_parents(d) and self.sector_of(d) == top_sec][:governed("finalmatch.expand_sector_fines")]:
+                    sup[d] = sup.get(d, 0.0) + governed("finalmatch.expand_bonus")
         return sup
 
     def shortlist(self, source, blind=None, variant=0, k=None):
