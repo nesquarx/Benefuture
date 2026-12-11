@@ -110,8 +110,8 @@ def test_actions_on_events_no_later_stage_rematched_still_apply(tmp_path, monkey
     assert any(a["action"] == "hold" for a in keep) and any(a["action"] == "correct" for a in keep)
     d = _scratch(tmp_path, monkeypatch, acts)
     _rebuild(d)
-    lapsed_ids = {x["id"] for x in json.loads((d / "data" / "library" / "final_match_v2_review_lapsed.json").read_text())}
-    assert not lapsed_ids & {a["id"] for a in keep}
+    lapsed = {(x["id"], x["review_stage"]) for x in json.loads((d / "data" / "library" / "final_match_v2_review_lapsed.json").read_text())}
+    assert not lapsed & {(a["id"], fm.review_stage(a)) for a in keep}  # an event can hold a lapsed earlier action and a live later one
     bank, cands = _bank(d), _rows(d / "candidates.jsonl")
     for a in keep:
         if a["action"] == "hold":
