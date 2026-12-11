@@ -762,6 +762,9 @@ def apply_review(res, actions, sources, gt=None):
     res.admitted = [e for e in res.admitted if e is not None]
 
 
+REQUIRE_DRAWABLE = True  # LI.120: the bank holds only entries with all four map inputs; tests of other rules switch it off
+
+
 def ingest(sources, mains, checks=None, floor=None, parents_of=None, actions=None):
     """Result over `sources`: admitted records (those at or above the floor), candidate rows with reasons, proposal rows of every answer (variant 0 main, 1 check), and the loud `degraded`
     substitutions. A source without a main answer is skipped and said; a record that fails validation is a candidate with the error as its reason."""
@@ -810,6 +813,10 @@ def ingest(sources, mains, checks=None, floor=None, parents_of=None, actions=Non
         res.degraded.append({"mechanism": "denominator", "substitute": "none: admitted without the denominator gate", "entries": len(unstated), "reason": f"denominator unstated in the notes of {unstated[:5]}"})
     if actions:
         apply_review(res, actions, sources, gt)
+    for e in [e for e in res.admitted if REQUIRE_DRAWABLE and not all(b.map_ready(e).values())]:  # the bank holds only drawable entries (LI.120): a missing map input waits as a candidate
+        missing = [k for k, ok in b.map_ready(e).items() if not ok]
+        res.admitted.remove(e)
+        res.candidates.append(_cand(next(s for s in sources if s["id"] == e["task_id"]), "entry", e, e["provenance"]["confidence"], f"depth: not drawable (map_ready incomplete: {', '.join(missing)})"))
     born = [e for e in res.admitted if "placeholders" not in e and not ("frequency" in e and "duration" in e)]
     if born:
         res.degraded.append({"mechanism": "depth (frequency, duration)", "substitute": "none: these event-born records carry no frequency or duration", "entries": len(born),

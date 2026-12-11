@@ -18,6 +18,12 @@ GATES = b.gates()
 SOURCED = [e for e in V3 if e["prevalence"]["confidence"] >= GATES["rarity"]]  # the v3 entries whose rarity input already clears the rarity gate (LI.124)
 
 
+@pytest.fixture
+def undrawable_ok(monkeypatch):
+    """For tests of rules other than drawability: their synthetic events carry no frequency or duration, so the drawable-only admission is switched off."""
+    monkeypatch.setattr(fm, "REQUIRE_DRAWABLE", False)
+
+
 @pytest.fixture(scope="module")
 def builder():
     return fm.Builder()
@@ -99,6 +105,7 @@ def test_admitted_entries_are_map_complete_and_validate(builder):
     assert b.map_ready_counts(res.admitted)["complete"] == len(srcs)
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_event_born_records_validate_and_report_what_they_lack(builder):
     ev = event()
     s = fm.source_from_event(ev)
@@ -113,6 +120,7 @@ def test_event_born_records_validate_and_report_what_they_lack(builder):
 
 
 # ---- the floor ----
+@pytest.mark.usefixtures("undrawable_ok")
 def test_domain_gate_075_is_a_candidate_08_is_admitted_and_old_05_entries_no_longer_pass(builder):
     ev = event()
     s = fm.source_from_event(ev)
@@ -173,6 +181,7 @@ def test_gate_failure_rates_are_reported_per_gate(builder2):
     assert r["domain"]["fields"] == 2 and r["domain"]["failing"] == 1 and r["domain"]["share"] == 0.5 and r["rarity"]["failing"] == 0 and r["relations"]["fields"] == 1 and r["depth"]["share"] is None
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_below_gate_fields_become_candidates_not_renormalised(builder):
     ev = event()
     s = fm.source_from_event(ev)
@@ -199,6 +208,7 @@ def test_below_gate_fields_become_candidates_not_renormalised(builder):
     assert res2.admitted == [] and any("share_pure" in c["reason"] for c in res2.candidates)
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_check_variant_disagreement_demotes_unconfirmed_domains(builder):
     ev = event()
     s = fm.source_from_event(ev)
@@ -398,6 +408,7 @@ def test_proposals_land_in_the_log_never_in_the_canonical_domain_files(tmp_path,
 
 
 # ---- measures ----
+@pytest.mark.usefixtures("undrawable_ok")
 def test_report_measures_agreement_with_intent_and_the_map_ready_counts(builder):
     ev = event()
     s = fm.source_from_event(ev)
@@ -545,6 +556,7 @@ def depth_event(conf=0.8):
     return ev
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_depth_is_copied_from_the_notes_with_a_named_source_and_enters_the_entry(builder2):
     ev = depth_event()
     s = fm.source_from_event(ev)
@@ -761,6 +773,7 @@ def test_an_entry_resting_on_a_subpopulation_over_x2_off_the_population_is_a_can
     assert len(c) == 1 and c[0]["reason"].startswith("denominator: ") and "0.29" in c[0]["reason"] and "finalmatch.denominator_min_share" in c[0]["reason"]
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_the_denominator_gate_boundary_is_one_half_inclusive(builder):
     assert len(_den_ingest(builder, 0.5)[1].admitted) == 1
     s, res = _den_ingest(builder, 0.49)
@@ -768,12 +781,14 @@ def test_the_denominator_gate_boundary_is_one_half_inclusive(builder):
     assert len(_den_ingest(builder, 0.7079)[1].admitted) == 1 and len(_den_ingest(builder, 1.0)[1].admitted) == 1  # adult denominators stay
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_the_denominator_threshold_is_read_from_the_governed_value(builder, monkeypatch):
     from lifeimage import governed as g
     monkeypatch.setitem(g.GOVERNED, "finalmatch.denominator_min_share", dict(g.GOVERNED["finalmatch.denominator_min_share"], default=0.3))
     assert len(_den_ingest(builder, 0.4)[1].admitted) == 1 and _den_ingest(builder, 0.29)[1].admitted == []
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_a_missing_denominator_is_admitted_with_a_loud_degraded_entry(builder):
     res = _den_ingest(builder, None, den=None)[1]
     assert len(res.admitted) == 1
@@ -787,6 +802,7 @@ def test_a_malformed_denominator_never_passes_the_gate_silently(builder, den):
     assert res.admitted == [] and any(x["id"] == s["id"] and x["field"] == "entry" and x["reason"].startswith("denominator: ") for x in res.candidates)
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_a_share_stated_as_converted_to_the_whole_population_passes(builder):
     """The marker local writes (LI.119 backfill): `cohort == "all"` with the subpopulation rate kept in `context_rates` or `share_global_by_stage`."""
     rates = {"context_rates": {"demographics": {"children_0_17": {"share": 0.784, "source": "synthetic", "confidence": 0.85}}}}
@@ -890,6 +906,7 @@ def _converted_source(builder, named="prevalence.share_engaged", cohort="all", k
     return s, a
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_a_converted_share_is_used_whichever_path_the_runner_named(builder):
     """Outcome: the entry carries the notes' whole-population share_pure (0.0286), not the subpopulation rate the runner's named path holds (0.6086)."""
     s, a = _converted_source(builder)
@@ -905,6 +922,7 @@ def test_a_differing_runner_value_is_a_loud_degraded_entry(builder):
     assert len(d) == 1 and s["id"] in d[0]["reason"] and "0.6086" in d[0]["reason"] and "0.0286" in d[0]["reason"]
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_a_runner_that_names_the_converted_value_is_not_degraded(builder):
     s, a = _converted_source(builder, named="prevalence.share_pure")
     res = fm.ingest([s], {s["id"]: a})
@@ -938,6 +956,7 @@ def test_an_entry_without_a_role_carrying_an_agency_mix_never_enters_the_bank(bu
     assert len(c) == 1 and c[0]["reason"] == "relations: no role with an agency mix"
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_an_entry_with_one_gated_in_role_still_enters(builder):
     s, a = _converted_source(builder, named="prevalence.share_pure")
     a["roles"][0]["confidence"] = 0.9
@@ -1242,3 +1261,50 @@ def test_committed_stage1_to_3_batches_still_validate_with_expansion_on():
         ans = p.with_name(p.name[:-len(".jsonl")] + ".answers.jsonl")
         if ans.exists():
             assert v(p.read_text().splitlines(), ans.read_text().splitlines()) == [], p.name
+
+
+# ---- admission requires drawability (stage 4 finding 1) ----
+STAGE4_UNDRAWABLE = ("li119.r4.27", "li119.r4.29", "li119.r5.140", "li119.r5.141")
+
+
+def test_an_entry_whose_map_ready_is_incomplete_never_enters_the_bank(builder):
+    """Outcome: an event whose depth fails its gate (no frequency or duration) was admitted; it must wait as a candidate naming the missing part."""
+    ev = event()
+    s = fm.source_from_event(ev)
+    t = builder.task(s, blind_for(ev))
+    res = fm.ingest([s], {s["id"]: answer_for(t)})
+    assert res.admitted == [], "an entry that cannot be drawn was admitted"
+    c = [x for x in res.candidates if x["id"] == s["id"] and x["field"] == "entry"]
+    assert len(c) == 1 and c[0]["reason"] == "depth: not drawable (map_ready incomplete: depth)"
+
+
+def test_the_gate_names_every_missing_part_and_a_complete_entry_still_enters(builder2):
+    ev = depth_event(0.9)
+    s = fm.source_from_event(ev)
+    t = builder2.task(s, blind_for(ev))
+    ok = v2_answer(t, frequency={"from": "frequency", "value": {"per": "month", "typical": 2}})
+    assert len(fm.ingest([s], {s["id"]: ok}).admitted) == 1
+    ev = event()  # no depth notes
+    s = fm.source_from_event(ev)
+    res = fm.ingest([s], {s["id"]: v2_answer(builder2.task(s, blind_for(ev)))})
+    assert res.admitted == [] and any(x["field"] == "entry" and x["reason"].startswith("depth: not drawable (map_ready incomplete: ") for x in res.candidates)
+
+
+def test_rebuild_keeps_the_stage4_undrawable_events_out_and_removes_an_earlier_ingests_entry(tmp_path, monkeypatch):
+    d, ing = _scratch_bank(tmp_path, monkeypatch)
+    cand = copy.deepcopy(_rows(d / "events.jsonl")[0])  # an entry an earlier ingest wrote, without frequency or duration
+    cand["task_id"] = "li119.r4.27"
+    cand.pop("frequency", None)
+    cand.pop("duration", None)
+    with (d / "events.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(cand) + "\n")  # what an earlier ingest wrote
+    ing.main(["--all", "--write"])
+    ids = _bank_ids(d)
+    assert not set(STAGE4_UNDRAWABLE) & set(ids), "an undrawable stage 4 entry is in the bank"
+    rows = _rows(d / "candidates.jsonl")
+    for i in STAGE4_UNDRAWABLE:
+        e = [c for c in rows if c["id"] == i and c["field"] == "entry"]
+        assert len(e) == 1 and e[0]["reason"].startswith("depth: not drawable (map_ready incomplete: "), i
+    for n in ("events.jsonl", "v4.jsonl"):
+        assert all(all(b.map_ready(r).values()) for r in _rows(d / n)), n
+    assert len(ids) == len(set(ids))
