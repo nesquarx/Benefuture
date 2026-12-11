@@ -13,10 +13,10 @@ GOVERNED = {
         "source": "LI.40: responsibility when no less harmful alternative was open; coercion lowers it, never to 0.",
     },
     "levels.tone_k": {
-        "default": 0.15012,
+        "default": 0.11975,
         "source": "LI.39: the tone map's constant; derived by `derive_tone_k` so the median 40-year-old persona of the generated "
                   "population has its typical touched coarse field at level 0.5 (mid-brightness). Absolute across people. "
-                  "Re-derived on fine evidence (LI.51: 0.16388 before, the coarse field now aggregating its fine children), and again when the fine level grew "
+                  "Re-derived on the directly named domains once a parent took only a faint log bleed (LI.136: 0.15012 before, the coarse field then aggregating its fine children). Earlier: fine evidence (LI.51: 0.16388 before, the coarse field now aggregating its fine children), and again when the fine level grew "
                   "786 -> 1503 cards (0.15862 before), and when the base fine set gained its third variant (0.15291 before), and when every coarse field gained a fine child (0.1509 before).",
     },
     "levels.saturation_measured": {
@@ -482,8 +482,8 @@ REFERENCE_LEVEL = 0.5
 def derive_tone_k(seeds=REFERENCE_SEEDS):
     """The tone constant that puts the reference life's typical touched domain at `REFERENCE_LEVEL`.
 
-    Per persona, the typical touched domain is the median, over the coarse fields a solid imprint names directly or through a
-    fine child (LI.51), of the strongest channel's summed luminosity (the field's aggregate); the reference life is the median persona of that figure. Level = 1 - exp(-S / k),
+    Per persona, the typical touched domain is the median, over the domains a solid imprint names directly (LI.136: a parent gets only a faint log bleed from its
+    subdomains, so the anchor reads the named domain, fine or coarse), of the strongest channel's summed luminosity; the reference life is the median persona of that figure. Level = 1 - exp(-S / k),
     so k = S / -ln(1 - REFERENCE_LEVEL). Reads the untoned sums, so it does not depend on the constant it sets."""
     import math
     from statistics import median
@@ -495,7 +495,7 @@ def derive_tone_k(seeds=REFERENCE_SEEDS):
         p = life.generate_persona(seed=sd, archetype="generalist", age=REFERENCE_AGE, as_of=REFERENCE_AS_OF, pid=f"ref{sd}")
         from . import levels as lv
         raw = lv.raw_sums(p.rows, cards, lv.DEFAULT, REFERENCE_AS_OF)["solid"]
-        direct = lv.touched_coarse(p.rows, cards, lv.DEFAULT, REFERENCE_AS_OF)
+        direct = lv.touched_domains(p.rows, cards, lv.DEFAULT, REFERENCE_AS_OF)
         vals = [max(raw[d].values()) for d in direct if d in raw]
         if vals:
             typical.append(median(vals))
@@ -602,6 +602,10 @@ GOVERNED_TESSELLATION = {
     "tessellation.bleed_weight": {
         "default": 0.25,
         "source": "LI.89/LI.30: intensity multiplier for parent-domain bleed points relative to direct event points; assumption.",
+    },
+    "render.parent_bleed_scale": {
+        "default": 0.1,
+        "source": "LI.136: scale of a parent domain's faint bleed level from its subdomains' events, level = scale x log(1 + sum of event weight x membership x link weight); assumption.",
     },
     "tessellation.point_hit_px": {
         "default": 22,

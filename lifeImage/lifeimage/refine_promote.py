@@ -9,7 +9,7 @@ The domain's track is recomputed from its field (`li130`), never taken from the 
 
 An alias takes its target's parents, never the runner's upstream (wave 2 review, finding 2). Across waves a proposal whose concept an earlier wave's
 promotion already holds becomes an alias of that proposal, with the reason; near matches go to `promotion_dedupe_review.jsonl` for the lead
-(finding 1; `dedupe_across_waves`). Runs over every wave's batches and variants (`default_inputs`).
+(finding 1; `dedupe_across_waves`); the lead's decisions on those rows are data (`promotion_dedupe_decisions.jsonl`, `apply_dedupe_decisions`). Runs over every wave's batches and variants (`default_inputs`).
 """
 from __future__ import annotations
 
@@ -245,6 +245,17 @@ def candidate_event_queue(answers: list[dict], promos: dict | None = None, *, ta
     return rows
 
 
+def carry_relevance(rows: list[dict], earlier: list[dict]) -> list[dict]:
+    """`rows` with the relevance answers (`relevance`, `relevant`) of earlier rows of the same id and statement: a regenerated queue never loses a check already paid for;
+    a row whose statement changed is judged again."""
+    old = {r["id"]: r for r in earlier if r.get("relevance")}
+    out = []
+    for r in rows:
+        o = old.get(r["id"])
+        out.append({**r, "relevance": o["relevance"], "relevant": o.get("relevant")} if o and o.get("statement") == r.get("statement") else r)
+    return out
+
+
 # --- cross-wave dedupe (wave 2 review, finding 1) ----------------------------------------------------------------------------------
 SYNONYMS = OUT_DIR / "dedupe_synonyms.json"
 REVIEW = "promotion_dedupe_review.jsonl"
@@ -350,6 +361,39 @@ def _as_alias(p: dict, old: dict, m: dict) -> dict:
     return rec
 
 
+def apply_dedupe_decisions(promos: list[dict], review: list[dict], decisions: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(promotions with the lead's decisions applied, the review rows still open).
+
+    A decision is keyed by the new proposal's id (`id`): `alias` with `alias_of` (the earlier proposal's id) turns it into an alias of that proposal, taking its
+    domain id, upstream and field, the decision (`decided_by`, `reason`) recorded in `dedupe`; `distinct` keeps it a proposal of its own, recorded in
+    `dedupe_decision`. Every review row of a decided proposal leaves the review. A decision naming an unknown proposal, or an earlier one that is not a
+    fine domain or reparent, is an error (data to fix, never skipped silently)."""
+    by_id = {p["id"]: p for p in promos}
+    out = list(promos)
+    pos = {p["id"]: i for i, p in enumerate(promos)}
+    for d in decisions:
+        new = by_id.get(d["id"])
+        if new is None:
+            raise ValueError(f"dedupe decision names an unknown proposal {d['id']}")
+        rec = {"decided_by": d.get("decided_by", "lead"), "decision": d["decision"], "reason": d.get("reason")}
+        if d["decision"] == "distinct":
+            out[pos[d["id"]]] = {**new, "dedupe_decision": rec}
+            continue
+        if d["decision"] != "alias":
+            raise ValueError(f"unknown dedupe decision {d['decision']!r} for {d['id']}")
+        old = by_id.get(d.get("alias_of"))
+        if old is None or old["kind"] not in _DEDUPABLE:
+            raise ValueError(f"dedupe decision for {d['id']} names {d.get('alias_of')!r}, which is not an earlier fine domain or reparent proposal")
+        alias = _as_alias(new, old, {"name_similarity": None, "upstream_overlap": round(upstream_overlap(new.get("upstream") or {}, old.get("upstream") or {}), 4),
+                                     "why": "the lead's decision"})
+        alias["dedupe"] = {"of": old["id"], "of_name": old["name"], "of_wave": old.get("wave"), **rec,
+                           "upstream_overlap": alias["dedupe"]["upstream_overlap"],
+                           "reason": f"the lead decided it is an alias of {old['name']!r} ({old['id']}): {d.get('reason')}"}
+        out[pos[d["id"]]] = alias
+    decided = {d["id"] for d in decisions}
+    return out, [r for r in review if r["new_id"] not in decided]
+
+
 def provisional_review(agreed: list[dict], provisional: list[dict], synonyms: dict | None = None) -> list[dict]:
     """Review rows for proposals still on one variant (basis `variant0_only`) against the agreed promotions of earlier waves and each other:
     every match, certain or not, so the lead sees what agreement would turn into an alias."""
@@ -410,6 +454,8 @@ def main(argv=None) -> None:
     ap.add_argument("--v2-answers", nargs="*", type=Path, default=None, help="variant 2 answers for the variant 0/1 disagreements (default: those that exist)")
     ap.add_argument("--decisions", type=Path, default=OUT_DIR / "promotion_lead_decisions.jsonl",
                     help="the lead's decisions on the lead queue (applied after adjudication when the file exists)")
+    ap.add_argument("--dedupe-decisions", type=Path, default=OUT_DIR / "promotion_dedupe_decisions.jsonl",
+                    help="the lead's decisions on the dedupe review (applied after the cross-wave dedupe when the file exists)")
     ap.add_argument("--synonyms", type=Path, default=SYNONYMS)
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     ap.add_argument("--queue-only", action="store_true", help="write only the candidate event queue from variant 0 answers")
@@ -443,6 +489,8 @@ def main(argv=None) -> None:
             p["wave"] = wave_of_stem.get(p["source_task_ids"][0][:-3], 1)
         syn = load_synonyms(args.synonyms)
         promos, review = dedupe_across_waves(promos, syn)
+        if args.dedupe_decisions.exists():
+            promos, review = apply_dedupe_decisions(promos, review, _jsonl(args.dedupe_decisions))
         have = {p["source_task_ids"][0][:-3] for p in promos} | {d["source_task_ids"][0][:-3] for d in dis}
         provisional = [{"id": f"promo.{a['task_id'][:-3]}", "kind": "fine_domain", "name": a["name"], "upstream": a.get("upstream") or {},
                         "domain_id": f"f.{_slug(a['name'])}", "wave": wave_of_stem.get(a["task_id"][:-3], 1)}
@@ -454,9 +502,11 @@ def main(argv=None) -> None:
         print(f"{len(promos)} promotions ({n_alias} deduped to an earlier proposal), {len(dis)} disagreements, {len(review)} dedupe review rows")
         queue = candidate_event_queue(v0, {p["id"][len("promo."):]: p for p in promos if p["kind"] != "rejection"}, cards=cards) if promos else []
         if queue:
-            _write(args.out_dir / "promoted_event_queue.jsonl", queue)
+            earlier = [r for n in ("candidate_event_queue.jsonl", "promoted_event_queue.jsonl") if (args.out_dir / n).exists() for r in _jsonl(args.out_dir / n)]
+            _write(args.out_dir / "promoted_event_queue.jsonl", carry_relevance(queue, earlier))
     else:
-        _write(args.out_dir / "candidate_event_queue.jsonl", candidate_event_queue(v0, None, cands_by_stem=cands, cards=cards))
+        path = args.out_dir / "candidate_event_queue.jsonl"
+        _write(path, carry_relevance(candidate_event_queue(v0, None, cands_by_stem=cands, cards=cards), _jsonl(path) if path.exists() else []))
         print("queue written")
 
 

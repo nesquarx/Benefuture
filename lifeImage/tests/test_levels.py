@@ -214,7 +214,7 @@ def test_a_persona_with_a_knowing_test_shows_solid_red_where_the_exam_is():
 def _typical_touched_level(rows):
     """Median over the domains a row names directly of the strongest solid channel level."""
     solid = cv(rows, asof="2026-11-24").get("solid", {})
-    direct = lv.touched_coarse([r for r in rows if r["channel"] == "positive"], cards(), lv.DEFAULT, "2026-11-24")  # the anchor is read at the coarse fields (LI.51)
+    direct = lv.touched_domains([r for r in rows if r["channel"] == "positive"], cards(), lv.DEFAULT, "2026-11-24")  # the anchor is read at the named domains (LI.136)
     vals = sorted(max(solid[d][k] for k in ("red", "green", "blue")) for d in direct if d in solid)
     return vals[len(vals) // 2] if vals else None
 

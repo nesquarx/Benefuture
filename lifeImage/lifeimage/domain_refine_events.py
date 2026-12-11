@@ -123,22 +123,23 @@ def check_flags(batch_lines: list[str], answer_lines: list[str], cards_by_id: di
     return out
 
 
-def build_variant_batches(batch_paths: list[Path], answer_paths: list[Path], variant: int, parts: int,
+def build_variant_batches(batch_paths: list[Path], answer_paths: list[Path] | None, variant: int, parts: int,
                           only_stems: set[str] | None = None) -> list[tuple[str, list[str]]]:
     """Blind second-variant batches: the non-reject tasks of variant 0, same inputs, `variant` set and the id suffix `-v<variant>`.
 
     The header is the variant 0 header (the prefix holds instructions and the domain pack only); no variant 0 answer text enters.
+    With `answer_paths` None every task is mirrored (a wave dispatched before its variant 0 answers exist; rejects then cost a task each and promotion skips them).
     `only_stems` (task id stems, 16 hex) restricts the tasks, e.g. to the variant 0/1 disagreements for variant 2.
     Tasks are dealt in order into `parts` near-equal files named `<stem>.wave1v<variant>.part<i>.jsonl` after the first batch's stem."""
     header, tasks = None, []
-    keep: set[str] = set()
-    for ap in answer_paths:
+    keep: set[str] | None = None if answer_paths is None else set()
+    for ap in answer_paths or []:
         keep |= {a["task_id"] for a in (json.loads(l) for l in Path(ap).read_text(encoding="utf-8").splitlines() if l.strip())
                  if a["verdict"] != "reject"}
     for bp in batch_paths:
         lines = [json.loads(l) for l in Path(bp).read_text(encoding="utf-8").splitlines() if l.strip()]
         header = header or lines[0]
-        tasks += [t for t in lines[1:] if t["task_id"] in keep]
+        tasks += [t for t in lines[1:] if keep is None or t["task_id"] in keep]
     if only_stems is not None:
         tasks = [t for t in tasks if t["input_hash"][:16] in only_stems]
     tasks.sort(key=lambda t: t["input_hash"])

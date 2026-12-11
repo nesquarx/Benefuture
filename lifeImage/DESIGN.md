@@ -102,6 +102,7 @@ slice reaches a pixel). It is a convention for tests and measurements, not somet
 
 ## Channels
 
+- **[R] Parent bleed is faint and log-cumulative; an event's weight is conserved under decomposition** (author, `LI.136`, amends LI.30, LI.51, LI.89): a parent domain receives only a very faint bleed from its subdomains' events, weighted by membership and link weight and by event weight, level = `render.parent_bleed_scale` x log(1 + S) (it replaces the fine-to-coarse aggregate); an event broken into parts (`part_of`, optional `part_share`) weighs the same as the whole, the whole and its parts counting once (`levels.resolve_parts`).
 - **[R] Colour stays in the event's domains** (author, 2026-11-21): no bleed to neighbouring domains (similarity never
   credits), a little bleed into major upstream domains.
 - **[R] The image is a view over a subset of relations** (author, 2026-11-21). An event's memberships may be many;

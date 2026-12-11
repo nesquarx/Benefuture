@@ -40,6 +40,8 @@ For a `domain_refine_events` batch (prompt v2) the line carries the keys the pre
 
 For a `candidate_event_relevance` batch the line carries `"relevant"` (true or false), `"better_domain_hint"` (null, or a short domain name when `relevant` is false), `"confidence"` (strictly between 0 and 1) and the verdict `judged`, as the prefix describes. Check these with the command under Check for `candidate_event_relevance`, not the generic one.
 
+For a `candidate_event_rarity` batch the line carries `"prevalence"` (`{share_engaged, share_pure, basis, cohort, source, confidence, denominator}`), `"quote"`, `"retrieved_on"`, `"stock_or_flow"` and optionally `"frequency"`, `"duration"` and `"duration_basis"` with the verdict `sourced`, or the verdict `unsourced` with those keys null, as the prefix describes. It is the one kind that reads sources: open each page, copy its wording into `quote`, and never write a url or figure you did not read. Check these with the command under Check for `candidate_event_rarity`, not the generic one.
+
 For a `fine_audit` batch the line carries no extra keys: the verdict is one of the task's `allowed_verdicts` (`prune`/`keep`, `reparent:<id>`/`keep_provisional`/`prune`, `merge_into:<id>`/`keep_separate`) and the reason names what decided it.
 
 For a `final_match` batch (LI.122, the only task that reads rarity research notes) the line also carries `"domains"`, `"roles"`, `"rarity"`, `"confidence"` and optionally `"new_domains"` as the prefix describes (domain ids from the task's shortlist only; rarity figures copied from the task's notes, never estimated) with the verdict `matched`.
@@ -74,7 +76,7 @@ label of the task).
 - Use only information in the task and the prefix. If the input is insufficient, still give the best allowed
   verdict and say so in the reason.
 - The verdict must be copied exactly from `allowed_verdicts`. Never invent a verdict.
-- Never skip, merge or reorder tasks, and never add keys or extra lines beyond those above and those the prefix asks for (label_match tasks add `run_ref`; membership tasks add `types` and `other`; blind tasks add `blind` and `relational`; statement_rewrite tasks add `rewritten`, `confidence` and `class_kept`; final_match tasks add `domains`, `roles`, `rarity`, `confidence` and `new_domains`; label_map tasks add `matches` or `best_rejected`; domain_refine_events tasks add the keys their prefix lists; candidate_event_relevance tasks add `relevant`, `better_domain_hint` and `confidence`; event_type tasks add `event_type`; statement tasks add `statement` (and, from statement v3, `focus`); role_review tasks add `agencies`; focus tasks add `focus`; prevalence tasks add `prevalence`; agency_judge tasks add `agency`; map tasks add `types`, `ranks` and `labels`; membership prompt v3 tasks also add `ranks`, the fit record of the ranked stopping rule, as the prefix describes; extract prompt v2 rows each add `ranks`).
+- Never skip, merge or reorder tasks, and never add keys or extra lines beyond those above and those the prefix asks for (label_match tasks add `run_ref`; membership tasks add `types` and `other`; blind tasks add `blind` and `relational`; statement_rewrite tasks add `rewritten`, `confidence` and `class_kept`; final_match tasks add `domains`, `roles`, `rarity`, `confidence` and `new_domains`; label_map tasks add `matches` or `best_rejected`; domain_refine_events tasks add the keys their prefix lists; candidate_event_relevance tasks add `relevant`, `better_domain_hint` and `confidence`; candidate_event_rarity tasks add `prevalence`, `quote`, `retrieved_on`, `stock_or_flow`, `frequency`, `duration` and `duration_basis`; event_type tasks add `event_type`; statement tasks add `statement` (and, from statement v3, `focus`); role_review tasks add `agencies`; focus tasks add `focus`; prevalence tasks add `prevalence`; agency_judge tasks add `agency`; map tasks add `types`, `ranks` and `labels`; membership prompt v3 tasks also add `ranks`, the fit record of the ranked stopping rule, as the prefix describes; extract prompt v2 rows each add `ranks`).
 - Keep scratch files only in your own subfolder of the scratchpad, named after your batch file; never share filenames with other runs.
 - Write nothing else to the answers file: no commentary, no code fences.
 
@@ -91,5 +93,7 @@ e=v(b,a); print('\n'.join(e) or 'ok')" BATCH.jsonl ANSWERS.jsonl
 For a `domain_refine_events` batch the generic validator rejects its extra keys; use instead `python3 tools/build_domain_refine_events_batch.py --check BATCH.jsonl ANSWERS.jsonl` (prints `ok` or one error per line).
 
 For a `candidate_event_relevance` batch use `python3 tools/build_event_relevance_batch.py --check BATCH.jsonl ANSWERS.jsonl`.
+
+For a `candidate_event_rarity` batch use `python3 tools/build_event_rarity_batch.py --check BATCH.jsonl ANSWERS.jsonl`.
 
 Fix and rewrite any line it reports. Reply with one line: the number of answers written and whether validation passed.
