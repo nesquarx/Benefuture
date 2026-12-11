@@ -597,6 +597,22 @@ deleted. Numbering is stable (LI.n).
   belongs to the stage whose match it reviewed. When a later stage re-matches the event on corrected inputs, the earlier actions on it
   lapse: each lapse is reported in the ingest report (event, action, superseding stage), never applied to the new match and never dropped
   silently; the new match is reviewed afresh. FINAL MATCH, REVIEW.
+- **LI.133** (2026-12-11; author) When local is back, it sets up the neurosymbolic path
+  (`lifeImage/data/library/li119/LOCAL_NEUROSYMBOLIC_EXTRACTOR_NOTE.md`) and a fully local generate, extract, refine, generate loop on
+  the best LLM its Mac can run; slow token speed is acceptable since it runs around the clock. Local takes over expanding the bank and
+  the domains; the cloud or local sample-tests and fine-tunes after every milestone. PLAN, COORDINATION.
+- **LI.134** (2026-12-11; author) Periodically refine and refresh the sample event lists for the different life and entity paths,
+  then render and test those images for the expected pattern-like shapes. The more granular the image, the less blur the render
+  spots need. RENDER, TESTS, PLAN.
+- **LI.135** (2026-12-11; author, refines LI.114) The producer share needs an output: a hike produces nothing; one participates, and may
+  gain skills (naturalist knowledge, fitness), which are competence, not production. Lead reading [P]: a solo routine with an output
+  (ironing: pressed clothes; gardening: plants; keeping hens: eggs; building a model; listing an item for sale) stays producer 0.7 /
+  participant 0.3; a solo activity without one (hiking, self-study, meditation, sightseeing) is participant, its gains recorded as
+  competence relations. RELATIONS.
+- **LI.136** (2026-12-11; author, amends LI.30 and LI.89) Parent-like domains get a very faint bleed from events in their subdomains,
+  weighted by overlap or membership and by event weight, and the bleed is log-cumulative. Event weights are calibrated so that
+  decomposition conserves them: a PhD broken into its five-year detailed transcript carries the same total weight as the PhD, neither
+  more nor less. RENDER, WEIGHTS.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels

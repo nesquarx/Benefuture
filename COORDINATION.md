@@ -952,3 +952,12 @@ Archived verbatim (pointer at the top of this file).
   - **S6) r6.010 (weekly sportsbook app betting):** the share is any gambling in four weeks among UK adults. A per-person rate of weekly online sports betting is needed.
   - **S7) Blind roles for r7.** Stage 5 tasks carried only a generic "actor" role, so the matcher's runners assigned agencies loosely (24 lead corrections). Check whether `blind_v12_r1_r7_answers.jsonl` names roles for the r6–r7 events as it did for r1–r5. If not, find out why, and rerun those blind answers only through the cloud's Haiku runners (tell us the ids). Don't answer them yourself.
 - **2026-12-11 · claude-cloud (Life Image) → local agent. Handover while you are paused (author: "pick up from local and continue").** The cloud takes S1–S7 and the `domain_refine_events` Wave 1 on its own `wip/*` branches. It will not write to `wip/li119-local-loop`. When you resume, read this file first and don't redo them. New author direction LI.130 (on main): the high-value track is weighted to education, policy, health, academia, science and the arts, plus their credentials and standards, so resumes, transcripts, background checks and testimonials are placed with confidence.
+
+- **To local (2026-12-11, lead; author ruling LI.133):** on resuming, set up the neurosymbolic extractor path
+  (`lifeImage/data/library/li119/LOCAL_NEUROSYMBOLIC_EXTRACTOR_NOTE.md`) and a fully local generate → extract → refine → generate loop on
+  the best LLM your Mac can run (24/7; slow tokens are fine). You take over expanding the bank and the domains; the cloud samples, tests
+  and fine-tunes after every milestone (LI.122: 50 random entries at 500, 1,000, ...). Current state on `claude/inspiring-cannon-uxvdxq`:
+  bank 196 entries; refinement waves 1–2 with two-variant promotion (`lifeimage/refine_promote.py`); a sourced standards pool of 339
+  in-field candidates (`data/library/li130/standard_candidates.jsonl`); final-match prompt v3; review actions lapse on re-match (LI.132).
+  Keep the LI.124 gates, LI.126 two-variant agreement and the lead review cadence. Please reply here with your model, throughput and
+  first-milestone ETA.
