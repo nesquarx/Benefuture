@@ -828,7 +828,7 @@ def test_the_events_state_their_denominators_and_the_marker_holds_on_every_small
     for e in small:
         p = e["notes"]["prevalence"]
         assert p["cohort"] == "all" and (p.get("context_rates") or p.get("share_global_by_stage")), e["id"]
-    assert all("denominator" in e["notes"]["prevalence"] for e in events)
+    assert all("denominator" in e["notes"]["prevalence"] or e["notes"]["prevalence"].get("unsourced") for e in events)  # an unsourced rarity (LI.131) states no denominator
 
 
 # ---- withdrawn review actions ----
@@ -1007,12 +1007,12 @@ def test_stage3_r1_12_is_a_candidate_not_a_bank_entry(stage3):
     assert [c for c in _rows(d / "candidates.jsonl") if c["id"] == "li119.r1.12" and c["field"] == "entry" and c["reason"] == "relations: no role with an agency mix"]
 
 
-def test_stage3_r4_05_is_held_and_r3_01_is_weekly(stage3):
+def test_stage3_r4_05_hold_lapsed_when_stage4_rematched_it_and_r3_01_is_weekly(stage3):
     d, _ = stage3
     bank = {r["task_id"]: r for r in _rows(d / "events.jsonl") + _rows(d / "v4.jsonl")}
-    assert "li119.r4.05" not in bank
-    held = [c for c in _rows(d / "candidates.jsonl") if c["id"] == "li119.r4.05" and c["field"] == "entry"]
-    assert len(held) == 1 and held[0]["reason"].startswith("review hold: proxy: share_pure 0.91")
+    lapsed = json.loads((d / "data" / "library" / "final_match_v2_review_lapsed.json").read_text())
+    assert [(x["action"], x["review_stage"], x["superseded_by"]) for x in lapsed if x["id"] == "li119.r4.05"] == [("hold", 3, "stage4")]  # LI.131: the stage 3 hold reviewed stage 3's match
+    assert not [c for c in _rows(d / "candidates.jsonl") if c["id"] == "li119.r4.05" and c["reason"].startswith("review hold: proxy: share_pure 0.91")]
     assert bank["li119.r3.01"]["frequency"]["per"] == "week" and bank["li119.r3.01"]["frequency"]["typical"] == 1
 
 
@@ -1109,8 +1109,9 @@ def _rebuild(tmp_path, monkeypatch, name="lib"):
 
 def test_rebuild_takes_the_latest_stage_for_events_matched_in_several(tmp_path, monkeypatch):
     latest, res = _latest_stage_expectation()
-    multi = {e for e in latest if sum(e in _events_of(r) for r in res.values()) > 1}
-    assert "li119.r1.12" in multi and len(multi) >= 7
+    voided = set(json.loads(fm.RERUN_IDS.read_text(encoding="utf-8")))  # stage 6 answers on a wrong input: held until stage6r answers (tests/test_stage6_inputs.py)
+    multi = {e for e in latest if sum(e in _events_of(r) for r in res.values()) > 1} - voided
+    assert "li119.r1.12" in multi and len(multi) >= 5
     d, _ = _rebuild(tmp_path, monkeypatch)
     cands = _rows(d / "candidates.jsonl")
     bank = {r["task_id"]: r for n in ("events.jsonl", "v4.jsonl") for r in _rows(d / n)}

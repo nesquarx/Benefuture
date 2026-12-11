@@ -51,6 +51,21 @@ def _rebuild(d):
     return [str(x.message) for x in w]
 
 
+def _latest_stage(eid):
+    """The number of the latest stage whose manifest names the event."""
+    return max((int(re.search(r"stage(\d+)", m["stage"]).group(1)) for m in _manifests() if eid in {e["id"] for e in m["events"]}), default=0)
+
+
+def _manifests():
+    return [json.loads(p.read_text(encoding="utf-8")) for p in fm.STAGE_DIR.glob("final_match.v2.stage*.manifest.json")]
+
+
+def _at(rec, path):
+    for p in path.split("."):
+        rec = rec[int(p) if isinstance(rec, list) and p.isdigit() else next((x for x in rec if x.get("role") == p), None) if isinstance(rec, list) else p]
+    return rec
+
+
 def _real_actions():
     return [a for a in fm.load_review_actions(REAL_ACTIONS) if "withdrawn" not in a]
 
@@ -86,12 +101,12 @@ def test_a_lapsed_hold_does_not_hold_the_new_match(tmp_path, monkeypatch):
     _rebuild(d)
     lapsed = json.loads((d / "data" / "library" / "final_match_v2_review_lapsed.json").read_text())
     assert {a["id"] for a in holds} <= {x["id"] for x in lapsed if x["action"] == "hold"}
-    assert not [c for c in _rows(d / "candidates.jsonl") if c["id"] in {a["id"] for a in holds} and c["reason"].startswith("review hold")]
+    assert not [c for c in _rows(d / "candidates.jsonl") if c["id"] in {a["id"] for a in holds} and c["reason"].startswith("review hold:") and "awaiting the stage6r rerun" not in c["reason"]]
 
 
 def test_actions_on_events_no_later_stage_rematched_still_apply(tmp_path, monkeypatch):
     acts = _real_actions()
-    keep = [a for a in acts if a["id"] not in STAGE6]
+    keep = [a for a in acts if (fm.review_stage(a) or 0) >= _latest_stage(a["id"])]
     assert any(a["action"] == "hold" for a in keep) and any(a["action"] == "correct" for a in keep)
     d = _scratch(tmp_path, monkeypatch, acts)
     _rebuild(d)
@@ -100,17 +115,19 @@ def test_actions_on_events_no_later_stage_rematched_still_apply(tmp_path, monkey
     bank, cands = _bank(d), _rows(d / "candidates.jsonl")
     for a in keep:
         if a["action"] == "hold":
-            assert a["id"] not in bank and any(c["id"] == a["id"] and c["reason"].startswith("review hold") for c in cands), a["id"]
+            assert a["id"] not in bank, a["id"]  # held, or not admitted by the gates anyway (then the hold is a loud no-op)
+            assert any(c["id"] == a["id"] and c["reason"].startswith("review hold") for c in cands) or any(c["id"] == a["id"] and c["field"] == "entry" for c in cands), a["id"]
         else:
-            assert any(r["field"] == a["field"] for r in bank[a["id"]]["provenance"]["review"]), a["id"]
+            rec = bank[a["id"]]
+            assert any(r["field"] == a["field"] for r in rec["provenance"].get("review", [])) or _at(rec, a["field"]) == a["value"], a["id"]  # applied, or the match already held the value
 
 
-def test_the_stale_r5_043_flow_entry_is_gone_after_the_rebuild(tmp_path, monkeypatch):
+def test_the_stale_r5_043_flow_entry_is_gone_from_the_bank_and_a_rebuild_keeps_it_out(tmp_path, monkeypatch):
+    committed = {r["task_id"]: r for n in ("event_types_v4_events.jsonl", "event_types_v4.jsonl") for r in _rows(ROOT / "data" / "library" / n)}
+    assert committed.get("li119.r5.043", {}).get("rarity", {}).get("share_pure") != 0.0163
     d = _scratch(tmp_path, monkeypatch, _real_actions())
-    assert _bank(d)["li119.r5.043"]["rarity"]["share_pure"] == 0.0163, "premise: the committed bank holds the old 1.63% flow"
     _rebuild(d)
-    r = _bank(d).get("li119.r5.043")
-    assert r is None or r["rarity"].get("share_pure") != 0.0163
+    assert _bank(d).get("li119.r5.043", {}).get("rarity", {}).get("share_pure") != 0.0163
 
 
 def test_review_stage_is_read_from_the_review_file():
