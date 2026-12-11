@@ -14,7 +14,7 @@
  },
  "admitted": 67,
  "candidates": 93,
- "candidate_rows": 395,
+ "candidate_rows": 397,
  "admitted_entries": [
   {
    "id": "li119.r5.039",
@@ -63,6 +63,20 @@
    },
    "placed_by": "coarse",
    "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r4.05",
+   "bank_id": "bk.5ab9ab8e7bb1",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "fine": 1
+   }
   },
   {
    "id": "li119.r5.100",
@@ -170,20 +184,6 @@
    },
    "placed_by": "fine",
    "unassigned_weight": {}
-  },
-  {
-   "id": "li119.r5.043",
-   "bank_id": "bk.f325b9d612e2",
-   "map_ready": {
-    "angle": true,
-    "colour": true,
-    "radius": true,
-    "depth": true
-   },
-   "placed_by": "fine",
-   "unassigned_weight": {
-    "coarse": 0.3
-   }
   },
   {
    "id": "li119.r5.101",
@@ -913,7 +913,7 @@
  },
  "proposals": 0,
  "promotions": 0,
- "review_holds": 1,
+ "review_holds": 0,
  "review_corrections": 1,
  "field_balance": {
   "channels": {
@@ -954,8 +954,8 @@
   },
   "rarity": {
    "fields": 301,
-   "failing": 145,
-   "share": 0.48172757475083056,
+   "failing": 147,
+   "share": 0.4883720930232558,
    "gate": 0.8
   },
   "relations": {
@@ -3113,6 +3113,12 @@
   },
   {
    "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.7",
+   "entries": 1,
+   "reason": "li119.r5.043: the matcher stated 0.75, but the entry's radius rests on a source of 0.7"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.55",
    "entries": 1,
    "reason": "li119.r5.137: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
@@ -3860,6 +3866,12 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r7.046: correct not in the stage"
+  },
+  {
+   "mechanism": "review action lapsed",
+   "substitute": "none: the later stage's match stands unreviewed",
+   "entries": 1,
+   "reason": "1 review action(s) reviewed a match a later stage replaced: li119.r4.05 hold (3->stage4)"
   }
  ]
 }

@@ -75,10 +75,20 @@ def _write(res, reps, version, ids, builder):
         out.write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def _rerun_holds(mains, rerun_answered):
+    """Holds for the events whose stage 6 answer was given on a wrong input (`fm.RERUN_IDS`) until a later `stage6r` answer replaces it: the void answer never enters the bank. A hold carries no stage, so
+    it never lapses by itself; the rerun's answer makes the event's latest match stage6r, and the hold is then not issued."""
+    if not fm.RERUN_IDS.exists():
+        return []
+    why = json.loads(fm.RERUN_IDS.read_text(encoding="utf-8"))
+    return [{"id": i, "action": "hold", "reason": f"stage 6 answer void, awaiting the stage6r rerun: {r}", "reviewer": "lead", "review": "data/library/li119/stage6_rerun_ids.json"}
+            for i, r in why.items() if i in mains and i not in rerun_answered]
+
+
 def rebuild(version, builder, write=False):
     """Replays every stage of `version` that has answers, in stage order. An event matched in several stages keeps the latest stage's main and check answers, so its candidates and proposals are that stage's
     alone; the review actions apply once, to the merged result. Returns (result, {stage: that stage's own report})."""
-    sources, mains, checks, reps, matched = {}, {}, {}, {}, {}
+    sources, mains, checks, reps, matched, rerun_answered = {}, {}, {}, {}, {}, set()
     for stage, source in stages_of(version):
         s, m, c, _, rep = stage_report(stage, source, builder, version)
         if not m:
@@ -90,10 +100,13 @@ def rebuild(version, builder, write=False):
         for i in m:
             mains[i] = m[i]
             matched[i] = int(re.search(r"stage(\d+)", stage).group(1))
+            if stage.endswith("r"):  # stage6r: the rerun of stage 6 events whose input was wrong
+                rerun_answered.add(i)
             checks.pop(i, None)
             if i in c:
                 checks[i] = c[i]
-    res = fm.ingest(list(sources.values()), mains, checks, parents_of=builder.fine_parents, actions=fm.load_review_actions(), matched_stage=matched)
+    actions = fm.load_review_actions() + _rerun_holds(mains, rerun_answered)
+    res = fm.ingest(list(sources.values()), mains, checks, parents_of=builder.fine_parents, actions=actions, matched_stage=matched)
     if write:
         _write(res, reps, version, set(sources), builder)
     return res, reps

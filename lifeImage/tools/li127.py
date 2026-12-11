@@ -12,6 +12,8 @@
                                                     invalid or missing loses its old answer too and is printed as flagged (rerun it)
   python3 tools/li127.py build-stage6               refuses while an S1-rewritten event holds a pre-rewrite blind answer; else writes data/batches/library/final_match.v2.stage6.part{N}[.check].jsonl
                                                     and its manifest for the changed events (S1 rewrite, stock restated, review hold, S7 rerun), printing the count per reason
+  python3 tools/li127.py build-stage6r              rebuilds the tasks of `data/library/li119/stage6_rerun_ids.json` (stage 6 events whose input was wrong when matched) as stage6r on the corrected inputs:
+                                                    data/batches/library/final_match.v2.stage6r.part0[.check].jsonl and its manifest (force-add: `git add -f`). Until stage6r has answers the rebuild holds those events.
 Answers for a batch `X.jsonl` are written by the runner to `data/answers/X.jsonl` (see prompts/RUNNER.md)."""
 import argparse
 import json
@@ -50,9 +52,17 @@ def build_stage6(stage="stage6"):
     bfmb.main(["--stage", stage, "--version", str(STAGE_VERSION), "--n", str(len(ids)), "--only", *ids, "--out", str(STAGE_DIR)])
 
 
+def build_stage6r(stage="stage6r"):
+    """Builds the rerun stage over the ids of `stage6_rerun_ids.json` (one batch while they number about 25 to 40)."""
+    ids = list(json.loads(fm.RERUN_IDS.read_text(encoding="utf-8")))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_final_match_batches as bfmb
+    bfmb.main(["--stage", stage, "--version", str(STAGE_VERSION), "--n", str(len(ids)), "--only", *ids, "--out", str(STAGE_DIR)])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["build", "ingest-s1", "ingest-s7", "build-s1-blind", "ingest-s1-blind", "build-stage6"])
+    ap.add_argument("cmd", choices=["build", "ingest-s1", "ingest-s7", "build-s1-blind", "ingest-s1-blind", "build-stage6", "build-stage6r"])
     ap.add_argument("--answers", nargs="*", type=Path)
     a = ap.parse_args(argv)
     if a.cmd == "build":
@@ -75,6 +85,8 @@ def main(argv=None):
         print(json.dumps({k: (len(v) if k == "replaced" else v) for k, v in res.items()}, indent=1))
     elif a.cmd == "build-stage6":
         build_stage6()
+    elif a.cmd == "build-stage6r":
+        build_stage6r()
     else:
         res = br.ingest(sorted(BATCHES.glob("blind.v12.s7rerun.part*.jsonl")), a.answers or sorted(ANSWERS.glob("blind.v12.s7rerun.part*.jsonl")))
         sr.point_constant(FM_SOURCE, "BLIND_ANSWERS", br.ANSWERS_NEW.name)

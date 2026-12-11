@@ -39,6 +39,7 @@ BLIND_BATCH = LI119 / "blind_v12_r1_r7_batch.jsonl"
 BLIND_ANSWERS = LI119 / "blind_v12_r1_r7_2026-12-13_answers.jsonl"
 STAGE_DIR = ROOT / "data" / "batches" / "library"
 PROPOSALS = ROOT / "data" / "library" / "domain_proposals.jsonl"
+RERUN_IDS = LI119 / "stage6_rerun_ids.json"  # {event id: why its stage 6 answer is void}: the rebuild holds these events until a `stage6r` answer exists
 EVENTS_V4 = ROOT / "data" / "library" / "event_types_v4_events.jsonl"
 REVIEW_ACTIONS = ROOT / "data" / "library" / "reviews" / "review_actions.jsonl"
 PROMPTS = ROOT / "prompts"
@@ -93,11 +94,18 @@ def notes_texts(source):
     return out
 
 
+def _is_name(role):
+    """A personal name given as a role: one capitalised word with lower-case letters after it (Soren, Beatrice); role labels are lower case, and acronyms (ICT) are not names."""
+    return isinstance(role, str) and role.isalpha() and role.istitle()
+
+
 def _roles(source, blind):
     if source.get("roles"):
         return list(source["roles"])[:MAX_ROLES]
-    parts = [p for e in (blind or {}).get("events", []) for p in e["relational"]["participants"]]
-    foc = [p["role"] for p in parts if p.get("focus")] or [p["role"] for p in parts]
+    parts = [(p, e) for e in (blind or {}).get("events", []) for p in e["relational"]["participants"]]
+    # a rerun on a statement that names its actor can give the name as the participant's role: the event's layer role (the occupation) stands in for it
+    named = [(dict(p, role=e["layers"]["role"]) if _is_name(p["role"]) else p) for p, e in parts]
+    foc = [p["role"] for p in named if p.get("focus")] or [p["role"] for p in named]
     out = list(dict.fromkeys(foc or [e["layers"]["role"] for e in (blind or {}).get("events", [])]))
     return out[:MAX_ROLES]
 
@@ -1013,7 +1021,7 @@ def stage_files(name, out_dir=STAGE_DIR, version=VERSION):
     """(main batch files, check batch files) of a stage, in part order."""
     out = Path(out_dir)
     pat = f"{TASK}.v{version}.{name}"
-    allf = sorted(p for p in out.glob(f"{pat}*.jsonl") if not p.name.endswith(".answers.jsonl"))
+    allf = sorted(p for p in out.glob(f"{pat}.*jsonl") if not p.name.endswith(".answers.jsonl"))
     return [p for p in allf if ".check" not in p.name], [p for p in allf if ".check" in p.name]
 
 

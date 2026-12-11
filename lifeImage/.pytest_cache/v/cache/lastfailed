@@ -1,0 +1,15 @@
+{
+  "tests/test_final_match.py::test_stage3_r4_03_carries_the_converted_share": true,
+  "tests/test_final_match.py::test_stage3_r1_12_is_a_candidate_not_a_bank_entry": true,
+  "tests/test_final_match.py::test_stage3_r4_05_is_held_and_r3_01_is_weekly": true,
+  "tests/test_final_match.py::test_stage3_bank_has_no_duplicate_ids_and_every_entry_has_relations": true,
+  "tests/test_final_match.py::test_rewriting_an_earlier_stage_cannot_regress_a_later_one": true,
+  "tests/test_final_match.py::test_rebuild_takes_the_latest_stage_for_events_matched_in_several": true,
+  "tests/test_final_match.py::test_rebuild_moves_a_relationless_entry_from_the_bank_to_the_candidates": true,
+  "tests/test_final_match.py::test_rebuilt_bank_has_no_duplicates_and_every_entry_has_relations_and_a_map_position": true,
+  "tests/test_final_match.py::test_rebuild_is_deterministic_and_applies_review_actions_once": true,
+  "tests/test_final_match.py::test_rebuild_leaves_other_entries_alone_and_writes_every_stage_report": true,
+  "tests/test_final_match.py::test_rebuild_keeps_the_stage4_undrawable_events_out_and_removes_an_earlier_ingests_entry": true,
+  "tests/test_review_lapse.py::test_actions_on_events_no_later_stage_rematched_still_apply": true,
+  "tests/test_review_lapse.py::test_the_stale_r5_043_flow_entry_is_gone_after_the_rebuild": true
+}
