@@ -47,3 +47,25 @@ Lead review, 2026-12-11. Answers: `data/batches/domain_refine_events.v2.wave1.pa
 - Promoted candidate events enter the event candidate queue with their relation type and agency as proposals; their
   rarity is sourced (share of the whole known population, LI.111(1)) before the final matcher sees them.
 - Early childhood joins the fields (LI.131): the next waves weight it with the others; arts stay at a lower weight.
+
+## Second variant (variant 1, 89 tasks; commit 55698c2)
+- Prediction (stated before the run): at least 70% of the 89 agree, P0.75. Measured: 62 of 89 agree (69.7%), a miss by one
+  task; the prediction was sharp in the right place and slightly optimistic.
+- Agreed: 45 new fine domains, 11 re-parentings, 6 aliases (`data/library/li130/promotion_proposals.jsonl`); 13 credential-type
+  proposals. Typed parents survived on agreement in 11.
+- Disagreements (27): 22 on the verdict, 5 on upstream overlap only (same idea, different parent weights). Of the 22, 14 are
+  alias against new fine domain (Doctoral study, Live music, Language science, Routine check-ups, Digital literacy): the
+  boundary between "the same concept as an existing domain" and "a narrower child of it" is under-specified in the prompt.
+  Next waves state it (alias: same concept at the same granularity; new fine: a narrower activity inside the coarse one);
+  the 27 go to a variant 2 on the unchanged prompt so the adjudication stays comparable.
+- Field classification at promotion is noisy: "Pretend play and make-believe" gets no field (it is early childhood, LI.131);
+  "Managing one's own time" and "Sharing meals at the table" are put in health and "Communication" in science, from keywords
+  in the runner's reason. Fields should come from the agreed parents' fields first, keywords only as a fallback.
+- Credential detection misses school report card, thesis defence, patent inventorship and security clearance; issued documents
+  and recorded statuses (with an issuing body) count as credentials.
+
+## S7 blind rerun and S1 rewrite pilot (commit 991a99b)
+- S7: 65 reruns replaced the generic "actor" answers; 57 distinct specific roles (graduate 12, parent 4, ...), none generic.
+- S1 pilot (11): the slash-pasted class labels are gone and the class noun is kept in all 11; the two weakest rewrites
+  ("public-health researcher" dropping the clinician, "creative journalist") carry the lowest confidences (0.5–0.6), so the
+  confidence is usable. Part0 (25) launched.
