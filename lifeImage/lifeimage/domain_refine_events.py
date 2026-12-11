@@ -48,7 +48,7 @@ def build_batch(
     candidates: list[dict],
     coarse_cards: list[dict],
     *,
-    model: str = "gemini-flash",
+    model: str = "haiku",
     prompt_version: int = VERSION,
     prompts_dir: Path = DEFAULT_PROMPTS,
 ) -> list[str]:
