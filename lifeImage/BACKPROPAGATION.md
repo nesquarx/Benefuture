@@ -563,6 +563,25 @@ deleted. Numbering is stable (LI.n).
   governed minimum share of events) and a high-value track weighted toward accomplishments in every field (not STEM-heavy, LI.109), ranked by
   expected future value. Negative domains keep the actor's role explicit (perpetrator, victim, investigator), since reputation reads the
   perpetrator's outputs; victims are not marked negative. GENERATION, DOMAIN MAP, PLAN.
+- **LI.126** (2026-12-09; author, relayed by local on main, COORDINATION) V1 targets: at least 10,000 bank events, 5,000 in the universal sphere and
+  5,000 in high-impact domains, each with a definite pure rarity and privileged rarities where published. Domain aliasing and low- or no-GPU local
+  embeddings are endorsed directions (embeddings stay deferred until that phase is unlocked). Domains are refined until blind extraction proposes
+  novel domains for fewer than 1 in 2,000 events, with a clear pathway that promotes validated proposals into the canonical packs. An end-to-end
+  test pipeline paints a person's public data and general time-use, academic, professional, educational and industrial outcomes onto a map at
+  99% extraction fidelity or better, with a refinement pathway for the rest; steady-state shape about 85% high confidence (local layers), 10%
+  moderate, 4% low (escalated), at most 1% abstained. Lead's reading [P]: LI.122's review milestones continue at 500 and 1,000 entries and onward;
+  fidelity is measured on held-out labelled people, never on the generator's own intent. PLAN, BANK, EXTRACTION.
+- **LI.127** (2026-12-10; author, relayed by local) Bulk event generation never produces nonsensical or mechanically awkward statements ("produced
+  an exam", "consumed a birthday"): statements pass a deterministic verb-object and role linter and a fluency check, and carry verified pure and
+  privileged rarities wherever the source tables publish them. Domains form a typed network (several parents through different relation types:
+  upstream, content, purpose, setting, overlap), never a strict tree; refinement proposes typed multi-parent links (restates LI.22). GENERATION,
+  DOMAIN MAP.
+- **LI.128** (2026-12-10; author, relayed by local) A refinement batch that considers candidate domains also generates 3 to 5 concrete candidate
+  events per domain, showing its different relation types (form, content, outcome or purpose, setting, competence, impacted). They pass the linter
+  and enter the bank refinement queue awaiting rarity sourcing and matching; no statistic or URL is ever invented. REFINEMENT, GENERATION.
+- **LI.129** (2026-12-10; author, relayed by local) Every refinement verdict, alias, typed link, candidate-event attribute and bank-event field
+  carries an explicit calibrated confidence strictly between 0 and 1 (extends LI.124: direct exact-class official statistics rate about 0.80 to
+  0.88). CONFIDENCE, BANK.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
