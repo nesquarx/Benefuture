@@ -593,6 +593,10 @@ deleted. Numbering is stable (LI.n).
 - **LI.131** (2026-12-11; author, answers the lead's two questions on LI.130) Yes to both: early childhood (development, care and pre-primary
   education) joins the high-value fields as a seventh, on the strength of its evidence (`lifeImage/research/bf_downstream_fields.md`); the
   arts stay, weighted lower than the other fields, since their measured downstream effect is the weakest. GENERATION, REFINEMENT, PLAN.
+- **LI.132** (2026-12-11; lead reading [P], from LI.122 and the stage 6 re-match) A lead review action (hold, correction, withdrawal)
+  belongs to the stage whose match it reviewed. When a later stage re-matches the event on corrected inputs, the earlier actions on it
+  lapse: each lapse is reported in the ingest report (event, action, superseding stage), never applied to the new match and never dropped
+  silently; the new match is reviewed afresh. FINAL MATCH, REVIEW.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
