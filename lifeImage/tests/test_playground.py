@@ -341,3 +341,21 @@ def test_li7c_playground_audit_view_bands_agency_and_reach_pending(state):
     summ = state.compose({"patches": [{"type": "credential", "id": "cred:preschool-science"}], "disclosure": "summary"})
     assert summ["levels"]["events"] == []
     assert "rows" not in summ["levels"]
+
+
+def test_blur_default_follows_the_governed_rule_and_granularity(state, monkeypatch):
+    """LI.134: the slider's default is `render.blur_per_granularity` x sqrt(pi / N); a finer image defaults to a smaller blur; a manual move overrides."""
+    import dataclasses
+    import math
+    from lifeimage import governed as gv
+    from lifeimage.render import shape
+
+    cat = state.catalog()
+    n = len(state.bm_default.fine)
+    assert cat["granularity"] == n
+    assert cat["blur_sigma"] == pytest.approx(float(gv.governed("render.blur_per_granularity")) * math.sqrt(math.pi / n), abs=1e-6)
+    coarse = dataclasses.replace(state.bm_default, fine=dict(sorted(state.bm_default.fine.items())[: n // 4]))
+    monkeypatch.setattr(state, "bm_default", coarse)
+    assert state.catalog()["blur_sigma"] > cat["blur_sigma"]
+    html = pg.render_html()
+    assert "BLUR_AUTO = true" in html and "BLUR_AUTO = false" in html  # follows the rule until the slider is moved

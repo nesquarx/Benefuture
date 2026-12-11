@@ -24,11 +24,14 @@ spec = importlib.util.spec_from_file_location("refresh_sample_paths", ROOT / "to
 tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 
-# Stated shapes the render fails on the bank at 196 entries: path -> {statistic: outcome seen}.
-KNOWN_RED = {
-    ("early_childhood", "radial_centroid"): "centroid 0.32 vs <= 0.30: a fine domain's radial range (composite half-span) lifts its spots off the stated depth near the centre",
-    ("research_lab", "progression"): "time-radius correlation 0.35 vs >= 0.5: the same radial ranges flatten the stated deepening with history",
+# Unrestated ideals the render still fails: (path, statistic) -> (bound, outcome seen). Cause (measured): `levels.event_points` clamps an event's radius to its
+# domain's radial range, so a stated depth a domain cannot host is lifted (early childhood: 31 of 61 points above stated depth, blur plays no part: sigma 0 gives
+# the same centroid) or pulled down (research lab: stated depth tracks time at 0.99, rendered radius at 0.35). The shipped bounds allow for the clamp.
+IDEALS = {
+    ("early_childhood", "radial_centroid"): ("<=", 0.30, "centroid 0.32: fine-domain range floors lift spots off the stated depth"),
+    ("research_lab", "progression"): (">=", 0.5, "time-radius correlation 0.35: domain ranges clamp the stated deepening both ways"),
 }
+KNOWN_RED = {}
 
 
 @pytest.fixture(scope="module")
@@ -85,6 +88,28 @@ def test_path_shape_holds(pid, stat, measured):
     results = {s: (b, v, ok) for s, b, v, ok in tool.check(pid, measured[pid])}
     bound, value, ok = results[stat]
     assert ok, f"{pid}: expected {sp.PATHS[pid]['pattern']} but {stat} {bound} fails (measured {value:.2f})"
+
+
+@pytest.mark.parametrize("pid,stat", [pytest.param(p, s, marks=pytest.mark.xfail(strict=True, reason=v[2])) for (p, s), v in IDEALS.items()])
+def test_unrestated_ideal_shapes_still_fail(pid, stat, measured):
+    op, bound, _ = IDEALS[(pid, stat)]
+    v = measured[pid][{"radial_centroid": "radial_centroid", "progression": "progression"}[stat]]
+    assert v <= bound if op == "<=" else v >= bound
+
+
+def test_render_places_every_spot_at_its_stated_depth_clamped_to_its_domain_range(world, built):
+    """The cause of the two restated shapes: the render is faithful to depth clamped to the domain's range, within the placement jitter."""
+    worst = 0.0
+    for pid in ("early_childhood", "research_lab"):
+        rows = built[0][pid]["rows"]
+        ev = lv.event_points(rows, world.cards, world.bm, asof=built[0][pid]["asof"])
+        for p in (p for p in ev["points"] if p["bleed"] == 0):
+            sl = world.bm.slices.get(p["id"]) or world.bm.fine.get(p["id"])
+            r0, r1 = (float(sl.profile["r_min"]), float(sl.profile["r_max"])) if sl.profile else (float(sl.r0), float(sl.r1))
+            margin = min(0.015, 0.15 * (r1 - r0))
+            want = min(max(rows[p["ei"]]["depth"], r0 + margin), max(r0 + margin, r1 - margin))
+            worst = max(worst, abs(p["r"] - want))
+    assert worst <= 0.021  # jitter is at most min(0.02, 0.15 span), rounding aside
 
 
 def test_counterexample_shapes_differ_between_paths(measured):
