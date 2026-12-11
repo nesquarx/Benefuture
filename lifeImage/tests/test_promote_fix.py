@@ -41,6 +41,9 @@ def regenerated(cards):
         promos, lead = rp.apply_decisions(promos, lead, _jl(LI130 / "promotion_lead_decisions.jsonl"), cards)
         done = {p["source_task_ids"][0][:-3] for p in promos}
         dis = [d for d in dis if d["source_task_ids"][0][:-3] not in done]
+    for p in promos:
+        p["wave"] = 1  # the committed files tag each promotion with its wave (`refine_promote.main`)
+    promos, _ = rp.dedupe_across_waves(promos, rp.load_synonyms())
     return {p["name"]: p for p in promos if p["kind"] != "rejection"}, dis, lead, promos
 
 

@@ -46,7 +46,8 @@ def test_seven_parts_of_at_most_25_hold_the_170_non_reject_tasks_on_haiku_prompt
 def test_variant1_is_blind_and_keeps_the_inputs(built):
     v0 = {t["input_hash"]: t for p in V0 for t in _lines(p)[1:]}
     answers = [r for a in V0A for r in _lines(a)]
-    inputs = " ".join(json.dumps(t["input"], ensure_ascii=False) for t in v0.values()).lower()
+    # a name may repeat a candidate label or a label of the shared domain pack in the header; only text beyond both would be a leak
+    inputs = (" ".join(json.dumps(t["input"], ensure_ascii=False) for t in v0.values()) + _lines(V0[0])[0]["prefix"]).lower()
     secrets = {r["reason"] for r in answers} | {r["name"] for r in answers if r.get("name") and r["name"].lower() not in inputs}
     secrets |= {e["statement"] for r in answers for e in r.get("candidate_events") or []}
     for i in range(7):
