@@ -113,3 +113,88 @@ def test_r1_to_r6_events_pass_semantic_and_t1_lint():
         if errs:
             all_errs[r["id"]] = errs
     assert all_errs == {}, f"Unexpected R1-R6 lint failures: {list(all_errs.items())[:5]}"
+
+
+# ---- LI.127 class-label pastes and LI.122 flow-as-stock (S1, S5) ---------------------------------
+
+CLASS_LABEL_PASTES = [
+    "Amina spent the afternoon working as a physical science or engineering professional conducting laboratory analysis.",
+    "Beatrice spent her day working as a legal, social, or cultural professional drafting formal contracts for litigation.",
+    "Carlos spends his workday as a business/administrative associate professional managing commercial client accounts.",
+    "Ethan works tirelessly working as a hospitality service worker managing guest dining in a busy restaurant.",
+    "Marcus spent the entire morning working as a hospital administrator and health-services manager coordinating wards.",
+    "Dante spent his morning as a fire/emergency technician inspecting commercial fire suppression alarms on site.",
+    "Julian spent the week as a wholesale and/or retail trade manager overseeing regional grocery procurement.",
+]
+
+NATURAL_STATEMENTS = [
+    "Amina ran tensile tests on new alloy samples in the materials lab on Tuesday afternoon.",
+    "Each weekday evening after work, 38-year-old Sofia prepares a family dinner in her apartment kitchen.",
+    "Arthur spent the morning working as an accountant, preparing the year-end statements for three clients.",
+    "The shop opens 24/7 during the festival, and Ben restocked the shelves overnight for the early crowd.",
+]
+
+
+def test_lint_rejects_class_label_pastes():
+    for stmt in CLASS_LABEL_PASTES:
+        focus = stmt.split()[0]
+        codes = [e["code"] for e in esl.lint_statement(stmt, focus)]
+        assert any(c.startswith("class_label.") for c in codes), f"accepted a class-label paste: {stmt!r} -> {codes}"
+
+
+def test_lint_accepts_natural_acts_without_class_label_flags():
+    for stmt in NATURAL_STATEMENTS:
+        focus = stmt.split()[0] if not stmt.startswith(("Each", "The")) else ("Sofia" if "Sofia" in stmt else "Ben")
+        codes = [e["code"] for e in esl.lint_statement(stmt, focus)]
+        assert not any(c.startswith("class_label.") for c in codes), f"false positive on {stmt!r}: {codes}"
+
+
+def _lifetime_record(statement, per, typical, basis, share=0.62):
+    rec = _good_record()
+    rec["statement"] = statement
+    rec["focus"] = "Daria"
+    pv = rec["notes"]["prevalence"]
+    pv["share_pure"] = pv["share_engaged"] = share
+    pv["basis"] = basis
+    rec["notes"]["frequency"] = {"per": per, "typical": typical, "basis": "x", "confidence": 0.8}
+    return rec
+
+
+def _codes(rec):
+    cards = load_all_cards(ROOT)
+    coarse = {c["id"] for c in cards if c["id"].startswith("c.")}
+    fine = {c["id"] for c in cards if c["id"].startswith("f.")}
+    return [e["code"] for e in esl.lint_event_record(rec, coarse_ids=coarse, fine_ids=fine, strict_credentials=False)]
+
+
+LIFETIME_STATEMENTS = [
+    "At this year's summer commencement ceremony, 22-year-old Daria receives her bachelor's degree in accounting.",
+    "After a long labour, 29-year-old Daria gave birth to her first child in the maternity ward.",
+    "Daria sat by her grandmother's bedside as she died peacefully at home in the early morning.",
+    "In a quiet hospice room, 82-year-old Daria received gentle end-of-life comfort care in her final days.",
+]
+
+
+def test_lifetime_once_event_rejects_annual_frequency_and_flow_share():
+    for stmt in LIFETIME_STATEMENTS:
+        flow = _lifetime_record(stmt, "year", 1, "Annual EU-27 graduation incidence: 76,150 grads / 448.27M, per year (Eurostat educ_uoe_grad02).")
+        codes = _codes(flow)
+        assert "lifetime.frequency_per" in codes, f"per-year frequency accepted for {stmt!r}: {codes}"
+        assert "lifetime.share_flow" in codes, f"annual flow share accepted for {stmt!r}: {codes}"
+
+
+def test_lifetime_once_event_accepts_stock_share_per_lifetime():
+    for stmt in LIFETIME_STATEMENTS:
+        stock = _lifetime_record(stmt, "lifetime", 1, "Stock: share of the whole population who have ever held a bachelor's degree (Eurostat edat_lfs_9912, 2023).")
+        codes = _codes(stock)
+        assert not [c for c in codes if c.startswith("lifetime.")], f"stock record rejected for {stmt!r}: {codes}"
+        # an annual ceremony in the wording does not make the person's event yearly
+        cad = [c for c in codes if c.startswith("cadence.")]
+        assert not cad, cad
+
+
+def test_recurring_events_are_not_mistaken_for_lifetime_once():
+    for stmt in ("Each weekday, 41-year-old Daria delivers a morning undergraduate lecture and advises graduate seminar papers.",
+                 "Daria attended a morning university lecture as an enrolled undergraduate degree student on Monday."):
+        rec = _lifetime_record(stmt, "week", 5, "Annual share of adults in tertiary education per year (Eurostat).")
+        assert not [c for c in _codes(rec) if c.startswith("lifetime.")]

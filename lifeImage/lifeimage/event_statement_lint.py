@@ -94,6 +94,67 @@ _TEMPLATE_LEAKS: tuple[tuple[str, str, re.Pattern[str]], ...] = (
     ),
 )
 
+# LI.127: statements are natural concrete acts, never the registry class pasted into a sentence.
+_CLASS_NOUN = r"(?:professional|specialist|worker|technician|associate|clerk|operator|manager|laborer|labourer|official|officer|assistant|driver|analyst|engineer|developer|clinician|coordinator|administrator|practitioner|farmer)s?"
+_CLASS_LABEL_RULES: tuple[tuple[str, str, re.Pattern[str]], ...] = (
+    (
+        "class_label.and_or_list",
+        "list of occupations joined by or/and before a class noun (registry label pasted)",
+        re.compile(
+            r"\bas\s+an?\s+(?:[\w&'-]+,?\s+){0,5}?[\w&'-]+,?\s+(?:or|and)\s+(?:[\w&'-]+\s+){0,3}?" + _CLASS_NOUN + r"\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "class_label.or_list",
+        "'or' list of occupations after 'as a' (registry label pasted)",
+        re.compile(r"\bas\s+an?\s+(?:[\w&'-]+\s+){0,4}?[\w&'-]+\s+or\s+[\w&'-]+\b", re.IGNORECASE),
+    ),
+    (
+        "class_label.slash_list",
+        "slash or and/or between words (occupation list pasted)",
+        re.compile(r"\b[A-Za-z][A-Za-z-]*\s*/\s*[A-Za-z][A-Za-z-]*\b"),
+    ),
+    (
+        "class_label.registry_jargon",
+        "registry jargon (associate professional, clerical support) in statement",
+        re.compile(r"\b(?:associate professionals?|clerical support|elementary occupations?|plant and machine operators?)\b", re.IGNORECASE),
+    ),
+    (
+        "class_label.doubled_verb",
+        "doubled verb (works ... working)",
+        re.compile(r"\b(work|serv|operat|labou?r|act)(?:s|es|ed|ing)?\s+(?:\w+ly\s+)?\1(?:ing)\b", re.IGNORECASE),
+    ),
+)
+
+# LI.122: an event a person has at most once in a life carries the stock (ever had it) and per lifetime.
+_LIFETIME_ONCE_RE = re.compile(
+    r"\bgraduat(?:es|ed|ing|ion)\b|\bcommencement\b|"
+    r"\b(?:receiv(?:es|ed|ing)|earn(?:s|ed|ing)|awarded|accept(?:s|ed|ing)|complet(?:es|ed|ing))\s+(?:his|her|their|a|an)\s+(?:[\w'-]+\s+){0,6}?"
+    r"(?:diploma|degree|doctorate|PhD|qualification)\b|\bis awarded (?:his|her|their) (?:[\w'-]+\s+){0,4}?(?:doctorate|PhD|degree)\b|"
+    r"\bgave birth\b|\bgiving birth\b|\bbirth of (?:a|her|his|their)\b|\bnewborn\b|"
+    r"\b(?:died|dies|passed away|passes away)\b|\bdeath of\b|\bend-of-life\b|\bpalliative\b|\bhospice\b",
+    re.IGNORECASE,
+)
+_FLOW_WORDS_RE = re.compile(r"\b(?:annual|annually|yearly|per[ -]year|a year|each year|incidence|flow|graduating cohort|graduates?\s*/)\b", re.IGNORECASE)
+_STOCK_WORDS_RE = re.compile(r"\b(?:stock|ever)\b", re.IGNORECASE)
+
+
+def is_lifetime_once(statement: str) -> bool:
+    return bool(isinstance(statement, str) and _LIFETIME_ONCE_RE.search(statement))
+
+
+def _check_lifetime_once(statement: str, freq: dict | None, basis: str) -> list[dict]:
+    if not is_lifetime_once(statement):
+        return []
+    errs: list[dict] = []
+    if isinstance(freq, dict) and freq.get("per") in ("day", "week", "month", "year"):
+        errs.append(_err("lifetime.frequency_per", f"a lifetime-once event cannot occur per {freq.get('per')}; use per lifetime"))
+    if isinstance(basis, str) and _FLOW_WORDS_RE.search(basis) and not _STOCK_WORDS_RE.search(basis):
+        errs.append(_err("lifetime.share_flow", "a lifetime-once event's share must be the stock (ever had it), not an annual incidence or flow"))
+    return errs
+
+
 _DUP_WORD_RE = re.compile(r"\b(a|an|the|in|on|at|to|for|with|and|or|of|by|every|each)\s+\1\b", re.IGNORECASE)
 _BAD_DET_COMBO_RE = re.compile(r"\b(?:a\s+an|an\s+a|the\s+the)\b", re.IGNORECASE)
 _A_BEFORE_VOWEL_RE = re.compile(r"\ba\s+([a-z]+)\b", re.IGNORECASE)
@@ -147,6 +208,11 @@ def lint_statement(statement: str, focus: str) -> list[dict]:
         if m:
             errs.append(_err(code, f"{msg}: {m.group(0)!r}"))
 
+    for code, msg, pat in _CLASS_LABEL_RULES:
+        m = pat.search(s)
+        if m:
+            errs.append(_err(code, f"{msg}: {m.group(0)!r}"))
+
     return errs
 
 
@@ -160,6 +226,8 @@ def _check_cadence_alignment(statement: str, freq: dict | None) -> list[dict]:
     if not isinstance(typical, (int, float)) or isinstance(typical, bool) or typical <= 0:
         return [_err("notes.frequency_typical", f"frequency.typical must be > 0, got {typical!r}")]
 
+    if per == "lifetime" and is_lifetime_once(statement):
+        return []  # an annual ceremony does not make the person's own event yearly
     s = statement.lower()
     errs: list[dict] = []
     if re.search(r"\b(every\s+weekday|each\s+weekday|weekdays)\b", s):
@@ -307,6 +375,7 @@ def lint_event_record(
 
     errs.extend(_check_privileged_rarities(pv))
     errs.extend(_check_cadence_alignment(rec.get("statement", ""), notes.get("frequency")))
+    errs.extend(_check_lifetime_once(rec.get("statement", ""), notes.get("frequency"), pv.get("basis", "")))
 
     # Reject synthetic placeholder strings in provenance
     for txt in (pv.get("basis", ""), (pv.get("source") or {}).get("name") or "", (pv.get("source") or {}).get("url") or ""):
