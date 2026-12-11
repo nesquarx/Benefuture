@@ -42,7 +42,11 @@ def candidate_sectors(cand: dict, cards_by_id: dict[str, dict]) -> set[str]:
     """Sectors reached by the candidate itself and by its coarse parents (existing, hinted or proposed)."""
     ids: list[str] = [str(cand.get("id") or "")]
     for key in ("existing_links", "hint_parents", "proposed_parents"):
-        for p in cand.get(key) or []:
+        # hinted parents are ranked guesses: only the strongest counts as evidence
+        cands = cand.get(key) or []
+        if key == "hint_parents":  # co-occurrence parents scoring at most 0.5 are noise, not evidence
+            cands = [p for p in cands if not isinstance(p, dict) or p.get("score", 1.0) > 0.5]
+        for p in cands[: 1 if key != "existing_links" else None]:
             ids.append(p["id"] if isinstance(p, dict) else str(p))
     out: set[str] = set(cand.get("original_sectors") or [])
     for cid in ids:
@@ -53,8 +57,6 @@ def candidate_sectors(cand: dict, cards_by_id: dict[str, dict]) -> set[str]:
             for l in card.get("links") or []:
                 if l["id"].startswith("s.") and l["rel"] == "upstream":
                     out.add(l["id"])
-            if cid.startswith("c.") and not card.get("links"):
-                pass
     return out
 
 

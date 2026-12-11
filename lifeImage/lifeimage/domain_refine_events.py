@@ -340,3 +340,30 @@ def extract_bank_event_queue(
             "mean": round(sum(all_confs) / len(all_confs), 4),
         }
     return queue, summary
+
+
+def check_answers(batch_lines: list[str], answer_lines: list[str], *, coarse_ids: set[str],
+                  fine_ids: set[str] | None = None) -> list[str]:
+    """Errors (empty when valid) of an answers file against its `domain_refine_events` batch file.
+
+    One answer per task, in task order, each passing `validate_answer` (the generic `validate_answers`
+    rejects this task's extra keys, so runners check with this instead).
+    """
+    header = json.loads(batch_lines[0])
+    tasks = [json.loads(l) for l in batch_lines[1:] if l.strip()]
+    answers = [l for l in answer_lines if l.strip()]
+    errors: list[str] = []
+    if len(answers) != len(tasks):
+        errors.append(f"{len(answers)} answer lines for {len(tasks)} tasks")
+    for n, (task, line) in enumerate(zip(tasks, answers), 1):
+        try:
+            a = json.loads(line)
+            validate_answer(a, task, coarse_ids=coarse_ids, fine_ids=fine_ids)
+            for f in ("variant", "prompt_version"):
+                if a.get(f) != task.get(f):
+                    _bad(f"{f} {a.get(f)!r} differs from the task's {task.get(f)!r}")
+            if a.get("model") != header.get("model"):
+                _bad(f"model {a.get('model')!r} differs from the batch's {header.get('model')!r}")
+        except (ValueError, ValidationError) as e:
+            errors.append(f"line {n}: {e}")
+    return errors

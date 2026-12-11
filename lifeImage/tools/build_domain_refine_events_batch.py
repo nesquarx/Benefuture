@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Build or extract joint `domain_refine_events` batches (domain refinement + relation-typed events)."""
+"""Build, extract or check joint `domain_refine_events` batches (domain refinement + relation-typed events).
+
+Default: the LI.130 pilot of 10 and wave of 4 x 25, weighted to the six high-value fields (`refine.li130_share`).
+`--check BATCH ANSWERS` validates a runner's answers; `--legacy-out` keeps the earlier unweighted selection."""
 from __future__ import annotations
 
 import argparse
@@ -12,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from lifeimage import domain_refine_events as dre  # noqa: E402
+from lifeimage import li130  # noqa: E402
 from lifeimage.render.basemap import load_all_cards  # noqa: E402
 
 
@@ -92,11 +96,100 @@ def select_pilot_candidates(
     return picked[: n_triage + n_sector_only]
 
 
+PILOT20 = ROOT / "data/library/li119/domain_refine_events/pilot_20_batch.jsonl"
+CONCEPTS = ROOT / "data/library/li130/credential_standards_concepts.json"
+REFINEMENT = ROOT / "data/library/li119/domain_refinement_r1_r6/fine_v1_refinement_proposals.json"
+SIZES = [10, 25, 25, 25, 25]
+THIN_MAX_FINE = 2
+GAP_NOTE = ("This coarse domain has few fine children: propose the most important missing fine domain under it "
+            "(verdict accept_new_fine, `upstream` including this coarse id).")
+
+
+def thin_coarse_candidates(cards: list[dict]) -> list[dict]:
+    """Coarse domains with at most THIN_MAX_FINE fine children (upstream), as gap-filling candidates."""
+    kids: dict[str, int] = {}
+    for c in cards:
+        if c["id"].startswith("f."):
+            for l in c.get("links") or []:
+                if l["id"].startswith("c.") and l["rel"] == "upstream":
+                    kids[l["id"]] = kids.get(l["id"], 0) + 1
+    return [
+        {"id": c["id"], "label": c["label"], "kind": "thin_coarse_gap", "fine_children": kids.get(c["id"], 0),
+         "description": c.get("description") or "", "task_note": GAP_NOTE}
+        for c in sorted((c for c in cards if c["id"].startswith("c.")), key=lambda c: c["id"])
+        if kids.get(c["id"], 0) <= THIN_MAX_FINE
+    ]
+
+
+def candidate_pools(triage_path: Path, net_path: Path, cards: list[dict], exclude_ids: set[str]):
+    """All candidate sources, deduplicated by id and label, each a list in deterministic order."""
+    cards_by_id = {c["id"]: c for c in cards}
+    triage = json.loads(triage_path.read_text(encoding="utf-8"))
+    refinement = json.loads(REFINEMENT.read_text(encoding="utf-8"))
+    seen_ids, seen_labels = set(exclude_ids), set()
+    pools: dict[str, list[dict]] = {}
+
+    def add(kind: str, cand: dict) -> None:
+        if cand["id"] in seen_ids or cand["label"].lower() in seen_labels:
+            return
+        seen_ids.add(cand["id"])
+        seen_labels.add(cand["label"].lower())
+        pools.setdefault(kind, []).append(cand)
+
+    for c in json.loads(CONCEPTS.read_text(encoding="utf-8"))["concepts"]:
+        add("credential", dict(c))
+    for c in thin_coarse_candidates(cards):
+        add("thin", c)
+    for p in (json.loads(l) for l in net_path.read_text(encoding="utf-8").splitlines() if l.strip()):
+        card = cards_by_id.get(p["id"], {})
+        add("sector_only", {"id": p["id"], "label": card.get("label", p["label"]), "kind": "sector_only_fine",
+                            "original_sectors": p["original_sectors"], "description": card.get("description") or ""})
+    for u in refinement.get("unparented_fine_proposals") or []:
+        card = cards_by_id.get(u["id"], {})
+        add("unparented", {"id": u["id"], "label": u["label"], "kind": "unparented_fine",
+                           "proposed_parents": [x["id"] for x in u.get("candidate_coarse_parents") or []][:3],
+                           "description": card.get("description") or ""})
+    for row in triage.get("fine_v2_triage") or []:
+        add("fine_v2", {"id": row["id"], "label": row["label"], "kind": "fine_v2_candidate",
+                        "existing_links": row.get("proposed_upstream") or [], "hint_action": row["action"], "description": ""})
+    for lf in triage.get("li76_leaf_triage") or []:
+        if lf["action"] in ("promote_as_new_fine", "promote_as_cross_link", "promote_as_alias"):
+            add("li76", {"id": f"new.{lf['norm'].replace(' ', '_')[:40]}", "label": lf["label"], "kind": "li76_leaf_candidate",
+                         "primary_facet": lf["primary_facet"], "items_seen": lf["items"],
+                         "hint_parents": lf.get("multi_parent_candidates") or [], "description": ""})
+    return pools
+
+
+def select_li130_batches(pools: dict[str, list[dict]], cards_by_id: dict[str, dict], sizes=SIZES) -> list[list[dict]]:
+    """Deal candidates into batches, each at least ceil(refine.li130_share * size) in the six high-value fields.
+
+    In-field candidates are interleaved across sources (credentials, thin coarse gaps, sector-only fines, unparented fines,
+    fine_v2, LI.76 leaves) and then across the six fields; the rest fill from the same sources in the same order.
+    """
+    order = ("credential", "thin", "sector_only", "unparented", "fine_v2", "li76")
+    in_pools, out_pools = [], []
+    for k in order:
+        flagged = [(c, li130.field_of(c, cards_by_id)) for c in pools.get(k, [])]
+        in_pools.append([c for c, f in flagged if f])
+        out_pools.append([c for c, f in flagged if not f])
+    in_pool = li130._round_robin(in_pools)
+    out_pool = li130._round_robin(out_pools)
+    return li130.split_weighted(in_pool, out_pool, list(sizes), cards_by_id)
+
+
+def batch_names() -> list[str]:
+    return ["domain_refine_events.v2.pilot10.jsonl"] + [f"domain_refine_events.v2.wave1.part{i}.jsonl" for i in range(4)]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--triage", type=Path, default=ROOT / "data/library/li119/domain_network_refinement/leaf_and_draft_triage.json")
     ap.add_argument("--net-proposals", type=Path, default=ROOT / "data/library/li119/domain_network_refinement/network_parent_proposals.jsonl")
-    ap.add_argument("--out", type=Path, default=ROOT / "data/library/li119/domain_refine_events/wave1_100_batch.jsonl")
+    ap.add_argument("--out-dir", type=Path, default=None,
+                    help="build the LI.130 pilot (10) and wave (4 x 25) batches here (default mode)")
+    ap.add_argument("--check", nargs=2, metavar=("BATCH", "ANSWERS"), type=Path, default=None,
+                    help="validate an answers file against its batch and exit")
+    ap.add_argument("--legacy-out", dest="out", type=Path, default=None)
     ap.add_argument("--prompt-version", type=int, default=2)
     ap.add_argument("--n-triage", type=int, default=70)
     ap.add_argument("--n-sector-only", type=int, default=30)
@@ -111,6 +204,13 @@ def main(argv=None):
     coarse_ids = {c["id"] for c in cards if c["id"].startswith("c.")}
     fine_ids = {c["id"] for c in cards if c["id"].startswith("f.")}
     cards_by_id = {c["id"]: c for c in cards}
+
+    if args.check is not None:
+        errs = dre.check_answers(args.check[0].read_text(encoding="utf-8").splitlines(),
+                                 args.check[1].read_text(encoding="utf-8").splitlines(),
+                                 coarse_ids=coarse_ids, fine_ids=fine_ids)
+        print("\n".join(errs) or "ok")
+        raise SystemExit(1 if errs else 0)
 
     if args.extract_answers is not None:
         queue, summary = dre.extract_bank_event_queue(args.out, args.extract_answers, coarse_ids=coarse_ids, fine_ids=fine_ids)
@@ -129,6 +229,23 @@ def main(argv=None):
             for line in ep.read_text(encoding="utf-8").splitlines()[1:]:
                 if line.strip():
                     excl.add(json.loads(line)["input"]["candidate"]["id"])
+
+    if args.out_dir is not None or args.out is None:
+        out_dir = args.out_dir or ROOT / "data/batches"
+        excl = set(excl)
+        if PILOT20.exists():
+            for line in PILOT20.read_text(encoding="utf-8").splitlines()[1:]:
+                if line.strip():
+                    excl.add(json.loads(line)["input"]["candidate"]["id"])
+        pools = candidate_pools(args.triage, args.net_proposals, cards, excl)
+        batches = select_li130_batches(pools, cards_by_id)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name, cands in zip(batch_names(), batches):
+            lines = dre.build_batch(cands, coarse_cards, prompt_version=args.prompt_version)
+            (out_dir / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+            n_in = sum(li130.field_of(c, cards_by_id) is not None for c in cands)
+            print(f"Wrote {len(cands)} tasks ({n_in} in the six fields) -> {out_dir / name}")
+        return
 
     cands = select_pilot_candidates(
         args.triage,

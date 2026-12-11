@@ -363,3 +363,7 @@ All proposals staged non-destructively in `tools/domain_network_refine.py` (`tes
 
 
 
+
+### 14.2 LI.130 weighting supersedes the staged Wave 1
+
+`wave1_100_batch.jsonl` is left unanswered and unused: only 32% of its candidates fall in the six high-value fields (education, policy and governance, health, academia, science, the arts). The wave is rebuilt by `tools/build_domain_refine_events_batch.py` (default mode) as `domain_refine_events.v2.pilot10.jsonl` and `domain_refine_events.v2.wave1.part0..3.jsonl` under `data/batches/`, each batch holding at least `refine.li130_share` (0.7) in the six fields (`lifeimage/li130.py`, `tests/test_li130_refine_batches.py`), with credential and standards concepts from `data/library/li130/credential_standards_concepts.json`.

@@ -12,6 +12,8 @@ You perform TWO coupled tasks for each candidate domain (`input.candidate`) agai
 4. **Zero semantic nonsense (`LI.119`).** Every generated candidate event must be a crisp, concrete, natural human-life sentence containing `focus` verbatim — NEVER mechanical combinations like `"produced an exam"`, `"consumed a birthday"`, `"participant in a credential"`, `"attended a degree"`, or raw taxonomy acronyms (`ISCO`, `NACE`, `ATUS`, `HETUS`, `ISCED`, `Eurostat`, `O*NET`, `ESCO`).
 5. **Never invent statistics or URLs.** Do NOT guess rarity shares or fabricate URLs; emit only a concrete `suggested_source_hint` naming a plausible official registry/survey class.
 
+6. **Candidate kinds.** `input.candidate.kind` says where the candidate came from: an existing fine domain needing wiring (`sector_only_fine`, `unparented_fine`, `fine_v2_candidate`), a blind leaf label (`li76_leaf_candidate`), a coarse domain with few fine children (`thin_coarse_gap`: follow its `task_note`; the candidate is the gap, so name the missing fine domain), or a qualification, licence, grade, award or standard (`li130_credential_concept`: a concept of a document that places a person, e.g. a degree, board certification or transcript; its events show earning it, holding it, using it and what it makes possible; name the issuing body class in `suggested_source_hint`, never a number).
+
 ---
 
 ## Part A: Domain Refinement (`verdict`, `verdict_confidence`, `upstream`, `upstream_confidences`, `typed_parents`, `aliases`)
