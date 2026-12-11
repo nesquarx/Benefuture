@@ -134,10 +134,10 @@ def main(argv=None):
     g.add_argument("--stage")
     g.add_argument("--all", action="store_true", help="rebuild the whole bank from every stage's answers, in stage order")
     ap.add_argument("--source", choices=("events", "candidates"), default="events")
-    ap.add_argument("--version", type=int, default=None, help="prompt version (default: 1 with --stage, the latest with manifests for --all)")
+    ap.add_argument("--version", type=int, default=None, help="prompt version (default: the next-stage version with --stage, the latest with manifests for --all)")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
-    version = a.version if a.version is not None else (latest_version() if a.all else fm.VERSION)
+    version = a.version if a.version is not None else (latest_version() if a.all else fm.NEXT_STAGE_VERSION)
     builder = fm.Builder(version=version)
     if a.all:
         res, reps = rebuild(version, builder, a.write)

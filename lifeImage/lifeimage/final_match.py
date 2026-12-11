@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TASK = "final_match"
 VERSION = 1
 MODEL = "haiku-subagent-low"
+NEXT_STAGE_VERSION = 3  # prompt for stages not yet built (v3 adds the LI.114 relation conventions); existing stage batches stay on 2
 LI119 = ROOT / "data" / "library" / "li119"
 EVENTS = LI119 / "events_r1_r7_2026-12-12.jsonl"
 BLIND_BATCH = LI119 / "blind_v12_r1_r7_batch.jsonl"
@@ -509,6 +510,24 @@ def validate_final_match_answer(answer, task):
             raise ValidationError(f"new_domains label {n['label']!r} is already on the shortlist (or repeated): not new")
         labels.add(norm_label(n["label"]))
     return answer
+
+
+# ---- LI.114 solo-routine flag (a count for review, never a rejection) ----
+SOLO_ROUTINE_RX = re.compile(r"\b(iron\w*|garden\w*|weed\w*|prun\w*|hik\w*|self-stud\w*|hobby|knit\w*|tend(s|ed|ing)?|model[- ]building|built a model|kept (hens|bees|chickens|goats|rabbits))\b", re.I)
+NOT_SOLO_RX = re.compile(r"\b(with|together|club|class|course|team|group|bought|buy|purchas\w*|paid|pay|ordered|read|listen\w*|watch\w*)\b", re.I)
+
+
+def solo_routine_flags(statement, answer):
+    """LI.114: a solo routine (ironing, gardening, hiking, self-study, keeping animals, a hobby) is producer 0.7 / participant 0.3, so a lone role with a pure agency
+    (one entry, producer or participant) on a solo-routine-shaped statement is flagged: `[{role, agency}]`. A purchase, consumption or a stated group is no solo routine.
+    Flags are counted by the stage report so a review can see how often the convention is missed; they never reject an answer."""
+    roles = answer.get("roles") or []
+    if len(roles) != 1 or not SOLO_ROUTINE_RX.search(statement or "") or NOT_SOLO_RX.search(statement or ""):
+        return []
+    mix = roles[0].get("agency_mix") or []
+    if len(mix) == 1 and mix[0].get("agency") in ("producer", "participant"):
+        return [{"role": roles[0]["role"], "agency": mix[0]["agency"]}]
+    return []
 
 
 # ---- the record ----
@@ -990,7 +1009,8 @@ def report(sources, mains, checks, res, bank=None, base_counts=None, sector_of=N
             ag = heaviest(r["agency_mix"])
             agencies[ag] = agencies.get(ag, 0) + 1
     n = max(1, len(done))
-    return {"intent_is_not_gold": True, "events": len(done), "events_with_intent": n_int,
+    solo = [{"id": s["id"], **f} for s in done for f in solo_routine_flags(s["statement"], mains[s["id"]])]
+    return {"intent_is_not_gold": True, "solo_routine_pure_agency": solo, "events": len(done), "events_with_intent": n_int,
             "agreement_with_intent": {"top_coarse": top / n_int if n_int else None, "any_coarse": anyc / n_int if n_int else None, "intended_recall": sum(rec) / len(rec) if rec else None},
             "check_agreement": {"n": len(chk), "top_coarse_equal": sum(c["top_coarse_equal"] for c in chk) / len(chk) if chk else None,
                                 "coarse_jaccard": sum(c["coarse_jaccard"] for c in chk) / len(chk) if chk else None},

@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
 
 from lifeimage import domain_refine_events as dre  # noqa: E402
 from lifeimage import li130  # noqa: E402
+from lifeimage.governed import governed  # noqa: E402
 from lifeimage.render.basemap import load_all_cards  # noqa: E402
 
 
@@ -177,6 +178,66 @@ def select_li130_batches(pools: dict[str, list[dict]], cards_by_id: dict[str, di
     return li130.split_weighted(in_pool, out_pool, list(sizes), cards_by_id)
 
 
+WAVE2_TASKS = 500
+WAVE2_BATCH = 25
+
+
+def wave2_names(n_batches: int) -> list[str]:
+    return [f"domain_refine_events.v3.wave2.part{i:02d}.jsonl" for i in range(n_batches)]
+
+
+def earlier_candidate_ids(extra: list[Path] = ()) -> set[str]:
+    """Every candidate already put to a runner: the local pilot, the wave 1 pilot, wave 1 and its variants (v2 batch files), plus `extra`."""
+    paths = [PILOT20, *sorted(p for p in (ROOT / "data/batches").glob("domain_refine_events.v2.*.jsonl") if not p.name.endswith(".answers.jsonl")), *extra]
+    ids: set[str] = set()
+    for p in paths:
+        if Path(p).exists():
+            ids |= {json.loads(l)["input"]["candidate"]["id"] for l in Path(p).read_text(encoding="utf-8").splitlines()[1:] if l.strip()}
+    return ids
+
+
+def build_wave2(pools, cards, cards_by_id, coarse_cards, out_dir: Path, *, total=WAVE2_TASKS, batch=WAVE2_BATCH, prompt_version=dre.NEXT_WAVE_VERSION) -> dict:
+    """Up to `total` tasks in batches of `batch`, each weighted to the seven fields (`refine.li130_share`, arts at `refine.arts_weight`).
+
+    The share is never diluted: when the in-field candidates run out, fewer tasks are built (the largest number whose every batch still meets the share) and the
+    mix says so. Returns the field mix."""
+    order = ("credential", "thin", "sector_only", "unparented", "fine_v2", "li76")
+    in_pools, out_pools = [], []
+    for k in order:
+        flagged = [(c, li130.field_of(c, cards_by_id)) for c in pools.get(k, [])]
+        in_pools.append([c for c, f in flagged if f])
+        out_pools.append([c for c, f in flagged if not f])
+    in_pool, out_pool = li130._round_robin(in_pools), li130._round_robin(out_pools)
+    n_in_avail, n_out_avail = len(in_pool), len(out_pool)
+    batches: list[list[dict]] = []
+    for n in range(min(total, n_in_avail + n_out_avail), 0, -1):
+        sizes = [batch] * (n // batch) + ([n % batch] if n % batch else [])
+        try:
+            batches = li130.split_weighted(in_pool, out_pool, sizes, cards_by_id)
+            break
+        except ValueError:
+            continue
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fields: dict[str, int] = {}
+    outside = 0
+    for name, cands in zip(wave2_names(len(batches)), batches):
+        (out_dir / name).write_text("\n".join(dre.build_batch(cands, coarse_cards, prompt_version=prompt_version)) + "\n", encoding="utf-8")
+        for c in cands:
+            f = li130.field_of(c, cards_by_id)
+            if f:
+                fields[f] = fields.get(f, 0) + 1
+            else:
+                outside += 1
+    n = sum(len(b) for b in batches)
+    mix = {"tasks": n, "batches": len(batches), "fields": dict(sorted(fields.items())), "outside": outside,
+           "in_field_left": n_in_avail - sum(fields.values()), "out_of_field_left": n_out_avail - outside,
+           "eligible": n_in_avail + n_out_avail, "note": ""}
+    if n < total:
+        mix["note"] = (f"built {n} of {total}: only {n_in_avail} eligible candidates lie in the seven fields, and the share "
+                       f"({governed('refine.li130_share')}) is not diluted to reach {total}; {n_out_avail - outside} out-of-field candidates remain")
+    return mix
+
+
 def batch_names() -> list[str]:
     return ["domain_refine_events.v2.pilot10.jsonl"] + [f"domain_refine_events.v2.wave1.part{i}.jsonl" for i in range(4)]
 
@@ -192,6 +253,9 @@ def main(argv=None):
     ap.add_argument("--net-proposals", type=Path, default=ROOT / "data/library/li119/domain_network_refinement/network_parent_proposals.jsonl")
     ap.add_argument("--out-dir", type=Path, default=None,
                     help="build the LI.130 pilot (10) and wave (4 x 25) batches here (default mode)")
+    ap.add_argument("--wave2-out-dir", type=Path, default=None,
+                    help="build refinement wave 2 here: up to 500 tasks in 25-task batches (names ...v3.wave2.partNN.jsonl) on the next-wave prompt, "
+                         "none already in the pilot or wave 1; the field mix is printed and returned")
     ap.add_argument("--check", nargs=2, metavar=("BATCH", "ANSWERS"), type=Path, default=None,
                     help="validate an answers file against its batch and exit")
     ap.add_argument("--legacy-out", dest="out", type=Path, default=None)
@@ -224,6 +288,13 @@ def main(argv=None):
                                  coarse_ids=coarse_ids, fine_ids=fine_ids)
         print("\n".join(errs) or "ok")
         raise SystemExit(1 if errs else 0)
+
+    if args.wave2_out_dir is not None:
+        excl = earlier_candidate_ids([p for p in args.exclude_batch])
+        pools = candidate_pools(args.triage, args.net_proposals, cards, excl)
+        mix = build_wave2(pools, cards, cards_by_id, coarse_cards, args.wave2_out_dir, prompt_version=args.prompt_version)
+        print(json.dumps(mix, indent=1))
+        return mix
 
     if args.variant_of is not None:
         out_dir = args.out_dir or ROOT / "data/batches"

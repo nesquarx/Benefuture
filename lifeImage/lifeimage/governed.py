@@ -213,6 +213,11 @@ GOVERNED = {
         "source": "LI.131: the arts stay among the high-value fields but are selected at this fraction of the rate of the others, their measured downstream "
                   "effect being the weakest (`lifeimage/li130.py`). Assumption.",
     },
+    "relevance.min_confidence": {
+        "default": 0.6,
+        "source": "LI.130 refinement wave 1 review (defect 3), `candidate_event_relevance.v1`: a runner's relevant / not-relevant answer sets a candidate event's `relevant` flag "
+                  "only at or above this confidence; below it the answer is recorded and the flag stays null (`lifeimage/event_relevance.py`). Assumption: above a coin flip with margin.",
+    },
     "refine.pair_min_count": {
         "default": 2,
         "source": "LI.76, LI.60 (placement clean-up): fewest events two blind labels must share for the pair to be kept in `label_cooccurrence_v1.json` (`label_pairs`; the "

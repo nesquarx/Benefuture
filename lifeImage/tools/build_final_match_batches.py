@@ -29,7 +29,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", required=True)
     ap.add_argument("--n", type=int, default=10)
-    ap.add_argument("--version", type=int, default=fm.VERSION)
+    ap.add_argument("--version", type=int, default=fm.NEXT_STAGE_VERSION, help="prompt version (default: the next-stage version; stages built on 2 stay on 2)")
     ap.add_argument("--source", choices=("events", "candidates"), default="events")
     ap.add_argument("--events", default=str(fm.EVENTS), help="events jsonl path")
     ap.add_argument("--blind-batch", default=str(fm.BLIND_BATCH), help="blind v12 batch jsonl path")

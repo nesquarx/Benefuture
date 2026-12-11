@@ -32,7 +32,7 @@ def stage_report(stage, source="events", builder=None, version=fm.VERSION):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", required=True)
-    ap.add_argument("--version", type=int, default=fm.VERSION)
+    ap.add_argument("--version", type=int, default=fm.NEXT_STAGE_VERSION)
     ap.add_argument("--source", choices=("events", "candidates"), default="events")
     a = ap.parse_args()
     print(json.dumps(stage_report(a.stage, a.source, version=a.version)[4], indent=1, ensure_ascii=False))
