@@ -195,7 +195,8 @@ def test_build_stage6_refuses_while_a_rewritten_event_holds_a_pre_rewrite_answer
     out = tmp_path / "out"
     monkeypatch.setattr(li127, "STAGE_DIR", out)
     answers = tmp_path / "old_answers.jsonl"
-    shutil.copy(fm.BLIND_ANSWERS, answers)  # the committed answers predate the rewrite
+    rows = [json.loads(l) for l in fm.BLIND_ANSWERS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    answers.write_text("".join(json.dumps(dict(r, input_hash="pre-rewrite")) + "\n" for r in rows), encoding="utf-8")  # answers given on the old text
     monkeypatch.setattr(fm, "BLIND_ANSWERS", answers)
     with pytest.raises(SystemExit) as ex:
         li127.main(["build-stage6"])

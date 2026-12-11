@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 BATCHES = ROOT / "data" / "batches"
 V0 = [BATCHES / f"domain_refine_events.v2.wave1.part{i}.jsonl" for i in range(4)]
 V1A = [BATCHES / f"domain_refine_events.v2.wave1v1.part{i}.answers.jsonl" for i in range(4)]
+V2A = [BATCHES / "domain_refine_events.v2.wave1v2.part0.answers.jsonl"]
+LI130 = ROOT / "data" / "library" / "li130"
 
 
 def _jl(p):
@@ -31,7 +33,15 @@ def regenerated(cards):
         v0 += _jl(b.with_name(b.name.replace(".jsonl", ".answers.jsonl")))
     v1 = [a for p in V1A for a in _jl(p)]
     promos, dis = rp.promote_all(v0, v1, cands, cards)
-    return {p["name"]: p for p in promos}, dis
+    v2 = [a for p in V2A if p.exists() for a in _jl(p)]
+    lead = []
+    if v2:
+        more, _, lead = rp.adjudicate(v0, v1, v2, cands, cards)
+        promos += more
+        promos, lead = rp.apply_decisions(promos, lead, _jl(LI130 / "promotion_lead_decisions.jsonl"), cards)
+        done = {p["source_task_ids"][0][:-3] for p in promos}
+        dis = [d for d in dis if d["source_task_ids"][0][:-3] not in done]
+    return {p["name"]: p for p in promos if p["kind"] != "rejection"}, dis, lead, promos
 
 
 @pytest.mark.parametrize("name,field", [
@@ -73,7 +83,8 @@ def test_name_keywords_are_only_the_fallback_when_no_parent_has_a_field(cards):
 CRED = {"Bachelor's degree", "Master's degree", "Doctorate", "Bar admission to practise law", "Teaching licence",
         "Civil service grade and appointment", "Degree honours and dean's list", "University transcript and grade average",
         "Apprenticeship completion certificate", "Scholarship or bursary award", "Research grant award",
-        "Tenure-track academic appointment", "School report card", "Thesis defence", "Named inventor on a patent"}
+        "Tenure-track academic appointment", "School report card", "Thesis defence", "Named inventor on a patent",
+        "Security clearance and vetting"}
 
 
 def test_credential_types_on_the_real_proposals(regenerated):
@@ -92,10 +103,13 @@ def test_security_clearance_is_a_credential(cards, name):
 
 
 def test_regenerated_counts_match_the_committed_files(regenerated):
-    promos = _jl(ROOT / "data/library/li130/promotion_proposals.jsonl")
-    dis = _jl(ROOT / "data/library/li130/promotion_disagreements.jsonl")
-    assert {p["name"]: p.get("field") for p in promos} == {n: p.get("field") for n, p in regenerated[0].items()}
-    assert [d["id"] for d in dis] == [d["id"] for d in regenerated[1]] and len(dis) == 27
+    """v0, v1 and v2 answers plus the lead's decisions regenerate exactly the committed proposal, disagreement and lead files."""
+    _, dis, lead, promos = regenerated
+    committed = _jl(LI130 / "promotion_proposals.jsonl")
+    key = lambda p: p["id"]
+    assert sorted(committed, key=key) == sorted(json.loads(json.dumps(promos)), key=key) and len(committed) == 89
+    assert [d["id"] for d in _jl(LI130 / "promotion_disagreements.jsonl")] == [d["id"] for d in dis] == []
+    assert [d["id"] for d in _jl(LI130 / "promotion_lead_queue.jsonl")] == [d["id"] for d in lead] == []
 
 
 # variant 2
@@ -125,16 +139,48 @@ def test_three_way_disagreement_goes_to_the_lead_queue():
     assert not promos and [q["id"] for q in lead] == ["lead.t"] and len(lead[0]["variants"]) == 3
 
 
-def test_variant_two_batch_holds_the_27_disagreements_blind():
-    spec = importlib.util.spec_from_file_location("build_dre", ROOT / "tools" / "build_domain_refine_events_batch.py")
+def test_variant_two_batch_holds_the_27_disagreements_blind(cards):
     p = BATCHES / "domain_refine_events.v2.wave1v2.part0.jsonl"
     L = _jl(p)
-    dis = _jl(ROOT / "data/library/li130/promotion_disagreements.jsonl")
+    v0, cands = [], {}
+    for b in V0:
+        cands.update({t["task_id"][:-3]: t["input"]["candidate"] for t in _jl(b)[1:]})
+        v0 += _jl(b.with_name(b.name.replace(".jsonl", ".answers.jsonl")))
+    _, dis = rp.promote_all(v0, [a for q in V1A for a in _jl(q)], cands, cards)  # recomputed, not the adjudicated file
+    assert len(dis) == 27
     assert L[0]["model"] == "haiku" and L[0]["prompt_version"] == 2 and len(L) - 1 == 27
     assert {t["task_id"] for t in L[1:]} == {d["source_task_ids"][0][:-3] + "-v2" for d in dis}
     assert all(t["variant"] == 2 for t in L[1:])
     text = p.read_text(encoding="utf-8")
     assert "verdict_confidence" not in text.split("\n", 1)[1]  # no answer text in the tasks
+
+
+DECIDED = {"Human evolution": {"c.anthropology": 0.6, "c.life_sciences": 0.4},
+           "Basic digital skills": {"c.basic_skills": 0.6, "c.digital_tool_use": 0.4},
+           "Working out tax amounts": {"c.taxation_compliance": 0.7, "c.personal_finance": 0.3},
+           "Academic research": {"c.research_training": 0.5, "c.science_research_work": 0.5}}
+
+
+def test_lead_decisions_leave_the_queue_and_become_lead_decided_proposals(regenerated):
+    _, _, lead, promos = regenerated
+    assert lead == []
+    decided = {p["source_candidate_label"]: p for p in promos if p["status"] == "lead_decided"}
+    assert len(decided) == 6 and all(p["reason"] for p in decided.values())
+    assert decided["Personal Activities"]["kind"] == "rejection"
+    for n, up in DECIDED.items():
+        p = next(p for p in decided.values() if p["name"] == n)
+        assert p["kind"] == "fine_domain" and p["upstream"] == up
+    al = decided["digital literacy"]
+    assert al["kind"] == "alias" and al["alias_target"] == decided["Basic digital skills"]["domain_id"] == "f.basic_digital_skills"
+    assert len(promos) == 89 and not any(p["name"] == "Personal Activities" for p in regenerated[0].values())
+
+
+def test_apply_decisions_keeps_undecided_items_in_the_queue():
+    lead = [{"id": "lead.a", "source_candidate_id": "f.a", "source_candidate_label": "A", "source_task_ids": ["a-v0", "a-v1", "a-v2"]},
+            {"id": "lead.b", "source_candidate_id": "f.b", "source_candidate_label": "B", "source_task_ids": ["b-v0", "b-v1", "b-v2"]}]
+    promos, left = rp.apply_decisions([], lead, [{"id": "lead.a", "decision": "reject", "reason": "umbrella"}], {})
+    assert [p["id"] for p in promos] == ["promo.a"] and promos[0]["status"] == "lead_decided" and promos[0]["reason"] == "umbrella"
+    assert [l["id"] for l in left] == ["lead.b"]
 
 
 def test_next_wave_default_uses_the_new_prompt_version(tmp_path):

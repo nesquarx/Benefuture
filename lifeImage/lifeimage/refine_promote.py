@@ -112,11 +112,44 @@ def promotion_record(cand: dict, a0: dict, a1: dict, cards: dict) -> dict:
                typed_parents=agreed_typed_parents(a0, a1))
     if a1["name"] != name:
         rec["name_variants"] = [name, a1["name"]]
+    _add_credential(rec, name, upstream)
+    return rec
+
+
+def _add_credential(rec: dict, name: str, upstream: dict) -> None:
     if CREDENTIAL_RX.search(name):
         rec["credential_type"] = {"id": f"cred.proposed.{_slug(name)}", "status": "proposed", "names": [name],
                                   "kind": _kind_of_credential(name), "domains": [rec["domain_id"], *upstream],
                                   "note": "type only; issuer, prevalence and source come from the credential bank work (LI.102, LI.130)"}
+
+
+def decided_record(lead: dict, dec: dict, cards: dict) -> dict:
+    """The proposal of a lead-queue item the lead decided (`promotion_lead_decisions.jsonl`): status `lead_decided`, the decision's reason.
+
+    `decision`: reject | accept_new_fine | accept_alias. A rejection is recorded (kind `rejection`) so every item stays accounted for."""
+    stem = lead["id"][len("lead."):]
+    rec = {"id": f"promo.{stem}", "status": "lead_decided", "source_candidate_id": lead.get("source_candidate_id"),
+           "source_candidate_label": lead.get("source_candidate_label"), "source_task_ids": lead["source_task_ids"],
+           "verdict": dec["decision"], "reason": dec["reason"]}
+    if dec["decision"] == "reject":
+        rec.update(kind="rejection", name=lead.get("source_candidate_label"))
+    elif dec["decision"] == "accept_alias":
+        rec.update(kind="alias", alias_target=dec["alias_target"], name=dec["name"], aliases=[lead["source_candidate_label"]])
+    else:
+        name, upstream = dec["name"], dec["upstream"]
+        field, track = _domain_view({}, name, upstream, cards)
+        cid = lead.get("source_candidate_id") or ""
+        rec.update(kind="fine_domain", name=name, domain_id=cid if cid.startswith("f.") else f"f.{_slug(name)}", upstream=upstream,
+                   field=field, track=track, typed_parents=[])
+        _add_credential(rec, name, upstream)
     return rec
+
+
+def apply_decisions(promos: list[dict], lead: list[dict], decisions: list[dict], cards: dict) -> tuple[list[dict], list[dict]]:
+    """(promotions plus the decided items, the lead queue without them). Decisions are data keyed by the lead item's id."""
+    by_id = {d["id"]: d for d in decisions}
+    decided = [decided_record(l, by_id[l["id"]], cards) for l in lead if l["id"] in by_id]
+    return promos + decided, [l for l in lead if l["id"] not in by_id]
 
 
 def promote_all(v0: list[dict], v1: list[dict], cands_by_stem: dict, cards: dict) -> tuple[list[dict], list[dict]]:
@@ -225,6 +258,8 @@ def main(argv=None) -> None:
     ap.add_argument("--batches", nargs="+", type=Path, help="variant 0 batch files; answers sit beside them as NAME.answers.jsonl")
     ap.add_argument("--v1-answers", nargs="*", type=Path, default=[], help="variant 1 answers (when they exist)")
     ap.add_argument("--v2-answers", nargs="*", type=Path, default=[], help="variant 2 answers for the variant 0/1 disagreements")
+    ap.add_argument("--decisions", type=Path, default=OUT_DIR / "promotion_lead_decisions.jsonl",
+                    help="the lead's decisions on the lead queue (applied after adjudication when the file exists)")
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     ap.add_argument("--queue-only", action="store_true", help="write only the candidate event queue from variant 0 answers")
     args = ap.parse_args(argv)
@@ -240,13 +275,15 @@ def main(argv=None) -> None:
         if v2:
             more, _, lead = adjudicate(v0, v1, v2, cands, cards)
             promos += more
-            done_stems = {p["source_task_ids"][0][:-3] for p in more} | {l["id"][len("lead."):] for l in lead}
+            if args.decisions.exists():
+                promos, lead = apply_decisions(promos, lead, _jsonl(args.decisions), cards)
+            done_stems = {p["source_task_ids"][0][:-3] for p in promos} | {l["id"][len("lead."):] for l in lead}
             dis = [d for d in dis if d["source_task_ids"][0][:-3] not in done_stems]
             _write(args.out_dir / "promotion_lead_queue.jsonl", lead)
             print(f"{len(more)} promoted on variant 2, {len(lead)} to the lead queue")
         write_outputs(promos, dis, args.out_dir)
         print(f"{len(promos)} promotions, {len(dis)} disagreements")
-        queue = candidate_event_queue(v0, {p["id"][len("promo."):]: p for p in promos}, cards=cards) if promos else []
+        queue = candidate_event_queue(v0, {p["id"][len("promo."):]: p for p in promos if p["kind"] != "rejection"}, cards=cards) if promos else []
         if queue:
             _write(args.out_dir / "promoted_event_queue.jsonl", queue)
     else:
