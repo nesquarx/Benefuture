@@ -6,7 +6,7 @@ import pytest
 from lifeimage import bank_v4 as b
 from lifeimage import final_match as fm
 from lifeimage.validate import ValidationError
-from test_final_match import GATES, _stage1_v2_fixture, answer_for, blind_for, builder, builder2, depth_event, event, pick, v2_answer  # noqa: F401
+from test_final_match import GATES, _stage1_v2_fixture, answer_for, blind_for, builder, builder2, depth_event, event, pick, undrawable_ok, v2_answer  # noqa: F401
 
 
 def _ingest():
@@ -45,6 +45,7 @@ def test_failing_domains_leave_alone_the_rest_stays_with_unassigned_weight():
     assert not any("not renormalised" in c["reason"] for c in res.candidates)
 
 
+@pytest.mark.usefixtures("undrawable_ok")
 def test_a_level_is_absent_only_when_no_domain_in_it_survives(builder):
     ev = event()
     s = fm.source_from_event(ev)

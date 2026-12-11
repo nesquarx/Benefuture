@@ -852,8 +852,8 @@ def test_the_denominator_holds_in_the_review_file_are_withdrawn_and_the_other_ac
     holds = [a for a in acts if a["action"] == "hold"]
     old = [a for a in holds if a["review"].endswith("bank_review_stage2.md")]
     assert len(old) == 7 and all(a["withdrawn"].startswith("superseded by the denominator gate") for a in old)
-    assert {a["id"] for a in acts if a["action"] == "correct" and "withdrawn" not in a} == {"li119.r2.06", "li119.r3.03", "li119.r3.01"}
-    assert {a["id"] for a in holds if "withdrawn" not in a} == {"li119.r4.05"}
+    assert {a["id"] for a in acts if a["action"] == "correct" and "withdrawn" not in a} == {"li119.r2.06", "li119.r3.03", "li119.r3.01", "li119.r5.052"}
+    assert {a["id"] for a in holds if "withdrawn" not in a} == {"li119.r4.05", "li119.r5.023", "li119.r4.27"}
 
 
 def test_a_correction_that_already_holds_is_a_no_op_without_error(tmp_path, monkeypatch):
@@ -982,7 +982,7 @@ def _ingest_stage(tmp_path, monkeypatch, stage, actions=None, name="run"):
     monkeypatch.setattr(b, "CANDIDATES", d / "candidates.jsonl")
     with warnings.catch_warnings(record=True):
         warnings.simplefilter("always")
-        ing.main(["--stage", stage, "--version", "2", "--write"])
+        ing.main(["--all", "--version", "2", "--write"])  # later stages hold some of its events, so a single-stage write refuses; the rebuild replays them in order
     return d, json.loads((d / "data" / "library" / f"final_match_v2_{stage}_report.json").read_text())
 
 
@@ -1086,7 +1086,7 @@ def test_rewriting_an_earlier_stage_cannot_regress_a_later_one(tmp_path, monkeyp
     """Outcome: li119.r1.12 is admitted by stage 2 and held back by stage 3 (no role with relations). After stage 3 is written, re-writing stage 2 must leave stage 3's verdict:
     r1.12 stays out of the bank. A single-stage write that would regress a later stage refuses and names `--all`."""
     d, ing = _scratch_bank(tmp_path, monkeypatch)
-    ing.main(["--stage", "stage3", "--version", "2", "--write"])
+    ing.main(["--all", "--version", "2", "--write"])
     assert "li119.r1.12" not in _bank_ids(d), "stage 3's hold of r1.12 did not take"
     with pytest.raises(SystemExit) as ex:
         ing.main(["--stage", "stage2", "--version", "2", "--write"])
@@ -1302,9 +1302,10 @@ def test_rebuild_keeps_the_stage4_undrawable_events_out_and_removes_an_earlier_i
     ids = _bank_ids(d)
     assert not set(STAGE4_UNDRAWABLE) & set(ids), "an undrawable stage 4 entry is in the bank"
     rows = _rows(d / "candidates.jsonl")
-    for i in STAGE4_UNDRAWABLE:
+    for i in STAGE4_UNDRAWABLE:  # r4.27 is also held by review, which applies first
         e = [c for c in rows if c["id"] == i and c["field"] == "entry"]
-        assert len(e) == 1 and e[0]["reason"].startswith("depth: not drawable (map_ready incomplete: "), i
+        want = "review hold: proxy" if i == "li119.r4.27" else "depth: not drawable (map_ready incomplete: "
+        assert len(e) == 1 and e[0]["reason"].startswith(want), i
     for n in ("events.jsonl", "v4.jsonl"):
         assert all(all(b.map_ready(r).values()) for r in _rows(d / n)), n
     assert len(ids) == len(set(ids))

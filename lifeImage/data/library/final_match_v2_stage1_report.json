@@ -360,6 +360,24 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r3.01: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.023: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.27: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.052: correct not in the stage"
   }
  ]
 }

@@ -12,9 +12,9 @@
   "top_coarse_equal": 0.918918918918919,
   "coarse_jaccard": 0.8558558558558559
  },
- "admitted": 16,
- "candidates": 21,
- "candidate_rows": 108,
+ "admitted": 14,
+ "candidates": 23,
+ "candidate_rows": 110,
  "admitted_entries": [
   {
    "id": "li119.r3.01",
@@ -129,18 +129,6 @@
    "unassigned_weight": {}
   },
   {
-   "id": "li119.r4.27",
-   "bank_id": "bk.2bc3b1452d16",
-   "map_ready": {
-    "angle": true,
-    "colour": true,
-    "radius": true,
-    "depth": false
-   },
-   "placed_by": "fine",
-   "unassigned_weight": {}
-  },
-  {
    "id": "li119.r4.03",
    "bank_id": "bk.8407a8fc0e4b",
    "map_ready": {
@@ -177,18 +165,6 @@
    "unassigned_weight": {
     "fine": 0.3
    }
-  },
-  {
-   "id": "li119.r4.29",
-   "bank_id": "bk.7fba33160962",
-   "map_ready": {
-    "angle": true,
-    "colour": true,
-    "radius": true,
-    "depth": false
-   },
-   "placed_by": "fine",
-   "unassigned_weight": {}
   },
   {
    "id": "li119.r4.15",
@@ -229,16 +205,16 @@
   "entries": 0
  },
  "map_ready_after": {
-  "angle": 16,
-  "colour": 16,
-  "radius": 16,
+  "angle": 14,
+  "colour": 14,
+  "radius": 14,
   "depth": 14,
   "complete": 14,
-  "entries": 16
+  "entries": 14
  },
  "proposals": 0,
  "promotions": 0,
- "review_holds": 1,
+ "review_holds": 2,
  "review_corrections": 0,
  "field_balance": {
   "channels": {
@@ -957,10 +933,16 @@
    "reason": "li119.r3.03: correct not in the stage"
   },
   {
-   "mechanism": "depth (frequency, duration)",
-   "substitute": "none: these event-born records carry no frequency or duration",
-   "entries": 2,
-   "reason": "the notes source no frequency or duration (or below the floor); depth needs a later source"
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.023: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.052: correct not in the stage"
   }
  ]
 }

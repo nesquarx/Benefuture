@@ -1,0 +1,3487 @@
+{
+ "intent_is_not_gold": true,
+ "events": 160,
+ "events_with_intent": 160,
+ "agreement_with_intent": {
+  "top_coarse": 0.60625,
+  "any_coarse": 0.7375,
+  "intended_recall": 0.7375
+ },
+ "check_agreement": {
+  "n": 160,
+  "top_coarse_equal": 0.79375,
+  "coarse_jaccard": 0.8135416666666666
+ },
+ "admitted": 67,
+ "candidates": 93,
+ "candidate_rows": 393,
+ "admitted_entries": [
+  {
+   "id": "li119.r5.039",
+   "bank_id": "bk.d8a03b819e0e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.045",
+   "bank_id": "bk.f2ee96ac99db",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.052",
+   "bank_id": "bk.f639bfd9935c",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.001",
+   "bank_id": "bk.e291a7eb4938",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.100",
+   "bank_id": "bk.62e7bd0858be",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.136",
+   "bank_id": "bk.cd143de5a5ca",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 1.0,
+    "fine": 0.5
+   }
+  },
+  {
+   "id": "li119.r5.040",
+   "bank_id": "bk.89c39dae8b0d",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.075",
+   "bank_id": "bk.7b1c0a522d78",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.099",
+   "bank_id": "bk.b5fa466d704f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.002",
+   "bank_id": "bk.b826f1fa5f2e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.2
+   }
+  },
+  {
+   "id": "li119.r5.102",
+   "bank_id": "bk.d6d690e495e3",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.2
+   }
+  },
+  {
+   "id": "li119.r5.029",
+   "bank_id": "bk.8ef6214e0d73",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.043",
+   "bank_id": "bk.f325b9d612e2",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.101",
+   "bank_id": "bk.694ae78cb8c8",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.003",
+   "bank_id": "bk.9e0d35785370",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.103",
+   "bank_id": "bk.00c46bc18f0d",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r4.15",
+   "bank_id": "bk.9b6b3f0e9f45",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.031",
+   "bank_id": "bk.a9fe5ca441bf",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.062",
+   "bank_id": "bk.a11bc88f4788",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.030",
+   "bank_id": "bk.aba253b4896f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.104",
+   "bank_id": "bk.7c3ebd235585",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r4.30",
+   "bank_id": "bk.7c58c7ba84b3",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "fine": 1
+   }
+  },
+  {
+   "id": "li119.r5.032",
+   "bank_id": "bk.9c7162458561",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.077",
+   "bank_id": "bk.4c8597e333fa",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.074",
+   "bank_id": "bk.c8d862b54c86",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.105",
+   "bank_id": "bk.6853e372531e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.033",
+   "bank_id": "bk.af20fffb7c72",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4,
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.085",
+   "bank_id": "bk.df5c3523f960",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.081",
+   "bank_id": "bk.fd235de91d18",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.110",
+   "bank_id": "bk.b01ff62b69ee",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.025",
+   "bank_id": "bk.363abe173740",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.034",
+   "bank_id": "bk.3377f5d9fa7a",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.037",
+   "bank_id": "bk.5d6124a30a9b",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.086",
+   "bank_id": "bk.630955697f07",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.082",
+   "bank_id": "bk.d83d7ad1ea62",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.6
+   }
+  },
+  {
+   "id": "li119.r5.108",
+   "bank_id": "bk.ad8e63ca87f6",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.036",
+   "bank_id": "bk.1bb3bfdda47e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.5
+   }
+  },
+  {
+   "id": "li119.r5.061",
+   "bank_id": "bk.e52a7f22288d",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.079",
+   "bank_id": "bk.464dbf7a40d9",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.145",
+   "bank_id": "bk.e63b39441631",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "fine": 1.0
+   }
+  },
+  {
+   "id": "li119.r5.131",
+   "bank_id": "bk.88da82ddba71",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.063",
+   "bank_id": "bk.636659ab28a3",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.080",
+   "bank_id": "bk.af808a140a33",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.022",
+   "bank_id": "bk.23a84bfd39cb",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.132",
+   "bank_id": "bk.3cd919c4b9b3",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.098",
+   "bank_id": "bk.184f49eb0bf2",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.064",
+   "bank_id": "bk.1abc8badc9a1",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.084",
+   "bank_id": "bk.03cae6267e74",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.133",
+   "bank_id": "bk.ffb2c36c2945",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.065",
+   "bank_id": "bk.a081bf4bdc23",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.134",
+   "bank_id": "bk.142517284142",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.066",
+   "bank_id": "bk.3ff65ee967fc",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.135",
+   "bank_id": "bk.ee4336d4c596",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.067",
+   "bank_id": "bk.867ee89ee899",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.068",
+   "bank_id": "bk.8a399dc655e7",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.069",
+   "bank_id": "bk.db4167cd2b4b",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.070",
+   "bank_id": "bk.558b7c8981ba",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 1.0
+   }
+  },
+  {
+   "id": "li119.r5.071",
+   "bank_id": "bk.87812cec45b5",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.073",
+   "bank_id": "bk.2846d8a88edb",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.076",
+   "bank_id": "bk.a9a6dd862046",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4,
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r5.087",
+   "bank_id": "bk.dd1e321445bd",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.088",
+   "bank_id": "bk.fc17441300dd",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.089",
+   "bank_id": "bk.bbabb0c8b035",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.6
+   }
+  },
+  {
+   "id": "li119.r5.090",
+   "bank_id": "bk.c0e647aba9d0",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.091",
+   "bank_id": "bk.bac60a5c34f8",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.5,
+    "fine": 1.0
+   }
+  },
+  {
+   "id": "li119.r5.096",
+   "bank_id": "bk.667dc7a038e7",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.097",
+   "bank_id": "bk.32bff38aa0c0",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  }
+ ],
+ "map_ready_before": {
+  "angle": 0,
+  "colour": 0,
+  "radius": 0,
+  "depth": 0,
+  "complete": 0,
+  "entries": 0
+ },
+ "map_ready_after": {
+  "angle": 67,
+  "colour": 67,
+  "radius": 67,
+  "depth": 67,
+  "complete": 67,
+  "entries": 67
+ },
+ "proposals": 0,
+ "promotions": 0,
+ "review_holds": 3,
+ "review_corrections": 1,
+ "field_balance": {
+  "channels": {
+   "doing": 484,
+   "knowing": 51
+  },
+  "top_coarse_by_sector": {
+   "s.consumption": 8,
+   "s.family": 6,
+   "s.harm": 12,
+   "s.home": 9,
+   "s.learning": 8,
+   "s.leisure": 12,
+   "s.meaning": 1,
+   "s.mobility": 4,
+   "s.nature": 1,
+   "s.public": 16,
+   "s.science": 19,
+   "s.self_care": 12,
+   "s.social": 11,
+   "s.technology": 8,
+   "s.work": 33
+  },
+  "max_sector_share": 0.20625,
+  "heaviest_agency_of_roles": {
+   "affected": 5,
+   "participant": 33,
+   "producer": 121,
+   "subject": 2
+  }
+ },
+ "gate_failure_rates": {
+  "domain": {
+   "fields": 535,
+   "failing": 116,
+   "share": 0.21682242990654205,
+   "gate": 0.8
+  },
+  "rarity": {
+   "fields": 303,
+   "failing": 143,
+   "share": 0.47194719471947194,
+   "gate": 0.8
+  },
+  "relations": {
+   "fields": 161,
+   "failing": 2,
+   "share": 0.012422360248447204,
+   "gate": 0.7
+  },
+  "depth": {
+   "fields": 224,
+   "failing": 39,
+   "share": 0.17410714285714285,
+   "gate": 0.7
+  }
+ },
+ "parent_overlap": {
+  "li119.r5.007": {
+   "parents": [
+    "c.cleaning_laundry"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.011": {
+   "parents": [
+    "c.parenting_young_children",
+    "c.school_education"
+   ],
+   "chosen_parents": [
+    "c.school_education"
+   ],
+   "unchosen_parents": [
+    "c.parenting_young_children"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r4.27": {
+   "parents": [
+    "c.bullying_harassment",
+    "c.online_harassment"
+   ],
+   "chosen_parents": [
+    "c.online_harassment"
+   ],
+   "unchosen_parents": [
+    "c.bullying_harassment"
+   ],
+   "coarse_not_parents": [
+    "c.mental_health"
+   ]
+  },
+  "li119.r5.004": {
+   "parents": [
+    "c.cleaning_laundry",
+    "c.cooking"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry"
+   ],
+   "unchosen_parents": [
+    "c.cooking"
+   ],
+   "coarse_not_parents": [
+    "c.eating_drinking"
+   ]
+  },
+  "li119.r5.039": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r4.10": {
+   "parents": [
+    "c.media_publishing",
+    "c.visual_arts"
+   ],
+   "chosen_parents": [
+    "c.visual_arts"
+   ],
+   "unchosen_parents": [
+    "c.media_publishing"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.017": {
+   "parents": [
+    "c.self_reflection"
+   ],
+   "chosen_parents": [
+    "c.self_reflection"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.sleep"
+   ]
+  },
+  "li119.r5.045": {
+   "parents": [
+    "c.driving"
+   ],
+   "chosen_parents": [
+    "c.driving"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.shopping_errands"
+   ]
+  },
+  "li119.r5.052": {
+   "parents": [
+    "c.agri_forestry_fishing_work",
+    "c.animal_care_husbandry",
+    "c.self_provisioning"
+   ],
+   "chosen_parents": [
+    "c.animal_care_husbandry"
+   ],
+   "unchosen_parents": [
+    "c.agri_forestry_fishing_work",
+    "c.self_provisioning"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r4.29": {
+   "parents": [
+    "c.public_safety_emergency"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.public_safety_emergency"
+   ],
+   "coarse_not_parents": [
+    "c.policing_enforcement",
+    "c.theft_property_crime"
+   ]
+  },
+  "li119.r5.083": {
+   "parents": [
+    "c.arts_humanities_studies"
+   ],
+   "chosen_parents": [
+    "c.arts_humanities_studies"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.001": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.eating_drinking"
+   ]
+  },
+  "li119.r4.05": {
+   "parents": [
+    "c.friendship"
+   ],
+   "chosen_parents": [
+    "c.friendship"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "li119.r5.100": {
+   "parents": [
+    "c.cybersecurity",
+    "c.it_operations"
+   ],
+   "chosen_parents": [
+    "c.it_operations"
+   ],
+   "unchosen_parents": [
+    "c.cybersecurity"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r4.13": {
+   "parents": [
+    "c.higher_education",
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [
+    "c.skilled_trades"
+   ],
+   "unchosen_parents": [
+    "c.higher_education"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "li119.r5.010": {
+   "parents": [
+    "c.cleaning_laundry",
+    "c.home_repair_diy",
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [
+    "c.home_repair_diy"
+   ],
+   "unchosen_parents": [
+    "c.cleaning_laundry",
+    "c.skilled_trades"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.012": {
+   "parents": [
+    "c.care_of_ill_disabled",
+    "c.parenting_young_children",
+    "c.personal_services_work"
+   ],
+   "chosen_parents": [
+    "c.parenting_young_children"
+   ],
+   "unchosen_parents": [
+    "c.care_of_ill_disabled",
+    "c.personal_services_work"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.136": {
+   "parents": [
+    "c.environmental_harm",
+    "c.science_research_work"
+   ],
+   "chosen_parents": [
+    "c.environmental_harm"
+   ],
+   "unchosen_parents": [
+    "c.science_research_work"
+   ],
+   "coarse_not_parents": [
+    "c.taxation_compliance"
+   ]
+  },
+  "li119.r5.005": {
+   "parents": [
+    "c.cleaning_laundry",
+    "c.home_repair_diy"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry"
+   ],
+   "unchosen_parents": [
+    "c.home_repair_diy"
+   ],
+   "coarse_not_parents": [
+    "c.home_organisation"
+   ]
+  },
+  "li119.r5.040": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.exams_assessment",
+    "c.school_education"
+   ]
+  },
+  "li119.r4.11": {
+   "parents": [
+    "c.journalism",
+    "c.linguistics_literature",
+    "c.media_publishing"
+   ],
+   "chosen_parents": [
+    "c.media_publishing"
+   ],
+   "unchosen_parents": [
+    "c.journalism",
+    "c.linguistics_literature"
+   ],
+   "coarse_not_parents": [
+    "c.creative_writing"
+   ]
+  },
+  "li119.r5.055": {
+   "parents": [
+    "c.elementary_occupations",
+    "c.moving_relocation",
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.moving_relocation"
+   ],
+   "unchosen_parents": [
+    "c.elementary_occupations",
+    "c.transport_logistics"
+   ],
+   "coarse_not_parents": [
+    "c.housing_search"
+   ]
+  },
+  "li119.r5.075": {
+   "parents": [
+    "c.agri_forestry_fishing_work",
+    "c.agricultural_science"
+   ],
+   "chosen_parents": [
+    "c.agri_forestry_fishing_work"
+   ],
+   "unchosen_parents": [
+    "c.agricultural_science"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.042": {
+   "parents": [
+    "c.reading"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.reading"
+   ],
+   "coarse_not_parents": [
+    "c.news_media"
+   ]
+  },
+  "li119.r5.099": {
+   "parents": [
+    "c.materials_science"
+   ],
+   "chosen_parents": [
+    "c.materials_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.science_research_work"
+   ]
+  },
+  "li119.r5.002": {
+   "parents": [
+    "c.hygiene_grooming"
+   ],
+   "chosen_parents": [
+    "c.hygiene_grooming"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.personal_appearance"
+   ]
+  },
+  "li119.r5.013": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mutual_aid",
+    "c.neighbours_community"
+   ]
+  },
+  "li119.r5.102": {
+   "parents": [
+    "c.civil_engineering"
+   ],
+   "chosen_parents": [
+    "c.civil_engineering"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.urban_planning"
+   ]
+  },
+  "li119.r4.14": {
+   "parents": [
+    "c.exams_assessment",
+    "c.government_services",
+    "c.taxation_compliance"
+   ],
+   "chosen_parents": [
+    "c.exams_assessment",
+    "c.government_services",
+    "c.taxation_compliance"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.029": {
+   "parents": [
+    "c.everyday_conversation"
+   ],
+   "chosen_parents": [
+    "c.everyday_conversation"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.digital_tool_use"
+   ]
+  },
+  "li119.r5.043": {
+   "parents": [
+    "c.birth_of_child"
+   ],
+   "chosen_parents": [
+    "c.birth_of_child"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care"
+   ]
+  },
+  "li119.r5.137": {
+   "parents": [
+    "c.policing_enforcement",
+    "c.public_administration",
+    "c.security_services"
+   ],
+   "chosen_parents": [
+    "c.public_administration"
+   ],
+   "unchosen_parents": [
+    "c.policing_enforcement",
+    "c.security_services"
+   ],
+   "coarse_not_parents": [
+    "c.workplace_relations"
+   ]
+  },
+  "li119.r5.006": {
+   "parents": [
+    "c.cleaning_laundry"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.041": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.self_directed_learning"
+   ]
+  },
+  "li119.r4.12": {
+   "parents": [
+    "c.performing_arts"
+   ],
+   "chosen_parents": [
+    "c.performing_arts"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.092": {
+   "parents": [
+    "c.business_administration",
+    "c.hospitality_work",
+    "c.restaurants_dining"
+   ],
+   "chosen_parents": [
+    "c.business_administration",
+    "c.hospitality_work"
+   ],
+   "unchosen_parents": [
+    "c.restaurants_dining"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.059": {
+   "parents": [
+    "c.public_administration"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.public_administration"
+   ],
+   "coarse_not_parents": [
+    "c.government_services",
+    "c.welfare_benefits"
+   ]
+  },
+  "li119.r5.101": {
+   "parents": [
+    "c.computer_science",
+    "c.software_development"
+   ],
+   "chosen_parents": [
+    "c.software_development"
+   ],
+   "unchosen_parents": [
+    "c.computer_science"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.003": {
+   "parents": [
+    "c.hygiene_grooming"
+   ],
+   "chosen_parents": [
+    "c.hygiene_grooming"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.personal_appearance"
+   ]
+  },
+  "li119.r5.015": {
+   "parents": [
+    "c.socialising"
+   ],
+   "chosen_parents": [
+    "c.socialising"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.everyday_conversation"
+   ]
+  },
+  "li119.r5.103": {
+   "parents": [
+    "c.manufacturing",
+    "c.mechanical_engineering",
+    "c.visual_arts"
+   ],
+   "chosen_parents": [
+    "c.manufacturing",
+    "c.mechanical_engineering"
+   ],
+   "unchosen_parents": [
+    "c.visual_arts"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r4.15": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.exams_assessment",
+    "c.healthcare_work"
+   ]
+  },
+  "li119.r5.031": {
+   "parents": [
+    "c.online_commerce",
+    "c.retail_shopping"
+   ],
+   "chosen_parents": [
+    "c.online_commerce",
+    "c.retail_shopping"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.044": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.partnership_romance"
+   ]
+  },
+  "li119.r5.138": {
+   "parents": [
+    "c.accident_injury"
+   ],
+   "chosen_parents": [
+    "c.accident_injury"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.violence_assault"
+   ]
+  },
+  "li119.r5.028": {
+   "parents": [
+    "c.banking_payments",
+    "c.children_play"
+   ],
+   "chosen_parents": [
+    "c.banking_payments"
+   ],
+   "unchosen_parents": [
+    "c.children_play"
+   ],
+   "coarse_not_parents": [
+    "c.home_energy_utilities",
+    "c.household_planning"
+   ]
+  },
+  "li119.r5.072": {
+   "parents": [
+    "c.manufacturing",
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [
+    "c.manufacturing",
+    "c.skilled_trades"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.008": {
+   "parents": [
+    "c.crafts_hobbies"
+   ],
+   "chosen_parents": [
+    "c.crafts_hobbies"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.062": {
+   "parents": [
+    "c.legal_profession",
+    "c.legal_system"
+   ],
+   "chosen_parents": [
+    "c.legal_profession",
+    "c.legal_system"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.107": {
+   "parents": [
+    "c.chemistry"
+   ],
+   "chosen_parents": [
+    "c.chemistry"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.materials_science"
+   ]
+  },
+  "li119.r5.023": {
+   "parents": [
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [
+    "c.walking_cycling"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.exercise_fitness"
+   ]
+  },
+  "li119.r5.030": {
+   "parents": [
+    "c.everyday_conversation",
+    "c.social_media"
+   ],
+   "chosen_parents": [
+    "c.everyday_conversation",
+    "c.social_media"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.104": {
+   "parents": [
+    "c.construction_trades",
+    "c.electrical_engineering",
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [
+    "c.construction_trades"
+   ],
+   "unchosen_parents": [
+    "c.electrical_engineering",
+    "c.skilled_trades"
+   ],
+   "coarse_not_parents": [
+    "c.manufacturing"
+   ]
+  },
+  "li119.r4.30": {
+   "parents": [
+    "c.chemistry",
+    "c.occupational_safety"
+   ],
+   "chosen_parents": [
+    "c.occupational_safety"
+   ],
+   "unchosen_parents": [
+    "c.chemistry"
+   ],
+   "coarse_not_parents": [
+    "c.public_administration"
+   ]
+  },
+  "li119.r5.032": {
+   "parents": [
+    "c.banking_payments"
+   ],
+   "chosen_parents": [
+    "c.banking_payments"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.household_planning"
+   ]
+  },
+  "li119.r5.058": {
+   "parents": [
+    "c.divorce"
+   ],
+   "chosen_parents": [
+    "c.divorce"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.legal_system"
+   ]
+  },
+  "li119.r5.139": {
+   "parents": [
+    "c.policing_enforcement",
+    "c.public_safety_emergency",
+    "c.theft_property_crime"
+   ],
+   "chosen_parents": [
+    "c.theft_property_crime"
+   ],
+   "unchosen_parents": [
+    "c.policing_enforcement",
+    "c.public_safety_emergency"
+   ],
+   "coarse_not_parents": [
+    "c.insurance_risk"
+   ]
+  },
+  "li119.r5.038": {
+   "parents": [
+    "c.finance_accounting",
+    "c.household_budgeting",
+    "c.management_executive",
+    "c.personal_finance"
+   ],
+   "chosen_parents": [
+    "c.household_budgeting"
+   ],
+   "unchosen_parents": [
+    "c.finance_accounting",
+    "c.management_executive",
+    "c.personal_finance"
+   ],
+   "coarse_not_parents": [
+    "c.rent_mortgage"
+   ]
+  },
+  "li119.r5.077": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mathematics",
+    "c.teaching_profession"
+   ]
+  },
+  "li119.r5.014": {
+   "parents": [
+    "c.celebrations",
+    "c.family_rituals",
+    "c.socialising"
+   ],
+   "chosen_parents": [
+    "c.family_rituals"
+   ],
+   "unchosen_parents": [
+    "c.celebrations",
+    "c.socialising"
+   ],
+   "coarse_not_parents": [
+    "c.family_ties"
+   ]
+  },
+  "li119.r5.074": {
+   "parents": [
+    "c.business_administration",
+    "c.digital_tool_use"
+   ],
+   "chosen_parents": [
+    "c.business_administration"
+   ],
+   "unchosen_parents": [
+    "c.digital_tool_use"
+   ],
+   "coarse_not_parents": [
+    "c.public_administration"
+   ]
+  },
+  "li119.r5.109": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.healthcare_work",
+    "c.public_health_science"
+   ]
+  },
+  "li119.r5.024": {
+   "parents": [
+    "c.exercise_fitness",
+    "c.sport_participation"
+   ],
+   "chosen_parents": [
+    "c.exercise_fitness"
+   ],
+   "unchosen_parents": [
+    "c.sport_participation"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.047": {
+   "parents": [
+    "c.family_rituals",
+    "c.gifts_exchange"
+   ],
+   "chosen_parents": [
+    "c.family_rituals",
+    "c.gifts_exchange"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.105": {
+   "parents": [
+    "c.electrical_engineering",
+    "c.energy_systems"
+   ],
+   "chosen_parents": [
+    "c.electrical_engineering",
+    "c.energy_systems"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.009": {
+   "parents": [
+    "c.horticulture_farming",
+    "c.household_gardening"
+   ],
+   "chosen_parents": [
+    "c.household_gardening"
+   ],
+   "unchosen_parents": [
+    "c.horticulture_farming"
+   ],
+   "coarse_not_parents": [
+    "c.self_provisioning"
+   ]
+  },
+  "li119.r5.033": {
+   "parents": [
+    "c.banking_payments",
+    "c.income_earning"
+   ],
+   "chosen_parents": [
+    "c.income_earning"
+   ],
+   "unchosen_parents": [
+    "c.banking_payments"
+   ],
+   "coarse_not_parents": [
+    "c.employment_job"
+   ]
+  },
+  "li119.r5.140": {
+   "parents": [
+    "c.bullying_harassment"
+   ],
+   "chosen_parents": [
+    "c.bullying_harassment"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "li119.r5.056": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.housing_search"
+   ]
+  },
+  "li119.r5.085": {
+   "parents": [
+    "c.income_earning",
+    "c.management_executive"
+   ],
+   "chosen_parents": [
+    "c.management_executive"
+   ],
+   "unchosen_parents": [
+    "c.income_earning"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r5.016": {
+   "parents": [
+    "c.performing_arts"
+   ],
+   "chosen_parents": [
+    "c.performing_arts"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.081": {
+   "parents": [
+    "c.finance_accounting",
+    "c.management_executive",
+    "c.public_administration"
+   ],
+   "chosen_parents": [
+    "c.public_administration"
+   ],
+   "unchosen_parents": [
+    "c.finance_accounting",
+    "c.management_executive"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.110": {
+   "parents": [
+    "c.agricultural_science",
+    "c.mentoring_peer_support"
+   ],
+   "chosen_parents": [
+    "c.agricultural_science"
+   ],
+   "unchosen_parents": [
+    "c.mentoring_peer_support"
+   ],
+   "coarse_not_parents": [
+    "c.agri_forestry_fishing_work"
+   ]
+  },
+  "li119.r5.025": {
+   "parents": [
+    "c.friendship"
+   ],
+   "chosen_parents": [
+    "c.friendship"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.eating_drinking"
+   ]
+  },
+  "li119.r5.048": {
+   "parents": [
+    "c.neighbours_community"
+   ],
+   "chosen_parents": [
+    "c.neighbours_community"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mutual_aid"
+   ]
+  },
+  "li119.r5.106": {
+   "parents": [
+    "c.life_sciences",
+    "c.occupational_safety",
+    "c.science_research_work"
+   ],
+   "chosen_parents": [
+    "c.life_sciences"
+   ],
+   "unchosen_parents": [
+    "c.occupational_safety",
+    "c.science_research_work"
+   ],
+   "coarse_not_parents": [
+    "c.biotechnology",
+    "c.manufacturing"
+   ]
+  },
+  "li119.r5.034": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.employment_job",
+    "c.workplace_relations"
+   ]
+  },
+  "li119.r5.037": {
+   "parents": [
+    "c.food_purchasing",
+    "c.household_budgeting",
+    "c.personal_finance"
+   ],
+   "chosen_parents": [
+    "c.food_purchasing",
+    "c.household_budgeting"
+   ],
+   "unchosen_parents": [
+    "c.personal_finance"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.142": {
+   "parents": [
+    "c.accident_injury",
+    "c.road_safety"
+   ],
+   "chosen_parents": [
+    "c.accident_injury",
+    "c.road_safety"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.057": {
+   "parents": [
+    "c.banking_payments",
+    "c.rent_mortgage"
+   ],
+   "chosen_parents": [
+    "c.banking_payments",
+    "c.rent_mortgage"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.086": {
+   "parents": [
+    "c.basic_skills"
+   ],
+   "chosen_parents": [
+    "c.basic_skills"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.early_childhood_education"
+   ]
+  },
+  "li119.r5.018": {
+   "parents": [
+    "c.games_play"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.games_play"
+   ],
+   "coarse_not_parents": [
+    "c.exercise_fitness",
+    "c.sport_participation"
+   ]
+  },
+  "li119.r5.082": {
+   "parents": [
+    "c.volunteering"
+   ],
+   "chosen_parents": [
+    "c.volunteering"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.neighbours_community"
+   ]
+  },
+  "li119.r5.111": {
+   "parents": [
+    "c.business_administration",
+    "c.digital_tool_use",
+    "c.statistics_data"
+   ],
+   "chosen_parents": [
+    "c.statistics_data"
+   ],
+   "unchosen_parents": [
+    "c.business_administration",
+    "c.digital_tool_use"
+   ],
+   "coarse_not_parents": [
+    "c.public_administration"
+   ]
+  },
+  "li119.r5.026": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.eating_drinking",
+    "c.nutrition_diet"
+   ]
+  },
+  "li119.r5.049": {
+   "parents": [
+    "c.community_groups"
+   ],
+   "chosen_parents": [
+    "c.community_groups"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.neighbours_community"
+   ]
+  },
+  "li119.r5.035": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.employment_job",
+    "c.employment_transition"
+   ]
+  },
+  "li119.r5.046": {
+   "parents": [
+    "c.hospitality_work",
+    "c.restaurants_dining"
+   ],
+   "chosen_parents": [
+    "c.restaurants_dining"
+   ],
+   "unchosen_parents": [
+    "c.hospitality_work"
+   ],
+   "coarse_not_parents": [
+    "c.eating_drinking"
+   ]
+  },
+  "li119.r5.143": {
+   "parents": [
+    "c.cybercrime",
+    "c.fraud_deception"
+   ],
+   "chosen_parents": [
+    "c.fraud_deception"
+   ],
+   "unchosen_parents": [
+    "c.cybercrime"
+   ],
+   "coarse_not_parents": [
+    "c.banking_payments"
+   ]
+  },
+  "li119.r5.108": {
+   "parents": [
+    "c.life_sciences"
+   ],
+   "chosen_parents": [
+    "c.life_sciences"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.science_research_work"
+   ]
+  },
+  "li119.r5.019": {
+   "parents": [
+    "c.games_play",
+    "c.video_gaming"
+   ],
+   "chosen_parents": [
+    "c.games_play",
+    "c.video_gaming"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.112": {
+   "parents": [
+    "c.civil_engineering",
+    "c.public_administration"
+   ],
+   "chosen_parents": [
+    "c.public_administration"
+   ],
+   "unchosen_parents": [
+    "c.civil_engineering"
+   ],
+   "coarse_not_parents": [
+    "c.urban_planning"
+   ]
+  },
+  "li119.r5.113": {
+   "parents": [
+    "c.economics",
+    "c.statistics_data"
+   ],
+   "chosen_parents": [
+    "c.economics"
+   ],
+   "unchosen_parents": [
+    "c.statistics_data"
+   ],
+   "coarse_not_parents": [
+    "c.business_science"
+   ]
+  },
+  "li119.r5.027": {
+   "parents": [
+    "c.substance_use"
+   ],
+   "chosen_parents": [
+    "c.substance_use"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.050": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mental_health"
+   ]
+  },
+  "li119.r5.036": {
+   "parents": [
+    "c.job_loss"
+   ],
+   "chosen_parents": [
+    "c.job_loss"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.welfare_benefits"
+   ]
+  },
+  "li119.r5.060": {
+   "parents": [
+    "c.banking_payments",
+    "c.borrowing_debt"
+   ],
+   "chosen_parents": [
+    "c.banking_payments",
+    "c.borrowing_debt"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.144": {
+   "parents": [
+    "c.domestic_abuse",
+    "c.legal_system"
+   ],
+   "chosen_parents": [
+    "c.domestic_abuse",
+    "c.legal_system"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.020": {
+   "parents": [
+    "c.games_play"
+   ],
+   "chosen_parents": [
+    "c.games_play"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.130": {
+   "parents": [
+    "c.human_rights",
+    "c.political_science"
+   ],
+   "chosen_parents": [
+    "c.human_rights"
+   ],
+   "unchosen_parents": [
+    "c.political_science"
+   ],
+   "coarse_not_parents": [
+    "c.legal_system"
+   ]
+  },
+  "li119.r5.114": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mathematics",
+    "c.statistics_data"
+   ]
+  },
+  "li119.r5.053": {
+   "parents": [
+    "c.disability_adaptation",
+    "c.psychology"
+   ],
+   "chosen_parents": [
+    "c.disability_adaptation"
+   ],
+   "unchosen_parents": [
+    "c.psychology"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.051": {
+   "parents": [
+    "c.etiquette_norms",
+    "c.hospitality_hosting"
+   ],
+   "chosen_parents": [
+    "c.etiquette_norms"
+   ],
+   "unchosen_parents": [
+    "c.hospitality_hosting"
+   ],
+   "coarse_not_parents": [
+    "c.socialising"
+   ]
+  },
+  "li119.r5.061": {
+   "parents": [
+    "c.business_science",
+    "c.finance_accounting"
+   ],
+   "chosen_parents": [
+    "c.finance_accounting"
+   ],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": [
+    "c.business_administration"
+   ]
+  },
+  "li119.r5.079": {
+   "parents": [
+    "c.saving_investing"
+   ],
+   "chosen_parents": [
+    "c.saving_investing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.finance_accounting"
+   ]
+  },
+  "li119.r5.145": {
+   "parents": [
+    "c.road_safety"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.road_safety"
+   ],
+   "coarse_not_parents": [
+    "c.driving",
+    "c.traffic_offences"
+   ]
+  },
+  "li119.r5.021": {
+   "parents": [
+    "c.reading"
+   ],
+   "chosen_parents": [
+    "c.reading"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.131": {
+   "parents": [
+    "c.public_safety_emergency"
+   ],
+   "chosen_parents": [
+    "c.public_safety_emergency"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.policing_enforcement"
+   ]
+  },
+  "li119.r5.115": {
+   "parents": [
+    "c.electrical_engineering",
+    "c.physics"
+   ],
+   "chosen_parents": [
+    "c.physics"
+   ],
+   "unchosen_parents": [
+    "c.electrical_engineering"
+   ],
+   "coarse_not_parents": [
+    "c.science_research_work"
+   ]
+  },
+  "li119.r5.054": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.counselling_therapy",
+    "c.mental_health"
+   ]
+  },
+  "li119.r5.093": {
+   "parents": [
+    "c.sales_marketing"
+   ],
+   "chosen_parents": [
+    "c.sales_marketing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.business_administration"
+   ]
+  },
+  "li119.r5.063": {
+   "parents": [
+    "c.business_administration",
+    "c.sales_marketing"
+   ],
+   "chosen_parents": [
+    "c.business_administration",
+    "c.sales_marketing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.080": {
+   "parents": [
+    "c.saving_investing"
+   ],
+   "chosen_parents": [
+    "c.saving_investing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.personal_finance"
+   ]
+  },
+  "li119.r5.146": {
+   "parents": [
+    "c.drug_crime"
+   ],
+   "chosen_parents": [
+    "c.drug_crime"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.022": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.film_tv_video",
+    "c.news_media"
+   ]
+  },
+  "li119.r5.132": {
+   "parents": [
+    "c.legal_profession"
+   ],
+   "chosen_parents": [
+    "c.legal_profession"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.legal_system"
+   ]
+  },
+  "li119.r5.116": {
+   "parents": [
+    "c.astronomy_space"
+   ],
+   "chosen_parents": [
+    "c.astronomy_space"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.science_research_work"
+   ]
+  },
+  "li119.r5.078": {
+   "parents": [
+    "c.medical_care",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medicine_science"
+   ],
+   "unchosen_parents": [
+    "c.medical_care"
+   ],
+   "coarse_not_parents": [
+    "c.healthcare_work"
+   ]
+  },
+  "li119.r5.098": {
+   "parents": [
+    "c.legal_profession",
+    "c.political_science"
+   ],
+   "chosen_parents": [
+    "c.legal_profession"
+   ],
+   "unchosen_parents": [
+    "c.political_science"
+   ],
+   "coarse_not_parents": [
+    "c.legal_system"
+   ]
+  },
+  "li119.r5.064": {
+   "parents": [
+    "c.customer_service",
+    "c.retail_work",
+    "c.sales_marketing"
+   ],
+   "chosen_parents": [
+    "c.customer_service",
+    "c.retail_work"
+   ],
+   "unchosen_parents": [
+    "c.sales_marketing"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.094": {
+   "parents": [
+    "c.management_executive",
+    "c.retail_work"
+   ],
+   "chosen_parents": [
+    "c.management_executive",
+    "c.retail_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.148": {
+   "parents": [
+    "c.bullying_harassment",
+    "c.online_harassment"
+   ],
+   "chosen_parents": [
+    "c.bullying_harassment",
+    "c.online_harassment"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.084": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.performing_arts"
+   ]
+  },
+  "li119.r5.133": {
+   "parents": [
+    "c.public_safety_emergency"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.public_safety_emergency"
+   ],
+   "coarse_not_parents": [
+    "c.incarceration",
+    "c.security_services"
+   ]
+  },
+  "li119.r5.117": {
+   "parents": [
+    "c.earth_sciences",
+    "c.science_research_work"
+   ],
+   "chosen_parents": [
+    "c.earth_sciences",
+    "c.science_research_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.127": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mentoring_peer_support",
+    "c.vocational_training"
+   ]
+  },
+  "li119.r5.065": {
+   "parents": [
+    "c.cooking",
+    "c.hospitality_work",
+    "c.restaurants_dining"
+   ],
+   "chosen_parents": [
+    "c.hospitality_work"
+   ],
+   "unchosen_parents": [
+    "c.cooking",
+    "c.restaurants_dining"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.149": {
+   "parents": [
+    "c.theft_property_crime"
+   ],
+   "chosen_parents": [
+    "c.theft_property_crime"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.134": {
+   "parents": [
+    "c.public_safety_emergency",
+    "c.security_services"
+   ],
+   "chosen_parents": [
+    "c.security_services"
+   ],
+   "unchosen_parents": [
+    "c.public_safety_emergency"
+   ],
+   "coarse_not_parents": [
+    "c.employment_job"
+   ]
+  },
+  "li119.r5.118": {
+   "parents": [
+    "c.statistics_data"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.statistics_data"
+   ],
+   "coarse_not_parents": [
+    "c.geography_science",
+    "c.media_publishing"
+   ]
+  },
+  "li119.r5.128": {
+   "parents": [
+    "c.legal_system",
+    "c.mediation_dispute_resolution"
+   ],
+   "chosen_parents": [
+    "c.legal_system",
+    "c.mediation_dispute_resolution"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.066": {
+   "parents": [
+    "c.customer_service"
+   ],
+   "chosen_parents": [
+    "c.customer_service"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.finance_accounting"
+   ]
+  },
+  "li119.r5.150": {
+   "parents": [
+    "c.misinformation_defamation"
+   ],
+   "chosen_parents": [
+    "c.misinformation_defamation"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.social_media"
+   ]
+  },
+  "li119.r5.135": {
+   "parents": [
+    "c.policing_enforcement"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.policing_enforcement"
+   ],
+   "coarse_not_parents": [
+    "c.public_safety_emergency",
+    "c.taxation_compliance"
+   ]
+  },
+  "li119.r5.119": {
+   "parents": [
+    "c.science_research_work"
+   ],
+   "chosen_parents": [
+    "c.science_research_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.history_science"
+   ]
+  },
+  "li119.r5.129": {
+   "parents": [
+    "c.charity_giving",
+    "c.income_earning"
+   ],
+   "chosen_parents": [
+    "c.charity_giving"
+   ],
+   "unchosen_parents": [
+    "c.income_earning"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "li119.r5.067": {
+   "parents": [
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.transport_logistics"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.employment_job"
+   ]
+  },
+  "li119.r5.141": {
+   "parents": [
+    "c.government_services",
+    "c.public_administration",
+    "c.taxation_compliance"
+   ],
+   "chosen_parents": [
+    "c.government_services"
+   ],
+   "unchosen_parents": [
+    "c.public_administration",
+    "c.taxation_compliance"
+   ],
+   "coarse_not_parents": [
+    "c.corruption"
+   ]
+  },
+  "li119.r5.120": {
+   "parents": [
+    "c.biotechnology",
+    "c.life_sciences",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.life_sciences"
+   ],
+   "unchosen_parents": [
+    "c.biotechnology",
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.agricultural_science"
+   ]
+  },
+  "li119.r5.068": {
+   "parents": [
+    "c.energy_systems",
+    "c.manufacturing"
+   ],
+   "chosen_parents": [
+    "c.manufacturing"
+   ],
+   "unchosen_parents": [
+    "c.energy_systems"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.147": {
+   "parents": [
+    "c.fraud_deception",
+    "c.government_services",
+    "c.taxation_compliance"
+   ],
+   "chosen_parents": [
+    "c.fraud_deception",
+    "c.taxation_compliance"
+   ],
+   "unchosen_parents": [
+    "c.government_services"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.121": {
+   "parents": [
+    "c.linguistics_literature"
+   ],
+   "chosen_parents": [
+    "c.linguistics_literature"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.media_publishing"
+   ]
+  },
+  "li119.r5.069": {
+   "parents": [
+    "c.civil_engineering",
+    "c.construction_trades",
+    "c.elementary_occupations",
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.construction_trades",
+    "c.elementary_occupations"
+   ],
+   "unchosen_parents": [
+    "c.civil_engineering",
+    "c.transport_logistics"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.122": {
+   "parents": [
+    "c.biotechnology",
+    "c.disability_adaptation"
+   ],
+   "chosen_parents": [
+    "c.disability_adaptation"
+   ],
+   "unchosen_parents": [
+    "c.biotechnology"
+   ],
+   "coarse_not_parents": [
+    "c.medicine_science"
+   ]
+  },
+  "li119.r5.070": {
+   "parents": [
+    "c.care_of_ill_disabled",
+    "c.healthcare_work",
+    "c.personal_services_work"
+   ],
+   "chosen_parents": [
+    "c.care_of_ill_disabled",
+    "c.healthcare_work"
+   ],
+   "unchosen_parents": [
+    "c.personal_services_work"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.123": {
+   "parents": [
+    "c.creative_writing",
+    "c.music_making",
+    "c.philosophical_inquiry"
+   ],
+   "chosen_parents": [
+    "c.philosophical_inquiry"
+   ],
+   "unchosen_parents": [
+    "c.creative_writing",
+    "c.music_making"
+   ],
+   "coarse_not_parents": [
+    "c.public_administration"
+   ]
+  },
+  "li119.r5.071": {
+   "parents": [
+    "c.management_executive",
+    "c.manufacturing"
+   ],
+   "chosen_parents": [
+    "c.management_executive",
+    "c.manufacturing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.124": {
+   "parents": [
+    "c.voting_elections"
+   ],
+   "chosen_parents": [
+    "c.voting_elections"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.public_administration"
+   ]
+  },
+  "li119.r5.073": {
+   "parents": [
+    "c.crafts_hobbies",
+    "c.manufacturing",
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [
+    "c.manufacturing",
+    "c.skilled_trades"
+   ],
+   "unchosen_parents": [
+    "c.crafts_hobbies"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.125": {
+   "parents": [
+    "c.psychology"
+   ],
+   "chosen_parents": [
+    "c.psychology"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "li119.r5.076": {
+   "parents": [
+    "c.healthcare_work",
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.healthcare_work",
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.126": {
+   "parents": [
+    "c.geography_science",
+    "c.urban_planning"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.geography_science",
+    "c.urban_planning"
+   ],
+   "coarse_not_parents": [
+    "c.inclusion_discrimination",
+    "c.sociology"
+   ]
+  },
+  "li119.r5.087": {
+   "parents": [
+    "c.business_science",
+    "c.management_executive"
+   ],
+   "chosen_parents": [
+    "c.management_executive"
+   ],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": [
+    "c.hospitality_work"
+   ]
+  },
+  "li119.r5.088": {
+   "parents": [
+    "c.business_administration",
+    "c.management_executive"
+   ],
+   "chosen_parents": [
+    "c.management_executive"
+   ],
+   "unchosen_parents": [
+    "c.business_administration"
+   ],
+   "coarse_not_parents": [
+    "c.finance_accounting"
+   ]
+  },
+  "li119.r5.089": {
+   "parents": [
+    "c.civil_engineering",
+    "c.construction_trades",
+    "c.policing_enforcement"
+   ],
+   "chosen_parents": [
+    "c.civil_engineering",
+    "c.construction_trades"
+   ],
+   "unchosen_parents": [
+    "c.policing_enforcement"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r5.090": {
+   "parents": [
+    "c.management_executive",
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.management_executive",
+    "c.transport_logistics"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.091": {
+   "parents": [
+    "c.business_administration",
+    "c.management_executive"
+   ],
+   "chosen_parents": [
+    "c.management_executive"
+   ],
+   "unchosen_parents": [
+    "c.business_administration"
+   ],
+   "coarse_not_parents": [
+    "c.healthcare_work"
+   ]
+  },
+  "li119.r5.095": {
+   "parents": [
+    "c.public_administration"
+   ],
+   "chosen_parents": [
+    "c.public_administration"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.labour_organising"
+   ]
+  },
+  "li119.r5.096": {
+   "parents": [
+    "c.business_administration",
+    "c.finance_accounting"
+   ],
+   "chosen_parents": [
+    "c.business_administration",
+    "c.finance_accounting"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.097": {
+   "parents": [
+    "c.agricultural_science",
+    "c.horticulture_farming"
+   ],
+   "chosen_parents": [
+    "c.horticulture_farming"
+   ],
+   "unchosen_parents": [
+    "c.agricultural_science"
+   ],
+   "coarse_not_parents": [
+    "c.agri_forestry_fishing_work"
+   ]
+  }
+ },
+ "degraded": [
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "li119.r5.007: the matcher stated 0.8, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "li119.r5.011: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.74",
+   "entries": 1,
+   "reason": "li119.r5.004: the matcher stated 0.85, but the entry's radius rests on a source of 0.74"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r4.10: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "li119.r5.017: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "li119.r4.13: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "li119.r5.010: the matcher stated 0.8, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "li119.r5.012: the matcher stated 0.8, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.74",
+   "entries": 1,
+   "reason": "li119.r5.005: the matcher stated 0.8, but the entry's radius rests on a source of 0.74"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.5",
+   "entries": 1,
+   "reason": "li119.r4.11: the matcher stated 0.6, but the entry's radius rests on a source of 0.5"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "li119.r5.013: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r5.137: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "li119.r5.006: the matcher stated 0.85, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r4.12: the matcher stated 0.75, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.7",
+   "entries": 1,
+   "reason": "li119.r5.092: the matcher stated 0.8, but the entry's radius rests on a source of 0.7"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.82",
+   "entries": 1,
+   "reason": "li119.r5.101: the matcher stated 0.85, but the entry's radius rests on a source of 0.82"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.76",
+   "entries": 1,
+   "reason": "li119.r5.015: the matcher stated 0.8, but the entry's radius rests on a source of 0.76"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.82",
+   "entries": 1,
+   "reason": "li119.r5.103: the matcher stated 0.85, but the entry's radius rests on a source of 0.82"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.6",
+   "entries": 1,
+   "reason": "li119.r5.028: the matcher stated 0.75, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.6",
+   "entries": 1,
+   "reason": "li119.r5.072: the matcher stated 0.8, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "li119.r5.008: the matcher stated 0.85, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.62",
+   "entries": 1,
+   "reason": "li119.r5.107: the matcher stated 0.8, but the entry's radius rests on a source of 0.62"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.62",
+   "entries": 1,
+   "reason": "li119.r5.038: the matcher stated 0.7, but the entry's radius rests on a source of 0.62"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.58",
+   "entries": 1,
+   "reason": "li119.r5.109: the matcher stated 0.6, but the entry's radius rests on a source of 0.58"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.58",
+   "entries": 1,
+   "reason": "li119.r5.106: the matcher stated 0.7, but the entry's radius rests on a source of 0.58"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.58",
+   "entries": 1,
+   "reason": "li119.r5.142: the matcher stated 0.65, but the entry's radius rests on a source of 0.58"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "li119.r5.057: the matcher stated 0.72, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "li119.r5.111: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r5.026: the matcher stated 0.65, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r5.112: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r5.113: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.6",
+   "entries": 1,
+   "reason": "li119.r5.027: the matcher stated 0.7, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.58",
+   "entries": 1,
+   "reason": "li119.r5.050: the matcher stated 0.6, but the entry's radius rests on a source of 0.58"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.6",
+   "entries": 1,
+   "reason": "li119.r5.060: the matcher stated 0.7, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.4",
+   "entries": 1,
+   "reason": "li119.r5.144: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.130: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.5",
+   "entries": 1,
+   "reason": "li119.r5.114: the matcher stated 0.7, but the entry's radius rests on a source of 0.5"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r5.051: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "li119.r5.021: the matcher stated 0.78, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.45",
+   "entries": 1,
+   "reason": "li119.r5.115: the matcher stated 0.65, but the entry's radius rests on a source of 0.45"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.62",
+   "entries": 1,
+   "reason": "li119.r5.093: the matcher stated 0.65, but the entry's radius rests on a source of 0.62"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.146: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.116: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r5.078: the matcher stated 0.72, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "li119.r5.094: the matcher stated 0.72, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.148: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.117: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.127: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.065: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.022468), the subpopulation rate; the notes state the whole-population share_pure 0.019537"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.149: the matcher stated 0.75, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.134: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.008), the subpopulation rate; the notes state the whole-population share_pure 0.006964"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.118: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.128: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.066: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.00904), the subpopulation rate; the notes state the whole-population share_pure 0.007861"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.150: the matcher stated 0.8, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.135: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.0055), the subpopulation rate; the notes state the whole-population share_pure 0.004663"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.119: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.129: the matcher stated 0.75, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.067: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.021292), the subpopulation rate; the notes state the whole-population share_pure 0.018515"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.120: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.068: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.012334), the subpopulation rate; the notes state the whole-population share_pure 0.010725"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.147: the matcher stated 0.8, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.121: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.069: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.01371), the subpopulation rate; the notes state the whole-population share_pure 0.011922"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.122: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.070: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.016504), the subpopulation rate; the notes state the whole-population share_pure 0.014351"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.123: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.071: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.008638), the subpopulation rate; the notes state the whole-population share_pure 0.007511"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.124: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.073: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.002321), the subpopulation rate; the notes state the whole-population share_pure 0.002018"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.125: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r5.126: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r5.095: the matcher stated 0.65, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.06: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r3.03: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r3.01: correct not in the stage"
+  }
+ ]
+}
