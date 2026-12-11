@@ -191,8 +191,15 @@ WAVE2_TASKS = 500
 WAVE2_BATCH = 25
 
 
-def wave2_names(n_batches: int) -> list[str]:
-    return [f"domain_refine_events.v3.wave2.part{i:02d}.jsonl" for i in range(n_batches)]
+def wave2_names(n_batches: int, wave: int = 2) -> list[str]:
+    return [f"domain_refine_events.v3.wave{wave}.part{i:02d}.jsonl" for i in range(n_batches)]
+
+
+def balanced_sizes(n: int, batch: int = WAVE2_BATCH) -> list[int]:
+    """`n` tasks in ceil(n / batch) near-equal parts (never one short remainder part)."""
+    parts = -(-n // batch)
+    q, r = divmod(n, parts)
+    return [q + 1] * r + [q] * (parts - r)
 
 
 def earlier_candidate_ids(extra: list[Path] = ()) -> set[str]:
@@ -205,7 +212,8 @@ def earlier_candidate_ids(extra: list[Path] = ()) -> set[str]:
     return ids
 
 
-def build_wave2(pools, cards, cards_by_id, coarse_cards, out_dir: Path, *, total=WAVE2_TASKS, batch=WAVE2_BATCH, prompt_version=dre.NEXT_WAVE_VERSION) -> dict:
+def build_wave2(pools, cards, cards_by_id, coarse_cards, out_dir: Path, *, total=WAVE2_TASKS, batch=WAVE2_BATCH, prompt_version=dre.NEXT_WAVE_VERSION,
+                wave: int = 2, balanced: bool = False, share: float | None = None) -> dict:
     """Up to `total` tasks in batches of `batch`, each weighted to the seven fields (`refine.li130_share`, arts at `refine.arts_weight`).
 
     The share is never diluted: when the in-field candidates run out, fewer tasks are built (the largest number whose every batch still meets the share) and the
@@ -220,16 +228,16 @@ def build_wave2(pools, cards, cards_by_id, coarse_cards, out_dir: Path, *, total
     n_in_avail, n_out_avail = len(in_pool), len(out_pool)
     batches: list[list[dict]] = []
     for n in range(min(total, n_in_avail + n_out_avail), 0, -1):
-        sizes = [batch] * (n // batch) + ([n % batch] if n % batch else [])
+        sizes = balanced_sizes(n, batch) if balanced else [batch] * (n // batch) + ([n % batch] if n % batch else [])
         try:
-            batches = li130.split_weighted(in_pool, out_pool, sizes, cards_by_id)
+            batches = li130.split_weighted(in_pool, out_pool, sizes, cards_by_id, share)
             break
         except ValueError:
             continue
     out_dir.mkdir(parents=True, exist_ok=True)
     fields: dict[str, int] = {}
     outside = 0
-    for name, cands in zip(wave2_names(len(batches)), batches):
+    for name, cands in zip(wave2_names(len(batches), wave), batches):
         (out_dir / name).write_text("\n".join(dre.build_batch(cands, coarse_cards, prompt_version=prompt_version)) + "\n", encoding="utf-8")
         for c in cands:
             f = li130.field_of(c, cards_by_id)
@@ -265,12 +273,17 @@ def main(argv=None):
     ap.add_argument("--wave2-out-dir", type=Path, default=None,
                     help="build refinement wave 2 here: up to 500 tasks in 25-task batches (names ...v3.wave2.partNN.jsonl) on the next-wave prompt, "
                          "none already in the pilot or wave 1; the field mix is printed and returned")
+    ap.add_argument("--wave3-out-dir", type=Path, default=None,
+                    help="build refinement wave 3 here: every eligible candidate of the sourced standards pool (`standard_candidates.jsonl`, never already in an earlier "
+                         "wave: pass wave 2's batch files with --exclude-batch) in near-equal parts of about 25 (names ...v3.wave3.partNN.jsonl) on the next-wave prompt")
     ap.add_argument("--check", nargs=2, metavar=("BATCH", "ANSWERS"), type=Path, default=None,
                     help="validate an answers file against its batch and exit")
     ap.add_argument("--legacy-out", dest="out", type=Path, default=None)
     ap.add_argument("--variant-of", nargs="+", type=Path, default=None, metavar="ANSWERS",
                     help="build blind second-variant batches (--variant, default 1) of the non-reject tasks of these variant 0 answers "
                          "(each beside its batch file NAME.jsonl); 4 parts into --out-dir")
+    ap.add_argument("--mirror-of", nargs="+", type=Path, default=None, metavar="BATCH",
+                    help="build blind variant batches (--variant, default 1) of EVERY task of these variant 0 batch files, before their answers exist")
     ap.add_argument("--variant", type=int, default=1)
     ap.add_argument("--only-disagreements", type=Path, default=None,
                     help="with --variant-of: keep only the tasks named by this promotion_disagreements.jsonl")
@@ -306,6 +319,20 @@ def main(argv=None):
         mix = build_wave2(pools, cards, cards_by_id, coarse_cards, args.wave2_out_dir, prompt_version=args.prompt_version)
         print(json.dumps(mix, indent=1))
         return mix
+
+    if args.wave3_out_dir is not None:
+        excl = earlier_candidate_ids([p for p in args.exclude_batch])
+        pools = {"standard": candidate_pools(args.triage, args.net_proposals, cards, excl).get("standard", [])}
+        mix = build_wave2(pools, cards, cards_by_id, coarse_cards, args.wave3_out_dir, total=len(pools["standard"]), prompt_version=args.prompt_version, wave=3, balanced=True, share=1.0)  # the pool is in the seven fields throughout: nothing to dilute
+        print(json.dumps(mix, indent=1))
+        return mix
+
+    if args.mirror_of is not None:
+        out_dir = args.out_dir or ROOT / "data/batches"
+        for name, lines in dre.build_variant_batches(args.mirror_of, None, args.variant, args.parts):
+            (out_dir / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+            print(f"Wrote {len(lines) - 1} tasks -> {out_dir / name}")
+        return
 
     if args.variant_of is not None:
         out_dir = args.out_dir or ROOT / "data/batches"
