@@ -198,6 +198,21 @@ GOVERNED = {
                   "(education, policy and governance, health, academia, science, the arts) until Benefuture's measured contribution can rank fields; "
                   "each batch holds at least ceil(share * size) of them (`lifeimage/li130.py`, `tools/build_domain_refine_events_batch.py`).",
     },
+    "refine.promote_upstream_overlap": {
+        "default": 0.5,
+        "source": "LI.126, lead review of refinement wave 1: two variants of a new-fine or reparent verdict agree when the sum of the minimum weights over the "
+                  "upstream parents they share is at least this (`lifeimage/refine_promote.py`). Assumption.",
+    },
+    "refine.promote_min_conf": {
+        "default": 0.5,
+        "source": "LI.126, lead review of refinement wave 1: both variants' verdict confidences must exceed this for an agreed answer to be promoted "
+                  "(`lifeimage/refine_promote.py`). Assumption: above a coin flip.",
+    },
+    "refine.arts_weight": {
+        "default": 0.5,
+        "source": "LI.131: the arts stay among the high-value fields but are selected at this fraction of the rate of the others, their measured downstream "
+                  "effect being the weakest (`lifeimage/li130.py`). Assumption.",
+    },
     "refine.pair_min_count": {
         "default": 2,
         "source": "LI.76, LI.60 (placement clean-up): fewest events two blind labels must share for the pair to be kept in `label_cooccurrence_v1.json` (`label_pairs`; the "

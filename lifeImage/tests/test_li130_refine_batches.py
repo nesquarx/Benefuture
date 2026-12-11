@@ -26,7 +26,7 @@ def _tool():
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     out = tmp_path_factory.mktemp("dre")
-    _tool().main(["--out-dir", str(out)])
+    _tool().main(["--out-dir", str(out), "--prompt-version", "2"])
     return out
 
 
@@ -64,7 +64,7 @@ def test_the_wave_spans_all_six_fields_and_the_pilot_most_of_them(built, cards):
     from lifeimage import li130
     wave = [t for n in NAMES[1:] for t in _tasks(built / n)[1]]
     seen = {_field(t["input"]["candidate"], cards) for t in wave} - {None}
-    assert seen == set(li130.FIELDS)
+    assert seen >= set(li130.FIELDS) - {"early_childhood"}  # LI.131: the seventh field enters with the next waves
     pilot = _tasks(built / NAMES[0])[1]
     assert len({_field(t["input"]["candidate"], cards) for t in pilot} - {None}) >= 5
 
@@ -87,7 +87,7 @@ def test_batches_are_disjoint_and_exclude_the_local_pilot(built):
 
 
 def test_build_is_deterministic(built, tmp_path):
-    _tool().main(["--out-dir", str(tmp_path)])
+    _tool().main(["--out-dir", str(tmp_path), "--prompt-version", "2"])
     for n in NAMES:
         assert (tmp_path / n).read_bytes() == (built / n).read_bytes()
 
