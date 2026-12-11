@@ -22,11 +22,11 @@ def test_v3_states_the_li114_conventions_each_with_an_example_and_keeps_v2():
     for para in (p for p in v2.split("\n\n") if p.strip()):
         assert para.strip() in v3, para[:60]  # v3 is v2 plus the conventions
     low = _low(3)
-    for needle in ("solo routine", "ironing", "gardening", "hiking", "self-study", "keeping animals", "hobby", "producer 0.7", "participant 0.3",
+    for needle in ("solo routine with an output", "ironing", "gardening", "without an output", "hiking", "self-study", "keeping animals", "producer 0.7", "participant 0.3", "participant 1.0", "competence",
                    "care for another", "purchase or exchange", "participant 0.8", "producer 0.1", "beneficiary 0.1",
                    "consumption", "reading", "listening", "watching", "never the person's name", "never infer a group"):
         assert needle in low, needle
-    assert "li.114" in low and "li.111(3)" in low
+    assert "li.114" in low and "li.111(3)" in low and "li.135" in low
 
 
 def test_the_builder_defaults_to_v3_and_existing_stages_stay_v2(tmp_path):
@@ -52,7 +52,10 @@ SPLIT = [{"agency": "producer", "weight": 0.7, "scope": "the work"}, {"agency": 
 @pytest.mark.parametrize("statement,mix,flagged", [
     ("Dara ironed a week of shirts on Sunday evening.", PURE_P, True),
     ("Mirek spent Saturday pruning the apple trees in his garden.", PURE_PART, True),
-    ("Lena hiked the ridge trail alone before breakfast.", PURE_P, True),
+    ("Lena hiked the ridge trail alone before breakfast.", PURE_P, True),   # LI.135: a hike produces nothing
+    ("Lena hiked the ridge trail alone before breakfast.", SPLIT, True),    # LI.135: no output, so no producer share
+    ("Lena hiked the ridge trail alone before breakfast.", PURE_PART, False),  # LI.135: participation is the convention
+    ("Omar spent the evening on self-study of Spanish verbs.", PURE_PART, False),
     ("Dara ironed a week of shirts on Sunday evening.", SPLIT, False),   # the convention: not flagged
     ("Dara bought a new iron at the market.", PURE_PART, False),          # a purchase is not a solo routine
     ("Dara read a novel on the sofa all afternoon.", PURE_PART, False),   # consumption is participant

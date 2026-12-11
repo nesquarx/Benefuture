@@ -1,5 +1,22 @@
 {
  "intent_is_not_gold": true,
+ "solo_routine_pure_agency": [
+  {
+   "id": "li119.r5.007",
+   "role": "person ironing",
+   "agency": "producer"
+  },
+  {
+   "id": "li119.r5.008",
+   "role": "knitter",
+   "agency": "producer"
+  },
+  {
+   "id": "li119.r5.009",
+   "role": "gardener",
+   "agency": "producer"
+  }
+ ],
  "events": 160,
  "events_with_intent": 160,
  "agreement_with_intent": {

@@ -1,5 +1,6 @@
 {
  "intent_is_not_gold": true,
+ "solo_routine_pure_agency": [],
  "events": 35,
  "events_with_intent": 35,
  "agreement_with_intent": {

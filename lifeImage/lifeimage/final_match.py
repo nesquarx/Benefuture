@@ -512,20 +512,28 @@ def validate_final_match_answer(answer, task):
     return answer
 
 
-# ---- LI.114 solo-routine flag (a count for review, never a rejection) ----
-SOLO_ROUTINE_RX = re.compile(r"\b(iron\w*|garden\w*|weed\w*|prun\w*|hik\w*|self-stud\w*|hobby|knit\w*|tend(s|ed|ing)?|model[- ]building|built a model|kept (hens|bees|chickens|goats|rabbits))\b", re.I)
+# ---- LI.114 / LI.135 solo-activity flag (a count for review, never a rejection) ----
+SOLO_ROUTINE_RX = re.compile(r"\b(iron\w*|garden\w*|weed\w*|prun\w*|hobby|knit\w*|tend(s|ed|ing)?|model[- ]building|built a model|kept (hens|bees|chickens|goats|rabbits))\b", re.I)
+NO_OUTPUT_RX = re.compile(r"\b(hik\w*|self-stud\w*|meditat\w*|sightsee\w*|stroll\w*)\b", re.I)
 NOT_SOLO_RX = re.compile(r"\b(with|together|club|class|course|team|group|bought|buy|purchas\w*|paid|pay|ordered|read|listen\w*|watch\w*)\b", re.I)
 
 
 def solo_routine_flags(statement, answer):
-    """LI.114: a solo routine (ironing, gardening, hiking, self-study, keeping animals, a hobby) is producer 0.7 / participant 0.3, so a lone role with a pure agency
-    (one entry, producer or participant) on a solo-routine-shaped statement is flagged: `[{role, agency}]`. A purchase, consumption or a stated group is no solo routine.
-    Flags are counted by the stage report so a review can see how often the convention is missed; they never reject an answer."""
+    """LI.114 and LI.135: a solo routine with an output (ironing, gardening, keeping animals, building a model) is producer 0.7 / participant 0.3, so a lone role
+    with a pure agency on such a statement is flagged; a solo activity without an output (hiking, self-study, meditation, sightseeing) is participant 1.0, so a lone
+    role carrying any producer share there is flagged. Returns `[{role, agency}]` (the heaviest agency). A purchase, consumption or a stated group is neither.
+    Flags are counted by the stage report so a review can see how often the conventions are missed; they never reject an answer."""
     roles = answer.get("roles") or []
-    if len(roles) != 1 or not SOLO_ROUTINE_RX.search(statement or "") or NOT_SOLO_RX.search(statement or ""):
+    text = statement or ""
+    if len(roles) != 1 or NOT_SOLO_RX.search(text):
         return []
     mix = roles[0].get("agency_mix") or []
-    if len(mix) == 1 and mix[0].get("agency") in ("producer", "participant"):
+    if not mix:
+        return []
+    top = max(mix, key=lambda m: m.get("weight", 0))["agency"]
+    if NO_OUTPUT_RX.search(text):
+        return [{"role": roles[0]["role"], "agency": top}] if any(m.get("agency") == "producer" and m.get("weight", 0) > 0 for m in mix) else []
+    if SOLO_ROUTINE_RX.search(text) and len(mix) == 1 and mix[0].get("agency") in ("producer", "participant"):
         return [{"role": roles[0]["role"], "agency": mix[0]["agency"]}]
     return []
 

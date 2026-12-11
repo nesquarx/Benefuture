@@ -1,5 +1,12 @@
 {
  "intent_is_not_gold": true,
+ "solo_routine_pure_agency": [
+  {
+   "id": "li119.r6.024",
+   "role": "meditator",
+   "agency": "producer"
+  }
+ ],
  "events": 190,
  "events_with_intent": 190,
  "agreement_with_intent": {
