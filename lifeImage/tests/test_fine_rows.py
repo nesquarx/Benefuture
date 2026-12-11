@@ -97,49 +97,48 @@ def test_a_row_naming_a_fine_domain_lights_that_domain_and_not_its_siblings_or_n
     assert got["c.a"]["green"] > 0, "the upstream coarse field is lit by what its child holds"
 
 
-def test_the_fine_level_keeps_the_imprint_less_the_bleed_to_its_coarse_field():
+def bleed_raw_of(s):
+    return lv.bleed_raw(s)
+
+
+def test_the_fine_level_keeps_the_whole_imprint_and_its_coarse_field_gets_only_the_log_bleed():
     w = small_world()
     r = raw(w, [fine_row("f.a1")])
-    bleed = lv.DEFAULT.projection.bleed_fraction
-    # the whole imprint reaches the coarse field, once: the child keeps 1 - bleed, the field gets the bleed plus what the child holds
-    assert r["c.a"]["green"] == pytest.approx(r["f.a1"]["green"] / (1 - bleed), rel=1e-9)
-    assert r["f.a1"]["green"] > 0 and r["c.a"]["green"] > r["f.a1"]["green"]
+    s = 0.3 * 0.5 ** (0 / 15.0)  # event weight x membership x link weight (1), at the row's own date
+    imp = lv.imprints([fine_row("f.a1")], w, lv.DEFAULT, "2026-06")[0]["amount"]
+    assert r["f.a1"]["green"] == pytest.approx(imp, rel=1e-9), "the child keeps the whole imprint (LI.136)"
+    assert r["c.a"]["green"] == pytest.approx(bleed_raw_of(imp), rel=1e-9)
+    assert 0 < r["c.a"]["green"] < 0.25 * r["f.a1"]["green"], "the parent is lit faintly"
 
 
-# ---------- levels: coarse aggregates its children ----------
-
-def test_a_coarse_level_is_the_resaturated_sum_of_its_children_and_its_own_imprints():
+def test_a_coarse_level_is_its_own_imprints_plus_one_log_bleed_of_what_its_children_hold():
     w = small_world()
     own = fine_row("c.a", 0.3)
     rows = [fine_row("f.a1", 0.5), fine_row("f.a2", 0.4), own]
-    bleed = lv.DEFAULT.projection.bleed_fraction
     r = raw(w, rows)
+    amt = {k: lv.imprints([fine_row(k, m)], w, lv.DEFAULT, "2026-06")[0]["amount"] for k, m in (("f.a1", 0.5), ("f.a2", 0.4))}
     own_only = raw(w, [own])["c.a"]["green"]
-    assert r["c.a"]["green"] == pytest.approx(own_only + (r["f.a1"]["green"] + r["f.a2"]["green"]) / (1 - bleed), rel=1e-9)
+    assert r["c.a"]["green"] == pytest.approx(own_only + bleed_raw_of(amt["f.a1"] + amt["f.a2"]), rel=1e-9)
     got = level(w, rows)
     assert got["c.a"]["green"] == pytest.approx(lv.tone(r["c.a"]["green"]), rel=1e-9)
     assert got["c.a"]["green"] <= 1.0
-    assert got["c.a"]["green"] < got["f.a1"]["green"] + got["f.a2"]["green"] + raw_level_of(own_only), "levels were added instead of luminosities"
 
 
-def raw_level_of(s):
-    return lv.tone(s)
-
-
-def test_the_coarse_aggregate_is_exactly_the_children_sum_when_only_children_are_named():
+def test_the_coarse_bleed_is_one_log_of_the_children_sum_when_only_children_are_named():
     w = small_world()
-    bleed = lv.DEFAULT.projection.bleed_fraction
     rows = [fine_row("f.a1", 0.5), fine_row("f.a2", 0.4)]
     r = raw(w, rows)
-    # fine keeps 1 - bleed of each imprint; the coarse field receives the bleed plus the children's sums = all of it
-    assert r["c.a"]["green"] == pytest.approx((r["f.a1"]["green"] + r["f.a2"]["green"]) / (1 - bleed), rel=1e-9)
+    tot = math.fsum(i["amount"] for i in lv.imprints(rows, w, lv.DEFAULT, "2026-06"))
+    assert r["c.a"]["green"] == pytest.approx(bleed_raw_of(tot), rel=1e-9)
+    assert r["c.a"]["green"] < bleed_raw_of(tot / 2) * 2, "a log, not a sum of separate bleeds"
 
 
 def test_a_child_with_two_parents_gives_each_its_link_weight_and_overlap_gives_nothing():
     w = small_world()
     r = raw(w, [fine_row("f.ab", 0.5)])
+    imp = lv.imprints([fine_row("f.ab", 0.5)], w, lv.DEFAULT, "2026-06")[0]["amount"]
     assert r["c.a"]["green"] == pytest.approx(r["c.b"]["green"], rel=1e-9), "equal link weights give equal shares"
-    assert r["c.a"]["green"] == pytest.approx(r["f.ab"]["green"] / (1 - lv.DEFAULT.projection.bleed_fraction) * 0.5, rel=1e-9)
+    assert r["c.a"]["green"] == pytest.approx(bleed_raw_of(imp * 0.5), rel=1e-9)
     ov = raw(w, [fine_row("f.ov", 0.5)])
     assert set(ov) == {"f.ov"}, "an overlap link neither bleeds nor aggregates"
 

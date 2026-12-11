@@ -326,7 +326,7 @@ def test_zoomed_view_paints_the_domain_it_zoomed_to(downs, what, tmp_path):
                     "--virtual-time-budget=3000", f"--screenshot={shot}", f"file://{p}"], capture_output=True, timeout=90)
     im = Image.open(shot).convert("RGB")
     px = [im.getpixel((x, y)) for x in range(380, 460, 10) for y in range(420, 500, 10)]
-    lit = sum(1 for c in px if max(c) > 60)
+    lit = sum(1 for c in px if max(c) > 10)  # LI.136: a field named only through its fine children is lit faintly
     assert lit >= len(px) // 2, f"{what} is not painted at the centre of the zoomed view ({lit} of {len(px)} samples lit)"
 
 
