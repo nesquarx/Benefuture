@@ -12,9 +12,9 @@
   "top_coarse_equal": 0.79375,
   "coarse_jaccard": 0.8135416666666666
  },
- "admitted": 66,
- "candidates": 94,
- "candidate_rows": 398,
+ "admitted": 67,
+ "candidates": 93,
+ "candidate_rows": 395,
  "admitted_entries": [
   {
    "id": "li119.r5.039",
@@ -80,7 +80,7 @@
   },
   {
    "id": "li119.r5.136",
-   "bank_id": "bk.cd143de5a5ca",
+   "bank_id": "bk.52b699ab6250",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -107,7 +107,7 @@
   },
   {
    "id": "li119.r5.075",
-   "bank_id": "bk.7b1c0a522d78",
+   "bank_id": "bk.08604d5831cd",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -119,7 +119,7 @@
   },
   {
    "id": "li119.r5.099",
-   "bank_id": "bk.b5fa466d704f",
+   "bank_id": "bk.55febb0eaed4",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -147,7 +147,7 @@
   },
   {
    "id": "li119.r5.102",
-   "bank_id": "bk.d6d690e495e3",
+   "bank_id": "bk.8e36be33e149",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -172,8 +172,22 @@
    "unassigned_weight": {}
   },
   {
+   "id": "li119.r5.043",
+   "bank_id": "bk.f325b9d612e2",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
    "id": "li119.r5.101",
-   "bank_id": "bk.694ae78cb8c8",
+   "bank_id": "bk.9e9503e996df",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -199,7 +213,7 @@
   },
   {
    "id": "li119.r5.103",
-   "bank_id": "bk.00c46bc18f0d",
+   "bank_id": "bk.e22abf47268d",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -241,7 +255,7 @@
   },
   {
    "id": "li119.r5.062",
-   "bank_id": "bk.a11bc88f4788",
+   "bank_id": "bk.6117b69259cf",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -309,7 +323,7 @@
   },
   {
    "id": "li119.r5.077",
-   "bank_id": "bk.4c8597e333fa",
+   "bank_id": "bk.1cd36906a5f2",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -321,7 +335,7 @@
   },
   {
    "id": "li119.r5.074",
-   "bank_id": "bk.c8d862b54c86",
+   "bank_id": "bk.d4dc242ca772",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -374,7 +388,7 @@
   },
   {
    "id": "li119.r5.081",
-   "bank_id": "bk.fd235de91d18",
+   "bank_id": "bk.7ea23587edfb",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -488,7 +502,7 @@
   },
   {
    "id": "li119.r5.061",
-   "bank_id": "bk.e52a7f22288d",
+   "bank_id": "bk.11675196af71",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -500,7 +514,7 @@
   },
   {
    "id": "li119.r5.079",
-   "bank_id": "bk.464dbf7a40d9",
+   "bank_id": "bk.daef4de60f2a",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -538,7 +552,7 @@
   },
   {
    "id": "li119.r5.063",
-   "bank_id": "bk.636659ab28a3",
+   "bank_id": "bk.ffa9130e4204",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -550,7 +564,7 @@
   },
   {
    "id": "li119.r5.080",
-   "bank_id": "bk.af808a140a33",
+   "bank_id": "bk.368d071038a5",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -586,7 +600,7 @@
   },
   {
    "id": "li119.r5.098",
-   "bank_id": "bk.184f49eb0bf2",
+   "bank_id": "bk.0ea14c3b8e05",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -636,7 +650,7 @@
   },
   {
    "id": "li119.r5.065",
-   "bank_id": "bk.a081bf4bdc23",
+   "bank_id": "bk.6b745963b29d",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -678,7 +692,7 @@
   },
   {
    "id": "li119.r5.135",
-   "bank_id": "bk.ee4336d4c596",
+   "bank_id": "bk.11e9572bb02e",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -692,7 +706,7 @@
   },
   {
    "id": "li119.r5.067",
-   "bank_id": "bk.867ee89ee899",
+   "bank_id": "bk.5c0a008d9cdd",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -716,7 +730,7 @@
   },
   {
    "id": "li119.r5.069",
-   "bank_id": "bk.db4167cd2b4b",
+   "bank_id": "bk.2371bea22699",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -756,7 +770,7 @@
   },
   {
    "id": "li119.r5.073",
-   "bank_id": "bk.2846d8a88edb",
+   "bank_id": "bk.2241098f648e",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -770,7 +784,7 @@
   },
   {
    "id": "li119.r5.076",
-   "bank_id": "bk.a9a6dd862046",
+   "bank_id": "bk.e0f951ded76d",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -785,7 +799,7 @@
   },
   {
    "id": "li119.r5.087",
-   "bank_id": "bk.dd1e321445bd",
+   "bank_id": "bk.37537dc88922",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -799,7 +813,7 @@
   },
   {
    "id": "li119.r5.088",
-   "bank_id": "bk.fc17441300dd",
+   "bank_id": "bk.3ab76bf60c5d",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -841,7 +855,7 @@
   },
   {
    "id": "li119.r5.091",
-   "bank_id": "bk.bac60a5c34f8",
+   "bank_id": "bk.403c0a0a2f28",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -856,7 +870,7 @@
   },
   {
    "id": "li119.r5.096",
-   "bank_id": "bk.667dc7a038e7",
+   "bank_id": "bk.478c5cbfd781",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -890,12 +904,12 @@
   "entries": 0
  },
  "map_ready_after": {
-  "angle": 66,
-  "colour": 66,
-  "radius": 66,
-  "depth": 66,
-  "complete": 66,
-  "entries": 66
+  "angle": 67,
+  "colour": 67,
+  "radius": 67,
+  "depth": 67,
+  "complete": 67,
+  "entries": 67
  },
  "proposals": 0,
  "promotions": 0,
@@ -940,8 +954,8 @@
   },
   "rarity": {
    "fields": 301,
-   "failing": 147,
-   "share": 0.4883720930232558,
+   "failing": 145,
+   "share": 0.48172757475083056,
    "gate": 0.8
   },
   "relations": {
@@ -3096,12 +3110,6 @@
    "substitute": "the notes' prevalence confidence 0.72",
    "entries": 1,
    "reason": "li119.r5.013: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.7",
-   "entries": 1,
-   "reason": "li119.r5.043: the matcher stated 0.75, but the entry's radius rests on a source of 0.7"
   },
   {
    "mechanism": "confidence cap (notes source)",
