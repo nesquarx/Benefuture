@@ -192,6 +192,12 @@ GOVERNED = {
                   "logged as a leaf candidate (`lifeimage/domain_refine.py`). Two, not one: a label seen on a single statement, in however many variants, is no pattern. "
                   "Assumption.",
     },
+    "refine.li130_share": {
+        "default": 0.7,
+        "source": "LI.130 (author): refinement batches take their candidate domains at least this share from the six high-value fields "
+                  "(education, policy and governance, health, academia, science, the arts) until Benefuture's measured contribution can rank fields; "
+                  "each batch holds at least ceil(share * size) of them (`lifeimage/li130.py`, `tools/build_domain_refine_events_batch.py`).",
+    },
     "refine.pair_min_count": {
         "default": 2,
         "source": "LI.76, LI.60 (placement clean-up): fewest events two blind labels must share for the pair to be kept in `label_cooccurrence_v1.json` (`label_pairs`; the "
