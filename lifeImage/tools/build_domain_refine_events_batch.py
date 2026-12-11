@@ -190,6 +190,11 @@ def main(argv=None):
     ap.add_argument("--check", nargs=2, metavar=("BATCH", "ANSWERS"), type=Path, default=None,
                     help="validate an answers file against its batch and exit")
     ap.add_argument("--legacy-out", dest="out", type=Path, default=None)
+    ap.add_argument("--variant-of", nargs="+", type=Path, default=None, metavar="ANSWERS",
+                    help="build blind second-variant batches (--variant, default 1) of the non-reject tasks of these variant 0 answers "
+                         "(each beside its batch file NAME.jsonl); 4 parts into --out-dir")
+    ap.add_argument("--variant", type=int, default=1)
+    ap.add_argument("--parts", type=int, default=4)
     ap.add_argument("--prompt-version", type=int, default=2)
     ap.add_argument("--n-triage", type=int, default=70)
     ap.add_argument("--n-sector-only", type=int, default=30)
@@ -211,6 +216,15 @@ def main(argv=None):
                                  coarse_ids=coarse_ids, fine_ids=fine_ids)
         print("\n".join(errs) or "ok")
         raise SystemExit(1 if errs else 0)
+
+    if args.variant_of is not None:
+        out_dir = args.out_dir or ROOT / "data/batches"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        base = [p.with_name(p.name.replace(".answers.jsonl", ".jsonl")) for p in args.variant_of]
+        for name, lines in dre.build_variant_batches(base, args.variant_of, args.variant, args.parts):
+            (out_dir / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+            print(f"Wrote {len(lines) - 1} tasks -> {out_dir / name}")
+        return
 
     if args.extract_answers is not None:
         queue, summary = dre.extract_bank_event_queue(args.out, args.extract_answers, coarse_ids=coarse_ids, fine_ids=fine_ids)

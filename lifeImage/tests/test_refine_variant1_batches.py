@@ -63,7 +63,10 @@ def test_variant1_tasks_keep_the_inputs_and_change_only_variant_and_id(built):
 
 def test_variant1_is_blind_to_variant0_answers(built):
     answers = [r for a in V0A for r in _lines(a)]
-    secrets = {r["reason"] for r in answers} | {r["name"] for r in answers if r.get("name")}
+    inputs = " ".join(json.dumps(t["input"], ensure_ascii=False) for p in V0 for t in _lines(p)[1:]).lower()
+    # answer text that the task's own input does not already contain (a name may repeat the candidate label)
+    secrets = {r["reason"] for r in answers} | {r["name"] for r in answers if r.get("name") and r["name"].lower() not in inputs}
+    secrets |= {e["statement"] for r in answers for e in r.get("candidate_events") or []}
     for i in range(4):
         text = (built / f"domain_refine_events.v2.wave1v1.part{i}.jsonl").read_text(encoding="utf-8")
         for s in secrets:

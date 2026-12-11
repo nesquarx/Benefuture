@@ -85,6 +85,39 @@ def build_batch(
     return lines
 
 
+def build_variant_batches(batch_paths: list[Path], answer_paths: list[Path], variant: int, parts: int) -> list[tuple[str, list[str]]]:
+    """Blind second-variant batches: the non-reject tasks of variant 0, same inputs, `variant` set and the id suffix `-v<variant>`.
+
+    The header is the variant 0 header (the prefix holds instructions and the domain pack only); no variant 0 answer text enters.
+    Tasks are dealt in order into `parts` near-equal files named `<stem>.wave1v<variant>.part<i>.jsonl` after the first batch's stem."""
+    header, tasks = None, []
+    keep: set[str] = set()
+    for ap in answer_paths:
+        keep |= {a["task_id"] for a in (json.loads(l) for l in Path(ap).read_text(encoding="utf-8").splitlines() if l.strip())
+                 if a["verdict"] != "reject"}
+    for bp in batch_paths:
+        lines = [json.loads(l) for l in Path(bp).read_text(encoding="utf-8").splitlines() if l.strip()]
+        header = header or lines[0]
+        tasks += [t for t in lines[1:] if t["task_id"] in keep]
+    tasks.sort(key=lambda t: t["input_hash"])
+    out = []
+    n, extra = divmod(len(tasks), parts)
+    i = 0
+    stem = Path(batch_paths[0]).name.split(".wave")[0]
+    for p in range(parts):
+        size = n + (1 if p < extra else 0)
+        chunk = tasks[i:i + size]
+        i += size
+        rows = []
+        for t in chunk:
+            u = dict(t)
+            u["variant"] = variant
+            u["task_id"] = f"{t['input_hash'][:16]}-v{variant}"
+            rows.append(canonical_json(u))
+        out.append((f"{stem}.wave1v{variant}.part{p}.jsonl", [json.dumps(header, sort_keys=True, ensure_ascii=False)] + rows))
+    return out
+
+
 def validate_answer(
     answer: dict,
     task: dict,

@@ -147,7 +147,7 @@ def test_li131_early_childhood_is_the_seventh_field_and_arts_weigh_less():
 def test_arts_are_selected_at_half_the_rate_of_other_fields():
     pool = [{"id": f"{f}{i}", "label": "x", "field": f} for f in li130.FIELDS for i in range(10)]
     order = li130._interleave_by_field(pool, {})
-    head = order[:36]
+    head = order[:39]
     n_arts = sum(c["field"] == "arts" for c in head)
     n_edu = sum(c["field"] == "education" for c in head)
     assert n_edu == 6 and n_arts == 3
