@@ -148,11 +148,13 @@ def test_wave_1_is_untouched_by_dedupe():
 def test_wave_2_proposals_dedupe_against_wave_1_in_the_committed_review_and_synonyms():
     syn = json.loads((LI130 / "dedupe_synonyms.json").read_text(encoding="utf-8"))
     assert any({"journalism", "reporting"} <= set(g) for g in syn["groups"])
-    review = _jl(LI130 / "promotion_dedupe_review.jsonl")
-    assert review and all({"new_id", "new_name", "earlier_id", "earlier_name", "earlier_domain_id", "name_similarity", "upstream_overlap",
-                           "basis", "reason"} <= set(r) for r in review)
-    assert any(r["new_name"] == "Vaccination" and r["earlier_name"] == "Routine vaccination and screening" for r in review)
+    review = _jl(LI130 / "promotion_dedupe_review.jsonl")  # open rows only: the lead's decisions (promotion_dedupe_decisions.jsonl) remove theirs
+    assert all({"new_id", "new_name", "earlier_id", "earlier_name", "earlier_domain_id", "name_similarity", "upstream_overlap",
+                "basis", "reason"} <= set(r) for r in review)
     assert len({r["id"] for r in review}) == len(review)
+    promos = {p["id"]: p for p in _jl(LI130 / "promotion_proposals.jsonl")}
+    vacc = [p for p in promos.values() if p["name"] == "Vaccination"]  # the uncertain match was listed, and the lead decided it an alias
+    assert vacc and vacc[0]["dedupe"]["of_name"] == "Routine vaccination and screening" and vacc[0]["dedupe"]["decided_by"] == "lead"
 
 
 def test_dedupe_threshold_is_governed_and_listed():

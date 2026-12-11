@@ -1,0 +1,3 @@
+{"alias_of": "promo.72f210009fdd6500", "decided_by": "lead", "decision": "alias", "id": "promo.00f33ed54cd6a04f", "reason": "Helping adults in the household is the same care as caring for adults in the household."}
+{"alias_of": "promo.dbd1fd92e244ce16", "decided_by": "lead", "decision": "alias", "id": "promo.5256efef84ef6539", "reason": "Caring for non-household adults is the same concept as caring for adults outside the household (its other match, promo.72f210009fdd6500, is the household case)."}
+{"alias_of": "promo.004d18e68cdf87d8", "decided_by": "lead", "decision": "alias", "id": "promo.dceea6ce74a62ac4", "reason": "Vaccination is part of routine vaccination and screening; one domain."}
