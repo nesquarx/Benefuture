@@ -582,6 +582,14 @@ deleted. Numbering is stable (LI.n).
 - **LI.129** (2026-12-10; author, relayed by local) Every refinement verdict, alias, typed link, candidate-event attribute and bank-event field
   carries an explicit calibrated confidence strictly between 0 and 1 (extends LI.124: direct exact-class official statistics rate about 0.80 to
   0.88). CONFIDENCE, BANK.
+- **LI.130** (2026-12-11; author, sharpens LI.125) Benefuture's concerns are simulated by common sense for now: education, policy, health,
+  academia, science and the arts, generally what has global, generational downstream impact (research validation welcome). So the work goes
+  harder after more subdomains, events, credentials and standardisations in these fields, so that resumes, background checks, academic
+  transcripts and testimonials are placed on the image with more confidence and accuracy. Lead's reading [P]: the high-value track (LI.125)
+  is weighted to these six fields until Benefuture's measured contribution can rank fields; refinement batches (LI.128) and generation
+  rounds take them first; the credential bank (LI.102) extends to their standard qualifications, licences, grades and awards, each with
+  its issuing body and published rates; the end-to-end fidelity test (LI.126) uses document types from these fields first. GENERATION,
+  REFINEMENT, CREDENTIALS, PLAN.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
