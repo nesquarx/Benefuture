@@ -12,9 +12,9 @@
   "top_coarse_equal": 0.918918918918919,
   "coarse_jaccard": 0.8558558558558559
  },
- "admitted": 12,
- "candidates": 25,
- "candidate_rows": 124,
+ "admitted": 16,
+ "candidates": 21,
+ "candidate_rows": 108,
  "admitted_entries": [
   {
    "id": "li119.r3.01",
@@ -129,6 +129,18 @@
    "unassigned_weight": {}
   },
   {
+   "id": "li119.r4.27",
+   "bank_id": "bk.2bc3b1452d16",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": false
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
    "id": "li119.r4.03",
    "bank_id": "bk.8407a8fc0e4b",
    "map_ready": {
@@ -165,28 +177,69 @@
    "unassigned_weight": {
     "fine": 0.3
    }
+  },
+  {
+   "id": "li119.r4.29",
+   "bank_id": "bk.7fba33160962",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": false
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r4.15",
+   "bank_id": "bk.9b6b3f0e9f45",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.5,
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r4.30",
+   "bank_id": "bk.7c58c7ba84b3",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.6
+   }
   }
  ],
  "map_ready_before": {
   "angle": 0,
   "colour": 0,
-  "radius": 5,
-  "depth": 5,
+  "radius": 0,
+  "depth": 0,
   "complete": 0,
-  "entries": 5
+  "entries": 0
  },
  "map_ready_after": {
-  "angle": 12,
-  "colour": 12,
-  "radius": 17,
-  "depth": 17,
-  "complete": 12,
-  "entries": 17
+  "angle": 16,
+  "colour": 16,
+  "radius": 16,
+  "depth": 14,
+  "complete": 14,
+  "entries": 16
  },
  "proposals": 0,
  "promotions": 0,
  "review_holds": 1,
- "review_corrections": 1,
+ "review_corrections": 0,
  "field_balance": {
   "channels": {
    "doing": 111,
@@ -227,8 +280,8 @@
   },
   "rarity": {
    "fields": 53,
-   "failing": 37,
-   "share": 0.6981132075471698,
+   "failing": 30,
+   "share": 0.5660377358490566,
    "gate": 0.8
   },
   "relations": {
@@ -239,8 +292,8 @@
   },
   "depth": {
    "fields": 74,
-   "failing": 51,
-   "share": 0.6891891891891891,
+   "failing": 46,
+   "share": 0.6216216216216216,
    "gate": 0.7
   }
  },
@@ -767,9 +820,9 @@
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.35",
+   "substitute": "the notes' prevalence confidence 0.55",
    "entries": 1,
-   "reason": "li119.r4.10: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
+   "reason": "li119.r4.10: the matcher stated 0.6, but the entry's radius rests on a source of 0.55"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -802,10 +855,16 @@
    "reason": "li119.r4.16: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
   },
   {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.35",
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
    "entries": 1,
-   "reason": "li119.r4.11: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+   "reason": "li119.r4.11: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.0005), the subpopulation rate; the notes state the whole-population share_pure 0.00014"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.5",
+   "entries": 1,
+   "reason": "li119.r4.11: the matcher stated 0.7, but the entry's radius rests on a source of 0.5"
   },
   {
    "mechanism": "converted share",
@@ -823,55 +882,37 @@
    "mechanism": "converted share",
    "substitute": "the notes' converted share_pure",
    "entries": 1,
-   "reason": "li119.r4.13: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.01), the subpopulation rate; the notes state the whole-population share_pure 0.008"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.45",
-   "entries": 1,
-   "reason": "li119.r4.13: the matcher stated 0.7, but the entry's radius rests on a source of 0.45"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.35",
-   "entries": 1,
-   "reason": "li119.r4.12: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
-  },
-  {
-   "mechanism": "converted share",
-   "substitute": "the notes' converted share_pure",
-   "entries": 1,
-   "reason": "li119.r4.29: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.005), the subpopulation rate; the notes state the whole-population share_pure 0.0035"
+   "reason": "li119.r4.13: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.0005), the subpopulation rate; the notes state the whole-population share_pure 0.000226"
   },
   {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "li119.r4.29: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
-  },
-  {
-   "mechanism": "converted share",
-   "substitute": "the notes' converted share_pure",
-   "entries": 1,
-   "reason": "li119.r4.14: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.0068), the subpopulation rate; the notes state the whole-population share_pure 0.0045"
+   "reason": "li119.r4.13: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.55",
    "entries": 1,
-   "reason": "li119.r4.14: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+   "reason": "li119.r4.12: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
   },
   {
    "mechanism": "converted share",
    "substitute": "the notes' converted share_pure",
    "entries": 1,
-   "reason": "li119.r4.15: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.0002), the subpopulation rate; the notes state the whole-population share_pure 0.00015"
+   "reason": "li119.r4.29: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.002297), the subpopulation rate; the notes state the whole-population share_pure 0.000335"
   },
   {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.45",
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
    "entries": 1,
-   "reason": "li119.r4.15: the matcher stated 0.7, but the entry's radius rests on a source of 0.45"
+   "reason": "li119.r4.14: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.0068), the subpopulation rate; the notes state the whole-population share_pure 0.002215"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r4.15: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.000135), the subpopulation rate; the notes state the whole-population share_pure 9.6e-05"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -901,13 +942,7 @@
    "mechanism": "converted share",
    "substitute": "the notes' converted share_pure",
    "entries": 1,
-   "reason": "li119.r4.30: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.003), the subpopulation rate; the notes state the whole-population share_pure 0.002"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.45",
-   "entries": 1,
-   "reason": "li119.r4.30: the matcher stated 0.7, but the entry's radius rests on a source of 0.45"
+   "reason": "li119.r4.30: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.000501), the subpopulation rate; the notes state the whole-population share_pure 0.000411"
   },
   {
    "mechanism": "review action",
@@ -920,6 +955,12 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r3.03: correct not in the stage"
+  },
+  {
+   "mechanism": "depth (frequency, duration)",
+   "substitute": "none: these event-born records carry no frequency or duration",
+   "entries": 2,
+   "reason": "the notes source no frequency or duration (or below the floor); depth needs a later source"
   }
  ]
 }

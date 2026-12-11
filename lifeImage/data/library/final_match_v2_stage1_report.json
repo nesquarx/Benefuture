@@ -61,18 +61,18 @@
  "map_ready_before": {
   "angle": 0,
   "colour": 0,
-  "radius": 5,
-  "depth": 5,
+  "radius": 0,
+  "depth": 0,
   "complete": 0,
-  "entries": 5
+  "entries": 0
  },
  "map_ready_after": {
   "angle": 3,
   "colour": 3,
-  "radius": 8,
-  "depth": 8,
+  "radius": 3,
+  "depth": 3,
   "complete": 3,
-  "entries": 8
+  "entries": 3
  },
  "proposals": 0,
  "promotions": 0,

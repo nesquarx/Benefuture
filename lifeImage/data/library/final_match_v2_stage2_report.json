@@ -208,23 +208,23 @@
  "map_ready_before": {
   "angle": 0,
   "colour": 0,
-  "radius": 5,
-  "depth": 5,
+  "radius": 0,
+  "depth": 0,
   "complete": 0,
-  "entries": 5
+  "entries": 0
  },
  "map_ready_after": {
   "angle": 15,
   "colour": 15,
-  "radius": 20,
-  "depth": 20,
+  "radius": 15,
+  "depth": 15,
   "complete": 15,
-  "entries": 20
+  "entries": 15
  },
  "proposals": 1,
  "promotions": 0,
  "review_holds": 0,
- "review_corrections": 2,
+ "review_corrections": 1,
  "field_balance": {
   "channels": {
    "doing": 126,
