@@ -37,5 +37,5 @@ domain. One negative in ten is a weak test of discrimination; the 100 stage carr
   one shape: the statement names an adjacent activity, not the domain's event (a report's effect, not the investigation; work
   using a degree, not the degree; court practice after admission, not the admission; learning a language, not linguistics;
   apprenticeship training without the completion certificate). Each carries a plausible better domain. Confidences sit at
-  0.60 to 0.70, just above `relevance.min_confidence` (0.6); a misfit judged at 0.59 would pass silently, so the gate should
-  be read with the confidence spread at the next stage, not only the count.
+  0.60 to 0.70, just above `relevance.min_confidence` (0.6); an answer below it leaves the row undecided, so the next stage
+  should report the undecided count beside the flags, not only the flags.
