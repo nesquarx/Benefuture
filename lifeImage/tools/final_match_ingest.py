@@ -68,6 +68,8 @@ def _write(res, reps, version, ids, builder):
             _replace(path, rows, lambda r: r["task_id"], {r["task_id"] for r in _load(path) if r["task_id"] in ids})
     _replace(b.CANDIDATES, res.candidates, lambda r: (r["id"], r["field"]), {(r["id"], r["field"]) for r in _load(b.CANDIDATES) if r["id"] in ids})
     fm.append_proposals(fm.PROPOSALS, res.proposals, builder.cards)
+    if res.review_lapsed or version > 1:  # the loud list of review actions a later stage's re-match superseded (never applied to the new match)
+        (fm.ROOT / "data" / "library" / f"final_match_v{version}_review_lapsed.json").write_text(json.dumps(res.review_lapsed, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     for stage, rep in reps.items():
         out = fm.ROOT / "data" / "library" / (f"final_match_{stage}_report.json" if version == 1 else f"final_match_v{version}_{stage}_report.json")
         out.write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -76,7 +78,7 @@ def _write(res, reps, version, ids, builder):
 def rebuild(version, builder, write=False):
     """Replays every stage of `version` that has answers, in stage order. An event matched in several stages keeps the latest stage's main and check answers, so its candidates and proposals are that stage's
     alone; the review actions apply once, to the merged result. Returns (result, {stage: that stage's own report})."""
-    sources, mains, checks, reps = {}, {}, {}, {}
+    sources, mains, checks, reps, matched = {}, {}, {}, {}, {}
     for stage, source in stages_of(version):
         s, m, c, _, rep = stage_report(stage, source, builder, version)
         if not m:
@@ -87,10 +89,11 @@ def rebuild(version, builder, write=False):
                 sources[x["id"]] = x
         for i in m:
             mains[i] = m[i]
+            matched[i] = int(re.search(r"stage(\d+)", stage).group(1))
             checks.pop(i, None)
             if i in c:
                 checks[i] = c[i]
-    res = fm.ingest(list(sources.values()), mains, checks, parents_of=builder.fine_parents, actions=fm.load_review_actions())
+    res = fm.ingest(list(sources.values()), mains, checks, parents_of=builder.fine_parents, actions=fm.load_review_actions(), matched_stage=matched)
     if write:
         _write(res, reps, version, set(sources), builder)
     return res, reps

@@ -18,6 +18,7 @@ Gaming notes (each plausible exploit, and its guard):
 Residual: two variants of one model share their blind spots, so agreement is not independence; promotion only marks a proposal in the log, adopting a domain stays an author-gated step."""
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -553,6 +554,7 @@ class Result:
     degraded: list = field(default_factory=list)
     review_holds: int = 0
     review_corrections: int = 0
+    review_lapsed: list = field(default_factory=list)  # actions a later stage's re-match superseded: {id, action, field, review, review_stage, superseded_by}
     parent_overlap: dict = field(default_factory=dict)  # {source id: parent_overlap of its main answer}: informational, only when `parents_of` is given
 
 
@@ -704,6 +706,12 @@ def load_review_actions(path=None):
     return rows
 
 
+def review_stage(action):
+    """The stage number whose match the action reviewed, read from its review file name (`bank_review_stage<N>.md`); None when the file names no stage (the action then never lapses)."""
+    m = re.search(r"bank_review_stage(\d+)", action.get("review", ""))
+    return int(m.group(1)) if m else None
+
+
 def _set_path(rec, path, value):
     """Sets the value at the dotted `path` of `rec` and returns the old one; a list step is an index or the `role` name of an item. A path that does not exist is an error."""
     node, parts = rec, path.split(".")
@@ -724,15 +732,20 @@ def _set_path(rec, path, value):
         node = node[key]
 
 
-def apply_review(res, actions, sources, gt=None):
+def apply_review(res, actions, sources, gt=None, matched_stage=None):
     """Applies the reviewer's `actions` to the admitted records of `res`, after the gates. A hold moves the entry to the candidates under `review hold: <reason>`; a correction replaces the value and
     appends {field, old, new, reason, reviewer} to `provenance.review`. A correction that breaks the record's schema or a gate raises `ValidationError`; an action on an id the stage lacks (or that
-    was not admitted) is a loud `degraded` entry. Fresh records are built on every ingest, so the same actions give the same bytes."""
+    was not admitted) is a loud `degraded` entry. An action belongs to the stage whose match it reviewed (`review_stage`): when `matched_stage` ({id: stage number of the event's latest match}) puts the
+    event in a later stage, the action lapses (holds too: a re-match is what a hold waits for), is listed in `res.review_lapsed` and as one `degraded` entry, and never touches the new match. Fresh records are built on every ingest, so the same actions give the same bytes."""
     gt = b.gates() if gt is None else gt
     by_id = {e["task_id"]: i for i, e in enumerate(res.admitted)}
     src = {s["id"]: s for s in sources}
     for a in actions:
         if "withdrawn" in a:
+            continue
+        rs, ms = review_stage(a), (matched_stage or {}).get(a["id"])
+        if rs is not None and ms is not None and ms > rs:
+            res.review_lapsed.append({"id": a["id"], "action": a["action"], "field": a.get("field"), "review": a["review"], "review_stage": rs, "superseded_by": f"stage{ms}"})
             continue
         i = by_id.get(a["id"])
         if i is None:
@@ -760,12 +773,15 @@ def apply_review(res, actions, sources, gt=None):
         res.admitted[i] = new
         res.review_corrections += 1
     res.admitted = [e for e in res.admitted if e is not None]
+    if res.review_lapsed:
+        res.degraded.append({"mechanism": "review action lapsed", "substitute": "none: the later stage's match stands unreviewed", "entries": len(res.review_lapsed),
+                             "reason": f"{len(res.review_lapsed)} review action(s) reviewed a match a later stage replaced: " + ", ".join(f"{x['id']} {x['action']} ({x['review_stage']}->{x['superseded_by']})" for x in res.review_lapsed[:5])})
 
 
 REQUIRE_DRAWABLE = True  # LI.120: the bank holds only entries with all four map inputs; tests of other rules switch it off
 
 
-def ingest(sources, mains, checks=None, floor=None, parents_of=None, actions=None):
+def ingest(sources, mains, checks=None, floor=None, parents_of=None, actions=None, matched_stage=None):
     """Result over `sources`: admitted records (those at or above the floor), candidate rows with reasons, proposal rows of every answer (variant 0 main, 1 check), and the loud `degraded`
     substitutions. A source without a main answer is skipped and said; a record that fails validation is a candidate with the error as its reason."""
     gt = b.gates(floor)  # `floor` is the deprecated single floor (LI.121): when given it stands for all four gates
@@ -812,7 +828,7 @@ def ingest(sources, mains, checks=None, floor=None, parents_of=None, actions=Non
     if unstated:
         res.degraded.append({"mechanism": "denominator", "substitute": "none: admitted without the denominator gate", "entries": len(unstated), "reason": f"denominator unstated in the notes of {unstated[:5]}"})
     if actions:
-        apply_review(res, actions, sources, gt)
+        apply_review(res, actions, sources, gt, matched_stage)
     for e in [e for e in res.admitted if REQUIRE_DRAWABLE and not all(b.map_ready(e).values())]:  # the bank holds only drawable entries (LI.120): a missing map input waits as a candidate
         missing = [k for k, ok in b.map_ready(e).items() if not ok]
         res.admitted.remove(e)

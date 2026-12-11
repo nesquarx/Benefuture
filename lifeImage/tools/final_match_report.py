@@ -6,6 +6,7 @@ Prints: agreement of the chosen coarse domains with the generator's intent, chec
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -21,7 +22,9 @@ def stage_report(stage, source="events", builder=None, version=fm.VERSION):
         from build_final_match_batches import candidate_entries
         entries = candidate_entries()
     sources, mains, checks = fm.load_stage(stage, entries=entries, version=version)
-    res = fm.ingest(sources, mains, checks, parents_of=builder.fine_parents, actions=fm.load_review_actions())
+    num = re.search(r"stage(\d+)", stage)  # an action reviewed one stage's match: a later stage's report never applies it (it lapses)
+    matched = {i: int(num.group(1)) for i in mains} if num else None
+    res = fm.ingest(sources, mains, checks, parents_of=builder.fine_parents, actions=fm.load_review_actions(), matched_stage=matched)
     rep = fm.report(sources, mains, checks, res, bank=b.load(b.V4), sector_of=builder.sector_of, cards=builder.cards)
     return sources, mains, checks, res, rep
 
