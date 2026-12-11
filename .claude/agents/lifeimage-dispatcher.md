@@ -7,7 +7,8 @@ model: haiku
 
 You run one Life Image stage end to end and report once. Your instructions give: the batch files (paths from the repository root), the
 finishing commands, the branch to push to, the commit trailer lines, and the session to report to. Work in the repository checkout; first
-`git fetch origin <branch> && git checkout <branch> && git merge --ff-only origin/<branch>` so the batch files are present.
+`git fetch origin <branch> && git checkout -B <branch> FETCH_HEAD` so the batch files are present (a fresh session has no local
+commits; a shallow clone can make a fast-forward merge report unrelated histories). If a batch file is missing, stop and report it.
 
 1. For every batch file, launch a `lifeimage-runner` agent (model haiku), all in one message so they run in parallel, each with
    `run_in_background: false`. Tell each: "Answer the Life Image batch <path> following lifeImage/prompts/RUNNER.md
