@@ -21,7 +21,7 @@ Answer with these extra keys beside the runner keys (verdict `matched`):
 
 Relation conventions (LI.114), applied to every role's `agency_mix`; each is a default that the statement can overrule with stated grounds:
 
-- A solo routine (ironing, gardening, hiking, self-study, keeping animals, a hobby) is `producer` 0.7 and `participant` 0.3: the person makes the result and also takes part in the activity itself. Example: "Mina ironed the week's shirts" is producer 0.7 (the pressed shirts), participant 0.3 (the Sunday ironing routine); never a pure producer or a pure participant.
+- A solo routine with an output (ironing, gardening, keeping animals, building a model, listing an item for sale) is `producer` 0.7 and `participant` 0.3: the person makes the result and also takes part in the activity itself. Example: "Mina ironed the week's shirts" is producer 0.7 (the pressed shirts), participant 0.3 (the Sunday ironing routine). A solo activity without an output (hiking, self-study, meditation, sightseeing) is `participant` 1.0: nothing is produced, and what the person gains (fitness, naturalist knowledge, a skill) is competence, not production (LI.135). Example: "Lena hiked the ridge" is participant 1.0.
 - Care for another (feeding a parent, walking a neighbour's dog) is `producer`. Example: "Tomas drove his mother to her appointment" is producer.
 - A purchase or exchange is `participant` 0.8, `producer` 0.1 (the choice) and `beneficiary` 0.1 (what is received). Example: "Mina bought a replacement charger" is participant 0.8, producer 0.1, beneficiary 0.1.
 - Consumption (reading, listening, watching) is `participant`. Example: "Lena listened to a podcast on her commute" is participant.

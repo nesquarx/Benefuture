@@ -27,3 +27,15 @@ domain. One negative in ten is a weak test of discrimination; the 100 stage carr
 ## Predictions for the next runs
 - Wave 2 variant 1 agreement at least 75% (wave 1: 69.7%), P0.7: the stated boundary should cut the alias-vs-new splits.
 - Relevance 100: between 5 and 25 flagged not relevant, P0.75.
+
+## Outcomes (lead, after variant 1 and relevance 100)
+- Wave 2 variant 1 agreement: 133 of 170 (78%) against at least 75% at P0.7: held. Wave 1 was 69.7%; the stated alias boundary is the
+  likely cause, though one wave pair cannot separate it from wave 2's easier pool. 37 disagreements go to variant 2.
+- Promotions over waves 1 and 2: 222 (one deduped to an earlier proposal), 4 uncertain cross-wave matches for the lead (decided:
+  three aliases; mechanism in progress).
+- Relevance 100: 5 flagged not relevant against 5 to 25 at P0.75: held, at the low edge. All five flags read correctly, and share
+  one shape: the statement names an adjacent activity, not the domain's event (a report's effect, not the investigation; work
+  using a degree, not the degree; court practice after admission, not the admission; learning a language, not linguistics;
+  apprenticeship training without the completion certificate). Each carries a plausible better domain. Confidences sit at
+  0.60 to 0.70, just above `relevance.min_confidence` (0.6); an answer below it leaves the row undecided, so the next stage
+  should report the undecided count beside the flags, not only the flags.
