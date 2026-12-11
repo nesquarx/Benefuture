@@ -5,13 +5,14 @@
     python3 tools/build_standard_candidates.py --src DIR        # parse DIR and write the pool and its source manifest
 
 Outputs `data/library/li130/standard_candidates.jsonl` (one candidate per classification entry: id, label, description, standard,
-code, edition, source_url, field, proposed_parents, and `near_existing` for alias candidates) and `standard_sources.json`
+code, edition, source_url, field, standard_parent (the entry's parent in the standard's own hierarchy), and the diagnostic `keyword_parents` and `near_existing`) and `standard_sources.json`
 (per source: the URL fetched, HTTP status, SHA-256, edition and the phrases that confirmed it is the classification named).
 
 Descriptions are the classification's own text (ISCO-08 definitions, ISCED-F 2013 field descriptions, SHA 2011 function
 descriptions) where it has one, else a plain statement of the entry's place in the classification. No statistics are written.
 An entry whose label equals an existing card's label (after normalisation) is dropped; a close match is kept with the card ids in
-`near_existing` (alias candidates for the refinement runner to rule on).
+`near_existing` (alias candidates, diagnostic). The refinement builder shows runners the standard, code, standard_parent and description only:
+keyword_parents and near_existing are keyword guesses from our own cards and would anchor the runner's choice of coarse parents.
 """
 from __future__ import annotations
 
@@ -138,6 +139,9 @@ for f, codes in {
         ISCO_FIELD[c] = f
 
 
+ISCO_MINOR: dict[str, str] = {}
+
+
 def isco_cells(path: Path) -> list[tuple]:
     import openpyxl
     wb = openpyxl.load_workbook(path, read_only=True)
@@ -148,6 +152,8 @@ def isco_cells(path: Path) -> list[tuple]:
 def isco_rows(path: Path) -> list[dict]:
     out = []
     for r in isco_cells(path)[1:]:
+        if str(r[0]) == "3":
+            ISCO_MINOR[str(r[1])] = str(r[2]).strip()
         f = ISCO_FIELD.get(str(r[1]))
         if f and r[3]:
             out.append(row("isco08", str(r[1]), str(r[2]).strip(), first_sentences(str(r[3]), 260), f))
@@ -202,6 +208,9 @@ COFOG_DIV_FIELD = {"01": "policy_governance", "03": "policy_governance", "05": "
 COFOG_SKIP = re.compile(r"n\.e\.c\.|debt transactions|military|defence|Transfers of a general character")
 
 
+COFOG_LABELS: dict[str, str] = {}
+
+
 def cofog_rows(text: str) -> list[dict]:
     rows = [ln.rstrip("\r") for ln in text.splitlines()[1:] if ln.strip()]
     entries = []
@@ -210,6 +219,7 @@ def cofog_rows(text: str) -> list[dict]:
         if m:
             entries.append((m.group(1), m.group(2)))
     div_label = {c: l for c, l in entries if len(c) == 2}
+    COFOG_LABELS.update(dict(entries))
     out = []
     for code, label in entries:
         if len(code) == 2 or COFOG_SKIP.search(label) or code.startswith("02"):
@@ -278,6 +288,9 @@ SHA_T52 = [  # Table 5.2, preventive and public health components (items of mate
 ]
 
 
+SHA_LABELS: dict[str, str] = {}
+
+
 def sha_rows(text: str) -> list[dict]:
     lines = text.splitlines()
     start = next(i for i, ln in enumerate(lines) if re.match(r"^\s*HC\.1\s+Curative care\s+HC\.1", ln))
@@ -301,6 +314,7 @@ def sha_rows(text: str) -> list[dict]:
             lead = norm(m.group(2)).split()[0] if norm(m.group(2)) else ""
             if lead and lead[:5] in norm(txt[:90]) and len(txt) > 60 and not re.match(r"^HC\.", txt) and len(re.findall(r"\d\d\.\d", txt)) == 0 and re.match(r"^[A-Z][a-z]", txt):
                 desc[m.group(1)] = txt
+    SHA_LABELS.update({c: re.sub(r"\s+", " ", l) for c, l in codes})
     out = []
     for code, label in codes:
         if code in ("HC.9",) or label.startswith("Other health care services"):
@@ -419,6 +433,49 @@ def isced_rows(text: str) -> list[dict]:
     return [row("isced2011", c, l, d, f) for c, l, f, d in ISCED]
 
 
+# ---------------------------------------------------------------- the standard's own hierarchy parent
+
+ISCEDF_NARROW = {"002": "Literacy and numeracy", "003": "Personal skills and development", "011": "Education", "021": "Arts", "022": "Humanities (except languages)", "023": "Languages",
+                 "031": "Social and behavioural sciences", "042": "Law", "051": "Biological and related sciences", "052": "Environment",
+                 "053": "Physical sciences", "054": "Mathematics and statistics", "091": "Health", "092": "Welfare"}
+ISCED_LEVEL = {"0": "ISCED level 0: Early childhood education", "1": "ISCED level 1: Primary education", "2": "ISCED level 2: Lower secondary education",
+               "3": "ISCED level 3: Upper secondary education", "4": "ISCED level 4: Post-secondary non-tertiary education",
+               "5": "ISCED level 5: Short-cycle tertiary education", "6": "ISCED level 6: Bachelor's or equivalent level",
+               "7": "ISCED level 7: Master's or equivalent level", "8": "ISCED level 8: Doctoral or equivalent level"}
+FCS_DOMAIN = {c: l for c, l, *_ in FCS if len(c) == 1}
+
+
+def standard_parent(r: dict) -> dict:
+    """The parent entry in the standard's own hierarchy (code and label), never a guess from our cards."""
+    k, code = r["standard"], r["code"]
+    if k == "ISCO-08":
+        return {"code": code[:3], "label": re.sub(r"\s+", " ", ISCO_MINOR[code[:3]])}
+    if k == "ISCED-F 2013":
+        return {"code": code[:3], "label": ISCEDF_NARROW[code[:3]]}
+    if k == "COFOG":
+        par = code[:4] if len(code) == 6 else code[:2]
+        return {"code": par, "label": COFOG_LABELS[par]}
+    if k == "FORD (Frascati 2015)":
+        return {"code": code[0], "label": FORD[code[0]][0]}
+    if k == "UNESCO FCS 2009":
+        if len(code) == 1:
+            return {"code": "FCS", "label": "Cultural domains"}
+        if code.startswith("T."):
+            return {"code": "T", "label": "Transversal domains (intangible heritage, archiving, education and training)"}
+        return {"code": code[0], "label": FCS_DOMAIN[code[0]]}
+    if k == "SHA 2011":
+        if code.startswith("HC.RI.3"):
+            return {"code": "HC.RI.3", "label": "Prevention and public health services (according to SHA 1.0)"}
+        head = code.split(" ")[0]
+        par = head.rsplit(".", 1)[0] if head.count(".") > 1 else None
+        if "(T5.2" in code:
+            par = head
+        return {"code": par, "label": SHA_LABELS[par]} if par else {"code": "ICHA-HC", "label": "Classification of health care functions (ICHA-HC)"}
+    if k == "ISCED 2011":
+        return {"code": code[0] if code[0].isdigit() else "", "label": ISCED_LEVEL[code[0]]}
+    raise KeyError(k)
+
+
 # ---------------------------------------------------------------- parents, aliases, dedupe
 
 def propose_parents(r: dict, coarse: list[dict], secs_of: dict[str, set[str]]) -> list[str]:
@@ -470,7 +527,8 @@ def build(src: Path) -> tuple[list[dict], list[dict], dict]:
             dropped.append({"id": r["id"], "label": r["label"], "reason": "same label as an earlier standard entry"})
             continue
         seen.add(n)
-        r["proposed_parents"] = propose_parents(r, coarse, secs_of)
+        r["keyword_parents"] = propose_parents(r, coarse, secs_of)  # diagnostic only: keyword overlap with our cards, never shown to runners
+        r["standard_parent"] = standard_parent(r)
         r["near_existing"] = near_existing(r, cards)
         kept.append(r)
     return kept, dropped, {}

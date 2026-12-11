@@ -99,6 +99,7 @@ def select_pilot_candidates(
 
 PILOT20 = ROOT / "data/library/li119/domain_refine_events/pilot_20_batch.jsonl"
 CONCEPTS = ROOT / "data/library/li130/credential_standards_concepts.json"
+STANDARD_DIAGNOSTIC = ("keyword_parents", "near_existing", "proposed_parents")
 STANDARDS = ROOT / "data/library/li130/standard_candidates.jsonl"  # tools/build_standard_candidates.py: entries of published international classifications
 REFINEMENT = ROOT / "data/library/li119/domain_refinement_r1_r6/fine_v1_refinement_proposals.json"
 SIZES = [10, 25, 25, 25, 25]
@@ -143,7 +144,10 @@ def candidate_pools(triage_path: Path, net_path: Path, cards: list[dict], exclud
     if STANDARDS.exists():
         for line in STANDARDS.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                add("standard", {"kind": "li130_standard_candidate", **json.loads(line)})
+                row = {"kind": "li130_standard_candidate", **json.loads(line)}
+                for k in STANDARD_DIAGNOSTIC:  # keyword guesses from our cards would anchor the runner's choice of parents
+                    row.pop(k, None)
+                add("standard", row)
     for c in thin_coarse_candidates(cards):
         add("thin", c)
     for p in (json.loads(l) for l in net_path.read_text(encoding="utf-8").splitlines() if l.strip()):
