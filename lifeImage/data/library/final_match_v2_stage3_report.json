@@ -954,12 +954,6 @@
    "mechanism": "review action",
    "substitute": "none: action skipped",
    "entries": 1,
-   "reason": "li119.r4.27: hold not admitted by the gates, so there is nothing to review"
-  },
-  {
-   "mechanism": "review action",
-   "substitute": "none: action skipped",
-   "entries": 1,
    "reason": "li119.r5.052: correct not in the stage"
   },
   {
@@ -1291,6 +1285,48 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r7.046: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.001: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.017: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.021: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.013: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.002: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.007: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.027: correct not in the stage"
   }
  ]
 }

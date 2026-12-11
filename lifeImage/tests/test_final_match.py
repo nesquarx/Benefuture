@@ -2,6 +2,7 @@
 
 Outcome tests, run red on the baseline (a stub that matches nothing, accepts any answer, lists every domain with the intended ones first, and promotes any single proposal): the baseline leaves the bank with 0
 map-complete entries, accepts an id outside the shortlist, reveals the generator's intent by position and promotes on one say-so. The generator's `intended_domains` are the generator's intent, not gold."""
+import sys
 import copy
 import hashlib
 import json
@@ -1310,3 +1311,16 @@ def test_rebuild_keeps_the_stage4_undrawable_events_out_and_removes_an_earlier_i
     for n in ("events.jsonl", "v4.jsonl"):
         assert all(all(b.map_ready(r).values()) for r in _rows(d / n)), n
     assert len(ids) == len(set(ids))
+
+
+def test_a_stage6_correction_leaves_the_stage5_report_alone_and_reaches_the_bank():
+    """LI.132: a review action belongs to the stage whose match it reviewed. A stage 6 correction on an event stage 5 also matched
+    must not touch stage 5's own report (its record has another role name), and the rebuilt bank carries it (r7.001 ironing: a
+    solo routine, producer 0.7 / participant 0.3, LI.114)."""
+    sys.path.insert(0, str(fm.ROOT / "tools"))
+    from final_match_report import stage_report
+    _, _, _, res5, _ = stage_report("stage5")
+    assert not any(r.get("reviewer") == "lead" and "stage 6" in r.get("reason", "") for e in res5.admitted if e for r in e["provenance"].get("review", []))
+    bank = {json.loads(l)["id"]: json.loads(l) for l in fm.EVENTS_V4.read_text(encoding="utf-8").splitlines() if l.strip()}
+    mix = sorted((m["agency"], m["weight"]) for m in bank["li119.r7.001"]["roles"][0]["agency_mix"])
+    assert mix == [("participant", 0.3), ("producer", 0.7)]

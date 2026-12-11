@@ -755,6 +755,8 @@ def apply_review(res, actions, sources, gt=None, matched_stage=None):
         if rs is not None and ms is not None and ms > rs:
             res.review_lapsed.append({"id": a["id"], "action": a["action"], "field": a.get("field"), "review": a["review"], "review_stage": rs, "superseded_by": f"stage{ms}"})
             continue
+        if rs is not None and ms is not None and rs > ms:  # the action reviewed a later stage's match: an earlier stage's own report never applies it
+            continue
         i = by_id.get(a["id"])
         if i is None:
             why = "not in the stage" if a["id"] not in src else "not admitted by the gates, so there is nothing to review"
