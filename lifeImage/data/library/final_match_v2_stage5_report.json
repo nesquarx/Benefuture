@@ -1,0 +1,3782 @@
+{
+ "intent_is_not_gold": true,
+ "events": 190,
+ "events_with_intent": 190,
+ "agreement_with_intent": {
+  "top_coarse": 0.6842105263157895,
+  "any_coarse": 0.8526315789473684,
+  "intended_recall": 0.6421052631578947
+ },
+ "check_agreement": {
+  "n": 190,
+  "top_coarse_equal": 0.8105263157894737,
+  "coarse_jaccard": 0.8438596491228071
+ },
+ "admitted": 101,
+ "candidates": 89,
+ "candidate_rows": 290,
+ "admitted_entries": [
+  {
+   "id": "li119.r7.003",
+   "bank_id": "bk.c7ad928f2151",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.048",
+   "bank_id": "bk.ac0feda1e683",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r6.004",
+   "bank_id": "bk.753dc9d89f96",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.003",
+   "bank_id": "bk.1ffdd8324135",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.037",
+   "bank_id": "bk.896b3471eecd",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.051",
+   "bank_id": "bk.892f4d48ed09",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r7.004",
+   "bank_id": "bk.248a997fe921",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.036",
+   "bank_id": "bk.aeecca25dc9e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.049",
+   "bank_id": "bk.11e4a28fee27",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.025",
+   "bank_id": "bk.6ba8e786b7ea",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.012",
+   "bank_id": "bk.004cd0c4e702",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r6.028",
+   "bank_id": "bk.dd94c40edb48",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 1.0
+   }
+  },
+  {
+   "id": "li119.r6.029",
+   "bank_id": "bk.75ba685d1849",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r6.052",
+   "bank_id": "bk.1a60651819b4",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r6.050",
+   "bank_id": "bk.652554b6d12e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.056",
+   "bank_id": "bk.d18b1671e266",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4,
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r6.024",
+   "bank_id": "bk.a1b57457d340",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.022",
+   "bank_id": "bk.00e0fa901acb",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.060",
+   "bank_id": "bk.daf9039322bb",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.035",
+   "bank_id": "bk.a3656f359e2f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.023",
+   "bank_id": "bk.17452555b39e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.026",
+   "bank_id": "bk.31cb88911d4a",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.031",
+   "bank_id": "bk.1b0cbafae3d4",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.2
+   }
+  },
+  {
+   "id": "li119.r7.015",
+   "bank_id": "bk.80e5c5ac938f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.5
+   }
+  },
+  {
+   "id": "li119.r7.001",
+   "bank_id": "bk.aa0f99dd16db",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.011",
+   "bank_id": "bk.9fcd525eac5f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.047",
+   "bank_id": "bk.1224ca13d62e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r7.002",
+   "bank_id": "bk.c34f37d2eb18",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.030",
+   "bank_id": "bk.c920e46d788c",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.032",
+   "bank_id": "bk.4785f9d7d57d",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.023",
+   "bank_id": "bk.1dc1a4de8f67",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.017",
+   "bank_id": "bk.1d1bc999df0a",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.013",
+   "bank_id": "bk.262eb1ed65b3",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.055",
+   "bank_id": "bk.548b9f3d1471",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r6.043",
+   "bank_id": "bk.2bae59a7968b",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.024",
+   "bank_id": "bk.506804f5dd89",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.053",
+   "bank_id": "bk.950b79de6649",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.033",
+   "bank_id": "bk.99b4370e4cf5",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r7.027",
+   "bank_id": "bk.e7c14f47608e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.018",
+   "bank_id": "bk.3aab15472301",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.032",
+   "bank_id": "bk.488fd2c524f3",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.058",
+   "bank_id": "bk.0469afd9403c",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3,
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r7.020",
+   "bank_id": "bk.9dabafd722ab",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.5,
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r7.025",
+   "bank_id": "bk.91068c5c0f92",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.054",
+   "bank_id": "bk.1e792800283d",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r6.034",
+   "bank_id": "bk.9b109baf5ab1",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r7.030",
+   "bank_id": "bk.7290df8412d6",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.019",
+   "bank_id": "bk.82c638a4bbd3",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.5
+   }
+  },
+  {
+   "id": "li119.r7.033",
+   "bank_id": "bk.f25cb4919755",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.059",
+   "bank_id": "bk.8661b0e11ba0",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4,
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "li119.r7.031",
+   "bank_id": "bk.2f03604b30f1",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.026",
+   "bank_id": "bk.0d69a4270f5b",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.5
+   }
+  },
+  {
+   "id": "li119.r7.005",
+   "bank_id": "bk.e2d2c4b8ee3d",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.038",
+   "bank_id": "bk.3ef505b80ebe",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.036",
+   "bank_id": "bk.cd520efd6104",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.006",
+   "bank_id": "bk.a9da880a30c8",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.034",
+   "bank_id": "bk.cdf86763ec27",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.029",
+   "bank_id": "bk.e5f515bd2931",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r7.014",
+   "bank_id": "bk.35f90b39596b",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.007",
+   "bank_id": "bk.66200b830dac",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.060",
+   "bank_id": "bk.dc0436f9734f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.2
+   }
+  },
+  {
+   "id": "li119.r7.039",
+   "bank_id": "bk.90dfdf81beb8",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.038",
+   "bank_id": "bk.ecaaa3ccd900",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r6.057",
+   "bank_id": "bk.8c6a01c14329",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.008",
+   "bank_id": "bk.2bc4538f3abd",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.040",
+   "bank_id": "bk.40973b5dd2ff",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.058",
+   "bank_id": "bk.078d032651ca",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.028",
+   "bank_id": "bk.9b17036a55de",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.6
+   }
+  },
+  {
+   "id": "li119.r7.092",
+   "bank_id": "bk.6e156570f8f9",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.009",
+   "bank_id": "bk.2f273d769f6d",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "li119.r7.041",
+   "bank_id": "bk.8c442029d1c4",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.2
+   }
+  },
+  {
+   "id": "li119.r7.059",
+   "bank_id": "bk.e08baa967dd8",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r7.035",
+   "bank_id": "bk.8ae2f2daafaa",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.010",
+   "bank_id": "bk.01135014b384",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.042",
+   "bank_id": "bk.bf06f336a7d4",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.016",
+   "bank_id": "bk.e4d06348be09",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.043",
+   "bank_id": "bk.a37e121d8fb7",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.021",
+   "bank_id": "bk.780c64630d48",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.044",
+   "bank_id": "bk.310304dcb664",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.037",
+   "bank_id": "bk.64ad14ea21c1",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.045",
+   "bank_id": "bk.0815b864127f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.051",
+   "bank_id": "bk.6790e6e273f1",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.115",
+   "bank_id": "bk.d10a4de6ce19",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.046",
+   "bank_id": "bk.236840ffed7f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.052",
+   "bank_id": "bk.676cb128e8b4",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.117",
+   "bank_id": "bk.a0440d6a1af7",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.047",
+   "bank_id": "bk.b48defd54dfb",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "fine": 1
+   }
+  },
+  {
+   "id": "li119.r7.053",
+   "bank_id": "bk.858f6f174d4d",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.118",
+   "bank_id": "bk.66eedf5aac6f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "fine": 1
+   }
+  },
+  {
+   "id": "li119.r7.048",
+   "bank_id": "bk.37aa3dd1b3cb",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r7.054",
+   "bank_id": "bk.b022d62d082b",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.119",
+   "bank_id": "bk.2645a79460c1",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.049",
+   "bank_id": "bk.9fa7a971f3a5",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.055",
+   "bank_id": "bk.9af1602a6f0b",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.050",
+   "bank_id": "bk.d54dede11986",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.056",
+   "bank_id": "bk.55cc19c984f7",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.057",
+   "bank_id": "bk.8528a9445901",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r7.103",
+   "bank_id": "bk.4b0fe504786e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.7
+   }
+  },
+  {
+   "id": "li119.r7.106",
+   "bank_id": "bk.d3d3d694e7cc",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.108",
+   "bank_id": "bk.07fb1a585d06",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.111",
+   "bank_id": "bk.ec183179837c",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  }
+ ],
+ "map_ready_before": {
+  "angle": 0,
+  "colour": 0,
+  "radius": 0,
+  "depth": 0,
+  "complete": 0,
+  "entries": 0
+ },
+ "map_ready_after": {
+  "angle": 101,
+  "colour": 101,
+  "radius": 101,
+  "depth": 101,
+  "complete": 101,
+  "entries": 101
+ },
+ "proposals": 7,
+ "promotions": 0,
+ "review_holds": 31,
+ "review_corrections": 24,
+ "field_balance": {
+  "channels": {
+   "doing": 439,
+   "knowing": 112
+  },
+  "top_coarse_by_sector": {
+   "s.consumption": 9,
+   "s.family": 4,
+   "s.harm": 13,
+   "s.home": 9,
+   "s.learning": 24,
+   "s.leisure": 24,
+   "s.meaning": 3,
+   "s.mobility": 6,
+   "s.nature": 3,
+   "s.public": 17,
+   "s.science": 4,
+   "s.self_care": 16,
+   "s.social": 10,
+   "s.technology": 6,
+   "s.transitions": 10,
+   "s.work": 32
+  },
+  "max_sector_share": 0.16842105263157894,
+  "heaviest_agency_of_roles": {
+   "affected": 7,
+   "participant": 27,
+   "producer": 147,
+   "subject": 10
+  }
+ },
+ "gate_failure_rates": {
+  "domain": {
+   "fields": 551,
+   "failing": 76,
+   "share": 0.13793103448275862,
+   "gate": 0.8
+  },
+  "rarity": {
+   "fields": 374,
+   "failing": 98,
+   "share": 0.2620320855614973,
+   "gate": 0.8
+  },
+  "relations": {
+   "fields": 191,
+   "failing": 7,
+   "share": 0.03664921465968586,
+   "gate": 0.7
+  },
+  "depth": {
+   "fields": 304,
+   "failing": 73,
+   "share": 0.24013157894736842,
+   "gate": 0.7
+  }
+ },
+ "parent_overlap": {
+  "li119.r6.010": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.gambling"
+   ]
+  },
+  "li119.r7.003": {
+   "parents": [
+    "c.reading"
+   ],
+   "chosen_parents": [
+    "c.reading"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.parenting_young_children"
+   ]
+  },
+  "li119.r6.005": {
+   "parents": [
+    "c.therapy_social_work"
+   ],
+   "chosen_parents": [
+    "c.therapy_social_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.child_abuse_neglect"
+   ]
+  },
+  "li119.r6.015": {
+   "parents": [
+    "c.waste_recycling"
+   ],
+   "chosen_parents": [
+    "c.waste_recycling"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.environmental_harm"
+   ]
+  },
+  "li119.r6.048": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mathematics",
+    "c.school_education"
+   ]
+  },
+  "li119.r6.020": {
+   "parents": [
+    "c.music_listening",
+    "c.music_making",
+    "c.nightlife"
+   ],
+   "chosen_parents": [
+    "c.music_listening",
+    "c.nightlife"
+   ],
+   "unchosen_parents": [
+    "c.music_making"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r6.017": {
+   "parents": [
+    "c.folk_belief"
+   ],
+   "chosen_parents": [
+    "c.folk_belief"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.reading"
+   ]
+  },
+  "li119.r6.013": {
+   "parents": [
+    "c.driving",
+    "c.road_safety"
+   ],
+   "chosen_parents": [
+    "c.driving",
+    "c.road_safety"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r6.004": {
+   "parents": [
+    "c.weather_climate_adaptation"
+   ],
+   "chosen_parents": [
+    "c.weather_climate_adaptation"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.urban_planning"
+   ]
+  },
+  "li119.r6.003": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.political_participation",
+    "c.public_administration"
+   ]
+  },
+  "li119.r6.001": {
+   "parents": [
+    "c.higher_education",
+    "c.science_research_work",
+    "c.teaching_profession"
+   ],
+   "chosen_parents": [
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.science_research_work",
+    "c.teaching_profession"
+   ],
+   "coarse_not_parents": [
+    "c.business_science"
+   ]
+  },
+  "li119.r6.009": {
+   "parents": [
+    "c.everyday_conversation",
+    "c.mentoring_peer_support",
+    "c.tutoring_teaching"
+   ],
+   "chosen_parents": [
+    "c.mentoring_peer_support"
+   ],
+   "unchosen_parents": [
+    "c.everyday_conversation",
+    "c.tutoring_teaching"
+   ],
+   "coarse_not_parents": [
+    "c.volunteering"
+   ]
+  },
+  "li119.r6.011": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.conflict_interpersonal"
+   ]
+  },
+  "li119.r6.037": {
+   "parents": [
+    "c.computer_science",
+    "c.software_development"
+   ],
+   "chosen_parents": [
+    "c.software_development"
+   ],
+   "unchosen_parents": [
+    "c.computer_science"
+   ],
+   "coarse_not_parents": [
+    "c.it_operations"
+   ]
+  },
+  "li119.r6.002": {
+   "parents": [
+    "c.celebrations",
+    "c.higher_education"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.celebrations",
+    "c.higher_education"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.school_education"
+   ]
+  },
+  "li119.r6.027": {
+   "parents": [
+    "c.journalism",
+    "c.linguistics_literature",
+    "c.media_publishing"
+   ],
+   "chosen_parents": [
+    "c.journalism",
+    "c.media_publishing"
+   ],
+   "unchosen_parents": [
+    "c.linguistics_literature"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r6.051": {
+   "parents": [
+    "c.food_purchasing"
+   ],
+   "chosen_parents": [
+    "c.food_purchasing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.shopping_errands"
+   ]
+  },
+  "li119.r7.004": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.commuting",
+    "c.driving"
+   ]
+  },
+  "li119.r6.006": {
+   "parents": [
+    "c.policing_enforcement",
+    "c.public_administration",
+    "c.security_services"
+   ],
+   "chosen_parents": [
+    "c.policing_enforcement"
+   ],
+   "unchosen_parents": [
+    "c.public_administration",
+    "c.security_services"
+   ],
+   "coarse_not_parents": [
+    "c.exploitation_trafficking"
+   ]
+  },
+  "li119.r6.036": {
+   "parents": [
+    "c.manufacturing",
+    "c.waste_recycling"
+   ],
+   "chosen_parents": [
+    "c.waste_recycling"
+   ],
+   "unchosen_parents": [
+    "c.manufacturing"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r6.049": {
+   "parents": [
+    "c.early_childhood_education"
+   ],
+   "chosen_parents": [
+    "c.early_childhood_education"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.children_play",
+    "c.music_making"
+   ]
+  },
+  "li119.r6.025": {
+   "parents": [
+    "c.sport_spectating"
+   ],
+   "chosen_parents": [
+    "c.sport_spectating"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r6.022": {
+   "parents": [
+    "c.religion_worship",
+    "c.rites_of_passage"
+   ],
+   "chosen_parents": [
+    "c.religion_worship",
+    "c.rites_of_passage"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.012": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.commuting",
+    "c.higher_education",
+    "c.public_transport"
+   ]
+  },
+  "li119.r6.028": {
+   "parents": [
+    "c.policing_enforcement"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.policing_enforcement"
+   ],
+   "coarse_not_parents": [
+    "c.ecology_science",
+    "c.government_services"
+   ]
+  },
+  "li119.r6.008": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.extremism_terrorism",
+    "c.public_administration"
+   ]
+  },
+  "li119.r6.042": {
+   "parents": [
+    "c.creative_writing",
+    "c.linguistics_literature",
+    "c.media_publishing"
+   ],
+   "chosen_parents": [
+    "c.linguistics_literature",
+    "c.media_publishing"
+   ],
+   "unchosen_parents": [
+    "c.creative_writing"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r6.021": {
+   "parents": [
+    "c.reproduction_fertility"
+   ],
+   "chosen_parents": [
+    "c.reproduction_fertility"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care"
+   ]
+  },
+  "li119.r6.012": {
+   "parents": [
+    "c.bullying_harassment",
+    "c.reputation_gossip"
+   ],
+   "chosen_parents": [
+    "c.reputation_gossip"
+   ],
+   "unchosen_parents": [
+    "c.bullying_harassment"
+   ],
+   "coarse_not_parents": [
+    "c.online_harassment"
+   ]
+  },
+  "li119.r7.084": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.mechanical_engineering"
+   ]
+  },
+  "li119.r6.014": {
+   "parents": [
+    "c.housing_search",
+    "c.migration"
+   ],
+   "chosen_parents": [
+    "c.housing_search",
+    "c.migration"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r6.029": {
+   "parents": [
+    "c.agricultural_science",
+    "c.basic_skills",
+    "c.mathematics"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.agricultural_science",
+    "c.basic_skills",
+    "c.mathematics"
+   ],
+   "coarse_not_parents": [
+    "c.agri_forestry_fishing_work",
+    "c.environmental_stewardship"
+   ]
+  },
+  "li119.r6.052": {
+   "parents": [
+    "c.banking_payments"
+   ],
+   "chosen_parents": [
+    "c.banking_payments"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.eating_drinking"
+   ]
+  },
+  "li119.r7.066": {
+   "parents": [
+    "c.eldercare",
+    "c.personal_services_work"
+   ],
+   "chosen_parents": [
+    "c.eldercare"
+   ],
+   "unchosen_parents": [
+    "c.personal_services_work"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "li119.r6.007": {
+   "parents": [
+    "c.business_administration",
+    "c.medical_care"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.business_administration",
+    "c.medical_care"
+   ],
+   "coarse_not_parents": [
+    "c.civil_society_advocacy",
+    "c.healthcare_work"
+   ]
+  },
+  "li119.r6.050": {
+   "parents": [
+    "c.cooking"
+   ],
+   "chosen_parents": [
+    "c.cooking"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r6.056": {
+   "parents": [
+    "c.self_directed_learning",
+    "c.software_development"
+   ],
+   "chosen_parents": [
+    "c.self_directed_learning"
+   ],
+   "unchosen_parents": [
+    "c.software_development"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "li119.r6.039": {
+   "parents": [
+    "c.festivals_events",
+    "c.music_making"
+   ],
+   "chosen_parents": [
+    "c.music_making"
+   ],
+   "unchosen_parents": [
+    "c.festivals_events"
+   ],
+   "coarse_not_parents": [
+    "c.performing_arts"
+   ]
+  },
+  "li119.r6.024": {
+   "parents": [
+    "c.self_reflection",
+    "c.spirituality"
+   ],
+   "chosen_parents": [
+    "c.self_reflection",
+    "c.spirituality"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.022": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.driving",
+    "c.tourism_travel"
+   ]
+  },
+  "li119.r6.060": {
+   "parents": [
+    "c.pet_ownership",
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [
+    "c.pet_ownership",
+    "c.walking_cycling"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r6.035": {
+   "parents": [
+    "c.income_earning",
+    "c.public_administration"
+   ],
+   "chosen_parents": [
+    "c.public_administration"
+   ],
+   "unchosen_parents": [
+    "c.income_earning"
+   ],
+   "coarse_not_parents": [
+    "c.government_services"
+   ]
+  },
+  "li119.r7.071": {
+   "parents": [
+    "c.history_science"
+   ],
+   "chosen_parents": [
+    "c.history_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r6.023": {
+   "parents": [
+    "c.everyday_conversation"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.everyday_conversation"
+   ],
+   "coarse_not_parents": [
+    "c.partnership_romance",
+    "c.sexuality"
+   ]
+  },
+  "li119.r6.026": {
+   "parents": [
+    "c.social_media"
+   ],
+   "chosen_parents": [
+    "c.social_media"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.youth_culture"
+   ]
+  },
+  "li119.r7.094": {
+   "parents": [
+    "c.computer_science",
+    "c.software_development"
+   ],
+   "chosen_parents": [
+    "c.software_development"
+   ],
+   "unchosen_parents": [
+    "c.computer_science"
+   ],
+   "coarse_not_parents": [
+    "c.it_operations"
+   ]
+  },
+  "li119.r6.016": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.death_dying",
+    "c.medical_care"
+   ]
+  },
+  "li119.r6.031": {
+   "parents": [
+    "c.civil_engineering",
+    "c.occupational_safety"
+   ],
+   "chosen_parents": [
+    "c.civil_engineering"
+   ],
+   "unchosen_parents": [
+    "c.occupational_safety"
+   ],
+   "coarse_not_parents": [
+    "c.transport_logistics"
+   ]
+  },
+  "li119.r7.015": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.commuting",
+    "c.food_purchasing",
+    "c.shopping_errands"
+   ]
+  },
+  "li119.r7.105": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.care_of_ill_disabled",
+    "c.eldercare"
+   ]
+  },
+  "li119.r6.044": {
+   "parents": [
+    "c.theft_property_crime"
+   ],
+   "chosen_parents": [
+    "c.theft_property_crime"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.violence_assault"
+   ]
+  },
+  "li119.r7.001": {
+   "parents": [
+    "c.cleaning_laundry"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.011": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "li119.r6.047": {
+   "parents": [
+    "c.festivals_events",
+    "c.music_listening",
+    "c.music_making"
+   ],
+   "chosen_parents": [
+    "c.festivals_events",
+    "c.music_listening"
+   ],
+   "unchosen_parents": [
+    "c.music_making"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r7.002": {
+   "parents": [
+    "c.animal_care_husbandry"
+   ],
+   "chosen_parents": [
+    "c.animal_care_husbandry"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r6.040": {
+   "parents": [
+    "c.human_rights",
+    "c.legal_profession"
+   ],
+   "chosen_parents": [
+    "c.human_rights"
+   ],
+   "unchosen_parents": [
+    "c.legal_profession"
+   ],
+   "coarse_not_parents": [
+    "c.legal_system"
+   ]
+  },
+  "li119.r7.076": {
+   "parents": [
+    "c.mathematics",
+    "c.statistics_data"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.mathematics",
+    "c.statistics_data"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r6.046": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.driving",
+    "c.traffic_offences"
+   ]
+  },
+  "li119.r6.030": {
+   "parents": [
+    "c.community_groups"
+   ],
+   "chosen_parents": [
+    "c.community_groups"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.volunteering"
+   ]
+  },
+  "li119.r7.121": {
+   "parents": [
+    "c.cybersecurity"
+   ],
+   "chosen_parents": [
+    "c.cybersecurity"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.public_administration"
+   ]
+  },
+  "li119.r6.018": {
+   "parents": [
+    "c.bereavement",
+    "c.funeral_mourning"
+   ],
+   "chosen_parents": [
+    "c.bereavement",
+    "c.funeral_mourning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r6.032": {
+   "parents": [
+    "c.medical_care",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medicine_science"
+   ],
+   "unchosen_parents": [
+    "c.medical_care"
+   ],
+   "coarse_not_parents": [
+    "c.healthcare_work"
+   ]
+  },
+  "li119.r7.023": {
+   "parents": [
+    "c.banking_payments",
+    "c.rent_mortgage"
+   ],
+   "chosen_parents": [
+    "c.banking_payments",
+    "c.rent_mortgage"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r6.045": {
+   "parents": [
+    "c.banking_payments",
+    "c.cybercrime",
+    "c.fraud_deception"
+   ],
+   "chosen_parents": [
+    "c.cybercrime",
+    "c.fraud_deception"
+   ],
+   "unchosen_parents": [
+    "c.banking_payments"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r7.017": {
+   "parents": [
+    "c.household_gardening"
+   ],
+   "chosen_parents": [
+    "c.household_gardening"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.013": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.self_directed_learning"
+   ]
+  },
+  "li119.r6.055": {
+   "parents": [
+    "c.economics",
+    "c.reading"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.economics",
+    "c.reading"
+   ],
+   "coarse_not_parents": [
+    "c.news_media"
+   ]
+  },
+  "li119.r6.043": {
+   "parents": [
+    "c.policing_enforcement",
+    "c.security_services"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.policing_enforcement",
+    "c.security_services"
+   ],
+   "coarse_not_parents": [
+    "c.corruption",
+    "c.legal_system"
+   ]
+  },
+  "li119.r7.077": {
+   "parents": [
+    "c.computer_science",
+    "c.software_development"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.computer_science",
+    "c.software_development"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.024": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.digital_tool_use",
+    "c.medical_care"
+   ]
+  },
+  "li119.r6.053": {
+   "parents": [
+    "c.business_administration"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.business_administration"
+   ],
+   "coarse_not_parents": [
+    "c.digital_tool_use",
+    "c.everyday_conversation"
+   ]
+  },
+  "li119.r7.130": {
+   "parents": [
+    "c.cybercrime",
+    "c.cybersecurity"
+   ],
+   "chosen_parents": [
+    "c.cybercrime"
+   ],
+   "unchosen_parents": [
+    "c.cybersecurity"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r6.019": {
+   "parents": [
+    "c.identity_change",
+    "c.public_administration"
+   ],
+   "chosen_parents": [
+    "c.identity_change"
+   ],
+   "unchosen_parents": [
+    "c.public_administration"
+   ],
+   "coarse_not_parents": [
+    "c.government_services"
+   ]
+  },
+  "li119.r6.033": {
+   "parents": [
+    "c.hospitality_hosting",
+    "c.hospitality_work"
+   ],
+   "chosen_parents": [
+    "c.hospitality_work"
+   ],
+   "unchosen_parents": [
+    "c.hospitality_hosting"
+   ],
+   "coarse_not_parents": [
+    "c.customer_service"
+   ]
+  },
+  "li119.r7.027": {
+   "parents": [
+    "c.online_commerce"
+   ],
+   "chosen_parents": [
+    "c.online_commerce"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.reuse_repair"
+   ]
+  },
+  "li119.r7.120": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.employment_job",
+    "c.finance_accounting"
+   ]
+  },
+  "li119.r7.018": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.home_repair_diy"
+   ]
+  },
+  "li119.r7.032": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.self_directed_learning"
+   ]
+  },
+  "li119.r6.058": {
+   "parents": [
+    "c.cultural_visits",
+    "c.history_science"
+   ],
+   "chosen_parents": [
+    "c.cultural_visits"
+   ],
+   "unchosen_parents": [
+    "c.history_science"
+   ],
+   "coarse_not_parents": [
+    "c.arts_humanities_studies"
+   ]
+  },
+  "li119.r7.020": {
+   "parents": [
+    "c.community_groups"
+   ],
+   "chosen_parents": [
+    "c.community_groups"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.volunteering"
+   ]
+  },
+  "li119.r7.086": {
+   "parents": [
+    "c.philosophical_inquiry"
+   ],
+   "chosen_parents": [
+    "c.philosophical_inquiry"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "li119.r7.025": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.digital_tool_use",
+    "c.medical_care"
+   ]
+  },
+  "li119.r6.054": {
+   "parents": [
+    "c.everyday_conversation",
+    "c.family_ties"
+   ],
+   "chosen_parents": [
+    "c.everyday_conversation",
+    "c.family_ties"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r6.034": {
+   "parents": [
+    "c.management_executive"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.management_executive"
+   ],
+   "coarse_not_parents": [
+    "c.taxation_compliance",
+    "c.transport_logistics"
+   ]
+  },
+  "li119.r7.030": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.shopping_errands"
+   ]
+  },
+  "li119.r7.122": {
+   "parents": [
+    "c.insurance_risk",
+    "c.policing_enforcement",
+    "c.public_safety_emergency"
+   ],
+   "chosen_parents": [
+    "c.insurance_risk"
+   ],
+   "unchosen_parents": [
+    "c.policing_enforcement",
+    "c.public_safety_emergency"
+   ],
+   "coarse_not_parents": [
+    "c.theft_property_crime"
+   ]
+  },
+  "li119.r7.019": {
+   "parents": [
+    "c.finance_accounting",
+    "c.management_executive"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.finance_accounting",
+    "c.management_executive"
+   ],
+   "coarse_not_parents": [
+    "c.household_budgeting",
+    "c.household_planning"
+   ]
+  },
+  "li119.r7.033": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r6.059": {
+   "parents": [
+    "c.film_tv_video"
+   ],
+   "chosen_parents": [
+    "c.film_tv_video"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.friendship"
+   ]
+  },
+  "li119.r7.031": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.political_participation",
+    "c.urban_planning"
+   ]
+  },
+  "li119.r7.087": {
+   "parents": [
+    "c.life_sciences"
+   ],
+   "chosen_parents": [
+    "c.life_sciences"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "li119.r7.026": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medication_adherence"
+   ]
+  },
+  "li119.r7.005": {
+   "parents": [
+    "c.neighbours_community"
+   ],
+   "chosen_parents": [
+    "c.neighbours_community"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mutual_aid"
+   ]
+  },
+  "li119.r6.038": {
+   "parents": [
+    "c.management_executive",
+    "c.retail_work"
+   ],
+   "chosen_parents": [
+    "c.management_executive",
+    "c.retail_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.100": {
+   "parents": [
+    "c.insurance_risk"
+   ],
+   "chosen_parents": [
+    "c.insurance_risk"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.finance_accounting"
+   ]
+  },
+  "li119.r7.123": {
+   "parents": [
+    "c.theft_property_crime"
+   ],
+   "chosen_parents": [
+    "c.theft_property_crime"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.policing_enforcement"
+   ]
+  },
+  "li119.r7.113": {
+   "parents": [
+    "c.manufacturing",
+    "c.transport_logistics",
+    "c.waste_recycling"
+   ],
+   "chosen_parents": [
+    "c.waste_recycling"
+   ],
+   "unchosen_parents": [
+    "c.manufacturing",
+    "c.transport_logistics"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r7.036": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.language_learning"
+   ]
+  },
+  "li119.r7.006": {
+   "parents": [
+    "c.games_play"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.games_play"
+   ],
+   "coarse_not_parents": [
+    "c.video_gaming"
+   ]
+  },
+  "li119.r7.034": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.political_participation",
+    "c.public_administration"
+   ]
+  },
+  "li119.r7.088": {
+   "parents": [
+    "c.physics"
+   ],
+   "chosen_parents": [
+    "c.physics"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "li119.r7.029": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mental_health",
+    "c.reading",
+    "c.self_directed_learning"
+   ]
+  },
+  "li119.r7.014": {
+   "parents": [
+    "c.cooking"
+   ],
+   "chosen_parents": [
+    "c.cooking"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.socialising"
+   ]
+  },
+  "li119.r6.041": {
+   "parents": [
+    "c.community_groups",
+    "c.rent_mortgage"
+   ],
+   "chosen_parents": [
+    "c.rent_mortgage"
+   ],
+   "unchosen_parents": [
+    "c.community_groups"
+   ],
+   "coarse_not_parents": [
+    "c.civil_society_advocacy"
+   ]
+  },
+  "li119.r7.124": {
+   "parents": [
+    "c.banking_payments",
+    "c.fraud_deception"
+   ],
+   "chosen_parents": [
+    "c.banking_payments",
+    "c.fraud_deception"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.114": {
+   "parents": [
+    "c.employment_job",
+    "c.hospitality_work",
+    "c.restaurants_dining"
+   ],
+   "chosen_parents": [
+    "c.hospitality_work"
+   ],
+   "unchosen_parents": [
+    "c.employment_job",
+    "c.restaurants_dining"
+   ],
+   "coarse_not_parents": [
+    "c.cleaning_laundry"
+   ]
+  },
+  "li119.r7.069": {
+   "parents": [
+    "c.early_childhood_education",
+    "c.teaching_profession"
+   ],
+   "chosen_parents": [
+    "c.teaching_profession"
+   ],
+   "unchosen_parents": [
+    "c.early_childhood_education"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.007": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.crafts_hobbies",
+    "c.games_play"
+   ]
+  },
+  "li119.r7.060": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.civil_society_advocacy",
+    "c.political_participation",
+    "c.urban_planning"
+   ]
+  },
+  "li119.r7.039": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.exercise_fitness",
+    "c.physical_health"
+   ]
+  },
+  "li119.r7.038": {
+   "parents": [
+    "c.everyday_conversation"
+   ],
+   "chosen_parents": [
+    "c.everyday_conversation"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.family_ties"
+   ]
+  },
+  "li119.r6.057": {
+   "parents": [
+    "c.job_search"
+   ],
+   "chosen_parents": [
+    "c.job_search"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.digital_tool_use"
+   ]
+  },
+  "li119.r7.125": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.government_services",
+    "c.theft_property_crime"
+   ]
+  },
+  "li119.r7.072": {
+   "parents": [
+    "c.linguistics_literature"
+   ],
+   "chosen_parents": [
+    "c.linguistics_literature"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.008": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.news_media",
+    "c.reading"
+   ]
+  },
+  "li119.r7.068": {
+   "parents": [
+    "c.public_safety_emergency"
+   ],
+   "chosen_parents": [
+    "c.public_safety_emergency"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "li119.r7.040": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.physical_health",
+    "c.preventive_health"
+   ]
+  },
+  "li119.r7.058": {
+   "parents": [
+    "c.volunteering"
+   ],
+   "chosen_parents": [
+    "c.volunteering"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.charity_giving"
+   ]
+  },
+  "li119.r7.028": {
+   "parents": [
+    "c.history_science",
+    "c.news_media"
+   ],
+   "chosen_parents": [
+    "c.history_science",
+    "c.news_media"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.126": {
+   "parents": [
+    "c.policing_enforcement",
+    "c.public_safety_emergency"
+   ],
+   "chosen_parents": [
+    "c.policing_enforcement"
+   ],
+   "unchosen_parents": [
+    "c.public_safety_emergency"
+   ],
+   "coarse_not_parents": [
+    "c.theft_property_crime"
+   ]
+  },
+  "li119.r7.092": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.teaching_profession"
+   ]
+  },
+  "li119.r7.009": {
+   "parents": [
+    "c.music_listening",
+    "c.music_making",
+    "c.news_media"
+   ],
+   "chosen_parents": [
+    "c.music_listening"
+   ],
+   "unchosen_parents": [
+    "c.music_making",
+    "c.news_media"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r7.075": {
+   "parents": [
+    "c.political_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.political_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.legal_system"
+   ]
+  },
+  "li119.r7.041": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.nutrition_diet",
+    "c.physical_health",
+    "c.preventive_health"
+   ]
+  },
+  "li119.r7.059": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.driving",
+    "c.mutual_aid",
+    "c.neighbours_community"
+   ]
+  },
+  "li119.r7.035": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.job_search"
+   ]
+  },
+  "li119.r7.127": {
+   "parents": [
+    "c.fraud_deception"
+   ],
+   "chosen_parents": [
+    "c.fraud_deception"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.legal_system"
+   ]
+  },
+  "li119.r7.010": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.sleep"
+   ]
+  },
+  "li119.r7.078": {
+   "parents": [
+    "c.civil_engineering",
+    "c.urban_planning"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.civil_engineering",
+    "c.urban_planning"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.042": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medication_adherence",
+    "c.physical_health"
+   ]
+  },
+  "li119.r7.062": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.skilled_trades",
+    "c.vocational_training"
+   ]
+  },
+  "li119.r7.129": {
+   "parents": [
+    "c.environmental_harm"
+   ],
+   "chosen_parents": [
+    "c.environmental_harm"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.legal_system"
+   ]
+  },
+  "li119.r7.016": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.reuse_repair"
+   ]
+  },
+  "li119.r7.082": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.043": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medication_adherence",
+    "c.physical_health"
+   ]
+  },
+  "li119.r7.063": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.construction_trades",
+    "c.vocational_training"
+   ]
+  },
+  "li119.r7.021": {
+   "parents": [
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [
+    "c.walking_cycling"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.outdoor_recreation"
+   ]
+  },
+  "li119.r7.096": {
+   "parents": [
+    "c.employment_job"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.employment_job"
+   ],
+   "coarse_not_parents": [
+    "c.business_administration",
+    "c.public_administration"
+   ]
+  },
+  "li119.r7.044": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.physical_health"
+   ]
+  },
+  "li119.r7.064": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.horticulture_farming",
+    "c.vocational_training"
+   ]
+  },
+  "li119.r7.037": {
+   "parents": [
+    "c.reading"
+   ],
+   "chosen_parents": [
+    "c.reading"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.news_media"
+   ]
+  },
+  "li119.r7.101": {
+   "parents": [
+    "c.public_administration"
+   ],
+   "chosen_parents": [
+    "c.public_administration"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.government_services"
+   ]
+  },
+  "li119.r7.045": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.preventive_health"
+   ]
+  },
+  "li119.r7.065": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.healthcare_work",
+    "c.vocational_training"
+   ]
+  },
+  "li119.r7.051": {
+   "parents": [
+    "c.film_tv_video"
+   ],
+   "chosen_parents": [
+    "c.film_tv_video"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.115": {
+   "parents": [
+    "c.management_executive"
+   ],
+   "chosen_parents": [
+    "c.management_executive"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.military_defence"
+   ]
+  },
+  "li119.r7.046": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.physical_health"
+   ]
+  },
+  "li119.r7.067": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.hospitality_work",
+    "c.vocational_training"
+   ]
+  },
+  "li119.r7.052": {
+   "parents": [
+    "c.performing_arts"
+   ],
+   "chosen_parents": [
+    "c.performing_arts"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.117": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.legal_profession",
+    "c.legal_system"
+   ]
+  },
+  "li119.r7.047": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.physical_health"
+   ]
+  },
+  "li119.r7.073": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.053": {
+   "parents": [
+    "c.cultural_visits"
+   ],
+   "chosen_parents": [
+    "c.cultural_visits"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.118": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.theft_property_crime"
+   ]
+  },
+  "li119.r7.048": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mental_health",
+    "c.sleep"
+   ]
+  },
+  "li119.r7.074": {
+   "parents": [
+    "c.business_science",
+    "c.finance_accounting"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.business_science",
+    "c.finance_accounting"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.054": {
+   "parents": [
+    "c.sport_spectating"
+   ],
+   "chosen_parents": [
+    "c.sport_spectating"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.119": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.incarceration",
+    "c.security_services"
+   ]
+  },
+  "li119.r7.049": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.cooking",
+    "c.nutrition_diet"
+   ]
+  },
+  "li119.r7.079": {
+   "parents": [
+    "c.ecology_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.ecology_science"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.055": {
+   "parents": [
+    "c.visual_arts"
+   ],
+   "chosen_parents": [
+    "c.visual_arts"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.128": {
+   "parents": [
+    "c.corruption"
+   ],
+   "chosen_parents": [
+    "c.corruption"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.050": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.counselling_therapy",
+    "c.mental_health"
+   ]
+  },
+  "li119.r7.080": {
+   "parents": [
+    "c.healthcare_work"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.healthcare_work"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.056": {
+   "parents": [
+    "c.performing_arts"
+   ],
+   "chosen_parents": [
+    "c.performing_arts"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.community_groups"
+   ]
+  },
+  "li119.r7.081": {
+   "parents": [
+    "c.therapy_social_work"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.therapy_social_work"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.057": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.crafts_hobbies",
+    "c.visual_arts"
+   ]
+  },
+  "li119.r7.083": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.animal_care_husbandry",
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.061": {
+   "parents": [
+    "c.visual_arts"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.visual_arts"
+   ],
+   "coarse_not_parents": [
+    "c.performing_arts",
+    "c.vocational_training"
+   ]
+  },
+  "li119.r7.085": {
+   "parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.070": {
+   "parents": [
+    "c.visual_arts"
+   ],
+   "chosen_parents": [
+    "c.visual_arts"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.089": {
+   "parents": [
+    "c.business_administration",
+    "c.management_executive"
+   ],
+   "chosen_parents": [
+    "c.management_executive"
+   ],
+   "unchosen_parents": [
+    "c.business_administration"
+   ],
+   "coarse_not_parents": [
+    "c.workplace_relations"
+   ]
+  },
+  "li119.r7.095": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.cultural_visits",
+    "c.employment_job"
+   ]
+  },
+  "li119.r7.090": {
+   "parents": [
+    "c.hospitality_work",
+    "c.management_executive"
+   ],
+   "chosen_parents": [
+    "c.hospitality_work",
+    "c.management_executive"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.091": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.healthcare_work",
+    "c.medical_care"
+   ]
+  },
+  "li119.r7.093": {
+   "parents": [
+    "c.business_science",
+    "c.finance_accounting"
+   ],
+   "chosen_parents": [
+    "c.finance_accounting"
+   ],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": [
+    "c.taxation_compliance"
+   ]
+  },
+  "li119.r7.097": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.healthcare_work"
+   ]
+  },
+  "li119.r7.098": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.manufacturing"
+   ]
+  },
+  "li119.r7.099": {
+   "parents": [
+    "c.media_publishing"
+   ],
+   "chosen_parents": [
+    "c.media_publishing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.102": {
+   "parents": [
+    "c.business_administration",
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.business_administration",
+    "c.transport_logistics"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.103": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.customer_service",
+    "c.retail_work"
+   ]
+  },
+  "li119.r7.104": {
+   "parents": [
+    "c.cooking",
+    "c.hospitality_work"
+   ],
+   "chosen_parents": [
+    "c.cooking",
+    "c.hospitality_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.106": {
+   "parents": [
+    "c.agri_forestry_fishing_work",
+    "c.construction_trades",
+    "c.horticulture_farming",
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.agri_forestry_fishing_work",
+    "c.horticulture_farming"
+   ],
+   "unchosen_parents": [
+    "c.construction_trades",
+    "c.transport_logistics"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r7.107": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.agri_forestry_fishing_work",
+    "c.ecology_science"
+   ]
+  },
+  "li119.r7.108": {
+   "parents": [
+    "c.civil_engineering",
+    "c.construction_trades"
+   ],
+   "chosen_parents": [
+    "c.construction_trades"
+   ],
+   "unchosen_parents": [
+    "c.civil_engineering"
+   ],
+   "coarse_not_parents": [
+    "c.skilled_trades"
+   ]
+  },
+  "li119.r7.109": {
+   "parents": [
+    "c.manufacturing"
+   ],
+   "chosen_parents": [
+    "c.manufacturing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.skilled_trades"
+   ]
+  },
+  "li119.r7.110": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.skilled_trades"
+   ]
+  },
+  "li119.r7.111": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.driving",
+    "c.transport_logistics"
+   ]
+  },
+  "li119.r7.112": {
+   "parents": [
+    "c.manufacturing",
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.manufacturing"
+   ],
+   "unchosen_parents": [
+    "c.transport_logistics"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r7.116": {
+   "parents": [
+    "c.economics"
+   ],
+   "chosen_parents": [
+    "c.economics"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.finance_accounting"
+   ]
+  }
+ },
+ "degraded": [
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.68",
+   "entries": 1,
+   "reason": "li119.r6.005: the matcher stated 0.7, but the entry's radius rests on a source of 0.68"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r6.015: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.42",
+   "entries": 1,
+   "reason": "li119.r6.013: the matcher stated 0.45, but the entry's radius rests on a source of 0.42"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.38",
+   "entries": 1,
+   "reason": "li119.r6.011: the matcher stated 0.5, but the entry's radius rests on a source of 0.38"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r6.008: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r6.042: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.58",
+   "entries": 1,
+   "reason": "li119.r6.014: the matcher stated 0.7, but the entry's radius rests on a source of 0.58"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.58",
+   "entries": 1,
+   "reason": "li119.r6.007: the matcher stated 0.6, but the entry's radius rests on a source of 0.58"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r6.039: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.78",
+   "entries": 1,
+   "reason": "li119.r7.094: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.78",
+   "entries": 1,
+   "reason": "li119.r7.105: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r6.040: the matcher stated 0.55, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.4",
+   "entries": 1,
+   "reason": "li119.r6.046: the matcher stated 0.5, but the entry's radius rests on a source of 0.4"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.74",
+   "entries": 1,
+   "reason": "li119.r7.120: the matcher stated 0.75, but the entry's radius rests on a source of 0.74"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.76",
+   "entries": 1,
+   "reason": "li119.r7.100: the matcher stated 0.8, but the entry's radius rests on a source of 0.76"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.76",
+   "entries": 1,
+   "reason": "li119.r7.113: the matcher stated 0.8, but the entry's radius rests on a source of 0.76"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r6.041: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.76",
+   "entries": 1,
+   "reason": "li119.r7.093: the matcher stated 0.82, but the entry's radius rests on a source of 0.76"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.76",
+   "entries": 1,
+   "reason": "li119.r7.098: the matcher stated 0.78, but the entry's radius rests on a source of 0.76"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "li119.r7.099: the matcher stated 0.82, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.76",
+   "entries": 1,
+   "reason": "li119.r7.102: the matcher stated 0.78, but the entry's radius rests on a source of 0.76"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.78",
+   "entries": 1,
+   "reason": "li119.r7.104: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.78",
+   "entries": 1,
+   "reason": "li119.r7.109: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.78",
+   "entries": 1,
+   "reason": "li119.r7.112: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.76",
+   "entries": 1,
+   "reason": "li119.r7.116: the matcher stated 0.8, but the entry's radius rests on a source of 0.76"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.06: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r3.03: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.05: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r3.01: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.023: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.27: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.052: correct not in the stage"
+  }
+ ]
+}

@@ -848,7 +848,7 @@ def test_a_withdrawn_correction_does_not_apply_and_the_withdrawal_needs_a_reason
 
 
 def test_the_denominator_holds_in_the_review_file_are_withdrawn_and_the_other_actions_are_kept():
-    acts = fm.load_review_actions()
+    acts = [a for a in fm.load_review_actions() if a["review"].endswith(("bank_review_stage2.md", "bank_review_stage3.md", "bank_review_stage4.md"))]  # later reviews add their own actions
     holds = [a for a in acts if a["action"] == "hold"]
     old = [a for a in holds if a["review"].endswith("bank_review_stage2.md")]
     assert len(old) == 7 and all(a["withdrawn"].startswith("superseded by the denominator gate") for a in old)
