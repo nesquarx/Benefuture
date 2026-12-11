@@ -804,9 +804,9 @@ def test_the_converted_marker_needs_both_the_all_cohort_and_a_kept_rate(builder)
     assert _den_ingest(builder, 0.29, cohort="adulthood", kept={"context_rates": {"demographics": {"x": {"share": 0.8}}}})[1].admitted == []
 
 
-def test_the_r1_r4_events_state_their_denominators_and_the_marker_holds_on_every_small_one():
+def test_the_events_state_their_denominators_and_the_marker_holds_on_every_small_one():
     events = fm.load_events()
-    assert len(events) == 84
+    assert len(events) >= 84 and {f"li119.r4.{i:02d}" for i in range(1, 31)} <= {e["id"] for e in events}
     small = [e for e in events if e["notes"]["prevalence"].get("denominator", {}).get("share_of_population", 1) < 0.5]
     assert len(small) >= 20
     for e in small:
