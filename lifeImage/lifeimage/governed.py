@@ -609,6 +609,16 @@ GOVERNED_TESSELLATION = {
     },
 }
 
+GOVERNED_RENDER = {
+    "render.blur_per_granularity": {
+        "default": 0.35,
+        "source": "LI.134: render-spot blur sigma in cell edges, the cell edge being sqrt(pi / N) in unit-disc coordinates for N placed domains at the "
+                  "image's finest level (`lifeimage/render/shape.py`, `blur_sigma`): the finer the image, the smaller the blur. At 0.35 two spots "
+                  "one cell edge apart are 2.9 sigma apart: two peaks with a dip to about 0.7 of the peak (they merge at 2 sigma). Assumption.",
+    },
+}
+GOVERNED.update(GOVERNED_RENDER)
+
 GOVERNED.update(GOVERNED_EVENTGEN)
 GOVERNED.update(GOVERNED_DEPTH)
 

@@ -1,0 +1,75 @@
+{
+ "bank": {
+  "entries": 196,
+  "file": "data/library/event_types_v4_events.jsonl",
+  "sha256": "fb10246fccd65ba8"
+ },
+ "basemap": "0.0.0-draft+tessellation_v1",
+ "paths": {
+  "care_home": {
+   "asof": "2026-12-01",
+   "degraded": [],
+   "events": 24,
+   "kind": "entity",
+   "label": "Synthetic care home",
+   "pattern": "Entity image in self-care and family (care)."
+  },
+  "carer": {
+   "asof": "2026-12-01",
+   "degraded": [],
+   "events": 24,
+   "kind": "person",
+   "label": "Synthetic family carer",
+   "pattern": "Image concentrates in family and self-care (care); mid-radius, no frontier."
+  },
+  "early_childhood": {
+   "asof": "2026-12-01",
+   "degraded": [],
+   "events": 24,
+   "kind": "person",
+   "label": "Synthetic child aged 0 to 5",
+   "pattern": "Image sits near the centre and spreads over many sectors (a little of everything, nothing deep)."
+  },
+  "primary_school": {
+   "asof": "2026-12-01",
+   "degraded": [],
+   "events": 24,
+   "kind": "entity",
+   "label": "Synthetic primary school",
+   "pattern": "Entity image in learning (and family), staying at mid-radius: it teaches the basics."
+  },
+  "research_lab": {
+   "asof": "2026-12-01",
+   "degraded": [],
+   "events": 24,
+   "kind": "entity",
+   "label": "Synthetic research laboratory",
+   "pattern": "Entity image in science, learning and technology, deepening with its history."
+  },
+  "retiree": {
+   "asof": "2026-12-01",
+   "degraded": [],
+   "events": 24,
+   "kind": "person",
+   "label": "Synthetic retiree",
+   "pattern": "Image concentrates in leisure, self-care and social life."
+  },
+  "scientist": {
+   "asof": "2026-12-01",
+   "degraded": [],
+   "events": 24,
+   "kind": "person",
+   "label": "Synthetic scientist, 30 years of research",
+   "pattern": "Image concentrates in science and learning (academia); radius deepens along the career."
+  },
+  "shift_worker": {
+   "asof": "2026-12-01",
+   "degraded": [],
+   "events": 24,
+   "kind": "person",
+   "label": "Synthetic shift worker",
+   "pattern": "Image concentrates in work and mobility, mid-radius."
+  }
+ },
+ "seed": 134
+}
