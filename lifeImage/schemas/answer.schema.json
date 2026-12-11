@@ -191,25 +191,34 @@
       "description": "final_match batches (LI.122): [{role, agency_mix, weight_basis}]"
     },
     "rarity": {
-      "type": ["object", "array"],
+      "type": [
+        "object",
+        "array"
+      ],
       "description": "final_match batches (LI.122): the notes paths of the rarity figures that apply, e.g. [\"prevalence.share_pure\", \"typical_age\"] (ingest copies value and confidence from the notes); the older {field: {from, value}} form is still read"
     },
     "confidence": {
       "type": "number",
       "minimum": 0,
       "maximum": 1,
-      "description": "final_match batches (LI.122): the whole match's confidence"
+      "description": "final_match batches (LI.122): the whole match's confidence; statement_rewrite batches: confidence in the rewrite, strictly between 0 and 1"
     },
     "new_domains": {
       "type": "array",
       "description": "final_match batches (LI.122): [{label, parent_id, gloss, evidence}] proposals, logged never adopted"
     },
     "frequency": {
-      "type": ["object", "string"],
+      "type": [
+        "object",
+        "string"
+      ],
       "description": "final_match v2 (LI.122-124): the name of the notes field that applies (\"frequency\"; ingest copies value and confidence from the notes); the older {from, value} form is still read"
     },
     "duration": {
-      "type": ["object", "string"],
+      "type": [
+        "object",
+        "string"
+      ],
       "description": "final_match v2 (LI.122-124): the name of the notes field that applies (\"duration\"; ingest copies value and confidence from the notes); the older {from, value} form is still read"
     },
     "no_fine_fits": {
@@ -219,6 +228,14 @@
     "no_fine_reason": {
       "type": "string",
       "description": "final_match v2 (LI.123): why no shortlisted fine domain fits"
+    },
+    "rewritten": {
+      "type": "string",
+      "description": "statement_rewrite batches (LI.127): the rewritten statement, checked by lifeimage/statement_rewrite.py"
+    },
+    "class_kept": {
+      "type": "boolean",
+      "description": "statement_rewrite batches (LI.127): the rewrite names the same class"
     }
   }
 }

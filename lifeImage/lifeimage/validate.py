@@ -990,6 +990,12 @@ def validate_answers(batch_lines, answer_lines):
                 validate_statement_answer(a, t)
             except ValidationError as e:
                 errors.append(f"line {n}: {e}")
+        if header["task_type"] == "statement_rewrite":
+            try:
+                from .statement_rewrite import validate_rewrite_answer
+                validate_rewrite_answer(a, t)
+            except ValidationError as e:
+                errors.append(f"line {n}: {e}")
         if header["task_type"] in ("role_review", "focus", "agency_judge"):
             try:
                 from .review import validate_agency_judge_answer, validate_focus_answer, validate_role_review_answer
