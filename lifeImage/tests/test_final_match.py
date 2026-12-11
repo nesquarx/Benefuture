@@ -1302,9 +1302,9 @@ def test_rebuild_keeps_the_stage4_undrawable_events_out_and_removes_an_earlier_i
     ids = _bank_ids(d)
     assert not set(STAGE4_UNDRAWABLE) & set(ids), "an undrawable stage 4 entry is in the bank"
     rows = _rows(d / "candidates.jsonl")
-    for i in STAGE4_UNDRAWABLE:  # r4.27 is also held by review, which applies first
+    for i in STAGE4_UNDRAWABLE:  # r4.27's share was restated across ages at confidence 0.3 (S3), below the rarity gate, so it waits as a candidate on its rarity
         e = [c for c in rows if c["id"] == i and c["field"] == "entry"]
-        want = "review hold: proxy" if i == "li119.r4.27" else "depth: not drawable (map_ready incomplete: "
+        want = "rarity.share_pure was not admitted" if i == "li119.r4.27" else "depth: not drawable (map_ready incomplete: "
         assert len(e) == 1 and e[0]["reason"].startswith(want), i
     for n in ("events.jsonl", "v4.jsonl"):
         assert all(all(b.map_ready(r).values()) for r in _rows(d / n)), n

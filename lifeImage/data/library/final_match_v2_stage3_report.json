@@ -14,7 +14,7 @@
  },
  "admitted": 14,
  "candidates": 23,
- "candidate_rows": 110,
+ "candidate_rows": 111,
  "admitted_entries": [
   {
    "id": "li119.r3.01",
@@ -214,7 +214,7 @@
  },
  "proposals": 0,
  "promotions": 0,
- "review_holds": 2,
+ "review_holds": 1,
  "review_corrections": 0,
  "field_balance": {
   "channels": {
@@ -256,8 +256,8 @@
   },
   "rarity": {
    "fields": 53,
-   "failing": 30,
-   "share": 0.5660377358490566,
+   "failing": 31,
+   "share": 0.5849056603773585,
    "gate": 0.8
   },
   "relations": {
@@ -789,6 +789,18 @@
    "reason": "li119.r4.24: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
   },
   {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r4.27: rarity: copy error: rarity: path 'typical_age' is not in the notes"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.3",
+   "entries": 1,
+   "reason": "li119.r4.27: the matcher stated 0.6, but the entry's radius rests on a source of 0.3"
+  },
+  {
    "mechanism": "converted share",
    "substitute": "the notes' converted share_pure",
    "entries": 1,
@@ -937,6 +949,12 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r5.023: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.27: hold not admitted by the gates, so there is nothing to review"
   },
   {
    "mechanism": "review action",

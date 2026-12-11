@@ -12,9 +12,9 @@ REFINE_DIR = ROOT / "data" / "library" / "li119" / "domain_network_refinement"
 
 
 def test_r7_events_strict_lint_and_dual_rarity():
-    p_r7 = ROOT / "data" / "library" / "li119" / "events_r7_2026-12-10.jsonl"
-    assert p_r7.exists(), "Round 7 events file missing"
-    rows = [json.loads(l) for l in p_r7.read_text(encoding="utf-8").splitlines() if l.strip()]
+    p_all = ROOT / "data" / "library" / "li119" / "events_r1_r7_2026-12-11.jsonl"
+    assert p_all.exists(), "Round 1-7 events file missing"
+    rows = [json.loads(l) for l in p_all.read_text(encoding="utf-8").splitlines() if l.strip() and json.loads(l)["id"].startswith("li119.r7.")]
     assert len(rows) == 130
 
     cards = load_all_cards(ROOT)
@@ -28,7 +28,7 @@ def test_r7_events_strict_lint_and_dual_rarity():
     with_stage = sum("share_global_by_stage" in r["notes"]["prevalence"] for r in rows)
     with_rel_age = sum("share_by_relative_age" in r["notes"]["prevalence"] for r in rows)
     with_fine = {d["id"] for r in rows for d in r["intended_domains"] if d["id"].startswith("f.")}
-    assert with_stage >= 120
+    assert with_stage >= 100  # the 28 restated stock events (S5) carry no stage shares: Eurostat publishes no attainment by age and field
     assert with_rel_age >= 80
     assert len(with_fine) >= 40
 

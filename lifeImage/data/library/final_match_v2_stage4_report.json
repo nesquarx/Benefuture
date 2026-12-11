@@ -14,7 +14,7 @@
  },
  "admitted": 67,
  "candidates": 93,
- "candidate_rows": 393,
+ "candidate_rows": 395,
  "admitted_entries": [
   {
    "id": "li119.r5.039",
@@ -913,7 +913,7 @@
  },
  "proposals": 0,
  "promotions": 0,
- "review_holds": 3,
+ "review_holds": 1,
  "review_corrections": 1,
  "field_balance": {
   "channels": {
@@ -953,9 +953,9 @@
    "gate": 0.8
   },
   "rarity": {
-   "fields": 303,
-   "failing": 143,
-   "share": 0.47194719471947194,
+   "fields": 301,
+   "failing": 145,
+   "share": 0.48172757475083056,
    "gate": 0.8
   },
   "relations": {
@@ -3040,6 +3040,24 @@
    "reason": "li119.r5.011: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
   },
   {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r4.27: rarity: copy error: rarity: path 'typical_age' is not in the notes"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r4.27: rarity: copy error: rarity: path 'typical_age' is not in the notes"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.3",
+   "entries": 1,
+   "reason": "li119.r4.27: the matcher stated 0.6, but the entry's radius rests on a source of 0.3"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.74",
    "entries": 1,
@@ -3158,6 +3176,24 @@
    "substitute": "the notes' prevalence confidence 0.62",
    "entries": 1,
    "reason": "li119.r5.107: the matcher stated 0.8, but the entry's radius rests on a source of 0.62"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r5.023: rarity: copy error: rarity: path 'typical_age' is not in the notes"
+  },
+  {
+   "mechanism": "notes figure copy",
+   "substitute": "field left out",
+   "entries": 1,
+   "reason": "li119.r5.023: rarity: copy error: rarity: path 'typical_age' is not in the notes"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.7",
+   "entries": 1,
+   "reason": "li119.r5.023: the matcher stated 0.75, but the entry's radius rests on a source of 0.7"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3482,6 +3518,18 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r3.01: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.023: hold not admitted by the gates, so there is nothing to review"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.27: hold not admitted by the gates, so there is nothing to review"
   },
   {
    "mechanism": "review action",

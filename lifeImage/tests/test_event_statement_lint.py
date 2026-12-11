@@ -101,18 +101,37 @@ def test_lint_record_rejects_rarity_cadence_and_domain_bugs():
     assert "domain.unknown" in codes
 
 
-def test_r1_to_r6_events_pass_semantic_and_t1_lint():
+def test_r1_to_r7_events_pass_lint_except_queued_rewrites():
+    """The 2026-12-11 events: every record passes the T1 and semantic lint except the statements queued for a Haiku rewrite (S1) and one unsourced flow (r5.043)."""
     cards = load_all_cards(ROOT)
     coarse_ids = {c["id"] for c in cards if c["id"].startswith("c.")}
     fine_ids = {c["id"] for c in cards if c["id"].startswith("f.")}
-    rows = [json.loads(l) for l in (ROOT / "data/library/li119/events_r1_r6_2026-12-09.jsonl").read_text().splitlines() if l.strip()]
-    assert len(rows) == 294
+    rows = [json.loads(l) for l in (ROOT / "data/library/li119/events_r1_r7_2026-12-11.jsonl").read_text().splitlines() if l.strip()]
+    queue = {json.loads(l)["id"] for l in (ROOT / "data/library/li119/s1_rewrite_queue.jsonl").read_text().splitlines() if l.strip()}
+    unresolved = {"li119.r5.043": {"lifetime.share_flow"}}  # birth: only the crude birth rate is sourced, not the share of people who have given birth
+    assert len(rows) == 424
     all_errs = {}
     for r in rows:
-        errs = esl.lint_event_record(r, coarse_ids=coarse_ids, fine_ids=fine_ids, strict_credentials=False)
-        if errs:
-            all_errs[r["id"]] = errs
-    assert all_errs == {}, f"Unexpected R1-R6 lint failures: {list(all_errs.items())[:5]}"
+        codes = {e["code"] for e in esl.lint_event_record(r, coarse_ids=coarse_ids, fine_ids=fine_ids, strict_credentials=False)}
+        codes -= {c for c in codes if c.startswith("class_label.")} if r["id"] in queue else set()
+        codes -= unresolved.get(r["id"], set())
+        if codes:
+            all_errs[r["id"]] = sorted(codes)
+    assert all_errs == {}, f"Unexpected lint failures: {list(all_errs.items())[:5]}"
+    # the queue lists exactly the class-label failures
+    failing = {r["id"] for r in rows if any(e["code"].startswith("class_label.") for e in esl.lint_statement(r["statement"], r["focus"]))}
+    assert failing == queue
+
+
+def test_restated_once_in_a_life_events_are_stock_per_lifetime():
+    rows = {json.loads(l)["id"]: json.loads(l) for l in (ROOT / "data/library/li119/events_r1_r7_2026-12-11.jsonl").read_text().splitlines() if l.strip()}
+    ids = [f"li119.r7.{n:03d}" for n in range(61, 89)] + ["li119.r6.002", "li119.r6.016"]
+    for i in ids:
+        n = rows[i]["notes"]
+        assert n["frequency"]["per"] == "lifetime" and n["frequency"]["typical"] == 1, i
+        assert 0 < n["prevalence"]["confidence"] < 1 and n["prevalence"]["share_pure"] > 0.00005, i  # a flow share (<5e-5 to 1e-3 per graduate type) would be far lower
+    # a master's in mechanical engineering is held by about 0.6% of the EU population, not by the 0.026% who graduate each year
+    assert 0.003 < rows["li119.r7.084"]["notes"]["prevalence"]["share_pure"] < 0.012
 
 
 # ---- LI.127 class-label pastes and LI.122 flow-as-stock (S1, S5) ---------------------------------
