@@ -603,6 +603,10 @@ GOVERNED_TESSELLATION = {
         "default": 0.25,
         "source": "LI.89/LI.30: intensity multiplier for parent-domain bleed points relative to direct event points; assumption.",
     },
+    "render.parent_bleed_scale": {
+        "default": 0.1,
+        "source": "LI.136: scale of a parent domain's faint bleed level from its subdomains' events, level = scale x log(1 + sum of event weight x membership x link weight); assumption.",
+    },
     "tessellation.point_hit_px": {
         "default": 22,
         "source": "LI.89: screen pixel search radius for closest-event hover/click hit calculation; assumption.",

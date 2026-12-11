@@ -76,11 +76,11 @@ def test_no_bleed_to_a_non_parent_and_none_sideways():
 PHD_DOMS = (CHILD, TWO)
 
 
-def phd(magnitude=0.8):
+def phd(magnitude=0.1):
     return row(CHILD, magnitude, id="phd")
 
 
-def years(n=5, magnitude=0.8, share=None, **over):
+def years(n=5, magnitude=0.1, share=None, **over):
     return [row(CHILD, magnitude, id=f"phd.y{i}", part_of="phd", **({"part_share": share[i]} if share else {}), **over) for i in range(n)]
 
 
@@ -106,9 +106,9 @@ def test_the_whole_and_its_parts_count_once_by_stated_shares():
 
 
 def test_parts_without_the_whole_sum_to_the_whole_and_the_reverse_is_conserved():
-    parts = [row(CHILD, 0.16, id=f"p{i}", part_of="phd") for i in range(5)]  # the whole is absent: the parts weigh what they state
-    assert_same(all_levels(parts), all_levels([phd(0.8)]))
-    assert_same(all_levels([phd(0.8)] + parts), all_levels([phd(0.8)]))  # and with the whole present they count once
+    parts = [row(CHILD, 0.02, id=f"p{i}", part_of="phd") for i in range(5)]  # the whole is absent: the parts weigh what they state
+    assert_same(all_levels(parts), all_levels([phd(0.1)]))
+    assert_same(all_levels([phd(0.1)] + parts), all_levels([phd(0.1)]))  # and with the whole present they count once
 
 
 def test_parts_in_other_domains_carry_the_wholes_weight_across_all_domains():
