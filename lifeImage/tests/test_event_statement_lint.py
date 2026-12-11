@@ -130,8 +130,8 @@ def test_restated_once_in_a_life_events_are_stock_per_lifetime():
         n = rows[i]["notes"]
         assert n["frequency"]["per"] == "lifetime" and n["frequency"]["typical"] == 1, i
         assert 0 < n["prevalence"]["confidence"] < 1 and n["prevalence"]["share_pure"] > 0.00005, i  # a flow share (<5e-5 to 1e-3 per graduate type) would be far lower
-    # a master's in mechanical engineering is held by about 0.6% of the EU population, not by the 0.026% who graduate each year
-    assert 0.003 < rows["li119.r7.084"]["notes"]["prevalence"]["share_pure"] < 0.012
+    # a master's in mechanical engineering is held by about 0.13% of the US population (ACS 2023 PUMS, LI.130), not by the 0.026% who graduate each year
+    assert 0.0008 < rows["li119.r7.084"]["notes"]["prevalence"]["share_pure"] < 0.004
 
 
 # ---- LI.127 class-label pastes and LI.122 flow-as-stock (S1, S5) ---------------------------------

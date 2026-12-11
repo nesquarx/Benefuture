@@ -14,7 +14,7 @@
  },
  "admitted": 101,
  "candidates": 89,
- "candidate_rows": 349,
+ "candidate_rows": 335,
  "admitted_entries": [
   {
    "id": "li119.r7.003",
@@ -1311,7 +1311,7 @@
  },
  "proposals": 7,
  "promotions": 0,
- "review_holds": 1,
+ "review_holds": 8,
  "review_corrections": 24,
  "field_balance": {
   "channels": {
@@ -1353,8 +1353,8 @@
   },
   "rarity": {
    "fields": 374,
-   "failing": 158,
-   "share": 0.42245989304812837,
+   "failing": 144,
+   "share": 0.3850267379679144,
    "gate": 0.8
   },
   "relations": {
@@ -3630,9 +3630,9 @@
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
+   "substitute": "the notes' prevalence confidence 0.5",
    "entries": 1,
-   "reason": "li119.r7.084: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
+   "reason": "li119.r7.084: the matcher stated 0.7, but the entry's radius rests on a source of 0.5"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3642,9 +3642,9 @@
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.35",
+   "substitute": "the notes' prevalence confidence 0.4",
    "entries": 1,
-   "reason": "li119.r7.066: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+   "reason": "li119.r7.066: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3657,12 +3657,6 @@
    "substitute": "the notes' prevalence confidence 0.35",
    "entries": 1,
    "reason": "li119.r6.039: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.071: the matcher stated 0.75, but the entry's radius rests on a source of 0.4"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3692,19 +3686,7 @@
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.4",
    "entries": 1,
-   "reason": "li119.r7.076: the matcher stated 0.75, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
    "reason": "li119.r6.046: the matcher stated 0.5, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.077: the matcher stated 0.75, but the entry's radius rests on a source of 0.4"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3714,15 +3696,9 @@
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
+   "substitute": "the notes' prevalence confidence 0.55",
    "entries": 1,
-   "reason": "li119.r7.086: the matcher stated 0.75, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.087: the matcher stated 0.75, but the entry's radius rests on a source of 0.4"
+   "reason": "li119.r7.086: the matcher stated 0.75, but the entry's radius rests on a source of 0.55"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3738,45 +3714,21 @@
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.088: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.35",
    "entries": 1,
    "reason": "li119.r6.041: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
+   "substitute": "the notes' prevalence confidence 0.55",
    "entries": 1,
-   "reason": "li119.r7.069: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
+   "reason": "li119.r7.068: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "li119.r7.072: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.35",
-   "entries": 1,
-   "reason": "li119.r7.068: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.075: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.078: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
+   "reason": "li119.r7.075: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3786,9 +3738,9 @@
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
+   "substitute": "the notes' prevalence confidence 0.6",
    "entries": 1,
-   "reason": "li119.r7.082: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
+   "reason": "li119.r7.082: the matcher stated 0.7, but the entry's radius rests on a source of 0.6"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3798,9 +3750,9 @@
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.35",
+   "substitute": "the notes' prevalence confidence 0.4",
    "entries": 1,
-   "reason": "li119.r7.064: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+   "reason": "li119.r7.064: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3816,39 +3768,9 @@
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
+   "substitute": "the notes' prevalence confidence 0.45",
    "entries": 1,
-   "reason": "li119.r7.073: the matcher stated 0.65, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.074: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.079: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.080: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.081: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.083: the matcher stated 0.6, but the entry's radius rests on a source of 0.4"
+   "reason": "li119.r7.083: the matcher stated 0.6, but the entry's radius rests on a source of 0.45"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3858,15 +3780,9 @@
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
+   "substitute": "the notes' prevalence confidence 0.5",
    "entries": 1,
-   "reason": "li119.r7.085: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.4",
-   "entries": 1,
-   "reason": "li119.r7.070: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
+   "reason": "li119.r7.085: the matcher stated 0.7, but the entry's radius rests on a source of 0.5"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3986,12 +3902,6 @@
    "mechanism": "review action",
    "substitute": "none: action skipped",
    "entries": 1,
-   "reason": "li119.r7.076: hold not admitted by the gates, so there is nothing to review"
-  },
-  {
-   "mechanism": "review action",
-   "substitute": "none: action skipped",
-   "entries": 1,
    "reason": "li119.r7.077: hold not admitted by the gates, so there is nothing to review"
   },
   {
@@ -4016,12 +3926,6 @@
    "mechanism": "review action",
    "substitute": "none: action skipped",
    "entries": 1,
-   "reason": "li119.r7.069: hold not admitted by the gates, so there is nothing to review"
-  },
-  {
-   "mechanism": "review action",
-   "substitute": "none: action skipped",
-   "entries": 1,
    "reason": "li119.r7.072: hold not admitted by the gates, so there is nothing to review"
   },
   {
@@ -4035,12 +3939,6 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r7.075: hold not admitted by the gates, so there is nothing to review"
-  },
-  {
-   "mechanism": "review action",
-   "substitute": "none: action skipped",
-   "entries": 1,
-   "reason": "li119.r7.078: hold not admitted by the gates, so there is nothing to review"
   },
   {
    "mechanism": "review action",
@@ -4082,31 +3980,7 @@
    "mechanism": "review action",
    "substitute": "none: action skipped",
    "entries": 1,
-   "reason": "li119.r7.073: hold not admitted by the gates, so there is nothing to review"
-  },
-  {
-   "mechanism": "review action",
-   "substitute": "none: action skipped",
-   "entries": 1,
    "reason": "li119.r7.074: hold not admitted by the gates, so there is nothing to review"
-  },
-  {
-   "mechanism": "review action",
-   "substitute": "none: action skipped",
-   "entries": 1,
-   "reason": "li119.r7.079: hold not admitted by the gates, so there is nothing to review"
-  },
-  {
-   "mechanism": "review action",
-   "substitute": "none: action skipped",
-   "entries": 1,
-   "reason": "li119.r7.080: hold not admitted by the gates, so there is nothing to review"
-  },
-  {
-   "mechanism": "review action",
-   "substitute": "none: action skipped",
-   "entries": 1,
-   "reason": "li119.r7.081: hold not admitted by the gates, so there is nothing to review"
   },
   {
    "mechanism": "review action",

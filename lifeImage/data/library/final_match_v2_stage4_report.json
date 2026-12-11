@@ -12,9 +12,9 @@
   "top_coarse_equal": 0.79375,
   "coarse_jaccard": 0.8135416666666666
  },
- "admitted": 67,
- "candidates": 93,
- "candidate_rows": 395,
+ "admitted": 66,
+ "candidates": 94,
+ "candidate_rows": 398,
  "admitted_entries": [
   {
    "id": "li119.r5.039",
@@ -170,20 +170,6 @@
    },
    "placed_by": "fine",
    "unassigned_weight": {}
-  },
-  {
-   "id": "li119.r5.043",
-   "bank_id": "bk.f325b9d612e2",
-   "map_ready": {
-    "angle": true,
-    "colour": true,
-    "radius": true,
-    "depth": true
-   },
-   "placed_by": "fine",
-   "unassigned_weight": {
-    "coarse": 0.3
-   }
   },
   {
    "id": "li119.r5.101",
@@ -904,12 +890,12 @@
   "entries": 0
  },
  "map_ready_after": {
-  "angle": 67,
-  "colour": 67,
-  "radius": 67,
-  "depth": 67,
-  "complete": 67,
-  "entries": 67
+  "angle": 66,
+  "colour": 66,
+  "radius": 66,
+  "depth": 66,
+  "complete": 66,
+  "entries": 66
  },
  "proposals": 0,
  "promotions": 0,
@@ -954,8 +940,8 @@
   },
   "rarity": {
    "fields": 301,
-   "failing": 145,
-   "share": 0.48172757475083056,
+   "failing": 147,
+   "share": 0.4883720930232558,
    "gate": 0.8
   },
   "relations": {
@@ -3110,6 +3096,12 @@
    "substitute": "the notes' prevalence confidence 0.72",
    "entries": 1,
    "reason": "li119.r5.013: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.7",
+   "entries": 1,
+   "reason": "li119.r5.043: the matcher stated 0.75, but the entry's radius rests on a source of 0.7"
   },
   {
    "mechanism": "confidence cap (notes source)",

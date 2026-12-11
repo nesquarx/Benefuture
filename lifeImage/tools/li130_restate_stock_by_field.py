@@ -115,14 +115,14 @@ def main():
             if "women_ever_given_birth" in (pv.get("context_rates") or {}).get("demographics", {}):
                 continue
             src = {"kind": "statistic", "name": "US Census Bureau CPS Fertility Supplement, Historical Table 1 (June 2024), with ACS 2023 PUMS", "url": U_CPS, "year": 2024, "region": "United States"}
-            basis = (f"Stock, ever given birth: {parity_share:.2%} of the US population = women 15-50 with at least one child ever born ({ever_f / 1e6:.2f}M, CPS June 2024 Historical Table 1: "
-                     f"women by age group x (1 - percent childless)) + women 51+ ({PUMS_WOMEN_51P / 1e6:.2f}M, ACS 2023 PUMS, SEX 2 and AGEP 51+) x (1 - {CPS_CHILDLESS[-1]}% childless at 45-50), over {POP_US23:,} (ACS B01003 2023)")
+            basis = (f"Stock, ever given birth: {parity_share:.2%} = women 15-50 with a child ever born ({ever_f / 1e6:.1f}M, CPS 2024 Table 1) + women 51+ ({PUMS_WOMEN_51P / 1e6:.1f}M, PUMS) x 85.1% parous, over {POP_US23 / 1e6:.1f}M")
             pv.update({"share_pure": round(parity_share, 6), "share_engaged": round(parity_share, 6), "cohort": "all", "confidence": 0.70, "basis": basis, "source": src,
                        "denominator": {"population": f"US total population ({POP_US23 / 1e6:.2f}M, ACS 2023)", "share_of_population": 1.0, "source": f"ACS B01003 2023 ({U_ACS23})"},
                        "context_rates": {"demographics": {"births_per_population_per_year_world": flow, "women_ever_given_birth_15_50_per_women_15_50": {
                            "share": round(ever_f / (sum(CPS_N) * 1000), 4), "confidence": 0.85, "source": "CPS June 2024 Historical Table 1, women 15-50 (percent with a child ever born)"}}}})
             notes["sources"] = [U_CPS, U_PUMS, U_ACS23]
-            cn = ("Share of the whole population who have ever given birth (men are in the denominator). Direct for women 15-50 (CPS); women 51+ are not tabulated there, so "
+            cn = (f"Women 15-50: {ever_f / 1e6:.2f}M = sum of women by age group (thousands {CPS_N}) x (1 - percent childless {CPS_CHILDLESS}); women 51+ {PUMS_WOMEN_51P:,} (ACS 2023 PUMS, SEX 2, AGEP 51+) x (1 - 14.9%); population {POP_US23:,} (ACS B01003 2023). "
+                  "Share of the whole population who have ever given birth (men are in the denominator). Direct for women 15-50 (CPS); women 51+ are not tabulated there, so "
                   "their share is taken equal to the 45-50 group's completed parity (older cohorts were somewhat less often childless, so a slight lower bound); "
                   "CPS June 2024 and ACS 2023 are one year apart. The annual crude birth rate it replaced is kept in context_rates. One country (US), not the world; a rate, not a size (LI.110).")
             notes["confidence_notes"] = cn if isinstance(notes.get("confidence_notes"), str) else [cn]
@@ -151,14 +151,16 @@ def main():
             how = f"{cnt_total:,} persons aged 15+ ({label}; Statistics Canada Census 2021 table 98-10-0414-01, coordinate {extra if kind == 'SC' else ' + '.join(extra)}, Count)"
             tabname = f"Statistics Canada Census 2021 98-10-0414-01 ({label})"
         share = cnt_total / pop
-        basis = f"Stock, ever held: {share:.4%} of the {popname.split(' (')[0]} = {how} / {pop:,}"
+        short = label.split(" (")[0].split(", ")[0] if kind in ("SC", "SC2") else label.split(" (")[0]
+        basis = f"Stock, ever held: {share:.3%} = {cnt_total:,} / {pop:,} ({tab}, {short})"[:200]
+        assert "\n" not in basis
         src = {"kind": "statistic", "name": tabname, "url": url, "year": 2023 if kind in ("PUMS", "OCC") else (2021), "region": "United States" if kind != "SC" and kind != "SC2" else "Canada"}
         ctx = dict(pv.get("context_rates", {}).get("demographics", {}))
         ctx["superseded_eurostat_stock_lower_bound"] = {"share": old_share, "confidence": old_conf, "source": "Eurostat edat_lfs_9901 level stock x educ_uoe_grad02 field share of annual graduates (LI.122), no attainment by field published"}
         pv.update({"share_pure": round(share, 6), "share_engaged": round(share, 6), "cohort": "all", "confidence": conf, "basis": basis, "source": src,
                    "denominator": {"population": popname, "share_of_population": 1.0, "source": f"{popname.split(' (')[0]} ({popurl})"}, "context_rates": {"demographics": ctx}})
         notes["sources"] = [url, popurl]
-        notes["confidence_notes"] = [f"Direct per-person stock by field, {note}. Whole-population share over {pop:,}; the annual graduate flow and the superseded Eurostat estimate are kept in context_rates."]
+        notes["confidence_notes"] = [f"Direct per-person stock by field: {how}; {note}. Whole-population share over {pop:,}; the annual graduate flow and the superseded Eurostat estimate are kept in context_rates."]
         report[i] = (pv["share_pure"], conf)
     DST.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     json.dump(report, sys.stdout, indent=0)
