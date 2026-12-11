@@ -70,3 +70,20 @@ def test_the_real_review_is_decided_and_no_proposal_is_a_second_fine_domain_for_
             "promo.dceea6ce74a62ac4": "f.routine_vaccination_and_screening"}
     for pid, target in want.items():
         assert promos[pid]["kind"] == "alias" and promos[pid]["alias_target"] == target and promos[pid]["dedupe"]["decided_by"] == "lead"
+
+
+# --- relevance answers survive a regeneration of the promoted queue ---------------------------------------------------------------------
+def test_regeneration_keeps_the_relevance_answers_of_rows_with_the_same_statement():
+    new = [{"id": "cev.a.00", "statement": "S1", "relevant": None}, {"id": "cev.b.00", "statement": "S2", "relevant": None},
+           {"id": "cev.c.00", "statement": "S3", "relevant": None}]
+    old = [{"id": "cev.a.00", "statement": "S1", "relevant": True, "relevance": {"relevant": True, "confidence": 0.9}},
+           {"id": "cev.b.00", "statement": "CHANGED", "relevant": False, "relevance": {"relevant": False, "confidence": 0.9}}]
+    got = {r["id"]: r for r in rp.carry_relevance(new, old)}
+    assert got["cev.a.00"]["relevant"] is True and got["cev.a.00"]["relevance"]["confidence"] == 0.9
+    assert got["cev.b.00"]["relevant"] is None and "relevance" not in got["cev.b.00"]  # a changed statement is judged again
+    assert got["cev.c.00"]["relevant"] is None
+
+
+def test_the_committed_promoted_queue_carries_the_relevance_checked_so_far():
+    rows = _jl(LI130 / "promoted_event_queue.jsonl")
+    assert sum(r.get("relevant") is True for r in rows) >= 103 and sum(r.get("relevant") is False for r in rows) >= 6

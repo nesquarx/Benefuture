@@ -245,6 +245,17 @@ def candidate_event_queue(answers: list[dict], promos: dict | None = None, *, ta
     return rows
 
 
+def carry_relevance(rows: list[dict], earlier: list[dict]) -> list[dict]:
+    """`rows` with the relevance answers (`relevance`, `relevant`) of earlier rows of the same id and statement: a regenerated queue never loses a check already paid for;
+    a row whose statement changed is judged again."""
+    old = {r["id"]: r for r in earlier if r.get("relevance")}
+    out = []
+    for r in rows:
+        o = old.get(r["id"])
+        out.append({**r, "relevance": o["relevance"], "relevant": o.get("relevant")} if o and o.get("statement") == r.get("statement") else r)
+    return out
+
+
 # --- cross-wave dedupe (wave 2 review, finding 1) ----------------------------------------------------------------------------------
 SYNONYMS = OUT_DIR / "dedupe_synonyms.json"
 REVIEW = "promotion_dedupe_review.jsonl"
@@ -491,9 +502,11 @@ def main(argv=None) -> None:
         print(f"{len(promos)} promotions ({n_alias} deduped to an earlier proposal), {len(dis)} disagreements, {len(review)} dedupe review rows")
         queue = candidate_event_queue(v0, {p["id"][len("promo."):]: p for p in promos if p["kind"] != "rejection"}, cards=cards) if promos else []
         if queue:
-            _write(args.out_dir / "promoted_event_queue.jsonl", queue)
+            earlier = [r for n in ("candidate_event_queue.jsonl", "promoted_event_queue.jsonl") if (args.out_dir / n).exists() for r in _jsonl(args.out_dir / n)]
+            _write(args.out_dir / "promoted_event_queue.jsonl", carry_relevance(queue, earlier))
     else:
-        _write(args.out_dir / "candidate_event_queue.jsonl", candidate_event_queue(v0, None, cands_by_stem=cands, cards=cards))
+        path = args.out_dir / "candidate_event_queue.jsonl"
+        _write(path, carry_relevance(candidate_event_queue(v0, None, cands_by_stem=cands, cards=cards), _jsonl(path) if path.exists() else []))
         print("queue written")
 
 
