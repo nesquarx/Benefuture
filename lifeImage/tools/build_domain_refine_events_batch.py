@@ -2,7 +2,7 @@
 """Build, extract or check joint `domain_refine_events` batches (domain refinement + relation-typed events).
 
 Default: the LI.130 pilot of 10 and wave of 4 x 25, weighted to the six high-value fields (`refine.li130_share`).
-`--check BATCH ANSWERS` validates a runner's answers; `--legacy-out` keeps the earlier unweighted selection."""
+`--check BATCH ANSWERS` validates a runner's answers (and flags, without failing, an alias whose upstream omits its target); `--legacy-out` keeps the earlier unweighted selection."""
 from __future__ import annotations
 
 import argparse
@@ -295,7 +295,9 @@ def main(argv=None):
         errs = dre.check_answers(args.check[0].read_text(encoding="utf-8").splitlines(),
                                  args.check[1].read_text(encoding="utf-8").splitlines(),
                                  coarse_ids=coarse_ids, fine_ids=fine_ids)
+        flags = dre.check_flags(args.check[0].read_text(encoding="utf-8").splitlines(), args.check[1].read_text(encoding="utf-8").splitlines(), cards_by_id)
         print("\n".join(errs) or "ok")
+        print("\n".join(f"flag {f}" for f in flags))  # flags never fail the check: promotion takes an alias's parents from its target
         raise SystemExit(1 if errs else 0)
 
     if args.wave2_out_dir is not None:

@@ -47,6 +47,23 @@ def select_pilot(rows: list[dict], n: int = 10, must: tuple[str, ...] = (PILOT_M
     return sorted(picked, key=lambda r: r["id"])[:n]
 
 
+def select_stage(rows: list[dict], n: int, exclude_ids: set[str] = frozenset(), parts: int = 4) -> list[list[dict]]:
+    """`n` queue rows not in `exclude_ids`, spread across domains, dealt into `parts` equal-ish lists. Deterministic.
+
+    Domains are taken in name order and, within a domain, rows in id order; every domain gives one row before any gives a second, and so on, so no
+    domain recurs until all have appeared. The selected rows are dealt in that order round robin, so each part spans the domains."""
+    by_dom: dict[str, list[dict]] = {}
+    for r in sorted(rows, key=lambda r: r["id"]):
+        if r["id"] not in exclude_ids:
+            by_dom.setdefault(r["domain_proposal"]["name"], []).append(r)
+    order, depth = [], 0
+    while len(order) < n and any(len(v) > depth for v in by_dom.values()):
+        order += [v[depth] for _, v in sorted(by_dom.items()) if len(v) > depth]
+        depth += 1
+    order = order[:n]
+    return [order[i::parts] for i in range(parts)]
+
+
 def task_input(row: dict, labels: dict[str, str]) -> dict:
     prop = row["domain_proposal"]
     ups = sorted((prop.get("upstream") or {}).items(), key=lambda kv: (-kv[1], kv[0]))

@@ -2,6 +2,7 @@
 """Build, check or ingest `candidate_event_relevance` batches (does a candidate event belong to its domain?).
 
   --pilot10                    write data/batches/candidate_event_relevance.v1.pilot10.jsonl (10 queue rows, the known misfit among them)
+  --stage100                   write data/batches/candidate_event_relevance.v1.s100.part0..3.jsonl (100 queue rows not in the pilot, spread across domains, 25 each)
   --check BATCH ANSWERS        validate a runner's answers (prints ok or one error per line)
   --ingest BATCH ANSWERS       fill the queue's `relevant` flag from the answers (dry run; --write rewrites data/library/li130/candidate_event_queue.jsonl)
 """
@@ -29,6 +30,8 @@ def _jsonl(p: Path) -> list[dict]:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--pilot10", action="store_true")
+    ap.add_argument("--stage100", action="store_true")
+    ap.add_argument("--out-dir", type=Path, default=PILOT.parent)
     ap.add_argument("--out", type=Path, default=PILOT)
     ap.add_argument("--queue", type=Path, default=QUEUE)
     ap.add_argument("--check", nargs=2, type=Path, metavar=("BATCH", "ANSWERS"))
@@ -48,6 +51,15 @@ def main(argv=None):
         if a.write:
             a.queue.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
         print(json.dumps(summary))
+        return
+    if a.stage100:
+        pilot = {t["input"]["event_id"] for t in _jsonl(PILOT)[1:]}
+        labels = er.card_labels(ROOT)
+        a.out_dir.mkdir(parents=True, exist_ok=True)
+        for i, part in enumerate(er.select_stage(_jsonl(a.queue), 100, pilot, 4)):
+            path = a.out_dir / f"candidate_event_relevance.v1.s100.part{i}.jsonl"
+            path.write_text("\n".join(er.build_batch(part, labels)) + "\n", encoding="utf-8")
+            print(f"Wrote {len(part)} tasks -> {path}")
         return
     if a.pilot10:
         lines = er.build_batch(er.select_pilot(_jsonl(a.queue), 10), er.card_labels(ROOT))

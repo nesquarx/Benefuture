@@ -17,6 +17,11 @@ def _rows():
     return [json.loads(l) for l in QUEUE.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
+def _unjudged():
+    """The queue as it stood before any relevance answer was ingested (ingested rows carry `relevance` and a `relevant` flag)."""
+    return [{**{k: v for k, v in r.items() if k != "relevance"}, "relevant": None} for r in _rows()]
+
+
 def _build(tmp_path):
     return er.build_batch(er.select_pilot(_rows(), 10), er.card_labels(ROOT))
 
@@ -63,19 +68,19 @@ def test_validator_accepts_relevant_and_irrelevant_answers():
 
 
 def test_ingest_fills_the_relevance_flag_where_confident_and_leaves_the_rest_undecided():
-    rows = [r for r in _rows() if r["id"] in (MISFIT, "cev.f87a1f6fd7bb0db7.00")]
+    rows = [r for r in _unjudged() if r["id"] in (MISFIT, "cev.f87a1f6fd7bb0db7.00")]
     assert all(r["relevant"] is None for r in rows)
-    lines = er.build_batch(er.select_pilot(_rows(), 10), er.card_labels(ROOT))
+    lines = er.build_batch(er.select_pilot(_unjudged(), 10), er.card_labels(ROOT))
     tasks = {json.loads(l)["input"]["event_id"]: json.loads(l) for l in lines[1:]}
     t = tasks[MISFIT]
     a = {"task_id": t["task_id"], "task_type": er.TASK, "input_hash": t["input_hash"], "variant": 0, "prompt_version": 1, "model": "haiku",
          "verdict": "judged", "reason": "stargazing club", "relevant": False, "better_domain_hint": "Amateur astronomy", "confidence": 0.85}
-    out, summary = er.ingest(_rows(), [t], [a])
+    out, summary = er.ingest(_unjudged(), [t], [a])
     by = {r["id"]: r for r in out}
     assert by[MISFIT]["relevant"] is False and by[MISFIT]["relevance"]["better_domain_hint"] == "Amateur astronomy"
     assert sum(r["relevant"] is not None for r in out) == 1 and summary == {"answered": 1, "relevant": 0, "irrelevant": 1, "undecided": 0}
-    weak, _ = er.ingest(_rows(), [t], [dict(a, confidence=0.3)])
+    weak, _ = er.ingest(_unjudged(), [t], [dict(a, confidence=0.3)])
     w = {r["id"]: r for r in weak}[MISFIT]
     assert w["relevant"] is None and w["relevance"]["confidence"] == 0.3  # below the governed floor: recorded, never decided
     with pytest.raises(ValidationError):
-        er.ingest(_rows(), [t], [dict(a, task_id="nope-v0")])
+        er.ingest(_unjudged(), [t], [dict(a, task_id="nope-v0")])

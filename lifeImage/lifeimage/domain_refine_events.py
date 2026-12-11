@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -86,6 +87,42 @@ def build_batch(
     return lines
 
 
+def alias_target_parents(target_id: str, cards_by_id: dict[str, dict]) -> dict[str, float]:
+    """The coarse parents of an alias target, weights normalised: its `upstream` c.* links; a coarse target without them stands for itself;
+    an unknown target or a fine one without coarse parents has none (empty)."""
+    card = cards_by_id.get(target_id) or {}
+    ups = {l["id"]: float(l.get("weight") or 0.0) for l in card.get("links") or [] if l.get("rel") == "upstream" and l["id"].startswith("c.")}
+    tot = math.fsum(ups.values())
+    if ups and tot > 0:
+        return {k: v / tot for k, v in sorted(ups.items(), key=lambda kv: (-kv[1], kv[0]))}
+    return {target_id: 1.0} if target_id.startswith("c.") else {}
+
+
+def alias_upstream_flags(answer: dict, cards_by_id: dict[str, dict]) -> list[str]:
+    """Flags (never rejections) for an `accept_alias` answer whose upstream omits its alias target: an alias's upstream is the target's, so the
+    answer's upstream should hold the coarse target itself or share a coarse parent of the target. Promotion ignores the runner's upstream for an alias."""
+    if answer.get("verdict") != "accept_alias" or answer.get("alias_target") not in cards_by_id:
+        return []
+    target = answer["alias_target"]
+    expected = {target} if target.startswith("c.") else set(alias_target_parents(target, cards_by_id))
+    if expected & set(answer.get("upstream") or {}):
+        return []
+    return [f"alias {answer.get('name')!r} of {target}: upstream {sorted(answer.get('upstream') or {})} omits the target's "
+            f"{sorted(expected) or 'parents (none known)'}"]
+
+
+def check_flags(batch_lines: list[str], answer_lines: list[str], cards_by_id: dict[str, dict]) -> list[str]:
+    """Non-blocking flags over a batch's answers (one per line number), beside `check_answers`' errors."""
+    out = []
+    for n, line in enumerate([l for l in answer_lines if l.strip()], 1):
+        try:
+            a = json.loads(line)
+        except ValueError:
+            continue
+        out += [f"line {n}: {f}" for f in alias_upstream_flags(a, cards_by_id)]
+    return out
+
+
 def build_variant_batches(batch_paths: list[Path], answer_paths: list[Path], variant: int, parts: int,
                           only_stems: set[str] | None = None) -> list[tuple[str, list[str]]]:
     """Blind second-variant batches: the non-reject tasks of variant 0, same inputs, `variant` set and the id suffix `-v<variant>`.
@@ -108,7 +145,11 @@ def build_variant_batches(batch_paths: list[Path], answer_paths: list[Path], var
     out = []
     n, extra = divmod(len(tasks), parts)
     i = 0
-    stem = Path(batch_paths[0]).name.split(".wave")[0]
+    first = Path(batch_paths[0]).name
+    stem = first.split(".wave")[0]
+    wave = re.match(r"\.wave(\d+)\.", first[len(stem):]).group(1) if re.match(r"\.wave(\d+)\.", first[len(stem):]) else "1"
+    mp = re.search(r"\.part(\d+)\.", first)
+    width = len(mp.group(1)) if mp else 1
     for p in range(parts):
         size = n + (1 if p < extra else 0)
         chunk = tasks[i:i + size]
@@ -119,7 +160,7 @@ def build_variant_batches(batch_paths: list[Path], answer_paths: list[Path], var
             u["variant"] = variant
             u["task_id"] = f"{t['input_hash'][:16]}-v{variant}"
             rows.append(canonical_json(u))
-        out.append((f"{stem}.wave1v{variant}.part{p}.jsonl", [json.dumps(header, sort_keys=True, ensure_ascii=False)] + rows))
+        out.append((f"{stem}.wave{wave}v{variant}.part{p:0{width}d}.jsonl", [json.dumps(header, sort_keys=True, ensure_ascii=False)] + rows))
     return out
 
 

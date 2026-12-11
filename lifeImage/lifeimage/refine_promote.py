@@ -6,6 +6,10 @@ for a new fine domain or a reparent an upstream overlap (sum of the minimum weig
 proposals (a fine domain card proposal or an alias, plus a credential type proposal for credential-like names, LI.102/LI.130);
 disagreements queue for a variant 2 batch. Typed parents are promoted only where both variants name the same parent id.
 The domain's track is recomputed from its field (`li130`), never taken from the runner. Nothing canonical is written here.
+
+An alias takes its target's parents, never the runner's upstream (wave 2 review, finding 2). Across waves a proposal whose concept an earlier wave's
+promotion already holds becomes an alias of that proposal, with the reason; near matches go to `promotion_dedupe_review.jsonl` for the lead
+(finding 1; `dedupe_across_waves`). Runs over every wave's batches and variants (`default_inputs`).
 """
 from __future__ import annotations
 
@@ -15,7 +19,8 @@ import re
 from pathlib import Path
 
 from . import li130
-from .domain_refine_events import NEG_AGENCIES
+from .domain_refine_events import NEG_AGENCIES, alias_target_parents
+from .validate import norm_label
 from .governed import governed
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,8 +105,10 @@ def promotion_record(cand: dict, a0: dict, a1: dict, cards: dict) -> dict:
     if a0["verdict"] == "accept_alias":
         t0 = {x["text"]: x for x in a0.get("aliases") or []}
         both = {x["text"].lower() for x in a1.get("aliases") or []}
-        rec.update(kind="alias", alias_target=a0["alias_target"], name=a0["name"],
-                   aliases=[t for t in t0 if t.lower() in both])
+        up = alias_target_parents(a0["alias_target"], cards)  # an alias sits where its target sits, whatever the runner's upstream said
+        field, track = _domain_view(cand, a0["name"], up, cards)
+        rec.update(kind="alias", alias_target=a0["alias_target"], name=a0["name"], aliases=[t for t in t0 if t.lower() in both],
+                   upstream=up, upstream_source="alias_target", field=field, track=track)
         return rec
     name = a0["name"]
     upstream = _merged_upstream(a0, a1)
@@ -219,7 +226,7 @@ def candidate_event_queue(answers: list[dict], promos: dict | None = None, *, ta
             track = p.get("track") or "universal_floor"
         else:
             cand = (cands_by_stem or {}).get(stem) or {}
-            up = a.get("upstream") or {}
+            up = alias_target_parents(a["alias_target"], cards or {}) if a["verdict"] == "accept_alias" else a.get("upstream") or {}
             field, track = _domain_view(cand, a["name"], up, cards or {})
             cid = cand.get("id") or ""
             prop = {"id": a.get("alias_target") or (cid if cid.startswith("f.") else f"f.{_slug(a['name'])}"),
@@ -236,6 +243,148 @@ def candidate_event_queue(answers: list[dict], promos: dict | None = None, *, ta
                 "source": None, "confidence": None, "relevant": None,
             })
     return rows
+
+
+# --- cross-wave dedupe (wave 2 review, finding 1) ----------------------------------------------------------------------------------
+SYNONYMS = OUT_DIR / "dedupe_synonyms.json"
+REVIEW = "promotion_dedupe_review.jsonl"
+_STOP = {"and", "of", "the", "a", "an", "in", "to", "for", "or", "with", "on", "as", "at", "by"}
+_DEDUPABLE = ("fine_domain", "reparent")
+
+
+def _stem(w: str) -> str:
+    if w.endswith("ies") and len(w) > 4:
+        w = w[:-3] + "y"
+    elif w.endswith("s") and not w.endswith("ss") and len(w) > 3:
+        w = w[:-1]
+    if w.endswith("ing") and len(w) > 5:
+        w = w[:-3]
+    if w.endswith("e") and len(w) > 3:
+        w = w[:-1]
+    return w
+
+
+def _name_tokens(name: str, groups: list[list[str]]) -> frozenset[str]:
+    canon = {}
+    for g in groups:
+        stems = [_stem(w.lower()) for w in g]
+        for w in stems:
+            canon[w] = stems[0]
+    toks = [_stem(w) for w in re.findall(r"[a-z0-9]+", name.lower()) if w not in _STOP]
+    return frozenset(canon.get(t, t) for t in toks)
+
+
+def load_synonyms(path: Path = SYNONYMS) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8")) if Path(path).exists() else {"groups": []}
+
+
+def _match(new: dict, old: dict, groups: list[list[str]]) -> dict | None:
+    """How a new proposal matches an earlier one: {"certain": bool, "why", "name_similarity", "upstream_overlap"}, or None.
+
+    Certain: the same normalised name (whatever the parents), or the same name tokens (synonym groups applied) under overlapping parents.
+    Uncertain: a name Jaccard at `dedupe.name_jaccard` or the shorter name's tokens all inside the longer's, under overlapping parents."""
+    ta, tb = _name_tokens(new["name"], groups), _name_tokens(old["name"], groups)
+    jac = len(ta & tb) / len(ta | tb) if ta | tb else 0.0
+    ov = upstream_overlap(new.get("upstream") or {}, old.get("upstream") or {})
+    base = {"name_similarity": round(jac, 4), "upstream_overlap": round(ov, 4)}
+    floor = governed("refine.promote_upstream_overlap") - 1e-9
+    if norm_label(new["name"]) == norm_label(old["name"]):
+        return {**base, "certain": True, "why": "the same name"}
+    if ov < floor or not (ta and tb):
+        return None
+    if ta == tb:
+        return {**base, "certain": True, "why": "the same name words (synonyms applied) under shared parents"}
+    if jac >= governed("dedupe.name_jaccard") - 1e-9 or ta <= tb or tb <= ta:
+        return {**base, "certain": False, "why": "similar name words under shared parents"}
+    return None
+
+
+def _review_row(new: dict, old: dict, m: dict, basis: str) -> dict:
+    return {"id": f"dedupe.{new['id'][len('promo.'):]}.{old['id'][len('promo.'):]}", "new_id": new["id"], "new_name": new["name"],
+            "new_wave": new.get("wave"), "earlier_id": old["id"], "earlier_name": old["name"], "earlier_domain_id": old.get("domain_id"),
+            "earlier_wave": old.get("wave"), "name_similarity": m["name_similarity"], "upstream_overlap": m["upstream_overlap"],
+            "basis": basis, "reason": ("would be an alias of the earlier proposal on agreement: " if basis != "agreed" and m["certain"] else "") + m["why"]
+            + f"; new {sorted(new.get('upstream') or {})}, earlier {sorted(old.get('upstream') or {})}"}
+
+
+def dedupe_across_waves(promos: list[dict], synonyms: dict | None = None) -> tuple[list[dict], list[dict]]:
+    """(promotions with duplicates turned into aliases, review rows for uncertain matches).
+
+    Records are taken wave by wave, then by id; a new-fine or reparent proposal that certainly matches an earlier kept one (an earlier wave's, or the same
+    wave's earlier id) becomes an alias of it (`alias_target` its domain id, its upstream and field, `dedupe` with the reason), never a second fine domain.
+    Uncertain matches (across waves only) stay proposals and are listed for the lead. Lead-decided and non-domain records pass through (the first still join the pool)."""
+    groups = (synonyms or {}).get("groups") or []
+    order = sorted(range(len(promos)), key=lambda i: (promos[i].get("wave") or 0, promos[i]["id"]))
+    pool: list[dict] = []
+    out = list(promos)
+    review: list[dict] = []
+    for i in order:
+        p = promos[i]
+        if p["kind"] not in _DEDUPABLE:
+            continue
+        done = False
+        if p.get("status") != "lead_decided":
+            maybe = []
+            for old in pool:
+                m = _match(p, old, groups)
+                if m and m["certain"]:
+                    out[i] = _as_alias(p, old, m)
+                    done = True
+                    break
+                if m and (old.get("wave") or 0) < (p.get("wave") or 0):  # near matches are the lead's call, and only across waves
+                    maybe.append(_review_row(p, old, m, "agreed"))
+            if not done:
+                review += maybe
+        if not done:
+            pool.append(p)
+    return out, review
+
+
+def _as_alias(p: dict, old: dict, m: dict) -> dict:
+    rec = {k: v for k, v in p.items() if k not in ("domain_id", "typed_parents", "credential_type", "name_variants", "upstream", "field", "track")}
+    rec.update(kind="alias", alias_target=old["domain_id"], aliases=[p["name"]], upstream=old.get("upstream"), upstream_source="earlier_proposal",
+               field=old.get("field"), track=old.get("track"),
+               dedupe={"of": old["id"], "of_name": old["name"], "of_wave": old.get("wave"), "name_similarity": m["name_similarity"],
+                       "upstream_overlap": m["upstream_overlap"],
+                       "reason": f"same concept as the earlier proposal {old['name']!r} ({old['id']}, wave {old.get('wave')}): {m['why']}"})
+    return rec
+
+
+def provisional_review(agreed: list[dict], provisional: list[dict], synonyms: dict | None = None) -> list[dict]:
+    """Review rows for proposals still on one variant (basis `variant0_only`) against the agreed promotions of earlier waves and each other:
+    every match, certain or not, so the lead sees what agreement would turn into an alias."""
+    groups = (synonyms or {}).get("groups") or []
+    pool = [p for p in agreed if p["kind"] in _DEDUPABLE]
+    rows = []
+    for p in sorted(provisional, key=lambda p: (p.get("wave") or 0, p["id"])):
+        for old in pool:
+            if (old.get("wave") or 0) >= (p.get("wave") or 0) or old["id"] == p["id"]:
+                continue
+            m = _match(p, old, groups)
+            if m:
+                rows.append(_review_row(p, old, m, "variant0_only"))
+        pool.append(p)
+    return rows
+
+
+# --- inputs over all waves ---------------------------------------------------------------------------------------------------------
+BATCH_DIR = ROOT / "data" / "batches"
+
+
+def wave_of(path: Path) -> int:
+    m = re.search(r"\.wave(\d+)(?:v\d+)?\.", Path(path).name)
+    return int(m.group(1)) if m else 1
+
+
+def default_inputs(batch_dir: Path = BATCH_DIR) -> dict[str, list[Path]]:
+    """Every wave's variant 0 batch files (answers beside them) and the variant 1 / variant 2 answer files that exist, wave 1 first."""
+    def files(pattern: str, answers: bool) -> list[Path]:
+        got = [p for p in Path(batch_dir).glob(pattern) if p.name.endswith(".answers.jsonl") == answers]
+        return sorted(got, key=lambda p: (wave_of(p), p.name))
+    batches = [p for p in files("domain_refine_events.v*.wave?.part*.jsonl", False)
+               if p.with_name(p.name.replace(".jsonl", ".answers.jsonl")).exists()]
+    return {"batches": batches, "v1": files("domain_refine_events.v*.wave?v1.part*.jsonl", True),
+            "v2": files("domain_refine_events.v*.wave?v2.part*.jsonl", True)}
 
 
 def _write(path: Path, rows: list[dict]) -> Path:
@@ -255,23 +404,32 @@ def _jsonl(p: Path) -> list[dict]:
 def main(argv=None) -> None:
     from .render.basemap import load_all_cards
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--batches", nargs="+", type=Path, help="variant 0 batch files; answers sit beside them as NAME.answers.jsonl")
-    ap.add_argument("--v1-answers", nargs="*", type=Path, default=[], help="variant 1 answers (when they exist)")
-    ap.add_argument("--v2-answers", nargs="*", type=Path, default=[], help="variant 2 answers for the variant 0/1 disagreements")
+    ap.add_argument("--batches", nargs="+", type=Path, default=None,
+                    help="variant 0 batch files; answers sit beside them as NAME.answers.jsonl (default: every wave's, `default_inputs`)")
+    ap.add_argument("--v1-answers", nargs="*", type=Path, default=None, help="variant 1 answers (default: those that exist, every wave)")
+    ap.add_argument("--v2-answers", nargs="*", type=Path, default=None, help="variant 2 answers for the variant 0/1 disagreements (default: those that exist)")
     ap.add_argument("--decisions", type=Path, default=OUT_DIR / "promotion_lead_decisions.jsonl",
                     help="the lead's decisions on the lead queue (applied after adjudication when the file exists)")
+    ap.add_argument("--synonyms", type=Path, default=SYNONYMS)
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     ap.add_argument("--queue-only", action="store_true", help="write only the candidate event queue from variant 0 answers")
     args = ap.parse_args(argv)
+    ins = default_inputs()
+    batches = args.batches or ins["batches"]
+    v1_paths = ins["v1"] if args.v1_answers is None else args.v1_answers
+    v2_paths = ins["v2"] if args.v2_answers is None else args.v2_answers
     cards = {c["id"]: c for c in load_all_cards(ROOT)}
-    v0, cands = [], {}
-    for b in args.batches:
-        cands.update({t["task_id"][:-3]: t["input"]["candidate"] for t in _jsonl(b)[1:]})
+    v0, cands, wave_of_stem = [], {}, {}
+    for b in batches:
+        for t in _jsonl(b)[1:]:
+            cands[t["task_id"][:-3]] = t["input"]["candidate"]
+            wave_of_stem[t["task_id"][:-3]] = wave_of(b)
         v0 += _jsonl(b.with_name(b.name.replace(".jsonl", ".answers.jsonl")))
     if not args.queue_only:
-        v1 = [a for p in args.v1_answers for a in _jsonl(p)]
+        v1 = [a for p in v1_paths for a in _jsonl(p)]
         promos, dis = promote_all(v0, v1, cands, cards)
-        v2 = [a for p in args.v2_answers for a in _jsonl(p)]
+        v2 = [a for p in v2_paths for a in _jsonl(p)]
+        lead = []
         if v2:
             more, _, lead = adjudicate(v0, v1, v2, cands, cards)
             promos += more
@@ -281,8 +439,19 @@ def main(argv=None) -> None:
             dis = [d for d in dis if d["source_task_ids"][0][:-3] not in done_stems]
             _write(args.out_dir / "promotion_lead_queue.jsonl", lead)
             print(f"{len(more)} promoted on variant 2, {len(lead)} to the lead queue")
+        for p in promos:
+            p["wave"] = wave_of_stem.get(p["source_task_ids"][0][:-3], 1)
+        syn = load_synonyms(args.synonyms)
+        promos, review = dedupe_across_waves(promos, syn)
+        have = {p["source_task_ids"][0][:-3] for p in promos} | {d["source_task_ids"][0][:-3] for d in dis}
+        provisional = [{"id": f"promo.{a['task_id'][:-3]}", "kind": "fine_domain", "name": a["name"], "upstream": a.get("upstream") or {},
+                        "domain_id": f"f.{_slug(a['name'])}", "wave": wave_of_stem.get(a["task_id"][:-3], 1)}
+                       for a in v0 if a["verdict"] in ("accept_new_fine", "reparent_multi") and a["task_id"][:-3] not in have]
+        review += provisional_review([p for p in promos if p["kind"] in _DEDUPABLE], provisional, syn)
+        _write(args.out_dir / REVIEW, sorted(review, key=lambda r: r["id"]))
         write_outputs(promos, dis, args.out_dir)
-        print(f"{len(promos)} promotions, {len(dis)} disagreements")
+        n_alias = sum(1 for p in promos if p.get("dedupe"))
+        print(f"{len(promos)} promotions ({n_alias} deduped to an earlier proposal), {len(dis)} disagreements, {len(review)} dedupe review rows")
         queue = candidate_event_queue(v0, {p["id"][len("promo."):]: p for p in promos if p["kind"] != "rejection"}, cards=cards) if promos else []
         if queue:
             _write(args.out_dir / "promoted_event_queue.jsonl", queue)

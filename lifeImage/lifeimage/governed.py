@@ -208,6 +208,12 @@ GOVERNED = {
         "source": "LI.126, lead review of refinement wave 1: both variants' verdict confidences must exceed this for an agreed answer to be promoted "
                   "(`lifeimage/refine_promote.py`). Assumption: above a coin flip.",
     },
+    "dedupe.name_jaccard": {
+        "default": 0.5,
+        "source": "LI.130, lead review of refinement wave 2 (finding 1): a proposal whose name words overlap an earlier wave's promotion at this Jaccard (or sit wholly "
+                  "inside them) under shared parents (`refine.promote_upstream_overlap`) goes to the lead's dedupe review; the same name, or the same words under "
+                  "synonym groups, is aliased at once (`lifeimage/refine_promote.py`). Assumption.",
+    },
     "refine.arts_weight": {
         "default": 0.5,
         "source": "LI.131: the arts stay among the high-value fields but are selected at this fraction of the rate of the others, their measured downstream "
