@@ -181,6 +181,11 @@ def batch_names() -> list[str]:
     return ["domain_refine_events.v2.pilot10.jsonl"] + [f"domain_refine_events.v2.wave1.part{i}.jsonl" for i in range(4)]
 
 
+def default_prompt_version() -> int:
+    """The prompt version the next wave is built on (wave 1 and its variants stay on 2)."""
+    return dre.NEXT_WAVE_VERSION
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--triage", type=Path, default=ROOT / "data/library/li119/domain_network_refinement/leaf_and_draft_triage.json")
@@ -194,8 +199,11 @@ def main(argv=None):
                     help="build blind second-variant batches (--variant, default 1) of the non-reject tasks of these variant 0 answers "
                          "(each beside its batch file NAME.jsonl); 4 parts into --out-dir")
     ap.add_argument("--variant", type=int, default=1)
+    ap.add_argument("--only-disagreements", type=Path, default=None,
+                    help="with --variant-of: keep only the tasks named by this promotion_disagreements.jsonl")
     ap.add_argument("--parts", type=int, default=4)
-    ap.add_argument("--prompt-version", type=int, default=2)
+    ap.add_argument("--prompt-version", type=int, default=dre.NEXT_WAVE_VERSION,
+                    help="prompt version for the new waves (default: the next-wave version; wave 1 was built on 2)")
     ap.add_argument("--n-triage", type=int, default=70)
     ap.add_argument("--n-sector-only", type=int, default=30)
     ap.add_argument("--exclude-batch", type=Path, action="append", default=[])
@@ -221,7 +229,10 @@ def main(argv=None):
         out_dir = args.out_dir or ROOT / "data/batches"
         out_dir.mkdir(parents=True, exist_ok=True)
         base = [p.with_name(p.name.replace(".answers.jsonl", ".jsonl")) for p in args.variant_of]
-        for name, lines in dre.build_variant_batches(base, args.variant_of, args.variant, args.parts):
+        only = None
+        if args.only_disagreements is not None:
+            only = {json.loads(l)["source_task_ids"][0][:-3] for l in args.only_disagreements.read_text(encoding="utf-8").splitlines() if l.strip()}
+        for name, lines in dre.build_variant_batches(base, args.variant_of, args.variant, args.parts, only):
             (out_dir / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
             print(f"Wrote {len(lines) - 1} tasks -> {out_dir / name}")
         return

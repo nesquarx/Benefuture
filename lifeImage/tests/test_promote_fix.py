@@ -94,7 +94,7 @@ def test_security_clearance_is_a_credential(cards, name):
 def test_regenerated_counts_match_the_committed_files(regenerated):
     promos = _jl(ROOT / "data/library/li130/promotion_proposals.jsonl")
     dis = _jl(ROOT / "data/library/li130/promotion_disagreements.jsonl")
-    assert {p["name"]: p["field"] for p in promos} == {n: p["field"] for n, p in regenerated[0].items()}
+    assert {p["name"]: p.get("field") for p in promos} == {n: p.get("field") for n, p in regenerated[0].items()}
     assert [d["id"] for d in dis] == [d["id"] for d in regenerated[1]] and len(dis) == 27
 
 

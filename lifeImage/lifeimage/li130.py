@@ -89,6 +89,44 @@ def field_of(cand: dict, cards_by_id: dict[str, dict]) -> str | None:
     return None
 
 
+HEALTH_RX = re.compile(
+    r"\b(health\w*|illness\w*|ill|disab\w*|medic\w*|treatment\w*|vaccin\w*|screening|diet\w*|nutrition|therap\w*|mental|"
+    r"symptom\w*|care (of|for)|clinic\w*|disease\w*)\b", re.I)
+PLAY_RX = re.compile(r"\bchildren'?s play\b|\btoys?\b|\bplaygrounds?\b", re.I)
+
+
+def parent_field(card: dict | None, cards_by_id: dict[str, dict]) -> str | None:
+    """The field of one coarse parent card: its sector's field, with the self-care sector counting as health only on health content
+    (eating, sleeping and reflection sit in self-care without being health) and play and early-years content as early childhood."""
+    if not card:
+        return None
+    text = f"{card.get('label') or ''} {card.get('description') or ''}"
+    if EARLY_RX.search(text) or PLAY_RX.search(text):
+        return "early_childhood"
+    secs = candidate_sectors({"id": card["id"]}, cards_by_id)
+    if "s.leisure" in secs and ARTS_RX.search(text):
+        return "arts"
+    if secs & {"s.learning", "s.science"} and ACADEMIA_RX.search(text):
+        return "academia"
+    for s in ("s.self_care", "s.learning", "s.public", "s.science"):
+        if s in secs and (s != "s.self_care" or HEALTH_RX.search(text)):
+            return SECTOR_FIELD[s]
+    return None
+
+
+def field_from_parents(name: str, upstream: dict[str, float], cards_by_id: dict[str, dict]) -> str | None:
+    """Field at promotion: the agreed upstream parents' fields, weighted by upstream weight, first (no field is a vote too, so a
+    minority field never wins); name keywords alone only when no parent has a field. Never the runner's free-text reason."""
+    votes: dict[str | None, float] = {}
+    for pid, w in upstream.items():
+        f = parent_field(cards_by_id.get(pid), cards_by_id)
+        votes[f] = votes.get(f, 0.0) + w
+    if any(f is not None for f in votes):
+        best = max(votes.items(), key=lambda kv: (kv[1], kv[0] is not None))
+        return best[0]
+    return field_of({"id": "", "label": name}, cards_by_id)
+
+
 def track_of(field: str | None) -> str:
     """The track a domain takes from its field (LI.125/LI.130): high_value inside the fields, universal_floor outside.
 

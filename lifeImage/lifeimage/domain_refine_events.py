@@ -18,6 +18,7 @@ from .validate import ValidationError, norm_label
 
 TASK = "domain_refine_events"
 VERSION = 2
+NEXT_WAVE_VERSION = 3  # prompt for waves not yet built (v3 states the alias boundary); wave 1 and its variants stay on v2
 VERDICTS = ("accept_new_fine", "accept_alias", "reparent_multi", "reject")
 EVENT_REL_TYPES = ("form", "content", "outcome", "setting", "competence", "impacted")
 TYPED_LINK_RELS = ("via_content", "via_purpose", "via_setting", "via_competence", "overlap")
@@ -85,10 +86,12 @@ def build_batch(
     return lines
 
 
-def build_variant_batches(batch_paths: list[Path], answer_paths: list[Path], variant: int, parts: int) -> list[tuple[str, list[str]]]:
+def build_variant_batches(batch_paths: list[Path], answer_paths: list[Path], variant: int, parts: int,
+                          only_stems: set[str] | None = None) -> list[tuple[str, list[str]]]:
     """Blind second-variant batches: the non-reject tasks of variant 0, same inputs, `variant` set and the id suffix `-v<variant>`.
 
     The header is the variant 0 header (the prefix holds instructions and the domain pack only); no variant 0 answer text enters.
+    `only_stems` (task id stems, 16 hex) restricts the tasks, e.g. to the variant 0/1 disagreements for variant 2.
     Tasks are dealt in order into `parts` near-equal files named `<stem>.wave1v<variant>.part<i>.jsonl` after the first batch's stem."""
     header, tasks = None, []
     keep: set[str] = set()
@@ -99,6 +102,8 @@ def build_variant_batches(batch_paths: list[Path], answer_paths: list[Path], var
         lines = [json.loads(l) for l in Path(bp).read_text(encoding="utf-8").splitlines() if l.strip()]
         header = header or lines[0]
         tasks += [t for t in lines[1:] if t["task_id"] in keep]
+    if only_stems is not None:
+        tasks = [t for t in tasks if t["input_hash"][:16] in only_stems]
     tasks.sort(key=lambda t: t["input_hash"])
     out = []
     n, extra = divmod(len(tasks), parts)

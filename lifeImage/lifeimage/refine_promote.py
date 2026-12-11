@@ -22,9 +22,12 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "data" / "library" / "li130"
 DENOMINATOR_RULE = ("whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; "
                     "no figure is filled until it is sourced")
+# Credentials are issued documents and recorded statuses with an issuing body (degrees, licences, transcripts, report cards,
+# clearances, patent inventorship, thesis defences). Matched on the promoted name only, never on the source label or the runner's reason.
 CREDENTIAL_RX = re.compile(
     r"\b(degree\w*|bachelor\w*|master\w*|doctorate|doctoral|phd|diploma\w*|licen[cs]\w*|certificat\w*|transcript\w*|award\w*|prize\w*|"
-    r"appointment\w*|honou?rs|scholarship\w*|clearance|admission|qualification\w*|inventorship|tenure\w*|accreditation)\b", re.I)
+    r"appointment\w*|honou?rs|scholarship\w*|clearance\w*|admission|qualification\w*|inventor\w*|tenure\w*|accreditation|"
+    r"report cards?|(thesis|dissertation|viva) (defen[cs]e|examination))\b", re.I)
 
 
 def upstream_overlap(a: dict, b: dict) -> float:
@@ -84,9 +87,7 @@ def _kind_of_credential(name: str) -> str:
 
 
 def _domain_view(cand: dict, name: str, upstream: dict, cards: dict) -> tuple[str | None, str]:
-    probe = {"id": cand.get("id") or "", "label": name, "description": cand.get("description") or "",
-             "proposed_parents": list(upstream)[:3]}
-    field = li130.field_of(probe, cards)
+    field = li130.field_from_parents(name, upstream, cards)
     return field, li130.track_of(field)
 
 
@@ -111,7 +112,7 @@ def promotion_record(cand: dict, a0: dict, a1: dict, cards: dict) -> dict:
                typed_parents=agreed_typed_parents(a0, a1))
     if a1["name"] != name:
         rec["name_variants"] = [name, a1["name"]]
-    if CREDENTIAL_RX.search(f"{name} {cand.get('label') or ''}"):
+    if CREDENTIAL_RX.search(name):
         rec["credential_type"] = {"id": f"cred.proposed.{_slug(name)}", "status": "proposed", "names": [name],
                                   "kind": _kind_of_credential(name), "domains": [rec["domain_id"], *upstream],
                                   "note": "type only; issuer, prevalence and source come from the credential bank work (LI.102, LI.130)"}
@@ -136,6 +137,28 @@ def promote_all(v0: list[dict], v1: list[dict], cands_by_stem: dict, cards: dict
                         "source_task_ids": [a0["task_id"], a1["task_id"]], "reasons": why, "next_variant": 2,
                         "variants": [_summary(a0), _summary(a1)]})
     return promos, dis
+
+
+def adjudicate(v0: list[dict], v1: list[dict], v2: list[dict], cands_by_stem: dict, cards: dict) -> tuple[list[dict], list[dict], list[dict]]:
+    """(promotions, still-disagreed, lead queue) over the stems v0 and v1 disagreed on and v2 answered.
+
+    A variant 2 answer that agrees (the same rule) with variant 0 promotes that pair, else with variant 1 that pair; with neither the
+    three answers go to the lead queue. Stems where v0 and v1 already agree, rejects, and unanswered stems are untouched."""
+    s0, s1, s2 = ({a["task_id"][:-3]: a for a in v} for v in (v0, v1, v2))
+    promos, dis, lead = [], [], []
+    for stem in sorted(s2):
+        if stem not in s0 or stem not in s1 or agree(s0[stem], s1[stem])[0]:
+            continue
+        cand = cands_by_stem.get(stem) or {}
+        for first in (s0[stem], s1[stem]):
+            if agree(first, s2[stem])[0]:
+                promos.append(promotion_record(cand, first, s2[stem], cards))
+                break
+        else:
+            lead.append({"id": f"lead.{stem}", "source_candidate_id": cand.get("id"), "source_candidate_label": cand.get("label"),
+                         "source_task_ids": [s0[stem]["task_id"], s1[stem]["task_id"], s2[stem]["task_id"]],
+                         "reasons": ["no two variants agree"], "variants": [_summary(s0[stem]), _summary(s1[stem]), _summary(s2[stem])]})
+    return promos, dis, lead
 
 
 def _summary(a: dict) -> dict:
@@ -201,6 +224,7 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--batches", nargs="+", type=Path, help="variant 0 batch files; answers sit beside them as NAME.answers.jsonl")
     ap.add_argument("--v1-answers", nargs="*", type=Path, default=[], help="variant 1 answers (when they exist)")
+    ap.add_argument("--v2-answers", nargs="*", type=Path, default=[], help="variant 2 answers for the variant 0/1 disagreements")
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     ap.add_argument("--queue-only", action="store_true", help="write only the candidate event queue from variant 0 answers")
     args = ap.parse_args(argv)
@@ -212,6 +236,14 @@ def main(argv=None) -> None:
     if not args.queue_only:
         v1 = [a for p in args.v1_answers for a in _jsonl(p)]
         promos, dis = promote_all(v0, v1, cands, cards)
+        v2 = [a for p in args.v2_answers for a in _jsonl(p)]
+        if v2:
+            more, _, lead = adjudicate(v0, v1, v2, cands, cards)
+            promos += more
+            done_stems = {p["source_task_ids"][0][:-3] for p in more} | {l["id"][len("lead."):] for l in lead}
+            dis = [d for d in dis if d["source_task_ids"][0][:-3] not in done_stems]
+            _write(args.out_dir / "promotion_lead_queue.jsonl", lead)
+            print(f"{len(more)} promoted on variant 2, {len(lead)} to the lead queue")
         write_outputs(promos, dis, args.out_dir)
         print(f"{len(promos)} promotions, {len(dis)} disagreements")
         queue = candidate_event_queue(v0, {p["id"][len("promo."):]: p for p in promos}, cards=cards) if promos else []
