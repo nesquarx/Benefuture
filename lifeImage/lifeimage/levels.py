@@ -34,7 +34,7 @@ A row's `production` is `produced` or `consumed`; where the field is absent (ext
 """
 import hashlib
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from . import governed as gv
@@ -170,8 +170,58 @@ def route(r, *, log=None):
     return [("solid", "green", KNOWLEDGE_RELS, 1.0), ("solid", "blue", ("outcome",), 1.0)]
 
 
+def part_shares(parts):
+    """[share of the whole] for each part, in order: stated `part_share` values are kept (scaled down to sum 1 if they exceed
+    it), the unstated parts split what remains equally. A whole keeps the residual 1 - sum of the shares as its own weight."""
+    stated = [float(p["part_share"]) if p.get("part_share") is not None else None for p in parts]
+    tot = math.fsum(x for x in stated if x is not None)
+    scale = 1.0 / tot if tot > 1.0 else 1.0
+    n_free = sum(1 for x in stated if x is None)
+    each = max(0.0, 1.0 - tot * scale) / n_free if n_free else 0.0
+    return [each if x is None else x * scale for x in stated]
+
+
+def resolve_parts(rows):
+    """Rows with each part's magnitude set by its whole (LI.136): an event and its decomposition weigh the same, never more.
+
+    A row names its whole by `part_of` (the whole's `id`) and may state its `part_share`. Where the whole is present, its
+    magnitude is split among its parts by their shares (else equally) and the whole keeps only the residual, so the whole and
+    its parts count once. Where the whole is absent the parts weigh what they state (their magnitudes sum to the whole). Nested
+    decompositions resolve top-down; rows in a `part_of` cycle keep their own magnitudes. The input rows are not changed."""
+    ids = {}
+    for i, r in enumerate(rows):
+        if r.get("id") and not r.get("revoked"):
+            ids.setdefault(r["id"], i)
+    kids = {}
+    for i, r in enumerate(rows):
+        w = r.get("part_of")
+        if w and w in ids and ids[w] != i and not r.get("revoked"):
+            kids.setdefault(ids[w], []).append(i)
+    if not kids:
+        return rows
+    is_part = {i for ks in kids.values() for i in ks}
+    mag = {}
+    stack = [i for i in kids if i not in is_part]
+    for i in stack:
+        mag[i] = float(rows[i]["magnitude"])
+    while stack:
+        w = stack.pop()
+        ks = kids[w]
+        shares = part_shares([rows[k] for k in ks])
+        for k, sh in zip(ks, shares):
+            mag[k] = mag[w] * sh
+            if k in kids:
+                stack.append(k)
+        mag[w] = mag[w] * (1.0 - math.fsum(shares))
+    out = list(rows)
+    for i, m in mag.items():
+        out[i] = {**rows[i], "magnitude": max(0.0, m)}
+    return out
+
+
 def imprints(rows, cards, governed=DEFAULT, asof=None, log=None):
     """[{layer, channel, row, amount, memberships}]: one per row and channel, amount = luminosity (weight x decay)."""
+    rows = resolve_parts(rows)
     known = {c["id"] for c in cards}
     live = [r for r in rows if not r["revoked"] and r["channel"] in ("positive", "prediction")]
     for r in live:
@@ -197,8 +247,35 @@ def imprints(rows, cards, governed=DEFAULT, asof=None, log=None):
     return out
 
 
+def bleed_mass(imps, cards):
+    """{(layer, tier): {parent: {channel: S}}}: S = sum of event weight x membership x link weight over the imprints' direct
+    domains that name the parent upstream (LI.136, one step, never to non-parents; the sum before the log)."""
+    by = {c["id"]: c for c in cards}
+    out = {}
+    for imp in imps:
+        tier = imp["row"]["tier"] if imp["layer"] == "solid" else "claimed"
+        acc = out.setdefault((imp["layer"], tier), {})
+        for m in imp["memberships"]:
+            c = by.get(m["domain"])
+            if c is None:
+                continue
+            for parent, w in upstream(c):
+                row = acc.setdefault(parent, dict.fromkeys(CHANNELS, 0.0))
+                row[imp["channel"]] += imp["amount"] * m["weight"] * w
+    return out
+
+
+def bleed_raw(s, governed=DEFAULT):
+    """The summed luminosity whose tone-mapped level is the parent's faint bleed level, `render.parent_bleed_scale` x log(1 + S)
+    (log-cumulative: doubling equal events adds a constant, never doubles; capped below the claim ceiling)."""
+    scale = float(gv.governed("render.parent_bleed_scale"))
+    level = min(governed.max_claimed_level, scale * math.log1p(max(0.0, s)))
+    return claimed_amount(level, governed)
+
+
 def _fold(imps, cards, governed):
-    """{(layer, tier): {domain: {channel: summed luminosity}}} of imprints (before the tone map)."""
+    """{(layer, tier): {domain: {channel: summed luminosity}}} of the imprints' direct domains (before the tone map and before
+    the parents' log bleed, `bleed_mass`)."""
     derived = {}
     for imp in imps:
         tier = imp["row"]["tier"] if imp["layer"] == "solid" else "claimed"
@@ -206,27 +283,22 @@ def _fold(imps, cards, governed):
             {"entity": "x", "relation": "causal", "channel": imp["channel"], "sign": 1, "revoked": False,
              "magnitude": imp["amount"], "memberships": imp["memberships"]})
     out = {}
-    fine = {c["id"]: upstream(c) for c in cards if is_fine(c)}
+    direct_only = replace(governed.projection, bleed_fraction=0.0)
     for key, rs in sorted(derived.items()):
         sums = out.setdefault(key, {})
-        for _entity, per_domain in sorted(project(rs, cards, governed.projection, ALL_RELS).items()):
+        for _entity, per_domain in sorted(project(rs, cards, direct_only, ALL_RELS).items()):
             for d, ch in per_domain.items():
                 row = sums.setdefault(d, dict.fromkeys(CHANNELS, 0.0))
                 for k in CHANNELS:
                     row[k] += max(0.0, ch.get(k, 0.0))
-        held = {d: dict(v) for d, v in sums.items() if d in fine}  # the children's sums, before any aggregation
-        for d, ch in sorted(held.items()):
-            for parent, w in fine[d]:
-                row = sums.setdefault(parent, dict.fromkeys(CHANNELS, 0.0))
-                for k in CHANNELS:
-                    row[k] += ch[k] * w
     return out
 
 
 def raw_sums(rows, cards, governed=DEFAULT, asof=None, log=None):
     """{"solid": {domain: {channel: sum}}, "claimed": {...}, "tier_mass": {domain: {tier: mass}}}: summed luminosity before
     the tone map (the solid layer over all tiers; tier_mass is the solid sum over channels by tier)."""
-    folded = _fold(imprints(rows, cards, governed, asof, log=log), cards, governed)
+    imps = imprints(rows, cards, governed, asof, log=log)
+    folded = _fold(imps, cards, governed)
     out = {"solid": {}, "claimed": {}, "tier_mass": {}}
     for (layer, tier), sums in folded.items():
         for d, ch in sums.items():
@@ -234,6 +306,22 @@ def raw_sums(rows, cards, governed=DEFAULT, asof=None, log=None):
             for k in CHANNELS:
                 row[k] += ch[k]
             if layer == "solid":
+                tm = out["tier_mass"].setdefault(d, {})
+                tm[tier] = tm.get(tier, 0.0) + math.fsum(ch.values())
+    total = {}
+    for (layer, _tier), per in bleed_mass(imps, cards).items():
+        for d, ch in per.items():
+            t = total.setdefault((layer, d), dict.fromkeys(CHANNELS, 0.0))
+            for k in CHANNELS:
+                t[k] += ch[k]
+    for (layer, d), ch in total.items():
+        row = out[layer].setdefault(d, dict.fromkeys(CHANNELS, 0.0))
+        for k in CHANNELS:
+            if ch[k] > 0.0:
+                row[k] += bleed_raw(ch[k], governed)
+    for (layer, tier), per in bleed_mass(imps, cards).items():
+        if layer == "solid":
+            for d, ch in per.items():
                 tm = out["tier_mass"].setdefault(d, {})
                 tm[tier] = tm.get(tier, 0.0) + math.fsum(ch.values())
     return out
@@ -377,7 +465,7 @@ def event_points(rows, cards, bm, governed=DEFAULT, asof=None, profiles=None, lo
 
     by = {c["id"]: c for c in cards}
     known = set(by)
-    live = [r for r in rows if not r.get("revoked") and r.get("channel") in ("positive", "prediction")]
+    live = [r for r in resolve_parts(rows) if not r.get("revoked") and r.get("channel") in ("positive", "prediction")]
     for r in live:
         for m in r["memberships"]:
             if m["domain"] not in known:
