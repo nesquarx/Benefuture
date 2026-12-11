@@ -613,6 +613,13 @@ deleted. Numbering is stable (LI.n).
   weighted by overlap or membership and by event weight, and the bleed is log-cumulative. Event weights are calibrated so that
   decomposition conserves them: a PhD broken into its five-year detailed transcript carries the same total weight as the PhD, neither
   more nor less. RENDER, WEIGHTS.
+- **LI.137** [P] (2026-12-11; lead, from LI.63, LI.64 and the no-invented-statistics rule) Candidate events get their rarity
+  (`share_pure`) the way the bank's did: computed by code from cached official tables (registry cubes, with denominators), each rate
+  keeping its LI.64 snippet, locator and retrieval date. Where no cached table covers an event, a sourcing agent with web access
+  finds the official table and caches it with its snippet; code then computes. A micro-task runner never supplies a rate, a url or
+  a quote from recall, so the Haiku rarity task kind (`candidate_event_rarity.v1`) is not dispatched: it is listed in the
+  parsimony audit as introduced and a candidate for removal. An event without a sourced rate stays a candidate below the rarity
+  gate (LI.124), never admitted on an estimate. PIPELINE.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
