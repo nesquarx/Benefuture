@@ -35,6 +35,12 @@ Gaming and residuals: inflated confidence is capped by the notes' source and the
 
 Parsimony audit (introduced, candidates for removal): the check-variant demotion of unconfirmed domains (could be replaced by the blind extraction's own agreement once enough stages exist), the confidence cap by the notes' prevalence (could be native to the refinement mechanism), the proposals log (could be the existing `domain_refine` candidate log if that gains a variant field), `finalmatch.check_share` (1.0 until stages are large). Native mechanisms reused: `det_extract`, `Shortlister`, `match_label`, `domain_index`, `bank_v4.admit`, `bank_v4.validate_*`, `agency_mix`, the credentials validators.
 
+## Parent bleed and weight conservation (LI.136)
+
+A parent domain's faint bleed from its subdomains' events: level = `render.parent_bleed_scale` x log(1 + S), with S the sum over the direct imprints of event weight (magnitude x decay) x membership weight x upstream link weight (`levels.bleed_mass`, `levels.bleed_raw`; one step, never to non-parents or overlap links). It replaces the old linear bleed fraction and the fine-to-coarse aggregate in the levels (the projection module keeps its own conserving bleed, unused by the levels). A part decomposed from a whole (`part_of`, optional `part_share`, on rows with an `id`) takes its share of the whole's weight (`levels.resolve_parts`); the whole and its parts count once, and parts without their whole weigh what they state.
+
+Governed thresholds (default and source in `lifeimage/governed.py`): `render.parent_bleed_scale` 0.1 (assumption). Parsimony audit (introduced, candidates for removal): `part_of`/`part_share` on evidence rows (the event-event `part_of` link of the blind battery, carried onto rows). Native mechanisms reused: `imprints`, the tone map, upstream links.
+
 ## Build and test
 
 Python 3.11+, with `jsonschema` and `pytest`; nothing from the parent repository is imported.

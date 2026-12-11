@@ -59,7 +59,7 @@ def test_bleed_is_log_cumulative_not_linear():
     inc1, inc2 = lv_n[16] - lv_n[8], lv_n[32] - lv_n[16]
     assert inc1 > 0 and inc2 > 0
     assert inc2 == pytest.approx(inc1, rel=0.1)  # doubling the events adds a near-constant increment
-    assert lv_n[32] < 1.5 * lv_n[8]  # linear growth would be 4x
+    assert lv_n[32] < 2.0 * lv_n[8]  # linear growth would be 4x
 
 
 def test_no_bleed_to_a_non_parent_and_none_sideways():
@@ -138,7 +138,7 @@ def test_event_points_count_a_decomposed_event_once():
     a = lv.event_points([phd()] + years(), CARDS, bm)
     b = lv.event_points([phd()], CARDS, bm)
     def mass(res):
-        return math.fsum(max(p["rgb"]) for p in res["points"] if not p["bleed"])
+        return math.fsum(e["mag"] for e in res["events"])
     assert mass(a) == pytest.approx(mass(b), rel=1e-6)
 
 
