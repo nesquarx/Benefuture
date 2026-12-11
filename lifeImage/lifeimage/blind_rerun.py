@@ -107,3 +107,95 @@ def ingest(rerun_batch_paths, rerun_answer_paths, old=ANSWERS_OLD, dst=ANSWERS_N
     merged, report = merge_answers(fm._rd(old), new, batch)
     Path(dst).write_text("".join(json.dumps(a, ensure_ascii=False) + "\n" for a in merged), encoding="utf-8")
     return report
+
+
+# ---- S1 rewrite: the blind answers of the rewritten events belong to their old text ----
+ANSWERS_S1 = LI119 / "blind_v12_r1_r7_2026-12-13_answers.jsonl"
+
+
+def s1_ids(events):
+    """Ids of the events whose statement the S1 rewrite changed (`provenance.previous_statement`), in file order."""
+    return [e["id"] for e in events if "previous_statement" in (e.get("provenance") or {})]
+
+
+def build_s1_batches(events, max_tasks=MAX_TASKS, model=MODEL):
+    """{part: [header, task lines...]}: the blind v12 tasks of the S1-rewritten events, carrying the new statement only (parts of at most 25)."""
+    return build_batches(events, s1_ids(events), max_tasks=max_tasks, model=model)
+
+
+def write_s1_batches(batches, out_dir=ROOT / "data" / "batches"):
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for p, lines in sorted(batches.items()):
+        path = out / f"blind.v{VERSION}.s1rewrite.part{p}.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        paths.append(path)
+    return paths
+
+
+def _task_lines(lines):
+    return [json.loads(l) if isinstance(l, str) else l for l in lines]
+
+
+def stale_s1_blind_ids(events, answers=None, batch=None):
+    """Sorted ids of S1-rewritten events with no blind answer given on their current statement: no answer at all, or one whose input hash is not the hash of
+    the task built from the current text (a pre-rewrite answer)."""
+    want = {t["input"]["item"]["id"]: t["input_hash"] for ls in build_s1_batches(events).values() for t in _task_lines(ls[1:])}
+    have = fm.load_blind(batch if batch is not None else fm.BLIND_BATCH, answers if answers is not None else fm.BLIND_ANSWERS)
+    return sorted(i for i, h in want.items() if i not in have or have[i].get("input_hash") != h)
+
+
+def ingest_s1(batch_paths, answer_paths, events, old=None, old_batch=None, dst=None):
+    """Write `dst`: `old` (blind answers keyed by the original blind batch's task ids) with the S1-rewritten events' answers replaced by the rerun's.
+    Any answer that validates as blind v12, carries the new task's input hash and the batch's model replaces the old one (the text changed, so the old answer is
+    never kept); an event with no valid answer leaves the file entirely and is `flagged` for rerun. Idempotent over its own output (events missing from `old` are filled).
+    Returns {"replaced": [ids], "invalid": {id: error}, "missing": [ids], "flagged": [ids]}."""
+    old = Path(old if old is not None else fm.BLIND_ANSWERS)
+    old_batch = Path(old_batch if old_batch is not None else fm.BLIND_BATCH)
+    dst = Path(dst if dst is not None else ANSWERS_S1)
+    tasks, model = {}, None
+    for p in batch_paths:
+        lines = Path(p).read_text(encoding="utf-8").splitlines()
+        model = json.loads(lines[0])["model"]
+        for t in _task_lines(lines[1:]):
+            tasks[t["task_id"]] = t
+    ids = {t["input"]["item"]["id"] for t in tasks.values()}
+    best, invalid = {}, {}
+    for ap in answer_paths:
+        for l in Path(ap).read_text(encoding="utf-8").splitlines():
+            if not l.strip():
+                continue
+            a = json.loads(l)
+            t = tasks.get(a.get("task_id"))
+            if t is None:
+                continue
+            eid = t["input"]["item"]["id"]
+            try:
+                validate_blind_answer(a, version=VERSION)
+                if a.get("input_hash") != t["input_hash"]:
+                    raise ValidationError("input_hash is not the rewritten text's task hash: the answer is for another text")
+                if a.get("model") != model:
+                    raise ValidationError(f"model {a.get('model')!r} differs from the batch's {model!r}")
+            except ValidationError as e:
+                invalid.setdefault(eid, str(e))
+                continue
+            best.setdefault(eid, a)
+    for eid in best:
+        invalid.pop(eid, None)
+    old_answers = fm._rd(old)
+    batch_lines = _task_lines(fm._rd(old_batch)[1:])
+    old_item = {t["task_id"]: t["input"]["item"]["id"] for t in batch_lines}
+    by_item = {old_item[a["task_id"]]: a for a in old_answers}
+    merged = []
+    for t in batch_lines:  # the original batch's order, one answer per event at most
+        eid = t["input"]["item"]["id"]
+        if eid in ids:
+            if eid in best:
+                merged.append(dict(best[eid], task_id=t["task_id"]))
+        elif eid in by_item:
+            merged.append(by_item[eid])
+    rep = {"replaced": sorted(best), "invalid": dict(sorted(invalid.items())), "missing": sorted(ids - set(best) - set(invalid))}
+    rep["flagged"] = sorted(set(rep["invalid"]) | set(rep["missing"]))
+    dst.write_text("".join(json.dumps(a, ensure_ascii=False) + "\n" for a in merged), encoding="utf-8")
+    return rep

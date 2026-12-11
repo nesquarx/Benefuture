@@ -37,6 +37,7 @@ def main(argv=None):
     ap.add_argument("--out", default=str(fm.STAGE_DIR))
     ap.add_argument("--exclude", nargs="*", default=[], help="stage manifests whose events are left out (events already matched)")
     ap.add_argument("--rematch", nargs="*", default=[], help="event ids kept in the pool although an excluded manifest names them (re-matched on revised notes)")
+    ap.add_argument("--only", nargs="*", default=None, help="event ids: the pool is restricted to them (an id missing from the events is an error)")
     a = ap.parse_args(argv)
     builder = fm.Builder(version=a.version)
     if a.source == "events":
@@ -47,9 +48,18 @@ def main(argv=None):
         blind = {}
     used = {e["id"] for m in a.exclude for e in json.loads(Path(m).read_text())["events"]} - set(a.rematch)
     pool = [s for s in pool if s["id"] not in used]
+    if a.only is not None:
+        missing = sorted(set(a.only) - {s["id"] for s in pool})
+        if missing:
+            sys.exit(f"--only names ids not in the pool: {missing}")
+        pool = [s for s in pool if s["id"] in set(a.only)]
     chosen = fm.select_stage(pool, builder, a.n)
     paths = fm.write_stage(chosen, blind, builder, a.stage, a.out, version=a.version)
-    rel = lambda p: str(Path(p).resolve().relative_to(fm.ROOT))  # noqa: E731
+    def rel(p):
+        try:
+            return str(Path(p).resolve().relative_to(fm.ROOT))
+        except ValueError:  # a scratch output directory outside the project
+            return str(Path(p).resolve())
     tools = "python3 tools/final_match_ingest.py"
     man = {"stage": a.stage, "source": a.source, "model": fm.MODEL, "prompt": f"prompts/final_match.v{a.version}.md", "version": a.version,
            "events": [{"id": s["id"], "sector": builder.sector_of(s["intended_domains"][0]["id"]) if s["intended_domains"] else "unplaced"} for s in chosen],
