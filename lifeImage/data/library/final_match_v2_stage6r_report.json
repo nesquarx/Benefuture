@@ -1,0 +1,1041 @@
+{
+ "intent_is_not_gold": true,
+ "events": 35,
+ "events_with_intent": 35,
+ "agreement_with_intent": {
+  "top_coarse": 0.42857142857142855,
+  "any_coarse": 0.5714285714285714,
+  "intended_recall": 0.38571428571428573
+ },
+ "check_agreement": {
+  "n": 35,
+  "top_coarse_equal": 0.8,
+  "coarse_jaccard": 0.7904761904761906
+ },
+ "admitted": 16,
+ "candidates": 19,
+ "candidate_rows": 75,
+ "admitted_entries": [
+  {
+   "id": "li119.r7.069",
+   "bank_id": "bk.a1f61c70ef01",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.075",
+   "bank_id": "bk.08604d5831cd",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.062",
+   "bank_id": "bk.6117b69259cf",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r3.31",
+   "bank_id": "bk.75eeb807385a",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.074",
+   "bank_id": "bk.d4dc242ca772",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.5
+   }
+  },
+  {
+   "id": "li119.r7.076",
+   "bank_id": "bk.72fc1373f403",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "fine": 1.0
+   }
+  },
+  {
+   "id": "li119.r5.063",
+   "bank_id": "bk.ffa9130e4204",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.065",
+   "bank_id": "bk.6b745963b29d",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.078",
+   "bank_id": "bk.944fdf9a47ae",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.067",
+   "bank_id": "bk.5c0a008d9cdd",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r5.069",
+   "bank_id": "bk.2371bea22699",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r5.073",
+   "bank_id": "bk.2241098f648e",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r7.073",
+   "bank_id": "bk.3c5203b4db9b",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.079",
+   "bank_id": "bk.dac45d51abbf",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r7.080",
+   "bank_id": "bk.97d759b2de3a",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "fine": 1
+   }
+  },
+  {
+   "id": "li119.r7.081",
+   "bank_id": "bk.efba29d00ea0",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  }
+ ],
+ "map_ready_before": {
+  "angle": 0,
+  "colour": 0,
+  "radius": 0,
+  "depth": 0,
+  "complete": 0,
+  "entries": 0
+ },
+ "map_ready_after": {
+  "angle": 16,
+  "colour": 16,
+  "radius": 16,
+  "depth": 16,
+  "complete": 16,
+  "entries": 16
+ },
+ "proposals": 5,
+ "promotions": 1,
+ "review_holds": 0,
+ "review_corrections": 0,
+ "field_balance": {
+  "channels": {
+   "doing": 39,
+   "knowing": 63
+  },
+  "top_coarse_by_sector": {
+   "s.family": 1,
+   "s.learning": 7,
+   "s.nature": 1,
+   "s.public": 5,
+   "s.science": 9,
+   "s.self_care": 1,
+   "s.technology": 1,
+   "s.work": 10
+  },
+  "max_sector_share": 0.2857142857142857,
+  "heaviest_agency_of_roles": {
+   "participant": 22,
+   "producer": 13
+  }
+ },
+ "gate_failure_rates": {
+  "domain": {
+   "fields": 102,
+   "failing": 18,
+   "share": 0.17647058823529413,
+   "gate": 0.8
+  },
+  "rarity": {
+   "fields": 69,
+   "failing": 37,
+   "share": 0.5362318840579711,
+   "gate": 0.8
+  },
+  "relations": {
+   "fields": 35,
+   "failing": 2,
+   "share": 0.05714285714285714,
+   "gate": 0.7
+  },
+  "depth": {
+   "fields": 49,
+   "failing": 0,
+   "share": 0.0,
+   "gate": 0.7
+  }
+ },
+ "parent_overlap": {
+  "li119.r5.043": {
+   "parents": [
+    "c.birth_of_child"
+   ],
+   "chosen_parents": [
+    "c.birth_of_child"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.069": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.rites_of_passage"
+   ]
+  },
+  "li119.r7.070": {
+   "parents": [
+    "c.visual_arts"
+   ],
+   "chosen_parents": [
+    "c.visual_arts"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r5.075": {
+   "parents": [
+    "c.agri_forestry_fishing_work"
+   ],
+   "chosen_parents": [
+    "c.agri_forestry_fishing_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r5.062": {
+   "parents": [
+    "c.legal_profession"
+   ],
+   "chosen_parents": [
+    "c.legal_profession"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.legal_system"
+   ]
+  },
+  "li119.r7.071": {
+   "parents": [
+    "c.history_science"
+   ],
+   "chosen_parents": [
+    "c.history_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.024": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.preventive_health"
+   ]
+  },
+  "li119.r7.084": {
+   "parents": [
+    "c.celebrations",
+    "c.higher_education"
+   ],
+   "chosen_parents": [
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.celebrations"
+   ],
+   "coarse_not_parents": [
+    "c.mechanical_engineering"
+   ]
+  },
+  "li119.r3.31": {
+   "parents": [
+    "c.business_administration",
+    "c.business_science",
+    "c.finance_accounting"
+   ],
+   "chosen_parents": [
+    "c.business_administration",
+    "c.finance_accounting"
+   ],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r7.066": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "li119.r7.072": {
+   "parents": [
+    "c.linguistics_literature"
+   ],
+   "chosen_parents": [
+    "c.linguistics_literature"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r5.074": {
+   "parents": [
+    "c.business_administration",
+    "c.digital_tool_use",
+    "c.public_administration"
+   ],
+   "chosen_parents": [
+    "c.business_administration",
+    "c.public_administration"
+   ],
+   "unchosen_parents": [
+    "c.digital_tool_use"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r7.076": {
+   "parents": [
+    "c.mathematics",
+    "c.statistics_data"
+   ],
+   "chosen_parents": [
+    "c.statistics_data"
+   ],
+   "unchosen_parents": [
+    "c.mathematics"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r3.32": {
+   "parents": [
+    "c.hospitality_work",
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.hospitality_work",
+    "c.transport_logistics"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.068": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.public_safety_emergency",
+    "c.vocational_training"
+   ]
+  },
+  "li119.r7.077": {
+   "parents": [
+    "c.computer_science",
+    "c.software_development"
+   ],
+   "chosen_parents": [
+    "c.computer_science"
+   ],
+   "unchosen_parents": [
+    "c.software_development"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r5.063": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.business_administration",
+    "c.sales_marketing"
+   ]
+  },
+  "li119.r7.075": {
+   "parents": [
+    "c.political_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.political_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.legal_system"
+   ]
+  },
+  "li119.r7.086": {
+   "parents": [
+    "c.celebrations",
+    "c.higher_education",
+    "c.philosophical_inquiry"
+   ],
+   "chosen_parents": [
+    "c.philosophical_inquiry"
+   ],
+   "unchosen_parents": [
+    "c.celebrations",
+    "c.higher_education"
+   ],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "li119.r5.065": {
+   "parents": [
+    "c.cooking",
+    "c.hospitality_work"
+   ],
+   "chosen_parents": [
+    "c.hospitality_work"
+   ],
+   "unchosen_parents": [
+    "c.cooking"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r7.078": {
+   "parents": [
+    "c.civil_engineering",
+    "c.urban_planning"
+   ],
+   "chosen_parents": [
+    "c.civil_engineering"
+   ],
+   "unchosen_parents": [
+    "c.urban_planning"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.087": {
+   "parents": [
+    "c.life_sciences"
+   ],
+   "chosen_parents": [
+    "c.life_sciences"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "li119.r5.067": {
+   "parents": [
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.transport_logistics"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.driving"
+   ]
+  },
+  "li119.r7.082": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.legal_system"
+   ]
+  },
+  "li119.r7.088": {
+   "parents": [
+    "c.physics"
+   ],
+   "chosen_parents": [
+    "c.physics"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "li119.r5.069": {
+   "parents": [
+    "c.elementary_occupations",
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.elementary_occupations"
+   ],
+   "unchosen_parents": [
+    "c.transport_logistics"
+   ],
+   "coarse_not_parents": [
+    "c.construction_trades"
+   ]
+  },
+  "li119.r5.073": {
+   "parents": [
+    "c.manufacturing",
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [
+    "c.manufacturing",
+    "c.skilled_trades"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r7.064": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.agricultural_science",
+    "c.vocational_training"
+   ]
+  },
+  "li119.r7.073": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.journalism"
+   ]
+  },
+  "li119.r7.074": {
+   "parents": [
+    "c.business_science",
+    "c.finance_accounting"
+   ],
+   "chosen_parents": [
+    "c.finance_accounting"
+   ],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.079": {
+   "parents": [
+    "c.ecology_science"
+   ],
+   "chosen_parents": [
+    "c.ecology_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.080": {
+   "parents": [
+    "c.healthcare_work"
+   ],
+   "chosen_parents": [
+    "c.healthcare_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.081": {
+   "parents": [
+    "c.therapy_social_work"
+   ],
+   "chosen_parents": [
+    "c.therapy_social_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.083": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.animal_care_husbandry",
+    "c.higher_education"
+   ]
+  },
+  "li119.r7.085": {
+   "parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medicine_science"
+   ],
+   "unchosen_parents": [
+    "c.healthcare_work"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  }
+ },
+ "degraded": [
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.7",
+   "entries": 1,
+   "reason": "li119.r5.043: the matcher stated 0.8, but the entry's radius rests on a source of 0.7"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.0",
+   "entries": 1,
+   "reason": "li119.r7.024: the matcher stated 0.7, but the entry's radius rests on a source of 0.0"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.5",
+   "entries": 1,
+   "reason": "li119.r7.084: the matcher stated 0.75, but the entry's radius rests on a source of 0.5"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.4",
+   "entries": 1,
+   "reason": "li119.r7.066: the matcher stated 0.6, but the entry's radius rests on a source of 0.4"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "li119.r7.072: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r3.32: the matcher stated 0.6, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r7.068: the matcher stated 0.6, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "li119.r7.075: the matcher stated 0.75, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r7.086: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.6",
+   "entries": 1,
+   "reason": "li119.r7.082: the matcher stated 0.65, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.069: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.01371), the subpopulation rate; the notes state the whole-population share_pure 0.011922"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' converted share_pure",
+   "entries": 1,
+   "reason": "li119.r5.073: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.002321), the subpopulation rate; the notes state the whole-population share_pure 0.002018"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.4",
+   "entries": 1,
+   "reason": "li119.r7.064: the matcher stated 0.5, but the entry's radius rests on a source of 0.4"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.45",
+   "entries": 1,
+   "reason": "li119.r7.083: the matcher stated 0.6, but the entry's radius rests on a source of 0.45"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.5",
+   "entries": 1,
+   "reason": "li119.r7.085: the matcher stated 0.6, but the entry's radius rests on a source of 0.5"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.06: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r3.03: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.05: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r3.01: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.023: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.27: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.052: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.016: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.062: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.063: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.065: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.067: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.061: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.002: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.010: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.008: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.028: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.009: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.029: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.037: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.044: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.045: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.001: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.017: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.021: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.013: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.027: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.023: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.024: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.060: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.002: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.007: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.039: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.040: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.041: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.042: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.043: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.046: correct not in the stage"
+  },
+  {
+   "mechanism": "review action lapsed",
+   "substitute": "none: the later stage's match stands unreviewed",
+   "entries": 24,
+   "reason": "24 review action(s) reviewed a match a later stage replaced: li119.r7.084 hold (5->stage6), li119.r7.066 hold (5->stage6), li119.r7.071 hold (5->stage6), li119.r7.076 hold (5->stage6), li119.r7.077 hold (5->stage6)"
+  }
+ ]
+}
