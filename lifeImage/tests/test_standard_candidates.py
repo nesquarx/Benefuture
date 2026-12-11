@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 POOL = ROOT / "data" / "library" / "li130" / "standard_candidates.jsonl"
 SOURCES = ROOT / "data" / "library" / "li130" / "standard_sources.json"
 BATCHES = ROOT / "data" / "batches"
-KEYS = {"id", "label", "description", "standard", "code", "edition", "source_url", "field", "proposed_parents"}
+KEYS = {"id", "label", "description", "standard", "code", "edition", "source_url", "field", "keyword_parents", "standard_parent"}
 NEW_PER_FIELD_MIN = {"academia": 25, "early_childhood": 25}
 
 
@@ -79,7 +79,9 @@ def test_every_row_is_complete_unique_and_carries_a_fetched_source(cards):
         assert r["edition"] == by_url[r["source_url"]]["edition"]
         assert r["code"] and r["label"] and len(r["description"]) >= 30, r["id"]
         assert r["field"] in li130.FIELDS
-        assert r["proposed_parents"] and set(r["proposed_parents"]) <= card_ids, r["id"]
+        assert "proposed_parents" not in r  # keyword guesses are diagnostic only (keyword_parents) and never shown to runners
+        assert r["keyword_parents"] and set(r["keyword_parents"]) <= card_ids, r["id"]
+        assert r["standard_parent"]["label"] and r["standard_parent"]["code"], r["id"]
 
 
 def test_all_seven_standards_are_used_and_none_duplicates_an_existing_domain(cards):
@@ -96,3 +98,17 @@ def test_the_wave2_builder_takes_the_standard_pool(tmp_path):
     kinds = Counter(json.loads(l)["input"]["candidate"]["kind"] for f in tmp_path.glob("*.jsonl") for l in f.read_text(encoding="utf-8").splitlines()[1:])
     assert kinds["li130_standard_candidate"] > 0
     assert mix["tasks"] > 192 and mix["fields"].get("academia", 0) >= 25 and mix["fields"].get("early_childhood", 0) >= 25
+
+
+def test_a_built_task_shows_the_standards_own_hierarchy_not_keyword_guesses(tmp_path):
+    _tool().main(["--wave2-out-dir", str(tmp_path)])
+    cands = [json.loads(l)["input"]["candidate"] for f in sorted(tmp_path.glob("*.jsonl")) for l in f.read_text(encoding="utf-8").splitlines()[1:]]
+    std = [c for c in cands if c["kind"] == "li130_standard_candidate"]
+    assert std
+    for c in std:
+        assert not {"proposed_parents", "keyword_parents", "near_existing"} & set(c), c["id"]
+        assert c["standard_parent"]["label"] and c["standard"] and c["code"] and c["description"], c["id"]
+    rows = {r["id"]: r for r in _rows()}
+    r2641 = rows[next(i for i in rows if rows[i]["standard"] == "ISCO-08" and rows[i]["code"] == "2641")]
+    assert r2641["standard_parent"] == {"code": "264", "label": "Authors, Journalists and Linguists"}
+    assert next(r for r in rows.values() if r["code"] == "0922")["standard_parent"]["label"] == "Welfare"
