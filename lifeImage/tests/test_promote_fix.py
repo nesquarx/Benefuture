@@ -108,10 +108,11 @@ def test_security_clearance_is_a_credential(cards, name):
 def test_regenerated_counts_match_the_committed_files(regenerated):
     """v0, v1 and v2 answers plus the lead's decisions regenerate exactly the committed proposal, disagreement and lead files."""
     _, dis, lead, promos = regenerated
-    committed = _jl(LI130 / "promotion_proposals.jsonl")
+    committed = [p for p in _jl(LI130 / "promotion_proposals.jsonl") if p.get("wave") == 1]  # later waves never change wave 1's records
     key = lambda p: p["id"]
     assert sorted(committed, key=key) == sorted(json.loads(json.dumps(promos)), key=key) and len(committed) == 89
-    assert [d["id"] for d in _jl(LI130 / "promotion_disagreements.jsonl")] == [d["id"] for d in dis] == []
+    wave1 = {t["task_id"][:-3] for b in V0 for t in _jl(b)[1:]}
+    assert [d["id"] for d in _jl(LI130 / "promotion_disagreements.jsonl") if d["source_task_ids"][0][:-3] in wave1] == [d["id"] for d in dis]
     assert [d["id"] for d in _jl(LI130 / "promotion_lead_queue.jsonl")] == [d["id"] for d in lead] == []
 
 
