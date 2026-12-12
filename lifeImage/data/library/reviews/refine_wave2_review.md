@@ -49,3 +49,7 @@ domain. One negative in ten is a weak test of discrimination; the 100 stage carr
 - Cross-wave dedupe: 5 lead decisions (2 aliases: master's degree study, translation and interpreting work; 3 distinct: ISCED
   645 and 655 bachelor's programmes under the bachelor's degree, sign writing apart from painting).
 - Promotions over waves 1 to 3: 488.
+- Wave 3 variant 2: 35 of 44 resolved against at least 33 at P0.75: held. The 9 splits were lead-decided (5 rejections of
+  spending or aggregate classes, 2 new fine domains, 2 aliases to early childhood education and other childcare; completing lower
+  secondary general education accepted as an ISCED standard), and 2 more cross-wave pairs kept distinct. Promotions over waves 1
+  to 3: 532, none left in disagreement.
