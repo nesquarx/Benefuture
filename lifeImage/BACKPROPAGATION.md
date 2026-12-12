@@ -620,6 +620,15 @@ deleted. Numbering is stable (LI.n).
   a quote from recall, so the Haiku rarity task kind (`candidate_event_rarity.v1`) is not dispatched: it is listed in the
   parsimony audit as introduced and a candidate for removal. An event without a sourced rate stays a candidate below the rarity
   gate (LI.124), never admitted on an estimate. PIPELINE.
+- **LI.138** [P] (2026-12-12; lead, from Filatov and Filatov 2015, arXiv:1502.06124, which the concept document cites) The circle is a
+  projection of a higher-dimensional relatedness space, and the paper's argument (Johnson-Lindenstrauss) says a 1D angle plus a
+  radius cannot hold its distances. Three measured checks, no mechanism change: (1) the intrinsic dimensionality of the layout's
+  own signal matrix (`layout_sim.signals`: overlaps, upstream links, co-membership, shared children, textual nearness), by PCA
+  spectrum; (2) neighbourhood preservation from that matrix to the circle (the share of each field's k nearest signal
+  neighbours that stay among its k nearest on the circle), reported per sector so muddy outliers (LI.55) are found by measure;
+  (3) the paper's stability criterion, read as LI.25 asks: pairwise angular distances change gradually between layout versions
+  as the bank grows. What the angle loses is carried by each event's multi-domain imprint (LI.36), so low preservation is a
+  finding about the projection, not a defect, unless it is uneven between sectors. PLACEMENT.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
