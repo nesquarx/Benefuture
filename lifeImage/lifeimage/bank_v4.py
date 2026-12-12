@@ -24,7 +24,7 @@ V3 = ROOT / "data" / "library" / "event_types_v3.jsonl"
 V4 = ROOT / "data" / "library" / "event_types_v4.jsonl"
 GAPS = ROOT / "data" / "library" / "bank_v4_gaps.json"
 V4_ENTRY_KEYS = ("domains", "rarity", "provenance")
-V4_OPTIONAL_KEYS = ("unassigned_weight", "bank_id")  # `unassigned_weight` {level: weight}: what a level's dropped domains held (LI.124 bank write); `bank_id`: the stable bank id
+V4_OPTIONAL_KEYS = ("unassigned_weight", "bank_id", "rarity_tier")  # `unassigned_weight` {level: weight}: what a level's dropped domains held (LI.124 bank write); `bank_id`: the stable bank id
 V3_ROLE_KEYS = ("role", "agency", "who")
 ROLE_V4_KEYS = ("agency_mix", "weight_basis", "migrated")
 DOMAIN_KEYS = {"id", "channel", "weight", "reason"}  # optional: confidence (LI.121: below the admission floor a domain is a candidate)
@@ -98,6 +98,21 @@ def validate_rarity(rarity, entry, name="entry"):
     return rarity
 
 
+RARITY_TIERS = ("sourced", "approximated")
+
+
+def validate_rarity_tier(entry, name="entry"):
+    """`rarity_tier` (LI.139) is `sourced` or `approximated`; absent reads as sourced. An approximated entry's prevalence source is kind `approximation` and no other is; the derivation is in the entry's
+    notes line (`rarity_approx.notes_line`), not in a structured field."""
+    tier = entry.get("rarity_tier", "sourced")
+    if tier not in RARITY_TIERS:
+        _bad(f"{name}: rarity_tier is one of {list(RARITY_TIERS)}")
+    kind = entry["prevalence"]["source"]["kind"]
+    if (tier == "approximated") != (kind == "approximation"):
+        _bad(f"{name}: rarity_tier {tier!r} does not match the prevalence source kind {kind!r} (an approximated entry's source is an approximation, and only it)")
+    return tier
+
+
 def validate_provenance(pv, name="entry"):
     if not isinstance(pv, dict) or not {"sources", "confidence"} <= set(pv) <= {"sources", "confidence", "notes", "review"}:
         _bad(f"{name}: provenance is {{sources, confidence[, notes]}}")
@@ -132,6 +147,7 @@ def validate_event_type_v4(entry):
         validate_weight_basis(r["weight_basis"], f"{name}/{r['role']}")
         if "migrated" in r and r["migrated"] is not True:
             _bad(f"{name}: role.migrated is true or absent")
+    validate_rarity_tier(entry, name)
     validate_event_type_v3(v3_view(entry))
     validate_domains(entry["domains"], name, entry.get("unassigned_weight"))
     validate_rarity(entry["rarity"], entry, name)

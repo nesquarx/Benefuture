@@ -113,15 +113,7 @@
    "blind.v12.cand7.part2.jsonl",
    "blind.v12.cand7.part3.jsonl",
    "blind.v12.cand7.part4.jsonl"
-  ],
-  "rarity": [
-   "candidate_event_rarity.v1.cand7.part0.jsonl",
-   "candidate_event_rarity.v1.cand7.part1.jsonl",
-   "candidate_event_rarity.v1.cand7.part2.jsonl",
-   "candidate_event_rarity.v1.cand7.part3.jsonl",
-   "candidate_event_rarity.v1.cand7.part4.jsonl"
   ]
  },
- "check_rarity": "python3 tools/build_event_rarity_batch.py --check BATCH.jsonl BATCH.answers.jsonl",
- "ingest_rarity": "python3 tools/build_event_rarity_batch.py --ingest BATCH.jsonl BATCH.answers.jsonl --write"
+ "rarity": "candidate_rarity_v2.manifest.json (LI.139: the v1 rarity batches are removed)"
 }

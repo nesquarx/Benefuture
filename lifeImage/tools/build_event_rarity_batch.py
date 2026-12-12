@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Build, check or ingest the batches that make candidate events ready for the final match (stage 7): a blind v12 extraction and a sourced-rarity step.
+"""Build, check and ingest the `candidate_event_rarity.v2` batches (LI.139: rarity approximated from sourced anchors).
 
-  --build                      write, for the relevant promoted candidate events not in the bank, `blind.v12.cand7.partN.jsonl` (roles and labels from the statement alone) and
-                               `candidate_event_rarity.v1.cand7.partN.jsonl` (the sourced share), the same rows in the same parts, plus `candidate_stage7.manifest.json`
-  --check BATCH ANSWERS        validate rarity answers (prints ok or one error per line)
-  --ingest BATCH ANSWERS       apply rarity answers to the promoted queue (dry run; --write rewrites data/library/li130/promoted_event_queue.jsonl)
-  --events OUT.jsonl           write the event rows (`final_match.source_from_event` shape) of the sourced rows, for the stage 7 builder
+  --build-pilot                the calibration pilot: about 10 held-out sourced events (each with its own anchor and its table cell removed from the pool), both variants:
+                               `candidate_event_rarity.v2.pilot10.jsonl` and `...pilot10v1.jsonl`; the truth goes to data/library/li139/pilot10_truth.json (never in a batch)
+  --build-cand7                the unsourced stage-7 candidate events (eligible, not sourced by code) in parts of about 25, both variants (`cand7.partN`, `cand7v1.partN`), written HELD: the pilot is this kind's
+                               first stage (LI.97) and is reviewed before they are dispatched
+  --check BATCH ANSWERS        validate answers (prints ok or one error per line)
+  --ingest BATCH... --answers ANSWERS...   combine answers of both variants into approximations (data/library/li139/ output with --write), notes lines included
+  --release                    mark the cand7 batches released after the pilot review
 
-The final match (`tools/build_final_match_batches.py --events OUT.jsonl --blind-batch ... --blind-answers ...`) runs only once both kinds have answers and a sample of the sourced urls
-was fetched and confirmed (rows are `sourced_unverified` until then).
-"""
+The batches are gitignored: `git add -f`. A runner never writes a rate, url or statistic; code computes the share (`lifeimage/rarity_approx.py`)."""
 from __future__ import annotations
 
 import argparse
@@ -21,22 +21,24 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from lifeimage import candidate_rarity as cr  # noqa: E402
 from lifeimage import event_rarity as er  # noqa: E402
-from lifeimage import final_match as fm  # noqa: E402
-from lifeimage import two_pass as tp  # noqa: E402
+from lifeimage import rarity_approx as ra  # noqa: E402
+from lifeimage.governed import governed  # noqa: E402
 
-QUEUE = ROOT / "data/library/li130/promoted_event_queue.jsonl"
 BANK = ROOT / "data/library/event_types_v4_events.jsonl"
+QUEUE = ROOT / "data/library/li130/promoted_event_queue.jsonl"
 OUT = ROOT / "data/batches"
-PART = 21  # near-equal parts of at most 21 (103 rows: 5 parts), so no short tail
-BLIND_VERSION = 12
+MANIFEST = OUT / "candidate_rarity_v2.manifest.json"
+TRUTH = ra.LI139 / "pilot10_truth.json"
+PART = 25
 
 
-def _jsonl(p: Path) -> list[dict]:
+def _jsonl(p):
     return [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def parts_of(rows: list[dict], size: int = PART) -> list[list[dict]]:
+def parts_of(rows, size=PART):
     n = -(-len(rows) // size)
     q, r = divmod(len(rows), n) if n else (0, 0)
     out, i = [], 0
@@ -47,62 +49,106 @@ def parts_of(rows: list[dict], size: int = PART) -> list[list[dict]]:
     return out
 
 
-def blind_item(row: dict) -> dict:
-    return {"id": row["id"], "text": row["statement"], "focus": row.get("focus")}  # what the blind extractor may read: never notes, domain or intent
+def _write(name, items, variant, out):
+    p = out / name
+    p.write_text("\n".join(er.build_batch(items, variant=variant)) + "\n", encoding="utf-8")
+    return p.name
 
 
-def build(queue: Path = QUEUE, bank: Path = BANK, out: Path = OUT) -> dict:
-    rows = er.eligible_rows(_jsonl(queue), _jsonl(bank))
+def _manifest(out):
+    return json.loads((out / MANIFEST.name).read_text(encoding="utf-8")) if (out / MANIFEST.name).exists() else {}
+
+
+def _save(man, out):
+    (out / MANIFEST.name).write_text(json.dumps(man, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def build_pilot(n=10, out=OUT, truth_path=TRUTH):
+    items, truth = ra.pilot_items(n)
     out.mkdir(parents=True, exist_ok=True)
-    names = {"blind": [], "rarity": []}
-    for i, part in enumerate(parts_of(rows)):
-        b = tp.build_blind_batches([blind_item(r) for r in part], variants=1, max_tasks=len(part), prompt_version=BLIND_VERSION, model="haiku")
-        (lines,) = b.values()
-        p = out / f"blind.v{BLIND_VERSION}.cand7.part{i}.jsonl"
-        p.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        names["blind"].append(p.name)
-        p = out / f"{er.TASK}.v{er.VERSION}.cand7.part{i}.jsonl"
-        p.write_text("\n".join(er.build_batch(part)) + "\n", encoding="utf-8")
-        names["rarity"].append(p.name)
-    man = {"stage": "cand7", "events": [r["id"] for r in rows], "n": len(rows), "batches": names,
-           "check_rarity": f"python3 tools/build_event_rarity_batch.py --check BATCH.jsonl BATCH.answers.jsonl",
-           "ingest_rarity": "python3 tools/build_event_rarity_batch.py --ingest BATCH.jsonl BATCH.answers.jsonl --write"}
-    (out / "candidate_stage7.manifest.json").write_text(json.dumps(man, indent=1) + "\n", encoding="utf-8")
-    return man
+    names = [_write("candidate_event_rarity.v2.pilot10.jsonl", items, 0, out), _write("candidate_event_rarity.v2.pilot10v1.jsonl", items, 1, out)]
+    Path(truth_path).write_text(json.dumps(truth, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    man = _manifest(out)
+    man["pilot"] = {"n": len(items), "events": sorted(truth), "batches": names, "held": False, "truth": str(Path(truth_path).relative_to(ROOT)),
+                    "note": "calibration back-test: each event's own anchor and table cell removed from its anchors; first stage of the v2 kind (LI.97)"}
+    _save(man, out)
+    return man["pilot"]
+
+
+def cand7_items(queue=QUEUE, bank=BANK, sourced=cr.SOURCED):
+    """The eligible candidate events without a sourced rate (the sourced rows are those `candidate_rarity.stage7_ready`), each with its nearest anchors."""
+    rows = er.eligible_rows(_jsonl(queue), _jsonl(bank))
+    done = {r["id"] for r in _jsonl(sourced) if cr.stage7_ready(r)} if Path(sourced).exists() else set()
+    pool = ra.build_pool()
+    items = []
+    for r in rows:
+        if r["id"] in done:
+            continue
+        prop = r.get("domain_proposal") or {}
+        doms = sorted(({prop["id"]} if prop.get("id") else set()) | set(prop.get("upstream") or {}))
+        near = ra.nearest(r["statement"], doms, pool, k=governed("rarity.approx.anchors_max") - 2)
+        items.append({"id": r["id"], "statement": r["statement"], "domains": doms, "anchors": [ra.runner_view(a) for a in near]})
+    return items
+
+
+def build_cand7(out=OUT):
+    items = cand7_items()
+    out.mkdir(parents=True, exist_ok=True)
+    names = []
+    for v in (0, 1):
+        for i, part in enumerate(parts_of(items)):
+            names.append(_write(f"candidate_event_rarity.v2.cand7{'v1' if v else ''}.part{i}.jsonl", part, v, out))
+    man = _manifest(out)
+    man["cand7"] = {"n": len(items), "events": [it["id"] for it in items], "batches": names, "held": True,
+                    "hold_reason": "the pilot (pilot10, pilot10v1) is this kind's first stage (LI.97): review its answers and the calibration report before dispatching these"}
+    _save(man, out)
+    return man["cand7"]
+
+
+def release(out=OUT):
+    man = _manifest(out)
+    man["cand7"]["held"] = False
+    man["cand7"].pop("hold_reason", None)
+    _save(man, out)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--build", action="store_true")
+    ap.add_argument("--build-pilot", action="store_true")
+    ap.add_argument("--build-cand7", action="store_true")
+    ap.add_argument("--release", action="store_true")
     ap.add_argument("--check", nargs=2, type=Path, metavar=("BATCH", "ANSWERS"))
-    ap.add_argument("--ingest", nargs=2, type=Path, metavar=("BATCH", "ANSWERS"))
-    ap.add_argument("--events", type=Path, default=None)
-    ap.add_argument("--queue", type=Path, default=QUEUE)
-    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--ingest", nargs="+", type=Path, metavar="BATCH")
+    ap.add_argument("--answers", nargs="+", type=Path)
+    ap.add_argument("--write", type=Path, default=None, help="with --ingest: write the approximations (jsonl) here")
     a = ap.parse_args(argv)
     if a.check:
         errs = er.check_answers(a.check[0].read_text(encoding="utf-8").splitlines(), a.check[1].read_text(encoding="utf-8").splitlines())
         print("\n".join(errs) or "ok")
         raise SystemExit(1 if errs else 0)
     if a.ingest:
-        batch, answers = a.ingest
-        errs = er.check_answers(batch.read_text(encoding="utf-8").splitlines(), answers.read_text(encoding="utf-8").splitlines())
-        if errs:
-            sys.exit("\n".join(errs))
-        rows, summary = er.ingest(_jsonl(a.queue), _jsonl(batch)[1:], _jsonl(answers))
+        if not a.answers or len(a.answers) != len(a.ingest):
+            sys.exit("--ingest BATCH... needs --answers ANSWERS..., one per batch, in the same order")
+        tasks, answers = [], []
+        for b, an in zip(a.ingest, a.answers):
+            errs = er.check_answers(b.read_text(encoding="utf-8").splitlines(), an.read_text(encoding="utf-8").splitlines())
+            if errs:
+                sys.exit(f"{an}: " + "\n".join(errs))
+            tasks += _jsonl(b)[1:]
+            answers += _jsonl(an)
+        results, summary = er.ingest(tasks, answers)
         if a.write:
-            a.queue.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
+            a.write.write_text("".join(json.dumps(dict(r, note=ra.notes_line(r)), ensure_ascii=False, sort_keys=True) + "\n" for r in results), encoding="utf-8")
         print(json.dumps(summary))
         return
-    if a.events:
-        ev = [er.to_event(r) for r in _jsonl(a.queue) if r.get("rarity_notes")]
-        a.events.write_text("".join(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in ev), encoding="utf-8")
-        print(f"{len(ev)} events -> {a.events}")
-        return
-    if a.build:
-        print(json.dumps(build(a.queue), indent=1))
-        return
-    ap.print_help()
+    if a.build_pilot:
+        print(json.dumps(build_pilot(), indent=1))
+    if a.build_cand7:
+        print(json.dumps({k: v for k, v in build_cand7().items() if k != "events"}, indent=1))
+    if a.release:
+        release()
+    if not (a.build_pilot or a.build_cand7 or a.release):
+        ap.print_help()
 
 
 if __name__ == "__main__":

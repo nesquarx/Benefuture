@@ -568,7 +568,7 @@ def validate_record(rec):
         return b.validate_event_type_v4(rec)
     name = rec.get("task_id", "record")
     keys = {"id", "bank_id", "task_id", "statement", "roles", "prevalence", "domains", "rarity", "provenance"}
-    if not keys <= set(rec) <= keys | set(DEPTH_FIELDS) | {"unassigned_weight"}:
+    if not keys <= set(rec) <= keys | set(DEPTH_FIELDS) | {"unassigned_weight", "rarity_tier"}:
         raise ValidationError(f"{name}: an event-born record is {sorted(keys)} plus optional frequency, duration, unassigned_weight")
     if rec["bank_id"] != bank_id(rec["statement"]) or rec["id"] != rec["task_id"]:
         raise ValidationError(f"{name}: id is the event's id and bank_id is derived from the statement")
@@ -577,6 +577,7 @@ def validate_record(rec):
         validate_weight_basis(r["weight_basis"], f"{name}/{r['role']}")
     b.validate_domains(rec["domains"], name, rec.get("unassigned_weight"))
     b.validate_rarity(rec["rarity"], rec, name)
+    b.validate_rarity_tier(rec, name)
     b.validate_provenance(rec["provenance"], name)
     return rec
 
@@ -722,6 +723,7 @@ def build_record(source, main, check, floor=None):
         needs_age = "share_global_by_stage" in rarity  # age_source belongs with the global-by-stage figure only (credentials check)
         rec = {"id": source["id"], "bank_id": bank_id(source["statement"]), "task_id": source["id"], "statement": source["statement"], "roles": roles, "prevalence": {k: pv[k] for k in EVENT_PREV_KEYS if k in pv and (k != "age_source" or needs_age)}, "domains": domains,
                "rarity": rarity, "provenance": {"sources": [pv["source"]], "confidence": conf, "notes": note}, **depth}
+        rec["rarity_tier"] = "approximated" if pv["source"]["kind"] == "approximation" else "sourced"  # LI.139: the tier; the derivation is the notes line (`note`), carried into provenance.notes
         if unassigned:
             rec["unassigned_weight"] = unassigned
     return rec, cands, deg

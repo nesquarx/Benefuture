@@ -100,6 +100,9 @@ def _validate_source(src, conf):
             _bad("an estimate source names and links nothing (never invent a citation)")
         if conf > estimate_confidence_cap():
             _bad(f"an estimate's confidence is at most {estimate_confidence_cap()}")
+    elif src["kind"] == "approximation":
+        if src["name"] is not None or src["url"] is not None:
+            _bad("an approximation names no source and links none (its anchors are in the entry's notes)")
     elif not (_line(src["name"], 200) and _line(src["url"], 500) and src["url"].startswith(("http://", "https://"))):
         _bad(f"a {src['kind']} source needs a name and an http(s) url")
     if not (src["year"] is None or (isinstance(src["year"], int) and not isinstance(src["year"], bool) and 1800 <= src["year"] <= 2100)):
