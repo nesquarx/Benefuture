@@ -6,6 +6,8 @@ confidence claimed, and fit the confidence mapping so the claim is honest.
         --answers data/batches/candidate_event_rarity.v2.pilot10.answers.jsonl data/batches/candidate_event_rarity.v2.pilot10v1.answers.jsonl \\
         [--truth data/library/li139/pilot10_truth.json] [--fit] [--out data/library/li139/rarity_calibration.json]
 
+Several batch and answer files may be given (pilot and bt30 together). `--tolerance 4` fits P(within x4) instead of x2 (a tier-specific claim if the author rules for one; no gate is changed).
+
 Prints: events answered and abstained (`no_basis`), coverage of 'within x2' (n, hits, share), the mean claimed confidence, the gap (coverage minus claim: negative overclaims), the interval coverage, the
 median absolute error in factors of two, and every event (estimate, truth, ratio, hit, score, claim). With `--fit` the mapping is fitted on the same cases (`rarity_approx.fit_calibration`: pooled-adjacent-
 violators over the model score, each claim the one-sided Wilson lower bound of the bin's coverage) and written to `--out` only when there are at least `rarity.approx.min_calibration_n` cases; otherwise the
@@ -30,7 +32,7 @@ def _jl(p):
     return [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def report(batches, answers, truth, fit=False, out=ra.CALIBRATION):
+def report(batches, answers, truth, fit=False, out=ra.CALIBRATION, tolerance=None):
     tasks, ans = [], []
     for b, a in zip(batches, answers):
         errs = er.check_answers(Path(b).read_text(encoding="utf-8").splitlines(), Path(a).read_text(encoding="utf-8").splitlines())
@@ -44,7 +46,8 @@ def report(batches, answers, truth, fit=False, out=ra.CALIBRATION):
     rep["abstained"] = summary["no_basis"]
     rep["interval_coverage"] = sum(r["in_interval"] for r in recs) / len(recs) if recs else None
     if fit:
-        cal = ra.fit_calibration([(r["score"], int(0.5 <= r["point"] / r["truth"] <= 2.0)) for r in recs])
+        cal = (ra.fit_calibration([(r["score"], r["point"] / r["truth"]) for r in recs], tolerance=tolerance) if tolerance
+               else ra.fit_calibration([(r["score"], int(0.5 <= r["point"] / r["truth"] <= 2.0)) for r in recs]))
         rep["calibration"] = {k: v for k, v in cal.items() if k != "bins"} | {"bins": len(cal["bins"])}
         if cal["calibrated"]:
             Path(out).write_text(json.dumps(cal, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -60,13 +63,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--batches", nargs="+", type=Path, required=True)
     ap.add_argument("--answers", nargs="+", type=Path, required=True)
-    ap.add_argument("--truth", type=Path, default=ra.LI139 / "pilot10_truth.json")
+    ap.add_argument("--truth", nargs="+", type=Path, default=[ra.LI139 / "pilot10_truth.json"], help="truth files (pilot10_truth.json, bt30_truth.json), merged")
     ap.add_argument("--fit", action="store_true")
+    ap.add_argument("--tolerance", type=float, default=None, help="fit the claim P(within this factor) instead of x2 (no gate changes; default x2)")
     ap.add_argument("--out", type=Path, default=ra.CALIBRATION)
     a = ap.parse_args(argv)
     if len(a.batches) != len(a.answers):
         sys.exit("one answers file per batch, in the same order")
-    rep = report(a.batches, a.answers, json.loads(a.truth.read_text(encoding="utf-8")), a.fit, a.out)
+    rep = report(a.batches, a.answers, {k: v for t in a.truth for k, v in json.loads(t.read_text(encoding="utf-8")).items()}, a.fit, a.out, a.tolerance)
     rows = rep.pop("rows")
     print(json.dumps(rep, indent=1, sort_keys=True, default=str))
     for r in rows:

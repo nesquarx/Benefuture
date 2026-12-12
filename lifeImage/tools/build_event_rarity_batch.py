@@ -3,6 +3,7 @@
 
   --build-pilot                the calibration pilot: about 10 held-out sourced events (each with its own anchor and its table cell removed from the pool), both variants:
                                `candidate_event_rarity.v2.pilot10.jsonl` and `...pilot10v1.jsonl`; the truth goes to data/library/li139/pilot10_truth.json (never in a batch)
+  --build-backtest N           N (30) more held-out bank events beyond the pilot, two parts per variant (`bt30.partN`, `bt30v1.partN`), unanswered, truth in data/library/li139/bt30_truth.json
   --build-cand7                the unsourced stage-7 candidate events (eligible, not sourced by code) in parts of about 25, both variants (`cand7.partN`, `cand7v1.partN`), written HELD: the pilot is this kind's
                                first stage (LI.97) and is reviewed before they are dispatched
   --check BATCH ANSWERS        validate answers (prints ok or one error per line)
@@ -75,6 +76,22 @@ def build_pilot(n=10, out=OUT, truth_path=TRUTH):
     return man["pilot"]
 
 
+def build_backtest(n=30, out=OUT, truth_path=ra.LI139 / "bt30_truth.json"):
+    """The back-test: `n` more held-out bank events, in two parts of about n/2 events per variant (`bt30.partN`, `bt30v1.partN`), unanswered; truth in `data/library/li139/bt30_truth.json`."""
+    items, truth = ra.backtest_items(n)
+    out.mkdir(parents=True, exist_ok=True)
+    names = []
+    for v in (0, 1):
+        for i, part in enumerate(parts_of(items, -(-len(items) // 2))):
+            names.append(_write(f"candidate_event_rarity.v2.bt30{'v1' if v else ''}.part{i}.jsonl", part, v, out))
+    Path(truth_path).write_text(json.dumps(truth, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    man = _manifest(out)
+    man["bt30"] = {"n": len(items), "events": sorted(truth), "batches": names, "held": False, "truth": str(Path(truth_path).relative_to(ROOT)),
+                   "note": "calibration back-test beyond the pilot: bank events not in the pilot, one per source, each with its own anchor and source's anchors removed; fit with tools/rarity_calibration.py over pilot and bt30 together"}
+    _save(man, out)
+    return man["bt30"]
+
+
 def cand7_items(queue=QUEUE, bank=BANK, sourced=cr.SOURCED):
     """The eligible candidate events without a sourced rate (the sourced rows are those `candidate_rarity.stage7_ready`), each with its nearest anchors."""
     rows = er.eligible_rows(_jsonl(queue), _jsonl(bank))
@@ -116,6 +133,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--build-pilot", action="store_true")
     ap.add_argument("--build-cand7", action="store_true")
+    ap.add_argument("--build-backtest", type=int, metavar="N", help="N more held-out bank events (30), two parts per variant")
     ap.add_argument("--release", action="store_true")
     ap.add_argument("--check", nargs=2, type=Path, metavar=("BATCH", "ANSWERS"))
     ap.add_argument("--ingest", nargs="+", type=Path, metavar="BATCH")
@@ -143,11 +161,13 @@ def main(argv=None):
         return
     if a.build_pilot:
         print(json.dumps(build_pilot(), indent=1))
+    if a.build_backtest:
+        print(json.dumps({k: v for k, v in build_backtest(a.build_backtest).items() if k != "events"}, indent=1))
     if a.build_cand7:
         print(json.dumps({k: v for k, v in build_cand7().items() if k != "events"}, indent=1))
     if a.release:
         release()
-    if not (a.build_pilot or a.build_cand7 or a.release):
+    if not (a.build_pilot or a.build_cand7 or a.release or a.build_backtest):
         ap.print_help()
 
 

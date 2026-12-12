@@ -1,4 +1,48 @@
 {
+ "bt30": {
+  "batches": [
+   "candidate_event_rarity.v2.bt30.part0.jsonl",
+   "candidate_event_rarity.v2.bt30.part1.jsonl",
+   "candidate_event_rarity.v2.bt30v1.part0.jsonl",
+   "candidate_event_rarity.v2.bt30v1.part1.jsonl"
+  ],
+  "events": [
+   "li119.r1.10",
+   "li119.r2.10",
+   "li119.r3.10",
+   "li119.r3.31",
+   "li119.r4.30",
+   "li119.r5.003",
+   "li119.r5.029",
+   "li119.r5.032",
+   "li119.r5.036",
+   "li119.r5.037",
+   "li119.r5.040",
+   "li119.r5.062",
+   "li119.r5.066",
+   "li119.r5.084",
+   "li119.r5.099",
+   "li119.r5.100",
+   "li119.r5.101",
+   "li119.r5.105",
+   "li119.r6.031",
+   "li119.r6.043",
+   "li119.r6.047",
+   "li119.r6.049",
+   "li119.r6.056",
+   "li119.r7.014",
+   "li119.r7.018",
+   "li119.r7.035",
+   "li119.r7.038",
+   "li119.r7.040",
+   "li119.r7.046",
+   "li119.r7.118"
+  ],
+  "held": false,
+  "n": 30,
+  "note": "calibration back-test beyond the pilot: bank events not in the pilot, one per source, each with its own anchor and source's anchors removed; fit with tools/rarity_calibration.py over pilot and bt30 together",
+  "truth": "data/library/li139/bt30_truth.json"
+ },
  "cand7": {
   "batches": [
    "candidate_event_rarity.v2.cand7.part0.jsonl",
