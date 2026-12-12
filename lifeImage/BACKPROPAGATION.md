@@ -613,7 +613,7 @@ deleted. Numbering is stable (LI.n).
   weighted by overlap or membership and by event weight, and the bleed is log-cumulative. Event weights are calibrated so that
   decomposition conserves them: a PhD broken into its five-year detailed transcript carries the same total weight as the PhD, neither
   more nor less. RENDER, WEIGHTS.
-- **LI.137** [P] (2026-12-11; lead, from LI.63, LI.64 and the no-invented-statistics rule) Candidate events get their rarity
+- **LI.137** [P] (2026-12-11; amended by LI.139 for events without a source; lead, from LI.63, LI.64 and the no-invented-statistics rule) Candidate events get their rarity
   (`share_pure`) the way the bank's did: computed by code from cached official tables (registry cubes, with denominators), each rate
   keeping its LI.64 snippet, locator and retrieval date. Where no cached table covers an event, a sourcing agent with web access
   finds the official table and caches it with its snippet; code then computes. A micro-task runner never supplies a rate, a url or
@@ -629,6 +629,13 @@ deleted. Numbering is stable (LI.n).
   (3) the paper's stability criterion, read as LI.25 asks: pairwise angular distances change gradually between layout versions
   as the bank grows. What the angle loses is carried by each event's multi-domain imprint (LI.36), so low preservation is a
   finding about the projection, not a defect, unless it is uneven between sectors. PLACEMENT.
+- **LI.139** (2026-12-12; author, amends LI.137) Where sourcing is not available, rarity is an educated guess approximated through the
+  prevalence of similar events, and the pipeline and prompts make ways for it. Lead reading: an estimate is built from sourced anchors
+  (bank and registry rates with LI.64 provenance), never from a recalled number. The estimator names its anchors, how the event relates
+  to each (a subset of the anchor's class, a comparable sibling, a superset) and the factor it applies, with its reason; code computes
+  the share, its interval and the claim's confidence (P(true share within x2), LI.124) from the anchors' spread and relation. The row is
+  tagged `approximated` with its anchors, stays below every sourced rate in precedence, and is replaced when a source appears. The
+  estimate's confidence is calibrated by back-testing on held-out sourced rates; the LI.124 gates stay as they are. PIPELINE.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
