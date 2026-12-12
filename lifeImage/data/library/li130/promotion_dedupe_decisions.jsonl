@@ -5,3 +5,4 @@
 {"decided_by": "lead", "decision": "distinct", "id": "promo.81095aed72cc4c0c", "reason": "ISCED 2011 separates professional (655) from academic (645) bachelor's programmes; a narrower standard inside Bachelor's degree, not the same concept."}
 {"decided_by": "lead", "decision": "distinct", "id": "promo.b518d7f240b120ac", "reason": "ISCED 2011 separates academic (645) from professional (655) bachelor's programmes; a narrower standard inside Bachelor's degree, not the same concept."}
 {"decided_by": "lead", "decision": "distinct", "id": "promo.f40b9454e6fe0729", "reason": "A craft trade (sign writing, decorative painting) differs from painting as a fine art."}
+{"alias_of": "promo.ded33bbfe5b00b1d", "decided_by": "lead", "decision": "alias", "id": "promo.0a663396754312d9", "reason": "Translation and interpreting work is the translation and interpreting domain at the same granularity."}
