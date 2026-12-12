@@ -39,3 +39,13 @@ domain. One negative in ten is a weak test of discrimination; the 100 stage carr
   apprenticeship training without the completion certificate). Each carries a plausible better domain. Confidences sit at
   0.60 to 0.70, just above `relevance.min_confidence` (0.6); an answer below it leaves the row undecided, so the next stage
   should report the undecided count beside the flags, not only the flags.
+
+## Wave 2 variant 2 and wave 3 (lead, 2026-12-12)
+- Wave 2 variant 2: 30 of 37 resolved against at least 28 at P0.75: held. The 7 three-way splits were lead-decided (2 aliases,
+  3 new fine domains, 2 umbrella rejections), recorded in `promotion_lead_decisions.jsonl`.
+- Wave 3 (339 tasks from the standards pool): 66 rejects; of 273 paired answers, 229 agree (84%) against at least 70% at P0.7:
+  held, and above wave 2's 78%. Standard rows with their own hierarchy parent shown are easier to place than candidate labels.
+  44 disagreements go to variant 2.
+- Cross-wave dedupe: 5 lead decisions (2 aliases: master's degree study, translation and interpreting work; 3 distinct: ISCED
+  645 and 655 bachelor's programmes under the bachelor's degree, sign writing apart from painting).
+- Promotions over waves 1 to 3: 488.
