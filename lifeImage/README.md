@@ -10,7 +10,8 @@ Benefuture's records and works with today's systems: at its simplest, a language
 prospectus fills the API contract, at the lowest evidence tier.
 
 - Design and recorded decisions: [DESIGN.md](DESIGN.md).
-- Origin: the author's concept document "Concept - Life Image" (2019).
+- Origin: the author's concept document "Concept - Life Image" (2019), kept as the project's inspiration:
+  [docs/inspiration/Concept_-_Life_Image_2019.pdf](docs/inspiration/Concept_-_Life_Image_2019.pdf). Other inspirations: [ATTRIBUTION.md](ATTRIBUTION.md#inspiration).
 - Plan: [PLAN.md](PLAN.md). Rulings and backpropagation: [BACKPROPAGATION.md](BACKPROPAGATION.md) (recorded before mechanisms change).
 - Status (pre-v1.0, held by the project): a whole-of-life domain graph (16 sectors, 247 coarse fields placed on two
   judged axes and a judged radius; 1,634 fine domains across pools `v0`, `atus`, `gap`, and `gap2` from OpenAlex, ESCO/ISCO, Wikidata, the ATUS activity lexicon, and gap ontologies);
