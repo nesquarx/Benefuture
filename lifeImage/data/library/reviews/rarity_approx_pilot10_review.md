@@ -12,3 +12,13 @@ anchors removed), two Haiku variants, all valid. One abstained (`no_basis`, the 
   method, at about 45% coverage, cannot honestly claim for single events; approximated rows will mostly stay candidates unless
   calibration shows a subset (e.g. tight subset relations) that clears it.
 - Next: back-test of 30 more held-out events (LI.97 next stage), then fit.
+
+## Pilot + 30-event back-test combined (lead, 2026-12-12)
+40 held-out events, two Haiku variants each; 9 abstained (`no_basis`), 31 estimated.
+- Within x2: 17 of 31 (55%, Wilson 95% 38-71%). Within x3: 20 (65%, 47-79%). Within x4: 26 (84%, 67-93%).
+- Median absolute error x1.87; signed median -0.28 log2 (estimates run about 0.83x low): a mild bias, smaller than the pilot
+  suggested; not corrected yet.
+- Mean claimed 0.48 against x2 coverage 0.55: the uncalibrated claims are honest, slightly under.
+- Verdict: approximation cannot honestly claim P(within x2) >= 0.8 (upper bound 71%). It can claim about P(within x4) >= 0.8
+  only at the point estimate (84%), not at the lower bound (67%). Admission of approximated rows waits on the author's ruling on
+  the tier's claim; abstention (9 of 40) is itself useful: the runners decline where no anchor is near.

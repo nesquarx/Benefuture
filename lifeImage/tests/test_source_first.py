@@ -163,3 +163,21 @@ def test_the_chain_from_drafts_to_blind_batches_runs_and_the_final_match_waits_f
 def test_the_drafting_prompt_never_names_a_figure_or_a_url_to_use():
     text = (ROOT / "prompts" / "source_statement.v1.md").read_text()
     assert "https://" not in text and "share_pure" not in text and "data/gold" not in text
+
+
+def test_blind_answers_in_two_digit_parts_reach_the_final_match():
+    """Fourteen blind parts: the answers of part10 to part13 must count, or 92 events stay blocked."""
+    events = [json.loads(l) for l in (Path(sf.ROOT) / "data/library/li130/source_first_events.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()] if (Path(sf.ROOT) / "data/library/li130/source_first_events.jsonl").exists() else []
+    parts = sorted((Path(sf.BATCHES)).glob("blind.v12.sf1.part1?.answers.jsonl"))
+    if not events or not parts:
+        pytest.skip("no two-digit blind answers in this checkout")
+    from lifeimage import final_match as fm
+    got = {}
+    for batch in sorted(Path(sf.BATCHES).glob("blind.v12.sf1.part*.jsonl")):
+        if batch.name.endswith(".answers.jsonl"):
+            continue
+        ans = batch.with_name(batch.stem + ".answers.jsonl")
+        if ans.exists():
+            got.update(fm.load_blind(batch, ans))
+    assert all(e["id"] in got for e in events)
+    assert {p.name for p in sf.blind_batches(sf.BATCHES, "sf1")} == {p.name for p in Path(sf.BATCHES).glob("blind.v12.sf1.part*.jsonl") if not p.name.endswith(".answers.jsonl")}

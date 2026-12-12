@@ -1,0 +1,1360 @@
+{
+ "stage": "sf1",
+ "source": "source_first",
+ "order": 8,
+ "model": "haiku-subagent-low",
+ "prompt": "prompts/final_match.v3.md",
+ "version": 3,
+ "events": [
+  {
+   "id": "sf.027420a65a",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.02dfe81c43",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.0332554d51",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.03e9e6a857",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.0412bd6734",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.0536915678",
+   "sector": "s.transitions"
+  },
+  {
+   "id": "sf.063defbe97",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.063e3fa09a",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.076b00db2c",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.077e314003",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.0ae6ea685b",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.0bd6b67589",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.0bf821df02",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.0c09e15b60",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.0d2b9088d2",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.0f69d2a3fa",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.0ff5e6066b",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.1027c982bd",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.108c46364c",
+   "sector": "s.home"
+  },
+  {
+   "id": "sf.130e0fefbe",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.1481f75ac8",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.14a0deea40",
+   "sector": "s.nature"
+  },
+  {
+   "id": "sf.14eb87de8e",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.15851e8d74",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.15a187f015",
+   "sector": "s.home"
+  },
+  {
+   "id": "sf.15ddc8243c",
+   "sector": "s.family"
+  },
+  {
+   "id": "sf.15e5b91a48",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.1684025115",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.16bc1d3ee5",
+   "sector": "s.social"
+  },
+  {
+   "id": "sf.175b0fe762",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.195bee7aff",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.19cd5b56f0",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.1d244f41bd",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.1dc0f5acb1",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.1f3560d585",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.1fd27ea39b",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.214173e32a",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.2276826cdb",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.22be37e75a",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.234382433c",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.23d7d21ecf",
+   "sector": "s.mobility"
+  },
+  {
+   "id": "sf.24eca1081c",
+   "sector": "s.mobility"
+  },
+  {
+   "id": "sf.2568aace46",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.2584f07cde",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.2825bf9d35",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.287934af94",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.29e757604e",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.2a5e5e1237",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.2bf2be9535",
+   "sector": "s.home"
+  },
+  {
+   "id": "sf.2bfe8fd5fc",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.2c68d7428c",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.2d17f74ec8",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.2e83821e29",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.2ef8bc210a",
+   "sector": "s.family"
+  },
+  {
+   "id": "sf.2f43839408",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.2fb053bbc2",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.306dd0f3cc",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.320697b93a",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.33362755b5",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.347d28dd41",
+   "sector": "s.mobility"
+  },
+  {
+   "id": "sf.348c60109e",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.35e96eaf4d",
+   "sector": "s.social"
+  },
+  {
+   "id": "sf.362792d7b5",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.37f3c82a80",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.38e88cba41",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.39275e148f",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.3967153646",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.3a300c6bb0",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.3ba5018d77",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.3bb50ceca4",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.3cd015f316",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.4110358a56",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.416e54edb7",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.4268d57f81",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.43de79f4c4",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.44b047c3de",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.44d94b0e00",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.45ff40b789",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.47223e2bd9",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.487cee77b7",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.48842375ca",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.48eb44e4d7",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.49ef2f9245",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.4c644fb026",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.4d6d32c2fc",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.4e87306c5e",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.5027c767d6",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.529210c73e",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.53890dd682",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.5395b50a8e",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.5396956a39",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.53de23142d",
+   "sector": "s.home"
+  },
+  {
+   "id": "sf.549424c5f7",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.582aeb4a52",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.58ed3a2536",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.59a42d0950",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.5a1777fb18",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.5ac0bd3173",
+   "sector": "s.social"
+  },
+  {
+   "id": "sf.5ae00b67ff",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.5bf581031d",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.5c5c2e3c33",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.5ccf1597ff",
+   "sector": "s.family"
+  },
+  {
+   "id": "sf.5d14a8c838",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.5dcc7ac040",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.5e43a49122",
+   "sector": "s.home"
+  },
+  {
+   "id": "sf.5e4ae45696",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.5eb1febe6d",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.5f8ccec09e",
+   "sector": "s.nature"
+  },
+  {
+   "id": "sf.612790870d",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.628d0ece9f",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.6330755152",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.63ab490d90",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.65040dd4a5",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.6641b7942a",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.671a9ace40",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.67392f9718",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.67397d34df",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.693cf30a84",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.69d4b113a7",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.6adf31321d",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.6ae6285f09",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.6b051f4e67",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.6c90b471ed",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.6ca923ac47",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.6d039f55e8",
+   "sector": "s.nature"
+  },
+  {
+   "id": "sf.6d4d4bbbec",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.6d736e0763",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.6e3c4348f3",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.6e88a5003d",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.6eb87e21ef",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.6ef7916b55",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.6f757c91ec",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.6fd9a94adb",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.6fe07756f3",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.713f4dcee3",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.715cd40f22",
+   "sector": "s.social"
+  },
+  {
+   "id": "sf.71cc5aef9e",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.72519c01e7",
+   "sector": "s.home"
+  },
+  {
+   "id": "sf.72824d0b43",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.7384fc53ca",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.738f3d6806",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.73f5fac3a6",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.748f0598a0",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.763a7a84fd",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.7826ed07a0",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.7c12c04a9f",
+   "sector": "s.social"
+  },
+  {
+   "id": "sf.7d9c091ffc",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.7e8866f9f8",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.7ef900306d",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.7f6354017a",
+   "sector": "s.nature"
+  },
+  {
+   "id": "sf.7f79c001ba",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.7ff96bb2c7",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.7ff98541be",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.80544b0219",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.8091e5213e",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.80fd02bec0",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.82880c52c3",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.828ecb6d51",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.832342e72a",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.836c192c83",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.84c6b43e2b",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.8515159f5d",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.851969afd0",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.85cc6b4fe7",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.863d76d636",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.86cc2a0cf3",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.87059936cf",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.8874206969",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.88e5d6a433",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.8962347ef5",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.8a01f43cb8",
+   "sector": "s.transitions"
+  },
+  {
+   "id": "sf.8a6ebe868b",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.8ad154b53a",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.8bd938a6d5",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.8c847cdbdd",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.8caab0546e",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.8df4950df1",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.8e6bbd19e8",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.90472fc51c",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.90723870de",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.907dbece28",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.9177bd83bc",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.91fab7abc8",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.9259eb8e72",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.92bf48df43",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.93f1bfa7c0",
+   "sector": "s.transitions"
+  },
+  {
+   "id": "sf.9733b9028b",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.983d601d81",
+   "sector": "s.home"
+  },
+  {
+   "id": "sf.99f1fffefa",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.9b52d0af20",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.9c14c35407",
+   "sector": "unplaced"
+  },
+  {
+   "id": "sf.9c1730b64a",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.9c3256046e",
+   "sector": "s.social"
+  },
+  {
+   "id": "sf.9c6502cfa2",
+   "sector": "s.home"
+  },
+  {
+   "id": "sf.9ce69a2659",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.9da7e938ca",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.9f156afac7",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.9fb935e20a",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.a0b25fe2e2",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.a13ac43732",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.a224e7fe0c",
+   "sector": "s.mobility"
+  },
+  {
+   "id": "sf.a34f3183f9",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.a4489dc369",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.a4fc175ffe",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.a516bde38b",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.a61fab3f14",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.a8f9ccb1f7",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.a91a535cba",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.a959c0561f",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.a9d145ded0",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.abf8064c7b",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.ac9a6ca0ee",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.ad8f01b8f3",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.adae48326d",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.afccfeca91",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.aff19b99a6",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.b08f4002bd",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.b094904437",
+   "sector": "s.nature"
+  },
+  {
+   "id": "sf.b1fc554401",
+   "sector": "s.family"
+  },
+  {
+   "id": "sf.b2250bc944",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.b34d474611",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.b3bb01b076",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.b3e5c95e93",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.b3eeba7a62",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.b6e86c6ac0",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.b70a176c72",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.b70c6aa759",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.b75e11a77f",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.b78cee7991",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.b78e7725a0",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.b86d41aea8",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.b92900868c",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.b975499fba",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.ba1090db18",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.ba6eed5547",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.bcc9469f96",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.bf78bf504e",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.c06435fa54",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.c164cfd963",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.c1ff78f171",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.c5f685a5bf",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.c618973ac9",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.c6375d017b",
+   "sector": "unplaced"
+  },
+  {
+   "id": "sf.c65abc870b",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.c8c20f4769",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.c918ccb831",
+   "sector": "unplaced"
+  },
+  {
+   "id": "sf.ca6865f73d",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.caad187ff3",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.cbfb21ea48",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.cca6a035ee",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.cef7bd2224",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.cfae0d7d3d",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.cfdc0d9b47",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.d063f0363f",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.d0ae3da0b6",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.d1c110845b",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.d313829f10",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.d3ebaa03e8",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.d4b3e41b32",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.d551188a0f",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.d5eada8367",
+   "sector": "s.nature"
+  },
+  {
+   "id": "sf.d6e5d95cf1",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.d7383d5385",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.d7f377b3cf",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.da9ad9ce48",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.dbc1ec029f",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.dbe69bde1a",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.dc6964415f",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.dcb97a222a",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.ddfbb39786",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.debe55b940",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.ded51c5575",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.df79b38a3b",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.e140a79278",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.e197fbd4f8",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.e504c6644c",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.e5292c8bee",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.e5b80263f0",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.e641c97880",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.e683ae720a",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.e6bab3f4b4",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.e6c538e83a",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.e75ddeb16b",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.e8259e5540",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.e8af62d059",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.e8fac357c1",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.e9064d085a",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.e926379a41",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.e929dc173a",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.e939990068",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.e946a62d92",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.ea90d166fb",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.eaf0361225",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.ebe7538e5c",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.ec0b6e14e9",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.ec6a7a460d",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.ecde63f73b",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.ed3389604b",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.ed4692956f",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.ed4dc48366",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.ed62f9f124",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.ee592d6aea",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.eeedfed79e",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.ef06382a62",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.ef4586c353",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.f05b3ed16e",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.f06e9743b1",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.f0795dd1d6",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.f0bfb30933",
+   "sector": "s.family"
+  },
+  {
+   "id": "sf.f0cd12134b",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.f1c982832c",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.f512f5055c",
+   "sector": "s.public"
+  },
+  {
+   "id": "sf.f57bf3b5d2",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "sf.f5e36421d1",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.f66a506811",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "sf.f7a99138d5",
+   "sector": "s.home"
+  },
+  {
+   "id": "sf.f8385840c7",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.f83e3d8cf8",
+   "sector": "s.work"
+  },
+  {
+   "id": "sf.f935d60116",
+   "sector": "s.family"
+  },
+  {
+   "id": "sf.f9b843e491",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.f9b8aaa53b",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.fa61814e8f",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "sf.fa671676b7",
+   "sector": "s.social"
+  },
+  {
+   "id": "sf.fb6439697d",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.fd62aa0ed8",
+   "sector": "s.technology"
+  },
+  {
+   "id": "sf.fdf3337469",
+   "sector": "s.science"
+  },
+  {
+   "id": "sf.fe56e1f3ed",
+   "sector": "s.mobility"
+  },
+  {
+   "id": "sf.ff62bfb6bc",
+   "sector": "s.learning"
+  },
+  {
+   "id": "sf.ff87225741",
+   "sector": "s.public"
+  }
+ ],
+ "batches": {
+  "main": [
+   "data/batches/library/final_match.v3.sf1.part0.jsonl",
+   "data/batches/library/final_match.v3.sf1.part1.jsonl",
+   "data/batches/library/final_match.v3.sf1.part2.jsonl",
+   "data/batches/library/final_match.v3.sf1.part3.jsonl",
+   "data/batches/library/final_match.v3.sf1.part4.jsonl",
+   "data/batches/library/final_match.v3.sf1.part5.jsonl",
+   "data/batches/library/final_match.v3.sf1.part6.jsonl",
+   "data/batches/library/final_match.v3.sf1.part7.jsonl",
+   "data/batches/library/final_match.v3.sf1.part8.jsonl",
+   "data/batches/library/final_match.v3.sf1.part9.jsonl",
+   "data/batches/library/final_match.v3.sf1.part10.jsonl",
+   "data/batches/library/final_match.v3.sf1.part11.jsonl",
+   "data/batches/library/final_match.v3.sf1.part12.jsonl",
+   "data/batches/library/final_match.v3.sf1.part13.jsonl"
+  ],
+  "check": [
+   "data/batches/library/final_match.v3.sf1.part0.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part1.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part2.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part3.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part4.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part5.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part6.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part7.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part8.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part9.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part10.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part11.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part12.check.jsonl",
+   "data/batches/library/final_match.v3.sf1.part13.check.jsonl"
+  ]
+ }
+}

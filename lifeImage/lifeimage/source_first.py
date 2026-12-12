@@ -532,11 +532,18 @@ def write_blind_batches(events, out_dir=BATCHES, size=25):
     return names
 
 
+def blind_batches(batches_dir=BATCHES, name=ROUND):
+    """Every `blind.v12.<name>.partN.jsonl`, whatever the number of digits in N, in numeric order."""
+    import re
+    got = [p for p in Path(batches_dir).glob(f"blind.v12.{name}.part*.jsonl") if re.fullmatch(rf"blind\.v12\.{re.escape(name)}\.part\d+\.jsonl", p.name)]
+    return sorted(got, key=lambda p: int(re.search(r"part(\d+)\.jsonl$", p.name).group(1)))
+
+
 def build_final_match(events, batches_dir=BATCHES, out_dir=None, name=ROUND):
     """`final_match.v3.<name>.partN[.check].jsonl` from the events and their blind answers (`blind.v12.<name>.partN.answers.jsonl`); blocked while an event has no blind answer."""
     from . import final_match as fm
     got = {}
-    for batch in sorted(Path(batches_dir).glob(f"blind.v12.{name}.part?.jsonl")):
+    for batch in blind_batches(batches_dir, name):
         ans = batch.with_name(batch.stem + ".answers.jsonl")
         if ans.exists():
             got.update(fm.load_blind(batch, ans))
