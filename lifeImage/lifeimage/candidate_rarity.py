@@ -85,13 +85,23 @@ def _band(d, age, sex, year):
 
 
 def pop_share(group, year):
-    """(share of the EU-27 population in the group on 1 January of `year`, population text, snippet): groups `total`, `15+`, `F20-69`."""
+    """(share of the EU-27 population in the group on 1 January of `year`, population text, bands used): groups `total`, `15+`, `16+`, `16-74`, `F15+`, `F20-69`."""
     _, _, d = load_cube("demo_pjangroup")
     tot = _band(d, "TOTAL", "T", year)
     if group == "total":
         n, text, bands = tot, "EU-27 total population", ["TOTAL"]
     elif group == "15+":
         n, text, bands = tot - sum(_band(d, a, "T", year) for a in _UNDER15), "EU-27 residents aged 15 and over", ["TOTAL"] + list(_UNDER15)
+    elif group == "16+":  # the 16-19 part of the 15-19 band is taken as four fifths of it (the registry builder's convention; single-year bands are not in this table)
+        n, text, bands = tot - sum(_band(d, a, "T", year) for a in _UNDER15) - round(0.2 * _band(d, "Y15-19", "T", year)), "EU-27 residents aged 16 and over (the 16-19 part taken as four fifths of the 15-19 band)", ["TOTAL", "Y15-19"] + list(_UNDER15)
+    elif group == "16-74":
+        ages = ["Y20-24", "Y25-29", "Y30-34", "Y35-39", "Y40-44", "Y45-49", "Y50-54", "Y55-59", "Y60-64", "Y65-69", "Y70-74"]
+        n, text, bands = round(0.8 * _band(d, "Y15-19", "T", year)) + sum(_band(d, a, "T", year) for a in ages), "EU-27 residents aged 16 to 74 (the 16-19 part taken as four fifths of the 15-19 band)", ["Y15-19"] + ages
+    elif group == "F15+":
+        n, text, bands = _band(d, "TOTAL", "F", year) - sum(_band(d, a, "F", year) for a in _UNDER15), "EU-27 women aged 15 and over", ["TOTAL"] + list(_UNDER15)
+    elif group == "25-64":
+        ages = ["Y25-29", "Y30-34", "Y35-39", "Y40-44", "Y45-49", "Y50-54", "Y55-59", "Y60-64"]
+        n, text, bands = sum(_band(d, a, "T", year) for a in ages), "EU-27 residents aged 25 to 64", ages
     elif group == "F20-69":
         ages = ["Y20-24", "Y25-29", "Y30-34", "Y35-39", "Y40-44", "Y45-49", "Y50-54", "Y55-59", "Y60-64", "Y65-69"]
         n, text, bands = sum(_band(d, a, "F", year) for a in ages), "EU-27 women aged 20 to 69", ages
@@ -108,7 +118,7 @@ def _den(group, year, src_url):
 # ---- computing a mapped event ----
 def compute(m):
     """Evaluate one mapping entry (verdict `sourced`): {share_pure, prevalence, snippet, locator, retrieved_on, stock_or_flow, fit, quote}. The share is computed from the cached cube."""
-    url, ret, d = load_cube(m["table"])
+    url, ret, d = load_cube(m.get("cache", m["table"]))  # `cache` names the file when it differs from the dataset code (one dataset, several requests)
     f, kind = m["filters"], m["kind"]
     rate_pct = None
     if kind == "rate_pct":  # a percentage of a population group (the group's share of the whole population converts it)
@@ -138,6 +148,7 @@ def compute(m):
         v = cell(d, **f)
         if v is None:
             _bad(f"{m['table']} has no cell {f}")
+        v = int(round(v * m.get("scale", 1)))  # a table in thousands of persons gives `scale` 1000
         _, _, dp = load_cube("demo_pjangroup")
         tot = _band(dp, "TOTAL", "T", m["year"])
         share = v / tot

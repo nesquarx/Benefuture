@@ -224,6 +224,16 @@ GOVERNED = {
         "source": "LI.130 refinement wave 1 review (defect 3), `candidate_event_relevance.v1`: a runner's relevant / not-relevant answer sets a candidate event's `relevant` flag "
                   "only at or above this confidence; below it the answer is recorded and the flag stays null (`lifeimage/event_relevance.py`). Assumption: above a coin flip with margin.",
     },
+    "source_first.min_share": {
+        "default": 1e-6,
+        "source": "LI.137, the source-first round (`lifeimage/source_first.py`): a class whose computed whole-population share is below this is not made an event; the share is rounded to seven decimals "
+                  "(`candidate_rarity.compute`), so below one in a million it carries less than one significant digit. Assumption.",
+    },
+    "source_first.min_domain_overlap": {
+        "default": 0.5,
+        "source": "LI.137 (`lifeimage/source_first.py`): the least share of a fine domain's label words found in a class's label for the domain to be offered as a hint on a spec "
+                  "(never shown to a runner; the final matcher decides from its own shortlist). Assumption.",
+    },
     "refine.pair_min_count": {
         "default": 2,
         "source": "LI.76, LI.60 (placement clean-up): fewest events two blind labels must share for the pair to be kept in `label_cooccurrence_v1.json` (`label_pairs`; the "

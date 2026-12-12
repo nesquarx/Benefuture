@@ -42,6 +42,8 @@ For a `candidate_event_relevance` batch the line carries `"relevant"` (true or f
 
 For a `candidate_event_rarity` batch the line carries `"prevalence"` (`{share_engaged, share_pure, basis, cohort, source, confidence, denominator}`), `"quote"`, `"retrieved_on"`, `"stock_or_flow"` and optionally `"frequency"`, `"duration"` and `"duration_basis"` with the verdict `sourced`, or the verdict `unsourced` with those keys null, as the prefix describes. It is the one kind that reads sources: open each page, copy its wording into `quote`, and never write a url or figure you did not read. Check these with the command under Check for `candidate_event_rarity`, not the generic one.
 
+For a `source_statement` batch the line also carries `"statement"` (one line, 8 to 45 words, no statistic or source words) and `"focus"` (`the narrator`, or the name copied word for word from the statement) with the verdict `written`. Check these with the command under Check for `source_statement`, not the generic one.
+
 For a `fine_audit` batch the line carries no extra keys: the verdict is one of the task's `allowed_verdicts` (`prune`/`keep`, `reparent:<id>`/`keep_provisional`/`prune`, `merge_into:<id>`/`keep_separate`) and the reason names what decided it.
 
 For a `final_match` batch (LI.122, the only task that reads rarity research notes) the line also carries `"domains"`, `"roles"`, `"rarity"`, `"confidence"` and optionally `"new_domains"` as the prefix describes (domain ids from the task's shortlist only; rarity figures copied from the task's notes, never estimated) with the verdict `matched`.
@@ -95,5 +97,7 @@ For a `domain_refine_events` batch the generic validator rejects its extra keys;
 For a `candidate_event_relevance` batch use `python3 tools/build_event_relevance_batch.py --check BATCH.jsonl ANSWERS.jsonl`.
 
 For a `candidate_event_rarity` batch use `python3 tools/build_event_rarity_batch.py --check BATCH.jsonl ANSWERS.jsonl`.
+
+For a `source_statement` batch use `python3 tools/source_first.py --check BATCH.jsonl ANSWERS.jsonl`.
 
 Fix and rewrite any line it reports. Reply with one line: the number of answers written and whether validation passed.
