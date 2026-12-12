@@ -635,7 +635,9 @@ deleted. Numbering is stable (LI.n).
   to each (a subset of the anchor's class, a comparable sibling, a superset) and the factor it applies, with its reason; code computes
   the share, its interval and the claim's confidence (P(true share within x2), LI.124) from the anchors' spread and relation. The row is
   tagged `approximated` with its anchors, stays below every sourced rate in precedence, and is replaced when a source appears. The
-  estimate's confidence is calibrated by back-testing on held-out sourced rates; the LI.124 gates stay as they are. PIPELINE.
+  estimate's confidence is calibrated by back-testing on held-out sourced rates; the LI.124 gates stay as they are. The derivation and the
+  approximation method (anchors, relations, factors, reasons, interval, calibration version) go in the entry's notes, not new structured
+  fields; the row carries only its tier (author, 2026-12-12). PIPELINE.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
