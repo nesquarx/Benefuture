@@ -17,6 +17,8 @@ Each task gives `input.item`: `what` (the situation the statement must be about,
   changes what `what` says. A reader who sees only your statement should be able to tell what happened without knowing the table.
 - Never write numbers about how common the situation is, and never use words from statistics or sources: no percent, share, survey, statistic, indicator, category, class, table, ISCED, Eurostat.
   Never copy `what` or `table_title` word for word; say it as a person would report it. No real people's names, no real organisations' names.
+  Name a qualification the way people do (a two-year diploma, a bachelor's, a master's, a doctorate), never by a classification term such as "tertiary programme" or "short-cycle".
+  Keep every detail consistent with the situation: a language studied as a foreign language is not the language of the place you set it in.
 - `voice`: `diary` (first person, past tense), `message` (first person, casual, to a friend or family member), `report` (third person, neutral), `life_story` (third person, a line in a biography),
   `log` (terse, first or third person, as in a work or school log).
 
