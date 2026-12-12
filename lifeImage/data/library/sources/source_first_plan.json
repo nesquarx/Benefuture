@@ -1,0 +1,1759 @@
+{
+ "geo": "EU27_2020",
+ "note": "Reviewed plan; see tools/build_source_first_plan.py. No rate, url or quote is stored here.",
+ "tables": [
+  {
+   "ages": [
+    19,
+    21,
+    23,
+    25,
+    28
+   ],
+   "cache": "educ_uoe_enrt03",
+   "confidence": 0.75,
+   "exclude": {
+    "iscedf13": [
+     "^F00\\d*$"
+    ]
+   },
+   "exclude_label": "not elsewhere classified|not further defined|n\\.e\\.c|inter-disciplinary|Generic",
+   "field": "education",
+   "field_rules": [
+    [
+     "F01",
+     "education"
+    ],
+    [
+     "F02",
+     "arts"
+    ],
+    [
+     "F03",
+     "academia"
+    ],
+    [
+     "F042",
+     "policy"
+    ],
+    [
+     "F05",
+     "science"
+    ],
+    [
+     "F06",
+     "science"
+    ],
+    [
+     "F07",
+     "science"
+    ],
+    [
+     "F08",
+     "science"
+    ],
+    [
+     "F09",
+     "health"
+    ]
+   ],
+   "fit": "Students enrolled in tertiary education in the field in the reference year, over the EU-27 population on 1 January of that year. A count of students, not of persons ever enrolled: a stock for one year.",
+   "fixed": {
+    "geo": "EU27_2020",
+    "isced11": "ED5-8",
+    "sex": "T",
+    "unit": "NR"
+   },
+   "id": "educ_uoe_enrt03",
+   "include": {
+    "iscedf13": "^F\\d{2,4}$"
+   },
+   "kind": "count_per_pop",
+   "leaf_only": true,
+   "min_year": 2019,
+   "population": "total",
+   "stock_or_flow": "stock",
+   "survey": "UNESCO-OECD-Eurostat (UOE) data collection on education systems",
+   "table": "educ_uoe_enrt03",
+   "what": "was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field: {label}"
+  },
+  {
+   "ages": [
+    22,
+    23,
+    24,
+    26,
+    29
+   ],
+   "cache": "educ_uoe_grad02_ed5to8",
+   "confidence": 0.75,
+   "exclude": {
+    "iscedf13": [
+     "^F00\\d*$"
+    ]
+   },
+   "exclude_label": "not elsewhere classified|not further defined|n\\.e\\.c|inter-disciplinary|Generic",
+   "field": "education",
+   "field_rules": [
+    [
+     "F01",
+     "education"
+    ],
+    [
+     "F02",
+     "arts"
+    ],
+    [
+     "F03",
+     "academia"
+    ],
+    [
+     "F042",
+     "policy"
+    ],
+    [
+     "F05",
+     "science"
+    ],
+    [
+     "F06",
+     "science"
+    ],
+    [
+     "F07",
+     "science"
+    ],
+    [
+     "F08",
+     "science"
+    ],
+    [
+     "F09",
+     "health"
+    ]
+   ],
+   "fit": "Tertiary graduates in the field in the reference year, over the EU-27 population on 1 January of that year. A count of graduations (a person with two awards counts twice): a flow for one year.",
+   "fixed": {
+    "geo": "EU27_2020",
+    "isced11": "ED5-8",
+    "sex": "T",
+    "unit": "NR"
+   },
+   "id": "educ_uoe_grad02_ed58",
+   "include": {
+    "iscedf13": "^F\\d{2,4}$"
+   },
+   "kind": "count_per_pop",
+   "leaf_only": true,
+   "min_year": 2019,
+   "population": "total",
+   "stock_or_flow": "flow",
+   "survey": "UNESCO-OECD-Eurostat (UOE) data collection on education systems",
+   "table": "educ_uoe_grad02",
+   "what": "graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field: {label}"
+  },
+  {
+   "ages": [
+    29,
+    31,
+    34,
+    38
+   ],
+   "cache": "educ_uoe_grad02",
+   "cached": true,
+   "confidence": 0.78,
+   "exclude": {
+    "iscedf13": [
+     "^F00\\d*$"
+    ]
+   },
+   "exclude_label": "not elsewhere classified|not further defined|n\\.e\\.c|inter-disciplinary|Generic",
+   "field": "academia",
+   "field_rules": [
+    [
+     "F01",
+     "education"
+    ],
+    [
+     "F02",
+     "arts"
+    ],
+    [
+     "F03",
+     "academia"
+    ],
+    [
+     "F05",
+     "science"
+    ],
+    [
+     "F06",
+     "science"
+    ],
+    [
+     "F07",
+     "science"
+    ],
+    [
+     "F08",
+     "science"
+    ],
+    [
+     "F09",
+     "health"
+    ]
+   ],
+   "fit": "Doctoral graduates in the broad field in the reference year, over the EU-27 population on 1 January of that year (a flow for one year).",
+   "fixed": {
+    "geo": "EU27_2020",
+    "isced11": "ED8",
+    "sex": "T",
+    "unit": "NR"
+   },
+   "id": "educ_uoe_grad02_ed8",
+   "include": {
+    "iscedf13": "^F\\d{2,3}$"
+   },
+   "kind": "count_per_pop",
+   "leaf_only": true,
+   "min_year": 2019,
+   "population": "total",
+   "stock_or_flow": "flow",
+   "survey": "UNESCO-OECD-Eurostat (UOE) data collection on education systems",
+   "table": "educ_uoe_grad02",
+   "what": "earned a doctoral degree (or equivalent) in the broad field: {label}"
+  },
+  {
+   "ages": [
+    12,
+    13,
+    14
+   ],
+   "cache": "educ_uoe_lang01",
+   "confidence": 0.72,
+   "exclude": {
+    "language": [
+     "TOTAL",
+     "OTH",
+     "NON",
+     "NLNG",
+     "NOTSTU"
+    ]
+   },
+   "exclude_label": "^Total|None|Other|no foreign",
+   "field": "education",
+   "fit": "Lower-secondary pupils studying the language in the reference year, over the EU-27 population on 1 January (a stock for one year; a pupil studying two languages counts once per language).",
+   "fixed": {
+    "geo": "EU27_2020",
+    "isced11": "ED2",
+    "unit": "NR"
+   },
+   "id": "educ_uoe_lang01",
+   "include": {
+    "language": "^[A-Z]{3}$"
+   },
+   "kind": "count_per_pop",
+   "min_year": 2019,
+   "population": "total",
+   "stock_or_flow": "stock",
+   "survey": "UNESCO-OECD-Eurostat (UOE) data collection on education systems",
+   "table": "educ_uoe_lang01",
+   "what": "studied this modern foreign language as a pupil in lower secondary school: {label}"
+  },
+  {
+   "cache": "educ_uoe_enrp02",
+   "confidence": 0.78,
+   "exclude": {},
+   "field": "early_childhood",
+   "fit": "Children of this age enrolled in early childhood education (ISCED 0) in the reference year, over the EU-27 population on 1 January (a stock for one year).",
+   "fixed": {
+    "geo": "EU27_2020",
+    "isced11": "ED0",
+    "sex": "T",
+    "unit": "NR"
+   },
+   "id": "educ_uoe_enrp02",
+   "include": {
+    "age": "^Y(_LT2|2|3|4|5)$"
+   },
+   "kind": "count_per_pop",
+   "min_year": 2019,
+   "population": "total",
+   "stock_or_flow": "stock",
+   "survey": "UNESCO-OECD-Eurostat (UOE) data collection on education systems",
+   "table": "educ_uoe_enrp02",
+   "what": "was a child of this age enrolled in early childhood education: {label}"
+  },
+  {
+   "ages": [
+    28,
+    35,
+    42,
+    50,
+    57
+   ],
+   "cache": "educ_uoe_perp01",
+   "confidence": 0.75,
+   "exclude": {},
+   "field": "education",
+   "field_rules": [
+    [
+     "ED01",
+     "early_childhood"
+    ],
+    [
+     "ED02",
+     "early_childhood"
+    ],
+    [
+     "ED5-8",
+     "academia"
+    ]
+   ],
+   "fit": "Classroom teachers and academic staff at the level in the reference year (head count), over the EU-27 population on 1 January. A teaching post held at the time, a stock.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "sex": "T",
+    "unit": "NR"
+   },
+   "id": "educ_uoe_perp01",
+   "include": {
+    "isced11": "^(ED01|ED02|ED1|ED2|ED3|ED5-8)$"
+   },
+   "kind": "count_per_pop",
+   "min_year": 2019,
+   "population": "total",
+   "stock_or_flow": "stock",
+   "survey": "UNESCO-OECD-Eurostat (UOE) data collection on education systems",
+   "table": "educ_uoe_perp01",
+   "what": "worked as a classroom teacher or academic staff member at this level of education: {label}"
+  },
+  {
+   "cache": "hlth_co_proc3",
+   "confidence": 0.7,
+   "exclude": {},
+   "field": "health",
+   "fit": "Procedures performed in the reference year (all patient types), over the EU-27 population on 1 January. A procedure count, not a count of persons (a person may have more than one): a flow for one year.",
+   "fixed": {
+    "geo": "EU27_2020",
+    "icha_hc": "TOT_PAT",
+    "unit": "NR"
+   },
+   "id": "hlth_co_proc3",
+   "include": {
+    "icd9cm": ".+"
+   },
+   "kind": "count_per_pop",
+   "min_year": 2019,
+   "population": "total",
+   "stock_or_flow": "flow",
+   "survey": "Eurostat health care activities (hospital procedures, in-patient, day and out-patient)",
+   "table": "hlth_co_proc3",
+   "what": "had this surgical procedure in a hospital as a patient: {label}"
+  },
+  {
+   "cache": "hlth_ehis_am1e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {
+    "isco08": [
+     "OC221"
+    ]
+   },
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_am1e",
+   "include": {
+    "duration": [
+     "Y_LT1"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_am1e",
+   "topic": "visited a health professional within the last year",
+   "what": "visited a health professional within the last year: {label}"
+  },
+  {
+   "cache": "hlth_ehis_am2e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {
+    "isco08": [
+     "OC221"
+    ]
+   },
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_am2e",
+   "include": {
+    "n_contact": [
+     "1",
+     "2",
+     "GE3"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_am2e",
+   "topic": "had consultations with a doctor in the survey's reference period",
+   "what": "had consultations with a doctor in the survey's reference period: {label}"
+  },
+  {
+   "cache": "hlth_ehis_am6e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_am6e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_am6e",
+   "topic": "consulted a mental health or rehabilitative care professional",
+   "what": "consulted a mental health or rehabilitative care professional: {label}"
+  },
+  {
+   "cache": "hlth_ehis_am7e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_am7e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_am7e",
+   "topic": "used home care services",
+   "what": "used home care services"
+  },
+  {
+   "cache": "hlth_ehis_ho1e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_ho1e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_ho1e",
+   "topic": "was admitted to hospital as a patient",
+   "what": "was admitted to hospital as a patient: {label}"
+  },
+  {
+   "cache": "hlth_ehis_ac1e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {
+    "accident": [
+     "HOM_LEIS"
+    ]
+   },
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_ac1e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {
+    "HOM_LEIS": [
+     "HOM",
+     "LEIS"
+    ]
+   },
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_ac1e",
+   "topic": "was injured in an accident",
+   "what": "was injured in an accident: {label}"
+  },
+  {
+   "cache": "hlth_ehis_ac2e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_ac2e",
+   "include": {
+    "hlthcare": [
+     "HC_AMB",
+     "HC_HOSP"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_ac2e",
+   "topic": "received medical care after an injury in an accident",
+   "what": "received medical care after an injury in an accident: {label}"
+  },
+  {
+   "cache": "hlth_ehis_pa2e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_pa2e",
+   "include": {
+    "duration": [
+     "Y_LT1"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_pa2e",
+   "topic": "had a preventive health check within the last year",
+   "what": "had a preventive health check within the last year: {label}"
+  },
+  {
+   "cache": "hlth_ehis_pa5e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_pa5e",
+   "include": {
+    "duration": [
+     "Y_LT1"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_pa5e",
+   "topic": "had a colorectal cancer screening test within the last year",
+   "what": "had a colorectal cancer screening test within the last year: {label}"
+  },
+  {
+   "cache": "hlth_ehis_pa6e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_pa6e",
+   "include": {
+    "duration": [
+     "Y_LT1"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_pa6e",
+   "topic": "had a colonoscopy within the last year",
+   "what": "had a colonoscopy within the last year: {label}"
+  },
+  {
+   "cache": "hlth_ehis_un1e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {
+    "reason": [
+     "FIN_DST_TRA_WAIT"
+    ]
+   },
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_un1e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_un1e",
+   "topic": "went without needed health care for a reason",
+   "what": "went without needed health care for a reason: {label}"
+  },
+  {
+   "cache": "hlth_ehis_un2e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {
+    "hlthcare": [
+     "TOTAL"
+    ]
+   },
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_un2e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_un2e",
+   "topic": "went without needed care for financial reasons",
+   "what": "went without needed care for financial reasons: {label}"
+  },
+  {
+   "cache": "hlth_ehis_md1e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_md1e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_md1e",
+   "topic": "used prescribed medicines",
+   "what": "used prescribed medicines"
+  },
+  {
+   "cache": "hlth_ehis_md2e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_md2e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_md2e",
+   "topic": "used non-prescribed medicines",
+   "what": "used non-prescribed medicines"
+  },
+  {
+   "cache": "hlth_ehis_aw1e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_aw1e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_aw1e",
+   "topic": "was absent from work because of their own health problem",
+   "what": "was absent from work because of their own health problem"
+  },
+  {
+   "cache": "hlth_ehis_pe3e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_pe3e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_pe3e",
+   "topic": "did this physical activity outside work",
+   "what": "did this physical activity outside work: {label}"
+  },
+  {
+   "cache": "hlth_ehis_pe6e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_pe6e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_pe6e",
+   "topic": "walked or cycled at least 30 minutes a day",
+   "what": "walked or cycled at least 30 minutes a day"
+  },
+  {
+   "cache": "hlth_ehis_pe9e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_pe9e",
+   "include": {
+    "physact": [
+     "MV_AERO_MSC"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_pe9e",
+   "topic": "did both aerobic and muscle-strengthening physical activity at the recommended level",
+   "what": "did both aerobic and muscle-strengthening physical activity at the recommended level"
+  },
+  {
+   "cache": "hlth_ehis_fv3e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_fv3e",
+   "include": {
+    "n_portion": [
+     "GE5"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_fv3e",
+   "topic": "ate five or more portions of fruit and vegetables in a day",
+   "what": "ate five or more portions of fruit and vegetables in a day"
+  },
+  {
+   "cache": "hlth_ehis_fv1e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_fv1e",
+   "include": {
+    "frequenc": [
+     "GE1D"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_fv1e",
+   "topic": "ate this at least once a day",
+   "what": "ate this at least once a day: {label}"
+  },
+  {
+   "cache": "hlth_ehis_fv5e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_fv5e",
+   "include": {
+    "frequenc": [
+     "GE1D"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_fv5e",
+   "topic": "drank pure fruit or vegetable juice at least once a day",
+   "what": "drank pure fruit or vegetable juice at least once a day"
+  },
+  {
+   "cache": "hlth_ehis_fv7e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_fv7e",
+   "include": {
+    "frequenc": [
+     "GE1D"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_fv7e",
+   "topic": "drank sugar-sweetened soft drinks at least once a day",
+   "what": "drank sugar-sweetened soft drinks at least once a day"
+  },
+  {
+   "cache": "hlth_ehis_sk1e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_sk1e",
+   "include": {
+    "smoking": [
+     "SM_DAY",
+     "SM_OCC"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_sk1e",
+   "topic": "smoked tobacco",
+   "what": "smoked tobacco: {label}"
+  },
+  {
+   "cache": "hlth_ehis_sk6e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_sk6e",
+   "include": {
+    "frequenc": [
+     "DAY",
+     "OCC"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_sk6e",
+   "topic": "used electronic cigarettes",
+   "what": "used electronic cigarettes: {label}"
+  },
+  {
+   "cache": "hlth_ehis_al1e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_al1e",
+   "include": {
+    "frequenc": [
+     "DAY",
+     "WEEK",
+     "MTH",
+     "LT1M"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_al1e",
+   "topic": "drank alcohol",
+   "what": "drank alcohol: {label}"
+  },
+  {
+   "cache": "hlth_ehis_al3e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_al3e",
+   "include": {
+    "frequenc": [
+     "GE1W",
+     "MTH",
+     "LT1M"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_al3e",
+   "topic": "drank heavily on one occasion",
+   "what": "drank heavily on one occasion: {label}"
+  },
+  {
+   "cache": "hlth_ehis_ic1e",
+   "cached": true,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_ic1e",
+   "include": {
+    "assist": [
+     "PROV_R",
+     "PROV_NR"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_ic1e",
+   "topic": "provided informal care or assistance at least once a week",
+   "what": "provided informal care or assistance at least once a week: {label}"
+  },
+  {
+   "cache": "hlth_ehis_cd1e",
+   "cached": true,
+   "confidence": 0.8,
+   "exclude": {
+    "hlth_pb": [
+     "TOTAL"
+    ]
+   },
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_cd1e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_cd1e",
+   "topic": "reported living with this long-standing condition",
+   "what": "reported living with this long-standing condition: {label}"
+  },
+  {
+   "cache": "hlth_ehis_pa8e",
+   "cached": true,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_pa8e",
+   "include": {
+    "duration": [
+     "Y_LT1"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "F15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_pa8e",
+   "topic": "women",
+   "what": "women: had a cervical smear test within the last year: {label}"
+  },
+  {
+   "cache": "hlth_ehis_pa7e",
+   "cached": false,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_pa7e",
+   "include": {
+    "duration": [
+     "Y_LT1"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "F15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_pa7e",
+   "topic": "women",
+   "what": "women: had a breast X-ray examination within the last year: {label}"
+  },
+  {
+   "cache": "hlth_ehis_mh1e",
+   "cached": true,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T"
+   },
+   "id": "hlth_ehis_mh1e",
+   "include": {
+    "hlth_pb": [
+     "DPR_MJR",
+     "DPR_OTH"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_mh1e",
+   "topic": "reported depressive symptoms",
+   "what": "reported depressive symptoms: {label}"
+  },
+  {
+   "cache": "hlth_ehis_pa1e",
+   "cached": true,
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "health",
+   "fit": "Share of residents aged 15 and over who report this in the survey, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). Self-reported; the survey's reference period is the class label's own.",
+   "fixed": {
+    "age": "TOTAL",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "hlth_ehis_pa1e",
+   "include": {},
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "parts": {},
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "survey": "European Health Interview Survey (EHIS) wave 3, 2019",
+   "table": "hlth_ehis_pa1e",
+   "topic": "was vaccinated against influenza",
+   "what": "was vaccinated against influenza"
+  },
+  {
+   "cache": "hetus_tus_00age_ptp_rt",
+   "cached": true,
+   "confidence": 0.78,
+   "exclude": {},
+   "exclude_label": "Total|unspecified|Other and/or",
+   "field": "other",
+   "field_rules": [
+    [
+     "AC21",
+     "education"
+    ],
+    [
+     "AC22",
+     "education"
+    ],
+    [
+     "AC41",
+     "policy"
+    ],
+    [
+     "AC42",
+     "policy"
+    ],
+    [
+     "AC52",
+     "arts"
+    ],
+    [
+     "AC72",
+     "arts"
+    ],
+    [
+     "AC81",
+     "arts"
+    ],
+    [
+     "AC82",
+     "arts"
+    ]
+   ],
+   "fit": "Median over the countries with a figure of the share of people aged 15 and over who did this activity on an average diary day, taken as the share of the whole population (denominator: EU-27 residents aged 15 and over). A per-day participation rate, a flow for one day.",
+   "fixed": {
+    "age": "TOTAL",
+    "sex": "T",
+    "unit": "PTP_RT"
+   },
+   "id": "hetus_tus_00age_ptp_rt",
+   "include": {
+    "acl00": "^AC"
+   },
+   "kind": "hetus_median",
+   "leaf_only": true,
+   "min_year": 2000,
+   "population": "15+",
+   "stock_or_flow": "flow",
+   "survey": "Harmonised European Time Use Surveys (HETUS)",
+   "table": "tus_00age",
+   "what": "did this on an average day: {label}"
+  },
+  {
+   "cache": "crim_pris_cap",
+   "cached": true,
+   "confidence": 0.7,
+   "exclude": {},
+   "field": "policy",
+   "fit": "Persons held in prison on the reference date, summed over the EU-27 countries with a figure, over the same countries' population.",
+   "fixed": {
+    "indic_cr": "PRIS_ACT_CAP",
+    "unit": "NR"
+   },
+   "id": "crim_pris_cap",
+   "include": {},
+   "kind": "sum_over_countries",
+   "min_year": 2019,
+   "population": "total",
+   "stock_or_flow": "stock",
+   "survey": "Eurostat crime and criminal justice statistics",
+   "table": "crim_pris_cap",
+   "what": "was held in a prison or other penal institution"
+  },
+  {
+   "ages": [
+    27,
+    35,
+    43,
+    51,
+    58
+   ],
+   "cache": "lfsa_egai2d",
+   "confidence": 0.8,
+   "exclude": {},
+   "exclude_label": "not elsewhere|armed forces",
+   "expect": {
+    "unit": "THS_PER"
+   },
+   "field": "other",
+   "field_rules": [
+    [
+     "OC11",
+     "policy"
+    ],
+    [
+     "OC21",
+     "science"
+    ],
+    [
+     "OC22",
+     "health"
+    ],
+    [
+     "OC23",
+     "education"
+    ],
+    [
+     "OC25",
+     "science"
+    ],
+    [
+     "OC26",
+     "arts"
+    ],
+    [
+     "OC31",
+     "science"
+    ],
+    [
+     "OC32",
+     "health"
+    ],
+    [
+     "OC34",
+     "arts"
+    ],
+    [
+     "OC53",
+     "health"
+    ]
+   ],
+   "fit": "Employed persons aged 15 and over in the occupation group in the reference year (thousand persons, times 1000), over the EU-27 population on 1 January. A job held at the time, a stock.",
+   "fixed": {
+    "age": "Y_GE15",
+    "geo": "EU27_2020",
+    "sex": "T",
+    "unit": "THS_PER"
+   },
+   "id": "lfsa_egai2d",
+   "include": {
+    "isco08": "^OC\\d{2}$"
+   },
+   "kind": "count_per_pop",
+   "min_year": 2019,
+   "population": "total",
+   "scale": 1000,
+   "stock_or_flow": "stock",
+   "survey": "EU labour force survey (employed persons by detailed occupation)",
+   "table": "lfsa_egai2d",
+   "what": "worked in this occupation (ISCO-08 two-digit group): {label}"
+  },
+  {
+   "ages": [
+    30,
+    38,
+    45,
+    52
+   ],
+   "cache": "hrst_st_ncat",
+   "confidence": 0.75,
+   "exclude": {},
+   "field": "science",
+   "fit": "Share of residents aged 25 to 64 in the category in the reference year, taken as the share of the whole population (denominator: EU-27 residents aged 25 to 64). A status held at the time.",
+   "fixed": {
+    "age": "Y25-64",
+    "geo": "EU27_2020",
+    "sex": "T",
+    "unit": "PC_POP"
+   },
+   "id": "hrst_st_ncat",
+   "include": {
+    "category": [
+     "HRSTE",
+     "HRSTO",
+     "SE"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "population": "25-64",
+   "stock_or_flow": "stock",
+   "survey": "EU labour force survey (human resources in science and technology, Canberra Manual categories)",
+   "table": "hrst_st_ncat",
+   "what": "belonged to the human resources in science and technology: {label}"
+  },
+  {
+   "cache": "cult_emp_art",
+   "confidence": 0.75,
+   "exclude": {},
+   "expect": {
+    "unit": "THS_PER"
+   },
+   "field": "arts",
+   "fit": "Persons working as creative and performing artists, authors, journalists and linguists in the reference year (thousand persons, times 1000), over the EU-27 population on 1 January. A job held at the time.",
+   "fixed": {
+    "geo": "EU27_2020"
+   },
+   "id": "cult_emp_art",
+   "include": {},
+   "kind": "count_per_pop",
+   "min_year": 2019,
+   "population": "total",
+   "scale": 1000,
+   "stock_or_flow": "stock",
+   "survey": "EU labour force survey (cultural employment)",
+   "table": "cult_emp_art",
+   "what": "worked as a creative or performing artist, author, journalist or linguist"
+  },
+  {
+   "cache": "isoc_ciegi_ac",
+   "confidence": 0.78,
+   "exclude": {},
+   "field": "policy",
+   "fit": "Share of individuals aged 16 to 74 who did this over the internet in the survey's reference period (named in the class label), taken as the share of the whole population (denominator: EU-27 residents aged 16 to 74, the age-16 band approximated from the 15-19 band).",
+   "fixed": {
+    "geo": "EU27_2020",
+    "ind_type": "IND_TOTAL",
+    "unit": "PC_IND"
+   },
+   "id": "isoc_ciegi_ac",
+   "include": {
+    "indic_is": [
+     "I_IGOV12FM2",
+     "I_IGOV12IF2",
+     "I_IGOVAPR",
+     "I_IGOVBE",
+     "I_IGOVIDB",
+     "I_IGOVIP",
+     "I_IGOVODC",
+     "I_IGOVPOST",
+     "I_IGOVRCC",
+     "I_IGOVTAX2"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "population": "16-74",
+   "stock_or_flow": "flow",
+   "survey": "Eurostat survey on ICT usage in households and by individuals",
+   "table": "isoc_ciegi_ac",
+   "topic": "government public authority",
+   "what": "used a public authority's website or app: {label}"
+  },
+  {
+   "cache": "isoc_ci_ac_i",
+   "confidence": 0.78,
+   "exclude": {},
+   "field": "other",
+   "field_by_code": {
+    "I_IHIF": "health",
+    "I_IHIFMH": "health",
+    "I_IUAPR": "health",
+    "I_IUCPP": "policy",
+    "I_IUIFSP": "health",
+    "I_IUJOB": "other",
+    "I_IUMAPP": "health",
+    "I_IUMUSS1": "arts",
+    "I_IUNW1": "other",
+    "I_IUOCIS1": "education",
+    "I_IUOFE": "education",
+    "I_IUOHC": "health",
+    "I_IUOLC": "education",
+    "I_IUOLM": "education",
+    "I_IUOPP": "education",
+    "I_IUOW": "education",
+    "I_IUPCAST": "arts"
+   },
+   "fit": "Share of individuals aged 16 to 74 who did this over the internet in the survey's reference period (named in the class label), taken as the share of the whole population (denominator: EU-27 residents aged 16 to 74, the age-16 band approximated from the 15-19 band).",
+   "fixed": {
+    "geo": "EU27_2020",
+    "ind_type": "IND_TOTAL",
+    "unit": "PC_IND"
+   },
+   "id": "isoc_ci_ac_i",
+   "include": {
+    "indic_is": [
+     "I_IHIF",
+     "I_IUAPR",
+     "I_IUCPP",
+     "I_IUJOB",
+     "I_IUMAPP",
+     "I_IUMUSS1",
+     "I_IUNW1",
+     "I_IUOLC",
+     "I_IUOLM",
+     "I_IUOCIS1",
+     "I_IUOFE",
+     "I_IUOPP",
+     "I_IUOW",
+     "I_IUPCAST",
+     "I_IUPDG",
+     "I_IUIFSP",
+     "I_IHIFMH",
+     "I_IUOHC",
+     "I_IUEM",
+     "I_IUCHAT1",
+     "I_IUPH1"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2019,
+   "population": "16-74",
+   "stock_or_flow": "flow",
+   "survey": "Eurostat survey on ICT usage in households and by individuals",
+   "table": "isoc_ci_ac_i",
+   "topic": "internet online",
+   "what": "used the internet for this: {label}"
+  },
+  {
+   "cache": "ilc_scp03",
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "arts",
+   "field_by_code": {
+    "AC525": "other"
+   },
+   "fit": "Share of residents aged 16 and over who did this at least once in the last 12 months, taken as the share of the whole population (denominator: EU-27 residents aged 16 and over, the age-16 band approximated from the 15-19 band).",
+   "fixed": {
+    "age": "Y_GE16",
+    "frequenc": "GE1",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "ilc_scp03",
+   "include": {
+    "acl00": [
+     "AC521",
+     "AC525"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2015,
+   "population": "16+",
+   "stock_or_flow": "flow",
+   "survey": "EU statistics on income and living conditions (EU-SILC), social and cultural participation module",
+   "table": "ilc_scp03",
+   "what": "took part in this cultural or sport activity at least once in the year: {label}"
+  },
+  {
+   "cache": "ilc_scp07",
+   "confidence": 0.75,
+   "exclude": {},
+   "field": "arts",
+   "fit": "Share of residents aged 16 and over who practised artistic activities with this frequency, taken as the share of the whole population (denominator: EU-27 residents aged 16 and over, the age-16 band approximated).",
+   "fixed": {
+    "age": "Y_GE16",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "ilc_scp07",
+   "include": {
+    "frequenc": [
+     "WEEK",
+     "SEV_M",
+     "1M"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2015,
+   "population": "16+",
+   "stock_or_flow": "stock",
+   "survey": "EU statistics on income and living conditions (EU-SILC), social and cultural participation module",
+   "table": "ilc_scp07",
+   "what": "practised an artistic activity (such as playing, singing, drawing, writing or dancing) with this frequency: {label}"
+  },
+  {
+   "cache": "ilc_scp19",
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "policy",
+   "fit": "Share of residents aged 16 and over who did this in the last 12 months, taken as the share of the whole population (denominator: EU-27 residents aged 16 and over, the age-16 band approximated).",
+   "fixed": {
+    "age": "Y_GE16",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "ilc_scp19",
+   "include": {
+    "acl00": [
+     "AC41A",
+     "AC43A"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2015,
+   "population": "16+",
+   "stock_or_flow": "flow",
+   "survey": "EU statistics on income and living conditions (EU-SILC), social and cultural participation module",
+   "table": "ilc_scp19",
+   "what": "took part in this civic activity in the last year: {label}"
+  },
+  {
+   "cache": "ilc_scp27",
+   "confidence": 0.8,
+   "exclude": {},
+   "field": "arts",
+   "fit": "Share of residents aged 16 and over who read this many books in the last 12 months, taken as the share of the whole population (denominator: EU-27 residents aged 16 and over, the age-16 band approximated).",
+   "fixed": {
+    "age": "Y_GE16",
+    "geo": "EU27_2020",
+    "isced11": "TOTAL",
+    "sex": "T",
+    "unit": "PC"
+   },
+   "id": "ilc_scp27",
+   "include": {
+    "n_book": [
+     "LT5",
+     "5-9",
+     "GE10"
+    ]
+   },
+   "kind": "rate_pct",
+   "min_year": 2015,
+   "population": "16+",
+   "stock_or_flow": "flow",
+   "survey": "EU statistics on income and living conditions (EU-SILC), social and cultural participation module",
+   "table": "ilc_scp27",
+   "what": "read books in the last 12 months: {label}"
+  },
+  {
+   "cache": "pat_ep_ntec",
+   "confidence": 0.62,
+   "exclude": {},
+   "field": "science",
+   "fit": "High-technology patent applications in the field in the reference year (2013, the last year of this historical table), over the EU-27 population on 1 January. Applications, not persons: one application may name several inventors and a person several applications; a count read as a rarity of the act, at low confidence.",
+   "fixed": {
+    "geo": "EU27_2020",
+    "unit": "NR"
+   },
+   "id": "pat_ep_ntec",
+   "include": {
+    "ipc": "^(AVI|CAB|CTE|LSR|MGE|SMC)$"
+   },
+   "kind": "count_per_pop",
+   "min_year": 2010,
+   "population": "total",
+   "stock_or_flow": "flow",
+   "survey": "Eurostat patent statistics (European Patent Office applications by priority year, high-technology fields)",
+   "table": "pat_ep_ntec",
+   "what": "was named on a patent application filed at the European Patent Office in the technology field: {label}"
+  }
+ ],
+ "version": 1
+}

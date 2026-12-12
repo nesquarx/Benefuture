@@ -24,7 +24,7 @@ def test_wave2_variant2_holds_exactly_the_37_disagreements_blind_on_the_v3_promp
         text = p.read_text(encoding="utf-8").split("\n", 1)[1]
         assert "verdict_confidence" not in text and "keyword_parents" not in text  # blind: no earlier answer, no keyword guess
         got += [t["task_id"][:-3] for t in L[1:]]
-    assert len(parts) == 2 and len(got) == len(set(got)) == 37 and set(got) == dis
+    assert len(parts) == 2 and len(got) == len(set(got)) == 37 and dis <= set(got)  # once variant 2 is answered, resolved stems leave the disagreements
 
 
 def _tasks(pattern, prompt=3):

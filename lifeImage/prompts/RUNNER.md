@@ -42,6 +42,8 @@ For a `candidate_event_relevance` batch the line carries `"relevant"` (true or f
 
 For a `candidate_event_rarity` batch (prompt v2, LI.139) the line carries `"picks"` and the verdict `approximated`, or the verdict `no_basis` with `"picks"` null, as the prefix describes. A pick is exactly `{"anchor", "relation", "factor", "low", "high", "reason"}`: `anchor` an id from that task's `input.anchors` (each at most once, one to three picks), `relation` one of `subset` (factor and band at most 1), `sibling` (within a factor of 10 either way) or `superset` (at least 1), `low <= factor <= high` and `high / low` at most 10, and a one-line `reason` in words only. You write no rate, share, percentage, count, url, source or quote anywhere, and use no figure from memory: the numbers are the anchors' shares and your factors, and code computes the share. This kind reads no source and opens no page. Both variants of an event are separate tasks in separate batches and are judged each on its own card. A batch marked held in `data/batches/candidate_rarity_v2.manifest.json` is not dispatched until the lead releases it. Check these with the command under Check for `candidate_event_rarity`, not the generic one.
 
+For a `source_statement` batch the line also carries `"statement"` (one line, 8 to 45 words, no statistic or source words) and `"focus"` (`the narrator`, or the name copied word for word from the statement) with the verdict `written`. Check these with the command under Check for `source_statement`, not the generic one.
+
 For a `fine_audit` batch the line carries no extra keys: the verdict is one of the task's `allowed_verdicts` (`prune`/`keep`, `reparent:<id>`/`keep_provisional`/`prune`, `merge_into:<id>`/`keep_separate`) and the reason names what decided it.
 
 For a `final_match` batch (LI.122, the only task that reads rarity research notes) the line also carries `"domains"`, `"roles"`, `"rarity"`, `"confidence"` and optionally `"new_domains"` as the prefix describes (domain ids from the task's shortlist only; rarity figures copied from the task's notes, never estimated) with the verdict `matched`.
@@ -95,5 +97,7 @@ For a `domain_refine_events` batch the generic validator rejects its extra keys;
 For a `candidate_event_relevance` batch use `python3 tools/build_event_relevance_batch.py --check BATCH.jsonl ANSWERS.jsonl`.
 
 For a `candidate_event_rarity` batch use `python3 tools/build_event_rarity_batch.py --check BATCH.jsonl ANSWERS.jsonl`.
+
+For a `source_statement` batch use `python3 tools/source_first.py --check BATCH.jsonl ANSWERS.jsonl`.
 
 Fix and rewrite any line it reports. Reply with one line: the number of answers written and whether validation passed.

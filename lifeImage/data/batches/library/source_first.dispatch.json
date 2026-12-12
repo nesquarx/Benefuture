@@ -1,0 +1,99 @@
+{
+ "purpose": "one Haiku dispatcher session runs the first set (stage 7 and the pilot) following .claude/agents/lifeimage-dispatcher.md; later phases wait on the lead (LI.97, LI.122)",
+ "runner_rules": "runners are never shown data/gold/ or label_match.py; each batch is about 25 tasks or fewer",
+ "first_set": [
+  {
+   "name": "final_match.v3.stage7.jsonl",
+   "kind": "final_match",
+   "tasks": 8,
+   "note": "stage 7: the 8 sourced candidate events (LI.137)"
+  },
+  {
+   "name": "final_match.v3.stage7.check.jsonl",
+   "kind": "final_match",
+   "tasks": 8,
+   "note": "stage 7: the 8 sourced candidate events (LI.137)"
+  },
+  {
+   "name": "source_statement.v1.sf1.pilot10.jsonl",
+   "kind": "source_statement",
+   "tasks": 10,
+   "note": "LI.97: a new kind starts with about 10 tasks; the lead reviews the 10 statements before the next stage"
+  }
+ ],
+ "later_phases": [
+  {
+   "phase": "s100",
+   "after": "lead review of the pilot10 answers (a statement that drifts from its class text is a prompt defect)",
+   "batches": [
+    {
+     "name": "source_statement.v1.sf1.s100.part0.jsonl",
+     "tasks": 25
+    },
+    {
+     "name": "source_statement.v1.sf1.s100.part1.jsonl",
+     "tasks": 25
+    },
+    {
+     "name": "source_statement.v1.sf1.s100.part2.jsonl",
+     "tasks": 25
+    },
+    {
+     "name": "source_statement.v1.sf1.s100.part3.jsonl",
+     "tasks": 25
+    }
+   ]
+  },
+  {
+   "phase": "s500",
+   "after": "lead review of s100",
+   "batches": [
+    {
+     "name": "source_statement.v1.sf1.s500.part0.jsonl",
+     "tasks": 25
+    },
+    {
+     "name": "source_statement.v1.sf1.s500.part1.jsonl",
+     "tasks": 25
+    },
+    {
+     "name": "source_statement.v1.sf1.s500.part2.jsonl",
+     "tasks": 25
+    },
+    {
+     "name": "source_statement.v1.sf1.s500.part3.jsonl",
+     "tasks": 24
+    },
+    {
+     "name": "source_statement.v1.sf1.s500.part4.jsonl",
+     "tasks": 24
+    },
+    {
+     "name": "source_statement.v1.sf1.s500.part5.jsonl",
+     "tasks": 24
+    },
+    {
+     "name": "source_statement.v1.sf1.s500.part6.jsonl",
+     "tasks": 24
+    },
+    {
+     "name": "source_statement.v1.sf1.s500.part7.jsonl",
+     "tasks": 24
+    },
+    {
+     "name": "source_statement.v1.sf1.s500.part8.jsonl",
+     "tasks": 24
+    }
+   ]
+  },
+  {
+   "phase": "blind",
+   "after": "python3 tools/source_first.py --events (validates the drafts, writes blind.v12.sf1.partN.jsonl); run them, then python3 tools/source_first.py --final-match"
+  },
+  {
+   "phase": "final_match",
+   "after": "every sf1 event has a blind answer: final_match.v3.sf1.partN[.check].jsonl, ingested with tools/final_match_ingest.py like stage 7"
+  }
+ ],
+ "answers": "each runner writes <batch>.answers.jsonl beside its batch; check with python3 tools/source_first.py --check (source_statement) or the usual final-match check"
+}

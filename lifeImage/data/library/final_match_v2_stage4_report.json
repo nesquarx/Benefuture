@@ -3927,6 +3927,24 @@
    "reason": "li119.r7.027: correct not in the stage"
   },
   {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r1.10: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
+  },
+  {
    "mechanism": "review action lapsed",
    "substitute": "none: the later stage's match stands unreviewed",
    "entries": 1,
