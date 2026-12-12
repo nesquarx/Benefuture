@@ -653,7 +653,8 @@ Gaming: a statement can name a credential falsely; the bank reads only what is s
 `tools/refresh_sample_paths.py [--milestone]` rebuilds eight synthetic paths (five life, three entity) from the bank by seed; `lifeimage/render/shape.py`
 renders and measures them; `tests/test_shapes.py` states each shape. Prediction at the 196 milestone: most shapes hold. Measured: sector shares, centroids
 and spread hold for all paths; two fail (early childhood centroid 0.32 vs 0.30, research laboratory depth progression 0.35 vs 0.5), both from a fine
-domain's radial range overriding the stated depth. Diagnosed (follow-up): confirmed, the render is faithful: every direct spot sits at its stated depth clamped
-to its domain's range (`levels.event_points`, LI.82), within jitter; blur plays no part (sigma 0 gives the same centroid). The generator was wrong to assume a
-depth schedule independent of domain; bounds restated (early childhood centroid <= 0.35, entity progression >= 0.3), the original ideals kept as strict xfails.
-The playground blur slider now defaults to the governed rule (catalog `blur_sigma` x pixels per unit) until moved by hand.
+domain's radial range overriding the stated depth. Diagnosed (follow-up): the render is faithful (every spot sits at its stated depth clamped to its domain's range, `levels.event_points`, LI.82; blur plays no part);
+the generator was wrong to draw depth independent of domain. Fixed in `sample_paths.build_path`: each event's depth lies inside the range of every domain it names, a
+bank entry is eligible only if so, else a promoted fine domain (then coarse field, then any fine domain, each loudly degraded) hosting that depth anchors the event. Nothing
+is clamped afterwards. Result at 196: early childhood centroid 0.13 (<= 0.30), research laboratory progression 0.99 (>= 0.5); all stated shapes hold, no xfail left.
+The playground blur slider defaults to the governed rule (catalog `blur_sigma` x pixels per unit) until moved by hand.

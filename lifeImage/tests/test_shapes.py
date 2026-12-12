@@ -1,8 +1,7 @@
 """LI.134: sample life and entity paths rebuilt from the bank, rendered, and their shapes asserted by measurable statistics.
 
-Each path states its expected pattern (`sample_paths.PATHS[...]["pattern"]`, `["expect"]`) before it is rendered. A stated shape the current
-render fails is a strict xfail naming the outcome seen (`KNOWN_RED`); it turns the suite red the day the shape starts to hold, so the entry
-must then be removed. Blur is tied to granularity (`render.blur_per_granularity`): the finer the image, the smaller the blur.
+Each path states its expected pattern (`sample_paths.PATHS[...]["pattern"]`, `["expect"]`) before it is rendered. A stated shape the render fails
+is a strict xfail naming the outcome seen. Generated events lie inside their domains' radial ranges (the render hosts them nowhere else). Blur is tied to granularity (`render.blur_per_granularity`): the finer the image, the smaller the blur.
 """
 import dataclasses
 import importlib.util
@@ -23,16 +22,6 @@ warnings.simplefilter("ignore")
 spec = importlib.util.spec_from_file_location("refresh_sample_paths", ROOT / "tools" / "refresh_sample_paths.py")
 tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
-
-# Unrestated ideals the render still fails: (path, statistic) -> (bound, outcome seen). Cause (measured): `levels.event_points` clamps an event's radius to its
-# domain's radial range, so a stated depth a domain cannot host is lifted (early childhood: 31 of 61 points above stated depth, blur plays no part: sigma 0 gives
-# the same centroid) or pulled down (research lab: stated depth tracks time at 0.99, rendered radius at 0.35). The shipped bounds allow for the clamp.
-IDEALS = {
-    ("early_childhood", "radial_centroid"): ("<=", 0.30, "centroid 0.32: fine-domain range floors lift spots off the stated depth"),
-    ("research_lab", "progression"): (">=", 0.5, "time-radius correlation 0.35: domain ranges clamp the stated deepening both ways"),
-}
-KNOWN_RED = {}
-
 
 @pytest.fixture(scope="module")
 def world():
@@ -82,23 +71,35 @@ def test_a_path_the_bank_cannot_fill_degrades_loudly(world):
 CASES = [(pid, stat) for pid in sp.PATHS for stat in (k.rsplit("_", 1)[0] for k in sp.PATHS[pid]["expect"])]
 
 
-@pytest.mark.parametrize("pid,stat", [pytest.param(p, s, marks=pytest.mark.xfail(strict=True, reason=KNOWN_RED[(p, s)])) if (p, s) in KNOWN_RED else (p, s)
-                                      for p, s in CASES])
+@pytest.mark.parametrize("pid,stat", CASES)
 def test_path_shape_holds(pid, stat, measured):
     results = {s: (b, v, ok) for s, b, v, ok in tool.check(pid, measured[pid])}
     bound, value, ok = results[stat]
     assert ok, f"{pid}: expected {sp.PATHS[pid]['pattern']} but {stat} {bound} fails (measured {value:.2f})"
 
 
-@pytest.mark.parametrize("pid,stat", [pytest.param(p, s, marks=pytest.mark.xfail(strict=True, reason=v[2])) for (p, s), v in IDEALS.items()])
-def test_unrestated_ideal_shapes_still_fail(pid, stat, measured):
-    op, bound, _ = IDEALS[(pid, stat)]
-    v = measured[pid][{"radial_centroid": "radial_centroid", "progression": "progression"}[stat]]
-    assert v <= bound if op == "<=" else v >= bound
+def _range(world, d):
+    """A domain's hosting range as `levels.event_points` uses it (profile or slice range, less the placement margin)."""
+    sl = world.bm.slices.get(d) or world.bm.fine.get(d)
+    r0, r1 = (float(sl.profile["r_min"]), float(sl.profile["r_max"])) if sl.profile else (float(sl.r0), float(sl.r1))
+    m = min(0.015, 0.15 * (r1 - r0))
+    return r0 + m, max(r0 + m, r1 - m)
+
+
+def test_every_generated_event_depth_lies_inside_each_of_its_domains_ranges(world, built):
+    """Red first: a stated depth outside a domain's range is lifted or pulled by the render, so the path would not show its own schedule."""
+    outside = []
+    for pid, b in built[0].items():
+        for r in b["rows"]:
+            for d in {m["domain"] for m in r["memberships"]}:
+                lo, hi = _range(world, d)
+                if not lo - 1e-9 <= r["depth"] <= hi + 1e-9:
+                    outside.append((pid, r["provenance"]["span"], d, r["depth"], round(lo, 2), round(hi, 2)))
+    assert not outside, f"{len(outside)} (event, domain) pairs outside range, e.g. {outside[:3]}"
 
 
 def test_render_places_every_spot_at_its_stated_depth_clamped_to_its_domain_range(world, built):
-    """The cause of the two restated shapes: the render is faithful to depth clamped to the domain's range, within the placement jitter."""
+    """The render places every spot at its stated depth, within the placement jitter (the depth is inside the domain's range, so nothing is clamped)."""
     worst = 0.0
     for pid in ("early_childhood", "research_lab"):
         rows = built[0][pid]["rows"]

@@ -20,9 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 BANK = ROOT / "data" / "library" / "event_types_v4_events.jsonl"
 SEED = 134
 
-# Depth is the path's stated schedule, but a domain hosts an event only inside its own radial range (LI.82, `levels.event_points` clamps to it), so a
-# path's rendered radius follows the clamped depth: stated bounds below allow for that (early childhood centroid <= 0.35, not 0.30; entity
-# progression >= 0.3, not 0.5; `tests/test_shapes.py` keeps the unrestated ideals as strict xfails and checks the render against the clamp).
+# Depth is the path's stated schedule, and `build_path` draws each event inside the radial range of every domain it names (`World.range`), so the render
+# (`levels.event_points` hosts an event only inside its domain's range) shows the schedule without lifting or pulling it.
 # `sectors`: affinity of the path per sector. `expect`: the stated shape (checked by tests/test_shapes.py), written before rendering.
 PATHS = {
     "scientist": {
@@ -38,7 +37,7 @@ PATHS = {
     "early_childhood": {
         "kind": "person", "label": "Synthetic child aged 0 to 5", "span_years": 5, "n": 24, "background": 0.4,
         "sectors": {"s.family": 1.0, "s.learning": 0.5, "s.leisure": 0.5, "s.self_care": 0.5}, "depth": (0.03, 0.2),
-        "cohorts": ("all",), "expect": {"radial_centroid_max": 0.35, "effective_sectors_min": 5.0},
+        "cohorts": ("all",), "expect": {"radial_centroid_max": 0.30, "effective_sectors_min": 5.0},
         "pattern": "Image sits near the centre and spreads over many sectors (a little of everything, nothing deep)."},
     "shift_worker": {
         "kind": "person", "label": "Synthetic shift worker", "span_years": 20, "n": 24, "background": 0.25,
@@ -53,7 +52,7 @@ PATHS = {
     "research_lab": {
         "kind": "entity", "label": "Synthetic research laboratory", "span_years": 25, "n": 24, "background": 0.1,
         "sectors": {"s.science": 1.0, "s.learning": 1.0, "s.technology": 1.0}, "depth": (0.2, 0.9),
-        "expect": {"target_share_min": 0.45, "radial_centroid_min": 0.4, "progression_min": 0.3},
+        "expect": {"target_share_min": 0.45, "radial_centroid_min": 0.4, "progression_min": 0.5},
         "pattern": "Entity image in science, learning and technology, deepening with its history."},
     "primary_school": {
         "kind": "entity", "label": "Synthetic primary school", "span_years": 40, "n": 24, "background": 0.15,
@@ -95,6 +94,13 @@ class World:
     def sector(self, domain):
         return self._sector.get(domain)
 
+    def range(self, domain):
+        """The radial range in which `levels.event_points` lets a domain host an event: its profile or slice range less the placement margin."""
+        sl = self.bm.slices.get(domain) or self.bm.fine.get(domain)
+        r0, r1 = (float(sl.profile["r_min"]), float(sl.profile["r_max"])) if sl.profile else (float(sl.r0), float(sl.r1))
+        m = min(0.015, 0.15 * (r1 - r0))
+        return r0 + m, max(r0 + m, r1 - m)
+
     def affinity(self, entry, sectors):
         """Share of an entry's domain weight lying in the path's sectors (weighted by the path's affinity per sector)."""
         tot = math.fsum(d["weight"] for d in entry["domains"]) or 1.0
@@ -120,53 +126,75 @@ def make_row(entity, doms, agency, when, depth, mag, source, span, bm_version, k
             "tier": "attested", "valid_time": when, "depth": round(depth, 4), "depth_basis": "path_schedule"}
 
 
+def _item(e):
+    return {"id": e["id"], "doms": [(d["id"], d["channel"], d["weight"]) for d in e["domains"]],
+            "agency": (e["roles"][0]["agency"] if e.get("roles") else "participant"), "source": "bank"}
+
+
 def build_path(pid, world, bank, seed=SEED, asof=date(2026, 12, 1)):
-    """{path, rows, degraded}: the path's event list, deterministic in (seed, path id, bank)."""
+    """{path, rows, degraded, asof}: the path's event list, deterministic in (seed, path id, bank).
+
+    Slot by slot along the path's depth schedule: each slot's stated depth is drawn inside the radial range of every domain of the event
+    placed there (`World.range`). A bank entry is eligible only if the depth lies inside all its domains' ranges; where none is, a promoted
+    fine domain of the path's sectors (or, for background, any other) whose range covers the depth hosts a domain-anchored event, recorded as
+    `degraded`. Nothing is clamped afterwards.
+    """
     spec = PATHS[pid]
     rng = random.Random(f"{seed}:{pid}")
     n = spec["n"]
     n_bg = round(n * spec["background"])
-    n_in = n - n_bg
+    kinds = ["in"] * (n - n_bg) + ["bg"] * n_bg
+    rng.shuffle(kinds)
     cohorts = spec.get("cohorts")
     bank = [e for e in bank if cohorts is None or e["prevalence"].get("cohort") in cohorts]
-    scored = sorted(((world.affinity(e, spec["sectors"]), e["id"], e) for e in bank), key=lambda t: (-t[0], t[1]))
-    in_pool = [(a, e) for a, _, e in scored if a >= 0.5]
-    bg_pool = [e for a, _, e in scored if a == 0.0]
-    chosen = []
-    pool = list(in_pool)
-    while pool and len(chosen) < n_in:
-        w = [a * a for a, _ in pool]
-        i = rng.choices(range(len(pool)), weights=w)[0]
-        chosen.append(pool.pop(i)[1])
-    degraded = []
-    items = [{"id": e["id"], "doms": [(d["id"], d["channel"], d["weight"]) for d in e["domains"]],
-              "agency": (e["roles"][0]["agency"] if e.get("roles") else "participant"), "source": "bank"} for e in chosen]
-    if len(chosen) < n_in:  # promoted fine domains in the path's sectors stand in for what the bank lacks
-        fine = sorted(d for d in world.bm.fine if world.sector(d) in spec["sectors"])
-        short = n_in - len(chosen)
-        degraded.append({"path": pid, "mechanism": "bank_events", "substitute": "domain-anchored events",
-                         "reason": f"bank holds {len(chosen)} entries in {sorted(spec['sectors'])}, {short} short"})
-        for _ in range(short):
-            wts = [spec["sectors"][world.sector(d)] for d in fine]
-            f = rng.choices(fine, weights=wts)[0]
-            par = world.bm.fine[f].parent
-            doms = [(f, "doing", 0.7)] + ([(par, "doing", 0.3)] if par else [])
-            items.append({"id": f"anchor.{f}", "doms": doms, "agency": "participant", "source": "domain"})
-    for e in rng.sample(bg_pool, min(n_bg, len(bg_pool))):
-        items.append({"id": e["id"], "doms": [(d["id"], d["channel"], d["weight"]) for d in e["domains"]],
-                      "agency": (e["roles"][0]["agency"] if e.get("roles") else "participant"), "source": "bank"})
-    rng.shuffle(items)
+    aff = {e["id"]: world.affinity(e, spec["sectors"]) for e in bank}
+    pools = {"in": [e for e in bank if aff[e["id"]] >= 0.5], "bg": [e for e in bank if aff[e["id"]] == 0.0]}
+    fine_in = sorted(d for d in world.bm.fine if world.sector(d) in spec["sectors"])
+    fine_bg = sorted(d for d in world.bm.fine if world.sector(d) not in spec["sectors"])
+    field_in = sorted(d for d, sl in world.bm.slices.items() if sl.ring == "field" and world.sector(d) in spec["sectors"])
+    field_bg = sorted(d for d, sl in world.bm.slices.items() if sl.ring == "field" and world.sector(d) not in spec["sectors"])
     span_days = int(spec["span_years"] * 365.25)
     start = asof - timedelta(days=span_days)
     d0, d1 = spec["depth"]
-    m = len(items)
     entity = f"{spec['kind']}:syn-{pid}"
-    rows = []
-    for i, it in enumerate(items):
-        frac = (i + rng.random() * 0.8) / max(1, m)
+    degraded, rows, used = [], [], set()
+    anchored = {"in": 0, "bg": 0}
+    widened = {}
+    for i, kind in enumerate(kinds):
+        frac = (i + rng.random() * 0.8) / max(1, n)
         when = (start + timedelta(days=int(frac * span_days))).isoformat()
-        depth = min(1.0, max(0.0, d0 + (d1 - d0) * frac + rng.uniform(-0.05, 0.05)))
-        rows.append(make_row(entity, it["doms"], it["agency"], when, depth, 0.5 + 0.3 * rng.random(), f"sample_path:{pid}",
-                             it["id"], world.bm.version, spec["kind"] if spec["kind"] == "entity" else "person"))
+        depth = min(0.98, max(0.02, d0 + (d1 - d0) * frac + rng.uniform(-0.05, 0.05)))  # the schedule stays inside the disc the render can hold
+
+        def covers(dom):
+            lo, hi = world.range(dom)
+            return lo - 1e-9 <= depth <= hi + 1e-9
+        cand = [e for e in pools[kind] if e["id"] not in used and all(covers(d["id"]) for d in e["domains"])]
+        if cand:
+            e = rng.choices(cand, weights=[max(aff[x["id"]], 0.05) ** 2 for x in cand])[0]
+            used.add(e["id"])
+            item = _item(e)
+        else:
+            anchored[kind] += 1
+            # fine domains of the path's sectors first, then their coarse fields, then (loudly) fine domains of any sector
+            tiers = ((fine_in, field_in) if kind == "in" else (fine_bg, field_bg)) + (tuple(sorted(world.bm.fine)),)
+            for tier, pool in zip(("fine", "field", "any"), tiers):
+                fine = [d for d in pool if covers(d)]
+                if fine:
+                    break
+            if tier != "fine":
+                widened[tier] = widened.get(tier, 0) + 1
+            f = rng.choices(fine, weights=[spec["sectors"].get(world.sector(d), 1.0) for d in fine])[0]
+            par = world.bm.fine[f].parent if f in world.bm.fine else None
+            doms = [(f, "doing", 0.7 if par else 1.0)] + ([(par, "doing", 0.3)] if par and covers(par) else [])
+            item = {"id": f"anchor.{f}", "doms": doms, "agency": "participant", "source": "domain"}
+        rows.append(make_row(entity, item["doms"], item["agency"], when, depth, 0.5 + 0.3 * rng.random(), f"sample_path:{pid}",
+                             item["id"], world.bm.version, "entity" if spec["kind"] == "entity" else "person"))
+    for kind, k in anchored.items():
+        if k:
+            degraded.append({"path": pid, "mechanism": "bank_events", "substitute": "domain-anchored events",
+                             "reason": f"{k} of {kinds.count(kind)} {kind}-path slots had no bank entry whose domains all host the scheduled depth"})
+    for tier, k in widened.items():
+        degraded.append({"path": pid, "mechanism": "anchor_domain", "substitute": f"{tier}-level anchor",
+                         "reason": f"{k} anchored events found no promoted fine domain of the path's sectors whose range hosts the scheduled depth"})
     rows.sort(key=lambda r: r["valid_time"])
     return {"path": pid, "rows": rows, "degraded": degraded, "asof": asof.isoformat()}
