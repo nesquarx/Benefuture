@@ -31,3 +31,9 @@ radius and links are the project's own. The UN International Classification of A
   boundary (the dent is the Ph.D.). It inspired the image's polar coordinates: basic knowledge near the centre, depth and
   specialisation outward, related subjects angularly close. The concept document links to it as its inspiration. No part of
   the essay or its images is reproduced here; the essay is licensed CC BY-NC 4.0.
+- Dmytro Filatov and Taras Filatov, [Unified vector space mapping for knowledge representation systems](https://arxiv.org/abs/1502.06124)
+  (arXiv:1502.06124, 2015): proposes a multidimensional Global Knowledge Map, a homogeneous space extracted without supervision
+  from a document corpus, where each concept is a point, a document maps to one or several points, and distance measures
+  relatedness; it argues from the Johnson-Lindenstrauss lemma that 2D or 3D maps cannot hold such distances, judging a mapping's
+  dimensionality by the stability of pairwise distances across runs. The concept document cites it for the multidimensional
+  classification that must precede the circle's angular arrangement. Cited, not reproduced (arXiv non-exclusive licence).
