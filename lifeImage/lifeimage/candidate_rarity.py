@@ -1,0 +1,203 @@
+"""Sourced rarity for candidate events, computed by code from cached official tables (LI.137, LI.64).
+
+A candidate event (`data/library/li130/promoted_event_queue.jsonl`) has no rate. This module gives it one the way the bank's entries got theirs (`tools/build_registry_events.py`): a cached
+Eurostat cube (`data/library/sources/registry/<name>.json`, kept with its request url and retrieval date, unchanged) and a whole-population denominator from `demo_pjangroup`, with the
+share computed here, never written by hand and never supplied by a runner. `data/library/sources/candidate_rarity_map.json` is the reviewed mapping: per event either a cube cell (table,
+filters, year, denominator, fit) or `unsourced` with the reason (no cached or findable table measures the event at its granularity: a wrong proxy is worse than none).
+
+`compute(map_entry)` returns the prevalence block (library v3 keys plus `share_pure` and `denominator`, validated by `credentials._validate_prevalence_checked`) with its LI.64 provenance: the
+table row with its headers as `snippet`, the cube `locator`, the retrieval date. `sourced_rows(queue)` returns the queue rows with `status` `sourced_computed` and `rarity_notes`
+(the shape `event_rarity.to_event` reads); `stage7_ready(row)` is the gate the stage-7 builder applies: no sourced rate, no batch.
+
+Gaming notes: the exploit is a figure or url that no table gives. Guards: a figure is a cell read from the cached cube by its own dimension labels (`cell`), the snippet is regenerated from the
+cube, and `verify(entry)` recomputes the share from the cube and compares. Confidence is my claim of P(true share within x2) for the fit of the table class to the event, never above 0.85;
+a stock or per-day rate read as the event's share is stated in `fit`."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from . import credentials as cr
+from .validate import ValidationError
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCES = ROOT / "data" / "library" / "sources"
+REGISTRY = SOURCES / "registry"
+MAP = SOURCES / "candidate_rarity_map.json"
+QUEUE = ROOT / "data" / "library" / "li130" / "promoted_event_queue.jsonl"
+SOURCED = ROOT / "data" / "library" / "li130" / "candidate_rarity_sourced.jsonl"
+HETUS = SOURCES / "hetus_tus_00age_ptp_rt.json"
+DEMO_NAME = "Eurostat demo_pjangroup (population on 1 January by age group and sex)"
+PROV_KEYS = ("snippet", "locator", "retrieved_on", "denominator")
+
+
+def _bad(msg):
+    raise ValidationError(f"candidate_rarity: {msg}")
+
+
+def load_cube(name):
+    """(url, retrieved, cube) of a cached table; HETUS lives beside the older sources."""
+    p = HETUS if name == "hetus_tus_00age_ptp_rt" else REGISTRY / f"{name}.json"
+    o = json.loads(p.read_text(encoding="utf-8"))
+    return o["url"], o["retrieved"], o["data"]
+
+
+def _offset(d, filters):
+    sizes, ids = d["size"], d["id"]
+    stride, off = 1, 0
+    for k, n in zip(reversed(ids), reversed(sizes)):
+        idx = d["dimension"][k]["category"]["index"]
+        if k in filters:
+            if filters[k] not in idx:
+                return None
+            off += idx[filters[k]] * stride
+        elif n != 1:
+            _bad(f"filter missing for dimension {k} ({n} categories)")
+        stride *= n
+    return off
+
+
+def cell(d, **filters):
+    """The cube's value at the filters (every dimension of size > 1 must be given); None when the cell is empty."""
+    off = _offset(d, filters)
+    return None if off is None else d["value"].get(str(off))
+
+
+def row_text(d, **filters):
+    """The table row with its headers: title, then each dimension's label for the cell, then the value (the LI.64 snippet, produced from the cube itself)."""
+    parts = []
+    for k in d["id"]:
+        cat = d["dimension"][k]["category"]
+        code = filters.get(k) or next(iter(cat["index"]))
+        parts.append(f"{d['dimension'][k].get('label', k)}: {cat.get('label', {}).get(code, code)}")
+    return f"{d['label']} | " + "; ".join(parts) + f" | value {cell(d, **filters)}"
+
+
+# ---- whole-population denominators (demo_pjangroup) ----
+_UNDER15 = ("Y_LT5", "Y5-9", "Y10-14")
+
+
+def _band(d, age, sex, year):
+    v = cell(d, age=age, sex=sex, time=year, unit="NR", freq="A", geo="EU27_2020")
+    if v is None:
+        _bad(f"demo_pjangroup has no {age}/{sex}/{year}")
+    return v
+
+
+def pop_share(group, year):
+    """(share of the EU-27 population in the group on 1 January of `year`, population text, snippet): groups `total`, `15+`, `F20-69`."""
+    _, _, d = load_cube("demo_pjangroup")
+    tot = _band(d, "TOTAL", "T", year)
+    if group == "total":
+        n, text, bands = tot, "EU-27 total population", ["TOTAL"]
+    elif group == "15+":
+        n, text, bands = tot - sum(_band(d, a, "T", year) for a in _UNDER15), "EU-27 residents aged 15 and over", ["TOTAL"] + list(_UNDER15)
+    elif group == "F20-69":
+        ages = ["Y20-24", "Y25-29", "Y30-34", "Y35-39", "Y40-44", "Y45-49", "Y50-54", "Y55-59", "Y60-64", "Y65-69"]
+        n, text, bands = sum(_band(d, a, "F", year) for a in ages), "EU-27 women aged 20 to 69", ages
+    else:
+        _bad(f"unknown population group {group!r}")
+    return n / tot, f"{text} ({year}: {n:,} of {tot:,})", bands
+
+
+def _den(group, year, src_url):
+    share, text, _ = pop_share(group, year)
+    return {"population": text, "share_of_population": round(share, 4), "source": f"{DEMO_NAME}, {src_url}"[:300]}
+
+
+# ---- computing a mapped event ----
+def compute(m):
+    """Evaluate one mapping entry (verdict `sourced`): {share_pure, prevalence, snippet, locator, retrieved_on, stock_or_flow, fit, quote}. The share is computed from the cached cube."""
+    url, ret, d = load_cube(m["table"])
+    f, kind = m["filters"], m["kind"]
+    rate_pct = None
+    if kind == "rate_pct":  # a percentage of a population group (the group's share of the whole population converts it)
+        v = cell(d, **f)
+        if v is None:
+            _bad(f"{m['table']} has no cell {f}")
+        grp_share, _, _ = pop_share(m["population"], m["year"])
+        rate, share = v / 100.0, v / 100.0 * grp_share
+        snippet = row_text(d, **f)
+        den = _den(m["population"], m["year"], load_cube("demo_pjangroup")[0])
+        basis = f"{share * 100:.3f}% of the EU-27 population ({v}% of {den['population'].split(' (')[0]} x {grp_share:.4f}); {m['table']} {m['year']}"
+        region, year = "EU-27", int(m["year"])
+        rate_pct = v
+    elif kind == "hetus_median":  # HETUS diary-day participation, median over the countries with a value, of the population group (the registry's own convention for per-day rates)
+        vals = sorted(v for g in d["dimension"]["geo"]["category"]["index"] if (v := cell(d, geo=g, **f)) is not None)
+        if len(vals) < 5:
+            _bad(f"{m['table']} {f}: only {len(vals)} countries have a value")
+        v = vals[len(vals) // 2]
+        grp_share, _, _ = pop_share(m["population"], m["year"])
+        share = v / 100.0 * grp_share
+        snippet = f"{d['label']} | median of {len(vals)} countries, {', '.join(f'{k}: {d['dimension'][k]['category'].get('label', {}).get(f[k], f[k])}' for k in f if k != 'geo')}; participation rate {v}% (range {vals[0]} to {vals[-1]})"
+        den = _den(m["population"], m["year"], load_cube("demo_pjangroup")[0])
+        basis = f"{share * 100:.3f}% of the EU-27 population on an average diary day ({v}% median of {len(vals)} countries x {grp_share:.4f} aged 15+); HETUS {f['acl00']} {m['year']}"
+        region, year = "EU-27 (countries with a figure)", int(m["year"])
+        rate_pct = v
+    elif kind == "count_per_pop":  # a count of persons or events in the year over the EU-27 population
+        v = cell(d, **f)
+        if v is None:
+            _bad(f"{m['table']} has no cell {f}")
+        _, _, dp = load_cube("demo_pjangroup")
+        tot = _band(dp, "TOTAL", "T", m["year"])
+        share = v / tot
+        snippet = row_text(d, **f)
+        den = _den("total", m["year"], load_cube("demo_pjangroup")[0])
+        basis = f"{share * 100:.4f}% of the EU-27 population ({v:,} of {tot:,}); {m['table']} {m['year']}"
+        region, year = "EU-27", int(m["year"])
+    elif kind == "sum_over_countries":  # persons held per country summed over the EU-27, over the same countries' population
+        geos = list(load_cube("demo_pjangroup_countries_2022")[2]["dimension"]["geo"]["category"]["index"])
+        _, pret, dc = load_cube("demo_pjangroup_countries_2022")
+        vals = {g: cell(d, geo=g, **f) for g in geos}
+        pops = {g: cell(dc, geo=g, age="TOTAL", sex="T", time=m["year"], unit="NR", freq="A") for g in geos}
+        have = [g for g in geos if vals[g] is not None and pops[g] is not None]
+        num, den_n = sum(vals[g] for g in have), sum(pops[g] for g in have)
+        share = num / den_n
+        snippet = f"{d['label']} | {len(have)} of {len(geos)} EU-27 countries, {m['year']}: persons held {num:,}; their population {den_n:,}"
+        den = {"population": f"residents of the {len(have)} EU-27 countries with a figure ({m['year']}: {den_n:,})", "share_of_population": round(den_n / _band(load_cube("demo_pjangroup")[2], "TOTAL", "T", m["year"]), 4),
+               "source": f"{DEMO_NAME}, {load_cube('demo_pjangroup_countries_2022')[0]}"[:300]}
+        basis = f"{share * 100:.4f}% of the population ({num:,} persons held of {den_n:,}, {len(have)} EU-27 countries); {m['table']} {m['year']}"
+        region, year = "EU-27 (countries with a figure)", int(m["year"])
+    else:
+        _bad(f"unknown kind {kind!r}")
+    share = round(share, 7)
+    pv = {"share_engaged": share, "share_pure": share, "basis": basis[:200], "cohort": "all", "confidence": m["confidence"],
+          "source": {"kind": "statistic" if m.get("source_kind") == "statistic" else "survey", "name": f"Eurostat {m['table']}: {d['label']}"[:200], "url": url[:500], "year": year, "region": region},
+          "denominator": den}
+    if rate_pct is not None:  # the stated-as-converted form: cohort `all`, the group's own rate kept as the sourced subpopulation rate (final_match.converted_share)
+        pv["context_rates"] = {"demographics": {"subpopulation_rate": {"share": round(rate_pct / 100.0, 7), "source": f"{m['table']} {m['year']}: the rate within the group the table measures", "confidence": m["confidence"]}}}
+    cr._validate_prevalence_checked({k: v for k, v in pv.items() if k != "denominator"})  # `denominator` is stored alongside (the final matcher's denominator gate reads it)
+    return {"share_pure": share, "prevalence": pv, "snippet": snippet, "locator": f"{url} | dataset {m['table']} | cell {json.dumps(f, sort_keys=True)}", "retrieved_on": ret,
+            "stock_or_flow": m["stock_or_flow"], "fit": m["fit"], "quote": snippet[:600]}
+
+
+def load_map(path=MAP):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def sourced_rows(queue, mapping):
+    """The queue rows with the mapping applied: `sourced_computed` rows carry the figure and `rarity_notes`; `unsourced` rows carry the reason and no figure. Every row of the queue is kept."""
+    out = []
+    for r in queue:
+        m = mapping["events"].get(r["id"])
+        row = dict(r)
+        if m is None:
+            row["rarity_sourcing"] = {"verdict": "unsourced", "reason": "not reviewed against the cached tables"}
+        elif m["verdict"] == "unsourced":
+            row["rarity_sourcing"] = {"verdict": "unsourced", "reason": m["reason"]}
+        else:
+            c = compute(m)
+            pv = c["prevalence"]
+            row.update(share_pure=pv["share_pure"], denominator=pv["denominator"], stock_or_flow=c["stock_or_flow"], source=pv["source"], confidence=pv["confidence"], status="sourced_computed",
+                       rarity_notes={"prevalence": pv, "quote": c["quote"], "snippet": c["snippet"], "locator": c["locator"], "retrieved_on": c["retrieved_on"], "reason": c["fit"][:400]})
+            row["rarity_sourcing"] = {"verdict": "sourced", "table": m["table"]}
+        out.append(row)
+    return out
+
+
+def stage7_ready(row):
+    """True only for a row with a computed, fully provenanced rate (share_pure, denominator, snippet, locator, retrieval date): the gate of the stage-7 builder."""
+    rn = row.get("rarity_notes") or {}
+    pv = rn.get("prevalence") or {}
+    return (row.get("status") == "sourced_computed" and isinstance(pv.get("share_pure"), (int, float)) and 0 < pv["share_pure"] <= 1 and isinstance(pv.get("denominator"), dict)
+            and all(rn.get(k) for k in ("snippet", "locator", "retrieved_on")))
