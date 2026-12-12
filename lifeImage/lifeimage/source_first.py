@@ -546,4 +546,5 @@ def build_final_match(events, batches_dir=BATCHES, out_dir=None, name=ROUND):
     builder = fm.Builder(version=cr.STAGE7_VERSION)
     sources = sorted((fm.source_from_event(e) for e in events), key=lambda s: s["id"])
     paths = fm.write_stage(sources, got, builder, name, out_dir or fm.STAGE_DIR, max_tasks=25, version=cr.STAGE7_VERSION)
-    return {"built": {k: [str(p) for p in v] for k, v in paths.items()}, "events": [s["id"] for s in sources]}
+    manifest = fm.write_manifest(name, "source_first", cr.STAGE7_VERSION, sources, paths, builder, out_dir or fm.STAGE_DIR)  # the rebuild replays a stage only through its manifest
+    return {"manifest": str(manifest), "built": {k: [str(p) for p in v] for k, v in paths.items()}, "events": [s["id"] for s in sources]}

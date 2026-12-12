@@ -1,0 +1,50 @@
+{
+ "stage": "stage7",
+ "source": "candidate_events",
+ "order": 7,
+ "model": "haiku-subagent-low",
+ "prompt": "prompts/final_match.v3.md",
+ "version": 3,
+ "events": [
+  {
+   "id": "cev.004d18e68cdf87d8.00",
+   "sector": "unplaced"
+  },
+  {
+   "id": "cev.004d18e68cdf87d8.01",
+   "sector": "unplaced"
+  },
+  {
+   "id": "cev.0cddca157f8c90bf.00",
+   "sector": "unplaced"
+  },
+  {
+   "id": "cev.6b9e93c6a79cc0c1.00",
+   "sector": "unplaced"
+  },
+  {
+   "id": "cev.a598a896d86af432.00",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "cev.c26006b9ec08afe8.00",
+   "sector": "unplaced"
+  },
+  {
+   "id": "cev.c3340d2b7d450e28.00",
+   "sector": "unplaced"
+  },
+  {
+   "id": "cev.dbd1fd92e244ce16.00",
+   "sector": "s.social"
+  }
+ ],
+ "batches": {
+  "main": [
+   "data/batches/library/final_match.v3.stage7.jsonl"
+  ],
+  "check": [
+   "data/batches/library/final_match.v3.stage7.check.jsonl"
+  ]
+ }
+}

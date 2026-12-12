@@ -40,6 +40,9 @@ BLIND_BATCH = LI119 / "blind_v12_r1_r7_batch.jsonl"
 BLIND_ANSWERS = LI119 / "blind_v12_r1_r7_2026-12-13_answers.jsonl"
 STAGE_DIR = ROOT / "data" / "batches" / "library"
 PROPOSALS = ROOT / "data" / "library" / "domain_proposals.jsonl"
+# The event files a stage's manifest `source` names (read at call time). `events`: the generator's events (the default, loaded by `load_stage` itself); `candidate_events`: stage 7's sourced candidate
+# events (LI.137); `source_first`: the source-first round's events (`tools/source_first.py`). `candidates` is the second input set of bank entries, not an events file.
+EVENT_SOURCES = {"events": EVENTS, "candidate_events": ROOT / "data" / "library" / "li130" / "candidate_events_stage7.jsonl", "source_first": ROOT / "data" / "library" / "li130" / "source_first_events.jsonl"}
 RERUN_IDS = LI119 / "stage6_rerun_ids.json"  # {event id: why its stage 6 answer is void}: the rebuild holds these events until a `stage6r` answer exists
 EVENTS_V4 = ROOT / "data" / "library" / "event_types_v4_events.jsonl"
 REVIEW_ACTIONS = ROOT / "data" / "library" / "reviews" / "review_actions.jsonl"
@@ -1047,15 +1050,42 @@ def select_stage(sources, builder, n):
     return out
 
 
-def stage_files(name, out_dir=STAGE_DIR, version=VERSION):
+def stage_order(name):
+    """The global stage number of a stage name: `stage<N>` is N (`stage6r` is 6, its rerun), a source-first round `sf<K>` is 7 + K (it follows stage 7). The replay order of the whole bank is
+    (this number, the prompt version, the name): a later stage re-matches an earlier one's events whatever the prompt version, and within one number a later version and then the rerun come later."""
+    m = re.fullmatch(r"stage(\d+)r?", name) or re.fullmatch(r"sf(\d+)", name)
+    if not m:
+        raise ValidationError(f"stage {name!r}: no global stage number (stage<N> or sf<K>); give the manifest an `order`")
+    return int(m.group(1)) + (7 if name.startswith("sf") else 0)
+
+
+def write_manifest(name, source, version, chosen, paths, builder, out_dir=None, order=None):
+    """`final_match.v<version>.<name>.manifest.json`: what the rebuild (`tools/final_match_ingest.py --all`) needs to replay the stage: its name, the source kind of its events (`EVENT_SOURCES`),
+    its global `order`, the prompt version, the events and the batch files. Every stage builder writes one, so no built stage is silently left out of the bank."""
+    out = Path(out_dir or STAGE_DIR)
+
+    def rel(p):
+        try:
+            return str(Path(p).resolve().relative_to(ROOT))
+        except ValueError:
+            return str(Path(p).resolve())
+    man = {"stage": name, "source": source, "order": order if order is not None else stage_order(name), "model": MODEL, "prompt": f"prompts/final_match.v{version}.md", "version": version,
+           "events": [{"id": s["id"], "sector": (builder.sector_of(s["intended_domains"][0]["id"]) if s["intended_domains"] else None) or "unplaced"} for s in chosen],
+           "batches": {"main": [rel(p) for p in paths["main"]], "check": [rel(p) for p in paths["check"]]}}
+    path = out / f"{TASK}.v{version}.{name}.manifest.json"
+    path.write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
+def stage_files(name, out_dir=None, version=VERSION):
     """(main batch files, check batch files) of a stage, in part order."""
-    out = Path(out_dir)
+    out = Path(out_dir or STAGE_DIR)
     pat = f"{TASK}.v{version}.{name}"
     allf = sorted(p for p in out.glob(f"{pat}.*jsonl") if not p.name.endswith(".answers.jsonl"))
     return [p for p in allf if ".check" not in p.name], [p for p in allf if ".check" in p.name]
 
 
-def load_stage(name, out_dir=STAGE_DIR, events=None, entries=None, version=VERSION):
+def load_stage(name, out_dir=None, events=None, entries=None, version=VERSION):
     """(sources, {id: main answer}, {id: check answer}) of a stage from its batch files and `<batch>.answers.jsonl`; answers are validated by `validate_answers` first (raises on any error).
     Sources are found by the task input's id among the events (and `entries`, the second input set)."""
     from .validate import validate_answers
@@ -1084,10 +1114,10 @@ def load_stage(name, out_dir=STAGE_DIR, events=None, entries=None, version=VERSI
     return [src[i] for i in dict.fromkeys(ids)], mains, checks
 
 
-def write_stage(sources, blind_by_id, builder, name, out_dir=STAGE_DIR, max_tasks=25, version=None):
+def write_stage(sources, blind_by_id, builder, name, out_dir=None, max_tasks=25, version=None):
     """Writes `final_match.v<version>.<name>[.partN].jsonl` (variant 0) and the `.check` files (variant 1, the shortlists in another order), at most `max_tasks` tasks per file; returns the paths."""
     version = version or builder.version
-    out = Path(out_dir)
+    out = Path(out_dir or STAGE_DIR)
     out.mkdir(parents=True, exist_ok=True)
     paths = {"main": [], "check": []}
     chk_ids = {s["id"] for s in check_sample(sources)}

@@ -267,4 +267,5 @@ def build_stage7(events_path=EVENTS7, out_dir=None, batches_dir=BATCHES, name=ST
     sources = [fm.source_from_event(e) for e in events]
     chosen = sorted(sources, key=lambda s: s["id"])  # every sourced event, by id (no sector sampling: the stage is the whole sourced set)
     paths = fm.write_stage(chosen, blind, builder, name, out_dir or fm.STAGE_DIR, max_tasks=25, version=STAGE7_VERSION)
-    return {"built": {k: [str(p) for p in v] for k, v in paths.items()}, "events": [s["id"] for s in chosen]}
+    manifest = fm.write_manifest(name, "candidate_events", STAGE7_VERSION, chosen, paths, builder, out_dir or fm.STAGE_DIR)  # the rebuild replays a stage only through its manifest
+    return {"manifest": str(manifest), "built": {k: [str(p) for p in v] for k, v in paths.items()}, "events": [s["id"] for s in chosen]}
