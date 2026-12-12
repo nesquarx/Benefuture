@@ -201,3 +201,59 @@ def stage7_ready(row):
     pv = rn.get("prevalence") or {}
     return (row.get("status") == "sourced_computed" and isinstance(pv.get("share_pure"), (int, float)) and 0 < pv["share_pure"] <= 1 and isinstance(pv.get("denominator"), dict)
             and all(rn.get(k) for k in ("snippet", "locator", "retrieved_on")))
+
+
+# ---- stage 7 ----
+BATCHES = ROOT / "data" / "batches"
+EVENTS7 = ROOT / "data" / "library" / "li130" / "candidate_events_stage7.jsonl"
+STAGE7 = "stage7"
+STAGE7_VERSION = 3  # prompts/final_match.v3.md, the task shape of stage 6 (parts of 25)
+
+
+def _jl(p):
+    return [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def write_sourced(queue_path=QUEUE, manifest_path=BATCHES / "candidate_stage7.manifest.json", map_path=MAP, out=SOURCED, events_out=EVENTS7):
+    """Applies the map to the manifest's queue rows: writes the sourced rows (every manifest event, sourced or not) and the stage-7 event rows (only rows that pass `stage7_ready`). Returns (rows, events)."""
+    from .event_rarity import to_event
+    ids = json.loads(Path(manifest_path).read_text(encoding="utf-8"))["events"]
+    q = {r["id"]: r for r in _jl(queue_path)}
+    rows = sourced_rows([q[i] for i in ids], load_map(map_path))
+    events = [to_event(r) for r in rows if stage7_ready(r)]
+    Path(out).write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
+    Path(events_out).write_text("".join(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in events), encoding="utf-8")
+    return rows, events
+
+
+def blind_for(events, batches_dir=BATCHES):
+    """({event id: blind answer}, [event ids still without one]): the answers of `blind.v12.cand7.partN.answers.jsonl` joined through their batches, for the given events."""
+    from . import final_match as fm
+    got = {}
+    for batch in sorted(Path(batches_dir).glob("blind.v12.cand7.part?.jsonl")):
+        ans = batch.with_name(batch.stem + ".answers.jsonl")
+        if ans.exists():
+            got.update(fm.load_blind(batch, ans))
+    ids = [e["id"] for e in events]
+    return {i: got[i] for i in ids if i in got}, [i for i in ids if i not in got]
+
+
+def build_stage7(events_path=EVENTS7, out_dir=None, batches_dir=BATCHES, name=STAGE7):
+    """Builds `final_match.v3.stage7.partN[.check].jsonl` from the sourced events and their blind answers. Returns {"built": paths} or {"blocked": reason, "missing_blind": ids}: no sourced rate, no
+    task (the events file holds only `stage7_ready` rows, re-checked here), and no blind answer, no task (the matcher reads roles and labels from it)."""
+    from . import final_match as fm
+    events = [e for e in _jl(events_path)]
+    notes_ok = [e for e in events if all((e["notes"].get(k) for k in ("snippet", "locator", "retrieved_on"))) and (e["notes"].get("prevalence") or {}).get("denominator")
+                and isinstance((e["notes"]["prevalence"]).get("share_pure"), (int, float))]
+    if len(notes_ok) != len(events):
+        _bad("an event in the stage-7 events file lacks a sourced rate with snippet, locator, retrieval date and denominator")
+    blind, missing = blind_for(events, batches_dir)
+    if not events:
+        return {"blocked": "no sourced events", "missing_blind": []}
+    if missing:
+        return {"blocked": f"{len(missing)} of {len(events)} sourced events have no blind v12 answer yet (blind.v12.cand7.partN.answers.jsonl)", "missing_blind": missing}
+    builder = fm.Builder(version=STAGE7_VERSION)
+    sources = [fm.source_from_event(e) for e in events]
+    chosen = sorted(sources, key=lambda s: s["id"])  # every sourced event, by id (no sector sampling: the stage is the whole sourced set)
+    paths = fm.write_stage(chosen, blind, builder, name, out_dir or fm.STAGE_DIR, max_tasks=25, version=STAGE7_VERSION)
+    return {"built": {k: [str(p) for p in v] for k, v in paths.items()}, "events": [s["id"] for s in chosen]}

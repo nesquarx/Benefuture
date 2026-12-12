@@ -138,16 +138,14 @@ def _task_and_answer(**over):
     return row, t, a
 
 
-def test_a_sourced_answer_is_ingested_unverified_and_becomes_an_event_the_final_match_can_read():
+def test_a_runner_sourced_answer_is_ingested_unverified_and_is_not_an_event_the_final_match_reads():  # LI.137: only computed rates with provenance enter a stage
     row, t, a = _task_and_answer()
     rows, summary = er.ingest([row], [t], [a])
     assert summary == {"answered": 1, "sourced": 1, "unsourced": 0}
     r = rows[0]
     assert r["status"] == "sourced_unverified" and r["share_pure"] == 0.3 and r["confidence"] == 0.8 and r["stock_or_flow"] == "flow"
-    ev = er.to_event(r)
-    src = fm.source_from_event(ev)
-    assert src["id"] == row["id"] and src["statement"] == row["statement"] and src["notes"]["prevalence"]["source"]["url"] == "https://example.org/tableX"
-    assert fm.denominator_check(src)[0] == "ok" and src["intended_domains"][0]["id"] == row["domain_proposal"]["id"]
+    with pytest.raises(ValidationError, match="LI.137"):
+        er.to_event(r)
 
 
 @pytest.mark.parametrize("over,why", [

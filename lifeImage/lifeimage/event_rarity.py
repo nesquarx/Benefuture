@@ -189,10 +189,11 @@ def ingest(rows: list[dict], tasks: list[dict], answers: list[dict]) -> tuple[li
 def to_event(row: dict) -> dict:
     """The event row (`events_r1_r7`-shaped: id, statement, focus, notes, intended_domains) of a sourced row, for `final_match.source_from_event`. The domain proposal becomes
     `intended_domains` (used for sector selection only, never shown to a runner); a row that is not sourced raises."""
-    if not row.get("rarity_notes"):
-        _bad(f"{row['id']} has no sourced rarity notes")
+    from .candidate_rarity import stage7_ready
+    if not stage7_ready(row):
+        _bad(f"{row['id']} has no computed sourced rate with snippet, locator, retrieval date and denominator (LI.137: a runner's figure never enters a stage)")
     rn = row["rarity_notes"]
-    notes = {"prevalence": rn["prevalence"], "sources": [rn["prevalence"]["source"]["url"]], "quote": rn["quote"], "retrieved_on": rn["retrieved_on"]}
+    notes = {"prevalence": rn["prevalence"], "sources": [rn["prevalence"]["source"]["url"]], "quote": rn["quote"], "retrieved_on": rn["retrieved_on"], "snippet": rn["snippet"], "locator": rn["locator"]}
     for k in ("frequency", "duration", "duration_basis"):
         if k in rn:
             notes[k] = rn[k]
