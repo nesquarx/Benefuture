@@ -1,0 +1,152 @@
+{
+ "li119.r1.10": {
+  "anchor": "an.29d15c2f",
+  "share": 0.409,
+  "source": "Eurostat EU-SILC ilc_scp03 (AC523H cultural sites, 2015)"
+ },
+ "li119.r2.10": {
+  "anchor": "an.26c6f4a9",
+  "share": 0.148,
+  "source": "Eurostat EU-SILC ilc_scp19 (AC42A, 2015/2022)"
+ },
+ "li119.r3.10": {
+  "anchor": "an.4cdb60e8",
+  "share": 0.1035,
+  "source": "World Bank WDI / UNESCO UIS Primary Net Enrollment SE.PRM.NENR (2018)"
+ },
+ "li119.r3.31": {
+  "anchor": "an.3adb955c",
+  "share": 0.0435,
+  "source": "Eurostat EU-LFS lfsa_egai2d (ISCO-08 OC4 Clerical Support Workers, 2023)"
+ },
+ "li119.r4.30": {
+  "anchor": "an.30ff8bec",
+  "share": 0.000411,
+  "source": "U.S. BLS OEWS May 2025 Occupational Health and Safety Specialists (SOC 19-5011) (140,610)"
+ },
+ "li119.r5.003": {
+  "anchor": "an.3ec72316",
+  "share": 0.92,
+  "source": "Harmonised European Time Use Surveys (Eurostat tus_00age AC03)"
+ },
+ "li119.r5.029": {
+  "anchor": "an.77a5906c",
+  "share": 0.736,
+  "source": "World Bank WDI Individuals using the Internet (IT.NET.USER.ZS, 2025)"
+ },
+ "li119.r5.032": {
+  "anchor": "an.47a456b2",
+  "share": 0.4768,
+  "source": "Eurostat isoc_ci_ac_i Internet Banking Usage"
+ },
+ "li119.r5.036": {
+  "anchor": "an.5b5d694c",
+  "share": 0.0218,
+  "source": "World Bank WDI / ILO Unemployment Rate (SL.UEM.TOTL.ZS, 2025)"
+ },
+ "li119.r5.037": {
+  "anchor": "an.a1bd98e2",
+  "share": 0.088,
+  "source": "Eurostat ilc_mdes01 Inability to make ends meet (2025)"
+ },
+ "li119.r5.040": {
+  "anchor": "an.f5d59c90",
+  "share": 0.0696,
+  "source": "World Bank WDI / UNESCO Net Secondary Enrollment (SE.SEC.NENR)"
+ },
+ "li119.r5.062": {
+  "anchor": "an.01f53846",
+  "share": 0.013101,
+  "source": "Eurostat LFS lfsa_egai2d 2023 OC26 Legal, social and cultural professionals"
+ },
+ "li119.r5.066": {
+  "anchor": "an.572bd490",
+  "share": 0.007861,
+  "source": "Eurostat LFS lfsa_egai2d 2023 OC42 Customer services clerks"
+ },
+ "li119.r5.084": {
+  "anchor": "an.87100343",
+  "share": 0.002183,
+  "source": "Eurostat LFS lfsa_eisn2 2023 RxOC3 Arts & entertainment associate professionals"
+ },
+ "li119.r5.099": {
+  "anchor": "an.89680c57",
+  "share": 0.016234,
+  "source": "Eurostat LFS lfsa_egai2d 2023 OC21 Science and engineering professionals"
+ },
+ "li119.r5.100": {
+  "anchor": "an.dd7bdb39",
+  "share": 0.004586,
+  "source": "Eurostat LFS lfsa_egai2d 2023 OC35 Information and communications technicians"
+ },
+ "li119.r5.101": {
+  "anchor": "an.6211ed90",
+  "share": 0.010978,
+  "source": "Eurostat LFS lfsa_egai2d 2023 OC25 ICT professionals"
+ },
+ "li119.r5.105": {
+  "anchor": "an.20b02237",
+  "share": 0.000922,
+  "source": "Eurostat LFS lfsa_eisn2 2023 DxOC2 Electricity & gas utility professionals"
+ },
+ "li119.r6.031": {
+  "anchor": "an.b7f60cb8",
+  "share": 0.001821,
+  "source": "lfsa_eisn2 2023 FxOC2 Construction professionals"
+ },
+ "li119.r6.043": {
+  "anchor": "an.277078ef",
+  "share": 0.000249,
+  "source": "Eurostat crim_just_job Public Prosecutors"
+ },
+ "li119.r6.047": {
+  "anchor": "an.b731d862",
+  "share": 0.3032,
+  "source": "Eurostat EU-SILC ilc_scp03 AC522A Live performances (2015)"
+ },
+ "li119.r6.049": {
+  "anchor": "an.ad0f99df",
+  "share": 0.0286,
+  "source": "World Bank WDI Gross Pre-Primary School Enrollment (SE.PRE.ENRR, 2020)"
+ },
+ "li119.r6.056": {
+  "anchor": "an.cc49ddd1",
+  "share": 0.1145,
+  "source": "Eurostat Digital Economy & Society Online Courses (isoc_ci_ac_i I_IUOLC, 2023)"
+ },
+ "li119.r7.014": {
+  "anchor": "an.3fa3d021",
+  "share": 0.223127,
+  "source": "Eurostat HETUS tus_00age (AC51A, 2010)"
+ },
+ "li119.r7.018": {
+  "anchor": "an.67680e7f",
+  "share": 0.057059,
+  "source": "Eurostat HETUS tus_00age (AC35, 2010)"
+ },
+ "li119.r7.035": {
+  "anchor": "an.1089d4bf",
+  "share": 0.124526,
+  "source": "Eurostat ICT Survey isoc_ci_ac_i (I_IUJOB, 2025)"
+ },
+ "li119.r7.038": {
+  "anchor": "an.4630bacc",
+  "share": 0.560404,
+  "source": "Eurostat ICT Survey isoc_ci_ac_i (I_IUPH1, 2025)"
+ },
+ "li119.r7.040": {
+  "anchor": "an.d5bafa3e",
+  "share": 0.186507,
+  "source": "Eurostat EHIS Chronic Conditions hlth_ehis_cd1e (HBLPR, 2019)"
+ },
+ "li119.r7.046": {
+  "anchor": "an.b733f209",
+  "share": 0.03662,
+  "source": "Eurostat EHIS Chronic Conditions hlth_ehis_cd1e (CHR_LW_RES, 2019)"
+ },
+ "li119.r7.118": {
+  "anchor": "an.5f8c3d82",
+  "share": 0.003111,
+  "source": "Eurostat Criminal Justice Personnel crim_just_job (OC5412, DE 2022)"
+ }
+}

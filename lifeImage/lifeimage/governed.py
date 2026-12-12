@@ -787,5 +787,6 @@ GOVERNED.update({
     "rarity.approx.uncalibrated_cap": {"default": 0.6, "source": "LI.139: most claim confidence the mapping may give until it is calibrated by back-test; below `bank.gate.rarity`, so an uncalibrated approximation cannot enter the bank. The 0.5 rule (LI.124) forbids a coin-flip claim; this is a named, conservative one. Assumption."},
     "rarity.approx.min_calibration_n": {"default": 30, "source": "LI.139: least held-out cases for the confidence mapping to count as calibrated; below it the mapping stays capped. Assumption (a 90% lower bound can clear 0.8 only from about 12 hits in 12 and above; 30 gives the isotonic bins room)."},
     "rarity.approx.wilson_z": {"default": 1.28, "source": "LI.139: z of the one-sided Wilson lower bound on a calibration bin's observed within-x2 coverage (about 90%), the claim being the conservative end so it is honest, not hopeful. Assumption."},
+    "rarity.approx.report_z": {"default": 1.96, "source": "LI.139: z of the two-sided Wilson interval printed beside each coverage of the back-test report (about 95%). Reporting only; no gate reads it. Assumption."},
     "rarity.approx.max_confidence": {"default": 0.9, "source": "LI.139: most claim confidence an approximation may carry even when calibrated (truth levels never reach 1, author ruling 8.33). Assumption."},
 })

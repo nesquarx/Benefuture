@@ -329,3 +329,61 @@ def test_an_approximated_event_is_admitted_with_its_tier_and_notes_line_only_at_
         fm.validate_record(rec)
     else:
         assert not res.admitted and any("bank.gate.rarity" in c["reason"] for c in res.candidates)
+
+
+# ---- the 30-event back-test, bias, tolerances ---------------------------------------------------------------------
+def test_the_backtest_selection_is_30_bank_events_disjoint_from_the_pilot_one_per_source_and_spread_over_shares():
+    items, truth = ra.backtest_items(30)
+    _, pilot_truth = ra.pilot_items(10)
+    assert len(items) == 30 == len(truth) and items == ra.backtest_items(30)[0]
+    assert not set(truth) & set(pilot_truth) and not {t["anchor"] for t in truth.values()} & {t["anchor"] for t in pilot_truth.values()}
+    assert len({t["source"] for t in truth.values()}) >= 28  # one per source where possible
+    shares = sorted(t["share"] for t in truth.values())
+    assert shares[0] < 0.01 and shares[-1] > 0.3  # spread over the share range
+    pool = ra.build_pool()
+    for it in items:
+        t = next(a for a in pool if a["id"] == truth[it["id"]]["anchor"])
+        assert t["origin"] == "bank" and t["id"] not in {a["id"] for a in it["anchors"]} and 6 <= len(it["anchors"]) <= 10
+        assert all(a["share"] != t["share_pure"] for a in it["anchors"])
+        assert not any(x["source_name"] == t["source_name"] for x in pool if x["id"] in {a["id"] for a in it["anchors"]})
+
+
+def test_the_backtest_batches_are_two_parts_of_15_per_variant_unanswered_and_truth_free():
+    man = json.loads((BATCHES / "candidate_rarity_v2.manifest.json").read_text())
+    bt = man["bt30"]
+    assert bt["n"] == 30 and bt["held"] is False and len(bt["batches"]) == 4 and (ROOT / bt["truth"]).exists()
+    truth = json.loads((ROOT / bt["truth"]).read_text())
+    seen = set()
+    for f in bt["batches"]:
+        ls = _jl(BATCHES / f)
+        assert len(ls) - 1 == 15 and not (BATCHES / f.replace(".jsonl", ".answers.jsonl")).exists()
+        for t in ls[1:]:  # an event's own anchor is never on its own card (it may serve another event)
+            assert truth[t["input"]["event_id"]]["anchor"] not in {a["id"] for a in t["input"]["anchors"]}
+        assert all(t["variant"] == (1 if "bt30v1" in f else 0) for t in ls[1:])
+        seen |= {t["input"]["event_id"] for t in ls[1:]}
+    assert seen == set(truth)
+
+
+def _recs(ratios):
+    return [{"id": f"e{i}", "point": r, "truth": 1.0, "score": 0.7, "claimed": 0.5} for i, r in enumerate(ratios)]
+
+
+def test_the_report_gives_signed_bias_and_coverage_at_x2_x3_x4_with_wilson_intervals():
+    rep = ra.coverage_report(_recs([0.3, 0.4, 0.45, 0.6, 1.0, 1.5, 2.5, 0.2]))
+    assert rep["median_signed_log2_error"] < 0 and rep["median_abs_log2_error"] > 0  # underestimates: a negative bias
+    cov = rep["coverage_by_tolerance"]
+    assert set(cov) == {"2", "3", "4"} and cov["2"]["hits"] == 3 and cov["3"]["hits"] == 6 and cov["4"]["hits"] == 7
+    for c in cov.values():
+        assert c["lower"] <= c["coverage"] <= c["upper"] and 0 <= c["lower"] and c["upper"] <= 1
+    assert cov["2"]["coverage"] <= cov["3"]["coverage"] <= cov["4"]["coverage"]
+
+
+def test_fit_calibration_can_fit_the_claim_for_a_stated_tolerance_without_touching_any_gate():
+    n = governed("rarity.approx.min_calibration_n")
+    ratio_pairs = [(0.8, 3.0)] * (n * 3)  # always off by 3x: a miss at x2, a hit at x4
+    at2 = ra.fit_calibration(ratio_pairs, tolerance=2)
+    at4 = ra.fit_calibration(ratio_pairs, tolerance=4)
+    assert at2["tolerance"] == 2 and at4["tolerance"] == 4
+    assert ra.apply_calibration(0.8, at2) < 0.2 and ra.apply_calibration(0.8, at4) >= GATE
+    assert ra.fit_calibration([(0.9, 1)] * (n * 3))["tolerance"] == 2  # the default and the (score, hit) form are unchanged
+    assert governed("bank.gate.rarity") == 0.8

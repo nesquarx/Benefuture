@@ -163,12 +163,32 @@ def _wilson_lower(hits, n, z):
     return max(0.0, (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d)
 
 
-def fit_calibration(pairs):
-    """Calibration from held-out cases [(model score, hit within x2 as 0/1)]: pool-adjacent-violators (observed coverage rises with the score), each block's claim the one-sided Wilson lower bound of its
+def wilson_interval(hits, n, z=None):
+    """Two-sided Wilson interval (lower, upper) of a coverage hits/n at `rarity.approx.report_z`."""
+    z = governed("rarity.approx.report_z") if z is None else z
+    if n == 0:
+        return 0.0, 1.0
+    p, d = hits / n, 1 + z * z / n
+    c, h = p + z * z / (2 * n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return max(0.0, (c - h) / d), min(1.0, (c + h) / d)
+
+
+def within(ratio, tolerance=2.0):
+    """True when estimate / truth is within a factor of `tolerance` either way."""
+    return 1 / tolerance <= ratio <= tolerance
+
+
+def fit_calibration(pairs, tolerance=None):
+    """Calibration from held-out cases. By default `pairs` are [(model score, hit within x2 as 0/1)] and the claim is P(within x2). With `tolerance` (a factor, e.g. 4) `pairs` are [(model score, estimate / truth)]
+    and the claim is P(within that factor), so a tier-specific claim can be computed if governance rules for one; no gate changes (the calibration records its `tolerance`, and only a claim at x2 is read against `bank.gate.rarity`).
+    Pool-adjacent-violators (observed coverage rises with the score), each block's claim the one-sided Wilson lower bound of its
     coverage, made non-decreasing in the score. Fewer than `rarity.approx.min_calibration_n` cases leaves the mapping uncalibrated."""
+    tol = 2 if tolerance is None else tolerance
+    if tolerance is not None:
+        pairs = [(sc, int(within(r, tolerance))) for sc, r in pairs]
     n = len(pairs)
     if n < governed("rarity.approx.min_calibration_n"):
-        return dict(UNCALIBRATED, note=f"{n} held-out cases, fewer than rarity.approx.min_calibration_n")
+        return dict(UNCALIBRATED, tolerance=tol, note=f"{n} held-out cases, fewer than rarity.approx.min_calibration_n")
     by_score = {}
     for s, h in pairs:
         n_h = by_score.setdefault(s, [0, 0])
@@ -187,7 +207,7 @@ def fit_calibration(pairs):
     bins = [{"score_lo": b[0], "score_hi": b[3], "n": b[1], "hits": b[2], "coverage": round(b[2] / b[1], 4), "claim": round(_wilson_lower(b[2], b[1], z), 4)} for b in blocks]
     for j in range(len(bins) - 2, -1, -1):
         bins[j]["claim"] = min(bins[j]["claim"], bins[j + 1]["claim"])
-    return {"version": f"v1-n{n}", "calibrated": True, "n": n, "bins": bins, "wilson_z": z}
+    return {"version": f"v1-n{n}", "calibrated": True, "n": n, "bins": bins, "wilson_z": z, "tolerance": tol}
 
 
 def combine(tasks, answers, calibration=None):
@@ -305,17 +325,50 @@ def pilot_items(n=10, n_candidates=3):
     return items, truth
 
 
+def backtest_items(n=30):
+    """(items, truth): `n` more held-out bank events for the calibration back-test (LI.139), not the pilot's: one per source name where possible and spread over the share range (the bank anchors by share, a
+    quantile midpoint each, the nearest unused source taken). Each item is as in `pilot_items` (the nearest anchors from the pool minus the event's own anchor and every anchor of its source); truth stays out of every batch."""
+    pool = build_pool()
+    used = pilot_items(10)[1]
+    skip_anchor = {t["anchor"] for t in used.values()}
+    skip_src = {t["source"] for t in used.values()}
+    cand = sorted((a for a in pool if a["origin"] == "bank" and a["id"] not in skip_anchor and a["source_name"] not in skip_src), key=lambda a: (a["share_pure"], a["id"]))
+    step = len(cand) / n
+    picked, seen = [], set()
+    for i in range(n):
+        j = int(i * step + step / 2)
+        order = sorted(range(len(cand)), key=lambda c: (abs(c - j), c))
+        a = next((cand[c] for c in order if cand[c]["source_name"] not in seen), None) or next(cand[c] for c in order if cand[c]["id"] not in {x["id"] for x in picked})
+        picked.append(a)
+        seen.add(a["source_name"])
+    items, truth = [], {}
+    for a in picked:
+        near = nearest(a["label"], a["domains"], held_out_pool(pool, a), k=governed("rarity.approx.anchors_max") - 2)
+        eid = a["provenance"]["ref"]
+        items.append({"id": eid, "statement": a["label"], "domains": a["domains"], "anchors": [runner_view(x) for x in near]})
+        truth[eid] = {"anchor": a["id"], "share": a["share_pure"], "source": a["source_name"]}
+    return items, truth
+
+
 def coverage_report(records):
-    """Coverage of 'within x2' against the claimed confidence: records {id, point, truth, score, claimed}. `gap` is observed coverage minus mean claim (negative: overclaiming)."""
+    """Coverage of 'within x2' against the claimed confidence: records {id, point, truth, score, claimed}. `gap` is observed coverage minus mean claim (negative: overclaiming). Also the signed median log2 error
+    (bias: negative means the estimates run low), the median absolute one, and the coverage at x2, x3 and x4 each with its Wilson interval (`rarity.approx.report_z`)."""
     rows = []
     for r in records:
         ratio = r["point"] / r["truth"]
-        rows.append(dict(r, ratio=round(ratio, 4), hit=0.5 <= ratio <= 2.0))
+        rows.append(dict(r, ratio=round(ratio, 4), hit=within(ratio, 2.0)))
     n = len(rows)
     hits = sum(r["hit"] for r in rows)
     mean_claimed = sum(r["claimed"] for r in rows) / n if n else None
+    logs = sorted(math.log2(r["ratio"]) for r in rows)
+    cov = {}
+    for t in (2, 3, 4):
+        h = sum(within(r["ratio"], t) for r in rows)
+        lo, hi = wilson_interval(h, n)
+        cov[str(t)] = {"hits": h, "n": n, "coverage": h / n if n else None, "lower": lo, "upper": hi}
     return {"n": n, "within_x2": hits, "coverage": hits / n if n else None, "mean_claimed": mean_claimed, "gap": (hits / n - mean_claimed) if n else None,
-            "median_abs_log2_error": sorted(abs(math.log2(r["ratio"])) for r in rows)[n // 2] if n else None, "rows": rows}
+            "median_abs_log2_error": sorted(abs(x) for x in logs)[n // 2] if n else None, "median_signed_log2_error": (logs[n // 2] if n % 2 else (logs[n // 2 - 1] + logs[n // 2]) / 2) if n else None,
+            "coverage_by_tolerance": cov, "rows": rows}
 
 
 def backtest_records(results, truth, calibration=None):
