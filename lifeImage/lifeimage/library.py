@@ -24,7 +24,7 @@ DOMAIN_ID = re.compile(r"\b[csf]\.[a-z][a-z0-9_]+\b")
 
 
 COHORTS = STAGES + ("all",)  # v3 (LI.101): the population a prevalence share is of
-SOURCE_KINDS = ("survey", "statistic", "estimate")
+SOURCE_KINDS = ("survey", "statistic", "estimate", "approximation")  # `approximation` (LI.139): a share computed from sourced anchors; names and links nothing, its confidence is calibrated, not capped as an estimate
 SOURCE_KEYS = {"kind", "name", "url", "year", "region"}
 PREVALENCE_V3_KEYS = {"share_engaged", "basis", "cohort", "source", "confidence"}
 ESTIMATE_SOURCE = {"kind": "estimate", "name": None, "url": None, "year": None, "region": None}
@@ -194,6 +194,12 @@ def validate_prevalence_v3(pv):
             bad("an estimate names no source and links none (never invent a citation)")
         if pv["confidence"] > estimate_confidence_cap():
             bad(f"an estimate's confidence is at most {estimate_confidence_cap()} (library.estimate_confidence_cap)")
+    elif src["kind"] == "approximation":
+        if src["name"] is not None or src["url"] is not None:
+            bad("an approximation names no source and links none (its anchors are in the entry's notes)")
+        from .governed import governed
+        if pv["confidence"] > governed("rarity.approx.max_confidence"):
+            bad(f"an approximation's confidence is at most {governed('rarity.approx.max_confidence')} (rarity.approx.max_confidence)")
     elif not (_line(src["name"], 200) and _line(src["url"], 500) and src["url"].startswith(("http://", "https://"))):
         bad(f"a {src['kind']} source needs a name and an http(s) url")
     return pv

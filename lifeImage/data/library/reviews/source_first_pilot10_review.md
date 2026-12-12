@@ -17,3 +17,14 @@
   cached.
 - Next stage: s100 (4 parts). Prediction: at least 90 of 100 drafts pass my sample review as natural and faithful to the
   class, P0.75; "tertiary programme" in under 10% of education drafts, P0.7.
+
+## s100 outcome (lead, 2026-12-12)
+- 100 of 100 written and valid. Sample of 20 (seed 20261212): 18 natural and faithful (90%) against at least 90% at P0.75:
+  held, at the edge. The two weak ones paraphrase an awkward class name: "a course in work skills" (a vague ISCED-F field) and "a
+  bachelor's in the business of selling goods" (wholesale and retail). The no-copy rule pushes runners into circumlocution where
+  the field's plain name ("retail management") would be right; tolerated, noted for the prompt's next version.
+- "tertiary programme": 0 of 87 education drafts against under 10% at P0.7: held. The amendment worked.
+- Composition: 87 of 100 drafts (and about 190 of the 329 classes) are education enrolments and graduations by field. Quality is
+  good, but the bank would skew to education. Kept under the ruling on near-siblings; the next sourcing (non-Eurostat adapters,
+  LI.139 estimates) is aimed at health, policy, science, arts and early childhood to rebalance.
+- s500 (219 tasks, 9 parts) dispatched.

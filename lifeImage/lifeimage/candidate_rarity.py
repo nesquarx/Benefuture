@@ -214,6 +214,33 @@ def stage7_ready(row):
             and all(rn.get(k) for k in ("snippet", "locator", "retrieved_on")))
 
 
+def approximated_row(row, result):
+    """The queue row with an approximation (`rarity_approx.combine` result) applied: tier `approximated`, the share, its claim confidence and the notes line that derives it (LI.139). Never touches a sourced row."""
+    from . import rarity_approx as ra
+    pv = ra.to_prevalence(result)
+    out = dict(row)
+    out.update(rarity_tier="approximated", share_pure=pv["share_pure"], denominator=pv["denominator"], source=pv["source"], confidence=pv["confidence"], status="approximated",
+               rarity_notes={"prevalence": pv, "note": ra.notes_line(result), "result": result})
+    return out
+
+
+def approx_ready(row, gate=None):
+    """True for an approximated row whose claim confidence reaches `bank.gate.rarity` and whose notes line recomputes to its stored share: the stage-7 gate for the approximated tier (LI.139)."""
+    from . import rarity_approx as ra
+    from .governed import governed
+    rn = row.get("rarity_notes") or {}
+    pv = rn.get("prevalence") or {}
+    gate = governed("bank.gate.rarity") if gate is None else gate
+    if row.get("rarity_tier") != "approximated" or row.get("status") != "approximated" or (pv.get("source") or {}).get("kind") != "approximation":
+        return False
+    if not isinstance(pv.get("confidence"), (int, float)) or pv["confidence"] < gate or not rn.get("note"):
+        return False
+    try:
+        return abs(ra.recompute_share(rn["note"]) - pv["share_pure"]) <= 1e-5 * pv["share_pure"]
+    except ValidationError:
+        return False
+
+
 # ---- stage 7 ----
 BATCHES = ROOT / "data" / "batches"
 EVENTS7 = ROOT / "data" / "library" / "li130" / "candidate_events_stage7.jsonl"
@@ -225,13 +252,41 @@ def _jl(p):
     return [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def write_sourced(queue_path=QUEUE, manifest_path=BATCHES / "candidate_stage7.manifest.json", map_path=MAP, out=SOURCED, events_out=EVENTS7):
-    """Applies the map to the manifest's queue rows: writes the sourced rows (every manifest event, sourced or not) and the stage-7 event rows (only rows that pass `stage7_ready`). Returns (rows, events)."""
+APPROX = ROOT / "data" / "library" / "li130" / "candidate_rarity_approximated.jsonl"
+
+
+def stage_events(rows, approx_rows, gate=None):
+    """The stage-7 event rows (`event_rarity.to_event`): per event, the sourced row if it is `stage7_ready`, else its approximated row if `approx_ready` (confidence at the rarity gate, notes line recomputing to the
+    share). A sourced rate always overrides an approximation (`rarity_approx.resolve`); an approximation below the gate never joins a stage."""
+    from . import rarity_approx as ra
     from .event_rarity import to_event
+    ap = {r["id"]: r for r in approx_rows}
+    out = []
+    for r in rows:
+        src = r if stage7_ready(r) else None
+        alt = ap.get(r["id"]) if approx_ready(ap.get(r["id"], {}), gate) else None
+        win = ra.resolve(src, alt)
+        if win is not None:
+            out.append(to_event(win))
+    return out
+
+
+def write_approximated(results, queue_path=QUEUE, out=APPROX):
+    """Writes the approximated rows (`approximated_row`) of `rarity_approx.combine` results, over the queue rows they name; an event with a sourced rate in the sourced rows file is left out (sourced wins)."""
+    q = {r["id"]: r for r in _jl(queue_path)}
+    sourced = {r["id"] for r in _jl(SOURCED) if stage7_ready(r)} if Path(SOURCED).exists() else set()
+    rows = [approximated_row(q[r["event_id"]], r) for r in results if r["event_id"] in q and r["event_id"] not in sourced]
+    Path(out).write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
+    return rows
+
+
+def write_sourced(queue_path=QUEUE, manifest_path=BATCHES / "candidate_stage7.manifest.json", map_path=MAP, out=SOURCED, events_out=EVENTS7, approx_path=APPROX):
+    """Applies the map to the manifest's queue rows: writes the sourced rows (every manifest event, sourced or not) and the stage-7 event rows (rows that pass `stage7_ready`, plus approximated rows that
+    pass `approx_ready` where no source exists, LI.139). Returns (rows, events)."""
     ids = json.loads(Path(manifest_path).read_text(encoding="utf-8"))["events"]
     q = {r["id"]: r for r in _jl(queue_path)}
     rows = sourced_rows([q[i] for i in ids], load_map(map_path))
-    events = [to_event(r) for r in rows if stage7_ready(r)]
+    events = stage_events(rows, _jl(approx_path) if Path(approx_path).exists() else [])
     Path(out).write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
     Path(events_out).write_text("".join(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in events), encoding="utf-8")
     return rows, events
@@ -254,10 +309,18 @@ def build_stage7(events_path=EVENTS7, out_dir=None, batches_dir=BATCHES, name=ST
     task (the events file holds only `stage7_ready` rows, re-checked here), and no blind answer, no task (the matcher reads roles and labels from it)."""
     from . import final_match as fm
     events = [e for e in _jl(events_path)]
-    notes_ok = [e for e in events if all((e["notes"].get(k) for k in ("snippet", "locator", "retrieved_on"))) and (e["notes"].get("prevalence") or {}).get("denominator")
-                and isinstance((e["notes"]["prevalence"]).get("share_pure"), (int, float))]
+    def _ok(e):
+        n = e["notes"]
+        pv = n.get("prevalence") or {}
+        if n.get("rarity_tier") == "approximated":  # LI.139: the derivation line recomputes to the share, and the claim reaches the rarity gate
+            from . import rarity_approx as ra
+            from .governed import governed
+            return (pv.get("source", {}).get("kind") == "approximation" and pv.get("confidence", 0) >= governed("bank.gate.rarity") and bool(n.get("note"))
+                    and abs(ra.recompute_share(n["note"]) - pv["share_pure"]) <= 1e-5 * pv["share_pure"])
+        return all(n.get(k) for k in ("snippet", "locator", "retrieved_on")) and pv.get("denominator") and isinstance(pv.get("share_pure"), (int, float))
+    notes_ok = [e for e in events if _ok(e)]
     if len(notes_ok) != len(events):
-        _bad("an event in the stage-7 events file lacks a sourced rate with snippet, locator, retrieval date and denominator")
+        _bad("an event in the stage-7 events file lacks a sourced rate (snippet, locator, retrieval date, denominator) or an approximation at the rarity gate with a recomputing notes line")
     blind, missing = blind_for(events, batches_dir)
     if not events:
         return {"blocked": "no sourced events", "missing_blind": []}

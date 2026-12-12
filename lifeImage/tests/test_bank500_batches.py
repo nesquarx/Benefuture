@@ -105,78 +105,28 @@ def _parts(pattern):
     return [p for p in sorted(BATCHES.glob(pattern)) if not p.name.endswith(".answers.jsonl")]
 
 
-def test_the_cand7_batches_pair_up_and_show_runners_nothing_but_the_statement_hints():
+def test_the_cand7_blind_batches_cover_all_103_and_the_v2_rarity_batches_the_95_unsourced_without_hints_of_intent():
     ids = {r["id"] for r in _eligible()}
-    blind, rarity = _parts("blind.v12.cand7.part?.jsonl"), _parts("candidate_event_rarity.v1.cand7.part?.jsonl")
-    assert len(blind) == len(rarity) == 5
-    got_b, got_r = [], []
-    for pb, pr in zip(blind, rarity):
-        tb, tr = _jl(pb)[1:], _jl(pr)[1:]
-        assert 20 <= len(tb) == len(tr) <= 21
-        assert [t["input"]["item"]["id"] for t in tb] == [t["input"]["event_id"] for t in tr]
+    blind = _parts("blind.v12.cand7.part?.jsonl")
+    assert len(blind) == 5
+    got_b = []
+    for pb in blind:
+        tb = _jl(pb)[1:]
+        assert 20 <= len(tb) <= 21 and _jl(pb)[0]["prompt_version"] == 12
         got_b += [t["input"]["item"]["id"] for t in tb]
-        got_r += [t["input"]["event_id"] for t in tr]
-        assert _jl(pb)[0]["prompt_version"] == 12 and _jl(pr)[0]["task_type"] == "candidate_event_rarity"
-        for p in (pb, pr):
-            text = p.read_text(encoding="utf-8")
-            for banned in ("domain_proposal", "upstream", "relevance", "track_proposal", "runner_track", "data/gold", "label_match", "data/library", "intended"):
-                assert banned not in text.split("\n", 1)[1], (p.name, banned)
-    assert set(got_b) == set(got_r) == ids and len(got_b) == len(set(got_b)) == 103
+        text = pb.read_text(encoding="utf-8")
+        for banned in ("domain_proposal", "upstream", "relevance", "track_proposal", "runner_track", "data/gold", "label_match", "data/library", "intended"):
+            assert banned not in text.split("\n", 1)[1], (pb.name, banned)
+    assert set(got_b) == ids and len(got_b) == len(set(got_b)) == 103
     assert set(json.loads((BATCHES / "candidate_stage7.manifest.json").read_text())["events"]) == ids
+    got_r = set()
+    for pr in _parts("candidate_event_rarity.v2.cand7*.part?.jsonl"):
+        text = pr.read_text(encoding="utf-8")
+        for banned in ("domain_proposal", "relevance", "track_proposal", "runner_track", "data/gold", "data/library", "intended", "provenance", "population"):
+            assert banned not in text.split("\n", 1)[1], (pr.name, banned)
+        got_r |= {t["input"]["event_id"] for t in _jl(pr)[1:]}
+    assert got_r <= ids and len(got_r) == 95
 
 
-def _task_and_answer(**over):
-    row = _eligible()[0]
-    t = _jl(sorted(BATCHES.glob("candidate_event_rarity.v1.cand7.part0.jsonl"))[0])[1]
-    pv = {"share_engaged": 0.3, "share_pure": 0.3, "basis": "30% of adults got the shot; Example Statistics Office table X, 2022", "cohort": "all", "confidence": 0.8,
-          "source": {"kind": "statistic", "name": "Example Statistics Office table X", "url": "https://example.org/tableX", "year": 2022, "region": "EU-27"},
-          "denominator": {"population": "EU-27 population", "share_of_population": 1.0, "source": "https://example.org/pop"}}
-    a = {"task_id": t["task_id"], "task_type": er.TASK, "input_hash": t["input_hash"], "variant": 0, "model": "haiku", "prompt_version": 1, "verdict": "sourced",
-         "reason": "the national table measures it", "prevalence": pv, "quote": "30.0 per cent of adults", "retrieved_on": "2026-12-11", "stock_or_flow": "flow",
-         "frequency": None, "duration": None, "duration_basis": None}
-    a.update(over)
-    return row, t, a
-
-
-def test_a_runner_sourced_answer_is_ingested_unverified_and_is_not_an_event_the_final_match_reads():  # LI.137: only computed rates with provenance enter a stage
-    row, t, a = _task_and_answer()
-    rows, summary = er.ingest([row], [t], [a])
-    assert summary == {"answered": 1, "sourced": 1, "unsourced": 0}
-    r = rows[0]
-    assert r["status"] == "sourced_unverified" and r["share_pure"] == 0.3 and r["confidence"] == 0.8 and r["stock_or_flow"] == "flow"
-    with pytest.raises(ValidationError, match="LI.137"):
-        er.to_event(r)
-
-
-@pytest.mark.parametrize("over,why", [
-    ({"prevalence": None}, "prevalence"),
-    ({"quote": ""}, "quote"),
-    ({"retrieved_on": "yesterday"}, "retrieved_on"),
-    ({"stock_or_flow": "both"}, "stock_or_flow"),
-    ({"verdict": "estimated"}, "verdict"),
-])
-def test_a_sourced_answer_without_its_evidence_is_refused(over, why):
-    _, t, a = _task_and_answer(**over)
-    with pytest.raises(ValidationError, match=why):
-        er.validate_answer(a, t)
-
-
-def test_an_estimate_or_an_http_url_or_a_missing_denominator_is_never_a_sourced_answer():
-    _, t, a = _task_and_answer()
-    for mut in (lambda p: p["source"].update(kind="estimate", name=None, url=None), lambda p: p["source"].update(url="http://example.org/x"),
-                lambda p: p.pop("denominator"), lambda p: p.update(confidence=1.0), lambda p: p.update(share_pure=0.0)):
-        _, t, a = _task_and_answer()
-        mut(a["prevalence"])
-        with pytest.raises(ValidationError):
-            er.validate_answer(a, t)
-
-
-def test_an_unsourced_answer_leaves_the_row_awaiting_and_carries_no_figure():
-    row, t, a = _task_and_answer(verdict="unsourced", prevalence=None, quote=None, retrieved_on=None, stock_or_flow=None, reason="no table opens for this")
-    rows, summary = er.ingest([row], [t], [a])
-    assert summary["unsourced"] == 1 and rows[0]["status"] == "awaiting_rarity_sourcing" and rows[0]["share_pure"] is None
-    with pytest.raises(ValidationError):
-        er.to_event(rows[0])
-    _, t, bad = _task_and_answer(verdict="unsourced", quote="a figure")
-    with pytest.raises(ValidationError):
-        er.validate_answer(bad, t)
+def test_a_runner_can_no_longer_source_a_rarity_the_v1_verdict_is_gone():  # LI.139: runners approximate from anchors, code computes; no runner url, quote or rate
+    assert er.VERDICTS == ("approximated", "no_basis") and er.VERSION == 2 and not hasattr(er, "SOURCED_KEYS")

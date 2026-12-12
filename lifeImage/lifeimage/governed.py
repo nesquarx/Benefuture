@@ -766,3 +766,26 @@ GOVERNED["bank.admit_confidence"] = {
               "entry or field to be admitted into `event_types_v4.jsonl`; below it, or with no stated confidence, it goes to `bank_v4_candidates.jsonl` for the later "
               "refinement mechanism. Equal to `library.estimate_confidence_cap`, so a plain unsourced estimate at its cap is admitted. To be set by Benefuture governance.",
 }
+
+# LI.139 rarity approximated from sourced anchors (`lifeimage/rarity_approx.py`, `lifeimage/event_rarity.py`): every coefficient of the share, interval and claim confidence is a threshold to be governed.
+# Defaults are provisional assumptions until the back-test (`tools/rarity_calibration.py`, pilot answers) has measured them; the confidence mapping stays UNCALIBRATED, and capped under the gate, until then.
+GOVERNED.update({
+    "rarity.approx.anchors_min": {"default": 6, "source": "LI.139: fewest nearest anchors a task shows (domain overlap first, then text similarity). Enough that a subset, a sibling and a superset are usually all on the card. Assumption."},
+    "rarity.approx.anchors_max": {"default": 10, "source": "LI.139: most anchors a task shows; more only dilutes a Haiku runner's attention (LI.97: tasks stay tiny). Assumption."},
+    "rarity.approx.picks_max": {"default": 3, "source": "LI.139: most anchors one answer may pick; a longer chain of loose analogies is a guess with extra steps. Assumption."},
+    "rarity.approx.factor_max": {"default": 1000.0, "source": "LI.139 gaming guard: most a factor may scale an anchor up (or down, as the reciprocal); a larger leap is no relation to that anchor. Assumption."},
+    "rarity.approx.sibling_factor_max": {"default": 10.0, "source": "LI.139 gaming guard: a comparable sibling is within this factor of its anchor either way; a sibling needing more is a subset or superset of something else. Assumption."},
+    "rarity.approx.band_max_ratio": {"default": 10.0, "source": "LI.139: widest low-to-high band (high / low) a pick may state; a wider band says no basis, which is its own answer. Assumption."},
+    "rarity.approx.band_z": {"default": 1.645, "source": "LI.139: the stated low-high band is read as a 90% interval of a log-normal error, so its log-sd is ln(high/low) / (2 x this z). Assumption."},
+    "rarity.approx.sigma.subset": {"default": 0.5, "source": "LI.139: log-sd (natural log) of the error of anchor x factor when the event is a subset of the anchor's class (the class is known, the fraction is guessed). Assumption, to be fitted by the back-test."},
+    "rarity.approx.sigma.sibling": {"default": 1.0, "source": "LI.139: log-sd of the error through a comparable sibling (a neighbour class's rate carries over loosely). Assumption, to be fitted by the back-test."},
+    "rarity.approx.sigma.superset": {"default": 0.8, "source": "LI.139: log-sd of the error when the anchor's class is a part of the event (a floor for the event). Assumption, to be fitted by the back-test."},
+    "rarity.approx.anchor_independence": {"default": 0.5, "source": "LI.139: how independent the errors of several anchors are, n_eff = 1 + this x (n - 1); 0 means the anchors share one error, 1 fully independent. Assumption (anchors near one event share their blind spots)."},
+    "rarity.approx.single_spread": {"default": 0.7, "source": "LI.139: log-spread charged when the answers hold one value only (no disagreement can be measured, so none is assumed to be absent). Assumption."},
+    "rarity.approx.interval_z": {"default": 1.0, "source": "LI.139: multiples of the spread between anchors and variants (log-sd) that widen the reported interval beyond the stated bands. Assumption."},
+    "rarity.approx.min_variants": {"default": 2, "source": "LI.126 two variants: an event gets an approximated rate only when this many variants each pick anchors (one variant saying no_basis leaves it unsourced)."},
+    "rarity.approx.uncalibrated_cap": {"default": 0.6, "source": "LI.139: most claim confidence the mapping may give until it is calibrated by back-test; below `bank.gate.rarity`, so an uncalibrated approximation cannot enter the bank. The 0.5 rule (LI.124) forbids a coin-flip claim; this is a named, conservative one. Assumption."},
+    "rarity.approx.min_calibration_n": {"default": 30, "source": "LI.139: least held-out cases for the confidence mapping to count as calibrated; below it the mapping stays capped. Assumption (a 90% lower bound can clear 0.8 only from about 12 hits in 12 and above; 30 gives the isotonic bins room)."},
+    "rarity.approx.wilson_z": {"default": 1.28, "source": "LI.139: z of the one-sided Wilson lower bound on a calibration bin's observed within-x2 coverage (about 90%), the claim being the conservative end so it is honest, not hopeful. Assumption."},
+    "rarity.approx.max_confidence": {"default": 0.9, "source": "LI.139: most claim confidence an approximation may carry even when calibrated (truth levels never reach 1, author ruling 8.33). Assumption."},
+})

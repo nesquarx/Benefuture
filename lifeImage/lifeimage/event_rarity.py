@@ -1,51 +1,44 @@
-"""`candidate_event_rarity` (new kind, bank-500 pipeline): the sourced rarity notes a candidate event needs before the final matcher can read it.
+"""`candidate_event_rarity` v2 (LI.139, replaces the v1 url-reading kind of LI.137): a runner approximates a candidate event's rarity from sourced anchors, and code computes the number.
 
-The final matcher admits an entry only when its `share_pure` carries confidence at or above `bank.gate.rarity` (LI.124), and a runner's unsourced estimate is capped by
-`library.estimate_confidence_cap` (0.5), so a candidate event from refinement (`candidate_event_queue.jsonl`, `promoted_event_queue.jsonl`: statistic fields null) cannot enter the
-bank until a source is found. This kind is that step, a work order for a runner that can read published statistics (a local or web-capable session, never recall): a task shows the
-statement, the focus, the generator's source class hint and the denominator rule, and never the domain proposal (the final matcher decides domains, blind to what was intended).
+A candidate event with no sourced table (`lifeimage/candidate_rarity.py`) cannot enter the bank on a runner's estimate: LI.137 forbade a rate, url or quote from recall. LI.139 allows an educated guess made
+of sourced parts. A task shows the event statement, its domains and the 6 to 10 nearest anchors (`rarity_approx.nearest`: domain overlap, then text similarity; each anchor only id, plain label and share). The
+runner picks one to three anchors and, for each, states the relation (`subset`, `sibling`, `superset`), a multiplicative `factor` with a `low` and `high` band and a one-line `reason`; or answers `no_basis`. It never
+writes a rate, a url or a statistic of its own: an answer is only anchor ids, relations, factors and a digit-free reason, and `rarity_approx.combine` computes the share, its interval and the claim confidence.
 
-Answer: verdict `sourced` with `prevalence` (the library v3 baseline `{share_engaged, basis, cohort, source, confidence}` plus `share_pure` and `denominator`, the source a `statistic` or
-`survey` with its name, https url, year and region), `quote` (the source's own wording of the figure), `retrieved_on`, `stock_or_flow`, and optionally `frequency` and `duration` with their
-basis and confidence; or verdict `unsourced` (no figure found: an estimate is not an answer here) with a one-line reason.
+Variants (LI.126): variant 0 shows the anchors sorted by id, variant 1 in an order seeded by the input hash. Both must pick for an event to be approximated.
 
-Gaming notes: an invented url or figure is the one exploit. Guards: the quote must be given and the source is recorded `unverified` until a local fetch confirms the url resolves and the quote
-is on the page (`ingest` marks it; a sample is spot-checked before stage 7 is built); an estimate source is rejected (the answer is `unsourced`); the denominator share must be stated (the
-final matcher's denominator gate reads it); the confidence is the runner's claim and the final matcher caps every figure by it, never raises it. Nothing here writes the bank."""
+Gaming notes: a number of the runner's own (a reason with a digit, a percentage, a url, an extra key), an anchor not on the card, a relation the factor contradicts (a subset larger than its anchor), a band too
+wide to mean anything, and the same anchor twice are each rejected by `validate_answer`. Nothing here writes the bank."""
 from __future__ import annotations
 
 import json
 import re
 from pathlib import Path
 
-from . import library as lb
+from . import rarity_approx as ra
 from .canonical import canonical_json, content_hash
-from .tasks import DEFAULT_PROMPTS, read_prefix
+from .governed import governed
+from .tasks import DEFAULT_PROMPTS, read_prefix, variant_order
 from .validate import ValidationError
 
 TASK = "candidate_event_rarity"
-VERSION = 1
-VERDICTS = ("sourced", "unsourced")
-SOURCE_KINDS = ("statistic", "survey")
-STOCK_FLOW = ("stock", "flow")
-SOURCED_KEYS = {"task_id", "task_type", "input_hash", "variant", "model", "prompt_version", "verdict", "reason", "prevalence", "quote", "retrieved_on", "stock_or_flow", "frequency", "duration",
-                "duration_basis"}
-PREV_KEYS = {"share_engaged", "share_pure", "basis", "cohort", "source", "confidence", "denominator"}
-DATE_RX = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+VERSION = 2
+VERDICTS = ("approximated", "no_basis")
+ANSWER_KEYS = {"task_id", "task_type", "input_hash", "variant", "model", "prompt_version", "verdict", "reason", "picks"}
+PICK_KEYS = {"anchor", "relation", "factor", "low", "high", "reason"}
+FOREIGN = re.compile(r"\d|%|https?:|www\.|percent|per cent|\bone in\b|\bin ten\b|\bout of\b", re.I)
 
 
 def _bad(msg: str) -> None:
     raise ValidationError(f"{TASK}: {msg}")
 
 
-def _line(v, n=400) -> bool:
+def _line(v, n=300) -> bool:
     return isinstance(v, str) and bool(v.strip()) and "\n" not in v and len(v) <= n
 
 
-def _num(v, lo, hi, open_lo=False, open_hi=False) -> bool:
-    if isinstance(v, bool) or not isinstance(v, (int, float)):
-        return False
-    return (v > lo if open_lo else v >= lo) and (v < hi if open_hi else v <= hi)
+def _pos(v) -> bool:
+    return not isinstance(v, bool) and isinstance(v, (int, float)) and v > 0
 
 
 def eligible_rows(promoted: list[dict], bank: list[dict]) -> list[dict]:
@@ -55,38 +48,49 @@ def eligible_rows(promoted: list[dict], bank: list[dict]) -> list[dict]:
     return sorted((r for r in promoted if r.get("relevant") is True and r["id"] not in have_ids and r["statement"] not in have_text), key=lambda r: r["id"])
 
 
-def task_input(row: dict) -> dict:
-    """What the runner sees: the statement and the generator's own hints, never the domain proposal, relevance answer or track."""
-    return {"event_id": row["id"], "statement": row["statement"], "focus": row.get("focus"), "cadence_hint": row.get("cadence_hint"),
-            "source_class_hint": row.get("source_class_hint"), "denominator_rule": row["denominator_rule"]}
+def task_input(item: dict, variant: int = 0) -> dict:
+    """What the runner sees: the statement, its domains and the nearest anchors (id, label, share), in the variant's order."""
+    inp = {"event_id": item["id"], "statement": item["statement"], "domains": sorted(item["domains"]), "anchors": sorted(item["anchors"], key=lambda a: a["id"])}
+    if variant:
+        h = content_hash(inp)
+        inp = dict(inp, anchors=variant_order(inp["anchors"], h, variant))
+    return inp
 
 
-def build_batch(rows: list[dict], *, model: str = "haiku", prompt_version: int = VERSION, prompts_dir: Path = DEFAULT_PROMPTS) -> list[str]:
+def build_batch(items: list[dict], *, variant: int = 0, model: str = "haiku", prompt_version: int = VERSION, prompts_dir: Path = DEFAULT_PROMPTS) -> list[str]:
+    """Header and one task per item. `items`: {id, statement, domains, anchors: [{id, label, share}]}. Both variants of an event share the input hash (the anchors' order is what differs)."""
     header = json.dumps({"kind": "header", "task_type": TASK, "model": model, "prompt_version": prompt_version,
                          "prefix": read_prefix(TASK, prompt_version, prompts_dir).rstrip("\n")}, sort_keys=True, ensure_ascii=False)
     lines = [header]
-    for row in sorted(rows, key=lambda r: r["id"]):
-        inp = task_input(row)
-        h = content_hash(inp)
-        lines.append(canonical_json({"kind": "task", "task_id": f"{h[:16]}-v0", "task_type": TASK, "prompt_version": prompt_version,
-                                     "input_hash": h, "variant": 0, "k": 1, "input": inp, "allowed_verdicts": list(VERDICTS)}))
+    for it in sorted(items, key=lambda r: r["id"]):
+        h = content_hash(task_input(it, 0))
+        lines.append(canonical_json({"kind": "task", "task_id": f"{h[:16]}-v{variant}", "task_type": TASK, "prompt_version": prompt_version, "input_hash": h, "variant": variant, "k": 2,
+                                     "input": task_input(it, variant), "allowed_verdicts": list(VERDICTS)}))
     return lines
 
 
-def _validate_depth(a: dict) -> None:
-    fr, du = a.get("frequency"), a.get("duration")
-    if fr is not None:
-        if not isinstance(fr, dict) or set(fr) != {"per", "typical", "basis", "confidence"} or not _line(fr["basis"]) or not _num(fr["typical"], 0, 1e9, open_lo=True) \
-                or not _line(fr["per"], 40) or not _num(fr["confidence"], 0, 1, True, True):
-            _bad("frequency is {per, typical (> 0), basis, confidence} or null")
-    if du is not None:
-        if not isinstance(du, dict) or set(du) != {"value", "unit", "confidence"} or not _num(du["value"], 0, 1e9, open_lo=True) or not _line(du["unit"], 40) \
-                or not _num(du["confidence"], 0, 1, True, True):
-            _bad("duration is {value (> 0), unit, confidence} or null")
-        if not _line(a.get("duration_basis")):
-            _bad("a duration needs its one-line duration_basis")
-    elif a.get("duration_basis") is not None:
-        _bad("duration_basis without a duration")
+def _validate_pick(p: dict, anchors: dict) -> None:
+    if not isinstance(p, dict) or set(p) != PICK_KEYS:
+        _bad(f"a pick is exactly {sorted(PICK_KEYS)}: no rate, url or statistic of your own")
+    if p["anchor"] not in anchors:
+        _bad(f"anchor {p['anchor']!r} is not on the card")
+    if p["relation"] not in ra.RELATIONS:
+        _bad(f"relation is one of {list(ra.RELATIONS)}")
+    f, lo, hi = p["factor"], p["low"], p["high"]
+    if not (_pos(f) and _pos(lo) and _pos(hi)) or not lo <= f <= hi:
+        _bad("factor, low and high are positive numbers with low <= factor <= high")
+    if hi / lo > governed("rarity.approx.band_max_ratio"):
+        _bad(f"the band high/low is at most rarity.approx.band_max_ratio {governed('rarity.approx.band_max_ratio')}: a wider band is no_basis")
+    fm, sm = governed("rarity.approx.factor_max"), governed("rarity.approx.sibling_factor_max")
+    if p["relation"] == "subset" and not (hi <= 1 and lo >= 1 / fm):
+        _bad("a subset is no larger than its anchor: high <= 1 (and low within the governed factor range)")
+    if p["relation"] == "superset" and not (lo >= 1 and hi <= fm):
+        _bad("a superset is no smaller than its anchor: low >= 1 (and high within the governed factor range)")
+    if p["relation"] == "sibling" and not (lo >= 1 / sm and hi <= sm):
+        _bad(f"a sibling is within a factor of {sm} of its anchor either way")
+    if not _line(p["reason"], 200) or FOREIGN.search(p["reason"]):
+        _bad("a pick's reason is one line with no digits, percentages, urls or statistics (the numbers are the anchors' and the factors')")
+    anchors[p["anchor"]]  # noqa: B018
 
 
 def validate_answer(answer: dict, task: dict) -> dict:
@@ -97,44 +101,26 @@ def validate_answer(answer: dict, task: dict) -> dict:
             _bad(f"{f} {answer.get(f)!r} != {task.get(f)!r}")
     if answer.get("task_type") not in (None, TASK):
         _bad(f"unexpected task_type {answer.get('task_type')!r}")
-    extra = set(answer) - SOURCED_KEYS
+    extra = set(answer) - ANSWER_KEYS
     if extra:
-        _bad(f"unexpected keys {sorted(extra)}")
+        _bad(f"unexpected keys {sorted(extra)}: the answer holds no rate, url or statistic")
     v = answer.get("verdict")
     if v not in VERDICTS:
         _bad(f"verdict must be one of {list(VERDICTS)}, got {v!r}")
-    if not _line(answer.get("reason")):
-        _bad("reason must be one non-empty line")
-    if v == "unsourced":
-        for k in ("prevalence", "quote", "retrieved_on", "stock_or_flow", "frequency", "duration", "duration_basis"):
-            if answer.get(k) is not None:
-                _bad(f"an unsourced answer carries no {k}")
+    if not _line(answer.get("reason")) or FOREIGN.search(answer["reason"]):
+        _bad("reason must be one non-empty line with no digits, percentages, urls or statistics")
+    picks = answer.get("picks")
+    if v == "no_basis":
+        if picks:
+            _bad("a no_basis answer carries no picks")
         return answer
-    pv = answer.get("prevalence")
-    if not isinstance(pv, dict) or set(pv) != PREV_KEYS:
-        _bad(f"prevalence keys must be exactly {sorted(PREV_KEYS)}")
-    try:
-        lb.validate_prevalence_v3({k: pv[k] for k in lb.PREVALENCE_V3_KEYS})
-    except ValidationError as e:
-        _bad(str(e))
-    src = pv["source"]
-    if src["kind"] not in SOURCE_KINDS or not str(src["url"]).startswith("https://") or src["year"] is None:
-        _bad(f"a sourced answer's source is a {list(SOURCE_KINDS)} with an https url and a year (an estimate is the verdict unsourced)")
-    if not _num(pv["confidence"], 0, 1, True, True):
-        _bad("confidence must be strictly in (0, 1)")
-    if not _num(pv["share_pure"], 0, 1, open_lo=True):
-        _bad("share_pure is a number in (0, 1]")
-    den = pv["denominator"]
-    if not isinstance(den, dict) or set(den) != {"population", "share_of_population", "source"} or not _line(den["population"]) or not _line(den["source"], 500) \
-            or not _num(den["share_of_population"], 0, 1, open_lo=True):
-        _bad("denominator is {population, share_of_population in (0, 1], source}")
-    if not _line(answer.get("quote"), 600):
-        _bad("quote: the source's own wording of the figure, one line")
-    if not isinstance(answer.get("retrieved_on"), str) or not DATE_RX.match(answer["retrieved_on"]):
-        _bad("retrieved_on is a YYYY-MM-DD date")
-    if answer.get("stock_or_flow") not in STOCK_FLOW:
-        _bad(f"stock_or_flow is one of {list(STOCK_FLOW)}")
-    _validate_depth(answer)
+    anchors = {a["id"]: a for a in task["input"]["anchors"]}
+    if not isinstance(picks, list) or not 1 <= len(picks) <= governed("rarity.approx.picks_max"):
+        _bad(f"an approximated answer picks 1 to {governed('rarity.approx.picks_max')} anchors")
+    if len({p.get("anchor") if isinstance(p, dict) else None for p in picks}) != len(picks):
+        _bad("an anchor is picked once")
+    for p in picks:
+        _validate_pick(p, anchors)
     return answer
 
 
@@ -158,45 +144,47 @@ def check_answers(batch_lines: list[str], answer_lines: list[str]) -> list[str]:
     return errors
 
 
-def ingest(rows: list[dict], tasks: list[dict], answers: list[dict]) -> tuple[list[dict], dict]:
-    """Queue rows with the sourcing answers applied. A `sourced` answer fills `share_pure`, `denominator`, `stock_or_flow`, `source`, `confidence` and a `rarity_notes` record (the answer's
-    prevalence, frequency, duration, quote and date) and sets `status` `sourced_unverified`: a local fetch must confirm the url and the quote before stage 7. An `unsourced` answer records its
-    reason and leaves the row awaiting. Raises `ValidationError` on an answer to an unknown task or a malformed one."""
+def ingest(tasks: list[dict], answers: list[dict], calibration=None) -> tuple[list[dict], dict]:
+    """(results, summary): answers (any number of batches, both variants) validated against their tasks and grouped by event; `rarity_approx.combine` gives each event with enough variants its approximation.
+    Raises `ValidationError` on an answer to an unknown task or a malformed one. Events with fewer than `rarity.approx.min_variants` approximating variants are listed under `no_basis`."""
     by_task = {t["task_id"]: t for t in tasks}
-    out = {r["id"]: dict(r) for r in rows}
-    summary = {"answered": 0, "sourced": 0, "unsourced": 0}
+    groups = {}
     for a in answers:
         t = by_task.get(a.get("task_id"))
         if t is None:
             _bad(f"answer for unknown task {a.get('task_id')!r}")
         validate_answer(a, t)
-        row = out.get(t["input"]["event_id"])
-        if row is None:
-            _bad(f"task {t['task_id']} names no queue row {t['input']['event_id']!r}")
-        summary["answered"] += 1
-        summary[a["verdict"]] += 1
-        if a["verdict"] == "unsourced":
-            row["rarity_sourcing"] = {"verdict": "unsourced", "reason": a["reason"]}
-            continue
-        pv = a["prevalence"]
-        row.update(share_pure=pv["share_pure"], denominator=pv["denominator"], stock_or_flow=a["stock_or_flow"], source=pv["source"], confidence=pv["confidence"],
-                   status="sourced_unverified",
-                   rarity_notes={"prevalence": pv, "quote": a["quote"], "retrieved_on": a["retrieved_on"], "reason": a["reason"],
-                                 **{k: a[k] for k in ("frequency", "duration", "duration_basis") if a.get(k) is not None}})
-    return [out[r["id"]] for r in rows], summary
+        groups.setdefault(t["input"]["event_id"], []).append((t, a))
+    results, none = [], []
+    for eid in sorted(groups):
+        g = sorted(groups[eid], key=lambda x: x[0]["variant"])
+        r = ra.combine([t for t, _ in g], [a for _, a in g], calibration)
+        if r is None:
+            none.append(eid)
+        else:
+            results.append(r)
+    return results, {"events": len(groups), "approximated": len(results), "no_basis": none}
 
 
 def to_event(row: dict) -> dict:
-    """The event row (`events_r1_r7`-shaped: id, statement, focus, notes, intended_domains) of a sourced row, for `final_match.source_from_event`. The domain proposal becomes
-    `intended_domains` (used for sector selection only, never shown to a runner); a row that is not sourced raises."""
-    from .candidate_rarity import stage7_ready
+    """The event row (`events_r1_r7`-shaped: id, statement, focus, notes, intended_domains) of a stage-ready row, for `final_match.source_from_event`. The domain proposal becomes `intended_domains` (used for
+    sector selection only, never shown to a runner). A sourced row carries its LI.64 snippet, locator and date; an approximated row (LI.139) carries its prevalence block (source kind `approximation`), its
+    derivation as the notes line and the tier. A row that is neither stage-ready raises."""
+    from .candidate_rarity import approx_ready, stage7_ready
+    prop = row["domain_proposal"]
+    intended = [{"id": prop["id"], "channel": "doing", "reason": "the refinement proposal this candidate event was written for"}]
+    if row.get("rarity_tier") == "approximated":
+        if not approx_ready(row):
+            _bad(f"{row['id']} is an approximation below the rarity gate or whose notes line does not recompute (LI.139)")
+        rn = row["rarity_notes"]
+        notes = {"prevalence": rn["prevalence"], "note": rn["note"], "rarity_tier": "approximated"}
+        return {"id": row["id"], "round": "cand7", "track": row.get("track_proposal"), "statement": row["statement"], "focus": row.get("focus"), "notes": notes, "intended_domains": intended}
     if not stage7_ready(row):
         _bad(f"{row['id']} has no computed sourced rate with snippet, locator, retrieval date and denominator (LI.137: a runner's figure never enters a stage)")
     rn = row["rarity_notes"]
-    notes = {"prevalence": rn["prevalence"], "sources": [rn["prevalence"]["source"]["url"]], "quote": rn["quote"], "retrieved_on": rn["retrieved_on"], "snippet": rn["snippet"], "locator": rn["locator"]}
+    notes = {"prevalence": rn["prevalence"], "sources": [rn["prevalence"]["source"]["url"]], "quote": rn["quote"], "retrieved_on": rn["retrieved_on"], "snippet": rn["snippet"], "locator": rn["locator"],
+             "rarity_tier": "sourced"}
     for k in ("frequency", "duration", "duration_basis"):
         if k in rn:
             notes[k] = rn[k]
-    prop = row["domain_proposal"]
-    return {"id": row["id"], "round": "cand7", "track": row.get("track_proposal"), "statement": row["statement"], "focus": row.get("focus"), "notes": notes,
-            "intended_domains": [{"id": prop["id"], "channel": "doing", "reason": "the refinement proposal this candidate event was written for"}]}
+    return {"id": row["id"], "round": "cand7", "track": row.get("track_proposal"), "statement": row["statement"], "focus": row.get("focus"), "notes": notes, "intended_domains": intended}
