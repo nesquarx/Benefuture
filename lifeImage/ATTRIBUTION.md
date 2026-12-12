@@ -21,3 +21,13 @@ the basemap data (LI.4, LI.17); the code's licence is separate.
 Changes: labels were normalised, deduplicated and linked to coarse fields by the Life Image pipeline; placement,
 radius and links are the project's own. The UN International Classification of Activities for Time-Use Statistics
 (ICATUS) is not distributed (all rights reserved) and is used only as a local benchmark.
+
+## Inspiration
+
+- The author's concept document "Concept - Life Image" (2019), the origin of the project:
+  [docs/inspiration/Concept_-_Life_Image_2019.pdf](docs/inspiration/Concept_-_Life_Image_2019.pdf).
+- [Matt Might](https://matt.might.net/), [The Illustrated Guide to a Ph.D.](https://matt.might.net/articles/phd-school-in-pictures/):
+  a visual essay depicting human knowledge as a circle, with specialisation extending radially outward until it pushes the
+  boundary (the dent is the Ph.D.). It inspired the image's polar coordinates: basic knowledge near the centre, depth and
+  specialisation outward, related subjects angularly close. The concept document links to it as its inspiration. No part of
+  the essay or its images is reproduced here; the essay is licensed CC BY-NC 4.0.
