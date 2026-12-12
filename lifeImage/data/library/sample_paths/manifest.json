@@ -8,7 +8,14 @@
  "paths": {
   "care_home": {
    "asof": "2026-12-01",
-   "degraded": [],
+   "degraded": [
+    {
+     "mechanism": "bank_events",
+     "path": "care_home",
+     "reason": "5 of 20 in-path slots had no bank entry whose domains all host the scheduled depth",
+     "substitute": "domain-anchored events"
+    }
+   ],
    "events": 24,
    "kind": "entity",
    "label": "Synthetic care home",
@@ -16,7 +23,14 @@
   },
   "carer": {
    "asof": "2026-12-01",
-   "degraded": [],
+   "degraded": [
+    {
+     "mechanism": "bank_events",
+     "path": "carer",
+     "reason": "3 of 18 in-path slots had no bank entry whose domains all host the scheduled depth",
+     "substitute": "domain-anchored events"
+    }
+   ],
    "events": 24,
    "kind": "person",
    "label": "Synthetic family carer",
@@ -24,7 +38,14 @@
   },
   "early_childhood": {
    "asof": "2026-12-01",
-   "degraded": [],
+   "degraded": [
+    {
+     "mechanism": "bank_events",
+     "path": "early_childhood",
+     "reason": "2 of 14 in-path slots had no bank entry whose domains all host the scheduled depth",
+     "substitute": "domain-anchored events"
+    }
+   ],
    "events": 24,
    "kind": "person",
    "label": "Synthetic child aged 0 to 5",
@@ -32,7 +53,14 @@
   },
   "primary_school": {
    "asof": "2026-12-01",
-   "degraded": [],
+   "degraded": [
+    {
+     "mechanism": "bank_events",
+     "path": "primary_school",
+     "reason": "7 of 20 in-path slots had no bank entry whose domains all host the scheduled depth",
+     "substitute": "domain-anchored events"
+    }
+   ],
    "events": 24,
    "kind": "entity",
    "label": "Synthetic primary school",
@@ -40,7 +68,14 @@
   },
   "research_lab": {
    "asof": "2026-12-01",
-   "degraded": [],
+   "degraded": [
+    {
+     "mechanism": "bank_events",
+     "path": "research_lab",
+     "reason": "2 of 22 in-path slots had no bank entry whose domains all host the scheduled depth",
+     "substitute": "domain-anchored events"
+    }
+   ],
    "events": 24,
    "kind": "entity",
    "label": "Synthetic research laboratory",
@@ -56,7 +91,14 @@
   },
   "scientist": {
    "asof": "2026-12-01",
-   "degraded": [],
+   "degraded": [
+    {
+     "mechanism": "bank_events",
+     "path": "scientist",
+     "reason": "2 of 19 in-path slots had no bank entry whose domains all host the scheduled depth",
+     "substitute": "domain-anchored events"
+    }
+   ],
    "events": 24,
    "kind": "person",
    "label": "Synthetic scientist, 30 years of research",
