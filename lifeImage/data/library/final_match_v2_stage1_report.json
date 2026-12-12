@@ -78,7 +78,7 @@
  "proposals": 0,
  "promotions": 0,
  "review_holds": 0,
- "review_corrections": 0,
+ "review_corrections": 1,
  "field_balance": {
   "channels": {
    "doing": 30,
@@ -751,6 +751,18 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r7.027: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
   }
  ]
 }
