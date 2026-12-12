@@ -26,6 +26,7 @@ from . import image as im
 from . import interactive as it
 from . import tiles as T
 from . import tileview as V
+from . import shape
 
 
 def radial_band_label(r):
@@ -762,6 +763,8 @@ class PlaygroundState:
             "layouts": ["tessellation_v1", "seriation_v1", "axes_v1", "seriation_v0", "axes_v0"],
             "default_layout": self.default_layout,
             "basemap_version": self.bm_default.version,
+            "blur_sigma": round(shape.blur_sigma(shape.granularity(self.bm_default)), 6),
+            "granularity": shape.granularity(self.bm_default),
             "personas": personas,
             "orgs": orgs,
             "public": public,
@@ -1168,6 +1171,8 @@ _PLAYGROUND_JS = r"""
   let DISCLOSURE = 'full';
   let GRID_ON = false;
   let BLUR_PX = 3;
+  let BLUR_AUTO = true;  // LI.134: the default follows the governed rule (sigma in unit-disc units x pixels per unit); a manual move of the slider overrides it
+  let BLUR_SIGMA = 0;
   let RINGS = { 0: true, 1: true, 2: true };
   let CH = { r: true, g: true, b: true, grain: true };
   let PATCHES = [];
@@ -1617,6 +1622,11 @@ _PLAYGROUND_JS = r"""
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const oC = origin(), ppuC = cam.wpx / (2 * EXT), rdC = discRadius() * ppuC;
+    if (BLUR_AUTO && BLUR_SIGMA > 0) {
+      BLUR_PX = Math.min(12, Math.max(0, Math.round(BLUR_SIGMA * ppuC)));
+      document.getElementById('blur-px').value = BLUR_PX;
+      document.getElementById('blur-val').textContent = BLUR_PX + 'px';
+    }
     ctx.beginPath();
     ctx.arc((0.5 * cam.wpx - oC[0]) * DPR, (0.5 * cam.wpx - oC[1]) * DPR, rdC * DPR, 0, Math.PI * 2);
     ctx.clip();
@@ -2360,6 +2370,7 @@ _PLAYGROUND_JS = r"""
   document.getElementById('ch-grid').addEventListener('change', e => { GRID_ON = e.target.checked; schedule(); });
   document.getElementById('blur-px').addEventListener('input', e => {
     BLUR_PX = Number(e.target.value) || 0;
+    BLUR_AUTO = false;
     document.getElementById('blur-val').textContent = BLUR_PX + 'px';
     schedule();
   });
@@ -2445,6 +2456,7 @@ _PLAYGROUND_JS = r"""
       resize();
       const res = await fetch('/api/catalog');
       CAT = await res.json();
+      BLUR_SIGMA = Number(CAT.blur_sigma) || 0;
       populateLists();
       await loadLayout(CAT.default_layout);
       cam.wpx = fitW(); cam.cx = cam.cy = 0.5;
