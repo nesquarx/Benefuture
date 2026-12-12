@@ -1,0 +1,4684 @@
+{
+ "intent_is_not_gold": true,
+ "solo_routine_pure_agency": [],
+ "events": 329,
+ "events_with_intent": 326,
+ "agreement_with_intent": {
+  "top_coarse": 0.23006134969325154,
+  "any_coarse": 0.37116564417177916,
+  "intended_recall": 0.14775051124744376
+ },
+ "check_agreement": {
+  "n": 329,
+  "top_coarse_equal": 0.7811550151975684,
+  "coarse_jaccard": 0.7715298885511652
+ },
+ "admitted": 0,
+ "candidates": 329,
+ "candidate_rows": 807,
+ "admitted_entries": [],
+ "map_ready_before": {
+  "angle": 0,
+  "colour": 0,
+  "radius": 0,
+  "depth": 0,
+  "complete": 0,
+  "entries": 0
+ },
+ "map_ready_after": {
+  "angle": 0,
+  "colour": 0,
+  "radius": 0,
+  "depth": 0,
+  "complete": 0,
+  "entries": 0
+ },
+ "proposals": 8,
+ "promotions": 1,
+ "review_holds": 0,
+ "review_corrections": 0,
+ "field_balance": {
+  "channels": {
+   "doing": 471,
+   "knowing": 547
+  },
+  "top_coarse_by_sector": {
+   "s.family": 4,
+   "s.home": 7,
+   "s.learning": 139,
+   "s.leisure": 11,
+   "s.mobility": 5,
+   "s.nature": 1,
+   "s.public": 10,
+   "s.science": 38,
+   "s.self_care": 66,
+   "s.social": 3,
+   "s.technology": 12,
+   "s.transitions": 2,
+   "s.work": 31
+  },
+  "max_sector_share": 0.42249240121580545,
+  "heaviest_agency_of_roles": {
+   "affected": 1,
+   "beneficiary": 7,
+   "participant": 266,
+   "producer": 90,
+   "subject": 55
+  }
+ },
+ "gate_failure_rates": {
+  "domain": {
+   "fields": 1018,
+   "failing": 247,
+   "share": 0.24263261296660119,
+   "gate": 0.8
+  },
+  "rarity": {
+   "fields": 329,
+   "failing": 252,
+   "share": 0.7659574468085106,
+   "gate": 0.8
+  },
+  "relations": {
+   "fields": 419,
+   "failing": 9,
+   "share": 0.021479713603818614,
+   "gate": 0.7
+  },
+  "depth": {
+   "fields": 0,
+   "failing": 0,
+   "share": null,
+   "gate": 0.7
+  }
+ },
+ "parent_overlap": {
+  "sf.027420a65a": {
+   "parents": [
+    "c.linguistics_literature"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.linguistics_literature"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "sf.02dfe81c43": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medical_care"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "sf.0332554d51": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.preventive_health"
+   ]
+  },
+  "sf.03e9e6a857": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.vocational_training"
+   ]
+  },
+  "sf.0412bd6734": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.life_sciences"
+   ]
+  },
+  "sf.0536915678": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.ecology_science",
+    "c.higher_education"
+   ]
+  },
+  "sf.063defbe97": {
+   "parents": [
+    "c.exercise_fitness"
+   ],
+   "chosen_parents": [
+    "c.exercise_fitness"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.063e3fa09a": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.076b00db2c": {
+   "parents": [
+    "c.agricultural_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.agricultural_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.077e314003": {
+   "parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.physical_health"
+   ]
+  },
+  "sf.0ae6ea685b": {
+   "parents": [
+    "c.occupational_safety",
+    "c.public_health_science"
+   ],
+   "chosen_parents": [
+    "c.occupational_safety"
+   ],
+   "unchosen_parents": [
+    "c.public_health_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.0bd6b67589": {
+   "parents": [
+    "c.therapy_social_work"
+   ],
+   "chosen_parents": [
+    "c.therapy_social_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.0bf821df02": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.preventive_health"
+   ]
+  },
+  "sf.0c09e15b60": {
+   "parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.healthcare_work"
+   ],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.0d2b9088d2": {
+   "parents": [
+    "c.school_education",
+    "c.teaching_profession"
+   ],
+   "chosen_parents": [
+    "c.teaching_profession"
+   ],
+   "unchosen_parents": [
+    "c.school_education"
+   ],
+   "coarse_not_parents": [
+    "c.chemistry"
+   ]
+  },
+  "sf.0f69d2a3fa": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.0ff5e6066b": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "sf.1027c982bd": {
+   "parents": [
+    "c.early_childhood_education"
+   ],
+   "chosen_parents": [
+    "c.early_childhood_education"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.108c46364c": {
+   "parents": [
+    "c.agricultural_science",
+    "c.earth_sciences"
+   ],
+   "chosen_parents": [
+    "c.agricultural_science"
+   ],
+   "unchosen_parents": [
+    "c.earth_sciences"
+   ],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "sf.130e0fefbe": {
+   "parents": [
+    "c.arts_humanities_studies",
+    "c.visual_arts"
+   ],
+   "chosen_parents": [
+    "c.arts_humanities_studies"
+   ],
+   "unchosen_parents": [
+    "c.visual_arts"
+   ],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "sf.1481f75ac8": {
+   "parents": [
+    "c.construction_trades",
+    "c.electrical_engineering"
+   ],
+   "chosen_parents": [
+    "c.construction_trades"
+   ],
+   "unchosen_parents": [
+    "c.electrical_engineering"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.14a0deea40": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.medicine_science"
+   ]
+  },
+  "sf.14eb87de8e": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.personal_services_work",
+    "c.vocational_training"
+   ]
+  },
+  "sf.15851e8d74": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "sf.15a187f015": {
+   "parents": [
+    "c.cleaning_laundry",
+    "c.cooking",
+    "c.food_purchasing"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry",
+    "c.cooking",
+    "c.food_purchasing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.15ddc8243c": {
+   "parents": [
+    "c.parenting_young_children"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.parenting_young_children"
+   ],
+   "coarse_not_parents": [
+    "c.childcare_other",
+    "c.family_ties"
+   ]
+  },
+  "sf.15e5b91a48": {
+   "parents": [
+    "c.public_administration"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.public_administration"
+   ],
+   "coarse_not_parents": [
+    "c.government_services",
+    "c.taxation_compliance"
+   ]
+  },
+  "sf.1684025115": {
+   "parents": [
+    "c.reading"
+   ],
+   "chosen_parents": [
+    "c.reading"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.16bc1d3ee5": {
+   "parents": [
+    "c.arts_humanities_studies",
+    "c.music_making",
+    "c.neighbours_community"
+   ],
+   "chosen_parents": [
+    "c.music_making",
+    "c.neighbours_community"
+   ],
+   "unchosen_parents": [
+    "c.arts_humanities_studies"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.175b0fe762": {
+   "parents": [
+    "c.life_sciences",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medicine_science"
+   ],
+   "unchosen_parents": [
+    "c.life_sciences"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.195bee7aff": {
+   "parents": [
+    "c.higher_education"
+   ],
+   "chosen_parents": [
+    "c.higher_education"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.military_defence"
+   ]
+  },
+  "sf.19cd5b56f0": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.language_learning",
+    "c.school_education"
+   ]
+  },
+  "sf.1d244f41bd": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.1dc0f5acb1": {
+   "parents": [
+    "c.business_science",
+    "c.hospitality_work"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.business_science",
+    "c.hospitality_work"
+   ],
+   "coarse_not_parents": [
+    "c.celebrations",
+    "c.higher_education"
+   ]
+  },
+  "sf.1f3560d585": {
+   "parents": [
+    "c.medicine_science",
+    "c.physical_health"
+   ],
+   "chosen_parents": [
+    "c.physical_health"
+   ],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care"
+   ]
+  },
+  "sf.1fd27ea39b": {
+   "parents": [
+    "c.reading"
+   ],
+   "chosen_parents": [
+    "c.reading"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.214173e32a": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.language_learning",
+    "c.school_education"
+   ]
+  },
+  "sf.2276826cdb": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.physical_health"
+   ]
+  },
+  "sf.22be37e75a": {
+   "parents": [
+    "c.electrical_engineering",
+    "c.energy_systems"
+   ],
+   "chosen_parents": [
+    "c.electrical_engineering"
+   ],
+   "unchosen_parents": [
+    "c.energy_systems"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.234382433c": {
+   "parents": [
+    "c.arts_humanities_studies",
+    "c.family_ties"
+   ],
+   "chosen_parents": [
+    "c.arts_humanities_studies",
+    "c.family_ties"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.23d7d21ecf": {
+   "parents": [
+    "c.government_services"
+   ],
+   "chosen_parents": [
+    "c.government_services"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.public_administration"
+   ]
+  },
+  "sf.24eca1081c": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mechanical_engineering",
+    "c.vocational_training"
+   ]
+  },
+  "sf.2568aace46": {
+   "parents": [
+    "c.everyday_conversation"
+   ],
+   "chosen_parents": [
+    "c.everyday_conversation"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.family_ties",
+    "c.mental_health"
+   ]
+  },
+  "sf.2584f07cde": {
+   "parents": [
+    "c.visual_arts"
+   ],
+   "chosen_parents": [
+    "c.visual_arts"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.2825bf9d35": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.ecology_science",
+    "c.higher_education"
+   ]
+  },
+  "sf.287934af94": {
+   "parents": [
+    "c.chemistry",
+    "c.life_sciences"
+   ],
+   "chosen_parents": [
+    "c.life_sciences"
+   ],
+   "unchosen_parents": [
+    "c.chemistry"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.29e757604e": {
+   "parents": [
+    "c.accident_injury"
+   ],
+   "chosen_parents": [
+    "c.accident_injury"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.home_repair_diy",
+    "c.medical_care"
+   ]
+  },
+  "sf.2a5e5e1237": {
+   "parents": [
+    "c.insurance_risk",
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [
+    "c.insurance_risk"
+   ],
+   "coarse_not_parents": [
+    "c.preventive_health"
+   ]
+  },
+  "sf.2bf2be9535": {
+   "parents": [
+    "c.cleaning_laundry"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.2bfe8fd5fc": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.physical_health"
+   ]
+  },
+  "sf.cef7bd2224": {
+   "parents": [
+    "c.economics"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.economics"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.cfae0d7d3d": {
+   "parents": [
+    "c.cleaning_laundry",
+    "c.cooking"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.cleaning_laundry",
+    "c.cooking"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.cfdc0d9b47": {
+   "parents": [
+    "c.agricultural_science"
+   ],
+   "chosen_parents": [
+    "c.agricultural_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.d063f0363f": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.computer_science"
+   ]
+  },
+  "sf.d0ae3da0b6": {
+   "parents": [
+    "c.moving_relocation",
+    "c.psychology"
+   ],
+   "chosen_parents": [
+    "c.moving_relocation",
+    "c.psychology"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.d1c110845b": {
+   "parents": [
+    "c.philosophical_inquiry"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.philosophical_inquiry"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "sf.d313829f10": {
+   "parents": [
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [
+    "c.skilled_trades"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.d3ebaa03e8": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.d4b3e41b32": {
+   "parents": [
+    "c.early_childhood_education"
+   ],
+   "chosen_parents": [
+    "c.early_childhood_education"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.d551188a0f": {
+   "parents": [
+    "c.exams_assessment"
+   ],
+   "chosen_parents": [
+    "c.exams_assessment"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "sf.d5eada8367": {
+   "parents": [
+    "c.ecology_science"
+   ],
+   "chosen_parents": [
+    "c.ecology_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.d6e5d95cf1": {
+   "parents": [
+    "c.mathematics",
+    "c.statistics_data"
+   ],
+   "chosen_parents": [
+    "c.statistics_data"
+   ],
+   "unchosen_parents": [
+    "c.mathematics"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.d7383d5385": {
+   "parents": [
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [
+    "c.skilled_trades"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.socialising"
+   ]
+  },
+  "sf.d7f377b3cf": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.preventive_health"
+   ]
+  },
+  "sf.da9ad9ce48": {
+   "parents": [
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [
+    "c.walking_cycling"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.public_transport"
+   ]
+  },
+  "sf.dbc1ec029f": {
+   "parents": [
+    "c.celebrations",
+    "c.higher_education"
+   ],
+   "chosen_parents": [
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.celebrations"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age"
+   ]
+  },
+  "sf.dbe69bde1a": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.dc6964415f": {
+   "parents": [
+    "c.science_research_work"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.science_research_work"
+   ],
+   "coarse_not_parents": [
+    "c.journalism",
+    "c.research_training"
+   ]
+  },
+  "sf.dcb97a222a": {
+   "parents": [
+    "c.biotechnology"
+   ],
+   "chosen_parents": [
+    "c.biotechnology"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.ddfbb39786": {
+   "parents": [
+    "c.public_safety_emergency",
+    "c.security_services"
+   ],
+   "chosen_parents": [
+    "c.security_services"
+   ],
+   "unchosen_parents": [
+    "c.public_safety_emergency"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.debe55b940": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.chemistry",
+    "c.higher_education"
+   ]
+  },
+  "sf.ded51c5575": {
+   "parents": [
+    "c.medicine_science",
+    "c.sport_participation"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science",
+    "c.sport_participation"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care"
+   ]
+  },
+  "sf.df79b38a3b": {
+   "parents": [
+    "c.journalism",
+    "c.linguistics_literature",
+    "c.media_publishing"
+   ],
+   "chosen_parents": [
+    "c.journalism",
+    "c.media_publishing"
+   ],
+   "unchosen_parents": [
+    "c.linguistics_literature"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.e140a79278": {
+   "parents": [
+    "c.arts_humanities_studies"
+   ],
+   "chosen_parents": [
+    "c.arts_humanities_studies"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "sf.e197fbd4f8": {
+   "parents": [
+    "c.business_administration",
+    "c.employment_job"
+   ],
+   "chosen_parents": [
+    "c.business_administration",
+    "c.employment_job"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.commuting"
+   ]
+  },
+  "sf.e504c6644c": {
+   "parents": [
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [
+    "c.skilled_trades"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.e5292c8bee": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.employment_job",
+    "c.science_research_work"
+   ]
+  },
+  "sf.e5b80263f0": {
+   "parents": [
+    "c.counselling_therapy",
+    "c.therapy_social_work"
+   ],
+   "chosen_parents": [
+    "c.counselling_therapy"
+   ],
+   "unchosen_parents": [
+    "c.therapy_social_work"
+   ],
+   "coarse_not_parents": [
+    "c.mental_health"
+   ]
+  },
+  "sf.e641c97880": {
+   "parents": [
+    "c.sales_marketing"
+   ],
+   "chosen_parents": [
+    "c.sales_marketing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.e683ae720a": {
+   "parents": [
+    "c.early_childhood_education"
+   ],
+   "chosen_parents": [
+    "c.early_childhood_education"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.e6bab3f4b4": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.preventive_health"
+   ]
+  },
+  "sf.e6c538e83a": {
+   "parents": [
+    "c.higher_education",
+    "c.vocational_training"
+   ],
+   "chosen_parents": [
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.vocational_training"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age"
+   ]
+  },
+  "sf.e75ddeb16b": {
+   "parents": [
+    "c.early_childhood_education",
+    "c.teaching_profession"
+   ],
+   "chosen_parents": [
+    "c.early_childhood_education",
+    "c.teaching_profession"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.e8259e5540": {
+   "parents": [
+    "c.materials_science"
+   ],
+   "chosen_parents": [
+    "c.materials_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.science_research_work"
+   ]
+  },
+  "sf.e8af62d059": {
+   "parents": [
+    "c.government_services"
+   ],
+   "chosen_parents": [
+    "c.government_services"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.welfare_benefits"
+   ]
+  },
+  "sf.e8fac357c1": {
+   "parents": [
+    "c.higher_education",
+    "c.vocational_training"
+   ],
+   "chosen_parents": [
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.vocational_training"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age"
+   ]
+  },
+  "sf.e9064d085a": {
+   "parents": [
+    "c.medical_care",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.nutrition_diet"
+   ]
+  },
+  "sf.e926379a41": {
+   "parents": [
+    "c.arts_humanities_studies",
+    "c.music_making"
+   ],
+   "chosen_parents": [
+    "c.music_making"
+   ],
+   "unchosen_parents": [
+    "c.arts_humanities_studies"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.e929dc173a": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.e939990068": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.physical_health"
+   ]
+  },
+  "sf.e946a62d92": {
+   "parents": [
+    "c.business_science",
+    "c.hospitality_work"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.business_science",
+    "c.hospitality_work"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "sf.ea90d166fb": {
+   "parents": [
+    "c.higher_education",
+    "c.vocational_training"
+   ],
+   "chosen_parents": [
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.vocational_training"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age"
+   ]
+  },
+  "sf.eaf0361225": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.ebe7538e5c": {
+   "parents": [
+    "c.civil_engineering"
+   ],
+   "chosen_parents": [
+    "c.civil_engineering"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.ec0b6e14e9": {
+   "parents": [
+    "c.software_development"
+   ],
+   "chosen_parents": [
+    "c.software_development"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.ec6a7a460d": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.ecde63f73b": {
+   "parents": [
+    "c.philosophical_inquiry"
+   ],
+   "chosen_parents": [
+    "c.philosophical_inquiry"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.ed3389604b": {
+   "parents": [
+    "c.sport_participation",
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [
+    "c.sport_participation",
+    "c.walking_cycling"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.ed4692956f": {
+   "parents": [
+    "c.public_administration"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.public_administration"
+   ],
+   "coarse_not_parents": [
+    "c.government_services"
+   ]
+  },
+  "sf.ed4dc48366": {
+   "parents": [
+    "c.early_childhood_education"
+   ],
+   "chosen_parents": [
+    "c.early_childhood_education"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.ed62f9f124": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.research_training"
+   ]
+  },
+  "sf.ee592d6aea": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.vocational_training"
+   ]
+  },
+  "sf.eeedfed79e": {
+   "parents": [
+    "c.psychology"
+   ],
+   "chosen_parents": [
+    "c.psychology"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.ef06382a62": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.preventive_health"
+   ]
+  },
+  "sf.ef4586c353": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.physical_health"
+   ]
+  },
+  "sf.f05b3ed16e": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.f06e9743b1": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "sf.f0795dd1d6": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.f0bfb30933": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.eating_drinking",
+    "c.family_ties"
+   ]
+  },
+  "sf.f0cd12134b": {
+   "parents": [
+    "c.ecology_science",
+    "c.environmental_harm"
+   ],
+   "chosen_parents": [
+    "c.ecology_science"
+   ],
+   "unchosen_parents": [
+    "c.environmental_harm"
+   ],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "sf.f1c982832c": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.f512f5055c": {
+   "parents": [
+    "c.political_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.political_science"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "sf.f57bf3b5d2": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.f5e36421d1": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.physical_health"
+   ]
+  },
+  "sf.f66a506811": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care"
+   ]
+  },
+  "sf.f7a99138d5": {
+   "parents": [
+    "c.arts_humanities_studies",
+    "c.festivals_events",
+    "c.music_making"
+   ],
+   "chosen_parents": [
+    "c.music_making"
+   ],
+   "unchosen_parents": [
+    "c.arts_humanities_studies",
+    "c.festivals_events"
+   ],
+   "coarse_not_parents": [
+    "c.volunteering"
+   ]
+  },
+  "sf.f8385840c7": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.children_play",
+    "c.early_childhood_education"
+   ]
+  },
+  "sf.f83e3d8cf8": {
+   "parents": [
+    "c.business_science"
+   ],
+   "chosen_parents": [
+    "c.business_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.f935d60116": {
+   "parents": [
+    "c.eldercare"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.eldercare"
+   ],
+   "coarse_not_parents": [
+    "c.care_of_ill_disabled",
+    "c.vocational_training"
+   ]
+  },
+  "sf.f9b843e491": {
+   "parents": [
+    "c.mathematics",
+    "c.statistics_data"
+   ],
+   "chosen_parents": [
+    "c.statistics_data"
+   ],
+   "unchosen_parents": [
+    "c.mathematics"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.f9b8aaa53b": {
+   "parents": [
+    "c.economics"
+   ],
+   "chosen_parents": [
+    "c.economics"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.fa61814e8f": {
+   "parents": [
+    "c.arts_humanities_studies"
+   ],
+   "chosen_parents": [
+    "c.arts_humanities_studies"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.fa671676b7": {
+   "parents": [
+    "c.hospitality_work"
+   ],
+   "chosen_parents": [
+    "c.hospitality_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.management_executive"
+   ]
+  },
+  "sf.fb6439697d": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.fd62aa0ed8": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.chemistry",
+    "c.higher_education"
+   ]
+  },
+  "sf.fdf3337469": {
+   "parents": [
+    "c.political_science",
+    "c.sociology"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.political_science",
+    "c.sociology"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.research_training"
+   ]
+  },
+  "sf.fe56e1f3ed": {
+   "parents": [
+    "c.business_administration",
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.business_administration",
+    "c.walking_cycling"
+   ],
+   "coarse_not_parents": [
+    "c.digital_tool_use",
+    "c.exercise_fitness"
+   ]
+  },
+  "sf.ff62bfb6bc": {
+   "parents": [
+    "c.higher_education",
+    "c.teaching_profession",
+    "c.tutoring_teaching"
+   ],
+   "chosen_parents": [
+    "c.higher_education",
+    "c.teaching_profession"
+   ],
+   "unchosen_parents": [
+    "c.tutoring_teaching"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.ff87225741": {
+   "parents": [
+    "c.nightlife"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.nightlife"
+   ],
+   "coarse_not_parents": [
+    "c.socialising",
+    "c.substance_use"
+   ]
+  },
+  "sf.2c68d7428c": {
+   "parents": [
+    "c.exercise_fitness",
+    "c.sport_participation"
+   ],
+   "chosen_parents": [
+    "c.exercise_fitness",
+    "c.sport_participation"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.2d17f74ec8": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.2e83821e29": {
+   "parents": [
+    "c.celebrations",
+    "c.higher_education"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.celebrations",
+    "c.higher_education"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.earth_sciences"
+   ]
+  },
+  "sf.2ef8bc210a": {
+   "parents": [
+    "c.eldercare"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.eldercare"
+   ],
+   "coarse_not_parents": [
+    "c.care_of_ill_disabled",
+    "c.higher_education"
+   ]
+  },
+  "sf.2f43839408": {
+   "parents": [
+    "c.government_services"
+   ],
+   "chosen_parents": [
+    "c.government_services"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.public_administration"
+   ]
+  },
+  "sf.2fb053bbc2": {
+   "parents": [
+    "c.construction_trades"
+   ],
+   "chosen_parents": [
+    "c.construction_trades"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.306dd0f3cc": {
+   "parents": [
+    "c.public_administration"
+   ],
+   "chosen_parents": [
+    "c.public_administration"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.moving_relocation"
+   ]
+  },
+  "sf.320697b93a": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.33362755b5": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.physical_health"
+   ]
+  },
+  "sf.347d28dd41": {
+   "parents": [
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [
+    "c.walking_cycling"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.shopping_errands"
+   ]
+  },
+  "sf.348c60109e": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.physical_health"
+   ]
+  },
+  "sf.35e96eaf4d": {
+   "parents": [
+    "c.preventive_health"
+   ],
+   "chosen_parents": [
+    "c.preventive_health"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.362792d7b5": {
+   "parents": [
+    "c.history_science",
+    "c.reading"
+   ],
+   "chosen_parents": [
+    "c.reading"
+   ],
+   "unchosen_parents": [
+    "c.history_science"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.37f3c82a80": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.agri_forestry_fishing_work",
+    "c.higher_education"
+   ]
+  },
+  "sf.38e88cba41": {
+   "parents": [
+    "c.horticulture_farming"
+   ],
+   "chosen_parents": [
+    "c.horticulture_farming"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.39275e148f": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.healthcare_work"
+   ]
+  },
+  "sf.3967153646": {
+   "parents": [
+    "c.household_budgeting",
+    "c.medicine_science",
+    "c.mental_health",
+    "c.personal_finance"
+   ],
+   "chosen_parents": [
+    "c.mental_health",
+    "c.personal_finance"
+   ],
+   "unchosen_parents": [
+    "c.household_budgeting",
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.3a300c6bb0": {
+   "parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medicine_science"
+   ],
+   "unchosen_parents": [
+    "c.healthcare_work"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.3ba5018d77": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "sf.3bb50ceca4": {
+   "parents": [
+    "c.medical_care",
+    "c.medication_adherence"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [
+    "c.medication_adherence"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.3cd015f316": {
+   "parents": [
+    "c.commuting",
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [
+    "c.commuting",
+    "c.walking_cycling"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.4110358a56": {
+   "parents": [
+    "c.computer_science",
+    "c.it_operations"
+   ],
+   "chosen_parents": [
+    "c.it_operations"
+   ],
+   "unchosen_parents": [
+    "c.computer_science"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.416e54edb7": {
+   "parents": [
+    "c.personal_appearance",
+    "c.personal_services_work"
+   ],
+   "chosen_parents": [
+    "c.personal_appearance"
+   ],
+   "unchosen_parents": [
+    "c.personal_services_work"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.4268d57f81": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.43de79f4c4": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.medical_care"
+   ]
+  },
+  "sf.44b047c3de": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.research_training"
+   ]
+  },
+  "sf.44d94b0e00": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.military_defence"
+   ]
+  },
+  "sf.45ff40b789": {
+   "parents": [
+    "c.horticulture_farming"
+   ],
+   "chosen_parents": [
+    "c.horticulture_farming"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.47223e2bd9": {
+   "parents": [
+    "c.celebrations",
+    "c.higher_education",
+    "c.history_science"
+   ],
+   "chosen_parents": [
+    "c.higher_education",
+    "c.history_science"
+   ],
+   "unchosen_parents": [
+    "c.celebrations"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.487cee77b7": {
+   "parents": [
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [
+    "c.walking_cycling"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.eating_drinking"
+   ]
+  },
+  "sf.48842375ca": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training",
+    "c.science_research_work"
+   ]
+  },
+  "sf.48eb44e4d7": {
+   "parents": [
+    "c.computer_science",
+    "c.electrical_engineering"
+   ],
+   "chosen_parents": [
+    "c.electrical_engineering"
+   ],
+   "unchosen_parents": [
+    "c.computer_science"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.49ef2f9245": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.4c644fb026": {
+   "parents": [
+    "c.tutoring_teaching"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.tutoring_teaching"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.mathematics",
+    "c.teaching_profession"
+   ]
+  },
+  "sf.4d6d32c2fc": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.science_research_work"
+   ]
+  },
+  "sf.4e87306c5e": {
+   "parents": [
+    "c.political_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.political_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.journalism",
+    "c.legal_system"
+   ]
+  },
+  "sf.5027c767d6": {
+   "parents": [
+    "c.political_science",
+    "c.sociology"
+   ],
+   "chosen_parents": [
+    "c.political_science"
+   ],
+   "unchosen_parents": [
+    "c.sociology"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.529210c73e": {
+   "parents": [
+    "c.sales_marketing"
+   ],
+   "chosen_parents": [
+    "c.sales_marketing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.53890dd682": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.chemistry",
+    "c.higher_education"
+   ]
+  },
+  "sf.5395b50a8e": {
+   "parents": [
+    "c.hospitality_work"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.hospitality_work"
+   ],
+   "coarse_not_parents": [
+    "c.cooking",
+    "c.higher_education",
+    "c.mathematics"
+   ]
+  },
+  "sf.5396956a39": {
+   "parents": [
+    "c.business_administration",
+    "c.everyday_conversation"
+   ],
+   "chosen_parents": [
+    "c.business_administration"
+   ],
+   "unchosen_parents": [
+    "c.everyday_conversation"
+   ],
+   "coarse_not_parents": [
+    "c.employment_job"
+   ]
+  },
+  "sf.53de23142d": {
+   "parents": [
+    "c.driving",
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.driving"
+   ],
+   "unchosen_parents": [
+    "c.transport_logistics"
+   ],
+   "coarse_not_parents": [
+    "c.shopping_errands"
+   ]
+  },
+  "sf.549424c5f7": {
+   "parents": [
+    "c.retail_work",
+    "c.sales_marketing"
+   ],
+   "chosen_parents": [
+    "c.retail_work"
+   ],
+   "unchosen_parents": [
+    "c.sales_marketing"
+   ],
+   "coarse_not_parents": [
+    "c.entrepreneurship"
+   ]
+  },
+  "sf.582aeb4a52": {
+   "parents": [
+    "c.civil_engineering",
+    "c.hospitality_hosting",
+    "c.urban_planning"
+   ],
+   "chosen_parents": [
+    "c.civil_engineering",
+    "c.hospitality_hosting"
+   ],
+   "unchosen_parents": [
+    "c.urban_planning"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.58ed3a2536": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.poverty_scarcity"
+   ]
+  },
+  "sf.59a42d0950": {
+   "parents": [
+    "c.public_administration"
+   ],
+   "chosen_parents": [
+    "c.public_administration"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.government_services"
+   ]
+  },
+  "sf.5a1777fb18": {
+   "parents": [
+    "c.healthcare_work"
+   ],
+   "chosen_parents": [
+    "c.healthcare_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "sf.5ac0bd3173": {
+   "parents": [
+    "c.media_publishing"
+   ],
+   "chosen_parents": [
+    "c.media_publishing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.film_tv_video",
+    "c.higher_education"
+   ]
+  },
+  "sf.5ae00b67ff": {
+   "parents": [
+    "c.medical_care",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.employment_job"
+   ]
+  },
+  "sf.5bf581031d": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.medicine_science"
+   ]
+  },
+  "sf.5c5c2e3c33": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.physics"
+   ]
+  },
+  "sf.5ccf1597ff": {
+   "parents": [
+    "c.animal_care_husbandry",
+    "c.cleaning_laundry",
+    "c.pet_ownership"
+   ],
+   "chosen_parents": [
+    "c.pet_ownership"
+   ],
+   "unchosen_parents": [
+    "c.animal_care_husbandry",
+    "c.cleaning_laundry"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.5d14a8c838": {
+   "parents": [
+    "c.hospitality_hosting",
+    "c.socialising",
+    "c.substance_use"
+   ],
+   "chosen_parents": [
+    "c.substance_use"
+   ],
+   "unchosen_parents": [
+    "c.hospitality_hosting",
+    "c.socialising"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.5dcc7ac040": {
+   "parents": [
+    "c.celebrations",
+    "c.higher_education"
+   ],
+   "chosen_parents": [
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.celebrations"
+   ],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "sf.5e43a49122": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.visual_arts"
+   ]
+  },
+  "sf.5e4ae45696": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.language_learning"
+   ]
+  },
+  "sf.5eb1febe6d": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.business_administration",
+    "c.vocational_training"
+   ]
+  },
+  "sf.5f8ccec09e": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.612790870d": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.journalism"
+   ]
+  },
+  "sf.628d0ece9f": {
+   "parents": [
+    "c.exercise_fitness",
+    "c.sport_participation"
+   ],
+   "chosen_parents": [
+    "c.exercise_fitness"
+   ],
+   "unchosen_parents": [
+    "c.sport_participation"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.6330755152": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.eating_drinking",
+    "c.nutrition_diet"
+   ]
+  },
+  "sf.63ab490d90": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.eating_drinking"
+   ]
+  },
+  "sf.65040dd4a5": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.medication_adherence"
+   ]
+  },
+  "sf.6641b7942a": {
+   "parents": [
+    "c.chemistry",
+    "c.life_sciences"
+   ],
+   "chosen_parents": [
+    "c.life_sciences"
+   ],
+   "unchosen_parents": [
+    "c.chemistry"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.671a9ace40": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.sport_participation"
+   ]
+  },
+  "sf.67392f9718": {
+   "parents": [
+    "c.community_groups",
+    "c.school_education"
+   ],
+   "chosen_parents": [
+    "c.community_groups"
+   ],
+   "unchosen_parents": [
+    "c.school_education"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.67397d34df": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.research_training"
+   ]
+  },
+  "sf.693cf30a84": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.exams_assessment",
+    "c.vocational_training"
+   ]
+  },
+  "sf.69d4b113a7": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.celebrations",
+    "c.higher_education",
+    "c.occupational_safety"
+   ]
+  },
+  "sf.6adf31321d": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.visual_arts"
+   ]
+  },
+  "sf.6ae6285f09": {
+   "parents": [
+    "c.arts_humanities_studies",
+    "c.linguistics_literature",
+    "c.political_science",
+    "c.sociology"
+   ],
+   "chosen_parents": [
+    "c.arts_humanities_studies",
+    "c.sociology"
+   ],
+   "unchosen_parents": [
+    "c.linguistics_literature",
+    "c.political_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.6b051f4e67": {
+   "parents": [
+    "c.electrical_engineering"
+   ],
+   "chosen_parents": [
+    "c.electrical_engineering"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.6c90b471ed": {
+   "parents": [
+    "c.hospitality_hosting",
+    "c.socialising",
+    "c.tutoring_teaching"
+   ],
+   "chosen_parents": [
+    "c.socialising"
+   ],
+   "unchosen_parents": [
+    "c.hospitality_hosting",
+    "c.tutoring_teaching"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.teaching_profession"
+   ]
+  },
+  "sf.6ca923ac47": {
+   "parents": [
+    "c.business_science",
+    "c.management_executive"
+   ],
+   "chosen_parents": [
+    "c.management_executive"
+   ],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": [
+    "c.manufacturing"
+   ]
+  },
+  "sf.6d039f55e8": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.ecology_science",
+    "c.higher_education"
+   ]
+  },
+  "sf.6d4d4bbbec": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.preventive_health"
+   ]
+  },
+  "sf.6d736e0763": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.physical_health"
+   ]
+  },
+  "sf.6e3c4348f3": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.physical_health"
+   ]
+  },
+  "sf.6e88a5003d": {
+   "parents": [
+    "c.history_science",
+    "c.school_education",
+    "c.teaching_profession"
+   ],
+   "chosen_parents": [
+    "c.teaching_profession"
+   ],
+   "unchosen_parents": [
+    "c.history_science",
+    "c.school_education"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.6eb87e21ef": {
+   "parents": [
+    "c.therapy_social_work"
+   ],
+   "chosen_parents": [
+    "c.therapy_social_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.6ef7916b55": {
+   "parents": [
+    "c.mechanical_engineering",
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [
+    "c.skilled_trades"
+   ],
+   "unchosen_parents": [
+    "c.mechanical_engineering"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.6f757c91ec": {
+   "parents": [
+    "c.customer_service",
+    "c.legal_profession",
+    "c.religious_community",
+    "c.therapy_social_work"
+   ],
+   "chosen_parents": [
+    "c.customer_service",
+    "c.legal_profession"
+   ],
+   "unchosen_parents": [
+    "c.religious_community",
+    "c.therapy_social_work"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.6fd9a94adb": {
+   "parents": [
+    "c.higher_education",
+    "c.vocational_training"
+   ],
+   "chosen_parents": [
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.vocational_training"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.6fe07756f3": {
+   "parents": [
+    "c.accident_injury",
+    "c.physical_health",
+    "c.road_safety"
+   ],
+   "chosen_parents": [
+    "c.accident_injury",
+    "c.physical_health"
+   ],
+   "unchosen_parents": [
+    "c.road_safety"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.713f4dcee3": {
+   "parents": [
+    "c.history_science"
+   ],
+   "chosen_parents": [
+    "c.history_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.715cd40f22": {
+   "parents": [
+    "c.media_publishing"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.media_publishing"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.71cc5aef9e": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.physical_health"
+   ]
+  },
+  "sf.72519c01e7": {
+   "parents": [
+    "c.elementary_occupations",
+    "c.waste_recycling"
+   ],
+   "chosen_parents": [
+    "c.waste_recycling"
+   ],
+   "unchosen_parents": [
+    "c.elementary_occupations"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.72824d0b43": {
+   "parents": [
+    "c.electrical_engineering",
+    "c.higher_education",
+    "c.vocational_training"
+   ],
+   "chosen_parents": [
+    "c.electrical_engineering",
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.vocational_training"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.7384fc53ca": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.preventive_health"
+   ]
+  },
+  "sf.738f3d6806": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education",
+    "c.public_transport"
+   ]
+  },
+  "sf.73f5fac3a6": {
+   "parents": [
+    "c.electrical_engineering"
+   ],
+   "chosen_parents": [
+    "c.electrical_engineering"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.748f0598a0": {
+   "parents": [
+    "c.earth_sciences",
+    "c.higher_education",
+    "c.vocational_training"
+   ],
+   "chosen_parents": [
+    "c.earth_sciences",
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.vocational_training"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.763a7a84fd": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.7826ed07a0": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.7c12c04a9f": {
+   "parents": [
+    "c.community_groups",
+    "c.everyday_conversation"
+   ],
+   "chosen_parents": [
+    "c.community_groups"
+   ],
+   "unchosen_parents": [
+    "c.everyday_conversation"
+   ],
+   "coarse_not_parents": [
+    "c.neighbours_community"
+   ]
+  },
+  "sf.7d9c091ffc": {
+   "parents": [
+    "c.agricultural_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.agricultural_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.7e8866f9f8": {
+   "parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.healthcare_work"
+   ],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.7ef900306d": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.7f6354017a": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.research_training"
+   ]
+  },
+  "sf.7f79c001ba": {
+   "parents": [
+    "c.cooking",
+    "c.hospitality_work"
+   ],
+   "chosen_parents": [
+    "c.cooking",
+    "c.hospitality_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.7ff96bb2c7": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.employment_job",
+    "c.science_research_work"
+   ]
+  },
+  "sf.7ff98541be": {
+   "parents": [
+    "c.business_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.80544b0219": {
+   "parents": [
+    "c.electrical_engineering",
+    "c.energy_systems"
+   ],
+   "chosen_parents": [
+    "c.electrical_engineering"
+   ],
+   "unchosen_parents": [
+    "c.energy_systems"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.8091e5213e": {
+   "parents": [
+    "c.healthcare_work"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.healthcare_work"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.physical_health"
+   ]
+  },
+  "sf.80fd02bec0": {
+   "parents": [
+    "c.medical_care",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.physical_health"
+   ]
+  },
+  "sf.82880c52c3": {
+   "parents": [
+    "c.celebrations",
+    "c.higher_education",
+    "c.political_science"
+   ],
+   "chosen_parents": [
+    "c.higher_education"
+   ],
+   "unchosen_parents": [
+    "c.celebrations",
+    "c.political_science"
+   ],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "sf.828ecb6d51": {
+   "parents": [
+    "c.early_childhood_education",
+    "c.teaching_profession"
+   ],
+   "chosen_parents": [
+    "c.teaching_profession"
+   ],
+   "unchosen_parents": [
+    "c.early_childhood_education"
+   ],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.832342e72a": {
+   "parents": [
+    "c.government_services",
+    "c.taxation_compliance"
+   ],
+   "chosen_parents": [
+    "c.government_services",
+    "c.taxation_compliance"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.836c192c83": {
+   "parents": [
+    "c.alternative_medicine"
+   ],
+   "chosen_parents": [
+    "c.alternative_medicine"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.84c6b43e2b": {
+   "parents": [
+    "c.childcare_other",
+    "c.community_groups",
+    "c.early_childhood_education",
+    "c.school_education",
+    "c.teaching_profession"
+   ],
+   "chosen_parents": [
+    "c.childcare_other"
+   ],
+   "unchosen_parents": [
+    "c.community_groups",
+    "c.early_childhood_education",
+    "c.school_education",
+    "c.teaching_profession"
+   ],
+   "coarse_not_parents": [
+    "c.employment_job"
+   ]
+  },
+  "sf.8515159f5d": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.851969afd0": {
+   "parents": [
+    "c.business_science",
+    "c.finance_accounting"
+   ],
+   "chosen_parents": [
+    "c.finance_accounting"
+   ],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.85cc6b4fe7": {
+   "parents": [
+    "c.linguistics_literature"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.linguistics_literature"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.language_learning"
+   ]
+  },
+  "sf.863d76d636": {
+   "parents": [
+    "c.business_administration"
+   ],
+   "chosen_parents": [
+    "c.business_administration"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.86cc2a0cf3": {
+   "parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medicine_science"
+   ],
+   "unchosen_parents": [
+    "c.healthcare_work"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.87059936cf": {
+   "parents": [
+    "c.higher_education",
+    "c.teaching_profession",
+    "c.tutoring_teaching"
+   ],
+   "chosen_parents": [
+    "c.higher_education",
+    "c.teaching_profession"
+   ],
+   "unchosen_parents": [
+    "c.tutoring_teaching"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.8874206969": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.substance_use"
+   ]
+  },
+  "sf.88e5d6a433": {
+   "parents": [
+    "c.policing_enforcement",
+    "c.security_services"
+   ],
+   "chosen_parents": [
+    "c.security_services"
+   ],
+   "unchosen_parents": [
+    "c.policing_enforcement"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.8962347ef5": {
+   "parents": [
+    "c.mechanical_engineering",
+    "c.visual_arts"
+   ],
+   "chosen_parents": [
+    "c.mechanical_engineering"
+   ],
+   "unchosen_parents": [
+    "c.visual_arts"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.8a01f43cb8": {
+   "parents": [
+    "c.environmental_stewardship"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.environmental_stewardship"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.wildlife_conservation"
+   ]
+  },
+  "sf.8a6ebe868b": {
+   "parents": [
+    "c.festivals_events",
+    "c.film_tv_video"
+   ],
+   "chosen_parents": [
+    "c.film_tv_video"
+   ],
+   "unchosen_parents": [
+    "c.festivals_events"
+   ],
+   "coarse_not_parents": [
+    "c.performing_arts"
+   ]
+  },
+  "sf.8ad154b53a": {
+   "parents": [
+    "c.medical_care",
+    "c.medicine_science",
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medical_care",
+    "c.medicine_science",
+    "c.walking_cycling"
+   ],
+   "coarse_not_parents": [
+    "c.medication_adherence",
+    "c.physical_health"
+   ]
+  },
+  "sf.8bd938a6d5": {
+   "parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.healthcare_work",
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.physical_health"
+   ]
+  },
+  "sf.8c847cdbdd": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medicine_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.8caab0546e": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.celebrations",
+    "c.higher_education"
+   ]
+  },
+  "sf.8df4950df1": {
+   "parents": [
+    "c.computer_science",
+    "c.software_development"
+   ],
+   "chosen_parents": [
+    "c.computer_science"
+   ],
+   "unchosen_parents": [
+    "c.software_development"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.8e6bbd19e8": {
+   "parents": [
+    "c.materials_science"
+   ],
+   "chosen_parents": [
+    "c.materials_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.90472fc51c": {
+   "parents": [
+    "c.business_science",
+    "c.hospitality_work"
+   ],
+   "chosen_parents": [
+    "c.hospitality_work"
+   ],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.90723870de": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.physical_health"
+   ]
+  },
+  "sf.907dbece28": {
+   "parents": [
+    "c.reading"
+   ],
+   "chosen_parents": [
+    "c.reading"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.9177bd83bc": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.physics"
+   ]
+  },
+  "sf.91fab7abc8": {
+   "parents": [
+    "c.tutoring_teaching"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.tutoring_teaching"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.teaching_profession"
+   ]
+  },
+  "sf.9259eb8e72": {
+   "parents": [
+    "c.language_learning",
+    "c.school_education"
+   ],
+   "chosen_parents": [
+    "c.language_learning",
+    "c.school_education"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.92bf48df43": {
+   "parents": [
+    "c.computer_science",
+    "c.it_operations"
+   ],
+   "chosen_parents": [
+    "c.computer_science"
+   ],
+   "unchosen_parents": [
+    "c.it_operations"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.93f1bfa7c0": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.9733b9028b": {
+   "parents": [
+    "c.science_research_work"
+   ],
+   "chosen_parents": [
+    "c.science_research_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.983d601d81": {
+   "parents": [
+    "c.cleaning_laundry"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.99f1fffefa": {
+   "parents": [
+    "c.exams_assessment",
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.exams_assessment",
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.9b52d0af20": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.vocational_training"
+   ]
+  },
+  "sf.9c14c35407": {
+   "parents": [
+    "c.cleaning_laundry",
+    "c.personal_services_work"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry",
+    "c.personal_services_work"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.9c1730b64a": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medical_care"
+   ],
+   "coarse_not_parents": [
+    "c.medication_adherence",
+    "c.serious_illness"
+   ]
+  },
+  "sf.9c3256046e": {
+   "parents": [
+    "c.occupational_safety",
+    "c.public_health_science",
+    "c.waste_recycling"
+   ],
+   "chosen_parents": [
+    "c.public_health_science",
+    "c.waste_recycling"
+   ],
+   "unchosen_parents": [
+    "c.occupational_safety"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.9c6502cfa2": {
+   "parents": [
+    "c.visual_arts"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.visual_arts"
+   ],
+   "coarse_not_parents": [
+    "c.coming_of_age",
+    "c.higher_education"
+   ]
+  },
+  "sf.9ce69a2659": {
+   "parents": [
+    "c.alternative_medicine"
+   ],
+   "chosen_parents": [
+    "c.alternative_medicine"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.9da7e938ca": {
+   "parents": [
+    "c.substance_use"
+   ],
+   "chosen_parents": [
+    "c.substance_use"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.preventive_health"
+   ]
+  },
+  "sf.9f156afac7": {
+   "parents": [
+    "c.government_services"
+   ],
+   "chosen_parents": [
+    "c.government_services"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.digital_tool_use"
+   ]
+  },
+  "sf.9fb935e20a": {
+   "parents": [
+    "c.materials_science"
+   ],
+   "chosen_parents": [
+    "c.materials_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.a0b25fe2e2": {
+   "parents": [
+    "c.language_learning"
+   ],
+   "chosen_parents": [
+    "c.language_learning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "sf.a13ac43732": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.chemistry",
+    "c.higher_education"
+   ]
+  },
+  "sf.a224e7fe0c": {
+   "parents": [
+    "c.mechanical_engineering"
+   ],
+   "chosen_parents": [
+    "c.mechanical_engineering"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.a34f3183f9": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.physical_health"
+   ]
+  },
+  "sf.a4489dc369": {
+   "parents": [
+    "c.arts_humanities_studies",
+    "c.linguistics_literature",
+    "c.political_science",
+    "c.sociology"
+   ],
+   "chosen_parents": [
+    "c.sociology"
+   ],
+   "unchosen_parents": [
+    "c.arts_humanities_studies",
+    "c.linguistics_literature",
+    "c.political_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.a4fc175ffe": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.digital_tool_use",
+    "c.medical_care"
+   ]
+  },
+  "sf.a516bde38b": {
+   "parents": [
+    "c.business_science",
+    "c.hospitality_work"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.business_science",
+    "c.hospitality_work"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.tourism_travel"
+   ]
+  },
+  "sf.a61fab3f14": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care"
+   ]
+  },
+  "sf.a8f9ccb1f7": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.agricultural_science",
+    "c.vocational_training"
+   ]
+  },
+  "sf.a91a535cba": {
+   "parents": [
+    "c.mathematics",
+    "c.statistics_data"
+   ],
+   "chosen_parents": [
+    "c.mathematics",
+    "c.statistics_data"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "sf.a959c0561f": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [
+    "c.medicine_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.a9d145ded0": {
+   "parents": [
+    "c.agri_forestry_fishing_work",
+    "c.horticulture_farming"
+   ],
+   "chosen_parents": [
+    "c.agri_forestry_fishing_work",
+    "c.horticulture_farming"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.abf8064c7b": {
+   "parents": [
+    "c.civil_engineering",
+    "c.urban_planning"
+   ],
+   "chosen_parents": [
+    "c.civil_engineering",
+    "c.urban_planning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.ac9a6ca0ee": {
+   "parents": [
+    "c.civil_engineering",
+    "c.urban_planning"
+   ],
+   "chosen_parents": [
+    "c.urban_planning"
+   ],
+   "unchosen_parents": [
+    "c.civil_engineering"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.ad8f01b8f3": {
+   "parents": [
+    "c.agricultural_science"
+   ],
+   "chosen_parents": [
+    "c.agricultural_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.vocational_training"
+   ]
+  },
+  "sf.adae48326d": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.substance_use"
+   ]
+  },
+  "sf.afccfeca91": {
+   "parents": [
+    "c.language_learning",
+    "c.reading"
+   ],
+   "chosen_parents": [
+    "c.language_learning",
+    "c.reading"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.aff19b99a6": {
+   "parents": [
+    "c.celebrations",
+    "c.higher_education",
+    "c.mathematics"
+   ],
+   "chosen_parents": [
+    "c.higher_education",
+    "c.mathematics"
+   ],
+   "unchosen_parents": [
+    "c.celebrations"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.b08f4002bd": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.preventive_health"
+   ]
+  },
+  "sf.b094904437": {
+   "parents": [
+    "c.fishing_hunting_foraging",
+    "c.horticulture_farming",
+    "c.self_provisioning"
+   ],
+   "chosen_parents": [
+    "c.fishing_hunting_foraging",
+    "c.horticulture_farming",
+    "c.self_provisioning"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.b1fc554401": {
+   "parents": [
+    "c.care_of_ill_disabled",
+    "c.medical_care"
+   ],
+   "chosen_parents": [
+    "c.care_of_ill_disabled"
+   ],
+   "unchosen_parents": [
+    "c.medical_care"
+   ],
+   "coarse_not_parents": [
+    "c.hygiene_grooming"
+   ]
+  },
+  "sf.b2250bc944": {
+   "parents": [
+    "c.linguistics_literature"
+   ],
+   "chosen_parents": [
+    "c.linguistics_literature"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.b34d474611": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.skilled_trades",
+    "c.vocational_training"
+   ]
+  },
+  "sf.b3bb01b076": {
+   "parents": [
+    "c.civil_engineering"
+   ],
+   "chosen_parents": [
+    "c.civil_engineering"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.b3e5c95e93": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.finance_accounting",
+    "c.vocational_training"
+   ]
+  },
+  "sf.b3eeba7a62": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training",
+    "c.science_research_work"
+   ]
+  },
+  "sf.b6e86c6ac0": {
+   "parents": [
+    "c.manufacturing"
+   ],
+   "chosen_parents": [
+    "c.manufacturing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.workplace_relations"
+   ]
+  },
+  "sf.b70a176c72": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.skilled_trades",
+    "c.vocational_training"
+   ]
+  },
+  "sf.b70c6aa759": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.employment_job"
+   ]
+  },
+  "sf.b75e11a77f": {
+   "parents": [
+    "c.arts_humanities_studies",
+    "c.music_making",
+    "c.performing_arts"
+   ],
+   "chosen_parents": [
+    "c.performing_arts"
+   ],
+   "unchosen_parents": [
+    "c.arts_humanities_studies",
+    "c.music_making"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.b78cee7991": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.substance_use"
+   ]
+  },
+  "sf.b78e7725a0": {
+   "parents": [
+    "c.household_budgeting",
+    "c.medical_care",
+    "c.personal_finance"
+   ],
+   "chosen_parents": [
+    "c.medical_care",
+    "c.personal_finance"
+   ],
+   "unchosen_parents": [
+    "c.household_budgeting"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.b86d41aea8": {
+   "parents": [
+    "c.business_science",
+    "c.finance_accounting"
+   ],
+   "chosen_parents": [
+    "c.finance_accounting"
+   ],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.b92900868c": {
+   "parents": [
+    "c.political_science"
+   ],
+   "chosen_parents": [
+    "c.political_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.b975499fba": {
+   "parents": [
+    "c.medical_care",
+    "c.medicine_science",
+    "c.sport_participation"
+   ],
+   "chosen_parents": [
+    "c.medical_care"
+   ],
+   "unchosen_parents": [
+    "c.medicine_science",
+    "c.sport_participation"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.ba1090db18": {
+   "parents": [
+    "c.childcare_other",
+    "c.early_childhood_education",
+    "c.personal_services_work"
+   ],
+   "chosen_parents": [
+    "c.childcare_other",
+    "c.early_childhood_education"
+   ],
+   "unchosen_parents": [
+    "c.personal_services_work"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.ba6eed5547": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care"
+   ]
+  },
+  "sf.bcc9469f96": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.eating_drinking"
+   ]
+  },
+  "sf.bf78bf504e": {
+   "parents": [
+    "c.arts_humanities_studies",
+    "c.music_making"
+   ],
+   "chosen_parents": [
+    "c.music_making"
+   ],
+   "unchosen_parents": [
+    "c.arts_humanities_studies"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.c06435fa54": {
+   "parents": [
+    "c.computer_science"
+   ],
+   "chosen_parents": [
+    "c.computer_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.c164cfd963": {
+   "parents": [
+    "c.political_science",
+    "c.public_administration",
+    "c.sociology"
+   ],
+   "chosen_parents": [
+    "c.political_science",
+    "c.public_administration"
+   ],
+   "unchosen_parents": [
+    "c.sociology"
+   ],
+   "coarse_not_parents": []
+  },
+  "sf.c1ff78f171": {
+   "parents": [
+    "c.accident_injury"
+   ],
+   "chosen_parents": [
+    "c.accident_injury"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.medical_care"
+   ]
+  },
+  "sf.c5f685a5bf": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.family_ties",
+    "c.medical_care"
+   ]
+  },
+  "sf.c618973ac9": {
+   "parents": [
+    "c.life_sciences",
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.life_sciences",
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.healthcare_work",
+    "c.higher_education"
+   ]
+  },
+  "sf.c6375d017b": {
+   "parents": [
+    "c.cleaning_laundry",
+    "c.cooking"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry"
+   ],
+   "unchosen_parents": [
+    "c.cooking"
+   ],
+   "coarse_not_parents": [
+    "c.hospitality_work"
+   ]
+  },
+  "sf.c65abc870b": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.substance_use"
+   ]
+  },
+  "sf.c8c20f4769": {
+   "parents": [
+    "c.business_science"
+   ],
+   "chosen_parents": [
+    "c.business_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.research_training"
+   ]
+  },
+  "sf.c918ccb831": {
+   "parents": [
+    "c.digital_tool_use",
+    "c.everyday_conversation"
+   ],
+   "chosen_parents": [
+    "c.digital_tool_use",
+    "c.everyday_conversation"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "sf.ca6865f73d": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.language_learning",
+    "c.school_education"
+   ]
+  },
+  "sf.caad187ff3": {
+   "parents": [
+    "c.agricultural_science"
+   ],
+   "chosen_parents": [
+    "c.agricultural_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.higher_education"
+   ]
+  },
+  "sf.cbfb21ea48": {
+   "parents": [
+    "c.linguistics_literature"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.linguistics_literature"
+   ],
+   "coarse_not_parents": [
+    "c.higher_education",
+    "c.language_learning"
+   ]
+  },
+  "sf.cca6a035ee": {
+   "parents": [
+    "c.childcare_other",
+    "c.early_childhood_education",
+    "c.personal_services_work"
+   ],
+   "chosen_parents": [
+    "c.childcare_other",
+    "c.early_childhood_education"
+   ],
+   "unchosen_parents": [
+    "c.personal_services_work"
+   ],
+   "coarse_not_parents": []
+  }
+ },
+ "degraded": [
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "sf.d3ebaa03e8: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "sf.dbe69bde1a: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.62",
+   "entries": 1,
+   "reason": "sf.dcb97a222a: the matcher stated 0.7, but the entry's radius rests on a source of 0.62"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.78",
+   "entries": 1,
+   "reason": "sf.e683ae720a: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.44d94b0e00: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.62",
+   "entries": 1,
+   "reason": "sf.48eb44e4d7: the matcher stated 0.65, but the entry's radius rests on a source of 0.62"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "sf.49ef2f9245: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.4e87306c5e: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.5027c767d6: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.529210c73e: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.53890dd682: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.5a1777fb18: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.5ac0bd3173: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "sf.5e4ae45696: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.6e88a5003d: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.7",
+   "entries": 1,
+   "reason": "sf.71cc5aef9e: the matcher stated 0.75, but the entry's radius rests on a source of 0.7"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.62",
+   "entries": 1,
+   "reason": "sf.73f5fac3a6: the matcher stated 0.7, but the entry's radius rests on a source of 0.62"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.72",
+   "entries": 1,
+   "reason": "sf.7826ed07a0: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.828ecb6d51: the matcher stated 0.85, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.78",
+   "entries": 1,
+   "reason": "sf.832342e72a: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.851969afd0: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.78",
+   "entries": 1,
+   "reason": "sf.8a6ebe868b: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.75",
+   "entries": 1,
+   "reason": "sf.b3bb01b076: the matcher stated 0.78, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.06: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r3.03: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.05: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r3.01: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.023: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.27: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.052: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.084: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.066: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.071: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.016: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.076: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.077: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.086: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.087: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.088: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.069: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.072: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.068: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.075: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.078: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.062: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.082: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.063: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.064: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.065: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.067: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.073: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.074: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.079: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.080: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.081: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.083: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.061: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.085: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.070: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.002: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.010: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.008: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.028: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.009: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.029: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.037: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.044: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.045: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.001: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.017: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.021: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.013: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.024: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.027: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.023: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.024: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.060: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.002: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.007: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.039: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.040: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.041: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.042: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.043: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.046: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.001: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.017: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.021: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.013: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.002: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.007: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.027: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r1.10: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
+  }
+ ]
+}
