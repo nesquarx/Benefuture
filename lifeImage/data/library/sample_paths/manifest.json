@@ -1,8 +1,8 @@
 {
  "bank": {
-  "entries": 211,
+  "entries": 215,
   "file": "data/library/event_types_v4_events.jsonl",
-  "sha256": "436a2124a05c62a4"
+  "sha256": "08d1de10a1febb03"
  },
  "basemap": "0.0.0-draft+tessellation_v1",
  "paths": {
@@ -27,7 +27,7 @@
     {
      "mechanism": "bank_events",
      "path": "carer",
-     "reason": "3 of 18 in-path slots had no bank entry whose domains all host the scheduled depth",
+     "reason": "2 of 18 in-path slots had no bank entry whose domains all host the scheduled depth",
      "substitute": "domain-anchored events"
     }
    ],
