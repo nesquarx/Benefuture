@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -106,9 +107,9 @@ def outside_zero_confidence(conf, group_share):
     return conf if group_share >= low else round(conf * group_share / low, 4)
 
 
-def outside_for(event_id, path=OUTSIDE):
+def outside_for(event_id, path=None):
     """The approximated outside part of an event, {share (whole-population), confidence, note}, from the pilot's ingest file when it holds one; else None (the fallback applies)."""
-    p = Path(path)
+    p = Path(OUTSIDE if path is None else path)
     return (json.loads(p.read_text(encoding="utf-8")).get(event_id)) if p.exists() else None
 
 
@@ -258,3 +259,56 @@ def checked_outside_part(event_id, estimate, semantics="within"):
         why = (f"the estimate {estimate:.4g} is above the outside group's share {out:.4g} of the population" if semantics == "whole" else f"a rate within the outside group is at most 1, got {estimate:.4g}")
         return {"accepted": False, "whole_share": None, "outside_share": out, "reason": why, "degraded": _deg("outside-group rate", "the outside group counted zero", event_id, f"refused: {why} (above the outside group's share)")}
     return {"accepted": True, "whole_share": whole, "outside_share": out, "reason": "", "degraded": None}
+
+
+# ---- the outside part, ingested (LI.141c, v4 pilots) -------------------------------------------------------------------
+def _variant_rate(a, t):
+    """One variant's rate within the outside group: the geometric mean of its picks' anchor share x factor (the anchors are rates within their own measured population), or None for a verdict without picks."""
+    if a["verdict"] != "approximated":
+        return None
+    shares = {x["id"]: x["share"] for x in t["input"]["anchors"]}
+    v = [shares[p["anchor"]] * p["factor"] for p in a["picks"]]
+    return math.exp(sum(math.log(x) for x in v) / len(v))
+
+
+def ingest_outside(tasks, answers):
+    """(accepted, held) for the outside-group batches: {event_id: {share, confidence, note, within_rate, variants}} and a list of {event, reason, degraded}. The answers (matched by task id) are validated; an event is
+    accepted when every variant approximates, each estimate passes `checked_outside_part` (a rate within the group, code multiplies by the group's share), and the variants agree within
+    `rarity.allage.outside_agree_factor`; anything else is held loudly and the outside stays counted zero. The accepted figure is `approximated` for the outside part (the 0.2 share rule decides the row's tier)."""
+    from . import event_rarity as er
+    from . import rarity_approx as ra
+    by_task = {t["task_id"]: t for t in tasks}
+    groups = {}
+    for a in answers:
+        t = by_task.get(a.get("task_id"))
+        if t is None:
+            _bad(f"answer for unknown task {a.get('task_id')!r}")
+        er.validate_answer(a, t)
+        groups.setdefault(t["input"]["event_id"], []).append((t, a))
+    factor = governed("rarity.allage.outside_agree_factor")
+    acc, held = {}, []
+    for key in sorted(groups):
+        eid = key[:-len(".outside")] if key.endswith(".outside") else key
+        g = sorted(groups[key], key=lambda x: x[0]["variant"])
+
+        def hold(reason, eid=eid):
+            held.append({"event": eid, "reason": reason, "degraded": _deg("outside-group rate", "the outside group counted zero", eid, reason)})
+        rates = [_variant_rate(a, t) for t, a in g]
+        if len(g) < governed("rarity.approx.min_variants") or any(r is None for r in rates):
+            hold("a variant gave no basis for the outside group's rate" if any(r is None for r in rates) else "fewer variants than the minimum")
+            continue
+        checks = [checked_outside_part(eid, r, "within") for r in rates]
+        if not all(c["accepted"] for c in checks):
+            hold("refused: " + "; ".join(c["reason"] for c in checks if not c["accepted"]))
+            continue
+        ratio = max(rates) / min(rates)
+        if ratio > factor:
+            hold(f"the variants disagree by x{ratio:.2f}, over x{factor:g} ({rates[0]:.3g} and {rates[1]:.3g} within the outside group)")
+            continue
+        point = math.exp(sum(math.log(r) for r in rates) / len(rates))
+        c = checked_outside_part(eid, point, "within")
+        comb = ra.combine([t for t, _ in g], [a for _, a in g], ra.UNCALIBRATED)
+        acc[eid] = {"share": round(c["whole_share"], 7), "within_rate": round(point, 6), "outside_share": round(c["outside_share"], 4), "variants": len(g), "agree_ratio": round(ratio, 3),
+                    "confidence": comb["confidence"] if comb else None, "tier": "approximated",
+                    "note": f"outside part approximated (v4 pilot): rate {point:.3g} within {outside_group_of(eid)['who']} x their {c['outside_share']:.4g} share of the population, two variants within x{ratio:.2f}"}
+    return acc, held

@@ -1,0 +1,623 @@
+{
+ "an.00cf6329": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.3adb955c",
+   "an.43413bfc",
+   "an.88379bc4",
+   "an.a237ce54",
+   "an.bc9d3aca",
+   "an.c3ab1d62",
+   "an.cb533e92",
+   "an.d4e0fefa",
+   "pg.15+",
+   "pg.total",
+   "tt.914efee5b3"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.003942,
+  "source": "Eurostat LFS lfsa_eisn2 2023 KxOC2 Financial & insurance professionals",
+  "truth_card": "an.00cf6329"
+ },
+ "an.0927fbc5": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.0edfbb8d",
+   "an.1321bdb6",
+   "an.3292137e",
+   "an.687aa019",
+   "an.7a457bbd",
+   "an.baca2895",
+   "an.c3fe6b8d",
+   "an.fa0c0b78",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.60259a9954"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.002554,
+  "source": "ACS 2023 PUMS (FOD1P 5404 Social Work)",
+  "truth_card": "an.0927fbc5"
+ },
+ "an.0edfbb8d": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.0927fbc5",
+   "an.1321bdb6",
+   "an.3292137e",
+   "an.687aa019",
+   "an.7a457bbd",
+   "an.baca2895",
+   "an.c3fe6b8d",
+   "an.fa0c0b78",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.60259a9954"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.002112,
+  "source": "ACS 2023 PUMS (FOD1P 1902 Journalism)",
+  "truth_card": "an.0edfbb8d"
+ },
+ "an.0fbcacdc": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.012b9efd",
+   "an.2ff60ece",
+   "an.47a456b2",
+   "an.60c99c96",
+   "an.7be3b98e",
+   "an.88290ffa",
+   "an.a1bd98e2",
+   "an.ceb2ad94",
+   "pg.15+",
+   "pg.total"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.5238121,
+  "source": "Federal Reserve 2024 Diary of Consumer Payment Choice (2025 Findings)",
+  "truth_card": "an.0fbcacdc"
+ },
+ "an.1321bdb6": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.0927fbc5",
+   "an.0edfbb8d",
+   "an.687aa019",
+   "an.6a7610b8",
+   "an.7a457bbd",
+   "an.baca2895",
+   "an.c3fe6b8d",
+   "an.fa0c0b78",
+   "pg.15+",
+   "pg.F15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.8919df7c6f"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.011961,
+  "source": "ACS 2023 PUMS (FOD1P 6107 Nursing)",
+  "truth_card": "an.1321bdb6"
+ },
+ "an.18fdc54a": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.2493eaa0",
+   "an.8ede19fb",
+   "an.90854bfd",
+   "an.b5585d33",
+   "an.c04cf2c4",
+   "an.caf9547c",
+   "an.f5d59c90",
+   "an.fb3390e1",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.60259a9954"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.995,
+  "source": "Harmonised European Time Use Surveys (Eurostat tus_00age AC02)",
+  "truth_card": "an.18fdc54a"
+ },
+ "an.29d15c2f": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.1e687862",
+   "an.2ff60ece",
+   "an.47c117a6",
+   "an.4d6fbb7c",
+   "an.79c3d9fc",
+   "an.7de945bd",
+   "an.c3c4ebf5",
+   "an.e385ad26",
+   "pg.15+",
+   "pg.total"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.343568,
+  "source": "Eurostat EU-SILC ilc_scp03 (AC523H cultural sites, 2015)",
+  "truth_card": "an.29d15c2f"
+ },
+ "an.33c42a1f": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.404e2ea9",
+   "an.764c0d42",
+   "an.a1d16454",
+   "an.a237ce54",
+   "an.af28172a",
+   "an.af5d559f",
+   "an.d5bafa3e",
+   "an.dc7a3afe",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.aaf62e0fc7"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.491955,
+  "source": "Eurostat ICT Survey isoc_ci_ac_i (I_IUNW1, 2025)",
+  "truth_card": "an.33c42a1f"
+ },
+ "an.37432bd8": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.2ff60ece",
+   "an.3c3f80a5",
+   "an.60c99c96",
+   "an.88290ffa",
+   "an.a03b7f62",
+   "an.bdea126f",
+   "an.c7d2981b",
+   "an.ece8a819",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.ef2af40862"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.105602,
+  "source": "Eurostat EHIS Fruit & Vegetable Consumption hlth_ehis_fv3e (2019)",
+  "truth_card": "an.37432bd8"
+ },
+ "an.3ec72316": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.32d577c7",
+   "an.467918da",
+   "an.6211ed90",
+   "an.6788f9f0",
+   "an.764c0d42",
+   "an.7c87dd2a",
+   "an.a9814fba",
+   "an.c7d2981b",
+   "pg.15+",
+   "pg.total",
+   "tt.aaf62e0fc7"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.92,
+  "source": "Harmonised European Time Use Surveys (Eurostat tus_00age AC03)",
+  "truth_card": "an.3ec72316"
+ },
+ "an.3fa3d021": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.185ced5e",
+   "an.4adfaa6b",
+   "an.4d6fbb7c",
+   "an.60c99c96",
+   "an.c7d2981b",
+   "an.e5943e93",
+   "an.ece8a819",
+   "an.fb3390e1",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.60259a9954"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.223127,
+  "source": "Eurostat HETUS tus_00age (AC51A, 2010)",
+  "truth_card": "an.3fa3d021"
+ },
+ "an.4246d495": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.2ff60ece",
+   "an.820e3694",
+   "an.8411480b",
+   "an.a99c17ce",
+   "an.b2afe17d",
+   "an.bda157a8",
+   "an.ebf90e2e",
+   "an.f07e3b4b",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.60259a9954"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.0933,
+  "source": "Pew Research Center Teens, Social Media and Technology (2022)",
+  "truth_card": "an.4246d495"
+ },
+ "an.4adfaa6b": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.33c42a1f",
+   "an.37432bd8",
+   "an.3fa3d021",
+   "an.764c0d42",
+   "an.a1d16454",
+   "an.a577bb73",
+   "an.af28172a",
+   "an.b2afe17d",
+   "pg.15+",
+   "pg.F15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.60259a9954"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.086866,
+  "source": "Eurostat HETUS tus_00age (AC38B, 2010)",
+  "truth_card": "an.4adfaa6b"
+ },
+ "an.6a7610b8": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.08f34719",
+   "an.0f68dba9",
+   "an.1321bdb6",
+   "an.42cc4fb2",
+   "an.9d307989",
+   "an.ba0f83d7",
+   "an.baca2895",
+   "an.c4b5e27a",
+   "pg.15+",
+   "pg.total"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 9.6e-05,
+  "source": "U.S. BLS OEWS May 2025 Emergency Medicine Physicians (SOC 29-1214) (32,880)",
+  "truth_card": "an.6a7610b8"
+ },
+ "an.764c0d42": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.200c6a7f",
+   "an.33c42a1f",
+   "an.404e2ea9",
+   "an.af28172a",
+   "an.af5d559f",
+   "an.b971ee00",
+   "an.d5bafa3e",
+   "an.dc7a3afe",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.aaf62e0fc7"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.19876,
+  "source": "Eurostat hetus_tus_00age_ptp_rt: Time spent, participation time and participation rate in the main activity by sex and age group (2000 and 2010)",
+  "truth_card": "an.764c0d42"
+ },
+ "an.7a457bbd": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.0927fbc5",
+   "an.0edfbb8d",
+   "an.1321bdb6",
+   "an.687aa019",
+   "an.7557a19d",
+   "an.baca2895",
+   "an.c3fe6b8d",
+   "an.fa0c0b78",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.60259a9954"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.001866,
+  "source": "ACS 2023 PUMS (FOD1P 1401 Architecture)",
+  "truth_card": "an.7a457bbd"
+ },
+ "an.7c6977cf": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.1c725190",
+   "an.20b02237",
+   "an.3705b56f",
+   "an.4382095e",
+   "an.7de945bd",
+   "an.88379bc4",
+   "an.89680c57",
+   "an.edb0a3a1",
+   "pg.15+",
+   "pg.total",
+   "tt.aaf62e0fc7"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.01491,
+  "source": "Eurostat LFS lfsa_eisn2 2023 MxOC2 Professional, scientific & technical professionals",
+  "truth_card": "an.7c6977cf"
+ },
+ "an.8de41993": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.7744b63d",
+   "an.8952a7f3",
+   "an.a577bb73",
+   "an.a99c17ce",
+   "an.b731d862",
+   "an.d2004b83",
+   "an.f08de078",
+   "an.f5edef9a",
+   "pg.15+",
+   "pg.total"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.5522,
+  "source": "CDC NCHS National Survey of Family Growth (NSFG) Adult Sexual Activity Statistics",
+  "truth_card": "an.8de41993"
+ },
+ "an.a03b7f62": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.121527bd",
+   "an.14d78105",
+   "an.1caa30d1",
+   "an.43413bfc",
+   "an.4382095e",
+   "an.467918da",
+   "an.6788f9f0",
+   "an.7b74508a",
+   "pg.15+",
+   "pg.total",
+   "tt.aaf62e0fc7",
+   "tt.ef2af40862"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.011272,
+  "source": "Eurostat LFS lfsa_egai2d 2023 OC61 Market-oriented skilled agricultural workers",
+  "truth_card": "an.a03b7f62"
+ },
+ "an.aa37bab5": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.0a1c436f",
+   "an.10c0b4cc",
+   "an.20738513",
+   "an.77a5906c",
+   "an.88290ffa",
+   "an.c5bc5aa3",
+   "an.dc7a3afe",
+   "an.de227005",
+   "pg.15+",
+   "pg.F15+",
+   "pg.total"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.4454,
+  "source": "Eurostat Digital Economy & Society E-Commerce (isoc_ci_ac_i)",
+  "truth_card": "an.aa37bab5"
+ },
+ "an.b731d862": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.021db4f5",
+   "an.404e2ea9",
+   "an.4d6fbb7c",
+   "an.6817fe30",
+   "an.8952a7f3",
+   "an.8de41993",
+   "an.a577bb73",
+   "an.a99c17ce",
+   "pg.15+",
+   "pg.total"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.3032,
+  "source": "Eurostat EU-SILC ilc_scp03 AC522A Live performances (2015)",
+  "truth_card": "an.b731d862"
+ },
+ "an.c04cf2c4": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.0317eac3",
+   "an.293dc6ba",
+   "an.33c42a1f",
+   "an.820e3694",
+   "an.8952a7f3",
+   "an.a99c17ce",
+   "an.acdea276",
+   "an.e385ad26",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.60259a9954"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.091976,
+  "source": "Eurostat HETUS tus_00age (AC7B, 2010)",
+  "truth_card": "an.c04cf2c4"
+ },
+ "an.c3297288": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.0317eac3",
+   "an.33c42a1f",
+   "an.71c7f25d",
+   "an.785f0d1b",
+   "an.820e3694",
+   "an.a577bb73",
+   "an.acdea276",
+   "an.d5bafa3e",
+   "pg.15+",
+   "pg.total",
+   "tt.9c2decbe15",
+   "tt.ef2af40862"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.04374,
+  "source": "Eurostat EU-SILC 2015 (DAY)",
+  "truth_card": "an.c3297288"
+ },
+ "an.c3fe6b8d": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.0927fbc5",
+   "an.0edfbb8d",
+   "an.1321bdb6",
+   "an.3292137e",
+   "an.687aa019",
+   "an.7a457bbd",
+   "an.baca2895",
+   "an.fa0c0b78",
+   "pg.15+",
+   "pg.F15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.8919df7c6f"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.000277,
+  "source": "ACS 2023 PUMS (FOD1P 3702 Statistics And Decision Science)",
+  "truth_card": "an.c3fe6b8d"
+ },
+ "an.caf9547c": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.021db4f5",
+   "an.18fdc54a",
+   "an.88379bc4",
+   "an.b5585d33",
+   "an.b971ee00",
+   "an.bc9d3aca",
+   "an.f5d59c90",
+   "an.fb3390e1",
+   "pg.15+",
+   "pg.F15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.60259a9954"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.0286,
+  "source": "World Bank WDI / UNESCO UIS Pre-primary Gross Enrollment (SE.PRE.ENRR, 2020)",
+  "truth_card": "an.caf9547c"
+ },
+ "an.e1102d5c": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.01f53846",
+   "an.200c6a7f",
+   "an.2199888b",
+   "an.467918da",
+   "an.5d1b79ee",
+   "an.6788f9f0",
+   "an.ce1f3286",
+   "an.eb238820",
+   "pg.15+",
+   "pg.F15+",
+   "pg.total",
+   "tt.914efee5b3"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.975,
+  "source": "Harmonised European Time Use Surveys (Eurostat tus_00age AC03)",
+  "truth_card": "an.e1102d5c"
+ },
+ "an.ece8a819": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.33c42a1f",
+   "an.37432bd8",
+   "an.3fa3d021",
+   "an.60c99c96",
+   "an.71c7f25d",
+   "an.a577bb73",
+   "an.a99c17ce",
+   "an.f08de078",
+   "pg.15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.aaf62e0fc7"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.628,
+  "source": "Harmonised European Time Use Surveys (Eurostat tus_00age AC31A)",
+  "truth_card": "an.ece8a819"
+ },
+ "an.f5d59c90": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.021db4f5",
+   "an.18fdc54a",
+   "an.4cdb60e8",
+   "an.a913317b",
+   "an.b2afe17d",
+   "an.b8d39610",
+   "an.bda157a8",
+   "an.caf9547c",
+   "pg.15+",
+   "pg.F15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.9c2decbe15"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.0696,
+  "source": "World Bank WDI / UNESCO Net Secondary Enrollment (SE.SEC.NENR)",
+  "truth_card": "an.f5d59c90"
+ },
+ "an.f5edef9a": {
+  "composition": "subgroup_rate_times_population",
+  "offered_ok": [
+   "an.018f9029",
+   "an.16745a95",
+   "an.1869a011",
+   "an.8de41993",
+   "an.9c16ece1",
+   "an.b733f209",
+   "an.f8ffc500",
+   "an.ff944584",
+   "pg.15+",
+   "pg.F15+",
+   "pg.total"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.3391658,
+  "source": "Eurostat tus_00age: Time spent, participation time and participation rate in the main activity by sex and age group (2000 and 2010)",
+  "truth_card": "an.f5edef9a"
+ },
+ "an.fa0c0b78": {
+  "composition": "cross_table_composition",
+  "offered_ok": [
+   "an.0927fbc5",
+   "an.0edfbb8d",
+   "an.1321bdb6",
+   "an.3292137e",
+   "an.687aa019",
+   "an.7a457bbd",
+   "an.baca2895",
+   "an.c3fe6b8d",
+   "pg.15+",
+   "pg.F15+",
+   "pg.total",
+   "tt.5881eb2fc1",
+   "tt.60259a9954"
+  ],
+  "reachable_within_x1_25": true,
+  "share": 0.007754,
+  "source": "ACS 2023 PUMS (FOD1P 2304 Elementary Education)",
+  "truth_card": "an.fa0c0b78"
+ }
+}

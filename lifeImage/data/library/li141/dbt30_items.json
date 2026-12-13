@@ -1,0 +1,3246 @@
+[
+ {
+  "anchors": [
+   {
+    "id": "an.0edfbb8d",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Tariq graduates with a bachelor's degree in investigative journalism and broadcast reporting.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002112
+   },
+   {
+    "id": "an.1321bdb6",
+    "kind": "rate",
+    "label": "Having completed her surgical ward placements, 22-year-old Aisha earns her bachelor's degree in clinical nursing at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.011961
+   },
+   {
+    "id": "an.3292137e",
+    "kind": "rate",
+    "label": "Each weekday, 41-year-old Jonas delivers a morning undergraduate lecture and advises students on their graduate seminar papers.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.023887
+   },
+   {
+    "id": "an.687aa019",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Soren receives his bachelor's degree in forest ecology and timberland management.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000316
+   },
+   {
+    "id": "an.7a457bbd",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 23-year-old Yuna graduates with a bachelor's degree in architectural design and urban building science.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.001866
+   },
+   {
+    "id": "an.baca2895",
+    "kind": "rate",
+    "label": "Liam attended a morning university lecture and afternoon seminar as an enrolled undergraduate degree student.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.034
+   },
+   {
+    "id": "an.c3fe6b8d",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Fatima earns her bachelor's degree in probability theory and applied statistics.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000277
+   },
+   {
+    "id": "an.fa0c0b78",
+    "kind": "rate",
+    "label": "Having finished her student teaching placement, 22-year-old Priya is awarded her bachelor's degree in primary school education at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.007754
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.60259a9954",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0099555
+   }
+  ],
+  "domains": [
+   "c.higher_education",
+   "c.therapy_social_work",
+   "f.social_work"
+  ],
+  "id": "an.0927fbc5",
+  "part": 0,
+  "statement": "Diego, aged 22, graduates with a bachelor's degree in social work and family advocacy at this year's annual summer commencement ceremony.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.0927fbc5",
+    "kind": "rate",
+    "label": "Diego, aged 22, graduates with a bachelor's degree in social work and family advocacy at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002554
+   },
+   {
+    "id": "an.1321bdb6",
+    "kind": "rate",
+    "label": "Having completed her surgical ward placements, 22-year-old Aisha earns her bachelor's degree in clinical nursing at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.011961
+   },
+   {
+    "id": "an.3292137e",
+    "kind": "rate",
+    "label": "Each weekday, 41-year-old Jonas delivers a morning undergraduate lecture and advises students on their graduate seminar papers.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.023887
+   },
+   {
+    "id": "an.687aa019",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Soren receives his bachelor's degree in forest ecology and timberland management.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000316
+   },
+   {
+    "id": "an.7a457bbd",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 23-year-old Yuna graduates with a bachelor's degree in architectural design and urban building science.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.001866
+   },
+   {
+    "id": "an.baca2895",
+    "kind": "rate",
+    "label": "Liam attended a morning university lecture and afternoon seminar as an enrolled undergraduate degree student.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.034
+   },
+   {
+    "id": "an.c3fe6b8d",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Fatima earns her bachelor's degree in probability theory and applied statistics.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000277
+   },
+   {
+    "id": "an.fa0c0b78",
+    "kind": "rate",
+    "label": "Having finished her student teaching placement, 22-year-old Priya is awarded her bachelor's degree in primary school education at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.007754
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.60259a9954",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0099555
+   }
+  ],
+  "domains": [
+   "c.higher_education",
+   "c.journalism"
+  ],
+  "id": "an.0edfbb8d",
+  "part": 0,
+  "statement": "At this year's annual summer commencement ceremony, 22-year-old Tariq graduates with a bachelor's degree in investigative journalism and broadcast reporting.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.0927fbc5",
+    "kind": "rate",
+    "label": "Diego, aged 22, graduates with a bachelor's degree in social work and family advocacy at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002554
+   },
+   {
+    "id": "an.0edfbb8d",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Tariq graduates with a bachelor's degree in investigative journalism and broadcast reporting.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002112
+   },
+   {
+    "id": "an.687aa019",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Soren receives his bachelor's degree in forest ecology and timberland management.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000316
+   },
+   {
+    "id": "an.6a7610b8",
+    "kind": "rate",
+    "label": "Liam completed his residency and received his board certification to practice as an emergency medicine physician.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000135
+   },
+   {
+    "id": "an.7a457bbd",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 23-year-old Yuna graduates with a bachelor's degree in architectural design and urban building science.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.001866
+   },
+   {
+    "id": "an.baca2895",
+    "kind": "rate",
+    "label": "Liam attended a morning university lecture and afternoon seminar as an enrolled undergraduate degree student.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.034
+   },
+   {
+    "id": "an.c3fe6b8d",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Fatima earns her bachelor's degree in probability theory and applied statistics.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000277
+   },
+   {
+    "id": "an.fa0c0b78",
+    "kind": "rate",
+    "label": "Having finished her student teaching placement, 22-year-old Priya is awarded her bachelor's degree in primary school education at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.007754
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.F15+",
+    "kind": "population",
+    "label": "women of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.438131
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.8919df7c6f",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who earned a doctoral degree (or equivalent) in the broad field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0002407
+   }
+  ],
+  "domains": [
+   "c.healthcare_work",
+   "c.higher_education"
+  ],
+  "id": "an.1321bdb6",
+  "part": 0,
+  "statement": "Having completed her surgical ward placements, 22-year-old Aisha earns her bachelor's degree in clinical nursing at this year's annual summer commencement ceremony.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.404e2ea9",
+    "kind": "rate",
+    "label": "Twice a week during his train ride home, 29-year-old Darius listens to a 40-minute science history podcast through his headphones.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.20616
+   },
+   {
+    "id": "an.764c0d42",
+    "kind": "rate",
+    "label": "Ruben reads the current affairs section of his newspaper every morning before work.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.19876
+   },
+   {
+    "id": "an.a1d16454",
+    "kind": "rate",
+    "label": "Ines Pereira read ten or more books over the past year, most of them on her daily train ride to Porto.",
+    "measured_on": "EU-27 residents aged 16 and over",
+    "on_group": false,
+    "share": 0.138
+   },
+   {
+    "id": "an.a237ce54",
+    "kind": "rate",
+    "label": "Read for an hour after dinner, novel on the sofa, then bed.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.1
+   },
+   {
+    "id": "an.af28172a",
+    "kind": "rate",
+    "label": "Over coffee and toast every morning, Tariq, aged 54, reads through the daily newspaper columns and weekly current-affairs magazines.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.200133
+   },
+   {
+    "id": "an.af5d559f",
+    "kind": "rate",
+    "label": "During her weekday morning train commute, 44-year-old Nora scrolled through national digital news headlines and economic policy briefings.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.5587
+   },
+   {
+    "id": "an.d5bafa3e",
+    "kind": "rate",
+    "label": "Every morning, 61-year-old Ingrid straps on an upper-arm cuff to check her systolic blood pressure and log the reading.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.186507
+   },
+   {
+    "id": "an.dc7a3afe",
+    "kind": "rate",
+    "label": "Elena relaxed on the sofa while watching evening television news and a film in the living room.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.92
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.aaf62e0fc7",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who worked in this occupation (ISCO-08 two-digit group)",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4622884
+   }
+  ],
+  "domains": [
+   "c.news_media",
+   "c.reading",
+   "f.interest_personal_reading"
+  ],
+  "id": "an.33c42a1f",
+  "part": 0,
+  "statement": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.2ff60ece",
+    "kind": "rate",
+    "label": "Every Saturday afternoon, 43-year-old David pushed a cart through neighborhood supermarket aisles choosing fresh fruit, bread, and pantry staples for the week.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.88
+   },
+   {
+    "id": "an.3c3f80a5",
+    "kind": "rate",
+    "label": "Tariq, aged 59, checks his pre-meal blood glucose with a fingerstick meter every day and adjusts his carbohydrate portions accordingly.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.063021
+   },
+   {
+    "id": "an.60c99c96",
+    "kind": "rate",
+    "label": "Sunday was all laundry, the big shop and a week of cooking, so the fridge is full now.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.324
+   },
+   {
+    "id": "an.88290ffa",
+    "kind": "rate",
+    "label": "Elena browsed the fresh produce aisle at the neighborhood supermarket, carefully comparing prices for organic vegetables.",
+    "measured_on": "people aged 18+",
+    "on_group": false,
+    "share": 0.9
+   },
+   {
+    "id": "an.a03b7f62",
+    "kind": "rate",
+    "label": "Mateo spent the day working as a skilled commercial farmer managing seasonal crop production and agronomy operations across the orchard.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.012963
+   },
+   {
+    "id": "an.bdea126f",
+    "kind": "rate",
+    "label": "Soren, aged 28, leads morning readiness inspections and field radio drills for an engineering platoon each weekday.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002654
+   },
+   {
+    "id": "an.c7d2981b",
+    "kind": "rate",
+    "label": "Marcus prepared a hearty vegetable soup in his kitchen for dinner.",
+    "measured_on": "people aged 15+",
+    "on_group": false,
+    "share": 0.85
+   },
+   {
+    "id": "an.ece8a819",
+    "kind": "rate",
+    "label": "Every evening after work, 38-year-old Clara chopped fresh onions, sautéed garlic in olive oil, and simmered a homemade vegetable soup for dinner.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.85
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.ef2af40862",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who did this on an average day",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.8457874
+   }
+  ],
+  "domains": [
+   "c.cooking",
+   "c.nutrition_diet"
+  ],
+  "id": "an.37432bd8",
+  "part": 0,
+  "statement": "Soren, aged 42, preps five measured servings of fresh seasonal fruit and vegetables across his meals every day.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.185ced5e",
+    "kind": "rate",
+    "label": "Throughout his regular weekday evening shifts, waiter Matteo greeted international dinner guests, explained seasonal menus, and coordinated course pacing with kitchen staff.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.014
+   },
+   {
+    "id": "an.4adfaa6b",
+    "kind": "rate",
+    "label": "Before lights-out every evening, Hannah, aged 35, reads a picture book aloud and helps her young daughter sound out unfamiliar words.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.086866
+   },
+   {
+    "id": "an.4d6fbb7c",
+    "kind": "rate",
+    "label": "On Saturday evening, Maya attends a local live acoustic music performance at a community café with her friends.",
+    "measured_on": "people aged 16+",
+    "on_group": false,
+    "share": 0.407
+   },
+   {
+    "id": "an.60c99c96",
+    "kind": "rate",
+    "label": "Sunday was all laundry, the big shop and a week of cooking, so the fridge is full now.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.324
+   },
+   {
+    "id": "an.c7d2981b",
+    "kind": "rate",
+    "label": "Marcus prepared a hearty vegetable soup in his kitchen for dinner.",
+    "measured_on": "people aged 15+",
+    "on_group": false,
+    "share": 0.85
+   },
+   {
+    "id": "an.e5943e93",
+    "kind": "rate",
+    "label": "On Sunday mornings every weekend, Camille, aged 55, prunes her backyard rosebushes and turns the dark compost in her garden beds.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.082608
+   },
+   {
+    "id": "an.ece8a819",
+    "kind": "rate",
+    "label": "Every evening after work, 38-year-old Clara chopped fresh onions, sautéed garlic in olive oil, and simmered a homemade vegetable soup for dinner.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.85
+   },
+   {
+    "id": "an.fb3390e1",
+    "kind": "rate",
+    "label": "Chloe joined friends for dinner, having an alcoholic drink with friends on a weekend evening.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4535
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.60259a9954",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0099555
+   }
+  ],
+  "domains": [
+   "c.hospitality_hosting",
+   "c.socialising",
+   "f.cooking",
+   "f.hospitality"
+  ],
+  "id": "an.3fa3d021",
+  "part": 0,
+  "statement": "Every weekend on Saturday evening, Diego, aged 41, welcomes visiting friends around the dining table for a home-cooked dinner.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.2ff60ece",
+    "kind": "rate",
+    "label": "Every Saturday afternoon, 43-year-old David pushed a cart through neighborhood supermarket aisles choosing fresh fruit, bread, and pantry staples for the week.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.88
+   },
+   {
+    "id": "an.820e3694",
+    "kind": "rate",
+    "label": "Every afternoon, 58-year-old Henrik steps away from screens and chores to take a quiet rest in his armchair.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.287851
+   },
+   {
+    "id": "an.8411480b",
+    "kind": "rate",
+    "label": "Each weekday morning over tea, 36-year-old Omar opened his email inbox to reply cleanly to school notices, appointment confirmations, and family updates.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.6332
+   },
+   {
+    "id": "an.a99c17ce",
+    "kind": "rate",
+    "label": "Every Sunday evening from her living-room tablet, 68-year-old Margaret placed a video call to laugh and catch up with her grandchildren across the country.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.5662
+   },
+   {
+    "id": "an.b2afe17d",
+    "kind": "rate",
+    "label": "Each weekday, 38-year-old Kenji drives his son to morning school drop-off and returns to pick him up after afternoon clubs.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.052801
+   },
+   {
+    "id": "an.bda157a8",
+    "kind": "rate",
+    "label": "Each weekday morning, 17-year-old Yuna sits through her high-school classes and fills her spiral notebook with careful notes.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.040027
+   },
+   {
+    "id": "an.ebf90e2e",
+    "kind": "rate",
+    "label": "Liam spent his break checking social media feeds, posting a photo update, and replying to messages online.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4843
+   },
+   {
+    "id": "an.f07e3b4b",
+    "kind": "rate",
+    "label": "On Friday night with three high-school friends, 17-year-old Mia bought popcorn at the lobby counter and watched a new science-fiction movie at the local cinema.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.6109
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.60259a9954",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0099555
+   }
+  ],
+  "domains": [
+   "c.social_media",
+   "c.youth_culture",
+   "f.media_social"
+  ],
+  "id": "an.4246d495",
+  "part": 0,
+  "statement": "Every afternoon after high-school dismissal, 15-year-old Chloe gathered with classmates at a corner bubble-tea shop to share trending short videos and trade inside jokes.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.200c6a7f",
+    "kind": "rate",
+    "label": "Every morning at eight, Arthur takes his prescribed blood-pressure tablet with a glass of water in his kitchen.",
+    "measured_on": "people aged 15+",
+    "on_group": false,
+    "share": 0.479
+   },
+   {
+    "id": "an.33c42a1f",
+    "kind": "rate",
+    "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.491955
+   },
+   {
+    "id": "an.404e2ea9",
+    "kind": "rate",
+    "label": "Twice a week during his train ride home, 29-year-old Darius listens to a 40-minute science history podcast through his headphones.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.20616
+   },
+   {
+    "id": "an.af28172a",
+    "kind": "rate",
+    "label": "Over coffee and toast every morning, Tariq, aged 54, reads through the daily newspaper columns and weekly current-affairs magazines.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.200133
+   },
+   {
+    "id": "an.af5d559f",
+    "kind": "rate",
+    "label": "During her weekday morning train commute, 44-year-old Nora scrolled through national digital news headlines and economic policy briefings.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.5587
+   },
+   {
+    "id": "an.b971ee00",
+    "kind": "rate",
+    "label": "Working as a trained education support worker assisting early-years classroom instruction, Beatrice guided the children through a morning reading exercise.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.003544
+   },
+   {
+    "id": "an.d5bafa3e",
+    "kind": "rate",
+    "label": "Every morning, 61-year-old Ingrid straps on an upper-arm cuff to check her systolic blood pressure and log the reading.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.186507
+   },
+   {
+    "id": "an.dc7a3afe",
+    "kind": "rate",
+    "label": "Elena relaxed on the sofa while watching evening television news and a film in the living room.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.92
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.aaf62e0fc7",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who worked in this occupation (ISCO-08 two-digit group)",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4622884
+   }
+  ],
+  "domains": [
+   "c.news_media"
+  ],
+  "id": "an.764c0d42",
+  "part": 0,
+  "statement": "Ruben reads the current affairs section of his newspaper every morning before work.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.0927fbc5",
+    "kind": "rate",
+    "label": "Diego, aged 22, graduates with a bachelor's degree in social work and family advocacy at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002554
+   },
+   {
+    "id": "an.0edfbb8d",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Tariq graduates with a bachelor's degree in investigative journalism and broadcast reporting.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002112
+   },
+   {
+    "id": "an.1321bdb6",
+    "kind": "rate",
+    "label": "Having completed her surgical ward placements, 22-year-old Aisha earns her bachelor's degree in clinical nursing at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.011961
+   },
+   {
+    "id": "an.687aa019",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Soren receives his bachelor's degree in forest ecology and timberland management.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000316
+   },
+   {
+    "id": "an.7557a19d",
+    "kind": "rate",
+    "label": "Elena spent the morning working as a civil engineer on structural infrastructure projects across the municipal bridge district.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002094
+   },
+   {
+    "id": "an.baca2895",
+    "kind": "rate",
+    "label": "Liam attended a morning university lecture and afternoon seminar as an enrolled undergraduate degree student.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.034
+   },
+   {
+    "id": "an.c3fe6b8d",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Fatima earns her bachelor's degree in probability theory and applied statistics.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000277
+   },
+   {
+    "id": "an.fa0c0b78",
+    "kind": "rate",
+    "label": "Having finished her student teaching placement, 22-year-old Priya is awarded her bachelor's degree in primary school education at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.007754
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.60259a9954",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0099555
+   }
+  ],
+  "domains": [
+   "c.civil_engineering",
+   "c.higher_education",
+   "f.architecture"
+  ],
+  "id": "an.7a457bbd",
+  "part": 0,
+  "statement": "At this year's annual summer commencement ceremony, 23-year-old Yuna graduates with a bachelor's degree in architectural design and urban building science.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.0317eac3",
+    "kind": "rate",
+    "label": "Every morning, 28-year-old Diego swallows an antihistamine tablet and checks the local spring tree-pollen forecast.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.157552
+   },
+   {
+    "id": "an.293dc6ba",
+    "kind": "rate",
+    "label": "Each weekday, 21-year-old Tomas rides the municipal tram across town to make his morning university lectures on time.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.045988
+   },
+   {
+    "id": "an.33c42a1f",
+    "kind": "rate",
+    "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.491955
+   },
+   {
+    "id": "an.820e3694",
+    "kind": "rate",
+    "label": "Every afternoon, 58-year-old Henrik steps away from screens and chores to take a quiet rest in his armchair.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.287851
+   },
+   {
+    "id": "an.8952a7f3",
+    "kind": "rate",
+    "label": "After finishing evening chores three times a week, 22-year-old Lukas settles at his home desk to play a strategy computer game.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.037472
+   },
+   {
+    "id": "an.a99c17ce",
+    "kind": "rate",
+    "label": "Every Sunday evening from her living-room tablet, 68-year-old Margaret placed a video call to laugh and catch up with her grandchildren across the country.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.5662
+   },
+   {
+    "id": "an.acdea276",
+    "kind": "rate",
+    "label": "Every weekend on a crisp morning, 43-year-old Elena laces up her boots to hike along a wooded regional footpath.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.132854
+   },
+   {
+    "id": "an.e385ad26",
+    "kind": "rate",
+    "label": "Once a month, 37-year-old Noor spends an afternoon throwing stoneware mugs on the wheel at a neighborhood ceramics workshop.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.040375
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.60259a9954",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0099555
+   }
+  ],
+  "domains": [
+   "c.crafts_hobbies",
+   "c.games_play",
+   "f.art_as_craft_hobby"
+  ],
+  "id": "an.c04cf2c4",
+  "part": 0,
+  "statement": "Every weekend, 40-year-old Mei spreads out wooden ship models and a sprawling jigsaw puzzle across the living room table.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.0317eac3",
+    "kind": "rate",
+    "label": "Every morning, 28-year-old Diego swallows an antihistamine tablet and checks the local spring tree-pollen forecast.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.157552
+   },
+   {
+    "id": "an.33c42a1f",
+    "kind": "rate",
+    "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.491955
+   },
+   {
+    "id": "an.71c7f25d",
+    "kind": "rate",
+    "label": "Every morning at dawn, 48-year-old Mateo refills the waterers, scatters grain, and checks fresh straw bedding for his backyard hens.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.028955
+   },
+   {
+    "id": "an.785f0d1b",
+    "kind": "rate",
+    "label": "Every morning before stepping out for a brisk walk in the cold air, 34-year-old Camille takes a puff from her prescribed preventive inhaler.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.048543
+   },
+   {
+    "id": "an.820e3694",
+    "kind": "rate",
+    "label": "Every afternoon, 58-year-old Henrik steps away from screens and chores to take a quiet rest in his armchair.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.287851
+   },
+   {
+    "id": "an.a577bb73",
+    "kind": "rate",
+    "label": "Every evening, 36-year-old Nadia sits quietly in her study to listen closely to the classical music broadcast on the radio.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.053653
+   },
+   {
+    "id": "an.acdea276",
+    "kind": "rate",
+    "label": "Every weekend on a crisp morning, 43-year-old Elena laces up her boots to hike along a wooded regional footpath.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.132854
+   },
+   {
+    "id": "an.d5bafa3e",
+    "kind": "rate",
+    "label": "Every morning, 61-year-old Ingrid straps on an upper-arm cuff to check her systolic blood pressure and log the reading.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.186507
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.9c2decbe15",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who studied this modern foreign language as a pupil in lower secondary school",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0645343
+   },
+   {
+    "id": "tt.ef2af40862",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who did this on an average day",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.8457874
+   }
+  ],
+  "domains": [
+   "c.visual_arts",
+   "f.art_art_performing_visual"
+  ],
+  "id": "an.c3297288",
+  "part": 0,
+  "statement": "Every day at a sunlit studio easel, 26-year-old Zara practices charcoal figure drawing and loose watercolor studies.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.0927fbc5",
+    "kind": "rate",
+    "label": "Diego, aged 22, graduates with a bachelor's degree in social work and family advocacy at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002554
+   },
+   {
+    "id": "an.0edfbb8d",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Tariq graduates with a bachelor's degree in investigative journalism and broadcast reporting.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002112
+   },
+   {
+    "id": "an.1321bdb6",
+    "kind": "rate",
+    "label": "Having completed her surgical ward placements, 22-year-old Aisha earns her bachelor's degree in clinical nursing at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.011961
+   },
+   {
+    "id": "an.3292137e",
+    "kind": "rate",
+    "label": "Each weekday, 41-year-old Jonas delivers a morning undergraduate lecture and advises students on their graduate seminar papers.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.023887
+   },
+   {
+    "id": "an.687aa019",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Soren receives his bachelor's degree in forest ecology and timberland management.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000316
+   },
+   {
+    "id": "an.7a457bbd",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 23-year-old Yuna graduates with a bachelor's degree in architectural design and urban building science.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.001866
+   },
+   {
+    "id": "an.baca2895",
+    "kind": "rate",
+    "label": "Liam attended a morning university lecture and afternoon seminar as an enrolled undergraduate degree student.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.034
+   },
+   {
+    "id": "an.fa0c0b78",
+    "kind": "rate",
+    "label": "Having finished her student teaching placement, 22-year-old Priya is awarded her bachelor's degree in primary school education at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.007754
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.F15+",
+    "kind": "population",
+    "label": "women of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.438131
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.8919df7c6f",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who earned a doctoral degree (or equivalent) in the broad field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0002407
+   }
+  ],
+  "domains": [
+   "c.higher_education",
+   "c.statistics_data"
+  ],
+  "id": "an.c3fe6b8d",
+  "part": 0,
+  "statement": "At this year's annual summer commencement ceremony, 22-year-old Fatima earns her bachelor's degree in probability theory and applied statistics.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.33c42a1f",
+    "kind": "rate",
+    "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.491955
+   },
+   {
+    "id": "an.37432bd8",
+    "kind": "rate",
+    "label": "Soren, aged 42, preps five measured servings of fresh seasonal fruit and vegetables across his meals every day.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.105602
+   },
+   {
+    "id": "an.3fa3d021",
+    "kind": "rate",
+    "label": "Every weekend on Saturday evening, Diego, aged 41, welcomes visiting friends around the dining table for a home-cooked dinner.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.223127
+   },
+   {
+    "id": "an.60c99c96",
+    "kind": "rate",
+    "label": "Sunday was all laundry, the big shop and a week of cooking, so the fridge is full now.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.324
+   },
+   {
+    "id": "an.71c7f25d",
+    "kind": "rate",
+    "label": "Every morning at dawn, 48-year-old Mateo refills the waterers, scatters grain, and checks fresh straw bedding for his backyard hens.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.028955
+   },
+   {
+    "id": "an.a577bb73",
+    "kind": "rate",
+    "label": "Every evening, 36-year-old Nadia sits quietly in her study to listen closely to the classical music broadcast on the radio.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.053653
+   },
+   {
+    "id": "an.a99c17ce",
+    "kind": "rate",
+    "label": "Every Sunday evening from her living-room tablet, 68-year-old Margaret placed a video call to laugh and catch up with her grandchildren across the country.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.5662
+   },
+   {
+    "id": "an.f08de078",
+    "kind": "rate",
+    "label": "Every evening after work, 52-year-old Lukas goes through prescribed lumbar mobility stretches to ease his chronic lower back stiffness.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.202688
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.aaf62e0fc7",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who worked in this occupation (ISCO-08 two-digit group)",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4622884
+   }
+  ],
+  "domains": [
+   "c.cooking",
+   "f.cooking"
+  ],
+  "id": "an.ece8a819",
+  "part": 0,
+  "statement": "Every evening after work, 38-year-old Clara chopped fresh onions, sautéed garlic in olive oil, and simmered a homemade vegetable soup for dinner.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.021db4f5",
+    "kind": "rate",
+    "label": "Sitting at her wooden classroom desk on Tuesday morning, nine-year-old Maya raised her hand during her fourth-grade fraction lesson to solve a problem on the whiteboard.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.1064
+   },
+   {
+    "id": "an.18fdc54a",
+    "kind": "rate",
+    "label": "Julian sat down at the wooden table in his kitchen to eat his lunch during a quiet break in the workday.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.995
+   },
+   {
+    "id": "an.4cdb60e8",
+    "kind": "rate",
+    "label": "Ten-year-old Chloe raised her hand eagerly in the crowded fourth-grade classroom to explain the water cycle diagram drawn on the chalkboard.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.1035
+   },
+   {
+    "id": "an.a913317b",
+    "kind": "rate",
+    "label": "David led a full morning session as an accredited teacher at a school, instructing a classroom course on advanced mathematics.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.027661
+   },
+   {
+    "id": "an.b2afe17d",
+    "kind": "rate",
+    "label": "Each weekday, 38-year-old Kenji drives his son to morning school drop-off and returns to pick him up after afternoon clubs.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.052801
+   },
+   {
+    "id": "an.b8d39610",
+    "kind": "rate",
+    "label": "Maya met her close friend at the neighborhood park to study together after school.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0628
+   },
+   {
+    "id": "an.bda157a8",
+    "kind": "rate",
+    "label": "Each weekday morning, 17-year-old Yuna sits through her high-school classes and fills her spiral notebook with careful notes.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.040027
+   },
+   {
+    "id": "an.caf9547c",
+    "kind": "rate",
+    "label": "Chloe built a colorful tower out of wooden blocks during her preschool class.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.6086
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.F15+",
+    "kind": "population",
+    "label": "women of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.438131
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.9c2decbe15",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who studied this modern foreign language as a pupil in lower secondary school",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0645343
+   }
+  ],
+  "domains": [
+   "c.exams_assessment",
+   "c.school_education",
+   "f.class_taking"
+  ],
+  "id": "an.f5d59c90",
+  "part": 0,
+  "statement": "Chloe sat quietly at her desk for a timed secondary school written examination during her morning class.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.0927fbc5",
+    "kind": "rate",
+    "label": "Diego, aged 22, graduates with a bachelor's degree in social work and family advocacy at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002554
+   },
+   {
+    "id": "an.0edfbb8d",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Tariq graduates with a bachelor's degree in investigative journalism and broadcast reporting.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002112
+   },
+   {
+    "id": "an.1321bdb6",
+    "kind": "rate",
+    "label": "Having completed her surgical ward placements, 22-year-old Aisha earns her bachelor's degree in clinical nursing at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.011961
+   },
+   {
+    "id": "an.3292137e",
+    "kind": "rate",
+    "label": "Each weekday, 41-year-old Jonas delivers a morning undergraduate lecture and advises students on their graduate seminar papers.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.023887
+   },
+   {
+    "id": "an.687aa019",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Soren receives his bachelor's degree in forest ecology and timberland management.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000316
+   },
+   {
+    "id": "an.7a457bbd",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 23-year-old Yuna graduates with a bachelor's degree in architectural design and urban building science.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.001866
+   },
+   {
+    "id": "an.baca2895",
+    "kind": "rate",
+    "label": "Liam attended a morning university lecture and afternoon seminar as an enrolled undergraduate degree student.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.034
+   },
+   {
+    "id": "an.c3fe6b8d",
+    "kind": "rate",
+    "label": "At this year's annual summer commencement ceremony, 22-year-old Fatima earns her bachelor's degree in probability theory and applied statistics.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000277
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.F15+",
+    "kind": "population",
+    "label": "women of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.438131
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.60259a9954",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0099555
+   }
+  ],
+  "domains": [
+   "c.higher_education"
+  ],
+  "id": "an.fa0c0b78",
+  "part": 0,
+  "statement": "Having finished her student teaching placement, 22-year-old Priya is awarded her bachelor's degree in primary school education at this year's annual summer commencement ceremony.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.3adb955c",
+    "kind": "rate",
+    "label": "At her dual-monitor workstation in the corporate records department, Chloe meticulously reconciled three months of vendor invoices and verified payroll spreadsheets before submitting the final ledger to accounting.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0435
+   },
+   {
+    "id": "an.43413bfc",
+    "kind": "rate",
+    "label": "During the crisp autumn dawn in the valley orchard, Mateo carefully pruned the lower olive branches and gathered the ripe green fruit into woven wicker crates for the morning market.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.1131
+   },
+   {
+    "id": "an.88379bc4",
+    "kind": "rate",
+    "label": "Chloe spent the afternoon working as a recording clerk reconciling inventory and payroll ledgers for the quarterly audit.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.015421
+   },
+   {
+    "id": "an.a237ce54",
+    "kind": "rate",
+    "label": "Read for an hour after dinner, novel on the sofa, then bed.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.1
+   },
+   {
+    "id": "an.bc9d3aca",
+    "kind": "rate",
+    "label": "Rachel met with clients during her office hours as a financial adviser advising household clients on savings and pensions.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.004786
+   },
+   {
+    "id": "an.c3ab1d62",
+    "kind": "rate",
+    "label": "Every weekday morning, Arthur spends several hours as an accountant preparing statutory financial statements for corporate clients.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.023815
+   },
+   {
+    "id": "an.cb533e92",
+    "kind": "rate",
+    "label": "Working as a senior administrative corporate manager leading operations, Vivian analyzed the annual corporate budget during the leadership summit.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.00706
+   },
+   {
+    "id": "an.d4e0fefa",
+    "kind": "rate",
+    "label": "Each morning on the job, Ivan spends hours working as a material-handling laborer moving heavy supplies on an active construction site.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.01371
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.914efee5b3",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who went without needed care for financial reasons",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.1102901
+   }
+  ],
+  "domains": [
+   "c.finance_accounting",
+   "c.saving_investing",
+   "f.analysing_data_evaluating_information"
+  ],
+  "id": "an.00cf6329",
+  "part": 1,
+  "statement": "Vikram evaluated equity markets throughout the morning trading hours as an investment portfolio analyst in the financial sector.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.012b9efd",
+    "kind": "rate",
+    "label": "Twice a week, 44-year-old Ingrid catches the neighborhood bus to run errands and pick up fresh produce from the open-air market.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.293812
+   },
+   {
+    "id": "an.2ff60ece",
+    "kind": "rate",
+    "label": "Every Saturday afternoon, 43-year-old David pushed a cart through neighborhood supermarket aisles choosing fresh fruit, bread, and pantry staples for the week.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.88
+   },
+   {
+    "id": "an.47a456b2",
+    "kind": "rate",
+    "label": "Marcus logged into his online banking portal on Tuesday evening to pay utility bills and review his checking account balances.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4768
+   },
+   {
+    "id": "an.60c99c96",
+    "kind": "rate",
+    "label": "Sunday was all laundry, the big shop and a week of cooking, so the fridge is full now.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.324
+   },
+   {
+    "id": "an.7be3b98e",
+    "kind": "rate",
+    "label": "Each morning at a busy subway kiosk, 33-year-old Sofia tapped her smartphone at the contactless reader to pay for her commuter pass and morning coffee.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.6198
+   },
+   {
+    "id": "an.88290ffa",
+    "kind": "rate",
+    "label": "Elena browsed the fresh produce aisle at the neighborhood supermarket, carefully comparing prices for organic vegetables.",
+    "measured_on": "people aged 18+",
+    "on_group": false,
+    "share": 0.9
+   },
+   {
+    "id": "an.a1bd98e2",
+    "kind": "rate",
+    "label": "Devin carefully managed tight household groceries and budgeted strictly under income strain to make ends meet.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.25
+   },
+   {
+    "id": "an.ceb2ad94",
+    "kind": "rate",
+    "label": "Sarah logged into her banking app on her smartphone to pay her monthly electricity and internet bills securely before the deadline.",
+    "measured_on": "people aged 16-74",
+    "on_group": false,
+    "share": 0.6966
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   }
+  ],
+  "domains": [
+   "c.banking_payments",
+   "c.food_purchasing",
+   "f.execute_financial_transaction",
+   "f.grocery_shopping"
+  ],
+  "id": "an.0fbcacdc",
+  "part": 1,
+  "statement": "At the local grocery store checkout, Arthur tapped his contactless debit card on the payment terminal to settle his weekly household grocery bill.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.2493eaa0",
+    "kind": "rate",
+    "label": "Twice a year during routine checkups, 58-year-old Viktor sits down with his family physician to review his fasting lipid panel results.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.117525
+   },
+   {
+    "id": "an.8ede19fb",
+    "kind": "rate",
+    "label": "Emil Varga washed up after the Sunday lunch service at his parents' guesthouse in Pecs, stacking plates until the kitchen was clear.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.429
+   },
+   {
+    "id": "an.90854bfd",
+    "kind": "rate",
+    "label": "Julian intentionally drove 15 mph above the posted highway speed limit during his late-night commute on the open interstate.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.3185
+   },
+   {
+    "id": "an.b5585d33",
+    "kind": "rate",
+    "label": "Julian exchanged traditional vows with his partner in front of family and friends during their afternoon wedding ceremony.",
+    "measured_on": "people aged 18+",
+    "on_group": false,
+    "share": 0.8
+   },
+   {
+    "id": "an.c04cf2c4",
+    "kind": "rate",
+    "label": "Every weekend, 40-year-old Mei spreads out wooden ship models and a sprawling jigsaw puzzle across the living room table.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.091976
+   },
+   {
+    "id": "an.caf9547c",
+    "kind": "rate",
+    "label": "Chloe built a colorful tower out of wooden blocks during her preschool class.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.6086
+   },
+   {
+    "id": "an.f5d59c90",
+    "kind": "rate",
+    "label": "Chloe sat quietly at her desk for a timed secondary school written examination during her morning class.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0696
+   },
+   {
+    "id": "an.fb3390e1",
+    "kind": "rate",
+    "label": "Chloe joined friends for dinner, having an alcoholic drink with friends on a weekend evening.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4535
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.60259a9954",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0099555
+   }
+  ],
+  "domains": [
+   "c.eating_drinking"
+  ],
+  "id": "an.18fdc54a",
+  "part": 1,
+  "statement": "Julian sat down at the wooden table in his kitchen to eat his lunch during a quiet break in the workday.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.1e687862",
+    "kind": "rate",
+    "label": "Once a month on a Saturday afternoon, 37-year-old Rafael drives across the county for a relaxing outing to a quiet lakeside town.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.346613
+   },
+   {
+    "id": "an.2ff60ece",
+    "kind": "rate",
+    "label": "Every Saturday afternoon, 43-year-old David pushed a cart through neighborhood supermarket aisles choosing fresh fruit, bread, and pantry staples for the week.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.88
+   },
+   {
+    "id": "an.47c117a6",
+    "kind": "rate",
+    "label": "At a regional prison facility each weekday, 42-year-old officer Hannah supervises correctional education workshops and afternoon headcounts.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000451
+   },
+   {
+    "id": "an.4d6fbb7c",
+    "kind": "rate",
+    "label": "On Saturday evening, Maya attends a local live acoustic music performance at a community café with her friends.",
+    "measured_on": "people aged 16+",
+    "on_group": false,
+    "share": 0.407
+   },
+   {
+    "id": "an.79c3d9fc",
+    "kind": "rate",
+    "label": "Four times a year, 48-year-old Marek heads out on weekend excursions to tour regional archaeological ruins and historic abbey collections.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.118603
+   },
+   {
+    "id": "an.7de945bd",
+    "kind": "rate",
+    "label": "Working as a museum curator organising public exhibitions, Clara spent the afternoon cataloging historical artifacts for an upcoming gallery display.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002609
+   },
+   {
+    "id": "an.c3c4ebf5",
+    "kind": "rate",
+    "label": "On a crisp autumn Saturday afternoon, 69-year-old Henrik walked slowly through a municipal history museum studying maritime artifacts and regional paintings.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.5066
+   },
+   {
+    "id": "an.e385ad26",
+    "kind": "rate",
+    "label": "Once a month, 37-year-old Noor spends an afternoon throwing stoneware mugs on the wheel at a neighborhood ceramics workshop.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.040375
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   }
+  ],
+  "domains": [
+   "c.cultural_visits",
+   "f.attending_museum"
+  ],
+  "id": "an.29d15c2f",
+  "part": 1,
+  "statement": "Marcus spends his Saturday afternoon walking through the local history museum, examining ancient artifacts and reading informational plaques about regional heritage.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.32d577c7",
+    "kind": "rate",
+    "label": "Throughout her daily shift, Julia dedicates her time working as a trained personal care worker providing daily living assistance in a care facility.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.016504
+   },
+   {
+    "id": "an.467918da",
+    "kind": "rate",
+    "label": "Marcus spent his morning shift coordinating workplace teams and daily production schedules across the manufacturing floor.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.008638
+   },
+   {
+    "id": "an.6211ed90",
+    "kind": "rate",
+    "label": "Marcus spent eight hours today working as a systems architect building backend software for a major enterprise platform.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.012625
+   },
+   {
+    "id": "an.6788f9f0",
+    "kind": "rate",
+    "label": "Marcus spent the entire morning working as a hospital administrator coordinating clinical departments across three hospital wings.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.001286
+   },
+   {
+    "id": "an.764c0d42",
+    "kind": "rate",
+    "label": "Ruben reads the current affairs section of his newspaper every morning before work.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.19876
+   },
+   {
+    "id": "an.7c87dd2a",
+    "kind": "rate",
+    "label": "Marcus spent his morning shift working as a sworn municipal police officer conducting neighborhood patrol and responding to emergency calls across the downtown district.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.004
+   },
+   {
+    "id": "an.a9814fba",
+    "kind": "rate",
+    "label": "Working as a construction project manager overseeing multi-crew commercial builds, Marcus inspected the structural framing on the downtown job site.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002159
+   },
+   {
+    "id": "an.c7d2981b",
+    "kind": "rate",
+    "label": "Marcus prepared a hearty vegetable soup in his kitchen for dinner.",
+    "measured_on": "people aged 15+",
+    "on_group": false,
+    "share": 0.85
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.aaf62e0fc7",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who worked in this occupation (ISCO-08 two-digit group)",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4622884
+   }
+  ],
+  "domains": [
+   "c.hygiene_grooming",
+   "c.personal_appearance",
+   "f.grooming"
+  ],
+  "id": "an.3ec72316",
+  "part": 1,
+  "statement": "Marcus carefully combed his hair, applied a simple daily moisturizer, and selected his work clothes from the closet.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.33c42a1f",
+    "kind": "rate",
+    "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.491955
+   },
+   {
+    "id": "an.37432bd8",
+    "kind": "rate",
+    "label": "Soren, aged 42, preps five measured servings of fresh seasonal fruit and vegetables across his meals every day.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.105602
+   },
+   {
+    "id": "an.3fa3d021",
+    "kind": "rate",
+    "label": "Every weekend on Saturday evening, Diego, aged 41, welcomes visiting friends around the dining table for a home-cooked dinner.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.223127
+   },
+   {
+    "id": "an.764c0d42",
+    "kind": "rate",
+    "label": "Ruben reads the current affairs section of his newspaper every morning before work.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.19876
+   },
+   {
+    "id": "an.a1d16454",
+    "kind": "rate",
+    "label": "Ines Pereira read ten or more books over the past year, most of them on her daily train ride to Porto.",
+    "measured_on": "EU-27 residents aged 16 and over",
+    "on_group": false,
+    "share": 0.138
+   },
+   {
+    "id": "an.a577bb73",
+    "kind": "rate",
+    "label": "Every evening, 36-year-old Nadia sits quietly in her study to listen closely to the classical music broadcast on the radio.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.053653
+   },
+   {
+    "id": "an.af28172a",
+    "kind": "rate",
+    "label": "Over coffee and toast every morning, Tariq, aged 54, reads through the daily newspaper columns and weekly current-affairs magazines.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.200133
+   },
+   {
+    "id": "an.b2afe17d",
+    "kind": "rate",
+    "label": "Each weekday, 38-year-old Kenji drives his son to morning school drop-off and returns to pick him up after afternoon clubs.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.052801
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.F15+",
+    "kind": "population",
+    "label": "women of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.438131
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.60259a9954",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0099555
+   }
+  ],
+  "domains": [
+   "c.parenting_young_children",
+   "f.children_household_reading",
+   "f.parenting"
+  ],
+  "id": "an.4adfaa6b",
+  "part": 1,
+  "statement": "Before lights-out every evening, Hannah, aged 35, reads a picture book aloud and helps her young daughter sound out unfamiliar words.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.08f34719",
+    "kind": "rate",
+    "label": "Mateo boarded the crowded morning subway train to arrive at his downtown accounting office by 8:30 AM.",
+    "measured_on": "people aged 15+",
+    "on_group": false,
+    "share": 0.55
+   },
+   {
+    "id": "an.0f68dba9",
+    "kind": "rate",
+    "label": "Guitar practice at home in Lyon, my third session this month.",
+    "measured_on": "EU-27 residents aged 16 and over",
+    "on_group": false,
+    "share": 0.072
+   },
+   {
+    "id": "an.1321bdb6",
+    "kind": "rate",
+    "label": "Having completed her surgical ward placements, 22-year-old Aisha earns her bachelor's degree in clinical nursing at this year's annual summer commencement ceremony.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.011961
+   },
+   {
+    "id": "an.42cc4fb2",
+    "kind": "rate",
+    "label": "Amina unpacked her boxes in a modest apartment in Toronto after completing her long-awaited cross-border relocation.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0373
+   },
+   {
+    "id": "an.9d307989",
+    "kind": "rate",
+    "label": "On her weekday clinical shift, Dr. Lin examined cardiology outpatient EKGs and adjusted antihypertensive medication regimens.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0191
+   },
+   {
+    "id": "an.ba0f83d7",
+    "kind": "rate",
+    "label": "Siddharth received his monthly payroll wages directly into his bank account from his regular full-time job.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4389
+   },
+   {
+    "id": "an.baca2895",
+    "kind": "rate",
+    "label": "Liam attended a morning university lecture and afternoon seminar as an enrolled undergraduate degree student.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.034
+   },
+   {
+    "id": "an.c4b5e27a",
+    "kind": "rate",
+    "label": "Amina assisted outpatient recovery programs as an allied health professional delivering clinical rehabilitation therapy to patients regaining mobility.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.015846
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   }
+  ],
+  "domains": [
+   "c.healthcare_work",
+   "f.emergency_medicine"
+  ],
+  "id": "an.6a7610b8",
+  "part": 1,
+  "statement": "Liam completed his residency and received his board certification to practice as an emergency medicine physician.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.1c725190",
+    "kind": "rate",
+    "label": "Doris Engel, 63, spent Tuesday afternoon minding her two grandchildren while their parents were at work.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.154
+   },
+   {
+    "id": "an.20b02237",
+    "kind": "rate",
+    "label": "Aisha spent her afternoon working as an energy utility engineer balancing regional electric grid generation during peak demand hours.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.00106
+   },
+   {
+    "id": "an.3705b56f",
+    "kind": "rate",
+    "label": "Elena spent her afternoon presiding as a criminal trial judge hearing felony arraignments and sentencing motions in court.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.00025
+   },
+   {
+    "id": "an.4382095e",
+    "kind": "rate",
+    "label": "Julian spent the afternoon working as a mechanical engineer designing industrial production tooling for automotive assembly lines.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.010128
+   },
+   {
+    "id": "an.7de945bd",
+    "kind": "rate",
+    "label": "Working as a museum curator organising public exhibitions, Clara spent the afternoon cataloging historical artifacts for an upcoming gallery display.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002609
+   },
+   {
+    "id": "an.88379bc4",
+    "kind": "rate",
+    "label": "Chloe spent the afternoon working as a recording clerk reconciling inventory and payroll ledgers for the quarterly audit.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.015421
+   },
+   {
+    "id": "an.89680c57",
+    "kind": "rate",
+    "label": "Amina spent the afternoon working as a materials engineer conducting laboratory and R&D analysis on composite materials.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.018669
+   },
+   {
+    "id": "an.edb0a3a1",
+    "kind": "rate",
+    "label": "Working as a professional in community and civic service associations, Mateo spent the afternoon organizing a neighborhood volunteer outreach initiative.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.002026
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.aaf62e0fc7",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who worked in this occupation (ISCO-08 two-digit group)",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4622884
+   }
+  ],
+  "domains": [
+   "c.life_sciences",
+   "c.science_research_work",
+   "f.biology_molecular"
+  ],
+  "id": "an.7c6977cf",
+  "part": 1,
+  "statement": "Hiroshi spent the afternoon working as a scientific researcher in a professional R&D institute analyzing experimental data from molecular biology trials.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.7744b63d",
+    "kind": "rate",
+    "label": "Once a month, 45-year-old Priya meets with a primary-care psychologist to look over her mood logs and sleep habits.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.061317
+   },
+   {
+    "id": "an.8952a7f3",
+    "kind": "rate",
+    "label": "After finishing evening chores three times a week, 22-year-old Lukas settles at his home desk to play a strategy computer game.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.037472
+   },
+   {
+    "id": "an.a577bb73",
+    "kind": "rate",
+    "label": "Every evening, 36-year-old Nadia sits quietly in her study to listen closely to the classical music broadcast on the radio.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.053653
+   },
+   {
+    "id": "an.a99c17ce",
+    "kind": "rate",
+    "label": "Every Sunday evening from her living-room tablet, 68-year-old Margaret placed a video call to laugh and catch up with her grandchildren across the country.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.5662
+   },
+   {
+    "id": "an.b731d862",
+    "kind": "rate",
+    "label": "Sitting on lawn blankets with friends on Sunday evening, 26-year-old Maya listened happily to a live folk-jazz band performing at an outdoor amphitheater concert.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4321
+   },
+   {
+    "id": "an.d2004b83",
+    "kind": "rate",
+    "label": "In her free time twice a week, 31-year-old Fatima studies an independent textbook module in the evening outside any formal program.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.011923
+   },
+   {
+    "id": "an.f08de078",
+    "kind": "rate",
+    "label": "Every evening after work, 52-year-old Lukas goes through prescribed lumbar mobility stretches to ease his chronic lower back stiffness.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.202688
+   },
+   {
+    "id": "an.f5edef9a",
+    "kind": "rate",
+    "label": "Margaret Lowe spent long evenings with her book club and neighbours in Leeds, sharing supper and conversation at least twice a week.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.401
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   }
+  ],
+  "domains": [
+   "c.partnership_romance",
+   "c.sexuality",
+   "f.conversation"
+  ],
+  "id": "an.8de41993",
+  "part": 1,
+  "statement": "Behind closed bedroom doors on Sunday evening, 32-year-old Marcus and his consenting partner shared private physical intimacy and affectionate conversation before going to sleep.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.121527bd",
+    "kind": "rate",
+    "label": "Henrik, aged 48, operates a combine harvester each weekday during the late-summer wheat harvest and logs grain moisture levels in the cab.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.010673
+   },
+   {
+    "id": "an.14d78105",
+    "kind": "rate",
+    "label": "Leila Haddad, 24, worked her day job at the council office and then drove across the city to her weekend job at a cinema.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.358
+   },
+   {
+    "id": "an.1caa30d1",
+    "kind": "rate",
+    "label": "Soren navigated the timber stands as a licensed forestry worker harvesting sustainable timber stocks for local lumber mills.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000688
+   },
+   {
+    "id": "an.43413bfc",
+    "kind": "rate",
+    "label": "During the crisp autumn dawn in the valley orchard, Mateo carefully pruned the lower olive branches and gathered the ripe green fruit into woven wicker crates for the morning market.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.1131
+   },
+   {
+    "id": "an.4382095e",
+    "kind": "rate",
+    "label": "Julian spent the afternoon working as a mechanical engineer designing industrial production tooling for automotive assembly lines.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.010128
+   },
+   {
+    "id": "an.467918da",
+    "kind": "rate",
+    "label": "Marcus spent his morning shift coordinating workplace teams and daily production schedules across the manufacturing floor.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.008638
+   },
+   {
+    "id": "an.6788f9f0",
+    "kind": "rate",
+    "label": "Marcus spent the entire morning working as a hospital administrator coordinating clinical departments across three hospital wings.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.001286
+   },
+   {
+    "id": "an.7b74508a",
+    "kind": "rate",
+    "label": "Walking timber plots on her regular weekday assignment, forestry specialist Astrid surveyed pine stand regeneration rates and drafted sustainable harvest quotas.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.000336
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.aaf62e0fc7",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who worked in this occupation (ISCO-08 two-digit group)",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4622884
+   },
+   {
+    "id": "tt.ef2af40862",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who did this on an average day",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.8457874
+   }
+  ],
+  "domains": [
+   "c.agri_forestry_fishing_work",
+   "c.horticulture_farming",
+   "f.crop_plant_tending"
+  ],
+  "id": "an.a03b7f62",
+  "part": 1,
+  "statement": "Mateo spent the day working as a skilled commercial farmer managing seasonal crop production and agronomy operations across the orchard.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.0a1c436f",
+    "kind": "rate",
+    "label": "Once a year, 32-year-old Chloe photographs a spare used bicycle and lists it for sale on a neighborhood marketplace app.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.176825
+   },
+   {
+    "id": "an.10c0b4cc",
+    "kind": "rate",
+    "label": "Elena slept soundly for eight hours to recover from her demanding workweek.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.999
+   },
+   {
+    "id": "an.20738513",
+    "kind": "rate",
+    "label": "Helen Ward spent the afternoon at her laptop, emailing her grandchildren and sorting photos from the holiday in Cornwall.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.282
+   },
+   {
+    "id": "an.77a5906c",
+    "kind": "rate",
+    "label": "Fiona relied on her home broadband internet in the evening for browsing and messaging.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.9476
+   },
+   {
+    "id": "an.88290ffa",
+    "kind": "rate",
+    "label": "Elena browsed the fresh produce aisle at the neighborhood supermarket, carefully comparing prices for organic vegetables.",
+    "measured_on": "people aged 18+",
+    "on_group": false,
+    "share": 0.9
+   },
+   {
+    "id": "an.c5bc5aa3",
+    "kind": "rate",
+    "label": "Elena logged into the national tax authority portal to complete and submit her annual income tax declaration.",
+    "measured_on": "people aged 16-74",
+    "on_group": false,
+    "share": 0.2931
+   },
+   {
+    "id": "an.dc7a3afe",
+    "kind": "rate",
+    "label": "Elena relaxed on the sofa while watching evening television news and a film in the living room.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.92
+   },
+   {
+    "id": "an.de227005",
+    "kind": "rate",
+    "label": "Lucas browsed an online storefront to purchase a replacement smartphone charger, comparing prices before checking out.",
+    "measured_on": "people aged 16-74",
+    "on_group": false,
+    "share": 0.5979
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.F15+",
+    "kind": "population",
+    "label": "women of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.438131
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   }
+  ],
+  "domains": [
+   "c.online_commerce",
+   "c.retail_shopping",
+   "f.online_shopping"
+  ],
+  "id": "an.aa37bab5",
+  "part": 1,
+  "statement": "Elena browsed an online marketplace on her laptop and successfully placed a digital retail order for household cleaning items.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.021db4f5",
+    "kind": "rate",
+    "label": "Sitting at her wooden classroom desk on Tuesday morning, nine-year-old Maya raised her hand during her fourth-grade fraction lesson to solve a problem on the whiteboard.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.1064
+   },
+   {
+    "id": "an.404e2ea9",
+    "kind": "rate",
+    "label": "Twice a week during his train ride home, 29-year-old Darius listens to a 40-minute science history podcast through his headphones.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.20616
+   },
+   {
+    "id": "an.4d6fbb7c",
+    "kind": "rate",
+    "label": "On Saturday evening, Maya attends a local live acoustic music performance at a community café with her friends.",
+    "measured_on": "people aged 16+",
+    "on_group": false,
+    "share": 0.407
+   },
+   {
+    "id": "an.6817fe30",
+    "kind": "rate",
+    "label": "Hey, got back from the cinema with Lena and then we watched a concert online at mine until midnight.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.044
+   },
+   {
+    "id": "an.8952a7f3",
+    "kind": "rate",
+    "label": "After finishing evening chores three times a week, 22-year-old Lukas settles at his home desk to play a strategy computer game.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.037472
+   },
+   {
+    "id": "an.8de41993",
+    "kind": "rate",
+    "label": "Behind closed bedroom doors on Sunday evening, 32-year-old Marcus and his consenting partner shared private physical intimacy and affectionate conversation before going to sleep.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.6513
+   },
+   {
+    "id": "an.a577bb73",
+    "kind": "rate",
+    "label": "Every evening, 36-year-old Nadia sits quietly in her study to listen closely to the classical music broadcast on the radio.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.053653
+   },
+   {
+    "id": "an.a99c17ce",
+    "kind": "rate",
+    "label": "Every Sunday evening from her living-room tablet, 68-year-old Margaret placed a video call to laugh and catch up with her grandchildren across the country.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.5662
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   }
+  ],
+  "domains": [
+   "c.festivals_events",
+   "c.music_listening",
+   "f.concert"
+  ],
+  "id": "an.b731d862",
+  "part": 1,
+  "statement": "Sitting on lawn blankets with friends on Sunday evening, 26-year-old Maya listened happily to a live folk-jazz band performing at an outdoor amphitheater concert.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.021db4f5",
+    "kind": "rate",
+    "label": "Sitting at her wooden classroom desk on Tuesday morning, nine-year-old Maya raised her hand during her fourth-grade fraction lesson to solve a problem on the whiteboard.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.1064
+   },
+   {
+    "id": "an.18fdc54a",
+    "kind": "rate",
+    "label": "Julian sat down at the wooden table in his kitchen to eat his lunch during a quiet break in the workday.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.995
+   },
+   {
+    "id": "an.88379bc4",
+    "kind": "rate",
+    "label": "Chloe spent the afternoon working as a recording clerk reconciling inventory and payroll ledgers for the quarterly audit.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.015421
+   },
+   {
+    "id": "an.b5585d33",
+    "kind": "rate",
+    "label": "Julian exchanged traditional vows with his partner in front of family and friends during their afternoon wedding ceremony.",
+    "measured_on": "people aged 18+",
+    "on_group": false,
+    "share": 0.8
+   },
+   {
+    "id": "an.b971ee00",
+    "kind": "rate",
+    "label": "Working as a trained education support worker assisting early-years classroom instruction, Beatrice guided the children through a morning reading exercise.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.003544
+   },
+   {
+    "id": "an.bc9d3aca",
+    "kind": "rate",
+    "label": "Rachel met with clients during her office hours as a financial adviser advising household clients on savings and pensions.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.004786
+   },
+   {
+    "id": "an.f5d59c90",
+    "kind": "rate",
+    "label": "Chloe sat quietly at her desk for a timed secondary school written examination during her morning class.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0696
+   },
+   {
+    "id": "an.fb3390e1",
+    "kind": "rate",
+    "label": "Chloe joined friends for dinner, having an alcoholic drink with friends on a weekend evening.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.4535
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.F15+",
+    "kind": "population",
+    "label": "women of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.438131
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.5881eb2fc1",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0423811
+   },
+   {
+    "id": "tt.60259a9954",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0099555
+   }
+  ],
+  "domains": [
+   "c.children_play",
+   "c.early_childhood_education"
+  ],
+  "id": "an.caf9547c",
+  "part": 1,
+  "statement": "Chloe built a colorful tower out of wooden blocks during her preschool class.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.01f53846",
+    "kind": "rate",
+    "label": "Throughout the afternoon, Beatrice engages in her daily routine as a lawyer drafting formal legal contracts and briefs for litigation.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.015066
+   },
+   {
+    "id": "an.200c6a7f",
+    "kind": "rate",
+    "label": "Every morning at eight, Arthur takes his prescribed blood-pressure tablet with a glass of water in his kitchen.",
+    "measured_on": "people aged 15+",
+    "on_group": false,
+    "share": 0.479
+   },
+   {
+    "id": "an.2199888b",
+    "kind": "rate",
+    "label": "Marta Novak spent a good part of each morning doing the household laundry in Lyon, sorting whites from colours before loading the machine.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.149
+   },
+   {
+    "id": "an.467918da",
+    "kind": "rate",
+    "label": "Marcus spent his morning shift coordinating workplace teams and daily production schedules across the manufacturing floor.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.008638
+   },
+   {
+    "id": "an.5d1b79ee",
+    "kind": "rate",
+    "label": "Judge Vance spent the morning presiding as a magistrate hearing civil and commercial disputes in court.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.00025
+   },
+   {
+    "id": "an.6788f9f0",
+    "kind": "rate",
+    "label": "Marcus spent the entire morning working as a hospital administrator coordinating clinical departments across three hospital wings.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.001286
+   },
+   {
+    "id": "an.ce1f3286",
+    "kind": "rate",
+    "label": "On a clear Saturday morning, Maya spent twenty minutes driving a personal car on local suburban roads to run routine weekly errands.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.585
+   },
+   {
+    "id": "an.eb238820",
+    "kind": "rate",
+    "label": "Every morning before breakfast, 40-year-old Maya sat cross-legged on a quiet cushion for fifteen minutes of mindful breath meditation and personal gratitude reflection.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.2478
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.F15+",
+    "kind": "population",
+    "label": "women of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.438131
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   },
+   {
+    "id": "tt.914efee5b3",
+    "kind": "total",
+    "label": "total over every class of the table, everyone who went without needed care for financial reasons",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.1102901
+   }
+  ],
+  "domains": [
+   "c.hygiene_grooming",
+   "f.dressing_grooming_oneself_washing"
+  ],
+  "id": "an.e1102d5c",
+  "part": 1,
+  "statement": "Beatrice spent ten minutes brushing her teeth, taking a quick shower, and getting dressed as part of her morning personal care routine.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ },
+ {
+  "anchors": [
+   {
+    "id": "an.018f9029",
+    "kind": "rate",
+    "label": "Once a month, Soren, aged 50, leads the committee planning meeting and records minutes as secretary of his local sports association.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.015329
+   },
+   {
+    "id": "an.16745a95",
+    "kind": "rate",
+    "label": "Ruth spent three afternoons a week helping her neighbour with shopping and medication.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.0407225
+   },
+   {
+    "id": "an.1869a011",
+    "kind": "rate",
+    "label": "Every weekday morning, civic coordinator Beatriz staffed a neighborhood community association office organizing immigrant language classes and mutual-aid volunteers.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.001391
+   },
+   {
+    "id": "an.8de41993",
+    "kind": "rate",
+    "label": "Behind closed bedroom doors on Sunday evening, 32-year-old Marcus and his consenting partner shared private physical intimacy and affectionate conversation before going to sleep.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.6513
+   },
+   {
+    "id": "an.9c16ece1",
+    "kind": "rate",
+    "label": "Twice a week on weekday evenings, 42-year-old Priya irons dress shirts and crisp household linens with her steam iron.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.074092
+   },
+   {
+    "id": "an.b733f209",
+    "kind": "rate",
+    "label": "Mei, aged 67, practices pursed-lip breathing exercises twice a week in an outpatient pulmonary rehabilitation class.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.03662
+   },
+   {
+    "id": "an.f8ffc500",
+    "kind": "rate",
+    "label": "Elena Moreau ran three mornings a week and did strength work with weights twice more, as she had done for years.",
+    "measured_on": "EU-27 residents aged 15 and over",
+    "on_group": false,
+    "share": 0.136
+   },
+   {
+    "id": "an.ff944584",
+    "kind": "rate",
+    "label": "Claire, aged 33, rehearses polyphonic choral pieces and brass arrangements with a community arts ensemble once a week.",
+    "measured_on": "the whole population",
+    "on_group": false,
+    "share": 0.102621
+   },
+   {
+    "id": "pg.15+",
+    "kind": "population",
+    "label": "residents of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.850362
+   },
+   {
+    "id": "pg.F15+",
+    "kind": "population",
+    "label": "women of the EU-27 aged 15 and over",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 0.438131
+   },
+   {
+    "id": "pg.total",
+    "kind": "population",
+    "label": "all residents of the EU-27",
+    "measured_on": "the EU-27 population",
+    "on_group": false,
+    "share": 1.0
+   }
+  ],
+  "domains": [
+   "c.community_groups",
+   "f.community_organization",
+   "f.conversation"
+  ],
+  "id": "an.f5edef9a",
+  "part": 1,
+  "statement": "Margaret Lowe spent long evenings with her book club and neighbours in Leeds, sharing supper and conversation at least twice a week.",
+  "target": {
+   "kind": "share_of_population"
+  }
+ }
+]
