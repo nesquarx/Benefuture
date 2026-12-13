@@ -56,7 +56,7 @@ def _rules():
     return [
         (r"(\d+) books or more", lambda m: ("year", int(m.group(1)), bound)),
         (r"from (\d+) to (\d+) books", lambda m: ("year", (int(m.group(1)) + int(m.group(2))) / 2, exact)),
-        (r"less than once a month", None),  # a rate below one a month: not a count the wording fixes
+        (r"less than once a month|less than \d+ books", None),  # a rate below one a month: not a count the wording fixes
         (r"\bevery day\b|\bdaily\b|\bon an average day\b|\bper day\b", lambda m: ("day", 1, exact)),
         (r"\bevery month\b", lambda m: ("month", 1, exact)),
         (r"at least once a day|\ba day\b|\bin a day\b", lambda m: ("day", 1, bound)),
