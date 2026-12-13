@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lifeimage import bank_v4 as b  # noqa: E402
 from lifeimage import final_match as fm  # noqa: E402
+from lifeimage import sf_depth as sd  # noqa: E402
 
 
 def stage_report(stage, source="events", builder=None, version=fm.VERSION):
@@ -22,6 +23,7 @@ def stage_report(stage, source="events", builder=None, version=fm.VERSION):
         entries = candidate_entries()
     events = fm.load_events(fm.EVENT_SOURCES[source]) if source in ("candidate_events", "source_first") else None
     sources, mains, checks = fm.load_stage(stage, events=events, entries=entries, version=version)
+    sources = sd.enrich(sources)  # depth the source's wording fixes, or a validated `source_depth` answer: added to the notes after the match, so no matcher input changes
     try:  # an action reviewed one stage's match: a later stage's report never applies it (it lapses)
         matched = {i: fm.stage_order(stage) for i in mains}
     except fm.ValidationError:  # a scratch stage name with no global number

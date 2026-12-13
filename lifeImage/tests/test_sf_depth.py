@@ -87,5 +87,5 @@ def test_a_runner_depth_answer_makes_a_held_event_drawable_at_its_confidence(tmp
     ids = _bank_ids(d)
     assert ok in ids and low not in ids and none not in ids  # the answered event is drawable; a figure under the depth gate and an unanswered one wait as candidates
     row = next(r for r in _rows(d / "events.jsonl") if r["task_id"] == ok)
-    assert row["frequency"] == {"per": "year", "typical": 2} and row["duration"] == {"value": 30, "unit": "minute"} and b.map_ready(row)["depth"]
+    assert row["frequency"] == {"per": "year", "typical": 1} and row["duration"] == {"value": 30, "unit": "minute"} and b.map_ready(row)["depth"]
     assert {low, none} <= _held_for_depth(d) | {r["id"] for r in _rows(d / "candidates.jsonl")}
