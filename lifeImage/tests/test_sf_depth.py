@@ -28,6 +28,8 @@ def _spec_ids(table):
 def _scratch_batches(tmp_path, monkeypatch):
     d = tmp_path / "batches"
     shutil.copytree(fm.STAGE_DIR, d)
+    for p in d.glob("source_depth.*"):  # fixtures own every depth answer: the live answers (pilots, back-test) must not decide which events are held or answered
+        p.unlink()
     monkeypatch.setattr(fm, "STAGE_DIR", d)
     return d
 
@@ -82,13 +84,13 @@ def _synthetic_calibration(tmp_path, monkeypatch, p4=0.85):
 
 
 def _held_runner_fixture(tmp_path, monkeypatch, conf):
+    batches = _scratch_batches(tmp_path, monkeypatch)  # first: both banks below see no live depth answer
     base_d, base_ing = _scratch_bank(tmp_path, monkeypatch, "base")
     base_ing.main(["--all", "--write"])
     held = sorted(_held_for_depth(base_d) & set(_spec_ids(WINDOW)))
     assert len(held) >= 3, "the fixture needs held window events"
     ok, low, none = held[:3]
     d, ing = _scratch_bank(tmp_path, monkeypatch, "run")
-    batches = _scratch_batches(tmp_path, monkeypatch)
     f = {"per": "year", "typical": 2, "confidence": conf, "basis": "a person who visits a dentist in a year usually goes for a check-up and a follow-up"}
     du = {"value": 30, "unit": "minute", "confidence": conf, "basis": "a dental check-up appointment is about half an hour"}
     _depth_batch(batches, "t1", [ok, low, none], {ok: _est(f, du), low: _est(dict(f, confidence=0.2), dict(du, confidence=0.2)), none: {"verdict": "no_basis", "reason": "no basis", "frequency": None, "duration": None}})
