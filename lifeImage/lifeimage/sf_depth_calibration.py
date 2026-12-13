@@ -48,27 +48,9 @@ def _jl(p):
 
 # ---- the sourced truths ----
 def hetus_minutes(path=HETUS_TIME):
-    """{acl00: (median minutes per participating diary day, countries)}: age total, sex total, round 2010."""
-    d = json.loads(Path(path).read_text(encoding="utf-8"))["data"]
-    ids, size = d["id"], d["size"]
-    dim = {k: [c for c, _ in sorted(d["dimension"][k]["category"]["index"].items(), key=lambda kv: kv[1])] for k in ids}  # by position: the index object's key order is not the cube's
-    strides, acc = [], 1
-    for n in reversed(size):
-        strides.insert(0, acc)
-        acc *= n
-    out = {}
-    for code in dim["acl00"]:
-        vals = []
-        for g in dim["geo"]:
-            pos = {"freq": dim["freq"].index("A"), "unit": dim["unit"].index("PTP_TIME"), "sex": dim["sex"].index("T"), "age": dim["age"].index("TOTAL"), "acl00": dim["acl00"].index(code),
-                   "geo": dim["geo"].index(g), "time": dim["time"].index("2010")}
-            v = d["value"].get(str(sum(pos[k] * strides[j] for j, k in enumerate(ids))))
-            if v:
-                h, m = v.split(":")
-                vals.append(int(h) * 60 + int(m))
-        if vals:
-            out[code] = (statistics.median(vals), len(vals))
-    return out
+    """{acl00: (median minutes per participating diary day, countries)}: age total, sex total, round 2010 (the reader is `sf_hetus.medians`, shared with the sourced depth)."""
+    from . import sf_hetus as sh  # noqa: PLC0415
+    return sh.medians(path, "PTP_TIME", sh._minutes)
 
 
 def _leak(statement, field):

@@ -14,3 +14,7 @@
 - Agent prediction (P0.5 that duration calibrates) resolved: it did not.
 - Possible confound to check before concluding runners lack skill: the truth is HETUS participation time (minutes per day among those who did the activity that day), which sums several occurrences for activities done more than once a day, while the prompt asks for one occurrence. Lead reading: the sourced path is stronger anyway: a runner classifies the event to a HETUS activity (a matching task, where runners do well) and code reads the sourced time, as P.LI140.7 already proposes.
 - Process: the dispatcher's commits carry its own session trailer and no co-author line, against the stated trailer; already pushed, left as is.
+
+## Addendum 2026-12-13 (later): the confound checked, the sourced path built (P.LI140.8)
+- On the 16 back-test durations the runners sit above the truth in 12 (below in 3), median x1.83, rank correlation 0.08: a sum-of-episodes truth would put them below, so it does not explain the failure. The measure (class participating-day time against a narrated, often long occurrence; 3 aggregate classes among the 16) and unskilled runners both contribute; leaf activities alone: within x2 6/13, x4 10/13.
+- Built: `hetus_match` (runner classifies, code reads the HETUS figure; `prompts/hetus_match.v1.md`, `tools/hetus_match.py`), pilot `hetus_match.v1.hm1.pilot10[.check]` built, not run.

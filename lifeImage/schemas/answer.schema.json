@@ -267,6 +267,14 @@
     "class_kept": {
       "type": "boolean",
       "description": "statement_rewrite batches (LI.127): the rewrite names the same class"
+    },
+    "activity": {
+      "type": ["string", "null"],
+      "description": "hetus_match batches (P.LI140.8): one activity code of the offered list, or null for none, checked by lifeimage/sf_hetus.py"
+    },
+    "fit": {
+      "type": ["string", "null"],
+      "description": "hetus_match batches (P.LI140.8): exact or broader (null for none), checked by lifeimage/sf_hetus.py"
     }
   }
 }

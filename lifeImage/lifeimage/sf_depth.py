@@ -301,19 +301,24 @@ def runner_depth(main, check, calibration=None):
     return out, why
 
 
-def enrich(sources, d=None, code=None, answers=None, calibration=False):
-    """The sources with depth added to their notes (code figures first, then the runner's for what code did not fix); a figure the notes already carry stays. Inputs are not modified.
+def enrich(sources, d=None, code=None, answers=None, calibration=False, hetus=None):
+    """The sources with depth added to their notes (the class wording's figures first, then the sourced HETUS time-use figures of a table-first or matched activity (`sf_hetus`, P.LI140.8), then the runner's for what neither fixed); a figure the notes already carry stays. Inputs are not modified.
     Rejected runner figures warn loudly once."""
     code = code if code is not None else load_code_rows()
     answers = answers if answers is not None else load_answers(d)
     if calibration is False:  # not given: the stored calibration, if the back-test has been run
         from . import sf_depth_calibration as cal  # noqa: PLC0415
         calibration = cal.load_calibration()
+    from . import sf_hetus as sh  # noqa: PLC0415
+    hetus = hetus if hetus is not None else sh.event_matches(d)
     out, rejected = [], []
     for s in sources:
         add = {}
         if s.get("kind") == "event":
             add = dict(code.get(s["id"], {}))
+            if s["id"] in hetus:  # a sourced figure outranks a runner's estimate; the class wording stays first
+                for key, v in sh.depth_for(*hetus[s["id"]], wording_frequency="frequency" in add).items():
+                    add.setdefault(key, v)
             if s["id"] in answers:
                 got, why = runner_depth(*answers[s["id"]], calibration=calibration)
                 rejected += [f"{s['id']}: {w}" for w in why]

@@ -700,6 +700,9 @@ def build_record(source, main, check, floor=None):
             cands.append(_cand(source, key, f["value"], c, f"{key} confidence {c} is below the gate {dname} {dgate}"))
         else:
             depth[key] = f["value"]
+            nf = source["notes"].get(key)
+            if isinstance(nf, dict) and nf.get("tier") == "sourced":  # P.LI140.8: a table-read figure names its derivation in the entry's notes
+                depth_notes.append(f"{key} sourced: {nf['basis'] if key == 'frequency' else source['notes'].get('duration_basis')}")
             if f.get("tier") == "approximated":
                 depth_notes.append(f"{key} approximated from a runner estimate, calibrated P(within x4) {c} (P.LI140.7)")
     if "share_by_relative_age" in rarity and "typical_age" not in rarity:

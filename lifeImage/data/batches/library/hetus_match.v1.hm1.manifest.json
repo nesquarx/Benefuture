@@ -1,0 +1,27 @@
+{
+ "stage": "hm1",
+ "kind": "hetus_match",
+ "version": 1,
+ "prompt": "prompts/hetus_match.v1.md",
+ "events": [
+  "sf.027420a65a",
+  "sf.0332554d51",
+  "sf.063defbe97",
+  "sf.1481f75ac8",
+  "sf.15e5b91a48",
+  "sf.1684025115",
+  "sf.5d14a8c838",
+  "sf.628d0ece9f",
+  "sf.bf78bf504e",
+  "sf.c5f685a5bf"
+ ],
+ "batches": {
+  "main": [
+   "hetus_match.v1.hm1.pilot10.jsonl"
+  ],
+  "check": [
+   "hetus_match.v1.hm1.pilot10.check.jsonl"
+  ]
+ },
+ "note": "LI.97 pilot of a new kind: 10 depth-held source-first events, stratified (plausible-match tables, then expected non-matches as controls); the lead reviews the answers before a larger stage"
+}
