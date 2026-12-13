@@ -1,0 +1,27 @@
+{
+ "stage": "sd2",
+ "kind": "source_depth",
+ "version": 2,
+ "prompt": "prompts/source_depth.v2.md",
+ "events": [
+  "sf.063defbe97",
+  "sf.348c60109e",
+  "sf.3bb50ceca4",
+  "sf.5ae00b67ff",
+  "sf.5d14a8c838",
+  "sf.628d0ece9f",
+  "sf.8bd938a6d5",
+  "sf.c5f685a5bf",
+  "sf.c65abc870b",
+  "sf.eaf0361225"
+ ],
+ "batches": {
+  "main": [
+   "source_depth.v2.sd2.pilot10.jsonl"
+  ],
+  "check": [
+   "source_depth.v2.sd2.pilot10.check.jsonl"
+  ]
+ },
+ "note": "LI.97 pilot of a new prompt version: about 10 tasks on events no earlier pilot held; the lead reviews the answers before a larger stage"
+}

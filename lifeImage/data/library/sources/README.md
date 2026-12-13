@@ -7,3 +7,4 @@
   types fit a per-day rate.
 - **Not reachable:** the BLS American Time Use Survey tables (`https://www.bls.gov/news.release/atus.t01.htm` and `atus.t02.htm`) answered HTTP 403
   `Access Denied` to the build agent; no figure from them is used, and the refusal was not worked around.
+- `hetus_tus_00age_ptp_time.json` (P.LI140.7): the same cube with unit PTP_TIME (participation time, hh:mm per diary day among those who did the activity), fetched by `tools/fetch_hetus.py --time`, retrieval date beside the URL, response unchanged. Read only as the duration truth of the depth back-test (`lifeimage/sf_depth_calibration.py`), never shown to a runner.
