@@ -673,10 +673,12 @@ def build_record(source, main, check, floor=None):
     for key, f in main["rarity"].items():
         c = f["confidence"] if check is None or key not in check["rarity"] else min(f["confidence"], check["rarity"][key]["confidence"])
         c = min(c, pv["confidence"])  # a figure never exceeds the confidence of the notes it rests on
+        approx = pv["source"]["kind"] == "approximation"  # LI.141(b): the approximated tier is gated on P(within x4), its own governed threshold
+        gate_name, gate = ("bank.gate.rarity_approx", governed("bank.gate.rarity_approx")) if approx and floor is None else ("bank.gate.rarity", gt["rarity"])
         if check is not None and key not in check["rarity"]:
             cands.append(_cand(source, f"rarity.{key}", f["value"], f["confidence"], "not confirmed by the check variant"))
-        elif c < gt["rarity"]:
-            cands.append(_cand(source, f"rarity.{key}", f["value"], c, f"rarity.{key} confidence {c} is below the gate bank.gate.rarity {gt['rarity']}"))
+        elif c < gate:
+            cands.append(_cand(source, f"rarity.{key}", f["value"], c, f"rarity.{key} confidence {c} is below the gate {gate_name} {gate}"))
         else:
             rarity[key] = f["value"]
     depth = {}

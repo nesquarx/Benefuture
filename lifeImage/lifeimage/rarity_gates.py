@@ -128,13 +128,18 @@ def denominator_group(pv):
     return key, ("eu" if region.startswith("EU") else "other")
 
 
+@lru_cache(maxsize=256)
+def _eu_share(key, year):
+    from . import candidate_rarity as cr
+    return cr.pop_share(key, year)
+
+
 def group_share(key, region, pv):
     """(share of the population, text, degraded reason or None): EU-27 groups from the cached population cube (`candidate_rarity.pop_share`); an adults 18+ group elsewhere from the world partition the notes quote
     (`age_source`), degraded because its region is not the world's."""
-    from . import candidate_rarity as cr
     year = str((pv.get("source") or {}).get("year") or 2019)
     if region == "eu" and key in ("16-74", "16+", "15+"):
-        s, text, _ = cr.pop_share(key, year)
+        s, text, _ = _eu_share(key, year)
         return s, text, None
     src = pv.get("age_source") or governed("rarity.allage.world_partition")
     parts = {k: float(v.replace(",", "")) for k, v in _WORLD.findall(src)}
@@ -178,7 +183,7 @@ def apply_source_gates(source):
         rate = next((c["subpopulation_rate"]["share"] for c in pv["context_rates"].values() if isinstance(c, dict) and "subpopulation_rate" in c), None)
         if rate is not None:
             _outside(out, pv, eid, rate, gs, deg)
-    elif (g := denominator_group(pv)) is not None:
+    elif pv.get("share_pure", pv.get("share_engaged")) == pv.get("share_engaged") and (g := denominator_group(pv)) is not None:  # a share_pure already set apart from share_engaged was converted by hand: left as stated
         gs, text, warn = group_share(g[0], g[1], pv)
         rate = pv.get("share_pure", pv.get("share_engaged"))
         if gs is None:

@@ -225,12 +225,12 @@ def approximated_row(row, result):
 
 
 def approx_ready(row, gate=None):
-    """True for an approximated row whose claim confidence reaches `bank.gate.rarity` and whose notes line recomputes to its stored share: the stage-7 gate for the approximated tier (LI.139)."""
+    """True for an approximated row whose claim confidence, P(within x4) (LI.141b), reaches `bank.gate.rarity_approx` and whose notes line recomputes to its stored share: the stage-7 gate for the approximated tier (LI.139)."""
     from . import rarity_approx as ra
     from .governed import governed
     rn = row.get("rarity_notes") or {}
     pv = rn.get("prevalence") or {}
-    gate = governed("bank.gate.rarity") if gate is None else gate
+    gate = governed("bank.gate.rarity_approx") if gate is None else gate
     if row.get("rarity_tier") != "approximated" or row.get("status") != "approximated" or (pv.get("source") or {}).get("kind") != "approximation":
         return False
     if not isinstance(pv.get("confidence"), (int, float)) or pv["confidence"] < gate or not rn.get("note"):
@@ -315,7 +315,7 @@ def build_stage7(events_path=EVENTS7, out_dir=None, batches_dir=BATCHES, name=ST
         if n.get("rarity_tier") == "approximated":  # LI.139: the derivation line recomputes to the share, and the claim reaches the rarity gate
             from . import rarity_approx as ra
             from .governed import governed
-            return (pv.get("source", {}).get("kind") == "approximation" and pv.get("confidence", 0) >= governed("bank.gate.rarity") and bool(n.get("note"))
+            return (pv.get("source", {}).get("kind") == "approximation" and pv.get("confidence", 0) >= governed("bank.gate.rarity_approx") and bool(n.get("note"))
                     and abs(ra.recompute_share(n["note"]) - pv["share_pure"]) <= 1e-5 * pv["share_pure"])
         return all(n.get(k) for k in ("snippet", "locator", "retrieved_on")) and pv.get("denominator") and isinstance(pv.get("share_pure"), (int, float))
     notes_ok = [e for e in events if _ok(e)]

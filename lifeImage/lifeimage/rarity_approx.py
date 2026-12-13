@@ -30,6 +30,7 @@ BANK = ROOT / "data" / "library" / "event_types_v4_events.jsonl"
 SOURCED = ROOT / "data" / "library" / "li130" / "candidate_rarity_sourced.jsonl"
 LI139 = ROOT / "data" / "library" / "li139"
 CALIBRATION = LI139 / "rarity_calibration.json"
+CALIBRATION_X4 = LI139 / "rarity_calibration_x4.json"  # LI.141(b): the approximated tier's claim, P(within x4)
 RELATIONS = ("subset", "sibling", "superset")
 TIERS = ("sourced", "approximated")
 UNCALIBRATED = {"version": "v0-uncalibrated", "calibrated": False, "n": 0, "bins": []}
@@ -203,6 +204,13 @@ def fit_calibration(pairs, tolerance=None):
             i = max(i - 1, 0)
         else:
             i += 1
+    min_n = governed("rarity.approx.min_bin_n")  # a thin top bin would otherwise drag every lower claim down through the monotone step (n=1 hit gives a Wilson lower bound of 0.38)
+    j = len(blocks) - 1
+    while j > 0:
+        if blocks[j][1] < min_n:
+            a, b = blocks[j - 1], blocks[j]
+            blocks[j - 1:j + 1] = [[a[0], a[1] + b[1], a[2] + b[2], b[3]]]
+        j -= 1
     z = governed("rarity.approx.wilson_z")
     bins = [{"score_lo": b[0], "score_hi": b[3], "n": b[1], "hits": b[2], "coverage": round(b[2] / b[1], 4), "claim": round(_wilson_lower(b[2], b[1], z), 4)} for b in blocks]
     for j in range(len(bins) - 2, -1, -1):
@@ -210,10 +218,11 @@ def fit_calibration(pairs, tolerance=None):
     return {"version": f"v1-n{n}", "calibrated": True, "n": n, "bins": bins, "wilson_z": z, "tolerance": tol}
 
 
-def combine(tasks, answers, calibration=None):
+def combine(tasks, answers, calibration=None, calibration_x4=None):
     """The approximation of one event from its validated answers (one per variant, `tasks` aligned): {event_id, share_pure, interval, model_score, confidence, calibration, picks, variants} or None when
     fewer than `rarity.approx.min_variants` variants picked anchors (a `no_basis` leaves the event unsourced)."""
     cal = load_calibration() if calibration is None else calibration
+    cal4 = load_calibration(CALIBRATION_X4) if calibration_x4 is None else calibration_x4
     by_v, event = [], None
     for t, a in zip(tasks, answers):
         event = event or t["input"]["event_id"]
@@ -244,7 +253,8 @@ def combine(tasks, answers, calibration=None):
     n_eff = 1 + governed("rarity.approx.anchor_independence") * (n_anchors - 1)
     sigma = math.sqrt(sum(var_pick) / len(var_pick) / n_eff + spread ** 2)
     score = round(math.erf(math.log(2) / (sigma * math.sqrt(2))), 4)
-    return {"event_id": event, "share_pure": point, "interval": [_g(point * math.exp(-half)), _g(min(1.0, point * math.exp(half)))], "model_score": score, "sigma": round(sigma, 4),
+    score4 = round(math.erf(math.log(governed("rarity.approx.tolerance")) / (sigma * math.sqrt(2))), 4)
+    return {"event_id": event, "method": "similarity", "model_score_x4": score4, "confidence_x4": apply_calibration(score4, cal4), "calibration_x4": cal4["version"], "share_pure": point, "interval": [_g(point * math.exp(-half)), _g(min(1.0, point * math.exp(half)))], "model_score": score, "sigma": round(sigma, 4),
             "confidence": apply_calibration(score, cal), "calibration": cal["version"], "variants": len(by_v),
             "picks": [{k: _g(p[k]) if k in ("share", "factor", "low", "high") else p[k] for k in ("variant", "anchor", "label", "share", "relation", "factor", "low", "high", "reason")} for picks in by_v for p in picks]}
 
@@ -262,7 +272,8 @@ def notes_line(r):
     calibration version. `recompute_share` reads the share back from it."""
     segs = " ; ".join(f"{{{p['anchor']} | {_clean(p['label'])} | share {p['share']:.8g} | {p['relation']} | x{p['factor']:g} [{p['low']:g}-{p['high']:g}] | v{p['variant']} | {_clean(p['reason'])}}}" for p in r["picks"])
     return (f"Approximated rarity (LI.139), not sourced: share {r['share_pure']:.6g} = geometric mean over {r['variants']} variants of the geometric mean over anchors of anchor share x factor; anchors: {segs}; "
-            f"interval {r['interval'][0]:.3g}-{r['interval'][1]:.3g}; P(within x2) {r['confidence']:.2f} from model score {r['model_score']:.2f} (calibration {r['calibration']})")
+            f"interval {r['interval'][0]:.3g}-{r['interval'][1]:.3g}; P(within x2) {r['confidence']:.2f} from model score {r['model_score']:.2f} (calibration {r['calibration']})"
+            + (f"; P(within x4) {r['confidence_x4']:.2f} from model score {r['model_score_x4']:.2f} (calibration {r['calibration_x4']})" if "confidence_x4" in r else ""))
 
 
 def recompute_share(line):
@@ -288,13 +299,17 @@ def resolve(a, b):
     ta, tb = a.get("rarity_tier", "sourced"), b.get("rarity_tier", "sourced")
     if ta != tb:
         return a if ta == "sourced" else b
+    rank = {"derivation": 0, "similarity": 1}  # LI.142: direct source > derivation > similarity estimate
+    ma, mb = rank.get(a.get("method", "similarity"), 1), rank.get(b.get("method", "similarity"), 1)
+    if ma != mb:
+        return a if ma < mb else b
     return a if (a.get("confidence") or 0) >= (b.get("confidence") or 0) else b
 
 
 def to_prevalence(r):
     """The library v3 prevalence block of an approximation (source kind `approximation`, naming nothing), with its whole-population denominator (anchors are whole-population shares)."""
-    return {"share_engaged": r["share_pure"], "share_pure": r["share_pure"], "cohort": "all", "confidence": r["confidence"],
-            "basis": f"approximated from {len({p['anchor'] for p in r['picks']})} sourced anchors (LI.139); interval {r['interval'][0]:.3g}-{r['interval'][1]:.3g}; derivation in the notes",
+    return {"share_engaged": r["share_pure"], "share_pure": r["share_pure"], "cohort": "all", "confidence": r.get("confidence_x4", r["confidence"]),
+            "basis": f"approximated from {len({p['anchor'] for p in r['picks']})} sourced anchors (LI.139; confidence is P(within x4), LI.141); interval {r['interval'][0]:.3g}-{r['interval'][1]:.3g}; derivation in the notes",
             "source": {"kind": "approximation", "name": None, "url": None, "year": None, "region": "whole known population (the anchors' own regions are in the notes)"},
             "denominator": {"population": "whole known population (the anchors are whole-population shares)", "share_of_population": 1.0, "source": "sourced anchors, LI.139"}}
 
@@ -373,5 +388,5 @@ def coverage_report(records):
 
 def backtest_records(results, truth, calibration=None):
     """Records for `coverage_report` from `combine` results and the held-out truth {event id: {share, ...}}. `claimed` is the confidence the results carry; `score` the model score the mapping is fitted on."""
-    return [{"id": r["event_id"], "point": r["share_pure"], "truth": truth[r["event_id"]]["share"], "score": r["model_score"], "claimed": r["confidence"], "interval": r["interval"],
+    return [{"id": r["event_id"], "point": r["share_pure"], "truth": truth[r["event_id"]]["share"], "score": r["model_score"], "score_x4": r.get("model_score_x4", r["model_score"]), "claimed": r["confidence"], "interval": r["interval"],
              "in_interval": r["interval"][0] <= truth[r["event_id"]]["share"] <= r["interval"][1]} for r in results if r["event_id"] in truth]

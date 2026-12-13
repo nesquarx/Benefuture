@@ -164,8 +164,9 @@ def test_the_eleven_bank_entries_over_a_subgroup_denominator_are_normalised_to_a
         assert "all-age" in " ".join(fm.notes_texts(s)), i
         changed.append(i)
     assert len(changed) == 11
-    others = [e for i, e in evs.items() if i not in LI119_GROUP_IDS]
-    for e in others:  # nothing else changes: no other event has a subgroup denominator
+    bank = {json.loads(l)["id"] for l in (ROOT / "data/library/event_types_v4_events.jsonl").read_text().splitlines()}
+    others = [e for i, e in evs.items() if i not in LI119_GROUP_IDS and i in bank]
+    for e in others:  # nothing else in the bank changes: no other bank entry has a subgroup denominator
         pv = fm.source_from_event(e)["notes"].get("prevalence") or {}
         assert pv.get("share_pure", pv.get("share_engaged")) == (e["notes"].get("prevalence") or {}).get("share_pure", (e["notes"].get("prevalence") or {}).get("share_engaged"))
 
@@ -174,7 +175,7 @@ def test_the_rebuilt_bank_carries_the_all_age_value_for_the_eleven():
     rows = {json.loads(l)["id"]: json.loads(l) for l in (ROOT / "data/library/event_types_v4_events.jsonl").read_text().splitlines()}
     sb = {json.loads(l)["id"]: json.loads(l) for l in (ROOT / "data/library/li130/source_first_events.jsonl").read_text().splitlines()}
     for i in LI119_GROUP_IDS:
-        assert rows[i]["rarity"]["share_pure"] < rows[i]["prevalence"]["share_engaged"] or rows[i]["rarity"]["share_pure"] == rows[i]["prevalence"]["share_pure"], i
+        assert rows[i]["rarity"]["share_pure"] < rows[i]["prevalence"]["share_engaged"] and rows[i]["prevalence"]["cohort"] == "all", i
     assert sb
 
 
