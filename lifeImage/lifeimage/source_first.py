@@ -207,7 +207,7 @@ def used_classes(bank_path=BANK, plan=None, inv=None):
     for r in inv:
         by_table.setdefault(r["table"], []).append(r)
     exact, table_only, via = set(), set(), {}
-    blobs = [(e.get("id"), _entry_blob(e)) for e in _jl(bank_path)]
+    blobs = [(e.get("id"), _entry_blob(e)) for e in _jl(bank_path) if not str(e.get("id", "")).startswith("sf.")]  # a source-first event admitted to the bank IS its spec, not a second use of the class (LI.141 lets them through the rarity gate)
     for tp in plan["tables"]:
         classes = by_table.get(tp["id"], [])
         codes_of_table = {c for r in classes for c in r["key"].values()}
