@@ -2,7 +2,7 @@
  "bank": {
   "entries": 223,
   "file": "data/library/event_types_v4_events.jsonl",
-  "sha256": "917e2093ba777a6e"
+  "sha256": "c25093b116ba4ddc"
  },
  "basemap": "0.0.0-draft+tessellation_v1",
  "paths": {

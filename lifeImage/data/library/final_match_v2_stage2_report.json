@@ -231,7 +231,7 @@
  "proposals": 1,
  "promotions": 0,
  "review_holds": 0,
- "review_corrections": 4,
+ "review_corrections": 5,
  "field_balance": {
   "channels": {
    "doing": 126,
@@ -871,12 +871,6 @@
    "reason": "li119.r2.08: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
-   "mechanism": "outside-group rate",
-   "substitute": "the outside group counted zero",
-   "entries": 1,
-   "reason": "li119.r2.08: all-age rarity 0.359528 = group rate 0.428 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
-  },
-  {
    "mechanism": "rarity fit category",
    "substitute": "the current score 0.35",
    "entries": 1,
@@ -973,12 +967,6 @@
    "reason": "li119.r1.11: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
-   "mechanism": "outside-group rate",
-   "substitute": "the outside group counted zero",
-   "entries": 1,
-   "reason": "li119.r1.11: all-age rarity 0.51588 = group rate 0.6966 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.82"
-  },
-  {
    "mechanism": "rarity fit category",
    "substitute": "the current score 0.9",
    "entries": 1,
@@ -1007,12 +995,6 @@
    "substitute": "the current score 0.8",
    "entries": 1,
    "reason": "li119.r2.10: no source-first spec records this event's fit, so its category cannot be told"
-  },
-  {
-   "mechanism": "outside-group rate",
-   "substitute": "the outside group counted zero",
-   "entries": 1,
-   "reason": "li119.r2.10: all-age rarity 0.124323 = group rate 0.148 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "rarity fit category",
@@ -1091,12 +1073,6 @@
    "substitute": "the current score 0.82",
    "entries": 1,
    "reason": "li119.r2.06: no source-first spec records this event's fit, so its category cannot be told"
-  },
-  {
-   "mechanism": "outside-group rate",
-   "substitute": "the outside group counted zero",
-   "entries": 1,
-   "reason": "li119.r2.06: all-age rarity 0.406377 = group rate 0.479 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.82"
   },
   {
    "mechanism": "rarity fit category",

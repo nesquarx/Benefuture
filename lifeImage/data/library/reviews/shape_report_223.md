@@ -1,6 +1,6 @@
 # Shape report at bank size 223
 
-Bank `data/library/event_types_v4_events.jsonl` sha256 `917e2093ba777a6e`, seed 134, basemap `0.0.0-draft+tessellation_v1`, 1634 placed domains, blur sigma 0.0153 (unit-disc coordinates).
+Bank `data/library/event_types_v4_events.jsonl` sha256 `c25093b116ba4ddc`, seed 134, basemap `0.0.0-draft+tessellation_v1`, 1634 placed domains, blur sigma 0.0153 (unit-disc coordinates).
 
 ## scientist (person)
 Expected: Image concentrates in science and learning (academia); radius deepens along the career.

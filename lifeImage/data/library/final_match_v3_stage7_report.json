@@ -700,6 +700,12 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "sf.f0bfb30933: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
   }
  ]
 }

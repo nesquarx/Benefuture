@@ -261,16 +261,10 @@
    "reason": "li119.r1.01: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
-   "mechanism": "outside-group rate",
-   "substitute": "the outside group counted zero",
-   "entries": 1,
-   "reason": "li119.r1.01: all-age rarity 0.443235 = group rate 0.5979 x group share 0.7413 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.82"
-  },
-  {
    "mechanism": "converted share",
    "substitute": "the notes' all-age share_pure",
    "entries": 1,
-   "reason": "li119.r1.01: rarity.share_pure: the runner named 'prevalence.share_pure' (0.5979), the subgroup rate; the notes state the all-age share_pure 0.4432349 (LI.141c)"
+   "reason": "li119.r1.01: rarity.share_pure: the runner named 'prevalence.share_pure' (0.5979), the subgroup rate; the notes state the all-age share_pure 0.5106858 (LI.141c)"
   },
   {
    "mechanism": "notes figure copy",
@@ -381,16 +375,10 @@
    "reason": "li119.r1.10: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
-   "mechanism": "outside-group rate",
-   "substitute": "the outside group counted zero",
-   "entries": 1,
-   "reason": "li119.r1.10: all-age rarity 0.343568 = group rate 0.409 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
-  },
-  {
    "mechanism": "converted share",
    "substitute": "the notes' all-age share_pure",
    "entries": 1,
-   "reason": "li119.r1.10: rarity.share_pure: the runner named 'prevalence.share_pure' (0.409), the subgroup rate; the notes state the all-age share_pure 0.343568 (LI.141c)"
+   "reason": "li119.r1.10: rarity.share_pure: the runner named 'prevalence.share_pure' (0.409), the subgroup rate; the notes state the all-age share_pure 0.376284 (LI.141c)"
   },
   {
    "mechanism": "rarity fit category",
@@ -937,6 +925,12 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "sf.f0bfb30933: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
   }
  ]
 }
