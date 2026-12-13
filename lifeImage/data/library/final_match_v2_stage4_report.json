@@ -4911,6 +4911,36 @@
    "reason": "li119.r2.08: correct not in the stage"
   },
   {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "sf.487cee77b7: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "sf.6330755152: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "sf.63ab490d90: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "sf.bcc9469f96: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "sf.f0bfb30933: hold not in the stage"
+  },
+  {
    "mechanism": "review action lapsed",
    "substitute": "none: the later stage's match stands unreviewed",
    "entries": 1,

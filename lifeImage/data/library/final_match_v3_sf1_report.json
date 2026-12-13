@@ -13,9 +13,9 @@
   "top_coarse_equal": 0.7811550151975684,
   "coarse_jaccard": 0.7715298885511652
  },
- "admitted": 19,
- "candidates": 310,
- "candidate_rows": 623,
+ "admitted": 27,
+ "candidates": 302,
+ "candidate_rows": 628,
  "admitted_entries": [
   {
    "id": "sf.063defbe97",
@@ -58,6 +58,18 @@
   {
    "id": "sf.1684025115",
    "bank_id": "bk.fa6763561498",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "sf.1fd27ea39b",
+   "bank_id": "bk.d55afa99f651",
    "map_ready": {
     "angle": true,
     "colour": true,
@@ -136,6 +148,32 @@
    }
   },
   {
+   "id": "sf.362792d7b5",
+   "bank_id": "bk.3dc569eeb522",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "sf.3cd015f316",
+   "bank_id": "bk.fa38a6307515",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
    "id": "sf.53de23142d",
    "bank_id": "bk.4dfca3e81b74",
    "map_ready": {
@@ -174,6 +212,30 @@
    "unassigned_weight": {}
   },
   {
+   "id": "sf.6f757c91ec",
+   "bank_id": "bk.2e7d60387266",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "sf.72519c01e7",
+   "bank_id": "bk.77f35eccd0c9",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
    "id": "sf.7c12c04a9f",
    "bank_id": "bk.52c4aa529079",
    "map_ready": {
@@ -185,6 +247,35 @@
    "placed_by": "fine",
    "unassigned_weight": {
     "coarse": 0.5
+   }
+  },
+  {
+   "id": "sf.7f79c001ba",
+   "bank_id": "bk.f1f70932b3dc",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.4,
+    "fine": 1.0
+   }
+  },
+  {
+   "id": "sf.7ff96bb2c7",
+   "bank_id": "bk.b48093187192",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "fine": 1.0
    }
   },
   {
@@ -226,6 +317,18 @@
    "unassigned_weight": {
     "fine": 0.4
    }
+  },
+  {
+   "id": "sf.9c14c35407",
+   "bank_id": "bk.d0f70f5284e7",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
   },
   {
    "id": "sf.bf78bf504e",
@@ -275,16 +378,16 @@
   "entries": 0
  },
  "map_ready_after": {
-  "angle": 19,
-  "colour": 19,
-  "radius": 19,
-  "depth": 19,
-  "complete": 19,
-  "entries": 19
+  "angle": 27,
+  "colour": 27,
+  "radius": 27,
+  "depth": 27,
+  "complete": 27,
+  "entries": 27
  },
  "proposals": 8,
  "promotions": 1,
- "review_holds": 0,
+ "review_holds": 5,
  "review_corrections": 0,
  "field_balance": {
   "channels": {
