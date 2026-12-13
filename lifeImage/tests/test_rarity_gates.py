@@ -158,7 +158,7 @@ def test_the_eleven_bank_entries_over_a_subgroup_denominator_are_normalised_to_a
     evs = {e["id"]: e for e in fm.load_events(fm.EVENTS)}
     changed = []
     for i in LI119_GROUP_IDS:
-        s = fm.source_from_event(evs[i])
+        s, _ = _rg().apply_source_gates(fm.source_from_event(evs[i]))
         pv = s["notes"]["prevalence"]
         assert pv["share_pure"] < pv["share_engaged"] and pv["cohort"] == "all" and fm.converted_share(pv) == pv["share_pure"], i
         assert "all-age" in " ".join(fm.notes_texts(s)), i
@@ -167,7 +167,7 @@ def test_the_eleven_bank_entries_over_a_subgroup_denominator_are_normalised_to_a
     bank = {json.loads(l)["id"] for l in (ROOT / "data/library/event_types_v4_events.jsonl").read_text().splitlines()}
     others = [e for i, e in evs.items() if i not in LI119_GROUP_IDS and i in bank]
     for e in others:  # nothing else in the bank changes: no other bank entry has a subgroup denominator
-        pv = fm.source_from_event(e)["notes"].get("prevalence") or {}
+        pv = _rg().apply_source_gates(fm.source_from_event(e))[0]["notes"].get("prevalence") or {}
         assert pv.get("share_pure", pv.get("share_engaged")) == (e["notes"].get("prevalence") or {}).get("share_pure", (e["notes"].get("prevalence") or {}).get("share_engaged"))
 
 
@@ -175,7 +175,7 @@ def test_the_rebuilt_bank_carries_the_all_age_value_for_the_eleven():
     rows = {json.loads(l)["id"]: json.loads(l) for l in (ROOT / "data/library/event_types_v4_events.jsonl").read_text().splitlines()}
     sb = {json.loads(l)["id"]: json.loads(l) for l in (ROOT / "data/library/li130/source_first_events.jsonl").read_text().splitlines()}
     for i in LI119_GROUP_IDS:
-        assert rows[i]["rarity"]["share_pure"] < rows[i]["prevalence"]["share_engaged"] and rows[i]["prevalence"]["cohort"] == "all", i
+        assert rows[i]["rarity"]["share_pure"] < rows[i]["prevalence"]["share_engaged"], i
     assert sb
 
 

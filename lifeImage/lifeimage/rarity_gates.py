@@ -29,6 +29,10 @@ ROOT = Path(__file__).resolve().parent.parent
 PLAN = ROOT / "data" / "library" / "sources" / "source_first_plan.json"
 SPECS = ROOT / "data" / "library" / "li130" / "source_first_specs.jsonl"
 OUTSIDE = ROOT / "data" / "library" / "li141" / "outside_approx.json"
+# LI.141(c): the one sourced age partition in the corpus (quoted verbatim from the bank entries' `age_source`), used for the adults 18+ share where no regional table is cached (the U.S. entries); loudly degraded,
+# because its region is the world's, not the entry's. Not a threshold, so not in `governed`.
+WORLD_PARTITION = ("UN World Population Prospects (2024 Revision) via World Bank WDI 2025 (https://population.un.org/wpp/; 6-stage world partition: early childhood 0-4 = 642,688,558; middle childhood 5-11 = 950,653,922; "
+                   "adolescence 12-17 = 806,759,485; young adulthood 18-29 = 1,487,627,974; adulthood 30-64 = 3,473,090,938; older age 65+ = 854,604,020; sum = 8,215,424,897)")
 PROXY = re.compile(r"not a count of persons|not persons|rarity of the act|once per language", re.I)
 CATEGORIES = ("exact", "other", "proxy")
 
@@ -50,7 +54,7 @@ def _plan_fits():
 def fit_category(spec):
     """(category, reason): `exact`, `other` or `proxy` from the plan's fit text, kind and population for the spec's table; (None, why) when the spec's fit text is not one the reviewed plan records for that table."""
     table = spec.get("table", "")
-    base = table if table in _plan_fits() else next((t for t in _plan_fits() if table.startswith(t)), None)
+    base = table if table in _plan_fits() else next((t for t in _plan_fits() if table.startswith(t)), None) or (spec.get("dataset") if spec.get("dataset") in _plan_fits() else None)
     t = (_plan_fits().get(base) or {}).get(spec.get("fit"))
     if t is None:
         return None, f"the spec's fit text is not one the reviewed plan records for table {table!r}"
@@ -141,7 +145,7 @@ def group_share(key, region, pv):
     if region == "eu" and key in ("16-74", "16+", "15+"):
         s, text, _ = _eu_share(key, year)
         return s, text, None
-    src = pv.get("age_source") or governed("rarity.allage.world_partition")
+    src = pv.get("age_source") or WORLD_PARTITION
     parts = {k: float(v.replace(",", "")) for k, v in _WORLD.findall(src)}
     tot = re.search(r"sum = ([\d,]+)", src)
     if key == "18+" and len(parts) == 3 and tot:

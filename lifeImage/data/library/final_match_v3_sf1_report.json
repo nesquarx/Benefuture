@@ -15,7 +15,7 @@
  },
  "admitted": 0,
  "candidates": 329,
- "candidate_rows": 633,
+ "candidate_rows": 617,
  "admitted_entries": [],
  "map_ready_before": {
   "angle": 0,
@@ -75,8 +75,8 @@
   },
   "rarity": {
    "fields": 329,
-   "failing": 54,
-   "share": 0.1641337386018237,
+   "failing": 37,
+   "share": 0.11246200607902736,
    "gate": 0.8
   },
   "relations": {
@@ -4147,28 +4147,16 @@
    "reason": "sf.0f69d2a3fa: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.15a187f015: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
+   "reason": "sf.15a187f015: all-age rarity 0.274039 = group rate 0.324 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.15a187f015: all-age rarity 0.274039 = group rate 0.324 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
-  },
-  {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.15ddc8243c: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
-   "mechanism": "outside-group rate",
-   "substitute": "the outside group counted zero",
-   "entries": 1,
-   "reason": "sf.15ddc8243c: all-age rarity 0.130253 = group rate 0.154 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.15ddc8243c: all-age rarity 0.130253 = group rate 0.154 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
@@ -4183,16 +4171,10 @@
    "reason": "sf.1684025115: all-age rarity 0.11592 = group rate 0.138 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.16bc1d3ee5: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.16bc1d3ee5: all-age rarity 0.82973 = group rate 0.981 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.16bc1d3ee5: all-age rarity 0.82973 = group rate 0.981 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -4249,16 +4231,10 @@
    "reason": "sf.2a5e5e1237: all-age rarity 0.046662 = group rate 0.055 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.2bf2be9535: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.2bf2be9535: all-age rarity 0.126024 = group rate 0.149 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.2bf2be9535: all-age rarity 0.126024 = group rate 0.149 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
@@ -4279,16 +4255,10 @@
    "reason": "sf.d7f377b3cf: all-age rarity 0.653268 = group rate 0.77 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.da9ad9ce48: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.da9ad9ce48: all-age rarity 0.70878 = group rate 0.838 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.da9ad9ce48: all-age rarity 0.70878 = group rate 0.838 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -4309,16 +4279,10 @@
    "reason": "sf.ded51c5575: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.e197fbd4f8: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.e197fbd4f8: all-age rarity 0.302796 = group rate 0.358 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.e197fbd4f8: all-age rarity 0.302796 = group rate 0.358 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
@@ -4381,16 +4345,10 @@
    "reason": "sf.ec6a7a460d: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.ed3389604b: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.ed3389604b: all-age rarity 0.101496 = group rate 0.12 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.ed3389604b: all-age rarity 0.101496 = group rate 0.12 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
@@ -4447,16 +4405,10 @@
    "reason": "sf.f66a506811: all-age rarity 0.100111 = group rate 0.118 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.f7a99138d5: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.f7a99138d5: all-age rarity 0.04229 = group rate 0.05 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.f7a99138d5: all-age rarity 0.04229 = group rate 0.05 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -4561,16 +4513,10 @@
    "reason": "sf.4d6d32c2fc: all-age rarity 0.0418305 = group rate 0.079 x group share 0.5295 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.53de23142d: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.53de23142d: all-age rarity 0.038061 = group rate 0.045 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.53de23142d: all-age rarity 0.038061 = group rate 0.045 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
@@ -4591,16 +4537,10 @@
    "reason": "sf.5ae00b67ff: all-age rarity 0.206161 = group rate 0.243 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.5ccf1597ff: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.5ccf1597ff: all-age rarity 0.0490564 = group rate 0.058 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.5ccf1597ff: all-age rarity 0.0490564 = group rate 0.058 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
@@ -4687,16 +4627,10 @@
    "reason": "sf.7826ed07a0: the matcher stated 0.75, but the entry's radius rests on a source of 0.65"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.7c12c04a9f: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.7c12c04a9f: all-age rarity 0.339166 = group rate 0.401 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.7c12c04a9f: all-age rarity 0.339166 = group rate 0.401 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
@@ -4729,22 +4663,10 @@
    "reason": "sf.8874206969: all-age rarity 0.152712 = group rate 0.18 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.8a6ebe868b: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.8a6ebe868b: all-age rarity 0.0372152 = group rate 0.044 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
-  },
-  {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.78",
-   "entries": 1,
-   "reason": "sf.8a6ebe868b: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+   "reason": "sf.8a6ebe868b: all-age rarity 0.0372152 = group rate 0.044 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
@@ -4765,16 +4687,10 @@
    "reason": "sf.90723870de: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.907dbece28: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.907dbece28: all-age rarity 0.08458 = group rate 0.1 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.907dbece28: all-age rarity 0.08458 = group rate 0.1 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -4783,16 +4699,10 @@
    "reason": "sf.93f1bfa7c0: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.983d601d81: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.983d601d81: all-age rarity 0.321404 = group rate 0.38 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.983d601d81: all-age rarity 0.321404 = group rate 0.38 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -4867,16 +4777,10 @@
    "reason": "sf.b1fc554401: all-age rarity 0.0356328 = group rate 0.042 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.b70c6aa759: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.b70c6aa759: all-age rarity 0.309563 = group rate 0.366 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.b70c6aa759: all-age rarity 0.309563 = group rate 0.366 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
@@ -4927,16 +4831,10 @@
    "reason": "sf.c5f685a5bf: all-age rarity 0.103505 = group rate 0.122 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.c6375d017b: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.c6375d017b: all-age rarity 0.362848 = group rate 0.429 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.c6375d017b: all-age rarity 0.362848 = group rate 0.429 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "outside-group rate",
@@ -4945,16 +4843,10 @@
    "reason": "sf.c65abc870b: all-age rarity 0.0313908 = group rate 0.037 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
-   "mechanism": "rarity fit category",
-   "substitute": "the current score 0.78",
-   "entries": 1,
-   "reason": "sf.c918ccb831: the spec's fit text is not one the reviewed plan records for table 'hetus_tus_00age_ptp_rt'"
-  },
-  {
    "mechanism": "outside-group rate",
    "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.c918ccb831: all-age rarity 0.238516 = group rate 0.282 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.78"
+   "reason": "sf.c918ccb831: all-age rarity 0.238516 = group rate 0.282 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",

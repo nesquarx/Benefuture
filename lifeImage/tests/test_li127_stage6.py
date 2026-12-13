@@ -321,5 +321,6 @@ def test_the_latest_stage_wins_and_the_stale_flow_entry_does_not_survive(tmp_pat
     assert "li119.r1.01" not in bank, "the stale entry survived the stage 6 rebuild"
     held = [c for c in _rows(lib / "candidates.jsonl") if c["id"] == "li119.r1.01" and c["field"] == "entry" or c["id"] == "li119.r1.01" and c["field"].startswith("rarity")]
     assert held, "stage 6's verdict on r1.01 left no candidate"
-    assert bank["li119.r1.10"]["rarity"]["share_pure"] == 0.3, "stage 1's share won over stage 6's"
+    from lifeimage import rarity_gates as rg  # LI.141(c): the 16+ rate is normalised to all-age (outside counted zero), so stage 6's 0.3 enters as 0.3 x the 16+ share
+    assert bank["li119.r1.10"]["rarity"]["share_pure"] == pytest.approx(0.3 * rg.group_share("16+", "eu", {"source": {"year": 2022}})[0], abs=1e-6), "stage 1's share won over stage 6's"
 

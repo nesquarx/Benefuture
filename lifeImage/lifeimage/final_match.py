@@ -73,10 +73,8 @@ def load_blind(batch=BLIND_BATCH, answers=BLIND_ANSWERS):
 
 # ---- sources ----
 def source_from_event(ev):
-    from . import rarity_gates as rg
-    src = {"id": ev["id"], "kind": "event", "statement": ev["statement"], "focus": ev.get("focus"), "notes": ev["notes"], "intended_domains": ev.get("intended_domains", []),
-           "roles": None}
-    return rg.apply_source_gates(src)[0]  # LI.141: confidence by the source's fit, all-age normalisation; the degraded entries ride on the source into `build_record`
+    return {"id": ev["id"], "kind": "event", "statement": ev["statement"], "focus": ev.get("focus"), "notes": ev["notes"], "intended_domains": ev.get("intended_domains", []),
+            "roles": None}
 
 
 def source_from_entry(entry):
@@ -644,7 +642,9 @@ def build_record(source, main, check, floor=None):
     """(record, extra candidate rows, degraded notes) of a source from its validated answer (and check variant). Domain confidences are the minima over the variants; a domain the check variant
     does not give at the same level is unconfirmed and becomes a candidate; a rarity figure below the floor becomes a candidate; the entry's confidence is the least of the answers' and of the
     confidence of the notes' prevalence it rests on."""
-    cands, deg = [], list(source.get("gate_degraded", []))
+    from . import rarity_gates as rg
+    source, gate_deg = rg.apply_source_gates(source)  # LI.141: confidence by the source's fit, all-age normalisation. Applied here, never to the task notes: a stored batch's input hash is what its answers are joined by
+    cands, deg = [], list(gate_deg)
     gt = b.gates(floor)
     pv = _notes_prevalence(source)
     main, rj = adopt_notes_confidence(source, main, fill_depth=main.get("prompt_version", 1) >= 2)
@@ -969,10 +969,12 @@ def gate_failure_rates(sources, mains, checks=None, floor=None):
         out[kind]["fields"] += 1
         out[kind]["failing"] += eff is None or eff < gt[kind]
 
+    from . import rarity_gates as rg
     for s in sources:
         m = mains.get(s["id"])
         if m is None:
             continue
+        s = rg.apply_source_gates(s)[0]  # the confidence the gates rule on (LI.141)
         m = adopt_notes_confidence(s, m)[0]
         c = checks.get(s["id"])
         c = None if c is None else adopt_notes_confidence(s, c)[0]
