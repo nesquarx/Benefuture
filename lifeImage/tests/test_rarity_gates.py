@@ -51,7 +51,7 @@ def test_fit_rule_exact_other_population_and_proxy():
     rg = _rg()
     specs = {s["table"]: s for s in __import__("lifeimage.source_first", fromlist=["x"]).load_specs()}
     assert rg.fit_category(specs["educ_uoe_enrt03"])[0] == "exact" and rg.sourced_confidence("exact") == 0.9
-    assert rg.fit_category(specs["hlth_ehis_md1e"])[0] == "other" and rg.sourced_confidence("other") == 0.8
+    assert rg.fit_category(specs["hlth_ehis_ac1e"])[0] == "other" and rg.sourced_confidence("other") == 0.8
     assert rg.fit_category(specs["educ_uoe_lang01"])[0] == "proxy" and 0.6 <= rg.sourced_confidence("proxy") <= 0.7
     assert rg.fit_category(specs["pat_ep_ntec"])[0] == "proxy"
 

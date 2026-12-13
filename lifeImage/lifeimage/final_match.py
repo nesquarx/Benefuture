@@ -73,8 +73,10 @@ def load_blind(batch=BLIND_BATCH, answers=BLIND_ANSWERS):
 
 # ---- sources ----
 def source_from_event(ev):
-    return {"id": ev["id"], "kind": "event", "statement": ev["statement"], "focus": ev.get("focus"), "notes": ev["notes"], "intended_domains": ev.get("intended_domains", []),
-            "roles": None}
+    from . import rarity_gates as rg
+    src = {"id": ev["id"], "kind": "event", "statement": ev["statement"], "focus": ev.get("focus"), "notes": ev["notes"], "intended_domains": ev.get("intended_domains", []),
+           "roles": None}
+    return rg.apply_source_gates(src)[0]  # LI.141: confidence by the source's fit, all-age normalisation; the degraded entries ride on the source into `build_record`
 
 
 def source_from_entry(entry):
@@ -636,7 +638,7 @@ def build_record(source, main, check, floor=None):
     """(record, extra candidate rows, degraded notes) of a source from its validated answer (and check variant). Domain confidences are the minima over the variants; a domain the check variant
     does not give at the same level is unconfirmed and becomes a candidate; a rarity figure below the floor becomes a candidate; the entry's confidence is the least of the answers' and of the
     confidence of the notes' prevalence it rests on."""
-    cands, deg = [], []
+    cands, deg = [], list(source.get("gate_degraded", []))
     gt = b.gates(floor)
     pv = _notes_prevalence(source)
     main, rj = adopt_notes_confidence(source, main, fill_depth=main.get("prompt_version", 1) >= 2)
