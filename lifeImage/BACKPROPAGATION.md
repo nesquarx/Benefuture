@@ -638,6 +638,16 @@ deleted. Numbering is stable (LI.n).
   estimate's confidence is calibrated by back-testing on held-out sourced rates; the LI.124 gates stay as they are. The derivation and the
   approximation method (anchors, relations, factors, reasons, interval, calibration version) go in the entry's notes, not new structured
   fields; the row carries only its tier (author, 2026-12-12). PIPELINE.
+- **LI.141** (2026-12-13; author, amends LI.124 and LI.139) Rarity gates by tier, and all-age normalisation. (a) Sourced rarity
+  confidence is scored by rule from the source's fit, and the 0.8 gate on P(true share within x2) stays: the exact class and population
+  0.9, another population or year 0.8, a proxy 0.6 to 0.7 (author approved the lead's proposal). (b) The gate for approximated rarity is
+  looser; lead reading: P(true share within x4) >= 0.8, a governed threshold, which the back-test of 40 events supports (26/31 within x4,
+  Wilson 67-93%); the row stays tagged `approximated`, and a source replaces it. (c) A rate sourced for an age group that is not the whole
+  population is normalised to all-age rarity by approximation: the sourced group's rate, plus an approximated rate (LI.139, similar
+  events, a reasoned zero where the event cannot occur) for the rest of the population, weighted by population shares; the derivation
+  goes in the notes. Lead reading: the row stays `sourced` while the approximated part is a small share of the all-age rate (a governed
+  share, default 0.2), else it is `approximated`; the earlier convention (outside group counted as zero, `share_pure = share_engaged`
+  over a subgroup denominator, 11 bank entries) is replaced. PIPELINE.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
