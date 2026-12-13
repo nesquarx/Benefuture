@@ -47,7 +47,7 @@ def test_refresh_is_deterministic_by_seed_and_records_the_bank_version(world, bu
     assert all(b[p]["rows"] == again[p]["rows"] for p in sp.PATHS)
     assert any(b[p]["rows"] != other[p]["rows"] for p in sp.PATHS)
     info = sp.bank_info()
-    assert manifest["bank"] == info and info["entries"] == 196 and len(info["sha256"]) == 16
+    assert manifest["bank"] == info and info["entries"] == len(sp.load_bank()) > 0 and len(info["sha256"]) == 16
     assert json.loads((out / "manifest.json").read_text())["bank"]["sha256"] == info["sha256"]
     assert all((out / f"{p}.rows.jsonl").exists() for p in sp.PATHS)
 
@@ -163,5 +163,5 @@ def test_milestone_writes_images_and_a_report(monkeypatch, tmp_path):
     real = tool.refresh
     monkeypatch.setattr(tool, "refresh", lambda seed=sp.SEED, out=None, world=None, bank_path=sp.BANK: real(seed, tmp_path / "paths", world))
     report = tool.milestone()
-    assert report.name == "shape_report_196.md" and "Expected:" in report.read_text()
+    assert report.name == f"shape_report_{sp.bank_info()['entries']}.md" and "Expected:" in report.read_text()
     assert all((tmp_path / "shots" / f"{p}.png").exists() for p in sp.PATHS)
