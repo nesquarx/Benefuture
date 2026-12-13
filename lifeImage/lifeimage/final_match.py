@@ -703,7 +703,9 @@ def build_record(source, main, check, floor=None):
             nf = source["notes"].get(key)
             if isinstance(nf, dict) and nf.get("tier") == "sourced":  # P.LI140.8: a table-read figure names its derivation in the entry's notes
                 depth_notes.append(f"{key} sourced: {nf['basis'] if key == 'frequency' else source['notes'].get('duration_basis')}")
-            if f.get("tier") == "approximated":
+            if f.get("tier") == "approximated" and isinstance(nf, dict) and nf.get("derived"):  # P.LI140.9: composed from sourced figures by code; the assumptions are in the basis
+                depth_notes.append(f"{key} derived from sourced figures with stated assumptions, back-test P(within x4) {c}: {nf['basis'] if key == 'frequency' else source['notes'].get('duration_basis')}")
+            elif f.get("tier") == "approximated":
                 depth_notes.append(f"{key} approximated from a runner estimate, calibrated P(within x4) {c} (P.LI140.7)")
     if "share_by_relative_age" in rarity and "typical_age" not in rarity:
         cands.append(_cand(source, "rarity.share_by_relative_age", rarity.pop("share_by_relative_age"), None, "share_by_relative_age needs typical_age, which was not admitted"))

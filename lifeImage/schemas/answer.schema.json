@@ -274,7 +274,11 @@
     },
     "fit": {
       "type": ["string", "null"],
-      "description": "hetus_match batches (P.LI140.8): exact or broader (null for none), checked by lifeimage/sf_hetus.py"
+      "description": "hetus_match and edu_level_match batches (P.LI140.8, P.LI140.9): exact or broader (null for none), checked by lifeimage/sf_hetus.py and lifeimage/sf_edu.py"
+    },
+    "level": {
+      "type": ["string", "null"],
+      "description": "edu_level_match batches (P.LI140.9): one ISCED level code of the offered list (ED0 to ED8), or null for none, checked by lifeimage/sf_edu.py"
     }
   }
 }

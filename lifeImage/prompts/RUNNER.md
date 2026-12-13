@@ -48,6 +48,8 @@ For a `source_depth` batch (prompt v1) the line carries `"frequency"` and `"dura
 
 For a `hetus_match` batch (P.LI140.8) the line carries `"activity"` (one activity code copied exactly from the prefix list, or `null`) and `"fit"` (`exact`, `broader`, or `null`) with the verdict `matched` (both given) or `none` (both null), and a one-line `reason` in words with no digit, percent sign, url, source name or length of time. You state no figure and no confidence: you classify only, and are never shown a figure. Check these with the command under Check for `hetus_match`, not the generic one.
 
+For an `edu_level_match` batch (P.LI140.9) the line carries `"level"` (one level code copied exactly from the prefix list, `ED0` to `ED8`, or `null`) and `"fit"` (`exact`, `broader`, or `null`) with the verdict `matched` (both given) or `none` (both null), and a one-line `reason` in words with no digit, percent sign, url, source name or length of time. You state no figure and no confidence: you classify only, and are never shown a figure. Check these with the command under Check for `edu_level_match`, not the generic one.
+
 For a `fine_audit` batch the line carries no extra keys: the verdict is one of the task's `allowed_verdicts` (`prune`/`keep`, `reparent:<id>`/`keep_provisional`/`prune`, `merge_into:<id>`/`keep_separate`) and the reason names what decided it.
 
 For a `final_match` batch (LI.122, the only task that reads rarity research notes) the line also carries `"domains"`, `"roles"`, `"rarity"`, `"confidence"` and optionally `"new_domains"` as the prefix describes (domain ids from the task's shortlist only; rarity figures copied from the task's notes, never estimated) with the verdict `matched`.
@@ -107,5 +109,7 @@ For a `source_statement` batch use `python3 tools/source_first.py --check BATCH.
 For a `source_depth` batch use `python3 tools/source_depth.py --check BATCH.jsonl ANSWERS.jsonl`.
 
 For a `hetus_match` batch use `python3 tools/hetus_match.py --check BATCH.jsonl ANSWERS.jsonl`.
+
+For an `edu_level_match` batch use `python3 tools/edu_level_match.py --check BATCH.jsonl ANSWERS.jsonl`.
 
 Fix and rewrite any line it reports. Reply with one line: the number of answers written and whether validation passed.

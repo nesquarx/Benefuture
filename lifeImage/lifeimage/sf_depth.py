@@ -301,7 +301,7 @@ def runner_depth(main, check, calibration=None):
     return out, why
 
 
-def enrich(sources, d=None, code=None, answers=None, calibration=False, hetus=None):
+def enrich(sources, d=None, code=None, answers=None, calibration=False, hetus=None, edu=None):
     """The sources with depth added to their notes (the class wording's figures first, then the sourced HETUS time-use figures of a table-first or matched activity (`sf_hetus`, P.LI140.8), then the runner's for what neither fixed); a figure the notes already carry stays. Inputs are not modified.
     Rejected runner figures warn loudly once."""
     code = code if code is not None else load_code_rows()
@@ -311,7 +311,13 @@ def enrich(sources, d=None, code=None, answers=None, calibration=False, hetus=No
         calibration = cal.load_calibration()
     from . import sf_hetus as sh  # noqa: PLC0415
     hetus = hetus if hetus is not None else sh.event_matches(d)
-    out, rejected = [], []
+    from . import sf_edu as se  # noqa: PLC0415
+    if edu is None:  # P.LI140.9: education classes name their level (standards fix the duration); a runner-named level serves a class that names none
+        edu, edu_why = se.event_depths()
+        edu = {**se.runner_depths(d), **edu}
+    else:
+        edu_why = []
+    out, rejected = [], [f"{w} (education depth)" for w in edu_why]
     for s in sources:
         add = {}
         if s.get("kind") == "event":
@@ -319,6 +325,8 @@ def enrich(sources, d=None, code=None, answers=None, calibration=False, hetus=No
             if s["id"] in hetus:  # a sourced figure outranks a runner's estimate; the class wording stays first
                 for key, v in sh.depth_for(*hetus[s["id"]], wording_frequency="frequency" in add).items():
                     add.setdefault(key, v)
+            for key, v in edu.get(s["id"], {}).items():  # sourced standards outrank a runner's estimate; the class wording stays first
+                add.setdefault(key, v)
             if s["id"] in answers:
                 got, why = runner_depth(*answers[s["id"]], calibration=calibration)
                 rejected += [f"{s['id']}: {w}" for w in why]
