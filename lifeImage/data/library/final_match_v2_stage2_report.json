@@ -231,7 +231,7 @@
  "proposals": 1,
  "promotions": 0,
  "review_holds": 0,
- "review_corrections": 3,
+ "review_corrections": 4,
  "field_balance": {
   "channels": {
    "doing": 126,
@@ -811,10 +811,76 @@
  },
  "degraded": [
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r3.01: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.01: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.01: all-age rarity 0.523812 = group rate 0.74 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r1.12: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.7",
+   "entries": 1,
+   "reason": "li119.r3.06: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the subgroup rate stands as stated",
+   "entries": 1,
+   "reason": "li119.r3.06: no population share for group '16+' in region 'other'"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.7",
+   "entries": 1,
+   "reason": "li119.r1.07: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.7",
    "entries": 1,
    "reason": "li119.r1.07: the matcher stated 0.8, but the entry's radius rests on a source of 0.7"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r3.05: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r2.08: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r2.08: all-age rarity 0.359528 = group rate 0.428 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r3.14: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -823,10 +889,28 @@
    "reason": "li119.r3.14: the matcher stated 0.45, but the entry's radius rests on a source of 0.35"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "li119.r2.05: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r2.05: all-age rarity 0.200219 = group rate 0.236 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.6"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.6",
    "entries": 1,
    "reason": "li119.r2.05: the matcher stated 0.75, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "li119.r3.18: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -835,10 +919,28 @@
    "reason": "li119.r3.18: the matcher stated 0.7, but the entry's radius rests on a source of 0.6"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r2.09: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.55",
    "entries": 1,
    "reason": "li119.r2.09: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r2.04: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r2.04: all-age rarity 0.0126003 = group rate 0.015 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.35"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -847,10 +949,46 @@
    "reason": "li119.r2.04: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.85",
+   "entries": 1,
+   "reason": "li119.r1.05: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r2.01: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.55",
    "entries": 1,
    "reason": "li119.r2.01: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r1.11: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r1.11: all-age rarity 0.51588 = group rate 0.6966 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.82"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.9",
+   "entries": 1,
+   "reason": "li119.r3.16: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r2.02: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -859,10 +997,46 @@
    "reason": "li119.r2.02: the matcher stated 0.6, but the entry's radius rests on a source of 0.55"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r3.02: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r2.10: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r2.10: all-age rarity 0.124323 = group rate 0.148 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.5",
+   "entries": 1,
+   "reason": "li119.r3.07: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.5",
    "entries": 1,
    "reason": "li119.r3.07: the matcher stated 0.6, but the entry's radius rests on a source of 0.5"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.5",
+   "entries": 1,
+   "reason": "li119.r3.09: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the subgroup rate stands as stated",
+   "entries": 1,
+   "reason": "li119.r3.09: no population share for group '15+' in region 'other'"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -871,10 +1045,64 @@
    "reason": "li119.r3.09: the matcher stated 0.55, but the entry's radius rests on a source of 0.5"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.5",
+   "entries": 1,
+   "reason": "li119.r3.11: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r3.15: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.15: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.15: all-age rarity 0.318534 = group rate 0.45 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.55"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.55",
    "entries": 1,
    "reason": "li119.r3.15: the matcher stated 0.65, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r3.19: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r3.21: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r2.06: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r2.06: all-age rarity 0.406377 = group rate 0.479 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.82"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r3.08: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -883,10 +1111,118 @@
    "reason": "li119.r3.08: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r3.29: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.88",
+   "entries": 1,
+   "reason": "li119.r3.17: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r3.03: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.03: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.03: all-age rarity 0.169885 = group rate 0.24 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.03: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.24), the subgroup rate; the notes state the all-age share_pure 0.169885 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.88",
+   "entries": 1,
+   "reason": "li119.r3.10: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.75",
+   "entries": 1,
+   "reason": "li119.r3.12: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.12: the Global (47 markets) adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.12: all-age rarity 0.0637069 = group rate 0.09 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.75"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.12: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.09), the subgroup rate; the notes state the all-age share_pure 0.0637069 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.86",
+   "entries": 1,
+   "reason": "li119.r3.20: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r3.22: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r3.13: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.13: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.13: all-age rarity 0.126706 = group rate 0.179 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.55"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.13: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.179), the subgroup rate; the notes state the all-age share_pure 0.1267059 (LI.141c)"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.55",
    "entries": 1,
    "reason": "li119.r3.13: the matcher stated 0.6, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.45",
+   "entries": 1,
+   "reason": "li119.r3.25: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -895,10 +1231,70 @@
    "reason": "li119.r3.25: the matcher stated 0.5, but the entry's radius rests on a source of 0.45"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "li119.r3.30: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.30: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.30: all-age rarity 0.00990996 = group rate 0.014 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.6"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.30: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.014), the subgroup rate; the notes state the all-age share_pure 0.00991 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r3.31: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r3.04: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.04: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.04: all-age rarity 0.0644147 = group rate 0.091 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.55"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.04: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.091), the subgroup rate; the notes state the all-age share_pure 0.0644147 (LI.141c)"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.55",
    "entries": 1,
    "reason": "li119.r3.04: the matcher stated 0.6, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r3.28: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -907,10 +1303,100 @@
    "reason": "li119.r3.28: the matcher stated 0.5, but the entry's radius rests on a source of 0.35"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.5",
+   "entries": 1,
+   "reason": "li119.r3.27: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.5",
    "entries": 1,
    "reason": "li119.r3.27: the matcher stated 0.55, but the entry's radius rests on a source of 0.5"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r3.23: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.23: all-age rarity 0.0602354 = group rate 0.071 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.82"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.23: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.071), the subgroup rate; the notes state the all-age share_pure 0.0602354 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r3.26: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.26: all-age rarity 0.115923 = group rate 0.138 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.26: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.138), the subgroup rate; the notes state the all-age share_pure 0.1159227 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r3.32: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.32: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.32: all-age rarity 0.0637069 = group rate 0.09 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.55"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.32: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.09), the subgroup rate; the notes state the all-age share_pure 0.0637069 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "li119.r3.24: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.24: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.24: all-age rarity 0.0990996 = group rate 0.14 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.6"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.24: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.14), the subgroup rate; the notes state the all-age share_pure 0.0990996 (LI.141c)"
   },
   {
    "mechanism": "confidence cap (notes source)",

@@ -162,10 +162,34 @@
  },
  "degraded": [
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.7",
+   "entries": 1,
+   "reason": "cev.004d18e68cdf87d8.00: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.7",
+   "entries": 1,
+   "reason": "cev.004d18e68cdf87d8.01: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "cev.0cddca157f8c90bf.00: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.6",
    "entries": 1,
    "reason": "cev.0cddca157f8c90bf.00: the matcher stated 0.7, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "cev.6b9e93c6a79cc0c1.00: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -174,10 +198,34 @@
    "reason": "cev.6b9e93c6a79cc0c1.00: the matcher stated 0.65, but the entry's radius rests on a source of 0.6"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "cev.a598a896d86af432.00: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
    "reason": "cev.a598a896d86af432.00: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "cev.c26006b9ec08afe8.00: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "cev.c3340d2b7d450e28.00: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "cev.dbd1fd92e244ce16.00: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -604,6 +652,12 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r1.10: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
   },
   {
    "mechanism": "review action",

@@ -353,17 +353,23 @@ def adopt_notes_confidence(source, answer, fill_depth=False):
     answer, errs = expand_named(source["notes"], answer, fill_depth)
     notes, out, rej = source["notes"], dict(answer), [{"field": f, "reason": f"copy error: {r}"} for f, r in errs]
     rar = {}
+    cv = converted_share(notes["prevalence"]) if isinstance(notes.get("prevalence"), dict) else None
+    sub = next((c["subpopulation_rate"]["share"] for c in ((notes.get("prevalence") or {}).get("context_rates") or {}).values() if isinstance(c, dict) and isinstance(c.get("subpopulation_rate"), dict)), None)
     for key, f in answer.get("rarity", {}).items():
         try:
             src, conf = _resolve(notes, f["from"]), notes["prevalence"]["confidence"]
         except (KeyError, TypeError):
             rej.append({"field": f"rarity.{key}", "reason": f"path {f.get('from')!r} or the notes' prevalence confidence is not in the notes"})
             continue
+        if key == "share_pure" and cv is not None and sub is not None and f.get("value") == sub and f.get("value") != cv:  # an answer that copied the subgroup rate when it was the figure (LI.141c): the all-age share replaces it, loudly
+            rej.append({"field": "rarity.share_pure", "mechanism": "converted share", "substitute": "the notes' all-age share_pure",
+                        "reason": f"the runner named {f.get('from')!r} ({f['value']}), the subgroup rate; the notes state the all-age share_pure {cv} (LI.141c)"})
+            rar[key] = {"from": "prevalence.share_pure", "value": cv, "confidence": conf}
+            continue
         if json.dumps(src, sort_keys=True) != json.dumps(f["value"], sort_keys=True):
             rej.append({"field": f"rarity.{key}", "reason": f"copy error: the value differs from the notes' figure at {f['from']!r}"})
             continue
         rar[key] = {"from": f["from"], "value": f["value"], "confidence": conf}
-    cv = converted_share(notes["prevalence"]) if isinstance(notes.get("prevalence"), dict) else None
     if cv is not None and "share_pure" in rar and rar["share_pure"]["value"] != cv:  # the `share_engaged` alias carried the subpopulation rate into the radius input
         rej.append({"field": "rarity.share_pure", "mechanism": "converted share", "substitute": "the notes' converted share_pure",
                     "reason": f"the runner named {rar['share_pure']['from']!r} ({rar['share_pure']['value']}), the subpopulation rate; the notes state the whole-population share_pure {cv}"})
