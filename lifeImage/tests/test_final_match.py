@@ -610,8 +610,8 @@ def test_v2_optional_keys_pass_the_answer_schema():
     from pathlib import Path
     schema = json.loads((Path(__file__).resolve().parents[1] / "schemas" / "answer.schema.json").read_text())
     props = schema["properties"]
-    for key, typ in (("frequency", ["object", "string"]), ("duration", ["object", "string"]), ("rarity", ["object", "array"]), ("no_fine_fits", "boolean"), ("no_fine_reason", "string")):
-        assert props[key]["type"] == typ, key  # frequency, duration and rarity may be names of notes fields (LI.124 bank write)
+    for key, typ in (("frequency", ["object", "string", "null"]), ("duration", ["object", "string", "null"]), ("rarity", ["object", "array"]), ("no_fine_fits", "boolean"), ("no_fine_reason", "string")):
+        assert props[key]["type"] == typ, key  # frequency, duration and rarity may be names of notes fields (LI.124 bank write); null only for source_depth (the schema's allOf rule restores object|string for other kinds)
 
 
 # ---- LI.124: rarity, frequency and duration confidences are the notes', never the runner's ----
