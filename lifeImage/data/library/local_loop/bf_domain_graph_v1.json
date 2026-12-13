@@ -34935,6 +34935,70 @@
       "status": "provisional",
       "target": "c.public_administration",
       "weight": 0.35
+    },
+    {
+      "confidence": 0.88,
+      "rel": "upstream",
+      "source": "f.partial_early_childhood_education_attend",
+      "status": "provisional",
+      "target": "c.early_childhood_education",
+      "weight": 0.7
+    },
+    {
+      "confidence": 0.88,
+      "rel": "upstream",
+      "source": "f.partial_early_childhood_education_attend",
+      "status": "provisional",
+      "target": "c.school_education",
+      "weight": 0.3
+    },
+    {
+      "confidence": 0.91,
+      "rel": "via_content",
+      "source": "f.partial_early_childhood_education_attend",
+      "status": "provisional",
+      "target": "c.early_childhood_education",
+      "weight": 0.7
+    },
+    {
+      "confidence": 0.75,
+      "rel": "via_setting",
+      "source": "f.partial_early_childhood_education_attend",
+      "status": "provisional",
+      "target": "c.school_education",
+      "weight": 0.3
+    },
+    {
+      "confidence": 0.82,
+      "rel": "upstream",
+      "source": "f.educational_support_services",
+      "status": "provisional",
+      "target": "c.government_services",
+      "weight": 0.3
+    },
+    {
+      "confidence": 0.82,
+      "rel": "upstream",
+      "source": "f.educational_support_services",
+      "status": "provisional",
+      "target": "c.school_education",
+      "weight": 0.7
+    },
+    {
+      "confidence": 0.88,
+      "rel": "via_content",
+      "source": "f.educational_support_services",
+      "status": "provisional",
+      "target": "c.school_education",
+      "weight": 0.7
+    },
+    {
+      "confidence": 0.72,
+      "rel": "via_purpose",
+      "source": "f.educational_support_services",
+      "status": "provisional",
+      "target": "c.government_services",
+      "weight": 0.3
     }
   ],
   "nodes": [
@@ -47716,6 +47780,20 @@
       "track": "high_value"
     },
     {
+      "aliases": [
+        "school support services",
+        "educational administration"
+      ],
+      "confidence": 0.82,
+      "description": "Subsidiary services to education",
+      "field": "education",
+      "id": "f.educational_support_services",
+      "label": "Educational support services",
+      "level": "fine",
+      "status": "provisional",
+      "track": "high_value"
+    },
+    {
       "aliases": [],
       "confidence": 0.72,
       "description": "Elected public office term",
@@ -55567,6 +55645,20 @@
       "status": "canonical"
     },
     {
+      "aliases": [
+        "ISCED Level 0.2 attainment",
+        "incomplete preschool education"
+      ],
+      "confidence": 0.88,
+      "description": "Some early childhood education as an attainment",
+      "field": "early_childhood",
+      "id": "f.partial_early_childhood_education_attend",
+      "label": "Partial early childhood education attendance",
+      "level": "fine",
+      "status": "provisional",
+      "track": "high_value"
+    },
+    {
       "aliases": [],
       "confidence": 0.9,
       "description": "ATUS 2025 third-tier activity category (under Participating in Sports, Exercise, or Recreation).",
@@ -60208,15 +60300,15 @@
     "canonical_nodes": 1897,
     "edge_counts_by_rel": {
       "overlap": 1040,
-      "upstream": 3263,
+      "upstream": 3267,
       "via_competence": 9,
-      "via_content": 26,
-      "via_purpose": 16,
-      "via_setting": 13
+      "via_content": 28,
+      "via_purpose": 17,
+      "via_setting": 14
     },
-    "provisional_nodes": 358,
-    "total_edges": 4367,
-    "total_nodes": 2255,
+    "provisional_nodes": 360,
+    "total_edges": 4375,
+    "total_nodes": 2257,
     "upstream_acyclic": true
   }
 }

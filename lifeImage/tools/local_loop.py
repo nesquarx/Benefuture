@@ -28,10 +28,12 @@ from lifeimage import domain_refine_events as dre
 from lifeimage import event_rarity as er
 from lifeimage import event_relevance as ev_rel
 from lifeimage import neurosymbolic_extract as nx
+from lifeimage import open_text_eval as ote
 from lifeimage import rarity_approx as ra
 from lifeimage import refine_promote as rp
 from lifeimage import sf_depth
 from lifeimage import source_first as sf
+from lifeimage import style_diversity as sd
 from lifeimage.render.basemap import load_cards, load_fine
 from tools import local_runner as lr
 from tools import profile_to_lifeimage as p2l
@@ -297,6 +299,66 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")[:40]
 
 
+def _filter_batch_answers(batch_path: Path, answers_path: Path) -> tuple[list[str], list[str], dict[str, dict]]:
+    """Pair batch tasks with available valid answer lines so partial batches ingest cleanly."""
+    b_lines = batch_path.read_text(encoding="utf-8").splitlines()
+    a_lines = answers_path.read_text(encoding="utf-8").splitlines()
+    ans_by_tid: dict[str, dict] = {}
+    for l in a_lines:
+        if not l.strip():
+            continue
+        obj = json.loads(l)
+        tid = obj.get("task_id")
+        if tid:
+            ans_by_tid[tid] = obj
+    kept_b = [b_lines[0]]
+    kept_a: list[str] = []
+    for l in b_lines[1:]:
+        if not l.strip():
+            continue
+        t = json.loads(l)
+        tid = t.get("task_id")
+        if tid in ans_by_tid:
+            kept_b.append(l)
+            kept_a.append(can.canonical_json(ans_by_tid[tid]))
+    return kept_b, kept_a, ans_by_tid
+
+
+def _write_milestone_audit(
+    loop_dir: Path,
+    milestone: int,
+    bank_rows: list[dict],
+    local_sf: list[dict],
+    local_cand: list[dict],
+) -> tuple[Path, Path]:
+    """Write deterministic 50-entry quality sample JSONL + Markdown audit summary (LI.122)."""
+    pool = list(bank_rows) + list(local_sf) + list(local_cand)
+    sample = sorted(pool, key=lambda x: hashlib.sha256(str(x.get("id") or x.get("statement")).encode("utf-8")).hexdigest())[:50]
+    sample_path = loop_dir / f"milestone_{milestone}_review_sample50.jsonl"
+    audit_path = loop_dir / f"milestone_{milestone}_audit.md"
+    _write_jsonl(sample_path, sample)
+
+    styles = sd.audit_style_diversity([str(x.get("statement") or "") for x in sample])
+    lines = [
+        f"# Milestone {milestone} Random-50 Quality Audit (LI.122)",
+        "",
+        f"- Pool size at pause: `{len(pool)}` entries (`bank_v4={len(bank_rows)}`, `local_drafted_sf={len(local_sf)}`, `local_candidate_events={len(local_cand)}`)",
+        f"- Sample size: `{len(sample)}` deterministic entries (`{sample_path.name}`)",
+        f"- Style audit: `{json.dumps(styles, sort_keys=True)}`",
+        "",
+        "| # | ID | Track/Rel | Domain | Style | Statement |",
+        "|---:|---|---|---|---|---|",
+    ]
+    for i, item in enumerate(sample, 1):
+        stmt = str(item.get("statement") or "").replace("|", "\\|").replace("\n", " ")[:140]
+        dom = item.get("domain_id") or ",".join(d.get("domain_id", "") for d in (item.get("domains") or [])[:2]) or "—"
+        rel = item.get("track") or item.get("relation_type") or item.get("round") or "—"
+        st = sd.classify_style(stmt)
+        lines.append(f"| {i} | `{item.get('id', '?')}` | {rel} | `{dom}` | {st} | {stmt} |")
+    audit_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return sample_path, audit_path
+
+
 def _ingest_stage_a(
     cdir: Path,
     manifest: dict,
@@ -332,6 +394,8 @@ def _ingest_stage_a(
     rejected = 0
 
     for ih, task0 in sorted(t0.items()):
+        if ih not in a0_by or ih not in a1_by:
+            continue
         ans0, ans1 = a0_by[ih], a1_by[ih]
         cand = task0["input"]["candidate"]
         if ans0["verdict"] == "reject" and ans1["verdict"] == "reject":
@@ -411,6 +475,7 @@ def _ingest_stage_a(
         "proposals_added": p_added,
         "disagreements_added": d_added,
         "candidate_events_added": e_added,
+        "style_audit": sd.audit_style_diversity([str(ev.get("statement") or "") for ev in cand_events_new]),
     }
 
 
@@ -425,65 +490,81 @@ def _ingest_stage_b(cdir: Path, manifest: dict, loop_dir: Path) -> dict[str, Any
         "rarity_approximated": 0,
         "rarity_no_basis": 0,
     }
+    drafted_stmts: list[str] = []
     sf_b, sf_a = cdir / "sf_draft.jsonl", cdir / "sf_draft.answers.jsonl"
     if sf_b.exists() and sf_a.exists():
-        errs = sf.check_drafts(sf_b.read_text(encoding="utf-8").splitlines(), sf_a.read_text(encoding="utf-8").splitlines())
-        if errs:
-            raise ValueError(f"sf_draft answers invalid: {errs[:3]}")
-        specs = manifest.get("specs_snapshot") or []
-        drafts = sf.load_drafts([(sf_b, sf_a)])
-        events = sf.events_from_drafts(specs, drafts)
-        specs_by_id = {s["id"]: s for s in specs}
+        b_lines, a_lines, ans_by_tid = _filter_batch_answers(sf_b, sf_a)
+        if len(b_lines) > 1:
+            errs = sf.check_drafts(b_lines, a_lines)
+            if errs:
+                raise ValueError(f"sf_draft answers invalid: {errs[:3]}")
+            specs_all = manifest.get("specs_snapshot") or []
+            tasks_matched = [json.loads(l) for l in b_lines[1:]]
+            drafts = {t["input"]["item"]["id"]: {"statement": ans_by_tid[t["task_id"]]["statement"], "focus": ans_by_tid[t["task_id"]]["focus"]} for t in tasks_matched}
+            specs = [s for s in specs_all if s["id"] in drafts]
+            events = sf.events_from_drafts(specs, drafts)
+            drafted_stmts.extend(ev["statement"] for ev in events)
+            specs_by_id = {s["id"]: s for s in specs}
 
-        fixed_depth = 0
-        for ev in events:
-            cd = sf_depth.code_depth(specs_by_id[ev["id"]])
-            if cd:
-                ev["notes"].update(cd)
-                fixed_depth += 1
+            fixed_depth = 0
+            for ev in events:
+                cd = sf_depth.code_depth(specs_by_id[ev["id"]])
+                if cd:
+                    ev["notes"].update(cd)
+                    fixed_depth += 1
 
-        added = _append_jsonl_unique(loop_dir / "drafted_sf_events.jsonl", events, lambda r: r["id"])
-        out["tasks"] += len(specs)
-        out["drafted_added"] = added
-        out["code_depth_fixed"] = fixed_depth
+            added = _append_jsonl_unique(loop_dir / "drafted_sf_events.jsonl", events, lambda r: r["id"])
+            out["tasks"] += len(specs)
+            out["drafted_added"] = added
+            out["code_depth_fixed"] = fixed_depth
 
     rel_b, rel_a = cdir / "rel_judge.jsonl", cdir / "rel_judge.answers.jsonl"
     if rel_b.exists() and rel_a.exists():
-        bl = rel_b.read_text(encoding="utf-8").splitlines()
-        al = rel_a.read_text(encoding="utf-8").splitlines()
-        errs = ev_rel.check_answers(bl, al)
-        if errs:
-            raise ValueError(f"rel_judge answers invalid: {errs[:3]}")
-        rel_rows = manifest.get("relevance_snapshot") or []
-        tasks = [json.loads(l) for l in bl[1:] if l.strip()]
-        answers = [json.loads(l) for l in al if l.strip()]
-        updated_rows, rel_sum = ev_rel.ingest(rel_rows, tasks, answers)
-        _append_jsonl_unique(loop_dir / "judged_relevance_local.jsonl", updated_rows, lambda r: r["id"])
-        out["tasks"] += len(rel_rows)
-        out["relevance_judged"] = rel_sum["answered"]
-        out["relevance_relevant"] = rel_sum["relevant"]
+        b_lines, a_lines, ans_by_tid = _filter_batch_answers(rel_b, rel_a)
+        if len(b_lines) > 1:
+            errs = ev_rel.check_answers(b_lines, a_lines)
+            if errs:
+                raise ValueError(f"rel_judge answers invalid: {errs[:3]}")
+            tasks = [json.loads(l) for l in b_lines[1:]]
+            answers = [json.loads(l) for l in a_lines]
+            done_eids = {t["input"]["item"]["id"] for t in tasks}
+            rel_rows = [r for r in (manifest.get("relevance_snapshot") or []) if r["id"] in done_eids]
+            updated_rows, rel_sum = ev_rel.ingest(rel_rows, tasks, answers)
+            _append_jsonl_unique(loop_dir / "judged_relevance_local.jsonl", updated_rows, lambda r: r["id"])
+            out["tasks"] += len(rel_rows)
+            out["relevance_judged"] = rel_sum["answered"]
+            out["relevance_relevant"] = rel_sum["relevant"]
 
     rv0_b, rv0_a = cdir / "rarity_v0.jsonl", cdir / "rarity_v0.answers.jsonl"
     rv1_b, rv1_a = cdir / "rarity_v1.jsonl", cdir / "rarity_v1.answers.jsonl"
     if rv0_b.exists() and rv0_a.exists() and rv1_b.exists() and rv1_a.exists():
-        b0 = rv0_b.read_text(encoding="utf-8").splitlines()
-        a0 = rv0_a.read_text(encoding="utf-8").splitlines()
-        b1 = rv1_b.read_text(encoding="utf-8").splitlines()
-        a1 = rv1_a.read_text(encoding="utf-8").splitlines()
-        errs0 = er.check_answers(b0, a0)
-        errs1 = er.check_answers(b1, a1)
-        if errs0 or errs1:
-            raise ValueError(f"rarity answers invalid: {(errs0 + errs1)[:3]}")
-        tasks = [json.loads(l) for l in b0[1:] if l.strip()] + [json.loads(l) for l in b1[1:] if l.strip()]
-        answers = [json.loads(l) for l in a0 if l.strip()] + [json.loads(l) for l in a1 if l.strip()]
-        cal = ra.load_calibration(ra.CALIBRATION_X4 if ra.CALIBRATION_X4.exists() else ra.CALIBRATION)
-        results, r_sum = er.ingest(tasks, answers, calibration=cal)
-        _append_jsonl_unique(loop_dir / "approximated_rarity_local.jsonl", results, lambda r: r["event_id"])
-        out["tasks"] += r_sum["events"]
-        out["rarity_events"] = r_sum["events"]
-        out["rarity_approximated"] = r_sum["approximated"]
-        out["rarity_no_basis"] = len(r_sum["no_basis"])
+        b0_all, a0_all, _ = _filter_batch_answers(rv0_b, rv0_a)
+        b1_all, a1_all, _ = _filter_batch_answers(rv1_b, rv1_a)
+        t0_by_ih = {json.loads(l)["input_hash"]: l for l in b0_all[1:]}
+        a0_by_ih = {json.loads(l)["input_hash"]: l for l in a0_all}
+        t1_by_ih = {json.loads(l)["input_hash"]: l for l in b1_all[1:]}
+        a1_by_ih = {json.loads(l)["input_hash"]: l for l in a1_all}
+        paired_ih = sorted(set(a0_by_ih) & set(a1_by_ih) & set(t0_by_ih) & set(t1_by_ih))
+        if paired_ih:
+            b0 = [b0_all[0]] + [t0_by_ih[ih] for ih in paired_ih]
+            a0 = [a0_by_ih[ih] for ih in paired_ih]
+            b1 = [b1_all[0]] + [t1_by_ih[ih] for ih in paired_ih]
+            a1 = [a1_by_ih[ih] for ih in paired_ih]
+            errs0 = er.check_answers(b0, a0)
+            errs1 = er.check_answers(b1, a1)
+            if errs0 or errs1:
+                raise ValueError(f"rarity answers invalid: {(errs0 + errs1)[:3]}")
+            tasks = [json.loads(l) for l in b0[1:]] + [json.loads(l) for l in b1[1:]]
+            answers = [json.loads(l) for l in a0] + [json.loads(l) for l in a1]
+            cal = ra.load_calibration(ra.CALIBRATION_X4 if ra.CALIBRATION_X4.exists() else ra.CALIBRATION)
+            results, r_sum = er.ingest(tasks, answers, calibration=cal)
+            _append_jsonl_unique(loop_dir / "approximated_rarity_local.jsonl", results, lambda r: r["event_id"])
+            out["tasks"] += r_sum["events"]
+            out["rarity_events"] = r_sum["events"]
+            out["rarity_approximated"] = r_sum["approximated"]
+            out["rarity_no_basis"] = len(r_sum["no_basis"])
 
+    out["style_audit"] = sd.audit_style_diversity(drafted_stmts)
     return out
 
 
@@ -494,6 +575,7 @@ def ingest_cycle(
     loop_dir: Path | None = None,
     run_profiles: bool = True,
     profile_slugs: list[str] | None = None,
+    milestone_every: int = 500,
 ) -> dict[str, Any]:
     """Validate & ingest one cycle's completed answers, then run Stage C & Stage D."""
     root = Path(root)
@@ -510,11 +592,12 @@ def ingest_cycle(
     st_a = _ingest_stage_a(cdir, manifest, coarse_by_id, fine_ids, loop_dir)
     st_b = _ingest_stage_b(cdir, manifest, loop_dir)
 
-    # Stage C: CPU neurosymbolic extractor retrain + public profile fidelity & PNG render
+    # Stage C: CPU neurosymbolic extractor retrain + open-text + public profile fidelity
     clf = nx.NeurosymbolicClassifier(root).fit()
     model_path = loop_dir / "extractor_model.joblib"
     clf.save(model_path)
 
+    open_eval = ote.evaluate_open_text(clf) if run_profiles else {"skipped": True}
     prof_summary: dict[str, Any] = {"skipped": True}
     if run_profiles:
         prof_summary = p2l.run_profiles(
@@ -538,26 +621,38 @@ def ingest_cycle(
         raise RuntimeError(f"BTS validation failed: {bts_summary['errors']}")
 
     # Update persistent state
+    local_proposals = _read_jsonl(loop_dir / "domain_proposals_local.jsonl")
+    local_cand = _read_jsonl(loop_dir / "candidate_events_local.jsonl")
+    local_sf = _read_jsonl(loop_dir / "drafted_sf_events.jsonl")
     state["cycle"] = max(int(state.get("cycle", 0)), int(manifest["cycle"]))
     state["seen_domain_ids"] = sorted(set(state.get("seen_domain_ids") or []) | set(manifest.get("domain_candidate_ids") or []))
     state["seen_spec_ids"] = sorted(set(state.get("seen_spec_ids") or []) | set(manifest.get("source_first_spec_ids") or []) | set(manifest.get("relevance_row_ids") or []))
     state["seen_rarity_ids"] = sorted(set(state.get("seen_rarity_ids") or []) | set(manifest.get("rarity_event_ids") or []))
-    state["agreed_proposals_count"] = len(_read_jsonl(loop_dir / "domain_proposals_local.jsonl"))
+    state["agreed_proposals_count"] = len(local_proposals)
     state["disagreements_count"] = len(_read_jsonl(loop_dir / "domain_disagreements_local.jsonl"))
-    state["candidate_events_count"] = len(_read_jsonl(loop_dir / "candidate_events_local.jsonl"))
-    state["drafted_events_count"] = len(_read_jsonl(loop_dir / "drafted_sf_events.jsonl"))
+    state["candidate_events_count"] = len(local_cand)
+    state["drafted_events_count"] = len(local_sf)
     state["judged_relevance_count"] = len(_read_jsonl(loop_dir / "judged_relevance_local.jsonl"))
     state["approximated_rarity_count"] = len(_read_jsonl(loop_dir / "approximated_rarity_local.jsonl"))
     state["last_cycle_at"] = _utc_now()
 
-    # Check 500-entry milestone review gate (LI.122: 50 deterministic random entries)
-    bank_count = len(_read_jsonl(root / "data/library/event_types_v4_events.jsonl"))
-    total_bank_plus_local = bank_count + int(state["drafted_events_count"])
-    if total_bank_plus_local >= int(state.get("milestone_next", 500)):
-        sample_pool = _read_jsonl(root / "data/library/event_types_v4_events.jsonl") + _read_jsonl(loop_dir / "drafted_sf_events.jsonl")
-        sample = sorted(sample_pool, key=lambda x: hashlib.sha256(str(x.get("id")).encode()).hexdigest())[:50]
-        _write_jsonl(loop_dir / f"milestone_{state['milestone_next']}_review_sample.jsonl", sample)
-        state["milestone_next"] = int(state["milestone_next"]) + 500
+    # Check every-500-entry milestone review gate (LI.122: pause & draw 50 random entries)
+    bank_rows = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
+    bank_count = len(bank_rows)
+    total_bank_plus_local = bank_count + int(state["drafted_events_count"]) + int(state["candidate_events_count"])
+    milestone_triggered = None
+    next_m = int(state.get("milestone_next", milestone_every))
+    if milestone_every > 0 and total_bank_plus_local >= next_m:
+        sample_p, audit_p = _write_milestone_audit(loop_dir, next_m, bank_rows, local_sf, local_cand)
+        state["paused_for_review"] = True
+        state["pending_milestone"] = next_m
+        state["milestone_next"] = next_m + int(milestone_every)
+        milestone_triggered = {
+            "milestone": next_m,
+            "total_entries": total_bank_plus_local,
+            "sample_path": str(sample_p),
+            "audit_path": str(audit_p),
+        }
 
     save_state(loop_dir, state)
 
@@ -567,12 +662,16 @@ def ingest_cycle(
         "stage_a": st_a,
         "stage_b": st_b,
         "stage_c_profiles": {k: v for k, v in prof_summary.items() if k != "entities"},
+        "stage_c_open_text": open_eval,
         "stage_d_bf_export": {"domain_graph": graph["stats"], "bts": bts_summary},
+        "milestone_triggered": milestone_triggered,
+        "paused_for_review": bool(state.get("paused_for_review")),
         "state_counts": {
             "bank_v4": bank_count,
             "local_proposals": state["agreed_proposals_count"],
             "local_candidate_events": state["candidate_events_count"],
             "local_drafted_sf_events": state["drafted_events_count"],
+            "total_bank_plus_local": total_bank_plus_local,
         },
     }
     (cdir / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -592,6 +691,8 @@ def run_cycle_with_backend(
     model_tag: str = "local-mlx:mock",
     run_profiles: bool = True,
     profile_slugs: list[str] | None = None,
+    milestone_every: int = 500,
+    tolerant: bool = True,
 ) -> dict[str, Any]:
     """Run Prepare -> Run Batches via `backend` -> Ingest cleanly for one cycle."""
     prep = prepare_cycle(
@@ -606,15 +707,31 @@ def run_cycle_with_backend(
     manifest = prep["manifest"]
     ctx = lr.ValidationContext.load_default(root)
 
+    quarantined: list[dict] = []
     for key in ("dre_v0", "dre_v1", "sf_draft", "rel_judge", "rarity_v0", "rarity_v1"):
         bp = manifest["paths"].get(key)
         if bp and Path(bp).exists():
             ap = Path(bp).with_suffix(".answers.jsonl")
             metrics = lr.run_batch(Path(bp), ap, backend=backend, ctx=ctx, model_tag=model_tag)
             if metrics["failed"]:
-                raise RuntimeError(f"Cycle {prep['cycle']} batch {key} had failures: {metrics['errors'][:3]}")
+                if not tolerant:
+                    raise RuntimeError(f"Cycle {prep['cycle']} batch {key} had failures: {metrics['errors'][:3]}")
+                for err in metrics["errors"]:
+                    quarantined.append({"cycle": prep["cycle"], "batch": key, **err})
 
-    return ingest_cycle(cdir, root=root, loop_dir=loop_dir, run_profiles=run_profiles, profile_slugs=profile_slugs)
+    if quarantined:
+        _write_jsonl(cdir / "quarantined_tasks.jsonl", quarantined)
+
+    summary = ingest_cycle(
+        cdir,
+        root=root,
+        loop_dir=loop_dir,
+        run_profiles=run_profiles,
+        profile_slugs=profile_slugs,
+        milestone_every=milestone_every,
+    )
+    summary["quarantined_count"] = len(quarantined)
+    return summary
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -626,15 +743,30 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--domains-per-cycle", type=int, default=6)
     ap.add_argument("--events-per-cycle", type=int, default=6)
     ap.add_argument("--rarity-per-cycle", type=int, default=6)
+    ap.add_argument("--milestone-every", type=int, default=500, help="Pause every N entries for random-50 quality audit")
+    ap.add_argument("--ack-milestone", type=int, default=None, help="Clear paused milestone N after human/agent quality review")
     ap.add_argument("--prepare-only", action="store_true", help="Only prepare next cycle batches")
     ap.add_argument("--ingest-only", type=Path, default=None, help="Ingest completed cycle directory")
     ap.add_argument("--once", action="store_true", help="Run one cycle and exit")
-    ap.add_argument("--daemon", action="store_true", help="Run continuously until interrupted")
+    ap.add_argument("--daemon", action="store_true", help="Run continuously until paused at milestone or interrupted")
     ap.add_argument("--sleep-seconds", type=int, default=60)
     args = ap.parse_args(argv)
 
+    if args.ack_milestone is not None:
+        st = load_state(args.loop_dir)
+        pending = st.get("pending_milestone")
+        if st.get("paused_for_review") and pending != args.ack_milestone:
+            print(f"ERROR: pending milestone is {pending}, not {args.ack_milestone}", file=sys.stderr)
+            return 2
+        st["paused_for_review"] = False
+        st["pending_milestone"] = None
+        save_state(args.loop_dir, st)
+        print(json.dumps({"acknowledged_milestone": args.ack_milestone, "paused_for_review": False, "milestone_next": st.get("milestone_next")}, indent=2))
+        if not (args.once or args.daemon or args.prepare_only or args.ingest_only):
+            return 0
+
     if args.ingest_only is not None:
-        summary = ingest_cycle(args.ingest_only, root=ROOT, loop_dir=args.loop_dir)
+        summary = ingest_cycle(args.ingest_only, root=ROOT, loop_dir=args.loop_dir, milestone_every=args.milestone_every)
         print(json.dumps(summary, indent=2, sort_keys=True))
         return 0
 
@@ -666,15 +798,40 @@ def main(argv: list[str] | None = None) -> int:
 
     tag = lr.short_model_tag(args.model_id)
     while True:
-        summary = run_cycle_with_backend(
-            backend,
-            root=ROOT,
-            loop_dir=args.loop_dir,
-            domains_per_cycle=args.domains_per_cycle,
-            events_per_cycle=args.events_per_cycle,
-            model_tag=tag,
-        )
-        print(json.dumps(summary, indent=2, sort_keys=True), flush=True)
+        st = load_state(args.loop_dir)
+        if st.get("paused_for_review"):
+            m = st.get("pending_milestone")
+            print(
+                f"PAUSED FOR QUALITY REVIEW at milestone {m}. "
+                f"Inspect {args.loop_dir / f'milestone_{m}_audit.md'} and acknowledge with: "
+                f"python3 tools/local_loop.py --ack-milestone {m}",
+                flush=True,
+            )
+            return 0
+        try:
+            summary = run_cycle_with_backend(
+                backend,
+                root=ROOT,
+                loop_dir=args.loop_dir,
+                domains_per_cycle=args.domains_per_cycle,
+                events_per_cycle=args.events_per_cycle,
+                rarity_per_cycle=args.rarity_per_cycle,
+                model_tag=tag,
+                milestone_every=args.milestone_every,
+            )
+            print(json.dumps(summary, indent=2, sort_keys=True), flush=True)
+            if summary.get("paused_for_review"):
+                mt = summary.get("milestone_triggered") or {}
+                print(
+                    f"MILESTONE {mt.get('milestone')} REACHED ({mt.get('total_entries')} entries). "
+                    f"Paused automatically for random-50 review: {mt.get('audit_path')}",
+                    flush=True,
+                )
+                return 0
+        except lr.ServerPausedError:
+            print("Local LLM server is paused to free RAM; sleeping until resumed...", flush=True)
+            if not args.daemon or args.once:
+                return 0
         if not args.daemon or args.once:
             return 0
         time.sleep(max(5, args.sleep_seconds))

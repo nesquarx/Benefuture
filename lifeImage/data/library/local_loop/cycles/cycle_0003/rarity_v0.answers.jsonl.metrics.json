@@ -1,0 +1,24 @@
+{
+  "answers": "data/library/local_loop/cycles/cycle_0003/rarity_v0.answers.jsonl",
+  "batch": "data/library/local_loop/cycles/cycle_0003/rarity_v0.jsonl",
+  "elapsed_seconds": 191.879,
+  "errors": [
+    {
+      "error": "ValidationError: candidate_event_rarity: reason must be one non-empty line with no digits, percentages, urls or statistics",
+      "task_id": "900935bc92a9921c-v0"
+    }
+  ],
+  "failed": 1,
+  "first_pass_valid": 0,
+  "load_seconds": 0.0,
+  "model": "local-mlx:qwen3.6-35b-a3b-4bit",
+  "output_tokens": 2541,
+  "peak_gb": 0.0,
+  "retried_valid": 1,
+  "sec_per_task": 191.879,
+  "tasks_completed": 5,
+  "tasks_newly_completed": 1,
+  "tasks_resumed": 4,
+  "tasks_total": 6,
+  "tok_per_s": 13.24
+}

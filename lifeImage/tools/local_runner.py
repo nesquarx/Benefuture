@@ -37,6 +37,7 @@ from lifeimage import sf_depth
 from lifeimage import sf_hetus
 from lifeimage import source_first as sf
 from lifeimage import statement_rewrite as sr
+from lifeimage import style_diversity as sd
 from lifeimage import validate as val
 from lifeimage.render.basemap import load_cards, load_fine
 
@@ -47,7 +48,7 @@ MAX_TOKENS_BY_TASK = {
     "domain_refine_events": 1600,
     "blind": 1400,
     "final_match": 1100,
-    "candidate_event_rarity": 700,
+    "candidate_event_rarity": 1200,
     "source_depth": 450,
     "hetus_match": 350,
     "source_statement": 350,
@@ -161,6 +162,10 @@ class MlxBackend:
         return round(self.mx.get_peak_memory() / (1024 ** 3), 3)
 
 
+class ServerPausedError(RuntimeError):
+    """Raised when the local LLM supervisor is intentionally paused to free RAM."""
+
+
 class OpenAiCompatBackend:
     """HTTP client backend targeting the shared local `mlx_lm.server` OpenAI-compatible API."""
 
@@ -178,6 +183,7 @@ class OpenAiCompatBackend:
         max_tokens: int,
         seed: int,
     ) -> tuple[str, int]:
+        import urllib.error
         import urllib.request
 
         payload = json.dumps({
@@ -200,17 +206,28 @@ class OpenAiCompatBackend:
             if self.base_url.startswith(("http://127.0.0.1", "http://localhost", "http://[::1]"))
             else urllib.request.build_opener()
         )
-        with opener.open(req, timeout=self.timeout) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
+        try:
+            with opener.open(req, timeout=self.timeout) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as err:
+            err_body = err.read().decode("utf-8", "replace")
+            if err.code == 503 and "server_paused" in err_body:
+                raise ServerPausedError("Local LLM server is paused to free RAM") from err
+            raise
         content = body["choices"][0]["message"]["content"]
         ntok = int((body.get("usage") or {}).get("completion_tokens") or max(1, len(content.split())))
         return content, ntok
 
 
+def strip_thinking(raw: str) -> str:
+    """Strip any `<think>...</think>` reasoning blocks emitted by local models."""
+    text = re.sub(r"<think>.*?</think>", "", raw, flags=re.S | re.I)
+    return re.sub(r"<think>.*$", "", text, flags=re.S | re.I).strip()
+
+
 def extract_json_object(raw: str) -> dict:
     """Parse the first balanced JSON object from raw model text (stripping any `<think>` blocks)."""
-    text = re.sub(r"<think>.*?</think>", "", raw, flags=re.S | re.I)
-    text = re.sub(r"<think>.*$", "", text, flags=re.S | re.I).strip()
+    text = strip_thinking(raw)
     if "```" in text:
         for chunk in text.split("```"):
             c = chunk.strip()
@@ -323,6 +340,9 @@ def validate_task_answer(
 
 def _build_initial_messages(header: dict, task: dict) -> list[dict[str, str]]:
     prefix = header["prefix"]
+    style_cue = sd.style_directive_for_task(task["task_id"], task["task_type"])
+    if style_cue:
+        prefix = f"{prefix.rstrip()}\n\n## Variation Cue\n{style_cue}"
     payload = {
         "task_id": task["task_id"],
         "task_type": task["task_type"],
@@ -446,10 +466,17 @@ def run_batch(
             except Exception as exc:
                 last_err = f"{type(exc).__name__}: {exc}"
                 messages.append({"role": "assistant", "content": raw})
+                extra_hint = ""
+                if tt == "candidate_event_rarity":
+                    extra_hint = (
+                        "\nReminder: reason must be one line with NO digits (write numbers as words), "
+                        "no %, no URLs; for relation='superset' ensure low >= 1.0 and factor >= 1.0 "
+                        "(use 'subset' if smaller, or 'no_basis' if uncertain)."
+                    )
                 messages.append({
                     "role": "user",
                     "content": (
-                        f"Your previous JSON failed validation: {last_err}\n"
+                        f"Your previous JSON failed validation: {last_err}{extra_hint}\n"
                         "Return ONLY the corrected single JSON object."
                     ),
                 })

@@ -1,0 +1,32 @@
+{
+  "answers": "data/library/local_loop/cycles/cycle_0003/rarity_v1.answers.jsonl",
+  "batch": "data/library/local_loop/cycles/cycle_0003/rarity_v1.jsonl",
+  "elapsed_seconds": 253.427,
+  "errors": [
+    {
+      "error": "ValidationError: candidate_event_rarity: a pick's reason is one line with no digits, percentages, urls or statistics (the numbers are the anchors' and the factors')",
+      "task_id": "edcb58a791604127-v1"
+    },
+    {
+      "error": "ValidationError: candidate_event_rarity: the band high/low is at most rarity.approx.band_max_ratio 10.0: a wider band is no_basis",
+      "task_id": "9c32673fd19fe497-v1"
+    },
+    {
+      "error": "ValidationError: candidate_event_rarity: reason must be one non-empty line with no digits, percentages, urls or statistics",
+      "task_id": "22000cd6ae8612eb-v1"
+    }
+  ],
+  "failed": 3,
+  "first_pass_valid": 2,
+  "load_seconds": 0.0,
+  "model": "local-mlx:qwen3.6-35b-a3b-4bit",
+  "output_tokens": 6483,
+  "peak_gb": 0.0,
+  "retried_valid": 1,
+  "sec_per_task": 84.476,
+  "tasks_completed": 3,
+  "tasks_newly_completed": 3,
+  "tasks_resumed": 0,
+  "tasks_total": 6,
+  "tok_per_s": 25.58
+}

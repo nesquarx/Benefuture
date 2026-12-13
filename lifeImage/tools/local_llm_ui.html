@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Local LLM Control Console — Qwen3.6-35B-A3B-4bit</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #eef1f5;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0b57d0;
+      --accent-text: #ffffff;
+      --danger: #b91c1c;
+      --danger-text: #ffffff;
+      --ok-bg: #dcfce7;
+      --ok-fg: #14532d;
+      --warn-bg: #fef3c7;
+      --warn-fg: #78350f;
+      --paused-bg: #e2e8f0;
+      --paused-fg: #1e293b;
+      --scroll-track: #e2e8f0;
+      --scroll-thumb: #64748b;
+
+      @media (prefers-color-scheme: dark) {
+        --bg: #0b0f17;
+        --surface: #131a26;
+        --surface-alt: #1a2333;
+        --border: #334155;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #60a5fa;
+        --accent-text: #0b1120;
+        --danger: #f87171;
+        --danger-text: #1f0909;
+        --ok-bg: #14532d;
+        --ok-fg: #dcfce7;
+        --warn-bg: #451a03;
+        --warn-fg: #fde68a;
+        --paused-bg: #1e293b;
+        --paused-fg: #cbd5e1;
+        --scroll-track: #1e293b;
+        --scroll-thumb: #64748b;
+      }
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 1.5rem 1rem 3rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: max(1rem, 1em);
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    header.card {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .badge[data-state="running"] { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge[data-state="starting"] { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge[data-state="paused"] { background: var(--paused-bg); color: var(--paused-fg); }
+    .badge[data-state="error"] { background: var(--danger); color: var(--danger-text); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .metric {
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    button {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      font-weight: 600;
+      min-height: 48px;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: var(--danger-text);
+      border-color: var(--danger);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    :is(button, input, textarea, select):focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-block-end: 1.1rem;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      min-height: 48px;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem 0.4rem;
+      margin-block-end: 1.1rem;
+    }
+
+    legend {
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0 0.35rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.9rem;
+      align-items: end;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: 48px;
+      padding-block-end: 0.35rem;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    .response-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .response-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    pre.output {
+      margin: 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      min-height: 4.5rem;
+    }
+
+    .status-line {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <h1>Local LLM Control Console</h1>
+          <div class="hint" id="model-line">Model: loading…</div>
+        </div>
+        <div class="badge" id="state-badge" data-state="starting" role="status" aria-live="polite">
+          <span id="state-label">Connecting…</span>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-label">Worker RSS (RAM)</div>
+          <div class="metric-val" id="metric-rss">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Worker PID / Port</div>
+          <div class="metric-val" id="metric-pid">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Uptime</div>
+          <div class="metric-val" id="metric-uptime">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">API Requests Served</div>
+          <div class="metric-val" id="metric-reqs">0</div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="danger" id="btn-pause">Pause (Free RAM)</button>
+        <button type="button" class="primary" id="btn-resume">Resume (Load Model)</button>
+        <button type="button" id="btn-refresh">Refresh Status</button>
+        <span class="status-line" id="action-status" role="status" aria-live="polite"></span>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="oneshot-heading">
+      <h2 id="oneshot-heading" style="margin-top:0; font-size:1.1rem;">One-Shot Prompt</h2>
+      <form id="oneshot-form" method="POST" action="/api/ask" aria-labelledby="oneshot-heading">
+        <div class="field">
+          <label for="system-input">System instruction (optional)</label>
+          <input type="text" id="system-input" name="system" value="You are a concise, accurate assistant.">
+        </div>
+
+        <div class="field">
+          <label for="prompt-input">Prompt <span aria-hidden="true">*</span></label>
+          <textarea id="prompt-input" name="prompt" required aria-describedby="prompt-help" placeholder="Ask Qwen3.6-35B-A3B-4bit anything (Cmd+Enter or Ctrl+Enter to send)…"></textarea>
+          <span id="prompt-help" class="hint">Sends a stateless single turn to <code>/api/ask</code>. OpenAI endpoint: <code>http://127.0.0.1:8080/v1</code>.</span>
+        </div>
+
+        <fieldset>
+          <legend>Generation options</legend>
+          <div class="options-grid">
+            <div class="field" style="margin-block-end:0.5rem;">
+              <label for="temp-input">Temperature</label>
+              <input type="number" id="temp-input" name="temperature" min="0" max="2" step="0.1" value="0.0">
+            </div>
+            <div class="field" style="margin-block-end:0.5rem;">
+              <label for="max-tokens-input">Max tokens</label>
+              <input type="number" id="max-tokens-input" name="max_tokens" min="16" max="8192" step="32" value="512">
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="json-input" name="json_mode" value="true">
+              <label for="json-input">Parse JSON response</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="actions-row">
+          <button type="submit" class="primary" id="btn-send">Send One-Shot</button>
+          <span class="status-line" id="ask-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="response-heading">
+      <div class="response-header">
+        <div>
+          <h2 id="response-heading">Response</h2>
+          <div class="status-line" id="response-meta">No prompt sent yet.</div>
+        </div>
+        <button type="button" id="btn-copy">Copy Response</button>
+      </div>
+      <pre class="output" id="response-output">(waiting for prompt)</pre>
+    </section>
+  </main>
+
+  <script>
+    const badge = document.getElementById("state-badge");
+    const stateLabel = document.getElementById("state-label");
+    const modelLine = document.getElementById("model-line");
+    const metricRss = document.getElementById("metric-rss");
+    const metricPid = document.getElementById("metric-pid");
+    const metricUptime = document.getElementById("metric-uptime");
+    const metricReqs = document.getElementById("metric-reqs");
+    const actionStatus = document.getElementById("action-status");
+
+    const btnPause = document.getElementById("btn-pause");
+    const btnResume = document.getElementById("btn-resume");
+    const btnRefresh = document.getElementById("btn-refresh");
+
+    const form = document.getElementById("oneshot-form");
+    const systemInput = document.getElementById("system-input");
+    const promptInput = document.getElementById("prompt-input");
+    const tempInput = document.getElementById("temp-input");
+    const maxTokensInput = document.getElementById("max-tokens-input");
+    const jsonInput = document.getElementById("json-input");
+    const btnSend = document.getElementById("btn-send");
+    const askStatus = document.getElementById("ask-status");
+
+    const responseMeta = document.getElementById("response-meta");
+    const responseOutput = document.getElementById("response-output");
+    const btnCopy = document.getElementById("btn-copy");
+
+    let currentState = "starting";
+
+    function fmtUptime(sec) {
+      if (sec == null) return "—";
+      const s = Math.floor(sec);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      return h > 0 ? `${h}h ${m}m ${rem}s` : m > 0 ? `${m}m ${rem}s` : `${rem}s`;
+    }
+
+    function applyState(st) {
+      currentState = st.state;
+      badge.dataset.state = st.state;
+      const icons = { running: "●", starting: "◐", paused: "⏸", error: "⚠" };
+      stateLabel.textContent = `${icons[st.state] || "•"} ${st.state.toUpperCase()}`;
+      modelLine.textContent = `Model: ${st.model_id} · Control & OpenAI API: http://${st.host}:${st.port}`;
+      metricRss.textContent = st.worker_rss_gb != null ? `${st.worker_rss_gb.toFixed(2)} GB` : "0.00 GB";
+      metricPid.textContent = st.worker_pid ? `PID ${st.worker_pid} (:${st.worker_port})` : "Unloaded";
+      metricUptime.textContent = fmtUptime(st.uptime_s);
+      metricReqs.textContent = String(st.total_requests ?? 0);
+
+      btnPause.disabled = st.state === "paused";
+      btnResume.disabled = st.state === "running" || st.state === "starting";
+      if (st.last_error) {
+        actionStatus.textContent = st.last_error;
+        actionStatus.className = "status-line error-text";
+      } else {
+        actionStatus.className = "status-line";
+      }
+    }
+
+    async function refreshState() {
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        const data = await res.json();
+        applyState(data);
+      } catch (err) {
+        badge.dataset.state = "error";
+        stateLabel.textContent = "⚠ OFFLINE";
+        actionStatus.textContent = "Control server unreachable.";
+      }
+    }
+
+    async function postControl(endpoint, label) {
+      actionStatus.className = "status-line";
+      actionStatus.textContent = `${label}…`;
+      try {
+        const res = await fetch(endpoint, { method: "POST" });
+        const data = await res.json();
+        applyState(data);
+        actionStatus.textContent = label === "Pausing" ? "Model unloaded cleanly (RAM freed)." : "Reloading model into unified memory…";
+      } catch (err) {
+        actionStatus.className = "status-line error-text";
+        actionStatus.textContent = `Request failed: ${err.message}`;
+      }
+    }
+
+    btnPause.addEventListener("click", () => postControl("/api/pause", "Pausing"));
+    btnResume.addEventListener("click", () => postControl("/api/resume", "Resuming"));
+    btnRefresh.addEventListener("click", refreshState);
+
+    promptInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+        if (event.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      if (currentState === "paused") {
+        askStatus.className = "status-line error-text";
+        askStatus.textContent = "Model is paused. Click 'Resume (Load Model)' first.";
+        return;
+      }
+      btnSend.disabled = true;
+      askStatus.className = "status-line";
+      askStatus.textContent = "Generating one-shot response…";
+      responseMeta.textContent = "Waiting for Qwen3.6…";
+      try {
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system: systemInput.value,
+            prompt: promptInput.value,
+            temperature: Number(tempInput.value) || 0,
+            max_tokens: Number(maxTokensInput.value) || 512,
+            json_mode: Boolean(jsonInput.checked),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        if (data.parsed_json !== undefined && data.parsed_json !== null) {
+          responseOutput.textContent = JSON.stringify(data.parsed_json, null, 2);
+        } else {
+          responseOutput.textContent = data.content || "";
+        }
+        const tps = data.tokens_per_sec != null ? ` · ${data.tokens_per_sec} tok/s` : "";
+        responseMeta.textContent = `${data.latency_s}s · ${data.completion_tokens} tokens${tps}`;
+        askStatus.textContent = "Done.";
+        refreshState();
+      } catch (err) {
+        askStatus.className = "status-line error-text";
+        askStatus.textContent = err.message;
+        responseMeta.textContent = "Error";
+        responseOutput.textContent = err.message;
+      } finally {
+        btnSend.disabled = false;
+      }
+    });
+
+    btnCopy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(responseOutput.textContent || "");
+        askStatus.textContent = "Copied response to clipboard.";
+      } catch (_) {
+        askStatus.textContent = "Copy unavailable in this browser context.";
+      }
+    });
+
+    refreshState();
+    setInterval(refreshState, 4000);
+  </script>
+</body>
+</html>

@@ -1,12 +1,12 @@
 {
-  "agreed_proposals_count": 14,
-  "approximated_rarity_count": 4,
-  "candidate_events_count": 56,
-  "cycle": 2,
+  "agreed_proposals_count": 16,
+  "approximated_rarity_count": 5,
+  "candidate_events_count": 64,
+  "cycle": 3,
   "disagreements_count": 3,
-  "drafted_events_count": 0,
+  "drafted_events_count": 2,
   "judged_relevance_count": 18,
-  "last_cycle_at": "2026-12-13T21:17:56Z",
+  "last_cycle_at": "2026-12-13T22:39:39Z",
   "milestone_next": 500,
   "seen_domain_ids": [
     "new.std_cofog_01_1_1_executive_and_legislativ",
@@ -23,18 +23,26 @@
     "new.std_cofog_09_2_secondary_education",
     "new.std_cofog_09_4_tertiary_education",
     "new.std_cofog_09_5_education_not_definable",
+    "new.std_cofog_09_6_subsidiary_services_to_e",
     "new.std_ford_5_1_psychology_and_cognitive",
     "new.std_ford_5_2_economics_and_business_r",
     "new.std_isced2011_010_early_childhood_educatio",
-    "new.std_isced2011_020_pre_primary_education_pr"
+    "new.std_isced2011_020_pre_primary_education_pr",
+    "new.std_isced2011_02_(attainment)_some_early_childhood_edu"
   ],
   "seen_rarity_ids": [
     "cev.445cd86e13deffbb.00",
+    "cev.445cd86e13deffbb.01",
     "cev.69770e6ec2a016a3.00",
+    "cev.69770e6ec2a016a3.01",
     "cev.6cf99d41a7fd62b1.00",
+    "cev.6cf99d41a7fd62b1.01",
     "cev.8d17fbf3e6bad759.00",
+    "cev.8d17fbf3e6bad759.01",
     "cev.b518d7f240b120ac.00",
-    "cev.fdefdddeb777ab53.00"
+    "cev.b518d7f240b120ac.01",
+    "cev.fdefdddeb777ab53.00",
+    "cev.fdefdddeb777ab53.01"
   ],
   "seen_spec_ids": [
     "cev.20f1d013420f99a9.00",
@@ -54,6 +62,8 @@
     "cev.c3cd3b6ec6d923e3.00",
     "cev.c8de6af35e5a5462.00",
     "cev.fa06c978cc0e039e.02",
-    "cev.fdefdddeb777ab53.02"
+    "cev.fdefdddeb777ab53.02",
+    "gsf.wb_fx_own_totl",
+    "gsf.wb_se_adt_litr"
   ]
 }
