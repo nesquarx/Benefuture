@@ -382,7 +382,7 @@ def adopt_notes_confidence(source, answer, fill_depth=False):
             out.pop(key)
             rej.append({"field": key, "reason": f"copy error or no confidence in the notes' {key}: the value must equal the notes' {list(parts)}"})
             continue
-        out[key] = {"from": key, "value": f["value"], "confidence": src["confidence"]}
+        out[key] = {"from": key, "value": f["value"], "confidence": src["confidence"], **({"tier": src["tier"]} if src.get("tier") == "approximated" else {})}  # the tier gates a figure (P.LI140.7)
     return out, rej
 
 
@@ -687,18 +687,21 @@ def build_record(source, main, check, floor=None):
             cands.append(_cand(source, f"rarity.{key}", f["value"], c, f"rarity.{key} confidence {c} is below the gate {gate_name} {gate}"))
         else:
             rarity[key] = f["value"]
-    depth = {}
+    depth, depth_notes = {}, []
     for key in DEPTH_FIELDS:
         f = main.get(key)
         if f is None:
             continue
         c = f["confidence"] if check is None or key not in check else min(f["confidence"], check[key]["confidence"])
+        dname, dgate = ("bank.gate.depth_approx", governed("bank.gate.depth_approx")) if f.get("tier") == "approximated" and floor is None else ("bank.gate.depth", gt["depth"])  # P.LI140.7: a runner-estimated figure is gated on its calibrated P(within x4)
         if check is not None and key not in check:
             cands.append(_cand(source, key, f["value"], f["confidence"], "not confirmed by the check variant"))
-        elif c < gt["depth"]:
-            cands.append(_cand(source, key, f["value"], c, f"{key} confidence {c} is below the gate bank.gate.depth {gt['depth']}"))
+        elif c < dgate:
+            cands.append(_cand(source, key, f["value"], c, f"{key} confidence {c} is below the gate {dname} {dgate}"))
         else:
             depth[key] = f["value"]
+            if f.get("tier") == "approximated":
+                depth_notes.append(f"{key} approximated from a runner estimate, calibrated P(within x4) {c} (P.LI140.7)")
     if "share_by_relative_age" in rarity and "typical_age" not in rarity:
         cands.append(_cand(source, "rarity.share_by_relative_age", rarity.pop("share_by_relative_age"), None, "share_by_relative_age needs typical_age, which was not admitted"))
     roles_by = {}
@@ -722,7 +725,7 @@ def build_record(source, main, check, floor=None):
             roles.append(r)
     else:
         roles = [{"role": r["role"], "agency": heaviest(r["agency_mix"]), "agency_mix": r["agency_mix"], "weight_basis": r["weight_basis"]} for r in roles_by.values()]
-    note = " | ".join(notes_texts(source) + [f"final match: {main['reason']}"])
+    note = " | ".join(notes_texts(source) + [f"final match: {main['reason']}"] + depth_notes)
     if source["kind"] == "entry":
         rec = json.loads(json.dumps(source["entry"]))
         rec["roles"] = roles

@@ -254,6 +254,39 @@ GOVERNED = {
         "source": "source-first depth round (`lifeimage/sf_depth.py`): the main and check answers of a depth figure must agree within this factor (rate per day, or minutes), else the figure is dropped to a candidate. "
                   "The depth confidences are P(within x2), so a pair further apart than x2 cannot both be right.",
     },
+    "source_depth.min_runner_confidence": {
+        "default": 0.3,
+        "source": "P.LI140.7 (`lifeimage/sf_depth.py`): a runner depth figure whose own (lower of main and check) confidence is below this is dropped: the runner says it is guessing between very different cases. The figure's confidence "
+                  "is never the runner's; this only keeps an admitted guess out of the back-test and the bank. Assumption (the sd1 pilot's lowest answered figure was 0.3).",
+    },
+    "source_depth.uncalibrated_cap": {
+        "default": 0.6,
+        "source": "P.LI140.7 (`lifeimage/sf_depth.py`): most confidence a runner depth figure carries until its field is calibrated by back-test (or when the estimate lies outside the range the back-test covered); below every depth gate "
+                  "(`bank.gate.depth` 0.7, `bank.gate.depth_approx` 0.8), so it is held as a candidate, loudly. Mirrors `rarity.approx.uncalibrated_cap`. Assumption.",
+    },
+    "bank.gate.depth_approx": {
+        "default": 0.8,
+        "source": "P.LI140.7, lead reading by analogy to LI.141 (b) (`rarity` approximated tier): least calibrated P(within x4) for a runner-estimated (tier `approximated`) frequency or duration to enter a bank entry; the back-test "
+                  "of the figure's field supplies the claim (`lifeimage/sf_depth_calibration.py`). Governed later; a source replaces the figure.",
+    },
+    "source_depth.calibration.min_n": {
+        "default": 15,
+        "source": "P.LI140.7 (`lifeimage/sf_depth_calibration.py`): fewest scored back-test cases (a figure at the runner-confidence floor, agreeing or not: the claim over all of them is the conservative one) for a field to count as calibrated. Assumption: 15 hits in 15 is the least that puts the "
+                  "two-sided 95% Wilson lower bound at about 0.8, the gate; below it the field stays uncalibrated.",
+    },
+    "source_depth.calibration.range_margin": {
+        "default": 2.0,
+        "source": "P.LI140.7 (`lifeimage/sf_depth_calibration.py`): the calibrated claim covers estimates between the back-test's smallest truth divided by this and its largest times it (in minutes, or occurrences per day); an estimate "
+                  "outside is a long-tail event the back-test never saw, so it is held. Assumption (the P(within x2) claim's own factor).",
+    },
+    "source_depth.calibration.wilson_z": {
+        "default": 1.28,
+        "source": "P.LI140.7 (`lifeimage/sf_depth_calibration.py`): z of the one-sided Wilson lower bound reported as the conservative P(within x2) claim (about 90%); mirrors `rarity.approx.wilson_z`. Reporting; the gate reads P(within x4). Assumption.",
+    },
+    "source_depth.calibration.report_z": {
+        "default": 1.96,
+        "source": "P.LI140.7 (`lifeimage/sf_depth_calibration.py`): z of the two-sided Wilson interval printed beside each hit rate of the depth back-test (about 95%). Reporting only. Assumption.",
+    },
     "refine.pair_min_count": {
         "default": 2,
         "source": "LI.76, LI.60 (placement clean-up): fewest events two blind labels must share for the pair to be kept in `label_cooccurrence_v1.json` (`label_pairs`; the "

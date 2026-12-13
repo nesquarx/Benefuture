@@ -33,7 +33,7 @@ from .validate import ValidationError
 
 CODE_DEPTH = sf.LI130 / "source_first_depth.jsonl"  # per event id: the wording read and the figures it fixed (written from the specs, which shrink as classes enter the bank)
 TASK = "source_depth"
-VERSION = 1
+VERSION = 2  # the prompt of new batches (v2: events that happen to a person, lasting states); v1 batches and their answers still read
 PERIOD_MINUTES = {"day": 1440, "week": 10080, "month": 43200, "year": 525600}
 UNIT_MINUTES = {"minute": 1, "hour": 60, "day": 1440, "week": 10080, "month": 43200, "year": 525600}
 LEAKS = re.compile(r"\d|%|https?:|\bper ?cent\b|\bpercent|\bsurvey|\bstatistic|\bindicator|\beurostat|\bEHIS\b|\btable\b", re.I)
@@ -128,14 +128,18 @@ def task_input(event, spec):
     return {"id": event["id"], "statement": event["statement"], "focus": event.get("focus"), "known_frequency": ({"per": kf["per"], "typical": kf["typical"]} if kf else None)}
 
 
-def depth_task(event, spec, variant=0):
+def depth_task(event, spec, variant=0, hide_frequency=False, version=None):
+    """One card. `hide_frequency` (back-test cards only) shows no known frequency, so the runner must estimate it; production cards never hide it."""
     inp = task_input(event, spec)
+    if hide_frequency:
+        inp["known_frequency"] = None
     h = content_hash(inp)
-    return {"kind": "task", "task_id": f"{h[:16]}-v{variant}", "task_type": TASK, "prompt_version": VERSION, "input_hash": h, "variant": variant, "k": 1, "input": inp, "allowed_verdicts": ["estimated", "no_basis"]}
+    return {"kind": "task", "task_id": f"{h[:16]}-v{variant}", "task_type": TASK, "prompt_version": version or VERSION, "input_hash": h, "variant": variant, "k": 1, "input": inp, "allowed_verdicts": ["estimated", "no_basis"]}
 
 
-def depth_header(model="haiku", prompts_dir=DEFAULT_PROMPTS):
-    return {"kind": "header", "task_type": TASK, "model": model, "prompt_version": VERSION, "prefix": read_prefix(TASK, VERSION, prompts_dir).rstrip("\n")}
+def depth_header(model="haiku", prompts_dir=DEFAULT_PROMPTS, version=None):
+    version = version or VERSION
+    return {"kind": "header", "task_type": TASK, "model": model, "prompt_version": version, "prefix": read_prefix(TASK, version, prompts_dir).rstrip("\n")}
 
 
 def _period_minutes(per):
@@ -224,12 +228,15 @@ def _read(files, d):
     return out
 
 
-def load_answers(d=None):
-    """{event id: (main answer, check answer or None)} over every manifest's batches that have answers."""
+def load_answers(d=None, role="production"):
+    """{event id: (main answer, check answer or None)} over every manifest's batches that have answers. A back-test's manifests (`role: backtest`) calibrate (`sf_depth_calibration`) and never become an event's
+    depth: they are read only with `role="backtest"`, production ones otherwise."""
     d = d or _dir()
     got = {}
     for mp in manifests(d):
         m = json.loads(mp.read_text(encoding="utf-8"))
+        if m.get("role", "production") != role:
+            continue
         main, chk = _read(m["batches"]["main"], d), _read(m["batches"].get("check", []), d)
         for i, a in main.items():
             got[i] = (a, chk.get(i))
@@ -249,13 +256,25 @@ def _agree(f, g, key, factor):
     return _within(f["value"] * UNIT_MINUTES[f["unit"]], g["value"] * UNIT_MINUTES[g["unit"]], factor)
 
 
-def runner_depth(main, check):
-    """({frequency?, duration?, duration_basis?}, [rejection reasons]): the runner's figures as notes fields, each at the lower of the main and check confidences, only where the check (when there is one)
-    gives the same field within `source_depth.agree_factor`."""
+def _comparable(figure, key):
+    """The figure in the unit its calibration is stated in: minutes for a duration, occurrences per day for a frequency (a lifetime count over an 80-year life)."""
+    if key == "duration":
+        return figure["value"] * UNIT_MINUTES[figure["unit"]]
+    return figure["typical"] / (80 * 365.0) if figure["per"] == "lifetime" else figure["typical"] / (PERIOD_MINUTES[figure["per"]] / 1440.0)
+
+
+def runner_depth(main, check, calibration=None):
+    """({frequency?, duration?, duration_basis?}, [rejection and degradation reasons]): the runner's figures as notes fields, only where the check (when there is one) gives the same field within
+    `source_depth.agree_factor` and the runner's own confidence is at least `source_depth.min_runner_confidence` (below it the runner says it is guessing between very different cases).
+
+    The confidence is never the runner's (P.LI140.7): a figure inside the range a calibrated back-test covered gets tier `approximated` with `confidence` P(within x4) from the back-test
+    (`sf_depth_calibration.calibrated_claim`), the gate `bank.gate.depth_approx` (LI.141 (b) by analogy); any other figure keeps the runner's confidence, capped at `source_depth.uncalibrated_cap` (below every gate), so it
+    is held, and the reason is listed (the caller warns loudly)."""
+    from . import sf_depth_calibration as cal  # noqa: PLC0415  (the calibration module reads this one)
     out, why = {}, []
     if main["verdict"] != "estimated":
         return out, why
-    factor = governed("source_depth.agree_factor")
+    factor, floor, cap = governed("source_depth.agree_factor"), governed("source_depth.min_runner_confidence"), governed("source_depth.uncalibrated_cap")
     for key in ("frequency", "duration"):
         f = main[key]
         if f is None:
@@ -265,26 +284,38 @@ def runner_depth(main, check):
             why.append(f"{key}: the check variant {'gave none' if g is None else 'disagrees beyond x' + str(factor)}")
             continue
         c = f["confidence"] if g is None else min(f["confidence"], g["confidence"])
-        if key == "frequency":
-            out["frequency"] = {"per": f["per"], "typical": f["typical"], "confidence": c, "basis": f["basis"]}
+        if c < floor:
+            why.append(f"{key}: the runner's own confidence {c} is below source_depth.min_runner_confidence {floor} (guessing between very different cases)")
+            continue
+        claim, reason = cal.calibrated_claim(calibration, key, _comparable(f, key))
+        if claim is None:
+            why.append(f"{key}: UNCALIBRATED, held at the runner's confidence capped at {cap} ({reason})")
+            figure = {"confidence": min(c, cap), "tier": "approximated"}
         else:
-            out["duration"] = {"value": f["value"], "unit": f["unit"], "confidence": c}
+            figure = {**claim, "tier": "approximated"}
+        if key == "frequency":
+            out["frequency"] = {"per": f["per"], "typical": f["typical"], "basis": f["basis"], **figure}
+        else:
+            out["duration"] = {"value": f["value"], "unit": f["unit"], **figure}
             out["duration_basis"] = f["basis"]
     return out, why
 
 
-def enrich(sources, d=None, code=None, answers=None):
+def enrich(sources, d=None, code=None, answers=None, calibration=False):
     """The sources with depth added to their notes (code figures first, then the runner's for what code did not fix); a figure the notes already carry stays. Inputs are not modified.
     Rejected runner figures warn loudly once."""
     code = code if code is not None else load_code_rows()
     answers = answers if answers is not None else load_answers(d)
+    if calibration is False:  # not given: the stored calibration, if the back-test has been run
+        from . import sf_depth_calibration as cal  # noqa: PLC0415
+        calibration = cal.load_calibration()
     out, rejected = [], []
     for s in sources:
         add = {}
         if s.get("kind") == "event":
             add = dict(code.get(s["id"], {}))
             if s["id"] in answers:
-                got, why = runner_depth(*answers[s["id"]])
+                got, why = runner_depth(*answers[s["id"]], calibration=calibration)
                 rejected += [f"{s['id']}: {w}" for w in why]
                 for key in ("frequency", "duration"):
                     if key not in add and key in got:
@@ -298,5 +329,5 @@ def enrich(sources, d=None, code=None, answers=None):
             s = dict(s, notes=notes)
         out.append(s)
     if rejected:
-        warnings.warn("DEGRADED source depth answer rejected: " + "; ".join(rejected)[:300])
+        warnings.warn("DEGRADED source depth (answer rejected or held uncalibrated): " + "; ".join(rejected)[:600])
     return out
