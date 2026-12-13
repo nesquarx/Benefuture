@@ -648,6 +648,12 @@ deleted. Numbering is stable (LI.n).
   goes in the notes. Lead reading: the row stays `sourced` while the approximated part is a small share of the all-age rate (a governed
   share, default 0.2), else it is `approximated`; the earlier convention (outside group counted as zero, `share_pure = share_engaged`
   over a subgroup denominator, 11 bank entries) is replaced. PIPELINE.
+- **LI.142** (2026-12-13; author, extends LI.139) Rarity may be approximated through derived sources: sourced figures composed by
+  arithmetic, with each assumption that bridges them stated and logged (a branch's doctorates = total doctorates x the branch's share of
+  doctoral students, assuming the average completion rate holds for the branch). Lead reading: the composition and every assumption go in
+  the notes, the row is tagged `approximated`; code, not the runner, does the arithmetic from the cited figures; a derivation ranks above
+  a similarity estimate and below a direct source; its confidence comes from its own back-test (derivations of rates that are also
+  sourced directly), with the LI.141 approximated gate until that back-test exists. PIPELINE.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
