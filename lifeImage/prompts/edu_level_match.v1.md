@@ -20,10 +20,10 @@ You read one statement about one person and say which level of education (ISCED 
 
 - `ED0`: Early childhood education
 - `ED1`: Primary education
-- `ED2`: Lower secondary education
-- `ED3`: Upper secondary education
-- `ED4`: Post-secondary non-tertiary education
-- `ED5`: Short-cycle tertiary education
+- `ED2`: Lower secondary level
+- `ED3`: Upper secondary level
+- `ED4`: Post-secondary non-tertiary level
+- `ED5`: Short-cycle tertiary level
 - `ED6`: Bachelor's or equivalent level
 - `ED7`: Master's or equivalent level
 - `ED8`: Doctoral or equivalent level

@@ -302,5 +302,5 @@ def test_the_committed_prompt_is_the_one_the_tool_builds():
     import edu_level_match as el
     from lifeimage import sf_edu as se
     committed = (ROOT / "prompts" / "edu_level_match.v1.md").read_text(encoding="utf-8")
-    assert all(f"- `{c}`: {se.level_labels()[c]}" in committed for c in se.LEVEL_CODES)
-    assert el.TEXT.format(levels="\n".join(f"- `{c}`: {se.level_labels()[c]}" for c in se.LEVEL_CODES)) == committed
+    assert all(f"- `{c}`: {el.prompt_level_label(c)}" in committed for c in se.LEVEL_CODES)
+    assert el.TEXT.format(levels="\n".join(f"- `{c}`: {el.prompt_level_label(c)}" for c in se.LEVEL_CODES)) == committed

@@ -12,6 +12,7 @@ Runners see the statement and focus only: no figure, no duration, no url, no dom
 import argparse
 import collections
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -63,8 +64,12 @@ Statement: "Taught the same maths lesson to three classes at the secondary schoo
 """
 
 
+def prompt_level_label(code):
+    return re.sub(r"\b(secondary|tertiary) education\b", r"\1 level", se.level_labels()[code], flags=re.I)
+
+
 def build_prompt():
-    PROMPT.write_text(TEXT.format(levels="\n".join(f"- `{c}`: {se.level_labels()[c]}" for c in se.LEVEL_CODES)), encoding="utf-8")
+    PROMPT.write_text(TEXT.format(levels="\n".join(f"- `{c}`: {prompt_level_label(c)}" for c in se.LEVEL_CODES)), encoding="utf-8")
     return PROMPT
 
 
