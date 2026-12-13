@@ -11,7 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import threading
+import xml.etree.ElementTree as ET
+
 from tools import local_runner as lr
+from tools import serve_local_llm as sll
 from lifeimage import domain_refine_events as dre
 from lifeimage import source_first as sf
 from lifeimage.render.basemap import load_cards
@@ -100,17 +105,91 @@ def _valid_dre_payload():
 
 
 def test_short_model_tag_and_extract_json(tmp_path):
-    assert lr.short_model_tag("mlx-community/Qwen2.5-14B-Instruct-4bit") == "local-mlx:qwen2.5-14b-instruct-4bit"
+    assert lr.DEFAULT_MODEL_ID == "mlx-community/Qwen3.6-35B-A3B-4bit"
+    assert lr.short_model_tag(lr.DEFAULT_MODEL_ID) == "local-mlx:qwen3.6-35b-a3b-4bit"
     assert lr.short_model_tag("local-mlx:custom") == "local-mlx:custom"
-    parsed = lr.extract_json_object('Here is the answer:\n```json\n{"a": 1, "b": {"c": "}"}}\n```\n')
+    parsed = lr.extract_json_object('<think>reasoning {ignored: true}</think>\n```json\n{"a": 1, "b": {"c": "}"}}\n```\n')
     assert parsed == {"a": 1, "b": {"c": "}"}}
 
     empty_dir = tmp_path / "empty_model"
     empty_dir.mkdir()
     assert lr.model_cached_locally(str(empty_dir)) is False
+    assert lr.local_snapshot_path(str(empty_dir)) is None
     (empty_dir / "config.json").write_text("{}", encoding="utf-8")
     (empty_dir / "model.safetensors").write_bytes(b"")
     assert lr.model_cached_locally(str(empty_dir)) is True
+    assert lr.local_snapshot_path(str(empty_dir)) == empty_dir
+
+
+def test_openai_compat_backend_and_serve_cli(tmp_path):
+    received: list[dict] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            pass
+
+        def do_GET(self):
+            if self.path == "/v1/models":
+                body = json.dumps({"object": "list", "data": [{"id": "qwen3.6"}]}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(body)
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length") or 0)
+            req = json.loads(self.rfile.read(length).decode("utf-8"))
+            received.append(req)
+            content = json.dumps({
+                "verdict": "written",
+                "reason": "describes enrolling a toddler in early language play",
+                "statement": "Marco dropped his two-year-old daughter Lucia off at the neighbourhood nursery morning playgroup before catching the bus.",
+                "focus": "Marco",
+            })
+            resp = {
+                "choices": [{"message": {"role": "assistant", "content": f"<think>brief</think>\n{content}"}}],
+                "usage": {"completion_tokens": 27},
+            }
+            body = json.dumps(resp).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+
+    srv = HTTPServer(("127.0.0.1", 0), Handler)
+    port = srv.server_address[1]
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    try:
+        base = f"http://127.0.0.1:{port}/v1"
+        st = sll.server_status(base)
+        assert st["data"][0]["id"] == "qwen3.6"
+
+        specs = sf.load_specs()
+        tag = lr.short_model_tag(lr.DEFAULT_MODEL_ID)
+        head = sf.draft_header(model=tag)
+        t = sf.draft_task(specs[0])
+        batch_path = tmp_path / "srv.jsonl"
+        answers_path = tmp_path / "srv.answers.jsonl"
+        batch_path.write_text(json.dumps(head) + "\n" + json.dumps(t) + "\n", encoding="utf-8")
+
+        backend = lr.OpenAiCompatBackend(base, model_id=lr.DEFAULT_MODEL_ID)
+        metrics = lr.run_batch(batch_path, answers_path, backend=backend, model_tag=tag)
+        assert metrics["failed"] == 0
+        assert metrics["output_tokens"] == 27
+        assert received[0]["chat_template_kwargs"] == {"enable_thinking": False}
+
+        asked = sll.ask_once("ping", api_base=base, model_id=lr.DEFAULT_MODEL_ID, as_json=True)
+        assert json.loads(asked)["verdict"] == "written"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+    cmd = sll.build_server_cmd("/tmp/fake-model", port=9090)
+    assert "--prompt-cache-bytes" in cmd and "9090" in cmd
+    xml = sll.launchd_plist_xml("/tmp/fake-model", port=9090)
+    root_el = ET.fromstring(xml)
+    assert root_el.tag == "plist"
 
 
 def test_run_batch_retry_then_succeed_and_resume(tmp_path):

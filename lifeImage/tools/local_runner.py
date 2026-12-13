@@ -40,7 +40,8 @@ from lifeimage import statement_rewrite as sr
 from lifeimage import validate as val
 from lifeimage.render.basemap import load_cards, load_fine
 
-DEFAULT_MODEL_ID = os.environ.get("LIFEIMAGE_LOCAL_MODEL", "mlx-community/Qwen2.5-14B-Instruct-4bit")
+DEFAULT_MODEL_ID = os.environ.get("LIFEIMAGE_LOCAL_MODEL", "mlx-community/Qwen3.6-35B-A3B-4bit")
+DEFAULT_API_BASE = os.environ.get("LIFEIMAGE_LOCAL_LLM_URL", "")
 
 MAX_TOKENS_BY_TASK = {
     "domain_refine_events": 1600,
@@ -64,19 +65,26 @@ def short_model_tag(model_id: str) -> str:
     return f"local-mlx:{leaf}"
 
 
-def model_cached_locally(model_id: str = DEFAULT_MODEL_ID) -> bool:
-    """Return True iff `model_id` is a local directory with config/weights or cached in HF hub cache."""
+def local_snapshot_path(model_id: str = DEFAULT_MODEL_ID) -> Path | None:
+    """Resolve `model_id` to an offline snapshot directory if cached locally, else None."""
     local_dir = Path(model_id)
     if local_dir.is_dir():
         has_cfg = (local_dir / "config.json").is_file()
         has_weights = any(local_dir.glob("*.safetensors")) or (local_dir / "weights.npz").is_file()
-        return has_cfg and has_weights
+        return local_dir if (has_cfg and has_weights) else None
     try:
         from huggingface_hub import snapshot_download
-        snapshot_download(model_id, local_files_only=True)
-        return True
+        snap = Path(snapshot_download(model_id, local_files_only=True))
+        has_cfg = (snap / "config.json").is_file()
+        has_weights = any(snap.glob("*.safetensors")) or (snap / "weights.npz").is_file()
+        return snap if (has_cfg and has_weights) else None
     except Exception:
-        return False
+        return None
+
+
+def model_cached_locally(model_id: str = DEFAULT_MODEL_ID) -> bool:
+    """Return True iff `model_id` is a local directory with config/weights or cached in HF hub cache."""
+    return local_snapshot_path(model_id) is not None
 
 
 class GenerationBackend(Protocol):
@@ -102,13 +110,14 @@ class MlxBackend:
 
         self.mx = mx
         self.model_id = model_id
-        if local_files_only and not model_cached_locally(model_id):
+        snap = local_snapshot_path(model_id) if local_files_only else None
+        if local_files_only and snap is None:
             raise FileNotFoundError(
                 f"MLX model {model_id!r} is not cached locally. "
                 f"Download in host Terminal via: hf download {model_id}"
             )
         t0 = time.perf_counter()
-        self.model, self.tokenizer = load(model_id)
+        self.model, self.tokenizer = load(str(snap) if snap is not None else model_id)
         self.load_seconds = time.perf_counter() - t0
 
     def generate_json(
@@ -123,11 +132,19 @@ class MlxBackend:
         from mlx_lm.sample_utils import make_sampler
 
         self.mx.random.seed(int(seed))
-        prompt = self.tokenizer.apply_chat_template(
-            messages,
-            tokenize=False,
-            add_generation_prompt=True,
-        )
+        try:
+            prompt = self.tokenizer.apply_chat_template(
+                messages,
+                tokenize=False,
+                add_generation_prompt=True,
+                enable_thinking=False,
+            )
+        except TypeError:
+            prompt = self.tokenizer.apply_chat_template(
+                messages,
+                tokenize=False,
+                add_generation_prompt=True,
+            )
         sampler = make_sampler(temp=float(temp), top_p=0.92 if temp > 0 else 1.0)
         raw = generate(
             self.model,
@@ -144,9 +161,56 @@ class MlxBackend:
         return round(self.mx.get_peak_memory() / (1024 ** 3), 3)
 
 
+class OpenAiCompatBackend:
+    """HTTP client backend targeting the shared local `mlx_lm.server` OpenAI-compatible API."""
+
+    def __init__(self, base_url: str = "http://127.0.0.1:8080/v1", model_id: str = DEFAULT_MODEL_ID, *, timeout: int = 300):
+        self.base_url = base_url.rstrip("/")
+        self.model_id = model_id
+        self.timeout = int(timeout)
+        self.load_seconds = 0.0
+
+    def generate_json(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        temp: float,
+        max_tokens: int,
+        seed: int,
+    ) -> tuple[str, int]:
+        import urllib.request
+
+        payload = json.dumps({
+            "model": self.model_id,
+            "messages": messages,
+            "temperature": float(temp),
+            "top_p": 0.92 if temp > 0 else 1.0,
+            "max_tokens": int(max_tokens),
+            "seed": int(seed),
+            "chat_template_kwargs": {"enable_thinking": False},
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            f"{self.base_url}/chat/completions",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        opener = (
+            urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            if self.base_url.startswith(("http://127.0.0.1", "http://localhost", "http://[::1]"))
+            else urllib.request.build_opener()
+        )
+        with opener.open(req, timeout=self.timeout) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        content = body["choices"][0]["message"]["content"]
+        ntok = int((body.get("usage") or {}).get("completion_tokens") or max(1, len(content.split())))
+        return content, ntok
+
+
 def extract_json_object(raw: str) -> dict:
-    """Parse the first balanced JSON object from raw model text."""
-    text = raw.strip()
+    """Parse the first balanced JSON object from raw model text (stripping any `<think>` blocks)."""
+    text = re.sub(r"<think>.*?</think>", "", raw, flags=re.S | re.I)
+    text = re.sub(r"<think>.*$", "", text, flags=re.S | re.I).strip()
     if "```" in text:
         for chunk in text.split("```"):
             c = chunk.strip()
@@ -450,13 +514,17 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--max-tokens", type=int, default=None, help="Override max output tokens per task")
     ap.add_argument("--no-resume", action="store_true", help="Ignore existing answers and rerun all tasks")
     ap.add_argument("--local-only", action="store_true", help="Fail fast unless model weights are cached locally")
+    ap.add_argument("--api-base", default=DEFAULT_API_BASE, help="Shared OpenAI-compatible URL (e.g. http://127.0.0.1:8080/v1)")
     ap.add_argument("--use-header-model", action="store_true", help="Keep header model string instead of local-mlx:<model>")
     return ap.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    backend = MlxBackend(args.model_id, local_files_only=args.local_only)
+    if args.api_base:
+        backend: GenerationBackend = OpenAiCompatBackend(args.api_base, args.model_id)
+    else:
+        backend = MlxBackend(args.model_id, local_files_only=args.local_only)
     tag = None if args.use_header_model else short_model_tag(args.model_id)
     metrics = run_batch(
         args.batch,

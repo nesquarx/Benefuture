@@ -522,8 +522,9 @@ def run_cycle_with_backend(
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run 24/7 traceable Life Image + Benefuture local loop.")
-    ap.add_argument("--backend", choices=("mlx", "spool"), default="mlx")
+    ap.add_argument("--backend", choices=("mlx", "server", "spool"), default="mlx")
     ap.add_argument("--model-id", default=lr.DEFAULT_MODEL_ID)
+    ap.add_argument("--api-base", default=lr.DEFAULT_API_BASE or "http://127.0.0.1:8080/v1")
     ap.add_argument("--loop-dir", type=Path, default=ROOT / "data/library/local_loop")
     ap.add_argument("--domains-per-cycle", type=int, default=6)
     ap.add_argument("--events-per-cycle", type=int, default=6)
@@ -551,16 +552,19 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"cycle": prep["cycle"], "cycle_dir": prep["cycle_dir"], "paths": prep["manifest"]["paths"]}, indent=2))
         return 0
 
-    if not lr.model_cached_locally(args.model_id):
-        print(
-            f"ERROR: MLX model {args.model_id!r} is not cached locally yet.\n"
-            f"Run in your macOS Terminal: hf download {args.model_id}\n"
-            f"Or use `--backend spool --prepare-only` for orchestrated subagent execution.",
-            file=sys.stderr,
-        )
-        return 2
+    if args.backend == "server":
+        backend = lr.OpenAiCompatBackend(args.api_base, args.model_id)
+    else:
+        if not lr.model_cached_locally(args.model_id):
+            print(
+                f"ERROR: MLX model {args.model_id!r} is not cached locally yet.\n"
+                f"Run in your macOS Terminal: hf download {args.model_id}\n"
+                f"Or use `--backend spool --prepare-only` for orchestrated subagent execution.",
+                file=sys.stderr,
+            )
+            return 2
+        backend = lr.MlxBackend(args.model_id, local_files_only=True)
 
-    backend = lr.MlxBackend(args.model_id, local_files_only=True)
     tag = lr.short_model_tag(args.model_id)
     while True:
         summary = run_cycle_with_backend(
