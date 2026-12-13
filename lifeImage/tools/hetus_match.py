@@ -30,12 +30,12 @@ BATCH = 25  # tasks per runner batch (LI.126: about 25)
 FROZEN_DIR = ROOT / "data" / "library" / "hetus"
 # education events (another agent builds their depth from programme standards, P.LI140.9): identified by the source table (Eurostat `educ_*`) or the event's domain field
 EDUCATION_FIELDS = frozenset({"education", "early_childhood"})
-PROMPT = ROOT / "prompts" / f"hetus_match.v{sh.VERSION}.md"
+PROMPT = ROOT / "prompts" / f"hetus_match.v{sh.VERSION}.md"  # v1 stays as written; this tool writes the current version only
 # pilot strata (lead reading, P.LI140.8): tables whose events a time-use activity plausibly covers, then expected non-matches as negative controls
 POSITIVE = ["lfsa_egai2d", "hlth_ehis_pe3e", "ilc_scp07", "ilc_scp27", "isoc_ciegi_ac", "hlth_ehis_ic1e", "hlth_ehis_pe9e"]
 NEGATIVE = ["hlth_ehis_am1e", "educ_uoe_grad02_ed58", "hlth_ehis_sk1e"]
 
-TEXT = """# Task: hetus_match (which time-use activity is this event), version 1
+TEXT = """# Task: hetus_match (which time-use activity is this event), version 2
 
 You read one statement about one person and say which activity of a fixed list of time-use activities it is, if any. Each task gives `input.statement` (one event about one person) and `input.focus` (how the statement names the person). Use only these instructions and the task. You are classifying: you write no number of minutes, hours, days or people, and no confidence.
 
@@ -50,6 +50,7 @@ You read one statement about one person and say which activity of a fixed list o
 
 - Pick the most specific activity that fits. If the only fit is a broad group or a catch-all, answer `none`, or the group with fit `broader`: a broad group gets no figure, so honesty costs nothing.
 - Answer `none` when no activity on the list is what the event is: a state, a status or a one-off administrative step (graduating, holding a qualification, a diagnosis, a booking, a payment) is not a time-use activity, even if time was spent on it.
+- An item consumed or done within an activity (a drink, a portion, a piece of fruit with a meal, one task within a working day, one song within a rehearsal) is a part of that activity, not the activity: answer `broader` (or `none`). `exact` is only for an event that is the whole of the activity, for example a whole evening of cleaning or a whole shift at work; the time an activity takes in a day covers all of it, not one item in it.
 - Match what the person did in the event, not the setting or the topic: a walk to a shop is not "shopping".
 - You are never shown any figure for an activity and must not use one from memory. Choose by meaning alone.
 - Judge each task on its own card: no bulk script, no reuse of an earlier answer, no looking at other tasks' answers. The check variant (variant 1) is the same task answered independently; the two must name the same code or no figure is read.
@@ -63,6 +64,8 @@ You read one statement about one person and say which activity of a fixed list o
 The answer line keeps the usual keys and adds `"activity"` (a code above or `null`) and `"fit"` (`exact`, `broader` or `null`), with the verdict `matched` or `none` and a one-line `reason`.
 
 ## Worked examples
+
+Statement: "I have a glass of orange juice with breakfast every day." Answer: verdict `matched`; activity `AC02`; fit `broader`; reason "a drink within a meal is a part of eating, not the whole of it".
 
 Statement: "Spent the Sunday afternoon scrubbing the bathroom and mopping the hall." Answer: verdict `matched`; activity `AC321`; fit `exact`; reason "cleaning the rooms of the home".
 

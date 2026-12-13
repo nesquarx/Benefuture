@@ -32,12 +32,15 @@ from .validate import ValidationError
 HETUS_TIME = sf.cr.SOURCES / "hetus_tus_00age_ptp_time.json"
 HETUS_RT = sf.cr.SOURCES / "hetus_tus_00age_ptp_rt.json"
 TASK = "hetus_match"
-VERSION = 1
+VERSION = 2  # the prompt of new batches (v2: an item done within an activity is a part of it); v1 batches and their answers still read
 ROUND = "2010"
 ANSWER_KEYS = {"task_id", "task_type", "input_hash", "variant", "model", "prompt_version", "verdict", "reason", "activity", "fit"}
 FITS = ("exact", "broader")
 # aggregates (they contain other listed activities) and catch-alls: a match to one is a proxy whatever the runner says
 BROAD = frozenset({"AC0", "AC03", "AC1_TR", "AC2", "AC3", "AC37_39", "AC4-8", "AC9A"})
+# activities whose day-time is a container of many items (the whole of every meal, not an apple or a glass within it): never an exact fit by code, so an item within one waits. Rule: the day's time of such an
+# activity is the sum of whole occasions; a figure for one item cannot be read from it. Cost: a whole-meal event also waits. Extend with a reviewed activity, never from a runner's answer.
+CONTAINER = frozenset({"AC02"})
 LEAKS = re.compile(r"\d|%|https?:|\bper ?cent\b|\bpercent|\bminutes?\b|\bhours?\b|\beurostat|\bHETUS\b|\bsurvey|\bstatistic", re.I)
 
 
@@ -103,8 +106,8 @@ def figures(code):
 
 
 def fit_of(code, runner_fit):
-    """`exact` only when the runner says exact and the activity is specific; the runner can downgrade, code downgrades aggregates and catch-alls, nothing upgrades."""
-    return "exact" if runner_fit == "exact" and code not in BROAD else "proxy"
+    """`exact` only when the runner says exact and the activity is specific; the runner can downgrade, code downgrades aggregates, catch-alls and container activities (`CONTAINER`), nothing upgrades."""
+    return "exact" if runner_fit == "exact" and code not in BROAD and code not in CONTAINER else "proxy"
 
 
 def depth_for(code, fit, wording_frequency=False):
@@ -123,14 +126,15 @@ def depth_for(code, fit, wording_frequency=False):
 
 
 # ---- the runner kind ----
-def hetus_task(event, variant=0):
+def hetus_task(event, variant=0, version=None):
     inp = {"id": event["id"], "statement": event["statement"], "focus": event.get("focus")}
     h = content_hash(inp)
-    return {"kind": "task", "task_id": f"{h[:16]}-v{variant}", "task_type": TASK, "prompt_version": VERSION, "input_hash": h, "variant": variant, "k": 1, "input": inp, "allowed_verdicts": ["matched", "none"]}
+    return {"kind": "task", "task_id": f"{h[:16]}-v{variant}", "task_type": TASK, "prompt_version": version or VERSION, "input_hash": h, "variant": variant, "k": 1, "input": inp, "allowed_verdicts": ["matched", "none"]}
 
 
-def hetus_header(model="haiku", prompts_dir=DEFAULT_PROMPTS):
-    return {"kind": "header", "task_type": TASK, "model": model, "prompt_version": VERSION, "prefix": read_prefix(TASK, VERSION, prompts_dir).rstrip("\n")}
+def hetus_header(model="haiku", prompts_dir=DEFAULT_PROMPTS, version=None):
+    version = version or VERSION
+    return {"kind": "header", "task_type": TASK, "model": model, "prompt_version": version, "prefix": read_prefix(TASK, version, prompts_dir).rstrip("\n")}
 
 
 def validate_answer(answer, task):

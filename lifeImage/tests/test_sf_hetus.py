@@ -273,7 +273,7 @@ def test_the_stage_batches_are_about_25_tasks_each_with_a_check_variant_a_manife
     frozen = tmp_path / "items.json"
     r = hm.build_stage("hmx", 100, out=tmp_path, frozen=frozen, held=held, specs=by_id, index=index, exclude={"sf.done"})
     assert r["eligible"] == 60 and r["taken"] == 60 and len(r["batches"]["main"]) == len(r["batches"]["check"]) == 2
-    man = json.loads((tmp_path / "hetus_match.v1.hmx.manifest.json").read_text(encoding="utf-8"))
+    man = json.loads((tmp_path / f"hetus_match.v{__import__('lifeimage.sf_hetus', fromlist=['x']).VERSION}.hmx.manifest.json").read_text(encoding="utf-8"))
     assert man["stage"] == "hmx" and man["kind"] == "hetus_match" and man["batches"] == r["batches"] and len(man["events"]) == 60
     seen = []
     for m, c in zip(man["batches"]["main"], man["batches"]["check"]):
@@ -294,3 +294,50 @@ def test_a_stage_with_fewer_eligible_events_than_n_takes_all_and_reports_the_cou
     by_id = {s["id"]: s for s in specs}
     r = hm.build_stage("hmy", 100, out=tmp_path, frozen=tmp_path / "i.json", held=held, specs=by_id, index=index, exclude={"sf.done"})
     assert r["eligible"] == 30 and r["taken"] == 30 and len(r["batches"]["main"]) == 1
+
+
+# ---- hm2 review: an item done within an activity is a part of it (P.LI140.8) ----
+FOOD_HABITS = ["sf.487cee77b7", "sf.6330755152", "sf.63ab490d90", "sf.bcc9469f96", "sf.f0bfb30933"]  # fruit with meals, five a day, vegetables with meals, daily orange juice, daily fizzy drink: matched to eating at an exact fit by both variants
+
+
+def test_the_five_food_habits_the_runners_matched_to_eating_get_no_figure():
+    """Outcome: eating time per day covers whole meals, not an apple, a glass or a portion within them. Both variants called these exact; code must read them as proxies (held under the depth gate), so the day's
+    eating time never becomes the depth of one item."""
+    from lifeimage import sf_hetus as sh
+    from lifeimage.governed import governed
+    answers = sh.load_answers()
+    if not all(i in answers for i in FOOD_HABITS):
+        pytest.skip("hm2 answers not in this checkout")
+    for i in FOOD_HABITS:
+        main, chk = answers[i]
+        assert main["activity"] == "AC02" and main["fit"] == "exact" and chk["fit"] == "exact"  # the recorded answers, as the runners gave them
+        (code, fit), _ = sh.matched(main, chk)
+        assert code == "AC02" and fit == "proxy", i
+        assert sh.depth_for(code, fit)["duration"]["confidence"] < governed("bank.gate.depth")
+
+
+def test_a_container_activity_is_never_an_exact_fit_and_a_specific_one_still_is():
+    """Guard: an activity whose day-time is a container of many items (eating) is a proxy by code whatever the runner says; its day-time is not the length of one item. Cost: a whole-meal event also waits.
+    Gaming: the runner relabelling a food habit as a leaf activity is stopped by the check variant and the lead review, not here."""
+    from lifeimage import sf_hetus as sh
+    assert "AC02" in sh.CONTAINER and sh.fit_of("AC02", "exact") == "proxy"
+    assert sh.fit_of("AC321", "exact") == "exact" and sh.fit_of("AC1A", "exact") == "exact"
+
+
+def test_prompt_v2_keeps_v1_and_adds_the_part_of_rule_with_a_worked_example():
+    from lifeimage import sf_hetus as sh
+    v1 = (ROOT / "prompts" / "hetus_match.v1.md").read_text(encoding="utf-8")
+    v2 = (ROOT / "prompts" / "hetus_match.v2.md").read_text(encoding="utf-8")
+    assert "within an activity" not in v1 and sh.VERSION == 2
+    assert "within an activity" in v2 and "`broader`" in v2 and "Worked examples" in v2 and "orange juice" in v2
+    for code, label in sh.activities():
+        assert f"`{code}`" in v2 and label in v2
+    assert "PTP_" not in v2 and "minutes per" not in v2
+    t = sh.hetus_task({"id": "sf.x", "statement": "s", "focus": "f"})
+    assert t["prompt_version"] == 2 and sh.hetus_header()["prefix"] == v2.rstrip("\n")
+
+
+def test_v1_batches_and_their_answers_still_read():
+    from lifeimage import sf_hetus as sh
+    t = _task()
+    sh.validate_answer(_ans(t), t)  # a v1 task and answer (prompt_version 1) validate as before
