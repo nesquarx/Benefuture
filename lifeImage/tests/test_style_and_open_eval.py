@@ -81,3 +81,14 @@ def test_milestone_auto_pause_writes_random_50_sample_and_ack_clears(tmp_path):
     st = ll.load_state(loop_dir)
     assert st["paused_for_review"] is False and st["pending_milestone"] is None
     assert st["milestone_next"] == 725
+
+
+def test_milestone_sample_is_random_per_draw_and_reproducible_by_seed(tmp_path):
+    pool = [{"id": f"e{i}", "statement": f"Person {i} did thing {i}."} for i in range(300)]
+    a, _ = ll._write_milestone_audit(tmp_path / "a", 500, pool, [], [])
+    b, _ = ll._write_milestone_audit(tmp_path / "b", 500, pool, [], [])
+    c, _ = ll._write_milestone_audit(tmp_path / "c", 500, pool, [], [], seed=7)
+    d, _ = ll._write_milestone_audit(tmp_path / "d", 500, pool, [], [], seed=7)
+    ids = lambda p: [json.loads(l)["id"] for l in p.read_text().splitlines() if l.strip()]
+    assert len(set(ids(a))) == 50 and ids(a) != ids(b)
+    assert ids(c) == ids(d)

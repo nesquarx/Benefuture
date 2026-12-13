@@ -12,6 +12,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import random
+import secrets
 import sys
 import time
 from datetime import datetime, timezone
@@ -330,10 +332,13 @@ def _write_milestone_audit(
     bank_rows: list[dict],
     local_sf: list[dict],
     local_cand: list[dict],
+    seed: int | None = None,
 ) -> tuple[Path, Path]:
     """Write deterministic 50-entry quality sample JSONL + Markdown audit summary (LI.122)."""
     pool = list(bank_rows) + list(local_sf) + list(local_cand)
-    sample = sorted(pool, key=lambda x: hashlib.sha256(str(x.get("id") or x.get("statement")).encode("utf-8")).hexdigest())[:50]
+    # Truly random: fresh OS entropy per milestone (recorded so the draw is reproducible/auditable), uniform without replacement.
+    seed = secrets.randbits(64) if seed is None else int(seed)
+    sample = random.Random(seed).sample(pool, min(50, len(pool)))
     sample_path = loop_dir / f"milestone_{milestone}_review_sample50.jsonl"
     audit_path = loop_dir / f"milestone_{milestone}_audit.md"
     _write_jsonl(sample_path, sample)
@@ -343,7 +348,7 @@ def _write_milestone_audit(
         f"# Milestone {milestone} Random-50 Quality Audit (LI.122)",
         "",
         f"- Pool size at pause: `{len(pool)}` entries (`bank_v4={len(bank_rows)}`, `local_drafted_sf={len(local_sf)}`, `local_candidate_events={len(local_cand)}`)",
-        f"- Sample size: `{len(sample)}` deterministic entries (`{sample_path.name}`)",
+        f"- Sample size: `{len(sample)}` uniform random entries without replacement (`{sample_path.name}`), RNG seed `{seed}` (`random.Random(seed).sample(pool, 50)` over the pool in bank, drafted, candidate order)",
         f"- Style audit: `{json.dumps(styles, sort_keys=True)}`",
         "",
         "| # | ID | Track/Rel | Domain | Style | Statement |",
