@@ -218,3 +218,43 @@ def _outside(out, pv, eid, rate, gs, deg):
         pv["confidence"] = min(pv["confidence"], governed("bank.gate.rarity_approx") - 0.01)
         deg.append(_deg("all-age approximated tier", "held under the gate", eid, f"{n['text']}; the approximated part is {n['approx_share']:.0%}, over rarity.allage.max_approx_share"))
     out["notes"]["note"] = " | ".join(x for x in (out["notes"].get("note"), n["text"]) if x)
+
+
+# ---- the outside part, checked (LI.141c, lead review of the v3 pilot) ------------------------------------------------
+@lru_cache(maxsize=1)
+def _events():
+    from . import final_match as fm
+    return {e["id"]: e for e in fm.load_events(fm.EVENTS)}
+
+
+def outside_group_of(event_id):
+    """{key, group_share, outside_share, who} of an event stated over a subgroup denominator, or None. The outside group is everyone the group leaves out, so its share is the group's complement."""
+    e = _events().get(event_id)
+    pv = (e or {}).get("notes", {}).get("prevalence") or {}
+    g = denominator_group(dict(pv, cohort="adulthood"))
+    if g is None:
+        return None
+    gs, text, _ = group_share(g[0], g[1], pv)
+    if gs is None:
+        return None
+    return {"key": g[0], "group_share": gs, "outside_share": 1.0 - gs, "who": OUTSIDE_WHO.get(g[0], "people outside the surveyed ages")}
+
+
+OUTSIDE_WHO = {"16-74": "children under sixteen and people aged seventy-five and over", "16+": "children under sixteen", "15+": "children under fifteen", "18+": "children and teenagers under eighteen"}
+
+
+def checked_outside_part(event_id, estimate, semantics="within"):
+    """{accepted, whole_share, outside_share, reason, degraded}: the outside part's whole-population share from a runner's estimate, or a refusal. `semantics` `within`: the estimate is the rate within the outside group
+    (a share of that group, at most 1) and code multiplies it by the group's share of the population; `whole`: the v3 pilot's wording, an estimate already stated over the whole population, which is refused when it exceeds the
+    outside group's own share (people outside the group cannot be more of the population than the group is: the runners had restated the adults' rate). A refusal is a loud degraded entry and the outside stays counted zero."""
+    g = outside_group_of(event_id)
+    if g is None:
+        d = _deg("outside-group rate", "the outside group counted zero", event_id, "no subgroup denominator is recorded for this event")
+        return {"accepted": False, "whole_share": None, "outside_share": None, "reason": "no subgroup denominator", "degraded": d}
+    out = g["outside_share"]
+    whole = estimate * out if semantics == "within" else estimate
+    limit = 1.0 if semantics == "within" else out
+    if not 0 < estimate <= limit or whole > out:
+        why = (f"the estimate {estimate:.4g} is above the outside group's share {out:.4g} of the population" if semantics == "whole" else f"a rate within the outside group is at most 1, got {estimate:.4g}")
+        return {"accepted": False, "whole_share": None, "outside_share": out, "reason": why, "degraded": _deg("outside-group rate", "the outside group counted zero", event_id, f"refused: {why} (above the outside group's share)")}
+    return {"accepted": True, "whole_share": whole, "outside_share": out, "reason": "", "degraded": None}

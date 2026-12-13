@@ -52,6 +52,8 @@ def eligible_rows(promoted: list[dict], bank: list[dict]) -> list[dict]:
 def task_input(item: dict, variant: int = 0) -> dict:
     """What the runner sees: the statement, its domains and the nearest anchors (id, label, share), in the variant's order."""
     inp = {"event_id": item["id"], "statement": item["statement"], "domains": sorted(item["domains"]), "anchors": sorted(item["anchors"], key=lambda a: a["id"])}
+    if item.get("target"):  # LI.141c: what the answer is a share of (a group's own rate), stated to the runner
+        inp["target"] = item["target"]
     if variant:
         h = content_hash(inp)
         inp = dict(inp, anchors=variant_order(inp["anchors"], h, variant))
@@ -139,14 +141,23 @@ def validate_answer(answer: dict, task: dict) -> dict:
 
 
 def check_answers(batch_lines: list[str], answer_lines: list[str]) -> list[str]:
-    """Errors (empty when valid): one answer per task in task order, each valid and echoing the task's variant, prompt version and the batch's model."""
+    """Errors (empty when valid): exactly one answer per task, matched by `task_id` whatever the line order (runners write answers out of order), each valid and echoing the task's variant, prompt version and the
+    batch's model."""
     header = json.loads(batch_lines[0])
     tasks = [json.loads(l) for l in batch_lines[1:] if l.strip()]
     answers = [l for l in answer_lines if l.strip()]
     errors = [f"{len(answers)} answer lines for {len(tasks)} tasks"] if len(answers) != len(tasks) else []
-    for n, (task, line) in enumerate(zip(tasks, answers), 1):
+    by_id = {t["task_id"]: t for t in tasks}
+    seen = set()
+    for n, line in enumerate(answers, 1):
         try:
             a = json.loads(line)
+            task = by_id.get(a.get("task_id")) if isinstance(a, dict) else None
+            if task is None:
+                _bad(f"answer for unknown task {a.get('task_id') if isinstance(a, dict) else a!r}")
+            if task["task_id"] in seen:
+                _bad(f"task {task['task_id']} is answered twice")
+            seen.add(task["task_id"])
             validate_answer(a, task)
             for f in ("variant", "prompt_version"):
                 if a.get(f) != task.get(f):
@@ -155,6 +166,9 @@ def check_answers(batch_lines: list[str], answer_lines: list[str]) -> list[str]:
                 _bad(f"model {a.get('model')!r} differs from the batch's {header.get('model')!r}")
         except (ValueError, ValidationError) as e:
             errors.append(f"line {n}: {e}")
+    missing = sorted(set(by_id) - seen)
+    if missing and not errors:
+        errors.append(f"tasks without an answer: {missing[:3]}")
     return errors
 
 

@@ -66,3 +66,16 @@ def make_row(**over):
     }
     row.update(over)
     return row
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _no_test_writes_a_tracked_pilot_batch():
+    """The lead found four tracked pilot batches rewritten after a local full run (the v3 builder read the live anchor pool): every tracked pilot batch and answer file (`candidate_event_rarity.v[34].*10*`) is byte-identical at
+    the end of the session, whichever test ran."""
+    import hashlib
+    from pathlib import Path
+    bl = Path(__file__).resolve().parent.parent / "data" / "batches" / "library"
+    snap = lambda: {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(bl.glob("candidate_event_rarity.v[34].*10*.jsonl"))}  # noqa: E731
+    before = snap()
+    yield
+    assert snap() == before, "a test rewrote a tracked pilot batch file"

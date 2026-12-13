@@ -24,16 +24,6 @@ def _sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-@pytest.fixture(scope="session", autouse=True)
-def _no_test_writes_a_tracked_pilot_batch():
-    """The lead found four tracked pilot batches rewritten after a local full run: every tracked pilot batch and answer file is byte-identical at the end of the session."""
-    files = sorted(p for p in BL.glob("candidate_event_rarity.v[34].*10*.jsonl"))
-    before = {p: _sha(p) for p in files}
-    yield
-    after = {p: _sha(p) for p in BL.glob("candidate_event_rarity.v[34].*10*.jsonl") if p in before}
-    assert after == before, "a test rewrote a tracked pilot batch file"
-
-
 # ---- 4: answers matched by task_id ----------------------------------------------------------------------------
 def test_check_answers_matches_by_task_id_whatever_the_line_order():
     batch = (BL / "candidate_event_rarity.v3.outside10.jsonl").read_text().splitlines()
@@ -55,13 +45,13 @@ def test_the_calibration_tool_reads_answers_by_task_id(tmp_path):
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
     import rarity_calibration as rc
-    b = BL.parent.parent / "candidate_event_rarity.v2.pilot10.jsonl"
-    a = [l for l in (BL.parent.parent / "candidate_event_rarity.v2.pilot10.answers.jsonl").read_text().splitlines() if l.strip()]
+    b = BL.parent / "candidate_event_rarity.v2.pilot10.jsonl"
+    a = [l for l in (BL.parent / "candidate_event_rarity.v2.pilot10.answers.jsonl").read_text().splitlines() if l.strip()]
     random.Random(2).shuffle(a)
     p = tmp_path / "a.jsonl"
     p.write_text("\n".join(a) + "\n")
     truth = json.loads((ROOT / "data/library/li139/pilot10_truth.json").read_text())
-    rep_in_order = rc.report([b], [BL.parent.parent / "candidate_event_rarity.v2.pilot10.answers.jsonl"], truth)
+    rep_in_order = rc.report([b], [BL.parent / "candidate_event_rarity.v2.pilot10.answers.jsonl"], truth)
     rep_shuffled = rc.report([b], [p], truth)
     assert rep_in_order["rows"] == rep_shuffled["rows"]
 
@@ -74,7 +64,8 @@ def test_an_outside_part_above_the_groups_share_is_refused_on_the_pilots_actual_
     results, _ = er.ingest(tasks, ans, calibration=ra.UNCALIBRATED)
     got = {r["event_id"].removesuffix(".outside"): rg.checked_outside_part(r["event_id"].removesuffix(".outside"), r["share_pure"], semantics="whole") for r in results}
     assert got["li119.r1.01"]["accepted"] is False and "above the outside group's share" in got["li119.r1.01"]["reason"]  # 0.4454 against a group of about a quarter of the population
-    assert sum(not g["accepted"] for g in got.values()) >= 6  # the review counted 6 of 9 above the bound
+    refused = {i for i, g in got.items() if not g["accepted"]}
+    assert refused == {"li119.r1.01", "li119.r1.10", "li119.r1.11", "li119.r2.08", "li119.r3.01"}  # the exact bound (the group's complement) refuses 5 of 9; the review's looser count was 6
     assert all(g["degraded"]["mechanism"] == "outside-group rate" for g in got.values() if not g["accepted"])
     assert all(g["whole_share"] is None for g in got.values() if not g["accepted"])
 
@@ -132,4 +123,6 @@ def test_the_builder_never_writes_into_the_tracked_directory_unless_asked():
     sys.path.insert(0, str(ROOT / "tools"))
     import inspect
     import li141_pilots as lp
-    assert inspect.signature(lp.main).parameters["out"].default is None  # a test cannot write the tracked files by calling it
+    assert inspect.signature(lp.main).parameters["out"].default is None and inspect.signature(lp.main).parameters["tracked"].default is False
+    with pytest.raises(SystemExit):
+        lp.main()  # no destination, no write: a test cannot rewrite the tracked files by calling the builder

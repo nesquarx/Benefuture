@@ -1,0 +1,128 @@
+{
+ "events": {
+  "cev.004d18e68cdf87d8.01": {
+   "composable": false,
+   "figures": {
+    "population": 3,
+    "rate": 8,
+    "total": 0
+   },
+   "subgroup_rates": [],
+   "totals_of_the_family": [],
+   "why": "nothing composes: no total of the event's family, and no subgroup rate with its population conversion"
+  },
+  "cev.0cddca157f8c90bf.00": {
+   "composable": true,
+   "figures": {
+    "population": 2,
+    "rate": 8,
+    "total": 0
+   },
+   "subgroup_rates": [
+    "an.200c6a7f"
+   ],
+   "totals_of_the_family": [],
+   "why": "a subgroup rate and the population group that converts it"
+  },
+  "cev.c26006b9ec08afe8.00": {
+   "composable": false,
+   "figures": {
+    "population": 2,
+    "rate": 8,
+    "total": 0
+   },
+   "subgroup_rates": [],
+   "totals_of_the_family": [],
+   "why": "nothing composes: no total of the event's family, and no subgroup rate with its population conversion"
+  },
+  "li119.r1.05": {
+   "composable": false,
+   "figures": {
+    "population": 3,
+    "rate": 8,
+    "total": 0
+   },
+   "subgroup_rates": [],
+   "totals_of_the_family": [],
+   "why": "nothing composes: no total of the event's family, and no subgroup rate with its population conversion"
+  },
+  "li119.r5.052": {
+   "composable": false,
+   "figures": {
+    "population": 3,
+    "rate": 8,
+    "total": 2
+   },
+   "subgroup_rates": [],
+   "totals_of_the_family": [],
+   "why": "nothing composes: no total of the event's family, and no subgroup rate with its population conversion"
+  },
+  "li119.r5.104": {
+   "composable": false,
+   "figures": {
+    "population": 2,
+    "rate": 8,
+    "total": 1
+   },
+   "subgroup_rates": [],
+   "totals_of_the_family": [],
+   "why": "nothing composes: no total of the event's family, and no subgroup rate with its population conversion"
+  },
+  "li119.r5.135": {
+   "composable": false,
+   "figures": {
+    "population": 2,
+    "rate": 8,
+    "total": 1
+   },
+   "subgroup_rates": [],
+   "totals_of_the_family": [],
+   "why": "nothing composes: no total of the event's family, and no subgroup rate with its population conversion"
+  },
+  "li119.r6.052": {
+   "composable": true,
+   "figures": {
+    "population": 3,
+    "rate": 8,
+    "total": 0
+   },
+   "subgroup_rates": [
+    "an.0fbcacdc",
+    "an.ceb2ad94"
+   ],
+   "totals_of_the_family": [],
+   "why": "a subgroup rate and the population group that converts it"
+  },
+  "li119.r7.004": {
+   "composable": false,
+   "figures": {
+    "population": 2,
+    "rate": 8,
+    "total": 1
+   },
+   "subgroup_rates": [],
+   "totals_of_the_family": [],
+   "why": "nothing composes: no total of the event's family, and no subgroup rate with its population conversion"
+  },
+  "li119.r7.108": {
+   "composable": false,
+   "figures": {
+    "population": 2,
+    "rate": 8,
+    "total": 0
+   },
+   "subgroup_rates": [],
+   "totals_of_the_family": [],
+   "why": "nothing composes: no total of the event's family, and no subgroup rate with its population conversion"
+  }
+ },
+ "summary": {
+  "composable": 2,
+  "events": 10,
+  "none_compose": 8,
+  "note": "Judged from the card's structure; the runners decide whether a derivation holds.",
+  "outside_tasks": 10,
+  "outside_tasks_with_anchor_measured_on_the_group": 0,
+  "registry_rates_measured_on_children_or_older_people": 0
+ }
+}

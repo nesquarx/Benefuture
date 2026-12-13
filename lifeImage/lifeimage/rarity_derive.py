@@ -37,8 +37,10 @@ def _bad(msg):
 
 
 def figure_registry():
-    """{id: anchor} of every sourced rate the project holds (`rarity_approx.build_pool`): an approximation is never a figure."""
-    return {a["id"]: a for a in ra.build_pool()}
+    """{id: figure} of everything a derivation may cite (`rarity_cards.registry`): the sourced rates the project holds (an approximation is never a figure), the planned tables' totals and the population groups.
+    `share_pure` is the figure as the card shows it (a rate within its own population for a subgroup survey, so a derivation multiplies it by a population figure); `kind` and `measured_on` say which."""
+    from . import rarity_cards as rc
+    return {i: dict(c, share_pure=c["share"]) for i, c in rc.registry().items()}
 
 
 def _line_ok(v, n=200):
