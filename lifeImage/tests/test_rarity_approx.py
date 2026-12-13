@@ -210,10 +210,10 @@ def test_an_approximated_candidate_joins_a_stage_only_when_its_confidence_passes
     row = {"id": "ev.1", "statement": "x", "focus": "Mira", "domain_proposal": {"id": "f.baking"}, "track_proposal": None}
     low = cr.approximated_row(row, r)
     assert not cr.approx_ready(low)  # uncalibrated: below the gate
-    high = cr.approximated_row(row, dict(r, confidence=0.85))
+    high = cr.approximated_row(row, dict(r, confidence_x4=0.85))
     assert cr.approx_ready(high)
     ev = er.to_event(high)
-    assert ev["notes"]["rarity_tier"] == "approximated" and ev["notes"]["prevalence"]["share_pure"] == r["share_pure"] and ev["notes"]["note"] == ra.notes_line(dict(r, confidence=0.85))
+    assert ev["notes"]["rarity_tier"] == "approximated" and ev["notes"]["prevalence"]["share_pure"] == r["share_pure"] and ev["notes"]["note"] == ra.notes_line(dict(r, confidence_x4=0.85))
 
 
 # ---- calibration back-test ---------------------------------------------------------------------------------------
@@ -290,9 +290,9 @@ def test_the_calibration_tool_reports_coverage_and_refuses_to_calibrate_on_a_pil
 def test_the_final_match_carries_the_tier_and_the_notes_line_into_the_bank_row_and_the_gate_still_decides():
     from lifeimage import final_match as fm
     r = _est([[_pick(f=0.5, lo=0.45, hi=0.55)]] * 2)
-    row = cr.approximated_row({"id": "ev.1", "statement": "Mira baked a sourdough loaf for her family.", "focus": "Mira", "domain_proposal": {"id": "f.baking"}, "track_proposal": None}, dict(r, confidence=0.85))
+    row = cr.approximated_row({"id": "ev.1", "statement": "Mira baked a sourdough loaf for her family.", "focus": "Mira", "domain_proposal": {"id": "f.baking"}, "track_proposal": None}, dict(r, confidence_x4=0.85))
     src = fm.source_from_event(er.to_event(row))
-    assert fm.notes_texts(src)[0] == ra.notes_line(dict(r, confidence=0.85))
+    assert fm.notes_texts(src)[0] == ra.notes_line(dict(r, confidence_x4=0.85))
     assert fm.denominator_check(src) == ("ok", "")
     rec = b.validate_rarity_tier({"rarity_tier": "approximated", "prevalence": row["rarity_notes"]["prevalence"]})
     assert rec == "approximated"
@@ -314,7 +314,7 @@ def test_an_approximated_event_is_admitted_with_its_tier_and_notes_line_only_at_
     import test_final_match as tfm
     monkeypatch.setattr(fm, "REQUIRE_DRAWABLE", False)
     r = _est([[_pick(f=0.5, lo=0.45, hi=0.55)]] * 2)
-    r = dict(r, confidence=conf)
+    r = dict(r, confidence_x4=conf)
     pv = ra.to_prevalence(r)
     ev = tfm.event()
     ev["notes"] = {"prevalence": pv, "note": ra.notes_line(r), "rarity_tier": "approximated", "level": 2}

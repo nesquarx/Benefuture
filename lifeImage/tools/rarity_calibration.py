@@ -6,7 +6,7 @@ confidence claimed, and fit the confidence mapping so the claim is honest.
         --answers data/batches/candidate_event_rarity.v2.pilot10.answers.jsonl data/batches/candidate_event_rarity.v2.pilot10v1.answers.jsonl \\
         [--truth data/library/li139/pilot10_truth.json] [--fit] [--out data/library/li139/rarity_calibration.json]
 
-Several batch and answer files may be given (pilot and bt30 together). `--tolerance 4` fits P(within x4) instead of x2 (a tier-specific claim if the author rules for one; no gate is changed).
+Several batch and answer files may be given (pilot and bt30 together). `--tolerance 4` fits P(within x4) instead of x2 (LI.141b: the approximated tier's claim; write it to `rarity_calibration_x4.json`, which `rarity_approx.combine` reads for `confidence_x4`).
 
 Prints: events answered and abstained (`no_basis`), coverage of 'within x2' (n, hits, share), the mean claimed confidence, the gap (coverage minus claim: negative overclaims), the interval coverage, the
 median absolute error in factors of two, and every event (estimate, truth, ratio, hit, score, claim). With `--fit` the mapping is fitted on the same cases (`rarity_approx.fit_calibration`: pooled-adjacent-
@@ -46,7 +46,7 @@ def report(batches, answers, truth, fit=False, out=ra.CALIBRATION, tolerance=Non
     rep["abstained"] = summary["no_basis"]
     rep["interval_coverage"] = sum(r["in_interval"] for r in recs) / len(recs) if recs else None
     if fit:
-        cal = (ra.fit_calibration([(r["score"], r["point"] / r["truth"]) for r in recs], tolerance=tolerance) if tolerance
+        cal = (ra.fit_calibration([(r["score_x4"] if tolerance == 4 else r["score"], r["point"] / r["truth"]) for r in recs], tolerance=tolerance) if tolerance
                else ra.fit_calibration([(r["score"], int(0.5 <= r["point"] / r["truth"] <= 2.0)) for r in recs]))
         rep["calibration"] = {k: v for k, v in cal.items() if k != "bins"} | {"bins": len(cal["bins"])}
         if cal["calibrated"]:

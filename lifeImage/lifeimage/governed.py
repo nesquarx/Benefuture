@@ -843,3 +843,19 @@ GOVERNED.update({
     "rarity.approx.report_z": {"default": 1.96, "source": "LI.139: z of the two-sided Wilson interval printed beside each coverage of the back-test report (about 95%). Reporting only; no gate reads it. Assumption."},
     "rarity.approx.max_confidence": {"default": 0.9, "source": "LI.139: most claim confidence an approximation may carry even when calibrated (truth levels never reach 1, author ruling 8.33). Assumption."},
 })
+
+
+# LI.141 rarity gates by tier and all-age normalisation; LI.142 rarity by derivation. Every value is a threshold to be governed; defaults are the author's (LI.141 a) or the lead's provisional readings.
+GOVERNED["rarity.fit.exact"] = {"default": 0.9, "source": "LI.141(a) author-approved: sourced rarity confidence, P(true share within x2), when the source's class and population are the event's own (exact class and population)."}
+GOVERNED["rarity.fit.other"] = {"default": 0.8, "source": "LI.141(a) author-approved: sourced rarity confidence when the class is exact but the population or year differs (a survey group, a median over countries, an earlier year)."}
+GOVERNED["rarity.fit.proxy"] = {"default": 0.65, "source": "LI.141(a) author-approved range 0.6 to 0.7 (midpoint): sourced rarity confidence when the source's unit is a proxy of the event (a count of procedures, applications or per-language pupils for persons)."}
+GOVERNED["bank.gate.rarity_approx"] = {"default": 0.8, "source": "LI.141(b), lead reading: least rarity confidence for an approximated figure to enter a bank entry, P(the true share is within x4); the back-test of 40 events had 26 of 31 within x4 (Wilson 67-93%). The sourced gate `bank.gate.rarity` (x2) is unchanged."}
+GOVERNED["rarity.approx.tolerance"] = {"default": 4.0, "source": "LI.141(b): the factor of the approximated tier's claim (x4); the sourced tier's is x2."}
+GOVERNED["rarity.allage.max_approx_share"] = {"default": 0.2, "source": "LI.141(c), lead reading: a row stays `sourced` while the approximated outside-group part is under this share of its all-age rate, else `approximated`. At 0.2 an outside part wrong by x4 moves the total by 0.8 + 0.2 x 4 = 1.6 at most, inside x2."}
+GOVERNED["rarity.allage.outside_zero_min_group_share"] = {"default": 0.5, "source": "LI.141(c) fallback guard: while the outside group is counted zero (no approximation yet), a group under this share of the population can put the all-age rate more than x2 off (the outside rate may match the group's), so the claim is capped under the rarity gate. Assumption."}
+GOVERNED["rarity.derive.max_ops"] = {"default": 3, "source": "LI.142 gaming guard: most operations in one derivation chain; a longer chain is a story with extra steps (each factor adds error the claim would have to pay). Assumption."}
+GOVERNED["rarity.derive.max_figures"] = {"default": 4, "source": "LI.142 gaming guard: most registry figures one derivation cites. Assumption."}
+GOVERNED["rarity.derive.max_assumptions"] = {"default": 3, "source": "LI.142 gaming guard: most bridging assumptions one derivation states; each is shown in the notes and pays its band in the claim. Assumption."}
+GOVERNED["rarity.derive.assumption_total_max"] = {"default": 3.0, "source": "LI.142 gaming guard: the product of the assumption factors stays within this factor either way, so no assumption chain can silently inflate or deflate the result beyond the claim's own x4. Assumption."}
+GOVERNED["rarity.derive.band_max_ratio"] = {"default": 4.0, "source": "LI.142: widest low-to-high band of one assumption (tighter than an anchor's); a wider band says the assumption bridges nothing. Assumption."}
+GOVERNED["rarity.approx.min_bin_n"] = {"default": 8, "source": "LI.141(b) fix: fewest held-out cases in a calibration bin before it is pooled into the bin below it (the monotone step lets one thin top bin lower every claim: one hit in one case has a one-sided Wilson lower bound of 0.38). Assumption."}

@@ -24,7 +24,8 @@ from .validate import ValidationError
 TASK = "candidate_event_rarity"
 VERSION = 2
 VERDICTS = ("approximated", "no_basis")
-ANSWER_KEYS = {"task_id", "task_type", "input_hash", "variant", "model", "prompt_version", "verdict", "reason", "picks"}
+VERDICTS_V3 = ("approximated", "derived", "no_basis")  # LI.142: prompt version 3 lets a runner propose a derivation (`rarity_derive`)
+ANSWER_KEYS = {"task_id", "task_type", "input_hash", "variant", "model", "prompt_version", "verdict", "reason", "picks", "derivation"}
 PICK_KEYS = {"anchor", "relation", "factor", "low", "high", "reason"}
 FOREIGN = re.compile(r"\d|%|https?:|www\.|percent|per cent|\bone in\b|\bin ten\b|\bout of\b", re.I)
 
@@ -65,7 +66,7 @@ def build_batch(items: list[dict], *, variant: int = 0, model: str = "haiku", pr
     for it in sorted(items, key=lambda r: r["id"]):
         h = content_hash(task_input(it, 0))
         lines.append(canonical_json({"kind": "task", "task_id": f"{h[:16]}-v{variant}", "task_type": TASK, "prompt_version": prompt_version, "input_hash": h, "variant": variant, "k": 2,
-                                     "input": task_input(it, variant), "allowed_verdicts": list(VERDICTS)}))
+                                     "input": task_input(it, variant), "allowed_verdicts": list(VERDICTS_V3 if prompt_version >= 3 else VERDICTS)}))
     return lines
 
 
@@ -105,11 +106,24 @@ def validate_answer(answer: dict, task: dict) -> dict:
     if extra:
         _bad(f"unexpected keys {sorted(extra)}: the answer holds no rate, url or statistic")
     v = answer.get("verdict")
-    if v not in VERDICTS:
-        _bad(f"verdict must be one of {list(VERDICTS)}, got {v!r}")
+    allowed = VERDICTS_V3 if task.get("prompt_version", VERSION) >= 3 else VERDICTS
+    if v not in allowed:
+        _bad(f"verdict must be one of {list(allowed)}, got {v!r}")
+    if v != "derived" and answer.get("derivation") is not None:
+        _bad("only a derived answer carries a derivation")
     if not _line(answer.get("reason")) or FOREIGN.search(answer["reason"]):
         _bad("reason must be one non-empty line with no digits, percentages, urls or statistics")
     picks = answer.get("picks")
+    if v == "derived":
+        from . import rarity_derive as rd
+        if picks:
+            _bad("a derived answer carries no picks")
+        card = {a["id"]: {"share_pure": a["share"], "label": a["label"], "provenance": {}} for a in task["input"]["anchors"]}
+        try:
+            rd.validate_derivation(answer.get("derivation"), card)  # every figure is a class on the card, which comes from the registry
+        except ValidationError as e:
+            _bad(str(e))
+        return answer
     if v == "no_basis":
         if picks:
             _bad("a no_basis answer carries no picks")
@@ -158,7 +172,11 @@ def ingest(tasks: list[dict], answers: list[dict], calibration=None) -> tuple[li
     results, none = [], []
     for eid in sorted(groups):
         g = sorted(groups[eid], key=lambda x: x[0]["variant"])
-        r = ra.combine([t for t, _ in g], [a for _, a in g], calibration)
+        if any(a["verdict"] == "derived" for _, a in g):  # LI.142: a derivation, when every variant derives; checked against the registry
+            from . import rarity_derive as rd
+            r = rd.combine([t for t, _ in g], [a for _, a in g])
+        else:
+            r = ra.combine([t for t, _ in g], [a for _, a in g], calibration)
         if r is None:
             none.append(eid)
         else:

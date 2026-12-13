@@ -3582,10 +3582,34 @@
  },
  "degraded": [
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r6.010: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.003: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.68",
+   "entries": 1,
+   "reason": "li119.r6.005: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.68",
    "entries": 1,
    "reason": "li119.r6.005: the matcher stated 0.7, but the entry's radius rests on a source of 0.68"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r6.015: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3594,10 +3618,64 @@
    "reason": "li119.r6.015: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.88",
+   "entries": 1,
+   "reason": "li119.r6.048: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r6.020: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.72",
+   "entries": 1,
+   "reason": "li119.r6.017: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.42",
+   "entries": 1,
+   "reason": "li119.r6.013: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.42",
    "entries": 1,
    "reason": "li119.r6.013: the matcher stated 0.45, but the entry's radius rests on a source of 0.42"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r6.004: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r6.003: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.72",
+   "entries": 1,
+   "reason": "li119.r6.001: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.45",
+   "entries": 1,
+   "reason": "li119.r6.009: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.38",
+   "entries": 1,
+   "reason": "li119.r6.011: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3606,10 +3684,88 @@
    "reason": "li119.r6.011: the matcher stated 0.5, but the entry's radius rests on a source of 0.38"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.037: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r6.002: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
    "reason": "li119.r6.002: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.72",
+   "entries": 1,
+   "reason": "li119.r6.027: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.85",
+   "entries": 1,
+   "reason": "li119.r6.051: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.004: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.62",
+   "entries": 1,
+   "reason": "li119.r6.006: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.036: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.86",
+   "entries": 1,
+   "reason": "li119.r6.049: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.86",
+   "entries": 1,
+   "reason": "li119.r6.025: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r6.022: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.012: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.028: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r6.008: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3618,10 +3774,34 @@
    "reason": "li119.r6.008: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r6.042: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.35",
    "entries": 1,
    "reason": "li119.r6.042: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.74",
+   "entries": 1,
+   "reason": "li119.r6.021: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.75",
+   "entries": 1,
+   "reason": "li119.r6.012: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.5",
+   "entries": 1,
+   "reason": "li119.r7.084: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3630,10 +3810,34 @@
    "reason": "li119.r7.084: the matcher stated 0.7, but the entry's radius rests on a source of 0.5"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.58",
+   "entries": 1,
+   "reason": "li119.r6.014: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.58",
    "entries": 1,
    "reason": "li119.r6.014: the matcher stated 0.7, but the entry's radius rests on a source of 0.58"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.029: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.88",
+   "entries": 1,
+   "reason": "li119.r6.052: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.4",
+   "entries": 1,
+   "reason": "li119.r7.066: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3642,10 +3846,34 @@
    "reason": "li119.r7.066: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.58",
+   "entries": 1,
+   "reason": "li119.r6.007: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.58",
    "entries": 1,
    "reason": "li119.r6.007: the matcher stated 0.6, but the entry's radius rests on a source of 0.58"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.88",
+   "entries": 1,
+   "reason": "li119.r6.050: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.85",
+   "entries": 1,
+   "reason": "li119.r6.056: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r6.039: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3654,10 +3882,64 @@
    "reason": "li119.r6.039: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r6.024: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.022: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.85",
+   "entries": 1,
+   "reason": "li119.r6.060: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.035: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.071: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r6.023: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.85",
+   "entries": 1,
+   "reason": "li119.r6.026: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.094: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.78",
    "entries": 1,
    "reason": "li119.r7.094: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.3",
+   "entries": 1,
+   "reason": "li119.r6.016: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3666,10 +3948,64 @@
    "reason": "li119.r6.016: the matcher stated 0.7, but the entry's radius rests on a source of 0.3"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.031: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.015: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.105: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.78",
    "entries": 1,
    "reason": "li119.r7.105: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r6.044: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.001: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.011: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.85",
+   "entries": 1,
+   "reason": "li119.r6.047: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.002: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r6.040: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3678,10 +4014,94 @@
    "reason": "li119.r6.040: the matcher stated 0.55, but the entry's radius rests on a source of 0.35"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r7.076: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.4",
+   "entries": 1,
+   "reason": "li119.r6.046: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.4",
    "entries": 1,
    "reason": "li119.r6.046: the matcher stated 0.5, but the entry's radius rests on a source of 0.4"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.030: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.74",
+   "entries": 1,
+   "reason": "li119.r7.121: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r6.018: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.032: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.023: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r6.045: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.017: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.013: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.86",
+   "entries": 1,
+   "reason": "li119.r6.055: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r6.043: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.077: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.0",
+   "entries": 1,
+   "reason": "li119.r7.024: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3690,10 +4110,76 @@
    "reason": "li119.r7.024: the matcher stated 0.7, but the entry's radius rests on a source of 0.0"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.88",
+   "entries": 1,
+   "reason": "li119.r6.053: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.130: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.62",
+   "entries": 1,
+   "reason": "li119.r6.019: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.033: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.027: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.74",
+   "entries": 1,
+   "reason": "li119.r7.120: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.74",
    "entries": 1,
    "reason": "li119.r7.120: the matcher stated 0.75, but the entry's radius rests on a source of 0.74"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.018: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.032: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.86",
+   "entries": 1,
+   "reason": "li119.r6.058: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.020: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r7.086: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3702,10 +4188,106 @@
    "reason": "li119.r7.086: the matcher stated 0.75, but the entry's radius rests on a source of 0.55"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.025: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.86",
+   "entries": 1,
+   "reason": "li119.r6.054: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.034: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.030: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r7.122: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.019: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.033: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.86",
+   "entries": 1,
+   "reason": "li119.r6.059: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.031: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.087: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.026: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.005: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r6.038: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.100: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.76",
    "entries": 1,
    "reason": "li119.r7.100: the matcher stated 0.8, but the entry's radius rests on a source of 0.76"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r7.123: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.113: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3714,10 +4296,124 @@
    "reason": "li119.r7.113: the matcher stated 0.8, but the entry's radius rests on a source of 0.76"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.036: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.006: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.034: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.75",
+   "entries": 1,
+   "reason": "li119.r7.088: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.029: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.014: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r6.041: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.35",
    "entries": 1,
    "reason": "li119.r6.041: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r7.124: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.114: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r7.069: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.007: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.060: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.83",
+   "entries": 1,
+   "reason": "li119.r7.039: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.038: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.85",
+   "entries": 1,
+   "reason": "li119.r6.057: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r7.125: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.72",
+   "entries": 1,
+   "reason": "li119.r7.072: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.008: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r7.068: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3726,10 +4422,100 @@
    "reason": "li119.r7.068: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.83",
+   "entries": 1,
+   "reason": "li119.r7.040: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.058: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.028: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r7.126: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r7.092: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.009: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r7.075: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
    "reason": "li119.r7.075: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.83",
+   "entries": 1,
+   "reason": "li119.r7.041: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.059: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.035: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.127: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.010: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r7.078: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.83",
+   "entries": 1,
+   "reason": "li119.r7.042: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r7.062: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3738,10 +4524,40 @@
    "reason": "li119.r7.062: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.129: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.016: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "li119.r7.082: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.6",
    "entries": 1,
    "reason": "li119.r7.082: the matcher stated 0.7, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.83",
+   "entries": 1,
+   "reason": "li119.r7.043: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r7.063: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3750,10 +4566,58 @@
    "reason": "li119.r7.063: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.021: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.096: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.83",
+   "entries": 1,
+   "reason": "li119.r7.044: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.4",
+   "entries": 1,
+   "reason": "li119.r7.064: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.4",
    "entries": 1,
    "reason": "li119.r7.064: the matcher stated 0.7, but the entry's radius rests on a source of 0.4"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.037: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.101: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.83",
+   "entries": 1,
+   "reason": "li119.r7.045: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r7.065: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3762,10 +4626,154 @@
    "reason": "li119.r7.065: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.051: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r7.115: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.83",
+   "entries": 1,
+   "reason": "li119.r7.046: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r7.067: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.35",
    "entries": 1,
    "reason": "li119.r7.067: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.052: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.117: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.83",
+   "entries": 1,
+   "reason": "li119.r7.047: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r7.073: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.053: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.118: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.83",
+   "entries": 1,
+   "reason": "li119.r7.048: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.72",
+   "entries": 1,
+   "reason": "li119.r7.074: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.054: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.119: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.049: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r7.079: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.055: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.128: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r7.050: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.85",
+   "entries": 1,
+   "reason": "li119.r7.080: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.056: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.85",
+   "entries": 1,
+   "reason": "li119.r7.081: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.84",
+   "entries": 1,
+   "reason": "li119.r7.057: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.45",
+   "entries": 1,
+   "reason": "li119.r7.083: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3774,10 +4782,22 @@
    "reason": "li119.r7.083: the matcher stated 0.6, but the entry's radius rests on a source of 0.45"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r7.061: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.35",
    "entries": 1,
    "reason": "li119.r7.061: the matcher stated 0.7, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.5",
+   "entries": 1,
+   "reason": "li119.r7.085: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3786,10 +4806,58 @@
    "reason": "li119.r7.085: the matcher stated 0.7, but the entry's radius rests on a source of 0.5"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.070: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.75",
+   "entries": 1,
+   "reason": "li119.r7.089: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.095: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.090: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.091: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.093: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.76",
    "entries": 1,
    "reason": "li119.r7.093: the matcher stated 0.82, but the entry's radius rests on a source of 0.76"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.097: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.098: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3798,10 +4866,22 @@
    "reason": "li119.r7.098: the matcher stated 0.78, but the entry's radius rests on a source of 0.76"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.75",
+   "entries": 1,
+   "reason": "li119.r7.099: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.75",
    "entries": 1,
    "reason": "li119.r7.099: the matcher stated 0.82, but the entry's radius rests on a source of 0.75"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.102: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3810,10 +4890,46 @@
    "reason": "li119.r7.102: the matcher stated 0.78, but the entry's radius rests on a source of 0.76"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r7.103: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.104: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.78",
    "entries": 1,
    "reason": "li119.r7.104: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r7.106: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.75",
+   "entries": 1,
+   "reason": "li119.r7.107: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r7.108: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.109: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -3822,10 +4938,34 @@
    "reason": "li119.r7.109: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
   },
   {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.110: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r7.111: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.78",
+   "entries": 1,
+   "reason": "li119.r7.112: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
    "mechanism": "confidence cap (notes source)",
    "substitute": "the notes' prevalence confidence 0.78",
    "entries": 1,
    "reason": "li119.r7.112: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.76",
+   "entries": 1,
+   "reason": "li119.r7.116: no source-first spec records this event's fit, so its category cannot be told"
   },
   {
    "mechanism": "confidence cap (notes source)",
@@ -4024,6 +5164,12 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r1.10: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
   },
   {
    "mechanism": "review action",

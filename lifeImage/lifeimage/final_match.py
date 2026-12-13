@@ -351,17 +351,23 @@ def adopt_notes_confidence(source, answer, fill_depth=False):
     answer, errs = expand_named(source["notes"], answer, fill_depth)
     notes, out, rej = source["notes"], dict(answer), [{"field": f, "reason": f"copy error: {r}"} for f, r in errs]
     rar = {}
+    cv = converted_share(notes["prevalence"]) if isinstance(notes.get("prevalence"), dict) else None
+    sub = next((c["subpopulation_rate"]["share"] for c in ((notes.get("prevalence") or {}).get("context_rates") or {}).values() if isinstance(c, dict) and isinstance(c.get("subpopulation_rate"), dict)), None)
     for key, f in answer.get("rarity", {}).items():
         try:
             src, conf = _resolve(notes, f["from"]), notes["prevalence"]["confidence"]
         except (KeyError, TypeError):
             rej.append({"field": f"rarity.{key}", "reason": f"path {f.get('from')!r} or the notes' prevalence confidence is not in the notes"})
             continue
+        if key == "share_pure" and cv is not None and sub is not None and f.get("value") == sub and f.get("value") != cv:  # an answer that copied the subgroup rate when it was the figure (LI.141c): the all-age share replaces it, loudly
+            rej.append({"field": "rarity.share_pure", "mechanism": "converted share", "substitute": "the notes' all-age share_pure",
+                        "reason": f"the runner named {f.get('from')!r} ({f['value']}), the subgroup rate; the notes state the all-age share_pure {cv} (LI.141c)"})
+            rar[key] = {"from": "prevalence.share_pure", "value": cv, "confidence": conf}
+            continue
         if json.dumps(src, sort_keys=True) != json.dumps(f["value"], sort_keys=True):
             rej.append({"field": f"rarity.{key}", "reason": f"copy error: the value differs from the notes' figure at {f['from']!r}"})
             continue
         rar[key] = {"from": f["from"], "value": f["value"], "confidence": conf}
-    cv = converted_share(notes["prevalence"]) if isinstance(notes.get("prevalence"), dict) else None
     if cv is not None and "share_pure" in rar and rar["share_pure"]["value"] != cv:  # the `share_engaged` alias carried the subpopulation rate into the radius input
         rej.append({"field": "rarity.share_pure", "mechanism": "converted share", "substitute": "the notes' converted share_pure",
                     "reason": f"the runner named {rar['share_pure']['from']!r} ({rar['share_pure']['value']}), the subpopulation rate; the notes state the whole-population share_pure {cv}"})
@@ -636,7 +642,9 @@ def build_record(source, main, check, floor=None):
     """(record, extra candidate rows, degraded notes) of a source from its validated answer (and check variant). Domain confidences are the minima over the variants; a domain the check variant
     does not give at the same level is unconfirmed and becomes a candidate; a rarity figure below the floor becomes a candidate; the entry's confidence is the least of the answers' and of the
     confidence of the notes' prevalence it rests on."""
-    cands, deg = [], []
+    from . import rarity_gates as rg
+    source, gate_deg = rg.apply_source_gates(source)  # LI.141: confidence by the source's fit, all-age normalisation. Applied here, never to the task notes: a stored batch's input hash is what its answers are joined by
+    cands, deg = [], list(gate_deg)
     gt = b.gates(floor)
     pv = _notes_prevalence(source)
     main, rj = adopt_notes_confidence(source, main, fill_depth=main.get("prompt_version", 1) >= 2)
@@ -671,10 +679,12 @@ def build_record(source, main, check, floor=None):
     for key, f in main["rarity"].items():
         c = f["confidence"] if check is None or key not in check["rarity"] else min(f["confidence"], check["rarity"][key]["confidence"])
         c = min(c, pv["confidence"])  # a figure never exceeds the confidence of the notes it rests on
+        approx = pv["source"]["kind"] == "approximation"  # LI.141(b): the approximated tier is gated on P(within x4), its own governed threshold
+        gate_name, gate = ("bank.gate.rarity_approx", governed("bank.gate.rarity_approx")) if approx and floor is None else ("bank.gate.rarity", gt["rarity"])
         if check is not None and key not in check["rarity"]:
             cands.append(_cand(source, f"rarity.{key}", f["value"], f["confidence"], "not confirmed by the check variant"))
-        elif c < gt["rarity"]:
-            cands.append(_cand(source, f"rarity.{key}", f["value"], c, f"rarity.{key} confidence {c} is below the gate bank.gate.rarity {gt['rarity']}"))
+        elif c < gate:
+            cands.append(_cand(source, f"rarity.{key}", f["value"], c, f"rarity.{key} confidence {c} is below the gate {gate_name} {gate}"))
         else:
             rarity[key] = f["value"]
     depth, depth_notes = {}, []
@@ -962,10 +972,12 @@ def gate_failure_rates(sources, mains, checks=None, floor=None):
         out[kind]["fields"] += 1
         out[kind]["failing"] += eff is None or eff < gt[kind]
 
+    from . import rarity_gates as rg
     for s in sources:
         m = mains.get(s["id"])
         if m is None:
             continue
+        s = rg.apply_source_gates(s)[0]  # the confidence the gates rule on (LI.141)
         m = adopt_notes_confidence(s, m)[0]
         c = checks.get(s["id"])
         c = None if c is None else adopt_notes_confidence(s, c)[0]

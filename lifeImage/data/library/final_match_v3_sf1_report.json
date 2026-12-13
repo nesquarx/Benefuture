@@ -13,10 +13,25 @@
   "top_coarse_equal": 0.7811550151975684,
   "coarse_jaccard": 0.7715298885511652
  },
- "admitted": 0,
- "candidates": 329,
- "candidate_rows": 807,
- "admitted_entries": [],
+ "admitted": 1,
+ "candidates": 328,
+ "candidate_rows": 626,
+ "admitted_entries": [
+  {
+   "id": "sf.fe56e1f3ed",
+   "bank_id": "bk.474ba9b4c19f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  }
+ ],
  "map_ready_before": {
   "angle": 0,
   "colour": 0,
@@ -26,12 +41,12 @@
   "entries": 0
  },
  "map_ready_after": {
-  "angle": 0,
-  "colour": 0,
-  "radius": 0,
-  "depth": 0,
-  "complete": 0,
-  "entries": 0
+  "angle": 1,
+  "colour": 1,
+  "radius": 1,
+  "depth": 1,
+  "complete": 1,
+  "entries": 1
  },
  "proposals": 8,
  "promotions": 1,
@@ -75,8 +90,8 @@
   },
   "rarity": {
    "fields": 329,
-   "failing": 252,
-   "share": 0.7659574468085106,
+   "failing": 37,
+   "share": 0.11246200607902736,
    "gate": 0.8
   },
   "relations": {
@@ -4111,142 +4126,748 @@
  },
  "degraded": [
   {
-   "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.72",
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
    "entries": 1,
-   "reason": "sf.d3ebaa03e8: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+   "reason": "sf.0332554d51: all-age rarity 0.513282 = group rate 0.605 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.063defbe97: all-age rarity 0.223129 = group rate 0.263 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.72",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.dbe69bde1a: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+   "reason": "sf.063e3fa09a: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.62",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.dcb97a222a: the matcher stated 0.7, but the entry's radius rests on a source of 0.62"
+   "reason": "sf.077e314003: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.0bf821df02: all-age rarity 0.581154 = group rate 0.685 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.78",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.e683ae720a: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+   "reason": "sf.0f69d2a3fa: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.15a187f015: all-age rarity 0.274039 = group rate 0.324 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.15ddc8243c: all-age rarity 0.130253 = group rate 0.154 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.15e5b91a48: all-age rarity 0.30572 = group rate 0.4128 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.1684025115: all-age rarity 0.11592 = group rate 0.138 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.16bc1d3ee5: all-age rarity 0.82973 = group rate 0.981 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.44d94b0e00: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.19cd5b56f0: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.62",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.48eb44e4d7: the matcher stated 0.65, but the entry's radius rests on a source of 0.62"
+   "reason": "sf.1f3560d585: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.1fd27ea39b: all-age rarity 0.22512 = group rate 0.268 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.72",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.49ef2f9245: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+   "reason": "sf.214173e32a: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.2276826cdb: all-age rarity 0.0246036 = group rate 0.029 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.23d7d21ecf: all-age rarity 0.0420661 = group rate 0.0568 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.2568aace46: all-age rarity 0.0373296 = group rate 0.044 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.29e757604e: all-age rarity 0.234158 = group rate 0.276 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.2a5e5e1237: all-age rarity 0.046662 = group rate 0.055 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.2bf2be9535: all-age rarity 0.126024 = group rate 0.149 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.2bfe8fd5fc: all-age rarity 0.016968 = group rate 0.02 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.4e87306c5e: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.d3ebaa03e8: the matcher stated 0.75, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.d7f377b3cf: all-age rarity 0.653268 = group rate 0.77 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.da9ad9ce48: all-age rarity 0.70878 = group rate 0.838 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.5027c767d6: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.dbe69bde1a: the matcher stated 0.75, but the entry's radius rests on a source of 0.65"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.529210c73e: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.dcb97a222a: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.53890dd682: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.ded51c5575: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.e197fbd4f8: all-age rarity 0.302796 = group rate 0.358 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.e5292c8bee: all-age rarity 0.195385 = group rate 0.369 x group share 0.5295 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.e5b80263f0: all-age rarity 0.055146 = group rate 0.065 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.e6bab3f4b4: all-age rarity 0.0924756 = group rate 0.109 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.e8259e5540: all-age rarity 0.167851 = group rate 0.317 x group share 0.5295 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.e8af62d059: all-age rarity 0.1339 = group rate 0.1808 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.e9064d085a: all-age rarity 0.0246036 = group rate 0.029 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.5a1777fb18: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.e929dc173a: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.e939990068: all-age rarity 0.029694 = group rate 0.035 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.eaf0361225: all-age rarity 0.437774 = group rate 0.516 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.5ac0bd3173: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.ec6a7a460d: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.ed3389604b: all-age rarity 0.101496 = group rate 0.12 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.ed4692956f: all-age rarity 0.27106 = group rate 0.366 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.ef06382a62: all-age rarity 0.0822876 = group rate 0.188 x group share 0.4377 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.7003"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.72",
+   "substitute": "the notes' prevalence confidence 0.7003",
    "entries": 1,
-   "reason": "sf.5e4ae45696: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+   "reason": "sf.ef06382a62: the matcher stated 0.75, but the entry's radius rests on a source of 0.7003"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.ef4586c353: all-age rarity 0.0475104 = group rate 0.056 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.6e88a5003d: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.f0795dd1d6: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.f0bfb30933: all-age rarity 0.0772044 = group rate 0.091 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.7",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.71cc5aef9e: the matcher stated 0.75, but the entry's radius rests on a source of 0.7"
+   "reason": "sf.f1c982832c: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.f5e36421d1: all-age rarity 0.29694 = group rate 0.35 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.f66a506811: all-age rarity 0.100111 = group rate 0.118 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.f7a99138d5: all-age rarity 0.04229 = group rate 0.05 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.62",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.73f5fac3a6: the matcher stated 0.7, but the entry's radius rests on a source of 0.62"
+   "reason": "sf.fb6439697d: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.fe56e1f3ed: all-age rarity 0.12726 = group rate 0.15 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.ff87225741: all-age rarity 0.0161196 = group rate 0.019 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.2c68d7428c: all-age rarity 0.375841 = group rate 0.443 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.2f43839408: all-age rarity 0.272541 = group rate 0.368 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.306dd0f3cc: all-age rarity 0.1536 = group rate 0.2074 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.72",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.7826ed07a0: the matcher stated 0.75, but the entry's radius rests on a source of 0.72"
+   "reason": "sf.33362755b5: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.347d28dd41: all-age rarity 0.700778 = group rate 0.826 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.348c60109e: all-age rarity 0.0907788 = group rate 0.107 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.362792d7b5: all-age rarity 0.10248 = group rate 0.122 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.3967153646: all-age rarity 0.0313908 = group rate 0.037 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.3bb50ceca4: all-age rarity 0.27573 = group rate 0.325 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.3cd015f316: all-age rarity 0.200222 = group rate 0.236 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.828ecb6d51: the matcher stated 0.85, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.4268d57f81: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.487cee77b7: all-age rarity 0.475952 = group rate 0.561 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.78",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.832342e72a: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+   "reason": "sf.49ef2f9245: the matcher stated 0.75, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.4d6d32c2fc: all-age rarity 0.0418305 = group rate 0.079 x group share 0.5295 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.53de23142d: all-age rarity 0.038061 = group rate 0.045 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.58ed3a2536: all-age rarity 0.0916272 = group rate 0.108 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.59a42d0950: all-age rarity 0.153823 = group rate 0.2077 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.5ae00b67ff: all-age rarity 0.206161 = group rate 0.243 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.5ccf1597ff: all-age rarity 0.0490564 = group rate 0.058 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.5d14a8c838: all-age rarity 0.0415716 = group rate 0.049 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.851969afd0: the matcher stated 0.8, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.5e4ae45696: the matcher stated 0.75, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.628d0ece9f: all-age rarity 0.115382 = group rate 0.136 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.6330755152: all-age rarity 0.105202 = group rate 0.124 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.63ab490d90: all-age rarity 0.42929 = group rate 0.506 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.65040dd4a5: all-age rarity 0.0356328 = group rate 0.042 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.6d4d4bbbec: all-age rarity 0.469165 = group rate 0.553 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.6d736e0763: all-age rarity 0.166286 = group rate 0.196 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.6e3c4348f3: all-age rarity 0.012726 = group rate 0.015 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.6fe07756f3: all-age rarity 0.012726 = group rate 0.015 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.78",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.8a6ebe868b: the matcher stated 0.8, but the entry's radius rests on a source of 0.78"
+   "reason": "sf.71cc5aef9e: the matcher stated 0.75, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.7384fc53ca: all-age rarity 0.47171 = group rate 0.556 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
   },
   {
    "mechanism": "confidence cap (notes source)",
-   "substitute": "the notes' prevalence confidence 0.75",
+   "substitute": "the notes' prevalence confidence 0.65",
    "entries": 1,
-   "reason": "sf.b3bb01b076: the matcher stated 0.78, but the entry's radius rests on a source of 0.75"
+   "reason": "sf.73f5fac3a6: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "sf.7826ed07a0: the matcher stated 0.75, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.7c12c04a9f: all-age rarity 0.339166 = group rate 0.401 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.7ef900306d: all-age rarity 0.120473 = group rate 0.142 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.8091e5213e: all-age rarity 0.0356328 = group rate 0.042 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.80fd02bec0: all-age rarity 0.0458136 = group rate 0.054 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.832342e72a: all-age rarity 0.282835 = group rate 0.3819 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.8874206969: all-age rarity 0.152712 = group rate 0.18 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.8a6ebe868b: all-age rarity 0.0372152 = group rate 0.044 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.8ad154b53a: all-age rarity 0.0144228 = group rate 0.017 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.8bd938a6d5: all-age rarity 0.14338 = group rate 0.169 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "sf.90723870de: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.907dbece28: all-age rarity 0.08458 = group rate 0.1 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "sf.93f1bfa7c0: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.983d601d81: all-age rarity 0.321404 = group rate 0.38 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "sf.99f1fffefa: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.9c1730b64a: all-age rarity 0.0033936 = group rate 0.004 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.9da7e938ca: all-age rarity 0.163741 = group rate 0.193 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.9f156afac7: all-age rarity 0.327419 = group rate 0.4421 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "sf.a0b25fe2e2: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.a34f3183f9: all-age rarity 0.16459 = group rate 0.194 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.a4fc175ffe: all-age rarity 0.282465 = group rate 0.3814 x group share 0.7406 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "sf.a61fab3f14: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.adae48326d: all-age rarity 0.125563 = group rate 0.148 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "sf.afccfeca91: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.b08f4002bd: all-age rarity 0.033936 = group rate 0.04 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.b1fc554401: all-age rarity 0.0356328 = group rate 0.042 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.b70c6aa759: all-age rarity 0.309563 = group rate 0.366 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.b78cee7991: all-age rarity 0.0144228 = group rate 0.017 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.b78e7725a0: all-age rarity 0.110292 = group rate 0.13 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "sf.b975499fba: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "sf.ba6eed5547: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.bcc9469f96: all-age rarity 0.0950208 = group rate 0.112 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.bf78bf504e: all-age rarity 0.0602352 = group rate 0.072 x group share 0.8366 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.c1ff78f171: all-age rarity 0.373296 = group rate 0.44 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.c5f685a5bf: all-age rarity 0.103505 = group rate 0.122 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.c6375d017b: all-age rarity 0.362848 = group rate 0.429 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.c65abc870b: all-age rarity 0.0313908 = group rate 0.037 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "sf.c918ccb831: all-age rarity 0.238516 = group rate 0.282 x group share 0.8458 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.65",
+   "entries": 1,
+   "reason": "sf.ca6865f73d: the matcher stated 0.7, but the entry's radius rests on a source of 0.65"
   },
   {
    "mechanism": "review action",
@@ -4667,6 +5288,12 @@
    "substitute": "none: action skipped",
    "entries": 1,
    "reason": "li119.r1.10: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r2.08: correct not in the stage"
   },
   {
    "mechanism": "review action",
