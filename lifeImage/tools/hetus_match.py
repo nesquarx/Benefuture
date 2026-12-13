@@ -4,6 +4,9 @@
   python3 tools/hetus_match.py --prompt                 write prompts/hetus_match.v1.md from the cached activity list (the list is the cube's, never hand-copied)
   python3 tools/hetus_match.py --pilot [--n 10]         write data/batches/library/hetus_match.v1.hm1.pilot10[.check].jsonl and the manifest (LI.97: about 10 tasks on depth-held source-first events; the main batch
                                                         and its check variant go to different runners; stratified, one event per table, plausible-match tables first and three expected non-matches as controls)
+  python3 tools/hetus_match.py --stage NAME [--n 100]   build the next stage (hm2): depth-held source-first events not yet matched, in batches of about 25 tasks (main and check variant each, LI.126), with a manifest; the item list is
+                                                        frozen in data/library/hetus/NAME_items.json (tracked) and never re-sampled. Left out: education events (see is_education), time-use-table events (their activity is the class's own),
+                                                        events whose class wording already fixes both figures (frequency and duration), events already matched. Fewer eligible than n: all are taken and the count reported
   python3 tools/hetus_match.py --report                 the held events by what code would read: table-first activities (no runner), matched answers, and the figures they give
   python3 tools/hetus_match.py --check BATCH ANSWERS    validate answers (prints ok or one error per line)
 
@@ -23,6 +26,10 @@ from lifeimage import sf_hetus as sh  # noqa: E402
 from lifeimage import source_first as sf  # noqa: E402
 
 NAME = "hm1"
+BATCH = 25  # tasks per runner batch (LI.126: about 25)
+FROZEN_DIR = ROOT / "data" / "library" / "hetus"
+# education events (another agent builds their depth from programme standards, P.LI140.9): identified by the source table (Eurostat `educ_*`) or the event's domain field
+EDUCATION_FIELDS = frozenset({"education", "early_childhood"})
 PROMPT = ROOT / "prompts" / f"hetus_match.v{sh.VERSION}.md"
 # pilot strata (lead reading, P.LI140.8): tables whose events a time-use activity plausibly covers, then expected non-matches as negative controls
 POSITIVE = ["lfsa_egai2d", "hlth_ehis_pe3e", "ilc_scp07", "ilc_scp27", "isoc_ciegi_ac", "hlth_ehis_ic1e", "hlth_ehis_pe9e"]
@@ -88,6 +95,68 @@ def pilot_ids(ids, specs, n=10, exclude=()):
     return sorted(out)
 
 
+def is_education(spec):
+    """True for an education event: its source table or dataset is an Eurostat `educ_*` one, or its domain field is education or early childhood."""
+    return str(spec.get("table", "")).startswith("educ_") or str(spec.get("dataset", "")).startswith("educ_") or spec.get("field") in EDUCATION_FIELDS
+
+
+def stage_eligible(ids, specs, exclude=()):
+    """Sorted ids of source-first events a stage may take: depth-held, not education, not a time-use-table event (its activity is the class's), the wording not fixing both figures, not already matched."""
+    def both_fixed(s):
+        d = sd.code_depth(s)
+        return "frequency" in d and "duration" in d
+    return sorted({i for i in ids if i in specs and i not in exclude and not is_education(specs[i]) and not specs[i]["table"].startswith("hetus") and not both_fixed(specs[i])})
+
+
+def stage_ids(ids, specs, n=100, exclude=()):
+    """The first `n` eligible events in id order (deterministic; no sampling)."""
+    return stage_eligible(ids, specs, exclude)[:n]
+
+
+def split_batches(ids, size=BATCH):
+    """Consecutive batches of about `size` (the count is the nearest whole number of batches, sizes differing by at most one)."""
+    k = max(1, round(len(ids) / size))
+    q, r = divmod(len(ids), k)
+    out, at = [], 0
+    for j in range(k):
+        m = q + (j < r)
+        out.append(ids[at:at + m])
+        at += m
+    return [b for b in out if b]
+
+
+def build_stage(name, n=100, out=None, frozen=None, held=None, specs=None, index=None, exclude=None):
+    """Writes the stage's batches (`hetus_match.v1.NAME.partK[.check].jsonl`) and manifest. The item list is frozen in `frozen` on the first build (default data/library/hetus/NAME_items.json) and read back after, so a later
+    change of the bank or the pools never re-samples a built stage. Returns the eligible count, the number taken, the events, the batch names and the manifest name."""
+    out = Path(out or fm.STAGE_DIR)
+    frozen = Path(frozen or FROZEN_DIR / f"{name}_items.json")
+    if specs is None:
+        specs = {s["id"]: s for s in sf.load_specs()}
+    if frozen.exists():
+        doc = json.loads(frozen.read_text(encoding="utf-8"))
+        ids, eligible = doc["events"], doc["eligible"]
+    else:
+        held = held_for_depth() if held is None else held
+        exclude = set(sh.load_answers(out)) if exclude is None else exclude
+        eligible = len(stage_eligible(held, specs, exclude))
+        ids = stage_ids(held, specs, n, exclude)
+        frozen.parent.mkdir(parents=True, exist_ok=True)
+        frozen.write_text(json.dumps({"stage": name, "n": n, "eligible": eligible, "events": ids, "rule": "depth-held source-first events, not education (table educ_* or domain education/early_childhood), not a time-use table, wording not fixing both figures, not already matched; id order"}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    index = index if index is not None else sd._statement_index()
+    stem = f"{sh.TASK}.v{sh.VERSION}.{name}"
+    names = {"main": [], "check": []}
+    for k, part in enumerate(split_batches(ids), 1):
+        for variant, kind, suffix in ((0, "main", ""), (1, "check", ".check")):
+            lines = [json.dumps(sh.hetus_header(), ensure_ascii=False)] + [json.dumps(sh.hetus_task(index[i], variant), ensure_ascii=False) for i in part]
+            p = out / f"{stem}.part{k}{suffix}.jsonl"
+            p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            names[kind].append(p.name)
+    man = {"stage": name, "kind": sh.TASK, "version": sh.VERSION, "prompt": f"prompts/{sh.TASK}.v{sh.VERSION}.md", "events": ids, "batches": names,
+           "note": f"LI.97 stage after the 10-task pilot (hm1): {len(ids)} depth-held source-first events (eligible {eligible}), batches of about {BATCH} with a check variant (LI.126) for different runners; education left out (P.LI140.9)"}
+    (out / f"{stem}.manifest.json").write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return {"eligible": eligible, "taken": len(ids), "events": ids, "batches": names, "manifest": f"{stem}.manifest.json"}
+
+
 def build_pilot(n=10, out=None, name=NAME):
     out = Path(out or fm.STAGE_DIR)
     specs = {s["id"]: s for s in sf.load_specs()}
@@ -120,8 +189,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--prompt", action="store_true")
     ap.add_argument("--pilot", action="store_true")
+    ap.add_argument("--stage", metavar="NAME")
     ap.add_argument("--report", action="store_true")
-    ap.add_argument("--n", type=int, default=10)
+    ap.add_argument("--n", type=int, default=None)
     ap.add_argument("--check", nargs=2, type=Path, metavar=("BATCH", "ANSWERS"))
     a = ap.parse_args(argv)
     if a.check:
@@ -131,10 +201,13 @@ def main(argv=None):
     if a.prompt:
         print(build_prompt())
     if a.pilot:
-        print(json.dumps(build_pilot(a.n), indent=1))
+        print(json.dumps(build_pilot(a.n or 10), indent=1))
+    if a.stage:
+        r = build_stage(a.stage, a.n or 100)
+        print(json.dumps({k: v for k, v in r.items() if k != "events"}, indent=1))
     if a.report:
         print(json.dumps(report(), indent=1))
-    if not (a.prompt or a.pilot or a.report):
+    if not (a.prompt or a.pilot or a.report or a.stage):
         ap.print_help()
 
 

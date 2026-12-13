@@ -233,3 +233,64 @@ def test_the_prompt_lists_exactly_the_offered_activities_and_states_no_figure():
     for code, label in sh.activities():
         assert f"`{code}`" in text and label in text, code
     assert "PTP_" not in text and "minutes per" not in text
+
+
+# ---- the second stage, hm2 (LI.97: about 100 more, in batches of about 25; education and already-fixed events left out) ----
+def _hm():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import hetus_match
+    return hetus_match
+
+
+def _stage_world(n_ok=60):
+    """A synthetic world: n_ok eligible events over three tables, plus an education event (by table), an education event (by domain only), an event whose wording fixes both figures, a table-first HETUS event and one already matched."""
+    def spec(i, table, field="health", what="smoked a cigarette", label="Daily smokers"):
+        return {"id": i, "table": table, "dataset": table, "field": field, "what": what, "class_label": label, "class_key": {}}
+    specs = [spec(f"sf.{k:04d}", ("hlth_a", "lfsa_b", "ilc_c")[k % 3]) for k in range(n_ok)]
+    specs += [spec("sf.edu1", "educ_uoe_enrt03", "education"), spec("sf.edu2", "other_t", "early_childhood"),
+              spec("sf.both", "hlth_ehis_pe6e", what="walked or cycled at least 30 minutes a day", label="Walking and cycling"),
+              spec("sf.het", "hetus_tus_00age_ptp_rt"), spec("sf.done", "hlth_a")]
+    held = [s["id"] for s in specs] + ["cev.not_source_first"]
+    index = {s["id"]: {"id": s["id"], "statement": f"Statement {s['id']}.", "focus": "a person"} for s in specs}
+    return specs, held, index
+
+
+def test_the_stage_excludes_education_fixed_wording_hetus_tables_and_matched_events_and_is_deterministic():
+    hm = _hm()
+    specs, held, index = _stage_world()
+    by_id = {s["id"]: s for s in specs}
+    a = hm.stage_ids(held, by_id, 100, exclude={"sf.done"})
+    assert a == hm.stage_ids(list(reversed(held)), by_id, 100, exclude={"sf.done"}) == sorted(a)  # the order is the id order, whatever order the pool comes in
+    assert len(a) == 60 and not {"sf.edu1", "sf.edu2", "sf.both", "sf.het", "sf.done", "cev.not_source_first"} & set(a)
+    assert hm.is_education(by_id["sf.edu1"]) and hm.is_education(by_id["sf.edu2"]) and not hm.is_education(by_id["sf.0000"])
+    assert hm.stage_ids(held, by_id, 25, exclude={"sf.done"}) == a[:25]  # n caps the stage; fewer eligible events than n gives all of them
+
+
+def test_the_stage_batches_are_about_25_tasks_each_with_a_check_variant_a_manifest_and_a_frozen_item_list(tmp_path):
+    hm = _hm()
+    specs, held, index = _stage_world(60)
+    by_id = {s["id"]: s for s in specs}
+    frozen = tmp_path / "items.json"
+    r = hm.build_stage("hmx", 100, out=tmp_path, frozen=frozen, held=held, specs=by_id, index=index, exclude={"sf.done"})
+    assert r["eligible"] == 60 and r["taken"] == 60 and len(r["batches"]["main"]) == len(r["batches"]["check"]) == 2
+    man = json.loads((tmp_path / "hetus_match.v1.hmx.manifest.json").read_text(encoding="utf-8"))
+    assert man["stage"] == "hmx" and man["kind"] == "hetus_match" and man["batches"] == r["batches"] and len(man["events"]) == 60
+    seen = []
+    for m, c in zip(man["batches"]["main"], man["batches"]["check"]):
+        ml, cl = (tmp_path / m).read_text(encoding="utf-8").splitlines(), (tmp_path / c).read_text(encoding="utf-8").splitlines()
+        mt, ct = [json.loads(l) for l in ml[1:]], [json.loads(l) for l in cl[1:]]
+        assert 20 <= len(mt) <= 30 and [t["input"] for t in mt] == [t["input"] for t in ct]
+        assert {t["variant"] for t in mt} == {0} and {t["variant"] for t in ct} == {1}
+        seen += [t["input"]["id"] for t in mt]
+    assert seen == man["events"] == json.loads(frozen.read_text(encoding="utf-8"))["events"]
+    # frozen: a later change of the pool never re-samples a built stage
+    r2 = hm.build_stage("hmx", 100, out=tmp_path, frozen=frozen, held=held[:5], specs=by_id, index=index, exclude=set())
+    assert r2["events"] == r["events"]
+
+
+def test_a_stage_with_fewer_eligible_events_than_n_takes_all_and_reports_the_count(tmp_path):
+    hm = _hm()
+    specs, held, index = _stage_world(30)
+    by_id = {s["id"]: s for s in specs}
+    r = hm.build_stage("hmy", 100, out=tmp_path, frozen=tmp_path / "i.json", held=held, specs=by_id, index=index, exclude={"sf.done"})
+    assert r["eligible"] == 30 and r["taken"] == 30 and len(r["batches"]["main"]) == 1
