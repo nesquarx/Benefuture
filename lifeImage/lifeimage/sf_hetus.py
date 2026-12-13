@@ -12,9 +12,9 @@ The runner's task (`hetus_match`) is a classification: the statement and the lis
 `broader`: the activity also covers quite different things, or the event is a part of it) and a reason in words. It states no figure and no confidence. Code reads the figures and sets the confidence by the fit
 (LI.141(a) by analogy: an exact activity with the survey's median over countries is the 'other' tier, 0.8; a broader activity is a proxy, 0.65, under the depth gate, so it is held).
 
-Gaming guards. Picking a broad activity to get some figure: aggregates and catch-alls are proxies by code whatever the runner says (`BROAD`), and a proxy waits. A per-day sum standing in for an occurrence: every figure's
+Gaming guards. Picking a broad activity to get some figure: aggregates and catch-alls are never offered (`BROAD`) and are proxies by code wherever a class itself is one (a table-first class), and a proxy waits. A per-day sum standing in for an occurrence: every figure's
 basis says per diary day, not per occurrence, and only the frequency the wording does not fix is filled from the rate. A runner choosing the activity by the figure it wants: it is never shown a figure (the prompt lists codes
-and labels only); a check variant must give the same code (else no figure) and the weaker fit wins. A code outside the list, a total or an unspecified-time code: rejected. A figure smuggled into the reason: rejected."""
+and labels only); a check variant must give the same code (else no figure) and the weaker fit wins. A code outside the list (an aggregate, a catch-all, the total or an unspecified-time code are not on it): rejected. A figure smuggled into the reason: rejected."""
 from __future__ import annotations
 
 import json
@@ -85,10 +85,15 @@ def _tables():
     return _CACHE[key]
 
 
-def activities():
-    """[(code, label)] the runner may name, in the cube's order: every activity with both a time and a rate, without the total and the unspecified-time codes."""
+def all_activities():
+    """[(code, label)] with both a time and a rate, in the cube's order, without the total and the unspecified-time codes (aggregates included: a table-first class may be one)."""
     labels, order, tm, rt = _tables()
     return [(c, labels[c]) for c in order if c != "TOTAL" and not c.endswith("NSP") and c in tm and c in rt]
+
+
+def activities():
+    """[(code, label)] the runner may name: the specific activities. Aggregates and catch-alls (`BROAD`) are never offered, since a match to one gives no figure; the runner answers none."""
+    return [(c, l) for c, l in all_activities() if c not in BROAD]
 
 
 def figures(code):
@@ -215,7 +220,7 @@ def matched(main, check):
 def table_first(specs):
     """{event id: (activity code, fit)} for events whose own table is the HETUS class: the activity is given by the class, so no runner is involved (its fit is exact unless the class is broad)."""
     return {s["id"]: (s["class_key"]["acl00"], fit_of(s["class_key"]["acl00"], "exact")) for s in specs
-            if s["table"].startswith("hetus") and s.get("class_key", {}).get("acl00") in {c for c, _ in activities()}}
+            if s["table"].startswith("hetus") and s.get("class_key", {}).get("acl00") in {c for c, _ in all_activities()}}
 
 
 def event_matches(d=None, specs=None, answers=None):

@@ -78,7 +78,7 @@ NONE = {"verdict": "none", "reason": "no activity of the time-use list is this e
 # ---- outcome: a matched event is drawable with sourced per-day depth; anything weaker is held ----
 def test_a_matched_event_is_drawable_with_the_sourced_per_day_figures_and_weaker_matches_wait(tmp_path, monkeypatch):
     """Today: all five occupation events are held for depth. With a main answer (and an agreeing check) naming the job activity at an exact fit, the event is admitted with the cube's participating-day minutes
-    and the participation rate as a daily frequency (the class wording gives none); a broader fit, a broad activity, no match and a disagreeing check variant each leave the event held, with no figure."""
+    and the participation rate as a daily frequency (the class wording gives none); a broader fit (from the main answer, or only from the check variant), no match and a disagreeing check variant each leave the event held, with no figure."""
     batches = _scratch_batches(tmp_path, monkeypatch)
     base_d, base_ing = _scratch_bank(tmp_path, monkeypatch, "base")
     base_ing.main(["--all", "--write"])
@@ -86,8 +86,8 @@ def test_a_matched_event_is_drawable_with_the_sourced_per_day_figures_and_weaker
     assert len(held) >= 5, "the fixture needs five held occupation events"
     ok, broader, broad, none, split = held[:5]
     d, ing = _scratch_bank(tmp_path, monkeypatch, "run")
-    main = {ok: _m("AC1A"), broader: _m("AC1A", "broader"), broad: _m("AC3"), none: NONE, split: _m("AC1A")}
-    check = {ok: _m("AC1A"), broader: _m("AC1A", "broader"), broad: _m("AC3"), none: NONE, split: _m("AC1B")}
+    main = {ok: _m("AC1A"), broader: _m("AC1A", "broader"), broad: _m("AC1A"), none: NONE, split: _m("AC1A")}
+    check = {ok: _m("AC1A"), broader: _m("AC1A", "broader"), broad: _m("AC1A", "broader"), none: NONE, split: _m("AC321")}
     _match_batch(batches, "t1", [ok, broader, broad, none, split], main, check)
     ing.main(["--all", "--write"])
     ids = _bank_ids(d)
@@ -146,6 +146,7 @@ def test_a_broad_or_catch_all_activity_is_a_proxy_whatever_the_runner_claims():
 def test_the_activity_list_offers_only_specific_activities_with_both_figures():
     from lifeimage import sf_hetus as sh
     codes = [c for c, _ in sh.activities()]
+    assert not set(codes) & sh.BROAD and {c for c, _ in sh.all_activities()} >= sh.BROAD - {"AC03"} | {"AC321"}
     assert "AC321" in codes and "AC1A" in codes and "TOTAL" not in codes and not [c for c in codes if c.endswith("NSP")]
     assert all(sh.figures(c)["minutes"] > 0 and 0 < sh.figures(c)["rate"] <= 1 for c in codes)
 
@@ -178,7 +179,7 @@ def test_a_valid_match_passes_and_each_gaming_move_is_rejected():
     t = _task()
     sh.validate_answer(_ans(t), t)
     sh.validate_answer(_ans(t, **NONE), t)
-    bad = [dict(activity="AC999"), dict(activity="TOTAL"), dict(activity="AC99NSP"),   # not on the list, or no specific activity
+    bad = [dict(activity="AC999"), dict(activity="TOTAL"), dict(activity="AC99NSP"), dict(activity="AC3"), dict(activity="AC4-8"),   # not on the list: aggregates and catch-alls are never offered
            dict(activity=None), dict(fit=None), dict(fit="close"),                        # matched needs a code and a fit
            dict(verdict="none"), dict(verdict="guess"),                                   # none carries no code
            dict(reason="about 441 minutes on a working day"),                              # a figure smuggled into the reason

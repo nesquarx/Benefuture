@@ -35,14 +35,14 @@ You read one statement about one person and say which activity of a fixed list o
 ## What to answer
 
 - `activity`: the code of the one activity below that the statement's event is (copied exactly, for example `AC321`), or `null`.
-- `fit`: `exact` when the activity is what the event is (the event is an ordinary instance of exactly that activity, by its label), `broader` when the activity also covers quite different things or the event is only a part of it (a doctor's visit against "personal care", a bike ride to work against "travel"). Null when `activity` is null.
+- `fit`: `exact` when the activity is what the event is (the event is an ordinary instance of exactly that activity, by its label), `broader` when the activity also covers quite different things or the event is only a part of it (a long outing against one of its stops, a task against the whole working day). Null when `activity` is null.
 - `reason`: one line in words saying what in the statement decided it. No digits, no percent sign, no url, no source name, no length of time.
 - The verdict is `matched` (activity and fit given) or `none` (both null).
 
 ## Rules
 
 - Pick the most specific activity that fits. If the only fit is a broad group or a catch-all, answer `none`, or the group with fit `broader`: a broad group gets no figure, so honesty costs nothing.
-- Answer `none` when no activity on the list is what the event is: a state, a status or a one-off administrative step (graduating, holding a qualification, a diagnosis, a check-up booking, a payment) is not a time-use activity, even if time was spent on it.
+- Answer `none` when no activity on the list is what the event is: a state, a status or a one-off administrative step (graduating, holding a qualification, a diagnosis, a booking, a payment) is not a time-use activity, even if time was spent on it.
 - Match what the person did in the event, not the setting or the topic: a walk to a shop is not "shopping".
 - You are never shown any figure for an activity and must not use one from memory. Choose by meaning alone.
 - Judge each task on its own card: no bulk script, no reuse of an earlier answer, no looking at other tasks' answers. The check variant (variant 1) is the same task answered independently; the two must name the same code or no figure is read.
@@ -59,7 +59,7 @@ The answer line keeps the usual keys and adds `"activity"` (a code above or `nul
 
 Statement: "Spent the Sunday afternoon scrubbing the bathroom and mopping the hall." Answer: verdict `matched`; activity `AC321`; fit `exact`; reason "cleaning the rooms of the home".
 
-Statement: "Went to the dentist on Tuesday for my check-up." Answer: verdict `none`; activity null; fit null; reason "a health appointment is not on the list".
+Statement: "Paid the council tax bill online on Friday." Answer: verdict `none`; activity null; fit null; reason "an administrative step is not on the list".
 """
 
 
