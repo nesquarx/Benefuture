@@ -13,10 +13,90 @@
   "top_coarse_equal": 0.7811550151975684,
   "coarse_jaccard": 0.7715298885511652
  },
- "admitted": 1,
- "candidates": 328,
- "candidate_rows": 639,
+ "admitted": 15,
+ "candidates": 314,
+ "candidate_rows": 628,
  "admitted_entries": [
+  {
+   "id": "sf.15a187f015",
+   "bank_id": "bk.ac5b82d0ac90",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "sf.15ddc8243c",
+   "bank_id": "bk.eb16b116fa08",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "sf.2bf2be9535",
+   "bank_id": "bk.9266bd0e96d4",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.3
+   }
+  },
+  {
+   "id": "sf.e197fbd4f8",
+   "bank_id": "bk.52f19b900dcb",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "sf.ed3389604b",
+   "bank_id": "bk.ab704adf5661",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "sf.f7a99138d5",
+   "bank_id": "bk.3a2c6ebdd9c9",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.3
+   }
+  },
   {
    "id": "sf.fe56e1f3ed",
    "bank_id": "bk.474ba9b4c19f",
@@ -30,6 +110,112 @@
    "unassigned_weight": {
     "coarse": 0.4
    }
+  },
+  {
+   "id": "sf.53de23142d",
+   "bank_id": "bk.4dfca3e81b74",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "sf.5ccf1597ff",
+   "bank_id": "bk.f394f9f2bd4a",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.25
+   }
+  },
+  {
+   "id": "sf.7c12c04a9f",
+   "bank_id": "bk.52c4aa529079",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.5
+   }
+  },
+  {
+   "id": "sf.8a6ebe868b",
+   "bank_id": "bk.d2437956cb93",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "sf.907dbece28",
+   "bank_id": "bk.0eba44dfdfbe",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "sf.983d601d81",
+   "bank_id": "bk.f119a449b73b",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.4
+   }
+  },
+  {
+   "id": "sf.c6375d017b",
+   "bank_id": "bk.ad4bdc9697cb",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "fine": 0.5
+   }
+  },
+  {
+   "id": "sf.c918ccb831",
+   "bank_id": "bk.e947f21924d9",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
   }
  ],
  "map_ready_before": {
@@ -41,12 +227,12 @@
   "entries": 0
  },
  "map_ready_after": {
-  "angle": 1,
-  "colour": 1,
-  "radius": 1,
-  "depth": 1,
-  "complete": 1,
-  "entries": 1
+  "angle": 15,
+  "colour": 15,
+  "radius": 15,
+  "depth": 15,
+  "complete": 15,
+  "entries": 15
  },
  "proposals": 8,
  "promotions": 1,
