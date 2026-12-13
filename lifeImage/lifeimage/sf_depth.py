@@ -31,6 +31,7 @@ from .library import PER, UNITS, _num
 from .tasks import DEFAULT_PROMPTS, read_prefix
 from .validate import ValidationError
 
+CODE_DEPTH = sf.LI130 / "source_first_depth.jsonl"  # per event id: the wording read and the figures it fixed (written from the specs, which shrink as classes enter the bank)
 TASK = "source_depth"
 VERSION = 1
 PERIOD_MINUTES = {"day": 1440, "week": 10080, "month": 43200, "year": 525600}
@@ -82,6 +83,28 @@ def code_depth(spec):
         out["duration"] = {"value": int(m.group(1)), "unit": "minute", "confidence": governed("source_first.depth.bound_confidence")}
         out["duration_basis"] = f"the class's own wording fixes it: '{m.group(0)}' (a lower bound the class counts)"
     return out
+
+
+def code_rows(specs):
+    """The rows of `source_first_depth.jsonl`: {id, what, class_label, frequency?, duration?, duration_basis?} for each spec whose wording fixes any depth, in id order."""
+    out = []
+    for s in sorted(specs, key=lambda x: x["id"]):
+        d = code_depth(s)
+        if d:
+            out.append({"id": s["id"], "what": s["what"], "class_label": s["class_label"], **d})
+    return out
+
+
+def write_code_rows(specs, path=CODE_DEPTH):
+    Path(path).write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in code_rows(specs)), encoding="utf-8")
+
+
+def load_code_rows(path=CODE_DEPTH):
+    """{event id: {frequency?, duration?, duration_basis?}} as written: a class that entered the bank leaves the specs, but its figures stay for every later rebuild."""
+    if not Path(path).exists():
+        return {}
+    rows = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    return {r["id"]: {k: v for k, v in r.items() if k in ("frequency", "duration", "duration_basis")} for r in rows}
 
 
 def needs_runner(spec):
@@ -250,16 +273,16 @@ def runner_depth(main, check):
     return out, why
 
 
-def enrich(sources, d=None, specs=None, answers=None):
+def enrich(sources, d=None, code=None, answers=None):
     """The sources with depth added to their notes (code figures first, then the runner's for what code did not fix); a figure the notes already carry stays. Inputs are not modified.
     Rejected runner figures warn loudly once."""
-    specs = specs if specs is not None else {s["id"]: s for s in sf.load_specs()}
+    code = code if code is not None else load_code_rows()
     answers = answers if answers is not None else load_answers(d)
     out, rejected = [], []
     for s in sources:
         add = {}
         if s.get("kind") == "event":
-            add = dict(code_depth(specs[s["id"]])) if s["id"] in specs else {}
+            add = dict(code.get(s["id"], {}))
             if s["id"] in answers:
                 got, why = runner_depth(*answers[s["id"]])
                 rejected += [f"{s['id']}: {w}" for w in why]

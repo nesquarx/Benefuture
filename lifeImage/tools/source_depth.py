@@ -2,6 +2,7 @@
 """Depth (frequency, duration) for source-first events: report what code fixes, build the runner batches for the rest, check their answers.
 
   python3 tools/source_depth.py --report                  how many events held for depth the class wording fixes by code (frequency, duration, both) and how many need a runner
+  python3 tools/source_depth.py --code                    write data/library/li130/source_first_depth.jsonl: the figures each spec's wording fixes (read by the rebuild; a class that enters the bank leaves the specs, its row stays)
   python3 tools/source_depth.py --pilot [--n 10]          write data/batches/library/source_depth.v1.sd1.pilot10[.check].jsonl and source_depth.v1.sd1.manifest.json (LI.97: a new kind starts with
                                                           about 10 tasks, one per table first; the main batch and its check variant go to different runners)
   python3 tools/source_depth.py --check BATCH ANSWERS     validate answers (prints ok or one error per line)
@@ -83,6 +84,7 @@ def build_pilot(n=10, out=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--code", action="store_true")
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--n", type=int, default=10)
     ap.add_argument("--check", nargs=2, type=Path, metavar=("BATCH", "ANSWERS"))
@@ -94,9 +96,12 @@ def main(argv=None):
     specs = {s["id"]: s for s in sf.load_specs()}
     if a.report:
         print(json.dumps({"held_for_depth": coverage(held_for_depth(), specs), "all_source_first_specs": coverage(sorted(specs), specs)}, indent=1))
+    if a.code:
+        sd.write_code_rows(list(specs.values()))
+        print(f"{len(sd.load_code_rows())} events with figures from their wording -> {sd.CODE_DEPTH.name}")
     if a.pilot:
         print(json.dumps(build_pilot(a.n), indent=1))
-    if not (a.report or a.pilot):
+    if not (a.report or a.pilot or a.code):
         ap.print_help()
 
 

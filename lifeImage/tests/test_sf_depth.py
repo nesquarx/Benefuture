@@ -209,8 +209,19 @@ def test_the_pilot_batch_is_ten_tasks_with_a_check_variant_and_shows_no_figure()
 
 def test_enrich_adds_depth_after_the_match_and_never_overwrites_the_notes_own():
     ev = {"id": "sf.fe56e1f3ed", "kind": "event", "statement": "s", "focus": "f", "notes": {"prevalence": {}}, "intended_domains": [], "roles": None}
-    (out,) = sd.enrich([ev], answers={})
+    (out,) = sd.enrich([ev], answers={})  # the figures come from the stored rows, not from the specs (a class that entered the bank leaves them)
     assert out["notes"]["frequency"]["per"] == "day" and out["notes"]["duration"]["value"] == 30 and "frequency" not in ev["notes"]  # input untouched
     own = dict(ev, notes={"frequency": {"per": "week", "typical": 3, "confidence": 0.9, "basis": "own"}})
     (out,) = sd.enrich([own], answers={})
     assert out["notes"]["frequency"]["per"] == "week"
+
+
+def test_the_stored_code_rows_are_what_the_rules_give_for_their_own_wording():
+    rows = [json.loads(l) for l in sd.CODE_DEPTH.read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert rows and len({r["id"] for r in rows}) == len(rows)
+    for r in rows:
+        got = sd.code_depth({"what": r["what"], "class_label": r["class_label"]})
+        assert {k: v for k, v in r.items() if k in got or k in ("frequency", "duration", "duration_basis")} == got, r["id"]
+    specs = {s["id"]: s for s in map(json.loads, SPECS.read_text(encoding="utf-8").splitlines())}
+    stored = {r["id"] for r in rows}
+    assert all((i in stored) == bool(sd.code_depth(s)) for i, s in specs.items())  # no spec's wording fixes a figure the file lacks, and the file holds no figure a spec's wording does not
