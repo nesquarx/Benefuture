@@ -144,7 +144,7 @@ def evaluate(d, registry, calibration=None):
     s2 = round(math.erf(math.log(2) / (sigma * math.sqrt(2))), 4)
     s4 = round(math.erf(math.log(governed("rarity.approx.tolerance")) / (sigma * math.sqrt(2))), 4)
     cal = (ra.load_calibration(CALIBRATION_DERIVE) if calibration is None else calibration)
-    conf4 = ra.apply_calibration(s4, cal) if cal.get("calibrated") else round(min(s4, governed("rarity.approx.max_confidence")), 4)
+    conf4 = ra.apply_calibration(s4, cal) if cal.get("calibrated") else round(min(s4, governed("rarity.approx.uncalibrated_cap")), 4)  # no derivation back-test yet: capped under the approximated gate (LI.139, LI.142)
     conf2 = round(min(s2, governed("rarity.approx.max_confidence")), 4)
     half = zb * sigma
     full = {"figures": [dict(f, share=registry[f["ref"]]["share_pure"], label=" ".join(registry[f["ref"]]["label"].split())) for f in d["figures"]], "assumptions": d["assumptions"], "ops": d["ops"], "result": d["result"]}
@@ -178,7 +178,7 @@ def combine(tasks, answers, calibration=None):
     cal = res[0]
     s4 = round(math.erf(math.log(governed("rarity.approx.tolerance")) / (sigma * math.sqrt(2))), 4)
     c4 = ra.load_calibration(CALIBRATION_DERIVE) if calibration is None else calibration
-    conf4 = ra.apply_calibration(s4, c4) if c4.get("calibrated") else round(min(s4, governed("rarity.approx.max_confidence")), 4)
+    conf4 = ra.apply_calibration(s4, c4) if c4.get("calibrated") else round(min(s4, governed("rarity.approx.uncalibrated_cap")), 4)
     half = governed("rarity.approx.band_z") * sigma
     return dict(cal, event_id=event, share_pure=ra._g(point), sigma=round(sigma, 4), interval=[ra._g(point * math.exp(-half)), ra._g(min(1.0, point * math.exp(half)))], model_score_x4=s4, confidence_x4=conf4,
                 variants=len(res), derivations=[r["derivation"] for r in res], derivation=res[0]["derivation"])

@@ -1,0 +1,62 @@
+{
+ "li119.r1.01": {
+  "agree_ratio": 1.0,
+  "confidence": 0.5639,
+  "note": "outside part approximated (v4 pilot): rate 0.261 within children under sixteen and people aged seventy-five and over x their 0.2587 share of the population, two variants within x1.00",
+  "outside_share": 0.2587,
+  "share": 0.0674509,
+  "tier": "approximated",
+  "variants": 2,
+  "within_rate": 0.26075
+ },
+ "li119.r1.10": {
+  "agree_ratio": 1.0,
+  "confidence": 0.4717,
+  "note": "outside part approximated (v4 pilot): rate 0.204 within children under sixteen x their 0.16 share of the population, two variants within x1.00",
+  "outside_share": 0.16,
+  "share": 0.032716,
+  "tier": "approximated",
+  "variants": 2,
+  "within_rate": 0.2045
+ },
+ "li119.r1.11": {
+  "agree_ratio": 2.0,
+  "confidence": 0.4457,
+  "note": "outside part approximated (v4 pilot): rate 0.202 within children under sixteen and people aged seventy-five and over x their 0.2594 share of the population, two variants within x2.00",
+  "outside_share": 0.2594,
+  "share": 0.0524802,
+  "tier": "approximated",
+  "variants": 2,
+  "within_rate": 0.202289
+ },
+ "li119.r2.06": {
+  "agree_ratio": 1.276,
+  "confidence": 0.6,
+  "note": "outside part approximated (v4 pilot): rate 0.00822 within children under fifteen x their 0.1516 share of the population, two variants within x1.28",
+  "outside_share": 0.1516,
+  "share": 0.001247,
+  "tier": "approximated",
+  "variants": 2,
+  "within_rate": 0.008225
+ },
+ "li119.r2.08": {
+  "agree_ratio": 1.333,
+  "confidence": 0.4736,
+  "note": "outside part approximated (v4 pilot): rate 0.141 within children under sixteen x their 0.16 share of the population, two variants within x1.33",
+  "outside_share": 0.16,
+  "share": 0.0225555,
+  "tier": "approximated",
+  "variants": 2,
+  "within_rate": 0.140989
+ },
+ "li119.r2.10": {
+  "agree_ratio": 1.739,
+  "confidence": 0.5982,
+  "note": "outside part approximated (v4 pilot): rate 0.0273 within children under sixteen x their 0.16 share of the population, two variants within x1.74",
+  "outside_share": 0.16,
+  "share": 0.0043672,
+  "tier": "approximated",
+  "variants": 2,
+  "within_rate": 0.027298
+ }
+}

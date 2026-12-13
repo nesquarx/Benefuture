@@ -243,7 +243,7 @@ def test_more_assumptions_and_wider_bands_lower_the_claim():
     rd = _rd()
     tight = rd.evaluate(_phd(assumptions=[{"id": "a1", "text": "completion holds", "factor": 1.0, "low": 0.9, "high": 1.1}]), REG)
     wide = rd.evaluate(_phd(assumptions=[{"id": "a1", "text": "completion holds", "factor": 1.0, "low": 0.5, "high": 2.0}]), REG)
-    assert tight["confidence_x4"] > wide["confidence_x4"]
+    assert tight["model_score_x4"] > wide["model_score_x4"]
 
 
 def test_precedence_direct_source_over_derivation_over_similarity():
