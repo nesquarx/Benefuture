@@ -1,0 +1,168 @@
+{
+  "adapter": "world_bank",
+  "code": "SE.ADT.LITR.ZS",
+  "url": "https://api.worldbank.org/v2/country/WLD/indicator/SE.ADT.LITR.ZS?format=json&mrnev=10&per_page=15",
+  "retrieved": "2026-12-13",
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 15,
+      "total": 10,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SE.ADT.LITR.ZS",
+          "value": "Literacy rate, adult total (% of people ages 15 and above)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2024",
+        "value": 87.7399978637695,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SE.ADT.LITR.ZS",
+          "value": "Literacy rate, adult total (% of people ages 15 and above)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2023",
+        "value": 87.5800018310547,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SE.ADT.LITR.ZS",
+          "value": "Literacy rate, adult total (% of people ages 15 and above)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2022",
+        "value": 87.3899993896484,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SE.ADT.LITR.ZS",
+          "value": "Literacy rate, adult total (% of people ages 15 and above)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2021",
+        "value": 87.1699981689453,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SE.ADT.LITR.ZS",
+          "value": "Literacy rate, adult total (% of people ages 15 and above)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2020",
+        "value": 86.9800033569336,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SE.ADT.LITR.ZS",
+          "value": "Literacy rate, adult total (% of people ages 15 and above)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2019",
+        "value": 86.7900009155273,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SE.ADT.LITR.ZS",
+          "value": "Literacy rate, adult total (% of people ages 15 and above)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2018",
+        "value": 86.7600021362305,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SE.ADT.LITR.ZS",
+          "value": "Literacy rate, adult total (% of people ages 15 and above)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2017",
+        "value": 86.4700012207031,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SE.ADT.LITR.ZS",
+          "value": "Literacy rate, adult total (% of people ages 15 and above)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2016",
+        "value": 86.2799987792969,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SE.ADT.LITR.ZS",
+          "value": "Literacy rate, adult total (% of people ages 15 and above)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2015",
+        "value": 85.9599990844727,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

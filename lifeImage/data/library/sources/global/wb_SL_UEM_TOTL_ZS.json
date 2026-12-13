@@ -1,0 +1,168 @@
+{
+  "adapter": "world_bank",
+  "code": "SL.UEM.TOTL.ZS",
+  "url": "https://api.worldbank.org/v2/country/WLD/indicator/SL.UEM.TOTL.ZS?format=json&mrnev=10&per_page=15",
+  "retrieved": "2026-12-13",
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 15,
+      "total": 10,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2025",
+        "value": 4.7913330740211,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2024",
+        "value": 4.80627976615483,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2023",
+        "value": 4.84991713588619,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2022",
+        "value": 5.23462796913747,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2021",
+        "value": 6.04556088000376,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2020",
+        "value": 6.58768935720693,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2019",
+        "value": 5.58847960382446,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2018",
+        "value": 5.7595415280045,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2017",
+        "value": 5.89802388961045,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2016",
+        "value": 5.97088327776689,
+        "obs_status": "",
+        "decimal": 1
+      }
+    ]
+  ]
+}

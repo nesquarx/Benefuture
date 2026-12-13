@@ -1,0 +1,168 @@
+{
+  "adapter": "world_bank",
+  "code": "VC.IHR.PSRC.P5",
+  "url": "https://api.worldbank.org/v2/country/WLD/indicator/VC.IHR.PSRC.P5?format=json&mrnev=10&per_page=15",
+  "retrieved": "2026-12-13",
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 15,
+      "total": 10,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "VC.IHR.PSRC.P5",
+          "value": "Intentional homicides (per 100,000 people)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2023",
+        "value": 5.2,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "VC.IHR.PSRC.P5",
+          "value": "Intentional homicides (per 100,000 people)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2022",
+        "value": 5.3,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "VC.IHR.PSRC.P5",
+          "value": "Intentional homicides (per 100,000 people)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2021",
+        "value": 5.5,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "VC.IHR.PSRC.P5",
+          "value": "Intentional homicides (per 100,000 people)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2020",
+        "value": 5.3,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "VC.IHR.PSRC.P5",
+          "value": "Intentional homicides (per 100,000 people)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2019",
+        "value": 5.4,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "VC.IHR.PSRC.P5",
+          "value": "Intentional homicides (per 100,000 people)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2018",
+        "value": 5.7,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "VC.IHR.PSRC.P5",
+          "value": "Intentional homicides (per 100,000 people)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2017",
+        "value": 5.9,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "VC.IHR.PSRC.P5",
+          "value": "Intentional homicides (per 100,000 people)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2016",
+        "value": 6,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "VC.IHR.PSRC.P5",
+          "value": "Intentional homicides (per 100,000 people)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2015",
+        "value": 5.9,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "VC.IHR.PSRC.P5",
+          "value": "Intentional homicides (per 100,000 people)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2014",
+        "value": 6.1,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "adapter": "world_bank",
+  "code": "SH.STA.BRTC.ZS",
+  "url": "https://api.worldbank.org/v2/country/WLD/indicator/SH.STA.BRTC.ZS?format=json&mrnev=10&per_page=15",
+  "retrieved": "2026-12-13",
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 15,
+      "total": 3,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2019",
+        "value": 83.271174289877,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2010",
+        "value": 69.4354758876029,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2000",
+        "value": 61.966820343383,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

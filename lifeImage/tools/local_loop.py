@@ -122,7 +122,13 @@ def _select_domain_candidates(root: Path, seen_ids: set[str], limit: int) -> lis
 
 
 def _select_sf_specs(root: Path, loop_dir: Path, seen_spec_ids: set[str], limit: int) -> list[dict]:
-    specs = sf.load_specs()
+    specs = list(sf.load_specs())
+    seen_all = {s["id"] for s in specs}
+    for gpath in (loop_dir / "global_source_specs.jsonl", root / "data/library/local_loop/global_source_specs.jsonl"):
+        for s in _read_jsonl(gpath):
+            if s["id"] not in seen_all:
+                specs.append(s)
+                seen_all.add(s["id"])
     existing_sf = {r["id"] for r in _read_jsonl(root / "data/library/li130/source_first_events.jsonl")}
     local_sf = {r["id"] for r in _read_jsonl(loop_dir / "drafted_sf_events.jsonl")}
     skip = seen_spec_ids | existing_sf | local_sf
