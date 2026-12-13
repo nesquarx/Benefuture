@@ -1,0 +1,27 @@
+{
+ "stage": "sd1",
+ "kind": "source_depth",
+ "version": 1,
+ "prompt": "prompts/source_depth.v1.md",
+ "events": [
+  "sf.6fe07756f3",
+  "sf.29e757604e",
+  "sf.8874206969",
+  "sf.0332554d51",
+  "sf.2276826cdb",
+  "sf.6d736e0763",
+  "sf.b1fc554401",
+  "sf.f5e36421d1",
+  "sf.6e3c4348f3",
+  "sf.487cee77b7"
+ ],
+ "batches": {
+  "main": [
+   "source_depth.v1.sd1.pilot10.jsonl"
+  ],
+  "check": [
+   "source_depth.v1.sd1.pilot10.check.jsonl"
+  ]
+ },
+ "note": "LI.97 pilot of a new kind: about 10 tasks; the lead reviews the answers before a larger stage"
+}

@@ -44,6 +44,8 @@ For a `candidate_event_rarity` batch (prompt v2, LI.139) the line carries `"pick
 
 For a `source_statement` batch the line also carries `"statement"` (one line, 8 to 45 words, no statistic or source words) and `"focus"` (`the narrator`, or the name copied word for word from the statement) with the verdict `written`. Check these with the command under Check for `source_statement`, not the generic one.
 
+For a `source_depth` batch (prompt v1) the line carries `"frequency"` and `"duration"`, each an object or `null`, with the verdict `estimated` (at least one not null) or `no_basis` (both null), as the prefix describes. `frequency` is exactly `{"per", "typical", "confidence", "basis"}` (`per` one of `day`, `week`, `month`, `year`, `lifetime`; null when the task's `known_frequency` is not null); `duration` is exactly `{"value", "unit", "confidence", "basis"}` (`unit` one of `minute`, `hour`, `day`, `week`, `month`, `year`); `confidence` is above 0 and at most 0.8; `basis` is one line of words with no digit, percent sign, url or source name. Check these with the command under Check for `source_depth`, not the generic one.
+
 For a `fine_audit` batch the line carries no extra keys: the verdict is one of the task's `allowed_verdicts` (`prune`/`keep`, `reparent:<id>`/`keep_provisional`/`prune`, `merge_into:<id>`/`keep_separate`) and the reason names what decided it.
 
 For a `final_match` batch (LI.122, the only task that reads rarity research notes) the line also carries `"domains"`, `"roles"`, `"rarity"`, `"confidence"` and optionally `"new_domains"` as the prefix describes (domain ids from the task's shortlist only; rarity figures copied from the task's notes, never estimated) with the verdict `matched`.
@@ -99,5 +101,7 @@ For a `candidate_event_relevance` batch use `python3 tools/build_event_relevance
 For a `candidate_event_rarity` batch use `python3 tools/build_event_rarity_batch.py --check BATCH.jsonl ANSWERS.jsonl`.
 
 For a `source_statement` batch use `python3 tools/source_first.py --check BATCH.jsonl ANSWERS.jsonl`.
+
+For a `source_depth` batch use `python3 tools/source_depth.py --check BATCH.jsonl ANSWERS.jsonl`.
 
 Fix and rewrite any line it reports. Reply with one line: the number of answers written and whether validation passed.

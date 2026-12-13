@@ -348,7 +348,7 @@ def test_the_backtest_selection_is_30_bank_events_disjoint_from_the_pilot_one_pe
         assert not any(x["source_name"] == t["source_name"] for x in pool if x["id"] in {a["id"] for a in it["anchors"]})
 
 
-def test_the_backtest_batches_are_two_parts_of_15_per_variant_unanswered_and_truth_free():
+def test_the_backtest_batches_are_two_parts_of_15_per_variant_and_truth_free():
     man = json.loads((BATCHES / "candidate_rarity_v2.manifest.json").read_text())
     bt = man["bt30"]
     assert bt["n"] == 30 and bt["held"] is False and len(bt["batches"]) == 4 and (ROOT / bt["truth"]).exists()
@@ -356,7 +356,8 @@ def test_the_backtest_batches_are_two_parts_of_15_per_variant_unanswered_and_tru
     seen = set()
     for f in bt["batches"]:
         ls = _jl(BATCHES / f)
-        assert len(ls) - 1 == 15 and not (BATCHES / f.replace(".jsonl", ".answers.jsonl")).exists()
+        assert len(ls) - 1 == 15  # answers may exist once the back-test has run; the cards stay truth-free
+        assert not any("truth" in json.dumps(t["input"]) or "share_true" in json.dumps(t["input"]) for t in ls[1:])
         for t in ls[1:]:  # an event's own anchor is never on its own card (it may serve another event)
             assert truth[t["input"]["event_id"]]["anchor"] not in {a["id"] for a in t["input"]["anchors"]}
         assert all(t["variant"] == (1 if "bt30v1" in f else 0) for t in ls[1:])

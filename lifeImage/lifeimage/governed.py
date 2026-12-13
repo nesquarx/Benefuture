@@ -234,6 +234,26 @@ GOVERNED = {
         "source": "LI.137 (`lifeimage/source_first.py`): the least share of a fine domain's label words found in a class's label for the domain to be offered as a hint on a spec "
                   "(never shown to a runner; the final matcher decides from its own shortlist). Assumption.",
     },
+    "source_first.depth.exact_confidence": {
+        "default": 0.75,
+        "source": "source-first depth round (`lifeimage/sf_depth.py`): P(the figure is within x2) for a frequency or duration the class's own wording fixes exactly (an interval named by the class: daily, every month; "
+                  "a class range's midpoint). Assumption: wording that fixes the interval leaves the count per interval near one, above the depth gate `bank.gate.depth`.",
+    },
+    "source_first.depth.bound_confidence": {
+        "default": 0.7,
+        "source": "source-first depth round (`lifeimage/sf_depth.py`): P(within x2) for a figure that is the class's stated lower bound (at least once a day, within the last year, at least 30 minutes): the class counts people "
+                  "at or above it, so the typical figure is the bound or a little above. Assumption; at the depth gate, so any lowering of it holds those events as candidates.",
+    },
+    "source_depth.runner_cap": {
+        "default": 0.8,
+        "source": "source-first depth round (`lifeimage/sf_depth.py`, `prompts/source_depth.v1.md`): the most confidence a runner's frequency or duration answer carries; a statement alone never sources a figure beyond it "
+                  "(gaming guard: confidence is not the runner's to inflate). Assumption.",
+    },
+    "source_depth.agree_factor": {
+        "default": 2.0,
+        "source": "source-first depth round (`lifeimage/sf_depth.py`): the main and check answers of a depth figure must agree within this factor (rate per day, or minutes), else the figure is dropped to a candidate. "
+                  "The depth confidences are P(within x2), so a pair further apart than x2 cannot both be right.",
+    },
     "refine.pair_min_count": {
         "default": 2,
         "source": "LI.76, LI.60 (placement clean-up): fewest events two blind labels must share for the pair to be kept in `label_cooccurrence_v1.json` (`label_pairs`; the "
