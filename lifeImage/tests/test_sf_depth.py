@@ -225,3 +225,35 @@ def test_the_stored_code_rows_are_what_the_rules_give_for_their_own_wording():
     specs = {s["id"]: s for s in map(json.loads, SPECS.read_text(encoding="utf-8").splitlines())}
     stored = {r["id"] for r in rows}
     assert all((i in stored) == bool(sd.code_depth(s)) for i, s in specs.items())  # no spec's wording fixes a figure the file lacks, and the file holds no figure a spec's wording does not
+
+
+# ---- the generic validator accepts the null figures a source_depth answer is allowed (v2 round) ----
+def _answer_line(task, **over):
+    base = {"task_id": task["task_id"], "task_type": "source_depth", "input_hash": task["input_hash"], "variant": task["variant"], "model": "haiku", "prompt_version": task["prompt_version"],
+            "verdict": "estimated", "reason": "a visit of stated length", "frequency": None, "duration": {"value": 30, "unit": "minute", "confidence": 0.5, "basis": "a short visit"}}
+    base.update(over)
+    return json.dumps(base)
+
+
+def _one_task_batch():
+    from lifeimage import sf_depth as sd
+    ev = {"id": "x.1", "statement": "Went to the dentist for a check-up.", "focus": "the narrator"}
+    return [json.dumps(sd.depth_header()), json.dumps(sd.depth_task(ev, None, 0))], sd.depth_task(ev, None, 0)
+
+
+def test_null_frequency_or_duration_passes_the_generic_validator_for_source_depth():
+    """Outcome: a source_depth answer with a null frequency (code fixed it, or the runner has no basis for it) is a valid answer line, not a schema error that discards the whole batch."""
+    from lifeimage import validate as v
+    batch, task = _one_task_batch()
+    assert v.validate_answers(batch, [_answer_line(task)]) == []
+    assert v.validate_answers(batch, [_answer_line(task, frequency={"per": "year", "typical": 1, "confidence": 0.4, "basis": "once a year"}, duration=None)]) == []
+
+
+def test_null_figures_stay_invalid_for_other_task_types():
+    """Counterexample: the loosening is for source_depth only; another kind's answer with a null frequency is still a schema error."""
+    from lifeimage import validate as v
+    _, task = _one_task_batch()
+    line = json.loads(_answer_line(task))
+    line["task_type"] = "final_match"
+    with pytest.raises(v.ValidationError):
+        v.validate_answer(line)

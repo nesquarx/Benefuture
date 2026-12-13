@@ -4,6 +4,35 @@
   "title": "Answer (one line of an answers file)",
   "type": "object",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "task_type": {
+            "not": {
+              "const": "source_depth"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "frequency": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "duration": {
+            "type": [
+              "object",
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  ],
   "required": [
     "task_id",
     "task_type",
@@ -210,14 +239,16 @@
     "frequency": {
       "type": [
         "object",
-        "string"
+        "string",
+        "null"
       ],
       "description": "final_match v2 (LI.122-124): the name of the notes field that applies (\"frequency\"; ingest copies value and confidence from the notes); the older {from, value} form is still read"
     },
     "duration": {
       "type": [
         "object",
-        "string"
+        "string",
+        "null"
       ],
       "description": "final_match v2 (LI.122-124): the name of the notes field that applies (\"duration\"; ingest copies value and confidence from the notes); the older {from, value} form is still read"
     },
