@@ -1,0 +1,358 @@
+{
+  "adapter": "world_bank",
+  "code": "SP.POP.SCIE.RD.P6",
+  "url": "https://api.worldbank.org/v2/country/IND;CHN;JPN;KOR;IDN;PHL;VNM;THA;MYS;NGA;ETH;EGY;KEN;ZAF;BGD;PAK;BRA;MEX;EAS;SAS;SSF;LCN;MEA/indicator/SP.POP.SCIE.RD.P6?format=json&mrnev=1&per_page=100",
+  "retrieved": "2026-12-13",
+  "countries_or_regions": [
+    "IND",
+    "CHN",
+    "JPN",
+    "KOR",
+    "IDN",
+    "PHL",
+    "VNM",
+    "THA",
+    "MYS",
+    "NGA",
+    "ETH",
+    "EGY",
+    "KEN",
+    "ZAF",
+    "BGD",
+    "PAK",
+    "BRA",
+    "MEX",
+    "EAS",
+    "SAS",
+    "SSF",
+    "LCN",
+    "MEA"
+  ],
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 100,
+      "total": 21,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "BR",
+          "value": "Brazil"
+        },
+        "countryiso3code": "BRA",
+        "date": "2014",
+        "value": 903.20079,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "CN",
+          "value": "China"
+        },
+        "countryiso3code": "CHN",
+        "date": "2023",
+        "value": 2107.27003,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "Z4",
+          "value": "East Asia & Pacific"
+        },
+        "countryiso3code": "EAS",
+        "date": "2023",
+        "value": 2425.95089239463,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "EG",
+          "value": "Egypt, Arab Rep."
+        },
+        "countryiso3code": "EGY",
+        "date": "2024",
+        "value": 1120.22393,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "ET",
+          "value": "Ethiopia"
+        },
+        "countryiso3code": "ETH",
+        "date": "2017",
+        "value": 89.03843,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "ID",
+          "value": "Indonesia"
+        },
+        "countryiso3code": "IDN",
+        "date": "2020",
+        "value": 395.34168,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "IN",
+          "value": "India"
+        },
+        "countryiso3code": "IND",
+        "date": "2020",
+        "value": 259.26325,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "JP",
+          "value": "Japan"
+        },
+        "countryiso3code": "JPN",
+        "date": "2023",
+        "value": 5608.63075,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "KE",
+          "value": "Kenya"
+        },
+        "countryiso3code": "KEN",
+        "date": "2024",
+        "value": 384.02423,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "KR",
+          "value": "Korea, Rep."
+        },
+        "countryiso3code": "KOR",
+        "date": "2023",
+        "value": 9471.82543,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "ZJ",
+          "value": "Latin America & Caribbean"
+        },
+        "countryiso3code": "LCN",
+        "date": "2014",
+        "value": 582.691393644504,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "ZQ",
+          "value": "Middle East, North Africa, Afghanistan & Pakistan"
+        },
+        "countryiso3code": "MEA",
+        "date": "2021",
+        "value": 857.699525713411,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "MX",
+          "value": "Mexico"
+        },
+        "countryiso3code": "MEX",
+        "date": "2024",
+        "value": 438.24497,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "MY",
+          "value": "Malaysia"
+        },
+        "countryiso3code": "MYS",
+        "date": "2022",
+        "value": 1218.32989,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "NG",
+          "value": "Nigeria"
+        },
+        "countryiso3code": "NGA",
+        "date": "2019",
+        "value": 22.12011,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "PK",
+          "value": "Pakistan"
+        },
+        "countryiso3code": "PAK",
+        "date": "2023",
+        "value": 473.71632,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "PH",
+          "value": "Philippines"
+        },
+        "countryiso3code": "PHL",
+        "date": "2020",
+        "value": 320.27857,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "8S",
+          "value": "South Asia"
+        },
+        "countryiso3code": "SAS",
+        "date": "2020",
+        "value": 256.825157725473,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "TH",
+          "value": "Thailand"
+        },
+        "countryiso3code": "THA",
+        "date": "2023",
+        "value": 1591.96746,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "VN",
+          "value": "Viet Nam"
+        },
+        "countryiso3code": "VNM",
+        "date": "2023",
+        "value": 836.10677,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.SCIE.RD.P6",
+          "value": "Researchers in R&D (per million people)"
+        },
+        "country": {
+          "id": "ZA",
+          "value": "South Africa"
+        },
+        "countryiso3code": "ZAF",
+        "date": "2022",
+        "value": 444.16298,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

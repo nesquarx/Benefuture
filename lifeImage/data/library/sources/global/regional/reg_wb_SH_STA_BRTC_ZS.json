@@ -1,0 +1,388 @@
+{
+  "adapter": "world_bank",
+  "code": "SH.STA.BRTC.ZS",
+  "url": "https://api.worldbank.org/v2/country/IND;CHN;JPN;KOR;IDN;PHL;VNM;THA;MYS;NGA;ETH;EGY;KEN;ZAF;BGD;PAK;BRA;MEX;EAS;SAS;SSF;LCN;MEA/indicator/SH.STA.BRTC.ZS?format=json&mrnev=1&per_page=100",
+  "retrieved": "2026-12-13",
+  "countries_or_regions": [
+    "IND",
+    "CHN",
+    "JPN",
+    "KOR",
+    "IDN",
+    "PHL",
+    "VNM",
+    "THA",
+    "MYS",
+    "NGA",
+    "ETH",
+    "EGY",
+    "KEN",
+    "ZAF",
+    "BGD",
+    "PAK",
+    "BRA",
+    "MEX",
+    "EAS",
+    "SAS",
+    "SSF",
+    "LCN",
+    "MEA"
+  ],
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 100,
+      "total": 23,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "BD",
+          "value": "Bangladesh"
+        },
+        "countryiso3code": "BGD",
+        "date": "2019",
+        "value": 59,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "BR",
+          "value": "Brazil"
+        },
+        "countryiso3code": "BRA",
+        "date": "2020",
+        "value": 98.4,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "CN",
+          "value": "China"
+        },
+        "countryiso3code": "CHN",
+        "date": "2016",
+        "value": 99.9,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "Z4",
+          "value": "East Asia & Pacific"
+        },
+        "countryiso3code": "EAS",
+        "date": "2019",
+        "value": 95.555639865374,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "EG",
+          "value": "Egypt, Arab Rep."
+        },
+        "countryiso3code": "EGY",
+        "date": "2021",
+        "value": 97.1,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "ET",
+          "value": "Ethiopia"
+        },
+        "countryiso3code": "ETH",
+        "date": "2019",
+        "value": 49.8,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "ID",
+          "value": "Indonesia"
+        },
+        "countryiso3code": "IDN",
+        "date": "2019",
+        "value": 94.7,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "IN",
+          "value": "India"
+        },
+        "countryiso3code": "IND",
+        "date": "2021",
+        "value": 89.4,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "JP",
+          "value": "Japan"
+        },
+        "countryiso3code": "JPN",
+        "date": "2021",
+        "value": 99.8,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "KE",
+          "value": "Kenya"
+        },
+        "countryiso3code": "KEN",
+        "date": "2016",
+        "value": 70.2,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "KR",
+          "value": "Korea, Rep."
+        },
+        "countryiso3code": "KOR",
+        "date": "2015",
+        "value": 100,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "ZJ",
+          "value": "Latin America & Caribbean"
+        },
+        "countryiso3code": "LCN",
+        "date": "2019",
+        "value": 94.6285918982106,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "ZQ",
+          "value": "Middle East, North Africa, Afghanistan & Pakistan"
+        },
+        "countryiso3code": "MEA",
+        "date": "2019",
+        "value": 80.0655783154238,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "MX",
+          "value": "Mexico"
+        },
+        "countryiso3code": "MEX",
+        "date": "2017",
+        "value": 96.6,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "MY",
+          "value": "Malaysia"
+        },
+        "countryiso3code": "MYS",
+        "date": "2019",
+        "value": 99.6,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "NG",
+          "value": "Nigeria"
+        },
+        "countryiso3code": "NGA",
+        "date": "2022",
+        "value": 50.7,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "PK",
+          "value": "Pakistan"
+        },
+        "countryiso3code": "PAK",
+        "date": "2020",
+        "value": 68,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "PH",
+          "value": "Philippines"
+        },
+        "countryiso3code": "PHL",
+        "date": "2017",
+        "value": 84.4,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "8S",
+          "value": "South Asia"
+        },
+        "countryiso3code": "SAS",
+        "date": "2019",
+        "value": 85.7083581384831,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "ZG",
+          "value": "Sub-Saharan Africa"
+        },
+        "countryiso3code": "SSF",
+        "date": "2019",
+        "value": 64.3849900641463,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "TH",
+          "value": "Thailand"
+        },
+        "countryiso3code": "THA",
+        "date": "2019",
+        "value": 99.1,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "VN",
+          "value": "Viet Nam"
+        },
+        "countryiso3code": "VNM",
+        "date": "2021",
+        "value": 96.1,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SH.STA.BRTC.ZS",
+          "value": "Births attended by skilled health staff (% of total)"
+        },
+        "country": {
+          "id": "ZA",
+          "value": "South Africa"
+        },
+        "countryiso3code": "ZAF",
+        "date": "2016",
+        "value": 96.7,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

@@ -1,0 +1,388 @@
+{
+  "adapter": "world_bank",
+  "code": "EG.CFT.ACCS.ZS",
+  "url": "https://api.worldbank.org/v2/country/IND;CHN;JPN;KOR;IDN;PHL;VNM;THA;MYS;NGA;ETH;EGY;KEN;ZAF;BGD;PAK;BRA;MEX;EAS;SAS;SSF;LCN;MEA/indicator/EG.CFT.ACCS.ZS?format=json&mrnev=1&per_page=100",
+  "retrieved": "2026-12-13",
+  "countries_or_regions": [
+    "IND",
+    "CHN",
+    "JPN",
+    "KOR",
+    "IDN",
+    "PHL",
+    "VNM",
+    "THA",
+    "MYS",
+    "NGA",
+    "ETH",
+    "EGY",
+    "KEN",
+    "ZAF",
+    "BGD",
+    "PAK",
+    "BRA",
+    "MEX",
+    "EAS",
+    "SAS",
+    "SSF",
+    "LCN",
+    "MEA"
+  ],
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 100,
+      "total": 23,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "BD",
+          "value": "Bangladesh"
+        },
+        "countryiso3code": "BGD",
+        "date": "2024",
+        "value": 29,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "BR",
+          "value": "Brazil"
+        },
+        "countryiso3code": "BRA",
+        "date": "2024",
+        "value": 98,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "CN",
+          "value": "China"
+        },
+        "countryiso3code": "CHN",
+        "date": "2024",
+        "value": 90,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "Z4",
+          "value": "East Asia & Pacific"
+        },
+        "countryiso3code": "EAS",
+        "date": "2024",
+        "value": 86.97479295906,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "EG",
+          "value": "Egypt, Arab Rep."
+        },
+        "countryiso3code": "EGY",
+        "date": "2024",
+        "value": 100,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "ET",
+          "value": "Ethiopia"
+        },
+        "countryiso3code": "ETH",
+        "date": "2024",
+        "value": 7,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "ID",
+          "value": "Indonesia"
+        },
+        "countryiso3code": "IDN",
+        "date": "2024",
+        "value": 90,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "IN",
+          "value": "India"
+        },
+        "countryiso3code": "IND",
+        "date": "2024",
+        "value": 81,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "JP",
+          "value": "Japan"
+        },
+        "countryiso3code": "JPN",
+        "date": "2024",
+        "value": 100,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "KE",
+          "value": "Kenya"
+        },
+        "countryiso3code": "KEN",
+        "date": "2024",
+        "value": 32,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "KR",
+          "value": "Korea, Rep."
+        },
+        "countryiso3code": "KOR",
+        "date": "2024",
+        "value": 100,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "ZJ",
+          "value": "Latin America & Caribbean"
+        },
+        "countryiso3code": "LCN",
+        "date": "2024",
+        "value": 90.4884689092737,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "ZQ",
+          "value": "Middle East, North Africa, Afghanistan & Pakistan"
+        },
+        "countryiso3code": "MEA",
+        "date": "2024",
+        "value": 77.7591706653557,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "MX",
+          "value": "Mexico"
+        },
+        "countryiso3code": "MEX",
+        "date": "2024",
+        "value": 88,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "MY",
+          "value": "Malaysia"
+        },
+        "countryiso3code": "MYS",
+        "date": "2024",
+        "value": 100,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "NG",
+          "value": "Nigeria"
+        },
+        "countryiso3code": "NGA",
+        "date": "2024",
+        "value": 28,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "PK",
+          "value": "Pakistan"
+        },
+        "countryiso3code": "PAK",
+        "date": "2024",
+        "value": 51,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "PH",
+          "value": "Philippines"
+        },
+        "countryiso3code": "PHL",
+        "date": "2024",
+        "value": 64,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "8S",
+          "value": "South Asia"
+        },
+        "countryiso3code": "SAS",
+        "date": "2024",
+        "value": 74.3414466451036,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "ZG",
+          "value": "Sub-Saharan Africa"
+        },
+        "countryiso3code": "SSF",
+        "date": "2024",
+        "value": 22.9173918292271,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "TH",
+          "value": "Thailand"
+        },
+        "countryiso3code": "THA",
+        "date": "2024",
+        "value": 88,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "VN",
+          "value": "Viet Nam"
+        },
+        "countryiso3code": "VNM",
+        "date": "2024",
+        "value": 91,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "EG.CFT.ACCS.ZS",
+          "value": "Access to clean fuels and technologies for cooking (% of population)"
+        },
+        "country": {
+          "id": "ZA",
+          "value": "South Africa"
+        },
+        "countryiso3code": "ZAF",
+        "date": "2024",
+        "value": 90,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

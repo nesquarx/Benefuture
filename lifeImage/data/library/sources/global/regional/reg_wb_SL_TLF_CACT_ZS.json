@@ -1,0 +1,388 @@
+{
+  "adapter": "world_bank",
+  "code": "SL.TLF.CACT.ZS",
+  "url": "https://api.worldbank.org/v2/country/IND;CHN;JPN;KOR;IDN;PHL;VNM;THA;MYS;NGA;ETH;EGY;KEN;ZAF;BGD;PAK;BRA;MEX;EAS;SAS;SSF;LCN;MEA/indicator/SL.TLF.CACT.ZS?format=json&mrnev=1&per_page=100",
+  "retrieved": "2026-12-13",
+  "countries_or_regions": [
+    "IND",
+    "CHN",
+    "JPN",
+    "KOR",
+    "IDN",
+    "PHL",
+    "VNM",
+    "THA",
+    "MYS",
+    "NGA",
+    "ETH",
+    "EGY",
+    "KEN",
+    "ZAF",
+    "BGD",
+    "PAK",
+    "BRA",
+    "MEX",
+    "EAS",
+    "SAS",
+    "SSF",
+    "LCN",
+    "MEA"
+  ],
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 100,
+      "total": 23,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "BD",
+          "value": "Bangladesh"
+        },
+        "countryiso3code": "BGD",
+        "date": "2025",
+        "value": 58.796,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "BR",
+          "value": "Brazil"
+        },
+        "countryiso3code": "BRA",
+        "date": "2025",
+        "value": 63.139,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "CN",
+          "value": "China"
+        },
+        "countryiso3code": "CHN",
+        "date": "2025",
+        "value": 64.551,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "Z4",
+          "value": "East Asia & Pacific"
+        },
+        "countryiso3code": "EAS",
+        "date": "2025",
+        "value": 65.1633694159736,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "EG",
+          "value": "Egypt, Arab Rep."
+        },
+        "countryiso3code": "EGY",
+        "date": "2025",
+        "value": 44.568,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ET",
+          "value": "Ethiopia"
+        },
+        "countryiso3code": "ETH",
+        "date": "2025",
+        "value": 68.461,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ID",
+          "value": "Indonesia"
+        },
+        "countryiso3code": "IDN",
+        "date": "2025",
+        "value": 67.965,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "IN",
+          "value": "India"
+        },
+        "countryiso3code": "IND",
+        "date": "2025",
+        "value": 55.658,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "JP",
+          "value": "Japan"
+        },
+        "countryiso3code": "JPN",
+        "date": "2025",
+        "value": 63.448,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "KE",
+          "value": "Kenya"
+        },
+        "countryiso3code": "KEN",
+        "date": "2025",
+        "value": 67.385,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "KR",
+          "value": "Korea, Rep."
+        },
+        "countryiso3code": "KOR",
+        "date": "2025",
+        "value": 64.351,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZJ",
+          "value": "Latin America & Caribbean"
+        },
+        "countryiso3code": "LCN",
+        "date": "2025",
+        "value": 62.7142919506791,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZQ",
+          "value": "Middle East, North Africa, Afghanistan & Pakistan"
+        },
+        "countryiso3code": "MEA",
+        "date": "2025",
+        "value": 47.387974944433,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "MX",
+          "value": "Mexico"
+        },
+        "countryiso3code": "MEX",
+        "date": "2025",
+        "value": 61.609,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "MY",
+          "value": "Malaysia"
+        },
+        "countryiso3code": "MYS",
+        "date": "2025",
+        "value": 66.12,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "NG",
+          "value": "Nigeria"
+        },
+        "countryiso3code": "NGA",
+        "date": "2025",
+        "value": 82.517,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "PK",
+          "value": "Pakistan"
+        },
+        "countryiso3code": "PAK",
+        "date": "2025",
+        "value": 52.335,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "PH",
+          "value": "Philippines"
+        },
+        "countryiso3code": "PHL",
+        "date": "2025",
+        "value": 61.35,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "8S",
+          "value": "South Asia"
+        },
+        "countryiso3code": "SAS",
+        "date": "2025",
+        "value": 55.6083586354658,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZG",
+          "value": "Sub-Saharan Africa"
+        },
+        "countryiso3code": "SSF",
+        "date": "2025",
+        "value": 70.3154504519602,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "TH",
+          "value": "Thailand"
+        },
+        "countryiso3code": "THA",
+        "date": "2025",
+        "value": 66.678,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "VN",
+          "value": "Viet Nam"
+        },
+        "countryiso3code": "VNM",
+        "date": "2025",
+        "value": 72.778,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZA",
+          "value": "South Africa"
+        },
+        "countryiso3code": "ZAF",
+        "date": "2025",
+        "value": 55.584,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

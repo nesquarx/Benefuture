@@ -1,0 +1,298 @@
+{
+  "adapter": "world_bank",
+  "code": "SE.TER.CUAT.DO.ZS",
+  "url": "https://api.worldbank.org/v2/country/IND;CHN;JPN;KOR;IDN;PHL;VNM;THA;MYS;NGA;ETH;EGY;KEN;ZAF;BGD;PAK;BRA;MEX;EAS;SAS;SSF;LCN;MEA/indicator/SE.TER.CUAT.DO.ZS?format=json&mrnev=1&per_page=100",
+  "retrieved": "2026-12-13",
+  "countries_or_regions": [
+    "IND",
+    "CHN",
+    "JPN",
+    "KOR",
+    "IDN",
+    "PHL",
+    "VNM",
+    "THA",
+    "MYS",
+    "NGA",
+    "ETH",
+    "EGY",
+    "KEN",
+    "ZAF",
+    "BGD",
+    "PAK",
+    "BRA",
+    "MEX",
+    "EAS",
+    "SAS",
+    "SSF",
+    "LCN",
+    "MEA"
+  ],
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 100,
+      "total": 17,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "BD",
+          "value": "Bangladesh"
+        },
+        "countryiso3code": "BGD",
+        "date": "2023",
+        "value": 0.0444302568923854,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "BR",
+          "value": "Brazil"
+        },
+        "countryiso3code": "BRA",
+        "date": "2018",
+        "value": 0.257620006799698,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "CN",
+          "value": "China"
+        },
+        "countryiso3code": "CHN",
+        "date": "2020",
+        "value": 0.119779996573925,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "EG",
+          "value": "Egypt, Arab Rep."
+        },
+        "countryiso3code": "EGY",
+        "date": "2017",
+        "value": 0.308290004730225,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "ET",
+          "value": "Ethiopia"
+        },
+        "countryiso3code": "ETH",
+        "date": "2021",
+        "value": 0.0372315264553375,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "ID",
+          "value": "Indonesia"
+        },
+        "countryiso3code": "IDN",
+        "date": "2023",
+        "value": 0.0476439743896681,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "IN",
+          "value": "India"
+        },
+        "countryiso3code": "IND",
+        "date": "2023",
+        "value": 0.0769900009036064,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "KE",
+          "value": "Kenya"
+        },
+        "countryiso3code": "KEN",
+        "date": "2019",
+        "value": 0.0996199995279312,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "KR",
+          "value": "Korea, Rep."
+        },
+        "countryiso3code": "KOR",
+        "date": "2024",
+        "value": 0.969981787057433,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "MX",
+          "value": "Mexico"
+        },
+        "countryiso3code": "MEX",
+        "date": "2020",
+        "value": 0.313980013132095,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "MY",
+          "value": "Malaysia"
+        },
+        "countryiso3code": "MYS",
+        "date": "2022",
+        "value": 0.0992700010538101,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "NG",
+          "value": "Nigeria"
+        },
+        "countryiso3code": "NGA",
+        "date": "2023",
+        "value": 0.600767894521955,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "PK",
+          "value": "Pakistan"
+        },
+        "countryiso3code": "PAK",
+        "date": "2021",
+        "value": 0.0393257036898466,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "PH",
+          "value": "Philippines"
+        },
+        "countryiso3code": "PHL",
+        "date": "2022",
+        "value": 0.174031890484343,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "TH",
+          "value": "Thailand"
+        },
+        "countryiso3code": "THA",
+        "date": "2022",
+        "value": 0.130300000309944,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "VN",
+          "value": "Viet Nam"
+        },
+        "countryiso3code": "VNM",
+        "date": "2023",
+        "value": 0.0668640898713094,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.DO.ZS",
+          "value": "Educational attainment, Doctoral or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "ZA",
+          "value": "South Africa"
+        },
+        "countryiso3code": "ZAF",
+        "date": "2024",
+        "value": 0.202260002493858,
+        "obs_status": "",
+        "decimal": 1
+      }
+    ]
+  ]
+}

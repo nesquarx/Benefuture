@@ -1,0 +1,313 @@
+{
+  "adapter": "world_bank",
+  "code": "SE.TER.CUAT.BA.ZS",
+  "url": "https://api.worldbank.org/v2/country/IND;CHN;JPN;KOR;IDN;PHL;VNM;THA;MYS;NGA;ETH;EGY;KEN;ZAF;BGD;PAK;BRA;MEX;EAS;SAS;SSF;LCN;MEA/indicator/SE.TER.CUAT.BA.ZS?format=json&mrnev=1&per_page=100",
+  "retrieved": "2026-12-13",
+  "countries_or_regions": [
+    "IND",
+    "CHN",
+    "JPN",
+    "KOR",
+    "IDN",
+    "PHL",
+    "VNM",
+    "THA",
+    "MYS",
+    "NGA",
+    "ETH",
+    "EGY",
+    "KEN",
+    "ZAF",
+    "BGD",
+    "PAK",
+    "BRA",
+    "MEX",
+    "EAS",
+    "SAS",
+    "SSF",
+    "LCN",
+    "MEA"
+  ],
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 100,
+      "total": 18,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "BD",
+          "value": "Bangladesh"
+        },
+        "countryiso3code": "BGD",
+        "date": "2023",
+        "value": 7.50281362321943,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "BR",
+          "value": "Brazil"
+        },
+        "countryiso3code": "BRA",
+        "date": "2024",
+        "value": 17.1936798095703,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "CN",
+          "value": "China"
+        },
+        "countryiso3code": "CHN",
+        "date": "2020",
+        "value": 7.67750978469849,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "EG",
+          "value": "Egypt, Arab Rep."
+        },
+        "countryiso3code": "EGY",
+        "date": "2023",
+        "value": 18.0522908453089,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "ET",
+          "value": "Ethiopia"
+        },
+        "countryiso3code": "ETH",
+        "date": "2022",
+        "value": 3.79061007499695,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "ID",
+          "value": "Indonesia"
+        },
+        "countryiso3code": "IDN",
+        "date": "2023",
+        "value": 9.32683739576692,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "IN",
+          "value": "India"
+        },
+        "countryiso3code": "IND",
+        "date": "2023",
+        "value": 14.8793001174927,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "JP",
+          "value": "Japan"
+        },
+        "countryiso3code": "JPN",
+        "date": "2020",
+        "value": 25.5403995513916,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "KE",
+          "value": "Kenya"
+        },
+        "countryiso3code": "KEN",
+        "date": "2024",
+        "value": 6.75540018081665,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "KR",
+          "value": "Korea, Rep."
+        },
+        "countryiso3code": "KOR",
+        "date": "2024",
+        "value": 36.4573720087806,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "MX",
+          "value": "Mexico"
+        },
+        "countryiso3code": "MEX",
+        "date": "2024",
+        "value": 18.3770809173584,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "MY",
+          "value": "Malaysia"
+        },
+        "countryiso3code": "MYS",
+        "date": "2022",
+        "value": 14.5619602203369,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "NG",
+          "value": "Nigeria"
+        },
+        "countryiso3code": "NGA",
+        "date": "2024",
+        "value": 10.5669097900391,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "PK",
+          "value": "Pakistan"
+        },
+        "countryiso3code": "PAK",
+        "date": "2021",
+        "value": 9.92868041992188,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "PH",
+          "value": "Philippines"
+        },
+        "countryiso3code": "PHL",
+        "date": "2022",
+        "value": 18.075719833374,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "TH",
+          "value": "Thailand"
+        },
+        "countryiso3code": "THA",
+        "date": "2022",
+        "value": 17.3505191802979,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "VN",
+          "value": "Viet Nam"
+        },
+        "countryiso3code": "VNM",
+        "date": "2023",
+        "value": 11.3209825236686,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.TER.CUAT.BA.ZS",
+          "value": "Educational attainment, at least Bachelor's or equivalent, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "ZA",
+          "value": "South Africa"
+        },
+        "countryiso3code": "ZAF",
+        "date": "2024",
+        "value": 14.3510103225708,
+        "obs_status": "",
+        "decimal": 1
+      }
+    ]
+  ]
+}

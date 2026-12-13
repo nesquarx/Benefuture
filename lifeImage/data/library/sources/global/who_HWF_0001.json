@@ -1,7 +1,7 @@
 {
   "adapter": "who_gho",
   "code": "HWF_0001",
-  "url": "https://ghoapi.azureedge.net/api/HWF_0001?$filter=SpatialDim%20eq%20%27GLOBAL%27&$orderby=TimeDim%20desc&$top=50",
+  "url": "https://ghoapi.azureedge.net/api/HWF_0001?$filter=SpatialDim%20eq%20%27GLOBAL%27%20and%20TimeDim%20le%202025&$orderby=TimeDim%20desc&$top=50",
   "retrieved": "2026-12-13",
   "data": {
     "@odata.context": "https://ghoapi.azureedge.net/api/$metadata#HWF_0001",
