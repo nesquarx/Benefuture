@@ -17,13 +17,19 @@ from lifeimage import neurosymbolic_extract as nx
 from lifeimage.render import basemap as bm_mod
 from lifeimage.render import shape as shape_mod
 
-DEFAULT_FIVE_PUBLIC = [
-    "marie-curie",
+DEFAULT_TEN_PUBLIC = [
     "florence-nightingale",
-    "nelson-mandela",
+    "frida-kahlo",
+    "hedy-lamarr",
+    "jesse-owens",
     "johann-sebastian-bach",
+    "marie-curie",
+    "nelson-mandela",
+    "srinivasa-ramanujan",
+    "toni-morrison",
     "wangari-maathai",
 ]
+DEFAULT_FIVE_PUBLIC = DEFAULT_TEN_PUBLIC[:5]
 
 _LEVELS_AGENCY_MAP = {
     "producer": "producer",
@@ -89,6 +95,61 @@ def bts_to_evidence_row(bts_rec: dict, *, entity: str) -> dict | None:
     }
 
 
+def evaluate_against_public_rows(
+    slug: str,
+    extracted: list[dict],
+    cards_by_id: dict[str, dict],
+    *,
+    public_dir: Path | None = None,
+) -> dict:
+    """Post-hoc read-only accuracy evaluation against `data/public/<slug>.rows.jsonl`."""
+    pub = Path(public_dir) if public_dir is not None else (ROOT / "data/public")
+    rows_path = pub / f"{slug}.rows.jsonl"
+    if not rows_path.exists():
+        return {"evaluated": 0, "coarse_top2_hits": 0, "coarse_top2_hit_rate": None, "sector_hits": 0, "sector_hit_rate": None}
+
+    def _sectors_of(dom_id: str) -> set[str]:
+        card = cards_by_id.get(dom_id) or {}
+        return {lk["id"] for lk in card.get("links") or [] if lk.get("rel") == "upstream" and str(lk.get("id", "")).startswith("s.")}
+
+    ref_by_span: dict[str, set[str]] = {}
+    for l in rows_path.read_text(encoding="utf-8").splitlines():
+        if not l.strip():
+            continue
+        r = json.loads(l)
+        sp = (r.get("provenance") or {}).get("span")
+        if sp:
+            doms = {m["domain"] for m in r.get("memberships") or [] if m.get("domain")}
+            ref_by_span.setdefault(sp, set()).update(doms)
+
+    evaluated = 0
+    coarse_hits = 0
+    sector_hits = 0
+    for rec in extracted:
+        sp = rec.get("source_span")
+        gold_doms = ref_by_span.get(sp or "")
+        if not gold_doms:
+            continue
+        evaluated += 1
+        pred_doms = {m["domain"] for m in rec.get("domains") or [] if m.get("domain")}
+        if pred_doms & gold_doms:
+            coarse_hits += 1
+            sector_hits += 1
+        else:
+            pred_secs = {s for d in pred_doms for s in _sectors_of(d)}
+            gold_secs = {s for d in gold_doms for s in _sectors_of(d)}
+            if pred_secs & gold_secs:
+                sector_hits += 1
+
+    return {
+        "evaluated": evaluated,
+        "coarse_top2_hits": coarse_hits,
+        "coarse_top2_hit_rate": round(coarse_hits / evaluated, 4) if evaluated else None,
+        "sector_hits": sector_hits,
+        "sector_hit_rate": round(sector_hits / evaluated, 4) if evaluated else None,
+    }
+
+
 def run_entity_pipeline(
     slug: str,
     items: list[dict],
@@ -149,9 +210,12 @@ def run_entity_pipeline(
             st["sigma"] = round(float(sigma), 5)
             shape_stats = st
 
+    cards_by_id = {c["id"]: c for c in cards}
+    eval_stats = evaluate_against_public_rows(slug, extracted, cards_by_id)
     report = {
         "slug": slug,
         "extraction": ext_summary,
+        "accuracy_vs_public_rows": eval_stats,
         "bts_count": len(bts_records),
         "bts_invalid": bts_invalid,
         "drawable_rows": len(rows),
@@ -206,7 +270,7 @@ def run_profiles(
             run_entity_pipeline(slug, items, classifier, bm=bm, cards=cards, out_dir=out_dir, backend=backend, use_llm=use_llm, gaps_path=gaps_path)
         )
     else:
-        for slug in slugs or DEFAULT_FIVE_PUBLIC:
+        for slug in slugs or DEFAULT_TEN_PUBLIC:
             items = nx.events_from_public_trace(slug, public_dir=ROOT / "data/public")
             reports.append(
                 run_entity_pipeline(slug, items, classifier, bm=bm, cards=cards, out_dir=out_dir, backend=backend, use_llm=use_llm, gaps_path=gaps_path)
@@ -214,6 +278,9 @@ def run_profiles(
 
     tot = sum(r["extraction"]["total_events"] for r in reports)
     non_abs = sum(r["extraction"]["non_abstain"] for r in reports)
+    eval_n = sum(r["accuracy_vs_public_rows"]["evaluated"] for r in reports)
+    eval_c = sum(r["accuracy_vs_public_rows"]["coarse_top2_hits"] for r in reports)
+    eval_s = sum(r["accuracy_vs_public_rows"]["sector_hits"] for r in reports)
     bands = {"high": 0, "moderate": 0, "low": 0, "abstain": 0}
     for r in reports:
         for b, c in r["extraction"]["band_counts"].items():
@@ -226,6 +293,9 @@ def run_profiles(
         "overall_non_abstain_share": round(non_abs / tot, 4) if tot else 0.0,
         "band_counts": bands,
         "band_shares": {k: round(v / tot, 4) if tot else 0.0 for k, v in bands.items()},
+        "evaluated_mapped_events": eval_n,
+        "coarse_top2_hit_rate": round(eval_c / eval_n, 4) if eval_n else None,
+        "sector_hit_rate": round(eval_s / eval_n, 4) if eval_n else None,
         "total_verification_errors": sum(r["extraction"]["verification_errors"] for r in reports),
         "total_bts_invalid": sum(r["bts_invalid"] for r in reports),
         "llm_backend_active": backend is not None,
@@ -238,7 +308,7 @@ def run_profiles(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Convert public trace or profile text to BTS + PNG Life Image.")
     ap.add_argument("--public-slug", action="append", help="Public figure slug in data/public/ (repeatable)")
-    ap.add_argument("--all-public-sample", type=int, default=0, help="Run first N public sample figures (default 5)")
+    ap.add_argument("--all-public-sample", type=int, default=0, help="Run first N public sample figures (default 10)")
     ap.add_argument("--input-text", type=Path, default=None, help="Biographical/CV plain-text file")
     ap.add_argument("--focus", default="the person", help="Focus person name when parsing --input-text")
     ap.add_argument("--use-llm", action="store_true", help="Enable Layer-3 MLX shortlist disambiguation when cached")
@@ -249,8 +319,8 @@ def main(argv: list[str] | None = None) -> int:
 
     slugs = args.public_slug
     if not slugs and args.input_text is None:
-        n = args.all_public_sample or 5
-        slugs = DEFAULT_FIVE_PUBLIC[:n]
+        n = args.all_public_sample or len(DEFAULT_TEN_PUBLIC)
+        slugs = DEFAULT_TEN_PUBLIC[:n]
 
     summary = run_profiles(
         slugs=slugs,

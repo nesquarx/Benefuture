@@ -22,6 +22,22 @@ class CycleMockBackend:
     def generate_json(self, messages, *, temp, max_tokens, seed):
         payload = json.loads(messages[-1]["content"].split("\n", 1)[1])
         tt = payload["task_type"]
+        if tt == "candidate_event_rarity":
+            anchor_id = payload["input"]["anchors"][0]["id"]
+            return json.dumps({
+                "verdict": "approximated",
+                "reason": "The event is a narrower subset of the cited anchor population.",
+                "picks": [{
+                    "anchor": anchor_id,
+                    "relation": "subset",
+                    "factor": 0.4,
+                    "low": 0.2,
+                    "high": 0.8,
+                    "reason": "Narrower activity within the anchor domain cohort.",
+                }],
+                "derivation": None,
+            }), 30
+
         if tt == "candidate_event_relevance":
             return json.dumps({
                 "verdict": "judged",
@@ -101,6 +117,7 @@ def test_full_cycle_with_mock_backend_and_spool(tmp_path):
         loop_dir=loop_dir,
         domains_per_cycle=2,
         events_per_cycle=2,
+        rarity_per_cycle=2,
         model_tag="local-mlx:mock",
         run_profiles=True,
         profile_slugs=["marie-curie"],
@@ -109,18 +126,22 @@ def test_full_cycle_with_mock_backend_and_spool(tmp_path):
     assert summary["stage_a"]["agreed"] == 2
     assert summary["stage_a"]["candidate_events_added"] == 6
     assert summary["stage_b"]["drafted_added"] + summary["stage_b"]["relevance_judged"] == 2
+    assert summary["stage_b"]["rarity_approximated"] == 2
     assert summary["stage_c_profiles"]["total_bts_invalid"] == 0
+    assert summary["stage_c_profiles"]["coarse_top2_hit_rate"] is not None
     assert summary["stage_d_bf_export"]["bts"]["invalid_templates"] == 0
     assert (loop_dir / "state.json").exists()
+    assert (loop_dir / "approximated_rarity_local.jsonl").exists()
     assert (loop_dir / "bf_domain_graph_v1.json").exists()
     assert (loop_dir / "bf_bts_templates_v1.jsonl").exists()
     assert (loop_dir / "public_profiles" / "marie-curie_lifeimage.png").exists()
 
     # Check cycle 2 prepares distinct unseen candidates & specs/rows in spool mode
-    prep2 = ll.prepare_cycle(root=ROOT, loop_dir=loop_dir, domains_per_cycle=2, events_per_cycle=2)
+    prep2 = ll.prepare_cycle(root=ROOT, loop_dir=loop_dir, domains_per_cycle=2, events_per_cycle=2, rarity_per_cycle=2)
     assert prep2["cycle"] == 2
     state = ll.load_state(loop_dir)
     assert set(prep2["manifest"]["domain_candidate_ids"]).isdisjoint(set(state["seen_domain_ids"]))
     b2_ids = set(prep2["manifest"]["source_first_spec_ids"]) | set(prep2["manifest"]["relevance_row_ids"])
     assert len(b2_ids) == 2
     assert b2_ids.isdisjoint(set(state["seen_spec_ids"]))
+    assert set(prep2["manifest"]["rarity_event_ids"]).isdisjoint(set(state["seen_rarity_ids"]))

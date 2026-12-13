@@ -1,0 +1,60 @@
+{
+  "accuracy_vs_public_rows": {
+    "coarse_top2_hit_rate": 0.3529,
+    "coarse_top2_hits": 6,
+    "evaluated": 17,
+    "sector_hit_rate": 0.4706,
+    "sector_hits": 8
+  },
+  "bts_count": 17,
+  "bts_invalid": 0,
+  "drawable_rows": 17,
+  "extraction": {
+    "band_counts": {
+      "abstain": 0,
+      "high": 14,
+      "low": 3,
+      "moderate": 0
+    },
+    "band_shares": {
+      "abstain": 0.0,
+      "high": 0.8235,
+      "low": 0.1765,
+      "moderate": 0.0
+    },
+    "fidelity_non_abstain_share": 1.0,
+    "llm_escalated": 0,
+    "non_abstain": 17,
+    "total_events": 17,
+    "verification_errors": 0
+  },
+  "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/jesse-owens_lifeimage.png",
+  "rendered_points": 75,
+  "shape_stats": {
+    "effective_sectors": 9.823508126921931,
+    "mass": 29.070254999999985,
+    "radial_centroid": 0.6200415483476315,
+    "radial_sd": 0.19930583838018281,
+    "sector_share": {
+      "s.consumption": 0.0616175747519165,
+      "s.family": 0.036794025195934735,
+      "s.harm": 3.2540638872888754e-09,
+      "s.home": 0.15374403454675703,
+      "s.learning": 0.1647196060656197,
+      "s.leisure": 0.11038903400408492,
+      "s.meaning": 0.024505914468809255,
+      "s.mobility": 0.04702308535731394,
+      "s.nature": 0.004395257290777882,
+      "s.public": 0.09069875963908665,
+      "s.science": 1.630394702329438e-08,
+      "s.self_care": 0.06398838211914201,
+      "s.social": 0.07105288564325805,
+      "s.technology": 0.004627591362216298,
+      "s.transitions": 1.0521205564142504e-06,
+      "s.work": 0.16644277787651574
+    },
+    "sigma": 0.01535,
+    "top3_share": 0.4849064184888925
+  },
+  "slug": "jesse-owens"
+}

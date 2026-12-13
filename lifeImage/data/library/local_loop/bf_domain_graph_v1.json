@@ -34647,6 +34647,294 @@
       "status": "provisional",
       "target": "f.attending_museum",
       "weight": 0.475
+    },
+    {
+      "confidence": 0.92,
+      "rel": "upstream",
+      "source": "f.hospital_services",
+      "status": "provisional",
+      "target": "c.healthcare_work",
+      "weight": 0.325
+    },
+    {
+      "confidence": 0.92,
+      "rel": "upstream",
+      "source": "f.hospital_services",
+      "status": "provisional",
+      "target": "c.medical_care",
+      "weight": 0.675
+    },
+    {
+      "confidence": 0.81,
+      "rel": "via_content",
+      "source": "f.hospital_services",
+      "status": "provisional",
+      "target": "c.serious_illness",
+      "weight": 0.625
+    },
+    {
+      "confidence": 0.73,
+      "rel": "via_purpose",
+      "source": "f.hospital_services",
+      "status": "provisional",
+      "target": "c.public_safety_emergency",
+      "weight": 0.425
+    },
+    {
+      "confidence": 0.93,
+      "rel": "upstream",
+      "source": "f.secondary_education",
+      "status": "provisional",
+      "target": "c.public_administration",
+      "weight": 0.15
+    },
+    {
+      "confidence": 0.93,
+      "rel": "upstream",
+      "source": "f.secondary_education",
+      "status": "provisional",
+      "target": "c.school_education",
+      "weight": 0.775
+    },
+    {
+      "confidence": 0.93,
+      "rel": "upstream",
+      "source": "f.secondary_education",
+      "status": "provisional",
+      "target": "c.teaching_profession",
+      "weight": 0.075
+    },
+    {
+      "confidence": 0.82,
+      "rel": "via_purpose",
+      "source": "f.secondary_education",
+      "status": "provisional",
+      "target": "c.exams_assessment",
+      "weight": 0.5
+    },
+    {
+      "confidence": 0.86,
+      "rel": "overlap",
+      "source": "f.secondary_education",
+      "status": "provisional",
+      "target": "f.education_secondary_teacher",
+      "weight": 0.7
+    },
+    {
+      "confidence": 0.78,
+      "rel": "upstream",
+      "source": "f.public_services_research_and_development",
+      "status": "provisional",
+      "target": "c.public_administration",
+      "weight": 0.575
+    },
+    {
+      "confidence": 0.78,
+      "rel": "upstream",
+      "source": "f.public_services_research_and_development",
+      "status": "provisional",
+      "target": "c.science_research_work",
+      "weight": 0.425
+    },
+    {
+      "confidence": 0.77,
+      "rel": "via_content",
+      "source": "f.public_services_research_and_development",
+      "status": "provisional",
+      "target": "c.political_science",
+      "weight": 0.575
+    },
+    {
+      "confidence": 0.68,
+      "rel": "via_content",
+      "source": "f.public_services_research_and_development",
+      "status": "provisional",
+      "target": "c.economics",
+      "weight": 0.425
+    },
+    {
+      "confidence": 0.81,
+      "rel": "upstream",
+      "source": "f.public_order_and_safety_research",
+      "status": "provisional",
+      "target": "c.policing_enforcement",
+      "weight": 0.325
+    },
+    {
+      "confidence": 0.81,
+      "rel": "upstream",
+      "source": "f.public_order_and_safety_research",
+      "status": "provisional",
+      "target": "c.public_safety_emergency",
+      "weight": 0.3
+    },
+    {
+      "confidence": 0.81,
+      "rel": "upstream",
+      "source": "f.public_order_and_safety_research",
+      "status": "provisional",
+      "target": "c.science_research_work",
+      "weight": 0.375
+    },
+    {
+      "confidence": 0.75,
+      "rel": "via_content",
+      "source": "f.public_order_and_safety_research",
+      "status": "provisional",
+      "target": "c.legal_system",
+      "weight": 0.525
+    },
+    {
+      "confidence": 0.73,
+      "rel": "via_purpose",
+      "source": "f.public_order_and_safety_research",
+      "status": "provisional",
+      "target": "c.public_administration",
+      "weight": 0.45
+    },
+    {
+      "confidence": 0.76,
+      "rel": "overlap",
+      "source": "f.public_order_and_safety_research",
+      "status": "provisional",
+      "target": "f.research_safety",
+      "weight": 0.6
+    },
+    {
+      "confidence": 0.88,
+      "rel": "upstream",
+      "source": "f.infant_and_toddler_early_learning",
+      "status": "provisional",
+      "target": "c.childcare_other",
+      "weight": 0.275
+    },
+    {
+      "confidence": 0.88,
+      "rel": "upstream",
+      "source": "f.infant_and_toddler_early_learning",
+      "status": "provisional",
+      "target": "c.early_childhood_education",
+      "weight": 0.675
+    },
+    {
+      "confidence": 0.88,
+      "rel": "upstream",
+      "source": "f.infant_and_toddler_early_learning",
+      "status": "provisional",
+      "target": "c.teaching_profession",
+      "weight": 0.05
+    },
+    {
+      "confidence": 0.79,
+      "rel": "via_purpose",
+      "source": "f.infant_and_toddler_early_learning",
+      "status": "provisional",
+      "target": "c.parenting_young_children",
+      "weight": 0.525
+    },
+    {
+      "confidence": 0.82,
+      "rel": "via_content",
+      "source": "f.infant_and_toddler_early_learning",
+      "status": "provisional",
+      "target": "c.children_play",
+      "weight": 0.55
+    },
+    {
+      "confidence": 0.83,
+      "rel": "upstream",
+      "source": "f.broadcasting_and_publishing_services",
+      "status": "provisional",
+      "target": "c.media_publishing",
+      "weight": 0.6
+    },
+    {
+      "confidence": 0.83,
+      "rel": "upstream",
+      "source": "f.broadcasting_and_publishing_services",
+      "status": "provisional",
+      "target": "c.news_media",
+      "weight": 0.1
+    },
+    {
+      "confidence": 0.83,
+      "rel": "upstream",
+      "source": "f.broadcasting_and_publishing_services",
+      "status": "provisional",
+      "target": "c.public_administration",
+      "weight": 0.3
+    },
+    {
+      "confidence": 0.77,
+      "rel": "via_content",
+      "source": "f.broadcasting_and_publishing_services",
+      "status": "provisional",
+      "target": "c.film_tv_video",
+      "weight": 0.475
+    },
+    {
+      "confidence": 0.86,
+      "rel": "upstream",
+      "source": "f.executive_and_legislative_organs",
+      "status": "provisional",
+      "target": "c.government_services",
+      "weight": 0.1
+    },
+    {
+      "confidence": 0.86,
+      "rel": "upstream",
+      "source": "f.executive_and_legislative_organs",
+      "status": "provisional",
+      "target": "c.legal_system",
+      "weight": 0.075
+    },
+    {
+      "confidence": 0.86,
+      "rel": "upstream",
+      "source": "f.executive_and_legislative_organs",
+      "status": "provisional",
+      "target": "c.public_administration",
+      "weight": 0.825
+    },
+    {
+      "confidence": 0.84,
+      "rel": "overlap",
+      "source": "f.executive_and_legislative_organs",
+      "status": "provisional",
+      "target": "f.legislator_official_senior",
+      "weight": 0.65
+    },
+    {
+      "confidence": 0.91,
+      "rel": "upstream",
+      "source": "f.outpatient_healthcare_services",
+      "status": "provisional",
+      "target": "c.healthcare_work",
+      "weight": 0.325
+    },
+    {
+      "confidence": 0.91,
+      "rel": "upstream",
+      "source": "f.outpatient_healthcare_services",
+      "status": "provisional",
+      "target": "c.medical_care",
+      "weight": 0.675
+    },
+    {
+      "confidence": 0.78,
+      "rel": "via_purpose",
+      "source": "f.outpatient_healthcare_services",
+      "status": "provisional",
+      "target": "c.preventive_health",
+      "weight": 0.475
+    },
+    {
+      "confidence": 0.68,
+      "rel": "via_setting",
+      "source": "f.outpatient_healthcare_services",
+      "status": "provisional",
+      "target": "c.public_administration",
+      "weight": 0.35
     }
   ],
   "nodes": [
@@ -41651,6 +41939,20 @@
       "status": "canonical"
     },
     {
+      "aliases": [
+        "public broadcasting and publishing",
+        "television, radio and press services"
+      ],
+      "confidence": 0.83,
+      "description": "Broadcasting and publishing services",
+      "field": "arts",
+      "id": "f.broadcasting_and_publishing_services",
+      "label": "Broadcasting and publishing services",
+      "level": "fine",
+      "status": "provisional",
+      "track": "universal_floor"
+    },
+    {
       "aliases": [],
       "confidence": 0.9,
       "description": "Telecommunications and broadcasting technicians control technical functioning of equipment to record and edit images and sound and for transmitting radio and television broadcasts of images and sounds, as well as other types of telecommunication signals on land, sea or in aircraft; perform technical",
@@ -48356,6 +48658,20 @@
       "status": "canonical"
     },
     {
+      "aliases": [
+        "executive and legislative branches",
+        "legislative and executive government bodies"
+      ],
+      "confidence": 0.86,
+      "description": "Executive and legislative organs",
+      "field": "policy_governance",
+      "id": "f.executive_and_legislative_organs",
+      "label": "Executive and legislative organs",
+      "level": "fine",
+      "status": "provisional",
+      "track": "high_value"
+    },
+    {
       "aliases": [],
       "confidence": 0.9,
       "description": "ATUS 2025 second-tier activity category (under Sports, Exercise, and Recreation).",
@@ -51100,6 +51416,20 @@
     },
     {
       "aliases": [
+        "inpatient hospital care",
+        "acute hospital services"
+      ],
+      "confidence": 0.92,
+      "description": "Hospital services",
+      "field": "health",
+      "id": "f.hospital_services",
+      "label": "Hospital services",
+      "level": "fine",
+      "status": "provisional",
+      "track": "high_value"
+    },
+    {
+      "aliases": [
         {
           "lang": "en",
           "text": "Hospitality"
@@ -51544,6 +51874,20 @@
       "level": "fine",
       "radius_composite": 0.659295,
       "status": "canonical"
+    },
+    {
+      "aliases": [
+        "early childhood educational development programmes",
+        "infant and toddler learning programmes"
+      ],
+      "confidence": 0.88,
+      "description": "Early childhood educational development programmes",
+      "field": "early_childhood",
+      "id": "f.infant_and_toddler_early_learning",
+      "label": "Infant and toddler early learning",
+      "level": "fine",
+      "status": "provisional",
+      "track": "high_value"
     },
     {
       "aliases": [
@@ -55024,6 +55368,20 @@
       "track": "high_value"
     },
     {
+      "aliases": [
+        "outpatient clinic care",
+        "ambulatory medical services"
+      ],
+      "confidence": 0.91,
+      "description": "Outpatient services",
+      "field": "health",
+      "id": "f.outpatient_healthcare_services",
+      "label": "Outpatient healthcare services",
+      "level": "fine",
+      "status": "provisional",
+      "track": "high_value"
+    },
+    {
       "aliases": [],
       "confidence": 0.7,
       "description": "Outpatient long-term care (health)",
@@ -56151,7 +56509,9 @@
       "status": "canonical"
     },
     {
-      "aliases": [],
+      "aliases": [
+        "Preschool"
+      ],
       "confidence": 0.9,
       "description": "educational establishment offering early childhood education to children",
       "id": "f.preschool",
@@ -56576,6 +56936,34 @@
       "field": "health",
       "id": "f.public_health_services",
       "label": "Public health services",
+      "level": "fine",
+      "status": "provisional",
+      "track": "high_value"
+    },
+    {
+      "aliases": [
+        "public safety and policing research",
+        "justice and emergency services research"
+      ],
+      "confidence": 0.81,
+      "description": "R&D Public order and safety",
+      "field": "science",
+      "id": "f.public_order_and_safety_research",
+      "label": "Public order and safety research",
+      "level": "fine",
+      "status": "provisional",
+      "track": "high_value"
+    },
+    {
+      "aliases": [
+        "general public services R&D",
+        "government policy and administration research"
+      ],
+      "confidence": 0.78,
+      "description": "R&D General public services",
+      "field": "science",
+      "id": "f.public_services_research_and_development",
+      "label": "Public services research and development",
       "level": "fine",
       "status": "provisional",
       "track": "high_value"
@@ -57546,6 +57934,20 @@
       "field": "health",
       "id": "f.screening",
       "label": "Going for medical screening tests",
+      "level": "fine",
+      "status": "provisional",
+      "track": "high_value"
+    },
+    {
+      "aliases": [
+        "high school education",
+        "middle and secondary schooling"
+      ],
+      "confidence": 0.93,
+      "description": "Secondary education",
+      "field": "education",
+      "id": "f.secondary_education",
+      "label": "Secondary education",
       "level": "fine",
       "status": "provisional",
       "track": "high_value"
@@ -59805,16 +60207,16 @@
   "stats": {
     "canonical_nodes": 1897,
     "edge_counts_by_rel": {
-      "overlap": 1037,
-      "upstream": 3242,
+      "overlap": 1040,
+      "upstream": 3263,
       "via_competence": 9,
-      "via_content": 20,
-      "via_purpose": 11,
-      "via_setting": 12
+      "via_content": 26,
+      "via_purpose": 16,
+      "via_setting": 13
     },
-    "provisional_nodes": 350,
-    "total_edges": 4331,
-    "total_nodes": 2247,
+    "provisional_nodes": 358,
+    "total_edges": 4367,
+    "total_nodes": 2255,
     "upstream_acyclic": true
   }
 }

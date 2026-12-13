@@ -1,0 +1,60 @@
+{
+  "accuracy_vs_public_rows": {
+    "coarse_top2_hit_rate": 1.0,
+    "coarse_top2_hits": 3,
+    "evaluated": 3,
+    "sector_hit_rate": 1.0,
+    "sector_hits": 3
+  },
+  "bts_count": 3,
+  "bts_invalid": 0,
+  "drawable_rows": 3,
+  "extraction": {
+    "band_counts": {
+      "abstain": 0,
+      "high": 2,
+      "low": 0,
+      "moderate": 1
+    },
+    "band_shares": {
+      "abstain": 0.0,
+      "high": 0.6667,
+      "low": 0.0,
+      "moderate": 0.3333
+    },
+    "fidelity_non_abstain_share": 1.0,
+    "llm_escalated": 0,
+    "non_abstain": 3,
+    "total_events": 3,
+    "verification_errors": 0
+  },
+  "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/frida-kahlo_lifeimage.png",
+  "rendered_points": 13,
+  "shape_stats": {
+    "effective_sectors": 2.6571874286577715,
+    "mass": 5.742174999999998,
+    "radial_centroid": 0.7575782834509158,
+    "radial_sd": 0.0980539339334518,
+    "sector_share": {
+      "s.consumption": 0.0,
+      "s.family": 0.0,
+      "s.harm": 0.0,
+      "s.home": 0.0,
+      "s.learning": 0.0,
+      "s.leisure": 0.6075052866688978,
+      "s.meaning": 0.0,
+      "s.mobility": 1.7828657526497852e-07,
+      "s.nature": 0.0,
+      "s.public": 0.0,
+      "s.science": 0.0,
+      "s.self_care": 0.23573355575579313,
+      "s.social": 0.0,
+      "s.technology": 0.01240089348699655,
+      "s.transitions": 0.0,
+      "s.work": 0.14436008580173715
+    },
+    "sigma": 0.01535,
+    "top3_share": 0.9875989282264281
+  },
+  "slug": "frida-kahlo"
+}

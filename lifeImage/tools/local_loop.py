@@ -25,8 +25,10 @@ if str(ROOT) not in sys.path:
 from lifeimage import bf_bts_export as bts
 from lifeimage import canonical as can
 from lifeimage import domain_refine_events as dre
+from lifeimage import event_rarity as er
 from lifeimage import event_relevance as ev_rel
 from lifeimage import neurosymbolic_extract as nx
+from lifeimage import rarity_approx as ra
 from lifeimage import refine_promote as rp
 from lifeimage import sf_depth
 from lifeimage import source_first as sf
@@ -34,7 +36,7 @@ from lifeimage.render.basemap import load_cards, load_fine
 from tools import local_runner as lr
 from tools import profile_to_lifeimage as p2l
 
-PRIORITY_ORDER = ("early_childhood", "education", "health", "science", "academia", "policy", "arts")
+PRIORITY_ORDER = ("early_childhood", "education", "health", "science", "academia", "policy_governance", "policy", "arts")
 SUBAGENT_MODEL_TAG = "local-subagent:antigravity"
 
 
@@ -146,6 +148,52 @@ def _select_relevance_rows(root: Path, loop_dir: Path, seen_ids: set[str], limit
     return out
 
 
+def _select_rarity_items(root: Path, loop_dir: Path, seen_rarity_ids: set[str], limit: int) -> list[dict]:
+    """Select relevant candidate events without sourced/approximated rarity for `candidate_event_rarity.v2`."""
+    if limit <= 0:
+        return []
+    q_rows = _read_jsonl(root / "data/library/li130/promoted_event_queue.jsonl")
+    local_rel = {r["id"]: r for r in _read_jsonl(loop_dir / "judged_relevance_local.jsonl")}
+    bank = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
+    sourced = {r["id"] for r in _read_jsonl(root / "data/library/li130/candidate_rarity_sourced.jsonl") if r.get("status") == "sourced_computed"}
+    done_approx = {r["event_id"] for r in _read_jsonl(loop_dir / "approximated_rarity_local.jsonl") if r.get("event_id")}
+    skip = seen_rarity_ids | sourced | done_approx
+
+    merged_q = [local_rel.get(r["id"], r) for r in q_rows]
+    eligible = [r for r in er.eligible_rows(merged_q, bank) if r["id"] not in skip]
+    if not eligible:
+        return []
+
+    pool = ra.build_pool(
+        root / "data/library/event_types_v4_events.jsonl",
+        root / "data/library/li130/candidate_rarity_sourced.jsonl",
+    )
+    items: list[dict] = []
+    by_dom: dict[str, list[dict]] = {}
+    for r in eligible:
+        by_dom.setdefault((r.get("domain_proposal") or {}).get("name", "other"), []).append(r)
+    picked_rows: list[dict] = []
+    depth = 0
+    while len(picked_rows) < limit and any(len(v) > depth for v in by_dom.values()):
+        for d in sorted(by_dom):
+            if len(by_dom[d]) > depth and len(picked_rows) < limit:
+                picked_rows.append(by_dom[d][depth])
+        depth += 1
+
+    for r in picked_rows:
+        prop = r.get("domain_proposal") or {}
+        doms = sorted(({prop["id"]} if prop.get("id") else set()) | set(prop.get("upstream") or {}))
+        anchors = [ra.runner_view(a) for a in ra.nearest(r["statement"], doms, pool)]
+        if anchors:
+            items.append({
+                "id": r["id"],
+                "statement": r["statement"],
+                "domains": doms,
+                "anchors": anchors,
+            })
+    return items
+
+
 def _make_variant_1_dre(v0_lines: list[str]) -> list[str]:
     header = json.loads(v0_lines[0])
     out = [json.dumps(header, sort_keys=True, ensure_ascii=False)]
@@ -164,9 +212,10 @@ def prepare_cycle(
     loop_dir: Path | None = None,
     domains_per_cycle: int = 6,
     events_per_cycle: int = 6,
+    rarity_per_cycle: int = 6,
     model_tag: str = SUBAGENT_MODEL_TAG,
 ) -> dict[str, Any]:
-    """Build Stage A (`dre_v0`, `dre_v1`) and Stage B (`sf_draft`) batches for the next cycle."""
+    """Build Stage A (`dre_v0`, `dre_v1`) and Stage B (`sf_draft`/`rel_judge`, `rarity_v0`/`rarity_v1`) batches."""
     root = Path(root)
     loop_dir = Path(loop_dir) if loop_dir is not None else (root / "data/library/local_loop")
     state = load_state(loop_dir)
@@ -177,15 +226,19 @@ def prepare_cycle(
     coarse = load_cards(root / "data/coarse/seed_v3.jsonl")
     seen_dom = set(state.get("seen_domain_ids") or [])
     seen_spec = set(state.get("seen_spec_ids") or [])
+    seen_rar = set(state.get("seen_rarity_ids") or [])
 
     cands = _select_domain_candidates(root, seen_dom, domains_per_cycle)
     specs = _select_sf_specs(root, loop_dir, seen_spec, events_per_cycle)
     rel_rows = [] if specs else _select_relevance_rows(root, loop_dir, seen_spec, events_per_cycle)
+    rarity_items = _select_rarity_items(root, loop_dir, seen_rar, rarity_per_cycle)
 
     dre_v0_path = cdir / "dre_v0.jsonl"
     dre_v1_path = cdir / "dre_v1.jsonl"
     sf_batch_path = cdir / "sf_draft.jsonl"
     rel_batch_path = cdir / "rel_judge.jsonl"
+    rar_v0_path = cdir / "rarity_v0.jsonl"
+    rar_v1_path = cdir / "rarity_v1.jsonl"
 
     if cands:
         v0_lines = dre.build_batch(cands, coarse, model=model_tag, prompt_version=3)
@@ -202,6 +255,12 @@ def prepare_cycle(
         rel_lines = ev_rel.build_batch(rel_rows, labels, model=model_tag, prompt_version=1)
         rel_batch_path.write_text("\n".join(rel_lines) + "\n", encoding="utf-8")
 
+    if rarity_items:
+        r0_lines = er.build_batch(rarity_items, variant=0, model=model_tag, prompt_version=2)
+        r1_lines = er.build_batch(rarity_items, variant=1, model=model_tag, prompt_version=2)
+        rar_v0_path.write_text("\n".join(r0_lines) + "\n", encoding="utf-8")
+        rar_v1_path.write_text("\n".join(r1_lines) + "\n", encoding="utf-8")
+
     manifest = {
         "cycle": cycle_num,
         "created_at": _utc_now(),
@@ -209,14 +268,18 @@ def prepare_cycle(
         "domain_candidate_ids": [c["id"] for c in cands],
         "source_first_spec_ids": [s["id"] for s in specs],
         "relevance_row_ids": [r["id"] for r in rel_rows],
+        "rarity_event_ids": [x["id"] for x in rarity_items],
         "paths": {
             "dre_v0": str(dre_v0_path) if cands else None,
             "dre_v1": str(dre_v1_path) if cands else None,
             "sf_draft": str(sf_batch_path) if specs else None,
             "rel_judge": str(rel_batch_path) if rel_rows else None,
+            "rarity_v0": str(rar_v0_path) if rarity_items else None,
+            "rarity_v1": str(rar_v1_path) if rarity_items else None,
         },
         "specs_snapshot": specs,
         "relevance_snapshot": rel_rows,
+        "rarity_snapshot": rarity_items,
         "candidates_snapshot": cands,
     }
     (cdir / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -352,6 +415,9 @@ def _ingest_stage_b(cdir: Path, manifest: dict, loop_dir: Path) -> dict[str, Any
         "code_depth_fixed": 0,
         "relevance_judged": 0,
         "relevance_relevant": 0,
+        "rarity_events": 0,
+        "rarity_approximated": 0,
+        "rarity_no_basis": 0,
     }
     sf_b, sf_a = cdir / "sf_draft.jsonl", cdir / "sf_draft.answers.jsonl"
     if sf_b.exists() and sf_a.exists():
@@ -391,6 +457,27 @@ def _ingest_stage_b(cdir: Path, manifest: dict, loop_dir: Path) -> dict[str, Any
         out["relevance_judged"] = rel_sum["answered"]
         out["relevance_relevant"] = rel_sum["relevant"]
 
+    rv0_b, rv0_a = cdir / "rarity_v0.jsonl", cdir / "rarity_v0.answers.jsonl"
+    rv1_b, rv1_a = cdir / "rarity_v1.jsonl", cdir / "rarity_v1.answers.jsonl"
+    if rv0_b.exists() and rv0_a.exists() and rv1_b.exists() and rv1_a.exists():
+        b0 = rv0_b.read_text(encoding="utf-8").splitlines()
+        a0 = rv0_a.read_text(encoding="utf-8").splitlines()
+        b1 = rv1_b.read_text(encoding="utf-8").splitlines()
+        a1 = rv1_a.read_text(encoding="utf-8").splitlines()
+        errs0 = er.check_answers(b0, a0)
+        errs1 = er.check_answers(b1, a1)
+        if errs0 or errs1:
+            raise ValueError(f"rarity answers invalid: {(errs0 + errs1)[:3]}")
+        tasks = [json.loads(l) for l in b0[1:] if l.strip()] + [json.loads(l) for l in b1[1:] if l.strip()]
+        answers = [json.loads(l) for l in a0 if l.strip()] + [json.loads(l) for l in a1 if l.strip()]
+        cal = ra.load_calibration(ra.CALIBRATION_X4 if ra.CALIBRATION_X4.exists() else ra.CALIBRATION)
+        results, r_sum = er.ingest(tasks, answers, calibration=cal)
+        _append_jsonl_unique(loop_dir / "approximated_rarity_local.jsonl", results, lambda r: r["event_id"])
+        out["tasks"] += r_sum["events"]
+        out["rarity_events"] = r_sum["events"]
+        out["rarity_approximated"] = r_sum["approximated"]
+        out["rarity_no_basis"] = len(r_sum["no_basis"])
+
     return out
 
 
@@ -425,7 +512,7 @@ def ingest_cycle(
     prof_summary: dict[str, Any] = {"skipped": True}
     if run_profiles:
         prof_summary = p2l.run_profiles(
-            slugs=profile_slugs or p2l.DEFAULT_FIVE_PUBLIC,
+            slugs=profile_slugs or p2l.DEFAULT_TEN_PUBLIC,
             classifier=clf,
             out_dir=loop_dir / "public_profiles",
             use_llm=False,
@@ -448,11 +535,13 @@ def ingest_cycle(
     state["cycle"] = max(int(state.get("cycle", 0)), int(manifest["cycle"]))
     state["seen_domain_ids"] = sorted(set(state.get("seen_domain_ids") or []) | set(manifest.get("domain_candidate_ids") or []))
     state["seen_spec_ids"] = sorted(set(state.get("seen_spec_ids") or []) | set(manifest.get("source_first_spec_ids") or []) | set(manifest.get("relevance_row_ids") or []))
+    state["seen_rarity_ids"] = sorted(set(state.get("seen_rarity_ids") or []) | set(manifest.get("rarity_event_ids") or []))
     state["agreed_proposals_count"] = len(_read_jsonl(loop_dir / "domain_proposals_local.jsonl"))
     state["disagreements_count"] = len(_read_jsonl(loop_dir / "domain_disagreements_local.jsonl"))
     state["candidate_events_count"] = len(_read_jsonl(loop_dir / "candidate_events_local.jsonl"))
     state["drafted_events_count"] = len(_read_jsonl(loop_dir / "drafted_sf_events.jsonl"))
     state["judged_relevance_count"] = len(_read_jsonl(loop_dir / "judged_relevance_local.jsonl"))
+    state["approximated_rarity_count"] = len(_read_jsonl(loop_dir / "approximated_rarity_local.jsonl"))
     state["last_cycle_at"] = _utc_now()
 
     # Check 500-entry milestone review gate (LI.122: 50 deterministic random entries)
@@ -493,6 +582,7 @@ def run_cycle_with_backend(
     loop_dir: Path | None = None,
     domains_per_cycle: int = 6,
     events_per_cycle: int = 6,
+    rarity_per_cycle: int = 6,
     model_tag: str = "local-mlx:mock",
     run_profiles: bool = True,
     profile_slugs: list[str] | None = None,
@@ -503,13 +593,14 @@ def run_cycle_with_backend(
         loop_dir=loop_dir,
         domains_per_cycle=domains_per_cycle,
         events_per_cycle=events_per_cycle,
+        rarity_per_cycle=rarity_per_cycle,
         model_tag=model_tag,
     )
     cdir = Path(prep["cycle_dir"])
     manifest = prep["manifest"]
     ctx = lr.ValidationContext.load_default(root)
 
-    for key in ("dre_v0", "dre_v1", "sf_draft", "rel_judge"):
+    for key in ("dre_v0", "dre_v1", "sf_draft", "rel_judge", "rarity_v0", "rarity_v1"):
         bp = manifest["paths"].get(key)
         if bp and Path(bp).exists():
             ap = Path(bp).with_suffix(".answers.jsonl")
@@ -528,6 +619,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--loop-dir", type=Path, default=ROOT / "data/library/local_loop")
     ap.add_argument("--domains-per-cycle", type=int, default=6)
     ap.add_argument("--events-per-cycle", type=int, default=6)
+    ap.add_argument("--rarity-per-cycle", type=int, default=6)
     ap.add_argument("--prepare-only", action="store_true", help="Only prepare next cycle batches")
     ap.add_argument("--ingest-only", type=Path, default=None, help="Ingest completed cycle directory")
     ap.add_argument("--once", action="store_true", help="Run one cycle and exit")
@@ -547,6 +639,7 @@ def main(argv: list[str] | None = None) -> int:
             loop_dir=args.loop_dir,
             domains_per_cycle=args.domains_per_cycle,
             events_per_cycle=args.events_per_cycle,
+            rarity_per_cycle=args.rarity_per_cycle,
             model_tag=tag,
         )
         print(json.dumps({"cycle": prep["cycle"], "cycle_dir": prep["cycle_dir"], "paths": prep["manifest"]["paths"]}, indent=2))

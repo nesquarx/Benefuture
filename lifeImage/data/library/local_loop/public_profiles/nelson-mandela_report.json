@@ -1,4 +1,11 @@
 {
+  "accuracy_vs_public_rows": {
+    "coarse_top2_hit_rate": 0.1905,
+    "coarse_top2_hits": 20,
+    "evaluated": 105,
+    "sector_hit_rate": 0.2571,
+    "sector_hits": 27
+  },
   "bts_count": 105,
   "bts_invalid": 0,
   "drawable_rows": 105,
@@ -6,14 +13,14 @@
     "band_counts": {
       "abstain": 0,
       "high": 70,
-      "low": 9,
-      "moderate": 26
+      "low": 4,
+      "moderate": 31
     },
     "band_shares": {
       "abstain": 0.0,
       "high": 0.6667,
-      "low": 0.0857,
-      "moderate": 0.2476
+      "low": 0.0381,
+      "moderate": 0.2952
     },
     "fidelity_non_abstain_share": 1.0,
     "llm_escalated": 0,
@@ -22,32 +29,32 @@
     "verification_errors": 0
   },
   "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/nelson-mandela_lifeimage.png",
-  "rendered_points": 483,
+  "rendered_points": 445,
   "shape_stats": {
-    "effective_sectors": 7.393624517583534,
-    "mass": 182.03846499999992,
-    "radial_centroid": 0.6096377669089568,
-    "radial_sd": 0.22247873164629103,
+    "effective_sectors": 7.900847401327829,
+    "mass": 181.07668999999987,
+    "radial_centroid": 0.6761272976501388,
+    "radial_sd": 0.19183636976077742,
     "sector_share": {
-      "s.consumption": 0.06063722466444667,
-      "s.family": 0.013264880702351491,
-      "s.harm": 0.0005822579019166384,
-      "s.home": 0.008710423438842083,
-      "s.learning": 0.2052220375294175,
-      "s.leisure": 0.01913831263776726,
-      "s.meaning": 0.08663891474759715,
-      "s.mobility": 0.004041433954875985,
-      "s.nature": 4.2550197164973684e-07,
-      "s.public": 0.07248768444705211,
-      "s.science": 0.035915133963630885,
-      "s.self_care": 0.014450781506852653,
-      "s.social": 0.2181618145527627,
-      "s.technology": 0.008828263819211044,
-      "s.transitions": 6.490389315749792e-05,
-      "s.work": 0.25185550673814666
+      "s.consumption": 0.04039338382740064,
+      "s.family": 0.009217121627325091,
+      "s.harm": 4.642468580112795e-09,
+      "s.home": 0.012674956873307879,
+      "s.learning": 0.09913416600387809,
+      "s.leisure": 0.09349855045657693,
+      "s.meaning": 0.08980137110592733,
+      "s.mobility": 0.009314414678306057,
+      "s.nature": 4.192368417643076e-07,
+      "s.public": 0.12467989384167966,
+      "s.science": 0.027960012312064225,
+      "s.self_care": 0.028967013574597033,
+      "s.social": 0.1367811506074686,
+      "s.technology": 0.005561262589650556,
+      "s.transitions": 1.501026653079457e-06,
+      "s.work": 0.32201477759585473
     },
     "sigma": 0.01535,
-    "top3_share": 0.6752393588203269
+    "top3_share": 0.5834758220450029
   },
   "slug": "nelson-mandela"
 }

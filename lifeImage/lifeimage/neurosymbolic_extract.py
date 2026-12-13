@@ -112,7 +112,7 @@ def _trace_to_statement(person: str, row: dict) -> tuple[str, str]:
     label = str(row.get("label") or "").strip()
     if not label:
         return "", kind
-    clean_label = re.sub(r"\s+", " ", label)
+    clean_label = re.sub(r"\s*/\s*", " and ", re.sub(r"\s+", " ", label))
     if kind == "occupation":
         art = "an" if clean_label[0].lower() in "aeiou" else "a"
         return f"{person} worked professionally in the role of {art} {clean_label}.", kind
@@ -153,8 +153,20 @@ def events_from_public_trace(slug: str, *, public_dir: Path | None = None) -> li
         if norm in seen_stmt:
             continue
         seen_stmt.add(norm)
-        inst = ", ".join(row.get("instance_of") or [])
-        rich_text = f"{stmt} ({row.get('kind', '')}: {row.get('label', '')}; {inst})".strip()
+        inst_skip = {
+            "former entity",
+            "occupation group according to isco-08",
+            "title of authority",
+            "academic rank",
+            "profession",
+            "occupation",
+            "position",
+            "style",
+            "human",
+        }
+        inst = ", ".join(x for x in (row.get("instance_of") or []) if str(x).lower().strip() not in inst_skip)
+        raw_lbl = str(row.get("label") or "").strip()
+        rich_text = f"{raw_lbl}; {inst}".strip("; ") if inst else raw_lbl
         row_date = row.get("date")
         valid_time = row_date if isinstance(row_date, str) and re.match(r"^\d{4}", row_date) else (birth_year or None)
         out.append({
@@ -167,7 +179,7 @@ def events_from_public_trace(slug: str, *, public_dir: Path | None = None) -> li
             "source": f"wikidata:{qid}",
             "source_span": f"{row.get('property', 'P')}>{row.get('qid', idx)}",
             "kind_hint": kind,
-            "label_raw": row.get("label", ""),
+            "label_raw": raw_lbl,
         })
     return out
 
@@ -290,6 +302,15 @@ def load_non_gold_corpus(root: Path = ROOT) -> tuple[list[dict], list[tuple[str,
                 extra_terms.setdefault(std["label"], []).append((p, 0.83))
             samples.append((f"{std['label']}. {std.get('description', '')}", parents[:2]))
 
+    for row in _read_jsonl(root / "data/library/li119/domain_network_refinement/alias_proposals_coarse_fine.jsonl"):
+        did = row.get("id")
+        if did not in card_ids:
+            continue
+        for pa in row.get("proposed_aliases") or []:
+            txt = _alias_text(pa)
+            if txt:
+                extra_terms.setdefault(txt, []).append((did, 0.88))
+
     return cards, samples, extra_terms
 
 
@@ -345,15 +366,18 @@ class NeurosymbolicClassifier:
                 if j is not None:
                     Y[row_i, j] = 1
 
-        self.vectorizer = FeatureUnion([
-            ("word", TfidfVectorizer(ngram_range=(1, 2), min_df=1, max_features=20000, sublinear_tf=True)),
-            ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=1, max_features=20000, sublinear_tf=True)),
-        ])
+        self.vectorizer = FeatureUnion(
+            [
+                ("word", TfidfVectorizer(ngram_range=(1, 2), min_df=1, max_features=20000, sublinear_tf=True)),
+                ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, max_features=20000, sublinear_tf=True)),
+            ],
+            transformer_weights={"word": 1.0, "char": 0.45},
+        )
         X = self.vectorizer.fit_transform(texts).tocsr()
         X.sum_duplicates()
         X.sort_indices()
         self.clf = OneVsRestClassifier(
-            LogisticRegression(alpha=0.4, tol=1e-2, class_weight="balanced", max_iter=200),
+            LogisticRegression(alpha=0.35, tol=1e-2, class_weight="balanced", max_iter=200),
             n_jobs=4,
         )
         with joblib.parallel_config(backend="threading", n_jobs=4):
@@ -586,7 +610,10 @@ def extract_profile(
     llm_escalated = 0
 
     for item in items:
+        raw_lbl = (item.get("label_raw") or "").strip()
         query_text = item.get("rich_text") or item["statement"]
+        if raw_lbl and raw_lbl.lower() not in query_text.lower():
+            query_text = f"{raw_lbl}. {query_text}"
         pred = classifier.predict_domains(query_text, top_k=8)
         band = pred["band"]
         conf = pred["confidence"]

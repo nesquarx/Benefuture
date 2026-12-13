@@ -64,3 +64,11 @@ def test_fit_predict_verify_and_public_trace(tmp_path):
     for rec in extracted:
         assert 0.0 < rec["confidence"] < 1.0
         assert nx.verify_extracted_event(rec, clf2.card_ids) == []
+
+    # Regression: professor/position trace row must not misfire onto manufacturing or digital tools
+    prof_rows = [r for r in trace_events if "professor" in (r.get("label_raw") or "").lower()]
+    assert prof_rows
+    prof_ext, _ = nx.extract_profile(prof_rows, clf2, use_llm=False)
+    prof_doms = {m["domain"] for m in prof_ext[0]["domains"]}
+    assert prof_doms & {"c.higher_education", "c.teaching_profession", "c.science_research_work", "c.research_training"}
+    assert not (prof_doms & {"c.manufacturing", "c.digital_tool_use"})
