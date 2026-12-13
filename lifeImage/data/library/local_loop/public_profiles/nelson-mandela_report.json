@@ -1,0 +1,53 @@
+{
+  "bts_count": 105,
+  "bts_invalid": 0,
+  "drawable_rows": 105,
+  "extraction": {
+    "band_counts": {
+      "abstain": 0,
+      "high": 70,
+      "low": 9,
+      "moderate": 26
+    },
+    "band_shares": {
+      "abstain": 0.0,
+      "high": 0.6667,
+      "low": 0.0857,
+      "moderate": 0.2476
+    },
+    "fidelity_non_abstain_share": 1.0,
+    "llm_escalated": 0,
+    "non_abstain": 105,
+    "total_events": 105,
+    "verification_errors": 0
+  },
+  "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/nelson-mandela_lifeimage.png",
+  "rendered_points": 483,
+  "shape_stats": {
+    "effective_sectors": 7.393624517583534,
+    "mass": 182.03846499999992,
+    "radial_centroid": 0.6096377669089568,
+    "radial_sd": 0.22247873164629103,
+    "sector_share": {
+      "s.consumption": 0.06063722466444667,
+      "s.family": 0.013264880702351491,
+      "s.harm": 0.0005822579019166384,
+      "s.home": 0.008710423438842083,
+      "s.learning": 0.2052220375294175,
+      "s.leisure": 0.01913831263776726,
+      "s.meaning": 0.08663891474759715,
+      "s.mobility": 0.004041433954875985,
+      "s.nature": 4.2550197164973684e-07,
+      "s.public": 0.07248768444705211,
+      "s.science": 0.035915133963630885,
+      "s.self_care": 0.014450781506852653,
+      "s.social": 0.2181618145527627,
+      "s.technology": 0.008828263819211044,
+      "s.transitions": 6.490389315749792e-05,
+      "s.work": 0.25185550673814666
+    },
+    "sigma": 0.01535,
+    "top3_share": 0.6752393588203269
+  },
+  "slug": "nelson-mandela"
+}

@@ -1,0 +1,581 @@
+"""24/7 traceable local loop for domain graph refinement, event bank growth, CPU extractor retraining,
+and Benefuture BTS export (LI.133).
+
+Supports:
+- `--backend mlx`: runs batches locally via Apple Silicon `tools/local_runner.py` (when cached weights exist)
+- `--backend spool` with `--prepare-only` / `--ingest-only`: builds validated Cycle batches for
+  orchestrated subagent workers or external runs, then ingests, agrees, re-trains CPU models,
+  evaluates 5-figure public profile fidelity, and refreshes Bf Domain Graph + BTS exports.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lifeimage import bf_bts_export as bts
+from lifeimage import canonical as can
+from lifeimage import domain_refine_events as dre
+from lifeimage import event_relevance as ev_rel
+from lifeimage import neurosymbolic_extract as nx
+from lifeimage import refine_promote as rp
+from lifeimage import sf_depth
+from lifeimage import source_first as sf
+from lifeimage.render.basemap import load_cards, load_fine
+from tools import local_runner as lr
+from tools import profile_to_lifeimage as p2l
+
+PRIORITY_ORDER = ("early_childhood", "education", "health", "science", "academia", "policy", "arts")
+SUBAGENT_MODEL_TAG = "local-subagent:antigravity"
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def _write_jsonl(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(can.canonical_json(r) + "\n" for r in rows), encoding="utf-8")
+
+
+def _append_jsonl_unique(path: Path, new_rows: list[dict], key_fn) -> int:
+    existing = _read_jsonl(path)
+    seen = {key_fn(r) for r in existing}
+    added = 0
+    for r in new_rows:
+        k = key_fn(r)
+        if k not in seen:
+            seen.add(k)
+            existing.append(r)
+            added += 1
+    _write_jsonl(path, existing)
+    return added
+
+
+def load_state(loop_dir: Path) -> dict[str, Any]:
+    sp = loop_dir / "state.json"
+    if sp.exists():
+        return json.loads(sp.read_text(encoding="utf-8"))
+    return {
+        "cycle": 0,
+        "seen_domain_ids": [],
+        "seen_spec_ids": [],
+        "agreed_proposals_count": 0,
+        "disagreements_count": 0,
+        "candidate_events_count": 0,
+        "drafted_events_count": 0,
+        "milestone_next": 500,
+    }
+
+
+def save_state(loop_dir: Path, state: dict[str, Any]) -> None:
+    loop_dir.mkdir(parents=True, exist_ok=True)
+    (loop_dir / "state.json").write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _select_domain_candidates(root: Path, seen_ids: set[str], limit: int) -> list[dict]:
+    """Select next unseen candidates weighted toward LI.130/131 priority fields."""
+    stds = _read_jsonl(root / "data/library/li130/standard_candidates.jsonl")
+    rank = {f: i for i, f in enumerate(PRIORITY_ORDER)}
+    unseen = [s for s in stds if s.get("id") and s["id"] not in seen_ids]
+    unseen.sort(key=lambda s: (rank.get(s.get("field"), len(PRIORITY_ORDER)), s["id"]))
+    picked: list[dict] = []
+    # Round-robin across priority fields for breadth inside each small cycle
+    by_field: dict[str, list[dict]] = {}
+    for s in unseen:
+        by_field.setdefault(s.get("field") or "other", []).append(s)
+    depth = 0
+    while len(picked) < limit and any(len(v) > depth for v in by_field.values()):
+        for f in (*PRIORITY_ORDER, *sorted(set(by_field) - set(PRIORITY_ORDER))):
+            lst = by_field.get(f, [])
+            if len(lst) > depth and len(picked) < limit:
+                s = lst[depth]
+                picked.append({
+                    "id": s["id"],
+                    "label": s["label"],
+                    "description": s.get("description", ""),
+                    "field": s.get("field"),
+                    "kind": s.get("kind") or "li130_standard_candidate",
+                    "keyword_parents": s.get("keyword_parents", []),
+                    "standard": s.get("standard"),
+                    "code": s.get("code"),
+                })
+        depth += 1
+    return picked
+
+
+def _select_sf_specs(root: Path, loop_dir: Path, seen_spec_ids: set[str], limit: int) -> list[dict]:
+    specs = sf.load_specs()
+    existing_sf = {r["id"] for r in _read_jsonl(root / "data/library/li130/source_first_events.jsonl")}
+    local_sf = {r["id"] for r in _read_jsonl(loop_dir / "drafted_sf_events.jsonl")}
+    skip = seen_spec_ids | existing_sf | local_sf
+    eligible = [s for s in sf.draft_order(specs) if s["id"] not in skip]
+    return eligible[:limit]
+
+
+def _select_relevance_rows(root: Path, loop_dir: Path, seen_ids: set[str], limit: int) -> list[dict]:
+    """Select next unjudged rows from `promoted_event_queue.jsonl` across distinct domains."""
+    q = _read_jsonl(root / "data/library/li130/promoted_event_queue.jsonl")
+    done_local = {r["id"] for r in _read_jsonl(loop_dir / "judged_relevance_local.jsonl")}
+    unjudged = [r for r in q if r.get("relevant") is None and r["id"] not in seen_ids and r["id"] not in done_local]
+    by_dom: dict[str, list[dict]] = {}
+    for r in sorted(unjudged, key=lambda x: x["id"]):
+        by_dom.setdefault((r.get("domain_proposal") or {}).get("name", "other"), []).append(r)
+    out: list[dict] = []
+    depth = 0
+    while len(out) < limit and any(len(v) > depth for v in by_dom.values()):
+        for d in sorted(by_dom):
+            if len(by_dom[d]) > depth and len(out) < limit:
+                out.append(by_dom[d][depth])
+        depth += 1
+    return out
+
+
+def _make_variant_1_dre(v0_lines: list[str]) -> list[str]:
+    header = json.loads(v0_lines[0])
+    out = [json.dumps(header, sort_keys=True, ensure_ascii=False)]
+    for raw in v0_lines[1:]:
+        t = json.loads(raw)
+        t1 = dict(t)
+        t1["variant"] = 1
+        t1["task_id"] = f"{t['input_hash'][:16]}-v1"
+        out.append(can.canonical_json(t1))
+    return out
+
+
+def prepare_cycle(
+    *,
+    root: Path = ROOT,
+    loop_dir: Path | None = None,
+    domains_per_cycle: int = 6,
+    events_per_cycle: int = 6,
+    model_tag: str = SUBAGENT_MODEL_TAG,
+) -> dict[str, Any]:
+    """Build Stage A (`dre_v0`, `dre_v1`) and Stage B (`sf_draft`) batches for the next cycle."""
+    root = Path(root)
+    loop_dir = Path(loop_dir) if loop_dir is not None else (root / "data/library/local_loop")
+    state = load_state(loop_dir)
+    cycle_num = int(state["cycle"]) + 1
+    cdir = loop_dir / "cycles" / f"cycle_{cycle_num:04d}"
+    cdir.mkdir(parents=True, exist_ok=True)
+
+    coarse = load_cards(root / "data/coarse/seed_v3.jsonl")
+    seen_dom = set(state.get("seen_domain_ids") or [])
+    seen_spec = set(state.get("seen_spec_ids") or [])
+
+    cands = _select_domain_candidates(root, seen_dom, domains_per_cycle)
+    specs = _select_sf_specs(root, loop_dir, seen_spec, events_per_cycle)
+    rel_rows = [] if specs else _select_relevance_rows(root, loop_dir, seen_spec, events_per_cycle)
+
+    dre_v0_path = cdir / "dre_v0.jsonl"
+    dre_v1_path = cdir / "dre_v1.jsonl"
+    sf_batch_path = cdir / "sf_draft.jsonl"
+    rel_batch_path = cdir / "rel_judge.jsonl"
+
+    if cands:
+        v0_lines = dre.build_batch(cands, coarse, model=model_tag, prompt_version=3)
+        dre_v0_path.write_text("\n".join(v0_lines) + "\n", encoding="utf-8")
+        v1_lines = _make_variant_1_dre(v0_lines)
+        dre_v1_path.write_text("\n".join(v1_lines) + "\n", encoding="utf-8")
+
+    if specs:
+        sf_head = json.dumps(sf.draft_header(model=model_tag), sort_keys=True, ensure_ascii=False)
+        sf_tasks = [can.canonical_json(sf.draft_task(s)) for s in specs]
+        sf_batch_path.write_text("\n".join([sf_head] + sf_tasks) + "\n", encoding="utf-8")
+    elif rel_rows:
+        labels = ev_rel.card_labels(root)
+        rel_lines = ev_rel.build_batch(rel_rows, labels, model=model_tag, prompt_version=1)
+        rel_batch_path.write_text("\n".join(rel_lines) + "\n", encoding="utf-8")
+
+    manifest = {
+        "cycle": cycle_num,
+        "created_at": _utc_now(),
+        "model": model_tag,
+        "domain_candidate_ids": [c["id"] for c in cands],
+        "source_first_spec_ids": [s["id"] for s in specs],
+        "relevance_row_ids": [r["id"] for r in rel_rows],
+        "paths": {
+            "dre_v0": str(dre_v0_path) if cands else None,
+            "dre_v1": str(dre_v1_path) if cands else None,
+            "sf_draft": str(sf_batch_path) if specs else None,
+            "rel_judge": str(rel_batch_path) if rel_rows else None,
+        },
+        "specs_snapshot": specs,
+        "relevance_snapshot": rel_rows,
+        "candidates_snapshot": cands,
+    }
+    (cdir / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return {"cycle": cycle_num, "cycle_dir": str(cdir), "manifest": manifest}
+
+
+def _slug(text: str) -> str:
+    import re
+    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")[:40]
+
+
+def _ingest_stage_a(
+    cdir: Path,
+    manifest: dict,
+    coarse_by_id: dict[str, dict],
+    fine_ids: set[str],
+    loop_dir: Path,
+) -> dict[str, Any]:
+    coarse_ids = set(coarse_by_id)
+    v0_b, v0_a = cdir / "dre_v0.jsonl", cdir / "dre_v0.answers.jsonl"
+    v1_b, v1_a = cdir / "dre_v1.jsonl", cdir / "dre_v1.answers.jsonl"
+    if not (v0_b.exists() and v0_a.exists() and v1_b.exists() and v1_a.exists()):
+        return {"tasks": 0, "agreed": 0, "disagreed": 0, "rejected": 0, "candidate_events_added": 0}
+
+    t0 = {t["input_hash"]: t for t in _read_jsonl(v0_b)[1:]}
+    a0_by = {}
+    for a in _read_jsonl(v0_a):
+        ih = a["input_hash"]
+        dre.validate_answer(a, t0[ih], coarse_ids=coarse_ids, fine_ids=fine_ids)
+        a0_by[ih] = a
+
+    t1 = {t["input_hash"]: t for t in _read_jsonl(v1_b)[1:]}
+    a1_by = {}
+    for a in _read_jsonl(v1_a):
+        ih = a["input_hash"]
+        dre.validate_answer(a, t1[ih], coarse_ids=coarse_ids, fine_ids=fine_ids)
+        a1_by[ih] = a
+
+    proposals_new: list[dict] = []
+    disagreements_new: list[dict] = []
+    cand_events_new: list[dict] = []
+    agreed = 0
+    disagreed = 0
+    rejected = 0
+
+    for ih, task0 in sorted(t0.items()):
+        ans0, ans1 = a0_by[ih], a1_by[ih]
+        cand = task0["input"]["candidate"]
+        if ans0["verdict"] == "reject" and ans1["verdict"] == "reject":
+            rejected += 1
+            continue
+        ok, why = rp.agree(ans0, ans1)
+        if not ok:
+            disagreed += 1
+            disagreements_new.append({
+                "input_hash": ih,
+                "candidate_id": cand.get("id"),
+                "candidate_label": cand.get("label"),
+                "reasons": why,
+                "v0_verdict": ans0["verdict"],
+                "v1_verdict": ans1["verdict"],
+            })
+            continue
+        agreed += 1
+        if ans0["verdict"] == "accept_alias":
+            prop = {
+                "id": f"local_alias.{ih[:16]}",
+                "kind": "alias",
+                "alias_target": ans0["alias_target"],
+                "name": ans0["name"],
+                "aliases": [a["text"] for a in ans0.get("aliases") or [] if isinstance(a, dict) and a.get("text")],
+                "verdict": "accept_alias",
+                "verdict_confidence": round(min(ans0["verdict_confidence"], ans1["verdict_confidence"]), 4),
+                "source_candidate_id": cand.get("id"),
+                "source_candidate_label": cand.get("label"),
+                "cycle": manifest["cycle"],
+            }
+        else:
+            merged_up = {
+                k: round((ans0["upstream"].get(k, 0.0) + ans1["upstream"].get(k, 0.0)) / 2.0, 6)
+                for k in sorted(set(ans0["upstream"]) | set(ans1["upstream"]))
+            }
+            tot_u = sum(merged_up.values()) or 1.0
+            merged_up = {k: round(v / tot_u, 6) for k, v in merged_up.items()}
+            did = cand.get("id") if str(cand.get("id", "")).startswith("f.") else f"f.{_slug(ans0['name'])}"
+            prop = {
+                "id": f"local_promo.{ih[:16]}",
+                "kind": "fine_domain",
+                "domain_id": did,
+                "name": ans0["name"],
+                "name_variants": sorted({ans0["name"], ans1["name"]}),
+                "aliases": [a["text"] for a in ans0.get("aliases") or [] if isinstance(a, dict) and a.get("text")],
+                "field": cand.get("field"),
+                "track": "high_value" if cand.get("field") in PRIORITY_ORDER[:6] else "universal_floor",
+                "upstream": merged_up,
+                "typed_parents": rp.agreed_typed_parents(ans0, ans1),
+                "verdict": ans0["verdict"],
+                "verdict_confidence": round(min(ans0["verdict_confidence"], ans1["verdict_confidence"]), 4),
+                "source_candidate_id": cand.get("id"),
+                "source_candidate_label": cand.get("label"),
+                "cycle": manifest["cycle"],
+                "status": "proposed",
+            }
+        proposals_new.append(prop)
+        for idx, ev in enumerate(ans0.get("candidate_events") or []):
+            cand_events_new.append({
+                "id": f"lcev.{ih[:12]}.{idx:02d}",
+                "source_candidate_id": cand.get("id"),
+                "domain_id": prop.get("domain_id") or prop.get("alias_target"),
+                "domain_name": prop["name"],
+                "upstream": prop.get("upstream") or {},
+                **ev,
+            })
+
+    p_added = _append_jsonl_unique(loop_dir / "domain_proposals_local.jsonl", proposals_new, lambda r: r["id"])
+    d_added = _append_jsonl_unique(loop_dir / "domain_disagreements_local.jsonl", disagreements_new, lambda r: r["input_hash"])
+    e_added = _append_jsonl_unique(loop_dir / "candidate_events_local.jsonl", cand_events_new, lambda r: r["id"])
+    return {
+        "tasks": len(t0),
+        "agreed": agreed,
+        "disagreed": disagreed,
+        "rejected": rejected,
+        "proposals_added": p_added,
+        "disagreements_added": d_added,
+        "candidate_events_added": e_added,
+    }
+
+
+def _ingest_stage_b(cdir: Path, manifest: dict, loop_dir: Path) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "tasks": 0,
+        "drafted_added": 0,
+        "code_depth_fixed": 0,
+        "relevance_judged": 0,
+        "relevance_relevant": 0,
+    }
+    sf_b, sf_a = cdir / "sf_draft.jsonl", cdir / "sf_draft.answers.jsonl"
+    if sf_b.exists() and sf_a.exists():
+        errs = sf.check_drafts(sf_b.read_text(encoding="utf-8").splitlines(), sf_a.read_text(encoding="utf-8").splitlines())
+        if errs:
+            raise ValueError(f"sf_draft answers invalid: {errs[:3]}")
+        specs = manifest.get("specs_snapshot") or []
+        drafts = sf.load_drafts([(sf_b, sf_a)])
+        events = sf.events_from_drafts(specs, drafts)
+        specs_by_id = {s["id"]: s for s in specs}
+
+        fixed_depth = 0
+        for ev in events:
+            cd = sf_depth.code_depth(specs_by_id[ev["id"]])
+            if cd:
+                ev["notes"].update(cd)
+                fixed_depth += 1
+
+        added = _append_jsonl_unique(loop_dir / "drafted_sf_events.jsonl", events, lambda r: r["id"])
+        out["tasks"] += len(specs)
+        out["drafted_added"] = added
+        out["code_depth_fixed"] = fixed_depth
+
+    rel_b, rel_a = cdir / "rel_judge.jsonl", cdir / "rel_judge.answers.jsonl"
+    if rel_b.exists() and rel_a.exists():
+        bl = rel_b.read_text(encoding="utf-8").splitlines()
+        al = rel_a.read_text(encoding="utf-8").splitlines()
+        errs = ev_rel.check_answers(bl, al)
+        if errs:
+            raise ValueError(f"rel_judge answers invalid: {errs[:3]}")
+        rel_rows = manifest.get("relevance_snapshot") or []
+        tasks = [json.loads(l) for l in bl[1:] if l.strip()]
+        answers = [json.loads(l) for l in al if l.strip()]
+        updated_rows, rel_sum = ev_rel.ingest(rel_rows, tasks, answers)
+        _append_jsonl_unique(loop_dir / "judged_relevance_local.jsonl", updated_rows, lambda r: r["id"])
+        out["tasks"] += len(rel_rows)
+        out["relevance_judged"] = rel_sum["answered"]
+        out["relevance_relevant"] = rel_sum["relevant"]
+
+    return out
+
+
+def ingest_cycle(
+    cycle_dir: Path,
+    *,
+    root: Path = ROOT,
+    loop_dir: Path | None = None,
+    run_profiles: bool = True,
+    profile_slugs: list[str] | None = None,
+) -> dict[str, Any]:
+    """Validate & ingest one cycle's completed answers, then run Stage C & Stage D."""
+    root = Path(root)
+    cdir = Path(cycle_dir)
+    loop_dir = Path(loop_dir) if loop_dir is not None else (root / "data/library/local_loop")
+    manifest = json.loads((cdir / "manifest.json").read_text(encoding="utf-8"))
+    state = load_state(loop_dir)
+
+    coarse = load_cards(root / "data/coarse/seed_v3.jsonl")
+    fine = load_fine(root / "data/fine/fine_v1.jsonl")
+    coarse_by_id = {c["id"]: c for c in coarse}
+    fine_ids = {c["id"] for c in fine}
+
+    st_a = _ingest_stage_a(cdir, manifest, coarse_by_id, fine_ids, loop_dir)
+    st_b = _ingest_stage_b(cdir, manifest, loop_dir)
+
+    # Stage C: CPU neurosymbolic extractor retrain + public profile fidelity & PNG render
+    clf = nx.NeurosymbolicClassifier(root).fit()
+    model_path = loop_dir / "extractor_model.joblib"
+    clf.save(model_path)
+
+    prof_summary: dict[str, Any] = {"skipped": True}
+    if run_profiles:
+        prof_summary = p2l.run_profiles(
+            slugs=profile_slugs or p2l.DEFAULT_FIVE_PUBLIC,
+            classifier=clf,
+            out_dir=loop_dir / "public_profiles",
+            use_llm=False,
+        )
+
+    # Stage D: Benefuture Domain Graph & BTS Export refresh
+    graph = bts.export_domain_graph(
+        root,
+        include_provisional=True,
+        local_proposals_path=loop_dir / "domain_proposals_local.jsonl",
+    )
+    (loop_dir / "bf_domain_graph_v1.json").write_text(json.dumps(graph, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    bts_records, bts_summary = bts.export_bank_bts_templates(root)
+    _write_jsonl(loop_dir / "bf_bts_templates_v1.jsonl", bts_records)
+    if bts_summary["invalid_templates"] != 0:
+        raise RuntimeError(f"BTS validation failed: {bts_summary['errors']}")
+
+    # Update persistent state
+    state["cycle"] = max(int(state.get("cycle", 0)), int(manifest["cycle"]))
+    state["seen_domain_ids"] = sorted(set(state.get("seen_domain_ids") or []) | set(manifest.get("domain_candidate_ids") or []))
+    state["seen_spec_ids"] = sorted(set(state.get("seen_spec_ids") or []) | set(manifest.get("source_first_spec_ids") or []) | set(manifest.get("relevance_row_ids") or []))
+    state["agreed_proposals_count"] = len(_read_jsonl(loop_dir / "domain_proposals_local.jsonl"))
+    state["disagreements_count"] = len(_read_jsonl(loop_dir / "domain_disagreements_local.jsonl"))
+    state["candidate_events_count"] = len(_read_jsonl(loop_dir / "candidate_events_local.jsonl"))
+    state["drafted_events_count"] = len(_read_jsonl(loop_dir / "drafted_sf_events.jsonl"))
+    state["judged_relevance_count"] = len(_read_jsonl(loop_dir / "judged_relevance_local.jsonl"))
+    state["last_cycle_at"] = _utc_now()
+
+    # Check 500-entry milestone review gate (LI.122: 50 deterministic random entries)
+    bank_count = len(_read_jsonl(root / "data/library/event_types_v4_events.jsonl"))
+    total_bank_plus_local = bank_count + int(state["drafted_events_count"])
+    if total_bank_plus_local >= int(state.get("milestone_next", 500)):
+        sample_pool = _read_jsonl(root / "data/library/event_types_v4_events.jsonl") + _read_jsonl(loop_dir / "drafted_sf_events.jsonl")
+        sample = sorted(sample_pool, key=lambda x: hashlib.sha256(str(x.get("id")).encode()).hexdigest())[:50]
+        _write_jsonl(loop_dir / f"milestone_{state['milestone_next']}_review_sample.jsonl", sample)
+        state["milestone_next"] = int(state["milestone_next"]) + 500
+
+    save_state(loop_dir, state)
+
+    summary = {
+        "cycle": manifest["cycle"],
+        "completed_at": _utc_now(),
+        "stage_a": st_a,
+        "stage_b": st_b,
+        "stage_c_profiles": {k: v for k, v in prof_summary.items() if k != "entities"},
+        "stage_d_bf_export": {"domain_graph": graph["stats"], "bts": bts_summary},
+        "state_counts": {
+            "bank_v4": bank_count,
+            "local_proposals": state["agreed_proposals_count"],
+            "local_candidate_events": state["candidate_events_count"],
+            "local_drafted_sf_events": state["drafted_events_count"],
+        },
+    }
+    (cdir / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    with (loop_dir / "cycles_log.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(can.canonical_json(summary) + "\n")
+    return summary
+
+
+def run_cycle_with_backend(
+    backend,
+    *,
+    root: Path = ROOT,
+    loop_dir: Path | None = None,
+    domains_per_cycle: int = 6,
+    events_per_cycle: int = 6,
+    model_tag: str = "local-mlx:mock",
+    run_profiles: bool = True,
+    profile_slugs: list[str] | None = None,
+) -> dict[str, Any]:
+    """Run Prepare -> Run Batches via `backend` -> Ingest cleanly for one cycle."""
+    prep = prepare_cycle(
+        root=root,
+        loop_dir=loop_dir,
+        domains_per_cycle=domains_per_cycle,
+        events_per_cycle=events_per_cycle,
+        model_tag=model_tag,
+    )
+    cdir = Path(prep["cycle_dir"])
+    manifest = prep["manifest"]
+    ctx = lr.ValidationContext.load_default(root)
+
+    for key in ("dre_v0", "dre_v1", "sf_draft", "rel_judge"):
+        bp = manifest["paths"].get(key)
+        if bp and Path(bp).exists():
+            ap = Path(bp).with_suffix(".answers.jsonl")
+            metrics = lr.run_batch(Path(bp), ap, backend=backend, ctx=ctx, model_tag=model_tag)
+            if metrics["failed"]:
+                raise RuntimeError(f"Cycle {prep['cycle']} batch {key} had failures: {metrics['errors'][:3]}")
+
+    return ingest_cycle(cdir, root=root, loop_dir=loop_dir, run_profiles=run_profiles, profile_slugs=profile_slugs)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Run 24/7 traceable Life Image + Benefuture local loop.")
+    ap.add_argument("--backend", choices=("mlx", "spool"), default="mlx")
+    ap.add_argument("--model-id", default=lr.DEFAULT_MODEL_ID)
+    ap.add_argument("--loop-dir", type=Path, default=ROOT / "data/library/local_loop")
+    ap.add_argument("--domains-per-cycle", type=int, default=6)
+    ap.add_argument("--events-per-cycle", type=int, default=6)
+    ap.add_argument("--prepare-only", action="store_true", help="Only prepare next cycle batches")
+    ap.add_argument("--ingest-only", type=Path, default=None, help="Ingest completed cycle directory")
+    ap.add_argument("--once", action="store_true", help="Run one cycle and exit")
+    ap.add_argument("--daemon", action="store_true", help="Run continuously until interrupted")
+    ap.add_argument("--sleep-seconds", type=int, default=60)
+    args = ap.parse_args(argv)
+
+    if args.ingest_only is not None:
+        summary = ingest_cycle(args.ingest_only, root=ROOT, loop_dir=args.loop_dir)
+        print(json.dumps(summary, indent=2, sort_keys=True))
+        return 0
+
+    if args.backend == "spool" or args.prepare_only:
+        tag = SUBAGENT_MODEL_TAG if args.backend == "spool" else lr.short_model_tag(args.model_id)
+        prep = prepare_cycle(
+            root=ROOT,
+            loop_dir=args.loop_dir,
+            domains_per_cycle=args.domains_per_cycle,
+            events_per_cycle=args.events_per_cycle,
+            model_tag=tag,
+        )
+        print(json.dumps({"cycle": prep["cycle"], "cycle_dir": prep["cycle_dir"], "paths": prep["manifest"]["paths"]}, indent=2))
+        return 0
+
+    if not lr.model_cached_locally(args.model_id):
+        print(
+            f"ERROR: MLX model {args.model_id!r} is not cached locally yet.\n"
+            f"Run in your macOS Terminal: hf download {args.model_id}\n"
+            f"Or use `--backend spool --prepare-only` for orchestrated subagent execution.",
+            file=sys.stderr,
+        )
+        return 2
+
+    backend = lr.MlxBackend(args.model_id, local_files_only=True)
+    tag = lr.short_model_tag(args.model_id)
+    while True:
+        summary = run_cycle_with_backend(
+            backend,
+            root=ROOT,
+            loop_dir=args.loop_dir,
+            domains_per_cycle=args.domains_per_cycle,
+            events_per_cycle=args.events_per_cycle,
+            model_tag=tag,
+        )
+        print(json.dumps(summary, indent=2, sort_keys=True), flush=True)
+        if not args.daemon or args.once:
+            return 0
+        time.sleep(max(5, args.sleep_seconds))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

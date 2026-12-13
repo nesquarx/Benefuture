@@ -1,0 +1,26 @@
+{
+  "agreed_proposals_count": 5,
+  "candidate_events_count": 20,
+  "cycle": 1,
+  "disagreements_count": 1,
+  "drafted_events_count": 0,
+  "judged_relevance_count": 6,
+  "last_cycle_at": "2026-12-13T19:32:24Z",
+  "milestone_next": 500,
+  "seen_domain_ids": [
+    "new.std_cofog_01_4_basic_research",
+    "new.std_cofog_07_1_medical_products_applian",
+    "new.std_cofog_08_2_cultural_services",
+    "new.std_cofog_09_1_1_pre_primary_education",
+    "new.std_cofog_09_1_pre_primary_and_primary",
+    "new.std_cofog_09_4_tertiary_education"
+  ],
+  "seen_spec_ids": [
+    "cev.445cd86e13deffbb.00",
+    "cev.69770e6ec2a016a3.00",
+    "cev.6cf99d41a7fd62b1.00",
+    "cev.8d17fbf3e6bad759.00",
+    "cev.b518d7f240b120ac.00",
+    "cev.fdefdddeb777ab53.02"
+  ]
+}

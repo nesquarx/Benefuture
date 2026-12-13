@@ -1,0 +1,53 @@
+{
+  "bts_count": 10,
+  "bts_invalid": 0,
+  "drawable_rows": 10,
+  "extraction": {
+    "band_counts": {
+      "abstain": 0,
+      "high": 5,
+      "low": 0,
+      "moderate": 5
+    },
+    "band_shares": {
+      "abstain": 0.0,
+      "high": 0.5,
+      "low": 0.0,
+      "moderate": 0.5
+    },
+    "fidelity_non_abstain_share": 1.0,
+    "llm_escalated": 0,
+    "non_abstain": 10,
+    "total_events": 10,
+    "verification_errors": 0
+  },
+  "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/florence-nightingale_lifeimage.png",
+  "rendered_points": 51,
+  "shape_stats": {
+    "effective_sectors": 6.022557947504464,
+    "mass": 17.23723499999999,
+    "radial_centroid": 0.6109442637040221,
+    "radial_sd": 0.17728978696064251,
+    "sector_share": {
+      "s.consumption": 0.05959324145860988,
+      "s.family": 0.05091460135508301,
+      "s.harm": 2.069429458248168e-09,
+      "s.home": 1.7782501617708587e-07,
+      "s.learning": 0.19955750085088897,
+      "s.leisure": 0.05029308033740781,
+      "s.meaning": 0.00042285997616779524,
+      "s.mobility": 4.650694741058548e-06,
+      "s.nature": 1.597503026935354e-08,
+      "s.public": 0.1991164583624236,
+      "s.science": 0.024025255316510886,
+      "s.self_care": 2.3972628513343973e-08,
+      "s.social": 0.0410702389811193,
+      "s.technology": 0.024545225740665144,
+      "s.transitions": 6.690985022073775e-07,
+      "s.work": 0.350455997985776
+    },
+    "sigma": 0.01535,
+    "top3_share": 0.7491299571990886
+  },
+  "slug": "florence-nightingale"
+}

@@ -1,0 +1,670 @@
+"""4-layer CPU + optional local MLX neurosymbolic event-to-domain extractor (LI.133).
+
+Strictly non-gold: NEVER reads `data/gold/` or `lifeimage/label_match.py`, and NEVER uses
+dense neural vector embeddings. Uses deterministic exact/alias lookup + CPU TF-IDF
+(word + char_wb) + OneVsRest LogisticRegression + `det_extract` fusion + optional
+local MLX shortlist disambiguation + symbolic LI.135/LI.136 and lint verification.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import joblib
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.multiclass import OneVsRestClassifier
+from sklearn.pipeline import FeatureUnion
+
+from . import det_extract as de
+from . import event_statement_lint as esl
+from .fine.cards import upstream as fine_upstream
+from .render.basemap import load_cards, load_fine
+from .validate import norm_label
+
+ROOT = Path(__file__).resolve().parents[1]
+VALID_RELATIONS = ("form", "content", "outcome", "setting", "competence", "impacted")
+BAND_HIGH = 0.85
+BAND_MODERATE = 0.60
+BAND_LOW = 0.35
+
+_CARE_RX = re.compile(r"\b(cared for|fed|nursed|drove\s+\w+\s+to|looked after|tended|walked\s+(?:the\s+)?dog)\b", re.I)
+_EXCHANGE_RX = re.compile(r"\b(bought|purchased|paid for|paid|sold|rented|hired|ordered)\b", re.I)
+_CONSUME_RX = re.compile(r"\b(read|watched|listened|attended|visited|studied at|enrolled|graduated|saw|observed)\b", re.I)
+_SOLO_OUTPUT_RX = re.compile(
+    r"\b(wrote|composed|published|built|painted|invented|discovered|founded|designed|created|produced|baked|cooked|repaired|coded|edited)\b",
+    re.I,
+)
+_AWARD_OUTER_RX = re.compile(r"\b(nobel|world record|olympic|pulitzer|fields medal|turing|fellow of|knight|grand cross|honorary|prize|medal|award)\b", re.I)
+_DAILY_INNER_RX = re.compile(r"\b(brushed|slept|ate breakfast|walked to|commuted|grocery|cooked dinner|washed)\b", re.I)
+
+_SENT_SPLIT_RX = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9])|\n+|;\s+")
+_NAME_SUB_RX = re.compile(r"\b(Dr\.|Mr\.|Ms\.|Mrs\.|Prof\.|St\.)\s+")
+
+
+def _clamp_conf(val: float) -> float:
+    return round(min(0.985, max(0.015, float(val))), 4)
+
+
+def _alias_text(al: Any) -> str:
+    if isinstance(al, dict):
+        return str(al.get("text") or "")
+    return str(al) if isinstance(al, str) else ""
+
+
+def confidence_band(conf: float) -> str:
+    c = float(conf)
+    if c >= BAND_HIGH:
+        return "high"
+    if c >= BAND_MODERATE:
+        return "moderate"
+    if c >= BAND_LOW:
+        return "low"
+    return "abstain"
+
+
+# ---- Layer 0: profile/CV splitter + public trace -> event converter ----
+def split_profile_text(text: str, *, focus: str = "the person", source: str = "profile_text") -> list[dict]:
+    """Split biographical or CV prose into clean atomic event dicts without mutating entity names."""
+    if not text or not text.strip():
+        return []
+    protected = _NAME_SUB_RX.sub(lambda m: m.group(0).replace(". ", "<DOT> "), text.strip())
+    raw_chunks = [c.strip(" \t-*•") for c in _SENT_SPLIT_RX.split(protected) if c.strip(" \t-*•")]
+    events: list[dict] = []
+    seen: set[str] = set()
+    for idx, chunk in enumerate(raw_chunks):
+        stmt = chunk.replace("<DOT> ", ". ").strip()
+        if len(stmt.split()) < 3:
+            continue
+        if not stmt.endswith((".", "!", "?")):
+            stmt += "."
+        if focus != "the narrator" and focus.lower() not in stmt.lower():
+            if re.match(r"^(?:she|he|they)\b", stmt, re.I):
+                stmt = re.sub(r"^(?:she|he|they)\b", focus, stmt, count=1, flags=re.I)
+            else:
+                first_char = stmt[0].lower() + stmt[1:] if len(stmt) > 1 else stmt.lower()
+                stmt = f"{focus} {first_char}"
+        norm = norm_label(stmt)
+        if norm in seen:
+            continue
+        seen.add(norm)
+        eid = "prof." + hashlib.sha1(f"{source}:{idx}:{norm}".encode()).hexdigest()[:12]
+        year_m = re.search(r"\b(1[6-9]\d{2}|20[0-2]\d)\b", stmt)
+        events.append({
+            "id": eid,
+            "statement": stmt,
+            "focus": focus,
+            "valid_time": year_m.group(1) if year_m else None,
+            "tier": "claimed",
+            "source_span": f"{source}#L{idx + 1}",
+            "kind_hint": "prose",
+        })
+    return events
+
+
+def _trace_to_statement(person: str, row: dict) -> tuple[str, str]:
+    kind = str(row.get("kind") or "").lower()
+    label = str(row.get("label") or "").strip()
+    if not label:
+        return "", kind
+    clean_label = re.sub(r"\s+", " ", label)
+    if kind == "occupation":
+        art = "an" if clean_label[0].lower() in "aeiou" else "a"
+        return f"{person} worked professionally in the role of {art} {clean_label}.", kind
+    if kind == "educated at":
+        return f"{person} studied and completed coursework at {clean_label}.", kind
+    if kind == "position held":
+        return f"{person} served in an official capacity as {clean_label}.", kind
+    if kind == "award received":
+        return f"{person} received the distinction of {clean_label}.", kind
+    if kind == "employer":
+        return f"{person} held an employment position working at {clean_label}.", kind
+    if kind == "member of":
+        return f"{person} held an active membership within {clean_label}.", kind
+    if kind == "notable work":
+        return f"{person} created the notable published work {clean_label}.", kind
+    return f"{person} actively took part in the event of {clean_label}.", kind
+
+
+def events_from_public_trace(slug: str, *, public_dir: Path | None = None) -> list[dict]:
+    """Load `data/public/<slug>.json` + `<slug>.trace.jsonl` (NEVER `.rows.jsonl`) into events."""
+    pub = Path(public_dir) if public_dir is not None else (ROOT / "data" / "public")
+    meta = json.loads((pub / f"{slug}.json").read_text(encoding="utf-8"))
+    person = meta.get("label") or slug.replace("-", " ").title()
+    qid = meta.get("qid") or slug
+    birth_year = str(meta.get("birth") or "")[:4]
+    trace_lines = [
+        json.loads(l)
+        for l in (pub / f"{slug}.trace.jsonl").read_text(encoding="utf-8").splitlines()
+        if l.strip()
+    ]
+    out: list[dict] = []
+    seen_stmt: set[str] = set()
+    for idx, row in enumerate(trace_lines):
+        stmt, kind = _trace_to_statement(person, row)
+        if not stmt:
+            continue
+        norm = norm_label(stmt)
+        if norm in seen_stmt:
+            continue
+        seen_stmt.add(norm)
+        inst = ", ".join(row.get("instance_of") or [])
+        rich_text = f"{stmt} ({row.get('kind', '')}: {row.get('label', '')}; {inst})".strip()
+        row_date = row.get("date")
+        valid_time = row_date if isinstance(row_date, str) and re.match(r"^\d{4}", row_date) else (birth_year or None)
+        out.append({
+            "id": f"pub.{slug}.{idx:03d}",
+            "statement": stmt,
+            "rich_text": rich_text,
+            "focus": person,
+            "valid_time": valid_time,
+            "tier": "attested",
+            "source": f"wikidata:{qid}",
+            "source_span": f"{row.get('property', 'P')}>{row.get('qid', idx)}",
+            "kind_hint": kind,
+            "label_raw": row.get("label", ""),
+        })
+    return out
+
+
+# ---- Layer 1: Exact Registry & Alias Matcher ----
+class ExactRegistryMatcher:
+    """Fast exact/normalised phrase lookup across canonical cards, proposals, bank, and standards."""
+
+    def __init__(self, cards: list[dict], extra_terms: dict[str, list[tuple[str, float]]] | None = None):
+        self.by_id = {c["id"]: c for c in cards}
+        self.term_to_domains: dict[str, list[tuple[str, float]]] = {}
+        for c in cards:
+            did = c["id"]
+            self._add(c.get("label", ""), did, 0.94)
+            for al in c.get("aliases") or []:
+                self._add(_alias_text(al), did, 0.91)
+        for term, pairs in (extra_terms or {}).items():
+            for did, score in pairs:
+                if did in self.by_id:
+                    self._add(term, did, score)
+
+    def _add(self, phrase: str, did: str, score: float) -> None:
+        n = norm_label(phrase)
+        if not n or len(n) < 3:
+            return
+        lst = self.term_to_domains.setdefault(n, [])
+        for idx, (ed, es) in enumerate(lst):
+            if ed == did:
+                if score > es:
+                    lst[idx] = (did, score)
+                return
+        lst.append((did, score))
+
+    def match(self, text: str) -> dict[str, float]:
+        norm = norm_label(text)
+        words = norm.split()
+        scores: dict[str, float] = {}
+        if norm in self.term_to_domains:
+            for did, sc in self.term_to_domains[norm]:
+                scores[did] = max(scores.get(did, 0.0), sc)
+        max_n = min(5, len(words))
+        for n in range(1, max_n + 1):
+            for i in range(len(words) - n + 1):
+                gram = " ".join(words[i : i + n])
+                if gram in self.term_to_domains:
+                    # Slight down-weight for single common tokens vs multi-word phrases
+                    factor = 0.86 if n == 1 else 0.96 if n == 2 else 1.0
+                    hits = self.term_to_domains[gram]
+                    ambiguity = 1.0 / max(1.0, len(hits) ** 0.35)
+                    for did, sc in hits:
+                        scores[did] = max(scores.get(did, 0.0), sc * factor * ambiguity)
+        return scores
+
+
+# ---- Non-gold corpus collection ----
+def _read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def load_non_gold_corpus(root: Path = ROOT) -> tuple[list[dict], list[tuple[str, list[str]]], dict[str, list[tuple[str, float]]]]:
+    """Load ONLY canonical cards + non-gold training items + agreed proposals + standards.
+
+    Explicitly avoids `data/gold/` and `label_match.py`.
+    """
+    coarse = load_cards(root / "data/coarse/seed_v3.jsonl")
+    fine = load_fine(root / "data/fine/fine_v1.jsonl")
+    cards = coarse + fine
+    card_ids = {c["id"] for c in cards}
+
+    samples: list[tuple[str, list[str]]] = []
+    extra_terms: dict[str, list[tuple[str, float]]] = {}
+
+    for c in cards:
+        did = c["id"]
+        parents = [p for p, _ in fine_upstream(c)] if c.get("level") == "fine" else []
+        labs = [did] + [p for p in parents if p in card_ids]
+        alias_texts = [_alias_text(a) for a in (c.get("aliases") or [])]
+        for txt in [c.get("label", ""), c.get("description", ""), *alias_texts]:
+            if isinstance(txt, str) and txt.strip():
+                samples.append((txt, labs))
+
+    for ev in _read_jsonl(root / "data/library/event_types_v4_events.jsonl"):
+        doms = [d["id"] for d in ev.get("domains") or [] if isinstance(d, dict) and d.get("id") in card_ids]
+        stmt = ev.get("statement") or ""
+        if stmt and doms:
+            samples.append((stmt, doms))
+            if ev.get("name"):
+                samples.append((ev["name"], doms))
+
+    for p_name in ("data/events/catalogue_v1.jsonl", "data/events/catalogue_v2_seeded_draft.jsonl"):
+        for x in _read_jsonl(root / p_name):
+            hints = [h for h in x.get("field_hints") or [] if h in card_ids]
+            if x.get("text") and hints:
+                samples.append((x["text"], hints))
+
+    for row in _read_jsonl(root / "data/library/li130/promoted_event_queue.jsonl"):
+        if row.get("relevant") is False:
+            continue
+        prop = row.get("domain_proposal") or {}
+        ups = [k for k in (prop.get("upstream") or {}) if k in card_ids]
+        if row.get("statement") and ups:
+            samples.append((row["statement"], ups))
+
+    for prop in _read_jsonl(root / "data/library/li130/promotion_proposals.jsonl"):
+        ups = [k for k in (prop.get("upstream") or {}) if k in card_ids]
+        if prop.get("name") and ups:
+            for d in ups:
+                extra_terms.setdefault(prop["name"], []).append((d, 0.87))
+                for al in prop.get("aliases") or []:
+                    alt = _alias_text(al)
+                    if alt:
+                        extra_terms.setdefault(alt, []).append((d, 0.84))
+
+    for std in _read_jsonl(root / "data/library/li130/standard_candidates.jsonl"):
+        parents = [p for p in (std.get("keyword_parents") or []) + (std.get("near_existing") or []) if p in card_ids]
+        if parents and std.get("label"):
+            for p in parents[:2]:
+                extra_terms.setdefault(std["label"], []).append((p, 0.83))
+            samples.append((f"{std['label']}. {std.get('description', '')}", parents[:2]))
+
+    return cards, samples, extra_terms
+
+
+# ---- Layer 2: CPU TF-IDF + Calibrated LogisticRegression + det_extract ----
+class NeurosymbolicClassifier:
+    """CPU-only sparse lexical + character n-gram classifier fused with `det_extract`."""
+
+    def __init__(self, root: Path = ROOT):
+        self.root = Path(root)
+        self.cards: list[dict] = []
+        self.card_ids: set[str] = set()
+        self.cards_by_id: dict[str, dict] = {}
+        self.fine_to_parents: dict[str, list[tuple[str, float]]] = {}
+        self.exact_matcher: ExactRegistryMatcher | None = None
+        self.det: de.Extractor | None = None
+        self.vectorizer: FeatureUnion | None = None
+        self.clf: OneVsRestClassifier | None = None
+        self.classes_: list[str] = []
+
+    def fit(self, root: Path | None = None) -> NeurosymbolicClassifier:
+        if root is not None:
+            self.root = Path(root)
+        cards, samples, extra_terms = load_non_gold_corpus(self.root)
+        self.cards = cards
+        self.cards_by_id = {c["id"]: c for c in cards}
+        self.card_ids = set(self.cards_by_id)
+        self.fine_to_parents = {
+            c["id"]: fine_upstream(c) for c in cards if c.get("level") == "fine"
+        }
+        self.exact_matcher = ExactRegistryMatcher(cards, extra_terms=extra_terms)
+
+        det_ex = [
+            {"text": t, "labels": [d for d in ls if d.startswith("c.")]}
+            for t, ls in samples
+            if any(d.startswith("c.") for d in ls)
+        ]
+        self.det = de.Extractor(cards, det_ex, calibrator=None)
+
+        # Build multilabel matrix over canonical domain IDs appearing >= 1 time in samples
+        label_counts: dict[str, int] = {}
+        for _, ls in samples:
+            for d in set(ls):
+                if d in self.card_ids:
+                    label_counts[d] = label_counts.get(d, 0) + 1
+        self.classes_ = sorted(label_counts)
+        cpos = {c: i for i, c in enumerate(self.classes_)}
+
+        texts = [t for t, _ in samples]
+        Y = np.zeros((len(samples), len(self.classes_)), dtype=int)
+        for row_i, (_, ls) in enumerate(samples):
+            for d in ls:
+                j = cpos.get(d)
+                if j is not None:
+                    Y[row_i, j] = 1
+
+        self.vectorizer = FeatureUnion([
+            ("word", TfidfVectorizer(ngram_range=(1, 2), min_df=1, max_features=20000, sublinear_tf=True)),
+            ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=1, max_features=20000, sublinear_tf=True)),
+        ])
+        X = self.vectorizer.fit_transform(texts).tocsr()
+        X.sum_duplicates()
+        X.sort_indices()
+        self.clf = OneVsRestClassifier(
+            LogisticRegression(alpha=0.4, tol=1e-2, class_weight="balanced", max_iter=200),
+            n_jobs=4,
+        )
+        with joblib.parallel_config(backend="threading", n_jobs=4):
+            self.clf.fit(X, Y)
+        return self
+
+    def save(self, path: Path) -> Path:
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(self, p, compress=3)
+        return p
+
+    @classmethod
+    def load(cls, path: Path) -> NeurosymbolicClassifier:
+        return joblib.load(Path(path))
+
+    def predict_domains(self, text: str, *, top_k: int = 8) -> dict[str, Any]:
+        """Score domains via ExactRegistry + TF-IDF LR + det_extract fusion with multi-parent propagation."""
+        if self.clf is None or self.vectorizer is None or self.exact_matcher is None or self.det is None:
+            raise RuntimeError("NeurosymbolicClassifier is not fitted")
+
+        exact_scores = self.exact_matcher.match(text)
+        X = self.vectorizer.transform([text])
+        probs = self.clf.predict_proba(X)[0]
+        lr_scores = {self.classes_[i]: float(probs[i]) for i in np.argsort(probs)[::-1][:20] if probs[i] > 0.02}
+
+        det_res = self.det.extract(text, top=10)
+        det_scores = {did: float(sc) for did, sc in det_res.get("coarse", []) + det_res.get("fine", []) if sc > 0.01}
+
+        fused: dict[str, float] = {}
+        all_cand = set(exact_scores) | set(lr_scores) | set(det_scores)
+        for did in all_cand:
+            e = exact_scores.get(did, 0.0)
+            l = lr_scores.get(did, 0.0)
+            d = min(1.0, det_scores.get(did, 0.0) * 1.45)
+            # Noisy-or + linear consensus reward
+            base = 1.0 - (1.0 - 0.92 * e) * (1.0 - 0.85 * l) * (1.0 - 0.72 * d)
+            if (e > 0.5 and (l > 0.25 or d > 0.25)) or (l > 0.45 and d > 0.35):
+                base = min(0.97, base + 0.08)
+            fused[did] = base
+
+        # Propagate fine hits upstream to their coarse parents
+        for did, sc in list(fused.items()):
+            if did.startswith("f.") and sc >= 0.40:
+                for pid, pw in self.fine_to_parents.get(did, []):
+                    prop = sc * (0.65 + 0.35 * pw)
+                    if prop > fused.get(pid, 0.0):
+                        fused[pid] = prop
+
+        ranked = sorted(fused.items(), key=lambda kv: (-kv[1], kv[0]))[:top_k]
+        top_score = ranked[0][1] if ranked else 0.0
+        coarse_ranked = [(d, s) for d, s in ranked if d.startswith("c.")]
+        fine_ranked = [(d, s) for d, s in ranked if d.startswith("f.")]
+
+        # Margin-adjusted overall confidence strictly in (0, 1)
+        if not ranked:
+            overall = 0.05
+        else:
+            overall = _clamp_conf(top_score)
+
+        return {
+            "ranked": [{"id": d, "score": _clamp_conf(s), "level": self.cards_by_id[d].get("level", "coarse")} for d, s in ranked if d in self.cards_by_id],
+            "coarse": coarse_ranked[:3],
+            "fine": fine_ranked[:3],
+            "confidence": overall,
+            "band": confidence_band(overall),
+            "exact_hits": sorted(exact_scores),
+        }
+
+
+# ---- Layer 3 & Symbolic Agency / Decomposition Rules ----
+def infer_agency_mix(statement: str, *, focus: str = "the person") -> list[dict[str, Any]]:
+    """Infer LI.135 compliant weighted agency mix."""
+    s = statement.strip()
+    if _CARE_RX.search(s):
+        return [{"agency": "producer", "weight": 1.0, "scope": "care or service provided"}]
+    if _EXCHANGE_RX.search(s):
+        return [
+            {"agency": "participant", "weight": 0.8, "scope": "the exchange transaction"},
+            {"agency": "producer", "weight": 0.1, "scope": "the purchase decision"},
+            {"agency": "beneficiary", "weight": 0.1, "scope": "the item or service received"},
+        ]
+    if _SOLO_OUTPUT_RX.search(s):
+        return [
+            {"agency": "producer", "weight": 0.7, "scope": "the work or outcome created"},
+            {"agency": "participant", "weight": 0.3, "scope": "performing the activity"},
+        ]
+    if _CONSUME_RX.search(s):
+        return [{"agency": "participant", "weight": 1.0, "scope": "participating in or receiving content"}]
+    return [{"agency": "participant", "weight": 1.0, "scope": "performing the stated activity"}]
+
+
+def conserve_decomposition_weights(parent_weight: float, parts: list[dict]) -> list[dict]:
+    """Ensure decomposed event parts conserve exact total weight = `parent_weight` (LI.136)."""
+    if not parts:
+        return []
+    raw = [max(1e-6, float(p.get("weight", 1.0))) for p in parts]
+    tot = sum(raw)
+    scaled = [float(parent_weight) * (w / tot) for w in raw]
+    # Correct rounding residual on heaviest part
+    diff = float(parent_weight) - sum(round(x, 6) for x in scaled)
+    out = []
+    max_i = max(range(len(scaled)), key=lambda i: scaled[i])
+    for i, (p, w) in enumerate(zip(parts, scaled)):
+        np_item = dict(p)
+        val = round(w + (diff if i == max_i else 0.0), 6)
+        np_item["weight"] = val
+        out.append(np_item)
+    return out
+
+
+def estimate_depth_from_event(item: dict, memberships: list[dict], cards_by_id: dict[str, dict]) -> tuple[float, float]:
+    """Return calibrated `(depth_radius_0_to_1, depth_confidence_0_to_1)` using rarity signals + domain radii."""
+    txt = f"{item.get('statement', '')} {item.get('kind_hint', '')} {item.get('label_raw', '')}"
+    radii = []
+    for m in memberships:
+        c = cards_by_id.get(m["domain"]) or {}
+        r = (c.get("radius") or {}).get("composite")
+        if isinstance(r, (int, float)):
+            radii.append(float(r))
+    base_r = sum(radii) / len(radii) if radii else 0.5
+
+    if _AWARD_OUTER_RX.search(txt):
+        depth = 0.88 if "nobel" in txt.lower() or "world record" in txt.lower() else 0.80
+        conf = 0.84
+    elif item.get("kind_hint") in ("educated at", "position held", "notable work"):
+        depth = min(0.86, max(0.45, 0.55 * 1.0 + 0.45 * base_r))
+        conf = 0.78
+    elif item.get("kind_hint") in ("occupation", "employer", "member of"):
+        depth = min(0.80, max(0.40, 0.45 + 0.5 * (base_r - 0.4)))
+        conf = 0.76
+    elif _DAILY_INNER_RX.search(txt):
+        depth = max(0.08, min(0.28, 0.25 * base_r + 0.08))
+        conf = 0.75
+    else:
+        depth = min(0.85, max(0.20, 0.5 * base_r + 0.25))
+        conf = 0.65
+    return round(depth, 4), _clamp_conf(conf)
+
+
+def disambiguate_with_llm(
+    item: dict,
+    shortlist: list[dict],
+    backend: Any,
+    cards_by_id: dict[str, dict],
+) -> dict | None:
+    """Layer-3 shortlist disambiguation via local MLX (or mock `GenerationBackend`)."""
+    if not shortlist or backend is None:
+        return None
+    allowed_ids = [s["id"] for s in shortlist]
+    prompt_cards = [
+        {"id": s["id"], "label": cards_by_id[s["id"]]["label"], "level": cards_by_id[s["id"]].get("level", "coarse")}
+        for s in shortlist
+        if s["id"] in cards_by_id
+    ]
+    sys_msg = (
+        "You assign Life Image event statements to 1-2 coarse domains (and 0-1 fine domain) ONLY from the provided shortlist. "
+        "Return strict JSON: {\"domains\": [{\"id\": \"...\", \"weight\": 1.0, \"channel\": \"doing|knowing\", \"confidence\": 0.82}], \"confidence\": 0.82, \"reason\": \"...\"}. "
+        "Weights among chosen coarse domains must sum to 1.0. Confidences strictly in (0, 1)."
+    )
+    usr_msg = json.dumps({"statement": item["statement"], "focus": item.get("focus"), "shortlist": prompt_cards}, ensure_ascii=False)
+    try:
+        from tools.local_runner import extract_json_object
+
+        raw, _ = backend.generate_json(
+            [{"role": "system", "content": sys_msg}, {"role": "user", "content": usr_msg}],
+            temp=0.0,
+            max_tokens=320,
+            seed=42,
+        )
+        parsed = extract_json_object(raw)
+        doms = [d for d in parsed.get("domains") or [] if isinstance(d, dict) and d.get("id") in allowed_ids]
+        if not doms:
+            return None
+        for d in doms:
+            d["weight"] = float(d.get("weight") or 1.0)
+            d["confidence"] = _clamp_conf(float(d.get("confidence") or 0.78))
+            d["channel"] = d.get("channel") if d.get("channel") in ("doing", "knowing") else "doing"
+        return {"domains": doms, "confidence": _clamp_conf(float(parsed.get("confidence") or 0.78)), "reason": str(parsed.get("reason") or "local-llm shortlist match")}
+    except Exception:
+        return None
+
+
+def verify_extracted_event(rec: dict, known_ids: set[str]) -> list[str]:
+    """Layer-4 strict invariant checks: confidences in (0, 1), valid domains, relation sum == 1.0, agency sum == 1.0, lint."""
+    errs: list[str] = []
+    c = rec.get("confidence")
+    if not isinstance(c, (int, float)) or isinstance(c, bool) or not (0.0 < float(c) < 1.0):
+        errs.append(f"confidence {c!r} not strictly in (0, 1)")
+    mems = rec.get("domains") or []
+    by_rel: dict[str, float] = {}
+    for m in mems:
+        if m.get("domain") not in known_ids:
+            errs.append(f"unknown domain {m.get('domain')!r}")
+        mc = m.get("confidence")
+        if not isinstance(mc, (int, float)) or isinstance(mc, bool) or not (0.0 < float(mc) < 1.0):
+            errs.append(f"domain {m.get('domain')} confidence {mc!r} not in (0, 1)")
+        rel = m.get("rel")
+        if rel not in VALID_RELATIONS:
+            errs.append(f"invalid rel {rel!r}")
+        else:
+            by_rel[rel] = by_rel.get(rel, 0.0) + float(m.get("weight") or 0.0)
+    if rec.get("band") != "abstain":
+        if not mems:
+            errs.append("non-abstain event must have >=1 domain membership")
+        for rel, s in by_rel.items():
+            if abs(s - 1.0) > 1e-4:
+                errs.append(f"relation {rel} weights sum to {s:.5f}, expected 1.0")
+    mix = rec.get("agency_mix") or []
+    if not mix or abs(sum(float(x.get("weight", 0.0)) for x in mix) - 1.0) > 1e-4:
+        errs.append("agency_mix weights do not sum to 1.0")
+    lint_errs = esl.lint_statement(rec.get("statement", ""), rec.get("focus", ""))
+    if lint_errs:
+        errs.append(f"statement lint: {lint_errs[0]['code']} ({lint_errs[0]['message']})")
+    return errs
+
+
+def extract_profile(
+    items: list[dict],
+    classifier: NeurosymbolicClassifier,
+    *,
+    backend: Any = None,
+    use_llm: bool = False,
+    gaps_path: Path | None = None,
+) -> tuple[list[dict], dict]:
+    """Run all 4 layers over `items` and return `(extracted_events, fidelity_summary)`."""
+    extracted: list[dict] = []
+    gaps: list[dict] = []
+    band_counts = {"high": 0, "moderate": 0, "low": 0, "abstain": 0}
+    llm_escalated = 0
+
+    for item in items:
+        query_text = item.get("rich_text") or item["statement"]
+        pred = classifier.predict_domains(query_text, top_k=8)
+        band = pred["band"]
+        conf = pred["confidence"]
+        chosen_coarse = pred["coarse"][:2]
+
+        if use_llm and backend is not None and band in ("moderate", "low"):
+            llm_escalated += 1
+            llm_out = disambiguate_with_llm(item, pred["ranked"], backend, classifier.cards_by_id)
+            if llm_out is not None:
+                c_doms = [(d["id"], d["weight"]) for d in llm_out["domains"] if d["id"].startswith("c.")]
+                if c_doms:
+                    chosen_coarse = c_doms[:3]
+                conf = _clamp_conf(max(conf, llm_out["confidence"]))
+                band = confidence_band(conf)
+
+        if band == "abstain" or not chosen_coarse:
+            band = "abstain"
+            gaps.append({
+                "event_id": item["id"],
+                "statement": item["statement"],
+                "focus": item.get("focus"),
+                "confidence": conf,
+                "top_candidates": pred["ranked"][:3],
+                "reason": "below abstain threshold",
+            })
+            # Fallback neutral weight on top-1 only for trace completeness if available, else empty
+            memberships = []
+        else:
+            tot_w = sum(max(1e-6, s) for _, s in chosen_coarse)
+            norm_coarse = [(d, round(max(1e-6, s) / tot_w, 6)) for d, s in chosen_coarse]
+            # fix rounding residual
+            diff = 1.0 - sum(w for _, w in norm_coarse)
+            norm_coarse[0] = (norm_coarse[0][0], round(norm_coarse[0][1] + diff, 6))
+            memberships = []
+            for rel in ("form", "content"):
+                for did, w in norm_coarse:
+                    memberships.append({"domain": did, "rel": rel, "weight": w, "confidence": conf})
+
+        agency_mix = infer_agency_mix(item["statement"], focus=item.get("focus", "the person"))
+        depth_r, depth_c = estimate_depth_from_event(item, memberships, classifier.cards_by_id)
+
+        rec = {
+            "id": item["id"],
+            "statement": item["statement"],
+            "focus": item.get("focus") or "the person",
+            "valid_time": item.get("valid_time"),
+            "tier": item.get("tier") or "claimed",
+            "source": item.get("source") or "profile",
+            "source_span": item.get("source_span") or item["id"],
+            "domains": memberships,
+            "confidence": conf,
+            "band": band,
+            "agency_mix": agency_mix,
+            "agency": agency_mix[0]["agency"],
+            "depth": depth_r,
+            "depth_confidence": depth_c,
+            "llm_used": use_llm and band != "abstain" and pred["band"] in ("moderate", "low"),
+        }
+        v_errs = verify_extracted_event(rec, classifier.card_ids)
+        rec["verification_errors"] = v_errs
+        band_counts[band] += 1
+        extracted.append(rec)
+
+    if gaps_path is not None and gaps:
+        gp = Path(gaps_path)
+        gp.parent.mkdir(parents=True, exist_ok=True)
+        existing = gp.read_text(encoding="utf-8") if gp.exists() else ""
+        gp.write_text(existing + "".join(json.dumps(g, sort_keys=True) + "\n" for g in gaps), encoding="utf-8")
+
+    n = len(extracted)
+    non_abstain = n - band_counts["abstain"]
+    summary = {
+        "total_events": n,
+        "non_abstain": non_abstain,
+        "fidelity_non_abstain_share": round(non_abstain / n, 4) if n else 0.0,
+        "band_counts": band_counts,
+        "band_shares": {k: round(v / n, 4) if n else 0.0 for k, v in band_counts.items()},
+        "llm_escalated": llm_escalated,
+        "verification_errors": sum(len(r["verification_errors"]) for r in extracted),
+    }
+    return extracted, summary

@@ -1,0 +1,53 @@
+{
+  "bts_count": 43,
+  "bts_invalid": 0,
+  "drawable_rows": 43,
+  "extraction": {
+    "band_counts": {
+      "abstain": 0,
+      "high": 23,
+      "low": 6,
+      "moderate": 14
+    },
+    "band_shares": {
+      "abstain": 0.0,
+      "high": 0.5349,
+      "low": 0.1395,
+      "moderate": 0.3256
+    },
+    "fidelity_non_abstain_share": 1.0,
+    "llm_escalated": 0,
+    "non_abstain": 43,
+    "total_events": 43,
+    "verification_errors": 0
+  },
+  "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/marie-curie_lifeimage.png",
+  "rendered_points": 197,
+  "shape_stats": {
+    "effective_sectors": 6.805476741601266,
+    "mass": 73.63923999999996,
+    "radial_centroid": 0.5993292922423274,
+    "radial_sd": 0.18498371549338888,
+    "sector_share": {
+      "s.consumption": 0.05151726621801382,
+      "s.family": 0.08306801610432725,
+      "s.harm": 7.165921523189607e-05,
+      "s.home": 0.0,
+      "s.learning": 0.17479374920391597,
+      "s.leisure": 0.00255644141069534,
+      "s.meaning": 0.0587393389334548,
+      "s.mobility": 6.077577656219924e-08,
+      "s.nature": 0.0,
+      "s.public": 0.044950206914333206,
+      "s.science": 0.055762999880595715,
+      "s.self_care": 0.02040591003200649,
+      "s.social": 0.1320782767831958,
+      "s.technology": 0.012821946057107436,
+      "s.transitions": 1.7804950931251479e-06,
+      "s.work": 0.36323234797625265
+    },
+    "sigma": 0.01535,
+    "top3_share": 0.6701043739633644
+  },
+  "slug": "marie-curie"
+}

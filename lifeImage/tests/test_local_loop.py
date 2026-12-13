@@ -1,0 +1,126 @@
+"""Dry-run & spool tests for `tools/local_loop.py` (no LLM downloads required)."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools import local_loop as ll
+
+
+class CycleMockBackend:
+    """Produces valid `domain_refine_events` (agreed v0+v1) and `source_statement` answers."""
+
+    def __init__(self, model_tag: str = "local-mlx:mock"):
+        self.model_tag = model_tag
+        self.load_seconds = 0.01
+
+    def generate_json(self, messages, *, temp, max_tokens, seed):
+        payload = json.loads(messages[-1]["content"].split("\n", 1)[1])
+        tt = payload["task_type"]
+        if tt == "candidate_event_relevance":
+            return json.dumps({
+                "verdict": "judged",
+                "relevant": True,
+                "better_domain_hint": None,
+                "confidence": 0.87,
+                "reason": "The described act directly matches the proposed domain.",
+            }), 18
+
+        if tt == "source_statement":
+            item = payload["input"]["item"]
+            ans = {
+                "verdict": "written",
+                "reason": "concrete individual act matching the table class",
+                "statement": f"Nadia attended {item['what'].lower()[:40]} at the local centre in Lyon.",
+                "focus": "Nadia",
+            }
+            return json.dumps(ans), 20
+
+        cand = payload["input"]["candidate"]
+        ans = {
+            "verdict": "accept_new_fine",
+            "verdict_confidence": 0.86,
+            "name": f"{cand['label'][:35].strip()} practice",
+            "name_confidence": 0.88,
+            "alias_target": None,
+            "aliases": [{"text": cand["label"].lower()[:40], "confidence": 0.82}],
+            "upstream": {"c.early_childhood_education": 0.7, "c.school_education": 0.3},
+            "upstream_confidences": {"c.early_childhood_education": 0.86, "c.school_education": 0.75},
+            "typed_parents": [{"id": "c.teaching_profession", "rel": "via_content", "weight": 0.5, "confidence": 0.77}],
+            "reason": "Concrete educational domain sub-activity.",
+            "candidate_events": [
+                {
+                    "relation_type": "form",
+                    "agency": "producer",
+                    "focus": "Clara",
+                    "statement": "Clara organised a structured morning storytelling circle for toddlers at the centre.",
+                    "cadence_hint": "day",
+                    "track": "high_value",
+                    "suggested_source_hint": "national early childhood care registry",
+                    "confidences": {"relation_type": 0.89, "agency": 0.87, "cadence": 0.84, "track": 0.86, "naturalness": 0.91},
+                },
+                {
+                    "relation_type": "competence",
+                    "agency": "participant",
+                    "focus": "Samir",
+                    "statement": "Samir practiced phonetic picture matching games during early years training.",
+                    "cadence_hint": "week",
+                    "track": "high_value",
+                    "suggested_source_hint": "early educator training log",
+                    "confidences": {"relation_type": 0.85, "agency": 0.84, "cadence": 0.81, "track": 0.85, "naturalness": 0.9},
+                },
+                {
+                    "relation_type": "outcome",
+                    "agency": "beneficiary",
+                    "focus": "Mila",
+                    "statement": "Mila received a preschool readiness progress report from her teacher in June.",
+                    "cadence_hint": "year",
+                    "track": "high_value",
+                    "suggested_source_hint": "municipal preschool assessment statistics",
+                    "confidences": {"relation_type": 0.86, "agency": 0.88, "cadence": 0.83, "track": 0.86, "naturalness": 0.9},
+                },
+            ],
+        }
+        return json.dumps(ans), 80
+
+    def peak_gb(self):
+        return 0.5
+
+
+def test_full_cycle_with_mock_backend_and_spool(tmp_path):
+    loop_dir = tmp_path / "loop"
+    backend = CycleMockBackend()
+    summary = ll.run_cycle_with_backend(
+        backend,
+        root=ROOT,
+        loop_dir=loop_dir,
+        domains_per_cycle=2,
+        events_per_cycle=2,
+        model_tag="local-mlx:mock",
+        run_profiles=True,
+        profile_slugs=["marie-curie"],
+    )
+    assert summary["cycle"] == 1
+    assert summary["stage_a"]["agreed"] == 2
+    assert summary["stage_a"]["candidate_events_added"] == 6
+    assert summary["stage_b"]["drafted_added"] + summary["stage_b"]["relevance_judged"] == 2
+    assert summary["stage_c_profiles"]["total_bts_invalid"] == 0
+    assert summary["stage_d_bf_export"]["bts"]["invalid_templates"] == 0
+    assert (loop_dir / "state.json").exists()
+    assert (loop_dir / "bf_domain_graph_v1.json").exists()
+    assert (loop_dir / "bf_bts_templates_v1.jsonl").exists()
+    assert (loop_dir / "public_profiles" / "marie-curie_lifeimage.png").exists()
+
+    # Check cycle 2 prepares distinct unseen candidates & specs/rows in spool mode
+    prep2 = ll.prepare_cycle(root=ROOT, loop_dir=loop_dir, domains_per_cycle=2, events_per_cycle=2)
+    assert prep2["cycle"] == 2
+    state = ll.load_state(loop_dir)
+    assert set(prep2["manifest"]["domain_candidate_ids"]).isdisjoint(set(state["seen_domain_ids"]))
+    b2_ids = set(prep2["manifest"]["source_first_spec_ids"]) | set(prep2["manifest"]["relevance_row_ids"])
+    assert len(b2_ids) == 2
+    assert b2_ids.isdisjoint(set(state["seen_spec_ids"]))

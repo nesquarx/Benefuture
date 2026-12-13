@@ -1,0 +1,288 @@
+{
+  "band_counts": {
+    "abstain": 0,
+    "high": 154,
+    "low": 20,
+    "moderate": 64
+  },
+  "band_shares": {
+    "abstain": 0.0,
+    "high": 0.6471,
+    "low": 0.084,
+    "moderate": 0.2689
+  },
+  "entities": [
+    {
+      "bts_count": 43,
+      "bts_invalid": 0,
+      "drawable_rows": 43,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 23,
+          "low": 6,
+          "moderate": 14
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.5349,
+          "low": 0.1395,
+          "moderate": 0.3256
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 43,
+        "total_events": 43,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/marie-curie_lifeimage.png",
+      "rendered_points": 197,
+      "shape_stats": {
+        "effective_sectors": 6.805476741601266,
+        "mass": 73.63923999999996,
+        "radial_centroid": 0.5993292922423274,
+        "radial_sd": 0.18498371549338888,
+        "sector_share": {
+          "s.consumption": 0.05151726621801382,
+          "s.family": 0.08306801610432725,
+          "s.harm": 7.165921523189607e-05,
+          "s.home": 0.0,
+          "s.learning": 0.17479374920391597,
+          "s.leisure": 0.00255644141069534,
+          "s.meaning": 0.0587393389334548,
+          "s.mobility": 6.077577656219924e-08,
+          "s.nature": 0.0,
+          "s.public": 0.044950206914333206,
+          "s.science": 0.055762999880595715,
+          "s.self_care": 0.02040591003200649,
+          "s.social": 0.1320782767831958,
+          "s.technology": 0.012821946057107436,
+          "s.transitions": 1.7804950931251479e-06,
+          "s.work": 0.36323234797625265
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.6701043739633644
+      },
+      "slug": "marie-curie"
+    },
+    {
+      "bts_count": 10,
+      "bts_invalid": 0,
+      "drawable_rows": 10,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 5,
+          "low": 0,
+          "moderate": 5
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.5,
+          "low": 0.0,
+          "moderate": 0.5
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 10,
+        "total_events": 10,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/florence-nightingale_lifeimage.png",
+      "rendered_points": 51,
+      "shape_stats": {
+        "effective_sectors": 6.022557947504464,
+        "mass": 17.23723499999999,
+        "radial_centroid": 0.6109442637040221,
+        "radial_sd": 0.17728978696064251,
+        "sector_share": {
+          "s.consumption": 0.05959324145860988,
+          "s.family": 0.05091460135508301,
+          "s.harm": 2.069429458248168e-09,
+          "s.home": 1.7782501617708587e-07,
+          "s.learning": 0.19955750085088897,
+          "s.leisure": 0.05029308033740781,
+          "s.meaning": 0.00042285997616779524,
+          "s.mobility": 4.650694741058548e-06,
+          "s.nature": 1.597503026935354e-08,
+          "s.public": 0.1991164583624236,
+          "s.science": 0.024025255316510886,
+          "s.self_care": 2.3972628513343973e-08,
+          "s.social": 0.0410702389811193,
+          "s.technology": 0.024545225740665144,
+          "s.transitions": 6.690985022073775e-07,
+          "s.work": 0.350455997985776
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.7491299571990886
+      },
+      "slug": "florence-nightingale"
+    },
+    {
+      "bts_count": 105,
+      "bts_invalid": 0,
+      "drawable_rows": 105,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 70,
+          "low": 9,
+          "moderate": 26
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.6667,
+          "low": 0.0857,
+          "moderate": 0.2476
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 105,
+        "total_events": 105,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/nelson-mandela_lifeimage.png",
+      "rendered_points": 483,
+      "shape_stats": {
+        "effective_sectors": 7.393624517583534,
+        "mass": 182.03846499999992,
+        "radial_centroid": 0.6096377669089568,
+        "radial_sd": 0.22247873164629103,
+        "sector_share": {
+          "s.consumption": 0.06063722466444667,
+          "s.family": 0.013264880702351491,
+          "s.harm": 0.0005822579019166384,
+          "s.home": 0.008710423438842083,
+          "s.learning": 0.2052220375294175,
+          "s.leisure": 0.01913831263776726,
+          "s.meaning": 0.08663891474759715,
+          "s.mobility": 0.004041433954875985,
+          "s.nature": 4.2550197164973684e-07,
+          "s.public": 0.07248768444705211,
+          "s.science": 0.035915133963630885,
+          "s.self_care": 0.014450781506852653,
+          "s.social": 0.2181618145527627,
+          "s.technology": 0.008828263819211044,
+          "s.transitions": 6.490389315749792e-05,
+          "s.work": 0.25185550673814666
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.6752393588203269
+      },
+      "slug": "nelson-mandela"
+    },
+    {
+      "bts_count": 45,
+      "bts_invalid": 0,
+      "drawable_rows": 45,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 37,
+          "low": 2,
+          "moderate": 6
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.8222,
+          "low": 0.0444,
+          "moderate": 0.1333
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 45,
+        "total_events": 45,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/johann-sebastian-bach_lifeimage.png",
+      "rendered_points": 200,
+      "shape_stats": {
+        "effective_sectors": 7.114880783701893,
+        "mass": 85.61760999999996,
+        "radial_centroid": 0.6724079136893785,
+        "radial_sd": 0.1581890479441079,
+        "sector_share": {
+          "s.consumption": 0.15036511061389332,
+          "s.family": 0.0,
+          "s.harm": 0.0,
+          "s.home": 0.0,
+          "s.learning": 0.030528615206905127,
+          "s.leisure": 0.09050003469129037,
+          "s.meaning": 0.1925035187560399,
+          "s.mobility": 1.472861949796818e-07,
+          "s.nature": 0.0,
+          "s.public": 0.022687819837453927,
+          "s.science": 0.2863335861612603,
+          "s.self_care": 0.0346952960356477,
+          "s.social": 0.09127572847791336,
+          "s.technology": 0.006975447013969287,
+          "s.transitions": 0.0,
+          "s.work": 0.09413469591943167
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.6292022155311936
+      },
+      "slug": "johann-sebastian-bach"
+    },
+    {
+      "bts_count": 35,
+      "bts_invalid": 0,
+      "drawable_rows": 35,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 19,
+          "low": 3,
+          "moderate": 13
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.5429,
+          "low": 0.0857,
+          "moderate": 0.3714
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 35,
+        "total_events": 35,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/wangari-maathai_lifeimage.png",
+      "rendered_points": 163,
+      "shape_stats": {
+        "effective_sectors": 7.535066375765945,
+        "mass": 60.638659999999966,
+        "radial_centroid": 0.6230648816829074,
+        "radial_sd": 0.20241653576632557,
+        "sector_share": {
+          "s.consumption": 0.05620335082424805,
+          "s.family": 0.02758291975739303,
+          "s.harm": 3.855823485736114e-09,
+          "s.home": 0.0,
+          "s.learning": 0.13232543853634654,
+          "s.leisure": 0.01709402925328634,
+          "s.meaning": 0.08452553335543159,
+          "s.mobility": 4.3879093278310046e-07,
+          "s.nature": 0.0,
+          "s.public": 0.025171476485918668,
+          "s.science": 0.0865781848619911,
+          "s.self_care": 0.10743351978925783,
+          "s.social": 0.10779233021380875,
+          "s.technology": 0.014546384940920804,
+          "s.transitions": 1.2466845433166129e-06,
+          "s.work": 0.3407451426500977
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.580862911400253
+      },
+      "slug": "wangari-maathai"
+    }
+  ],
+  "entities_count": 5,
+  "llm_backend_active": false,
+  "non_abstain": 238,
+  "overall_non_abstain_share": 1.0,
+  "total_bts_invalid": 0,
+  "total_events": 238,
+  "total_verification_errors": 0
+}

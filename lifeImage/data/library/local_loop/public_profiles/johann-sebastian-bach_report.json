@@ -1,0 +1,53 @@
+{
+  "bts_count": 45,
+  "bts_invalid": 0,
+  "drawable_rows": 45,
+  "extraction": {
+    "band_counts": {
+      "abstain": 0,
+      "high": 37,
+      "low": 2,
+      "moderate": 6
+    },
+    "band_shares": {
+      "abstain": 0.0,
+      "high": 0.8222,
+      "low": 0.0444,
+      "moderate": 0.1333
+    },
+    "fidelity_non_abstain_share": 1.0,
+    "llm_escalated": 0,
+    "non_abstain": 45,
+    "total_events": 45,
+    "verification_errors": 0
+  },
+  "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/johann-sebastian-bach_lifeimage.png",
+  "rendered_points": 200,
+  "shape_stats": {
+    "effective_sectors": 7.114880783701893,
+    "mass": 85.61760999999996,
+    "radial_centroid": 0.6724079136893785,
+    "radial_sd": 0.1581890479441079,
+    "sector_share": {
+      "s.consumption": 0.15036511061389332,
+      "s.family": 0.0,
+      "s.harm": 0.0,
+      "s.home": 0.0,
+      "s.learning": 0.030528615206905127,
+      "s.leisure": 0.09050003469129037,
+      "s.meaning": 0.1925035187560399,
+      "s.mobility": 1.472861949796818e-07,
+      "s.nature": 0.0,
+      "s.public": 0.022687819837453927,
+      "s.science": 0.2863335861612603,
+      "s.self_care": 0.0346952960356477,
+      "s.social": 0.09127572847791336,
+      "s.technology": 0.006975447013969287,
+      "s.transitions": 0.0,
+      "s.work": 0.09413469591943167
+    },
+    "sigma": 0.01535,
+    "top3_share": 0.6292022155311936
+  },
+  "slug": "johann-sebastian-bach"
+}
