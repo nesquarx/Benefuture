@@ -78,19 +78,36 @@ _TEMPLATE_LEAKS: tuple[tuple[str, str, re.Pattern[str]], ...] = (
         "mechanical taxonomy/template phrasing in statement",
         re.compile(
             r"\b(?:engaged in the activity of|performed the domain|in the category of|activity code|"
-            r"participant in (?:a|an|the) (?:credential|degree|diploma|certificate|licen[cs]e|award|certification))\b",
+            r"participant in (?:a|an|the) (?:credential|degree|diploma|certificate|licen[cs]e|award|certification)|"
+            r"post-secondary non-tertiary|short-cycle general programme|pre-compulsory early childhood|"
+            r"social protection R&D|R&D economic affairs|international classification standards|lower secondary vocational)\b",
             re.IGNORECASE,
         ),
     ),
     (
         "template.taxonomy_acronym",
         "raw taxonomy/dataset acronym leaked into statement prose",
-        re.compile(r"\b(?:ISCO|NACE|ATUS|HETUS|ICATUS|O\*NET|ESCO|Eurostat|ISCED)\b"),
+        re.compile(r"\b(?:ISCO|NACE|ATUS|HETUS|ICATUS|O\*NET|ESCO|Eurostat|ISCED|COFOG|OECD|FOS)\b|\bFORD\b(?:\s+\d+(?:\.\d+)?)?"),
     ),
     (
         "template.placeholder",
         "unresolved placeholder or domain identifier in statement",
         re.compile(r"(\{[a-zA-Z0-9_ -]+\}|\[[a-zA-Z0-9_ -]+\]|\b[csf]\.[a-z][a-z0-9_]+\b|\b[a-z]+_[a-z]+_[a-z_]+\b)"),
+    ),
+    (
+        "template.role_colon_prefix",
+        "headline/bullet colon prefix on role noun",
+        re.compile(r"^[A-Z][A-Za-z\s-]{2,35}:\s+[A-Z]"),
+    ),
+    (
+        "template.static_job_desc",
+        "static document description instead of human life event",
+        re.compile(r"\bjob description\b.*\blisted\b", re.IGNORECASE),
+    ),
+    (
+        "template.ai_filler_scaffold",
+        "synthetic AI filler scaffold phrasing",
+        re.compile(r"\b(?:was observed working|to solve a complex problem)\b", re.IGNORECASE),
     ),
 )
 
@@ -160,6 +177,13 @@ _BAD_DET_COMBO_RE = re.compile(r"\b(?:a\s+an|an\s+a|the\s+the)\b", re.IGNORECASE
 _A_BEFORE_VOWEL_RE = re.compile(r"\ba\s+([a-z]+)\b", re.IGNORECASE)
 _A_VOWEL_OK_PREFIXES = ("uni", "use", "usu", "uk", "ut", "eu", "one", "once", "ubi", "ura", "ure", "uro")
 _SYNTHETIC_STR_RE = re.compile(r"\b(TODO|TBD|placeholder|example\.com)\b", re.IGNORECASE)
+_ORG_ACTOR_RE = re.compile(
+    r"\b(?:Initiative|Board|Committee|Foundation|Council|Association|Department|Ministry|Agency|Institute|Corporation|Company|Commission|Organization|Organisation)\b"
+)
+_PERSON_TITLE_END_RX = re.compile(
+    r"\b(?:Official|Officer|Director|Manager|Coordinator|Representative|Researcher|Member|Worker|Analyst|Specialist|Clerk|Inspector|Advisor|Adviser|Head|Chief|Chair|Secretary|Minister)$",
+    re.IGNORECASE,
+)
 
 
 def _err(code: str, message: str) -> dict:
@@ -185,6 +209,8 @@ def lint_statement(statement: str, focus: str) -> list[dict]:
         errs.append(_err("focus.missing", "focus must be non-empty"))
     elif focus.strip() not in s:
         errs.append(_err("focus.not_in_statement", f"focus {focus!r} not found verbatim in statement"))
+    elif _ORG_ACTOR_RE.search(focus.strip()) and not _PERSON_TITLE_END_RX.search(focus.strip()):
+        errs.append(_err("template.org_actor", f"focus {focus!r} names an organization rather than an individual human"))
 
     if _DUP_WORD_RE.search(s):
         errs.append(_err("fluency.duplicate_word", f"duplicate adjacent word: {_DUP_WORD_RE.search(s).group(0)!r}"))

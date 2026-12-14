@@ -52,9 +52,87 @@ _TAXONOMY_JARGON_DOMAIN_RX = re.compile(
     re.I,
 )
 _BANNED_FILLER_RX = re.compile(
-    r"\b(?:benefited from|benefiting from|demonstrating|underscoring|showcasing)\b",
+    r"\b(?:benefited from|benefiting from|demonstrating|underscoring|showcasing|was observed working|to solve a complex problem)\b",
     re.I,
 )
+_ESOTERIC_FILTER_RX = re.compile(
+    r"(?:mancy\b|theurgy|theosophy|graphology|physiognomy|phrenology|iridology|numerology|arithmancy|astrology)",
+    re.I,
+)
+_LOW_PRIORITY_TRACK_RX = re.compile(
+    r"(?:mancy\b|theurgy|theosophy|graphology|physiognomy|iridology|numerology|arithmancy|spellcraft|"
+    r"folk_magic|divination|mysticism|incomplete_primary|prison_administration|inmate_management|incarceration)",
+    re.I,
+)
+
+
+def normalize_event_agency(statement: str, focus: str, agency: str) -> str:
+    """Correct unambiguous agency inversions relative to actor focus and main verb."""
+    s = (statement or "").strip()
+    foc = (focus or "").strip()
+    ag = (agency or "").strip()
+    if not s:
+        return ag
+    if re.search(
+        r"\b(?:was|were)\s+(?:treated|hospitalized|hospitalised|diagnosed|operated\s+on|prescribed)\b|"
+        r"\bwas\s+notified\s+by\s+the\s+public\s+health\s+department\b|"
+        r"\breceived\s+(?:his|her|their|a|an|the)?\s*(?:custom-fitted\s+)?"
+        r"(?:orthodontic\s+retainer|prosthetic|wheelchair|specialized\s+hearing\s+aid|hearing\s+aid|"
+        r"braces|dental\s+crown|implant|diagnostic\s+report|treatment\s+plan|sclerotherapy|histology\s+report)\b|"
+        r"\border(?:ed|s)\s+a\s+home\s+\w+\s+test\s+for\s+(?:myself|himself|herself)\b|"
+        r"\bwere\s+stabilized\b.*\bfor\s+" + re.escape(foc) + r"\b",
+        s,
+        re.I,
+    ):
+        if ag in {"investigator", "producer", "participant"}:
+            return "consumer"
+    active_subj = bool(foc) and bool(
+        re.search(
+            rf"(?:^|\b(?:year-old|researcher|biochemist|fellow|scientist|officer|archivist|specialist)\s+)"
+            rf"{re.escape(foc)}\b[^.!?]{{0,50}}\b"
+            rf"(?:publish(?:ed|es)?|author(?:ed|s)?|compil(?:ed|es)?|design(?:ed|s)?|develop(?:ed|s)?|document(?:ed|s)?|"
+            rf"map(?:ped|s)?|measur(?:ed|es)?|analy(?:zed|zes|sed|ses)|collect(?:ed|s)?|wrote|built)\b",
+            s,
+            re.I,
+        )
+    )
+    if active_subj and ag in {"consumer", "beneficiary", "participant"}:
+        return "producer"
+    if (
+        re.search(
+            r"\b(?:attended|attends|participated\s+in)\s+(?:a|an|the|his|her)?\s*"
+            r"(?:workshop|seminar|lecture|lectures|symposium|conference|class|classes|session|training)\b",
+            s,
+            re.I,
+        )
+        and not re.search(r"\b(?:presented|led|taught|organized|designed|published)\b", s, re.I)
+        and ag == "consumer"
+    ):
+        return "participant"
+    return ag
+
+
+def prune_nonsensical_upstreams(domain_id: str, name: str, upstream: dict[str, float]) -> dict[str, float]:
+    """Strip obviously inverted or off-topic upstream parents and renormalize."""
+    up = {str(k): float(v) for k, v in (upstream or {}).items() if float(v) > 0}
+    if not up:
+        return {}
+    key = f"{domain_id} {name}".lower()
+    if "c.higher_education" in up and re.search(r"(?:lower_secondary|primary|early_childhood|kindergarten|toddler|pre_compulsory|pre_primary)", key) and not re.search(r"tertiary|upper_secondary|vocational_qualification", key):
+        up.pop("c.higher_education", None)
+    if "c.creative_writing" in up and "architectural_and_interior_design" in key:
+        up.pop("c.creative_writing", None)
+    if "c.medicine_science" in up and "volcanology" in key:
+        up.pop("c.medicine_science", None)
+    if "c.migration" in up and "foreign_economic_aid" in key:
+        up.pop("c.migration", None)
+        up.setdefault("c.economics", 0.3)
+    if "c.business_science" in up and len(up) >= 2 and re.search(r"\b(?:humanities|law|education|history|literature|language|philosophy|arts|sociology|political|medical|health)\b", key):
+        up.pop("c.business_science", None)
+    if not up:
+        up = {str(k): float(v) for k, v in (upstream or {}).items() if float(v) > 0}
+    tot = sum(up.values()) or 1.0
+    return {k: round(v / tot, 6) for k, v in sorted(up.items())}
 
 
 def _utc_now() -> str:
@@ -171,7 +249,7 @@ def _select_domain_candidates(
         pname = str(row.get("proposed_name") or "").strip()
         if not pname or did in known_cand_ids or norm_label(pname) in known_names:
             continue
-        if _TAXONOMY_JARGON_DOMAIN_RX.search(pname):
+        if _TAXONOMY_JARGON_DOMAIN_RX.search(pname) or _ESOTERIC_FILTER_RX.search(pname):
             continue
         known_cand_ids.add(did)
         known_names.add(norm_label(pname))
@@ -382,9 +460,11 @@ def prepare_cycle(
     return {"cycle": cycle_num, "cycle_dir": str(cdir), "manifest": manifest}
 
 
-def _slug(text: str) -> str:
-    import re
-    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")[:40]
+def _slug(text: str, max_len: int = 64) -> str:
+    s = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+    while len(s) > max_len and "_" in s:
+        s = s.rsplit("_", 1)[0]
+    return s[:max_len].strip("_")
 
 
 def _filter_batch_answers(batch_path: Path, answers_path: Path) -> tuple[list[str], list[str], dict[str, dict]]:
@@ -500,15 +580,20 @@ def _write_milestone_audit(
         f"- Sample size: `{len(sample)}` uniform random entries without replacement (`{sample_path.name}`), RNG seed `{seed}` (`random.Random(seed).sample(pool, 50)` over the pool in bank, drafted, candidate order)",
         f"- Style audit: `{json.dumps(styles, sort_keys=True)}`",
         "",
-        "| # | ID | Track/Rel | Domain | Style | Statement |",
-        "|---:|---|---|---|---|---|",
+        "| # | ID | Track/Rel | Agency | Domain | Style | Statement |",
+        "|---:|---|---|---|---|---|---|",
     ]
     for i, item in enumerate(sample, 1):
-        stmt = str(item.get("statement") or "").replace("|", "\\|").replace("\n", " ")[:140]
-        dom = item.get("domain_id") or ",".join(d.get("domain_id", "") for d in (item.get("domains") or [])[:2]) or "—"
+        stmt = str(item.get("canonical_statement") or item.get("statement") or "").replace("|", "\\|").replace("\n", " ")[:260]
+        dom = (
+            item.get("domain_id")
+            or ",".join(filter(None, (d.get("domain_id") or d.get("id") or "" for d in (item.get("domains") or [])[:2])))
+            or "—"
+        )
         rel = item.get("track") or item.get("relation_type") or item.get("round") or "—"
+        ag = item.get("agency") or item.get("primary_agency") or "—"
         st = sd.classify_style(stmt)
-        lines.append(f"| {i} | `{item.get('id', '?')}` | {rel} | `{dom}` | {st} | {stmt} |")
+        lines.append(f"| {i} | `{item.get('id', '?')}` | {rel} | {ag} | `{dom}` | {st} | {stmt} |")
     lines.extend(_render_open_eval_markdown(open_eval_summary, fixed_mastery))
     audit_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return sample_path, audit_path
@@ -651,7 +736,13 @@ def _ingest_stage_a(
             tot_u = sum(merged_up.values()) or 1.0
             merged_up = {k: round(v / tot_u, 6) for k, v in merged_up.items()}
             did = cand.get("id") if str(cand.get("id", "")).startswith("f.") else f"f.{_slug(ans0['name'])}"
+            merged_up = prune_nonsensical_upstreams(did, str(ans0["name"]), merged_up)
             ev_upstream = merged_up
+            prop_track = (
+                "universal_floor"
+                if (cand.get("field") not in PRIORITY_ORDER[:6] or _LOW_PRIORITY_TRACK_RX.search(f"{did} {ans0['name']}"))
+                else "high_value"
+            )
             prop = {
                 "id": f"local_promo.{ih[:16]}",
                 "kind": "fine_domain",
@@ -660,7 +751,7 @@ def _ingest_stage_a(
                 "name_variants": sorted({ans0["name"], ans1["name"]}),
                 "aliases": [a["text"] for a in ans0.get("aliases") or [] if isinstance(a, dict) and a.get("text")],
                 "field": cand.get("field"),
-                "track": "high_value" if cand.get("field") in PRIORITY_ORDER[:6] else "universal_floor",
+                "track": prop_track,
                 "upstream": merged_up,
                 "typed_parents": rp.agreed_typed_parents(ans0, ans1),
                 "verdict": ans0["verdict"],
@@ -697,14 +788,21 @@ def _ingest_stage_a(
                     "focus": foc,
                 })
                 continue
-            cand_events_new.append({
+            ev_out = {
                 "id": f"lcev.{ih[:12]}.{idx:02d}",
                 "source_candidate_id": cand.get("id"),
                 "domain_id": prop.get("domain_id") or prop.get("alias_target"),
                 "domain_name": prop["name"],
                 "upstream": ev_upstream,
                 **ev,
-            })
+            }
+            ev_out["agency"] = normalize_event_agency(stmt, foc, str(ev_out.get("agency") or ""))
+            if ev_out.get("track") != "negative_utility" and (
+                prop.get("track") == "universal_floor"
+                or _LOW_PRIORITY_TRACK_RX.search(f"{ev_out.get('domain_id', '')} {prop['name']}")
+            ):
+                ev_out["track"] = "universal_floor"
+            cand_events_new.append(ev_out)
 
     p_added = _append_jsonl_unique(loop_dir / "domain_proposals_local.jsonl", proposals_new, lambda r: r["id"])
     d_added = _append_jsonl_unique(loop_dir / "domain_disagreements_local.jsonl", disagreements_new, lambda r: r["input_hash"])

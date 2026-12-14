@@ -17,6 +17,7 @@ DEFAULT_STATE_PATH = ROOT / "data" / "library" / "local_loop" / "global_names_qu
 BANNED_CLICHE_NAMES: frozenset[str] = frozenset({
     "Amara", "Elena", "Liam", "Priya", "Mateo", "Kenji",
     "Maya", "Aiden", "Lucas", "Elara", "Aria", "Marcus", "Sofia", "Ravi", "David",
+    "Elias", "Vance", "Aris", "Thorne",
 })
 
 

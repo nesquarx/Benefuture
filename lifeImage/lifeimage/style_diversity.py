@@ -67,13 +67,18 @@ def _pick_index(task_id: str, modulus: int, salt: str = "") -> int:
 
 def style_directive_for_task(task_id: str, task_type: str) -> str:
     """Return a style & setting variation cue using the full global name & city database."""
-    banned = ", ".join(sorted(("Amara", "Elena", "Liam", "Priya", "Mateo", "Kenji", "Ravi", "David")))
+    banned = ", ".join(sorted((
+        "Amara", "Elena", "Liam", "Priya", "Mateo", "Kenji", "Ravi", "David",
+        "Elias", "Vance", "Aris", "Thorne",
+    )))
     if task_type == "source_statement":
         st = GRAMMATICAL_STYLES[_pick_index(task_id, len(GRAMMATICAL_STYLES), "style")]
         p = gn.pick_deterministic(task_id, salt="source_person")
         return (
             f"Grammatical style requirement: use '{st['label']}' ({st['cue']}). "
-            f"Avoid overused names ({banned}), avoid 'demonstrating...'/'benefited from...' clichés, "
+            f"Write ONE single-sentence concrete event for ONE individual human actor (never an organization, committee, or static document description). "
+            f"Avoid overused names ({banned}), never copy statistical taxonomy labels/codes (ISCED, COFOG, OECD, 'short-cycle general programme', 'post-secondary non-tertiary'), "
+            f"avoid 'demonstrating...'/'benefited from...'/'was observed working'/'to solve a complex problem' clichés, "
             f"and if a person name or city fits naturally consider {p['full_name']} / {p['city']} (or 'I' for first-person)."
         )
     if task_type == "domain_refine_events":
@@ -85,16 +90,20 @@ def style_directive_for_task(task_id: str, task_type: str) -> str:
         return (
             "Style diversity requirement: write the `candidate_events` in 4 DIFFERENT grammatical voices rotating across slots: "
             "(1) First-person ('I ...' / 'My ...', setting focus='I' or 'my'); "
-            "(2) Resume / CV action bullet naming a fitting practitioner/role for this domain (copy that exact role word verbatim into focus); "
+            "(2) Complete grammatical sentence starting with 'A <role> ...' or 'The <role> ...' "
+            "(NEVER a bare article-less headline like 'Curator arranged...' and NEVER a colon prefix like 'Printmaker: Squeegeed...'), "
+            "naming a realistic practitioner/role belonging strictly to this domain (copy that exact role noun verbatim into focus); "
             f"(3) Passive or institutional/civic record phrasing naming {p1['full_name']} in {p1['city']} (focus='{p1['given']}' verbatim); "
             f"(4) Plain biographical/third-person sentence naming {p2['full_name']} in {p2['city']} (focus='{p2['given']}' verbatim). "
-            f"Style order seed: {GRAMMATICAL_STYLES[start]['label']}. "
-            f"Do NOT reuse {banned}, and avoid cliché phrases like 'demonstrating...' or 'benefited from...'."
+            f"Every actor MUST be an individual human (NEVER an organization, board, committee, or static job-description summary). "
+            f"Never quote ISCED/COFOG/OECD taxonomy labels or codes verbatim (write natural everyday language), match role & geography plausibly to the domain, "
+            f"style order seed: {GRAMMATICAL_STYLES[start]['label']}. "
+            f"Do NOT reuse {banned}, and avoid cliché phrases like 'demonstrating...', 'benefited from...', 'was observed working', or 'to solve a complex problem'."
         )
     return ""
 
 
-_FIRST_PERSON = re.compile(r"^\s*(?:I|My|We|Our)\b|\b(?:I|my|me|we|our)\b")
+_FIRST_PERSON = re.compile(r"^\s*(?:I|My|We|Our)\b|\b(?:I|my|me)\b")
 _RESUME_VERB = re.compile(
     r"\b(?:led|managed|coordinated|completed|developed|designed|published|founded|taught|supervised|built|graduated|earned|filed)\b",
     re.I,
