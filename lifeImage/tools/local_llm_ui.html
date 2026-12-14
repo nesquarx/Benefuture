@@ -282,6 +282,98 @@
       color: var(--danger);
       font-weight: 600;
     }
+
+    .section-heading {
+      margin-top: 0;
+      font-size: 1.1rem;
+    }
+
+    .compact-field {
+      margin-block-end: 0.5rem;
+    }
+
+    .compact-check {
+      min-height: 36px;
+      padding-block-end: 0;
+    }
+
+    .glimpse-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .glimpse-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .glimpse-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    details.glimpse-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 0.25rem 0;
+    }
+
+    .glimpse-body {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+
+    .glimpse-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .glimpse-tab {
+      min-height: 34px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.85rem;
+    }
+
+    .glimpse-tab[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .glimpse-prompt {
+      margin: 0;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    pre.output-scroll {
+      margin: 0;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      max-height: 280px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -314,6 +406,14 @@
           <div class="metric-label">API Requests Served</div>
           <div class="metric-val" id="metric-reqs">0</div>
         </div>
+        <div class="metric">
+          <div class="metric-label">Tokens (In / Out)</div>
+          <div class="metric-val" id="metric-tokens">0 / 0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Avg Speed (last 10)</div>
+          <div class="metric-val" id="metric-tps">—</div>
+        </div>
       </div>
 
       <div class="actions-row">
@@ -324,8 +424,32 @@
       </div>
     </header>
 
+    <section class="card" aria-labelledby="glimpse-heading">
+      <div class="glimpse-header">
+        <h2 id="glimpse-heading">Output Glimpse</h2>
+        <div class="glimpse-controls">
+          <button type="button" id="btn-glimpse">Capture Glimpse</button>
+          <div class="checkbox-row compact-check">
+            <input type="checkbox" id="auto-glimpse-input">
+            <label for="auto-glimpse-input">Auto (3s)</label>
+          </div>
+        </div>
+      </div>
+      <details class="glimpse-details" id="glimpse-details">
+        <summary>Inspect latest captured model output (last 5 requests)</summary>
+        <div class="glimpse-body">
+          <div class="status-line" id="glimpse-inflight">No completed output captured yet.</div>
+          <div class="glimpse-tabs" id="glimpse-tabs" role="group" aria-label="Recent captured completions"></div>
+          <div class="status-line" id="glimpse-meta">—</div>
+          <p class="glimpse-prompt" id="glimpse-prompt">Prompt preview will appear here after Capture Glimpse.</p>
+          <span class="hint" id="glimpse-output-label">Model output snippet (thinking tags stripped):</span>
+          <pre class="output-scroll" role="region" aria-labelledby="glimpse-output-label" tabindex="0"><code id="glimpse-output">(click "Capture Glimpse" to inspect what Qwen3.6 is producing)</code></pre>
+        </div>
+      </details>
+    </section>
+
     <section class="card" aria-labelledby="oneshot-heading">
-      <h2 id="oneshot-heading" style="margin-top:0; font-size:1.1rem;">One-Shot Prompt</h2>
+      <h2 id="oneshot-heading" class="section-heading">One-Shot Prompt</h2>
       <form id="oneshot-form" method="POST" action="/api/ask" aria-labelledby="oneshot-heading">
         <div class="field">
           <label for="system-input">System instruction (optional)</label>
@@ -341,11 +465,11 @@
         <fieldset>
           <legend>Generation options</legend>
           <div class="options-grid">
-            <div class="field" style="margin-block-end:0.5rem;">
+            <div class="field compact-field">
               <label for="temp-input">Temperature</label>
               <input type="number" id="temp-input" name="temperature" min="0" max="2" step="0.1" value="0.0">
             </div>
-            <div class="field" style="margin-block-end:0.5rem;">
+            <div class="field compact-field">
               <label for="max-tokens-input">Max tokens</label>
               <input type="number" id="max-tokens-input" name="max_tokens" min="16" max="8192" step="32" value="512">
             </div>
@@ -383,7 +507,21 @@
     const metricPid = document.getElementById("metric-pid");
     const metricUptime = document.getElementById("metric-uptime");
     const metricReqs = document.getElementById("metric-reqs");
+    const metricTokens = document.getElementById("metric-tokens");
+    const metricTps = document.getElementById("metric-tps");
     const actionStatus = document.getElementById("action-status");
+
+    const btnGlimpse = document.getElementById("btn-glimpse");
+    const autoGlimpseInput = document.getElementById("auto-glimpse-input");
+    const glimpseDetails = document.getElementById("glimpse-details");
+    const glimpseInflight = document.getElementById("glimpse-inflight");
+    const glimpseTabs = document.getElementById("glimpse-tabs");
+    const glimpseMeta = document.getElementById("glimpse-meta");
+    const glimpsePrompt = document.getElementById("glimpse-prompt");
+    const glimpseOutput = document.getElementById("glimpse-output");
+
+    let recentCaptures = [];
+    let selectedCaptureIdx = 0;
 
     const btnPause = document.getElementById("btn-pause");
     const btnResume = document.getElementById("btn-resume");
@@ -422,7 +560,18 @@
       metricRss.textContent = st.worker_rss_gb != null ? `${st.worker_rss_gb.toFixed(2)} GB` : "0.00 GB";
       metricPid.textContent = st.worker_pid ? `PID ${st.worker_pid} (:${st.worker_port})` : "Unloaded";
       metricUptime.textContent = fmtUptime(st.uptime_s);
-      metricReqs.textContent = String(st.total_requests ?? 0);
+      const reqCount = st.total_requests ?? 0;
+      const inFlight = st.in_flight_requests ?? 0;
+      metricReqs.textContent = inFlight > 0 ? `${reqCount} (${inFlight} active)` : String(reqCount);
+      const inTok = Number(st.total_prompt_tokens ?? 0).toLocaleString();
+      const outTok = Number(st.total_completion_tokens ?? 0).toLocaleString();
+      metricTokens.textContent = `${inTok} in / ${outTok} out`;
+      if (st.avg_tok_per_s != null) {
+        const lastPart = st.last_tok_per_s != null ? ` (last ${st.last_tok_per_s})` : "";
+        metricTps.textContent = `${st.avg_tok_per_s} tok/s${lastPart}`;
+      } else {
+        metricTps.textContent = "—";
+      }
 
       btnPause.disabled = st.state === "paused";
       btnResume.disabled = st.state === "running" || st.state === "starting";
@@ -460,9 +609,59 @@
       }
     }
 
+    function renderSelectedCapture() {
+      glimpseTabs.replaceChildren();
+      recentCaptures.forEach((item, idx) => {
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = "glimpse-tab";
+        tab.setAttribute("aria-pressed", String(idx === selectedCaptureIdx));
+        tab.textContent = `#${idx + 1} · ${item.timestamp || ""} (${item.completion_tokens ?? 0}t)`;
+        tab.addEventListener("click", () => {
+          selectedCaptureIdx = idx;
+          renderSelectedCapture();
+        });
+        glimpseTabs.appendChild(tab);
+      });
+      const item = recentCaptures[selectedCaptureIdx];
+      if (!item) {
+        glimpseMeta.textContent = "No completed output captured yet.";
+        glimpsePrompt.textContent = "Prompt preview will appear once a completion finishes.";
+        glimpseOutput.textContent = "(waiting for next completion)";
+        return;
+      }
+      const tps = item.tok_per_s != null ? ` · ${item.tok_per_s} tok/s` : "";
+      glimpseMeta.textContent = `${item.timestamp || ""} · ${item.path || "/v1/chat/completions"} · ${item.prompt_tokens ?? 0} in / ${item.completion_tokens ?? 0} out · ${item.latency_s ?? 0}s${tps}`;
+      glimpsePrompt.textContent = item.prompt_preview ? `Prompt: ${item.prompt_preview}` : "Prompt: (unavailable)";
+      glimpseOutput.textContent = item.output_preview || "(empty completion)";
+    }
+
+    async function captureGlimpse(openDetails = true) {
+      if (openDetails) {
+        glimpseDetails.open = true;
+      }
+      try {
+        const res = await fetch("/api/glimpse", { cache: "no-store" });
+        const data = await res.json();
+        if (data.in_flight_requests > 0) {
+          glimpseInflight.textContent = `Currently generating (${data.in_flight_requests} active): ${data.active_prompt_preview || "…"}`;
+        } else {
+          glimpseInflight.textContent = "Worker idle between requests (showing latest captured completions).";
+        }
+        recentCaptures = Array.isArray(data.recent) ? data.recent : [];
+        if (selectedCaptureIdx >= recentCaptures.length) {
+          selectedCaptureIdx = 0;
+        }
+        renderSelectedCapture();
+      } catch (err) {
+        glimpseInflight.textContent = `Could not capture glimpse: ${err.message}`;
+      }
+    }
+
     btnPause.addEventListener("click", () => postControl("/api/pause", "Pausing"));
     btnResume.addEventListener("click", () => postControl("/api/resume", "Resuming"));
     btnRefresh.addEventListener("click", refreshState);
+    btnGlimpse.addEventListener("click", () => captureGlimpse(true));
 
     promptInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
@@ -528,8 +727,15 @@
       }
     });
 
+    function pollTick() {
+      refreshState();
+      if (autoGlimpseInput.checked) {
+        captureGlimpse(false);
+      }
+    }
+
     refreshState();
-    setInterval(refreshState, 4000);
+    setInterval(pollTick, 3000);
   </script>
 </body>
 </html>

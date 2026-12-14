@@ -11,6 +11,7 @@ Runs a lightweight HTTP control plane & OpenAI reverse proxy on `http://127.0.0.
 from __future__ import annotations
 
 import argparse
+import collections
 import html
 import json
 import os
@@ -128,6 +129,32 @@ def launchd_plist_xml(
 """
 
 
+def _extract_prompt_preview(body: bytes | None, limit: int = 240) -> str:
+    """Safely extract a compact prompt preview from an OpenAI JSON request body."""
+    if not body:
+        return ""
+    try:
+        obj = json.loads(body.decode("utf-8", "replace"))
+    except Exception:
+        return ""
+    if not isinstance(obj, dict):
+        return ""
+    raw_text = ""
+    msgs = obj.get("messages")
+    if isinstance(msgs, list) and msgs:
+        user_msgs = [m for m in msgs if isinstance(m, dict) and m.get("role") == "user"]
+        picked = user_msgs[-1] if user_msgs else (msgs[-1] if isinstance(msgs[-1], dict) else {})
+        content = picked.get("content")
+        if isinstance(content, str):
+            raw_text = content
+    elif isinstance(obj.get("prompt"), str):
+        raw_text = obj["prompt"]
+    collapsed = " ".join(raw_text.split())
+    if len(collapsed) > limit:
+        return collapsed[: limit - 1] + "…"
+    return collapsed
+
+
 def _proc_rss_gb(pid: int | None) -> float:
     if not pid:
         return 0.0
@@ -166,6 +193,13 @@ class LocalLlmSupervisor:
         self._state = "paused"
         self._started_at: float | None = None
         self._total_requests = 0
+        self._total_prompt_tokens = 0
+        self._total_completion_tokens = 0
+        self._in_flight_requests = 0
+        self._recent_tps: collections.deque[float] = collections.deque(maxlen=10)
+        self._last_tok_per_s: float | None = None
+        self._recent_outputs: collections.deque[dict[str, Any]] = collections.deque(maxlen=5)
+        self._active_prompt_preview: str | None = None
         self._last_error: str | None = None
         self._gen = 0
 
@@ -260,6 +294,7 @@ class LocalLlmSupervisor:
                 proc = None
             pid = proc.pid if proc is not None else None
             uptime = round(time.monotonic() - self._started_at, 1) if (self._started_at and proc is not None) else None
+            avg_tps = round(sum(self._recent_tps) / len(self._recent_tps), 2) if self._recent_tps else None
             return {
                 "state": self._state,
                 "model_id": self.model_id,
@@ -271,7 +306,28 @@ class LocalLlmSupervisor:
                 "worker_rss_gb": _proc_rss_gb(pid),
                 "uptime_s": uptime,
                 "total_requests": self._total_requests,
+                "total_prompt_tokens": self._total_prompt_tokens,
+                "total_completion_tokens": self._total_completion_tokens,
+                "total_tokens": self._total_prompt_tokens + self._total_completion_tokens,
+                "avg_tok_per_s": avg_tps,
+                "last_tok_per_s": self._last_tok_per_s,
+                "in_flight_requests": self._in_flight_requests,
+                "has_glimpse": bool(self._recent_outputs or self._active_prompt_preview),
                 "last_error": self._last_error,
+            }
+
+    def glimpse(self) -> dict[str, Any]:
+        with self._lock:
+            recent = list(reversed(self._recent_outputs))
+            avg_tps = round(sum(self._recent_tps) / len(self._recent_tps), 2) if self._recent_tps else None
+            return {
+                "latest": recent[0] if recent else None,
+                "recent": recent,
+                "in_flight_requests": self._in_flight_requests,
+                "active_prompt_preview": self._active_prompt_preview,
+                "total_prompt_tokens": self._total_prompt_tokens,
+                "total_completion_tokens": self._total_completion_tokens,
+                "avg_tok_per_s": avg_tps,
             }
 
     def wait_until_ready(self, timeout_s: float = 30.0) -> bool:
@@ -301,6 +357,14 @@ class LocalLlmSupervisor:
             return 503, {"Content-Type": "application/json"}, json.dumps({"error": {"message": self._last_error or "worker unavailable"}}).encode("utf-8")
 
         url = f"{self.worker_base}{path}"
+        req_path = path.split("?", 1)[0]
+        is_gen = method.upper() == "POST" and req_path in ("/v1/chat/completions", "/v1/completions")
+        req_preview = _extract_prompt_preview(body) if is_gen else ""
+        t0 = time.monotonic()
+        if is_gen:
+            with self._lock:
+                self._in_flight_requests += 1
+                self._active_prompt_preview = req_preview or "(generating…)"
         fwd_headers = {
             k: v for k, v in headers.items()
             if k.lower() not in ("host", "content-length", "connection", "accept-encoding")
@@ -310,13 +374,56 @@ class LocalLlmSupervisor:
         try:
             with opener.open(req, timeout=300) as resp:
                 raw = resp.read()
+                status_code = getattr(resp, "status", 200)
+                ctype = resp.headers.get("Content-Type", "application/json")
+                dt = max(1e-6, time.monotonic() - t0)
                 with self._lock:
                     self._total_requests += 1
-                return getattr(resp, "status", 200), {"Content-Type": resp.headers.get("Content-Type", "application/json")}, raw
+                if is_gen and 200 <= status_code < 300:
+                    try:
+                        data = json.loads(raw.decode("utf-8"))
+                        usage = data.get("usage") or {}
+                        choices = data.get("choices") or []
+                        raw_text = ""
+                        if choices and isinstance(choices[0], dict):
+                            msg = choices[0].get("message")
+                            if isinstance(msg, dict) and isinstance(msg.get("content"), str):
+                                raw_text = msg["content"]
+                            elif isinstance(choices[0].get("text"), str):
+                                raw_text = choices[0]["text"]
+                        clean_text = lr.strip_thinking(raw_text) if raw_text else ""
+                        prompt_toks = int(usage.get("prompt_tokens") or 0)
+                        comp_toks = int(usage.get("completion_tokens") or (len(clean_text.split()) if clean_text else 0))
+                        tps = round(comp_toks / dt, 2) if comp_toks > 0 else None
+                        with self._lock:
+                            self._total_prompt_tokens += prompt_toks
+                            self._total_completion_tokens += comp_toks
+                            if tps is not None:
+                                self._last_tok_per_s = tps
+                                self._recent_tps.append(tps)
+                            self._recent_outputs.append({
+                                "timestamp": time.strftime("%H:%M:%S"),
+                                "path": req_path,
+                                "prompt_tokens": prompt_toks,
+                                "completion_tokens": comp_toks,
+                                "latency_s": round(dt, 2),
+                                "tok_per_s": tps,
+                                "prompt_preview": req_preview,
+                                "output_preview": clean_text[:800],
+                            })
+                    except Exception:
+                        pass
+                return status_code, {"Content-Type": ctype}, raw
         except urllib.error.HTTPError as err:
             return err.code, {"Content-Type": err.headers.get("Content-Type", "application/json")}, err.read()
         except Exception as exc:
             return 502, {"Content-Type": "application/json"}, json.dumps({"error": {"message": str(exc)}}).encode("utf-8")
+        finally:
+            if is_gen:
+                with self._lock:
+                    self._in_flight_requests = max(0, self._in_flight_requests - 1)
+                    if self._in_flight_requests == 0:
+                        self._active_prompt_preview = None
 
     def ask(
         self,
@@ -370,7 +477,7 @@ class _ControlHTTPServer(ThreadingHTTPServer):
 
 def make_control_server(supervisor: LocalLlmSupervisor, ui_path: Path = UI_PATH) -> _ControlHTTPServer:
     """Create the multi-threaded HTTP control plane + OpenAI `/v1/*` proxy."""
-    ui_html = Path(ui_path).read_bytes() if Path(ui_path).exists() else b"<h1>Local LLM UI missing</h1>"
+    ui_file = Path(ui_path)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt: str, *args: Any) -> None:
@@ -394,10 +501,14 @@ def make_control_server(supervisor: LocalLlmSupervisor, ui_path: Path = UI_PATH)
         def do_GET(self) -> None:
             path = self.path.split("?", 1)[0]
             if path in ("/", "/index.html"):
-                self._send(200, "text/html; charset=utf-8", ui_html)
+                body = ui_file.read_bytes() if ui_file.exists() else b"<h1>Local LLM UI missing</h1>"
+                self._send(200, "text/html; charset=utf-8", body)
                 return
             if path == "/api/state":
                 self._send_json(200, supervisor.state())
+                return
+            if path == "/api/glimpse":
+                self._send_json(200, supervisor.glimpse())
                 return
             if path.startswith("/v1/"):
                 code, hdrs, raw = supervisor.proxy_v1("GET", self.path, None, dict(self.headers))

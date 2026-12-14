@@ -36,7 +36,7 @@ class H(BaseHTTPRequestHandler):
         _ = self.rfile.read(n)
         b = json.dumps({
             "choices": [{"message": {"content": "<think>ignored</think>{\\"ok\\": true}"}}],
-            "usage": {"completion_tokens": 5},
+            "usage": {"prompt_tokens": 120, "completion_tokens": 5},
         }).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -85,6 +85,8 @@ def test_supervisor_ui_pause_resume_and_oneshot():
 
         code, html_body = _req("GET", f"{base}/")
         assert code == 200 and "Local LLM Control Console" in html_body
+        for needle in ("metric-tokens", "metric-tps", "btn-glimpse", "3000"):
+            assert needle in html_body
 
         _, st_txt = _req("GET", f"{base}/api/state")
         st = json.loads(st_txt)
@@ -98,6 +100,25 @@ def test_supervisor_ui_pause_resume_and_oneshot():
         ask_obj = json.loads(ask_txt)
         assert ask_obj["parsed_json"] == {"ok": True}
         assert "<think>" not in ask_obj["content"]
+
+        _, st_after_txt = _req("GET", f"{base}/api/state")
+        st_after = json.loads(st_after_txt)
+        assert st_after["total_prompt_tokens"] >= 120
+        assert st_after["total_completion_tokens"] >= 5
+        assert st_after["total_tokens"] >= 125
+        assert st_after["avg_tok_per_s"] is not None
+        assert st_after["in_flight_requests"] == 0
+        assert st_after["has_glimpse"] is True
+
+        code, glimpse_txt = _req("GET", f"{base}/api/glimpse")
+        assert code == 200
+        gl = json.loads(glimpse_txt)
+        assert len(gl["recent"]) >= 1
+        latest = gl["latest"]
+        assert latest["prompt_tokens"] == 120
+        assert latest["completion_tokens"] == 5
+        assert '"ok"' in latest["output_preview"]
+        assert "<think>" not in latest["output_preview"]
 
         _, pause_txt = _req("POST", f"{base}/api/pause")
         paused = json.loads(pause_txt)
