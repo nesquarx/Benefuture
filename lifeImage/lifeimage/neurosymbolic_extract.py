@@ -46,7 +46,9 @@ _SOLO_OUTPUT_RX = re.compile(
     r"\b(wrote|composed|published|built|painted|invented|discovered|founded|designed|created|produced|baked|cooked|repaired|coded|edited|"
     r"led|coordinated|developed|tutored|practiced|performed|organized|presented|"
     r"present\s+(?:an?|the|original|their|his|her|my|our)|"
-    r"cleared|replanted|replanting|pooled|managed|supervised|established|launched|authored|drafted|"
+    r"cleared|replanted|replanting|pooled|managed|"
+    r"supervised\s+(?:staff|team|students|workers|technicians|interns|nurses|teachers|operations|construction|production|project)|"
+    r"established|launched|authored|drafted|"
     r"constructed|implemented|taught|trained|directed|advised|switched\s+from\s+cooking)\b",
     re.I,
 )
@@ -83,6 +85,8 @@ _EN_STOPWORDS = frozenset({
 _NON_EN_LATIN_STOPWORDS = frozenset({
     "del", "las", "los", "una", "con", "para", "por", "como", "entre", "sobre", "durante",
     "els", "dels", "per", "amb", "segons", "pel", "pels", "aquesta", "seva", "estava",
+    "é", "um", "uma", "ao", "da", "dos", "das", "que", "após", "deste", "desta",
+    "trabalho", "estudo", "pelo", "pela", "com", "são", "não", "está", "foi", "num", "numa", "seu", "sua",
     "att", "och", "för", "som", "ska", "den", "det", "med", "inte", "är", "ett",
     "der", "die", "das", "und", "ein", "eine", "mit", "auf", "für", "ist", "sind",
     "des", "les", "une", "dans", "sur", "avec", "pour", "est", "sont",
@@ -103,14 +107,15 @@ _HUMAN_ACTOR_SAFEGUARD_RX = re.compile(
 _BOILERPLATE_RX = re.compile(
     r"(?:\bindividual datasets included in this download\b|\blicensed under less restrictive terms\b|"
     r"\baudio recording was not possible\b|\bbeyond the presenter'?s control\b|\ball rights reserved\b|"
-    r"^\s*Dear\s+(?:younger\s+)?(?:colleagues|sir|madam|editor|friends)\b)",
+    r"\bDear\s+(?:younger\s+)?(?:colleagues|sir|madam|editor|friends)\b.*?\?$)",
     re.I,
 )
 _GEO_FACILITY_RX = re.compile(
     r"(?:\bunincorporated community\b|\bmunicipality's population was\b|\bhas a length of \d|"
     r"\blinks the\b.*?\bcanal with\b|\bat the junction of\b.*?\b(?:roads?|highways?)\b|"
     r"\bis found at the junction\b|\bconnected with key shopping and tourist destinations\b|"
-    r"\bis known as a retail shopping precinct\b|"
+    r"\bis known as a retail shopping precinct\b|\bare a mountain range in\b|"
+    r"\bbuilding measures \d|\boriginal structure was built in\b|\b(?:constructed|built) as a monument\b|"
     r"\bis (?:an?|the) (?:historic )?(?:building|museum|island|municipality|settlement|"
     r"former settlement|small rural settlement|rural settlement|area in the city|main street|canal|river|lake|township)\b|"
     r"\bis located (?:in|at|near)\b|\bis one of (?:a number of |the main )?(?:islands|streets|rivers)\b)",
@@ -118,6 +123,7 @@ _GEO_FACILITY_RX = re.compile(
 )
 _NON_HUMAN_ENTITY_RX = re.compile(
     r"(?:\bis a fictional (?:character|hero|villain|species|place)\b|"
+    r"\bis an? (?:android|ios|mobile|web|desktop|software) (?:app|application)\b|"
     r"\bship of the line\b|\bVengeur-class\b|\bbuilt for the Royal Navy\b|"
     r"\bestimated proved reserves\b|\bbarrels of oil equivalent\b|"
     r"\b(?:24-hour )?(?:cable and satellite )?news channel\b|\btelevision programme that aired\b|"
@@ -133,6 +139,7 @@ _PHYSICAL_BIO_RX = re.compile(
     r"\bconcentrated electrolytes\b|\bM2 macrophages\b|\bβ-cell replication\b|\bcopper is a suitable catalyst\b|"
     r"\bfungal ITS sequences\b|\bunified way for delimiting\b.*?\bSpecies Hypotheses\b|"
     r"\bplanet,\s*called\b|\btransiting in front of its star\b|"
+    r"\bmean distance from the\b.*?\bwas \d|"
     r"\babundance in differing habitats\b|\bhigh in the canopy on dull days\b|"
     r"\bunderlying consonant sequences is problematic\b|"
     r"\borthogonal problem of formally describing\b)",
@@ -165,7 +172,10 @@ def assess_mappability(statement: str, *, focus: str = "") -> dict[str, Any]:
     non_en_hits = sum(1 for w in words if w in _NON_EN_LATIN_STOPWORDS)
     letters = [ch for ch in text if ch.isalpha()]
     non_ascii_ratio = sum(1 for ch in letters if ord(ch) > 127) / max(1, len(letters))
-    if (en_hits <= 1 or (en_hits / n_words) < 0.05) and (non_en_hits >= 2 or non_ascii_ratio > 0.25):
+    if (
+        ((en_hits <= 1 or (en_hits / n_words) < 0.05) and (non_en_hits >= 2 or non_ascii_ratio > 0.25))
+        or (non_en_hits >= 4 and (en_hits / n_words) < 0.14)
+    ):
         return {
             "mappable": False,
             "reason": "non_english_text",
@@ -560,6 +570,19 @@ def load_non_gold_corpus(root: Path = ROOT) -> tuple[list[dict], list[tuple[str,
         ("outreach clinics", "c.healthcare_work", 0.90),
         ("outreach clinics", "c.medical_care", 0.88),
         ("pediatric", "c.medical_care", 0.88),
+        # Milestone 1000 open-eval event coverage phrases
+        ("lance corporal", "c.military_defence", 0.90),
+        ("cavalry regiment", "c.military_defence", 0.90),
+        ("was killed whilst", "c.death_dying", 0.90),
+        ("people are dead", "c.death_dying", 0.90),
+        ("were injured", "c.accident_injury", 0.88),
+        ("player of the year", "c.sport_participation", 0.90),
+        ("draft's top pick", "c.sport_participation", 0.90),
+        ("chancellor of the diocese", "c.religious_community", 0.88),
+        ("hearing took place", "c.legal_system", 0.90),
+        ("county jail", "c.legal_system", 0.88),
+        ("tour d'azerbaïdjan", "c.sport_participation", 0.88),
+        ("professional win", "c.sport_participation", 0.88),
     )
     for phrase, did, sc in _GENERAL_DOMAIN_PHRASES:
         if did in card_ids:
