@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import json
+import ssl
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -134,3 +137,12 @@ def test_fetch_corpus_and_deduplication_with_mock_opener(tmp_path):
     res2 = foec.fetch_corpus(out_path=pool, count=10, opener=fake_opener)
     assert res2["added_count"] == 0
     assert res2["total_count"] == 6
+
+
+def test_open_json_falls_back_to_curl_on_ssl_error(monkeypatch):
+    def failing_urlopen(*args, **kwargs):
+        raise urllib.error.URLError(ssl.SSLCertVerificationError("self signed certificate in certificate chain"))
+
+    monkeypatch.setattr(urllib.request, "urlopen", failing_urlopen)
+    monkeypatch.setattr(foec, "_curl_get_bytes", lambda url, timeout=20.0: b'{"ok": true}')
+    assert foec._open_json("https://en.wikipedia.org/w/api.php") == {"ok": True}

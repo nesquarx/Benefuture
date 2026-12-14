@@ -12,6 +12,9 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import json
+import shutil
+import ssl
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -134,6 +137,40 @@ def filter_targets(targets: list[dict[str, str]], sources_arg: str) -> list[dict
     return [x for x in targets if x["source"] in wanted]
 
 
+def _default_ssl_context() -> ssl.SSLContext:
+    """Use macOS System Keychain via `truststore` when available, else stdlib default."""
+    try:
+        import truststore  # type: ignore[import-not-found]
+        return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    except Exception:
+        return ssl.create_default_context()
+
+
+def _curl_get_bytes(url: str, *, timeout: float = 30.0) -> bytes:
+    """Fetch HTTPS payload with `/usr/bin/curl` (uses macOS System Keychain roots cleanly)."""
+    curl = shutil.which("curl")
+    if not curl:
+        raise OSError("curl not found")
+    try:
+        proc = subprocess.run(
+            [
+                curl,
+                "-fsSL",
+                "--max-time",
+                str(max(1, int(timeout))),
+                "-H",
+                f"User-Agent: {USER_AGENT}",
+                url,
+            ],
+            capture_output=True,
+            check=True,
+        )
+        return proc.stdout
+    except subprocess.CalledProcessError as exc:
+        msg = exc.stderr.decode("utf-8", "replace").strip() if exc.stderr else str(exc)
+        raise urllib.error.URLError(msg) from exc
+
+
 def fetch_one(
     target: dict[str, str],
     out_dir: Path,
@@ -150,11 +187,27 @@ def fetch_one(
     for attempt in range(retries):
         try:
             req = urllib.request.Request(target["url"], headers={"User-Agent": USER_AGENT})
-            open_fn = opener if opener is not None else urllib.request.urlopen
-            with open_fn(req, timeout=timeout) as resp:
-                status = getattr(resp, "status", 200)
-                ctype = resp.headers.get("Content-Type", "") if getattr(resp, "headers", None) else ""
-                raw_bytes = resp.read()
+            if opener is not None:
+                with opener(req, timeout=timeout) as resp:
+                    status = getattr(resp, "status", 200)
+                    ctype = resp.headers.get("Content-Type", "") if getattr(resp, "headers", None) else ""
+                    raw_bytes = resp.read()
+            else:
+                try:
+                    with urllib.request.urlopen(req, timeout=timeout, context=_default_ssl_context()) as resp:
+                        status = getattr(resp, "status", 200)
+                        ctype = resp.headers.get("Content-Type", "") if getattr(resp, "headers", None) else ""
+                        raw_bytes = resp.read()
+                except urllib.error.URLError as exc:
+                    if not isinstance(getattr(exc, "reason", None), ssl.SSLError):
+                        raise
+                    raw_bytes = _curl_get_bytes(target["url"], timeout=timeout)
+                    status = 200
+                    ctype = ""
+                except ssl.SSLError:
+                    raw_bytes = _curl_get_bytes(target["url"], timeout=timeout)
+                    status = 200
+                    ctype = ""
             text = raw_bytes.decode("utf-8", errors="replace")
             if target["fmt"] == "json":
                 payload = json.loads(text)

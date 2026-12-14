@@ -17,6 +17,9 @@ import json
 import random
 import re
 import secrets
+import shutil
+import ssl
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -183,11 +186,57 @@ def make_entry(
     }
 
 
+def _default_ssl_context() -> ssl.SSLContext:
+    """Use macOS System Keychain via `truststore` when available, else stdlib default."""
+    try:
+        import truststore  # type: ignore[import-not-found]
+        return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    except Exception:
+        return ssl.create_default_context()
+
+
+def _curl_get_bytes(url: str, *, timeout: float = 20.0) -> bytes:
+    """Fetch HTTPS payload with `/usr/bin/curl` (uses macOS System Keychain roots cleanly)."""
+    curl = shutil.which("curl")
+    if not curl:
+        raise OSError("curl not found")
+    try:
+        proc = subprocess.run(
+            [
+                curl,
+                "-fsSL",
+                "--max-time",
+                str(max(1, int(timeout))),
+                "-H",
+                f"User-Agent: {USER_AGENT}",
+                "-H",
+                "Accept: application/json",
+                url,
+            ],
+            capture_output=True,
+            check=True,
+        )
+        return proc.stdout
+    except subprocess.CalledProcessError as exc:
+        msg = exc.stderr.decode("utf-8", "replace").strip() if exc.stderr else str(exc)
+        raise urllib.error.URLError(msg) from exc
+
+
 def _open_json(url: str, *, opener: Any = None, timeout: float = 20.0) -> Any:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    open_fn = opener if opener is not None else urllib.request.urlopen
-    with open_fn(req, timeout=timeout) as resp:
-        raw = resp.read()
+    if opener is not None:
+        with opener(req, timeout=timeout) as resp:
+            raw = resp.read()
+    else:
+        try:
+            with urllib.request.urlopen(req, timeout=timeout, context=_default_ssl_context()) as resp:
+                raw = resp.read()
+        except urllib.error.URLError as exc:
+            if not isinstance(getattr(exc, "reason", None), ssl.SSLError):
+                raise
+            raw = _curl_get_bytes(url, timeout=timeout)
+        except ssl.SSLError:
+            raw = _curl_get_bytes(url, timeout=timeout)
     text = raw.decode("utf-8", errors="replace")
     return json.loads(text)
 
