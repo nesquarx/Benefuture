@@ -315,6 +315,7 @@ def cleanup_and_reprocess(
     rewrite_with_llm: bool = False,
     backfill_sidelinks: bool = False,
     audit_fine_details: bool = False,
+    reincorporate_fine_domains: bool = False,
     server_url: str = "http://127.0.0.1:8080/v1/chat/completions",
 ) -> dict[str, Any]:
     """Audit, quarantine, clean, and reprocess polluted local bank and domain proposal entries."""
@@ -349,6 +350,7 @@ def cleanup_and_reprocess(
         "proposals_epistemic_counts": {},
         "event_implication_edges_mined": 0,
         "fine_detail_audit": {},
+        "fine_reincorporation": {},
         "events_before": 0,
         "events_after": 0,
         "events_quarantined": 0,
@@ -956,17 +958,24 @@ def cleanup_and_reprocess(
 
                 for pd in post_audit["proposed_domains"]:
                     lbl = str(pd.get("label") or "").strip()
-                    nlbl = norm_label(lbl)
-                    if not nlbl or nlbl in known_domain_norms or nlbl in queued_by_norm:
+                    nlbl = str(pd.get("proposal_key") or norm_label(lbl))
+                    if not nlbl or nlbl in known_domain_norms:
+                        continue
+                    eid_ev = str(ev.get("id") or "")
+                    if nlbl in queued_by_norm:
+                        if eid_ev and eid_ev not in queued_by_norm[nlbl]["source_event_ids"]:
+                            queued_by_norm[nlbl]["source_event_ids"].append(eid_ev)
                         continue
                     queued_by_norm[nlbl] = {
                         "label": lbl,
+                        "proposal_key": nlbl,
                         "parent_id": pd.get("parent_id"),
                         "chain": pd.get("chain") or [lbl, pd.get("parent_id")],
                         "rel": pd.get("rel") or "content",
                         "confidence": pd.get("confidence") or 0.72,
                         "source": pd.get("source") or "auto_fine_detail_proposal",
-                        "source_event_id": ev.get("id"),
+                        "source_event_id": eid_ev or None,
+                        "source_event_ids": [eid_ev] if eid_ev else [],
                         "source_event_source": src_name,
                         "source_statement": ev.get("statement"),
                         "status": "proposed",
@@ -1026,6 +1035,13 @@ def cleanup_and_reprocess(
             tmp_s.write_text(json.dumps(st, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             os.replace(tmp_s, state_p)
 
+        if apply and (audit_fine_details or reincorporate_fine_domains):
+            stats["fine_reincorporation"] = fda.reincorporate_approved_fine_domains(root, loop_dir, apply=True)
+            cands_out = _read_jsonl(loop_dir / "candidate_events_local.jsonl")
+            sf_out = _read_jsonl(loop_dir / "drafted_sf_events.jsonl")
+        elif reincorporate_fine_domains:
+            stats["fine_reincorporation"] = fda.reincorporate_approved_fine_domains(root, loop_dir, apply=False)
+
         # Mine event-implication edges & refresh BF Domain Graph + BTS exports
         bank_rows = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
         cards_idx = {**{c["id"]: c for c in coarse_cards}, **fine_by_id}
@@ -1069,6 +1085,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rewrite-with-llm", action="store_true", help="Call local Qwen3.6 server to rewrite cliché/broken rows.")
     ap.add_argument("--backfill-sidelinks", action="store_true", help="Call local Qwen3.6 server to backfill non-upstream cross-cutting typed_parents.")
     ap.add_argument("--audit-fine-details", action="store_true", help="Audit all existing bank/local events for fine-detail loss and queue missing proposed fine domains.")
+    ap.add_argument("--reincorporate-fine-domains", action="store_true", help="Reincorporate approved fine domains back into proposing events with clean traces.")
     ap.add_argument("--server-url", default="http://127.0.0.1:8080/v1/chat/completions")
     args = ap.parse_args(argv)
     res = cleanup_and_reprocess(
@@ -1076,6 +1093,7 @@ def main(argv: list[str] | None = None) -> int:
         rewrite_with_llm=args.rewrite_with_llm,
         backfill_sidelinks=args.backfill_sidelinks,
         audit_fine_details=args.audit_fine_details,
+        reincorporate_fine_domains=args.reincorporate_fine_domains,
         server_url=args.server_url,
     )
     print(json.dumps(res, indent=2, sort_keys=True))

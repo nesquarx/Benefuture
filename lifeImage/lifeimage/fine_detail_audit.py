@@ -1,17 +1,23 @@
-"""Fine-detail preservation auditing & automatic domain proposal emission (LI.133).
+"""Fine-detail preservation auditing, auto-proposal emission, & approved reincorporation (LI.133).
 
-Author Ruling:
-  If an extraction loses fine details, it fails. Even when dedicated fine domains
-  do not yet exist in the bank, missing fine details MUST be emitted as structured
-  `proposed_domains` under valid parent domains and queued for refinement.
+Author Rulings:
+  1. If an extraction loses salient fine details, it FAILS (`fine_detail_loss`). Even when
+     dedicated fine domains do not yet exist in the taxonomy, missing fine details MUST enter
+     as structured `proposed_domains` and queue for domain refinement (`proposal_key` + `source_event_ids`).
+  2. When proposed fine domains stick (`accept_new_fine` / `accept_alias` / canonical `fine_v1`),
+     existing local entries automatically reincorporate the approved fine domains into `fine_domains`
+     and `reincorporated_fine_domains`, keeping clean bidirectional traces.
 """
 from __future__ import annotations
 
+import functools
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
 
+from .render.basemap import load_fine
 from .validate import norm_label
 
 VALID_RELATIONS: tuple[str, ...] = ("form", "content", "outcome", "setting", "competence", "impacted")
@@ -20,14 +26,15 @@ _STOPWORDS = frozenset({
     "a", "an", "the", "and", "or", "but", "for", "with", "from", "into", "onto", "upon",
     "over", "under", "across", "through", "during", "while", "after", "before", "since",
     "between", "among", "about", "against", "around", "near", "within", "without", "by",
-    "at", "in", "on", "of", "to", "as", "out", "up", "down", "off", "back", "away", "that", "which", "who", "whom", "whose", "what",
-    "when", "where", "how", "why", "than", "then", "also", "very", "more", "most", "much",
-    "many", "some", "several", "various", "other", "another", "each", "every", "all",
-    "both", "few", "own", "such", "same", "different", "particular", "certain", "specific",
-    "local", "regional", "national", "international", "global", "municipal", "public",
-    "private", "general", "common", "main", "major", "minor", "new", "old", "early", "late",
-    "year-old", "years-old", "months-old", "consenting", "following", "observed", "attended",
-    "ends", "meet", "recorded",
+    "at", "in", "on", "of", "to", "as", "out", "up", "down", "off", "back", "away",
+    "along", "toward", "towards", "above", "below", "beyond", "that", "which", "who",
+    "whom", "whose", "what", "when", "where", "how", "why", "than", "then", "also",
+    "very", "more", "most", "much", "many", "some", "several", "various", "other",
+    "another", "each", "every", "all", "both", "few", "own", "such", "same", "different",
+    "particular", "certain", "specific", "local", "regional", "national", "international",
+    "global", "municipal", "public", "private", "general", "common", "main", "major",
+    "minor", "new", "old", "early", "late", "year-old", "years-old", "months-old",
+    "consenting", "following", "observed", "attended", "ends", "meet", "recorded",
     "first", "second", "third", "six", "two", "three", "four", "five", "seven", "eight",
     "nine", "ten", "one", "area", "areas", "way", "ways", "part", "parts", "thing",
     "things", "role", "roles", "work", "works", "task", "tasks", "project", "projects",
@@ -42,19 +49,35 @@ _STOPWORDS = frozenset({
     "morning", "afternoon", "evening", "night", "noon", "midnight", "weekend", "weekends",
     "weekday", "weekdays", "today", "yesterday", "tomorrow", "recently", "finally",
     "eventually", "frequently", "regularly", "often", "always", "never", "almost",
-    "nearby", "modest", "usual", "regular", "standard", "basic", "simple", "long-awaited",
+    "once", "twice", "every", "nearby", "modest", "usual", "regular", "standard",
+    "basic", "simple", "long-awaited", "hearty", "prestigious", "upcoming", "successful",
+    "torn", "raw", "fresh", "crisp", "bright", "large", "small", "larger", "smaller",
+    "quiet", "busy", "downtown", "multi-year", "original", "latest", "distinct",
+    "robust", "formal", "active", "personal", "thoughtful", "official", "commercial",
+    "wooded", "dry", "wet", "hot", "cold", "warm", "cool", "high", "low", "full",
     "securely", "carefully", "quietly", "slowly", "quickly", "actively", "directly",
     "safely", "cleanly", "accurately", "independently", "especially", "nearly",
     "she", "he", "they", "we", "i", "you", "her", "his", "their", "our", "my", "its",
     "hers", "theirs", "ours", "him", "them", "us", "me",
 })
 
+_FLUFF_EDGE_ADJECTIVES = frozenset({
+    "hearty", "prestigious", "upcoming", "successful", "modest", "torn", "raw",
+    "fresh", "crisp", "bright", "large", "small", "larger", "smaller", "quiet",
+    "busy", "nearby", "downtown", "multi-year", "long-awaited", "basic", "regular",
+    "standard", "original", "latest", "various", "distinct", "robust", "specific",
+    "formal", "active", "personal", "thoughtful", "official", "standardized", "standardised",
+    "wooded", "dry", "good", "bad", "big", "little", "nice", "great", "important",
+})
+
 _GENERIC_VERBS = frozenset({
     "is", "was", "were", "are", "be", "been", "being", "am", "has", "have", "had",
     "do", "does", "did", "done", "doing", "make", "makes", "made", "making", "get",
     "gets", "got", "use", "uses", "used", "using", "work", "worked", "working",
-    "drives", "drive", "drove", "scrolled", "scroll", "scrolling", "shared", "share", "sharing",
-    "observed", "observe", "observing", "rehearses", "rehearse", "borrows", "borrow", "attended", "attend",
+    "drives", "drive", "drove", "driving", "scrolled", "scroll", "scrolling",
+    "shared", "share", "sharing", "observed", "observe", "observing",
+    "rehearses", "rehearse", "rehearsing", "borrows", "borrow", "borrowing",
+    "attended", "attend", "attending", "participated", "participate", "participating",
     "study", "studies", "studied", "studying", "research", "researches", "researched",
     "researching", "investigate", "investigates", "investigated", "investigating",
     "analyze", "analyzes", "analyzed", "analyzing", "analyse", "analyses", "analysed",
@@ -85,21 +108,83 @@ _GENERIC_VERBS = frozenset({
     "ate", "eaten", "hold", "holds", "held", "take", "takes", "took", "taken", "include",
     "includes", "included", "become", "becomes", "became", "remain", "remains", "wait",
     "waits", "waited", "waiting", "prepare", "prepares", "prepared", "preparing",
+    "tests", "test", "tested", "inspected", "inspect", "inspects", "protect", "protects",
+    "protected", "mend", "mends", "mended", "hike", "hikes", "hiked", "derives", "derive",
+    "derived", "ensure", "ensures", "ensured", "track", "tracks", "tracked", "compile",
+    "compiles", "compiled", "monitor", "monitors", "monitored", "identify", "identifies",
+    "identified", "refine", "refines", "refined", "applied", "apply", "applies",
+    "assigned", "assign", "assigns", "chairs", "chair", "chaired", "operates",
+    "drops", "drop", "dropped", "submits", "publishes", "publish", "published",
+    "analyzes", "laces", "lace", "laced", "sits", "sit", "sat", "met", "meet", "meets",
+    "opened", "open", "opens", "describe", "describes", "described", "draft", "drafted",
+    "produce", "produces", "produced", "shape", "shapes", "shaped", "explain", "explained",
     "founded", "established", "launched", "organized", "organised", "published", "wrote",
+})
+
+_DOMAIN_GERUND_NOUNS = frozenset({
+    "mining", "nursing", "welding", "coding", "baking", "farming", "fishing",
+    "teaching", "cleaning", "testing", "monitoring", "planning", "trading",
+    "cooking", "sewing", "milling", "accounting", "banking", "engineering",
+    "publishing", "broadcasting", "counseling", "counselling", "training",
+    "hiking", "sailing", "cycling", "swimming", "gardening", "crafting",
+    "printing", "brewing", "pipetting", "canning", "plumbing", "wiring",
+    "carpentry", "roasting", "composting", "tutoring", "mentoring", "nursing",
+})
+
+_VAGUE_META_PHRASES = frozenset({
+    "prices", "returns", "parents", "larger world", "dry season", "commercial district",
+    "raw texture", "successful integration", "multi-year proposal", "development centre",
+    "patient symptoms", "growth patterns", "welfare needs", "risk youth",
+    "thoughtful comment", "trade inside jokes", "life path numbers", "upcoming clinical trial",
+    "vital signs", "daily decisions", "everyday life", "local area", "local community",
+})
+
+_GENERIC_HEAD_NOUNS = frozenset({
+    "needs", "patterns", "decisions", "world", "season", "comment", "comments",
+    "symptoms", "returns", "prices", "integration", "centre", "center", "district",
+    "texture", "proposal", "fellow", "fellows", "trip", "steps", "notes", "levels",
 })
 
 _NON_FOCUS_REL_CLAUSE_RX = re.compile(
     r"\b(?:for|to|with|by|from|under|of|at)\s+(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3}|(?:an?|the)\s+(?:[A-Za-z-]+\s+){0,2}[A-Za-z-]+)\s*,?\s*who\b[^.!?]*"
 )
+_AGE_PHRASE_RX = re.compile(
+    r"\b(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[-\s]+(?:one|two|three|four|five|six|seven|eight|nine))?|"
+    r"(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
+    r"one|two|three|four|five|six|seven|eight|nine)|\d+)[-\s]+(?:years?|months?)[-\s]+old\b",
+    re.I,
+)
 _LEADING_PERSON_VERB_RX = re.compile(
     r"^\s*(?:\d+[-\s]+year[-\s]+old\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?(?=\s+(?:[a-z]{3,}(?:ed|s|es|ing)|was|were|has|had|is|are)\b)"
 )
-
 _YEAR_OR_NUM_RX = re.compile(r"^\d+$|^(?:19|20)\d{2}s?$")
 _SALIENT_SUFFIX_RX = re.compile(
-    r"(?:ology|iology|graphy|nomy|iatry|istics|craft|ware|ship|ment|tion|sion|culture|biosis|tomy|scopy|therapy|metry|phobia|kinesis|mancy|logy|cide|phile|ics|ware|work|making|writing|breeding|keeping)$",
+    r"(?:ology|iology|graphy|nomy|iatry|istics|craft|ware|ship|ment|tion|sion|culture|biosis|tomy|scopy|therapy|metry|phobia|kinesis|mancy|logy|cide|phile|ics|work|making|writing|breeding|keeping)$",
     re.I,
 )
+_LY_NON_ADVERBS = frozenset({"family", "supply", "assembly", "italy", "sicily", "early", "holy", "lily", "ally", "belly", "folly", "jelly", "rally"})
+_PREPOSITION_TAIL = frozenset({"along", "toward", "towards", "across", "into", "onto", "upon", "through", "under", "above", "below", "near", "around", "before", "after", "following"})
+
+
+@functools.lru_cache(maxsize=1)
+def _known_person_names() -> frozenset[str]:
+    names = {
+        "tariq", "rachel", "omar", "elena", "viktor", "lucas", "marcus", "sarah",
+        "amina", "clara", "nora", "kenji", "arjun", "meena", "henrik", "camila",
+        "soren", "mateo", "amara", "priya", "liam", "sofia", "elias", "maya",
+    }
+    try:
+        from . import global_names as gn
+
+        db = gn.load_name_db()
+        for blk in (db.get("regions") or {}).values():
+            for g in (blk.get("given") or []):
+                nm = str(g.get("name") or "").strip().lower()
+                if nm and len(nm) >= 3:
+                    names.add(nm)
+    except Exception:
+        pass
+    return frozenset(names)
 
 
 def _strip_focus_tokens(focus: str) -> set[str]:
@@ -107,19 +192,41 @@ def _strip_focus_tokens(focus: str) -> set[str]:
     return toks - _STOPWORDS
 
 
-_LY_NON_ADVERBS = frozenset({"family", "supply", "assembly", "italy", "sicily", "early", "holy", "lily", "ally", "belly", "folly", "jelly", "rally"})
+def _is_adverb_ly(tok: str) -> bool:
+    tl = tok.lower()
+    return len(tl) >= 5 and tl.endswith("ly") and tl not in _LY_NON_ADVERBS
+
+
+def _looks_like_verb_edge(tok: str, *, is_head: bool) -> bool:
+    tl = tok.lower()
+    if tl in _GENERIC_VERBS:
+        return True
+    if tl in _DOMAIN_GERUND_NOUNS:
+        return False
+    if tl.endswith("ing") and len(tl) >= 5:
+        return True
+    if not is_head and tl in _PREPOSITION_TAIL:
+        return True
+    if tl.endswith("ed") and len(tl) >= 5 and tl not in {"bed", "red", "fed", "shed", "sled", "seed", "deed", "need", "speed", "breed", "feed", "weed", "steed", "creed"}:
+        # Allow well-known attributive adjectives only inside head modifiers, not dangling tails or heads
+        return True
+    return False
 
 
 def extract_salient_fine_details(statement: str, *, focus: str = "") -> list[str]:
-    """Extract salient domain-bearing fine noun phrases and technical terms from `statement`."""
+    """Extract clean, non-verb, domain-bearing fine noun phrases and technical terms from `statement`."""
     stmt = _NON_FOCUS_REL_CLAUSE_RX.sub("", str(statement or "").strip())
+    stmt = _AGE_PHRASE_RX.sub("", stmt)
     stmt = _LEADING_PERSON_VERB_RX.sub("", stmt).strip()
     if not stmt:
         return []
-    focus_toks = _strip_focus_tokens(focus)
+    focus_toks = _strip_focus_tokens(focus) | _known_person_names()
 
-    # Split into punctuation/conjunction-bounded chunks so compounds don't bridge clauses
-    chunks = re.split(r"[,.;:!?()\[\]/—–]+|\b(?:and|or|which|that|who|while|where|when|because|depending|across|for|with|from|into|of|in|on|at|to|by|after|before)\b", stmt, flags=re.I)
+    chunks = re.split(
+        r"[,.;:!?()\[\]/—–]+|\b(?:and|or|which|that|who|while|where|when|because|depending|across|for|with|from|into|of|in|on|at|to|by|after|before)\b",
+        stmt,
+        flags=re.I,
+    )
 
     phrases: list[str] = []
     seen_norm: set[str] = set()
@@ -130,36 +237,52 @@ def extract_salient_fine_details(statement: str, *, focus: str = "") -> list[str
             continue
         run: list[str] = []
 
-        def _is_adverb_ly(tok: str) -> bool:
-            tl = tok.lower()
-            return len(tl) >= 5 and tl.endswith("ly") and tl not in _LY_NON_ADVERBS
-
         def _flush_run() -> None:
             if not run:
                 return
-            # Trim leading/trailing generic adjectives, adverbs, or dangling gerunds
             trimmed = list(run)
-            while trimmed and (trimmed[0].lower() in _STOPWORDS or _is_adverb_ly(trimmed[0])):
+            while trimmed and (
+                trimmed[0].lower() in (_STOPWORDS | _FLUFF_EDGE_ADJECTIVES)
+                or _is_adverb_ly(trimmed[0])
+                or _looks_like_verb_edge(trimmed[0], is_head=True)
+            ):
                 trimmed.pop(0)
-            while trimmed and (trimmed[-1].lower() in _STOPWORDS or _is_adverb_ly(trimmed[-1]) or trimmed[-1].lower().endswith("ing") and len(trimmed) >= 2 and trimmed[0].lower() in {"saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday"}):
+            while trimmed and (
+                trimmed[-1].lower() in (_STOPWORDS | _FLUFF_EDGE_ADJECTIVES)
+                or _is_adverb_ly(trimmed[-1])
+                or _looks_like_verb_edge(trimmed[-1], is_head=False)
+            ):
                 trimmed.pop()
             if not trimmed:
                 run.clear()
                 return
+
             if len(trimmed) >= 2:
                 cand = " ".join(trimmed[:4]).lower()
                 nc = norm_label(cand)
-                if nc and nc not in seen_norm and len(cand) >= 6:
+                head_w = trimmed[:4][-1].lower()
+                if (
+                    nc
+                    and nc not in seen_norm
+                    and nc not in _VAGUE_META_PHRASES
+                    and head_w not in _GENERIC_HEAD_NOUNS
+                    and len(cand) >= 6
+                ):
                     seen_norm.add(nc)
                     phrases.append(cand)
             else:
-                w = trimmed[0]
-                wl = w.lower()
-                # Keep single salient nouns/technical terms or plural specialty nouns (e.g. pedicures, pigeons, blueprints)
-                if len(wl) >= 6 and not _is_adverb_ly(wl) and (
-                    _SALIENT_SUFFIX_RX.search(wl)
-                    or (wl.endswith(("s", "es")) and not wl.endswith("ss"))
-                    or "-" in wl
+                wl = trimmed[0].lower()
+                if (
+                    len(wl) >= 6
+                    and wl not in _VAGUE_META_PHRASES
+                    and wl not in _GENERIC_HEAD_NOUNS
+                    and not _is_adverb_ly(wl)
+                    and not _looks_like_verb_edge(wl, is_head=True)
+                    and (
+                        _SALIENT_SUFFIX_RX.search(wl)
+                        or (wl.endswith(("s", "es")) and not wl.endswith("ss"))
+                        or "-" in wl
+                    )
                 ):
                     nc = norm_label(wl)
                     if nc and nc not in seen_norm:
@@ -168,7 +291,6 @@ def extract_salient_fine_details(statement: str, *, focus: str = "") -> list[str
             run.clear()
 
         for w in raw_words:
-            # Handle possessives like "restaurant's" -> "restaurant"
             base = re.sub(r"'s$", "", w)
             bl = base.lower()
             if (
@@ -198,16 +320,22 @@ def _detail_covered_by_texts(detail: str, vocab_tokens: set[str], vocab_norms: l
     for vn in vocab_norms:
         if nd == vn or (len(nd) >= 6 and nd in vn) or (len(vn) >= 6 and vn in nd):
             return True
-    dtoks = {t for t in nd.split() if len(t) >= 4}
-    if not dtoks:
+    dtok_list = [t for t in nd.split() if len(t) >= 4]
+    if not dtok_list:
+        return True
+    head = dtok_list[-1]
+    if head not in _GENERIC_HEAD_NOUNS and (
+        head in vocab_tokens
+        or any(len(vt) >= 5 and (vt.startswith(head[:5]) or head.startswith(vt[:5])) for vt in vocab_tokens)
+    ):
         return True
     matched = sum(
         1
-        for dt in dtoks
+        for dt in set(dtok_list)
         if dt in vocab_tokens
         or any((len(vt) >= 5 and (vt.startswith(dt[:5]) or dt.startswith(vt[:5]))) for vt in vocab_tokens)
     )
-    return matched >= len(dtoks)
+    return matched >= max(1, (len(set(dtok_list)) + 1) // 2)
 
 
 def _pick_parent_for_detail(
@@ -324,11 +452,12 @@ def audit_and_propose_fine_details(
         conf_fs = min(0.985, max(0.05, float(fs.get("confidence") or 0.82)))
         proposed_domains.append({
             "label": lbl,
+            "proposal_key": key[0],
             "parent_id": pid,
             "chain": [str(x) for x in (fs.get("chain") or [lbl, pid]) if str(x).strip()],
             "rel": rel,
             "confidence": round(conf_fs, 4),
-            "source": "compositional_finer_specialization",
+            "source": fs.get("source") or "compositional_finer_specialization",
             "status": "proposed",
         })
         ntx = norm_label(lbl)
@@ -345,12 +474,14 @@ def audit_and_propose_fine_details(
         if auto_propose and len(proposed_domains) < 10:
             parent_id, rel = _pick_parent_for_detail(phrase, fine_memberships, memberships, pred, cards_by_id)
             if parent_id and parent_id in cards_by_id:
-                key = (norm_label(phrase), parent_id)
+                pkey = norm_label(phrase)
+                key = (pkey, parent_id)
                 if key not in seen_prop:
                     seen_prop.add(key)
                     parent_lbl = str(cards_by_id[parent_id].get("label") or parent_id)
                     proposed_domains.append({
                         "label": phrase,
+                        "proposal_key": pkey,
                         "parent_id": parent_id,
                         "chain": [phrase, parent_lbl],
                         "rel": rel,
@@ -372,42 +503,293 @@ def audit_and_propose_fine_details(
 
 
 def append_proposed_domains_queue(records: list[dict[str, Any]], queue_path: Path) -> int:
-    """Append newly proposed fine domains to `queue_path` (deduped by `(norm_label, parent_id)`)."""
+    """Append newly proposed fine domains to `queue_path` with clean `proposal_key` + `source_event_ids` traces."""
     qp = Path(queue_path)
     qp.parent.mkdir(parents=True, exist_ok=True)
-    seen: set[tuple[str, str]] = set()
+    existing_rows: list[dict[str, Any]] = []
+    by_key: dict[tuple[str, str], dict[str, Any]] = {}
     if qp.exists():
         for line in qp.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
             row = json.loads(line)
-            seen.add((norm_label(str(row.get("label") or "")), str(row.get("parent_id") or "")))
+            pkey = str(row.get("proposal_key") or norm_label(str(row.get("label") or "")))
+            row["proposal_key"] = pkey
+            eids = list(row.get("source_event_ids") or ([row["source_event_id"]] if row.get("source_event_id") else []))
+            row["source_event_ids"] = eids
+            existing_rows.append(row)
+            by_key[(pkey, str(row.get("parent_id") or ""))] = row
 
-    added_rows: list[dict[str, Any]] = []
+    added_count = 0
+    updated_existing = False
     for rec in records:
         if rec.get("band") == "abstain" or rec.get("mappable") is False:
             continue
+        eid = str(rec.get("id") or "")
         for pd in rec.get("proposed_domains") or []:
             lbl = str(pd.get("label") or "").strip()
             pid = str(pd.get("parent_id") or "")
-            key = (norm_label(lbl), pid)
-            if not key[0] or not pid or key in seen:
+            pkey = str(pd.get("proposal_key") or norm_label(lbl))
+            key = (pkey, pid)
+            if not pkey or not pid:
                 continue
-            seen.add(key)
-            added_rows.append({
+            if key in by_key:
+                row = by_key[key]
+                if eid and eid not in row["source_event_ids"]:
+                    row["source_event_ids"].append(eid)
+                    updated_existing = True
+                continue
+            new_row = {
                 "label": lbl,
+                "proposal_key": pkey,
                 "parent_id": pid,
                 "chain": pd.get("chain") or [lbl, pid],
                 "rel": pd.get("rel") or "content",
                 "confidence": pd.get("confidence") or 0.72,
                 "source": pd.get("source") or "auto_fine_detail_proposal",
                 "status": "proposed",
-                "source_event_id": rec.get("id"),
+                "source_event_id": eid or None,
+                "source_event_ids": [eid] if eid else [],
                 "source_statement": rec.get("statement"),
-            })
-    if not added_rows:
+            }
+            existing_rows.append(new_row)
+            by_key[key] = new_row
+            added_count += 1
+
+    if added_count == 0 and not updated_existing:
         return 0
-    with qp.open("a", encoding="utf-8") as f:
-        for r in added_rows:
-            f.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n")
-    return len(added_rows)
+    tmp = qp.with_name(qp.name + ".tmp")
+    tmp.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in existing_rows), encoding="utf-8")
+    os.replace(tmp, qp)
+    return added_count
+
+
+def _build_approved_fine_lookup(root: Path, loop_dir: Path) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Return `(by_norm_text, by_cand_id)` mapping approved fine names/aliases/proposal_keys to canonical/agreed domain IDs."""
+    by_norm: dict[str, dict[str, Any]] = {}
+    by_cand_id: dict[str, dict[str, Any]] = {}
+
+    def _register(entry: dict[str, Any], key_str: str | None) -> None:
+        if not key_str:
+            return
+        nk = norm_label(key_str)
+        if nk and nk not in by_norm:
+            by_norm[nk] = entry
+
+    for card in load_fine(root / "data/fine/fine_v1.jsonl"):
+        did = str(card.get("id") or "")
+        if not did:
+            continue
+        info = {"domain_id": did, "label": str(card.get("label") or did), "resolution": "canonical_fine", "approved_via": "fine_v1"}
+        _register(info, card.get("label"))
+        for al in card.get("aliases") or []:
+            _register(info, _alias_text(al))
+
+    dp_path = loop_dir / "domain_proposals_local.jsonl"
+    if dp_path.exists():
+        for line in dp_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            verdict = str(row.get("verdict") or "")
+            if verdict == "accept_new_fine":
+                did = str(row.get("domain_id") or "")
+                res_kind = "accept_new_fine"
+            elif verdict in ("accept_alias", "alias_existing"):
+                did = str(row.get("alias_target") or row.get("domain_id") or "")
+                res_kind = "alias_existing"
+            else:
+                continue
+            if not did:
+                continue
+            info = {
+                "domain_id": did,
+                "label": str(row.get("name") or did),
+                "resolution": res_kind,
+                "approved_via": str(row.get("id") or "domain_proposals_local"),
+            }
+            _register(info, row.get("name"))
+            _register(info, row.get("source_candidate_label"))
+            _register(info, row.get("proposal_key"))
+            for al in row.get("aliases") or []:
+                _register(info, _alias_text(al))
+            scid = str(row.get("source_candidate_id") or "")
+            if scid.startswith("ext.") and scid not in by_cand_id:
+                by_cand_id[scid] = info
+
+    return by_norm, by_cand_id
+
+
+def _slug_key(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", (text or "").lower()).strip("_")[:64] or "item"
+
+
+def _resolve_proposal_match(pd: dict[str, Any], by_norm: dict[str, dict[str, Any]], by_cand_id: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
+    pkey = str(pd.get("proposal_key") or norm_label(str(pd.get("label") or "")))
+    if pkey and pkey in by_norm:
+        return by_norm[pkey]
+    ext_cid = f"ext.{_slug_key(str(pd.get('label') or ''))}"
+    return by_cand_id.get(ext_cid)
+
+
+def _normalize_fine_domains_list(fine_list: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    by_did: dict[str, dict[str, Any]] = {}
+    for fm in fine_list:
+        did = str(fm.get("domain") or "")
+        if not did:
+            continue
+        w = max(1e-4, float(fm.get("weight") or 0.5))
+        c = min(0.985, max(0.05, float(fm.get("confidence") or 0.78)))
+        prev = by_did.get(did)
+        if prev is None or w > prev["weight"]:
+            by_did[did] = {"domain": did, "rel": fm.get("rel") or "content", "weight": w, "confidence": round(c, 4)}
+    items = sorted(by_did.values(), key=lambda x: (-x["weight"], x["domain"]))
+    tot = sum(x["weight"] for x in items) or 1.0
+    for it in items:
+        it["weight"] = round(it["weight"] / tot, 6)
+    if items:
+        diff = round(1.0 - sum(x["weight"] for x in items), 6)
+        if abs(diff) > 0:
+            items[0]["weight"] = round(items[0]["weight"] + diff, 6)
+    return items
+
+
+def reincorporate_approved_fine_domains(root: Path, loop_dir: Path, *, apply: bool = True) -> dict[str, Any]:
+    """Reincorporate approved fine domains back into proposing events with clean bidirectional traces."""
+    root = Path(root)
+    loop_dir = Path(loop_dir)
+    by_norm, by_cand_id = _build_approved_fine_lookup(root, loop_dir)
+
+    stats = {
+        "events_updated": 0,
+        "fine_links_reincorporated": 0,
+        "proposals_marked_reincorporated": 0,
+        "bank_v4_overlay_count": 0,
+    }
+    if not by_norm and not by_cand_id:
+        return stats
+
+    reinc_by_key: dict[str, list[str]] = {}
+
+    def _process_local_file(fname: str) -> None:
+        fpath = loop_dir / fname
+        if not fpath.exists():
+            return
+        rows = [json.loads(l) for l in fpath.read_text(encoding="utf-8").splitlines() if l.strip()]
+        changed_file = False
+        for ev in rows:
+            pending = list(ev.get("proposed_domains") or [])
+            if not pending:
+                continue
+            still_pending: list[dict[str, Any]] = []
+            added_traces: list[dict[str, Any]] = list(ev.get("reincorporated_fine_domains") or [])
+            seen_tr = {(t.get("domain_id"), t.get("proposal_key")) for t in added_traces}
+            fine_list = list(ev.get("fine_domains") or [])
+            ev_changed = False
+
+            for pd in pending:
+                match = _resolve_proposal_match(pd, by_norm, by_cand_id)
+                if match is None:
+                    still_pending.append(pd)
+                    continue
+                ev_changed = True
+                pkey = str(pd.get("proposal_key") or norm_label(str(pd.get("label") or "")))
+                did_m = match["domain_id"]
+                fine_list.append({
+                    "domain": did_m,
+                    "rel": pd.get("rel") or "content",
+                    "weight": 0.55,
+                    "confidence": min(0.95, max(0.75, float(pd.get("confidence") or 0.78))),
+                })
+                tr_key = (did_m, pkey)
+                if tr_key not in seen_tr:
+                    seen_tr.add(tr_key)
+                    added_traces.append({
+                        "domain_id": did_m,
+                        "label": match["label"],
+                        "from_proposal_label": pd.get("label"),
+                        "proposal_key": pkey,
+                        "resolution": match["resolution"],
+                        "approved_via": match["approved_via"],
+                    })
+                stats["fine_links_reincorporated"] += 1
+                if ev.get("id"):
+                    reinc_by_key.setdefault(pkey, [])
+                    if ev["id"] not in reinc_by_key[pkey]:
+                        reinc_by_key[pkey].append(ev["id"])
+
+            if ev_changed:
+                changed_file = True
+                stats["events_updated"] += 1
+                ev["fine_domains"] = _normalize_fine_domains_list(fine_list)
+                ev["proposed_domains"] = still_pending
+                ev["reincorporated_fine_domains"] = added_traces
+                if isinstance(ev.get("fine_detail_audit"), dict):
+                    ev["fine_detail_audit"]["proposed_domains"] = still_pending
+                    ev["fine_detail_audit"]["fine_detail_preserved"] = len(ev["fine_detail_audit"].get("uncovered_fine_details") or []) == 0
+
+        if apply and changed_file:
+            tmp = fpath.with_name(fpath.name + ".tmp")
+            tmp.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
+            os.replace(tmp, fpath)
+
+    _process_local_file("candidate_events_local.jsonl")
+    _process_local_file("drafted_sf_events.jsonl")
+
+    # Non-destructive overlay for canonical read-only bank_v4
+    bank_path = root / "data/library/event_types_v4_events.jsonl"
+    if bank_path.exists():
+        overlays: list[dict[str, Any]] = []
+        for line in bank_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            ev = json.loads(line)
+            for lbl in extract_salient_fine_details(str(ev.get("statement") or ""), focus=str(ev.get("focus") or "")):
+                pkey = norm_label(lbl)
+                m = by_norm.get(pkey) or by_cand_id.get(f"ext.{_slug_key(lbl)}")
+                if m is not None and m["domain_id"] != ev.get("domain_id"):
+                    overlays.append({
+                        "event_id": ev.get("id"),
+                        "domain_id": m["domain_id"],
+                        "from_proposal_label": lbl,
+                        "proposal_key": pkey,
+                        "resolution": m["resolution"],
+                        "approved_via": m["approved_via"],
+                    })
+                    if ev.get("id"):
+                        reinc_by_key.setdefault(pkey, [])
+                        if ev["id"] not in reinc_by_key[pkey]:
+                            reinc_by_key[pkey].append(ev["id"])
+        stats["bank_v4_overlay_count"] = len(overlays)
+        if apply:
+            ov_path = loop_dir / "bank_v4_fine_reincorporations_local.jsonl"
+            tmp_ov = ov_path.with_name(ov_path.name + ".tmp")
+            tmp_ov.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in overlays), encoding="utf-8")
+            os.replace(tmp_ov, ov_path)
+
+    # Update extracted_domain_proposals_local.jsonl statuses cleanly preserving full audit trail
+    qp = loop_dir / "extracted_domain_proposals_local.jsonl"
+    if qp.exists():
+        q_rows = [json.loads(l) for l in qp.read_text(encoding="utf-8").splitlines() if l.strip()]
+        q_changed = False
+        for row in q_rows:
+            pkey = str(row.get("proposal_key") or norm_label(str(row.get("label") or "")))
+            row["proposal_key"] = pkey
+            match = _resolve_proposal_match(row, by_norm, by_cand_id)
+            if match is not None:
+                stats["proposals_marked_reincorporated"] += 1
+                if row.get("status") != "reincorporated" or row.get("resolved_domain_id") != match["domain_id"]:
+                    q_changed = True
+                row["status"] = "reincorporated"
+                row["resolved_domain_id"] = match["domain_id"]
+                row["resolution"] = match["resolution"]
+                row["approved_via"] = match["approved_via"]
+                if pkey in reinc_by_key:
+                    prev_r = list(row.get("reincorporated_event_ids") or [])
+                    row["reincorporated_event_ids"] = list(dict.fromkeys([*prev_r, *reinc_by_key[pkey]]))
+        if apply and q_changed:
+            tmp_q = qp.with_name(qp.name + ".tmp")
+            tmp_q.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in q_rows), encoding="utf-8")
+            os.replace(tmp_q, qp)
+
+    return stats

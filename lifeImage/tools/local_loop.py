@@ -34,6 +34,7 @@ from lifeimage import epistemic_placement as ep
 from lifeimage import event_rarity as er
 from lifeimage import event_relevance as ev_rel
 from lifeimage import event_statement_lint as esl
+from lifeimage import fine_detail_audit as fda
 from lifeimage import neurosymbolic_extract as nx
 from lifeimage import open_text_eval as ote
 from lifeimage import rarity_approx as ra
@@ -276,6 +277,8 @@ def _select_domain_candidates(
     ext_prop_path = loop_dir / "extracted_domain_proposals_local.jsonl" if loop_dir is not None else (root / "data/library/local_loop/extracted_domain_proposals_local.jsonl")
     ext_extras: list[dict] = []
     for row in _read_jsonl(ext_prop_path):
+        if row.get("status") not in (None, "", "proposed"):
+            continue
         lbl = str(row.get("label") or "").strip()
         if not lbl or norm_label(lbl) in known_names or _TAXONOMY_JARGON_DOMAIN_RX.search(lbl):
             continue
@@ -285,6 +288,7 @@ def _select_domain_candidates(
         known_cand_ids.add(did)
         known_names.add(norm_label(lbl))
         pid = str(row.get("parent_id") or "").strip()
+        eids = list(row.get("source_event_ids") or ([row["source_event_id"]] if row.get("source_event_id") else []))
         ext_extras.append({
             "id": did,
             "label": lbl,
@@ -294,29 +298,46 @@ def _select_domain_candidates(
             "keyword_parents": [pid] if pid else [],
             "standard": "extracted_fine_detail",
             "code": row.get("rel") or "content",
+            "proposal_key": str(row.get("proposal_key") or norm_label(lbl)),
+            "source_event_ids": eids,
         })
-    unseen.extend(ext_extras)
+    ext_extras.sort(key=lambda r: (-len(r.get("source_event_ids") or []), r["id"]))
     picked: list[dict] = []
+
+    def _to_pick(s: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": s["id"],
+            "label": s["label"],
+            "description": s.get("description", ""),
+            "field": s.get("field"),
+            "kind": s.get("kind") or "li130_standard_candidate",
+            "keyword_parents": s.get("keyword_parents", []),
+            "standard": s.get("standard"),
+            "code": s.get("code"),
+            **({"proposal_key": s["proposal_key"]} if s.get("proposal_key") else {}),
+            **({"source_event_ids": s["source_event_ids"]} if s.get("source_event_ids") else {}),
+        }
+
+    # Guarantee 1 slot per cycle for high-signal extracted fine-detail proposals so fine-domain growth never starves
+    reserved_ids: set[str] = set()
+    if limit >= 2 and ext_extras:
+        top_ext = ext_extras[0]
+        picked.append(_to_pick(top_ext))
+        reserved_ids.add(top_ext["id"])
+    unseen.extend(ext_extras)
+
     # Round-robin across priority fields for breadth inside each small cycle
     by_field: dict[str, list[dict]] = {}
     for s in unseen:
+        if s["id"] in reserved_ids:
+            continue
         by_field.setdefault(s.get("field") or "other", []).append(s)
     depth = 0
     while len(picked) < limit and any(len(v) > depth for v in by_field.values()):
         for f in (*PRIORITY_ORDER, *sorted(set(by_field) - set(PRIORITY_ORDER))):
             lst = by_field.get(f, [])
             if len(lst) > depth and len(picked) < limit:
-                s = lst[depth]
-                picked.append({
-                    "id": s["id"],
-                    "label": s["label"],
-                    "description": s.get("description", ""),
-                    "field": s.get("field"),
-                    "kind": s.get("kind") or "li130_standard_candidate",
-                    "keyword_parents": s.get("keyword_parents", []),
-                    "standard": s.get("standard"),
-                    "code": s.get("code"),
-                })
+                picked.append(_to_pick(lst[depth]))
         depth += 1
     return picked
 
@@ -877,6 +898,10 @@ def _ingest_stage_a(
             if norm_name:
                 known_prop_names.add(norm_name)
 
+        if cand.get("proposal_key"):
+            prop["proposal_key"] = cand["proposal_key"]
+        if cand.get("source_event_ids"):
+            prop["source_event_ids"] = list(cand["source_event_ids"])
         proposals_new.append(prop)
         for idx, ev in enumerate(ans0.get("candidate_events") or []):
             stmt = str(ev.get("statement") or "")
@@ -921,9 +946,40 @@ def _ingest_stage_a(
                 ev_out["track"] = "universal_floor"
             cand_events_new.append(ev_out)
 
+    prop_cards_a = {
+        str(p.get("domain_id")): {"id": str(p["domain_id"]), "label": str(p.get("name") or p["domain_id"]), "aliases": list(p.get("aliases") or [])}
+        for p in _read_jsonl(loop_dir / "domain_proposals_local.jsonl") + proposals_new
+        if p.get("domain_id")
+    }
+    cards_idx_a = {**coarse_by_id, **fine_by_id, **prop_cards_a}
+    for ev_out in cand_events_new:
+        did_e = str(ev_out.get("domain_id") or "")
+        mems_a = [
+            {"domain": str(ud), "rel": str(ev_out.get("relation_type") or "content"), "weight": float(uw or 0.5)}
+            for ud, uw in (ev_out.get("upstream") or {}).items()
+            if str(ud) in cards_idx_a
+        ]
+        if not mems_a and did_e in cards_idx_a:
+            mems_a = [{"domain": did_e, "rel": "content", "weight": 1.0}]
+        fine_a = [{"domain": did_e, "rel": "content", "weight": 0.7}] if (did_e.startswith("f.") and did_e in cards_idx_a) else []
+        fd_a = fda.audit_and_propose_fine_details(
+            str(ev_out.get("statement") or ""),
+            {"fine": [], "exact_hits": [], "inferred_knowledge_domains": []},
+            mems_a,
+            fine_a,
+            [],
+            cards_idx_a,
+            focus=str(ev_out.get("focus") or ""),
+            auto_propose=True,
+        )
+        ev_out["proposed_domains"] = fd_a["proposed_domains"]
+        ev_out["fine_detail_audit"] = fd_a
+
     p_added = _append_jsonl_unique(loop_dir / "domain_proposals_local.jsonl", proposals_new, lambda r: r["id"])
     d_added = _append_jsonl_unique(loop_dir / "domain_disagreements_local.jsonl", disagreements_new, lambda r: r["input_hash"])
     e_added = _append_jsonl_unique(loop_dir / "candidate_events_local.jsonl", cand_events_new, lambda r: r["id"])
+    ext_q_added = fda.append_proposed_domains_queue(cand_events_new, loop_dir / "extracted_domain_proposals_local.jsonl") if cand_events_new else 0
+    reinc_stats = fda.reincorporate_approved_fine_domains(root, loop_dir, apply=True) if p_added > 0 else {"events_updated": 0, "fine_links_reincorporated": 0}
     q_added = _append_jsonl_unique(
         loop_dir / "quarantined_pollution_local.jsonl",
         quarantined_new,
@@ -937,6 +993,8 @@ def _ingest_stage_a(
         "proposals_added": p_added,
         "disagreements_added": d_added,
         "candidate_events_added": e_added,
+        "extracted_proposals_queued": ext_q_added,
+        "fine_reincorporation": reinc_stats,
         "quarantined": q_added,
         "style_audit": sd.audit_style_diversity([str(ev.get("statement") or "") for ev in cand_events_new]),
     }

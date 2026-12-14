@@ -64,12 +64,19 @@ def score_document_result(doc: dict[str, Any], res: dict[str, Any]) -> dict[str,
 
     verif_errs = int(res["extraction_summary"].get("verification_errors") or 0)
     bts_invalid = int(res["bts_invalid"] or 0)
+    fstats = res.get("filter_stats") or {}
     return {
         "id": doc["id"],
         "doc_type": doc["doc_type"],
         "subject": doc["subject"],
         "splitter": res.get("splitter", "deterministic"),
         "fallback_used": bool(res.get("fallback_used", False)),
+        "min_confidence": fstats.get("min_confidence"),
+        "mean_confidence": fstats.get("mean_confidence"),
+        "needs_llm_escalation": bool(fstats.get("needs_llm_escalation", False)),
+        "escalated_to_llm_splitter": bool(fstats.get("escalated_to_llm_splitter", False)),
+        "escalated_units_count": int(fstats.get("escalated_units_count") or 0),
+        "escalation_reasons": list(fstats.get("escalation_reasons") or []),
         "kept_count": res["filter_stats"]["kept_count"],
         "rejected_count": res["filter_stats"]["rejected_count"],
         "stripped_clauses": res["filter_stats"]["stripped_clause_count"],
@@ -111,11 +118,12 @@ def evaluate_suite(
     if classifier is None:
         mp = ROOT / "data/library/local_loop/extractor_model.joblib"
         classifier = nx.NeurosymbolicClassifier.load(mp) if mp.exists() else nx.NeurosymbolicClassifier(ROOT).fit()
-    backend = OpenAiCompatBackend(api_base) if (splitter == "llm" or use_llm) else None
+    backend = OpenAiCompatBackend(api_base) if (splitter in ("llm", "auto") or use_llm) else None
     cards = bm_mod.load_all_cards(ROOT)
     bm = bm_mod.build_tessellation_v1(root=ROOT)
 
-    mode = mode_subdir or ("llm_split" if splitter == "llm" else "det_split")
+    default_subdir = "llm_split" if splitter == "llm" else ("auto_split" if splitter == "auto" else "det_split")
+    mode = mode_subdir or default_subdir
     mode_dir = Path(out_dir) / mode
     mode_dir.mkdir(parents=True, exist_ok=True)
 
@@ -154,6 +162,9 @@ def evaluate_suite(
         "total_proposed_domains": sum(d["proposed_domains_count"] for d in doc_scores),
         "total_fine_detail_failures": sum(d["fine_detail_failures"] for d in doc_scores),
         "total_fallback_used": sum(1 for d in doc_scores if d["fallback_used"]),
+        "total_needs_llm_escalation": sum(1 for d in doc_scores if d.get("needs_llm_escalation")),
+        "total_escalated_to_llm_splitter": sum(1 for d in doc_scores if d.get("escalated_to_llm_splitter")),
+        "total_escalated_units": sum(int(d.get("escalated_units_count") or 0) for d in doc_scores),
         "total_verification_errors": sum(d["verification_errors"] for d in doc_scores),
         "total_bts_invalid": sum(d["bts_invalid"] for d in doc_scores),
         "total_llm_escalated": sum(d["llm_escalated"] for d in doc_scores),
@@ -170,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     ap.add_argument(
         "--splitter",
-        choices=("deterministic", "llm", "compare"),
+        choices=("deterministic", "llm", "auto", "compare", "compare-auto"),
         default="compare",
         help="Splitter mode to run (default: compare deterministic vs LLM splitter).",
     )
@@ -184,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     clf = nx.NeurosymbolicClassifier.load(mp) if mp.exists() else nx.NeurosymbolicClassifier(ROOT).fit()
 
     out: dict[str, Any] = {}
-    if args.splitter in ("deterministic", "compare"):
+    if args.splitter in ("deterministic", "compare", "compare-auto"):
         out["det_split"] = evaluate_suite(
             args.suite,
             out_dir=args.out_dir,
@@ -199,6 +210,16 @@ def main(argv: list[str] | None = None) -> int:
             out_dir=args.out_dir,
             classifier=clf,
             splitter="llm",
+            use_llm=args.use_llm_extract,
+            api_base=args.api_base,
+            doc_ids=doc_ids,
+        )
+    if args.splitter in ("auto", "compare-auto"):
+        out["auto_split"] = evaluate_suite(
+            args.suite,
+            out_dir=args.out_dir,
+            classifier=clf,
+            splitter="auto",
             use_llm=args.use_llm_extract,
             api_base=args.api_base,
             doc_ids=doc_ids,

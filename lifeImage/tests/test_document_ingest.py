@@ -163,3 +163,232 @@ def test_llm_splitter_only_feeds_existing_cpu_extractor(fitted_classifier):
     assert res["bts_invalid"] == 0
     assert res["proposed_domains_count"] >= 1
 
+
+def test_transcript_social_blurb_parsing_and_confidence_auto_escalation(fitted_classifier):
+    class CountingMockBackend:
+        def __init__(self):
+            self.calls = 0
+
+        def generate_json(self, messages, *, temp, max_tokens, seed):
+            self.calls += 1
+            return json.dumps({
+                "kept": [
+                    {
+                        "text": "Samir Hassan completed a commercial gas safety certificate in Scotland.",
+                        "focus": "Samir Hassan",
+                        "valid_time": "2019",
+                        "section": "main",
+                        "stripped_non_focus_clauses": [],
+                    }
+                ],
+                "rejected": [],
+            }), 30
+
+    clean_resume = (
+        "Kenichi Takahashi\nEXPERIENCE\nSenior Civil Engineer | Metro Works | 2019-2023\n"
+        "- Led structural engineers completing bridge seismic retrofits across Osaka Prefecture.\n"
+    )
+    mock_clean = CountingMockBackend()
+    res_clean = di.ingest_document_to_lifeimage(
+        clean_resume,
+        "Kenichi Takahashi",
+        fitted_classifier,
+        doc_type="resume",
+        backend=mock_clean,
+        splitter="auto",
+        use_llm=False,
+    )
+    assert mock_clean.calls == 0
+    assert res_clean["splitter"] == "auto_deterministic"
+    assert res_clean["filter_stats"]["needs_llm_escalation"] is False
+
+    messy_blurb = (
+        "tbh i started washing dishes at three glasgow curry houses in 2019 lmao "
+        "then i completed a commercial gas safety certificate now i repair restaurant ventilation hoods across scotland ngl"
+    )
+    mock_messy = CountingMockBackend()
+    res_messy = di.ingest_document_to_lifeimage(
+        messy_blurb,
+        "Samir Hassan",
+        fitted_classifier,
+        doc_type="social_blurb",
+        backend=mock_messy,
+        splitter="auto",
+        use_llm=False,
+    )
+    assert mock_messy.calls == 1
+    assert res_messy["splitter"] == "auto_escalated_doc_llm"
+    assert res_messy["filter_stats"]["needs_llm_escalation"] is True
+
+    trn_text = (
+        "[00:01:12] Host: Earlier on the show Dr. Richard Lee discussed fusion reactors.\n"
+        "[00:01:40] Yuki Sato: Um, yeah, so like I inspected coastal tsunami seawalls in Sendai."
+    )
+    trn_units = di.segment_document(trn_text, doc_type="transcript")
+    trn_f = di.filter_and_bind_subject(trn_units, "Yuki Sato", doc_type="transcript")
+    assert len(trn_f["kept"]) == 1
+    assert "coastal tsunami seawalls" in trn_f["kept"][0]["text"]
+    assert trn_f["kept"][0]["text"][0].isupper()
+    assert len(trn_f["rejected"]) == 1
+
+
+def test_approved_fine_domain_reincorporation_clean_trace(tmp_path):
+    from lifeimage import fine_detail_audit as fda
+    from tools import local_loop
+
+    loop_dir = tmp_path / "loop"
+    loop_dir.mkdir()
+    cand_ev = {
+        "id": "lcev.test001",
+        "statement": "Malala studies bacterial disease in urban Edinburgh pigeons.",
+        "focus": "Malala",
+        "domain_id": "c.life_sciences",
+        "upstream": {"c.life_sciences": 1.0},
+        "proposed_domains": [
+            {
+                "label": "urban pigeon pathology",
+                "proposal_key": "urban_pigeon_pathology",
+                "parent_id": "c.life_sciences",
+                "chain": ["urban pigeon pathology", "Life sciences"],
+                "rel": "content",
+                "confidence": 0.72,
+                "source": "auto_fine_detail_proposal",
+                "status": "proposed",
+            }
+        ],
+        "fine_detail_audit": {"uncovered_fine_details": [], "proposed_domains": [{"label": "urban pigeon pathology"}], "fine_detail_preserved": True},
+    }
+    (loop_dir / "candidate_events_local.jsonl").write_text(json.dumps(cand_ev) + "\n", encoding="utf-8")
+    (loop_dir / "extracted_domain_proposals_local.jsonl").write_text(
+        json.dumps({
+            "label": "urban pigeon pathology",
+            "proposal_key": "urban_pigeon_pathology",
+            "parent_id": "c.life_sciences",
+            "rel": "content",
+            "status": "proposed",
+            "source_event_id": "lcev.test001",
+            "source_event_ids": ["lcev.test001"],
+        }) + "\n",
+        encoding="utf-8",
+    )
+    (loop_dir / "domain_proposals_local.jsonl").write_text(
+        json.dumps({
+            "id": "local_promo.test001",
+            "kind": "fine_domain",
+            "domain_id": "f.urban_pigeon_pathology",
+            "name": "Urban pigeon pathology",
+            "aliases": ["urban pigeon pathology"],
+            "verdict": "accept_new_fine",
+            "proposal_key": "urban_pigeon_pathology",
+            "source_candidate_id": "ext.urban_pigeon_pathology",
+            "source_candidate_label": "urban pigeon pathology",
+            "source_event_ids": ["lcev.test001"],
+        }) + "\n",
+        encoding="utf-8",
+    )
+
+    stats = fda.reincorporate_approved_fine_domains(ROOT, loop_dir, apply=True)
+    assert stats["events_updated"] == 1
+    assert stats["fine_links_reincorporated"] == 1
+    assert stats["proposals_marked_reincorporated"] == 1
+
+    updated_ev = json.loads((loop_dir / "candidate_events_local.jsonl").read_text(encoding="utf-8").strip())
+    assert any(d["domain"] == "f.urban_pigeon_pathology" for d in updated_ev["fine_domains"])
+    assert any(tr["domain_id"] == "f.urban_pigeon_pathology" and tr["proposal_key"] == "urban_pigeon_pathology" for tr in updated_ev["reincorporated_fine_domains"])
+    assert updated_ev["proposed_domains"] == []
+    assert updated_ev["fine_detail_audit"]["fine_detail_preserved"] is True
+
+    q_row = json.loads((loop_dir / "extracted_domain_proposals_local.jsonl").read_text(encoding="utf-8").strip())
+    assert q_row["status"] == "reincorporated"
+    assert q_row["resolved_domain_id"] == "f.urban_pigeon_pathology"
+    assert "lcev.test001" in q_row["reincorporated_event_ids"]
+
+    picks = local_loop._select_domain_candidates(ROOT, set(), 500, loop_dir=loop_dir)
+    assert not any(p.get("id") == "ext.urban_pigeon_pathology" for p in picks)
+
+
+def test_proposal_sanity_filters_reject_age_person_verb_fragments():
+    from lifeimage import fine_detail_audit as fda
+
+    bad_stmt = (
+        "Twenty-nine-year-old postdoctoral fellow Mei operates a five-axis CNC milling machine "
+        "while structural engineer Tariq inspected coastal tsunami seawalls."
+    )
+    frags = fda.extract_salient_fine_details(bad_stmt, focus="Mei")
+    joined = " | ".join(frags).lower()
+    assert "twenty-nine-year-old" not in joined
+    assert "tariq" not in joined
+    assert any("cnc milling machine" in x or "coastal tsunami seawalls" in x for x in frags)
+
+    good = fda.extract_salient_fine_details(
+        "Malala studies bacterial disease in Edinburgh pigeons and recorded deposition proceedings in parish archives.",
+        focus="Malala",
+    )
+    assert "bacterial disease" in good
+    assert "edinburgh pigeons" in good
+    assert "deposition proceedings" in good
+
+
+def test_sentence_level_auto_escalation_locks_certain_units(fitted_classifier, tmp_path):
+    from tools import local_loop
+
+    class SentenceMockBackend:
+        def __init__(self):
+            self.calls = 0
+            self.targets: list[str] = []
+
+        def generate_json(self, messages, *, temp, max_tokens, seed):
+            self.calls += 1
+            payload = json.loads(messages[-1]["content"])
+            self.targets.append(payload["target_unit"])
+            return json.dumps({
+                "decision": "reject",
+                "kept_statements": [],
+                "rejected_reason": "non_mappable_fact",
+            }), 25
+
+    bio_with_uncertain_third = (
+        "Rhyno Christo Smith is a South African professional rugby union player for Benetton.\n"
+        "He usually plays as a fullback in rugby matches.\n"
+        "The 2009 NAIA football championship was played at Barron Stadium in Georgia."
+    )
+    mock_b = SentenceMockBackend()
+    res = di.ingest_document_to_lifeimage(
+        bio_with_uncertain_third,
+        "Rhyno Smith",
+        fitted_classifier,
+        doc_type="biography",
+        backend=mock_b,
+        splitter="auto",
+        use_llm=False,
+    )
+    assert mock_b.calls == 1
+    assert "Barron Stadium" in mock_b.targets[0]
+    assert res["splitter"] == "auto_escalated_sentence_llm"
+    assert res["filter_stats"]["escalated_units_count"] == 1
+    kept_blob = " ".join(k["text"] for k in res["kept"])
+    assert "rugby union player" in kept_blob
+    assert "plays as a fullback" in kept_blob
+    assert "Barron Stadium" not in kept_blob
+
+    # Guaranteed 1 slot per cycle for extracted_fine_detail even with small cycle limit=3
+    loop_dir = tmp_path / "loop_slot"
+    loop_dir.mkdir()
+    (loop_dir / "extracted_domain_proposals_local.jsonl").write_text(
+        json.dumps({
+            "label": "urban pigeon pathology",
+            "proposal_key": "urban_pigeon_pathology",
+            "parent_id": "c.life_sciences",
+            "rel": "content",
+            "status": "proposed",
+            "source_event_ids": ["ev.1", "ev.2"],
+        }) + "\n",
+        encoding="utf-8",
+    )
+    picks = local_loop._select_domain_candidates(ROOT, set(), 3, loop_dir=loop_dir)
+    assert len(picks) == 3
+    assert picks[0]["kind"] == "extracted_fine_detail"
+    assert picks[0]["proposal_key"] == "urban_pigeon_pathology"
+
+
+
