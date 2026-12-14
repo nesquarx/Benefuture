@@ -891,10 +891,11 @@ def ingest_cycle(
     else:
         clf = nx.NeurosymbolicClassifier.load(model_path)
 
-    open_eval = ote.evaluate_open_text(clf) if run_profiles else {"skipped": True}
-    hard_eval = ote.evaluate_hard_cases(clf) if run_profiles else {"skipped": True}
+    run_evals_now = run_profiles and need_retrain
+    open_eval = ote.evaluate_open_text(clf) if run_evals_now else {"skipped": True}
+    hard_eval = ote.evaluate_hard_cases(clf) if run_evals_now else {"skipped": True}
     prof_summary: dict[str, Any] = {"skipped": True}
-    if run_profiles:
+    if run_evals_now:
         prof_summary = p2l.run_profiles(
             slugs=profile_slugs or p2l.DEFAULT_TEN_PUBLIC,
             classifier=clf,
