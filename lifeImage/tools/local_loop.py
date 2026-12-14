@@ -599,7 +599,7 @@ def _ingest_stage_b(cdir: Path, manifest: dict, loop_dir: Path) -> dict[str, Any
                 raise ValueError(f"rel_judge answers invalid: {errs[:3]}")
             tasks = [json.loads(l) for l in b_lines[1:]]
             answers = [json.loads(l) for l in a_lines]
-            done_eids = {t["input"]["item"]["id"] for t in tasks}
+            done_eids = {t["input"].get("event_id") or (t["input"].get("item") or {}).get("id") for t in tasks}
             rel_rows = [r for r in (manifest.get("relevance_snapshot") or []) if r["id"] in done_eids]
             updated_rows, rel_sum = ev_rel.ingest(rel_rows, tasks, answers)
             _append_jsonl_unique(loop_dir / "judged_relevance_local.jsonl", updated_rows, lambda r: r["id"])
