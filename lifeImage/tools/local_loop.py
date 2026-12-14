@@ -48,7 +48,7 @@ from tools import profile_to_lifeimage as p2l
 PRIORITY_ORDER = ("early_childhood", "education", "health", "science", "academia", "policy_governance", "policy", "arts")
 SUBAGENT_MODEL_TAG = "local-subagent:antigravity"
 _TAXONOMY_JARGON_DOMAIN_RX = re.compile(
-    r"\b(?:ISCED|ISCO|NACE|COFOG|OECD|FOS)\b|\b(?:research classification|intensity standards|regulatory frameworks)\b",
+    r"\b(?:ISCED|ISCO|NACE|COFOG|OECD|FOS)\b|\b(?:research classification|intensity standards|regulatory frameworks|not elsewhere classified)\b|\bn\.e\.c\.",
     re.I,
 )
 _BANNED_FILLER_RX = re.compile(
@@ -709,7 +709,11 @@ def _ingest_stage_a(
     p_added = _append_jsonl_unique(loop_dir / "domain_proposals_local.jsonl", proposals_new, lambda r: r["id"])
     d_added = _append_jsonl_unique(loop_dir / "domain_disagreements_local.jsonl", disagreements_new, lambda r: r["input_hash"])
     e_added = _append_jsonl_unique(loop_dir / "candidate_events_local.jsonl", cand_events_new, lambda r: r["id"])
-    q_added = _append_jsonl_unique(loop_dir / "quarantined_pollution_local.jsonl", quarantined_new, lambda r: r["quarantine_id"]) if quarantined_new else 0
+    q_added = _append_jsonl_unique(
+        loop_dir / "quarantined_pollution_local.jsonl",
+        quarantined_new,
+        lambda r: r.get("quarantine_id") or r.get("id") or can.canonical_json(r),
+    ) if quarantined_new else 0
     return {
         "tasks": len(t0),
         "agreed": agreed,
@@ -781,7 +785,11 @@ def _ingest_stage_b(cdir: Path, manifest: dict, loop_dir: Path) -> dict[str, Any
 
             added = _append_jsonl_unique(loop_dir / "drafted_sf_events.jsonl", clean_sf, lambda r: r["id"])
             if quarantined_sf:
-                _append_jsonl_unique(loop_dir / "quarantined_pollution_local.jsonl", quarantined_sf, lambda r: r["quarantine_id"])
+                _append_jsonl_unique(
+                    loop_dir / "quarantined_pollution_local.jsonl",
+                    quarantined_sf,
+                    lambda r: r.get("quarantine_id") or r.get("id") or can.canonical_json(r),
+                )
             out["tasks"] += len(specs)
             out["drafted_added"] = added
             out["code_depth_fixed"] = fixed_depth

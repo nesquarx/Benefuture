@@ -82,12 +82,10 @@ def style_directive_for_task(task_id: str, task_type: str) -> str:
         p2 = gn.pick_deterministic(task_id, salt="dre_slot4")
         if p2["given"] == p1["given"]:
             p2 = gn.pick_deterministic(task_id + ":alt", salt="dre_slot4_b")
-        roles = ("engineer", "nurse", "teacher", "technician", "planner", "auditor", "carpenter", "researcher")
-        role_hint = roles[_pick_index(task_id, len(roles), "role")]
         return (
             "Style diversity requirement: write the `candidate_events` in 4 DIFFERENT grammatical voices rotating across slots: "
             "(1) First-person ('I ...' / 'My ...', setting focus='I' or 'my'); "
-            f"(2) Resume / CV action bullet mentioning a role (set focus='{role_hint}' verbatim inside the sentence); "
+            "(2) Resume / CV action bullet naming a fitting practitioner/role for this domain (copy that exact role word verbatim into focus); "
             f"(3) Passive or institutional/civic record phrasing naming {p1['full_name']} in {p1['city']} (focus='{p1['given']}' verbatim); "
             f"(4) Plain biographical/third-person sentence naming {p2['full_name']} in {p2['city']} (focus='{p2['given']}' verbatim). "
             f"Style order seed: {GRAMMATICAL_STYLES[start]['label']}. "

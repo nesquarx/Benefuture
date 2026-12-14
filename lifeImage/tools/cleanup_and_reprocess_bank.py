@@ -27,7 +27,7 @@ from lifeimage.render.basemap import load_cards, load_fine
 from lifeimage.validate import norm_label
 
 TAXONOMY_JARGON_RX = re.compile(
-    r"\b(?:ISCED|ISCO|NACE|COFOG|OECD|FOS)\b|\b(?:research classification|intensity standards|regulatory frameworks)\b",
+    r"\b(?:ISCED|ISCO|NACE|COFOG|OECD|FOS)\b|\b(?:research classification|intensity standards|regulatory frameworks|not elsewhere classified)\b|\bn\.e\.c\.",
     re.I,
 )
 BANNED_FILLER_RX = re.compile(
@@ -204,11 +204,11 @@ def cleanup_and_reprocess(
             quarantined_jargon_prop_ids.add(str(p.get("source_candidate_id") or ""))
             if p.get("domain_id"):
                 quarantined_jargon_prop_ids.add(str(p["domain_id"]))
-            quarantined.append({"quarantine_type": "domain_proposal", "quarantine_reason": "taxonomy_jargon_or_meta_classification", **p})
+            quarantined.append({"quarantine_id": p.get("id"), "quarantine_type": "domain_proposal", "quarantine_reason": "taxonomy_jargon_or_meta_classification", **p})
             continue
         if nn in li130_names or (nn and nn in seen_local_names):
             stats["proposals_quarantined_li130_dup"] += 1
-            quarantined.append({"quarantine_type": "domain_proposal", "quarantine_reason": "duplicate_of_li130_or_local_proposal", **p})
+            quarantined.append({"quarantine_id": p.get("id"), "quarantine_type": "domain_proposal", "quarantine_reason": "duplicate_of_li130_or_local_proposal", **p})
             continue
         if nn:
             seen_local_names.add(nn)
@@ -233,7 +233,7 @@ def cleanup_and_reprocess(
         ev = dict(ev)
         if ev.get("source_candidate_id") in quarantined_jargon_prop_ids or ev.get("domain_id") in quarantined_jargon_prop_ids:
             stats["events_quarantined"] += 1
-            quarantined.append({"quarantine_type": "candidate_event", "quarantine_reason": "parent_proposal_quarantined", **ev})
+            quarantined.append({"quarantine_id": ev.get("id"), "quarantine_type": "candidate_event", "quarantine_reason": "parent_proposal_quarantined", **ev})
             continue
 
         if not ev.get("upstream"):
@@ -277,7 +277,7 @@ def cleanup_and_reprocess(
                 stats["events_cliches_rewritten"] += 1
             else:
                 stats["events_quarantined"] += 1
-                quarantined.append({"quarantine_type": "candidate_event", "quarantine_reason": "cliche_filler_unrewritten", **ev})
+                quarantined.append({"quarantine_id": ev.get("id"), "quarantine_type": "candidate_event", "quarantine_reason": "cliche_filler_unrewritten", **ev})
                 continue
 
         # Replace overused cliché names cleanly preserving gender & focus
@@ -301,6 +301,7 @@ def cleanup_and_reprocess(
         if lerrs or not mres["mappable"] or not ev.get("upstream"):
             stats["events_quarantined"] += 1
             quarantined.append({
+                "quarantine_id": ev.get("id"),
                 "quarantine_type": "candidate_event",
                 "quarantine_reason": ",".join([e["code"] for e in lerrs] + ([] if mres["mappable"] else [f"non_mappable:{mres['reason']}"])),
                 **ev,
@@ -373,7 +374,7 @@ def cleanup_and_reprocess(
 
         if esl.lint_statement(str(ev.get("statement") or ""), str(ev.get("focus") or "")):
             stats["sf_quarantined"] += 1
-            quarantined.append({"quarantine_type": "drafted_sf_event", "quarantine_reason": "unresolved_lint", **ev})
+            quarantined.append({"quarantine_id": ev.get("id"), "quarantine_type": "drafted_sf_event", "quarantine_reason": "unresolved_lint", **ev})
             continue
         sf_out.append(ev)
     stats["sf_after"] = len(sf_out)
