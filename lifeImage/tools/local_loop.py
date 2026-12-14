@@ -81,6 +81,10 @@ def load_state(loop_dir: Path) -> dict[str, Any]:
         "cycle": 0,
         "seen_domain_ids": [],
         "seen_spec_ids": [],
+        "seen_rarity_ids": [],
+        "seen_open_eval_ids": [],
+        "fixed_sentence_streaks": {},
+        "fixed_mastery_milestones": [],
         "agreed_proposals_count": 0,
         "disagreements_count": 0,
         "candidate_events_count": 0,
@@ -326,6 +330,66 @@ def _filter_batch_answers(batch_path: Path, answers_path: Path) -> tuple[list[st
     return kept_b, kept_a, ans_by_tid
 
 
+def _render_open_eval_markdown(
+    open_eval_summary: dict[str, Any] | None,
+    fixed_mastery: dict[str, Any] | None,
+) -> list[str]:
+    lines: list[str] = []
+    if open_eval_summary is not None:
+        lines.extend(["", "## Open-Internet Random-50 Extraction Eval", ""])
+        status = open_eval_summary.get("status")
+        if status != "ok":
+            lines.append(
+                f"- Status: `{status}` (`pool_total={open_eval_summary.get('pool_total', 0)}`, "
+                f"`pool_unseen={open_eval_summary.get('pool_unseen_before', 0)}`)"
+            )
+            if open_eval_summary.get("hint"):
+                lines.append(f"- Populate on host macOS Terminal: `{open_eval_summary['hint']}`")
+        else:
+            lines.extend([
+                f"- Pool: `{open_eval_summary.get('sampled', 0)}` uniform random unseen entries drawn (RNG seed `{open_eval_summary.get('seed')}`); "
+                f"`pool_unseen_after={open_eval_summary.get('pool_unseen_after', 0)}` / `pool_total={open_eval_summary.get('pool_total', 0)}`",
+                f"- Extraction quality: `coverage={open_eval_summary.get('coverage')}`, `bands={json.dumps(open_eval_summary.get('band_counts', {}), sort_keys=True)}`, "
+                f"`bts_invalid={open_eval_summary.get('bts_invalid', 0)}`, `verification_errors={open_eval_summary.get('verification_errors', 0)}`",
+                f"- Struggling items: `{open_eval_summary.get('struggling_count', 0)}/{open_eval_summary.get('sampled', 0)}` "
+                f"(`rate={open_eval_summary.get('struggling_rate', 0.0)}`), reasons=`{json.dumps(open_eval_summary.get('struggle_reason_counts', {}), sort_keys=True)}`",
+            ])
+            if open_eval_summary.get("low_pool_warning"):
+                lines.append(
+                    "- Low-pool warning (<50 unseen left): run on host macOS Terminal: "
+                    "`python3 tools/fetch_open_eval_corpus.py --count 300`"
+                )
+            top_st = open_eval_summary.get("top_struggling") or []
+            if top_st:
+                lines.extend([
+                    "",
+                    "| # | ID | Genre | Band (Conf) | Reasons | Predicted Top-3 Coarse | Text |",
+                    "|---:|---|---|---|---|---|---|",
+                ])
+                for i, row in enumerate(top_st, 1):
+                    txt = str(row.get("text") or "").replace("|", "\\|").replace("\n", " ")[:120]
+                    rs = ",".join(row.get("struggle_reasons") or [])
+                    crs = ",".join((row.get("predicted_top3_coarse") or [])[:3]) or "—"
+                    lines.append(
+                        f"| {i} | `{row.get('id', '?')}` | {row.get('genre', '?')} | "
+                        f"{row.get('band', '?')} ({row.get('confidence', 0)}) | `{rs}` | `{crs}` | {txt} |"
+                    )
+
+    if fixed_mastery is not None:
+        lines.extend(["", "## Fixed Regression Mastery & Retirement Check", ""])
+        ready = fixed_mastery.get("ready_to_retire") or []
+        lines.append(
+            f"- Fixed baseline passing all checks now: `{fixed_mastery.get('passing_now_count', 0)}/{fixed_mastery.get('active_count', 0)}` "
+            f"(`all_passing_now={bool(fixed_mastery.get('all_passing_now'))}`, `retire_after_milestones={fixed_mastery.get('retire_after_milestones', 2)}`)"
+        )
+        if ready:
+            lines.append(f"- Mastered IDs eligible to retire ({len(ready)}): `{', '.join(ready)}`")
+            lines.append("- Retire via: `python3 tools/local_loop.py --retire-mastered`")
+        else:
+            lines.append("- Mastered IDs eligible to retire: none yet.")
+    return lines
+
+
 def _write_milestone_audit(
     loop_dir: Path,
     milestone: int,
@@ -333,6 +397,8 @@ def _write_milestone_audit(
     local_sf: list[dict],
     local_cand: list[dict],
     seed: int | None = None,
+    open_eval_summary: dict[str, Any] | None = None,
+    fixed_mastery: dict[str, Any] | None = None,
 ) -> tuple[Path, Path]:
     """Write deterministic 50-entry quality sample JSONL + Markdown audit summary (LI.122)."""
     pool = list(bank_rows) + list(local_sf) + list(local_cand)
@@ -360,6 +426,7 @@ def _write_milestone_audit(
         rel = item.get("track") or item.get("relation_type") or item.get("round") or "—"
         st = sd.classify_style(stmt)
         lines.append(f"| {i} | `{item.get('id', '?')}` | {rel} | `{dom}` | {st} | {stmt} |")
+    lines.extend(_render_open_eval_markdown(open_eval_summary, fixed_mastery))
     audit_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return sample_path, audit_path
 
@@ -581,6 +648,8 @@ def ingest_cycle(
     run_profiles: bool = True,
     profile_slugs: list[str] | None = None,
     milestone_every: int = 500,
+    open_pool_path: Path | None = None,
+    open_eval_sample_size: int = 50,
 ) -> dict[str, Any]:
     """Validate & ingest one cycle's completed answers, then run Stage C & Stage D."""
     root = Path(root)
@@ -597,12 +666,13 @@ def ingest_cycle(
     st_a = _ingest_stage_a(cdir, manifest, coarse_by_id, fine_ids, loop_dir)
     st_b = _ingest_stage_b(cdir, manifest, loop_dir)
 
-    # Stage C: CPU neurosymbolic extractor retrain + open-text + public profile fidelity
+    # Stage C: CPU neurosymbolic extractor retrain + open-text + hard cases + public profile fidelity
     clf = nx.NeurosymbolicClassifier(root).fit()
     model_path = loop_dir / "extractor_model.joblib"
     clf.save(model_path)
 
     open_eval = ote.evaluate_open_text(clf) if run_profiles else {"skipped": True}
+    hard_eval = ote.evaluate_hard_cases(clf) if run_profiles else {"skipped": True}
     prof_summary: dict[str, Any] = {"skipped": True}
     if run_profiles:
         prof_summary = p2l.run_profiles(
@@ -641,14 +711,48 @@ def ingest_cycle(
     state["approximated_rarity_count"] = len(_read_jsonl(loop_dir / "approximated_rarity_local.jsonl"))
     state["last_cycle_at"] = _utc_now()
 
-    # Check every-500-entry milestone review gate (LI.122: pause & draw 50 random entries)
+    # Check every-500-entry milestone review gate (LI.122: pause, draw 50 random entries, & run unseen open-eval 50)
     bank_rows = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
     bank_count = len(bank_rows)
     total_bank_plus_local = bank_count + int(state["drafted_events_count"]) + int(state["candidate_events_count"])
     milestone_triggered = None
     next_m = int(state.get("milestone_next", milestone_every))
     if milestone_every > 0 and total_bank_plus_local >= next_m:
-        sample_p, audit_p = _write_milestone_audit(loop_dir, next_m, bank_rows, local_sf, local_cand)
+        fixed_eval = open_eval if not open_eval.get("skipped") else ote.evaluate_open_text(clf)
+        fixed_mastery = ote.update_fixed_mastery(state, fixed_eval, retire_after_milestones=2)
+        seen_mastery = set(state.get("fixed_mastery_milestones") or [])
+        seen_mastery.add(next_m)
+        state["fixed_mastery_milestones"] = sorted(seen_mastery)
+
+        pool_p = (
+            Path(open_pool_path)
+            if open_pool_path is not None
+            else (
+                (loop_dir / "open_internet_pool.jsonl")
+                if (loop_dir / "open_internet_pool.jsonl").exists()
+                else ote.DEFAULT_OPEN_POOL
+            )
+        )
+        open_m_eval = ote.evaluate_open_internet_milestone(
+            clf,
+            loop_dir=loop_dir,
+            milestone=next_m,
+            sample_size=open_eval_sample_size,
+            pool_path=pool_p,
+            seen_ids=set(state.get("seen_open_eval_ids") or []),
+        )
+        if open_m_eval.get("sampled_ids"):
+            state["seen_open_eval_ids"] = sorted(set(state.get("seen_open_eval_ids") or []) | set(open_m_eval["sampled_ids"]))
+
+        sample_p, audit_p = _write_milestone_audit(
+            loop_dir,
+            next_m,
+            bank_rows,
+            local_sf,
+            local_cand,
+            open_eval_summary=open_m_eval,
+            fixed_mastery=fixed_mastery,
+        )
         state["paused_for_review"] = True
         state["pending_milestone"] = next_m
         state["milestone_next"] = next_m + int(milestone_every)
@@ -657,6 +761,8 @@ def ingest_cycle(
             "total_entries": total_bank_plus_local,
             "sample_path": str(sample_p),
             "audit_path": str(audit_p),
+            "open_eval50": open_m_eval,
+            "fixed_mastery": fixed_mastery,
         }
 
     save_state(loop_dir, state)
@@ -668,6 +774,7 @@ def ingest_cycle(
         "stage_b": st_b,
         "stage_c_profiles": {k: v for k, v in prof_summary.items() if k != "entities"},
         "stage_c_open_text": open_eval,
+        "stage_c_open_text_hard_cases": hard_eval,
         "stage_d_bf_export": {"domain_graph": graph["stats"], "bts": bts_summary},
         "milestone_triggered": milestone_triggered,
         "paused_for_review": bool(state.get("paused_for_review")),
@@ -750,12 +857,83 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rarity-per-cycle", type=int, default=6)
     ap.add_argument("--milestone-every", type=int, default=500, help="Pause every N entries for random-50 quality audit")
     ap.add_argument("--ack-milestone", type=int, default=None, help="Clear paused milestone N after human/agent quality review")
+    ap.add_argument("--run-open-eval-milestone", type=int, default=None, help="Run random-50 unseen open-internet eval for milestone N and exit")
+    ap.add_argument("--open-pool", type=Path, default=None, help="Optional open_internet_pool.jsonl override path")
+    ap.add_argument("--open-eval-sample-size", type=int, default=50, help="Sample size for open-internet milestone eval")
+    ap.add_argument("--retire-mastered", action="store_true", help="Retire fixed regression sentences mastered across >=2 milestones")
     ap.add_argument("--prepare-only", action="store_true", help="Only prepare next cycle batches")
     ap.add_argument("--ingest-only", type=Path, default=None, help="Ingest completed cycle directory")
     ap.add_argument("--once", action="store_true", help="Run one cycle and exit")
     ap.add_argument("--daemon", action="store_true", help="Run continuously until paused at milestone or interrupted")
     ap.add_argument("--sleep-seconds", type=int, default=60)
     args = ap.parse_args(argv)
+
+    if args.retire_mastered:
+        st = load_state(args.loop_dir)
+        streaks = st.get("fixed_sentence_streaks") or {}
+        ready_ids = sorted(sid for sid, val in streaks.items() if int(val or 0) >= 2)
+        res = ote.retire_mastered_sentences(
+            ready_ids,
+            milestone=st.get("pending_milestone") or st.get("cycle"),
+        )
+        print(json.dumps(res, indent=2, sort_keys=True))
+        return 0
+
+    if args.run_open_eval_milestone is not None:
+        m_num = int(args.run_open_eval_milestone)
+        st = load_state(args.loop_dir)
+        model_path = args.loop_dir / "extractor_model.joblib"
+        clf = nx.NeurosymbolicClassifier.load(model_path) if model_path.exists() else nx.NeurosymbolicClassifier(ROOT).fit()
+        pool_p = (
+            args.open_pool
+            if args.open_pool is not None
+            else (
+                (args.loop_dir / "open_internet_pool.jsonl")
+                if (args.loop_dir / "open_internet_pool.jsonl").exists()
+                else ote.DEFAULT_OPEN_POOL
+            )
+        )
+        open_m_eval = ote.evaluate_open_internet_milestone(
+            clf,
+            loop_dir=args.loop_dir,
+            milestone=m_num,
+            sample_size=args.open_eval_sample_size,
+            pool_path=pool_p,
+            seen_ids=set(st.get("seen_open_eval_ids") or []),
+        )
+        if open_m_eval.get("sampled_ids"):
+            st["seen_open_eval_ids"] = sorted(set(st.get("seen_open_eval_ids") or []) | set(open_m_eval["sampled_ids"]))
+
+        seen_mastery = set(st.get("fixed_mastery_milestones") or [])
+        if m_num not in seen_mastery:
+            fixed_eval = ote.evaluate_open_text(clf)
+            fixed_mastery = ote.update_fixed_mastery(st, fixed_eval, retire_after_milestones=2)
+            seen_mastery.add(m_num)
+            st["fixed_mastery_milestones"] = sorted(seen_mastery)
+        else:
+            streaks = st.get("fixed_sentence_streaks") or {}
+            ready = sorted(sid for sid, val in streaks.items() if int(val or 0) >= 2)
+            fixed_mastery = {
+                "retire_after_milestones": 2,
+                "active_count": len(streaks),
+                "passing_now_count": sum(1 for v in streaks.values() if int(v or 0) > 0),
+                "all_passing_now": bool(streaks) and all(int(v or 0) > 0 for v in streaks.values()),
+                "ready_to_retire": ready,
+                "streaks": streaks,
+            }
+        save_state(args.loop_dir, st)
+
+        audit_path = args.loop_dir / f"milestone_{m_num}_audit.md"
+        if audit_path.exists():
+            txt = audit_path.read_text(encoding="utf-8")
+            marker = "\n## Open-Internet Random-50 Extraction Eval"
+            if marker in txt:
+                txt = txt[:txt.index(marker)].rstrip() + "\n"
+            extra = "\n".join(_render_open_eval_markdown(open_m_eval, fixed_mastery))
+            audit_path.write_text(txt.rstrip() + "\n" + extra + "\n", encoding="utf-8")
+
+        print(json.dumps({"milestone": m_num, "open_eval50": open_m_eval, "fixed_mastery": fixed_mastery}, indent=2, sort_keys=True))
+        return 0
 
     if args.ack_milestone is not None:
         st = load_state(args.loop_dir)
