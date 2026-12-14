@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from lifeimage import bank_v4_overlay as b4o
 from lifeimage import bf_bts_export as bts
 from lifeimage import canonical as can
 from lifeimage import cross_cutting_inference as cci
@@ -365,6 +366,12 @@ def cleanup_and_reprocess(
         "sf_focus_or_text_fixed": 0,
         "sf_metadata_backfilled": 0,
         "sf_quarantined": 0,
+        "bank_v4_before": 0,
+        "bank_v4_overridden": 0,
+        "bank_v4_names_replaced": 0,
+        "bank_v4_rewritten": 0,
+        "bank_v4_epistemic_tagged": 0,
+        "bank_v4_quarantined": 0,
         "rel_before": 0,
         "rel_status_fixed": 0,
         "rel_names_replaced": 0,
@@ -817,6 +824,140 @@ def cleanup_and_reprocess(
         sf_out.append(ev)
     stats["sf_after"] = len(sf_out)
 
+    # 3b. Canonical bank_v4 non-destructive cleanup (writes bank_v4_overrides_local.jsonl, never touches v4 file)
+    bank_canon = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
+    stats["bank_v4_before"] = len(bank_canon)
+    existing_b4_ov = b4o.load_bank_v4_overrides(loop_dir)
+    bank_canon_by_id: dict[str, dict[str, Any]] = {}
+    bank_effective: list[dict[str, Any]] = []
+    bank_all_working: list[tuple[str, dict[str, Any], list[str]]] = []
+    seen_b4_soft_cliches: dict[str, int] = {}
+
+    for ev_canon in bank_canon:
+        eid = str(ev_canon.get("id") or "").strip()
+        if eid:
+            bank_canon_by_id[eid] = ev_canon
+        ev = dict(ev_canon)
+        if eid in existing_b4_ov:
+            for k_ov, v_ov in existing_b4_ov[eid].items():
+                if k_ov in ("id", "bank_id", "task_id") and not v_ov:
+                    continue
+                ev[k_ov] = v_ov
+
+        reasons: list[str] = list(ev.get("override_reasons") or [])
+        doms_b4 = [d for d in (ev.get("domains") or []) if isinstance(d, dict)]
+        up_b4 = {
+            str(d.get("id") or d.get("domain") or ""): float(d.get("weight") or 0.5)
+            for d in doms_b4
+            if str(d.get("id") or d.get("domain") or "").startswith("c.")
+        }
+        did_b4 = next(
+            (str(d.get("id") or d.get("domain") or "") for d in doms_b4 if str(d.get("id") or d.get("domain") or "").startswith("f.")),
+            next(iter(up_b4), ""),
+        )
+        ep_b4 = ep.classify_epistemic_domain(did_b4, "", up_b4)
+        ep_changed = any(
+            ev.get(k_ep) != ep_b4[k_ep]
+            for k_ep in ("epistemic_class", "angle_group", "contributes_to_progress", "requires_experimental_rigor")
+        )
+        if ep_changed:
+            ev.update(ep_b4)
+            stats["bank_v4_epistemic_tagged"] += 1
+            reasons.append("epistemic_tagged")
+
+        stmt = str(ev.get("statement") or "")
+        has_top_focus = bool(str(ev.get("focus") or "").strip())
+        foc = str(ev.get("focus") or "")
+
+        for old_nm, gen in CLICHE_FIRST_NAMES.items():
+            if not re.search(rf"\b{re.escape(old_nm)}\b", stmt):
+                continue
+            should_replace = old_nm in ALWAYS_REPLACE_CLICHES
+            if not should_replace:
+                seen_b4_soft_cliches[old_nm] = seen_b4_soft_cliches.get(old_nm, 0) + 1
+                should_replace = seen_b4_soft_cliches[old_nm] > 1
+            if should_replace:
+                if apply:
+                    stmt, foc_rep, _ = _replace_name_preserving_focus(stmt, foc, old_nm, gen, state_path=name_state)
+                    ev["statement"] = stmt
+                    if has_top_focus:
+                        foc = foc_rep
+                        ev["focus"] = foc_rep
+                stats["bank_v4_names_replaced"] += 1
+                reasons.append("cliche_name_replaced")
+
+        for cs in CLICHE_SURNAMES:
+            if re.search(rf"\b{re.escape(cs)}\b", stmt):
+                if apply:
+                    popped_cs = gn.pop_names(1, state_path=name_state)[0]
+                    new_sur = str(popped_cs.get("surname") or "Okafor")
+                    cs_pat = re.compile(rf"\b{re.escape(cs)}\b")
+                    stmt = cs_pat.sub(new_sur, stmt)
+                    ev["statement"] = stmt
+                    if has_top_focus:
+                        foc = cs_pat.sub(new_sur, foc)
+                        ev["focus"] = foc
+                stats["bank_v4_names_replaced"] += 1
+                reasons.append("cliche_name_replaced")
+
+        non_focus_lint = [
+            e for e in esl.lint_statement(stmt, foc or "placeholder")
+            if not str(e.get("code") or "").startswith("focus.")
+        ]
+        mres_b4 = nx.assess_mappability(stmt, focus=foc)
+        needs_b4_rewrite = (
+            bool(BANNED_FILLER_RX.search(stmt))
+            or bool(TAXONOMY_JARGON_RX.search(stmt))
+            or bool(_CAT10_SPECIFIC_RX.search(stmt))
+            or bool(non_focus_lint)
+            or not mres_b4.get("mappable")
+        )
+        if needs_b4_rewrite and not ev.get("quarantined"):
+            rewritten = None
+            if rewrite_with_llm:
+                popped = gn.pop_names(1, state_path=name_state)[0]
+                prompt = (
+                    f"Target domain: {did_b4 or 'general'}\n"
+                    f"Suggested fresh person name: {popped['given']}\n"
+                    f"Old flawed statement: {stmt}\n"
+                    "Rewrite as ONE natural single-sentence concrete human action with NO statistical taxonomy acronyms, "
+                    "NO AI filler phrases, and NEVER start with a colon like 'Role: ...'."
+                )
+                try:
+                    rewritten = _call_local_qwen_rewrite(prompt, server_url=server_url)
+                except Exception:
+                    rewritten = None
+            if (
+                rewritten
+                and not BANNED_FILLER_RX.search(rewritten["statement"])
+                and not TAXONOMY_JARGON_RX.search(rewritten["statement"])
+                and not [e for e in esl.lint_statement(rewritten["statement"], rewritten["focus"]) if not str(e.get("code") or "").startswith("focus.")]
+                and nx.assess_mappability(rewritten["statement"], focus=rewritten["focus"]).get("mappable")
+            ):
+                ev["statement"] = rewritten["statement"]
+                if has_top_focus:
+                    ev["focus"] = rewritten["focus"]
+                stats["bank_v4_rewritten"] += 1
+                reasons.append("rewritten")
+            else:
+                ev["quarantined"] = True
+                ev["quarantine_reason"] = ",".join(
+                    [str(e.get("code") or "") for e in non_focus_lint]
+                    + ([] if mres_b4.get("mappable") else [f"non_mappable:{mres_b4.get('reason')}"])
+                ) or "bank_v4_lint_or_filler"
+                reasons.append("quarantined")
+                stats["bank_v4_quarantined"] += 1
+                quarantined.append({
+                    "quarantine_id": eid,
+                    "quarantine_type": "bank_v4_event",
+                    "quarantine_reason": ev["quarantine_reason"],
+                    **ev,
+                })
+
+        bank_all_working.append((eid, ev, reasons))
+        if not ev.get("quarantined"):
+            bank_effective.append(ev)
+
     # 4. Judged relevance cleanup
     rel_in = _read_jsonl(loop_dir / "judged_relevance_local.jsonl")
     stats["rel_before"] = len(rel_in)
@@ -843,7 +984,6 @@ def cleanup_and_reprocess(
 
         if sf_clf is None and model_path.exists():
             sf_clf = nx.NeurosymbolicClassifier.load(model_path)
-        bank_rows_ro = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
         prop_cards: dict[str, dict[str, Any]] = {}
         known_domain_norms: set[str] = set()
         for c in (*coarse_cards, *fine_cards):
@@ -873,7 +1013,7 @@ def cleanup_and_reprocess(
         cards_idx_fd = {**{c["id"]: c for c in coarse_cards}, **fine_by_id, **prop_cards}
 
         all_batches: list[tuple[str, list[dict], bool]] = [
-            ("bank_v4", bank_rows_ro, False),
+            ("bank_v4", bank_effective, True),
             ("drafted_sf", sf_out, True),
             ("candidate_events_local", cands_out, True),
         ]
@@ -887,6 +1027,7 @@ def cleanup_and_reprocess(
 
         pre_failures_by_src: dict[str, int] = {"bank_v4": 0, "drafted_sf": 0, "candidate_events_local": 0}
         post_local_failures = 0
+        post_bank_v4_failures = 0
         queued_by_norm: dict[str, dict[str, Any]] = {}
         flat_idx = 0
 
@@ -921,6 +1062,17 @@ def cleanup_and_reprocess(
                         id_i = str(ind.get("id") or "")
                         if id_i.startswith("f.") and id_i in cards_idx_fd:
                             fine_mems_fd.append({"domain": id_i, "rel": "content", "weight": 0.5})
+                for dom_entry in [*(ev.get("domains") or []), *(ev.get("fine_domains") or [])]:
+                    if not isinstance(dom_entry, dict):
+                        continue
+                    id_d = str(dom_entry.get("id") or dom_entry.get("domain") or "")
+                    if not id_d or id_d not in cards_idx_fd:
+                        continue
+                    rel_d = str(dom_entry.get("rel") or ev.get("relation_type") or "content")
+                    w_d = float(dom_entry.get("weight") or 0.5)
+                    mems_fd.append({"domain": id_d, "rel": rel_d, "weight": w_d})
+                    if id_d.startswith("f."):
+                        fine_mems_fd.append({"domain": id_d, "rel": rel_d, "weight": w_d})
                 if not mems_fd and did_ev in cards_idx_fd:
                     mems_fd.append({"domain": did_ev, "rel": "content", "weight": 1.0})
 
@@ -954,7 +1106,10 @@ def cleanup_and_reprocess(
                     ev["proposed_domains"] = post_audit["proposed_domains"]
                     ev["fine_detail_audit"] = post_audit
                     if not post_audit["fine_detail_preserved"]:
-                        post_local_failures += 1
+                        if src_name == "bank_v4":
+                            post_bank_v4_failures += 1
+                        else:
+                            post_local_failures += 1
 
                 for pd in post_audit["proposed_domains"]:
                     lbl = str(pd.get("label") or "").strip()
@@ -984,10 +1139,11 @@ def cleanup_and_reprocess(
         queued_list = list(queued_by_norm.values())
         fd_summary = {
             "total_audited": len(all_stmts),
-            "by_source": {"bank_v4": len(bank_rows_ro), "drafted_sf": len(sf_out), "candidate_events_local": len(cands_out)},
+            "by_source": {"bank_v4": len(bank_effective), "drafted_sf": len(sf_out), "candidate_events_local": len(cands_out)},
             "pre_depollution_failures_by_source": pre_failures_by_src,
             "pre_depollution_total_failures": sum(pre_failures_by_src.values()),
             "post_depollution_local_failures": post_local_failures,
+            "post_depollution_bank_v4_failures": post_bank_v4_failures,
             "unique_proposed_domains_queued": len(queued_list),
             "sample_proposed_domains": queued_list[:30],
         }
@@ -998,11 +1154,35 @@ def cleanup_and_reprocess(
             tmp_fd.write_text(json.dumps(fd_summary, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
             os.replace(tmp_fd, loop_dir / "fine_detail_audit_report.json")
 
+    bank_v4_overrides_out: list[dict[str, Any]] = []
+    for eid, ev, reasons in bank_all_working:
+        if not eid:
+            continue
+        ev_canon = bank_canon_by_id.get(eid) or {}
+        if audit_fine_details and ("proposed_domains" in ev or "fine_detail_audit" in ev):
+            if "fine_detail_audited" not in reasons:
+                reasons.append("fine_detail_audited")
+        diff: dict[str, Any] = {}
+        for k_ev, v_ev in ev.items():
+            if k_ev in ("id", "override_version", "override_reasons"):
+                continue
+            if ev_canon.get(k_ev) != v_ev:
+                diff[k_ev] = v_ev
+        if diff:
+            ov_rec = {
+                "id": eid,
+                "override_version": 1,
+                "override_reasons": sorted(set(reasons)),
+                **diff,
+            }
+            bank_v4_overrides_out.append(ov_rec)
+    stats["bank_v4_overridden"] = len(bank_v4_overrides_out)
+
     if apply:
         ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         bak_dir = loop_dir / "cleanup_backups" / ts
         bak_dir.mkdir(parents=True, exist_ok=True)
-        for fname in ("domain_proposals_local.jsonl", "candidate_events_local.jsonl", "drafted_sf_events.jsonl", "judged_relevance_local.jsonl", "state.json"):
+        for fname in ("domain_proposals_local.jsonl", "candidate_events_local.jsonl", "drafted_sf_events.jsonl", "judged_relevance_local.jsonl", "bank_v4_overrides_local.jsonl", "state.json"):
             src = loop_dir / fname
             if src.exists():
                 shutil.copy2(src, bak_dir / fname)
@@ -1011,6 +1191,7 @@ def cleanup_and_reprocess(
         _write_jsonl_atomic(loop_dir / "candidate_events_local.jsonl", cands_out)
         _write_jsonl_atomic(loop_dir / "drafted_sf_events.jsonl", sf_out)
         _write_jsonl_atomic(loop_dir / "judged_relevance_local.jsonl", rel_out)
+        b4o.write_bank_v4_overrides(loop_dir, bank_v4_overrides_out)
 
         existing_q = _read_jsonl(loop_dir / "quarantined_pollution_local.jsonl")
         seen_q: set[str] = set()
@@ -1035,15 +1216,13 @@ def cleanup_and_reprocess(
             tmp_s.write_text(json.dumps(st, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             os.replace(tmp_s, state_p)
 
-        if apply and (audit_fine_details or reincorporate_fine_domains):
+        if audit_fine_details or reincorporate_fine_domains:
             stats["fine_reincorporation"] = fda.reincorporate_approved_fine_domains(root, loop_dir, apply=True)
             cands_out = _read_jsonl(loop_dir / "candidate_events_local.jsonl")
             sf_out = _read_jsonl(loop_dir / "drafted_sf_events.jsonl")
-        elif reincorporate_fine_domains:
-            stats["fine_reincorporation"] = fda.reincorporate_approved_fine_domains(root, loop_dir, apply=False)
 
         # Mine event-implication edges & refresh BF Domain Graph + BTS exports
-        bank_rows = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
+        bank_rows = b4o.load_bank_v4_effective(root, loop_dir)
         cards_idx = {**{c["id"]: c for c in coarse_cards}, **fine_by_id}
         known_graph_ids = (
             set(cards_idx)
@@ -1075,6 +1254,8 @@ def cleanup_and_reprocess(
         stats["graph_upstream_acyclic"] = graph["stats"]["upstream_acyclic"]
         stats["bts_invalid_templates"] = bts_sum["invalid_templates"]
         stats["backup_dir"] = str(bak_dir)
+    elif reincorporate_fine_domains:
+        stats["fine_reincorporation"] = fda.reincorporate_approved_fine_domains(root, loop_dir, apply=False)
 
     return stats
 

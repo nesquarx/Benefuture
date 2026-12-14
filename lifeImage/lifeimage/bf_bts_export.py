@@ -19,6 +19,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
+from . import bank_v4_overlay as b4o
 from . import epistemic_placement as ep
 from .multi_event_decompose import VALID_EVENT_RELATIONS
 from .render.basemap import load_cards, load_fine
@@ -278,8 +279,11 @@ def event_to_bts_record(event: dict[str, Any]) -> dict[str, Any]:
     # Group domains either by explicit `rel` (extracted format) or default ("form", "content") for bank v4 entries
     coarse_by_rel: dict[str, list[dict[str, Any]]] = defaultdict(list)
     fine_by_rel: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    seen_did_rel: set[tuple[str, str]] = set()
 
-    for d in raw_doms:
+    for d in [*(event.get("domains") or []), *(event.get("fine_domains") or [])]:
+        if not isinstance(d, dict):
+            continue
         did = d.get("domain") or d.get("id")
         if not did:
             continue
@@ -289,6 +293,9 @@ def event_to_bts_record(event: dict[str, Any]) -> dict[str, Any]:
         rels = [d["rel"]] if d.get("rel") in VALID_RELATIONS else ["form", "content"]
         target = fine_by_rel if did.startswith("f.") else coarse_by_rel
         for rel in rels:
+            if (did, rel) in seen_did_rel:
+                continue
+            seen_did_rel.add((did, rel))
             target[rel].append({"domain_id": did, "weight": w, "channel": ch, "confidence": cf})
 
     # If an extracted event only mapped fine domains cleanly or only coarse, ensure primary domain_memberships is populated
@@ -436,7 +443,7 @@ def validate_bts_record(rec: dict[str, Any]) -> list[str]:
 def export_bank_bts_templates(root: Path = ROOT, *, extra_events_paths: list[Path] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Convert all bank v4 entries (plus optional staged local entries) into validated BTS records."""
     root = Path(root)
-    rows = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
+    rows = b4o.load_bank_v4_effective(root)
     for ep in extra_events_paths or []:
         if Path(ep).exists():
             rows.extend(_read_jsonl(Path(ep)))

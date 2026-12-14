@@ -23,6 +23,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.multiclass import OneVsRestClassifier
 from sklearn.pipeline import FeatureUnion
 
+from . import bank_v4_overlay as b4o
 from . import det_extract as de
 from . import event_statement_lint as esl
 from . import fine_detail_audit as fda
@@ -443,8 +444,16 @@ def load_non_gold_corpus(root: Path = ROOT) -> tuple[list[dict], list[tuple[str,
             if isinstance(txt, str) and txt.strip():
                 samples.append((txt, labs))
 
-    for ev in _read_jsonl(root / "data/library/event_types_v4_events.jsonl"):
-        doms = [d["id"] for d in ev.get("domains") or [] if isinstance(d, dict) and d.get("id") in card_ids]
+    for ev in b4o.load_bank_v4_effective(root):
+        doms: list[str] = []
+        seen_doms: set[str] = set()
+        for d in [*(ev.get("domains") or []), *(ev.get("fine_domains") or [])]:
+            if not isinstance(d, dict):
+                continue
+            did_d = d.get("id") or d.get("domain")
+            if did_d in card_ids and did_d not in seen_doms:
+                seen_doms.add(did_d)
+                doms.append(did_d)
         stmt = ev.get("statement") or ""
         if stmt and doms:
             samples.append((stmt, doms))

@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from . import bank_v4_overlay as b4o
 from .render.basemap import load_fine
 from .validate import norm_label
 
@@ -737,35 +738,151 @@ def reincorporate_approved_fine_domains(root: Path, loop_dir: Path, *, apply: bo
     _process_local_file("drafted_sf_events.jsonl")
 
     # Non-destructive overlay for canonical read-only bank_v4
-    bank_path = root / "data/library/event_types_v4_events.jsonl"
-    if bank_path.exists():
+    bank_rows = b4o.load_bank_v4_effective(root, loop_dir)
+    if bank_rows:
         overlays: list[dict[str, Any]] = []
-        for line in bank_path.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            ev = json.loads(line)
+        ov_by_id = b4o.load_bank_v4_overrides(loop_dir)
+        ov_changed = False
+
+        for ev in bank_rows:
+            eid = str(ev.get("id") or "").strip()
+            canon_dom_ids = {
+                str(d.get("id") or d.get("domain") or "")
+                for d in (ev.get("domains") or [])
+                if isinstance(d, dict)
+            }
+            existing_dom_ids = canon_dom_ids | {
+                str(d.get("id") or d.get("domain") or "")
+                for d in (ev.get("fine_domains") or [])
+                if isinstance(d, dict)
+            }
+            ev_ov_changed = False
+            fine_list = [dict(f) for f in (ev.get("fine_domains") or []) if isinstance(f, dict)]
+            added_traces = [dict(t) for t in (ev.get("reincorporated_fine_domains") or []) if isinstance(t, dict)]
+            seen_tr = {(t.get("domain_id"), t.get("proposal_key")) for t in added_traces}
+            matched_keys_for_ev: set[str] = set()
+
+            seen_ev_reinc: set[tuple[str, str]] = set()
             for lbl in extract_salient_fine_details(str(ev.get("statement") or ""), focus=str(ev.get("focus") or "")):
                 pkey = norm_label(lbl)
                 m = by_norm.get(pkey) or by_cand_id.get(f"ext.{_slug_key(lbl)}")
-                if m is not None and m["domain_id"] != ev.get("domain_id"):
-                    overlays.append({
-                        "event_id": ev.get("id"),
-                        "domain_id": m["domain_id"],
-                        "from_proposal_label": lbl,
-                        "proposal_key": pkey,
-                        "resolution": m["resolution"],
-                        "approved_via": m["approved_via"],
-                    })
+                if m is not None and m["domain_id"] != ev.get("domain_id") and m["domain_id"] not in canon_dom_ids:
+                    matched_keys_for_ev.add(pkey)
+                    if (m["domain_id"], pkey) not in seen_ev_reinc:
+                        seen_ev_reinc.add((m["domain_id"], pkey))
+                        overlays.append({
+                            "event_id": ev.get("id"),
+                            "domain_id": m["domain_id"],
+                            "from_proposal_label": lbl,
+                            "proposal_key": pkey,
+                            "resolution": m["resolution"],
+                            "approved_via": m["approved_via"],
+                        })
+                    if m["domain_id"] not in existing_dom_ids:
+                        fine_list.append({
+                            "domain": m["domain_id"],
+                            "rel": "content",
+                            "weight": 0.55,
+                            "confidence": 0.80,
+                        })
+                        existing_dom_ids.add(m["domain_id"])
+                        ev_ov_changed = True
+                    tr_key = (m["domain_id"], pkey)
+                    if tr_key not in seen_tr:
+                        seen_tr.add(tr_key)
+                        added_traces.append({
+                            "domain_id": m["domain_id"],
+                            "label": m["label"],
+                            "from_proposal_label": lbl,
+                            "proposal_key": pkey,
+                            "resolution": m["resolution"],
+                            "approved_via": m["approved_via"],
+                        })
+                        ev_ov_changed = True
                     if ev.get("id"):
                         reinc_by_key.setdefault(pkey, [])
                         if ev["id"] not in reinc_by_key[pkey]:
                             reinc_by_key[pkey].append(ev["id"])
+
+            # Also check any pending proposed_domains already attached to this bank_v4 override row
+            still_pending_b4: list[dict[str, Any]] = []
+            pending_b4 = list(ev.get("proposed_domains") or [])
+            for pd in pending_b4:
+                m = _resolve_proposal_match(pd, by_norm, by_cand_id)
+                if m is None:
+                    still_pending_b4.append(pd)
+                    continue
+                pkey = str(pd.get("proposal_key") or norm_label(str(pd.get("label") or "")))
+                matched_keys_for_ev.add(pkey)
+                ev_ov_changed = True
+                if (m["domain_id"], pkey) not in seen_ev_reinc and m["domain_id"] not in canon_dom_ids:
+                    seen_ev_reinc.add((m["domain_id"], pkey))
+                    overlays.append({
+                        "event_id": ev.get("id"),
+                        "domain_id": m["domain_id"],
+                        "from_proposal_label": pd.get("label"),
+                        "proposal_key": pkey,
+                        "resolution": m["resolution"],
+                        "approved_via": m["approved_via"],
+                    })
+                if m["domain_id"] not in existing_dom_ids:
+                    fine_list.append({
+                        "domain": m["domain_id"],
+                        "rel": pd.get("rel") or "content",
+                        "weight": 0.55,
+                        "confidence": min(0.95, max(0.75, float(pd.get("confidence") or 0.78))),
+                    })
+                    existing_dom_ids.add(m["domain_id"])
+                tr_key = (m["domain_id"], pkey)
+                if tr_key not in seen_tr:
+                    seen_tr.add(tr_key)
+                    added_traces.append({
+                        "domain_id": m["domain_id"],
+                        "label": m["label"],
+                        "from_proposal_label": pd.get("label"),
+                        "proposal_key": pkey,
+                        "resolution": m["resolution"],
+                        "approved_via": m["approved_via"],
+                    })
+                if ev.get("id"):
+                    reinc_by_key.setdefault(pkey, [])
+                    if ev["id"] not in reinc_by_key[pkey]:
+                        reinc_by_key[pkey].append(ev["id"])
+
+            if apply and eid and (ev_ov_changed or (eid in ov_by_id and matched_keys_for_ev)):
+                cur_ov = dict(ov_by_id.get(eid) or {"id": eid, "override_version": 1})
+                if fine_list:
+                    cur_ov["fine_domains"] = _normalize_fine_domains_list(fine_list)
+                if added_traces:
+                    cur_ov["reincorporated_fine_domains"] = added_traces
+                if "proposed_domains" in cur_ov or pending_b4:
+                    filtered_pending = [
+                        pd for pd in (still_pending_b4 if pending_b4 else (cur_ov.get("proposed_domains") or []))
+                        if str(pd.get("proposal_key") or norm_label(str(pd.get("label") or ""))) not in matched_keys_for_ev
+                    ]
+                    cur_ov["proposed_domains"] = filtered_pending
+                if isinstance(cur_ov.get("fine_detail_audit"), dict):
+                    cur_ov["fine_detail_audit"] = dict(cur_ov["fine_detail_audit"])
+                    cur_ov["fine_detail_audit"]["proposed_domains"] = cur_ov.get("proposed_domains") or []
+                    cur_ov["fine_detail_audit"]["fine_detail_preserved"] = (
+                        len(cur_ov["fine_detail_audit"].get("uncovered_fine_details") or []) == 0
+                    )
+                reasons_ov = list(cur_ov.get("override_reasons") or [])
+                if "fine_reincorporated" not in reasons_ov:
+                    reasons_ov.append("fine_reincorporated")
+                cur_ov["override_reasons"] = sorted(set(reasons_ov))
+                ov_by_id[eid] = cur_ov
+                ov_changed = True
+
         stats["bank_v4_overlay_count"] = len(overlays)
         if apply:
             ov_path = loop_dir / "bank_v4_fine_reincorporations_local.jsonl"
             tmp_ov = ov_path.with_name(ov_path.name + ".tmp")
             tmp_ov.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in overlays), encoding="utf-8")
             os.replace(tmp_ov, ov_path)
+            if ov_changed:
+                ordered_ov = sorted(ov_by_id.values(), key=lambda x: str(x.get("id") or ""))
+                b4o.write_bank_v4_overrides(loop_dir, ordered_ov)
 
     # Update extracted_domain_proposals_local.jsonl statuses cleanly preserving full audit trail
     qp = loop_dir / "extracted_domain_proposals_local.jsonl"

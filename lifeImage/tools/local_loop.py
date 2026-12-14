@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from lifeimage import bank_v4_overlay as b4o
 from lifeimage import bf_bts_export as bts
 from lifeimage import canonical as can
 from lifeimage import cross_cutting_inference as cci
@@ -381,7 +382,7 @@ def _select_rarity_items(root: Path, loop_dir: Path, seen_rarity_ids: set[str], 
         return []
     q_rows = _read_jsonl(root / "data/library/li130/promoted_event_queue.jsonl")
     local_rel = {r["id"]: r for r in _read_jsonl(loop_dir / "judged_relevance_local.jsonl")}
-    bank = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
+    bank = b4o.load_bank_v4_effective(root, loop_dir)
     sourced = {r["id"] for r in _read_jsonl(root / "data/library/li130/candidate_rarity_sourced.jsonl") if r.get("status") == "sourced_computed"}
     done_approx = {r["event_id"] for r in _read_jsonl(loop_dir / "approximated_rarity_local.jsonl") if r.get("event_id")}
     skip = seen_rarity_ids | sourced | done_approx
@@ -1148,7 +1149,7 @@ def ingest_cycle(
     st_a = _ingest_stage_a(cdir, manifest, coarse_by_id, fine_ids, loop_dir, root=root, fine_by_id=fine_by_id)
     st_b = _ingest_stage_b(cdir, manifest, loop_dir)
 
-    bank_rows = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
+    bank_rows = b4o.load_bank_v4_effective(root, loop_dir)
     bank_count = len(bank_rows)
     local_proposals = _read_jsonl(loop_dir / "domain_proposals_local.jsonl")
     local_cand = _read_jsonl(loop_dir / "candidate_events_local.jsonl")
@@ -1517,7 +1518,7 @@ def main(argv: list[str] | None = None) -> int:
         backend = lr.MlxBackend(args.model_id, local_files_only=True)
 
     tag = lr.short_model_tag(args.model_id)
-    bank_base = len(_read_jsonl(ROOT / "data/library/event_types_v4_events.jsonl"))
+    bank_base = len(b4o.load_bank_v4_effective(ROOT, args.loop_dir))
     st_init = load_state(args.loop_dir)
     start_total = bank_base + int(st_init.get("drafted_events_count", 0)) + int(st_init.get("candidate_events_count", 0))
     while True:
