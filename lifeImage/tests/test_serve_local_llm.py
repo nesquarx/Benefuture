@@ -118,7 +118,7 @@ def test_supervisor_ui_pause_resume_and_oneshot():
         assert latest["prompt_tokens"] == 120
         assert latest["completion_tokens"] == 5
         assert '"ok"' in latest["output_preview"]
-        assert "<think>" not in latest["output_preview"]
+        assert "<think>ignored</think>" in latest["output_preview"]
 
         _, pause_txt = _req("POST", f"{base}/api/pause")
         paused = json.loads(pause_txt)

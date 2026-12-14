@@ -385,15 +385,23 @@ class LocalLlmSupervisor:
                         usage = data.get("usage") or {}
                         choices = data.get("choices") or []
                         raw_text = ""
+                        reasoning = ""
                         if choices and isinstance(choices[0], dict):
                             msg = choices[0].get("message")
-                            if isinstance(msg, dict) and isinstance(msg.get("content"), str):
-                                raw_text = msg["content"]
+                            if isinstance(msg, dict):
+                                if isinstance(msg.get("content"), str):
+                                    raw_text = msg["content"]
+                                rc = msg.get("reasoning_content") or msg.get("reasoning")
+                                if isinstance(rc, str) and rc.strip():
+                                    reasoning = rc.strip()
                             elif isinstance(choices[0].get("text"), str):
                                 raw_text = choices[0]["text"]
-                        clean_text = lr.strip_thinking(raw_text) if raw_text else ""
+                        if reasoning and reasoning not in raw_text:
+                            raw_glimpse = f"<think>\n{reasoning}\n</think>\n{raw_text}"
+                        else:
+                            raw_glimpse = raw_text
                         prompt_toks = int(usage.get("prompt_tokens") or 0)
-                        comp_toks = int(usage.get("completion_tokens") or (len(clean_text.split()) if clean_text else 0))
+                        comp_toks = int(usage.get("completion_tokens") or (len(raw_glimpse.split()) if raw_glimpse else 0))
                         tps = round(comp_toks / dt, 2) if comp_toks > 0 else None
                         with self._lock:
                             self._total_prompt_tokens += prompt_toks
@@ -409,7 +417,7 @@ class LocalLlmSupervisor:
                                 "latency_s": round(dt, 2),
                                 "tok_per_s": tps,
                                 "prompt_preview": req_preview,
-                                "output_preview": clean_text[:800],
+                                "output_preview": raw_glimpse[:1600],
                             })
                     except Exception:
                         pass
