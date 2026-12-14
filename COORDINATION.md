@@ -1131,3 +1131,11 @@ Archived verbatim (pointer at the top of this file).
     - **Fast Pytest (9 targeted files, `BF_FAST_CLF=1 -m "not full"`):** **`56 passed, 1 deselected`** in `104.74s`; `FIXED 24 = 1.0`; `HARD 24 = 1.0`.
 
 
+
+- **2026-12-14 · Author Ruling — Non-Destructive Canonical `bank_v4` Depollution Overlay (`wip/li133-local-loop` `4895bee2` → `main`):**
+  - **1) Option 1 Adopted (`bank_v4_overrides_local.jsonl`):**
+    - Canonical `data/library/event_types_v4_events.jsonl` (`223` rows) stays immutable for `v4` baseline test compatibility; all depollution fixes (cliché first/surname replacement, epistemic classification, fine-detail auditing/proposals, and fine-domain reincorporation) are written into non-destructive `data/library/local_loop/bank_v4_overrides_local.jsonl` and merged transparently via `lifeimage/bank_v4_overlay.py` (`load_bank_v4_effective`) across classifier training (`neurosymbolic_extract.py`), BTS export (`bf_bts_export.py`), fine-domain reincorporation (`fine_detail_audit.py`), local-loop ingestion (`local_loop.py`), and implication mining (`cleanup_and_reprocess_bank.py`).
+  - **2) Live Depollution Metrics (`cleanup_and_reprocess_bank.py --apply --audit-fine-details --reincorporate-fine-domains`):**
+    - `bank_v4_before = 223`, `bank_v4_overridden = 223`, `bank_v4_epistemic_tagged = 223`, `bank_v4_names_replaced = 55` (incl. `Vance`/`Thorne`), `bank_v4_quarantined = 0`, `pre_depollution_failures_by_source.bank_v4 = 210 → post_depollution_bank_v4_failures = 0`, `post_depollution_local_failures = 0`, `unique_proposed_domains_queued = 3,269`, `bank_v4_overlay_count = 2`, `event_implication_edges_mined = 158`, `graph_upstream_acyclic = true`, `bts_invalid_templates = 0`; canonical `event_types_v4_events.jsonl` untouched.
+  - **3) Verification:**
+    - Targeted 7-file fast pytest (`BF_FAST_CLF=1 -m "not full"`, including `tests/test_bank_v4_overlay.py`, `test_rarity_approx.py`, `test_rarity_gates.py`, `test_bf_bts_export.py`, `test_neurosymbolic_extract.py`, `test_document_ingest.py`, `test_local_loop.py`): **`78 passed, 1 deselected`** (`test_bank_v4_overlay.py` re-verified `2 passed` after surname polish).
