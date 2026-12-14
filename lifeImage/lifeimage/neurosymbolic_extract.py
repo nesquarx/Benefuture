@@ -302,14 +302,19 @@ def load_non_gold_corpus(root: Path = ROOT) -> tuple[list[dict], list[tuple[str,
                 extra_terms.setdefault(std["label"], []).append((p, 0.83))
             samples.append((f"{std['label']}. {std.get('description', '')}", parents[:2]))
 
-    for row in _read_jsonl(root / "data/library/li119/domain_network_refinement/alias_proposals_coarse_fine.jsonl"):
-        did = row.get("id")
-        if did not in card_ids:
-            continue
-        for pa in row.get("proposed_aliases") or []:
-            txt = _alias_text(pa)
-            if txt:
-                extra_terms.setdefault(txt, []).append((did, 0.88))
+    for rel_alias_path, default_score in (
+        ("data/library/li119/domain_network_refinement/alias_proposals_coarse_fine.jsonl", 0.88),
+        ("data/library/local_loop/discipline_suffix_aliases_staged.jsonl", 0.90),
+    ):
+        for row in _read_jsonl(root / rel_alias_path):
+            did = row.get("id")
+            if did not in card_ids:
+                continue
+            for pa in row.get("proposed_aliases") or []:
+                txt = _alias_text(pa)
+                if txt:
+                    sc = float(pa.get("confidence") or default_score) if isinstance(pa, dict) else default_score
+                    extra_terms.setdefault(txt, []).append((did, min(0.95, max(0.75, sc))))
 
     return cards, samples, extra_terms
 
