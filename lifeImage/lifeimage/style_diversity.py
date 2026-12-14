@@ -6,6 +6,8 @@ import re
 from collections import Counter
 from typing import Any
 
+from . import global_names as gn
+
 GRAMMATICAL_STYLES: tuple[dict[str, str], ...] = (
     {
         "id": "first_person_diary",
@@ -44,67 +46,18 @@ GRAMMATICAL_STYLES: tuple[dict[str, str], ...] = (
     },
 )
 
-GLOBAL_SETTINGS: tuple[str, ...] = (
-    "Pune",
-    "Lagos",
-    "Osaka",
-    "Nairobi",
-    "Jakarta",
-    "São Paulo",
-    "Cairo",
-    "Manila",
-    "Dhaka",
-    "Seoul",
-    "Bengaluru",
-    "Ho Chi Minh City",
-    "Mexico City",
-    "Warsaw",
-    "Toronto",
-    "Accra",
-)
 
-GLOBAL_NAMES: tuple[str, ...] = (
-    "Kofi",
-    "Haruka",
-    "Sana",
-    "Tunde",
-    "Farah",
-    "Tomasz",
-    "Aisha",
-    "Chidi",
-    "Mina",
-    "Rohan",
-    "Yuki",
-    "Nadia",
-    "Darius",
-    "Leila",
-    "Hao",
-    "Siti",
-    "Bram",
-    "Zainab",
-    "Nikhil",
-    "Soo-jin",
-    "Kwame",
-    "Beatriz",
-    "Oskar",
-    "Ananya",
-    "Tariq",
-    "Katarina",
-    "Juma",
-    "Camila",
-    "Linh",
-    "Ibrahim",
-    "Rina",
-    "Piotr",
-    "Wanjiku",
-    "Sora",
-    "Deepak",
-    "Salma",
-    "Gael",
-    "Thao",
-    "Chinedu",
-    "Mei-ling",
-)
+def _load_global_pools() -> tuple[tuple[str, ...], tuple[str, ...]]:
+    db = gn.load_name_db()
+    names: list[str] = []
+    cities: list[str] = []
+    for block in (db.get("regions") or {}).values():
+        names.extend(str(g["name"]) for g in (block.get("given") or []))
+        cities.extend(str(c) for c in (block.get("cities") or []))
+    return tuple(names), tuple(cities)
+
+
+GLOBAL_NAMES, GLOBAL_SETTINGS = _load_global_pools()
 
 
 def _pick_index(task_id: str, modulus: int, salt: str = "") -> int:
@@ -113,32 +66,32 @@ def _pick_index(task_id: str, modulus: int, salt: str = "") -> int:
 
 
 def style_directive_for_task(task_id: str, task_type: str) -> str:
-    """Return a style & setting variation cue for generation prompts."""
+    """Return a style & setting variation cue using the full global name & city database."""
+    banned = ", ".join(sorted(("Amara", "Elena", "Liam", "Priya", "Mateo", "Kenji", "Ravi", "David")))
     if task_type == "source_statement":
         st = GRAMMATICAL_STYLES[_pick_index(task_id, len(GRAMMATICAL_STYLES), "style")]
-        city = GLOBAL_SETTINGS[_pick_index(task_id, len(GLOBAL_SETTINGS), "city")]
-        name = GLOBAL_NAMES[_pick_index(task_id, len(GLOBAL_NAMES), "name")]
+        p = gn.pick_deterministic(task_id, salt="source_person")
         return (
             f"Grammatical style requirement: use '{st['label']}' ({st['cue']}). "
-            f"Avoid overused names (Amara, Elena, Liam, Priya, Mateo), avoid 'demonstrating...'/'benefited from...' clichés, "
-            f"and if a person name or city fits naturally consider {name} / {city} (or 'I' for first-person)."
+            f"Avoid overused names ({banned}), avoid 'demonstrating...'/'benefited from...' clichés, "
+            f"and if a person name or city fits naturally consider {p['full_name']} / {p['city']} (or 'I' for first-person)."
         )
     if task_type == "domain_refine_events":
         start = _pick_index(task_id, len(GRAMMATICAL_STYLES), "dre")
-        n1 = GLOBAL_NAMES[_pick_index(task_id, len(GLOBAL_NAMES), "n1")]
-        n2 = GLOBAL_NAMES[(_pick_index(task_id, len(GLOBAL_NAMES), "n1") + 11) % len(GLOBAL_NAMES)]
-        c1 = GLOBAL_SETTINGS[_pick_index(task_id, len(GLOBAL_SETTINGS), "c1")]
-        c2 = GLOBAL_SETTINGS[(_pick_index(task_id, len(GLOBAL_SETTINGS), "c1") + 5) % len(GLOBAL_SETTINGS)]
+        p1 = gn.pick_deterministic(task_id, salt="dre_slot3")
+        p2 = gn.pick_deterministic(task_id, salt="dre_slot4")
+        if p2["given"] == p1["given"]:
+            p2 = gn.pick_deterministic(task_id + ":alt", salt="dre_slot4_b")
         roles = ("engineer", "nurse", "teacher", "technician", "planner", "auditor", "carpenter", "researcher")
         role_hint = roles[_pick_index(task_id, len(roles), "role")]
         return (
             "Style diversity requirement: write the `candidate_events` in 4 DIFFERENT grammatical voices rotating across slots: "
             "(1) First-person ('I ...' / 'My ...', setting focus='I' or 'my'); "
             f"(2) Resume / CV action bullet mentioning a role (set focus='{role_hint}' verbatim inside the sentence); "
-            f"(3) Passive or institutional/civic record phrasing naming {n1} in {c1} (focus='{n1}' verbatim); "
-            f"(4) Plain biographical/third-person sentence naming {n2} in {c2} (focus='{n2}' verbatim). "
+            f"(3) Passive or institutional/civic record phrasing naming {p1['full_name']} in {p1['city']} (focus='{p1['given']}' verbatim); "
+            f"(4) Plain biographical/third-person sentence naming {p2['full_name']} in {p2['city']} (focus='{p2['given']}' verbatim). "
             f"Style order seed: {GRAMMATICAL_STYLES[start]['label']}. "
-            "Do NOT reuse Amara, Elena, Liam, Priya, or Mateo, and avoid cliché phrases like 'demonstrating...' or 'benefited from...'."
+            f"Do NOT reuse {banned}, and avoid cliché phrases like 'demonstrating...' or 'benefited from...'."
         )
     return ""
 

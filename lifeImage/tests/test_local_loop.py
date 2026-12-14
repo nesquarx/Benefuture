@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -108,6 +110,7 @@ class CycleMockBackend:
         return 0.5
 
 
+@pytest.mark.full
 def test_full_cycle_with_mock_backend_and_spool(tmp_path):
     loop_dir = tmp_path / "loop"
     backend = CycleMockBackend()

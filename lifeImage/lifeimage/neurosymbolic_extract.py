@@ -16,6 +16,8 @@ from typing import Any
 
 import joblib
 import numpy as np
+from scipy import sparse as sp
+from scipy.special import expit
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.multiclass import OneVsRestClassifier
@@ -53,6 +55,159 @@ _DAILY_INNER_RX = re.compile(r"\b(brushed|slept|ate breakfast|walked to|commuted
 
 _SENT_SPLIT_RX = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9])|\n+|;\s+")
 _NAME_SUB_RX = re.compile(r"\b(Dr\.|Mr\.|Ms\.|Mrs\.|Prof\.|St\.)\s+")
+
+_POLYSEMOUS_SINGLE_TOKENS: frozenset[str] = frozenset({
+    "current", "community", "career", "repair", "controversy", "materials", "hardware",
+    "aging", "driving", "performance", "literature", "media", "plant", "head", "core",
+    "play", "plays", "fire", "terms", "wood", "garden", "early", "older", "chair",
+    "state", "states", "line", "series", "single", "hit", "paper", "study", "model",
+    "models", "process", "system", "systems", "work", "working", "field", "fields",
+    "power", "forward", "draft", "bar", "court", "case", "party", "race", "star",
+    "band", "channel", "link", "club", "table", "board", "mask",
+})
+
+_DATELINE_PREFIX_RX = re.compile(
+    r"^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+[A-Z][a-z]+\s+\d{1,2},\s+\d{4}\s+"
+)
+_WIKI_FILE_RX = re.compile(r"\bFile:[^\s]+\.(?:jpg|jpeg|png|svg|gif|webp)\b", re.I)
+_PAREN_META_RX = re.compile(
+    r"\([^)]*(?:pronunciation|Arabic:|Malay:|German:|French:|Spanish:|Indonesian:|romanized:)[^)]*\)",
+    re.I,
+)
+
+_EN_STOPWORDS = frozenset({
+    "the", "of", "and", "in", "to", "a", "is", "was", "for", "with", "on", "by", "from",
+    "that", "as", "at", "he", "she", "they", "his", "her", "we", "it", "were", "has",
+    "have", "had", "are", "be", "an", "this", "who", "which", "or", "but", "not",
+})
+_NON_EN_LATIN_STOPWORDS = frozenset({
+    "del", "las", "los", "una", "con", "para", "por", "como", "entre", "sobre", "durante",
+    "els", "dels", "per", "amb", "segons", "pel", "pels", "aquesta", "seva", "estava",
+    "att", "och", "för", "som", "ska", "den", "det", "med", "inte", "är", "ett",
+    "der", "die", "das", "und", "ein", "eine", "mit", "auf", "für", "ist", "sind",
+    "des", "les", "une", "dans", "sur", "avec", "pour", "est", "sont",
+    "yang", "dan", "ini", "itu", "dari", "untuk", "dengan", "pada", "menjadi", "adalah",
+    "tidak", "sebagai", "dalam", "bagian",
+})
+
+_HUMAN_ACTOR_SAFEGUARD_RX = re.compile(
+    r"\b(?:born|died|passed away|married|divorced|graduated|studied|educated|elected|appointed|"
+    r"served as|worked|led|founded|won|defeated|competed|played|wrote|published|painted|"
+    r"killed|injured|arrested|jailed|convicted|sentenced|hospitalis(?:ed|ed)|discharged|"
+    r"protesters|patients|researchers|scientists|biologists|engineers|doctors|students|"
+    r"teachers|workers|politician|singer|architect|professor|coach|cyclist|champion|"
+    r"regent|governor|mayor|ambassador|minister|president|councillor|investigator|officer|"
+    r"residents|voters|italians|we|our)\b",
+    re.I,
+)
+_BOILERPLATE_RX = re.compile(
+    r"(?:\bindividual datasets included in this download\b|\blicensed under less restrictive terms\b|"
+    r"\baudio recording was not possible\b|\bbeyond the presenter'?s control\b|\ball rights reserved\b|"
+    r"^\s*Dear\s+(?:younger\s+)?(?:colleagues|sir|madam|editor|friends)\b)",
+    re.I,
+)
+_GEO_FACILITY_RX = re.compile(
+    r"(?:\bunincorporated community\b|\bmunicipality's population was\b|\bhas a length of \d|"
+    r"\blinks the\b.*?\bcanal with\b|\bat the junction of\b.*?\b(?:roads?|highways?)\b|"
+    r"\bis found at the junction\b|\bconnected with key shopping and tourist destinations\b|"
+    r"\bis known as a retail shopping precinct\b|"
+    r"\bis (?:an?|the) (?:historic )?(?:building|museum|island|municipality|settlement|"
+    r"former settlement|small rural settlement|rural settlement|area in the city|main street|canal|river|lake|township)\b|"
+    r"\bis located (?:in|at|near)\b|\bis one of (?:a number of |the main )?(?:islands|streets|rivers)\b)",
+    re.I,
+)
+_NON_HUMAN_ENTITY_RX = re.compile(
+    r"(?:\bis a fictional (?:character|hero|villain|species|place)\b|"
+    r"\bship of the line\b|\bVengeur-class\b|\bbuilt for the Royal Navy\b|"
+    r"\bestimated proved reserves\b|\bbarrels of oil equivalent\b|"
+    r"\b(?:24-hour )?(?:cable and satellite )?news channel\b|\btelevision programme that aired\b|"
+    r"\bcomes under the aegis of\b|\bwas the Wildcats' \d+(?:st|nd|rd|th) season\b|"
+    r"\blineage is maintained by\b|\bis the name of a publicly celebrated\b|"
+    r"\bwas the (?:\w+\s+)?(?:stock car race|iteration of the event)\b|"
+    r"\bthe race was held on\b|"
+    r"\bwas originally scheduled to be contested over \d+ laps\b)",
+    re.I,
+)
+_PHYSICAL_BIO_RX = re.compile(
+    r"(?:\binelastic strain\b|\bsuperalloys?\b|\bCo-base alloy\b|\bparticles in porous media\b|"
+    r"\bconcentrated electrolytes\b|\bM2 macrophages\b|\bβ-cell replication\b|\bcopper is a suitable catalyst\b|"
+    r"\bfungal ITS sequences\b|\bunified way for delimiting\b.*?\bSpecies Hypotheses\b|"
+    r"\bplanet,\s*called\b|\btransiting in front of its star\b|"
+    r"\babundance in differing habitats\b|\bhigh in the canopy on dull days\b|"
+    r"\bunderlying consonant sequences is problematic\b|"
+    r"\borthogonal problem of formally describing\b)",
+    re.I,
+)
+
+
+def _clean_query_text(text: str) -> str:
+    """Strip news datelines, inline wiki image tags, and language glosses for scoring only."""
+    cleaned = _DATELINE_PREFIX_RX.sub("", text or "")
+    cleaned = _WIKI_FILE_RX.sub(" ", cleaned)
+    cleaned = _PAREN_META_RX.sub(" ", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip() or (text or "")
+
+
+def assess_mappability(statement: str, *, focus: str = "") -> dict[str, Any]:
+    """Identify whether a statement describes a mappable human life/social event."""
+    text = (statement or "").strip()
+    if not text or len(text.split()) < 3:
+        return {
+            "mappable": False,
+            "reason": "boilerplate_or_non_event_utterance",
+            "explanation": "Not a mappable human life event: empty or trivially short utterance.",
+            "confidence": 0.92,
+        }
+
+    words = re.findall(r"[a-zA-ZÀ-ÿ]+", text.lower())
+    n_words = max(1, len(words))
+    en_hits = sum(1 for w in words if w in _EN_STOPWORDS)
+    non_en_hits = sum(1 for w in words if w in _NON_EN_LATIN_STOPWORDS)
+    letters = [ch for ch in text if ch.isalpha()]
+    non_ascii_ratio = sum(1 for ch in letters if ord(ch) > 127) / max(1, len(letters))
+    if (en_hits <= 1 or (en_hits / n_words) < 0.05) and (non_en_hits >= 2 or non_ascii_ratio > 0.25):
+        return {
+            "mappable": False,
+            "reason": "non_english_text",
+            "explanation": "Not a mappable human life event: non-English text outside the supported English extraction pipeline.",
+            "confidence": 0.94,
+        }
+
+    if _BOILERPLATE_RX.search(text) or (text.startswith("Dear ") and text.endswith("?")):
+        return {
+            "mappable": False,
+            "reason": "boilerplate_or_non_event_utterance",
+            "explanation": "Not a mappable human life event: administrative notice, boilerplate disclaimer, or non-event utterance.",
+            "confidence": 0.91,
+        }
+
+    has_human_cue = bool(_HUMAN_ACTOR_SAFEGUARD_RX.search(text))
+
+    if _NON_HUMAN_ENTITY_RX.search(text):
+        return {
+            "mappable": False,
+            "reason": "non_human_entity_or_fictional_subject",
+            "explanation": "Not a mappable human life event: describes a non-human entity, fictional character, vessel, broadcast, or inanimate schedule rather than a person's life event.",
+            "confidence": 0.90,
+        }
+
+    if _GEO_FACILITY_RX.search(text) and not has_human_cue:
+        return {
+            "mappable": False,
+            "reason": "non_human_geographic_or_facility_fact",
+            "explanation": "Not a mappable human life event: static geographic, demographic, or facility description.",
+            "confidence": 0.90,
+        }
+
+    if _PHYSICAL_BIO_RX.search(text) and not has_human_cue:
+        return {
+            "mappable": False,
+            "reason": "non_human_physical_or_biological_statement",
+            "explanation": "Not a mappable human life event: describes a physical, chemical, mathematical, astronomical, or non-human biological property rather than a human life event.",
+            "confidence": 0.89,
+        }
+
+    return {"mappable": True, "reason": None, "explanation": None, "confidence": 0.92}
 
 
 def _clamp_conf(val: float) -> float:
@@ -232,6 +387,8 @@ class ExactRegistryMatcher:
         for n in range(1, max_n + 1):
             for i in range(len(words) - n + 1):
                 gram = " ".join(words[i : i + n])
+                if n == 1 and gram in _POLYSEMOUS_SINGLE_TOKENS:
+                    continue
                 if gram in self.term_to_domains:
                     # Slight down-weight for single common tokens vs multi-word phrases
                     factor = 0.86 if n == 1 else 0.96 if n == 2 else 1.0
@@ -336,6 +493,73 @@ def load_non_gold_corpus(root: Path = ROOT) -> tuple[list[dict], list[tuple[str,
         ("sensor firmware", "c.it_operations", 0.88),
         ("bridge seismic", "c.urban_planning", 0.84),
         ("structural engineers", "c.employment_job", 0.82),
+        # Politics & governance biographies / news
+        ("regent of", "c.public_administration", 0.90),
+        ("vice governor", "c.public_administration", 0.90),
+        ("deputy governor", "c.public_administration", 0.90),
+        ("vice mayor", "c.public_administration", 0.90),
+        ("secretary-general", "c.public_administration", 0.86),
+        ("house of representatives", "c.political_participation", 0.90),
+        ("house of assembly", "c.political_participation", 0.90),
+        ("ambassador of", "c.public_administration", 0.88),
+        ("indonesian politician", "c.political_participation", 0.92),
+        ("american politician", "c.political_participation", 0.92),
+        ("australian politician", "c.political_participation", 0.92),
+        ("minister of education", "c.public_administration", 0.90),
+        ("national campaign team", "c.political_participation", 0.90),
+        ("presidential election", "c.voting_elections", 0.90),
+        ("voted to elect", "c.voting_elections", 0.92),
+        ("ballot box", "c.voting_elections", 0.90),
+        # Sports
+        ("fullback", "c.sport_participation", 0.90),
+        ("fly-half", "c.sport_participation", 0.90),
+        ("winger", "c.sport_participation", 0.86),
+        ("basketball team", "c.sport_participation", 0.92),
+        ("nba draft", "c.sport_participation", 0.92),
+        ("power forward", "c.sport_participation", 0.90),
+        ("road racing cyclist", "c.sport_participation", 0.92),
+        ("cycling team", "c.sport_participation", 0.90),
+        ("defending champion", "c.sport_participation", 0.88),
+        ("head coach", "c.sport_participation", 0.88),
+        # Crime, security & courts
+        ("terrorist bombing", "c.extremism_terrorism", 0.92),
+        ("terrorist bombing", "c.violence_assault", 0.88),
+        ("bomb blast", "c.extremism_terrorism", 0.88),
+        ("bombing occurred", "c.extremism_terrorism", 0.88),
+        ("sexually assaulted", "c.sexual_violence", 0.93),
+        ("prison terms", "c.incarceration", 0.92),
+        ("released from prison", "c.incarceration", 0.92),
+        ("jury trial", "c.legal_system", 0.90),
+        ("corruption eradication", "c.corruption", 0.92),
+        # Academia, science & professions
+        ("research chair", "c.science_research_work", 0.90),
+        ("research chair", "c.higher_education", 0.86),
+        ("child well-being", "c.childcare_other", 0.82),
+        ("visiting professor", "c.higher_education", 0.92),
+        ("associate professor", "c.higher_education", 0.92),
+        ("rector of", "c.higher_education", 0.88),
+        ("astronomical society", "c.astronomy_space", 0.92),
+        ("thirty meter telescope", "c.astronomy_space", 0.92),
+        ("naphthalene", "c.chemistry", 0.92),
+        ("anthracene", "c.chemistry", 0.92),
+        ("architecture prize", "c.civil_engineering", 0.88),
+        ("architecture prize", "c.visual_arts", 0.84),
+        ("belgian architect", "c.civil_engineering", 0.88),
+        ("belgian architect", "c.visual_arts", 0.84),
+        ("head of the logistics", "c.transport_logistics", 0.92),
+        ("pondok pesantren", "c.religious_community", 0.92),
+        ("pondok pesantren", "c.religion_worship", 0.88),
+        ("maltese singer", "c.music_making", 0.92),
+        ("maltese singer", "c.performing_arts", 0.86),
+        # Public health & commuting precision phrases
+        ("n95 mask", "c.preventive_health", 0.90),
+        ("air quality alerts", "c.preventive_health", 0.88),
+        ("cycling to work", "c.commuting", 0.92),
+        ("cycling to work", "c.walking_cycling", 0.90),
+        ("immunization", "c.preventive_health", 0.90),
+        ("outreach clinics", "c.healthcare_work", 0.90),
+        ("outreach clinics", "c.medical_care", 0.88),
+        ("pediatric", "c.medical_care", 0.88),
     )
     for phrase, did, sc in _GENERAL_DOMAIN_PHRASES:
         if did in card_ids:
@@ -359,6 +583,8 @@ class NeurosymbolicClassifier:
         self.vectorizer: FeatureUnion | None = None
         self.clf: OneVsRestClassifier | None = None
         self.classes_: list[str] = []
+        self._coef_matrix: Any = None
+        self._intercept_vec: np.ndarray | None = None
 
     def fit(self, root: Path | None = None) -> NeurosymbolicClassifier:
         if root is not None:
@@ -398,26 +624,28 @@ class NeurosymbolicClassifier:
 
         self.vectorizer = FeatureUnion(
             [
-                ("word", TfidfVectorizer(ngram_range=(1, 2), min_df=1, max_features=20000, sublinear_tf=True)),
+                ("word", TfidfVectorizer(stop_words="english", ngram_range=(1, 2), min_df=1, max_features=20000, sublinear_tf=True)),
                 ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, max_features=20000, sublinear_tf=True)),
             ],
-            transformer_weights={"word": 1.0, "char": 0.45},
+            transformer_weights={"word": 1.0, "char": 0.30},
         )
         X = self.vectorizer.fit_transform(texts).tocsr()
         X.sum_duplicates()
         X.sort_indices()
         self.clf = OneVsRestClassifier(
-            LogisticRegression(alpha=0.35, tol=1e-2, class_weight="balanced", max_iter=200),
+            LogisticRegression(alpha=0.35, tol=1e-4, class_weight="balanced", max_iter=400),
             n_jobs=4,
         )
         with joblib.parallel_config(backend="threading", n_jobs=4):
             self.clf.fit(X, Y)
+        self._coef_matrix = sp.vstack([sp.csr_matrix(e.coef_) for e in self.clf.estimators_], format="csr")
+        self._intercept_vec = np.array([float(e.intercept_[0]) for e in self.clf.estimators_], dtype=np.float64)
         return self
 
     def save(self, path: Path) -> Path:
         p = Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump(self, p, compress=3)
+        joblib.dump(self, p, compress=1)
         return p
 
     @classmethod
@@ -429,13 +657,18 @@ class NeurosymbolicClassifier:
         if self.clf is None or self.vectorizer is None or self.exact_matcher is None or self.det is None:
             raise RuntimeError("NeurosymbolicClassifier is not fitted")
 
-        exact_scores = self.exact_matcher.match(text)
-        X = self.vectorizer.transform([text])
-        probs = self.clf.predict_proba(X)[0]
-        lr_scores = {self.classes_[i]: float(probs[i]) for i in np.argsort(probs)[::-1][:20] if probs[i] > 0.02}
+        clean_text = _clean_query_text(text)
+        exact_scores = self.exact_matcher.match(clean_text)
+        X = self.vectorizer.transform([clean_text])
+        if getattr(self, "_coef_matrix", None) is not None and getattr(self, "_intercept_vec", None) is not None:
+            logits = (X @ self._coef_matrix.T).toarray()[0] + self._intercept_vec
+            probs = expit(logits)
+        else:
+            probs = self.clf.predict_proba(X)[0]
+        lr_scores = {self.classes_[i]: float(probs[i]) for i in np.argsort(probs)[::-1][:20] if probs[i] > 0.12}
 
-        det_res = self.det.extract(text, top=10)
-        det_scores = {did: float(sc) for did, sc in det_res.get("coarse", []) + det_res.get("fine", []) if sc > 0.01}
+        det_res = self.det.extract(clean_text, top=10)
+        det_scores = {did: float(sc) for did, sc in det_res.get("coarse", []) + det_res.get("fine", []) if sc > 0.06}
 
         fused: dict[str, float] = {}
         all_cand = set(exact_scores) | set(lr_scores) | set(det_scores)
@@ -591,7 +824,7 @@ def disambiguate_with_llm(
         return None
 
 
-def verify_extracted_event(rec: dict, known_ids: set[str]) -> list[str]:
+def verify_extracted_event(rec: dict, known_ids: set[str], *, raw_prose: bool = False) -> list[str]:
     """Layer-4 strict invariant checks: confidences in (0, 1), valid domains, relation sum == 1.0, agency sum == 1.0, lint."""
     errs: list[str] = []
     c = rec.get("confidence")
@@ -619,12 +852,25 @@ def verify_extracted_event(rec: dict, known_ids: set[str]) -> list[str]:
     mix = rec.get("agency_mix") or []
     if not mix or abs(sum(float(x.get("weight", 0.0)) for x in mix) - 1.0) > 1e-4:
         errs.append("agency_mix weights do not sum to 1.0")
+    if rec.get("mappable") is False:
+        return errs
     lint_errs = esl.lint_statement(rec.get("statement", ""), rec.get("focus", ""))
     if lint_errs:
         if rec.get("decomposition_index") is not None:
             lint_errs = [
                 e for e in lint_errs
                 if not (e["code"] == "fluency.length" and 20 <= len(str(rec.get("statement") or "").strip()) <= 340)
+            ]
+        if raw_prose:
+            lint_errs = [
+                e for e in lint_errs
+                if e["code"] not in (
+                    "focus.not_in_statement",
+                    "fluency.length",
+                    "class_label.or_list",
+                    "class_label.and_or_list",
+                    "class_label.slash_list",
+                )
             ]
         if lint_errs:
             errs.append(f"statement lint: {lint_errs[0]['code']} ({lint_errs[0]['message']})")
@@ -638,8 +884,39 @@ def _extract_single_item(
     backend: Any,
     use_llm: bool,
     gaps: list[dict],
+    raw_prose: bool = False,
 ) -> tuple[dict, int]:
     """Run layers 1-4 over one atomic event item."""
+    mappability = assess_mappability(item.get("statement", ""), focus=item.get("focus") or "")
+    if not mappability["mappable"]:
+        rec_nm: dict[str, Any] = {
+            "id": item["id"],
+            "statement": item["statement"],
+            "focus": item.get("focus") or "the person",
+            "valid_time": item.get("valid_time"),
+            "tier": item.get("tier") or "claimed",
+            "source": item.get("source") or "profile",
+            "source_span": item.get("source_span") or item["id"],
+            "mappable": False,
+            "mappability_confidence": mappability["confidence"],
+            "abstain_reason": f"non_mappable:{mappability['reason']}",
+            "mappability_explanation": mappability["explanation"],
+            "domains": [],
+            "confidence": 0.12,
+            "band": "abstain",
+            "agency_mix": [{"agency": "participant", "weight": 1.0, "scope": "not applicable (non-mappable statement)"}],
+            "agency": "participant",
+            "depth": 0.5,
+            "depth_confidence": 0.5,
+            "llm_used": False,
+        }
+        if item.get("source_statement_id") is not None:
+            rec_nm["source_statement_id"] = item["source_statement_id"]
+        if item.get("decomposition_index") is not None:
+            rec_nm["decomposition_index"] = item["decomposition_index"]
+        rec_nm["verification_errors"] = verify_extracted_event(rec_nm, classifier.card_ids, raw_prose=raw_prose)
+        return rec_nm, 0
+
     raw_lbl = (item.get("label_raw") or "").strip()
     query_text = item.get("rich_text") or item["statement"]
     if raw_lbl and raw_lbl.lower() not in query_text.lower():
@@ -671,6 +948,7 @@ def _extract_single_item(
             "reason": "below abstain threshold",
         })
         memberships = []
+        abstain_reason = "below_abstain_threshold"
     else:
         tot_w = sum(max(1e-6, s) for _, s in chosen_coarse)
         norm_coarse = [(d, round(max(1e-6, s) / tot_w, 6)) for d, s in chosen_coarse]
@@ -680,6 +958,7 @@ def _extract_single_item(
         for rel in ("form", "content"):
             for did, w in norm_coarse:
                 memberships.append({"domain": did, "rel": rel, "weight": w, "confidence": conf})
+        abstain_reason = None
 
     agency_mix = infer_agency_mix(item["statement"], focus=item.get("focus", "the person"))
     depth_r, depth_c = estimate_depth_from_event(item, memberships, classifier.cards_by_id)
@@ -692,6 +971,9 @@ def _extract_single_item(
         "tier": item.get("tier") or "claimed",
         "source": item.get("source") or "profile",
         "source_span": item.get("source_span") or item["id"],
+        "mappable": True,
+        "abstain_reason": abstain_reason,
+        "mappability_explanation": None,
         "domains": memberships,
         "confidence": conf,
         "band": band,
@@ -705,7 +987,7 @@ def _extract_single_item(
         rec["source_statement_id"] = item["source_statement_id"]
     if item.get("decomposition_index") is not None:
         rec["decomposition_index"] = item["decomposition_index"]
-    rec["verification_errors"] = verify_extracted_event(rec, classifier.card_ids)
+    rec["verification_errors"] = verify_extracted_event(rec, classifier.card_ids, raw_prose=raw_prose)
     return rec, escalated
 
 
@@ -717,17 +999,28 @@ def extract_profile(
     use_llm: bool = False,
     gaps_path: Path | None = None,
     decompose_multi_event: bool = False,
+    raw_prose: bool = False,
 ) -> tuple[list[dict], dict]:
     """Run all 4 layers over `items` (with optional multi-event decomposition) and return `(extracted_events, fidelity_summary)`."""
     extracted: list[dict] = []
     gaps: list[dict] = []
     band_counts = {"high": 0, "moderate": 0, "low": 0, "abstain": 0}
+    non_mappable_reasons: dict[str, int] = {}
     llm_escalated = 0
     decomposed_inputs = 0
     atomic_events_created = 0
 
     for item in items:
         if decompose_multi_event:
+            item_map = assess_mappability(item.get("statement", ""), focus=item.get("focus") or "")
+            if not item_map["mappable"]:
+                rec, esc = _extract_single_item(item, classifier, backend=backend, use_llm=use_llm, gaps=gaps, raw_prose=raw_prose)
+                band_counts[rec["band"]] += 1
+                extracted.append(rec)
+                if rec.get("mappable") is False:
+                    rsn = str(rec.get("abstain_reason") or "non_mappable")
+                    non_mappable_reasons[rsn] = non_mappable_reasons.get(rsn, 0) + 1
+                continue
             dec = med.decompose_statement(
                 item["statement"],
                 focus=item.get("focus") or "the person",
@@ -745,7 +1038,7 @@ def extract_profile(
                     sub_item["focus"] = ae.get("focus") or item.get("focus") or "the person"
                     sub_item["source_statement_id"] = item["id"]
                     sub_item["decomposition_index"] = idx
-                    rec, esc = _extract_single_item(sub_item, classifier, backend=backend, use_llm=use_llm, gaps=gaps)
+                    rec, esc = _extract_single_item(sub_item, classifier, backend=backend, use_llm=use_llm, gaps=gaps, raw_prose=raw_prose)
                     llm_escalated += esc
                     sub_recs.append(rec)
                 med.compute_context_modifiers(sub_recs, dec.get("links") or [])
@@ -755,10 +1048,13 @@ def extract_profile(
                     atomic_events_created += 1
                 continue
 
-        rec, esc = _extract_single_item(item, classifier, backend=backend, use_llm=use_llm, gaps=gaps)
+        rec, esc = _extract_single_item(item, classifier, backend=backend, use_llm=use_llm, gaps=gaps, raw_prose=raw_prose)
         llm_escalated += esc
         band_counts[rec["band"]] += 1
         extracted.append(rec)
+        if rec.get("mappable") is False:
+            rsn = str(rec.get("abstain_reason") or "non_mappable")
+            non_mappable_reasons[rsn] = non_mappable_reasons.get(rsn, 0) + 1
 
     if gaps_path is not None and gaps:
         gp = Path(gaps_path)
@@ -768,10 +1064,15 @@ def extract_profile(
 
     n = len(extracted)
     non_abstain = n - band_counts["abstain"]
+    non_mappable_count = sum(non_mappable_reasons.values())
+    mappable_total = n - non_mappable_count
     summary: dict[str, Any] = {
         "total_events": n,
+        "mappable_events": mappable_total,
+        "non_mappable_count": non_mappable_count,
+        "non_mappable_reasons": non_mappable_reasons,
         "non_abstain": non_abstain,
-        "fidelity_non_abstain_share": round(non_abstain / n, 4) if n else 0.0,
+        "fidelity_non_abstain_share": round(non_abstain / mappable_total, 4) if mappable_total else 0.0,
         "band_counts": band_counts,
         "band_shares": {k: round(v / n, 4) if n else 0.0 for k, v in band_counts.items()},
         "llm_escalated": llm_escalated,

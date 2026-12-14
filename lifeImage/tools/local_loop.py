@@ -12,7 +12,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import random
+import re
 import secrets
 import sys
 import time
@@ -29,6 +31,7 @@ from lifeimage import canonical as can
 from lifeimage import domain_refine_events as dre
 from lifeimage import event_rarity as er
 from lifeimage import event_relevance as ev_rel
+from lifeimage import event_statement_lint as esl
 from lifeimage import neurosymbolic_extract as nx
 from lifeimage import open_text_eval as ote
 from lifeimage import rarity_approx as ra
@@ -36,16 +39,39 @@ from lifeimage import refine_promote as rp
 from lifeimage import sf_depth
 from lifeimage import source_first as sf
 from lifeimage import style_diversity as sd
+from lifeimage.fine.cards import upstream as fine_upstream
 from lifeimage.render.basemap import load_cards, load_fine
+from lifeimage.validate import norm_label
 from tools import local_runner as lr
 from tools import profile_to_lifeimage as p2l
 
 PRIORITY_ORDER = ("early_childhood", "education", "health", "science", "academia", "policy_governance", "policy", "arts")
 SUBAGENT_MODEL_TAG = "local-subagent:antigravity"
+_TAXONOMY_JARGON_DOMAIN_RX = re.compile(
+    r"\b(?:ISCED|ISCO|NACE|COFOG|OECD|FOS)\b|\b(?:research classification|intensity standards|regulatory frameworks)\b",
+    re.I,
+)
+_BANNED_FILLER_RX = re.compile(
+    r"\b(?:benefited from|benefiting from|demonstrating|underscoring|showcasing)\b",
+    re.I,
+)
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def log_host_script_command(root: Path, command: str, reason: str = "") -> bool:
+    """Append a host-only CLI command to `HOST_SCRIPTS_TO_RUN.sh` if not already present."""
+    p = Path(root) / "HOST_SCRIPTS_TO_RUN.sh"
+    if not p.exists():
+        p.write_text("#!/usr/bin/env bash\nset -euo pipefail\n\n", encoding="utf-8")
+    existing = p.read_text(encoding="utf-8")
+    if command.strip() in existing:
+        return False
+    block = f"\n# [{_utc_now()}] {reason}\n{command.strip()}\n" if reason else f"\n{command.strip()}\n"
+    p.write_text(existing.rstrip() + block, encoding="utf-8")
+    return True
 
 
 def _read_jsonl(path: Path) -> list[dict]:
@@ -98,12 +124,68 @@ def save_state(loop_dir: Path, state: dict[str, Any]) -> None:
     (loop_dir / "state.json").write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def _select_domain_candidates(root: Path, seen_ids: set[str], limit: int) -> list[dict]:
-    """Select next unseen candidates weighted toward LI.130/131 priority fields."""
+def _select_domain_candidates(
+    root: Path,
+    seen_ids: set[str],
+    limit: int,
+    *,
+    loop_dir: Path | None = None,
+) -> list[dict]:
+    """Select next unseen candidates weighted toward LI.130/131 priority fields, skipping duplicates/jargon."""
     stds = _read_jsonl(root / "data/library/li130/standard_candidates.jsonl")
+    known_names: set[str] = {
+        norm_label(c.get("label", ""))
+        for c in load_cards(root / "data/coarse/seed_v3.jsonl") + load_fine(root / "data/fine/fine_v1.jsonl")
+        if c.get("label")
+    }
+    known_cand_ids: set[str] = set(seen_ids)
+    for row in _read_jsonl(root / "data/library/li130/promotion_proposals.jsonl"):
+        if row.get("name"):
+            known_names.add(norm_label(str(row["name"])))
+        if row.get("source_candidate_id"):
+            known_cand_ids.add(str(row["source_candidate_id"]))
+    if loop_dir is not None:
+        for row in _read_jsonl(loop_dir / "domain_proposals_local.jsonl"):
+            if row.get("name"):
+                known_names.add(norm_label(str(row["name"])))
+            if row.get("source_candidate_id"):
+                known_cand_ids.add(str(row["source_candidate_id"]))
+
     rank = {f: i for i, f in enumerate(PRIORITY_ORDER)}
-    unseen = [s for s in stds if s.get("id") and s["id"] not in seen_ids]
+    unseen = [
+        s for s in stds
+        if s.get("id")
+        and s["id"] not in known_cand_ids
+        and not _TAXONOMY_JARGON_DOMAIN_RX.search(str(s.get("label") or ""))
+        and norm_label(str(s.get("label") or "")) not in known_names
+    ]
     unseen.sort(key=lambda s: (rank.get(s.get("field"), len(PRIORITY_ORDER)), s["id"]))
+
+    # Secondary feed: missing disciplines from the 14-family suffix audit
+    disc_path = root / "data/library/local_loop/discipline_suffix_missing_domains.jsonl"
+    disc_extras: list[dict] = []
+    for row in _read_jsonl(disc_path):
+        if row.get("in_pending_queue"):
+            continue
+        did = f"disc.{row.get('slug', '')}"
+        pname = str(row.get("proposed_name") or "").strip()
+        if not pname or did in known_cand_ids or norm_label(pname) in known_names:
+            continue
+        if _TAXONOMY_JARGON_DOMAIN_RX.search(pname):
+            continue
+        known_cand_ids.add(did)
+        known_names.add(norm_label(pname))
+        disc_extras.append({
+            "id": did,
+            "label": pname,
+            "description": row.get("note", ""),
+            "field": "science" if row.get("track") == "high_value" else "arts",
+            "kind": "discipline_suffix_audit",
+            "keyword_parents": row.get("suggested_parents") or [],
+            "standard": "discipline_suffix_audit",
+            "code": row.get("suffix_family") or "",
+        })
+    unseen.extend(disc_extras)
     picked: list[dict] = []
     # Round-robin across priority fields for breadth inside each small cycle
     by_field: dict[str, list[dict]] = {}
@@ -242,7 +324,7 @@ def prepare_cycle(
     seen_spec = set(state.get("seen_spec_ids") or [])
     seen_rar = set(state.get("seen_rarity_ids") or [])
 
-    cands = _select_domain_candidates(root, seen_dom, domains_per_cycle)
+    cands = _select_domain_candidates(root, seen_dom, domains_per_cycle, loop_dir=loop_dir)
     specs = _select_sf_specs(root, loop_dir, seen_spec, events_per_cycle)
     rel_rows = [] if specs else _select_relevance_rows(root, loop_dir, seen_spec, events_per_cycle)
     rarity_items = _select_rarity_items(root, loop_dir, seen_rar, rarity_per_cycle)
@@ -336,7 +418,8 @@ def _render_open_eval_markdown(
 ) -> list[str]:
     lines: list[str] = []
     if open_eval_summary is not None:
-        lines.extend(["", "## Open-Internet Random-50 Extraction Eval", ""])
+        sampled_n = open_eval_summary.get("sampled") or open_eval_summary.get("sample_size") or 100
+        lines.extend(["", f"## Open-Internet Random-{sampled_n} Extraction Eval", ""])
         status = open_eval_summary.get("status")
         if status != "ok":
             lines.append(
@@ -356,8 +439,8 @@ def _render_open_eval_markdown(
             ])
             if open_eval_summary.get("low_pool_warning"):
                 lines.append(
-                    "- Low-pool warning (<50 unseen left): run on host macOS Terminal: "
-                    "`python3 tools/fetch_open_eval_corpus.py --count 300`"
+                    "- Low-pool warning (<100 unseen left): run on host macOS Terminal: "
+                    "`python3 tools/fetch_open_eval_corpus.py --count 600`"
                 )
             top_st = open_eval_summary.get("top_struggling") or []
             if top_st:
@@ -431,18 +514,52 @@ def _write_milestone_audit(
     return sample_path, audit_path
 
 
+def _resolve_alias_upstream(
+    target_id: str | None,
+    coarse_by_id: dict[str, dict],
+    fine_by_id: dict[str, dict],
+) -> dict[str, float]:
+    if not target_id:
+        return {}
+    if target_id in coarse_by_id:
+        return {target_id: 1.0}
+    if target_id in fine_by_id:
+        ups = {p: round(float(w), 6) for p, w in fine_upstream(fine_by_id[target_id]) if float(w) > 0}
+        if ups:
+            return ups
+        return {target_id: 1.0}
+    return {}
+
+
 def _ingest_stage_a(
     cdir: Path,
     manifest: dict,
     coarse_by_id: dict[str, dict],
     fine_ids: set[str],
     loop_dir: Path,
+    *,
+    root: Path = ROOT,
+    fine_by_id: dict[str, dict] | None = None,
 ) -> dict[str, Any]:
     coarse_ids = set(coarse_by_id)
+    if fine_by_id is None:
+        fine_by_id = {c["id"]: c for c in load_fine(root / "data/fine/fine_v1.jsonl")}
+    known_prop_names: set[str] = {
+        norm_label(c.get("label", ""))
+        for c in list(coarse_by_id.values()) + list(fine_by_id.values())
+        if c.get("label")
+    }
+    for row in _read_jsonl(root / "data/library/li130/promotion_proposals.jsonl"):
+        if row.get("name"):
+            known_prop_names.add(norm_label(str(row["name"])))
+    for row in _read_jsonl(loop_dir / "domain_proposals_local.jsonl"):
+        if row.get("name"):
+            known_prop_names.add(norm_label(str(row["name"])))
+
     v0_b, v0_a = cdir / "dre_v0.jsonl", cdir / "dre_v0.answers.jsonl"
     v1_b, v1_a = cdir / "dre_v1.jsonl", cdir / "dre_v1.answers.jsonl"
     if not (v0_b.exists() and v0_a.exists() and v1_b.exists() and v1_a.exists()):
-        return {"tasks": 0, "agreed": 0, "disagreed": 0, "rejected": 0, "candidate_events_added": 0}
+        return {"tasks": 0, "agreed": 0, "disagreed": 0, "rejected": 0, "candidate_events_added": 0, "quarantined": 0}
 
     t0 = {t["input_hash"]: t for t in _read_jsonl(v0_b)[1:]}
     a0_by = {}
@@ -461,6 +578,7 @@ def _ingest_stage_a(
     proposals_new: list[dict] = []
     disagreements_new: list[dict] = []
     cand_events_new: list[dict] = []
+    quarantined_new: list[dict] = []
     agreed = 0
     disagreed = 0
     rejected = 0
@@ -486,13 +604,39 @@ def _ingest_stage_a(
             })
             continue
         agreed += 1
+
+        if _TAXONOMY_JARGON_DOMAIN_RX.search(str(ans0.get("name") or "")) or _TAXONOMY_JARGON_DOMAIN_RX.search(str(cand.get("label") or "")):
+            quarantined_new.append({
+                "quarantine_id": f"qprop.{ih[:16]}",
+                "quarantine_type": "domain_proposal",
+                "quarantine_reason": "taxonomy_jargon_or_meta_classification",
+                "cycle": manifest["cycle"],
+                "name": ans0.get("name"),
+                "source_candidate_id": cand.get("id"),
+            })
+            continue
+
+        norm_name = norm_label(str(ans0.get("name") or ""))
+        if ans0["verdict"] == "accept_new_fine" and norm_name in known_prop_names:
+            quarantined_new.append({
+                "quarantine_id": f"qprop.{ih[:16]}",
+                "quarantine_type": "domain_proposal",
+                "quarantine_reason": "duplicate_of_existing_canonical_or_promoted_domain",
+                "cycle": manifest["cycle"],
+                "name": ans0.get("name"),
+                "source_candidate_id": cand.get("id"),
+            })
+            continue
+
         if ans0["verdict"] == "accept_alias":
+            ev_upstream = _resolve_alias_upstream(ans0["alias_target"], coarse_by_id, fine_by_id)
             prop = {
                 "id": f"local_alias.{ih[:16]}",
                 "kind": "alias",
                 "alias_target": ans0["alias_target"],
                 "name": ans0["name"],
                 "aliases": [a["text"] for a in ans0.get("aliases") or [] if isinstance(a, dict) and a.get("text")],
+                "upstream": ev_upstream,
                 "verdict": "accept_alias",
                 "verdict_confidence": round(min(ans0["verdict_confidence"], ans1["verdict_confidence"]), 4),
                 "source_candidate_id": cand.get("id"),
@@ -507,6 +651,7 @@ def _ingest_stage_a(
             tot_u = sum(merged_up.values()) or 1.0
             merged_up = {k: round(v / tot_u, 6) for k, v in merged_up.items()}
             did = cand.get("id") if str(cand.get("id", "")).startswith("f.") else f"f.{_slug(ans0['name'])}"
+            ev_upstream = merged_up
             prop = {
                 "id": f"local_promo.{ih[:16]}",
                 "kind": "fine_domain",
@@ -525,20 +670,46 @@ def _ingest_stage_a(
                 "cycle": manifest["cycle"],
                 "status": "proposed",
             }
+            if norm_name:
+                known_prop_names.add(norm_name)
+
         proposals_new.append(prop)
         for idx, ev in enumerate(ans0.get("candidate_events") or []):
+            stmt = str(ev.get("statement") or "")
+            foc = str(ev.get("focus") or "")
+            lint_errs = esl.lint_statement(stmt, foc)
+            map_res = nx.assess_mappability(stmt, focus=foc)
+            filler_hit = bool(_BANNED_FILLER_RX.search(stmt))
+            if lint_errs or not map_res["mappable"] or filler_hit or not ev_upstream:
+                reasons = [e["code"] for e in lint_errs]
+                if not map_res["mappable"]:
+                    reasons.append(f"non_mappable:{map_res['reason']}")
+                if filler_hit:
+                    reasons.append("cliche_filler")
+                if not ev_upstream:
+                    reasons.append("empty_upstream")
+                quarantined_new.append({
+                    "quarantine_id": f"lcev.{ih[:12]}.{idx:02d}",
+                    "quarantine_type": "candidate_event",
+                    "quarantine_reason": ",".join(reasons),
+                    "cycle": manifest["cycle"],
+                    "statement": stmt,
+                    "focus": foc,
+                })
+                continue
             cand_events_new.append({
                 "id": f"lcev.{ih[:12]}.{idx:02d}",
                 "source_candidate_id": cand.get("id"),
                 "domain_id": prop.get("domain_id") or prop.get("alias_target"),
                 "domain_name": prop["name"],
-                "upstream": prop.get("upstream") or {},
+                "upstream": ev_upstream,
                 **ev,
             })
 
     p_added = _append_jsonl_unique(loop_dir / "domain_proposals_local.jsonl", proposals_new, lambda r: r["id"])
     d_added = _append_jsonl_unique(loop_dir / "domain_disagreements_local.jsonl", disagreements_new, lambda r: r["input_hash"])
     e_added = _append_jsonl_unique(loop_dir / "candidate_events_local.jsonl", cand_events_new, lambda r: r["id"])
+    q_added = _append_jsonl_unique(loop_dir / "quarantined_pollution_local.jsonl", quarantined_new, lambda r: r["quarantine_id"]) if quarantined_new else 0
     return {
         "tasks": len(t0),
         "agreed": agreed,
@@ -547,6 +718,7 @@ def _ingest_stage_a(
         "proposals_added": p_added,
         "disagreements_added": d_added,
         "candidate_events_added": e_added,
+        "quarantined": q_added,
         "style_audit": sd.audit_style_diversity([str(ev.get("statement") or "") for ev in cand_events_new]),
     }
 
@@ -575,17 +747,41 @@ def _ingest_stage_b(cdir: Path, manifest: dict, loop_dir: Path) -> dict[str, Any
             drafts = {t["input"]["item"]["id"]: {"statement": ans_by_tid[t["task_id"]]["statement"], "focus": ans_by_tid[t["task_id"]]["focus"]} for t in tasks_matched}
             specs = [s for s in specs_all if s["id"] in drafts]
             events = sf.events_from_drafts(specs, drafts)
-            drafted_stmts.extend(ev["statement"] for ev in events)
             specs_by_id = {s["id"]: s for s in specs}
 
+            clean_sf: list[dict] = []
+            quarantined_sf: list[dict] = []
             fixed_depth = 0
             for ev in events:
+                stmt = str(ev.get("statement") or "")
+                foc = str(ev.get("focus") or "")
+                if foc.strip().lower() == "the narrator" and foc.strip() not in stmt:
+                    if re.search(r"\bI\b", stmt):
+                        foc = "I"
+                    elif re.search(r"\bmy\b", stmt):
+                        foc = "my"
+                    ev["focus"] = foc
+                lerrs = esl.lint_statement(stmt, foc)
+                if lerrs:
+                    quarantined_sf.append({
+                        "quarantine_id": ev["id"],
+                        "quarantine_type": "drafted_sf_event",
+                        "quarantine_reason": ",".join(e["code"] for e in lerrs),
+                        "cycle": manifest["cycle"],
+                        "statement": stmt,
+                        "focus": foc,
+                    })
+                    continue
                 cd = sf_depth.code_depth(specs_by_id[ev["id"]])
                 if cd:
                     ev["notes"].update(cd)
                     fixed_depth += 1
+                clean_sf.append(ev)
+                drafted_stmts.append(stmt)
 
-            added = _append_jsonl_unique(loop_dir / "drafted_sf_events.jsonl", events, lambda r: r["id"])
+            added = _append_jsonl_unique(loop_dir / "drafted_sf_events.jsonl", clean_sf, lambda r: r["id"])
+            if quarantined_sf:
+                _append_jsonl_unique(loop_dir / "quarantined_pollution_local.jsonl", quarantined_sf, lambda r: r["quarantine_id"])
             out["tasks"] += len(specs)
             out["drafted_added"] = added
             out["code_depth_fixed"] = fixed_depth
@@ -602,6 +798,9 @@ def _ingest_stage_b(cdir: Path, manifest: dict, loop_dir: Path) -> dict[str, Any
             done_eids = {t["input"].get("event_id") or (t["input"].get("item") or {}).get("id") for t in tasks}
             rel_rows = [r for r in (manifest.get("relevance_snapshot") or []) if r["id"] in done_eids]
             updated_rows, rel_sum = ev_rel.ingest(rel_rows, tasks, answers)
+            for row in updated_rows:
+                if row.get("relevant") is False:
+                    row["status"] = "rejected_irrelevant"
             _append_jsonl_unique(loop_dir / "judged_relevance_local.jsonl", updated_rows, lambda r: r["id"])
             out["tasks"] += len(rel_rows)
             out["relevance_judged"] = rel_sum["answered"]
@@ -649,7 +848,8 @@ def ingest_cycle(
     profile_slugs: list[str] | None = None,
     milestone_every: int = 500,
     open_pool_path: Path | None = None,
-    open_eval_sample_size: int = 50,
+    open_eval_sample_size: int = 100,
+    retrain_every: int = 1,
 ) -> dict[str, Any]:
     """Validate & ingest one cycle's completed answers, then run Stage C & Stage D."""
     root = Path(root)
@@ -659,17 +859,37 @@ def ingest_cycle(
     state = load_state(loop_dir)
 
     coarse = load_cards(root / "data/coarse/seed_v3.jsonl")
-    fine = load_fine(root / "data/fine/fine_v1.jsonl")
+    fine_cards = load_fine(root / "data/fine/fine_v1.jsonl")
     coarse_by_id = {c["id"]: c for c in coarse}
-    fine_ids = {c["id"] for c in fine}
+    fine_by_id = {c["id"]: c for c in fine_cards}
+    fine_ids = set(fine_by_id)
 
-    st_a = _ingest_stage_a(cdir, manifest, coarse_by_id, fine_ids, loop_dir)
+    st_a = _ingest_stage_a(cdir, manifest, coarse_by_id, fine_ids, loop_dir, root=root, fine_by_id=fine_by_id)
     st_b = _ingest_stage_b(cdir, manifest, loop_dir)
 
-    # Stage C: CPU neurosymbolic extractor retrain + open-text + hard cases + public profile fidelity
-    clf = nx.NeurosymbolicClassifier(root).fit()
+    bank_rows = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
+    bank_count = len(bank_rows)
+    local_proposals = _read_jsonl(loop_dir / "domain_proposals_local.jsonl")
+    local_cand = _read_jsonl(loop_dir / "candidate_events_local.jsonl")
+    local_sf = _read_jsonl(loop_dir / "drafted_sf_events.jsonl")
+    total_bank_plus_local = bank_count + len(local_sf) + len(local_cand)
+    next_m = int(state.get("milestone_next", milestone_every))
+    will_trigger_milestone = milestone_every > 0 and total_bank_plus_local >= next_m
+
+    # Stage C: CPU neurosymbolic extractor retrain (gated by retrain_every or milestone) + evals
     model_path = loop_dir / "extractor_model.joblib"
-    clf.save(model_path)
+    need_retrain = (
+        not model_path.exists()
+        or will_trigger_milestone
+        or (int(manifest["cycle"]) % max(1, int(retrain_every)) == 0)
+    )
+    if need_retrain:
+        clf = nx.NeurosymbolicClassifier(root).fit()
+        tmp_model = model_path.with_name(model_path.name + f".tmp.{os.getpid()}")
+        clf.save(tmp_model)
+        os.replace(tmp_model, model_path)
+    else:
+        clf = nx.NeurosymbolicClassifier.load(model_path)
 
     open_eval = ote.evaluate_open_text(clf) if run_profiles else {"skipped": True}
     hard_eval = ote.evaluate_hard_cases(clf) if run_profiles else {"skipped": True}
@@ -696,9 +916,6 @@ def ingest_cycle(
         raise RuntimeError(f"BTS validation failed: {bts_summary['errors']}")
 
     # Update persistent state
-    local_proposals = _read_jsonl(loop_dir / "domain_proposals_local.jsonl")
-    local_cand = _read_jsonl(loop_dir / "candidate_events_local.jsonl")
-    local_sf = _read_jsonl(loop_dir / "drafted_sf_events.jsonl")
     state["cycle"] = max(int(state.get("cycle", 0)), int(manifest["cycle"]))
     state["seen_domain_ids"] = sorted(set(state.get("seen_domain_ids") or []) | set(manifest.get("domain_candidate_ids") or []))
     state["seen_spec_ids"] = sorted(set(state.get("seen_spec_ids") or []) | set(manifest.get("source_first_spec_ids") or []) | set(manifest.get("relevance_row_ids") or []))
@@ -711,13 +928,9 @@ def ingest_cycle(
     state["approximated_rarity_count"] = len(_read_jsonl(loop_dir / "approximated_rarity_local.jsonl"))
     state["last_cycle_at"] = _utc_now()
 
-    # Check every-500-entry milestone review gate (LI.122: pause, draw 50 random entries, & run unseen open-eval 50)
-    bank_rows = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
-    bank_count = len(bank_rows)
-    total_bank_plus_local = bank_count + int(state["drafted_events_count"]) + int(state["candidate_events_count"])
+    # Check every-500-entry milestone review gate (LI.122: pause, draw 50 random entries, & run unseen open-eval 100)
     milestone_triggered = None
-    next_m = int(state.get("milestone_next", milestone_every))
-    if milestone_every > 0 and total_bank_plus_local >= next_m:
+    if will_trigger_milestone:
         fixed_eval = open_eval if not open_eval.get("skipped") else ote.evaluate_open_text(clf)
         fixed_mastery = ote.update_fixed_mastery(state, fixed_eval, retire_after_milestones=2)
         seen_mastery = set(state.get("fixed_mastery_milestones") or [])
@@ -743,6 +956,12 @@ def ingest_cycle(
         )
         if open_m_eval.get("sampled_ids"):
             state["seen_open_eval_ids"] = sorted(set(state.get("seen_open_eval_ids") or []) | set(open_m_eval["sampled_ids"]))
+        if open_m_eval.get("low_pool_warning") or open_m_eval.get("status") == "pool_empty_or_exhausted":
+            log_host_script_command(
+                root,
+                f"cd {root} && python3 tools/fetch_open_eval_corpus.py --count 600",
+                f"Milestone {next_m}: open_internet_pool.jsonl low/exhausted ({open_m_eval.get('pool_unseen_after', 0)} unseen left)",
+            )
 
         sample_p, audit_p = _write_milestone_audit(
             loop_dir,
@@ -805,6 +1024,8 @@ def run_cycle_with_backend(
     profile_slugs: list[str] | None = None,
     milestone_every: int = 500,
     tolerant: bool = True,
+    open_eval_sample_size: int = 100,
+    retrain_every: int = 1,
 ) -> dict[str, Any]:
     """Run Prepare -> Run Batches via `backend` -> Ingest cleanly for one cycle."""
     prep = prepare_cycle(
@@ -841,6 +1062,8 @@ def run_cycle_with_backend(
         run_profiles=run_profiles,
         profile_slugs=profile_slugs,
         milestone_every=milestone_every,
+        open_eval_sample_size=open_eval_sample_size,
+        retrain_every=retrain_every,
     )
     summary["quarantined_count"] = len(quarantined)
     return summary
@@ -857,9 +1080,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rarity-per-cycle", type=int, default=6)
     ap.add_argument("--milestone-every", type=int, default=500, help="Pause every N entries for random-50 quality audit")
     ap.add_argument("--ack-milestone", type=int, default=None, help="Clear paused milestone N after human/agent quality review")
-    ap.add_argument("--run-open-eval-milestone", type=int, default=None, help="Run random-50 unseen open-internet eval for milestone N and exit")
+    ap.add_argument("--run-open-eval-milestone", type=int, default=None, help="Run random-100 unseen open-internet eval for milestone N and exit")
     ap.add_argument("--open-pool", type=Path, default=None, help="Optional open_internet_pool.jsonl override path")
-    ap.add_argument("--open-eval-sample-size", type=int, default=50, help="Sample size for open-internet milestone eval")
+    ap.add_argument("--open-eval-sample-size", type=int, default=100, help="Sample size for open-internet milestone eval")
+    ap.add_argument("--retrain-every", type=int, default=5, help="Retrain CPU extractor every N cycles (and always at milestones)")
+    ap.add_argument("--stop-after-added", type=int, default=0, help="Stop daemon cleanly after adding >= N net new entries (0=disabled)")
     ap.add_argument("--retire-mastered", action="store_true", help="Retire fixed regression sentences mastered across >=2 milestones")
     ap.add_argument("--prepare-only", action="store_true", help="Only prepare next cycle batches")
     ap.add_argument("--ingest-only", type=Path, default=None, help="Ingest completed cycle directory")
@@ -926,9 +1151,9 @@ def main(argv: list[str] | None = None) -> int:
         audit_path = args.loop_dir / f"milestone_{m_num}_audit.md"
         if audit_path.exists():
             txt = audit_path.read_text(encoding="utf-8")
-            marker = "\n## Open-Internet Random-50 Extraction Eval"
-            if marker in txt:
-                txt = txt[:txt.index(marker)].rstrip() + "\n"
+            m_hdr = re.search(r"\n## Open-Internet Random-\d+ Extraction Eval", txt)
+            if m_hdr:
+                txt = txt[:m_hdr.start()].rstrip() + "\n"
             extra = "\n".join(_render_open_eval_markdown(open_m_eval, fixed_mastery))
             audit_path.write_text(txt.rstrip() + "\n" + extra + "\n", encoding="utf-8")
 
@@ -980,6 +1205,9 @@ def main(argv: list[str] | None = None) -> int:
         backend = lr.MlxBackend(args.model_id, local_files_only=True)
 
     tag = lr.short_model_tag(args.model_id)
+    bank_base = len(_read_jsonl(ROOT / "data/library/event_types_v4_events.jsonl"))
+    st_init = load_state(args.loop_dir)
+    start_total = bank_base + int(st_init.get("drafted_events_count", 0)) + int(st_init.get("candidate_events_count", 0))
     while True:
         st = load_state(args.loop_dir)
         if st.get("paused_for_review"):
@@ -1001,13 +1229,23 @@ def main(argv: list[str] | None = None) -> int:
                 rarity_per_cycle=args.rarity_per_cycle,
                 model_tag=tag,
                 milestone_every=args.milestone_every,
+                open_eval_sample_size=args.open_eval_sample_size,
+                retrain_every=args.retrain_every,
             )
             print(json.dumps(summary, indent=2, sort_keys=True), flush=True)
             if summary.get("paused_for_review"):
                 mt = summary.get("milestone_triggered") or {}
                 print(
                     f"MILESTONE {mt.get('milestone')} REACHED ({mt.get('total_entries')} entries). "
-                    f"Paused automatically for random-50 review: {mt.get('audit_path')}",
+                    f"Paused automatically for review: {mt.get('audit_path')}",
+                    flush=True,
+                )
+                return 0
+            cur_total = int((summary.get("state_counts") or {}).get("total_bank_plus_local") or 0)
+            if args.stop_after_added > 0 and (cur_total - start_total) >= args.stop_after_added:
+                print(
+                    f"CANARY TARGET REACHED: added {cur_total - start_total} entries "
+                    f"(total={cur_total}, target_delta={args.stop_after_added}). Exiting cleanly.",
                     flush=True,
                 )
                 return 0

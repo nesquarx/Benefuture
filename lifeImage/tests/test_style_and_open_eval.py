@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -42,8 +44,8 @@ def test_style_directive_and_audit():
     assert audit["repeated_openings"] == 0
 
 
-def test_open_text_eval_runs_on_all_24_sentences():
-    clf = nx.NeurosymbolicClassifier(ROOT).fit()
+def test_open_text_eval_runs_on_all_24_sentences(fitted_classifier):
+    clf = fitted_classifier
     res = ote.evaluate_open_text(clf)
     assert res["total"] == 24
     assert res["bts_invalid"] == 0
@@ -55,6 +57,7 @@ def test_open_text_eval_runs_on_all_24_sentences():
     assert len(res["per_sentence"]) == 24
 
 
+@pytest.mark.full
 def test_milestone_auto_pause_writes_random_50_sample_and_ack_clears(tmp_path):
     loop_dir = tmp_path / "loop"
     from tests.test_local_loop import CycleMockBackend
@@ -95,7 +98,7 @@ def test_milestone_auto_pause_writes_random_50_sample_and_ack_clears(tmp_path):
     assert st["milestone_next"] == 725
     assert "fixed_sentence_streaks" in st
     audit_text = Path(mt["audit_path"]).read_text(encoding="utf-8")
-    assert "## Open-Internet Random-50 Extraction Eval" in audit_text
+    assert "## Open-Internet Random-" in audit_text
     assert "## Fixed Regression Mastery & Retirement Check" in audit_text
 
 
@@ -151,8 +154,8 @@ def test_classify_struggling_flags_edge_cases():
     assert tie_reasons == ["domain_tie_or_flat"]
 
 
-def test_evaluate_open_internet_milestone_sampling_and_disjoint_draws(tmp_path):
-    clf = nx.NeurosymbolicClassifier(ROOT).fit()
+def test_evaluate_open_internet_milestone_sampling_and_disjoint_draws(tmp_path, fitted_classifier):
+    clf = fitted_classifier
     loop_dir = tmp_path / "loop"
     loop_dir.mkdir(parents=True, exist_ok=True)
 
@@ -200,7 +203,7 @@ def test_evaluate_open_internet_milestone_sampling_and_disjoint_draws(tmp_path):
     assert r2["low_pool_warning"] is True
 
 
-def test_fixed_mastery_retirement_and_hard_case_promotion(tmp_path):
+def test_fixed_mastery_retirement_and_hard_case_promotion(tmp_path, fitted_classifier):
     sentences_p = tmp_path / "fixed.jsonl"
     retired_p = tmp_path / "retired.jsonl"
     hard_p = tmp_path / "hard.jsonl"
@@ -240,12 +243,13 @@ def test_fixed_mastery_retirement_and_hard_case_promotion(tmp_path):
         milestone=500,
     )
     assert prom["added_count"] == 1
-    clf = nx.NeurosymbolicClassifier(ROOT).fit()
+    clf = fitted_classifier
     heval = ote.evaluate_hard_cases(clf, hard_cases_path=hard_p)
     assert heval["total"] == 1
     assert heval["bts_invalid"] == 0
 
 
+@pytest.mark.full
 def test_ingest_cycle_runs_open_eval50_at_milestone(tmp_path):
     loop_dir = tmp_path / "loop"
     loop_dir.mkdir(parents=True, exist_ok=True)
@@ -277,9 +281,9 @@ def test_ingest_cycle_runs_open_eval50_at_milestone(tmp_path):
     )
     mt = summary["milestone_triggered"]
     assert mt["open_eval50"]["status"] == "ok"
-    assert mt["open_eval50"]["sampled"] == 50
+    assert mt["open_eval50"]["sampled"] == 100
     st = ll.load_state(loop_dir)
-    assert len(st["seen_open_eval_ids"]) == 50
+    assert len(st["seen_open_eval_ids"]) == 100
     assert st["fixed_mastery_milestones"] == [225]
     assert len(st["fixed_sentence_streaks"]) == 24
 
@@ -293,3 +297,81 @@ def test_milestone_sample_is_random_per_draw_and_reproducible_by_seed(tmp_path):
     ids = lambda p: [json.loads(l)["id"] for l in p.read_text().splitlines() if l.strip()]
     assert len(set(ids(a))) == 50 and ids(a) != ids(b)
     assert ids(c) == ids(d)
+
+
+def test_classify_struggling_treats_non_mappable_cleanly():
+    nm_rec = {
+        "mappable": False,
+        "band": "abstain",
+        "confidence": 0.12,
+        "domains": [],
+        "verification_errors": [],
+        "agency_mix": [{"agency": "participant", "weight": 1.0, "scope": "not applicable"}],
+    }
+    assert ote.classify_struggling(nm_rec, bts_errors=[]) == []
+    assert ote.classify_struggling(nm_rec, bts_errors=[], ref={"expected_mappable": False}) == []
+    assert ote.classify_struggling(nm_rec, bts_errors=[], ref={"expected_mappable": True}) == ["false_non_mappable"]
+
+
+def test_open_text_hard_cases_suite(fitted_classifier):
+    clf = fitted_classifier
+    res = ote.evaluate_hard_cases(clf)
+    assert res["total"] == 24
+    assert res["mappable_total"] == 12
+    assert res["non_mappable_total"] == 12
+    assert res["bts_invalid"] == 0
+    assert res["non_mappable_accuracy"] == 1.0
+    assert res["coarse_top3_hit_rate"] >= 0.90
+    assert res["sector_hit_rate"] >= 0.90
+
+
+def test_global_names_db_popper_and_bank_cleanup_guardrails(tmp_path):
+    from lifeimage import global_names as gn
+    from tools import cleanup_and_reprocess_bank as clean
+    from tools import pop_global_name as pgn
+
+    stats = gn.db_stats()
+    assert stats["given_names"] >= 600
+    assert stats["surnames"] >= 400
+    assert stats["cities"] >= 96
+    assert stats["unique_full_pairs"] >= 30000
+    assert not (set(sd.GLOBAL_NAMES) & gn.BANNED_CLICHE_NAMES)
+
+    qstate = tmp_path / "names_state.json"
+    batch1 = gn.pop_names(25, state_path=qstate)
+    batch2 = gn.pop_names(25, state_path=qstate)
+    givens = [x["given"] for x in batch1 + batch2]
+    assert len(set(givens)) == 50
+    assert pgn.main(["--count", "2", "--json", "--state", str(qstate)]) == 0
+    assert pgn.main(["--stats", "--state", str(qstate)]) == 0
+
+    # Bank cleanup guardrail check on a synthetic polluted mini loop dir
+    mini = tmp_path / "mini_loop"
+    mini.mkdir(parents=True, exist_ok=True)
+    (mini / "domain_proposals_local.jsonl").write_text(
+        json.dumps({"id": "p1", "domain_id": "f.isced_lvl", "name": "ISCED Level 0 early childhood education", "verdict": "accept_new_fine", "upstream": {"c.early_childhood_education": 1.0}}) + "\n"
+        + json.dumps({"id": "p2", "domain_id": "f.hum_res", "name": "Interdisciplinary humanities research", "verdict": "accept_new_fine", "upstream": {"c.arts_humanities_studies": 0.5, "c.business_science": 0.5}}) + "\n",
+        encoding="utf-8",
+    )
+    (mini / "candidate_events_local.jsonl").write_text(
+        json.dumps({"id": "e1", "domain_id": "c.early_childhood_education", "domain_name": "Pre-primary education", "upstream": {}, "focus": "Amara", "statement": "Amara enrolled her child in preschool classes in Kampala this autumn."}) + "\n",
+        encoding="utf-8",
+    )
+    (mini / "drafted_sf_events.jsonl").write_text(
+        json.dumps({"id": "gsf.wb_vc_ihr_psrc", "focus": "the narrator", "statement": "I was shot outside the Nairobi market yesterday evening.", "notes": {}, "intended_domains": ["c.violence_assault"]}) + "\n",
+        encoding="utf-8",
+    )
+    (mini / "judged_relevance_local.jsonl").write_text(
+        json.dumps({"id": "j1", "relevant": False, "status": "awaiting_rarity_sourcing", "focus": "Liam", "statement": "Liam watched TV."}) + "\n",
+        encoding="utf-8",
+    )
+    (mini / "state.json").write_text(json.dumps({"cycle": 1}), encoding="utf-8")
+
+    res = clean.cleanup_and_reprocess(root=ROOT, loop_dir=mini, apply=True, rewrite_with_llm=False)
+    assert res["proposals_quarantined_jargon"] == 1
+    assert res["proposals_upstream_fixed"] == 1
+    assert res["events_upstream_backfilled"] == 1
+    assert res["events_names_replaced"] >= 1
+    assert res["sf_focus_or_text_fixed"] == 1
+    assert res["rel_status_fixed"] == 1
+    assert res["bts_invalid_templates"] == 0

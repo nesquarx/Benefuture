@@ -68,6 +68,18 @@ def make_row(**over):
     return row
 
 
+@pytest.fixture(scope="session")
+def fitted_classifier():
+    """Shared session-scoped NeurosymbolicClassifier (uses saved joblib if BF_FAST_CLF=1)."""
+    from lifeimage import neurosymbolic_extract as nx
+
+    root = Path(__file__).resolve().parent.parent
+    model_p = root / "data" / "library" / "local_loop" / "extractor_model.joblib"
+    if os.environ.get("BF_FAST_CLF") == "1" and model_p.exists():
+        return nx.NeurosymbolicClassifier.load(model_p)
+    return nx.NeurosymbolicClassifier(root).fit()
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _no_test_writes_a_tracked_pilot_batch():
     """The lead found four tracked pilot batches rewritten after a local full run (the v3 builder read the live anchor pool): every tracked pilot batch and answer file (`candidate_event_rarity.v[34].*10*`) is byte-identical at

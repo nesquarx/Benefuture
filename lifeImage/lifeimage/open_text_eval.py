@@ -85,25 +85,73 @@ def evaluate_open_text(
         }
 
     items = [{"id": r["id"], "statement": r["text"], "focus": r["focus"]} for r in rows]
-    extracted, ext_summary = nx.extract_profile(items, classifier, backend=backend, use_llm=use_llm)
+    extracted, ext_summary = nx.extract_profile(items, classifier, backend=backend, use_llm=use_llm, raw_prose=True)
     by_id = {r["id"]: r for r in extracted}
 
     total = len(rows)
+    mappable_total = 0
     non_abstain = 0
     sector_hits = 0
     coarse_hits = 0
     agency_hits = 0
     bts_invalid = 0
+    non_mappable_total = 0
+    non_mappable_correct = 0
     by_genre: dict[str, dict[str, Any]] = {}
     misses: list[dict[str, Any]] = []
     per_sentence: list[dict[str, Any]] = []
 
     for ref in rows:
         genre = ref["genre"]
-        g = by_genre.setdefault(genre, {"total": 0, "non_abstain": 0, "sector_hits": 0, "coarse_top3_hits": 0, "agency_hits": 0})
+        g = by_genre.setdefault(
+            genre,
+            {
+                "total": 0,
+                "mappable_total": 0,
+                "non_abstain": 0,
+                "sector_hits": 0,
+                "coarse_top3_hits": 0,
+                "agency_hits": 0,
+                "non_mappable_total": 0,
+                "non_mappable_correct": 0,
+            },
+        )
         g["total"] += 1
         rec = by_id.get(ref["id"], {})
-        non_abstain_i = rec.get("band") != "abstain"
+        exp_mappable = ref.get("expected_mappable") is not False
+
+        if not exp_mappable:
+            non_mappable_total += 1
+            g["non_mappable_total"] += 1
+            mappable_ok = rec.get("mappable") is False and rec.get("band") == "abstain"
+            if mappable_ok:
+                non_mappable_correct += 1
+                g["non_mappable_correct"] += 1
+            else:
+                misses.append({
+                    "id": ref["id"],
+                    "genre": genre,
+                    "expected_mappable": False,
+                    "predicted_mappable": rec.get("mappable"),
+                    "predicted_top3": _extract_top_coarse(rec, limit=3),
+                })
+            per_sentence.append({
+                "id": ref["id"],
+                "genre": genre,
+                "expected_mappable": False,
+                "mappable_ok": bool(mappable_ok),
+                "passed_all": bool(mappable_ok and not rec.get("verification_errors")),
+                "band": rec.get("band"),
+                "confidence": rec.get("confidence"),
+                "abstain_reason": rec.get("abstain_reason"),
+                "predicted_top3": _extract_top_coarse(rec, limit=3),
+                "predicted_agency": rec.get("agency"),
+            })
+            continue
+
+        mappable_total += 1
+        g["mappable_total"] += 1
+        non_abstain_i = rec.get("band") != "abstain" and rec.get("mappable") is not False
         bts_ok = True
         if non_abstain_i:
             non_abstain += 1
@@ -136,6 +184,8 @@ def evaluate_open_text(
         per_sentence.append({
             "id": ref["id"],
             "genre": genre,
+            "expected_mappable": True,
+            "mappable_ok": rec.get("mappable") is not False,
             "passed_all": bool(non_abstain_i and bts_ok and sec_ok and crs_ok and ag_ok),
             "non_abstain": bool(non_abstain_i),
             "bts_ok": bool(bts_ok),
@@ -149,24 +199,32 @@ def evaluate_open_text(
         })
 
     for g in by_genre.values():
-        n = max(1, g["total"])
-        g["coverage"] = round(g["non_abstain"] / n, 4)
-        g["sector_hit_rate"] = round(g["sector_hits"] / n, 4)
-        g["coarse_top3_hit_rate"] = round(g["coarse_top3_hits"] / n, 4)
-        g["agency_match_rate"] = round(g["agency_hits"] / n, 4)
+        mn = max(1, g["mappable_total"])
+        g["coverage"] = round(g["non_abstain"] / mn, 4) if g["mappable_total"] else 0.0
+        g["sector_hit_rate"] = round(g["sector_hits"] / mn, 4) if g["mappable_total"] else 0.0
+        g["coarse_top3_hit_rate"] = round(g["coarse_top3_hits"] / mn, 4) if g["mappable_total"] else 0.0
+        g["agency_match_rate"] = round(g["agency_hits"] / mn, 4) if g["mappable_total"] else 0.0
+        if g["non_mappable_total"]:
+            g["non_mappable_accuracy"] = round(g["non_mappable_correct"] / g["non_mappable_total"], 4)
 
-    return {
+    mn_all = max(1, mappable_total)
+    out = {
         "total": total,
-        "coverage": round(non_abstain / total, 4),
-        "sector_hit_rate": round(sector_hits / total, 4),
-        "coarse_top3_hit_rate": round(coarse_hits / total, 4),
-        "agency_match_rate": round(agency_hits / total, 4),
+        "mappable_total": mappable_total,
+        "coverage": round(non_abstain / mn_all, 4) if mappable_total else 0.0,
+        "sector_hit_rate": round(sector_hits / mn_all, 4) if mappable_total else 0.0,
+        "coarse_top3_hit_rate": round(coarse_hits / mn_all, 4) if mappable_total else 0.0,
+        "agency_match_rate": round(agency_hits / mn_all, 4) if mappable_total else 0.0,
+        "non_mappable_total": non_mappable_total,
+        "non_mappable_correct": non_mappable_correct,
+        "non_mappable_accuracy": round(non_mappable_correct / non_mappable_total, 4) if non_mappable_total else 1.0,
         "bts_invalid": bts_invalid,
-        "confidence_bands": ext_summary.get("bands", {}),
+        "confidence_bands": ext_summary.get("band_counts", {}),
         "by_genre": by_genre,
         "sample_misses": misses[:6],
         "per_sentence": per_sentence,
     }
+    return out
 
 
 def evaluate_hard_cases(
@@ -192,6 +250,13 @@ def classify_struggling(
     cards_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> list[str]:
     """Identify signals that the extractor struggled on an unseen or labeled sentence."""
+    if rec.get("mappable") is False:
+        if ref is not None and ref.get("expected_mappable") is True:
+            return ["false_non_mappable"]
+        return []
+    if ref is not None and ref.get("expected_mappable") is False:
+        return ["missed_non_mappable"]
+
     reasons: list[str] = []
     band = rec.get("band")
     conf = float(rec.get("confidence") or 0.0)
@@ -246,7 +311,7 @@ def evaluate_open_internet_milestone(
     *,
     loop_dir: Path,
     milestone: int,
-    sample_size: int = 50,
+    sample_size: int = 100,
     pool_path: Path = DEFAULT_OPEN_POOL,
     seen_ids: set[str] | None = None,
     seed: int | None = None,
@@ -270,7 +335,7 @@ def evaluate_open_internet_milestone(
             "sampled": 0,
             "sampled_ids": [],
             "low_pool_warning": True,
-            "hint": "Run on host macOS Terminal: python3 tools/fetch_open_eval_corpus.py --count 300",
+            "hint": "Run on host macOS Terminal: python3 tools/fetch_open_eval_corpus.py --count 600",
         }
 
     k = min(max(1, int(sample_size)), len(unseen))
@@ -285,7 +350,7 @@ def evaluate_open_internet_milestone(
         }
         for r in sample
     ]
-    extracted, ext_summary = nx.extract_profile(items, classifier, backend=backend, use_llm=use_llm)
+    extracted, ext_summary = nx.extract_profile(items, classifier, backend=backend, use_llm=use_llm, raw_prose=True)
     by_id = {r["id"]: r for r in extracted}
 
     eval_rows: list[dict[str, Any]] = []
@@ -299,10 +364,12 @@ def evaluate_open_internet_milestone(
     for ref in sample:
         rid = ref["id"]
         genre = str(ref.get("genre") or "open_internet")
-        g = by_genre.setdefault(genre, {"total": 0, "non_abstain": 0, "struggling": 0})
+        g = by_genre.setdefault(genre, {"total": 0, "non_abstain": 0, "non_mappable": 0, "struggling": 0})
         g["total"] += 1
 
         rec = by_id.get(rid, {})
+        if rec.get("mappable") is False:
+            g["non_mappable"] += 1
         bts_errs: list[str] = []
         if rec.get("band") != "abstain":
             non_abstain += 1
@@ -336,6 +403,9 @@ def evaluate_open_internet_milestone(
             "source_title": ref.get("source_title"),
             "source_url": ref.get("source_url"),
             "retrieved": ref.get("retrieved"),
+            "mappable": rec.get("mappable", True),
+            "abstain_reason": rec.get("abstain_reason"),
+            "mappability_explanation": rec.get("mappability_explanation"),
             "band": rec.get("band"),
             "confidence": rec.get("confidence"),
             "predicted_top3_coarse": top_coarse,
@@ -386,6 +456,8 @@ def evaluate_open_internet_milestone(
         "sampled_ids": [r["id"] for r in sample],
         "low_pool_warning": unseen_after < sample_size,
         "coverage": round(non_abstain / len(sample), 4),
+        "non_mappable_count": ext_summary.get("non_mappable_count", 0),
+        "non_mappable_reasons": ext_summary.get("non_mappable_reasons", {}),
         "band_counts": ext_summary.get("band_counts", {}),
         "bts_invalid": bts_invalid,
         "verification_errors": ver_errors,
@@ -481,13 +553,15 @@ def promote_hard_cases(
     milestone: int | None = None,
 ) -> dict[str, Any]:
     """Validate and append curated struggling open-eval rows as new labeled hard tests."""
-    required = ("id", "genre", "text", "focus", "expected_sectors", "expected_coarse_any", "expected_agency")
+    base_required = ("id", "genre", "text", "focus")
+    pos_required = ("expected_sectors", "expected_coarse_any", "expected_agency")
     existing = load_eval_sentences(hard_cases_path)
     seen = {str(r.get("id")) for r in existing if r.get("id")}
     added = 0
     now = _utc_now()
     for row in rows:
-        for k in required:
+        req = base_required if row.get("expected_mappable") is False else (base_required + pos_required)
+        for k in req:
             val = row.get(k)
             if not val:
                 raise ValueError(f"Hard-case row {row.get('id', '?')!r} missing required non-empty field {k!r}")

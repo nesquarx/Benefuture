@@ -105,8 +105,8 @@ def test_cpu_first_escalation_only_when_confidence_below_threshold():
     assert lo["links"][0]["relation"] == "enabler_prerequisite"
 
 
-def test_extract_profile_decomposition_and_bts_validation():
-    clf = nx.NeurosymbolicClassifier(ROOT).fit()
+def test_extract_profile_decomposition_and_bts_validation(fitted_classifier):
+    clf = fitted_classifier
     items = [
         {
             "id": "dec.priv.01",
