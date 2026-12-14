@@ -19,6 +19,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
+from .multi_event_decompose import VALID_EVENT_RELATIONS
 from .render.basemap import load_cards, load_fine
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -255,7 +256,7 @@ def event_to_bts_record(event: dict[str, Any]) -> dict[str, Any]:
     if share_pure is None:
         share_pure = pv.get("share_engaged")
     conf = prov.get("confidence") or event.get("confidence") or pv.get("confidence") or 0.75
-    rarity_and_provenance = {
+    rarity_and_provenance: dict[str, Any] = {
         "share_pure": share_pure,
         "rarity_tier": event.get("rarity_tier") or ("sourced" if prov.get("sources") else "approximated"),
         "frequency": event.get("frequency"),
@@ -265,6 +266,8 @@ def event_to_bts_record(event: dict[str, Any]) -> dict[str, Any]:
         "sources": list(prov.get("sources") or ([pv["source"]] if pv.get("source") else [{"kind": "profile", "name": event.get("source") or "local"}])),
         "confidence": _clamp_conf(conf, 0.78),
     }
+    if event.get("context_modifiers") is not None:
+        rarity_and_provenance["context_modifiers"] = event["context_modifiers"]
 
     # Layer 4: Event Links
     all_parent_ids = sorted({m["domain_id"] for lst in domain_memberships.values() for m in lst} | {m["domain_id"] for lst in fine_memberships.values() for m in lst})
@@ -275,6 +278,9 @@ def event_to_bts_record(event: dict[str, Any]) -> dict[str, Any]:
         "unassigned_weight": event.get("unassigned_weight"),
         "valid_time": event.get("valid_time"),
         "source_span": event.get("source_span"),
+        "source_statement_id": event.get("source_statement_id"),
+        "decomposition_index": event.get("decomposition_index"),
+        "related_events": list(event.get("related_events") or []),
     }
 
     return {
@@ -343,6 +349,15 @@ def validate_bts_record(rec: dict[str, Any]) -> list[str]:
     pc = rp.get("confidence")
     if not isinstance(pc, (int, float)) or isinstance(pc, bool) or not (0.0 < float(pc) < 1.0):
         errs.append(f"rarity_and_provenance.confidence {pc!r} not strictly in (0, 1)")
+    for idx_rel, rel_ev in enumerate((rec.get("event_links") or {}).get("related_events") or []):
+        if not isinstance(rel_ev, dict) or not rel_ev.get("target_id"):
+            errs.append(f"related_events[{idx_rel}] missing target_id")
+            continue
+        if rel_ev.get("relation") not in VALID_EVENT_RELATIONS:
+            errs.append(f"related_events[{idx_rel}] invalid relation {rel_ev.get('relation')!r}")
+        rc = rel_ev.get("confidence")
+        if not isinstance(rc, (int, float)) or isinstance(rc, bool) or not (0.0 < float(rc) < 1.0):
+            errs.append(f"related_events[{idx_rel}] confidence {rc!r} not strictly in (0, 1)")
     return errs
 
 

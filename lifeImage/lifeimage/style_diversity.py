@@ -63,6 +63,49 @@ GLOBAL_SETTINGS: tuple[str, ...] = (
     "Accra",
 )
 
+GLOBAL_NAMES: tuple[str, ...] = (
+    "Kofi",
+    "Haruka",
+    "Sana",
+    "Tunde",
+    "Farah",
+    "Tomasz",
+    "Aisha",
+    "Chidi",
+    "Mina",
+    "Rohan",
+    "Yuki",
+    "Nadia",
+    "Darius",
+    "Leila",
+    "Hao",
+    "Siti",
+    "Bram",
+    "Zainab",
+    "Nikhil",
+    "Soo-jin",
+    "Kwame",
+    "Beatriz",
+    "Oskar",
+    "Ananya",
+    "Tariq",
+    "Katarina",
+    "Juma",
+    "Camila",
+    "Linh",
+    "Ibrahim",
+    "Rina",
+    "Piotr",
+    "Wanjiku",
+    "Sora",
+    "Deepak",
+    "Salma",
+    "Gael",
+    "Thao",
+    "Chinedu",
+    "Mei-ling",
+)
+
 
 def _pick_index(task_id: str, modulus: int, salt: str = "") -> int:
     digest = hashlib.sha256(f"{task_id}:{salt}".encode("utf-8")).hexdigest()
@@ -74,18 +117,28 @@ def style_directive_for_task(task_id: str, task_type: str) -> str:
     if task_type == "source_statement":
         st = GRAMMATICAL_STYLES[_pick_index(task_id, len(GRAMMATICAL_STYLES), "style")]
         city = GLOBAL_SETTINGS[_pick_index(task_id, len(GLOBAL_SETTINGS), "city")]
+        name = GLOBAL_NAMES[_pick_index(task_id, len(GLOBAL_NAMES), "name")]
         return (
             f"Grammatical style requirement: use '{st['label']}' ({st['cue']}). "
-            f"Avoid repeating stereotyped templates or overusing Lyon; situate in {city} if a place fits naturally."
+            f"Avoid overused names (Amara, Elena, Liam, Priya, Mateo), avoid 'demonstrating...'/'benefited from...' clichés, "
+            f"and if a person name or city fits naturally consider {name} / {city} (or 'I' for first-person)."
         )
     if task_type == "domain_refine_events":
         start = _pick_index(task_id, len(GRAMMATICAL_STYLES), "dre")
-        chosen = [GRAMMATICAL_STYLES[(start + i) % len(GRAMMATICAL_STYLES)]["label"] for i in range(4)]
+        n1 = GLOBAL_NAMES[_pick_index(task_id, len(GLOBAL_NAMES), "n1")]
+        n2 = GLOBAL_NAMES[(_pick_index(task_id, len(GLOBAL_NAMES), "n1") + 11) % len(GLOBAL_NAMES)]
         c1 = GLOBAL_SETTINGS[_pick_index(task_id, len(GLOBAL_SETTINGS), "c1")]
         c2 = GLOBAL_SETTINGS[(_pick_index(task_id, len(GLOBAL_SETTINGS), "c1") + 5) % len(GLOBAL_SETTINGS)]
+        roles = ("engineer", "nurse", "teacher", "technician", "planner", "auditor", "carpenter", "researcher")
+        role_hint = roles[_pick_index(task_id, len(roles), "role")]
         return (
-            "Style diversity requirement: write the 4 `candidate_events` in 4 DIFFERENT grammatical voices "
-            f"({'; '.join(chosen)}) with varied geographical settings (e.g. {c1}, {c2}) rather than identical 3rd-person templates."
+            "Style diversity requirement: write the `candidate_events` in 4 DIFFERENT grammatical voices rotating across slots: "
+            "(1) First-person ('I ...' / 'My ...', setting focus='I' or 'my'); "
+            f"(2) Resume / CV action bullet mentioning a role (set focus='{role_hint}' verbatim inside the sentence); "
+            f"(3) Passive or institutional/civic record phrasing naming {n1} in {c1} (focus='{n1}' verbatim); "
+            f"(4) Plain biographical/third-person sentence naming {n2} in {c2} (focus='{n2}' verbatim). "
+            f"Style order seed: {GRAMMATICAL_STYLES[start]['label']}. "
+            "Do NOT reuse Amara, Elena, Liam, Priya, or Mateo, and avoid cliché phrases like 'demonstrating...' or 'benefited from...'."
         )
     return ""
 

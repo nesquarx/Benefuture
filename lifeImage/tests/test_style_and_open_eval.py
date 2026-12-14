@@ -21,6 +21,16 @@ def test_style_directive_and_audit():
     dre_cue = sd.style_directive_for_task("task-0", "domain_refine_events")
     assert "4 DIFFERENT grammatical voices" in dre_cue
 
+    # Variation Cue must live in user message, leaving system prefix byte-identical for cache hits
+    from tools import local_runner as lr
+
+    hdr = {"prefix": "STATIC SYSTEM PREFIX", "model": "local-mlx:mock"}
+    m0 = lr._build_initial_messages(hdr, {"task_id": "t0-v0", "task_type": "domain_refine_events", "prompt_version": 3, "input_hash": "0" * 64, "variant": 0, "allowed_verdicts": ["accept_new_fine"], "input": {"x": 1}})
+    m1 = lr._build_initial_messages(hdr, {"task_id": "t1-v0", "task_type": "domain_refine_events", "prompt_version": 3, "input_hash": "1" * 64, "variant": 0, "allowed_verdicts": ["accept_new_fine"], "input": {"x": 2}})
+    assert m0[0]["content"] == hdr["prefix"]
+    assert m1[0]["content"] == hdr["prefix"]
+    assert "Variation Cue:" in m0[1]["content"]
+
     audit = sd.audit_style_diversity([
         "I finished my carpentry apprenticeship in Osaka last autumn.",
         "Led a clinic vaccination team across rural Kaduna District.",
@@ -38,8 +48,9 @@ def test_open_text_eval_runs_on_all_24_sentences():
     assert res["total"] == 24
     assert res["bts_invalid"] == 0
     assert res["coverage"] >= 0.9
-    assert res["sector_hit_rate"] > 0.2
-    assert res["coarse_top3_hit_rate"] > 0.1
+    assert res["sector_hit_rate"] >= 0.9
+    assert res["coarse_top3_hit_rate"] >= 0.9
+    assert res["agency_match_rate"] >= 0.85
     assert set(res["by_genre"]) == {"resume", "biography", "prospectus", "open_internet"}
     assert len(res["per_sentence"]) == 24
 

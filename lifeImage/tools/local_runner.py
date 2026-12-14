@@ -341,8 +341,6 @@ def validate_task_answer(
 def _build_initial_messages(header: dict, task: dict) -> list[dict[str, str]]:
     prefix = header["prefix"]
     style_cue = sd.style_directive_for_task(task["task_id"], task["task_type"])
-    if style_cue:
-        prefix = f"{prefix.rstrip()}\n\n## Variation Cue\n{style_cue}"
     payload = {
         "task_id": task["task_id"],
         "task_type": task["task_type"],
@@ -353,7 +351,9 @@ def _build_initial_messages(header: dict, task: dict) -> list[dict[str, str]]:
         "model": header["model"],
         "input": task["input"],
     }
+    cue_inline = f"Variation Cue: {' '.join(style_cue.split())} " if style_cue else ""
     user_msg = (
+        f"{cue_inline}"
         "Answer ONLY with a single valid JSON object (no markdown fences, no commentary) "
         "satisfying every instruction above for this task:\n"
         + json.dumps(payload, ensure_ascii=False)
