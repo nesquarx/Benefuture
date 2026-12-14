@@ -25,6 +25,7 @@ from sklearn.pipeline import FeatureUnion
 
 from . import det_extract as de
 from . import event_statement_lint as esl
+from . import fine_detail_audit as fda
 from . import multi_event_decompose as med
 from .fine.cards import upstream as fine_upstream
 from .render.basemap import load_cards, load_fine
@@ -41,6 +42,10 @@ _CARE_RX = re.compile(
     re.I,
 )
 _EXCHANGE_RX = re.compile(r"\b(bought|purchased|paid for|paid|sold|rented|hired|ordered)\b", re.I)
+_INVESTIGATE_RX = re.compile(
+    r"\b(?:studies|studied(?!\s+(?:at|and\s+completed\s+coursework\s+at)\b)|researches|researched|investigates|investigated)\b",
+    re.I,
+)
 _CONSUME_RX = re.compile(r"\b(read|watched|listened|attended|visited|studied at|enrolled|graduated|saw|observed)\b", re.I)
 _SOLO_OUTPUT_RX = re.compile(
     r"\b(wrote|composed|published|built|painted|invented|discovered|founded|designed|created|produced|baked|cooked|repaired|coded|edited|"
@@ -588,7 +593,111 @@ def load_non_gold_corpus(root: Path = ROOT) -> tuple[list[dict], list[tuple[str,
         if did in card_ids:
             extra_terms.setdefault(phrase, []).append((did, sc))
 
+    # Load provisional local fine_domain cards (non-blocking if file does not exist)
+    provisional_cards: list[dict[str, Any]] = []
+    for prop in _read_jsonl(root / "data/library/local_loop/domain_proposals_local.jsonl"):
+        if prop.get("kind") not in ("fine_domain", "accept_new_fine"):
+            continue
+        did = str(prop.get("domain_id") or "")
+        if not did or not did.startswith("f.") or did in card_ids:
+            continue
+        links: list[dict[str, Any]] = []
+        for pid, pw in (prop.get("upstream") or {}).items():
+            if float(pw) > 0:
+                links.append({"id": str(pid), "rel": "upstream", "weight": float(pw)})
+        for tp in prop.get("typed_parents") or []:
+            if isinstance(tp, dict) and tp.get("id") and tp.get("rel"):
+                links.append({
+                    "id": str(tp["id"]),
+                    "rel": str(tp["rel"]),
+                    "weight": float(tp.get("weight") or 0.5),
+                    "confidence": float(tp.get("confidence") or 0.8),
+                })
+        card = {
+            "id": did,
+            "label": str(prop.get("name") or did),
+            "level": "fine",
+            "aliases": [{"text": _alias_text(a)} for a in (prop.get("aliases") or []) if _alias_text(a)],
+            "description": str(prop.get("source_candidate_label") or ""),
+            "links": links,
+        }
+        cards.append(card)
+        card_ids.add(did)
+        provisional_cards.append(card)
+
+    for card in provisional_cards:
+        did = card["id"]
+        up_parents = [lk["id"] for lk in card["links"] if lk["rel"] == "upstream" and lk["id"] in card_ids]
+        tp_parents = [
+            lk["id"]
+            for lk in card["links"]
+            if lk["rel"] in ("via_content", "via_competence", "via_setting", "via_purpose")
+            and float(lk.get("confidence") or 0.8) >= 0.72
+            and lk["id"] in card_ids
+        ]
+        labs = list(dict.fromkeys([did] + up_parents + tp_parents[:2]))
+        alias_texts = [_alias_text(a) for a in card.get("aliases") or []]
+        for txt in [card.get("label", ""), card.get("description", ""), *alias_texts]:
+            if isinstance(txt, str) and txt.strip():
+                samples.append((txt, labs))
+
     return cards, samples, extra_terms
+
+
+_SIDELINK_RELS = frozenset({"via_content", "via_competence", "via_setting", "via_purpose"})
+
+
+def build_domain_sidelinks(cards: list[dict], root: Path = ROOT) -> dict[str, list[tuple[str, str, float, float]]]:
+    """Collect directional cross-cutting sidelinks & event-inferred implications per domain ID."""
+    by_src: dict[str, dict[tuple[str, str], tuple[float, float]]] = {}
+
+    def _add(src: str, dst: str, rel: str, w: float, conf: float) -> None:
+        if not src or not dst or src == dst or conf < 0.65:
+            return
+        bucket = by_src.setdefault(src, {})
+        key = (dst, rel)
+        prev = bucket.get(key)
+        if prev is None or conf > prev[1]:
+            bucket[key] = (float(w), float(conf))
+
+    for card in cards:
+        src = str(card.get("id") or "")
+        ups = {lk.get("id") for lk in (card.get("links") or []) if lk.get("rel") == "upstream"}
+        for lk in card.get("links") or []:
+            rel = str(lk.get("rel") or "")
+            dst = str(lk.get("id") or "")
+            if rel in _SIDELINK_RELS and dst not in ups:
+                _add(src, dst, rel, float(lk.get("weight") or 0.5), float(lk.get("confidence") or 0.8))
+
+    for prop_path in (
+        root / "data/library/li130/promotion_proposals.jsonl",
+        root / "data/library/local_loop/domain_proposals_local.jsonl",
+    ):
+        for prop in _read_jsonl(prop_path):
+            src = str(prop.get("domain_id") or "")
+            ups = set((prop.get("upstream") or {}).keys())
+            for tp in prop.get("typed_parents") or []:
+                if not isinstance(tp, dict):
+                    continue
+                rel = str(tp.get("rel") or "")
+                dst = str(tp.get("id") or "")
+                if rel in _SIDELINK_RELS and dst not in ups:
+                    _add(src, dst, rel, float(tp.get("weight") or 0.5), float(tp.get("confidence") or 0.8))
+
+    for ie in _read_jsonl(root / "data/library/local_loop/event_implication_edges_local.jsonl"):
+        if ie.get("rel") == "implies_experience":
+            _add(
+                str(ie.get("source") or ""),
+                str(ie.get("target") or ""),
+                "implies_experience",
+                float(ie.get("weight") or 0.5),
+                float(ie.get("confidence") or 0.72),
+            )
+
+    return {
+        src: sorted(((dst, rel, w, conf) for (dst, rel), (w, conf) in pairs.items()), key=lambda x: (-x[3], -x[2], x[0]))
+        for src, pairs in by_src.items()
+    }
 
 
 # ---- Layer 2: CPU TF-IDF + Calibrated LogisticRegression + det_extract ----
@@ -601,6 +710,7 @@ class NeurosymbolicClassifier:
         self.card_ids: set[str] = set()
         self.cards_by_id: dict[str, dict] = {}
         self.fine_to_parents: dict[str, list[tuple[str, float]]] = {}
+        self.domain_sidelinks: dict[str, list[tuple[str, str, float, float]]] = {}
         self.exact_matcher: ExactRegistryMatcher | None = None
         self.det: de.Extractor | None = None
         self.vectorizer: FeatureUnion | None = None
@@ -608,6 +718,11 @@ class NeurosymbolicClassifier:
         self.classes_: list[str] = []
         self._coef_matrix: Any = None
         self._intercept_vec: np.ndarray | None = None
+
+    def refresh_sidelinks(self, root: Path | None = None) -> None:
+        """Reload directional cross-cutting & event-inferred sidelinks from disk."""
+        r = Path(root) if root is not None else self.root
+        self.domain_sidelinks = build_domain_sidelinks(self.cards, r)
 
     def fit(self, root: Path | None = None) -> NeurosymbolicClassifier:
         if root is not None:
@@ -619,6 +734,7 @@ class NeurosymbolicClassifier:
         self.fine_to_parents = {
             c["id"]: fine_upstream(c) for c in cards if c.get("level") == "fine"
         }
+        self.domain_sidelinks = build_domain_sidelinks(cards, self.root)
         self.exact_matcher = ExactRegistryMatcher(cards, extra_terms=extra_terms)
 
         det_ex = [
@@ -705,7 +821,7 @@ class NeurosymbolicClassifier:
                 base = min(0.97, base + 0.08)
             fused[did] = base
 
-        # Propagate fine hits upstream to their coarse parents
+        # Propagate fine hits upstream to their coarse parents (preserves 2D coarse precision)
         for did, sc in list(fused.items()):
             if did.startswith("f.") and sc >= 0.40:
                 for pid, pw in self.fine_to_parents.get(did, []):
@@ -716,7 +832,49 @@ class NeurosymbolicClassifier:
         ranked = sorted(fused.items(), key=lambda kv: (-kv[1], kv[0]))[:top_k]
         top_score = ranked[0][1] if ranked else 0.0
         coarse_ranked = [(d, s) for d, s in ranked if d.startswith("c.")]
-        fine_ranked = [(d, s) for d, s in ranked if d.startswith("f.")]
+
+        # Universal Cross-Cutting Domain Inference (non-spatial knowledge/skill/experience propagation)
+        sidelink_map = getattr(self, "domain_sidelinks", None) or {}
+        fused_with_fine = dict(fused)
+        knowledge_scores: dict[str, tuple[float, str]] = {
+            d: (s, "direct") for d, s in fused.items() if s >= 0.42 and d in self.cards_by_id
+        }
+        sidelink_hits: dict[tuple[str, str, str], float] = {}
+        for did, sc in list(fused.items()):
+            if sc < 0.45:
+                continue
+            for tid, rel, pw, conf in sidelink_map.get(did, []):
+                if tid not in self.cards_by_id:
+                    continue
+                prop = min(sc * 0.90, sc * (0.48 + 0.30 * pw) * min(1.0, conf / 0.80))
+                if prop < 0.35:
+                    continue
+                skey = (did, tid, rel)
+                if prop > sidelink_hits.get(skey, 0.0):
+                    sidelink_hits[skey] = prop
+                prev_k = knowledge_scores.get(tid)
+                if prev_k is None or prop > prev_k[0]:
+                    knowledge_scores[tid] = (prop, f"sidelink:{rel}")
+                if tid.startswith("f.") and prop > fused_with_fine.get(tid, 0.0):
+                    fused_with_fine[tid] = prop
+
+        fine_ranked = sorted(
+            ((d, s) for d, s in fused_with_fine.items() if d.startswith("f.")),
+            key=lambda kv: (-kv[1], kv[0]),
+        )
+        inferred_sidelinks = [
+            {"from": src, "to": dst, "rel": rel, "score": round(sc, 4)}
+            for (src, dst, rel), sc in sorted(sidelink_hits.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
+        ]
+        inferred_knowledge = [
+            {
+                "id": did,
+                "label": str((self.cards_by_id.get(did) or {}).get("label") or did),
+                "score": _clamp_conf(sc),
+                "source": src_tag,
+            }
+            for did, (sc, src_tag) in sorted(knowledge_scores.items(), key=lambda kv: (-kv[1][0], kv[0]))[:12]
+        ]
 
         # Margin-adjusted overall confidence strictly in (0, 1)
         if not ranked:
@@ -727,10 +885,12 @@ class NeurosymbolicClassifier:
         return {
             "ranked": [{"id": d, "score": _clamp_conf(s), "level": self.cards_by_id[d].get("level", "coarse")} for d, s in ranked if d in self.cards_by_id],
             "coarse": coarse_ranked[:3],
-            "fine": fine_ranked[:3],
+            "fine": fine_ranked[:5],
             "confidence": overall,
             "band": confidence_band(overall),
             "exact_hits": sorted(exact_scores),
+            "inferred_sidelinks": inferred_sidelinks,
+            "inferred_knowledge_domains": inferred_knowledge,
         }
 
 
@@ -750,6 +910,11 @@ def infer_agency_mix(statement: str, *, focus: str = "the person") -> list[dict[
         return [
             {"agency": "producer", "weight": 0.7, "scope": "the work or outcome created"},
             {"agency": "participant", "weight": 0.3, "scope": "performing the activity"},
+        ]
+    if _INVESTIGATE_RX.search(s):
+        return [
+            {"agency": "investigator", "weight": 0.6, "scope": "investigating or studying the phenomenon"},
+            {"agency": "producer", "weight": 0.4, "scope": "producing research insights"},
         ]
     if _CONSUME_RX.search(s):
         return [{"agency": "participant", "weight": 1.0, "scope": "participating in or receiving content"}]
@@ -775,9 +940,15 @@ def conserve_decomposition_weights(parent_weight: float, parts: list[dict]) -> l
     return out
 
 
+_NON_FOCUS_REL_CLAUSE_RX = re.compile(
+    r"\b(?:for|to|with|by|from|under|of|at)\s+(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3}|(?:an?|the)\s+(?:[A-Za-z-]+\s+){0,2}[A-Za-z-]+)\s*,?\s*who\b[^.!?]*"
+)
+
+
 def estimate_depth_from_event(item: dict, memberships: list[dict], cards_by_id: dict[str, dict]) -> tuple[float, float]:
     """Return calibrated `(depth_radius_0_to_1, depth_confidence_0_to_1)` using rarity signals + domain radii."""
-    txt = f"{item.get('statement', '')} {item.get('kind_hint', '')} {item.get('label_raw', '')}"
+    stmt_own = _NON_FOCUS_REL_CLAUSE_RX.sub("", str(item.get("statement", "")))
+    txt = f"{stmt_own} {item.get('kind_hint', '')} {item.get('label_raw', '')}"
     radii = []
     for m in memberships:
         c = cards_by_id.get(m["domain"]) or {}
@@ -802,6 +973,298 @@ def estimate_depth_from_event(item: dict, memberships: list[dict], cards_by_id: 
         depth = min(0.85, max(0.20, 0.5 * base_r + 0.25))
         conf = 0.65
     return round(depth, 4), _clamp_conf(conf)
+
+
+_MULTI_CLAUSE_DEP_RX = re.compile(
+    r"\b(?:which|that)\s+(?:affects?|depends?|causes?|influences?|links?|changes?|determines?)\b|"
+    r"\bdepending\s+(?:on|upon)\b|\bbased\s+on\s+(?:which|what|how)\b",
+    re.I,
+)
+_RESEARCH_VERB_RX = re.compile(
+    r"\b(?:studies|studied(?!\s+(?:at|and\s+completed\s+coursework\s+at)\b)|research(?:es|ed|ing)?|investigat(?:e|es|ed|ing)|analy[sz](?:e|es|ed|ing)|examin(?:e|es|ed|ing))\b",
+    re.I,
+)
+_ACADEMIC_RESEARCH_COARSE_IDS = frozenset({
+    "c.science_research_work",
+    "c.life_sciences",
+    "c.higher_education",
+    "c.research_training",
+    "c.arts_humanities_studies",
+    "c.history_science",
+    "c.linguistics_literature",
+    "c.sociology",
+    "c.psychology",
+    "c.medicine_science",
+    "c.ecology_science",
+    "c.earth_sciences",
+    "c.physics",
+    "c.chemistry",
+    "c.mathematics",
+    "c.computer_science",
+    "c.economics",
+    "c.political_science",
+    "c.geography_science",
+    "c.anthropology",
+    "c.neuroscience",
+    "c.public_health_science",
+})
+_VALID_AGENCIES = frozenset({"producer", "participant", "consumer", "beneficiary", "victim", "investigator", "perpetrator"})
+
+
+def assess_compositional_complexity(
+    statement: str,
+    pred: dict[str, Any],
+    cards_by_id: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Detect multi-clause compositional sentences where flat CPU lexical scoring can misfire."""
+    stmt = (statement or "").strip()
+    reasons: list[str] = []
+
+    if len(stmt.split()) >= 14 and _MULTI_CLAUSE_DEP_RX.search(stmt):
+        reasons.append("multi_clause_dependency")
+
+    if _NON_FOCUS_REL_CLAUSE_RX.search(stmt):
+        reasons.append("non_focus_relative_clause_trap")
+
+    top2_coarse = {d for d, _ in (pred.get("coarse") or [])[:2]}
+    if _RESEARCH_VERB_RX.search(stmt) and not (top2_coarse & _ACADEMIC_RESEARCH_COARSE_IDS):
+        reasons.append("research_verb_object_mismatch")
+
+    sectors: set[str] = set()
+    for item in pred.get("ranked") or []:
+        if float(item.get("score") or 0.0) < 0.45:
+            continue
+        did = str(item.get("id") or "")
+        card = cards_by_id.get(did) or {}
+        for lk in card.get("links") or []:
+            if lk.get("rel") != "upstream":
+                continue
+            pid = str(lk.get("id") or "")
+            if pid.startswith("s."):
+                sectors.add(pid)
+            elif pid in cards_by_id:
+                for plk in (cards_by_id[pid].get("links") or []):
+                    if plk.get("rel") == "upstream" and str(plk.get("id") or "").startswith("s."):
+                        sectors.add(str(plk["id"]))
+    if len(sectors) >= 3:
+        reasons.append("multi_sector_collision")
+
+    return {"is_complex": bool(reasons), "reasons": reasons}
+
+
+def _shortlist_fine_candidates_for_statement(
+    statement: str,
+    pred: dict[str, Any],
+    cards_by_id: dict[str, dict[str, Any]],
+    *,
+    limit: int = 25,
+) -> list[dict[str, str]]:
+    """Collect ranked `f.*` hits plus token/stem-matched `f.*` cards relevant to `statement`."""
+    stmt_toks = {t for t in norm_label(statement).split() if len(t) >= 4}
+    scored: dict[str, float] = {}
+    for did, sc in pred.get("fine") or []:
+        if did in cards_by_id:
+            scored[did] = max(scored.get(did, 0.0), 3.0 + float(sc))
+    for item in pred.get("ranked") or []:
+        did = str(item.get("id") or "")
+        if did.startswith("f.") and did in cards_by_id:
+            scored[did] = max(scored.get(did, 0.0), 2.5 + float(item.get("score") or 0.0))
+
+    for did, card in cards_by_id.items():
+        if not did.startswith("f."):
+            continue
+        blob = " ".join([
+            str(card.get("label") or ""),
+            str(card.get("description") or ""),
+            *[_alias_text(a) for a in (card.get("aliases") or [])],
+        ])
+        ctoks = {t for t in norm_label(blob).split() if len(t) >= 4}
+        if not ctoks:
+            continue
+        overlap = len(stmt_toks & ctoks)
+        stem_hits = sum(
+            1
+            for st in stmt_toks
+            if len(st) >= 5 and any(ct.startswith(st[:5]) or st.startswith(ct[:5]) for ct in ctoks if len(ct) >= 5)
+        )
+        sc = overlap * 2.0 + stem_hits * 0.9
+        if sc > 0:
+            scored[did] = max(scored.get(did, 0.0), sc)
+
+    top_ids = [did for did, _ in sorted(scored.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]]
+    return [{"id": did, "label": str(cards_by_id[did].get("label") or did)} for did in top_ids]
+
+
+def extract_compositional_with_llm(
+    item: dict[str, Any],
+    pred: dict[str, Any],
+    backend: Any,
+    cards_by_id: dict[str, dict[str, Any]],
+    fine_to_parents: dict[str, list[tuple[str, float]]],
+) -> dict[str, Any] | None:
+    """Layer-3 compositional + fine-to-coarse extraction for multi-clause / trap-prone events."""
+    if backend is None:
+        return None
+    from tools.local_runner import extract_json_object
+
+    coarse_catalog_str = ", ".join(
+        f"{did}: {str(c.get('label') or did)}"
+        for did, c in sorted(cards_by_id.items())
+        if did.startswith("c.")
+    )
+    fine_cands = _shortlist_fine_candidates_for_statement(item.get("statement", ""), pred, cards_by_id, limit=25)
+    fallback_shortlist = [
+        {"id": s["id"], "label": str(cards_by_id[s["id"]].get("label") or s["id"]), "level": cards_by_id[s["id"]].get("level", "coarse")}
+        for s in (pred.get("ranked") or [{"id": did} for did in sorted(cards_by_id) if did.startswith("c.")][:5])
+        if s["id"] in cards_by_id
+    ]
+    if not fallback_shortlist:
+        return None
+
+    sys_msg = (
+        "You extract typed, hop-attenuated Life Image memberships using role factorization (`form` vs. `content` vs. `setting`), FINE-TO-COARSE classification, strict subject-focus attribution, and the Universal Cross-Cutting Inference Principle.\n"
+        "Rules:\n"
+        "1. FIRST factor the sentence into `role_split`: `action_form` (what the focus actor actually DOES), `content_objects` (the atomic topics/objects/matters acted on or studied), and `settings` (locations/venues/institutions). The focus subject may be a proper name, a pronoun (`I`/`he`/`she`/`they`/`we`), or an implicit/headless subject (resume/biography/prospectus bullets like 'Studied ...' or 'Led ...'); always attribute `action_form` and `agency` to that focus entity.\n"
+        "2. Anti-Gaming Subject-Focus Attribution: Attribute domains, agency, and depth STRICTLY to `focus`; IGNORE achievements, professions, credentials, or awards belonging to OTHER entities mentioned in relative/subordinate clauses (e.g., in 'She provides pedicures for Navi Pillay who won the Nobel Peace Prize', `focus='She'` gets pedicure/personal care ONLY — put Nobel Peace Prize and human rights in `excluded_role_traps`, NEVER in `memberships`).\n"
+        "3. Classify from finest specialization -> fine domain (f.*) -> coarse domain (c.*) using ONLY valid IDs from `coarse_catalog` below and `fine_candidates` in the user payload.\n"
+        "4. `form` memberships MUST reflect ONLY `role_split.action_form` (e.g. research for Malala, cleaning for Jacob). `content` and `setting` memberships classify each item in `content_objects` and `settings` fine-to-coarse with hop depth: hop=0 (direct act by focus), hop=1 (direct study/interaction subject), hop=2 (conditioning covariate/location/setting, attenuated lower weight).\n"
+        "5. Record unmapped finer specializations as `finer_specializations`: [{\"label\": \"...\", \"parent_id\": \"<valid f.* or c.*>\", \"chain\": [\"finest\", \"fine\", \"coarse\"], \"rel\": \"content|setting|form|competence\", \"hop\": 1, \"confidence\": 0.85}].\n"
+        "6. Exclude wrong-role and non-focus gaming traps (e.g., researching restaurant leftovers != hospitality work; researching animal disease != actor having physical illness; client's Nobel Prize != provider's award) in `excluded_role_traps`.\n"
+        f"7. Valid coarse_catalog (c.*): {coarse_catalog_str}\n"
+        "8. Return compact single-line JSON ONLY (no pretty-printing indentation, max 5 memberships, max 4 finer_specializations):\n"
+        "{\"role_split\":{\"action_form\":\"...\",\"content_objects\":[\"...\"],\"settings\":[\"...\"]},"
+        "\"agency\":\"producer|participant|consumer|beneficiary|victim|investigator|perpetrator\","
+        "\"memberships\":[{\"id\":\"f.* or c.*\",\"rel\":\"...\",\"hop\":0,\"weight\":0.6,\"confidence\":0.9}],"
+        "\"finer_specializations\":[...],\"excluded_role_traps\":[\"...\"],\"confidence\":0.88,\"reason\":\"...\"}"
+    )
+    usr_payload = {
+        "statement": item.get("statement", ""),
+        "focus": item.get("focus") or "the person",
+        "shortlist": fallback_shortlist,
+        "fine_candidates": fine_cands,
+    }
+    try:
+        raw, _ = backend.generate_json(
+            [{"role": "system", "content": sys_msg}, {"role": "user", "content": json.dumps(usr_payload, ensure_ascii=False)}],
+            temp=0.0,
+            max_tokens=950,
+            seed=42,
+        )
+        parsed = extract_json_object(raw)
+        raw_mems = parsed.get("memberships") or []
+        if not isinstance(raw_mems, list) or not raw_mems:
+            return None
+
+        coarse_by_rel: dict[str, dict[str, tuple[float, float]]] = {}
+        fine_by_rel: dict[str, dict[str, tuple[float, float]]] = {}
+
+        def _add_entry(bucket: dict[str, dict[str, tuple[float, float]]], rel: str, did: str, w: float, c: float) -> None:
+            per_rel = bucket.setdefault(rel, {})
+            prev = per_rel.get(did)
+            if prev is None:
+                per_rel[did] = (w, c)
+            else:
+                per_rel[did] = (max(prev[0], w), max(prev[1], c))
+
+        for m in raw_mems:
+            if not isinstance(m, dict):
+                continue
+            did = str(m.get("id") or "")
+            rel = str(m.get("rel") or "content")
+            if did not in cards_by_id or rel not in VALID_RELATIONS:
+                continue
+            w = max(1e-4, float(m.get("weight") or 0.5))
+            hop = int(m.get("hop") or 0)
+            if hop >= 2:
+                w = min(w, 0.45)
+            conf_m = _clamp_conf(float(m.get("confidence") or parsed.get("confidence") or 0.82))
+            if did.startswith("c."):
+                _add_entry(coarse_by_rel, rel, did, w, conf_m)
+            elif did.startswith("f."):
+                _add_entry(fine_by_rel, rel, did, w, conf_m)
+                # Fine-to-coarse rollup along known upstream parents
+                parents = fine_to_parents.get(did) or [
+                    (str(lk["id"]), float(lk.get("weight") or 1.0))
+                    for lk in (cards_by_id[did].get("links") or [])
+                    if lk.get("rel") == "upstream" and str(lk.get("id") or "").startswith("c.")
+                ]
+                for pid, pw in parents:
+                    if pid.startswith("c.") and pid in cards_by_id:
+                        _add_entry(coarse_by_rel, rel, pid, max(1e-4, w * max(0.25, float(pw))), conf_m)
+
+        # Also ensure finer_specializations with valid parent_ids reinforce coarse/fine coverage
+        finer_specs: list[dict[str, Any]] = []
+        for fs in parsed.get("finer_specializations") or []:
+            if not isinstance(fs, dict):
+                continue
+            lbl = str(fs.get("label") or "").strip()
+            pid = str(fs.get("parent_id") or "")
+            rel = str(fs.get("rel") or "content")
+            chain = [str(x).strip() for x in (fs.get("chain") or []) if str(x).strip()]
+            if not lbl or pid not in cards_by_id or rel not in VALID_RELATIONS or not chain:
+                continue
+            fc = _clamp_conf(float(fs.get("confidence") or 0.82))
+            hop = int(fs.get("hop") or 1)
+            finer_specs.append({
+                "label": lbl,
+                "parent_id": pid,
+                "chain": chain,
+                "rel": rel,
+                "hop": hop,
+                "confidence": fc,
+            })
+            if pid.startswith("c."):
+                _add_entry(coarse_by_rel, rel, pid, 0.25 if hop >= 2 else 0.4, fc)
+            elif pid.startswith("f."):
+                _add_entry(fine_by_rel, rel, pid, 0.35 if hop >= 2 else 0.55, fc)
+                for cpid, pw in fine_to_parents.get(pid, []):
+                    if cpid.startswith("c.") and cpid in cards_by_id:
+                        _add_entry(coarse_by_rel, rel, cpid, (0.25 if hop >= 2 else 0.45) * max(0.25, float(pw)), fc)
+
+        def _norm_bucket(bucket: dict[str, dict[str, tuple[float, float]]], key_name: str) -> list[dict[str, Any]]:
+            out: list[dict[str, Any]] = []
+            for rel in sorted(bucket):
+                items_r = sorted(bucket[rel].items(), key=lambda kv: (-kv[1][0], kv[0]))
+                tot = sum(w for _, (w, _) in items_r) or 1.0
+                normed = [{key_name: did, "rel": rel, "weight": round(w / tot, 6), "confidence": cf} for did, (w, cf) in items_r]
+                diff = round(1.0 - sum(x["weight"] for x in normed), 6)
+                if normed and abs(diff) > 0:
+                    normed[0]["weight"] = round(normed[0]["weight"] + diff, 6)
+                out.extend(normed)
+            return out
+
+        coarse_memberships = _norm_bucket(coarse_by_rel, "domain")
+        fine_memberships = _norm_bucket(fine_by_rel, "domain")
+        if not coarse_memberships:
+            return None
+
+        ag = str(parsed.get("agency") or "").strip().lower()
+        agency_mix = (
+            [{"agency": ag, "weight": 1.0, "scope": "compositional role inferred from sentence"}]
+            if ag in _VALID_AGENCIES
+            else None
+        )
+        traps = [str(x).strip() for x in (parsed.get("excluded_role_traps") or []) if str(x).strip()]
+        raw_split = parsed.get("role_split")
+        role_split: dict[str, Any] | None = None
+        if isinstance(raw_split, dict):
+            af = str(raw_split.get("action_form") or "").strip()
+            objs = [str(x).strip() for x in (raw_split.get("content_objects") or []) if str(x).strip()]
+            sets = [str(x).strip() for x in (raw_split.get("settings") or []) if str(x).strip()]
+            if af or objs or sets:
+                role_split = {"action_form": af, "content_objects": objs, "settings": sets}
+        return {
+            "role_split": role_split,
+            "memberships": coarse_memberships,
+            "fine_memberships": fine_memberships,
+            "finer_specializations": finer_specs,
+            "excluded_role_traps": traps,
+            "agency_mix": agency_mix,
+            "confidence": _clamp_conf(float(parsed.get("confidence") or 0.85)),
+            "reason": str(parsed.get("reason") or "compositional fine-to-coarse extraction"),
+        }
+    except Exception:
+        return None
 
 
 def disambiguate_with_llm(
@@ -847,8 +1310,14 @@ def disambiguate_with_llm(
         return None
 
 
-def verify_extracted_event(rec: dict, known_ids: set[str], *, raw_prose: bool = False) -> list[str]:
-    """Layer-4 strict invariant checks: confidences in (0, 1), valid domains, relation sum == 1.0, agency sum == 1.0, lint."""
+def verify_extracted_event(
+    rec: dict,
+    known_ids: set[str],
+    *,
+    raw_prose: bool = False,
+    require_fine_detail_preservation: bool = False,
+) -> list[str]:
+    """Layer-4 strict invariant checks: confidences in (0, 1), valid domains, relation sum == 1.0, agency sum == 1.0, fine-detail preservation, lint."""
     errs: list[str] = []
     c = rec.get("confidence")
     if not isinstance(c, (int, float)) or isinstance(c, bool) or not (0.0 < float(c) < 1.0):
@@ -877,6 +1346,32 @@ def verify_extracted_event(rec: dict, known_ids: set[str], *, raw_prose: bool = 
         errs.append("agency_mix weights do not sum to 1.0")
     if rec.get("mappable") is False:
         return errs
+    if rec.get("band") != "abstain":
+        fd_audit = rec.get("fine_detail_audit")
+        if isinstance(fd_audit, dict):
+            uncov = fd_audit.get("uncovered_fine_details") or []
+            if uncov:
+                errs.append(f"fine_detail_loss: uncovered fine details {uncov}")
+        elif require_fine_detail_preservation:
+            sal = fda.extract_salient_fine_details(rec.get("statement", ""), focus=rec.get("focus") or "")
+            if sal and not (rec.get("fine_domains") or rec.get("proposed_domains")):
+                errs.append(f"fine_detail_loss: salient fine details {sal} lack fine/proposed coverage")
+        for pd in rec.get("proposed_domains") or []:
+            if not isinstance(pd, dict):
+                errs.append("proposed_domains entry must be a dict")
+                continue
+            lbl = str(pd.get("label") or "").strip()
+            pid = pd.get("parent_id")
+            prel = pd.get("rel")
+            pconf = pd.get("confidence")
+            if not lbl:
+                errs.append("proposed_domains entry missing label")
+            if pid not in known_ids:
+                errs.append(f"proposed_domains unknown parent_id {pid!r}")
+            if prel not in VALID_RELATIONS:
+                errs.append(f"proposed_domains invalid rel {prel!r}")
+            if not isinstance(pconf, (int, float)) or isinstance(pconf, bool) or not (0.0 < float(pconf) < 1.0):
+                errs.append(f"proposed_domains confidence {pconf!r} not strictly in (0, 1)")
     lint_errs = esl.lint_statement(rec.get("statement", ""), rec.get("focus", ""))
     if lint_errs:
         if rec.get("decomposition_index") is not None:
@@ -908,6 +1403,7 @@ def _extract_single_item(
     use_llm: bool,
     gaps: list[dict],
     raw_prose: bool = False,
+    auto_propose_fine_details: bool = True,
 ) -> tuple[dict, int]:
     """Run layers 1-4 over one atomic event item."""
     mappability = assess_mappability(item.get("statement", ""), focus=item.get("focus") or "")
@@ -949,8 +1445,23 @@ def _extract_single_item(
     conf = pred["confidence"]
     chosen_coarse = pred["coarse"][:2]
     escalated = 0
+    comp_res: dict[str, Any] | None = None
+    complexity = assess_compositional_complexity(item.get("statement", ""), pred, classifier.cards_by_id)
 
-    if use_llm and backend is not None and band in ("moderate", "low"):
+    if use_llm and backend is not None and complexity["is_complex"]:
+        comp_res = extract_compositional_with_llm(
+            item,
+            pred,
+            backend,
+            classifier.cards_by_id,
+            classifier.fine_to_parents,
+        )
+        if comp_res is not None:
+            escalated = 1
+            conf = _clamp_conf(comp_res["confidence"])
+            band = confidence_band(conf)
+
+    if comp_res is None and use_llm and backend is not None and band in ("moderate", "low"):
         escalated = 1
         llm_out = disambiguate_with_llm(item, pred["ranked"], backend, classifier.cards_by_id)
         if llm_out is not None:
@@ -960,7 +1471,10 @@ def _extract_single_item(
             conf = _clamp_conf(max(conf, llm_out["confidence"]))
             band = confidence_band(conf)
 
-    if band == "abstain" or not chosen_coarse:
+    if comp_res is not None:
+        memberships = comp_res["memberships"]
+        abstain_reason = None
+    elif band == "abstain" or not chosen_coarse:
         band = "abstain"
         gaps.append({
             "event_id": item["id"],
@@ -983,7 +1497,11 @@ def _extract_single_item(
                 memberships.append({"domain": did, "rel": rel, "weight": w, "confidence": conf})
         abstain_reason = None
 
-    agency_mix = infer_agency_mix(item["statement"], focus=item.get("focus", "the person"))
+    agency_mix = (
+        comp_res["agency_mix"]
+        if (comp_res is not None and comp_res.get("agency_mix"))
+        else infer_agency_mix(item["statement"], focus=item.get("focus", "the person"))
+    )
     depth_r, depth_c = estimate_depth_from_event(item, memberships, classifier.cards_by_id)
 
     rec: dict[str, Any] = {
@@ -1004,8 +1522,51 @@ def _extract_single_item(
         "agency": agency_mix[0]["agency"],
         "depth": depth_r,
         "depth_confidence": depth_c,
-        "llm_used": use_llm and band != "abstain" and pred["band"] in ("moderate", "low"),
+        "llm_used": bool(escalated and band != "abstain"),
+        "compositional_complex": complexity["is_complex"],
+        "complexity_reasons": complexity["reasons"],
+        "inferred_knowledge_domains": pred.get("inferred_knowledge_domains") or [],
     }
+    if comp_res is not None:
+        if comp_res.get("role_split"):
+            rec["role_split"] = comp_res["role_split"]
+        if comp_res.get("fine_memberships"):
+            rec["fine_domains"] = comp_res["fine_memberships"]
+        rec["finer_specializations"] = comp_res.get("finer_specializations") or []
+        rec["excluded_role_traps"] = comp_res.get("excluded_role_traps") or []
+    elif band != "abstain":
+        fine_hits = [(did, float(sc)) for did, sc in (pred.get("fine") or []) if did in classifier.cards_by_id and float(sc) >= 0.45][:3]
+        if fine_hits:
+            ftot = sum(sc for _, sc in fine_hits) or 1.0
+            f_mems = [{"domain": did, "rel": "content", "weight": round(sc / ftot, 6), "confidence": _clamp_conf(sc)} for did, sc in fine_hits]
+            fdiff = round(1.0 - sum(m["weight"] for m in f_mems), 6)
+            if abs(fdiff) > 0:
+                f_mems[0]["weight"] = round(f_mems[0]["weight"] + fdiff, 6)
+            rec["fine_domains"] = f_mems
+
+    if band != "abstain":
+        fd_audit = fda.audit_and_propose_fine_details(
+            item.get("statement", ""),
+            pred,
+            memberships,
+            rec.get("fine_domains") or [],
+            rec.get("finer_specializations") or [],
+            classifier.cards_by_id,
+            focus=item.get("focus") or "",
+            auto_propose=auto_propose_fine_details,
+        )
+        rec["proposed_domains"] = fd_audit["proposed_domains"]
+        rec["fine_detail_audit"] = fd_audit
+    else:
+        rec["proposed_domains"] = []
+        rec["fine_detail_audit"] = {
+            "salient_details": [],
+            "covered_fine_details": [],
+            "uncovered_fine_details": [],
+            "proposed_domains": [],
+            "fine_detail_preserved": True,
+        }
+
     if item.get("source_statement_id") is not None:
         rec["source_statement_id"] = item["source_statement_id"]
     if item.get("decomposition_index") is not None:
@@ -1023,6 +1584,8 @@ def extract_profile(
     gaps_path: Path | None = None,
     decompose_multi_event: bool = False,
     raw_prose: bool = False,
+    auto_propose_fine_details: bool = True,
+    proposed_domains_path: Path | None = None,
 ) -> tuple[list[dict], dict]:
     """Run all 4 layers over `items` (with optional multi-event decomposition) and return `(extracted_events, fidelity_summary)`."""
     extracted: list[dict] = []
@@ -1037,7 +1600,10 @@ def extract_profile(
         if decompose_multi_event:
             item_map = assess_mappability(item.get("statement", ""), focus=item.get("focus") or "")
             if not item_map["mappable"]:
-                rec, esc = _extract_single_item(item, classifier, backend=backend, use_llm=use_llm, gaps=gaps, raw_prose=raw_prose)
+                rec, esc = _extract_single_item(
+                    item, classifier, backend=backend, use_llm=use_llm, gaps=gaps,
+                    raw_prose=raw_prose, auto_propose_fine_details=auto_propose_fine_details,
+                )
                 band_counts[rec["band"]] += 1
                 extracted.append(rec)
                 if rec.get("mappable") is False:
@@ -1061,7 +1627,10 @@ def extract_profile(
                     sub_item["focus"] = ae.get("focus") or item.get("focus") or "the person"
                     sub_item["source_statement_id"] = item["id"]
                     sub_item["decomposition_index"] = idx
-                    rec, esc = _extract_single_item(sub_item, classifier, backend=backend, use_llm=use_llm, gaps=gaps, raw_prose=raw_prose)
+                    rec, esc = _extract_single_item(
+                        sub_item, classifier, backend=backend, use_llm=use_llm, gaps=gaps,
+                        raw_prose=raw_prose, auto_propose_fine_details=auto_propose_fine_details,
+                    )
                     llm_escalated += esc
                     sub_recs.append(rec)
                 med.compute_context_modifiers(sub_recs, dec.get("links") or [])
@@ -1071,7 +1640,10 @@ def extract_profile(
                     atomic_events_created += 1
                 continue
 
-        rec, esc = _extract_single_item(item, classifier, backend=backend, use_llm=use_llm, gaps=gaps, raw_prose=raw_prose)
+        rec, esc = _extract_single_item(
+            item, classifier, backend=backend, use_llm=use_llm, gaps=gaps,
+            raw_prose=raw_prose, auto_propose_fine_details=auto_propose_fine_details,
+        )
         llm_escalated += esc
         band_counts[rec["band"]] += 1
         extracted.append(rec)
@@ -1085,10 +1657,21 @@ def extract_profile(
         existing = gp.read_text(encoding="utf-8") if gp.exists() else ""
         gp.write_text(existing + "".join(json.dumps(g, sort_keys=True) + "\n" for g in gaps), encoding="utf-8")
 
+    if proposed_domains_path is not None and extracted:
+        fda.append_proposed_domains_queue(extracted, proposed_domains_path)
+
     n = len(extracted)
     non_abstain = n - band_counts["abstain"]
     non_mappable_count = sum(non_mappable_reasons.values())
     mappable_total = n - non_mappable_count
+    fine_detail_failures = sum(
+        1
+        for r in extracted
+        if r.get("mappable") is not False
+        and r.get("band") != "abstain"
+        and not (r.get("fine_detail_audit") or {}).get("fine_detail_preserved", True)
+    )
+    proposed_domains_count = sum(len(r.get("proposed_domains") or []) for r in extracted)
     summary: dict[str, Any] = {
         "total_events": n,
         "mappable_events": mappable_total,
@@ -1100,6 +1683,8 @@ def extract_profile(
         "band_shares": {k: round(v / n, 4) if n else 0.0 for k, v in band_counts.items()},
         "llm_escalated": llm_escalated,
         "verification_errors": sum(len(r["verification_errors"]) for r in extracted),
+        "fine_detail_failures": fine_detail_failures,
+        "proposed_domains_count": proposed_domains_count,
     }
     if decompose_multi_event:
         summary["decomposed_inputs"] = decomposed_inputs

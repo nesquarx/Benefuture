@@ -53,6 +53,7 @@ def build_batch(
     model: str = "haiku",
     prompt_version: int = VERSION,
     prompts_dir: Path = DEFAULT_PROMPTS,
+    fine_neighbors_by_cand: dict[str, list[dict]] | None = None,
 ) -> list[str]:
     """Return [header_json, task_json...] for joint domain refinement + relation-typed event generation."""
     instructions = read_prefix(TASK, prompt_version, prompts_dir)
@@ -70,7 +71,11 @@ def build_batch(
     )
     lines = [header]
     for cand in sorted(candidates, key=lambda c: str(c.get("id") or c.get("label") or "")):
-        inp = {"candidate": cand}
+        inp: dict = {"candidate": cand}
+        if fine_neighbors_by_cand:
+            nbrs = fine_neighbors_by_cand.get(str(cand.get("id") or ""))
+            if nbrs:
+                inp["fine_neighbors"] = nbrs
         h = content_hash(inp)
         task = {
             "kind": "task",
@@ -260,6 +265,10 @@ def validate_answer(
             _bad(f"invalid typed_parents weight {w!r}")
         if require_conf:
             _check_conf(tp.get("confidence"), f"typed_parents[{idx_tp}].confidence")
+    if pv >= 4:
+        up_keys = set(up)
+        if not any(isinstance(tp, dict) and tp.get("id") not in up_keys for tp in tps):
+            _bad("typed_parents in v4 must include at least 1 cross-cutting sidelink id NOT already in upstream")
 
     if not (MIN_EVENTS <= len(cand_events) <= MAX_EVENTS):
         _bad(f"expected {MIN_EVENTS}..{MAX_EVENTS} candidate_events, got {len(cand_events)}")
@@ -307,6 +316,10 @@ def validate_answer(
         if n_stmt in seen_stmts:
             _bad(f"candidate_events[{idx}] duplicate statement")
         seen_stmts.add(n_stmt)
+        imp = ev.get("implied_domains")
+        if imp is not None:
+            if not isinstance(imp, list) or any(not isinstance(x, str) or x not in all_domain_ids for x in imp):
+                _bad(f"candidate_events[{idx}].implied_domains must be a list of known c.*/f.* ids, got {imp!r}")
 
     if len(seen_rels) < MIN_DISTINCT_RELS:
         _bad(f"expected >= {MIN_DISTINCT_RELS} distinct relation_type values, got {sorted(seen_rels)}")

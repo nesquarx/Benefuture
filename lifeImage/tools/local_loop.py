@@ -28,6 +28,7 @@ if str(ROOT) not in sys.path:
 
 from lifeimage import bf_bts_export as bts
 from lifeimage import canonical as can
+from lifeimage import cross_cutting_inference as cci
 from lifeimage import domain_refine_events as dre
 from lifeimage import epistemic_placement as ep
 from lifeimage import event_rarity as er
@@ -270,6 +271,31 @@ def _select_domain_candidates(
             "code": row.get("suffix_family") or "",
         })
     unseen.extend(disc_extras)
+
+    # Tertiary feed: fine-detail domain proposals emitted by document/event extraction
+    ext_prop_path = loop_dir / "extracted_domain_proposals_local.jsonl" if loop_dir is not None else (root / "data/library/local_loop/extracted_domain_proposals_local.jsonl")
+    ext_extras: list[dict] = []
+    for row in _read_jsonl(ext_prop_path):
+        lbl = str(row.get("label") or "").strip()
+        if not lbl or norm_label(lbl) in known_names or _TAXONOMY_JARGON_DOMAIN_RX.search(lbl):
+            continue
+        did = f"ext.{_slug(lbl)}"
+        if did in known_cand_ids:
+            continue
+        known_cand_ids.add(did)
+        known_names.add(norm_label(lbl))
+        pid = str(row.get("parent_id") or "").strip()
+        ext_extras.append({
+            "id": did,
+            "label": lbl,
+            "description": f"Proposed fine domain from event extraction: {str(row.get('source_statement') or '')[:180]}",
+            "field": "other",
+            "kind": "extracted_fine_detail",
+            "keyword_parents": [pid] if pid else [],
+            "standard": "extracted_fine_detail",
+            "code": row.get("rel") or "content",
+        })
+    unseen.extend(ext_extras)
     picked: list[dict] = []
     # Round-robin across priority fields for breadth inside each small cycle
     by_field: dict[str, list[dict]] = {}
@@ -404,11 +430,25 @@ def prepare_cycle(
     cdir.mkdir(parents=True, exist_ok=True)
 
     coarse = load_cards(root / "data/coarse/seed_v3.jsonl")
+    fine_cards = load_fine(root / "data/fine/fine_v1.jsonl")
+    local_proposals = _read_jsonl(loop_dir / "domain_proposals_local.jsonl")
+    event_edges = _read_jsonl(loop_dir / "event_implication_edges_local.jsonl")
     seen_dom = set(state.get("seen_domain_ids") or [])
     seen_spec = set(state.get("seen_spec_ids") or [])
     seen_rar = set(state.get("seen_rarity_ids") or [])
 
     cands = _select_domain_candidates(root, seen_dom, domains_per_cycle, loop_dir=loop_dir)
+    fine_neighbors_by_cand = {
+        str(c["id"]): cci.shortlist_cross_cutting_neighbors(
+            c,
+            fine_cards,
+            local_proposals,
+            event_edges=event_edges,
+            limit=12,
+        )
+        for c in cands
+        if c.get("id")
+    }
     specs = _select_sf_specs(root, loop_dir, seen_spec, events_per_cycle)
     rel_rows = [] if specs else _select_relevance_rows(root, loop_dir, seen_spec, events_per_cycle)
     rarity_items = _select_rarity_items(root, loop_dir, seen_rar, rarity_per_cycle)
@@ -421,7 +461,13 @@ def prepare_cycle(
     rar_v1_path = cdir / "rarity_v1.jsonl"
 
     if cands:
-        v0_lines = dre.build_batch(cands, coarse, model=model_tag, prompt_version=3)
+        v0_lines = dre.build_batch(
+            cands,
+            coarse,
+            model=model_tag,
+            prompt_version=4,
+            fine_neighbors_by_cand=fine_neighbors_by_cand,
+        )
         dre_v0_path.write_text("\n".join(v0_lines) + "\n", encoding="utf-8")
         v1_lines = _make_variant_1_dre(v0_lines)
         dre_v1_path.write_text("\n".join(v1_lines) + "\n", encoding="utf-8")
@@ -635,6 +681,7 @@ def _ingest_stage_a(
     coarse_ids = set(coarse_by_id)
     if fine_by_id is None:
         fine_by_id = {c["id"]: c for c in load_fine(root / "data/fine/fine_v1.jsonl")}
+    all_fine_ids: set[str] = set(fine_ids)
     known_prop_names: set[str] = {
         norm_label(c.get("label", ""))
         for c in list(coarse_by_id.values()) + list(fine_by_id.values())
@@ -643,9 +690,13 @@ def _ingest_stage_a(
     for row in _read_jsonl(root / "data/library/li130/promotion_proposals.jsonl"):
         if row.get("name"):
             known_prop_names.add(norm_label(str(row["name"])))
+        if str(row.get("domain_id") or "").startswith("f."):
+            all_fine_ids.add(str(row["domain_id"]))
     for row in _read_jsonl(loop_dir / "domain_proposals_local.jsonl"):
         if row.get("name"):
             known_prop_names.add(norm_label(str(row["name"])))
+        if str(row.get("domain_id") or "").startswith("f."):
+            all_fine_ids.add(str(row["domain_id"]))
 
     v0_b, v0_a = cdir / "dre_v0.jsonl", cdir / "dre_v0.answers.jsonl"
     v1_b, v1_a = cdir / "dre_v1.jsonl", cdir / "dre_v1.answers.jsonl"
@@ -656,14 +707,14 @@ def _ingest_stage_a(
     a0_by = {}
     for a in _read_jsonl(v0_a):
         ih = a["input_hash"]
-        dre.validate_answer(a, t0[ih], coarse_ids=coarse_ids, fine_ids=fine_ids)
+        dre.validate_answer(a, t0[ih], coarse_ids=coarse_ids, fine_ids=all_fine_ids)
         a0_by[ih] = a
 
     t1 = {t["input_hash"]: t for t in _read_jsonl(v1_b)[1:]}
     a1_by = {}
     for a in _read_jsonl(v1_a):
         ih = a["input_hash"]
-        dre.validate_answer(a, t1[ih], coarse_ids=coarse_ids, fine_ids=fine_ids)
+        dre.validate_answer(a, t1[ih], coarse_ids=coarse_ids, fine_ids=all_fine_ids)
         a1_by[ih] = a
 
     proposals_new: list[dict] = []
@@ -749,6 +800,33 @@ def _ingest_stage_a(
             did = cand.get("id") if str(cand.get("id", "")).startswith("f.") else f"f.{_slug(ans0['name'])}"
             merged_up = prune_nonsensical_upstreams(did, str(ans0["name"]), merged_up)
             raw_tps = rp.agreed_typed_parents(ans0, ans1)
+            seen_tp_ids = {str(t.get("id") or "") for t in raw_tps if isinstance(t, dict) and t.get("id")}
+            for src_ans in (ans0, ans1):
+                for tp in src_ans.get("typed_parents") or []:
+                    if not isinstance(tp, dict):
+                        continue
+                    tid = str(tp.get("id") or "")
+                    if not tid or tid in seen_tp_ids or tid in merged_up or tid == did:
+                        continue
+                    tconf = float(tp.get("confidence") or 0.0)
+                    if tconf >= 0.78:
+                        seen_tp_ids.add(tid)
+                        raw_tps.append({
+                            "id": tid,
+                            "rel": tp.get("rel", "via_content"),
+                            "weight": round(float(tp.get("weight") or 0.5), 4),
+                            "confidence": round(min(0.75, tconf * 0.85), 4),
+                            "variant_agreed": False,
+                        })
+            raw_tps = cci.enrich_cross_cutting_sidelinks(
+                did,
+                str(ans0["name"]),
+                merged_up,
+                note=f"{cand.get('label') or ''} {cand.get('description') or ''}",
+                known_ids=coarse_ids | all_fine_ids | {did},
+                existing_typed_parents=raw_tps,
+                event_edges=_read_jsonl(loop_dir / "event_implication_edges_local.jsonl"),
+            )
             prop_track = (
                 "universal_floor"
                 if (cand.get("field") not in PRIORITY_ORDER[:6] or _LOW_PRIORITY_TRACK_RX.search(f"{did} {ans0['name']}"))
@@ -764,13 +842,23 @@ def _ingest_stage_a(
                 track=prop_track,
             )
             ev_upstream = ep_res["upstream"]
+            prop_aliases = [a["text"] for a in ans0.get("aliases") or [] if isinstance(a, dict) and a.get("text")]
+            cand_lbl = str(cand.get("label") or "").strip()
+            if (
+                cand_lbl
+                and norm_label(cand_lbl) != norm_label(ans0["name"])
+                and not _TAXONOMY_JARGON_DOMAIN_RX.search(cand_lbl)
+                and len(cand_lbl.split()) <= 5
+                and cand_lbl.lower() not in {x.lower() for x in prop_aliases}
+            ):
+                prop_aliases.append(cand_lbl)
             prop = {
                 "id": f"local_promo.{ih[:16]}",
                 "kind": "fine_domain",
                 "domain_id": did,
                 "name": ans0["name"],
                 "name_variants": sorted({ans0["name"], ans1["name"]}),
-                "aliases": [a["text"] for a in ans0.get("aliases") or [] if isinstance(a, dict) and a.get("text")],
+                "aliases": prop_aliases,
                 "field": ep_res["field"],
                 "track": ep_res["track"],
                 "upstream": ep_res["upstream"],
@@ -1038,11 +1126,41 @@ def ingest_cycle(
             use_llm=False,
         )
 
-    # Stage D: Benefuture Domain Graph & BTS Export refresh
+    # Stage D: Event-implication mining + Benefuture Domain Graph & BTS Export refresh
+    imp_path = loop_dir / "event_implication_edges_local.jsonl"
+    known_all_ids = (
+        set(coarse_by_id)
+        | set(fine_by_id)
+        | {str(p.get("domain_id")) for p in local_proposals if p.get("domain_id")}
+    )
+    cards_idx = {**coarse_by_id, **fine_by_id}
+    if need_retrain or not imp_path.exists():
+        imp_edges = cci.mine_event_implication_edges(
+            bank_rows + local_sf + local_cand,
+            known_all_ids,
+            clf=clf,
+            cards_by_id=cards_idx,
+            local_proposals=local_proposals,
+        )
+        _write_jsonl(imp_path, imp_edges)
+    else:
+        meta_edges = cci.mine_event_implication_edges(
+            bank_rows + local_sf + local_cand,
+            known_all_ids,
+            clf=None,
+            cards_by_id=cards_idx,
+            local_proposals=local_proposals,
+        )
+        by_pair = {(e["source"], e["target"]): e for e in _read_jsonl(imp_path)}
+        for e in meta_edges:
+            by_pair.setdefault((e["source"], e["target"]), e)
+        _write_jsonl(imp_path, [by_pair[k] for k in sorted(by_pair)])
+
     graph = bts.export_domain_graph(
         root,
         include_provisional=True,
         local_proposals_path=loop_dir / "domain_proposals_local.jsonl",
+        event_implications_path=imp_path,
     )
     (loop_dir / "bf_domain_graph_v1.json").write_text(json.dumps(graph, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 

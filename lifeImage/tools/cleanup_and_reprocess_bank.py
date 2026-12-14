@@ -19,10 +19,13 @@ if str(ROOT) not in sys.path:
 
 from lifeimage import bf_bts_export as bts
 from lifeimage import canonical as can
+from lifeimage import cross_cutting_inference as cci
 from lifeimage import epistemic_placement as ep
 from lifeimage import event_statement_lint as esl
+from lifeimage import fine_detail_audit as fda
 from lifeimage import global_names as gn
 from lifeimage import neurosymbolic_extract as nx
+from lifeimage import regional_geography as rg
 from lifeimage.fine.cards import upstream as fine_upstream
 from lifeimage.render.basemap import load_cards, load_fine
 from lifeimage.validate import norm_label
@@ -234,12 +237,84 @@ def _resolve_upstream(
     return {}
 
 
+def _backfill_sidelinks_with_llm(
+    did: str,
+    name: str,
+    upstream: dict[str, float],
+    coarse_catalog: str,
+    fine_neighbors: list[dict[str, Any]],
+    *,
+    known_ids: set[str],
+    note: str = "",
+    server_url: str = "http://127.0.0.1:8080/v1/chat/completions",
+    timeout: int = 90,
+) -> list[dict[str, Any]]:
+    """Ask local Qwen3.6 for 1-3 non-`upstream` cross-cutting `typed_parents` with KV-cached system catalog."""
+    up_ids = set(upstream)
+    nbr_str = ", ".join(f"{n['id']}: {n['label']}" for n in fine_neighbors) or "(none)"
+    sys_msg = (
+        "Universal Cross-Cutting Domain Inference Principle: Given an event in a target domain is true as stated, "
+        "return 1 to 3 OTHER domains (NOT in its upstream) we may infer the entity gained knowledge, skill, or experience about.\n"
+        f"Valid coarse domains (c.*): {coarse_catalog}\n\n"
+        "Return ONLY valid JSON: {\"typed_parents\": [{\"id\": \"<valid c.* or f.* not in upstream>\", "
+        "\"rel\": \"via_content|via_purpose|via_setting|via_competence|overlap\", \"weight\": 0.5, \"confidence\": 0.82}]}"
+    )
+    prompt = (
+        f"Domain: {did} ({name})\n"
+        f"Context note: {note or name}\n"
+        f"FORBIDDEN IDs (already in upstream — NEVER return any of these): {sorted(up_ids)}\n"
+        f"Shortlisted fine neighbors (f.*): {nbr_str}\n"
+        "Pick 1-3 genuine secondary/cross-cutting domains NOT in FORBIDDEN IDs "
+        "(for example research methods, setting, governance/regulation, conservation, measurement, or downstream applications).\n"
+        "Return ONLY the JSON object."
+    )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    body = json.dumps({
+        "model": "mlx-community/Qwen3.6-35B-A3B-4bit",
+        "messages": [
+            {"role": "system", "content": sys_msg},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0.2,
+        "max_tokens": 260,
+        "chat_template_kwargs": {"enable_thinking": False},
+    }).encode("utf-8")
+    req = urllib.request.Request(server_url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+    with opener.open(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    content = str((((data.get("choices") or [{}])[0].get("message") or {}).get("content")) or "")
+    content = re.sub(r"<think>.*?</think>", "", content, flags=re.S).strip()
+    m = re.search(r"\{.*\}", content, flags=re.S)
+    if not m:
+        return []
+    obj = json.loads(m.group(0))
+    valid_rels = {"via_content", "via_purpose", "via_setting", "via_competence", "overlap"}
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for tp in obj.get("typed_parents") or []:
+        if not isinstance(tp, dict):
+            continue
+        tid = str(tp.get("id") or "")
+        rel = str(tp.get("rel") or "via_content")
+        if tid not in known_ids or tid in up_ids or tid == did or tid in seen or rel not in valid_rels:
+            continue
+        w = round(min(1.0, max(0.05, float(tp.get("weight") or 0.5))), 4)
+        c = round(min(0.94, max(0.4, float(tp.get("confidence") or 0.8))), 4)
+        seen.add(tid)
+        out.append({"id": tid, "rel": rel, "weight": w, "confidence": c, "backfilled": True})
+        if len(out) >= 3:
+            break
+    return out
+
+
 def cleanup_and_reprocess(
     *,
     root: Path = ROOT,
     loop_dir: Path | None = None,
     apply: bool = False,
     rewrite_with_llm: bool = False,
+    backfill_sidelinks: bool = False,
+    audit_fine_details: bool = False,
     server_url: str = "http://127.0.0.1:8080/v1/chat/completions",
 ) -> dict[str, Any]:
     """Audit, quarantine, clean, and reprocess polluted local bank and domain proposal entries."""
@@ -261,13 +336,19 @@ def cleanup_and_reprocess(
     stats: dict[str, Any] = {
         "proposals_before": 0,
         "proposals_after": 0,
+        "regional_seeds_added": 0,
         "proposals_quarantined_jargon": 0,
         "proposals_quarantined_li130_dup": 0,
         "proposals_upstream_fixed": 0,
         "proposals_slugs_fixed": 0,
         "proposals_track_or_field_fixed": 0,
         "proposals_epistemic_reanchored": 0,
+        "proposals_sidelinks_deterministic": 0,
+        "proposals_sidelinks_llm_backfilled": 0,
+        "proposals_still_redundant_tp": 0,
         "proposals_epistemic_counts": {},
+        "event_implication_edges_mined": 0,
+        "fine_detail_audit": {},
         "events_before": 0,
         "events_after": 0,
         "events_quarantined": 0,
@@ -287,9 +368,19 @@ def cleanup_and_reprocess(
         "rel_names_replaced": 0,
     }
 
-    # 1. Domain proposals cleanup
+    # 1. Domain proposals cleanup + regional geography seeding + universal sidelink enrichment
     props_in = _read_jsonl(loop_dir / "domain_proposals_local.jsonl")
     stats["proposals_before"] = len(props_in)
+    props_in, regional_added = rg.seed_regional_proposals(props_in)
+    stats["regional_seeds_added"] = regional_added
+    existing_imp_edges = _read_jsonl(loop_dir / "event_implication_edges_local.jsonl")
+    known_all_ids = (
+        set(coarse_ids)
+        | set(fine_by_id)
+        | {str(r.get("domain_id")) for r in _read_jsonl(root / "data/library/li130/promotion_proposals.jsonl") if r.get("domain_id")}
+        | {str(r.get("domain_id")) for r in props_in if r.get("domain_id")}
+    )
+    coarse_catalog = ", ".join(f"{c['id']}: {c['label']}" for c in sorted(coarse_cards, key=lambda x: x["id"]))
     props_out: list[dict] = []
     quarantined_jargon_prop_ids: set[str] = set()
     did_remap: dict[str, str] = {}
@@ -345,12 +436,65 @@ def cleanup_and_reprocess(
             stats["proposals_track_or_field_fixed"] += 1
 
         if p.get("kind") in ("fine_domain", "accept_new_fine"):
+            up_now = dict(p.get("upstream") or {})
+            tps_before = list(p.get("typed_parents") or [])
+            tps_enriched = cci.enrich_cross_cutting_sidelinks(
+                did_cur,
+                nm,
+                up_now,
+                note=str(p.get("source_candidate_label") or ""),
+                known_ids=known_all_ids | {did_cur},
+                existing_typed_parents=tps_before,
+                event_edges=existing_imp_edges,
+            )
+            if len(tps_enriched) > len(tps_before):
+                stats["proposals_sidelinks_deterministic"] += 1
+            up_keys_now = set(up_now)
+            has_non_up = any(isinstance(t, dict) and str(t.get("id") or "") not in up_keys_now for t in tps_enriched)
+            if backfill_sidelinks and not has_non_up:
+                cand_stub = {
+                    "id": did_cur,
+                    "label": nm,
+                    "description": str(p.get("source_candidate_label") or ""),
+                    "keyword_parents": sorted(up_keys_now),
+                }
+                fine_nbrs = cci.shortlist_cross_cutting_neighbors(
+                    cand_stub,
+                    fine_cards,
+                    props_in,
+                    event_edges=existing_imp_edges,
+                    limit=10,
+                )
+                try:
+                    llm_tps = _backfill_sidelinks_with_llm(
+                        did_cur,
+                        nm,
+                        up_now,
+                        coarse_catalog,
+                        fine_nbrs,
+                        known_ids=known_all_ids,
+                        note=str(p.get("source_candidate_label") or ""),
+                        server_url=server_url,
+                    )
+                except Exception:
+                    llm_tps = []
+                if llm_tps:
+                    seen_tp = {str(t.get("id") or "") for t in tps_enriched if isinstance(t, dict)}
+                    added_any = False
+                    for lt in llm_tps:
+                        if lt["id"] not in seen_tp:
+                            tps_enriched.append(lt)
+                            seen_tp.add(lt["id"])
+                            added_any = True
+                    if added_any:
+                        stats["proposals_sidelinks_llm_backfilled"] += 1
+
             ep_res = ep.enforce_epistemic_placement(
                 did_cur,
                 nm,
-                dict(p.get("upstream") or {}),
+                up_now,
                 note=str(p.get("source_candidate_label") or ""),
-                typed_parents=p.get("typed_parents") or [],
+                typed_parents=tps_enriched,
                 field=p.get("field"),
                 track=p.get("track"),
             )
@@ -364,6 +508,9 @@ def cleanup_and_reprocess(
             p["typed_parents"] = ep_res["typed_parents"]
             p["field"] = ep_res["field"]
             p["track"] = ep_res["track"]
+            final_up_keys = set(p["upstream"])
+            if not any(isinstance(t, dict) and str(t.get("id") or "") not in final_up_keys for t in p["typed_parents"]):
+                stats["proposals_still_redundant_tp"] += 1
         else:
             ep_res = ep.classify_epistemic_domain(
                 str(p.get("alias_target") or did_cur),
@@ -688,6 +835,160 @@ def cleanup_and_reprocess(
                 stats["rel_names_replaced"] += 1
         rel_out.append(row)
 
+    if audit_fine_details:
+        import numpy as np
+        from scipy.special import expit
+
+        if sf_clf is None and model_path.exists():
+            sf_clf = nx.NeurosymbolicClassifier.load(model_path)
+        bank_rows_ro = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
+        prop_cards: dict[str, dict[str, Any]] = {}
+        known_domain_norms: set[str] = set()
+        for c in (*coarse_cards, *fine_cards):
+            nm_c = norm_label(str(c.get("label") or ""))
+            if nm_c:
+                known_domain_norms.add(nm_c)
+            for al in c.get("aliases") or []:
+                na = norm_label(str(al.get("text") if isinstance(al, dict) else al or ""))
+                if na:
+                    known_domain_norms.add(na)
+        for p in props_out:
+            did_p = str(p.get("domain_id") or "")
+            if did_p:
+                prop_cards[did_p] = {
+                    "id": did_p,
+                    "label": str(p.get("name") or did_p),
+                    "description": str(p.get("reason") or ""),
+                    "aliases": list(p.get("aliases") or []),
+                }
+            nm_p = norm_label(str(p.get("name") or ""))
+            if nm_p:
+                known_domain_norms.add(nm_p)
+            for al in p.get("aliases") or []:
+                na = norm_label(str(al.get("text") if isinstance(al, dict) else al or ""))
+                if na:
+                    known_domain_norms.add(na)
+        cards_idx_fd = {**{c["id"]: c for c in coarse_cards}, **fine_by_id, **prop_cards}
+
+        all_batches: list[tuple[str, list[dict], bool]] = [
+            ("bank_v4", bank_rows_ro, False),
+            ("drafted_sf", sf_out, True),
+            ("candidate_events_local", cands_out, True),
+        ]
+        all_stmts = [str(ev.get("statement") or "") for _, rows_b, _ in all_batches for ev in rows_b]
+        fine_indices = [i for i, cid in enumerate(sf_clf.classes_) if cid.startswith("f.")] if sf_clf is not None else []
+        fine_probs_mat = None
+        if sf_clf is not None and all_stmts and fine_indices:
+            X_fd = sf_clf.vectorizer.transform(all_stmts)
+            logits_fd = (X_fd @ sf_clf._coef_matrix.T).toarray() + sf_clf._intercept_vec
+            fine_probs_mat = expit(logits_fd[:, fine_indices])
+
+        pre_failures_by_src: dict[str, int] = {"bank_v4": 0, "drafted_sf": 0, "candidate_events_local": 0}
+        post_local_failures = 0
+        queued_by_norm: dict[str, dict[str, Any]] = {}
+        flat_idx = 0
+
+        for src_name, rows_b, is_mutable in all_batches:
+            for ev in rows_b:
+                top_fine_hits: list[tuple[str, float]] = []
+                if fine_probs_mat is not None:
+                    row_p = fine_probs_mat[flat_idx]
+                    top_local_pos = np.argsort(row_p)[::-1][:5]
+                    for j in top_local_pos:
+                        sc_j = float(row_p[j])
+                        if sc_j >= 0.45:
+                            top_fine_hits.append((sf_clf.classes_[fine_indices[j]], round(sc_j, 4)))
+                flat_idx += 1
+
+                mems_fd: list[dict[str, Any]] = []
+                up_raw = ev.get("upstream") or {}
+                if isinstance(up_raw, dict):
+                    for udid, uw in up_raw.items():
+                        if str(udid) in cards_idx_fd:
+                            mems_fd.append({"domain": str(udid), "rel": str(ev.get("relation_type") or "content"), "weight": float(uw or 0.5)})
+                for ind in ev.get("intended_domains") or []:
+                    if isinstance(ind, dict) and str(ind.get("id") or "") in cards_idx_fd:
+                        mems_fd.append({"domain": str(ind["id"]), "rel": "content", "weight": 0.4})
+
+                fine_mems_fd: list[dict[str, Any]] = []
+                did_ev = str(ev.get("domain_id") or "")
+                if did_ev.startswith("f.") and did_ev in cards_idx_fd:
+                    fine_mems_fd.append({"domain": did_ev, "rel": "content", "weight": 0.7})
+                for ind in ev.get("intended_domains") or []:
+                    if isinstance(ind, dict):
+                        id_i = str(ind.get("id") or "")
+                        if id_i.startswith("f.") and id_i in cards_idx_fd:
+                            fine_mems_fd.append({"domain": id_i, "rel": "content", "weight": 0.5})
+                if not mems_fd and did_ev in cards_idx_fd:
+                    mems_fd.append({"domain": did_ev, "rel": "content", "weight": 1.0})
+
+                pred_stub = {"fine": top_fine_hits, "exact_hits": [], "inferred_knowledge_domains": []}
+                existing_props = list(ev.get("proposed_domains") or [])
+
+                pre_audit = fda.audit_and_propose_fine_details(
+                    str(ev.get("statement") or ""),
+                    pred_stub,
+                    mems_fd,
+                    fine_mems_fd,
+                    existing_props,
+                    cards_idx_fd,
+                    focus=str(ev.get("focus") or ""),
+                    auto_propose=False,
+                )
+                if not pre_audit["fine_detail_preserved"]:
+                    pre_failures_by_src[src_name] += 1
+
+                post_audit = fda.audit_and_propose_fine_details(
+                    str(ev.get("statement") or ""),
+                    pred_stub,
+                    mems_fd,
+                    fine_mems_fd,
+                    existing_props,
+                    cards_idx_fd,
+                    focus=str(ev.get("focus") or ""),
+                    auto_propose=True,
+                )
+                if is_mutable:
+                    ev["proposed_domains"] = post_audit["proposed_domains"]
+                    ev["fine_detail_audit"] = post_audit
+                    if not post_audit["fine_detail_preserved"]:
+                        post_local_failures += 1
+
+                for pd in post_audit["proposed_domains"]:
+                    lbl = str(pd.get("label") or "").strip()
+                    nlbl = norm_label(lbl)
+                    if not nlbl or nlbl in known_domain_norms or nlbl in queued_by_norm:
+                        continue
+                    queued_by_norm[nlbl] = {
+                        "label": lbl,
+                        "parent_id": pd.get("parent_id"),
+                        "chain": pd.get("chain") or [lbl, pd.get("parent_id")],
+                        "rel": pd.get("rel") or "content",
+                        "confidence": pd.get("confidence") or 0.72,
+                        "source": pd.get("source") or "auto_fine_detail_proposal",
+                        "source_event_id": ev.get("id"),
+                        "source_event_source": src_name,
+                        "source_statement": ev.get("statement"),
+                        "status": "proposed",
+                    }
+
+        queued_list = list(queued_by_norm.values())
+        fd_summary = {
+            "total_audited": len(all_stmts),
+            "by_source": {"bank_v4": len(bank_rows_ro), "drafted_sf": len(sf_out), "candidate_events_local": len(cands_out)},
+            "pre_depollution_failures_by_source": pre_failures_by_src,
+            "pre_depollution_total_failures": sum(pre_failures_by_src.values()),
+            "post_depollution_local_failures": post_local_failures,
+            "unique_proposed_domains_queued": len(queued_list),
+            "sample_proposed_domains": queued_list[:30],
+        }
+        stats["fine_detail_audit"] = fd_summary
+        if apply:
+            _write_jsonl_atomic(loop_dir / "extracted_domain_proposals_local.jsonl", queued_list)
+            tmp_fd = loop_dir / "fine_detail_audit_report.json.tmp"
+            tmp_fd.write_text(json.dumps(fd_summary, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+            os.replace(tmp_fd, loop_dir / "fine_detail_audit_report.json")
+
     if apply:
         ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         bak_dir = loop_dir / "cleanup_backups" / ts
@@ -725,11 +1026,30 @@ def cleanup_and_reprocess(
             tmp_s.write_text(json.dumps(st, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             os.replace(tmp_s, state_p)
 
-        # Refresh BF Domain Graph + BTS exports
+        # Mine event-implication edges & refresh BF Domain Graph + BTS exports
+        bank_rows = _read_jsonl(root / "data/library/event_types_v4_events.jsonl")
+        cards_idx = {**{c["id"]: c for c in coarse_cards}, **fine_by_id}
+        known_graph_ids = (
+            set(cards_idx)
+            | {str(r.get("domain_id")) for r in _read_jsonl(root / "data/library/li130/promotion_proposals.jsonl") if r.get("domain_id")}
+            | {str(r.get("domain_id")) for r in props_out if r.get("domain_id")}
+        )
+        imp_edges = cci.mine_event_implication_edges(
+            bank_rows + sf_out + cands_out,
+            known_graph_ids,
+            clf=sf_clf,
+            cards_by_id=cards_idx,
+            local_proposals=props_out,
+        )
+        imp_path = loop_dir / "event_implication_edges_local.jsonl"
+        _write_jsonl_atomic(imp_path, imp_edges)
+        stats["event_implication_edges_mined"] = len(imp_edges)
+
         graph = bts.export_domain_graph(
             root,
             include_provisional=True,
             local_proposals_path=loop_dir / "domain_proposals_local.jsonl",
+            event_implications_path=imp_path,
         )
         tmp_g = (loop_dir / "bf_domain_graph_v1.json.tmp")
         tmp_g.write_text(json.dumps(graph, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -747,9 +1067,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Clean and reprocess polluted local bank & domain map files.")
     ap.add_argument("--apply", action="store_true", help="Write cleaned files, quarantine log, backups, and refresh BF exports.")
     ap.add_argument("--rewrite-with-llm", action="store_true", help="Call local Qwen3.6 server to rewrite cliché/broken rows.")
+    ap.add_argument("--backfill-sidelinks", action="store_true", help="Call local Qwen3.6 server to backfill non-upstream cross-cutting typed_parents.")
+    ap.add_argument("--audit-fine-details", action="store_true", help="Audit all existing bank/local events for fine-detail loss and queue missing proposed fine domains.")
     ap.add_argument("--server-url", default="http://127.0.0.1:8080/v1/chat/completions")
     args = ap.parse_args(argv)
-    res = cleanup_and_reprocess(apply=args.apply, rewrite_with_llm=args.rewrite_with_llm, server_url=args.server_url)
+    res = cleanup_and_reprocess(
+        apply=args.apply,
+        rewrite_with_llm=args.rewrite_with_llm,
+        backfill_sidelinks=args.backfill_sidelinks,
+        audit_fine_details=args.audit_fine_details,
+        server_url=args.server_url,
+    )
     print(json.dumps(res, indent=2, sort_keys=True))
     return 0
 

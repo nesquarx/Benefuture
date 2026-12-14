@@ -275,9 +275,26 @@ class ValidationContext:
     def load_default(cls, root: Path = ROOT) -> ValidationContext:
         coarse = load_cards(root / "data/coarse/seed_v3.jsonl")
         fine = load_fine(root / "data/fine/fine_v1.jsonl")
+        fine_ids = {c["id"] for c in fine}
+        for rel_prop in (
+            root / "data/library/li130/promotion_proposals.jsonl",
+            root / "data/library/local_loop/domain_proposals_local.jsonl",
+        ):
+            if not rel_prop.exists():
+                continue
+            for line in rel_prop.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                did = str(row.get("domain_id") or "")
+                if did.startswith("f."):
+                    fine_ids.add(did)
         return cls(
             coarse_ids={c["id"] for c in coarse},
-            fine_ids={c["id"] for c in fine},
+            fine_ids=fine_ids,
         )
 
 

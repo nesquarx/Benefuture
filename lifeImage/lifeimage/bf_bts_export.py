@@ -25,7 +25,8 @@ from .render.basemap import load_cards, load_fine
 
 ROOT = Path(__file__).resolve().parents[1]
 VALID_RELATIONS = ("form", "content", "outcome", "setting", "competence", "impacted")
-TYPED_EDGE_RELS = ("upstream", "via_content", "via_purpose", "via_setting", "via_competence", "overlap")
+TYPED_EDGE_RELS = ("upstream", "via_content", "via_purpose", "via_setting", "via_competence", "overlap", "implies_experience")
+SPATIAL_EDGE_RELS = frozenset({"upstream", "overlap"})
 
 
 def _clamp_conf(val: float | None, default: float = 0.85) -> float:
@@ -89,6 +90,8 @@ def export_domain_graph(
     *,
     include_provisional: bool = True,
     local_proposals_path: Path | None = None,
+    event_implication_edges: list[dict[str, Any]] | None = None,
+    event_implications_path: Path | None = None,
 ) -> dict[str, Any]:
     """Build Benefuture Initial Domain Graph JSON (`bf_domain_graph_v1`)."""
     root = Path(root)
@@ -99,21 +102,33 @@ def export_domain_graph(
     edges: list[dict[str, Any]] = []
     seen_edges: set[tuple[str, str, str]] = set()
 
-    def add_edge(src: str, dst: str, rel: str, weight: float, conf: float, status: str = "canonical") -> None:
+    def add_edge(
+        src: str,
+        dst: str,
+        rel: str,
+        weight: float,
+        conf: float,
+        status: str = "canonical",
+        extra: dict[str, Any] | None = None,
+    ) -> None:
         if src == dst or rel not in TYPED_EDGE_RELS:
             return
         key = (src, dst, rel)
         if key in seen_edges:
             return
         seen_edges.add(key)
-        edges.append({
+        edge_obj: dict[str, Any] = {
             "source": src,
             "target": dst,
             "rel": rel,
             "weight": round(max(1e-6, min(1.0, float(weight))), 6),
             "confidence": _clamp_conf(conf, 0.85),
             "status": status,
-        })
+            "spatial_layout": rel in SPATIAL_EDGE_RELS,
+        }
+        if extra:
+            edge_obj.update(extra)
+        edges.append(edge_obj)
 
     for card in coarse + fine:
         did = card["id"]
@@ -143,6 +158,9 @@ def export_domain_graph(
         prop_sources = [_read_jsonl(root / "data/library/li130/promotion_proposals.jsonl")]
         if local_proposals_path is not None and Path(local_proposals_path).exists():
             prop_sources.append(_read_jsonl(Path(local_proposals_path)))
+        provisional_edge_specs: list[tuple[str, dict[str, Any], float]] = []
+        # Pass 1: register all provisional nodes and alias attachments before emitting edges
+        # so provisional-to-provisional edges (e.g. f.tibetology -> f.region_tibet) are preserved.
         for rows in prop_sources:
             for p in rows:
                 kind = p.get("kind")
@@ -182,14 +200,36 @@ def export_domain_graph(
                     "contributes_to_progress": ep_res["contributes_to_progress"],
                     "requires_experimental_rigor": ep_res["requires_experimental_rigor"],
                 }
-                for pid, w in ep_res["upstream"].items():
-                    if pid in nodes_by_id:
-                        add_edge(did, pid, "upstream", float(w), vconf, "provisional")
-                for tp in ep_res["typed_parents"]:
-                    pid = tp.get("id")
-                    rel = tp.get("rel")
-                    if pid in nodes_by_id and rel in TYPED_EDGE_RELS:
-                        add_edge(did, pid, rel, float(tp.get("weight") or 0.5), tp.get("confidence", vconf), "provisional")
+                provisional_edge_specs.append((did, ep_res, vconf))
+
+        # Pass 2: emit all provisional upstream & typed_parents edges
+        for did, ep_res, vconf in provisional_edge_specs:
+            for pid, w in ep_res["upstream"].items():
+                if pid in nodes_by_id:
+                    add_edge(did, pid, "upstream", float(w), vconf, "provisional")
+            for tp in ep_res["typed_parents"]:
+                pid = tp.get("id")
+                rel = tp.get("rel")
+                if pid in nodes_by_id and rel in TYPED_EDGE_RELS:
+                    add_edge(did, pid, rel, float(tp.get("weight") or 0.5), tp.get("confidence", vconf), "provisional")
+
+    imp_rows = list(event_implication_edges or [])
+    if event_implications_path is not None and Path(event_implications_path).exists():
+        imp_rows.extend(_read_jsonl(Path(event_implications_path)))
+    for ie in imp_rows:
+        src = str(ie.get("source") or "")
+        dst = str(ie.get("target") or "")
+        if src in nodes_by_id and dst in nodes_by_id and src != dst:
+            extra = {k: ie[k] for k in ("support_count", "conditional_prob", "lift") if k in ie}
+            add_edge(
+                src,
+                dst,
+                "implies_experience",
+                float(ie.get("weight") or 0.5),
+                float(ie.get("confidence") or 0.72),
+                str(ie.get("status") or "event_inferred"),
+                extra=extra,
+            )
 
     nodes = [nodes_by_id[k] for k in sorted(nodes_by_id)]
     cycles = check_upstream_acyclic(nodes, edges)
@@ -197,8 +237,14 @@ def export_domain_graph(
         raise ValueError(f"upstream DAG cycle detected involving: {cycles[:10]}")
 
     rel_counts: dict[str, int] = defaultdict(int)
+    non_spatial_edges = 0
+    event_inferred_edges = 0
     for e in edges:
         rel_counts[e["rel"]] += 1
+        if not e.get("spatial_layout"):
+            non_spatial_edges += 1
+        if e.get("status") == "event_inferred" or e["rel"] == "implies_experience":
+            event_inferred_edges += 1
     ep_counts: dict[str, int] = defaultdict(int)
     angle_counts: dict[str, int] = defaultdict(int)
     for n in nodes:
@@ -212,6 +258,8 @@ def export_domain_graph(
             "canonical_nodes": sum(1 for n in nodes if n["status"] == "canonical"),
             "provisional_nodes": sum(1 for n in nodes if n["status"] == "provisional"),
             "total_edges": len(edges),
+            "non_spatial_edges": non_spatial_edges,
+            "event_inferred_edges": event_inferred_edges,
             "edge_counts_by_rel": dict(sorted(rel_counts.items())),
             "epistemic_class_counts": dict(sorted(ep_counts.items())),
             "angle_group_counts": dict(sorted(angle_counts.items())),
