@@ -29,6 +29,7 @@ if str(ROOT) not in sys.path:
 from lifeimage import bf_bts_export as bts
 from lifeimage import canonical as can
 from lifeimage import domain_refine_events as dre
+from lifeimage import epistemic_placement as ep
 from lifeimage import event_rarity as er
 from lifeimage import event_relevance as ev_rel
 from lifeimage import event_statement_lint as esl
@@ -53,10 +54,6 @@ _TAXONOMY_JARGON_DOMAIN_RX = re.compile(
 )
 _BANNED_FILLER_RX = re.compile(
     r"\b(?:benefited from|benefiting from|demonstrating|underscoring|showcasing|was observed working|to solve a complex problem)\b",
-    re.I,
-)
-_ESOTERIC_FILTER_RX = re.compile(
-    r"(?:mancy\b|theurgy|theosophy|graphology|physiognomy|phrenology|iridology|numerology|arithmancy|astrology)",
     re.I,
 )
 _LOW_PRIORITY_TRACK_RX = re.compile(
@@ -249,15 +246,24 @@ def _select_domain_candidates(
         pname = str(row.get("proposed_name") or "").strip()
         if not pname or did in known_cand_ids or norm_label(pname) in known_names:
             continue
-        if _TAXONOMY_JARGON_DOMAIN_RX.search(pname) or _ESOTERIC_FILTER_RX.search(pname):
+        if _TAXONOMY_JARGON_DOMAIN_RX.search(pname):
             continue
         known_cand_ids.add(did)
         known_names.add(norm_label(pname))
+        ep_hint = ep.classify_epistemic_domain(did, pname, row.get("suggested_parents") or [], note=row.get("note", ""))
+        if ep_hint["epistemic_class"] == "pseudoscience_cultural_belief":
+            disc_field = "culture_belief"
+        elif ep_hint["epistemic_class"] == "fictional_speculative":
+            disc_field = "fiction_media"
+        elif ep_hint["epistemic_class"] == "cultural_religious_belief":
+            disc_field = "religion_culture"
+        else:
+            disc_field = "science" if row.get("track") == "high_value" else "arts"
         disc_extras.append({
             "id": did,
             "label": pname,
             "description": row.get("note", ""),
-            "field": "science" if row.get("track") == "high_value" else "arts",
+            "field": disc_field,
             "kind": "discipline_suffix_audit",
             "keyword_parents": row.get("suggested_parents") or [],
             "standard": "discipline_suffix_audit",
@@ -715,6 +721,7 @@ def _ingest_stage_a(
 
         if ans0["verdict"] == "accept_alias":
             ev_upstream = _resolve_alias_upstream(ans0["alias_target"], coarse_by_id, fine_by_id)
+            ep_res = ep.classify_epistemic_domain(str(ans0["alias_target"]), str(ans0["name"]), ev_upstream)
             prop = {
                 "id": f"local_alias.{ih[:16]}",
                 "kind": "alias",
@@ -722,6 +729,10 @@ def _ingest_stage_a(
                 "name": ans0["name"],
                 "aliases": [a["text"] for a in ans0.get("aliases") or [] if isinstance(a, dict) and a.get("text")],
                 "upstream": ev_upstream,
+                "epistemic_class": ep_res["epistemic_class"],
+                "angle_group": ep_res["angle_group"],
+                "contributes_to_progress": ep_res["contributes_to_progress"],
+                "requires_experimental_rigor": ep_res["requires_experimental_rigor"],
                 "verdict": "accept_alias",
                 "verdict_confidence": round(min(ans0["verdict_confidence"], ans1["verdict_confidence"]), 4),
                 "source_candidate_id": cand.get("id"),
@@ -737,12 +748,22 @@ def _ingest_stage_a(
             merged_up = {k: round(v / tot_u, 6) for k, v in merged_up.items()}
             did = cand.get("id") if str(cand.get("id", "")).startswith("f.") else f"f.{_slug(ans0['name'])}"
             merged_up = prune_nonsensical_upstreams(did, str(ans0["name"]), merged_up)
-            ev_upstream = merged_up
+            raw_tps = rp.agreed_typed_parents(ans0, ans1)
             prop_track = (
                 "universal_floor"
                 if (cand.get("field") not in PRIORITY_ORDER[:6] or _LOW_PRIORITY_TRACK_RX.search(f"{did} {ans0['name']}"))
                 else "high_value"
             )
+            ep_res = ep.enforce_epistemic_placement(
+                did,
+                str(ans0["name"]),
+                merged_up,
+                note=str(cand.get("description") or ""),
+                typed_parents=raw_tps,
+                field=cand.get("field"),
+                track=prop_track,
+            )
+            ev_upstream = ep_res["upstream"]
             prop = {
                 "id": f"local_promo.{ih[:16]}",
                 "kind": "fine_domain",
@@ -750,10 +771,14 @@ def _ingest_stage_a(
                 "name": ans0["name"],
                 "name_variants": sorted({ans0["name"], ans1["name"]}),
                 "aliases": [a["text"] for a in ans0.get("aliases") or [] if isinstance(a, dict) and a.get("text")],
-                "field": cand.get("field"),
-                "track": prop_track,
-                "upstream": merged_up,
-                "typed_parents": rp.agreed_typed_parents(ans0, ans1),
+                "field": ep_res["field"],
+                "track": ep_res["track"],
+                "upstream": ep_res["upstream"],
+                "typed_parents": ep_res["typed_parents"],
+                "epistemic_class": ep_res["epistemic_class"],
+                "angle_group": ep_res["angle_group"],
+                "contributes_to_progress": ep_res["contributes_to_progress"],
+                "requires_experimental_rigor": ep_res["requires_experimental_rigor"],
                 "verdict": ans0["verdict"],
                 "verdict_confidence": round(min(ans0["verdict_confidence"], ans1["verdict_confidence"]), 4),
                 "source_candidate_id": cand.get("id"),
@@ -794,6 +819,10 @@ def _ingest_stage_a(
                 "domain_id": prop.get("domain_id") or prop.get("alias_target"),
                 "domain_name": prop["name"],
                 "upstream": ev_upstream,
+                "epistemic_class": prop.get("epistemic_class"),
+                "angle_group": prop.get("angle_group"),
+                "contributes_to_progress": prop.get("contributes_to_progress"),
+                "requires_experimental_rigor": prop.get("requires_experimental_rigor"),
                 **ev,
             }
             ev_out["agency"] = normalize_event_agency(stmt, foc, str(ev_out.get("agency") or ""))

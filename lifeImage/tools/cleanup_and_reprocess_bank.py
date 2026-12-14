@@ -19,6 +19,7 @@ if str(ROOT) not in sys.path:
 
 from lifeimage import bf_bts_export as bts
 from lifeimage import canonical as can
+from lifeimage import epistemic_placement as ep
 from lifeimage import event_statement_lint as esl
 from lifeimage import global_names as gn
 from lifeimage import neurosymbolic_extract as nx
@@ -265,6 +266,8 @@ def cleanup_and_reprocess(
         "proposals_upstream_fixed": 0,
         "proposals_slugs_fixed": 0,
         "proposals_track_or_field_fixed": 0,
+        "proposals_epistemic_reanchored": 0,
+        "proposals_epistemic_counts": {},
         "events_before": 0,
         "events_after": 0,
         "events_quarantined": 0,
@@ -292,6 +295,7 @@ def cleanup_and_reprocess(
     did_remap: dict[str, str] = {}
     prop_upstream_by_did: dict[str, dict[str, float]] = {}
     prop_track_by_did: dict[str, str] = {}
+    prop_ep_by_did: dict[str, dict[str, Any]] = {}
     seen_local_names: set[str] = set()
 
     for p in props_in:
@@ -339,10 +343,51 @@ def cleanup_and_reprocess(
         if p.get("kind") == "fine_domain" and p.get("track") != want_track:
             p["track"] = want_track
             stats["proposals_track_or_field_fixed"] += 1
-        if did_cur:
-            prop_upstream_by_did[did_cur] = dict(p.get("upstream") or {})
+
+        if p.get("kind") in ("fine_domain", "accept_new_fine"):
+            ep_res = ep.enforce_epistemic_placement(
+                did_cur,
+                nm,
+                dict(p.get("upstream") or {}),
+                note=str(p.get("source_candidate_label") or ""),
+                typed_parents=p.get("typed_parents") or [],
+                field=p.get("field"),
+                track=p.get("track"),
+            )
+            if (
+                ep_res["upstream"] != dict(p.get("upstream") or {})
+                or ep_res["field"] != p.get("field")
+                or ep_res["track"] != p.get("track")
+            ):
+                stats["proposals_epistemic_reanchored"] += 1
+            p["upstream"] = ep_res["upstream"]
+            p["typed_parents"] = ep_res["typed_parents"]
+            p["field"] = ep_res["field"]
+            p["track"] = ep_res["track"]
+        else:
+            ep_res = ep.classify_epistemic_domain(
+                str(p.get("alias_target") or did_cur),
+                nm,
+                dict(p.get("upstream") or {}),
+            )
+        p["epistemic_class"] = ep_res["epistemic_class"]
+        p["angle_group"] = ep_res["angle_group"]
+        p["contributes_to_progress"] = ep_res["contributes_to_progress"]
+        p["requires_experimental_rigor"] = ep_res["requires_experimental_rigor"]
+        stats["proposals_epistemic_counts"][ep_res["epistemic_class"]] = (
+            stats["proposals_epistemic_counts"].get(ep_res["epistemic_class"], 0) + 1
+        )
+        key_did = did_cur or str(p.get("alias_target") or "")
+        if key_did:
+            prop_upstream_by_did[key_did] = dict(p.get("upstream") or {})
             if p.get("track"):
-                prop_track_by_did[did_cur] = str(p["track"])
+                prop_track_by_did[key_did] = str(p["track"])
+            prop_ep_by_did[key_did] = {
+                "epistemic_class": ep_res["epistemic_class"],
+                "angle_group": ep_res["angle_group"],
+                "contributes_to_progress": ep_res["contributes_to_progress"],
+                "requires_experimental_rigor": ep_res["requires_experimental_rigor"],
+            }
         props_out.append(p)
     stats["proposals_after"] = len(props_out)
 
@@ -383,6 +428,10 @@ def cleanup_and_reprocess(
             if ev.get("track") != "universal_floor":
                 ev["track"] = "universal_floor"
                 stats["events_track_fixed"] += 1
+        if did_ev in prop_ep_by_did:
+            ev.update(prop_ep_by_did[did_ev])
+        else:
+            ev.update(ep.classify_epistemic_domain(did_ev, dname_ev, dict(ev.get("upstream") or {})))
 
         stmt = str(ev.get("statement") or "")
         foc = str(ev.get("focus") or "")

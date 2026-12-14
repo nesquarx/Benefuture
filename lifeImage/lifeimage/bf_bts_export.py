@@ -19,6 +19,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
+from . import epistemic_placement as ep
 from .multi_event_decompose import VALID_EVENT_RELATIONS
 from .render.basemap import load_cards, load_fine
 
@@ -116,6 +117,8 @@ def export_domain_graph(
 
     for card in coarse + fine:
         did = card["id"]
+        card_up = {lk["id"]: float(lk.get("weight") or 1.0) for lk in (card.get("links") or []) if lk.get("rel") == "upstream"}
+        ep_meta = ep.classify_epistemic_domain(did, card.get("label", did), card_up, note=card.get("description") or "")
         nodes_by_id[did] = {
             "id": did,
             "label": card.get("label", did),
@@ -125,6 +128,7 @@ def export_domain_graph(
             "description": card.get("description") or "",
             "radius_composite": (card.get("radius") or {}).get("composite"),
             "confidence": _clamp_conf(card.get("confidence"), 0.90),
+            **ep_meta,
         }
 
     for card in coarse + fine:
@@ -154,6 +158,15 @@ def export_domain_graph(
                 if not did or did in nodes_by_id:
                     continue
                 vconf = _clamp_conf(p.get("verdict_confidence"), 0.72)
+                ep_res = ep.enforce_epistemic_placement(
+                    did,
+                    str(p.get("name") or did),
+                    p.get("upstream") or {},
+                    note=str(p.get("source_candidate_label") or ""),
+                    typed_parents=p.get("typed_parents") or [],
+                    field=p.get("field"),
+                    track=p.get("track"),
+                )
                 nodes_by_id[did] = {
                     "id": did,
                     "label": p.get("name") or did,
@@ -161,14 +174,18 @@ def export_domain_graph(
                     "status": "provisional",
                     "aliases": list(p.get("aliases") or []),
                     "description": p.get("source_candidate_label") or "",
-                    "field": p.get("field"),
-                    "track": p.get("track"),
+                    "field": ep_res["field"],
+                    "track": ep_res["track"],
                     "confidence": vconf,
+                    "epistemic_class": ep_res["epistemic_class"],
+                    "angle_group": ep_res["angle_group"],
+                    "contributes_to_progress": ep_res["contributes_to_progress"],
+                    "requires_experimental_rigor": ep_res["requires_experimental_rigor"],
                 }
-                for pid, w in (p.get("upstream") or {}).items():
+                for pid, w in ep_res["upstream"].items():
                     if pid in nodes_by_id:
                         add_edge(did, pid, "upstream", float(w), vconf, "provisional")
-                for tp in p.get("typed_parents") or []:
+                for tp in ep_res["typed_parents"]:
                     pid = tp.get("id")
                     rel = tp.get("rel")
                     if pid in nodes_by_id and rel in TYPED_EDGE_RELS:
@@ -182,6 +199,11 @@ def export_domain_graph(
     rel_counts: dict[str, int] = defaultdict(int)
     for e in edges:
         rel_counts[e["rel"]] += 1
+    ep_counts: dict[str, int] = defaultdict(int)
+    angle_counts: dict[str, int] = defaultdict(int)
+    for n in nodes:
+        ep_counts[str(n.get("epistemic_class") or "unknown")] += 1
+        angle_counts[str(n.get("angle_group") or "unknown")] += 1
 
     return {
         "schema_version": "bf_domain_graph_v1",
@@ -191,6 +213,8 @@ def export_domain_graph(
             "provisional_nodes": sum(1 for n in nodes if n["status"] == "provisional"),
             "total_edges": len(edges),
             "edge_counts_by_rel": dict(sorted(rel_counts.items())),
+            "epistemic_class_counts": dict(sorted(ep_counts.items())),
+            "angle_group_counts": dict(sorted(angle_counts.items())),
             "upstream_acyclic": True,
         },
         "nodes": nodes,
