@@ -172,7 +172,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
     prev_rel = zeros(na, nd)
     cur_base_share = ones(na)
     cur_fork_family = collect(1:na)
-    vote_base_total = Float64[]
+    vote_base_total = Float64[]; vote_epochs = Int[]   # one entry per epoch whose vote ran (warm-up epochs hold none)
     cul_state = nothing; cul_last = nothing; cul_triggers_total = 0; last_ep_art = nothing
     # One epoch's governance: resolve the pending decision by the measured outcome `sp`, then decide the next thresholds.
     function govern_epoch!(ep, tr_ep, sp, win_change = nothing)
@@ -333,7 +333,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
         end
         expertise = gp.relative_expertise ? relative_reputation(rep_k) : rep_k
         has_forks = any(!=(1.0), cur_base_share)
-        push!(vote_base_total, has_forks ? sum(cur_base_share) : Float64(na))
+        push!(vote_base_total, has_forks ? sum(cur_base_share) : Float64(na)); push!(vote_epochs, ep)
         w = [has_forks ? (cur_base_share[i] == 0.0 ? 0.0 :
              voting_weight(base_vote(gp.base, 1.0, true; fork_share = cur_base_share[i]), gp.expertise_weight, [1.0], [expertise[i]],
                            gp.impact_weight, gp.focus[i, k]; optional_below = gp.optional_below)[1]) :
@@ -519,7 +519,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
      promotion_time = shadow_promoted ? (add_rule_epoch > 0 ? adopt_ep - add_rule_epoch : adopt_ep) : 0,
      degraded = degraded,
      unified = U === nothing ? nothing : unified_report(U),
-     base_share = copy(cur_base_share), fork_family = copy(cur_fork_family), vote_base_total = vote_base_total,
+     base_share = copy(cur_base_share), fork_family = copy(cur_fork_family), vote_base_total = vote_base_total, vote_epochs = vote_epochs,
      art = continuous ? tr_all.art : last_ep_art,
      pop = continuous ? tr_all.pop : nothing,
      culture = cul_last === nothing ? nothing : (monoculture_share = cul_last.monoculture_share, entropy = cul_last.entropy, mean_value = cul_last.mean_value, superior_share = cul_last.superior_share, di_n_triggers = cul_triggers_total),

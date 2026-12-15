@@ -926,8 +926,8 @@ end
     for s in 1:24
         fk = bf_fork_arm(s, true)
         r_fk, r_nf = fk.res, bf_fork_arm(s, false).res
-        exp_vb = [(length(r_fk.base_share) - 1) - count(d -> d[1] <= min(k * 25, 120), fk.deaths) for k in eachindex(r_fk.vote_base_total)]
-        vb_ok &= all(isapprox.(r_fk.vote_base_total, exp_vb; atol = 1e-6)) && r_fk.base_share[end] == 0.0
+        exp_vb = [(length(r_fk.base_share) - 1) - count(d -> d[1] <= min(k * 25, 120), fk.deaths) for k in r_fk.vote_epochs]   # one vote per epoch past warm-up (`converge_init` holds score-only epochs, which cast none), not per epoch
+        vb_ok &= !isempty(exp_vb) && length(exp_vb) == length(r_fk.vote_base_total) && all(isapprox.(r_fk.vote_base_total, exp_vb; atol = 1e-6)) && r_fk.base_share[end] == 0.0
         push!(diffs_c, (r_fk.success.floor_u + r_fk.success.floor_h) - (r_nf.success.floor_u + r_nf.success.floor_h))
     end
     @test vb_ok
