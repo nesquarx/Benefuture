@@ -256,3 +256,138 @@ def test_source_statement_runner(tmp_path):
     m = lr.run_batch(batch_path, answers_path, backend=backend, model_tag=tag)
     assert m["failed"] == 0
     assert m["first_pass_valid"] == 1
+
+
+def test_normalize_dre_vocab_upstream_and_implied_domains():
+    ctx = lr.ValidationContext.load_default(ROOT)
+    coarse = load_cards(ROOT / "data/coarse/seed_v3.jsonl")
+    tag = lr.short_model_tag(lr.DEFAULT_MODEL_ID)
+    lines = dre.build_batch(
+        [{"id": "disc.patristics", "label": "Patristics", "kind": "discipline_suffix_audit", "count": 2}],
+        coarse,
+        model=tag,
+        prompt_version=4,
+    )
+    task = json.loads(lines[1])
+
+    payload = _valid_dre_payload()
+    payload["task_id"] = task["task_id"]
+    payload["input_hash"] = task["input_hash"]
+    payload["variant"] = task["variant"]
+    payload["prompt_version"] = 4
+    payload["model"] = tag
+    # Simulate observed hallucinations: c.classics instead of f.classics, c.theology non-existent, c.archaeology instead of f.archaeology's parents
+    arch_id = next((k for k in ctx.fine_to_coarse if "arch" in k), next(iter(ctx.fine_to_coarse)))
+    c_arch_hallucination = f"c.{arch_id[2:]}"
+    classics_id = next((fid for fid in ctx.fine_ids if fid == "f.classics"), next(iter(ctx.fine_ids)))
+    c_classics_hallucination = f"c.{classics_id[2:]}"
+
+    payload["upstream"] = {"c.cultural_identity": 0.6, c_arch_hallucination: 0.4}
+    payload["upstream_confidences"] = {"c.cultural_identity": 0.9, c_arch_hallucination: 0.85}
+    payload["typed_parents"] = [
+        {"id": c_classics_hallucination, "rel": "via_content", "weight": 0.7, "confidence": 0.88},
+        {"id": "c.invented_theology", "rel": "via_content", "weight": 0.5, "confidence": 0.82},
+    ]
+    payload["candidate_events"][0]["implied_domains"] = ["c.legal_system", "c.nonexistent_domain"]
+
+    normed = lr._normalize_parsed_answer(payload, task, ctx)
+    assert all(k in ctx.coarse_ids for k in normed["upstream"])
+    assert abs(sum(normed["upstream"].values()) - 1.0) < 1e-5
+    tp_ids = [tp["id"] for tp in normed["typed_parents"]]
+    assert classics_id in tp_ids
+    assert "c.invented_theology" not in tp_ids
+    assert normed["candidate_events"][0]["implied_domains"] == ["c.legal_system"]
+
+    validated = dre.validate_answer(normed, task, coarse_ids=ctx.coarse_ids, fine_ids=ctx.fine_ids)
+    assert validated["verdict"] == "accept_new_fine"
+
+
+def test_normalize_relevance_verdict_and_rarity_reason_digits():
+    from lifeimage import event_rarity as er
+
+    ctx = lr.ValidationContext(coarse_ids={"c.medical_care"}, fine_ids=set())
+    rel_task = {"task_type": "candidate_event_relevance", "allowed_verdicts": ["judged"]}
+    norm_rel = lr._normalize_parsed_answer({"verdict": None, "relevant": True}, rel_task, ctx)
+    assert norm_rel["verdict"] == "judged"
+
+    rar_task = {
+        "task_id": "rar-test-v0",
+        "task_type": "candidate_event_rarity",
+        "input_hash": "h123",
+        "variant": 0,
+        "prompt_version": 2,
+        "allowed_verdicts": ["approximated", "no_basis"],
+        "input": {
+            "event_id": "ev.1",
+            "statement": "Test event statement.",
+            "domains": ["c.medical_care"],
+            "anchors": [{"id": "anc.1", "label": "Anchor one", "share": 0.1}],
+        },
+    }
+    rar_ans = {
+        "task_id": "rar-test-v0",
+        "task_type": "candidate_event_rarity",
+        "input_hash": "h123",
+        "variant": 0,
+        "prompt_version": 2,
+        "verdict": "approximated",
+        "reason": "About 2x as common\n(10% vs 5%)",
+        "picks": [{
+            "anchor": "anc.1",
+            "relation": "sibling",
+            "factor": 2.0,
+            "low": 1.0,
+            "high": 3.0,
+            "reason": "Roughly 2x broader than anchor (15%)",
+        }],
+    }
+    norm_rar = lr._normalize_parsed_answer(rar_ans, rar_task, ctx)
+    assert "\n" not in norm_rar["reason"]
+    assert not er.FOREIGN.search(norm_rar["reason"])
+    assert not er.FOREIGN.search(norm_rar["picks"][0]["reason"])
+    er.validate_answer(norm_rar, rar_task)
+
+
+def test_run_batch_flat_retry_window_and_dre_neighbor_hint(tmp_path):
+    coarse = load_cards(ROOT / "data/coarse/seed_v3.jsonl")
+    tag = lr.short_model_tag(lr.DEFAULT_MODEL_ID)
+    lines = dre.build_batch(
+        [{"id": "disc.patristics", "label": "Patristics", "kind": "discipline_suffix_audit", "count": 2}],
+        coarse,
+        model=tag,
+        prompt_version=4,
+        fine_neighbors_by_cand={"disc.patristics": [{"id": "f.apologetics", "label": "Apologetics"}]},
+    )
+    batch_path = tmp_path / "dre_v4.jsonl"
+    answers_path = tmp_path / "dre_v4.answers.jsonl"
+    batch_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    task = json.loads(lines[1])
+    bad = _valid_dre_payload()
+    bad["task_id"] = task["task_id"]
+    bad["input_hash"] = task["input_hash"]
+    bad["prompt_version"] = 4
+    bad["typed_parents"] = [{"id": "c.invented_only", "rel": "via_content", "weight": 0.5, "confidence": 0.8}]
+
+    good = _valid_dre_payload()
+    good["task_id"] = task["task_id"]
+    good["input_hash"] = task["input_hash"]
+    good["prompt_version"] = 4
+    good["typed_parents"] = [{"id": "f.apologetics", "rel": "via_content", "weight": 0.6, "confidence": 0.85}]
+
+    msg_lens: list[int] = []
+
+    def responder(call_idx, messages, temp, seed):
+        msg_lens.append(len(messages))
+        if call_idx < 2:
+            if call_idx == 1:
+                assert "f.apologetics" in messages[-1]["content"]
+                assert "NEVER invent c.* IDs" in messages[-1]["content"]
+            return json.dumps(bad)
+        return json.dumps(good)
+
+    backend = MockBackend(responder)
+    metrics = lr.run_batch(batch_path, answers_path, backend=backend, max_retries=3, model_tag=tag)
+    assert metrics["failed"] == 0
+    assert metrics["retried_valid"] == 1
+    assert msg_lens == [2, 4, 4]

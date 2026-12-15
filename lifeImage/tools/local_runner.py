@@ -20,9 +20,9 @@ os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 import re
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -39,6 +39,7 @@ from lifeimage import source_first as sf
 from lifeimage import statement_rewrite as sr
 from lifeimage import style_diversity as sd
 from lifeimage import validate as val
+from lifeimage.fine.cards import upstream as fine_upstream
 from lifeimage.render.basemap import load_cards, load_fine
 
 DEFAULT_MODEL_ID = os.environ.get("LIFEIMAGE_LOCAL_MODEL", "mlx-community/Qwen3.6-35B-A3B-4bit")
@@ -270,12 +271,19 @@ class ValidationContext:
 
     coarse_ids: set[str]
     fine_ids: set[str]
+    fine_to_coarse: dict[str, dict[str, float]] = field(default_factory=dict)
 
     @classmethod
     def load_default(cls, root: Path = ROOT) -> ValidationContext:
         coarse = load_cards(root / "data/coarse/seed_v3.jsonl")
+        coarse_ids = {c["id"] for c in coarse}
         fine = load_fine(root / "data/fine/fine_v1.jsonl")
         fine_ids = {c["id"] for c in fine}
+        fine_to_coarse: dict[str, dict[str, float]] = {}
+        for c in fine:
+            ups = {p: float(w) for p, w in fine_upstream(c) if p in coarse_ids and float(w) > 0}
+            if ups:
+                fine_to_coarse[c["id"]] = ups
         for rel_prop in (
             root / "data/library/li130/promotion_proposals.jsonl",
             root / "data/library/local_loop/domain_proposals_local.jsonl",
@@ -292,10 +300,213 @@ class ValidationContext:
                 did = str(row.get("domain_id") or "")
                 if did.startswith("f."):
                     fine_ids.add(did)
+                    ups = {
+                        str(k): float(v)
+                        for k, v in (row.get("upstream") or {}).items()
+                        if k in coarse_ids and isinstance(v, (int, float)) and not isinstance(v, bool) and float(v) > 0
+                    }
+                    if ups and did not in fine_to_coarse:
+                        fine_to_coarse[did] = ups
         return cls(
-            coarse_ids={c["id"] for c in coarse},
+            coarse_ids=coarse_ids,
             fine_ids=fine_ids,
+            fine_to_coarse=fine_to_coarse,
         )
+
+
+_NUM_WORDS_0_19 = (
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+    "eighteen", "nineteen",
+)
+_NUM_TENS = {20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety"}
+
+
+def _int_to_words(n: int) -> str:
+    if n < 0:
+        return "several"
+    if n < 20:
+        return _NUM_WORDS_0_19[n]
+    if n < 100:
+        t, r = divmod(n, 10)
+        return _NUM_TENS[t * 10] if r == 0 else f"{_NUM_TENS[t * 10]}-{_NUM_WORDS_0_19[r]}"
+    return "many"
+
+
+def _sanitize_rarity_reason(text: str) -> str:
+    """Collapse to a single line and convert digits/% into digit-free prose when no URLs exist."""
+    s = " ".join((text or "").split()).strip()
+    if not s:
+        return s
+    if not re.search(r"\d|%", s):
+        return s
+    if re.search(r"https?://|www\.", s, re.I):
+        return s
+
+    def _mult_sub(m: re.Match[str]) -> str:
+        val_n = int(m.group(1))
+        if val_n == 2:
+            return "twice"
+        if val_n == 3:
+            return "three times"
+        return f"{_int_to_words(val_n)} times"
+
+    s = re.sub(r"\b(\d+)x\b", _mult_sub, s, flags=re.I)
+    s = re.sub(
+        r"\b(\d+(?:\.\d+)?)\s*%",
+        lambda m: f"{_int_to_words(round(float(m.group(1))))} per hundred",
+        s,
+    )
+    s = re.sub(r"\b(\d+)\.\d+\b", lambda m: _int_to_words(int(m.group(1))), s)
+    s = re.sub(r"\b(\d+)\b", lambda m: _int_to_words(int(m.group(1))), s)
+    s = re.sub(r"[%\d]+", "", s)
+    return " ".join(s.split()).strip()
+
+
+def _normalize_weights_map(weights: dict[str, float]) -> dict[str, float]:
+    pos = {k: float(v) for k, v in weights.items() if float(v) > 0}
+    if not pos:
+        return {}
+    tot = sum(pos.values())
+    normed = {k: round(v / tot, 6) for k, v in sorted(pos.items())}
+    diff = round(1.0 - sum(normed.values()), 6)
+    if diff != 0:
+        top_k = max(normed, key=lambda k: (normed[k], k))
+        normed[top_k] = round(normed[top_k] + diff, 6)
+    return normed
+
+
+def _fix_vocab_id(tid: str, coarse_ids: set[str], fine_ids: set[str]) -> str:
+    all_vocab = coarse_ids | fine_ids
+    if tid in all_vocab:
+        return tid
+    if tid.startswith("c."):
+        alt = f"f.{tid[2:]}"
+        if alt in fine_ids:
+            return alt
+    elif tid.startswith("f."):
+        alt = f"c.{tid[2:]}"
+        if alt in coarse_ids:
+            return alt
+    return tid
+
+
+def _normalize_parsed_answer(ans: dict, task: dict, ctx: ValidationContext) -> dict:
+    """Apply safe, deterministic vocabulary & formatting hygiene before validation."""
+    out = dict(ans)
+    tt = task.get("task_type")
+    pv = int(task.get("prompt_version") or 1)
+    allowed = list(task.get("allowed_verdicts") or [])
+
+    if out.get("verdict") is None and len(allowed) == 1:
+        out["verdict"] = allowed[0]
+
+    if tt == "domain_refine_events" and out.get("verdict") != "reject":
+        coarse_ids = ctx.coarse_ids
+        fine_ids = ctx.fine_ids
+        all_vocab = coarse_ids | fine_ids
+
+        # 1. Upstream hygiene: map f.* or c.<fine_slug> to canonical c.* parents, or drop invalid only if >=1 valid remains
+        up = out.get("upstream")
+        if isinstance(up, dict) and up:
+            old_confs = out.get("upstream_confidences") if isinstance(out.get("upstream_confidences"), dict) else None
+            new_up: dict[str, float] = {}
+            new_confs: dict[str, float] = {}
+            unresolved_invalid = False
+            for uid, raw_w in up.items():
+                if not isinstance(raw_w, (int, float)) or isinstance(raw_w, bool) or float(raw_w) <= 0:
+                    continue
+                w_val = float(raw_w)
+                c_val = old_confs.get(uid) if old_confs else None
+                if uid in coarse_ids:
+                    new_up[uid] = new_up.get(uid, 0.0) + w_val
+                    if c_val is not None:
+                        new_confs[uid] = float(c_val)
+                else:
+                    f_alt = f"f.{uid[2:]}" if str(uid).startswith("c.") else str(uid)
+                    parents = ctx.fine_to_coarse.get(f_alt)
+                    if parents:
+                        ptot = sum(parents.values()) or 1.0
+                        for pk, pw in parents.items():
+                            new_up[pk] = new_up.get(pk, 0.0) + w_val * (pw / ptot)
+                            if c_val is not None and pk not in new_confs:
+                                new_confs[pk] = float(c_val)
+                    else:
+                        unresolved_invalid = True
+            if new_up and (not unresolved_invalid or len(new_up) >= 1):
+                out["upstream"] = _normalize_weights_map(new_up)
+                if old_confs is not None:
+                    cleaned_c = {k: round(float(new_confs[k]), 4) for k in out["upstream"] if k in new_confs}
+                    if len(cleaned_c) == len(out["upstream"]):
+                        out["upstream_confidences"] = cleaned_c
+                    else:
+                        out["upstream_confidences"] = {
+                            k: float(new_confs.get(k, min(old_confs.values(), default=0.82)))
+                            for k in out["upstream"]
+                        }
+
+        # 2. typed_parents hygiene: remap c.<fine> <-> f.<coarse> exact swaps and drop unknown IDs if valid non-upstream remain
+        tps = out.get("typed_parents")
+        if isinstance(tps, list):
+            cleaned_tps: list[dict[str, Any]] = []
+            seen_tp_ids: set[str] = set()
+            for tp in tps:
+                if not isinstance(tp, dict):
+                    continue
+                tid = _fix_vocab_id(str(tp.get("id") or ""), coarse_ids, fine_ids)
+                if tid in all_vocab and tid not in seen_tp_ids:
+                    seen_tp_ids.add(tid)
+                    tp_copy = dict(tp)
+                    tp_copy["id"] = tid
+                    cleaned_tps.append(tp_copy)
+            up_keys = set(out.get("upstream") or {})
+            has_valid_sidelink = (
+                bool(cleaned_tps)
+                and (pv < 4 or any(tp["id"] not in up_keys for tp in cleaned_tps))
+            )
+            if has_valid_sidelink:
+                out["typed_parents"] = cleaned_tps
+
+        # 3. candidate_events[*].implied_domains hygiene
+        c_events = out.get("candidate_events")
+        if isinstance(c_events, list):
+            new_events: list[Any] = []
+            for ev in c_events:
+                if not isinstance(ev, dict):
+                    new_events.append(ev)
+                    continue
+                ev_copy = dict(ev)
+                imp = ev_copy.get("implied_domains")
+                if isinstance(imp, list):
+                    cleaned_imp: list[str] = []
+                    seen_imp: set[str] = set()
+                    for raw_id in imp:
+                        if not isinstance(raw_id, str):
+                            continue
+                        fixed_id = _fix_vocab_id(raw_id, coarse_ids, fine_ids)
+                        if fixed_id in all_vocab and fixed_id not in seen_imp:
+                            seen_imp.add(fixed_id)
+                            cleaned_imp.append(fixed_id)
+                    ev_copy["implied_domains"] = cleaned_imp
+                new_events.append(ev_copy)
+            out["candidate_events"] = new_events
+
+    elif tt == "candidate_event_rarity":
+        if isinstance(out.get("reason"), str):
+            out["reason"] = _sanitize_rarity_reason(out["reason"])
+        picks = out.get("picks")
+        if isinstance(picks, list):
+            new_picks: list[Any] = []
+            for pk in picks:
+                if isinstance(pk, dict) and isinstance(pk.get("reason"), str):
+                    pk_copy = dict(pk)
+                    pk_copy["reason"] = _sanitize_rarity_reason(pk["reason"])
+                    new_picks.append(pk_copy)
+                else:
+                    new_picks.append(pk)
+            out["picks"] = new_picks
+
+    return out
 
 
 def _copy_task_echo_fields(ans: dict, task: dict, model_tag: str) -> dict:
@@ -462,7 +673,8 @@ def run_batch(
         tt = task["task_type"]
         tok_limit = int(max_tokens or MAX_TOKENS_BY_TASK.get(tt, 1000))
         variant = int(task.get("variant") or 0)
-        messages = _build_initial_messages(header, task)
+        base_messages = _build_initial_messages(header, task)
+        messages = list(base_messages)
         last_err = ""
         solved = None
         for attempt in range(max_retries + 1):
@@ -473,6 +685,7 @@ def run_batch(
             try:
                 parsed = extract_json_object(raw)
                 parsed = _copy_task_echo_fields(parsed, task, effective_model)
+                parsed = _normalize_parsed_answer(parsed, task, ctx)
                 validated = validate_task_answer(parsed, task, header, ctx)
                 solved = validated
                 if attempt == 0:
@@ -482,21 +695,36 @@ def run_batch(
                 break
             except Exception as exc:
                 last_err = f"{type(exc).__name__}: {exc}"
-                messages.append({"role": "assistant", "content": raw})
                 extra_hint = ""
                 if tt == "candidate_event_rarity":
                     extra_hint = (
                         "\nReminder: reason must be one line with NO digits (write numbers as words), "
-                        "no %, no URLs; for relation='superset' ensure low >= 1.0 and factor >= 1.0 "
-                        "(use 'subset' if smaller, or 'no_basis' if uncertain)."
+                        "no %, no URLs; for relation='superset' ensure low >= 1.0 and factor >= 1.0; "
+                        "if high/low > 10.0 or a sibling factor is outside [0.1, 10.0], tighten the band, "
+                        "change relation ('subset'/'superset'), or return verdict='no_basis'."
                     )
-                messages.append({
-                    "role": "user",
-                    "content": (
-                        f"Your previous JSON failed validation: {last_err}{extra_hint}\n"
-                        "Return ONLY the corrected single JSON object."
-                    ),
-                })
+                elif tt == "domain_refine_events":
+                    nbr_ids = [
+                        str(n.get("id"))
+                        for n in ((task.get("input") or {}).get("fine_neighbors") or [])[:12]
+                        if isinstance(n, dict) and n.get("id")
+                    ]
+                    nbr_txt = ", ".join(nbr_ids) if nbr_ids else "(none)"
+                    extra_hint = (
+                        f"\nReminder: ONLY use exact c.* IDs from the coarse catalog in the system prompt "
+                        f"or exact f.* IDs from input.fine_neighbors (e.g. [{nbr_txt}]); NEVER invent c.* IDs."
+                    )
+                messages = [
+                    *base_messages,
+                    {"role": "assistant", "content": raw},
+                    {
+                        "role": "user",
+                        "content": (
+                            f"Your previous JSON failed validation: {last_err}{extra_hint}\n"
+                            "Return ONLY the corrected single JSON object."
+                        ),
+                    },
+                ]
 
         if solved is None:
             errors.append({"task_id": task["task_id"], "error": last_err})
