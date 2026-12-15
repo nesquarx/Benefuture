@@ -277,7 +277,7 @@ class ValidationContext:
     @classmethod
     def load_default(cls, root: Path = ROOT) -> ValidationContext:
         coarse = load_cards(root / "data/coarse/seed_v3.jsonl")
-        coarse_ids = {c["id"] for c in coarse}
+        coarse_ids = {c["id"] for c in coarse if str(c.get("id") or "").startswith("c.")}
         fine = load_fine(root / "data/fine/fine_v1.jsonl")
         fine_ids = {c["id"] for c in fine}
         fine_to_coarse: dict[str, dict[str, float]] = {}

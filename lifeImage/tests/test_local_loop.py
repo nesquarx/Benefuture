@@ -148,3 +148,60 @@ def test_full_cycle_with_mock_backend_and_spool(tmp_path):
     assert len(b2_ids) == 2
     assert b2_ids.isdisjoint(set(state["seen_spec_ids"]))
     assert set(prep2["manifest"]["rarity_event_ids"]).isdisjoint(set(state["seen_rarity_ids"]))
+
+
+def test_canary49_post_fix_helpers():
+    from tools import cleanup_and_reprocess_bank as crb
+
+    # 1. Non-c.* upstream keys dropped & remaining c.* weights renormalized
+    cleaned_up = ll.prune_nonsensical_upstreams(
+        "f.aerodynamics_and_airflow_study",
+        "Aerodynamics and airflow study",
+        {"c.physics": 0.6, "c.mechanical_engineering": 0.173333, "s.technology": 0.226667},
+    )
+    assert set(cleaned_up) == {"c.physics", "c.mechanical_engineering"}
+    assert abs(sum(cleaned_up.values()) - 1.0) <= 1e-5
+
+    # 2. Field inference from canonical upstream IDs (earth_sciences plural -> science)
+    assert ll.infer_field_from_upstream({"c.earth_sciences": 0.6, "c.geography_science": 0.4}) == "science"
+
+    # 3. Active 'conducted field measurements' becomes producer, while passive/noun uses stay consumer
+    assert (
+        ll.normalize_event_agency(
+            "Ramon conducted field measurements of river flow velocities to assess sediment transport patterns near the irrigation intake.",
+            "Ramon",
+            "consumer",
+        )
+        == "producer"
+    )
+    assert (
+        ll.normalize_event_agency(
+            "A reading was conducted for Varsha in Colombo, where the practitioner used a crystal ball.",
+            "Varsha",
+            "consumer",
+        )
+        == "consumer"
+    )
+    assert (
+        ll.normalize_event_agency(
+            "Mwangi visited a local elder in Mombasa who used his facial structure to advise him on his personal conduct and social standing.",
+            "Mwangi",
+            "consumer",
+        )
+        == "consumer"
+    )
+
+    # 4. Conflicting double global city stripped cleanly while preserving district/neighborhood names
+    fixed_s, changed = crb._fix_conflicting_double_city(
+        "Nawal Al-Qahtani in Dubai conducted a field survey to document glacial moraine formations in Toronto.",
+        "Nawal",
+    )
+    assert changed is True
+    assert fixed_s == "Nawal Al-Qahtani conducted a field survey to document glacial moraine formations in Toronto."
+
+    kept_s, changed2 = crb._fix_conflicting_double_city(
+        "Aoi Zhou in Tokyo watched a live jazz concert at a small venue in Shimokitazawa last Saturday.",
+        "Aoi",
+    )
+    assert changed2 is False
+    assert kept_s == "Aoi Zhou in Tokyo watched a live jazz concert at a small venue in Shimokitazawa last Saturday."

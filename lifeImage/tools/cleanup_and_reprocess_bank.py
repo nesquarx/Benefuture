@@ -27,6 +27,7 @@ from lifeimage import fine_detail_audit as fda
 from lifeimage import global_names as gn
 from lifeimage import neurosymbolic_extract as nx
 from lifeimage import regional_geography as rg
+from lifeimage import style_diversity as sd
 from lifeimage.fine.cards import upstream as fine_upstream
 from lifeimage.render.basemap import load_cards, load_fine
 from lifeimage.validate import norm_label
@@ -198,23 +199,7 @@ _PROPER_ROLE_GUARD = frozenset({
     "Doctor", "Professor", "Sergeant", "Captain", "Major", "General", "Senator", "Mayor",
     "Judge", "Minister", "President", "Chief", "Director",
 })
-_UPSTREAM_FIELD_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("c.public_health_science", "c.medical_care", "c.healthcare_work", "c.preventive_health", "c.nursing"), "health"),
-    (("c.physics", "c.chemistry", "c.science_research_work", "c.biology", "c.life_sciences", "c.earth_science"), "science"),
-    (("c.early_childhood_education", "c.higher_education", "c.school_education", "c.teaching_profession"), "education"),
-    (("c.history_science", "c.arts_humanities_studies", "c.linguistics_literature"), "humanities"),
-    (("c.border_migration_admin", "c.government_services", "c.legal_system", "c.public_administration"), "law_governance"),
-)
-
-
-def _infer_field_from_upstream(upstream: dict[str, Any]) -> str | None:
-    if not upstream:
-        return None
-    top_cid = max(upstream, key=lambda k: float(upstream.get(k) or 0.0))
-    for keys, fld in _UPSTREAM_FIELD_HINTS:
-        if top_cid in keys:
-            return fld
-    return None
+_infer_field_from_upstream = ll.infer_field_from_upstream
 
 
 def _scrub_bad_fine_reinc(ev: dict[str, Any], dom_names_by_id: dict[str, str]) -> int:
@@ -250,6 +235,31 @@ def _scrub_bad_fine_reinc(ev: dict[str, Any], dom_names_by_id: dict[str, str]) -
     else:
         ev.pop("fine_domains", None)
     return len(drop_dids)
+
+
+_GLOBAL_CITY_SET = frozenset(c.lower() for c in sd.GLOBAL_SETTINGS)
+_DBL_CITY_RX = re.compile(
+    r"^([A-Z][A-Za-z'-]+(?:\s+[A-Z][A-Za-z'-]+){0,2})\s+in\s+([A-Z][A-Za-z'-]+(?:\s+[A-Z][A-Za-z'-]+)?)\s+"
+    r"(.+\bin\s+([A-Z][A-Za-z'-]+(?:\s+[A-Z][A-Za-z'-]+)?)\b.*)$"
+)
+
+
+def _fix_conflicting_double_city(statement: str, focus: str) -> tuple[str, bool]:
+    """Drop redundant 'in <CityA>' right after the subject when a second distinct global city appears later."""
+    s = (statement or "").strip()
+    foc = (focus or "").strip()
+    m = _DBL_CITY_RX.match(s)
+    if not m:
+        return s, False
+    person, city_a, rest, city_b = m.group(1), m.group(2), m.group(3), m.group(4)
+    if (
+        city_a.lower() in _GLOBAL_CITY_SET
+        and city_b.lower() in _GLOBAL_CITY_SET
+        and city_a.lower() != city_b.lower()
+        and (not foc or foc in person)
+    ):
+        return f"{person} {rest}", True
+    return s, False
 
 
 def _fix_role_opening(statement: str, focus: str) -> tuple[str, str, bool]:
@@ -499,6 +509,7 @@ def cleanup_and_reprocess(
         cleaned_up = ll.prune_nonsensical_upstreams(did_cur, nm, up)
         if cleaned_up and cleaned_up != up:
             p["upstream"] = cleaned_up
+            up = cleaned_up
             stats["proposals_upstream_fixed"] += 1
         fld = str(p.get("field") or "")
         for pat_key, new_fld in FIELD_CORRECTIONS.items():
@@ -670,12 +681,20 @@ def cleanup_and_reprocess(
             if cleaned_ev_up:
                 ev["upstream"] = cleaned_ev_up
 
-        if ev.get("track") != "negative_utility" and (
-            prop_track_by_did.get(did_ev) == "universal_floor"
-            or ll._LOW_PRIORITY_TRACK_RX.search(f"{did_ev} {dname_ev}")
-        ):
-            if ev.get("track") != "universal_floor":
-                ev["track"] = "universal_floor"
+        if ev.get("track") != "negative_utility":
+            if (
+                prop_track_by_did.get(did_ev) == "universal_floor"
+                or ll._LOW_PRIORITY_TRACK_RX.search(f"{did_ev} {dname_ev}")
+            ):
+                if ev.get("track") != "universal_floor":
+                    ev["track"] = "universal_floor"
+                    stats["events_track_fixed"] += 1
+            elif (
+                ev.get("track") == "universal_floor"
+                and prop_track_by_did.get(did_ev) == "high_value"
+                and not ll._LOW_PRIORITY_TRACK_RX.search(f"{did_ev} {dname_ev}")
+            ):
+                ev["track"] = "high_value"
                 stats["events_track_fixed"] += 1
         if did_ev in prop_ep_by_did:
             ev.update(prop_ep_by_did[did_ev])
@@ -685,12 +704,17 @@ def cleanup_and_reprocess(
         stmt = str(ev.get("statement") or "")
         foc = str(ev.get("focus") or "")
 
-        # Repair CAT-01 role colon / article-less openings before lint check
+        # Repair CAT-01 role colon / article-less openings and conflicting double-city spans before lint check
         stmt_ro, foc_ro, ro_changed = _fix_role_opening(stmt, foc)
         if ro_changed:
             stmt, foc = stmt_ro, foc_ro
             ev["statement"] = stmt
             ev["focus"] = foc
+            stats["events_role_openings_fixed"] += 1
+        stmt_dc, dc_changed = _fix_conflicting_double_city(stmt, foc)
+        if dc_changed:
+            stmt = stmt_dc
+            ev["statement"] = stmt
             stats["events_role_openings_fixed"] += 1
 
         # Rewrite cliché-filler / taxonomy-jargon / AI-filler / CAT-10 rows with local Qwen

@@ -97,6 +97,7 @@ def style_directive_for_task(task_id: str, task_type: str) -> str:
             f"(3) Passive or institutional/civic record phrasing naming {p1['full_name']} in {p1['city']} (focus='{p1['given']}' verbatim); "
             f"(4) Plain biographical/third-person sentence naming {p2['full_name']} in {p2['city']} (focus='{p2['given']}' verbatim). "
             f"Every actor MUST be an individual human (NEVER an organization, board, committee, or static job-description summary). "
+            f"Use AT MOST ONE geographic city or region per sentence (if the domain context mentions a city, replace it with the slot's city instead of placing a person 'in CityA ... in CityB'). "
             f"Never quote ISCED/COFOG/OECD taxonomy labels or codes verbatim (write natural everyday language), match role & geography plausibly to the domain, "
             f"style order seed: {GRAMMATICAL_STYLES[start]['label']}. "
             f"Do NOT reuse {banned}, and avoid cliché phrases like 'demonstrating...', 'benefited from...', 'was observed working', or 'to solve a complex problem'."
