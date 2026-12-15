@@ -200,6 +200,8 @@ class LocalLlmSupervisor:
         self._last_tok_per_s: float | None = None
         self._recent_outputs: collections.deque[dict[str, Any]] = collections.deque(maxlen=5)
         self._active_prompt_preview: str | None = None
+        self._last_token_at_mono: float | None = None
+        self._last_token_at_epoch: float | None = None
         self._last_error: str | None = None
         self._gen = 0
 
@@ -295,6 +297,16 @@ class LocalLlmSupervisor:
             pid = proc.pid if proc is not None else None
             uptime = round(time.monotonic() - self._started_at, 1) if (self._started_at and proc is not None) else None
             avg_tps = round(sum(self._recent_tps) / len(self._recent_tps), 2) if self._recent_tps else None
+            last_token_age_s = (
+                round(max(0.0, time.monotonic() - self._last_token_at_mono), 1)
+                if self._last_token_at_mono is not None
+                else None
+            )
+            last_token_at = (
+                round(self._last_token_at_epoch, 3)
+                if self._last_token_at_epoch is not None
+                else None
+            )
             return {
                 "state": self._state,
                 "model_id": self.model_id,
@@ -311,6 +323,8 @@ class LocalLlmSupervisor:
                 "total_tokens": self._total_prompt_tokens + self._total_completion_tokens,
                 "avg_tok_per_s": avg_tps,
                 "last_tok_per_s": self._last_tok_per_s,
+                "last_token_at": last_token_at,
+                "last_token_age_s": last_token_age_s,
                 "in_flight_requests": self._in_flight_requests,
                 "has_glimpse": bool(self._recent_outputs or self._active_prompt_preview),
                 "last_error": self._last_error,
@@ -320,6 +334,16 @@ class LocalLlmSupervisor:
         with self._lock:
             recent = list(reversed(self._recent_outputs))
             avg_tps = round(sum(self._recent_tps) / len(self._recent_tps), 2) if self._recent_tps else None
+            last_token_age_s = (
+                round(max(0.0, time.monotonic() - self._last_token_at_mono), 1)
+                if self._last_token_at_mono is not None
+                else None
+            )
+            last_token_at = (
+                round(self._last_token_at_epoch, 3)
+                if self._last_token_at_epoch is not None
+                else None
+            )
             return {
                 "latest": recent[0] if recent else None,
                 "recent": recent,
@@ -328,6 +352,8 @@ class LocalLlmSupervisor:
                 "total_prompt_tokens": self._total_prompt_tokens,
                 "total_completion_tokens": self._total_completion_tokens,
                 "avg_tok_per_s": avg_tps,
+                "last_token_at": last_token_at,
+                "last_token_age_s": last_token_age_s,
             }
 
     def wait_until_ready(self, timeout_s: float = 30.0) -> bool:
@@ -406,6 +432,9 @@ class LocalLlmSupervisor:
                         with self._lock:
                             self._total_prompt_tokens += prompt_toks
                             self._total_completion_tokens += comp_toks
+                            if comp_toks > 0 or prompt_toks > 0:
+                                self._last_token_at_mono = time.monotonic()
+                                self._last_token_at_epoch = time.time()
                             if tps is not None:
                                 self._last_tok_per_s = tps
                                 self._recent_tps.append(tps)

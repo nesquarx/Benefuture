@@ -391,3 +391,71 @@ def test_run_batch_flat_retry_window_and_dre_neighbor_hint(tmp_path):
     assert metrics["failed"] == 0
     assert metrics["retried_valid"] == 1
     assert msg_lens == [2, 4, 4]
+
+
+def test_supervisor_last_token_age_and_ui_html(tmp_path):
+    class FakeWorkerHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            pass
+
+        def do_GET(self):
+            if self.path == "/v1/models":
+                body = json.dumps({"object": "list", "data": [{"id": "qwen3.6"}]}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(body)
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length") or 0)
+            _ = self.rfile.read(length)
+            resp = {
+                "choices": [{"message": {"role": "assistant", "content": "pong"}}],
+                "usage": {"prompt_tokens": 12, "completion_tokens": 4},
+            }
+            body = json.dumps(resp).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+
+    worker_srv = HTTPServer(("127.0.0.1", 0), FakeWorkerHandler)
+    w_port = worker_srv.server_address[1]
+    threading.Thread(target=worker_srv.serve_forever, daemon=True).start()
+
+    sup = sll.LocalLlmSupervisor(model_path=tmp_path, port=0, worker_port=w_port)
+    sup._state = "running"
+    sup._started_at = 1.0
+    ctrl_srv = sll.make_control_server(sup)
+    c_port = ctrl_srv.server_address[1]
+    threading.Thread(target=ctrl_srv.serve_forever, daemon=True).start()
+    try:
+        import urllib.request
+
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(f"http://127.0.0.1:{c_port}/", timeout=5) as resp_html:
+            html_txt = resp_html.read().decode("utf-8")
+        assert 'id="last-token-line"' in html_txt
+        assert "Intl.RelativeTimeFormat" in html_txt
+
+        with opener.open(f"http://127.0.0.1:{c_port}/api/state", timeout=5) as resp_st0:
+            st0 = json.loads(resp_st0.read().decode("utf-8"))
+        assert st0["last_token_at"] is None
+        assert st0["last_token_age_s"] is None
+
+        ask_res = sup.ask("ping")
+        assert ask_res["content"] == "pong"
+
+        with opener.open(f"http://127.0.0.1:{c_port}/api/state", timeout=5) as resp_st1:
+            st1 = json.loads(resp_st1.read().decode("utf-8"))
+        assert isinstance(st1["last_token_at"], (int, float)) and st1["last_token_at"] > 0
+        assert isinstance(st1["last_token_age_s"], (int, float)) and 0.0 <= st1["last_token_age_s"] < 10.0
+
+        with opener.open(f"http://127.0.0.1:{c_port}/api/glimpse", timeout=5) as resp_gl:
+            gl = json.loads(resp_gl.read().decode("utf-8"))
+        assert isinstance(gl["last_token_age_s"], (int, float)) and 0.0 <= gl["last_token_age_s"] < 10.0
+    finally:
+        ctrl_srv.shutdown()
+        ctrl_srv.server_close()
+        worker_srv.shutdown()
+        worker_srv.server_close()

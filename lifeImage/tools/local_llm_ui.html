@@ -91,6 +91,19 @@
       gap: 0.75rem;
     }
 
+    .header-status {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.25rem;
+    }
+
+    .last-token-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
     h1 {
       margin: 0;
       font-size: 1.25rem;
@@ -384,8 +397,11 @@
           <h1>Local LLM Control Console</h1>
           <div class="hint" id="model-line">Model: loading…</div>
         </div>
-        <div class="badge" id="state-badge" data-state="starting" role="status" aria-live="polite">
-          <span id="state-label">Connecting…</span>
+        <div class="header-status">
+          <div class="badge" id="state-badge" data-state="starting" role="status" aria-live="polite">
+            <span id="state-label">Connecting…</span>
+          </div>
+          <div class="last-token-line" id="last-token-line">last token —</div>
         </div>
       </div>
 
@@ -502,6 +518,7 @@
   <script>
     const badge = document.getElementById("state-badge");
     const stateLabel = document.getElementById("state-label");
+    const lastTokenLine = document.getElementById("last-token-line");
     const modelLine = document.getElementById("model-line");
     const metricRss = document.getElementById("metric-rss");
     const metricPid = document.getElementById("metric-pid");
@@ -541,6 +558,49 @@
     const btnCopy = document.getElementById("btn-copy");
 
     let currentState = "starting";
+    let lastTokenAnchorPerfMs = null;
+    let lastTokenBaseAgeS = null;
+    let currentInFlight = 0;
+
+    const relTimeFmt = typeof Intl !== "undefined" && typeof Intl.RelativeTimeFormat === "function"
+      ? new Intl.RelativeTimeFormat(undefined, { numeric: "always", style: "long" })
+      : null;
+
+    function fmtRelAgo(val, unit) {
+      if (relTimeFmt) return relTimeFmt.format(-val, unit);
+      const plural = val === 1 ? "" : "s";
+      return `${val} ${unit}${plural} ago`;
+    }
+
+    function fmtLastTokenFuzzy(ageSec, inFlight) {
+      if (ageSec == null) {
+        return inFlight > 0 ? "generating now (no prior tokens yet)" : "last token none yet";
+      }
+      const s = Math.max(0, Math.floor(ageSec));
+      let phrase;
+      if (s < 5) {
+        phrase = "just now";
+      } else if (s < 60) {
+        phrase = fmtRelAgo(s, "second");
+      } else if (s < 3600) {
+        phrase = fmtRelAgo(Math.floor(s / 60), "minute");
+      } else if (s < 86400) {
+        phrase = fmtRelAgo(Math.floor(s / 3600), "hour");
+      } else {
+        phrase = fmtRelAgo(Math.floor(s / 86400), "day");
+      }
+      const base = `last token ${phrase}`;
+      return inFlight > 0 ? `${base} · generating now` : base;
+    }
+
+    function renderLastToken() {
+      let ageSec = null;
+      if (lastTokenBaseAgeS != null && lastTokenAnchorPerfMs != null) {
+        const extraS = Math.max(0, (performance.now() - lastTokenAnchorPerfMs) / 1000);
+        ageSec = lastTokenBaseAgeS + extraS;
+      }
+      lastTokenLine.textContent = fmtLastTokenFuzzy(ageSec, currentInFlight);
+    }
 
     function fmtUptime(sec) {
       if (sec == null) return "—";
@@ -553,6 +613,15 @@
 
     function applyState(st) {
       currentState = st.state;
+      currentInFlight = st.in_flight_requests ?? 0;
+      if (st.last_token_age_s != null) {
+        lastTokenBaseAgeS = Number(st.last_token_age_s);
+        lastTokenAnchorPerfMs = performance.now();
+      } else {
+        lastTokenBaseAgeS = null;
+        lastTokenAnchorPerfMs = null;
+      }
+      renderLastToken();
       badge.dataset.state = st.state;
       const icons = { running: "●", starting: "◐", paused: "⏸", error: "⚠" };
       stateLabel.textContent = `${icons[st.state] || "•"} ${st.state.toUpperCase()}`;
@@ -736,6 +805,7 @@
 
     refreshState();
     setInterval(pollTick, 3000);
+    setInterval(renderLastToken, 1000);
   </script>
 </body>
 </html>
