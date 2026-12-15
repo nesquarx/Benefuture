@@ -491,3 +491,50 @@ def test_normalize_dre_role_capitalization_and_focus_sync():
 
     validated = dre.validate_answer(normed, task, coarse_ids=ctx.coarse_ids, fine_ids=ctx.fine_ids)
     assert validated["verdict"] == "accept_new_fine"
+
+
+def test_a_an_article_hygiene_partial_resume_and_trimmed_kv_cache(tmp_path):
+    from lifeimage import event_statement_lint as esl
+
+    s_fixed, f_fixed = lr._normalize_role_opening_and_focus(
+        "A Aerodynamicist tested the wing inside a transonic wind tunnel.",
+        "Aerodynamicist",
+    )
+    assert s_fixed == "An aerodynamicist tested the wing inside a transonic wind tunnel."
+    assert f_fixed == "aerodynamicist"
+    assert esl.lint_statement(s_fixed, f_fixed) == []
+
+    cmd = sll.build_server_cmd("/tmp/fake-model", port=9090)
+    assert cmd[cmd.index("--prompt-cache-size") + 1] == "4"
+    assert cmd[cmd.index("--prompt-cache-bytes") + 1] == "536870912"
+
+    # Partial answers recovery when answers.jsonl doesn't exist yet
+    specs = sf.load_specs()
+    tag = lr.short_model_tag(lr.DEFAULT_MODEL_ID)
+    head = sf.draft_header(model=tag)
+    t1 = sf.draft_task(specs[0])
+    batch_path = tmp_path / "sf_partial.jsonl"
+    answers_path = tmp_path / "sf_partial.answers.jsonl"
+    partial_path = answers_path.with_suffix(".partial.jsonl")
+    batch_path.write_text(json.dumps(head) + "\n" + json.dumps(t1) + "\n", encoding="utf-8")
+
+    partial_ans = {
+        "task_id": t1["task_id"],
+        "task_type": t1["task_type"],
+        "input_hash": t1["input_hash"],
+        "variant": t1["variant"],
+        "prompt_version": t1["prompt_version"],
+        "model": tag,
+        "verdict": "written",
+        "reason": "describes enrolling a toddler in early language play",
+        "statement": "Marco dropped his two-year-old daughter Lucia off at the neighbourhood nursery morning playgroup before catching the bus.",
+        "focus": "Marco",
+    }
+    partial_path.write_text(json.dumps(partial_ans) + "\n", encoding="utf-8")
+
+    backend = MockBackend(lambda *a: pytest.fail("should resume completed task from .partial.jsonl without calling backend"))
+    m = lr.run_batch(batch_path, answers_path, backend=backend, resume=True, model_tag=tag)
+    assert m["tasks_resumed"] == 1
+    assert m["tasks_newly_completed"] == 0
+    assert m["tasks_completed"] == 1
+    assert answers_path.exists()

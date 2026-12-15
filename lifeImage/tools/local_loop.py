@@ -1349,16 +1349,21 @@ def run_cycle_with_backend(
     ldir = Path(loop_dir) if loop_dir is not None else (Path(root) / "data/library/local_loop")
     st_pre = load_state(ldir)
     next_cdir = ldir / "cycles" / f"cycle_{int(st_pre.get('cycle', 0)) + 1:04d}"
-    if next_cdir.exists() and not (next_cdir / "summary.json").exists():
-        shutil.rmtree(next_cdir, ignore_errors=True)
-    prep = prepare_cycle(
-        root=root,
-        loop_dir=loop_dir,
-        domains_per_cycle=domains_per_cycle,
-        events_per_cycle=events_per_cycle,
-        rarity_per_cycle=rarity_per_cycle,
-        model_tag=model_tag,
-    )
+    manifest_p = next_cdir / "manifest.json"
+    if manifest_p.exists() and not (next_cdir / "summary.json").exists():
+        manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
+        prep = {"cycle": manifest["cycle"], "cycle_dir": str(next_cdir), "manifest": manifest}
+    else:
+        if next_cdir.exists() and not (next_cdir / "summary.json").exists():
+            shutil.rmtree(next_cdir, ignore_errors=True)
+        prep = prepare_cycle(
+            root=root,
+            loop_dir=loop_dir,
+            domains_per_cycle=domains_per_cycle,
+            events_per_cycle=events_per_cycle,
+            rarity_per_cycle=rarity_per_cycle,
+            model_tag=model_tag,
+        )
     cdir = Path(prep["cycle_dir"])
     manifest = prep["manifest"]
     ctx = lr.ValidationContext.load_default(root)
@@ -1368,7 +1373,7 @@ def run_cycle_with_backend(
         bp = manifest["paths"].get(key)
         if bp and Path(bp).exists():
             ap = Path(bp).with_suffix(".answers.jsonl")
-            metrics = lr.run_batch(Path(bp), ap, backend=backend, ctx=ctx, model_tag=model_tag)
+            metrics = lr.run_batch(Path(bp), ap, backend=backend, ctx=ctx, resume=True, model_tag=model_tag)
             if metrics["failed"]:
                 if not tolerant:
                     raise RuntimeError(f"Cycle {prep['cycle']} batch {key} had failures: {metrics['errors'][:3]}")

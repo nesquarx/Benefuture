@@ -218,3 +218,33 @@ def test_local_loop_single_instance_lock_exits_cleanly(tmp_path, capsys):
     assert rc == 0
     captured = capsys.readouterr().out
     assert "already running" in captured
+
+
+def test_run_cycle_with_backend_resumes_incomplete_manifest(tmp_path):
+    loop_dir = tmp_path / "loop"
+    cdir = loop_dir / "cycles" / "cycle_0006"
+    cdir.mkdir(parents=True)
+    (loop_dir / "state.json").write_text(
+        json.dumps({"cycle": 5, "candidate_events_count": 10, "drafted_events_count": 0}),
+        encoding="utf-8",
+    )
+    manifest = {
+        "cycle": 6,
+        "paths": {"dre_v0": None, "dre_v1": None, "sf_draft": None, "rel_judge": None, "rarity_v0": None, "rarity_v1": None},
+    }
+    (cdir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (cdir / "marker.txt").write_text("keep_me", encoding="utf-8")
+
+    with mock.patch("tools.local_loop.prepare_cycle") as prep_mock, \
+         mock.patch("tools.local_loop.ingest_cycle") as ing_mock:
+        prep_mock.side_effect = AssertionError("should resume existing manifest rather than calling prepare_cycle")
+        ing_mock.return_value = {"cycle": 6, "resumed_ok": True}
+        res = ll.run_cycle_with_backend(
+            backend=None,
+            root=ROOT,
+            loop_dir=loop_dir,
+            run_profiles=False,
+        )
+    assert res["resumed_ok"] is True
+    assert (cdir / "marker.txt").exists()
+    ing_mock.assert_called_once()

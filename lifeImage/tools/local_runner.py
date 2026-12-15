@@ -32,6 +32,7 @@ from lifeimage import canonical as can
 from lifeimage import domain_refine_events as dre
 from lifeimage import event_rarity as er
 from lifeimage import event_relevance as ev_rel
+from lifeimage import event_statement_lint as esl
 from lifeimage import final_match as fm
 from lifeimage import sf_depth
 from lifeimage import sf_hetus
@@ -398,6 +399,22 @@ def _normalize_role_opening_and_focus(statement: str, focus: str) -> tuple[str, 
             s = f"{m_role.group(1)} {w2_low}{m_role.group(3)}"
             if foc.lower().startswith(w2_low):
                 foc = w2_low + foc[len(w2_low):]
+
+    def _fix_a_an(m: re.Match[str]) -> str:
+        full = m.group(0)
+        word = m.group(1)
+        nxt = word.lower()
+        if (
+            nxt[0] in "aeiou"
+            and not nxt.startswith(esl._A_VOWEL_OK_PREFIXES)
+            and not word.isupper()
+            and len(nxt) >= 2
+        ):
+            art = "An" if full[0] == "A" else "an"
+            return f"{art} {word}"
+        return full
+
+    s = esl._A_BEFORE_VOWEL_RE.sub(_fix_a_an, s)
     if foc and foc not in s:
         m_f = re.search(rf"\b{re.escape(foc)}\b", s, re.I) or re.search(re.escape(foc), s, re.I)
         if m_f:
@@ -683,7 +700,12 @@ def run_batch(
     effective_model = header["model"]
 
     tasks_by_id = {t["task_id"]: t for t in tasks}
-    resumed = _load_existing_valid(answers_path, tasks_by_id, header, ctx) if resume else {}
+    partial_path = answers_path.with_suffix(".partial.jsonl")
+    resumed: dict[str, dict] = {}
+    if resume:
+        resumed = _load_existing_valid(answers_path, tasks_by_id, header, ctx)
+        for tid_p, ans_p in _load_existing_valid(partial_path, tasks_by_id, header, ctx).items():
+            resumed.setdefault(tid_p, ans_p)
 
     t_start = time.perf_counter()
     first_pass_ok = 0
@@ -693,7 +715,6 @@ def run_batch(
     ordered_answers: list[dict | None] = [resumed.get(t["task_id"]) for t in tasks]
 
     # Write partial/resumed lines atomically via append or full flush after each new answer
-    partial_path = answers_path.with_suffix(".partial.jsonl")
     if resumed:
         partial_path.write_text(
             "".join(can.canonical_json(a) + "\n" for a in ordered_answers if a is not None),

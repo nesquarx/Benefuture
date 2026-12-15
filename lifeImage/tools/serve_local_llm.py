@@ -35,7 +35,7 @@ from tools import local_runner as lr
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8080
 DEFAULT_WORKER_PORT = 8081
-DEFAULT_PROMPT_CACHE_BYTES = 2 * 1024 ** 3  # 2 GiB cap keeps peak <= ~22 GB on 32 GB M1 Pro
+DEFAULT_PROMPT_CACHE_BYTES = 512 * 1024 ** 2  # 512 MiB cap avoids Metal OOM under long DRE prompts on 32 GB Macs
 VENV_BIN = Path(sys.executable).parent
 UI_PATH = ROOT / "tools" / "local_llm_ui.html"
 
@@ -52,7 +52,7 @@ def build_server_cmd(
     host: str = DEFAULT_HOST,
     port: int = DEFAULT_PORT,
     max_tokens: int = 2048,
-    prompt_cache_size: int = 16,
+    prompt_cache_size: int = 4,
     prompt_cache_bytes: int = DEFAULT_PROMPT_CACHE_BYTES,
     server_bin: Path | None = None,
 ) -> list[str]:
@@ -203,6 +203,7 @@ class LocalLlmSupervisor:
         self._last_token_at_mono: float | None = None
         self._last_token_at_epoch: float | None = None
         self._last_error: str | None = None
+        self._consecutive_worker_502 = 0
         self._gen = 0
 
     @property
@@ -283,7 +284,10 @@ class LocalLlmSupervisor:
                 proc.wait(timeout=8.0)
             except subprocess.TimeoutExpired:
                 proc.kill()
-                proc.wait(timeout=4.0)
+                try:
+                    proc.wait(timeout=4.0)
+                except subprocess.TimeoutExpired:
+                    pass
         return self.state()
 
     def state(self) -> dict[str, Any]:
@@ -405,6 +409,8 @@ class LocalLlmSupervisor:
                 dt = max(1e-6, time.monotonic() - t0)
                 with self._lock:
                     self._total_requests += 1
+                    if 200 <= status_code < 300:
+                        self._consecutive_worker_502 = 0
                 if is_gen and 200 <= status_code < 300:
                     try:
                         data = json.loads(raw.decode("utf-8"))
@@ -454,6 +460,18 @@ class LocalLlmSupervisor:
         except urllib.error.HTTPError as err:
             return err.code, {"Content-Type": err.headers.get("Content-Type", "application/json")}, err.read()
         except Exception as exc:
+            should_recycle = False
+            with self._lock:
+                self._consecutive_worker_502 += 1
+                if self._consecutive_worker_502 >= 2 and self._state == "running":
+                    self._consecutive_worker_502 = 0
+                    should_recycle = True
+            if should_recycle:
+                def _recycle_worker() -> None:
+                    self.pause()
+                    self.start()
+
+                threading.Thread(target=_recycle_worker, daemon=True).start()
             return 502, {"Content-Type": "application/json"}, json.dumps({"error": {"message": str(exc)}}).encode("utf-8")
         finally:
             if is_gen:
