@@ -10,14 +10,17 @@ Supports:
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
 import random
 import re
 import secrets
+import shutil
 import sys
 import time
+import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -1341,6 +1344,11 @@ def run_cycle_with_backend(
     retrain_every: int = 1,
 ) -> dict[str, Any]:
     """Run Prepare -> Run Batches via `backend` -> Ingest cleanly for one cycle."""
+    ldir = Path(loop_dir) if loop_dir is not None else (Path(root) / "data/library/local_loop")
+    st_pre = load_state(ldir)
+    next_cdir = ldir / "cycles" / f"cycle_{int(st_pre.get('cycle', 0)) + 1:04d}"
+    if next_cdir.exists() and not (next_cdir / "summary.json").exists():
+        shutil.rmtree(next_cdir, ignore_errors=True)
     prep = prepare_cycle(
         root=root,
         loop_dir=loop_dir,
@@ -1383,6 +1391,7 @@ def run_cycle_with_backend(
 
 
 def main(argv: list[str] | None = None) -> int:
+    os.chdir(ROOT)
     ap = argparse.ArgumentParser(description="Run 24/7 traceable Life Image + Benefuture local loop.")
     ap.add_argument("--backend", choices=("mlx", "server", "spool"), default="mlx")
     ap.add_argument("--model-id", default=lr.DEFAULT_MODEL_ID)
@@ -1398,6 +1407,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--open-eval-sample-size", type=int, default=100, help="Sample size for open-internet milestone eval")
     ap.add_argument("--retrain-every", type=int, default=5, help="Retrain CPU extractor every N cycles (and always at milestones)")
     ap.add_argument("--stop-after-added", type=int, default=0, help="Stop daemon cleanly after adding >= N net new entries (0=disabled)")
+    ap.add_argument("--stop-at-total", type=int, default=0, help="Stop daemon cleanly once total bank+local entries >= N (idempotent across restarts; 0=disabled)")
     ap.add_argument("--retire-mastered", action="store_true", help="Retire fixed regression sentences mastered across >=2 milestones")
     ap.add_argument("--prepare-only", action="store_true", help="Only prepare next cycle batches")
     ap.add_argument("--ingest-only", type=Path, default=None, help="Ingest completed cycle directory")
@@ -1521,54 +1531,98 @@ def main(argv: list[str] | None = None) -> int:
     bank_base = len(b4o.load_bank_v4_effective(ROOT, args.loop_dir))
     st_init = load_state(args.loop_dir)
     start_total = bank_base + int(st_init.get("drafted_events_count", 0)) + int(st_init.get("candidate_events_count", 0))
-    while True:
-        st = load_state(args.loop_dir)
-        if st.get("paused_for_review"):
-            m = st.get("pending_milestone")
-            print(
-                f"PAUSED FOR QUALITY REVIEW at milestone {m}. "
-                f"Inspect {args.loop_dir / f'milestone_{m}_audit.md'} and acknowledge with: "
-                f"python3 tools/local_loop.py --ack-milestone {m}",
-                flush=True,
-            )
-            return 0
+
+    _lock_fh = None
+    if args.daemon and not args.once:
+        Path(args.loop_dir).mkdir(parents=True, exist_ok=True)
+        lock_path = Path(args.loop_dir) / "grow_daemon.lock"
+        _lock_fh = lock_path.open("a+", encoding="utf-8")
         try:
-            summary = run_cycle_with_backend(
-                backend,
-                root=ROOT,
-                loop_dir=args.loop_dir,
-                domains_per_cycle=args.domains_per_cycle,
-                events_per_cycle=args.events_per_cycle,
-                rarity_per_cycle=args.rarity_per_cycle,
-                model_tag=tag,
-                milestone_every=args.milestone_every,
-                open_eval_sample_size=args.open_eval_sample_size,
-                retrain_every=args.retrain_every,
-            )
-            print(json.dumps(summary, indent=2, sort_keys=True), flush=True)
-            if summary.get("paused_for_review"):
-                mt = summary.get("milestone_triggered") or {}
+            fcntl.flock(_lock_fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("Another local_loop daemon is already running (lock held). Exiting.", flush=True)
+            _lock_fh.close()
+            return 0
+        _lock_fh.seek(0)
+        _lock_fh.truncate()
+        _lock_fh.write(f"{os.getpid()}\n")
+        _lock_fh.flush()
+
+    try:
+        while True:
+            st = load_state(args.loop_dir)
+            if st.get("paused_for_review"):
+                m = st.get("pending_milestone")
                 print(
-                    f"MILESTONE {mt.get('milestone')} REACHED ({mt.get('total_entries')} entries). "
-                    f"Paused automatically for review: {mt.get('audit_path')}",
+                    f"PAUSED FOR QUALITY REVIEW at milestone {m}. "
+                    f"Inspect {args.loop_dir / f'milestone_{m}_audit.md'} and acknowledge with: "
+                    f"python3 tools/local_loop.py --ack-milestone {m}",
                     flush=True,
                 )
                 return 0
-            cur_total = int((summary.get("state_counts") or {}).get("total_bank_plus_local") or 0)
-            if args.stop_after_added > 0 and (cur_total - start_total) >= args.stop_after_added:
+            cur_total_pre = bank_base + int(st.get("drafted_events_count", 0)) + int(st.get("candidate_events_count", 0))
+            if args.stop_at_total > 0 and cur_total_pre >= args.stop_at_total:
                 print(
-                    f"CANARY TARGET REACHED: added {cur_total - start_total} entries "
-                    f"(total={cur_total}, target_delta={args.stop_after_added}). Exiting cleanly.",
+                    f"TARGET TOTAL REACHED: total={cur_total_pre} >= {args.stop_at_total}. Exiting cleanly.",
                     flush=True,
                 )
                 return 0
-        except lr.ServerPausedError:
-            print("Local LLM server is paused to free RAM; sleeping until resumed...", flush=True)
+            try:
+                summary = run_cycle_with_backend(
+                    backend,
+                    root=ROOT,
+                    loop_dir=args.loop_dir,
+                    domains_per_cycle=args.domains_per_cycle,
+                    events_per_cycle=args.events_per_cycle,
+                    rarity_per_cycle=args.rarity_per_cycle,
+                    model_tag=tag,
+                    milestone_every=args.milestone_every,
+                    open_eval_sample_size=args.open_eval_sample_size,
+                    retrain_every=args.retrain_every,
+                )
+                print(json.dumps(summary, indent=2, sort_keys=True), flush=True)
+                if summary.get("paused_for_review"):
+                    mt = summary.get("milestone_triggered") or {}
+                    print(
+                        f"MILESTONE {mt.get('milestone')} REACHED ({mt.get('total_entries')} entries). "
+                        f"Paused automatically for review: {mt.get('audit_path')}",
+                        flush=True,
+                    )
+                    return 0
+                cur_total = int((summary.get("state_counts") or {}).get("total_bank_plus_local") or 0)
+                if args.stop_at_total > 0 and cur_total >= args.stop_at_total:
+                    print(
+                        f"TARGET TOTAL REACHED: total={cur_total} >= {args.stop_at_total}. Exiting cleanly.",
+                        flush=True,
+                    )
+                    return 0
+                if args.stop_after_added > 0 and (cur_total - start_total) >= args.stop_after_added:
+                    print(
+                        f"CANARY TARGET REACHED: added {cur_total - start_total} entries "
+                        f"(total={cur_total}, target_delta={args.stop_after_added}). Exiting cleanly.",
+                        flush=True,
+                    )
+                    return 0
+            except lr.ServerPausedError:
+                print("Local LLM server is paused to free RAM; sleeping until resumed...", flush=True)
+                if not args.daemon or args.once:
+                    return 0
+            except (urllib.error.URLError, ConnectionError, TimeoutError, OSError) as exc:
+                if not args.daemon or args.once:
+                    raise
+                print(f"[{_utc_now()}] Transient server/network error ({type(exc).__name__}: {exc}); sleeping 15s...", flush=True)
+                time.sleep(15)
+                continue
             if not args.daemon or args.once:
                 return 0
-        if not args.daemon or args.once:
-            return 0
-        time.sleep(max(5, args.sleep_seconds))
+            time.sleep(max(5, args.sleep_seconds))
+    finally:
+        if _lock_fh is not None:
+            try:
+                fcntl.flock(_lock_fh.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                pass
+            _lock_fh.close()
 
 
 if __name__ == "__main__":
