@@ -90,9 +90,10 @@ def style_directive_for_task(task_id: str, task_type: str) -> str:
         return (
             "Style diversity requirement: write the `candidate_events` in 4 DIFFERENT grammatical voices rotating across slots: "
             "(1) First-person ('I ...' / 'My ...', setting focus='I' or 'my'); "
-            "(2) Complete grammatical sentence starting with 'A <role> ...' or 'The <role> ...' "
-            "(NEVER a bare article-less headline like 'Curator arranged...' and NEVER a colon prefix like 'Printmaker: Squeegeed...'), "
-            "naming a realistic practitioner/role belonging strictly to this domain (copy that exact role noun verbatim into focus); "
+            "(2) Complete grammatical sentence starting with 'A <lowercase role> ...' or 'The <lowercase role> ...' "
+            "(e.g. 'A mechanical engineer ...', 'The ethnographer ...' — NEVER capitalize the role noun like 'A Mechanical engineer' or 'The Ethnographer', "
+            "and NEVER write a bare article-less headline like 'Curator arranged...' or a colon prefix like 'Printmaker: Squeegeed...'), "
+            "naming a realistic practitioner/role belonging strictly to this domain (copy that exact lowercase role noun verbatim into focus); "
             f"(3) Passive or institutional/civic record phrasing naming {p1['full_name']} in {p1['city']} (focus='{p1['given']}' verbatim); "
             f"(4) Plain biographical/third-person sentence naming {p2['full_name']} in {p2['city']} (focus='{p2['given']}' verbatim). "
             f"Every actor MUST be an individual human (NEVER an organization, board, committee, or static job-description summary). "

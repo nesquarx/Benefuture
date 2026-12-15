@@ -376,6 +376,35 @@ def _normalize_weights_map(weights: dict[str, float]) -> dict[str, float]:
     return normed
 
 
+_PROPER_OR_TITLE_WORDS = frozenset({
+    "American", "British", "Chinese", "Indian", "Japanese", "Korean", "French", "German",
+    "Spanish", "Italian", "Russian", "African", "European", "Asian", "Tibetan", "Coptic",
+    "Byzantine", "Buddhist", "Christian", "Islamic", "Hindu", "Jewish", "Sikh", "Roman",
+    "Greek", "Latin", "English", "Arabic", "Turkish", "Persian", "Celtic", "Kyrgyz", "Uyghur",
+    "Doctor", "Professor", "Sergeant", "Captain", "Major", "General", "Senator", "Mayor",
+    "Judge", "Minister", "President", "Chief", "Director",
+})
+
+
+def _normalize_role_opening_and_focus(statement: str, focus: str) -> tuple[str, str]:
+    s = str(statement or "")
+    foc = str(focus or "")
+    m_role = re.match(r"^(A|An|The)\s+([A-Z][a-z]+)\b(.*)$", s)
+    if m_role and foc:
+        w2 = m_role.group(2)
+        foc_head = foc.strip().split()[0].lower() if foc.strip() else ""
+        if w2 not in _PROPER_OR_TITLE_WORDS and foc_head == w2.lower():
+            w2_low = w2.lower()
+            s = f"{m_role.group(1)} {w2_low}{m_role.group(3)}"
+            if foc.lower().startswith(w2_low):
+                foc = w2_low + foc[len(w2_low):]
+    if foc and foc not in s:
+        m_f = re.search(rf"\b{re.escape(foc)}\b", s, re.I) or re.search(re.escape(foc), s, re.I)
+        if m_f:
+            foc = m_f.group(0)
+    return s, foc
+
+
 def _fix_vocab_id(tid: str, coarse_ids: set[str], fine_ids: set[str]) -> str:
     all_vocab = coarse_ids | fine_ids
     if tid in all_vocab:
@@ -476,6 +505,10 @@ def _normalize_parsed_answer(ans: dict, task: dict, ctx: ValidationContext) -> d
                     new_events.append(ev)
                     continue
                 ev_copy = dict(ev)
+                if isinstance(ev_copy.get("statement"), str) and isinstance(ev_copy.get("focus"), str):
+                    s_norm, f_norm = _normalize_role_opening_and_focus(ev_copy["statement"], ev_copy["focus"])
+                    ev_copy["statement"] = s_norm
+                    ev_copy["focus"] = f_norm
                 imp = ev_copy.get("implied_domains")
                 if isinstance(imp, list):
                     cleaned_imp: list[str] = []

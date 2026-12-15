@@ -392,3 +392,71 @@ def test_sentence_level_auto_escalation_locks_certain_units(fitted_classifier, t
 
 
 
+
+def test_fine_detail_rejects_generic_single_words_and_blocks_false_reincorporation(tmp_path):
+    from lifeimage import fine_detail_audit as fda
+
+    stmt = (
+        "Girish Verma in Ho Chi Minh City spent three years compiling a document about "
+        "oral histories, while doctors saw patients and ensure compliance with standards."
+    )
+    frags = fda.extract_salient_fine_details(stmt, focus="Girish")
+    low = {f.lower() for f in frags}
+    for bad in ("document", "documents", "application", "patients", "attends", "findings", "ensure compliance"):
+        assert bad not in low
+    assert "ho chi minh city" in low
+
+    loop_dir = tmp_path / "loop"
+    loop_dir.mkdir()
+    (loop_dir / "domain_proposals_local.jsonl").write_text(
+        "".join([
+            json.dumps({
+                "id": "local_promo.fake_doc",
+                "kind": "fine_domain",
+                "domain_id": "f.ethnographic_agricultural_fieldwork",
+                "name": "Ethnographic agricultural fieldwork",
+                "aliases": ["rural agrarian ethnography"],
+                "verdict": "accept_new_fine",
+                "proposal_key": "document",
+                "source_candidate_id": "ext.document",
+                "source_candidate_label": "document",
+            }) + "\n",
+            json.dumps({
+                "id": "local_promo.fake_app",
+                "kind": "fine_domain",
+                "domain_id": "f.residency_and_immigration_application_processing",
+                "name": "Residency and immigration application processing",
+                "aliases": ["visa residency filing"],
+                "verdict": "accept_new_fine",
+                "proposal_key": "application",
+                "source_candidate_id": "ext.application",
+                "source_candidate_label": "application",
+            }) + "\n",
+        ]),
+        encoding="utf-8",
+    )
+    evs = [
+        {
+            "id": "lcev.hag",
+            "statement": "Girish compiled oral histories to document a saint's life.",
+            "focus": "Girish",
+            "domain_id": "f.hagiography",
+            "proposed_domains": [{"label": "document", "proposal_key": "document"}],
+        },
+        {
+            "id": "lcev.job",
+            "statement": "I tailor my resume for each job application on local portals.",
+            "focus": "I",
+            "domain_id": "f.urban_job_market_navigation",
+            "proposed_domains": [{"label": "application", "proposal_key": "application"}],
+        },
+    ]
+    (loop_dir / "candidate_events_local.jsonl").write_text(
+        "".join(json.dumps(e) + "\n" for e in evs),
+        encoding="utf-8",
+    )
+    stats = fda.reincorporate_approved_fine_domains(ROOT, loop_dir, apply=True)
+    assert stats["fine_links_reincorporated"] == 0
+    rows_after = [json.loads(l) for l in (loop_dir / "candidate_events_local.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert not rows_after[0].get("fine_domains")
+    assert not rows_after[1].get("fine_domains")

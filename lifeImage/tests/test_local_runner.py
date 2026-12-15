@@ -459,3 +459,35 @@ def test_supervisor_last_token_age_and_ui_html(tmp_path):
         ctrl_srv.server_close()
         worker_srv.shutdown()
         worker_srv.server_close()
+
+
+def test_normalize_dre_role_capitalization_and_focus_sync():
+    ctx = lr.ValidationContext.load_default(ROOT)
+    coarse = load_cards(ROOT / "data/coarse/seed_v3.jsonl")
+    tag = lr.short_model_tag(lr.DEFAULT_MODEL_ID)
+    lines = dre.build_batch(
+        [{"id": "disc.mechanics", "label": "Classical mechanics", "kind": "discipline_suffix_audit", "count": 2}],
+        coarse,
+        model=tag,
+        prompt_version=4,
+    )
+    task = json.loads(lines[1])
+
+    payload = _valid_dre_payload()
+    payload["task_id"] = task["task_id"]
+    payload["input_hash"] = task["input_hash"]
+    payload["variant"] = task["variant"]
+    payload["prompt_version"] = 4
+    payload["model"] = tag
+    payload["candidate_events"][0]["focus"] = "Mechanical engineer"
+    payload["candidate_events"][0]["statement"] = "A Mechanical engineer models the kinematic chain of a robotic arm."
+    payload["candidate_events"][1]["focus"] = "Music listener"
+    payload["candidate_events"][1]["statement"] = "The music listener queued three baroque symphonies on her headphones."
+
+    normed = lr._normalize_parsed_answer(payload, task, ctx)
+    assert normed["candidate_events"][0]["statement"] == "A mechanical engineer models the kinematic chain of a robotic arm."
+    assert normed["candidate_events"][0]["focus"] == "mechanical engineer"
+    assert normed["candidate_events"][1]["focus"] == "music listener"
+
+    validated = dre.validate_answer(normed, task, coarse_ids=ctx.coarse_ids, fine_ids=ctx.fine_ids)
+    assert validated["verdict"] == "accept_new_fine"

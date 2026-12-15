@@ -120,6 +120,8 @@ _GENERIC_VERBS = frozenset({
     "opened", "open", "opens", "describe", "describes", "described", "draft", "drafted",
     "produce", "produces", "produced", "shape", "shapes", "shaped", "explain", "explained",
     "founded", "established", "launched", "organized", "organised", "published", "wrote",
+    "saw", "see", "sees", "seen", "told", "tell", "tells", "asked", "ask", "asks",
+    "showed", "show", "shows", "sent", "send", "sends", "brought", "bring", "brings",
 })
 
 _DOMAIN_GERUND_NOUNS = frozenset({
@@ -160,9 +162,60 @@ _LEADING_PERSON_VERB_RX = re.compile(
 )
 _YEAR_OR_NUM_RX = re.compile(r"^\d+$|^(?:19|20)\d{2}s?$")
 _SALIENT_SUFFIX_RX = re.compile(
-    r"(?:ology|iology|graphy|nomy|iatry|istics|craft|ware|ship|ment|tion|sion|culture|biosis|tomy|scopy|therapy|metry|phobia|kinesis|mancy|logy|cide|phile|ics|work|making|writing|breeding|keeping)$",
+    r"(?:ology|iology|graphy|nomy|iatry|istics|craft|ware|culture|biosis|tomy|scopy|therapy|metry|phobia|kinesis|mancy|logy|cide|phile|ics|making|breeding|keeping)$",
     re.I,
 )
+_GENERIC_SINGLE_WORDS = frozenset({
+    "document", "documents", "application", "applications", "finding", "findings",
+    "patient", "patients", "attend", "attends", "attending", "attended", "ensure",
+    "ensuring", "compliance", "report", "reports", "study", "studies", "research",
+    "project", "projects", "system", "systems", "process", "processes", "program",
+    "programs", "programme", "programmes", "data", "work", "works", "service",
+    "services", "activity", "activities", "event", "events", "session", "sessions",
+    "client", "clients", "customer", "customers", "student", "students", "people",
+    "person", "record", "records", "file", "files", "form", "forms", "plan",
+    "plans", "policy", "policies", "standard", "standards", "evidence", "analysis",
+    "review", "reviews", "training", "support", "treatment", "care", "management",
+    "practice", "practices", "design", "development", "operations", "equipment",
+    "tools", "materials", "products", "goods", "items", "issues", "cases",
+    "results", "details", "notes", "information", "knowledge", "skills",
+    "experience", "history", "culture", "language", "tradition", "traditions",
+    "opportunity", "opportunities", "statement", "statements", "department",
+    "center", "centre", "facility", "community", "society", "country",
+})
+_LEADING_ACTION_VERBS = frozenset({
+    "ensure", "ensures", "ensured", "ensuring", "verify", "verifies", "verified",
+    "verifying", "conduct", "conducts", "conducted", "conducting", "compile",
+    "compiles", "compiled", "compiling", "manage", "manages", "managed",
+    "managing", "provide", "provides", "provided", "providing", "develop",
+    "develops", "developed", "developing", "improve", "improves", "improved",
+    "improving", "support", "supports", "supported", "supporting", "coordinate",
+    "coordinates", "coordinated", "coordinating", "analyze", "analyzes",
+    "analyzed", "analyzing", "analyse", "analyses", "analysed", "analysing",
+    "review", "reviews", "reviewed", "reviewing", "check", "checks", "checked",
+    "checking", "obtain", "obtains", "obtained", "obtaining", "prepare",
+    "prepares", "prepared", "preparing", "submit", "submits", "submitted",
+    "submitting", "complete", "completes", "completed", "completing", "attend",
+    "attends", "attended", "attending", "perform", "performs", "performed",
+    "performing", "create", "creates", "created", "creating", "build", "builds",
+    "built", "building", "maintain", "maintains", "maintained", "maintaining",
+    "follow", "follows", "followed", "following", "apply", "applies", "applied",
+    "applying", "use", "uses", "used", "using", "help", "helps", "helped",
+    "helping", "assist", "assists", "assisted", "assisting", "make", "makes",
+    "made", "making", "take", "takes", "took", "taken", "taking", "give",
+    "gives", "gave", "given", "giving", "find", "finds", "found", "finding",
+    "keep", "keeps", "kept", "keeping", "work", "works", "worked", "working",
+    "study", "studies", "studied", "studying", "learn", "learns", "learned",
+    "learning", "teach", "teaches", "taught", "teaching", "read", "reads",
+    "reading", "write", "writes", "wrote", "written", "writing", "receive",
+    "receives", "received", "receiving", "deliver", "delivers", "delivered",
+})
+_TRUNCATED_CITY_FRAGMENTS = frozenset({"chi minh city"})
+_TWO_LETTER_SKIP = frozenset({
+    "mr", "ms", "dr", "st", "no", "vs", "to", "in", "on", "at", "by", "of",
+    "as", "or", "an", "if", "so", "up", "it", "he", "we", "me", "my", "us",
+    "am", "is", "be", "do", "go", "oh", "ah", "ok", "pm", "id",
+})
 _LY_NON_ADVERBS = frozenset({"family", "supply", "assembly", "italy", "sicily", "early", "holy", "lily", "ally", "belly", "folly", "jelly", "rally"})
 _PREPOSITION_TAIL = frozenset({"along", "toward", "towards", "across", "into", "onto", "upon", "through", "under", "above", "below", "near", "around", "before", "after", "following"})
 
@@ -221,7 +274,8 @@ def extract_salient_fine_details(statement: str, *, focus: str = "") -> list[str
     stmt = _LEADING_PERSON_VERB_RX.sub("", stmt).strip()
     if not stmt:
         return []
-    focus_toks = _strip_focus_tokens(focus) | _known_person_names()
+    focus_toks = _strip_focus_tokens(focus)
+    known_names = _known_person_names()
 
     chunks = re.split(
         r"[,.;:!?()\[\]/—–]+|\b(?:and|or|which|that|who|while|where|when|because|depending|across|for|with|from|into|of|in|on|at|to|by|after|before)\b",
@@ -257,6 +311,16 @@ def extract_salient_fine_details(statement: str, *, focus: str = "") -> list[str
             if not trimmed:
                 run.clear()
                 return
+            if trimmed[0].lower() in _LEADING_ACTION_VERBS:
+                while trimmed and (
+                    trimmed[0].lower() in (_LEADING_ACTION_VERBS | _STOPWORDS | _FLUFF_EDGE_ADJECTIVES)
+                    or _is_adverb_ly(trimmed[0])
+                    or _looks_like_verb_edge(trimmed[0], is_head=True)
+                ):
+                    trimmed.pop(0)
+            if not trimmed:
+                run.clear()
+                return
 
             if len(trimmed) >= 2:
                 cand = " ".join(trimmed[:4]).lower()
@@ -266,6 +330,8 @@ def extract_salient_fine_details(statement: str, *, focus: str = "") -> list[str
                     nc
                     and nc not in seen_norm
                     and nc not in _VAGUE_META_PHRASES
+                    and nc not in _TRUNCATED_CITY_FRAGMENTS
+                    and trimmed[0].lower() not in _LEADING_ACTION_VERBS
                     and head_w not in _GENERIC_HEAD_NOUNS
                     and len(cand) >= 6
                 ):
@@ -277,13 +343,11 @@ def extract_salient_fine_details(statement: str, *, focus: str = "") -> list[str
                     len(wl) >= 6
                     and wl not in _VAGUE_META_PHRASES
                     and wl not in _GENERIC_HEAD_NOUNS
+                    and wl not in _GENERIC_SINGLE_WORDS
+                    and wl not in _LEADING_ACTION_VERBS
                     and not _is_adverb_ly(wl)
                     and not _looks_like_verb_edge(wl, is_head=True)
-                    and (
-                        _SALIENT_SUFFIX_RX.search(wl)
-                        or (wl.endswith(("s", "es")) and not wl.endswith("ss"))
-                        or "-" in wl
-                    )
+                    and (_SALIENT_SUFFIX_RX.search(wl) or "-" in wl)
                 ):
                     nc = norm_label(wl)
                     if nc and nc not in seen_norm:
@@ -291,16 +355,29 @@ def extract_salient_fine_details(statement: str, *, focus: str = "") -> list[str
                         phrases.append(wl)
             run.clear()
 
-        for w in raw_words:
+        for idx_w, w in enumerate(raw_words):
             base = re.sub(r"'s$", "", w)
             bl = base.lower()
+            is_short_cap_proper = (
+                len(bl) == 2
+                and len(base) >= 2
+                and base[0].isupper()
+                and bl not in _TWO_LETTER_SKIP
+            )
+            next_is_cap = (
+                idx_w + 1 < len(raw_words)
+                and bool(raw_words[idx_w + 1])
+                and raw_words[idx_w + 1][0].isupper()
+            )
+            in_cap_place_span = bool(run) and run[-1][0].isupper() and bool(base) and base[0].isupper() and next_is_cap
+            is_person_stop = (bl in focus_toks) or (bl in known_names and not in_cap_place_span)
             if (
                 not bl
-                or len(bl) < 3
+                or (len(bl) < 3 and not is_short_cap_proper)
                 or _YEAR_OR_NUM_RX.match(bl)
                 or bl in _STOPWORDS
                 or bl in _GENERIC_VERBS
-                or bl in focus_toks
+                or is_person_stop
             ):
                 _flush_run()
             else:
@@ -308,6 +385,53 @@ def extract_salient_fine_details(statement: str, *, focus: str = "") -> list[str
         _flush_run()
 
     return phrases[:10]
+
+
+def is_refinable_fine_proposal(label: str) -> bool:
+    """Return True if `label` is a specific, domain-bearing fine concept fit for DRE/reincorporation."""
+    nl = norm_label(str(label or ""))
+    if not nl or len(nl) < 5:
+        return False
+    if nl in _VAGUE_META_PHRASES or nl in _GENERIC_SINGLE_WORDS or nl in _TRUNCATED_CITY_FRAGMENTS:
+        return False
+    toks = nl.split()
+    if not toks:
+        return False
+    if toks[0] in _LEADING_ACTION_VERBS or toks[0] in _STOPWORDS or toks[0] in _FLUFF_EDGE_ADJECTIVES:
+        return False
+    if len(toks) == 1:
+        w = toks[0]
+        if w in _GENERIC_SINGLE_WORDS or w in _GENERIC_HEAD_NOUNS or w in _GENERIC_VERBS:
+            return False
+        return len(w) >= 6 and (bool(_SALIENT_SUFFIX_RX.search(w)) or "-" in str(label or ""))
+    if toks[-1] in _GENERIC_HEAD_NOUNS or toks[-1] in _GENERIC_VERBS:
+        return False
+    return True
+
+
+def _proposal_label_matches_domain(
+    label: str,
+    domain_name: str,
+    *,
+    aliases: list[Any] | None = None,
+) -> bool:
+    """Verify `label` genuinely names/specializes `domain_name` (preventing false word collisions)."""
+    if not is_refinable_fine_proposal(label):
+        return False
+    nl = norm_label(label)
+    alias_norms = {norm_label(_alias_text(a)) for a in (aliases or []) if _alias_text(a)}
+    if nl in alias_norms or nl == norm_label(domain_name):
+        return True
+    lbl_toks = [t for t in nl.split() if len(t) >= 4 and t not in _STOPWORDS and t not in _GENERIC_SINGLE_WORDS]
+    dom_text = " ".join([domain_name, *(_alias_text(a) for a in (aliases or []))])
+    dom_toks = {t for t in norm_label(dom_text).split() if len(t) >= 4 and t not in _STOPWORDS}
+    if not lbl_toks or not dom_toks:
+        return False
+    for lt in lbl_toks:
+        for dt in dom_toks:
+            if lt == dt or (len(lt) >= 5 and len(dt) >= 5 and lt[:5] == dt[:5]):
+                return True
+    return False
 
 
 def _alias_text(a: Any) -> str:
@@ -573,6 +697,8 @@ def _build_approved_fine_lookup(root: Path, loop_dir: Path) -> tuple[dict[str, d
     def _register(entry: dict[str, Any], key_str: str | None) -> None:
         if not key_str:
             return
+        if not is_refinable_fine_proposal(key_str) and len(norm_label(key_str).split()) == 1:
+            return
         nk = norm_label(key_str)
         if nk and nk not in by_norm:
             by_norm[nk] = entry
@@ -603,19 +729,25 @@ def _build_approved_fine_lookup(root: Path, loop_dir: Path) -> tuple[dict[str, d
                 continue
             if not did:
                 continue
+            dname = str(row.get("name") or did)
+            daliases = list(row.get("aliases") or [])
             info = {
                 "domain_id": did,
-                "label": str(row.get("name") or did),
+                "label": dname,
                 "resolution": res_kind,
                 "approved_via": str(row.get("id") or "domain_proposals_local"),
             }
             _register(info, row.get("name"))
-            _register(info, row.get("source_candidate_label"))
-            _register(info, row.get("proposal_key"))
-            for al in row.get("aliases") or []:
+            for al in daliases:
                 _register(info, _alias_text(al))
+            scl = str(row.get("source_candidate_label") or "")
+            if scl and _proposal_label_matches_domain(scl, dname, aliases=daliases):
+                _register(info, scl)
+            pkey = str(row.get("proposal_key") or "")
+            if pkey and _proposal_label_matches_domain(pkey, dname, aliases=daliases):
+                _register(info, pkey)
             scid = str(row.get("source_candidate_id") or "")
-            if scid.startswith("ext.") and scid not in by_cand_id:
+            if scid.startswith("ext.") and scid not in by_cand_id and scl and _proposal_label_matches_domain(scl, dname, aliases=daliases):
                 by_cand_id[scid] = info
 
     return by_norm, by_cand_id

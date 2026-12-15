@@ -190,8 +190,70 @@ def _replace_name_preserving_focus(
     return new_stmt, new_foc, popped["full_name"]
 
 
+_PROPER_ROLE_GUARD = frozenset({
+    "American", "British", "Chinese", "Indian", "Japanese", "Korean", "French", "German",
+    "Spanish", "Italian", "Russian", "African", "European", "Asian", "Tibetan", "Coptic",
+    "Byzantine", "Buddhist", "Christian", "Islamic", "Hindu", "Jewish", "Sikh", "Roman",
+    "Greek", "Latin", "English", "Arabic", "Turkish", "Persian", "Celtic", "Kyrgyz", "Uyghur",
+    "Doctor", "Professor", "Sergeant", "Captain", "Major", "General", "Senator", "Mayor",
+    "Judge", "Minister", "President", "Chief", "Director",
+})
+_UPSTREAM_FIELD_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("c.public_health_science", "c.medical_care", "c.healthcare_work", "c.preventive_health", "c.nursing"), "health"),
+    (("c.physics", "c.chemistry", "c.science_research_work", "c.biology", "c.life_sciences", "c.earth_science"), "science"),
+    (("c.early_childhood_education", "c.higher_education", "c.school_education", "c.teaching_profession"), "education"),
+    (("c.history_science", "c.arts_humanities_studies", "c.linguistics_literature"), "humanities"),
+    (("c.border_migration_admin", "c.government_services", "c.legal_system", "c.public_administration"), "law_governance"),
+)
+
+
+def _infer_field_from_upstream(upstream: dict[str, Any]) -> str | None:
+    if not upstream:
+        return None
+    top_cid = max(upstream, key=lambda k: float(upstream.get(k) or 0.0))
+    for keys, fld in _UPSTREAM_FIELD_HINTS:
+        if top_cid in keys:
+            return fld
+    return None
+
+
+def _scrub_bad_fine_reinc(ev: dict[str, Any], dom_names_by_id: dict[str, str]) -> int:
+    """Remove spurious auto-reincorporated fine links whose label failed proposal-sanity/match checks."""
+    traces = list(ev.get("reincorporated_fine_domains") or [])
+    if not traces:
+        return 0
+    keep_traces: list[dict[str, Any]] = []
+    drop_dids: set[str] = set()
+    for tr in traces:
+        if not isinstance(tr, dict):
+            continue
+        did = str(tr.get("domain_id") or "")
+        lbl = str(tr.get("from_proposal_label") or tr.get("proposal_key") or "")
+        dname = str(dom_names_by_id.get(did) or tr.get("label") or did)
+        if lbl and not fda._proposal_label_matches_domain(lbl, dname):
+            if did:
+                drop_dids.add(did)
+        else:
+            keep_traces.append(tr)
+    if not drop_dids:
+        return 0
+    if keep_traces:
+        ev["reincorporated_fine_domains"] = keep_traces
+    else:
+        ev.pop("reincorporated_fine_domains", None)
+    fine_doms = [
+        f for f in (ev.get("fine_domains") or [])
+        if isinstance(f, dict) and str(f.get("domain") or f.get("id") or "") not in drop_dids
+    ]
+    if fine_doms:
+        ev["fine_domains"] = fda._normalize_fine_domains_list(fine_doms)
+    else:
+        ev.pop("fine_domains", None)
+    return len(drop_dids)
+
+
 def _fix_role_opening(statement: str, focus: str) -> tuple[str, str, bool]:
-    """Repair colon-prefixed headlinese and bare singular role openings cleanly."""
+    """Repair colon-prefixed headlinese, mid-sentence capitalized roles, and bare singular openings cleanly."""
     s = (statement or "").strip()
     foc = (focus or "").strip()
     changed = False
@@ -203,12 +265,21 @@ def _fix_role_opening(statement: str, focus: str) -> tuple[str, str, bool]:
         if role not in foc and not foc:
             foc = role
         changed = True
-    if re.match(r"^The\s+[A-Z][a-z]+\s+[a-z]+\b", s) and foc and foc in s and foc.lower() in s.lower():
-        m_cap = re.match(r"^(The)\s+([A-Z][a-z]+)\s+([a-z]+)\b(.*)$", s)
-        if m_cap and f"{m_cap.group(2)} {m_cap.group(3)}".lower() == foc.lower():
-            new_role = f"{m_cap.group(2).lower()} {m_cap.group(3)}"
-            s = f"{m_cap.group(1)} {new_role}{m_cap.group(4)}"
-            foc = new_role
+    m_cap = re.match(r"^(A|An|The)\s+([A-Z][a-z]+)(?:\s+([a-z]+))?\b(.*)$", s)
+    if m_cap and foc:
+        w2 = m_cap.group(2)
+        w3 = m_cap.group(3)
+        cand_role = f"{w2} {w3}" if w3 else w2
+        foc_low = foc.lower()
+        if (
+            w2 not in _PROPER_ROLE_GUARD
+            and w2.lower() not in _KNOWN_GIVEN_NAMES
+            and (foc_low == cand_role.lower() or foc_low == w2.lower())
+        ):
+            w2_low = w2.lower()
+            rest = m_cap.group(4) or ""
+            s = f"{m_cap.group(1)} {w2_low}{' ' + w3 if w3 else ''}{rest}"
+            foc = f"{w2_low} {w3}" if (w3 and foc_low == cand_role.lower()) else w2_low
             changed = True
     if (
         foc
@@ -361,6 +432,7 @@ def cleanup_and_reprocess(
         "events_role_openings_fixed": 0,
         "events_agency_fixed": 0,
         "events_track_fixed": 0,
+        "events_bad_fine_reinc_scrubbed": 0,
         "sf_before": 0,
         "sf_after": 0,
         "sf_focus_or_text_fixed": 0,
@@ -435,6 +507,21 @@ def cleanup_and_reprocess(
                 fld = new_fld
                 stats["proposals_track_or_field_fixed"] += 1
                 break
+        if fld in ("", "other") and up:
+            inferred_fld = _infer_field_from_upstream(up)
+            if inferred_fld and inferred_fld != fld:
+                p["field"] = inferred_fld
+                fld = inferred_fld
+                stats["proposals_track_or_field_fixed"] += 1
+        if str(p.get("source_candidate_id") or "").startswith("ext.") and p.get("source_candidate_label"):
+            scl_p = str(p.get("source_candidate_label") or "")
+            if not fda._proposal_label_matches_domain(scl_p, nm, aliases=p.get("aliases")):
+                new_pk = norm_label(nm)
+                if new_pk and p.get("proposal_key") != new_pk:
+                    p["proposal_key"] = new_pk
+                if not p.get("source_candidate_label_sanitized"):
+                    p["source_candidate_label_sanitized"] = True
+                    stats["proposals_track_or_field_fixed"] += 1
         want_track = (
             "universal_floor"
             if (fld not in ll.PRIORITY_ORDER[:6] or ll._LOW_PRIORITY_TRACK_RX.search(f"{did_cur} {nm}"))
@@ -546,6 +633,11 @@ def cleanup_and_reprocess(
             }
         props_out.append(p)
     stats["proposals_after"] = len(props_out)
+    dom_names_by_id: dict[str, str] = {
+        **{c["id"]: str(c.get("label") or c["id"]) for c in coarse_cards},
+        **{k: str(v.get("label") or k) for k, v in fine_by_id.items()},
+        **{str(p.get("domain_id") or ""): str(p.get("name") or "") for p in props_out if p.get("domain_id")},
+    }
 
     # 2. Candidate events cleanup + reprocessing
     cands_in = _read_jsonl(loop_dir / "candidate_events_local.jsonl")
@@ -555,6 +647,7 @@ def cleanup_and_reprocess(
 
     for ev in cands_in:
         ev = dict(ev)
+        stats["events_bad_fine_reinc_scrubbed"] += _scrub_bad_fine_reinc(ev, dom_names_by_id)
         if ev.get("source_candidate_id") in quarantined_jargon_prop_ids or ev.get("domain_id") in quarantined_jargon_prop_ids:
             stats["events_quarantined"] += 1
             quarantined.append({"quarantine_id": ev.get("id"), "quarantine_type": "candidate_event", "quarantine_reason": "parent_proposal_quarantined", **ev})
@@ -711,6 +804,7 @@ def cleanup_and_reprocess(
         sf_clf = nx.NeurosymbolicClassifier.load(model_path)
     for ev in sf_in:
         ev = dict(ev)
+        stats["events_bad_fine_reinc_scrubbed"] += _scrub_bad_fine_reinc(ev, dom_names_by_id)
         stmt = str(ev.get("statement") or "")
         foc = str(ev.get("focus") or "")
         for old_nm, gen in CLICHE_FIRST_NAMES.items():
@@ -843,6 +937,8 @@ def cleanup_and_reprocess(
                 if k_ov in ("id", "bank_id", "task_id") and not v_ov:
                     continue
                 ev[k_ov] = v_ov
+
+        stats["events_bad_fine_reinc_scrubbed"] += _scrub_bad_fine_reinc(ev, dom_names_by_id)
 
         reasons: list[str] = list(ev.get("override_reasons") or [])
         doms_b4 = [d for d in (ev.get("domains") or []) if isinstance(d, dict)]
@@ -1077,7 +1173,10 @@ def cleanup_and_reprocess(
                     mems_fd.append({"domain": did_ev, "rel": "content", "weight": 1.0})
 
                 pred_stub = {"fine": top_fine_hits, "exact_hits": [], "inferred_knowledge_domains": []}
-                existing_props = list(ev.get("proposed_domains") or [])
+                existing_props = [
+                    pd for pd in (ev.get("proposed_domains") or [])
+                    if isinstance(pd, dict) and fda.is_refinable_fine_proposal(str(pd.get("label") or ""))
+                ]
 
                 pre_audit = fda.audit_and_propose_fine_details(
                     str(ev.get("statement") or ""),

@@ -94,7 +94,9 @@ def normalize_event_agency(statement: str, focus: str, agency: str) -> str:
             rf"(?:^|\b(?:year-old|researcher|biochemist|fellow|scientist|officer|archivist|specialist)\s+)"
             rf"{re.escape(foc)}\b[^.!?]{{0,50}}\b"
             rf"(?:publish(?:ed|es)?|author(?:ed|s)?|compil(?:ed|es)?|design(?:ed|s)?|develop(?:ed|s)?|document(?:ed|s)?|"
-            rf"map(?:ped|s)?|measur(?:ed|es)?|analy(?:zed|zes|sed|ses)|collect(?:ed|s)?|wrote|built)\b",
+            rf"map(?:ped|s)?|measur(?:ed|es)?|analy(?:zed|zes|sed|ses)|collect(?:ed|s)?|wrote|built|"
+            rf"install(?:ed|s)?|configur(?:ed|es)?|deploy(?:ed|s)?|engineer(?:ed|s)?|model(?:ed|s)?|"
+            rf"catalogu(?:ed|es)?|reconstruct(?:ed|s)?|transcrib(?:ed|es)?)\b",
             s,
             re.I,
         )
@@ -284,7 +286,7 @@ def _select_domain_candidates(
         if row.get("status") not in (None, "", "proposed"):
             continue
         lbl = str(row.get("label") or "").strip()
-        if not lbl or norm_label(lbl) in known_names or _TAXONOMY_JARGON_DOMAIN_RX.search(lbl):
+        if not lbl or norm_label(lbl) in known_names or _TAXONOMY_JARGON_DOMAIN_RX.search(lbl) or not fda.is_refinable_fine_proposal(lbl):
             continue
         did = f"ext.{_slug(lbl)}"
         if did in known_cand_ids:
@@ -305,7 +307,7 @@ def _select_domain_candidates(
             "proposal_key": str(row.get("proposal_key") or norm_label(lbl)),
             "source_event_ids": eids,
         })
-    ext_extras.sort(key=lambda r: (-len(r.get("source_event_ids") or []), r["id"]))
+    ext_extras.sort(key=lambda r: (0 if len(str(r.get("label") or "").split()) >= 2 else 1, -len(r.get("source_event_ids") or []), r["id"]))
     picked: list[dict] = []
 
     def _to_pick(s: dict[str, Any]) -> dict[str, Any]:
