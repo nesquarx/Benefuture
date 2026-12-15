@@ -1,0 +1,168 @@
+{
+  "adapter": "world_bank",
+  "code": "SL.AGR.EMPL.ZS",
+  "url": "https://api.worldbank.org/v2/country/WLD/indicator/SL.AGR.EMPL.ZS?format=json&mrnev=10&per_page=15",
+  "retrieved": "2026-12-13",
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 15,
+      "total": 10,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SL.AGR.EMPL.ZS",
+          "value": "Employment in agriculture (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2025",
+        "value": 25.7635776904224,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.AGR.EMPL.ZS",
+          "value": "Employment in agriculture (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2024",
+        "value": 26.0721069106481,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.AGR.EMPL.ZS",
+          "value": "Employment in agriculture (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2023",
+        "value": 26.5559920191478,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.AGR.EMPL.ZS",
+          "value": "Employment in agriculture (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2022",
+        "value": 26.9070538280491,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.AGR.EMPL.ZS",
+          "value": "Employment in agriculture (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2021",
+        "value": 26.8638944896346,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.AGR.EMPL.ZS",
+          "value": "Employment in agriculture (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2020",
+        "value": 27.1903745010412,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.AGR.EMPL.ZS",
+          "value": "Employment in agriculture (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2019",
+        "value": 26.2795254151894,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.AGR.EMPL.ZS",
+          "value": "Employment in agriculture (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2018",
+        "value": 26.809842056786,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.AGR.EMPL.ZS",
+          "value": "Employment in agriculture (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2017",
+        "value": 27.4501841952462,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.AGR.EMPL.ZS",
+          "value": "Employment in agriculture (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2016",
+        "value": 28.0127060099184,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

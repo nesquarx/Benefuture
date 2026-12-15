@@ -1,0 +1,200 @@
+{
+ "stage": "w03",
+ "blind_version": 10,
+ "n": 10,
+ "agency_agreement": 0.6,
+ "agency_agreement_reviewed": 0.8,
+ "agency_agreement_judge": 0.8,
+ "rows": [
+  {
+   "id": "st.w03.0000",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "inspecting a record",
+    "compliance check",
+    "inspector"
+   ],
+   "outcome": [
+    "log reviewed",
+    "time spent on review"
+   ]
+  },
+  {
+   "id": "st.w03.0001",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "sending goods for testing",
+    "lab submission",
+    "line worker"
+   ],
+   "outcome": [
+    "rods at the lab",
+    "batch out of the line"
+   ]
+  },
+  {
+   "id": "st.w03.0002",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "entering a race",
+    "sports day event",
+    "competitor"
+   ],
+   "outcome": [
+    "race entered",
+    "time spent at sports day"
+   ]
+  },
+  {
+   "id": "st.w03.0003",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a recital",
+    "spectating",
+    "spectator"
+   ],
+   "outcome": [
+    "recital watched",
+    "time spent at the recital"
+   ]
+  },
+  {
+   "id": "st.w03.0004",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "leading a song",
+    "singing",
+    "carer"
+   ],
+   "outcome": [
+    "song sung twice",
+    "time spent with the child"
+   ]
+  },
+  {
+   "id": "st.w03.0005",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "affected",
+   "ok": true,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "procedure change",
+    "clinic intake",
+    "intake clerk"
+   ],
+   "outcome": [
+    "new steps in force",
+    "narrator's work changed"
+   ]
+  },
+  {
+   "id": "st.w03.0006",
+   "want": "affected",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "clearing debris",
+    "yard tidying",
+    "tidier"
+   ],
+   "outcome": [
+    "ground cleared",
+    "time spent clearing"
+   ]
+  },
+  {
+   "id": "st.w03.0007",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "planning lessons",
+    "curriculum design",
+    "lesson planner"
+   ],
+   "outcome": [
+    "exercise plan drafted",
+    "lessons scheduled"
+   ]
+  },
+  {
+   "id": "st.w03.0008",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "sampling water",
+    "water testing",
+    "tester"
+   ],
+   "outcome": [
+    "sample taken",
+    "time spent sampling"
+   ]
+  },
+  {
+   "id": "st.w03.0009",
+   "want": "subject",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "being shown a skill",
+    "learning a self-care task",
+    "learner"
+   ],
+   "outcome": [
+    "steps shown",
+    "time spent with mum"
+   ]
+  }
+ ]
+}

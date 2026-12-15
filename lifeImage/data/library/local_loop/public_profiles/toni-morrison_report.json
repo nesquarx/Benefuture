@@ -1,0 +1,60 @@
+{
+  "accuracy_vs_public_rows": {
+    "coarse_top2_hit_rate": 0.1311,
+    "coarse_top2_hits": 8,
+    "evaluated": 61,
+    "sector_hit_rate": 0.2295,
+    "sector_hits": 14
+  },
+  "bts_count": 61,
+  "bts_invalid": 0,
+  "drawable_rows": 61,
+  "extraction": {
+    "band_counts": {
+      "abstain": 0,
+      "high": 43,
+      "low": 6,
+      "moderate": 12
+    },
+    "band_shares": {
+      "abstain": 0.0,
+      "high": 0.7049,
+      "low": 0.0984,
+      "moderate": 0.1967
+    },
+    "fidelity_non_abstain_share": 1.0,
+    "llm_escalated": 0,
+    "non_abstain": 61,
+    "total_events": 61,
+    "verification_errors": 0
+  },
+  "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/toni-morrison_lifeimage.png",
+  "rendered_points": 255,
+  "shape_stats": {
+    "effective_sectors": 7.694619419700282,
+    "mass": 107.86236499999995,
+    "radial_centroid": 0.6929584389556944,
+    "radial_sd": 0.17482042718925586,
+    "sector_share": {
+      "s.consumption": 0.03563713505269693,
+      "s.family": 0.02470009573175683,
+      "s.harm": 2.19449286454917e-09,
+      "s.home": 0.014778537103172156,
+      "s.learning": 0.26752883908523606,
+      "s.leisure": 0.09193793001741606,
+      "s.meaning": 0.13396158856073384,
+      "s.mobility": 0.0038907515909432366,
+      "s.nature": 0.00023569488585686974,
+      "s.public": 0.007425709332920295,
+      "s.science": 0.09446103123197538,
+      "s.self_care": 0.011078182559075021,
+      "s.social": 0.09023408964634945,
+      "s.technology": 0.010224415667264864,
+      "s.transitions": 7.0953464150337e-07,
+      "s.work": 0.21390528780546858
+    },
+    "sigma": 0.01535,
+    "top3_share": 0.6153957154514385
+  },
+  "slug": "toni-morrison"
+}

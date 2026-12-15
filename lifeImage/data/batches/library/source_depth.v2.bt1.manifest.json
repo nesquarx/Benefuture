@@ -1,0 +1,45 @@
+{
+ "stage": "bt1",
+ "kind": "source_depth",
+ "version": 2,
+ "role": "backtest",
+ "prompt": "prompts/source_depth.v2.md",
+ "events": [
+  "sf.0332554d51",
+  "sf.15a187f015",
+  "sf.15ddc8243c",
+  "sf.16bc1d3ee5",
+  "sf.2bf2be9535",
+  "sf.362792d7b5",
+  "sf.53de23142d",
+  "sf.5ccf1597ff",
+  "sf.7c12c04a9f",
+  "sf.8091e5213e",
+  "sf.832342e72a",
+  "sf.8a6ebe868b",
+  "sf.983d601d81",
+  "sf.b70c6aa759",
+  "sf.c6375d017b",
+  "sf.c65abc870b",
+  "sf.c918ccb831",
+  "sf.d7f377b3cf",
+  "sf.da9ad9ce48",
+  "sf.e197fbd4f8",
+  "sf.e6bab3f4b4",
+  "sf.eaf0361225",
+  "sf.ed3389604b",
+  "sf.ef06382a62",
+  "sf.f7a99138d5"
+ ],
+ "batches": {
+  "main": [
+   "source_depth.v2.bt1.part1.jsonl",
+   "source_depth.v2.bt1.part2.jsonl"
+  ],
+  "check": [
+   "source_depth.v2.bt1.part1.check.jsonl",
+   "source_depth.v2.bt1.part2.check.jsonl"
+  ]
+ },
+ "note": "P.LI140.7 depth back-test: events whose depth a source fixes; truth in data/library/li130/depth_backtest_truth.jsonl, never on a card"
+}

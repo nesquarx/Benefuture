@@ -1,0 +1,73 @@
+{
+ "fields": {
+  "duration": {
+   "abstained": 0,
+   "agreed_hits_x4": 12,
+   "agreed_n": 16,
+   "answered": 1.0,
+   "baseline_x2": 0.625,
+   "baseline_x4": 0.8125,
+   "bounds_consistent": [
+    0,
+    0
+   ],
+   "calibrated": false,
+   "cases": 16,
+   "claim_x2": 0.292,
+   "disagreed": 0,
+   "field": "duration",
+   "hits_x2": 7,
+   "hits_x4": 12,
+   "n": 16,
+   "p_x2": 0.4375,
+   "p_x4": 0.75,
+   "reason": "no skill over a constant guess: P(within x2) 0.44 is not above the baseline's 0.62",
+   "truth_max": 441.0,
+   "truth_min": 30.0,
+   "unsure": 0,
+   "wilson_x2": [
+    0.231,
+    0.6682
+   ],
+   "wilson_x4": [
+    0.505,
+    0.8982
+   ]
+  },
+  "frequency": {
+   "abstained": 0,
+   "agreed_hits_x4": 1,
+   "agreed_n": 1,
+   "answered": 1.0,
+   "baseline_x2": 0.0,
+   "baseline_x4": 0.0,
+   "bounds_consistent": [
+    4,
+    6
+   ],
+   "calibrated": false,
+   "cases": 1,
+   "claim_x2": 0.379,
+   "disagreed": 0,
+   "field": "frequency",
+   "hits_x2": 1,
+   "hits_x4": 1,
+   "n": 1,
+   "p_x2": 1.0,
+   "p_x4": 1.0,
+   "reason": "1 scored cases, under source_depth.calibration.min_n 15",
+   "truth_max": 0.019178082191780823,
+   "truth_min": 0.019178082191780823,
+   "unsure": 0,
+   "wilson_x2": [
+    0.2065,
+    1.0
+   ],
+   "wilson_x4": [
+    0.2065,
+    1.0
+   ]
+  }
+ },
+ "id": "dee7e0722195"
+}

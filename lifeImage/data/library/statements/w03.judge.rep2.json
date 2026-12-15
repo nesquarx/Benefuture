@@ -1,0 +1,42 @@
+{
+ "st.w03.0000": {
+  "agency": "producer",
+  "reason": "the narrator checked the safety log, marked the missing signatures and sent the log back"
+ },
+ "st.w03.0001": {
+  "agency": "producer",
+  "reason": "the narrator's line made the rods; the tensile check was Rosa's, and the batch hold follows from the line's output"
+ },
+ "st.w03.0002": {
+  "agency": "participant",
+  "reason": "the narrator entered and ran the sack race at sports day, tripping and finishing fourth"
+ },
+ "st.w03.0003": {
+  "agency": "participant",
+  "reason": "the narrator went to watch the cousin's class recital and clapped"
+ },
+ "st.w03.0004": {
+  "agency": "producer",
+  "reason": "the carer led the song, clapped the child's hands and sang the verse twice"
+ },
+ "st.w03.0005": {
+  "agency": "producer",
+  "reason": "the narrator worked the intake desk by the new sheet and checked each form"
+ },
+ "st.w03.0006": {
+  "agency": "producer",
+  "reason": "the narrator cleared the yard, laid the blanket down and moved the dog's bowl"
+ },
+ "st.w03.0007": {
+  "agency": "producer",
+  "reason": "Dana planned the weekly Scratch exercises for the ICT lessons"
+ },
+ "st.w03.0008": {
+  "agency": "producer",
+  "reason": "the tester took the well water, ran the nitrate check and produced the report"
+ },
+ "st.w03.0009": {
+  "agency": "producer",
+  "reason": "Tane tried each dressing step himself after his mum showed him how"
+ }
+}

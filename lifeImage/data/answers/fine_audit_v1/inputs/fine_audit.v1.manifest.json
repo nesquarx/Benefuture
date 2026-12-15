@@ -1,0 +1,1982 @@
+{
+ "001d873ae44ee0a5-v0": {
+  "key": "f.cruising_sex",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "00b9090370d76d43-v0": {
+  "key": "f.care_health_home_outside_service_using|f.care_health_home_service_using",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "0146f466b270f405-v0": {
+  "key": "f.samskara",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "0300ec3ffbc1d5b5-v0": {
+  "key": "f.dating_sugar",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "04e8474a8d27af00-v0": {
+  "key": "f.maintenance_repair_service_using_vehicle",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "05e2a58bfd346295-v0": {
+  "key": "f.maintenance_repair_vehicle",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "06740d404992203c-v0": {
+  "key": "f.copycat_suicide",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "06e3fda653cf5e21-v0": {
+  "key": "f.lore_weather",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "07b6d20abe3bb134-v0": {
+  "key": "f.overfishing",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "08250ccc162a0ebf-v0": {
+  "key": "f.activity_children_education_hh_related_s",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "09b3301328b35a05-v0": {
+  "key": "f.computer_worm",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "09dead529f7befea-v0": {
+  "key": "f.crime_war",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "0bbfc4eb428ec55a-v0": {
+  "key": "f.squatting",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "0c91955fbbd419d3-v0": {
+  "key": "f.copper",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "0d110b4fc1d02a21-v0": {
+  "key": "f.fishing_illegal_unregulated_unreported",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "0d50936e47a24e23-v0": {
+  "key": "f.hinduism",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "0dfedac4c075ea8a-v0": {
+  "key": "f.adult_caring_nonhousehold",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "0f64ba57365beb56-v0": {
+  "key": "f.jewish_wedding",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "108f5ffad11f47a2-v0": {
+  "key": "c.civil_engineering|c.construction_trades",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "10d338ab254c0c72-v0": {
+  "key": "f.company_union",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "10d750e7271f4ce5-v0": {
+  "key": "f.liaising_networking",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "10f42f66336cf3f3-v0": {
+  "key": "f.art_entertainment",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "117aa7990ad68866-v0": {
+  "key": "f.appliance_tool_toy",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "13c1cfe06b163d5c-v0": {
+  "key": "f.crime_immigration",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "14cd0270f57ea29c-v0": {
+  "key": "f.civic_obligation_participation",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "163d66d1775b86d9-v0": {
+  "key": "f.as_job_leisure_part_relaxing_socializing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "165b141c81fdfdf4-v0": {
+  "key": "f.bar_mleczny",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "169a44765731219a-v0": {
+  "key": "f.betrayal",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "16c887a5500d1796-v0": {
+  "key": "c.civil_society_advocacy|c.labour_organising",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "17f40f715fb44c66-v0": {
+  "key": "f.activity_household",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "18f8ea2923858620-v0": {
+  "key": "f.child_development",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "1977c6eb439b90c2-v0": {
+  "key": "f.faculty",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "1a5599ceeb590c33-v0": {
+  "key": "f.business_model_subscription",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "1a8a869d57bdc8ab-v0": {
+  "key": "f.exchange_prisoner",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "1b460488fe00b7f0-v0": {
+  "key": "f.sodomy",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "1cc62ca2801872bd-v0": {
+  "key": "c.medicine_science|c.public_health_science",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "1d04e1fdddad3845-v0": {
+  "key": "f.activity_children_education_nonhh_related_s",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "1da691a3c57e78ad-v0": {
+  "key": "f.craft_food_generating_hobby_income",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "1e0df69e5bd92f9b-v0": {
+  "key": "f.reality_virtual",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "1e9ca4d2d50ac43c-v0": {
+  "key": "f.bioethics",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "1ed703c8be14fe39-v0": {
+  "key": "f.locust_plague",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "1efb6ff37266d3d3-v0": {
+  "key": "f.event_extreme_weather",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "1fcb2d6af47dde43-v0": {
+  "key": "c.clothing_footwear|c.personal_appearance",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "209638906044b7bd-v0": {
+  "key": "f.international_organization",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "210ce520881b1c6d-v0": {
+  "key": "f.community",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "21eb21db41996221-v0": {
+  "key": "f.carelessness",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "2369d19214bdad10-v0": {
+  "key": "f.parenting_tiger",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "253244a3b122a7f5-v0": {
+  "key": "f.romanita",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "26cb92246176d20f-v0": {
+  "key": "f.activity_children_health_hh_related_s",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "26ec7e0e32e214a7-v0": {
+  "key": "f.quackery",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "2870a130fcb952e3-v0": {
+  "key": "f.rebellion",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "291470f4c9d8864f-v0": {
+  "key": "c.personal_appearance|c.retail_shopping",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "298932d044555842-v0": {
+  "key": "f.information_skill",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "2a68c0fe0cb9b604-v0": {
+  "key": "f.pseudoscience",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "2b2d98d714368448-v0": {
+  "key": "f.child_marriage",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "2b401836d2f093d5-v0": {
+  "key": "c.agri_forestry_fishing_work|c.horticulture_farming",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "2bbe70f208a5ba35-v0": {
+  "key": "f.sock",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "2bd5d2bd2f5ee1f0-v0": {
+  "key": "f.shinto",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "2d44a0781b86ea88-v0": {
+  "key": "f.slavery",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "2eba6ff368de8f4a-v0": {
+  "key": "f.children_home_household_non_schooling|f.children_home_household_schooling",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "2f2fb2ce34a050f5-v0": {
+  "key": "c.biotechnology|c.life_sciences",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "2f7e46f659979390-v0": {
+  "key": "f.climate_finance",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "3079005fd4e23ba2-v0": {
+  "key": "c.civil_engineering|c.electrical_engineering",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "31f2d445ee1bb262-v0": {
+  "key": "f.adult_care_household_non_physical|f.adult_care_household_physical",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "3271929527428d48-v0": {
+  "key": "f.maint_repair_service_vehicle",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "32825160c28626e5-v0": {
+  "key": "f.health",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "341d33b5ee61cc70-v0": {
+  "key": "f.lease_operating",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "345f33e00fbbe0e5-v0": {
+  "key": "f.aluminium",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "3495a7067d7c62dd-v0": {
+  "key": "c.geography_science|c.weather_climate_adaptation",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "34a2f1bd5a7c84ec-v0": {
+  "key": "f.mainstream",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "35726b3b27d00eb5-v0": {
+  "key": "f.homelessness",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "3741aebbde34daa7-v0": {
+  "key": "c.media_publishing|c.performing_arts",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "3775c19991afd44a-v0": {
+  "key": "f.mode_transport",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "39420476ac80c73a-v0": {
+  "key": "c.clothing_footwear|c.retail_shopping",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "39c7a5a922e7f0da-v0": {
+  "key": "f.kludge",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "3a34d8475003234f-v0": {
+  "key": "c.nightlife|c.tourism_travel",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "3c2468cd745e47f0-v0": {
+  "key": "f.saloon_western",
+  "proposal": "prune",
+  "question": "prune",
+  "role": "check"
+ },
+ "3d09d25d7e6f8cc8-v0": {
+  "key": "f.housing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "3d6bb407d1100bd7-v0": {
+  "key": "f.care_children_household_medical_non_providing|f.care_children_household_medical_providing",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "3d8a82d48f87236f-v0": {
+  "key": "f.leisure_relaxing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "3ddd2a8d1830d149-v0": {
+  "key": "f.prostitution",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "3fcea27c44ff0233-v0": {
+  "key": "f.cop_suicide",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "41a9b47908253d48-v0": {
+  "key": "c.civil_society_advocacy|c.religious_community",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "439e3c3eed6b67b3-v0": {
+  "key": "f.activity_children_health_nonhh_related_s",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "44a6daa32cde6861-v0": {
+  "key": "c.air_travel|c.public_transport",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "459f9ddc2d23fd83-v0": {
+  "key": "f.subculture",
+  "proposal": "reparent:c.youth_culture",
+  "question": "reparent",
+  "role": "check"
+ },
+ "45a501b2b250a500-v0": {
+  "key": "f.care_children_household_medical_providing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "46564cb7ecb849d1-v0": {
+  "key": "f.composing_writing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "47bf20f80dd6d191-v0": {
+  "key": "f.anticyclone",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "49c97909800ec233-v0": {
+  "key": "f.health_informatics",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "4aaac2b55b4d53a7-v0": {
+  "key": "c.entrepreneurship|c.management_executive",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "4b466534c618c202-v0": {
+  "key": "f.grant",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "4bd2692c70dc4f31-v0": {
+  "key": "f.lying_repose",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "4e59fa305d599971-v0": {
+  "key": "f.research_safety",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "4f041714c66c269a-v0": {
+  "key": "f.alternative_investment",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "4fb603fad46f18ab-v0": {
+  "key": "c.elementary_occupations|c.informal_gig",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "4fc8ad5e1d0c31a0-v0": {
+  "key": "f.identity_mistaken",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "51a321242beb423e-v0": {
+  "key": "c.retail_work|c.sales_marketing",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "5253d333947d16a3-v0": {
+  "key": "f.storm_surge",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "5261caa87bdc292f-v0": {
+  "key": "f.fighter_freedom",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "52e92fffeb4a0277-v0": {
+  "key": "f.ergonomics_factor_human",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "5300a9dfe6eee4a9-v0": {
+  "key": "f.sunscreen",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "551bfe1eb11a6c42-v0": {
+  "key": "f.incest",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "5626238b98581500-v0": {
+  "key": "c.informal_gig|c.personal_services_work",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "5653c3d2ec626a6d-v0": {
+  "key": "f.associate_legal_professional_religious_social",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "56723ef560b5692a-v0": {
+  "key": "c.construction_trades|c.urban_planning",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "57bae739bad52e42-v0": {
+  "key": "f.abuse_economic",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "57edd85d04072f7b-v0": {
+  "key": "f.economy_gift",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "58251133a1a33f9c-v0": {
+  "key": "f.selling_wife",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "58d8211a3e5c698d-v0": {
+  "key": "f.sex_strike",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "58e16a30bdf6cf37-v0": {
+  "key": "f.adult_caring_household",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "58e96421c9b65076-v0": {
+  "key": "f.birth_multiple",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "5b46c5ac6f73db58-v0": {
+  "key": "c.construction_trades|c.skilled_trades",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "5de740351a56fbb2-v0": {
+  "key": "f.groundwater_pollution",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "5df4447cc04e6c69-v0": {
+  "key": "c.civil_engineering|c.mechanical_engineering",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "5e900dd8e5bec704-v0": {
+  "key": "c.nightlife|c.restaurants_dining",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "5f01ed71a7bc8954-v0": {
+  "key": "f.encryption",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "610b331df666163c-v0": {
+  "key": "f.speciesism",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "62ad543490449721-v0": {
+  "key": "f.information_library_science",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "631c62d060866343-v0": {
+  "key": "f.joke_practical",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "633e797d2509fae7-v0": {
+  "key": "f.sorority",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "63b8cd62dc2520c1-v0": {
+  "key": "c.agricultural_science|c.life_sciences",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "647b8a80308bc76a-v0": {
+  "key": "f.activity_personal_private",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "64efaf2a8e188381-v0": {
+  "key": "f.garden_lawn_service",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "653134f7be19fcb6-v0": {
+  "key": "f.activity_related_work|f.activity_related_work_work",
+  "proposal": "merge_into:f.activity_related_work",
+  "question": "merge",
+  "role": "check"
+ },
+ "65629675f06157cc-v0": {
+  "key": "f.general_material_science|c.materials_science",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "667fd2bfac60a385-v0": {
+  "key": "f.fraternity",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "66d7e18f04d61542-v0": {
+  "key": "f.adultery",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "67957de3cae90f67-v0": {
+  "key": "f.health_mutagenesis_toxicology",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "6890e1404741f463-v0": {
+  "key": "f.morality_victorian",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "6898a08fd004e231-v0": {
+  "key": "f.care_health_related_self",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "696a6f62f6628fff-v0": {
+  "key": "f.purchase_researching",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "6b23fd8833cb1945-v0": {
+  "key": "f.organizing_preparing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "6b36a5071b3e360d-v0": {
+  "key": "f.culture_maker",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "6cdc8e6089cd090d-v0": {
+  "key": "f.adult_after_household_looking_non",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "6d6f78bb5ca984bf-v0": {
+  "key": "f.health_information_management",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "6d8e37b80aba7ba9-v0": {
+  "key": "f.port",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "6e66de258e86d864-v0": {
+  "key": "f.apology",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "6ebd48963c47907e-v0": {
+  "key": "f.conflict",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "6f5a75d58b544153-v0": {
+  "key": "f.animal_euthanasia",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "708c7e910b3c5e8b-v0": {
+  "key": "f.guest_house",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "70f2fa47672c5f6c-v0": {
+  "key": "f.culture_underground",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "720c6cc794e18257-v0": {
+  "key": "f.scientific_society",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "720cfa9dac33af41-v0": {
+  "key": "f.collaboration_communication_creativity",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "7251690a8798053c-v0": {
+  "key": "f.vehicle",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "72f1adba37409f20-v0": {
+  "key": "f.friendship_people",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "73ae227f945906c9-v0": {
+  "key": "f.polypharmacy",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "743f3062b1e264e9-v0": {
+  "key": "f.elevator",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "74b2d7a4f7b3845c-v0": {
+  "key": "c.restaurants_dining|c.tourism_travel",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "751c6780e86b6aa4-v0": {
+  "key": "f.microcredit",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "754e1d05916f9084-v0": {
+  "key": "f.award_human_right",
+  "proposal": "prune",
+  "question": "prune",
+  "role": "check"
+ },
+ "760eb35f09e8fded-v0": {
+  "key": "c.electrical_engineering|c.energy_systems",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "783eb1d4fa6c850e-v0": {
+  "key": "f.superstition",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "788f73bbd9d21d96-v0": {
+  "key": "f.dating_online_service",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "7900b0f3ced8a8de-v0": {
+  "key": "f.dwelling",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "79bcc9058d288eea-v0": {
+  "key": "f.zud",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "7a037c4b8bec089b-v0": {
+  "key": "f.family_policy",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "7a842fa86b04a261-v0": {
+  "key": "c.counselling_therapy|c.therapy_social_work",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "7ba89104ff5de78a-v0": {
+  "key": "f.community_scientific",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "7c1fc1b38bcc76a0-v0": {
+  "key": "f.impact_investing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "7d2c4bb9f638ee41-v0": {
+  "key": "f.controversy",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "7e2222a95ef48f9c-v0": {
+  "key": "c.labour_organising|c.religious_community",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "7f078395241b0904-v0": {
+  "key": "f.community_leadership",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "7fdac1d6020f0e12-v0": {
+  "key": "f.riot",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "8029e14af78a153a-v0": {
+  "key": "f.pyramid_scheme",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "80de7f6e3dfa4946-v0": {
+  "key": "f.adult_care_household_medical_non_obtaining_service|f.adult_care_household_medical_obtaining_service",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "82ae22b301fe9cc8-v0": {
+  "key": "f.conference_meeting_school",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "82d0cb8c14c4f730-v0": {
+  "key": "f.model",
+  "proposal": "reparent:c.crafts_hobbies",
+  "question": "reparent",
+  "role": "check"
+ },
+ "838c518a4fbcd9ee-v0": {
+  "key": "f.attending_conference_meeting_training",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "84b24f9672c19bca-v0": {
+  "key": "f.stagecoach",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "85054f70a3650373-v0": {
+  "key": "f.as_exercise_job_part_sport",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "868678bda0086223-v0": {
+  "key": "f.investing_responsible_socially",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "86ea97162a8681a2-v0": {
+  "key": "f.drug_interaction",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "8778261059059995-v0": {
+  "key": "f.artistic_associate_culinary_cultural_professional",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "87cc8ddb7199363c-v0": {
+  "key": "f.consumer_direct",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "87eec00ec79be9e4-v0": {
+  "key": "f.subculture_youth",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "889f387040124327-v0": {
+  "key": "f.rent_seeking",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "89dc420e521fef7f-v0": {
+  "key": "f.ceremony_crossing_line",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "8a5c555a8558c7c6-v0": {
+  "key": "f.equity_liability_owner_plus_s",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "8a7532bdf70ef918-v0": {
+  "key": "c.entrepreneurship|c.public_administration",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "8a9418f0a2e3717c-v0": {
+  "key": "f.activity_related_work",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "8b7dddab1b1e97eb-v0": {
+  "key": "f.community_international",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "8f5999e13050c012-v0": {
+  "key": "c.environmental_stewardship|c.wildlife_conservation",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "8f6757c27432bc02-v0": {
+  "key": "f.group_sister",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "8f98264cca987b0b-v0": {
+  "key": "f.grant_repatriation",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "8ffd5fcf054a65c8-v0": {
+  "key": "f.children_household_not_playing_sport|f.children_household_playing_sport",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "901b5bb91ef96888-v0": {
+  "key": "f.neet",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9035c3703e0f7d79-v0": {
+  "key": "f.abortion",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "92493e55434f576a-v0": {
+  "key": "f.consumer_purchase",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "928ac3af4c6106ac-v0": {
+  "key": "c.earth_sciences|c.weather_climate_adaptation",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "9310c94d071c8659-v0": {
+  "key": "f.sport",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9334044e3032a5b1-v0": {
+  "key": "f.activity_administrative_registration",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "94af8f9ffa02661e-v0": {
+  "key": "f.management_online_reputation",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "96619cbeadc8b76c-v0": {
+  "key": "f.ryokan",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "97ec40992507b758-v0": {
+  "key": "f.animal_cruelty",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "97eda5e9c2eb84f5-v0": {
+  "key": "c.astronomy_space|c.physics",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "980d12fecc0ad150-v0": {
+  "key": "c.ecology_science|c.wildlife_conservation",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "983eacb16605259c-v0": {
+  "key": "f.caring_helping_household_member",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "992d25962c1f65a2-v0": {
+  "key": "f.greenwashing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9b5b77d28a21d140-v0": {
+  "key": "f.accessibility",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9b830de804b54f01-v0": {
+  "key": "f.funeral_state",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "9bf28c5d22e771df-v0": {
+  "key": "f.assisting_caring",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9c0058aeeee01fcb-v0": {
+  "key": "f.activity_generating_income_property_rental",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9c619b3c016dd5ad-v0": {
+  "key": "f.civic_government_obligation_service",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9e1586b6e6413810-v0": {
+  "key": "f.maintaining_repairing_sewing_textile",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "9f08404009752f13-v0": {
+  "key": "c.physical_health|c.public_health_science",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "9fa75c48e92718e3-v0": {
+  "key": "f.abuse_sexual",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "9fe5d108d6624764-v0": {
+  "key": "f.caring_children_helping_hh",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "a04308007a410e4a-v0": {
+  "key": "c.mathematics|c.statistics_data",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "a14702e31ef951d6-v0": {
+  "key": "c.elementary_occupations|c.personal_services_work",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "a371717a37c66e7e-v0": {
+  "key": "f.annexation",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "a43f15e4f43dbc9a-v0": {
+  "key": "f.homework_research",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "a4d179a898577f77-v0": {
+  "key": "c.electrical_engineering|c.mechanical_engineering",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "a52c7b89bf835cea-v0": {
+  "key": "f.general_psychology|c.psychology",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "a5bf886a878496d1-v0": {
+  "key": "c.entrepreneurship|c.sales_marketing",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "a66ba5dd631291b6-v0": {
+  "key": "f.kitchen_soup",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "a6f298a2079e8640-v0": {
+  "key": "f.get",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "a7066b42c77be0e4-v0": {
+  "key": "f.condo_hotel",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "a790947ee4698d40-v0": {
+  "key": "c.earth_sciences|c.geography_science",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "a80ddcf0c7c099ff-v0": {
+  "key": "f.family",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "a81fafa035be99f9-v0": {
+  "key": "c.customer_service|c.employment_job",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "a82432e353d3d9d6-v0": {
+  "key": "f.revolution",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "a85c8c955147ba05-v0": {
+  "key": "f.children_household_non_playing_sport|f.children_household_playing_sport",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "aa23822eeffd6c2b-v0": {
+  "key": "f.phreaking",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "ab4b9f84932e7df3-v0": {
+  "key": "f.slum",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "afadab9b02c86e19-v0": {
+  "key": "c.manufacturing|c.transport_logistics",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "b125c4a236f134a7-v0": {
+  "key": "c.medicine_science|c.physical_health",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "b1a474354f65026c-v0": {
+  "key": "f.activity_extracurricular_government_student",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "b1aeda812b635c85-v0": {
+  "key": "f.crutch",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "b2a3c22f37f7f42f-v0": {
+  "key": "f.collision_wildlifevehicle",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "b354f45587be7ff4-v0": {
+  "key": "f.activity_religious_spiritual",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "b3a302fdc372c3b5-v0": {
+  "key": "f.leisure_relaxing_socializing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "b440c2791eb7ddec-v0": {
+  "key": "f.islamophobia",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "b4b7239c4ba34a00-v0": {
+  "key": "f.murdersuicide",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "b4f9d92f6d597570-v0": {
+  "key": "f.malware",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "b5488bf6fbf028b5-v0": {
+  "key": "f.adult_dropping_household_off_picking_up",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "b66a9b3f2f074ba3-v0": {
+  "key": "f.adult_helping_household",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "ba90bd29cea33bf4-v0": {
+  "key": "c.civil_engineering|c.urban_planning",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "bbd4c8f725971292-v0": {
+  "key": "f.code_dress",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "bd21c84503e9604b-v0": {
+  "key": "f.against_domestic_men_violence",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "bd4d4b5241c48e33-v0": {
+  "key": "f.restoration",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "be836aecb450b4c4-v0": {
+  "key": "f.culture_hip_hop",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "bf0850fa465f63d1-v0": {
+  "key": "f.decision_making",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "bfb4b57087a726f1-v0": {
+  "key": "f.operating_watercraft",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "bfcb84dc6806bc5b-v0": {
+  "key": "f.inspecting_monitoring_testing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c0387091894af1ba-v0": {
+  "key": "f.kidnapping",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c09dfd38bd08b3be-v0": {
+  "key": "f.method_scout",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c1b72c8a8b999cfd-v0": {
+  "key": "c.air_travel|c.transport_logistics",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "c2f794851e4eccde-v0": {
+  "key": "f.stalinka",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c2f99933a49039a2-v0": {
+  "key": "f.engineering_environmental",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c43d6091c15022f0-v0": {
+  "key": "f.extinction",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "c48ce938ea58e110-v0": {
+  "key": "f.slavery_wage",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c4992cd446674e12-v0": {
+  "key": "f.health_literacy",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c61942cc05e66dc1-v0": {
+  "key": "f.morality_political",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c64cf878e15c17fe-v0": {
+  "key": "f.overflow_river",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c76893ef8397c651-v0": {
+  "key": "f.urbanization",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c7bb04c1ecf91325-v0": {
+  "key": "f.solarpunk",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "c85c8df4f0fe3c96-v0": {
+  "key": "f.armed_commissioned_force_non_officer|f.armed_commissioned_force_officer",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "ca701ab8f80bdc52-v0": {
+  "key": "f.engagement_ring",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "ca7493e0b5fc3db7-v0": {
+  "key": "f.children_household_not_playing_sport|f.children_household_non_not_playing_sport",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "cc93ab45620ebd7b-v0": {
+  "key": "f.engineering_general",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "ccf26fdeb1681cc6-v0": {
+  "key": "f.false_flag",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "cd13a417b2db9c9b-v0": {
+  "key": "f.corporal_home_punishment",
+  "proposal": "reparent:c.child_abuse_neglect",
+  "question": "reparent",
+  "role": "check"
+ },
+ "ced8df8135792626-v0": {
+  "key": "f.family_natural_planning",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "cfcc4b9e7324f292-v0": {
+  "key": "f.tipping",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "cffa6c46f422929e-v0": {
+  "key": "f.electoral_fraud",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "d05337e07da363ee-v0": {
+  "key": "f.award_science",
+  "proposal": "prune",
+  "question": "prune",
+  "role": "check"
+ },
+ "d0aa74500fa67a03-v0": {
+  "key": "c.business_administration|c.customer_service",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "d14d740b43534753-v0": {
+  "key": "f.admission_fee",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "d2843f62f570cd48-v0": {
+  "key": "f.stilt",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "d2bf96fc3cad283a-v0": {
+  "key": "f.activity_education_religious",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "d35b0845391df732-v0": {
+  "key": "f.art_children_craft_household|f.art_children_craft_household_non",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "d4a1018d05143ddb-v0": {
+  "key": "f.counterculture",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "d4badc7e357ec295-v0": {
+  "key": "f.caring_helping_member_nonhousehold",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "d53f68c8e31beb0e-v0": {
+  "key": "f.care_children_household_medical_non_obtaining|f.care_children_household_medical_obtaining",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "d55496d2585be3dc-v0": {
+  "key": "f.care_children_household_physical|f.care_children_household_non_physical",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "d67e4bceb7b16078-v0": {
+  "key": "f.fellowship",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "d9aae4f5a98090db-v0": {
+  "key": "f.music|c.music_making",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "d9e608133c9e3821-v0": {
+  "key": "c.ecology_science|c.environmental_stewardship",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "da66ea752d4cc719-v0": {
+  "key": "f.parent_single",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "db6beaf4a05f1a54-v0": {
+  "key": "f.family_nuclear",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "dc3312fa3648db67-v0": {
+  "key": "c.bullying_harassment|c.online_harassment",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "de3a29aa75fc3298-v0": {
+  "key": "f.puberty",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "df76a191a3d947dc-v0": {
+  "key": "f.canning",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "df9ecce704ec92b1-v0": {
+  "key": "c.mental_health|c.psychology",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "dfa3389eefe35fd6-v0": {
+  "key": "f.dating_interfaith",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "e004b8a98d6d8f33-v0": {
+  "key": "f.area_development_expertise_monitoring",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "e09a2e7f09602182-v0": {
+  "key": "f.class_interest_personal_taking",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "e0ad63433c1b42ec-v0": {
+  "key": "c.ai_ml|c.computer_science",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "e1d5da5a82cc472d-v0": {
+  "key": "c.entrepreneurship|c.retail_work",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "e228fb5f4f4926c1-v0": {
+  "key": "f.tengrism",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "e31ad19661de6182-v0": {
+  "key": "f.almost_integer",
+  "proposal": "prune",
+  "question": "prune",
+  "role": "check"
+ },
+ "e373d1f9d7fbac7f-v0": {
+  "key": "c.public_transport|c.transport_logistics",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "e39a38f85d26275c-v0": {
+  "key": "f.club_sex",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "e3f5979943145792-v0": {
+  "key": "f.call_care_from_personal_professional_provider_service_telephone",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "e416f4c008a7c02e-v0": {
+  "key": "f.care_emergency_personal",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "e61c88a826150c0e-v0": {
+  "key": "f.feminist_spirituality",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "e65927eb09b3af71-v0": {
+  "key": "f.congregate_housing",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "e68f8de38d45faa3-v0": {
+  "key": "f.animal_powered_transport",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "e75be55718ea5cab-v0": {
+  "key": "f.deodorant",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "e7a077ffff76cff8-v0": {
+  "key": "f.conspiracy_theory",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "e825412d9673c12b-v0": {
+  "key": "f.athletics_competitor",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "e9ee48ff55377128-v0": {
+  "key": "f.adult_care_household_medical_non_providing|f.adult_care_household_medical_providing",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "eb308cb81df9c955-v0": {
+  "key": "f.propaganda",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "eb3cf9372ac531d3-v0": {
+  "key": "f.gender_identity",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "ed0fbf0c7d17cb9f-v0": {
+  "key": "c.teaching_profession|c.tutoring_teaching",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "ef56ef1ca9a942e6-v0": {
+  "key": "f.crime_environmental",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "f0bc5639fe9a3943-v0": {
+  "key": "f.parenting",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "f142cf72599c5faa-v0": {
+  "key": "f.iron",
+  "proposal": null,
+  "question": "prune",
+  "role": "borderline"
+ },
+ "f44e582752cc3b53-v0": {
+  "key": "f.estate_real",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "f55340485834ea80-v0": {
+  "key": "c.business_administration|c.employment_job",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "f56672dff0c3d2e5-v0": {
+  "key": "f.anarchism_green",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "f5c48bd3320a17ce-v0": {
+  "key": "f.baby_shaken_syndrome",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "f83a77ff28f7ed6f-v0": {
+  "key": "f.dropout",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "f8b3967c09381b82-v0": {
+  "key": "f.midsummer",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "f97fa970afad397a-v0": {
+  "key": "c.management_executive|c.public_administration",
+  "proposal": null,
+  "question": "merge_coarse",
+  "role": "borderline"
+ },
+ "f9b48df4933b647d-v0": {
+  "key": "f.salvation",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "f9e88b58e265d14a-v0": {
+  "key": "f.camp_concentration",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "fa192cafc1551439-v0": {
+  "key": "f.class_taking",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "fa40ea7b58d617e5-v0": {
+  "key": "f.activity_personal",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "faa46b61ef2ec0d7-v0": {
+  "key": "f.caring_children_helping_nonhh",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "fb2791298463d1aa-v0": {
+  "key": "f.ethics_political",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "fca405177ef1cf89-v0": {
+  "key": "f.lifting_moving",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "fce1a912fc9c70a4-v0": {
+  "key": "f.fair_trade",
+  "proposal": null,
+  "question": "prune",
+  "role": "probe"
+ },
+ "fd2b1fe9b1436e60-v0": {
+  "key": "f.constant_mathematical",
+  "proposal": "prune",
+  "question": "prune",
+  "role": "check"
+ },
+ "fda6ba9df7d3c79d-v0": {
+  "key": "f.agreement_contract_negotiate",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "feaf26c493c1d1b6-v0": {
+  "key": "f.care_personal_professional_service",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "fef51457fbac6892-v0": {
+  "key": "f.problem_solving",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ },
+ "ff17e309a8811483-v0": {
+  "key": "f.complementary_medicine_professional_traditional|f.associate_complementary_medicine_professional_traditional",
+  "proposal": null,
+  "question": "merge",
+  "role": "borderline"
+ },
+ "fffa580dc002b000-v0": {
+  "key": "f.peer_pressure",
+  "proposal": null,
+  "question": "reparent",
+  "role": "borderline"
+ }
+}

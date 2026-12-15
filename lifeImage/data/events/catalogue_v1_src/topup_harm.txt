@@ -1,0 +1,104 @@
+2!|theft_property_crime|A thief cuts a bicycle lock outside the station in under a minute and rides away.
+2!|theft_property_crime|Shoplifts a pack of batteries and is stopped at the door.
+3!|theft_property_crime|A gang strips the copper cable from a substation overnight and cuts power to a village.
+4!|theft_property_crime|A market trader's stall is robbed three times in a season and she closes.
+2!|violence_assault|A man is punched in an argument over a parking space.
+3!|violence_assault|A teacher is attacked by a parent in the school car park and needs stitches.
+5!|violence_assault,mental_health|A young man survives a stabbing and spends years afraid to walk home at night.
+2!|sexual_violence|A passenger is groped on a crowded train and reports it to the guard.
+4!|sexual_violence,mental_health|A student gets counselling for months after an assault at a party.
+2!|domestic_abuse|A husband shouts and throws a chair, and the children hide in the bedroom.
+4!|domestic_abuse,child_abuse_neglect|A mother and her children stay in a refuge for three months after leaving a violent father.
+3!|child_abuse_neglect|A neighbour hears a child crying for hours and calls the child protection hotline.
+5!|child_abuse_neglect|A boy is left to look after his siblings for years while his parents drink.
+2!|fraud_deception|A caller posing as a tax officer demands payment in gift cards.
+3!|fraud_deception|A fake charity collects donations at a market for a day and vanishes.
+4!|fraud_deception|A dealer sells a used car with a rolled-back odometer and is traced after three months.
+5!|fraud_deception,saving_investing|A couple lose their retirement savings in an investment scheme that collapses after four years.
+2!|cybercrime|A hacker uses a stolen password to empty a bank account in a few minutes.
+3!|cybercrime|A school's systems are encrypted by ransomware on a Monday morning.
+5!|cybercrime,fraud_deception|A group runs fake online shops for three years and defrauds 5,000 people.
+2!|online_harassment|Sends threatening messages to a stranger over a gaming dispute.
+4!|online_harassment,mental_health|A teenager is shamed in a group chat and stays home from school for weeks.
+2!|bullying_harassment|A group of boys steals a younger boy's lunch box at break.
+5!|bullying_harassment,mental_health|A girl is bullied through her teens and is afraid of crowds into adulthood.
+3!|bullying_harassment,workplace_relations|A worker is shouted at and humiliated before the team by her manager for the third time.
+2!|harassment_discrimination|A job applicant is told that the position is not for women.
+4!|harassment_discrimination,job_search|A candidate with a foreign name is rejected from forty jobs over four months.
+2!|corruption|A customs officer asks for a "fee" to release a shipment.
+5!|corruption|A school head takes a payment from parents for every place for ten years.
+3!|corruption,public_administration|A councillor is filmed accepting an envelope from a developer.
+2!|negligence_recklessness|A worker leaves a pot on the stove and walks out of the house.
+3!|negligence_recklessness,accident_injury|A contractor leaves a trench uncovered overnight and a cyclist falls in.
+4!|negligence_recklessness|A landlord ignores a gas leak for weeks until it explodes.
+2!|traffic_offences|A driver texts at a red light and rear-ends the car in front.
+3!|traffic_offences,road_safety|A drunk driver crashes into a bus shelter at night.
+5!|traffic_offences,incarceration|A driver with five speeding convictions loses his licence and his job.
+2!|misinformation_defamation|A forwarded message with a false cure spreads to forty groups.
+5!|misinformation_defamation|A false rumour about a minority leads to a mob in the market square.
+2!|stalking_privacy|A man installs spyware on his partner's phone.
+4!|stalking_privacy|A woman receives hundreds of messages from an unknown number over a season.
+2!|academic_dishonesty|A candidate smuggles notes into the exam hall and is caught by the invigilator.
+4!|academic_dishonesty|A postgraduate recycles earlier text for six months and is reported by the journal.
+2!|self_harm_suicide|A friend notices cuts on her arm and asks if she is all right.
+4!|self_harm_suicide,mental_health|A young man recovers over four months after a suicide attempt with family and therapy.
+2!|substance_use|A teenager vapes in the toilets and is caught by a teacher.
+5!|substance_use,mental_health|A man loses his job and his marriage to drinking over five years.
+2!|drug_crime|A courier is arrested at the airport with a suitcase of drugs.
+4!|drug_crime,exploitation_trafficking|A teenage runner is groomed into carrying drugs over a season.
+3!|exploitation_trafficking|Labour inspectors find twelve workers sleeping in a locked warehouse.
+5!|exploitation_trafficking|A girl is moved between three cities by traffickers over two years before she is freed.
+3!|extremism_terrorism|A bomb threat closes a train station for a day.
+5!|extremism_terrorism|A town lives with a campaign of bombings for six years.
+2!|environmental_harm|A farmer burns plastic in the field and the smoke drifts over the school.
+4!|environmental_harm|A factory dumps waste into the canal for a season and the fish die.
+3!|environmental_harm,disaster_experience|A forest fire started by a careless campfire burns for three days.
+2!|accident_injury|A child falls off a swing and scrapes both knees.
+3!|accident_injury|A cyclist is knocked off her bike and spends a night in the hospital.
+4!|accident_injury,occupational_safety|A builder falls from a scaffold and is off work for four months with a broken pelvis.
+5!|accident_injury,disability_adaptation|A farm accident takes a man's arm and he learns to farm again over three years.
+3!|occupational_safety,accident_injury|A factory fire kills six workers behind locked fire doors.
+2!|occupational_safety|A worker is shocked by a loose wire on the site and is sent home.
+3!|job_loss|A clerk learns by email that her job is cut at the end of the month.
+4!|job_loss,borrowing_debt|A laid-off driver takes a payday loan and owes double within a season.
+2!|poverty_scarcity|A mother waters down the milk to make it last till the end of the week.
+3!|disaster_experience|A landslide buries two houses at the edge of the village at night.
+4!|disaster_experience|A drought kills half the herd of a pastoral family in a season.
+2!|war_experience|A family hears shelling from the hills and hides under the stairs.
+5!|war_experience|A boy soldier spends three years in an armed group before his release.
+3!|incarceration|A man spends the first night in a cell after a drunken fight.
+5!|incarceration|A woman serves four years for a fraud and is shunned on release.
+6!|incarceration,legal_system|A man is repeatedly imprisoned across a lifetime of petty offences.
+2!|legal_system|A magistrate fines a shopkeeper for selling to a minor.
+4!|legal_system,fraud_deception|A trial over a corporate fraud lasts four months and ends in a conviction.
+3!|conflict_interpersonal|Two neighbours come to blows over a fence line and the police are called.
+5!|conflict_interpersonal,neighbours_community|A feud over a boundary between two families lasts for years and ends in a court case.
+2!|inclusion_discrimination|A shop assistant follows a customer of a different ethnicity around the shop.
+5!|inclusion_discrimination|A deaf worker is passed over for promotion year after year.
+2!|policing_enforcement|A police officer uses excessive force on a protester and is filmed.
+4!|policing_enforcement,human_rights|A man is held for ten weeks without charge before a court orders his release.
+3!|human_rights|A journalist is detained for a day for covering a protest.
+5!|human_rights,journalism|A reporter is threatened for years for writing about a corrupt official and goes into exile.
+6!|human_rights,political_participation|A regime restricts speech and arrests critics for decades.
+2!|medical_care,negligence_recklessness|A pharmacist hands over the wrong tablets and the error is caught at the door.
+3!|medical_care,negligence_recklessness|A surgeon operates on the wrong side after a missed checklist.
+4!|medical_care,negligence_recklessness|A clinic reuses needles for months until an outbreak is traced.
+2!|food_purchasing,negligence_recklessness|A vendor sells milk past its date and several children are ill.
+3!|gambling,borrowing_debt|A man gambles away a month's wages in one evening.
+5!|gambling,family_ties|A family loses its savings and its trust to a father's gambling over six years.
+2!|video_gaming|A boy spends all night playing instead of sleeping and fails the next day.
+3!|loneliness_isolation,mental_health|A student has not spoken to anyone for three days and does not go out.
+2!|mental_health|A woman has a panic attack on the bus and gets off at the wrong stop.
+4!|mental_health,job_loss|A worker is on sick leave for four months with burnout and fears dismissal.
+2!|public_safety_emergency|A call handler stays on the line with a woman trapped in a car in the flood.
+3!|neighbours_community|Neighbours are woken by a late-night brawl and the police arrive.
+2!|road_safety|A child runs into the road after a ball and a car brakes hard.
+5!|poverty_scarcity,child_abuse_neglect|A child works in a brick kiln from the age of nine and does not go to school.
+3!|exploitation_trafficking,informal_gig|A gig worker is paid half of what was promised and cannot complain.
+2!|border_migration_admin|A migrant is turned back at the border after a six-hour wait.
+4!|border_migration_admin,migration|A family waits in a detention centre for three months for an asylum decision.
+2!|school_education,bullying_harassment|A teacher slaps a pupil's hand with a ruler for a wrong answer.
+3!|taxation_compliance,fraud_deception|A trader hides cash sales and is fined at an inspection.
+2!|cybercrime|A fake delivery text asks for a card number and the victim does not answer.
+2!|stalking_privacy,cybercrime|A person's photos are posted online without consent and taken down after a complaint.
+4!|environmental_harm,public_health_science|A village's well is contaminated and half the children have diarrhoea for a month.

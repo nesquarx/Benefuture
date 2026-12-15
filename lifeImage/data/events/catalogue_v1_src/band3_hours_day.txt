@@ -1,0 +1,273 @@
+3|employment_job,workplace_relations|Works an eight-hour shift at the textile mill and takes the 6 p.m. bus home.
+3|employment_job|Works a twelve-hour night shift on the hospital ward.
+3|employment_job|Spends the whole day in the field office, answering emails and filing reports.
+3|sleep|Sleeps seven hours and wakes before the alarm.
+3|sleep|Lies awake until three in the morning worrying about rent.
+3|sleep|Naps for two hours in the afternoon heat after the midday meal.
+3|cooking,family_rituals|Spends the afternoon cooking a feast of biryani for twenty guests.
+3|cooking|Cooks dinner for the household every evening for a week of exams.
+3|cooking|Bakes three loaves and a tray of rolls for the weekend market.
+3|cleaning_laundry|Does the weekly washing by hand at the river with other women from the village.
+3|cleaning_laundry|Cleans the whole flat before the landlord's inspection.
+3|home_repair_diy|Spends a Saturday painting the children's bedroom.
+3|home_repair_diy|Repairs a leaking roof after the storm with two neighbours.
+3|home_organisation|Clears out the garage and sorts items for sale, donation and the tip.
+3|household_gardening|Digs and plants a vegetable bed over a weekend.
+3|marriage_wedding,celebrations|Attends a three-day wedding with music, henna and a long procession.
+3|marriage_wedding|Marries in a registry office in the morning and has lunch with twelve guests.
+3|marriage_wedding,family_rituals|The couple exchange vows under a flower canopy before three hundred guests, and the party lasts until dawn.
+3|celebrations|Celebrates a daughter's quinceañera with a mass, a waltz and a dinner.
+3|celebrations,family_rituals|The family gathers for Eid, prays at the mosque and shares a meal with relatives.
+3|celebrations,festivals_events|Spends a day at the Holi festival, throwing coloured powder and dancing in the street.
+3|festivals_events|Goes to a three-hour concert with friends and sings along.
+3|festivals_events|Marches in the carnival parade with a samba school for six hours.
+3|sport_participation|Plays a ninety-minute football match for the village team and loses 2–1.
+3|sport_participation|Runs a half marathon in 1 hour 58 minutes.
+3|sport_participation|Plays a five-set tennis match that lasts four hours.
+3|sport_spectating|Watches a cricket test match from the stands for a full day.
+3|sport_spectating|Gathers with neighbours around one television to watch the final.
+3|sport_participation,exercise_fitness|Hikes twenty-two kilometres up the valley and back before dark.
+3|outdoor_recreation|Spends a day fishing on the lake and catches nothing.
+3|outdoor_recreation|Camps overnight with the scouts and cooks over a fire.
+3|tourism_travel|Spends a day sightseeing in a new city on foot, covering fifteen kilometres.
+3|air_travel|Flies eleven hours overnight to visit family and lands tired and happy.
+3|commuting,public_transport|Spends two hours each way on trains to get to the city office.
+3|driving|Drives six hours across the country to a funeral.
+3|driving,transport_logistics|Drives a lorry 600 kilometres through the night with a cargo of tomatoes.
+3|transport_logistics|Delivers 84 parcels on a single round in the rain.
+3|moving_relocation|Moves house in a day with a hired van and four friends.
+3|school_education|Attends school for six hours, then does two hours of homework.
+3|exams_assessment|Sits a three-hour university exam on organic chemistry.
+3|exams_assessment|Takes the national school-leaving exam over two mornings.
+3|exams_assessment,coming_of_age|Takes the driving test and passes on the second attempt.
+3|higher_education|Attends lectures from nine to four and studies in the library until closing.
+3|early_childhood_education|A four-year-old spends her first full day at nursery without crying.
+3|early_childhood_education|A child's first day at primary school begins with a photo at the gate.
+3|school_education|Competes in the regional school science fair with a model water filter.
+3|research_training|Defends a master's thesis before a panel for ninety minutes.
+3|self_directed_learning|Spends a Sunday learning to use a spreadsheet from video tutorials.
+3|language_learning|Spends the day speaking only French at a language immersion camp.
+3|tutoring_teaching|Gives a three-hour tutoring session to a pupil who failed maths.
+3|teaching_profession|Teaches six lessons in a day to classes of forty.
+3|vocational_training|Spends a day on the shop floor in the first week of an apprenticeship.
+3|vocational_training|Completes a day-long first-aid certificate course.
+3|construction_trades|Lays the foundation slab for a house in one pour.
+3|construction_trades|Builds a brick wall two metres high in a day.
+3|skilled_trades|Throws and fires a batch of twenty pots in the kiln.
+3|skilled_trades|Weaves a metre of cloth on a hand loom in a day.
+3|agri_forestry_fishing_work,horticulture_farming|Harvests tea leaves from dawn to noon and weighs forty kilos.
+3|agri_forestry_fishing_work|Goes out on the trawler at three in the morning and returns at dusk with 800 kilos of fish.
+3|horticulture_farming|Ploughs a hectare with a pair of oxen from sunrise to noon.
+3|animal_care_husbandry|Helps a cow give birth through the night.
+3|animal_care_husbandry|Shears forty sheep in a day with a hand clipper.
+3|healthcare_work|A surgeon performs a six-hour operation to replace a heart valve.
+3|healthcare_work,birth_of_child|A midwife attends a fourteen-hour labour and delivers a healthy girl.
+3|healthcare_work|A nurse cares for twelve patients on a short-staffed day.
+3|medical_care|Spends a day at the clinic waiting to see a specialist, with a two-hour queue for the pharmacy.
+3|medical_care,serious_illness|Has a day of chemotherapy with a drip and a book.
+3|medical_care|Has a tooth pulled and rests for the afternoon.
+3|medical_care|Has her appendix removed and goes home the next day.
+3|pregnancy_birth,birth_of_child|Gives birth to a baby of 3.4 kilos after nine hours in labour.
+3|birth_of_child|A father holds his newborn son for the first time and cries.
+3|parenting_young_children|Spends the day with a feverish toddler, waking every two hours to check.
+3|parenting_young_children|Takes the baby to the health post for vaccinations and a growth check, and gets home at dusk.
+3|parenting_adolescents|Spends an evening helping her son with an exam essay.
+3|parenting_young_children,family_rituals|Hosts a first birthday party with the extended family.
+3|eldercare|Spends the day at the hospital with her father after a fall.
+3|eldercare,care_of_ill_disabled|Cares for her mother through a night of delirium.
+3|death_dying|A grandmother dies at home in the evening with her family around.
+3|funeral_mourning,death_dying|Attends a funeral and burial, then eats with the mourners.
+3|funeral_mourning|Washes the body and wraps it in a shroud for the burial the same day.
+3|funeral_mourning,religion_worship|The family sits for a seven-day period of mourning after a death.
+3|bereavement|Spends the day after the loss of a spouse unable to eat or speak.
+3|religion_worship|Fasts from dawn to sunset in the first day of Ramadan and breaks the fast with dates.
+3|religion_worship|Attends the Sunday service and stays for the parish lunch.
+3|religion_worship,rites_of_passage|A boy has his bar mitzvah and reads from the scroll before the congregation.
+3|religion_worship,rites_of_passage|A child is baptised at the village church and the family holds a lunch.
+3|religion_worship|Walks the day-long pilgrimage to the shrine with a group of neighbours.
+3|spirituality|Spends a day in silent retreat at a mountain monastery.
+3|religious_community|Helps the priest prepare and serve a community meal after the service.
+3|spirituality,rites_of_passage|A young monk is ordained in a morning ceremony, with his head shaved.
+3|voting_elections|Spends election day as a polling officer from six in the morning to ten at night.
+3|voting_elections|Queues for four hours to vote in the first free election in decades.
+3|political_participation|Joins a day-long march of 20,000 people against a fuel price rise.
+3|political_participation,civil_society_advocacy|Holds a sit-in outside the ministry for a day to demand clean water.
+3|legal_system|Attends a day of hearings as a juror in a theft trial.
+3|legal_system|A man represents himself in a small claims hearing about a deposit.
+3|government_services,border_migration_admin|Spends a day in the queue at the immigration office to renew a permit.
+3|public_safety_emergency|A volunteer fire crew fights a barn fire for nine hours.
+3|public_safety_emergency|Paramedics respond to a bus crash and treat nine injured people.
+3|disaster_experience|A village shelters for a day from a cyclone as the roofs fail.
+3|disaster_experience|A family evacuates from a wildfire with two bags and the dog.
+3|weather_climate_adaptation|Drains the flooded fields with neighbours before the next rain.
+3|mutual_aid,volunteering|Spends a Saturday helping neighbours rebuild after the storm.
+3|volunteering|Volunteers for a day at a food bank, packing 400 boxes.
+3|volunteering,environmental_stewardship|Joins a beach clean-up and collects forty bags of plastic.
+3|charity_giving|Runs a charity bake sale that raises 340 dollars.
+3|community_groups|Chairs the annual meeting of the allotment association.
+3|neighbours_community|Helps organise a street party with a shared table for fifty.
+3|hospitality_hosting|Hosts a family of five for the weekend.
+3|hospitality_work|Works a lunch rush as a cook, turning out 140 plates.
+3|retail_work,sales_marketing|Sells goods at a market stall from dawn to dusk and earns 35 dollars.
+3|entrepreneurship|Opens a small shop for the first day and sells to nine customers.
+3|entrepreneurship|Pitches her start-up to three investors in one afternoon.
+3|management_executive|Chairs a day-long budget meeting with eight departments.
+3|finance_accounting|Closes the books for the quarter in a single long day.
+3|job_search,employment_transition|Goes to a job interview in a suit borrowed from a cousin and waits six hours for the result.
+3|job_search|Attends a job fair and hands out forty copies of her CV.
+3|employment_transition|Spends the first day in a new job and does not know where the toilets are.
+3|job_loss|Is told on a Friday afternoon that the factory will close.
+3|labour_organising,workplace_relations|Joins a one-day strike for better pay.
+3|software_development|Spends a day tracking down a single bug in the payment code.
+3|software_development,cybersecurity|Responds to a data breach alert and works through the night.
+3|it_operations|Restores a failed server from backup over a Saturday.
+3|ai_ml|Trains a small model for six hours and checks the loss curve.
+3|computer_science|Takes part in a 24-hour hackathon with three friends.
+3|maker_tinkering|Builds a wooden bookshelf in a day from reclaimed planks.
+3|electrical_engineering|Wires up a village's solar mini-grid in a day.
+3|civil_engineering|Pours the deck of a small footbridge in a single day.
+3|manufacturing|Runs a production line for a full shift and produces 3,000 units.
+3|biotechnology|Runs a day-long protein purification and gets 2 milligrams.
+3|chemistry,physics|Spends a day in the lab running a failed synthesis for the fifth time.
+3|astronomy_space|Observes a total solar eclipse for three minutes in a day of travelling.
+3|earth_sciences|Collects soil cores from twelve sites along a river in a day.
+3|ecology_science|Spends a day counting birds at a wetland with a volunteer team.
+3|life_sciences|Dissects a frog in a school biology class.
+3|medicine_science|Runs the first day of a vaccine trial and enrols fifty volunteers.
+3|public_health_science|Visits 40 households in a day to survey diarrhoea cases.
+3|psychology|Runs a day of experiments with thirty undergraduates.
+3|sociology,anthropology|Spends a day with a family in the village as part of fieldwork.
+3|history_science|Digs a 2 by 2 metre trench at an excavation and finds the edge of a wall.
+3|linguistics_literature|Transcribes six hours of recorded interviews.
+3|economics,statistics_data|Analyses a household survey of 8,000 respondents in a day.
+3|news_media,journalism|Reports live from a protest for eight hours.
+3|media_publishing|Sets and proofs a newspaper edition in a night.
+3|film_tv_video|Watches a three-part series in one sitting.
+3|film_tv_video|Spends a day on a film set as an extra.
+3|performing_arts|Performs in a school play in front of two hundred parents.
+3|music_making,performing_arts|Plays a four-hour wedding gig with a band.
+3|music_making|Records a song in a studio in a single day.
+3|visual_arts|Paints a mural on a school wall in a weekend.
+3|crafts_hobbies|Knits a hat in a day.
+3|creative_writing|Writes 3,000 words of a novel in one sitting.
+3|reading|Reads a whole novel on a long train journey.
+3|games_play,video_gaming|Plays video games for seven hours on a Saturday.
+3|games_play|Plays chess for four hours at a tournament and wins three games.
+3|gambling|Spends an afternoon at the casino and loses 300.
+3|nightlife|Dances at a club until four in the morning.
+3|social_media|Spends the day scrolling and answering messages and posts nothing.
+3|friendship,socialising|Spends an afternoon talking with an old friend after five years.
+3|partnership_romance|Goes on a first date and talks until the cafe closes.
+3|partnership_romance|Proposes marriage on a beach at sunset.
+3|sexuality|Has a first sexual experience at eighteen with a partner of her age.
+3|reproduction_fertility|Undergoes an egg retrieval for fertility treatment.
+3|disability_adaptation|Spends the day learning to use a new prosthetic leg.
+3|mental_health,counselling_therapy|Attends a first therapy session and talks for fifty minutes.
+3|mental_health|Has a panic attack at work and goes home.
+3|substance_use|Drinks heavily at a party and cannot remember the evening.
+3|self_harm_suicide|A friend sits with a person in crisis all night until help comes.
+3|alternative_medicine|Spends a day with a traditional healer and takes a herbal preparation.
+3|preventive_health|Attends a day of free health screening and has blood pressure, sugar and eyes checked.
+3|household_budgeting,personal_finance|Spends a Sunday going through all the bills and sets up a budget.
+3|borrowing_debt|Signs a loan agreement for 8,000 at 14 percent.
+3|rent_mortgage,housing_search|Signs the lease for the first flat after viewing five.
+3|insurance_risk|Spends a day with the loss adjuster after the break-in.
+3|taxation_compliance|Spends a weekend gathering receipts and filing the annual tax return.
+3|retail_shopping|Does a big holiday shop and fills three trolleys.
+3|food_purchasing|Spends the morning at the wholesale market buying produce for the restaurant.
+3|poverty_scarcity|Goes a day without food so the children can eat.
+3|welfare_benefits|Queues the whole day to register for a cash transfer.
+3|human_rights|Observes a trial as part of a monitoring group.
+3|public_administration|Spends a day in council meetings deciding the road budget.
+3|urban_planning|Presents a bus-lane proposal at a public hearing for three hours.
+3|labour_organising|Negotiates a pay deal with management through a long night.
+3|military_defence|Spends a day in basic training with a 15-kilometre march.
+3|military_defence,war_experience|A soldier spends a day in a trench under shelling.
+3|policing_enforcement|Patrols a night shift and makes two arrests.
+3|security_services|Guards a gate for twelve hours on a night shift.
+3|conflict_interpersonal,family_ties|A long argument among siblings about an inheritance lasts the whole evening.
+3|reconciliation,family_ties|Two brothers meet after ten years and talk through the night.
+3|mediation_dispute_resolution|A village elder mediates a land dispute in a day-long meeting.
+3|youth_culture,socialising|Teenagers spend a Saturday at the mall doing nothing in particular.
+3|cultural_identity|Spends a day at a cultural festival wearing traditional dress.
+3|cultural_visits|Spends a day at a museum and sees the whole collection.
+3|inclusion_discrimination|Is turned away from three flats in one day because of her name.
+3|identity_change|Comes out to the family at a Sunday lunch.
+3|ethical_choice|Decides to report a manager's wrongdoing and spends the day drafting the complaint.
+3|philosophical_inquiry|Spends the day in a reading group on a classic of philosophy.
+3|life_purpose|Spends a day writing down the values to live by and tells the family.
+3!|violence_assault|A man is beaten by three others outside a bar and spends the night in hospital.
+3!|violence_assault|A riot lasts a night and two shops are burned.
+3!|theft_property_crime|A house is burgled during a family wedding and the gold is taken.
+3!|theft_property_crime|A shop is looted in a day of unrest.
+3!|fraud_deception|A scammer talks a widow into paying 3,000 for a fake inheritance.
+3!|fraud_deception|A romance fraud takes 4,000 from a retired teacher over a weekend.
+3!|cybercrime|A ransomware attack locks a clinic's computers for a day.
+3!|online_harassment|A teenager is flooded with abusive messages after a photo is shared without consent.
+3!|bullying_harassment|A pupil is cornered and mocked by classmates through the lunch break.
+3!|corruption|An official demands a payment of 500 for a licence that should be free.
+3!|negligence_recklessness|A contractor skips a safety check and a scaffold collapses.
+3!|traffic_offences|A driver is caught at 130 in a 50 zone and loses his licence.
+3!|accident_injury,road_safety|A minibus overturns and eleven passengers are injured.
+3!|accident_injury,occupational_safety|A worker loses two fingers in an unguarded machine.
+3!|accident_injury|A boy falls from a tree and breaks his arm.
+3!|accident_injury|A hiker is lost for a night in the cold and is found with frostbite.
+3!|domestic_abuse|A woman leaves a violent partner in the night with two children and a bag.
+3!|child_abuse_neglect|A neglected child is found alone in the flat at the end of a long day.
+3!|sexual_violence|A student reports an assault by a classmate to the school.
+3!|stalking_privacy|A woman finds a hidden camera in a rented room.
+3!|substance_use|A man is taken to the emergency room after an overdose.
+3!|drug_crime|Police raid a house and seize a quantity of drugs.
+3!|exploitation_trafficking|Fourteen workers are found locked in a workshop and freed by the labour inspectors.
+3!|extremism_terrorism|A bomb explodes in a market and kills thirty-two.
+3!|harassment_discrimination|A family is driven from a neighbourhood by threats and graffiti.
+3!|environmental_harm|A tanker spills oil and fouls ten kilometres of coast.
+3!|environmental_harm|A fire in a chemical plant sends smoke over a town for a day.
+3!|misinformation_defamation|A false story that a vaccine is dangerous spreads and empties the clinic for a day.
+3!|academic_dishonesty|A student buys an essay and is caught by the software check.
+3!|self_harm_suicide|A young man attempts suicide and is found in time.
+3!|war_experience|A family hides in a cellar through a night of bombing.
+3!|incarceration,legal_system|A man is sentenced to six years and is taken from the court in handcuffs.
+3!|job_loss,poverty_scarcity|A family is evicted after the landlord changes the locks.
+3!|conflict_interpersonal|A pub brawl ends with a bottle thrown and a man cut.
+3!|negligence_recklessness|A nurse gives the wrong dose after a double shift and the patient is harmed.
+3@es|marriage_wedding,celebrations|La boda dura tres días, con música, baile y comida para trescientos invitados.
+3@es|sport_spectating|Ve la final del campeonato en la plaza con todo el barrio.
+3@es|employment_job|Trabaja un turno de ocho horas en la fábrica y vuelve a casa en autobús.
+3@es|funeral_mourning|Asiste al velorio y al entierro de su abuelo en el pueblo.
+3@hi|marriage_wedding,celebrations|तीन दिन तक चलने वाली शादी में संगीत, मेहँदी और बारात होती है।
+3@hi|festivals_events,celebrations|होली के दिन पूरा मोहल्ला रंग खेलता है और मिठाइयाँ बाँटता है।
+3@hi|horticulture_farming|वह सुबह से दोपहर तक खेत में गेहूँ की कटाई करता है।
+3@hi|exams_assessment|वह तीन घंटे की बोर्ड परीक्षा देती है।
+3@sw|marriage_wedding,celebrations|Harusi ya siku mbili inafanyika kijijini kwa nyimbo na ngoma.
+3@sw|horticulture_farming|Analima shamba lake la mahindi kuanzia asubuhi hadi jioni.
+3@sw|funeral_mourning|Familia inakusanyika kumzika babu yao na kula pamoja baadaye.
+3@ja|festivals_events,celebrations|地元の夏祭りで一日中太鼓を叩いて踊る。
+3@ja|employment_job|八時間の勤務の後、満員電車で一時間かけて帰宅する。
+3@ja|rites_of_passage,coming_of_age|成人式に振袖を着て出席し、友人と写真を撮る。
+3@ar|religion_worship|يصوم من الفجر إلى المغرب في أول أيام رمضان ثم يفطر مع العائلة.
+3@ar|marriage_wedding,celebrations|تقام حفلة الزفاف ثلاث ليالٍ وتجتمع فيها العائلتان.
+3@ar|exams_assessment|تجلس لامتحان الثانوية العامة في قاعة مزدحمة لثلاث ساعات.
+3@pt|celebrations,festivals_events|Desfila no carnaval com a escola de samba por seis horas.
+3@pt|sport_spectating|Assiste à final do campeonato com os amigos no bar.
+3@pt|marriage_wedding|Casa na igreja da cidade e faz a festa com a família até de madrugada.
+3p|exams_assessment,coming_of_age|Receives the results of the national exam and learns she has come first in the district.
+3p|sport_participation|Wins the Olympic gold medal in the 100 metres final in front of eighty thousand spectators.
+3p|sport_participation|Wins the marathon at the world championships after 42 kilometres.
+3p|sport_participation|Scores a hat-trick in the World Cup final.
+3p|music_making,performing_arts|Performs a solo concert in a famous hall to a standing ovation.
+3p|medicine_science|Performs the first successful face transplant in her country, over twenty-two hours.
+3p|astronomy_space|Lands a crewed spacecraft on the Moon after four days.
+3p|disaster_experience|Survives a night on a rooftop above a flood with fourteen neighbours until rescue boats arrive.
+3p|disaster_experience|Is pulled from the rubble of a collapsed building after thirty-six hours.
+3p|public_administration,political_participation|Is sworn in as president before a crowd of a million.
+3p|legal_system|The court rules that the land has belonged to the community for three hundred years.
+3p|military_defence,war_experience|Escapes across a mountain pass in one night after the town falls.
+3p|migration|A family crosses the sea in a small boat in a night and lands on a foreign shore.
+3p|science_research_work,physics|The team announces the discovery of a new particle at a packed seminar.
+3p|entrepreneurship|The founder of a company listed publicly rings the bell on the first day of trading and her shares double.
+3p|life_sciences,medicine_science|Receives a Nobel Prize in medicine in a ceremony in the capital.
+3p|media_publishing,creative_writing|A first novel is published and sells ten thousand copies in a week.
+3p|coming_of_age,higher_education|Graduates with a doctorate at forty-one after a decade of study.
+3p|accident_injury|Survives a plane crash with burns and walks out through the exit.
+3p|environmental_stewardship|Plants the millionth tree of a village reforestation campaign in a single day.

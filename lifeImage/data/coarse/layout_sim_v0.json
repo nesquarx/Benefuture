@@ -1,0 +1,3841 @@
+{
+ "angles": {
+  "c.academic_dishonesty": 182.8913,
+  "c.accident_injury": 342.419,
+  "c.ageing_body": 313.9148,
+  "c.agri_forestry_fishing_work": 14.3193,
+  "c.agricultural_science": 39.8219,
+  "c.ai_ml": 139.7866,
+  "c.air_travel": 20.7208,
+  "c.alternative_medicine": 306.51,
+  "c.animal_care_husbandry": 2.4322,
+  "c.anthropology": 167.7484,
+  "c.arts_humanities_studies": 200.377,
+  "c.astronomy_space": 98.3537,
+  "c.banking_payments": 147.1529,
+  "c.basic_skills": 189.7505,
+  "c.bereavement": 246.0056,
+  "c.biotechnology": 40.9252,
+  "c.birth_of_child": 313.1929,
+  "c.border_migration_admin": 97.731,
+  "c.borrowing_debt": 159.2686,
+  "c.bullying_harassment": 210.7702,
+  "c.business_administration": 121.4973,
+  "c.business_science": 121.0119,
+  "c.care_of_ill_disabled": 322.5121,
+  "c.celebrations": 249.2363,
+  "c.charity_giving": 259.6194,
+  "c.chemistry": 46.9683,
+  "c.child_abuse_neglect": 283.9551,
+  "c.childcare_other": 289.462,
+  "c.children_play": 285.2817,
+  "c.civil_engineering": 40.439,
+  "c.civil_society_advocacy": 143.2164,
+  "c.cleaning_laundry": 320.8117,
+  "c.clothing_footwear": 352.0145,
+  "c.coming_of_age": 222.7705,
+  "c.community_groups": 236.1329,
+  "c.commuting": 0.5069,
+  "c.computer_science": 135.545,
+  "c.conflict_interpersonal": 208.3963,
+  "c.construction_trades": 31.3895,
+  "c.cooking": 350.4906,
+  "c.corruption": 128.8577,
+  "c.counselling_therapy": 223.8508,
+  "c.crafts_hobbies": 315.2421,
+  "c.creative_writing": 212.5896,
+  "c.cultural_identity": 229.2832,
+  "c.cultural_visits": 264.1562,
+  "c.customer_service": 99.6531,
+  "c.cybercrime": 153.4976,
+  "c.cybersecurity": 141.4296,
+  "c.death_dying": 279.1136,
+  "c.digital_tool_use": 165.9685,
+  "c.disability_adaptation": 335.3401,
+  "c.disaster_experience": 29.2105,
+  "c.divorce": 221.6986,
+  "c.domestic_abuse": 265.8804,
+  "c.driving": 3.018,
+  "c.drug_crime": 25.1928,
+  "c.early_childhood_education": 265.1855,
+  "c.earth_sciences": 78.6685,
+  "c.eating_drinking": 335.0687,
+  "c.ecology_science": 44.2753,
+  "c.economics": 133.3635,
+  "c.eldercare": 314.4455,
+  "c.electrical_engineering": 43.0376,
+  "c.elementary_occupations": 24.6008,
+  "c.employment_job": 110.257,
+  "c.employment_transition": 129.517,
+  "c.energy_systems": 38.0913,
+  "c.entrepreneurship": 108.5609,
+  "c.environmental_harm": 21.434,
+  "c.environmental_stewardship": 22.8749,
+  "c.ethical_choice": 217.9578,
+  "c.etiquette_norms": 224.9902,
+  "c.everyday_conversation": 229.9845,
+  "c.exams_assessment": 177.0732,
+  "c.exercise_fitness": 324.4868,
+  "c.exploitation_trafficking": 28.76,
+  "c.extremism_terrorism": 155.3675,
+  "c.family_rituals": 244.2069,
+  "c.family_ties": 239.0092,
+  "c.festivals_events": 255.2,
+  "c.film_tv_video": 226.5446,
+  "c.finance_accounting": 132.2504,
+  "c.fishing_hunting_foraging": 0.8312,
+  "c.folk_belief": 236.5588,
+  "c.food_purchasing": 353.3089,
+  "c.fraud_deception": 160.7535,
+  "c.friendship": 235.1246,
+  "c.funeral_mourning": 261.0392,
+  "c.gambling": 220.4003,
+  "c.games_play": 266.2604,
+  "c.geography_science": 95.8878,
+  "c.gifts_exchange": 260.6614,
+  "c.government_services": 130.9118,
+  "c.harassment_discrimination": 200.9261,
+  "c.healthcare_work": 6.3567,
+  "c.higher_education": 163.0846,
+  "c.history_science": 160.2564,
+  "c.home_energy_utilities": 352.5672,
+  "c.home_organisation": 310.9746,
+  "c.home_repair_diy": 312.0726,
+  "c.horticulture_farming": 13.6136,
+  "c.hospitality_hosting": 271.8395,
+  "c.hospitality_work": 3.9178,
+  "c.household_budgeting": 250.8032,
+  "c.household_gardening": 342.9742,
+  "c.household_planning": 262.7263,
+  "c.housing_search": 7.0738,
+  "c.human_rights": 150.838,
+  "c.hygiene_grooming": 327.3446,
+  "c.identity_change": 231.0174,
+  "c.incarceration": 77.9949,
+  "c.inclusion_discrimination": 201.3648,
+  "c.income_earning": 128.3084,
+  "c.informal_gig": 82.7689,
+  "c.insurance_risk": 116.8003,
+  "c.it_operations": 112.7034,
+  "c.job_loss": 123.201,
+  "c.job_search": 122.3307,
+  "c.journalism": 174.2521,
+  "c.labour_organising": 120.7875,
+  "c.language_learning": 190.3495,
+  "c.legal_profession": 154.6196,
+  "c.legal_system": 140.244,
+  "c.life_purpose": 219.5614,
+  "c.life_sciences": 62.712,
+  "c.linguistics_literature": 180.3719,
+  "c.loneliness_isolation": 229.5674,
+  "c.maker_tinkering": 307.5093,
+  "c.management_executive": 107.6656,
+  "c.manufacturing": 41.7111,
+  "c.marriage_cohabitation": 236.8957,
+  "c.marriage_wedding": 240.6556,
+  "c.materials_science": 47.6432,
+  "c.mathematics": 145.5768,
+  "c.mechanical_engineering": 39.0703,
+  "c.media_publishing": 202.0685,
+  "c.mediation_dispute_resolution": 186.7318,
+  "c.medical_care": 338.3942,
+  "c.medication_adherence": 327.197,
+  "c.medicine_science": 30.1246,
+  "c.mental_health": 230.2981,
+  "c.mentoring_peer_support": 211.3108,
+  "c.migration": 79.313,
+  "c.military_defence": 60.6098,
+  "c.misinformation_defamation": 183.5209,
+  "c.moving_relocation": 5.1846,
+  "c.music_listening": 231.6956,
+  "c.music_making": 233.3922,
+  "c.mutual_aid": 268.1084,
+  "c.negligence_recklessness": 210.0956,
+  "c.neighbours_community": 247.3997,
+  "c.neuroscience": 73.1764,
+  "c.news_media": 182.3244,
+  "c.nightlife": 277.2445,
+  "c.nutrition_diet": 342.0042,
+  "c.occupational_safety": 37.4578,
+  "c.online_commerce": 90.982,
+  "c.online_harassment": 207.7235,
+  "c.outdoor_recreation": 333.8712,
+  "c.parenting_adolescents": 241.8712,
+  "c.parenting_young_children": 291.6629,
+  "c.partnership_romance": 241.0872,
+  "c.performing_arts": 241.6925,
+  "c.personal_appearance": 327.6098,
+  "c.personal_finance": 199.4798,
+  "c.personal_services_work": 335.6058,
+  "c.pet_ownership": 343.3093,
+  "c.philosophical_inquiry": 203.0,
+  "c.physical_health": 330.823,
+  "c.physics": 93.8916,
+  "c.policing_enforcement": 80.0131,
+  "c.political_discourse": 156.0464,
+  "c.political_participation": 133.8965,
+  "c.political_science": 136.1025,
+  "c.poverty_scarcity": 15.7678,
+  "c.pregnancy_birth": 321.4299,
+  "c.preventive_health": 347.136,
+  "c.psychology": 141.7773,
+  "c.public_administration": 125.8361,
+  "c.public_health_science": 33.0252,
+  "c.public_safety_emergency": 32.3458,
+  "c.public_transport": 17.0872,
+  "c.reading": 215.4791,
+  "c.reconciliation": 218.5967,
+  "c.religion_worship": 227.9119,
+  "c.religious_community": 217.1077,
+  "c.rent_mortgage": 8.2401,
+  "c.reproduction_fertility": 326.7223,
+  "c.reputation_gossip": 206.9888,
+  "c.research_training": 146.4309,
+  "c.restaurants_dining": 1.7185,
+  "c.retail_shopping": 10.9908,
+  "c.retail_work": 68.4612,
+  "c.retirement": 167.171,
+  "c.reuse_repair": 341.5524,
+  "c.rites_of_passage": 228.6729,
+  "c.road_safety": 359.796,
+  "c.sales_marketing": 111.7522,
+  "c.saving_investing": 146.217,
+  "c.school_education": 194.6553,
+  "c.science_research_work": 101.636,
+  "c.security_services": 63.629,
+  "c.self_directed_learning": 188.2597,
+  "c.self_harm_suicide": 269.8035,
+  "c.self_provisioning": 0.2204,
+  "c.self_reflection": 213.9856,
+  "c.serious_illness": 315.9067,
+  "c.sexual_violence": 287.9671,
+  "c.sexuality": 265.5969,
+  "c.shopping_errands": 7.3745,
+  "c.skilled_trades": 27.7387,
+  "c.sleep": 310.3571,
+  "c.social_media": 206.1703,
+  "c.socialising": 251.2523,
+  "c.sociology": 147.8203,
+  "c.software_development": 140.7148,
+  "c.spirituality": 230.6992,
+  "c.sport_participation": 318.1894,
+  "c.sport_spectating": 297.0891,
+  "c.stalking_privacy": 221.0116,
+  "c.statistics_data": 134.4086,
+  "c.subscriptions_telecom": 112.7689,
+  "c.substance_use": 290.4297,
+  "c.taxation_compliance": 134.9551,
+  "c.teaching_profession": 171.1955,
+  "c.theft_property_crime": 288.7833,
+  "c.therapy_social_work": 204.1434,
+  "c.tourism_travel": 356.2614,
+  "c.traffic_offences": 359.6923,
+  "c.transport_logistics": 26.3928,
+  "c.tutoring_teaching": 184.4593,
+  "c.urban_planning": 46.1048,
+  "c.video_gaming": 237.5353,
+  "c.violence_assault": 282.7817,
+  "c.visual_arts": 235.6179,
+  "c.vocational_training": 137.8875,
+  "c.volunteering": 258.5336,
+  "c.voting_elections": 144.3085,
+  "c.walking_cycling": 351.6199,
+  "c.war_experience": 55.4473,
+  "c.waste_recycling": 7.7462,
+  "c.weather_climate_adaptation": 23.9222,
+  "c.welfare_benefits": 129.2321,
+  "c.wildlife_conservation": 20.1704,
+  "c.workplace_relations": 122.6116,
+  "c.youth_culture": 225.3915,
+  "s.consumption": 82.598,
+  "s.family": 265.7862,
+  "s.harm": 240.9029,
+  "s.home": 332.3261,
+  "s.learning": 187.4759,
+  "s.leisure": 256.7943,
+  "s.meaning": 228.2619,
+  "s.mobility": 8.0,
+  "s.nature": 9.4976,
+  "s.public": 126.3666,
+  "s.science": 114.0016,
+  "s.self_care": 316.7923,
+  "s.social": 234.1253,
+  "s.technology": 85.4888,
+  "s.transitions": 246.3518,
+  "s.work": 86.8524
+ },
+ "coverage": {
+  "comembership": {
+   "fields": 136,
+   "pair_share": 0.009315032421579276,
+   "pairs": 283,
+   "pairs_also_in_another_source": 123
+  },
+  "fine": {
+   "fields": 206,
+   "pair_share": 0.009710016128501366,
+   "pairs": 295,
+   "pairs_also_in_another_source": 240
+  },
+  "judged": {
+   "fields": 226,
+   "pair_share": 0.011355781574010073,
+   "pairs": 345,
+   "pairs_also_in_another_source": 143
+  },
+  "overlap": {
+   "fields": 247,
+   "pair_share": 0.018893387314439947,
+   "pairs": 574,
+   "pairs_also_in_another_source": 345
+  },
+  "text": {
+   "fields": 237,
+   "pair_share": 0.018893387314439947,
+   "pairs": 574,
+   "pairs_also_in_another_source": 340
+  },
+  "upstream": {
+   "fields": 37,
+   "pair_share": 0.0006583061782034825,
+   "pairs": 20,
+   "pairs_also_in_another_source": 18
+  }
+ },
+ "coverage_any": {
+  "fields": 247,
+  "pairs": 1354,
+  "pairs_in_two_or_more_sources": 472
+ },
+ "degraded": [],
+ "diagnostics": {
+  "at_shift_limit": 0,
+  "attraction_scale": 0.07773587171064289,
+  "max_radius_drift": 0.006594897568891311,
+  "max_state_shift": 96.50606923575174,
+  "mean_state_shift": 18.231374099538204
+ },
+ "fields": {
+  "c.academic_dishonesty": {
+   "angle": 182.8913,
+   "axes_angle": 213.6901,
+   "centre": 173.476,
+   "radius": 0.64443,
+   "radius_prior": 0.64416
+  },
+  "c.accident_injury": {
+   "angle": 342.419,
+   "axes_angle": 323.1301,
+   "centre": 351.0233,
+   "radius": 0.56812,
+   "radius_prior": 0.56634
+  },
+  "c.ageing_body": {
+   "angle": 313.9148,
+   "axes_angle": 315.0,
+   "centre": 300.2621,
+   "radius": 0.58752,
+   "radius_prior": 0.58627
+  },
+  "c.agri_forestry_fishing_work": {
+   "angle": 14.3193,
+   "axes_angle": 20.556,
+   "centre": 47.4346,
+   "radius": 0.76587,
+   "radius_prior": 0.76754
+  },
+  "c.agricultural_science": {
+   "angle": 39.8219,
+   "axes_angle": 60.2551,
+   "centre": 62.3516,
+   "radius": 0.84827,
+   "radius_prior": 0.84916
+  },
+  "c.ai_ml": {
+   "angle": 139.7866,
+   "axes_angle": 135.0,
+   "centre": 134.7532,
+   "radius": 0.90732,
+   "radius_prior": 0.908
+  },
+  "c.air_travel": {
+   "angle": 20.7208,
+   "axes_angle": 41.1859,
+   "centre": 49.1267,
+   "radius": 0.55991,
+   "radius_prior": 0.55938
+  },
+  "c.alternative_medicine": {
+   "angle": 306.51,
+   "axes_angle": 296.5651,
+   "centre": 294.629,
+   "radius": 0.72562,
+   "radius_prior": 0.72578
+  },
+  "c.animal_care_husbandry": {
+   "angle": 2.4322,
+   "axes_angle": 339.444,
+   "centre": 26.4567,
+   "radius": 0.73131,
+   "radius_prior": 0.73148
+  },
+  "c.anthropology": {
+   "angle": 167.7484,
+   "axes_angle": 135.0,
+   "centre": 163.6978,
+   "radius": 0.88055,
+   "radius_prior": 0.88269
+  },
+  "c.arts_humanities_studies": {
+   "angle": 200.377,
+   "axes_angle": 146.3099,
+   "centre": 191.9539,
+   "radius": 0.86424,
+   "radius_prior": 0.86593
+  },
+  "c.astronomy_space": {
+   "angle": 98.3537,
+   "axes_angle": 125.5377,
+   "centre": 74.2524,
+   "radius": 0.89907,
+   "radius_prior": 0.89946
+  },
+  "c.banking_payments": {
+   "angle": 147.1529,
+   "axes_angle": 146.3099,
+   "centre": 151.6566,
+   "radius": 0.57311,
+   "radius_prior": 0.57109
+  },
+  "c.basic_skills": {
+   "angle": 189.7505,
+   "axes_angle": 203.1986,
+   "centre": 178.478,
+   "radius": 0.69255,
+   "radius_prior": 0.69257
+  },
+  "c.bereavement": {
+   "angle": 246.0056,
+   "axes_angle": 225.0,
+   "centre": 241.8821,
+   "radius": 0.65708,
+   "radius_prior": 0.65713
+  },
+  "c.biotechnology": {
+   "angle": 40.9252,
+   "axes_angle": 60.2551,
+   "centre": 63.4398,
+   "radius": 0.9068,
+   "radius_prior": 0.908
+  },
+  "c.birth_of_child": {
+   "angle": 313.1929,
+   "axes_angle": 306.8699,
+   "centre": 299.229,
+   "radius": 0.68738,
+   "radius_prior": 0.68814
+  },
+  "c.border_migration_admin": {
+   "angle": 97.731,
+   "axes_angle": 110.556,
+   "centre": 73.8802,
+   "radius": 0.68914,
+   "radius_prior": 0.68877
+  },
+  "c.borrowing_debt": {
+   "angle": 159.2686,
+   "axes_angle": 161.5651,
+   "centre": 155.8102,
+   "radius": 0.61494,
+   "radius_prior": 0.61474
+  },
+  "c.bullying_harassment": {
+   "angle": 210.7702,
+   "axes_angle": 240.2551,
+   "centre": 197.0981,
+   "radius": 0.59235,
+   "radius_prior": 0.59228
+  },
+  "c.business_administration": {
+   "angle": 121.4973,
+   "axes_angle": 113.1986,
+   "centre": 101.9251,
+   "radius": 0.58657,
+   "radius_prior": 0.58342
+  },
+  "c.business_science": {
+   "angle": 121.0119,
+   "axes_angle": 138.8141,
+   "centre": 99.9147,
+   "radius": 0.81333,
+   "radius_prior": 0.81563
+  },
+  "c.care_of_ill_disabled": {
+   "angle": 322.5121,
+   "axes_angle": 321.3402,
+   "centre": 313.6732,
+   "radius": 0.66485,
+   "radius_prior": 0.66599
+  },
+  "c.celebrations": {
+   "angle": 249.2363,
+   "axes_angle": 284.0362,
+   "centre": 251.8922,
+   "radius": 0.59295,
+   "radius_prior": 0.59228
+  },
+  "c.charity_giving": {
+   "angle": 259.6194,
+   "axes_angle": 251.5651,
+   "centre": 269.6169,
+   "radius": 0.61084,
+   "radius_prior": 0.61095
+  },
+  "c.chemistry": {
+   "angle": 46.9683,
+   "axes_angle": 50.1944,
+   "centre": 66.3539,
+   "radius": 0.86588,
+   "radius_prior": 0.86593
+  },
+  "c.child_abuse_neglect": {
+   "angle": 283.9551,
+   "axes_angle": 296.5651,
+   "centre": 290.1451,
+   "radius": 0.63703,
+   "radius_prior": 0.6372
+  },
+  "c.childcare_other": {
+   "angle": 289.462,
+   "axes_angle": 321.3402,
+   "centre": 291.6343,
+   "radius": 0.55057,
+   "radius_prior": 0.54768
+  },
+  "c.children_play": {
+   "angle": 285.2817,
+   "axes_angle": 307.875,
+   "centre": 290.5763,
+   "radius": 0.58434,
+   "radius_prior": 0.58342
+  },
+  "c.civil_engineering": {
+   "angle": 40.439,
+   "axes_angle": 48.8141,
+   "centre": 62.8799,
+   "radius": 0.8909,
+   "radius_prior": 0.89313
+  },
+  "c.civil_society_advocacy": {
+   "angle": 143.2164,
+   "axes_angle": 129.8056,
+   "centre": 141.9419,
+   "radius": 0.66741,
+   "radius_prior": 0.66757
+  },
+  "c.cleaning_laundry": {
+   "angle": 320.8117,
+   "axes_angle": 318.3665,
+   "centre": 311.2054,
+   "radius": 0.55448,
+   "radius_prior": 0.55337
+  },
+  "c.clothing_footwear": {
+   "angle": 352.0145,
+   "axes_angle": 327.9946,
+   "centre": 8.0089,
+   "radius": 0.52768,
+   "radius_prior": 0.52743
+  },
+  "c.coming_of_age": {
+   "angle": 222.7705,
+   "axes_angle": 249.444,
+   "centre": 207.4746,
+   "radius": 0.65755,
+   "radius_prior": 0.65713
+  },
+  "c.community_groups": {
+   "angle": 236.1329,
+   "axes_angle": 233.1301,
+   "centre": 223.872,
+   "radius": 0.59301,
+   "radius_prior": 0.59228
+  },
+  "c.commuting": {
+   "angle": 0.5069,
+   "axes_angle": 333.4349,
+   "centre": 21.8445,
+   "radius": 0.49352,
+   "radius_prior": 0.492
+  },
+  "c.computer_science": {
+   "angle": 135.545,
+   "axes_angle": 139.3987,
+   "centre": 127.3757,
+   "radius": 0.90595,
+   "radius_prior": 0.908
+  },
+  "c.conflict_interpersonal": {
+   "angle": 208.3963,
+   "axes_angle": 228.8141,
+   "centre": 196.425,
+   "radius": 0.59325,
+   "radius_prior": 0.59228
+  },
+  "c.construction_trades": {
+   "angle": 31.3895,
+   "axes_angle": 36.8699,
+   "centre": 59.5878,
+   "radius": 0.72695,
+   "radius_prior": 0.72578
+  },
+  "c.cooking": {
+   "angle": 350.4906,
+   "axes_angle": 315.0,
+   "centre": 6.5417,
+   "radius": 0.67432,
+   "radius_prior": 0.67675
+  },
+  "c.corruption": {
+   "angle": 128.8577,
+   "axes_angle": 135.0,
+   "centre": 114.331,
+   "radius": 0.63841,
+   "radius_prior": 0.6372
+  },
+  "c.counselling_therapy": {
+   "angle": 223.8508,
+   "axes_angle": 212.0054,
+   "centre": 208.2853,
+   "radius": 0.62796,
+   "radius_prior": 0.62613
+  },
+  "c.crafts_hobbies": {
+   "angle": 315.2421,
+   "axes_angle": 315.0,
+   "centre": 303.0476,
+   "radius": 0.72204,
+   "radius_prior": 0.72262
+  },
+  "c.creative_writing": {
+   "angle": 212.5896,
+   "axes_angle": 221.1859,
+   "centre": 199.1244,
+   "radius": 0.68826,
+   "radius_prior": 0.68782
+  },
+  "c.cultural_identity": {
+   "angle": 229.2832,
+   "axes_angle": 225.0,
+   "centre": 213.4784,
+   "radius": 0.69582,
+   "radius_prior": 0.69731
+  },
+  "c.cultural_visits": {
+   "angle": 264.1562,
+   "axes_angle": 315.0,
+   "centre": 278.1093,
+   "radius": 0.61922,
+   "radius_prior": 0.61822
+  },
+  "c.customer_service": {
+   "angle": 99.6531,
+   "axes_angle": 113.1986,
+   "centre": 75.3893,
+   "radius": 0.56045,
+   "radius_prior": 0.5597
+  },
+  "c.cybercrime": {
+   "angle": 153.4976,
+   "axes_angle": 135.0,
+   "centre": 154.1604,
+   "radius": 0.78753,
+   "radius_prior": 0.78905
+  },
+  "c.cybersecurity": {
+   "angle": 141.4296,
+   "axes_angle": 123.6901,
+   "centre": 139.0799,
+   "radius": 0.87623,
+   "radius_prior": 0.87826
+  },
+  "c.death_dying": {
+   "angle": 279.1136,
+   "axes_angle": 299.7449,
+   "centre": 289.5053,
+   "radius": 0.71828,
+   "radius_prior": 0.71914
+  },
+  "c.digital_tool_use": {
+   "angle": 165.9685,
+   "axes_angle": 236.3099,
+   "centre": 162.2807,
+   "radius": 0.70005,
+   "radius_prior": 0.69984
+  },
+  "c.disability_adaptation": {
+   "angle": 335.3401,
+   "axes_angle": 326.3099,
+   "centre": 338.4879,
+   "radius": 0.70403,
+   "radius_prior": 0.70427
+  },
+  "c.disaster_experience": {
+   "angle": 29.2105,
+   "axes_angle": 333.4349,
+   "centre": 56.7562,
+   "radius": 0.70368,
+   "radius_prior": 0.70364
+  },
+  "c.divorce": {
+   "angle": 221.6986,
+   "axes_angle": 225.0,
+   "centre": 207.1474,
+   "radius": 0.70306,
+   "radius_prior": 0.70364
+  },
+  "c.domestic_abuse": {
+   "angle": 265.8804,
+   "axes_angle": 249.444,
+   "centre": 281.1723,
+   "radius": 0.63693,
+   "radius_prior": 0.6372
+  },
+  "c.driving": {
+   "angle": 3.018,
+   "axes_angle": 339.444,
+   "centre": 27.889,
+   "radius": 0.69238,
+   "radius_prior": 0.69415
+  },
+  "c.drug_crime": {
+   "angle": 25.1928,
+   "axes_angle": 50.1944,
+   "centre": 52.013,
+   "radius": 0.65655,
+   "radius_prior": 0.6565
+  },
+  "c.early_childhood_education": {
+   "angle": 265.1855,
+   "axes_angle": 333.4349,
+   "centre": 280.0844,
+   "radius": 0.7558,
+   "radius_prior": 0.7571
+  },
+  "c.earth_sciences": {
+   "angle": 78.6685,
+   "axes_angle": 60.2551,
+   "centre": 71.3059,
+   "radius": 0.86579,
+   "radius_prior": 0.86593
+  },
+  "c.eating_drinking": {
+   "angle": 335.0687,
+   "axes_angle": 315.0,
+   "centre": 337.8787,
+   "radius": 0.5474,
+   "radius_prior": 0.54641
+  },
+  "c.ecology_science": {
+   "angle": 44.2753,
+   "axes_angle": 81.8699,
+   "centre": 65.4577,
+   "radius": 0.84682,
+   "radius_prior": 0.84916
+  },
+  "c.economics": {
+   "angle": 133.3635,
+   "axes_angle": 138.8141,
+   "centre": 122.036,
+   "radius": 0.88099,
+   "radius_prior": 0.88269
+  },
+  "c.eldercare": {
+   "angle": 314.4455,
+   "axes_angle": 333.4349,
+   "centre": 301.4051,
+   "radius": 0.68478,
+   "radius_prior": 0.68592
+  },
+  "c.electrical_engineering": {
+   "angle": 43.0376,
+   "axes_angle": 45.0,
+   "centre": 65.0086,
+   "radius": 0.89178,
+   "radius_prior": 0.89313
+  },
+  "c.elementary_occupations": {
+   "angle": 24.6008,
+   "axes_angle": 26.5651,
+   "centre": 51.5921,
+   "radius": 0.5159,
+   "radius_prior": 0.51225
+  },
+  "c.employment_job": {
+   "angle": 110.257,
+   "axes_angle": 90.0,
+   "centre": 83.5817,
+   "radius": 0.56134,
+   "radius_prior": 0.5597
+  },
+  "c.employment_transition": {
+   "angle": 129.517,
+   "axes_angle": 135.0,
+   "centre": 115.4447,
+   "radius": 0.71731,
+   "radius_prior": 0.71914
+  },
+  "c.energy_systems": {
+   "angle": 38.0913,
+   "axes_angle": 45.0,
+   "centre": 61.6508,
+   "radius": 0.86189,
+   "radius_prior": 0.86339
+  },
+  "c.entrepreneurship": {
+   "angle": 108.5609,
+   "axes_angle": 101.3099,
+   "centre": 80.3019,
+   "radius": 0.65473,
+   "radius_prior": 0.6546
+  },
+  "c.environmental_harm": {
+   "angle": 21.434,
+   "axes_angle": 32.0054,
+   "centre": 49.4428,
+   "radius": 0.66037,
+   "radius_prior": 0.65935
+  },
+  "c.environmental_stewardship": {
+   "angle": 22.8749,
+   "axes_angle": 0.0,
+   "centre": 50.3125,
+   "radius": 0.64279,
+   "radius_prior": 0.64132
+  },
+  "c.ethical_choice": {
+   "angle": 217.9578,
+   "axes_angle": 217.875,
+   "centre": 205.284,
+   "radius": 0.71182,
+   "radius_prior": 0.71155
+  },
+  "c.etiquette_norms": {
+   "angle": 224.9902,
+   "axes_angle": 225.0,
+   "centre": 209.0961,
+   "radius": 0.59271,
+   "radius_prior": 0.59228
+  },
+  "c.everyday_conversation": {
+   "angle": 229.9845,
+   "axes_angle": 232.125,
+   "centre": 214.2085,
+   "radius": 0.55639,
+   "radius_prior": 0.55495
+  },
+  "c.exams_assessment": {
+   "angle": 177.0732,
+   "axes_angle": 153.4349,
+   "centre": 171.8852,
+   "radius": 0.69325,
+   "radius_prior": 0.69257
+  },
+  "c.exercise_fitness": {
+   "angle": 324.4868,
+   "axes_angle": 318.8141,
+   "centre": 318.4761,
+   "radius": 0.62656,
+   "radius_prior": 0.62613
+  },
+  "c.exploitation_trafficking": {
+   "angle": 28.76,
+   "axes_angle": 45.0,
+   "centre": 56.4312,
+   "radius": 0.65643,
+   "radius_prior": 0.6565
+  },
+  "c.extremism_terrorism": {
+   "angle": 155.3675,
+   "axes_angle": 135.0,
+   "centre": 154.8809,
+   "radius": 0.69404,
+   "radius_prior": 0.6951
+  },
+  "c.family_rituals": {
+   "angle": 244.2069,
+   "axes_angle": 263.6598,
+   "centre": 237.8781,
+   "radius": 0.50401,
+   "radius_prior": 0.50149
+  },
+  "c.family_ties": {
+   "angle": 239.0092,
+   "axes_angle": 239.0362,
+   "centre": 229.0162,
+   "radius": 0.52692,
+   "radius_prior": 0.52458
+  },
+  "c.festivals_events": {
+   "angle": 255.2,
+   "axes_angle": 300.9638,
+   "centre": 261.6547,
+   "radius": 0.6187,
+   "radius_prior": 0.61822
+  },
+  "c.film_tv_video": {
+   "angle": 226.5446,
+   "axes_angle": 206.5651,
+   "centre": 210.5633,
+   "radius": 0.58515,
+   "radius_prior": 0.58342
+  },
+  "c.finance_accounting": {
+   "angle": 132.2504,
+   "axes_angle": 131.1859,
+   "centre": 120.3554,
+   "radius": 0.78631,
+   "radius_prior": 0.78937
+  },
+  "c.fishing_hunting_foraging": {
+   "angle": 0.8312,
+   "axes_angle": 330.9454,
+   "centre": 22.3573,
+   "radius": 0.67771,
+   "radius_prior": 0.67738
+  },
+  "c.folk_belief": {
+   "angle": 236.5588,
+   "axes_angle": 225.0,
+   "centre": 224.628,
+   "radius": 0.66914,
+   "radius_prior": 0.66884
+  },
+  "c.food_purchasing": {
+   "angle": 353.3089,
+   "axes_angle": 333.4349,
+   "centre": 9.7559,
+   "radius": 0.55453,
+   "radius_prior": 0.55337
+  },
+  "c.fraud_deception": {
+   "angle": 160.7535,
+   "axes_angle": 170.5377,
+   "centre": 156.7417,
+   "radius": 0.6193,
+   "radius_prior": 0.61791
+  },
+  "c.friendship": {
+   "angle": 235.1246,
+   "axes_angle": 243.4349,
+   "centre": 222.0362,
+   "radius": 0.59211,
+   "radius_prior": 0.59228
+  },
+  "c.funeral_mourning": {
+   "angle": 261.0392,
+   "axes_angle": 270.0,
+   "centre": 272.0768,
+   "radius": 0.71111,
+   "radius_prior": 0.71155
+  },
+  "c.gambling": {
+   "angle": 220.4003,
+   "axes_angle": 198.4349,
+   "centre": 206.5151,
+   "radius": 0.61826,
+   "radius_prior": 0.61822
+  },
+  "c.games_play": {
+   "angle": 266.2604,
+   "axes_angle": 270.0,
+   "centre": 281.8056,
+   "radius": 0.61876,
+   "radius_prior": 0.61822
+  },
+  "c.geography_science": {
+   "angle": 95.8878,
+   "axes_angle": 108.4349,
+   "centre": 73.5079,
+   "radius": 0.84919,
+   "radius_prior": 0.84916
+  },
+  "c.gifts_exchange": {
+   "angle": 260.6614,
+   "axes_angle": 288.4349,
+   "centre": 271.7242,
+   "radius": 0.59219,
+   "radius_prior": 0.59228
+  },
+  "c.government_services": {
+   "angle": 130.9118,
+   "axes_angle": 123.6901,
+   "centre": 117.4847,
+   "radius": 0.62596,
+   "radius_prior": 0.62518
+  },
+  "c.harassment_discrimination": {
+   "angle": 200.9261,
+   "axes_angle": 201.8014,
+   "centre": 192.3325,
+   "radius": 0.59945,
+   "radius_prior": 0.59861
+  },
+  "c.healthcare_work": {
+   "angle": 6.3567,
+   "axes_angle": 57.9946,
+   "centre": 35.9466,
+   "radius": 0.84201,
+   "radius_prior": 0.84536
+  },
+  "c.higher_education": {
+   "angle": 163.0846,
+   "axes_angle": 153.4349,
+   "centre": 159.212,
+   "radius": 0.78904,
+   "radius_prior": 0.78937
+  },
+  "c.history_science": {
+   "angle": 160.2564,
+   "axes_angle": 116.5651,
+   "centre": 156.4297,
+   "radius": 0.8488,
+   "radius_prior": 0.84916
+  },
+  "c.home_energy_utilities": {
+   "angle": 352.5672,
+   "axes_angle": 333.4349,
+   "centre": 8.777,
+   "radius": 0.55509,
+   "radius_prior": 0.55337
+  },
+  "c.home_organisation": {
+   "angle": 310.9746,
+   "axes_angle": 311.1859,
+   "centre": 295.752,
+   "radius": 0.61573,
+   "radius_prior": 0.61506
+  },
+  "c.home_repair_diy": {
+   "angle": 312.0726,
+   "axes_angle": 315.0,
+   "centre": 297.1946,
+   "radius": 0.69589,
+   "radius_prior": 0.69731
+  },
+  "c.horticulture_farming": {
+   "angle": 13.6136,
+   "axes_angle": 7.125,
+   "centre": 46.5886,
+   "radius": 0.74918,
+   "radius_prior": 0.74951
+  },
+  "c.hospitality_hosting": {
+   "angle": 271.8395,
+   "axes_angle": 293.9625,
+   "centre": 287.4216,
+   "radius": 0.62868,
+   "radius_prior": 0.62961
+  },
+  "c.hospitality_work": {
+   "angle": 3.9178,
+   "axes_angle": 32.0054,
+   "centre": 29.842,
+   "radius": 0.58505,
+   "radius_prior": 0.58342
+  },
+  "c.household_budgeting": {
+   "angle": 250.8032,
+   "axes_angle": 240.2551,
+   "centre": 254.9729,
+   "radius": 0.61468,
+   "radius_prior": 0.61474
+  },
+  "c.household_gardening": {
+   "angle": 342.9742,
+   "axes_angle": 315.0,
+   "centre": 352.3626,
+   "radius": 0.67748,
+   "radius_prior": 0.67738
+  },
+  "c.household_planning": {
+   "angle": 262.7263,
+   "axes_angle": 236.3099,
+   "centre": 274.4969,
+   "radius": 0.61473,
+   "radius_prior": 0.61506
+  },
+  "c.housing_search": {
+   "angle": 7.0738,
+   "axes_angle": 11.3099,
+   "centre": 36.8204,
+   "radius": 0.63519,
+   "radius_prior": 0.63562
+  },
+  "c.human_rights": {
+   "angle": 150.838,
+   "axes_angle": 147.9946,
+   "centre": 153.308,
+   "radius": 0.70955,
+   "radius_prior": 0.70996
+  },
+  "c.hygiene_grooming": {
+   "angle": 327.3446,
+   "axes_angle": 311.6335,
+   "centre": 323.4301,
+   "radius": 0.52735,
+   "radius_prior": 0.52648
+  },
+  "c.identity_change": {
+   "angle": 231.0174,
+   "axes_angle": 225.0,
+   "centre": 216.0804,
+   "radius": 0.71087,
+   "radius_prior": 0.71155
+  },
+  "c.incarceration": {
+   "angle": 77.9949,
+   "axes_angle": 45.0,
+   "centre": 70.9841,
+   "radius": 0.67575,
+   "radius_prior": 0.6758
+  },
+  "c.inclusion_discrimination": {
+   "angle": 201.3648,
+   "axes_angle": 194.0362,
+   "centre": 192.6376,
+   "radius": 0.66646,
+   "radius_prior": 0.66694
+  },
+  "c.income_earning": {
+   "angle": 128.3084,
+   "axes_angle": 168.6901,
+   "centre": 113.9722,
+   "radius": 0.52932,
+   "radius_prior": 0.52743
+  },
+  "c.informal_gig": {
+   "angle": 82.7689,
+   "axes_angle": 45.0,
+   "centre": 72.2888,
+   "radius": 0.53669,
+   "radius_prior": 0.53597
+  },
+  "c.insurance_risk": {
+   "angle": 116.8003,
+   "axes_angle": 135.0,
+   "centre": 93.9263,
+   "radius": 0.61592,
+   "radius_prior": 0.61474
+  },
+  "c.it_operations": {
+   "angle": 112.7034,
+   "axes_angle": 74.0546,
+   "centre": 87.7304,
+   "radius": 0.83296,
+   "radius_prior": 0.83366
+  },
+  "c.job_loss": {
+   "angle": 123.201,
+   "axes_angle": 135.0,
+   "centre": 105.5025,
+   "radius": 0.67188,
+   "radius_prior": 0.67264
+  },
+  "c.job_search": {
+   "angle": 122.3307,
+   "axes_angle": 135.0,
+   "centre": 104.0666,
+   "radius": 0.53792,
+   "radius_prior": 0.53597
+  },
+  "c.journalism": {
+   "angle": 174.2521,
+   "axes_angle": 126.8699,
+   "centre": 170.9826,
+   "radius": 0.71011,
+   "radius_prior": 0.70996
+  },
+  "c.labour_organising": {
+   "angle": 120.7875,
+   "axes_angle": 119.7449,
+   "centre": 99.5601,
+   "radius": 0.64616,
+   "radius_prior": 0.64638
+  },
+  "c.language_learning": {
+   "angle": 190.3495,
+   "axes_angle": 216.8699,
+   "centre": 179.3973,
+   "radius": 0.77321,
+   "radius_prior": 0.77323
+  },
+  "c.legal_profession": {
+   "angle": 154.6196,
+   "axes_angle": 135.0,
+   "centre": 154.5206,
+   "radius": 0.86595,
+   "radius_prior": 0.86814
+  },
+  "c.legal_system": {
+   "angle": 140.244,
+   "axes_angle": 131.1859,
+   "centre": 135.0583,
+   "radius": 0.77143,
+   "radius_prior": 0.77355
+  },
+  "c.life_purpose": {
+   "angle": 219.5614,
+   "axes_angle": 225.0,
+   "centre": 206.0684,
+   "radius": 0.69789,
+   "radius_prior": 0.69731
+  },
+  "c.life_sciences": {
+   "angle": 62.712,
+   "axes_angle": 90.0,
+   "centre": 67.9737,
+   "radius": 0.88167,
+   "radius_prior": 0.88269
+  },
+  "c.linguistics_literature": {
+   "angle": 180.3719,
+   "axes_angle": 146.3099,
+   "centre": 172.813,
+   "radius": 0.86387,
+   "radius_prior": 0.86593
+  },
+  "c.loneliness_isolation": {
+   "angle": 229.5674,
+   "axes_angle": 243.4349,
+   "centre": 213.7835,
+   "radius": 0.59265,
+   "radius_prior": 0.59228
+  },
+  "c.maker_tinkering": {
+   "angle": 307.5093,
+   "axes_angle": 315.0,
+   "centre": 295.0076,
+   "radius": 0.78883,
+   "radius_prior": 0.78905
+  },
+  "c.management_executive": {
+   "angle": 107.6656,
+   "axes_angle": 122.0054,
+   "centre": 78.6859,
+   "radius": 0.76979,
+   "radius_prior": 0.77323
+  },
+  "c.manufacturing": {
+   "angle": 41.7111,
+   "axes_angle": 45.0,
+   "centre": 64.1851,
+   "radius": 0.80298,
+   "radius_prior": 0.80392
+  },
+  "c.marriage_cohabitation": {
+   "angle": 236.8957,
+   "axes_angle": 246.0375,
+   "centre": 225.0548,
+   "radius": 0.52633,
+   "radius_prior": 0.52458
+  },
+  "c.marriage_wedding": {
+   "angle": 240.6556,
+   "axes_angle": 233.1301,
+   "centre": 231.7674,
+   "radius": 0.50315,
+   "radius_prior": 0.50149
+  },
+  "c.materials_science": {
+   "angle": 47.6432,
+   "axes_angle": 45.0,
+   "centre": 66.831,
+   "radius": 0.90728,
+   "radius_prior": 0.908
+  },
+  "c.mathematics": {
+   "angle": 145.5768,
+   "axes_angle": 145.008,
+   "centre": 149.2408,
+   "radius": 0.86487,
+   "radius_prior": 0.86593
+  },
+  "c.mechanical_engineering": {
+   "angle": 39.0703,
+   "axes_angle": 41.1859,
+   "centre": 61.9918,
+   "radius": 0.87646,
+   "radius_prior": 0.87826
+  },
+  "c.media_publishing": {
+   "angle": 202.0685,
+   "axes_angle": 130.6013,
+   "centre": 192.973,
+   "radius": 0.79057,
+   "radius_prior": 0.79222
+  },
+  "c.mediation_dispute_resolution": {
+   "angle": 186.7318,
+   "axes_angle": 180.0,
+   "centre": 175.0042,
+   "radius": 0.75974,
+   "radius_prior": 0.76026
+  },
+  "c.medical_care": {
+   "angle": 338.3942,
+   "axes_angle": 23.1986,
+   "centre": 343.9837,
+   "radius": 0.59287,
+   "radius_prior": 0.58627
+  },
+  "c.medication_adherence": {
+   "angle": 327.197,
+   "axes_angle": 296.5651,
+   "centre": 323.0684,
+   "radius": 0.58667,
+   "radius_prior": 0.58627
+  },
+  "c.medicine_science": {
+   "angle": 30.1246,
+   "axes_angle": 66.8014,
+   "centre": 57.8429,
+   "radius": 0.89414,
+   "radius_prior": 0.89946
+  },
+  "c.mental_health": {
+   "angle": 230.2981,
+   "axes_angle": 216.8699,
+   "centre": 214.9542,
+   "radius": 0.64775,
+   "radius_prior": 0.64606
+  },
+  "c.mentoring_peer_support": {
+   "angle": 211.3108,
+   "axes_angle": 221.1859,
+   "centre": 197.4457,
+   "radius": 0.69261,
+   "radius_prior": 0.69257
+  },
+  "c.migration": {
+   "angle": 79.313,
+   "axes_angle": 30.9638,
+   "centre": 71.6402,
+   "radius": 0.74885,
+   "radius_prior": 0.75014
+  },
+  "c.military_defence": {
+   "angle": 60.6098,
+   "axes_angle": 53.1301,
+   "centre": 67.4562,
+   "radius": 0.75207,
+   "radius_prior": 0.75236
+  },
+  "c.misinformation_defamation": {
+   "angle": 183.5209,
+   "axes_angle": 165.9638,
+   "centre": 173.8087,
+   "radius": 0.63719,
+   "radius_prior": 0.6372
+  },
+  "c.moving_relocation": {
+   "angle": 5.1846,
+   "axes_angle": 330.2551,
+   "centre": 33.0892,
+   "radius": 0.5598,
+   "radius_prior": 0.55938
+  },
+  "c.music_listening": {
+   "angle": 231.6956,
+   "axes_angle": 249.444,
+   "centre": 217.0373,
+   "radius": 0.58477,
+   "radius_prior": 0.58342
+  },
+  "c.music_making": {
+   "angle": 233.3922,
+   "axes_angle": 270.0,
+   "centre": 219.8626,
+   "radius": 0.75599,
+   "radius_prior": 0.75742
+  },
+  "c.mutual_aid": {
+   "angle": 268.1084,
+   "axes_angle": 276.3402,
+   "centre": 283.9032,
+   "radius": 0.59373,
+   "radius_prior": 0.59228
+  },
+  "c.negligence_recklessness": {
+   "angle": 210.0956,
+   "axes_angle": 213.6901,
+   "centre": 196.7654,
+   "radius": 0.61814,
+   "radius_prior": 0.61791
+  },
+  "c.neighbours_community": {
+   "angle": 247.3997,
+   "axes_angle": 253.3008,
+   "centre": 245.7773,
+   "radius": 0.59368,
+   "radius_prior": 0.59228
+  },
+  "c.neuroscience": {
+   "angle": 73.1764,
+   "axes_angle": 98.1301,
+   "centre": 70.6191,
+   "radius": 0.89825,
+   "radius_prior": 0.89946
+  },
+  "c.news_media": {
+   "angle": 182.3244,
+   "axes_angle": 159.444,
+   "centre": 173.1434,
+   "radius": 0.63578,
+   "radius_prior": 0.63562
+  },
+  "c.nightlife": {
+   "angle": 277.2445,
+   "axes_angle": 320.1944,
+   "centre": 289.1706,
+   "radius": 0.618,
+   "radius_prior": 0.61822
+  },
+  "c.nutrition_diet": {
+   "angle": 342.0042,
+   "axes_angle": 319.3987,
+   "centre": 350.065,
+   "radius": 0.62656,
+   "radius_prior": 0.62613
+  },
+  "c.occupational_safety": {
+   "angle": 37.4578,
+   "axes_angle": 36.8699,
+   "centre": 61.3056,
+   "radius": 0.63234,
+   "radius_prior": 0.63088
+  },
+  "c.online_commerce": {
+   "angle": 90.982,
+   "axes_angle": 101.3099,
+   "centre": 72.6115,
+   "radius": 0.55025,
+   "radius_prior": 0.54926
+  },
+  "c.online_harassment": {
+   "angle": 207.7235,
+   "axes_angle": 206.5651,
+   "centre": 196.1122,
+   "radius": 0.58016,
+   "radius_prior": 0.57931
+  },
+  "c.outdoor_recreation": {
+   "angle": 333.8712,
+   "axes_angle": 315.0,
+   "centre": 335.8501,
+   "radius": 0.6358,
+   "radius_prior": 0.63562
+  },
+  "c.parenting_adolescents": {
+   "angle": 241.8712,
+   "axes_angle": 237.9946,
+   "centre": 233.835,
+   "radius": 0.61661,
+   "radius_prior": 0.61696
+  },
+  "c.parenting_young_children": {
+   "angle": 291.6629,
+   "axes_angle": 299.0546,
+   "centre": 293.0091,
+   "radius": 0.57239,
+   "radius_prior": 0.57077
+  },
+  "c.partnership_romance": {
+   "angle": 241.0872,
+   "axes_angle": 246.0375,
+   "centre": 232.2537,
+   "radius": 0.60997,
+   "radius_prior": 0.61095
+  },
+  "c.performing_arts": {
+   "angle": 241.6925,
+   "axes_angle": 338.1986,
+   "centre": 233.0389,
+   "radius": 0.75604,
+   "radius_prior": 0.75742
+  },
+  "c.personal_appearance": {
+   "angle": 327.6098,
+   "axes_angle": 311.1859,
+   "centre": 323.7352,
+   "radius": 0.60566,
+   "radius_prior": 0.6062
+  },
+  "c.personal_finance": {
+   "angle": 199.4798,
+   "axes_angle": 206.5651,
+   "centre": 190.6506,
+   "radius": 0.65732,
+   "radius_prior": 0.6584
+  },
+  "c.personal_services_work": {
+   "angle": 335.6058,
+   "axes_angle": 14.0362,
+   "centre": 338.8063,
+   "radius": 0.58382,
+   "radius_prior": 0.58342
+  },
+  "c.pet_ownership": {
+   "angle": 343.3093,
+   "axes_angle": 315.0,
+   "centre": 353.4014,
+   "radius": 0.60595,
+   "radius_prior": 0.60525
+  },
+  "c.philosophical_inquiry": {
+   "angle": 203.0,
+   "axes_angle": 201.8014,
+   "centre": 193.3522,
+   "radius": 0.85253,
+   "radius_prior": 0.8539
+  },
+  "c.physical_health": {
+   "angle": 330.823,
+   "axes_angle": 315.0,
+   "centre": 329.0818,
+   "radius": 0.62742,
+   "radius_prior": 0.62613
+  },
+  "c.physics": {
+   "angle": 93.8916,
+   "axes_angle": 122.0054,
+   "centre": 73.0597,
+   "radius": 0.8988,
+   "radius_prior": 0.89946
+  },
+  "c.policing_enforcement": {
+   "angle": 80.0131,
+   "axes_angle": 69.444,
+   "centre": 71.966,
+   "radius": 0.75108,
+   "radius_prior": 0.75236
+  },
+  "c.political_discourse": {
+   "angle": 156.0464,
+   "axes_angle": 180.0,
+   "centre": 155.1918,
+   "radius": 0.56437,
+   "radius_prior": 0.5616
+  },
+  "c.political_participation": {
+   "angle": 133.8965,
+   "axes_angle": 120.9638,
+   "centre": 123.0988,
+   "radius": 0.5631,
+   "radius_prior": 0.5616
+  },
+  "c.political_science": {
+   "angle": 136.1025,
+   "axes_angle": 142.125,
+   "centre": 127.9684,
+   "radius": 0.86385,
+   "radius_prior": 0.86593
+  },
+  "c.poverty_scarcity": {
+   "angle": 15.7678,
+   "axes_angle": 326.3099,
+   "centre": 48.0267,
+   "radius": 0.54992,
+   "radius_prior": 0.54926
+  },
+  "c.pregnancy_birth": {
+   "angle": 321.4299,
+   "axes_angle": 327.9946,
+   "centre": 311.9244,
+   "radius": 0.64598,
+   "radius_prior": 0.64606
+  },
+  "c.preventive_health": {
+   "angle": 347.136,
+   "axes_angle": 333.4349,
+   "centre": 359.5773,
+   "radius": 0.58791,
+   "radius_prior": 0.58627
+  },
+  "c.psychology": {
+   "angle": 141.7773,
+   "axes_angle": 144.4623,
+   "centre": 139.436,
+   "radius": 0.84867,
+   "radius_prior": 0.84916
+  },
+  "c.public_administration": {
+   "angle": 125.8361,
+   "axes_angle": 127.875,
+   "centre": 109.9104,
+   "radius": 0.77186,
+   "radius_prior": 0.77355
+  },
+  "c.public_health_science": {
+   "angle": 33.0252,
+   "axes_angle": 126.8699,
+   "centre": 60.9112,
+   "radius": 0.8619,
+   "radius_prior": 0.86593
+  },
+  "c.public_safety_emergency": {
+   "angle": 32.3458,
+   "axes_angle": 32.0054,
+   "centre": 60.551,
+   "radius": 0.7927,
+   "radius_prior": 0.79475
+  },
+  "c.public_transport": {
+   "angle": 17.0872,
+   "axes_angle": 14.0362,
+   "centre": 48.462,
+   "radius": 0.51732,
+   "radius_prior": 0.51446
+  },
+  "c.reading": {
+   "angle": 215.4791,
+   "axes_angle": 221.1859,
+   "centre": 202.5104,
+   "radius": 0.61943,
+   "radius_prior": 0.61822
+  },
+  "c.reconciliation": {
+   "angle": 218.5967,
+   "axes_angle": 231.3402,
+   "centre": 205.6216,
+   "radius": 0.59253,
+   "radius_prior": 0.59228
+  },
+  "c.religion_worship": {
+   "angle": 227.9119,
+   "axes_angle": 228.8141,
+   "centre": 212.0937,
+   "radius": 0.69749,
+   "radius_prior": 0.69731
+  },
+  "c.religious_community": {
+   "angle": 217.1077,
+   "axes_angle": 213.6901,
+   "centre": 204.544,
+   "radius": 0.78137,
+   "radius_prior": 0.78273
+  },
+  "c.rent_mortgage": {
+   "angle": 8.2401,
+   "axes_angle": 0.0,
+   "centre": 39.0837,
+   "radius": 0.61509,
+   "radius_prior": 0.61506
+  },
+  "c.reproduction_fertility": {
+   "angle": 326.7223,
+   "axes_angle": 320.1944,
+   "centre": 322.4724,
+   "radius": 0.64638,
+   "radius_prior": 0.64606
+  },
+  "c.reputation_gossip": {
+   "angle": 206.9888,
+   "axes_angle": 225.0,
+   "centre": 195.8071,
+   "radius": 0.5742,
+   "radius_prior": 0.57362
+  },
+  "c.research_training": {
+   "angle": 146.4309,
+   "axes_angle": 144.4623,
+   "centre": 150.8692,
+   "radius": 0.88142,
+   "radius_prior": 0.88269
+  },
+  "c.restaurants_dining": {
+   "angle": 1.7185,
+   "axes_angle": 0.0,
+   "centre": 24.43,
+   "radius": 0.59996,
+   "radius_prior": 0.60082
+  },
+  "c.retail_shopping": {
+   "angle": 10.9908,
+   "axes_angle": 344.0546,
+   "centre": 42.8504,
+   "radius": 0.50679,
+   "radius_prior": 0.5056
+  },
+  "c.retail_work": {
+   "angle": 68.4612,
+   "axes_angle": 39.8056,
+   "centre": 69.5293,
+   "radius": 0.58343,
+   "radius_prior": 0.58342
+  },
+  "c.retirement": {
+   "angle": 167.171,
+   "axes_angle": 236.3099,
+   "centre": 163.2802,
+   "radius": 0.67257,
+   "radius_prior": 0.67264
+  },
+  "c.reuse_repair": {
+   "angle": 341.5524,
+   "axes_angle": 323.1301,
+   "centre": 349.3096,
+   "radius": 0.67681,
+   "radius_prior": 0.67738
+  },
+  "c.rites_of_passage": {
+   "angle": 228.6729,
+   "axes_angle": 225.0,
+   "centre": 212.9702,
+   "radius": 0.68254,
+   "radius_prior": 0.68308
+  },
+  "c.road_safety": {
+   "angle": 359.796,
+   "axes_angle": 351.8699,
+   "centre": 20.6389,
+   "radius": 0.56103,
+   "radius_prior": 0.55938
+  },
+  "c.sales_marketing": {
+   "angle": 111.7522,
+   "axes_angle": 119.7449,
+   "centre": 86.6539,
+   "radius": 0.63649,
+   "radius_prior": 0.63657
+  },
+  "c.saving_investing": {
+   "angle": 146.217,
+   "axes_angle": 180.0,
+   "centre": 150.1645,
+   "radius": 0.67908,
+   "radius_prior": 0.68023
+  },
+  "c.school_education": {
+   "angle": 194.6553,
+   "axes_angle": 198.4349,
+   "centre": 184.6925,
+   "radius": 0.64718,
+   "radius_prior": 0.64416
+  },
+  "c.science_research_work": {
+   "angle": 101.636,
+   "axes_angle": 110.556,
+   "centre": 77.1577,
+   "radius": 0.88238,
+   "radius_prior": 0.88269
+  },
+  "c.security_services": {
+   "angle": 63.629,
+   "axes_angle": 45.0,
+   "centre": 68.4912,
+   "radius": 0.68985,
+   "radius_prior": 0.68877
+  },
+  "c.self_directed_learning": {
+   "angle": 188.2597,
+   "axes_angle": 216.8699,
+   "centre": 176.5649,
+   "radius": 0.74059,
+   "radius_prior": 0.74097
+  },
+  "c.self_harm_suicide": {
+   "angle": 269.8035,
+   "axes_angle": 255.9638,
+   "centre": 285.6726,
+   "radius": 0.6186,
+   "radius_prior": 0.61791
+  },
+  "c.self_provisioning": {
+   "angle": 0.2204,
+   "axes_angle": 315.0,
+   "centre": 21.4141,
+   "radius": 0.67828,
+   "radius_prior": 0.67738
+  },
+  "c.self_reflection": {
+   "angle": 213.9856,
+   "axes_angle": 231.3402,
+   "centre": 200.8199,
+   "radius": 0.71171,
+   "radius_prior": 0.71155
+  },
+  "c.serious_illness": {
+   "angle": 315.9067,
+   "axes_angle": 303.6901,
+   "centre": 304.2795,
+   "radius": 0.68754,
+   "radius_prior": 0.68814
+  },
+  "c.sexual_violence": {
+   "angle": 287.9671,
+   "axes_angle": 311.1859,
+   "centre": 291.0075,
+   "radius": 0.63703,
+   "radius_prior": 0.6372
+  },
+  "c.sexuality": {
+   "angle": 265.5969,
+   "axes_angle": 277.125,
+   "centre": 280.8672,
+   "radius": 0.56749,
+   "radius_prior": 0.56634
+  },
+  "c.shopping_errands": {
+   "angle": 7.3745,
+   "axes_angle": 324.4623,
+   "centre": 37.4434,
+   "radius": 0.50681,
+   "radius_prior": 0.5056
+  },
+  "c.skilled_trades": {
+   "angle": 27.7387,
+   "axes_angle": 14.0362,
+   "centre": 55.1681,
+   "radius": 0.81647,
+   "radius_prior": 0.81879
+  },
+  "c.sleep": {
+   "angle": 310.3571,
+   "axes_angle": 311.6335,
+   "centre": 295.3816,
+   "radius": 0.52678,
+   "radius_prior": 0.52648
+  },
+  "c.social_media": {
+   "angle": 206.1703,
+   "axes_angle": 200.556,
+   "centre": 195.3421,
+   "radius": 0.66845,
+   "radius_prior": 0.6701
+  },
+  "c.socialising": {
+   "angle": 251.2523,
+   "axes_angle": 276.3402,
+   "centre": 255.9732,
+   "radius": 0.55604,
+   "radius_prior": 0.55495
+  },
+  "c.sociology": {
+   "angle": 147.8203,
+   "axes_angle": 143.1301,
+   "centre": 152.4153,
+   "radius": 0.88016,
+   "radius_prior": 0.88269
+  },
+  "c.software_development": {
+   "angle": 140.7148,
+   "axes_angle": 138.8141,
+   "centre": 137.0456,
+   "radius": 0.83407,
+   "radius_prior": 0.83366
+  },
+  "c.spirituality": {
+   "angle": 230.6992,
+   "axes_angle": 228.3665,
+   "centre": 215.6777,
+   "radius": 0.72524,
+   "radius_prior": 0.72578
+  },
+  "c.sport_participation": {
+   "angle": 318.1894,
+   "axes_angle": 327.9946,
+   "centre": 307.9149,
+   "radius": 0.70309,
+   "radius_prior": 0.70522
+  },
+  "c.sport_spectating": {
+   "angle": 297.0891,
+   "axes_angle": 303.6901,
+   "centre": 294.1908,
+   "radius": 0.58426,
+   "radius_prior": 0.58342
+  },
+  "c.stalking_privacy": {
+   "angle": 221.0116,
+   "axes_angle": 251.5651,
+   "centre": 206.8202,
+   "radius": 0.599,
+   "radius_prior": 0.59861
+  },
+  "c.statistics_data": {
+   "angle": 134.4086,
+   "axes_angle": 145.008,
+   "centre": 124.4139,
+   "radius": 0.84925,
+   "radius_prior": 0.84916
+  },
+  "c.subscriptions_telecom": {
+   "angle": 112.7689,
+   "axes_angle": 104.0362,
+   "centre": 88.2954,
+   "radius": 0.69929,
+   "radius_prior": 0.69984
+  },
+  "c.substance_use": {
+   "angle": 290.4297,
+   "axes_angle": 309.8056,
+   "centre": 291.9559,
+   "radius": 0.61806,
+   "radius_prior": 0.61791
+  },
+  "c.taxation_compliance": {
+   "angle": 134.9551,
+   "axes_angle": 135.0,
+   "centre": 126.0209,
+   "radius": 0.68949,
+   "radius_prior": 0.68877
+  },
+  "c.teaching_profession": {
+   "angle": 171.1955,
+   "axes_angle": 139.3987,
+   "centre": 167.3485,
+   "radius": 0.81964,
+   "radius_prior": 0.82164
+  },
+  "c.theft_property_crime": {
+   "angle": 288.7833,
+   "axes_angle": 324.4623,
+   "centre": 291.3126,
+   "radius": 0.59885,
+   "radius_prior": 0.59861
+  },
+  "c.therapy_social_work": {
+   "angle": 204.1434,
+   "axes_angle": 150.2551,
+   "centre": 194.2891,
+   "radius": 0.823,
+   "radius_prior": 0.82543
+  },
+  "c.tourism_travel": {
+   "angle": 356.2614,
+   "axes_angle": 333.4349,
+   "centre": 14.9572,
+   "radius": 0.51619,
+   "radius_prior": 0.51446
+  },
+  "c.traffic_offences": {
+   "angle": 359.6923,
+   "axes_angle": 350.5377,
+   "centre": 19.9684,
+   "radius": 0.61797,
+   "radius_prior": 0.61791
+  },
+  "c.transport_logistics": {
+   "angle": 26.3928,
+   "axes_angle": 41.1859,
+   "centre": 53.1215,
+   "radius": 0.67,
+   "radius_prior": 0.67169
+  },
+  "c.tutoring_teaching": {
+   "angle": 184.4593,
+   "axes_angle": 180.0,
+   "centre": 174.4065,
+   "radius": 0.75665,
+   "radius_prior": 0.7571
+  },
+  "c.urban_planning": {
+   "angle": 46.1048,
+   "axes_angle": 54.4623,
+   "centre": 65.832,
+   "radius": 0.81509,
+   "radius_prior": 0.81594
+  },
+  "c.video_gaming": {
+   "angle": 237.5353,
+   "axes_angle": 210.9638,
+   "centre": 225.9226,
+   "radius": 0.63557,
+   "radius_prior": 0.63562
+  },
+  "c.violence_assault": {
+   "angle": 282.7817,
+   "axes_angle": 318.3665,
+   "centre": 289.84,
+   "radius": 0.58063,
+   "radius_prior": 0.57931
+  },
+  "c.visual_arts": {
+   "angle": 235.6179,
+   "axes_angle": 323.1301,
+   "centre": 222.7287,
+   "radius": 0.75807,
+   "radius_prior": 0.75742
+  },
+  "c.vocational_training": {
+   "angle": 137.8875,
+   "axes_angle": 45.0,
+   "centre": 131.3608,
+   "radius": 0.75728,
+   "radius_prior": 0.7571
+  },
+  "c.volunteering": {
+   "angle": 258.5336,
+   "axes_angle": 255.9638,
+   "centre": 267.3497,
+   "radius": 0.61182,
+   "radius_prior": 0.61095
+  },
+  "c.voting_elections": {
+   "angle": 144.3085,
+   "axes_angle": 122.0054,
+   "centre": 146.5458,
+   "radius": 0.54241,
+   "radius_prior": 0.5404
+  },
+  "c.walking_cycling": {
+   "angle": 351.6199,
+   "axes_angle": 323.1301,
+   "centre": 7.7005,
+   "radius": 0.51507,
+   "radius_prior": 0.51446
+  },
+  "c.war_experience": {
+   "angle": 55.4473,
+   "axes_angle": 40.6013,
+   "centre": 67.1511,
+   "radius": 0.74919,
+   "radius_prior": 0.75014
+  },
+  "c.waste_recycling": {
+   "angle": 7.7462,
+   "axes_angle": 345.9638,
+   "centre": 38.1056,
+   "radius": 0.60586,
+   "radius_prior": 0.60525
+  },
+  "c.weather_climate_adaptation": {
+   "angle": 23.9222,
+   "axes_angle": 348.6901,
+   "centre": 51.1712,
+   "radius": 0.66069,
+   "radius_prior": 0.65935
+  },
+  "c.welfare_benefits": {
+   "angle": 129.2321,
+   "axes_angle": 128.6598,
+   "centre": 114.7592,
+   "radius": 0.62586,
+   "radius_prior": 0.62518
+  },
+  "c.wildlife_conservation": {
+   "angle": 20.1704,
+   "axes_angle": 29.7449,
+   "centre": 48.8215,
+   "radius": 0.73137,
+   "radius_prior": 0.73148
+  },
+  "c.workplace_relations": {
+   "angle": 122.6116,
+   "axes_angle": 135.0,
+   "centre": 104.6735,
+   "radius": 0.53869,
+   "radius_prior": 0.53597
+  },
+  "c.youth_culture": {
+   "angle": 225.3915,
+   "axes_angle": 229.3987,
+   "centre": 209.4012,
+   "radius": 0.59299,
+   "radius_prior": 0.59228
+  }
+ },
+ "metrics": {
+  "coherence": {
+   "after": {
+    "mean_rank_distance": 27.266617429837517,
+    "mean_similarity": 0.3517796885397182,
+    "no_signal_share": 0.7773279352226721
+   },
+   "before": {
+    "mean_rank_distance": 33.03914327917282,
+    "mean_similarity": 0.3370284189705214,
+    "no_signal_share": 0.728744939271255
+   }
+  },
+  "coherence_by_source": {
+   "comembership": {
+    "after": {
+     "mean_rank_distance": 32.34982332155477,
+     "mean_similarity": 0.023175586317830538,
+     "no_signal_share": 0.979757085020243
+    },
+    "before": {
+     "mean_rank_distance": 38.71731448763251,
+     "mean_similarity": 0.027787780198925634,
+     "no_signal_share": 0.9757085020242915
+    }
+   },
+   "fine": {
+    "after": {
+     "mean_rank_distance": 24.620338983050846,
+     "mean_similarity": 0.08502024291497975,
+     "no_signal_share": 0.9473684210526315
+    },
+    "before": {
+     "mean_rank_distance": 33.637288135593224,
+     "mean_similarity": 0.06072874493927125,
+     "no_signal_share": 0.9595141700404858
+    }
+   },
+   "judged": {
+    "after": {
+     "mean_rank_distance": 14.414492753623188,
+     "mean_similarity": 0.14677719940877834,
+     "no_signal_share": 0.8785425101214575
+    },
+    "before": {
+     "mean_rank_distance": 18.91304347826087,
+     "mean_similarity": 0.14137908874750982,
+     "no_signal_share": 0.8744939271255061
+    }
+   },
+   "overlap": {
+    "after": {
+     "mean_rank_distance": 21.25609756097561,
+     "mean_similarity": 0.09851552631578948,
+     "no_signal_share": 0.8947368421052632
+    },
+    "before": {
+     "mean_rank_distance": 28.22822299651568,
+     "mean_similarity": 0.11201080566801619,
+     "no_signal_share": 0.8785425101214575
+    }
+   },
+   "text": {
+    "after": {
+     "mean_rank_distance": 29.39721254355401,
+     "mean_similarity": 0.12686537299190478,
+     "no_signal_share": 0.9068825910931174
+    },
+    "before": {
+     "mean_rank_distance": 37.00696864111498,
+     "mean_similarity": 0.11313676524478053,
+     "no_signal_share": 0.9109311740890689
+    }
+   },
+   "upstream": {
+    "after": {
+     "mean_rank_distance": 10.25,
+     "mean_similarity": 0.004395600826242448,
+     "no_signal_share": 0.9959514170040485
+    },
+    "before": {
+     "mean_rank_distance": 16.45,
+     "mean_similarity": 0.002974465315566301,
+     "no_signal_share": 0.9959514170040485
+    }
+   }
+  },
+  "holdout": {
+   "comembership": {
+    "after_with_source": {
+     "mean_rank_distance": 32.34982332155477,
+     "mean_similarity": 0.023175586317830538,
+     "no_signal_share": 0.979757085020243
+    },
+    "after_without_source": {
+     "mean_rank_distance": 36.36749116607774,
+     "mean_similarity": 0.02871735192490388,
+     "no_signal_share": 0.9676113360323887
+    },
+    "before": {
+     "mean_rank_distance": 38.85512367491166,
+     "mean_similarity": 0.008844260131069627,
+     "no_signal_share": 0.9919028340080972
+    }
+   },
+   "fine": {
+    "after_with_source": {
+     "mean_rank_distance": 24.620338983050846,
+     "mean_similarity": 0.08502024291497975,
+     "no_signal_share": 0.9473684210526315
+    },
+    "after_without_source": {
+     "mean_rank_distance": 28.14915254237288,
+     "mean_similarity": 0.08502024291497975,
+     "no_signal_share": 0.9352226720647774
+    },
+    "before": {
+     "mean_rank_distance": 33.66779661016949,
+     "mean_similarity": 0.05668016194331984,
+     "no_signal_share": 0.9635627530364372
+    }
+   },
+   "judged": {
+    "after_with_source": {
+     "mean_rank_distance": 14.414492753623188,
+     "mean_similarity": 0.14677719940877834,
+     "no_signal_share": 0.8785425101214575
+    },
+    "after_without_source": {
+     "mean_rank_distance": 16.417391304347827,
+     "mean_similarity": 0.1214574898785425,
+     "no_signal_share": 0.8987854251012146
+    },
+    "before": {
+     "mean_rank_distance": 19.257971014492753,
+     "mean_similarity": 0.0992224150118887,
+     "no_signal_share": 0.9149797570850202
+    }
+   },
+   "overlap": {
+    "after_with_source": {
+     "mean_rank_distance": 21.25609756097561,
+     "mean_similarity": 0.09851552631578948,
+     "no_signal_share": 0.8947368421052632
+    },
+    "after_without_source": {
+     "mean_rank_distance": 25.627177700348433,
+     "mean_similarity": 0.0877193036437247,
+     "no_signal_share": 0.9068825910931174
+    },
+    "before": {
+     "mean_rank_distance": 28.48432055749129,
+     "mean_similarity": 0.07827261133603237,
+     "no_signal_share": 0.9149797570850202
+    }
+   },
+   "text": {
+    "after_with_source": {
+     "mean_rank_distance": 29.39721254355401,
+     "mean_similarity": 0.12686537299190478,
+     "no_signal_share": 0.9068825910931174
+    },
+    "after_without_source": {
+     "mean_rank_distance": 31.757839721254356,
+     "mean_similarity": 0.1052356108704994,
+     "no_signal_share": 0.9230769230769231
+    },
+    "before": {
+     "mean_rank_distance": 37.16550522648084,
+     "mean_similarity": 0.08923906111304215,
+     "no_signal_share": 0.9311740890688259
+    }
+   },
+   "upstream": {
+    "after_with_source": {
+     "mean_rank_distance": 10.25,
+     "mean_similarity": 0.004395600826242448,
+     "no_signal_share": 0.9959514170040485
+    },
+    "after_without_source": {
+     "mean_rank_distance": 12.45,
+     "mean_similarity": 0.004395600826242448,
+     "no_signal_share": 0.9959514170040485
+    },
+    "before": {
+     "mean_rank_distance": 16.7,
+     "mean_similarity": 0.005948930631132602,
+     "no_signal_share": 0.9919028340080972
+    }
+   }
+  },
+  "stability": {
+   "after": {
+    "max_shift": 105.15973734644865,
+    "mean_shift": 24.367731177615195,
+    "p95_shift": 61.29896346220006
+   },
+   "at_shift_limit": 0,
+   "before": {
+    "max_shift": 42.24877791758422,
+    "mean_shift": 15.792320449681021,
+    "p95_shift": 32.87750626550184
+   },
+   "fragmentation": {
+    "after": {
+     "extra_runs": 185,
+     "runs": 201,
+     "sectors_split": 16
+    },
+    "before": {
+     "extra_runs": 166,
+     "runs": 182,
+     "sectors_split": 16
+    }
+   },
+   "max_state_shift": 96.50606923575174,
+   "mean_state_shift": 18.231374099538204
+  }
+ },
+ "movers": [
+  {
+   "after": [
+    "Dating and romantic partnership",
+    "Parenting adolescents"
+   ],
+   "angle": 241.69,
+   "axes_angle": 338.2,
+   "before": [
+    "Tourism and leisure travel",
+    "Animal care and husbandry"
+   ],
+   "id": "c.performing_arts",
+   "label": "Theatre, dance and performance",
+   "shift": 96.51
+  },
+  {
+   "after": [
+    "Emergency and rescue services",
+    "Workplace safety"
+   ],
+   "angle": 33.03,
+   "axes_angle": 126.87,
+   "before": [
+    "Astronomy and space science",
+    "Journalism and reporting"
+   ],
+   "id": "c.public_health_science",
+   "label": "Public health and epidemiology",
+   "shift": 93.84
+  },
+  {
+   "after": [
+    "Political science and law scholarship",
+    "Artificial intelligence and machine learning"
+   ],
+   "angle": 137.89,
+   "axes_angle": 45.0,
+   "before": [
+    "Security and protective services",
+    "Exploitation and trafficking"
+   ],
+   "id": "c.vocational_training",
+   "label": "Vocational and on-the-job training",
+   "shift": 92.89
+  },
+  {
+   "after": [
+    "Friendship",
+    "Clubs and community groups"
+   ],
+   "angle": 235.62,
+   "axes_angle": 323.13,
+   "before": [
+    "Second-hand, repair and reuse",
+    "Accidents and injuries"
+   ],
+   "id": "c.visual_arts",
+   "label": "Visual arts and design",
+   "shift": 87.51
+  },
+  {
+   "after": [
+    "Inclusion and exclusion",
+    "Philosophical inquiry"
+   ],
+   "angle": 202.07,
+   "axes_angle": 130.6,
+   "before": [
+    "Advocacy and civil society",
+    "Finance and accounting work"
+   ],
+   "id": "c.media_publishing",
+   "label": "Media, publishing and creative professions",
+   "shift": 71.47
+  },
+  {
+   "after": [
+    "Higher education",
+    "Retirement"
+   ],
+   "angle": 165.97,
+   "axes_angle": 236.31,
+   "before": [
+    "Wedding and partnership formation",
+    "Retirement"
+   ],
+   "id": "c.digital_tool_use",
+   "label": "Everyday digital tool use",
+   "shift": 70.34
+  },
+  {
+   "after": [
+    "Everyday digital tool use",
+    "Anthropology and cultural studies"
+   ],
+   "angle": 167.17,
+   "axes_angle": 236.31,
+   "before": [
+    "Everyday digital tool use",
+    "Household management"
+   ],
+   "id": "c.retirement",
+   "label": "Retirement",
+   "shift": 69.14
+  },
+  {
+   "after": [
+    "Museums, heritage and cultural visits",
+    "Sexuality and sex"
+   ],
+   "angle": 265.19,
+   "axes_angle": 333.43,
+   "before": [
+    "Fishing, hunting and foraging",
+    "Buying food and groceries"
+   ],
+   "id": "c.early_childhood_education",
+   "label": "Early childhood education",
+   "shift": 68.25
+  },
+  {
+   "after": [
+    "Exploitation and trafficking",
+    "Medicine and clinical science"
+   ],
+   "angle": 29.21,
+   "axes_angle": 333.43,
+   "before": [
+    "Buying food and groceries",
+    "Care of older people"
+   ],
+   "id": "c.disaster_experience",
+   "label": "Disasters and emergencies",
+   "shift": 55.78
+  },
+  {
+   "after": [
+    "Personal financial decisions",
+    "Hate, discrimination and abuse of rights"
+   ],
+   "angle": 200.38,
+   "axes_angle": 146.31,
+   "before": [
+    "Statistics and data analysis",
+    "Linguistics and literary studies"
+   ],
+   "id": "c.arts_humanities_studies",
+   "label": "Arts, music and religion studies",
+   "shift": 54.07
+  },
+  {
+   "after": [
+    "Philosophical inquiry",
+    "Social media and online communities"
+   ],
+   "angle": 204.14,
+   "axes_angle": 150.26,
+   "before": [
+    "Rights and justice",
+    "Exams and assessment"
+   ],
+   "id": "c.therapy_social_work",
+   "label": "Counselling, therapy and social work",
+   "shift": 53.89
+  },
+  {
+   "after": [
+    "Moving house and relocation",
+    "Finding and securing housing"
+   ],
+   "angle": 6.36,
+   "axes_angle": 57.99,
+   "before": [
+    "Urban planning and infrastructure",
+    "Biotechnology and biomedical engineering"
+   ],
+   "id": "c.healthcare_work",
+   "label": "Healthcare professions",
+   "shift": 51.64
+  },
+  {
+   "after": [
+    "Household management",
+    "Early childhood education"
+   ],
+   "angle": 264.16,
+   "axes_angle": 315.0,
+   "before": [
+    "Crafts and hobbies",
+    "Outdoor recreation"
+   ],
+   "id": "c.cultural_visits",
+   "label": "Museums, heritage and cultural visits",
+   "shift": 50.84
+  },
+  {
+   "after": [
+    "Agricultural, forestry and fishing work",
+    "Public transport"
+   ],
+   "angle": 15.77,
+   "axes_angle": 326.31,
+   "before": [
+    "Theft and property crime",
+    "Disability and adaptation"
+   ],
+   "id": "c.poverty_scarcity",
+   "label": "Poverty and scarcity",
+   "shift": 49.46
+  },
+  {
+   "after": [
+    "Earth and planetary science",
+    "Policing and law enforcement"
+   ],
+   "angle": 79.31,
+   "axes_angle": 30.96,
+   "before": [
+    "Wildlife and conservation",
+    "Emergency and rescue services"
+   ],
+   "id": "c.migration",
+   "label": "Migration and displacement",
+   "shift": 48.35
+  },
+  {
+   "after": [
+    "Teaching profession",
+    "Exams and assessment"
+   ],
+   "angle": 174.25,
+   "axes_angle": 126.87,
+   "before": [
+    "Public health and epidemiology",
+    "Public administration and policy"
+   ],
+   "id": "c.journalism",
+   "label": "Journalism and reporting",
+   "shift": 47.38
+  },
+  {
+   "after": [
+    "Socialising and visiting",
+    "Volunteering"
+   ],
+   "angle": 255.2,
+   "axes_angle": 300.96,
+   "before": [
+    "Dying and death",
+    "Watching sport"
+   ],
+   "id": "c.festivals_events",
+   "label": "Events, concerts and festivals",
+   "shift": 45.76
+  },
+  {
+   "after": [
+    "Road safety and traffic",
+    "Commuting"
+   ],
+   "angle": 0.22,
+   "axes_angle": 315.0,
+   "before": [
+    "Home gardening",
+    "Pets and companion animals"
+   ],
+   "id": "c.self_provisioning",
+   "label": "Subsistence and own-use production",
+   "shift": 45.22
+  },
+  {
+   "after": [
+    "Personal and domestic services work",
+    "Second-hand, repair and reuse"
+   ],
+   "angle": 338.39,
+   "axes_angle": 23.2,
+   "before": [
+    "Agricultural, forestry and fishing work",
+    "Elementary and manual labour"
+   ],
+   "id": "c.medical_care",
+   "label": "Medical care",
+   "shift": 44.8
+  },
+  {
+   "after": [
+    "Borrowing and debt",
+    "Fraud, scams and deception"
+   ],
+   "angle": 160.26,
+   "axes_angle": 116.57,
+   "before": [
+    "Customer service",
+    "Unions and collective bargaining"
+   ],
+   "id": "c.history_science",
+   "label": "History and archaeology",
+   "shift": 43.69
+  },
+  {
+   "after": [
+    "Hosting and hospitality",
+    "Dying and death"
+   ],
+   "angle": 277.24,
+   "axes_angle": 320.19,
+   "before": [
+    "Nutrition and diet",
+    "Reproduction and fertility"
+   ],
+   "id": "c.nightlife",
+   "label": "Nightlife and entertainment venues",
+   "shift": 42.95
+  },
+  {
+   "after": [
+    "Finding and securing housing",
+    "Waste and recycling"
+   ],
+   "angle": 7.37,
+   "axes_angle": 324.46,
+   "before": [
+    "Walking and cycling",
+    "Theft and property crime"
+   ],
+   "id": "c.shopping_errands",
+   "label": "Shopping and errands",
+   "shift": 42.91
+  },
+  {
+   "after": [
+    "Public administration and policy",
+    "Corruption and bribery"
+   ],
+   "angle": 128.31,
+   "axes_angle": 168.69,
+   "before": [
+    "Misinformation and defamation",
+    "Fraud, scams and deception"
+   ],
+   "id": "c.income_earning",
+   "label": "Receiving income and transfers",
+   "shift": 40.38
+  },
+  {
+   "after": [
+    "Sales, marketing and advertising",
+    "Phone, internet and subscriptions"
+   ],
+   "angle": 112.7,
+   "axes_angle": 74.05,
+   "before": [
+    "Policing and law enforcement",
+    "Ecology and environmental science"
+   ],
+   "id": "c.it_operations",
+   "label": "IT operations and networks",
+   "shift": 38.65
+  },
+  {
+   "after": [
+    "Disability and adaptation",
+    "Medical care"
+   ],
+   "angle": 335.61,
+   "axes_angle": 14.04,
+   "before": [
+    "Finding and securing housing",
+    "Craft and skilled trades"
+   ],
+   "id": "c.personal_services_work",
+   "label": "Personal and domestic services work",
+   "shift": 38.43
+  }
+ ],
+ "named": {
+  "c.agri_forestry_fishing_work": {
+   "after": [
+    {
+     "id": "c.retail_shopping",
+     "label": "Retail shopping"
+    },
+    {
+     "id": "c.horticulture_farming",
+     "label": "Crop farming and horticulture"
+    },
+    {
+     "id": "c.poverty_scarcity",
+     "label": "Poverty and scarcity"
+    },
+    {
+     "id": "c.public_transport",
+     "label": "Public transport"
+    }
+   ],
+   "after_similarity": 3.3037809391551876,
+   "before": [
+    {
+     "id": "c.skilled_trades",
+     "label": "Craft and skilled trades"
+    },
+    {
+     "id": "c.public_transport",
+     "label": "Public transport"
+    },
+    {
+     "id": "c.medical_care",
+     "label": "Medical care"
+    },
+    {
+     "id": "c.elementary_occupations",
+     "label": "Elementary and manual labour"
+    }
+   ],
+   "before_similarity": 0.0,
+   "group": "agriculture",
+   "label": "Agricultural, forestry and fishing work"
+  },
+  "c.agricultural_science": {
+   "after": [
+    {
+     "id": "c.energy_systems",
+     "label": "Energy generation and supply"
+    },
+    {
+     "id": "c.mechanical_engineering",
+     "label": "Mechanical engineering"
+    },
+    {
+     "id": "c.civil_engineering",
+     "label": "Civil engineering and construction design"
+    },
+    {
+     "id": "c.biotechnology",
+     "label": "Biotechnology and biomedical engineering"
+    }
+   ],
+   "after_similarity": 0.0,
+   "before": [
+    {
+     "id": "c.healthcare_work",
+     "label": "Healthcare professions"
+    },
+    {
+     "id": "c.biotechnology",
+     "label": "Biotechnology and biomedical engineering"
+    },
+    {
+     "id": "c.earth_sciences",
+     "label": "Earth and planetary science"
+    },
+    {
+     "id": "c.medicine_science",
+     "label": "Medicine and clinical science"
+    }
+   ],
+   "before_similarity": 1.0578026357901789,
+   "group": "agriculture",
+   "label": "Agricultural and food science"
+  },
+  "c.arts_humanities_studies": {
+   "after": [
+    {
+     "id": "c.school_education",
+     "label": "School education"
+    },
+    {
+     "id": "c.personal_finance",
+     "label": "Personal financial decisions"
+    },
+    {
+     "id": "c.harassment_discrimination",
+     "label": "Hate, discrimination and abuse of rights"
+    },
+    {
+     "id": "c.inclusion_discrimination",
+     "label": "Inclusion and exclusion"
+    }
+   ],
+   "after_similarity": 0.0,
+   "before": [
+    {
+     "id": "c.mathematics",
+     "label": "Mathematics"
+    },
+    {
+     "id": "c.statistics_data",
+     "label": "Statistics and data analysis"
+    },
+    {
+     "id": "c.linguistics_literature",
+     "label": "Linguistics and literary studies"
+    },
+    {
+     "id": "c.banking_payments",
+     "label": "Banking and payments"
+    }
+   ],
+   "before_similarity": 1.1255703108083528,
+   "group": "arts",
+   "label": "Arts, music and religion studies"
+  },
+  "c.housing_search": {
+   "after": [
+    {
+     "id": "c.moving_relocation",
+     "label": "Moving house and relocation"
+    },
+    {
+     "id": "c.healthcare_work",
+     "label": "Healthcare professions"
+    },
+    {
+     "id": "c.shopping_errands",
+     "label": "Shopping and errands"
+    },
+    {
+     "id": "c.waste_recycling",
+     "label": "Waste and recycling"
+    }
+   ],
+   "after_similarity": 0.0,
+   "before": [
+    {
+     "id": "c.environmental_stewardship",
+     "label": "Environmental stewardship"
+    },
+    {
+     "id": "c.horticulture_farming",
+     "label": "Crop farming and horticulture"
+    },
+    {
+     "id": "c.personal_services_work",
+     "label": "Personal and domestic services work"
+    },
+    {
+     "id": "c.skilled_trades",
+     "label": "Craft and skilled trades"
+    }
+   ],
+   "before_similarity": 0.0,
+   "group": "housing",
+   "label": "Finding and securing housing"
+  },
+  "c.mathematics": {
+   "after": [
+    {
+     "id": "c.civil_society_advocacy",
+     "label": "Advocacy and civil society"
+    },
+    {
+     "id": "c.voting_elections",
+     "label": "Voting and elections"
+    },
+    {
+     "id": "c.saving_investing",
+     "label": "Saving and investing"
+    },
+    {
+     "id": "c.research_training",
+     "label": "Research training and scholarship"
+    }
+   ],
+   "after_similarity": 0.0,
+   "before": [
+    {
+     "id": "c.psychology",
+     "label": "Psychology"
+    },
+    {
+     "id": "c.research_training",
+     "label": "Research training and scholarship"
+    },
+    {
+     "id": "c.statistics_data",
+     "label": "Statistics and data analysis"
+    },
+    {
+     "id": "c.arts_humanities_studies",
+     "label": "Arts, music and religion studies"
+    }
+   ],
+   "before_similarity": 2.4714543791263432,
+   "group": "mathematics",
+   "label": "Mathematics"
+  },
+  "c.performing_arts": {
+   "after": [
+    {
+     "id": "c.marriage_wedding",
+     "label": "Wedding and partnership formation"
+    },
+    {
+     "id": "c.partnership_romance",
+     "label": "Dating and romantic partnership"
+    },
+    {
+     "id": "c.parenting_adolescents",
+     "label": "Parenting adolescents"
+    },
+    {
+     "id": "c.family_rituals",
+     "label": "Family occasions and traditions"
+    }
+   ],
+   "after_similarity": 0.0,
+   "before": [
+    {
+     "id": "c.commuting",
+     "label": "Commuting"
+    },
+    {
+     "id": "c.tourism_travel",
+     "label": "Tourism and leisure travel"
+    },
+    {
+     "id": "c.animal_care_husbandry",
+     "label": "Animal care and husbandry"
+    },
+    {
+     "id": "c.driving",
+     "label": "Driving"
+    }
+   ],
+   "before_similarity": 0.0,
+   "group": "arts",
+   "label": "Theatre, dance and performance"
+  },
+  "c.religion_worship": {
+   "after": [
+    {
+     "id": "c.youth_culture",
+     "label": "Youth and peer culture"
+    },
+    {
+     "id": "c.film_tv_video",
+     "label": "Film, TV and video"
+    },
+    {
+     "id": "c.rites_of_passage",
+     "label": "Rites of passage"
+    },
+    {
+     "id": "c.cultural_identity",
+     "label": "Culture and identity"
+    }
+   ],
+   "after_similarity": 1.404439026394438,
+   "before": [
+    {
+     "id": "c.divorce",
+     "label": "Separation and divorce"
+    },
+    {
+     "id": "c.spirituality",
+     "label": "Spirituality and meditation"
+    },
+    {
+     "id": "c.conflict_interpersonal",
+     "label": "Interpersonal conflict"
+    },
+    {
+     "id": "c.youth_culture",
+     "label": "Youth and peer culture"
+    }
+   ],
+   "before_similarity": 0.5,
+   "group": "religion",
+   "label": "Religious worship and practice"
+  },
+  "c.religious_community": {
+   "after": [
+    {
+     "id": "c.self_reflection",
+     "label": "Self-reflection and personal growth"
+    },
+    {
+     "id": "c.reading",
+     "label": "Reading"
+    },
+    {
+     "id": "c.ethical_choice",
+     "label": "Ethics and moral decisions"
+    },
+    {
+     "id": "c.reconciliation",
+     "label": "Apology and reconciliation"
+    }
+   ],
+   "after_similarity": 0.4761904761904763,
+   "before": [
+    {
+     "id": "c.counselling_therapy",
+     "label": "Counselling and therapy"
+    },
+    {
+     "id": "c.academic_dishonesty",
+     "label": "Cheating and plagiarism"
+    },
+    {
+     "id": "c.negligence_recklessness",
+     "label": "Negligence and recklessness"
+    },
+    {
+     "id": "c.language_learning",
+     "label": "Language learning and use"
+    }
+   ],
+   "before_similarity": 0.0,
+   "group": "religion",
+   "label": "Religious community and clergy"
+  },
+  "c.statistics_data": {
+   "after": [
+    {
+     "id": "c.economics",
+     "label": "Economics and finance research"
+    },
+    {
+     "id": "c.political_participation",
+     "label": "Political participation"
+    },
+    {
+     "id": "c.taxation_compliance",
+     "label": "Tax and regulatory compliance"
+    },
+    {
+     "id": "c.computer_science",
+     "label": "Computer science"
+    }
+   ],
+   "after_similarity": 0.0,
+   "before": [
+    {
+     "id": "c.research_training",
+     "label": "Research training and scholarship"
+    },
+    {
+     "id": "c.mathematics",
+     "label": "Mathematics"
+    },
+    {
+     "id": "c.arts_humanities_studies",
+     "label": "Arts, music and religion studies"
+    },
+    {
+     "id": "c.linguistics_literature",
+     "label": "Linguistics and literary studies"
+    }
+   ],
+   "before_similarity": 2.0964543791263432,
+   "group": "statistics",
+   "label": "Statistics and data analysis"
+  },
+  "c.visual_arts": {
+   "after": [
+    {
+     "id": "c.music_making",
+     "label": "Making music"
+    },
+    {
+     "id": "c.friendship",
+     "label": "Friendship"
+    },
+    {
+     "id": "c.community_groups",
+     "label": "Clubs and community groups"
+    },
+    {
+     "id": "c.folk_belief",
+     "label": "Folk belief and superstition"
+    }
+   ],
+   "after_similarity": 0.0,
+   "before": [
+    {
+     "id": "c.childcare_other",
+     "label": "Childcare by others"
+    },
+    {
+     "id": "c.reuse_repair",
+     "label": "Second-hand, repair and reuse"
+    },
+    {
+     "id": "c.accident_injury",
+     "label": "Accidents and injuries"
+    },
+    {
+     "id": "c.walking_cycling",
+     "label": "Walking and cycling"
+    }
+   ],
+   "before_similarity": 0.0,
+   "group": "arts",
+   "label": "Visual arts and design"
+  }
+ },
+ "order": [
+  "c.self_provisioning",
+  "c.commuting",
+  "c.fishing_hunting_foraging",
+  "c.restaurants_dining",
+  "c.animal_care_husbandry",
+  "c.driving",
+  "c.hospitality_work",
+  "c.moving_relocation",
+  "c.healthcare_work",
+  "c.housing_search",
+  "c.shopping_errands",
+  "c.waste_recycling",
+  "c.rent_mortgage",
+  "c.retail_shopping",
+  "c.horticulture_farming",
+  "c.agri_forestry_fishing_work",
+  "c.poverty_scarcity",
+  "c.public_transport",
+  "c.wildlife_conservation",
+  "c.air_travel",
+  "c.environmental_harm",
+  "c.environmental_stewardship",
+  "c.weather_climate_adaptation",
+  "c.elementary_occupations",
+  "c.drug_crime",
+  "c.transport_logistics",
+  "c.skilled_trades",
+  "c.exploitation_trafficking",
+  "c.disaster_experience",
+  "c.medicine_science",
+  "c.construction_trades",
+  "c.public_safety_emergency",
+  "c.public_health_science",
+  "c.occupational_safety",
+  "c.energy_systems",
+  "c.mechanical_engineering",
+  "c.agricultural_science",
+  "c.civil_engineering",
+  "c.biotechnology",
+  "c.manufacturing",
+  "c.electrical_engineering",
+  "c.ecology_science",
+  "c.urban_planning",
+  "c.chemistry",
+  "c.materials_science",
+  "c.war_experience",
+  "c.military_defence",
+  "c.life_sciences",
+  "c.security_services",
+  "c.retail_work",
+  "c.neuroscience",
+  "c.incarceration",
+  "c.earth_sciences",
+  "c.migration",
+  "c.policing_enforcement",
+  "c.informal_gig",
+  "c.online_commerce",
+  "c.physics",
+  "c.geography_science",
+  "c.border_migration_admin",
+  "c.astronomy_space",
+  "c.customer_service",
+  "c.science_research_work",
+  "c.management_executive",
+  "c.entrepreneurship",
+  "c.employment_job",
+  "c.sales_marketing",
+  "c.it_operations",
+  "c.subscriptions_telecom",
+  "c.insurance_risk",
+  "c.labour_organising",
+  "c.business_science",
+  "c.business_administration",
+  "c.job_search",
+  "c.workplace_relations",
+  "c.job_loss",
+  "c.public_administration",
+  "c.income_earning",
+  "c.corruption",
+  "c.welfare_benefits",
+  "c.employment_transition",
+  "c.government_services",
+  "c.finance_accounting",
+  "c.economics",
+  "c.political_participation",
+  "c.statistics_data",
+  "c.taxation_compliance",
+  "c.computer_science",
+  "c.political_science",
+  "c.vocational_training",
+  "c.ai_ml",
+  "c.legal_system",
+  "c.software_development",
+  "c.cybersecurity",
+  "c.psychology",
+  "c.civil_society_advocacy",
+  "c.voting_elections",
+  "c.mathematics",
+  "c.saving_investing",
+  "c.research_training",
+  "c.banking_payments",
+  "c.sociology",
+  "c.human_rights",
+  "c.cybercrime",
+  "c.legal_profession",
+  "c.extremism_terrorism",
+  "c.political_discourse",
+  "c.borrowing_debt",
+  "c.history_science",
+  "c.fraud_deception",
+  "c.higher_education",
+  "c.digital_tool_use",
+  "c.retirement",
+  "c.anthropology",
+  "c.teaching_profession",
+  "c.journalism",
+  "c.exams_assessment",
+  "c.linguistics_literature",
+  "c.news_media",
+  "c.academic_dishonesty",
+  "c.misinformation_defamation",
+  "c.tutoring_teaching",
+  "c.mediation_dispute_resolution",
+  "c.self_directed_learning",
+  "c.basic_skills",
+  "c.language_learning",
+  "c.school_education",
+  "c.personal_finance",
+  "c.arts_humanities_studies",
+  "c.harassment_discrimination",
+  "c.inclusion_discrimination",
+  "c.media_publishing",
+  "c.philosophical_inquiry",
+  "c.therapy_social_work",
+  "c.social_media",
+  "c.reputation_gossip",
+  "c.online_harassment",
+  "c.conflict_interpersonal",
+  "c.negligence_recklessness",
+  "c.bullying_harassment",
+  "c.mentoring_peer_support",
+  "c.creative_writing",
+  "c.self_reflection",
+  "c.reading",
+  "c.religious_community",
+  "c.ethical_choice",
+  "c.reconciliation",
+  "c.life_purpose",
+  "c.gambling",
+  "c.stalking_privacy",
+  "c.divorce",
+  "c.coming_of_age",
+  "c.counselling_therapy",
+  "c.etiquette_norms",
+  "c.youth_culture",
+  "c.film_tv_video",
+  "c.religion_worship",
+  "c.rites_of_passage",
+  "c.cultural_identity",
+  "c.loneliness_isolation",
+  "c.everyday_conversation",
+  "c.mental_health",
+  "c.spirituality",
+  "c.identity_change",
+  "c.music_listening",
+  "c.music_making",
+  "c.friendship",
+  "c.visual_arts",
+  "c.community_groups",
+  "c.folk_belief",
+  "c.marriage_cohabitation",
+  "c.video_gaming",
+  "c.family_ties",
+  "c.marriage_wedding",
+  "c.partnership_romance",
+  "c.performing_arts",
+  "c.parenting_adolescents",
+  "c.family_rituals",
+  "c.bereavement",
+  "c.neighbours_community",
+  "c.celebrations",
+  "c.household_budgeting",
+  "c.socialising",
+  "c.festivals_events",
+  "c.volunteering",
+  "c.charity_giving",
+  "c.gifts_exchange",
+  "c.funeral_mourning",
+  "c.household_planning",
+  "c.cultural_visits",
+  "c.early_childhood_education",
+  "c.sexuality",
+  "c.domestic_abuse",
+  "c.games_play",
+  "c.mutual_aid",
+  "c.self_harm_suicide",
+  "c.hospitality_hosting",
+  "c.nightlife",
+  "c.death_dying",
+  "c.violence_assault",
+  "c.child_abuse_neglect",
+  "c.children_play",
+  "c.sexual_violence",
+  "c.theft_property_crime",
+  "c.childcare_other",
+  "c.substance_use",
+  "c.parenting_young_children",
+  "c.sport_spectating",
+  "c.alternative_medicine",
+  "c.maker_tinkering",
+  "c.sleep",
+  "c.home_organisation",
+  "c.home_repair_diy",
+  "c.birth_of_child",
+  "c.ageing_body",
+  "c.eldercare",
+  "c.crafts_hobbies",
+  "c.serious_illness",
+  "c.sport_participation",
+  "c.cleaning_laundry",
+  "c.pregnancy_birth",
+  "c.care_of_ill_disabled",
+  "c.exercise_fitness",
+  "c.reproduction_fertility",
+  "c.medication_adherence",
+  "c.hygiene_grooming",
+  "c.personal_appearance",
+  "c.physical_health",
+  "c.outdoor_recreation",
+  "c.eating_drinking",
+  "c.disability_adaptation",
+  "c.personal_services_work",
+  "c.medical_care",
+  "c.reuse_repair",
+  "c.nutrition_diet",
+  "c.accident_injury",
+  "c.household_gardening",
+  "c.pet_ownership",
+  "c.preventive_health",
+  "c.cooking",
+  "c.walking_cycling",
+  "c.clothing_footwear",
+  "c.home_energy_utilities",
+  "c.food_purchasing",
+  "c.tourism_travel",
+  "c.traffic_offences",
+  "c.road_safety"
+ ],
+ "params": {
+  "inherited_stiffness": 0.25,
+  "judged_floor": 0.3,
+  "k_polar": 0.1,
+  "k_radial": 5.0,
+  "k_repel": 2.0,
+  "pull_cap": 30.0,
+  "radial_pull": 0.1,
+  "rep_floor": 0.4,
+  "shift_max": 120.0,
+  "support_floor": 3,
+  "text_floor": 0.1,
+  "text_topk": 6,
+  "w_sector": 0.5,
+  "weight_cap": 3.0,
+  "weights": {
+   "comembership": 0.5,
+   "fine": 0.75,
+   "judged": 0.75,
+   "overlap": 1.0,
+   "text": 0.5,
+   "upstream": 1.0
+  }
+ },
+ "ring_order": {
+  "after": [
+   "c.cooking",
+   "c.walking_cycling",
+   "c.clothing_footwear",
+   "c.home_energy_utilities",
+   "c.food_purchasing",
+   "c.tourism_travel",
+   "c.traffic_offences",
+   "c.road_safety",
+   "c.self_provisioning",
+   "c.commuting",
+   "c.fishing_hunting_foraging",
+   "c.restaurants_dining",
+   "c.animal_care_husbandry",
+   "c.driving",
+   "c.hospitality_work",
+   "c.moving_relocation",
+   "c.healthcare_work",
+   "c.housing_search",
+   "c.shopping_errands",
+   "c.waste_recycling",
+   "c.rent_mortgage",
+   "c.retail_shopping",
+   "c.horticulture_farming",
+   "c.agri_forestry_fishing_work",
+   "c.poverty_scarcity",
+   "c.public_transport",
+   "c.wildlife_conservation",
+   "c.air_travel",
+   "c.environmental_harm",
+   "c.environmental_stewardship",
+   "c.weather_climate_adaptation",
+   "c.elementary_occupations",
+   "c.drug_crime",
+   "c.transport_logistics",
+   "c.skilled_trades",
+   "c.exploitation_trafficking",
+   "c.disaster_experience",
+   "c.medicine_science",
+   "c.construction_trades",
+   "c.public_safety_emergency",
+   "c.public_health_science",
+   "c.occupational_safety",
+   "c.energy_systems",
+   "c.mechanical_engineering",
+   "c.agricultural_science",
+   "c.civil_engineering",
+   "c.biotechnology",
+   "c.manufacturing",
+   "c.electrical_engineering",
+   "c.ecology_science",
+   "c.urban_planning",
+   "c.chemistry",
+   "c.materials_science",
+   "c.war_experience",
+   "c.military_defence",
+   "c.life_sciences",
+   "c.security_services",
+   "c.retail_work",
+   "c.neuroscience",
+   "c.incarceration",
+   "c.earth_sciences",
+   "c.migration",
+   "c.policing_enforcement",
+   "c.informal_gig",
+   "c.online_commerce",
+   "c.physics",
+   "c.geography_science",
+   "c.border_migration_admin",
+   "c.astronomy_space",
+   "c.customer_service",
+   "c.science_research_work",
+   "c.management_executive",
+   "c.entrepreneurship",
+   "c.employment_job",
+   "c.sales_marketing",
+   "c.it_operations",
+   "c.subscriptions_telecom",
+   "c.insurance_risk",
+   "c.labour_organising",
+   "c.business_science",
+   "c.business_administration",
+   "c.job_search",
+   "c.workplace_relations",
+   "c.job_loss",
+   "c.public_administration",
+   "c.income_earning",
+   "c.corruption",
+   "c.welfare_benefits",
+   "c.employment_transition",
+   "c.government_services",
+   "c.finance_accounting",
+   "c.economics",
+   "c.political_participation",
+   "c.statistics_data",
+   "c.taxation_compliance",
+   "c.computer_science",
+   "c.political_science",
+   "c.vocational_training",
+   "c.ai_ml",
+   "c.legal_system",
+   "c.software_development",
+   "c.cybersecurity",
+   "c.psychology",
+   "c.civil_society_advocacy",
+   "c.voting_elections",
+   "c.mathematics",
+   "c.saving_investing",
+   "c.research_training",
+   "c.banking_payments",
+   "c.sociology",
+   "c.human_rights",
+   "c.cybercrime",
+   "c.legal_profession",
+   "c.extremism_terrorism",
+   "c.political_discourse",
+   "c.borrowing_debt",
+   "c.history_science",
+   "c.fraud_deception",
+   "c.higher_education",
+   "c.digital_tool_use",
+   "c.retirement",
+   "c.anthropology",
+   "c.teaching_profession",
+   "c.journalism",
+   "c.exams_assessment",
+   "c.linguistics_literature",
+   "c.news_media",
+   "c.academic_dishonesty",
+   "c.misinformation_defamation",
+   "c.tutoring_teaching",
+   "c.mediation_dispute_resolution",
+   "c.self_directed_learning",
+   "c.basic_skills",
+   "c.language_learning",
+   "c.school_education",
+   "c.personal_finance",
+   "c.arts_humanities_studies",
+   "c.harassment_discrimination",
+   "c.inclusion_discrimination",
+   "c.media_publishing",
+   "c.philosophical_inquiry",
+   "c.therapy_social_work",
+   "c.social_media",
+   "c.reputation_gossip",
+   "c.online_harassment",
+   "c.conflict_interpersonal",
+   "c.negligence_recklessness",
+   "c.bullying_harassment",
+   "c.mentoring_peer_support",
+   "c.creative_writing",
+   "c.self_reflection",
+   "c.reading",
+   "c.religious_community",
+   "c.ethical_choice",
+   "c.reconciliation",
+   "c.life_purpose",
+   "c.gambling",
+   "c.stalking_privacy",
+   "c.divorce",
+   "c.coming_of_age",
+   "c.counselling_therapy",
+   "c.etiquette_norms",
+   "c.youth_culture",
+   "c.film_tv_video",
+   "c.religion_worship",
+   "c.rites_of_passage",
+   "c.cultural_identity",
+   "c.loneliness_isolation",
+   "c.everyday_conversation",
+   "c.mental_health",
+   "c.spirituality",
+   "c.identity_change",
+   "c.music_listening",
+   "c.music_making",
+   "c.friendship",
+   "c.visual_arts",
+   "c.community_groups",
+   "c.folk_belief",
+   "c.marriage_cohabitation",
+   "c.video_gaming",
+   "c.family_ties",
+   "c.marriage_wedding",
+   "c.partnership_romance",
+   "c.performing_arts",
+   "c.parenting_adolescents",
+   "c.family_rituals",
+   "c.bereavement",
+   "c.neighbours_community",
+   "c.celebrations",
+   "c.household_budgeting",
+   "c.socialising",
+   "c.festivals_events",
+   "c.volunteering",
+   "c.charity_giving",
+   "c.gifts_exchange",
+   "c.funeral_mourning",
+   "c.household_planning",
+   "c.cultural_visits",
+   "c.early_childhood_education",
+   "c.sexuality",
+   "c.domestic_abuse",
+   "c.games_play",
+   "c.mutual_aid",
+   "c.self_harm_suicide",
+   "c.hospitality_hosting",
+   "c.nightlife",
+   "c.death_dying",
+   "c.violence_assault",
+   "c.child_abuse_neglect",
+   "c.children_play",
+   "c.sexual_violence",
+   "c.theft_property_crime",
+   "c.childcare_other",
+   "c.substance_use",
+   "c.parenting_young_children",
+   "c.sport_spectating",
+   "c.alternative_medicine",
+   "c.maker_tinkering",
+   "c.sleep",
+   "c.home_organisation",
+   "c.home_repair_diy",
+   "c.birth_of_child",
+   "c.ageing_body",
+   "c.eldercare",
+   "c.crafts_hobbies",
+   "c.serious_illness",
+   "c.sport_participation",
+   "c.cleaning_laundry",
+   "c.pregnancy_birth",
+   "c.care_of_ill_disabled",
+   "c.exercise_fitness",
+   "c.reproduction_fertility",
+   "c.medication_adherence",
+   "c.hygiene_grooming",
+   "c.personal_appearance",
+   "c.physical_health",
+   "c.outdoor_recreation",
+   "c.eating_drinking",
+   "c.disability_adaptation",
+   "c.personal_services_work",
+   "c.medical_care",
+   "c.reuse_repair",
+   "c.nutrition_diet",
+   "c.accident_injury",
+   "c.household_gardening",
+   "c.pet_ownership",
+   "c.preventive_health"
+  ],
+  "before": [
+   "c.home_energy_utilities",
+   "c.commuting",
+   "c.tourism_travel",
+   "c.performing_arts",
+   "c.animal_care_husbandry",
+   "c.driving",
+   "c.retail_shopping",
+   "c.waste_recycling",
+   "c.weather_climate_adaptation",
+   "c.traffic_offences",
+   "c.road_safety",
+   "c.restaurants_dining",
+   "c.rent_mortgage",
+   "c.environmental_stewardship",
+   "c.horticulture_farming",
+   "c.housing_search",
+   "c.personal_services_work",
+   "c.skilled_trades",
+   "c.public_transport",
+   "c.agri_forestry_fishing_work",
+   "c.medical_care",
+   "c.elementary_occupations",
+   "c.wildlife_conservation",
+   "c.migration",
+   "c.public_safety_emergency",
+   "c.hospitality_work",
+   "c.environmental_harm",
+   "c.construction_trades",
+   "c.occupational_safety",
+   "c.retail_work",
+   "c.war_experience",
+   "c.mechanical_engineering",
+   "c.transport_logistics",
+   "c.air_travel",
+   "c.electrical_engineering",
+   "c.energy_systems",
+   "c.informal_gig",
+   "c.manufacturing",
+   "c.materials_science",
+   "c.incarceration",
+   "c.security_services",
+   "c.vocational_training",
+   "c.exploitation_trafficking",
+   "c.civil_engineering",
+   "c.chemistry",
+   "c.drug_crime",
+   "c.military_defence",
+   "c.urban_planning",
+   "c.healthcare_work",
+   "c.biotechnology",
+   "c.agricultural_science",
+   "c.earth_sciences",
+   "c.medicine_science",
+   "c.policing_enforcement",
+   "c.it_operations",
+   "c.ecology_science",
+   "c.employment_job",
+   "c.life_sciences",
+   "c.neuroscience",
+   "c.entrepreneurship",
+   "c.online_commerce",
+   "c.subscriptions_telecom",
+   "c.geography_science",
+   "c.science_research_work",
+   "c.border_migration_admin",
+   "c.business_administration",
+   "c.customer_service",
+   "c.history_science",
+   "c.labour_organising",
+   "c.sales_marketing",
+   "c.political_participation",
+   "c.management_executive",
+   "c.physics",
+   "c.voting_elections",
+   "c.cybersecurity",
+   "c.government_services",
+   "c.astronomy_space",
+   "c.public_health_science",
+   "c.journalism",
+   "c.public_administration",
+   "c.welfare_benefits",
+   "c.civil_society_advocacy",
+   "c.media_publishing",
+   "c.finance_accounting",
+   "c.legal_system",
+   "c.job_loss",
+   "c.job_search",
+   "c.workplace_relations",
+   "c.employment_transition",
+   "c.anthropology",
+   "c.corruption",
+   "c.extremism_terrorism",
+   "c.taxation_compliance",
+   "c.legal_profession",
+   "c.ai_ml",
+   "c.insurance_risk",
+   "c.cybercrime",
+   "c.software_development",
+   "c.business_science",
+   "c.economics",
+   "c.computer_science",
+   "c.teaching_profession",
+   "c.political_science",
+   "c.sociology",
+   "c.psychology",
+   "c.research_training",
+   "c.mathematics",
+   "c.statistics_data",
+   "c.arts_humanities_studies",
+   "c.linguistics_literature",
+   "c.banking_payments",
+   "c.human_rights",
+   "c.therapy_social_work",
+   "c.exams_assessment",
+   "c.higher_education",
+   "c.news_media",
+   "c.borrowing_debt",
+   "c.misinformation_defamation",
+   "c.income_earning",
+   "c.fraud_deception",
+   "c.political_discourse",
+   "c.tutoring_teaching",
+   "c.saving_investing",
+   "c.mediation_dispute_resolution",
+   "c.inclusion_discrimination",
+   "c.school_education",
+   "c.gambling",
+   "c.social_media",
+   "c.philosophical_inquiry",
+   "c.harassment_discrimination",
+   "c.basic_skills",
+   "c.personal_finance",
+   "c.online_harassment",
+   "c.film_tv_video",
+   "c.video_gaming",
+   "c.counselling_therapy",
+   "c.academic_dishonesty",
+   "c.religious_community",
+   "c.negligence_recklessness",
+   "c.language_learning",
+   "c.self_directed_learning",
+   "c.mental_health",
+   "c.ethical_choice",
+   "c.mentoring_peer_support",
+   "c.creative_writing",
+   "c.reading",
+   "c.folk_belief",
+   "c.life_purpose",
+   "c.rites_of_passage",
+   "c.cultural_identity",
+   "c.etiquette_norms",
+   "c.reputation_gossip",
+   "c.bereavement",
+   "c.identity_change",
+   "c.divorce",
+   "c.spirituality",
+   "c.religion_worship",
+   "c.conflict_interpersonal",
+   "c.youth_culture",
+   "c.self_reflection",
+   "c.reconciliation",
+   "c.everyday_conversation",
+   "c.community_groups",
+   "c.marriage_wedding",
+   "c.digital_tool_use",
+   "c.retirement",
+   "c.household_planning",
+   "c.parenting_adolescents",
+   "c.family_ties",
+   "c.household_budgeting",
+   "c.bullying_harassment",
+   "c.friendship",
+   "c.loneliness_isolation",
+   "c.marriage_cohabitation",
+   "c.partnership_romance",
+   "c.coming_of_age",
+   "c.domestic_abuse",
+   "c.music_listening",
+   "c.charity_giving",
+   "c.stalking_privacy",
+   "c.neighbours_community",
+   "c.self_harm_suicide",
+   "c.volunteering",
+   "c.family_rituals",
+   "c.funeral_mourning",
+   "c.games_play",
+   "c.music_making",
+   "c.mutual_aid",
+   "c.socialising",
+   "c.sexuality",
+   "c.celebrations",
+   "c.gifts_exchange",
+   "c.hospitality_hosting",
+   "c.medication_adherence",
+   "c.child_abuse_neglect",
+   "c.alternative_medicine",
+   "c.parenting_young_children",
+   "c.death_dying",
+   "c.festivals_events",
+   "c.sport_spectating",
+   "c.serious_illness",
+   "c.birth_of_child",
+   "c.children_play",
+   "c.substance_use",
+   "c.sexual_violence",
+   "c.personal_appearance",
+   "c.home_organisation",
+   "c.hygiene_grooming",
+   "c.sleep",
+   "c.crafts_hobbies",
+   "c.cultural_visits",
+   "c.outdoor_recreation",
+   "c.ageing_body",
+   "c.eating_drinking",
+   "c.physical_health",
+   "c.maker_tinkering",
+   "c.cooking",
+   "c.home_repair_diy",
+   "c.household_gardening",
+   "c.self_provisioning",
+   "c.pet_ownership",
+   "c.violence_assault",
+   "c.cleaning_laundry",
+   "c.exercise_fitness",
+   "c.nutrition_diet",
+   "c.nightlife",
+   "c.reproduction_fertility",
+   "c.care_of_ill_disabled",
+   "c.childcare_other",
+   "c.reuse_repair",
+   "c.visual_arts",
+   "c.accident_injury",
+   "c.walking_cycling",
+   "c.shopping_errands",
+   "c.theft_property_crime",
+   "c.poverty_scarcity",
+   "c.disability_adaptation",
+   "c.clothing_footwear",
+   "c.sport_participation",
+   "c.pregnancy_birth",
+   "c.moving_relocation",
+   "c.fishing_hunting_foraging",
+   "c.early_childhood_education",
+   "c.food_purchasing",
+   "c.disaster_experience",
+   "c.eldercare",
+   "c.preventive_health"
+  ]
+ },
+ "version": "layout_sim_v0"
+}

@@ -1,0 +1,33 @@
+{
+ "bins": [
+  {
+   "claim": 0.4976,
+   "coverage": 0.7,
+   "hits": 7,
+   "n": 10,
+   "score_hi": 0.7927,
+   "score_lo": 0.5571
+  },
+  {
+   "claim": 0.6607,
+   "coverage": 0.875,
+   "hits": 7,
+   "n": 8,
+   "score_hi": 0.7986,
+   "score_lo": 0.7938
+  },
+  {
+   "claim": 0.7748,
+   "coverage": 0.9231,
+   "hits": 12,
+   "n": 13,
+   "score_hi": 0.9818,
+   "score_lo": 0.8067
+  }
+ ],
+ "calibrated": true,
+ "n": 31,
+ "tolerance": 4.0,
+ "version": "v1-n31",
+ "wilson_z": 1.28
+}

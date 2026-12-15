@@ -1,0 +1,388 @@
+{
+  "adapter": "world_bank",
+  "code": "SL.EMP.SELF.ZS",
+  "url": "https://api.worldbank.org/v2/country/IND;CHN;JPN;KOR;IDN;PHL;VNM;THA;MYS;NGA;ETH;EGY;KEN;ZAF;BGD;PAK;BRA;MEX;EAS;SAS;SSF;LCN;MEA/indicator/SL.EMP.SELF.ZS?format=json&mrnev=1&per_page=100",
+  "retrieved": "2026-12-13",
+  "countries_or_regions": [
+    "IND",
+    "CHN",
+    "JPN",
+    "KOR",
+    "IDN",
+    "PHL",
+    "VNM",
+    "THA",
+    "MYS",
+    "NGA",
+    "ETH",
+    "EGY",
+    "KEN",
+    "ZAF",
+    "BGD",
+    "PAK",
+    "BRA",
+    "MEX",
+    "EAS",
+    "SAS",
+    "SSF",
+    "LCN",
+    "MEA"
+  ],
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 100,
+      "total": 23,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "BD",
+          "value": "Bangladesh"
+        },
+        "countryiso3code": "BGD",
+        "date": "2025",
+        "value": 61.0415601988916,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "BR",
+          "value": "Brazil"
+        },
+        "countryiso3code": "BRA",
+        "date": "2025",
+        "value": 30.2938564691972,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "CN",
+          "value": "China"
+        },
+        "countryiso3code": "CHN",
+        "date": "2025",
+        "value": 37.6680211606478,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "Z4",
+          "value": "East Asia & Pacific"
+        },
+        "countryiso3code": "EAS",
+        "date": "2025",
+        "value": 39.0471928852075,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "EG",
+          "value": "Egypt, Arab Rep."
+        },
+        "countryiso3code": "EGY",
+        "date": "2025",
+        "value": 26.984769248047,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ET",
+          "value": "Ethiopia"
+        },
+        "countryiso3code": "ETH",
+        "date": "2025",
+        "value": 84.3116930047511,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ID",
+          "value": "Indonesia"
+        },
+        "countryiso3code": "IDN",
+        "date": "2025",
+        "value": 53.3370094781928,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "IN",
+          "value": "India"
+        },
+        "countryiso3code": "IND",
+        "date": "2025",
+        "value": 74.903099358,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "JP",
+          "value": "Japan"
+        },
+        "countryiso3code": "JPN",
+        "date": "2025",
+        "value": 9.05081758353661,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "KE",
+          "value": "Kenya"
+        },
+        "countryiso3code": "KEN",
+        "date": "2025",
+        "value": 64.7954860141009,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "KR",
+          "value": "Korea, Rep."
+        },
+        "countryiso3code": "KOR",
+        "date": "2025",
+        "value": 22.6695991993473,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZJ",
+          "value": "Latin America & Caribbean"
+        },
+        "countryiso3code": "LCN",
+        "date": "2025",
+        "value": 35.611704080146,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZQ",
+          "value": "Middle East, North Africa, Afghanistan & Pakistan"
+        },
+        "countryiso3code": "MEA",
+        "date": "2025",
+        "value": 39.0272509229666,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "MX",
+          "value": "Mexico"
+        },
+        "countryiso3code": "MEX",
+        "date": "2025",
+        "value": 30.8452432024311,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "MY",
+          "value": "Malaysia"
+        },
+        "countryiso3code": "MYS",
+        "date": "2025",
+        "value": 25.3702061435169,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "NG",
+          "value": "Nigeria"
+        },
+        "countryiso3code": "NGA",
+        "date": "2025",
+        "value": 86.1520490321675,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "PK",
+          "value": "Pakistan"
+        },
+        "countryiso3code": "PAK",
+        "date": "2025",
+        "value": 57.0024730729602,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "PH",
+          "value": "Philippines"
+        },
+        "countryiso3code": "PHL",
+        "date": "2025",
+        "value": 36.1484483518678,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "8S",
+          "value": "South Asia"
+        },
+        "countryiso3code": "SAS",
+        "date": "2025",
+        "value": 73.0692766030056,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZG",
+          "value": "Sub-Saharan Africa"
+        },
+        "countryiso3code": "SSF",
+        "date": "2025",
+        "value": 77.6665400009377,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "TH",
+          "value": "Thailand"
+        },
+        "countryiso3code": "THA",
+        "date": "2025",
+        "value": 50.6978613523784,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "VN",
+          "value": "Viet Nam"
+        },
+        "countryiso3code": "VNM",
+        "date": "2025",
+        "value": 53.346789010947,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.SELF.ZS",
+          "value": "Self-employed, total (% of total employment) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZA",
+          "value": "South Africa"
+        },
+        "countryiso3code": "ZAF",
+        "date": "2025",
+        "value": 17.2733796234946,
+        "obs_status": "",
+        "decimal": 1
+      }
+    ]
+  ]
+}

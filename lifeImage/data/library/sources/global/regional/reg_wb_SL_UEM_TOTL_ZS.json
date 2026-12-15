@@ -1,0 +1,388 @@
+{
+  "adapter": "world_bank",
+  "code": "SL.UEM.TOTL.ZS",
+  "url": "https://api.worldbank.org/v2/country/IND;CHN;JPN;KOR;IDN;PHL;VNM;THA;MYS;NGA;ETH;EGY;KEN;ZAF;BGD;PAK;BRA;MEX;EAS;SAS;SSF;LCN;MEA/indicator/SL.UEM.TOTL.ZS?format=json&mrnev=1&per_page=100",
+  "retrieved": "2026-12-13",
+  "countries_or_regions": [
+    "IND",
+    "CHN",
+    "JPN",
+    "KOR",
+    "IDN",
+    "PHL",
+    "VNM",
+    "THA",
+    "MYS",
+    "NGA",
+    "ETH",
+    "EGY",
+    "KEN",
+    "ZAF",
+    "BGD",
+    "PAK",
+    "BRA",
+    "MEX",
+    "EAS",
+    "SAS",
+    "SSF",
+    "LCN",
+    "MEA"
+  ],
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 100,
+      "total": 23,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "BD",
+          "value": "Bangladesh"
+        },
+        "countryiso3code": "BGD",
+        "date": "2025",
+        "value": 3.778,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "BR",
+          "value": "Brazil"
+        },
+        "countryiso3code": "BRA",
+        "date": "2025",
+        "value": 5.97,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "CN",
+          "value": "China"
+        },
+        "countryiso3code": "CHN",
+        "date": "2025",
+        "value": 4.615,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "Z4",
+          "value": "East Asia & Pacific"
+        },
+        "countryiso3code": "EAS",
+        "date": "2025",
+        "value": 3.80602951002153,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "EG",
+          "value": "Egypt, Arab Rep."
+        },
+        "countryiso3code": "EGY",
+        "date": "2025",
+        "value": 6.781,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ET",
+          "value": "Ethiopia"
+        },
+        "countryiso3code": "ETH",
+        "date": "2025",
+        "value": 3.323,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ID",
+          "value": "Indonesia"
+        },
+        "countryiso3code": "IDN",
+        "date": "2025",
+        "value": 3.237,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "IN",
+          "value": "India"
+        },
+        "countryiso3code": "IND",
+        "date": "2025",
+        "value": 4.219,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "JP",
+          "value": "Japan"
+        },
+        "countryiso3code": "JPN",
+        "date": "2025",
+        "value": 2.451,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "KE",
+          "value": "Kenya"
+        },
+        "countryiso3code": "KEN",
+        "date": "2025",
+        "value": 5.449,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "KR",
+          "value": "Korea, Rep."
+        },
+        "countryiso3code": "KOR",
+        "date": "2025",
+        "value": 2.683,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZJ",
+          "value": "Latin America & Caribbean"
+        },
+        "countryiso3code": "LCN",
+        "date": "2025",
+        "value": 5.45907691012021,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZQ",
+          "value": "Middle East, North Africa, Afghanistan & Pakistan"
+        },
+        "countryiso3code": "MEA",
+        "date": "2025",
+        "value": 7.78205479742957,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "MX",
+          "value": "Mexico"
+        },
+        "countryiso3code": "MEX",
+        "date": "2025",
+        "value": 2.673,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "MY",
+          "value": "Malaysia"
+        },
+        "countryiso3code": "MYS",
+        "date": "2025",
+        "value": 3.764,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "NG",
+          "value": "Nigeria"
+        },
+        "countryiso3code": "NGA",
+        "date": "2025",
+        "value": 3.064,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "PK",
+          "value": "Pakistan"
+        },
+        "countryiso3code": "PAK",
+        "date": "2025",
+        "value": 5.42,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "PH",
+          "value": "Philippines"
+        },
+        "countryiso3code": "PHL",
+        "date": "2025",
+        "value": 2.235,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "8S",
+          "value": "South Asia"
+        },
+        "countryiso3code": "SAS",
+        "date": "2025",
+        "value": 4.24320442446027,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZG",
+          "value": "Sub-Saharan Africa"
+        },
+        "countryiso3code": "SSF",
+        "date": "2025",
+        "value": 5.66118665705316,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "TH",
+          "value": "Thailand"
+        },
+        "countryiso3code": "THA",
+        "date": "2025",
+        "value": 0.781,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "VN",
+          "value": "Viet Nam"
+        },
+        "countryiso3code": "VNM",
+        "date": "2025",
+        "value": 1.523,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SL.UEM.TOTL.ZS",
+          "value": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "ZA",
+          "value": "South Africa"
+        },
+        "countryiso3code": "ZAF",
+        "date": "2025",
+        "value": 32.391,
+        "obs_status": "",
+        "decimal": 1
+      }
+    ]
+  ]
+}

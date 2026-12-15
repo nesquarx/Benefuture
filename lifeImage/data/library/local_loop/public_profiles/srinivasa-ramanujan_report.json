@@ -1,0 +1,60 @@
+{
+  "accuracy_vs_public_rows": {
+    "coarse_top2_hit_rate": 0.1714,
+    "coarse_top2_hits": 6,
+    "evaluated": 35,
+    "sector_hit_rate": 0.2286,
+    "sector_hits": 8
+  },
+  "bts_count": 35,
+  "bts_invalid": 0,
+  "drawable_rows": 35,
+  "extraction": {
+    "band_counts": {
+      "abstain": 0,
+      "high": 31,
+      "low": 2,
+      "moderate": 2
+    },
+    "band_shares": {
+      "abstain": 0.0,
+      "high": 0.8857,
+      "low": 0.0571,
+      "moderate": 0.0571
+    },
+    "fidelity_non_abstain_share": 1.0,
+    "llm_escalated": 0,
+    "non_abstain": 35,
+    "total_events": 35,
+    "verification_errors": 0
+  },
+  "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/srinivasa-ramanujan_lifeimage.png",
+  "rendered_points": 144,
+  "shape_stats": {
+    "effective_sectors": 5.081066282919835,
+    "mass": 67.14464499999995,
+    "radial_centroid": 0.5600816757134501,
+    "radial_sd": 0.2825499243333136,
+    "sector_share": {
+      "s.consumption": 0.10145387229130173,
+      "s.family": 0.02472637211427979,
+      "s.harm": 8.582214272785028e-05,
+      "s.home": 0.000345203089273313,
+      "s.learning": 0.04309763140883163,
+      "s.leisure": 0.012546781094673541,
+      "s.meaning": 0.0013025742891670832,
+      "s.mobility": 0.019877356551067416,
+      "s.nature": 0.0003735972761896737,
+      "s.public": 0.410154287269358,
+      "s.science": 0.01606122246666288,
+      "s.self_care": 2.1261989523830214e-05,
+      "s.social": 0.2844149272065181,
+      "s.technology": 0.0037686719291587806,
+      "s.transitions": 0.0004739665744240047,
+      "s.work": 0.08129645230684246
+    },
+    "sigma": 0.01535,
+    "top3_share": 0.7960230867671778
+  },
+  "slug": "srinivasa-ramanujan"
+}

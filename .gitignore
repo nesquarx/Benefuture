@@ -35,3 +35,5 @@ yarn-error.log*
 .claude/worktrees/
 /sim/battery/cache/
 /sim/battery/state/
+*.joblib
+*.partial.jsonl

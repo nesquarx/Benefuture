@@ -1,0 +1,6352 @@
+{
+  "fine_total": 1634,
+  "sector_only_unparented_count": 216,
+  "sector_only_high_conf_parent_proposals_gte030": 47,
+  "coarse_with_le2_fine_children_count": 46,
+  "zero_alias_fine_alias_proposals_count": 152,
+  "thin_coarse_sample": [
+    {
+      "id": "c.air_travel",
+      "label": "Air travel",
+      "fine_children": 1
+    },
+    {
+      "id": "c.conflict_interpersonal",
+      "label": "Interpersonal conflict",
+      "fine_children": 1
+    },
+    {
+      "id": "c.drug_crime",
+      "label": "Illicit drugs trade",
+      "fine_children": 1
+    },
+    {
+      "id": "c.eating_drinking",
+      "label": "Eating and drinking",
+      "fine_children": 1
+    },
+    {
+      "id": "c.gambling",
+      "label": "Gambling and betting",
+      "fine_children": 1
+    },
+    {
+      "id": "c.home_energy_utilities",
+      "label": "Home utilities and energy use",
+      "fine_children": 1
+    },
+    {
+      "id": "c.household_budgeting",
+      "label": "Household budgeting",
+      "fine_children": 1
+    },
+    {
+      "id": "c.housing_search",
+      "label": "Finding and securing housing",
+      "fine_children": 1
+    },
+    {
+      "id": "c.incarceration",
+      "label": "Imprisonment and reentry",
+      "fine_children": 1
+    },
+    {
+      "id": "c.language_learning",
+      "label": "Language learning and use",
+      "fine_children": 1
+    },
+    {
+      "id": "c.mediation_dispute_resolution",
+      "label": "Mediation and dispute resolution",
+      "fine_children": 1
+    },
+    {
+      "id": "c.moving_relocation",
+      "label": "Moving house and relocation",
+      "fine_children": 1
+    },
+    {
+      "id": "c.music_listening",
+      "label": "Listening to music",
+      "fine_children": 1
+    },
+    {
+      "id": "c.neighbours_community",
+      "label": "Neighbours and local community",
+      "fine_children": 1
+    },
+    {
+      "id": "c.nutrition_diet",
+      "label": "Nutrition and diet",
+      "fine_children": 1
+    },
+    {
+      "id": "c.parenting_adolescents",
+      "label": "Parenting adolescents",
+      "fine_children": 1
+    },
+    {
+      "id": "c.reconciliation",
+      "label": "Apology and reconciliation",
+      "fine_children": 1
+    },
+    {
+      "id": "c.religious_community",
+      "label": "Religious community and clergy",
+      "fine_children": 1
+    },
+    {
+      "id": "c.research_training",
+      "label": "Research training and scholarship",
+      "fine_children": 1
+    },
+    {
+      "id": "c.retail_shopping",
+      "label": "Retail shopping",
+      "fine_children": 1
+    }
+  ],
+  "unparented_fine_proposals": [
+    {
+      "id": "f.abortion",
+      "label": "Abortion",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": []
+    },
+    {
+      "id": "f.accessibility",
+      "label": "accessibility",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.digital_tool_use",
+          "label": "Everyday digital tool use",
+          "similarity": 0.1521
+        },
+        {
+          "id": "c.civil_engineering",
+          "label": "Civil engineering and construction design",
+          "similarity": 0.1427
+        },
+        {
+          "id": "c.visual_arts",
+          "label": "Visual arts and design",
+          "similarity": 0.1277
+        }
+      ]
+    },
+    {
+      "id": "f.activity_administrative_registration",
+      "label": "Registration/Administrative activities",
+      "existing_sector_links": [
+        "s.learning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.higher_education",
+          "label": "Higher education",
+          "similarity": 0.2397
+        },
+        {
+          "id": "c.school_education",
+          "label": "School education",
+          "similarity": 0.2277
+        },
+        {
+          "id": "c.early_childhood_education",
+          "label": "Early childhood education",
+          "similarity": 0.1813
+        }
+      ]
+    },
+    {
+      "id": "f.activity_children_education_hh_related_s",
+      "label": "Activities Related to HH Children's Education",
+      "existing_sector_links": [
+        "s.family",
+        "s.learning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.higher_education",
+          "label": "Higher education",
+          "similarity": 0.1715
+        },
+        {
+          "id": "c.school_education",
+          "label": "School education",
+          "similarity": 0.1629
+        },
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.1353
+        }
+      ]
+    },
+    {
+      "id": "f.activity_children_education_nonhh_related_s",
+      "label": "Activities Related to Nonhh Children's Education",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.higher_education",
+          "label": "Higher education",
+          "similarity": 0.1648
+        },
+        {
+          "id": "c.school_education",
+          "label": "School education",
+          "similarity": 0.1565
+        },
+        {
+          "id": "c.mutual_aid",
+          "label": "Helping others informally",
+          "similarity": 0.1404
+        }
+      ]
+    },
+    {
+      "id": "f.activity_children_health_hh_related_s",
+      "label": "Activities Related to HH Children's Health",
+      "existing_sector_links": [
+        "s.family",
+        "s.self_care"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.1364
+        },
+        {
+          "id": "c.preventive_health",
+          "label": "Preventive health",
+          "similarity": 0.1241
+        },
+        {
+          "id": "c.public_health_science",
+          "label": "Public health and epidemiology",
+          "similarity": 0.12
+        }
+      ]
+    },
+    {
+      "id": "f.activity_children_health_nonhh_related_s",
+      "label": "Activities Related to Nonhh Children's Health",
+      "existing_sector_links": [
+        "s.self_care"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.preventive_health",
+          "label": "Preventive health",
+          "similarity": 0.1192
+        },
+        {
+          "id": "c.public_health_science",
+          "label": "Public health and epidemiology",
+          "similarity": 0.1153
+        },
+        {
+          "id": "c.physical_health",
+          "label": "Physical health and illness",
+          "similarity": 0.115
+        }
+      ]
+    },
+    {
+      "id": "f.activity_education_religious",
+      "label": "Religious education activities",
+      "existing_sector_links": [
+        "s.learning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.higher_education",
+          "label": "Higher education",
+          "similarity": 0.1856
+        },
+        {
+          "id": "c.school_education",
+          "label": "School education",
+          "similarity": 0.1763
+        },
+        {
+          "id": "c.early_childhood_education",
+          "label": "Early childhood education",
+          "similarity": 0.1404
+        }
+      ]
+    },
+    {
+      "id": "f.activity_extracurricular_government_student",
+      "label": "Extracurricular student government activities",
+      "existing_sector_links": [
+        "s.learning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.school_education",
+          "label": "School education",
+          "similarity": 0.1826
+        },
+        {
+          "id": "c.higher_education",
+          "label": "Higher education",
+          "similarity": 0.0737
+        },
+        {
+          "id": "c.teaching_profession",
+          "label": "Teaching profession",
+          "similarity": 0.0527
+        }
+      ]
+    },
+    {
+      "id": "f.activity_generating_income_property_rental",
+      "label": "Income-generating rental property activities",
+      "existing_sector_links": [
+        "s.consumption"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.income_earning",
+          "label": "Receiving income and transfers",
+          "similarity": 0.2661
+        },
+        {
+          "id": "c.retail_shopping",
+          "label": "Retail shopping",
+          "similarity": 0.0528
+        },
+        {
+          "id": "c.poverty_scarcity",
+          "label": "Poverty and scarcity",
+          "similarity": 0.0502
+        }
+      ]
+    },
+    {
+      "id": "f.activity_household",
+      "label": "Household Activities",
+      "existing_sector_links": [
+        "s.home"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.household_planning",
+          "label": "Household management",
+          "similarity": 0.3327
+        },
+        {
+          "id": "c.waste_recycling",
+          "label": "Waste and recycling",
+          "similarity": 0.1275
+        },
+        {
+          "id": "c.self_provisioning",
+          "label": "Subsistence and own-use production",
+          "similarity": 0.1223
+        }
+      ]
+    },
+    {
+      "id": "f.activity_personal",
+      "label": "Personal Activities",
+      "existing_sector_links": [
+        "s.self_care"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.personal_appearance",
+          "label": "Personal appearance",
+          "similarity": 0.3815
+        },
+        {
+          "id": "c.self_reflection",
+          "label": "Self-reflection and personal growth",
+          "similarity": 0.2349
+        },
+        {
+          "id": "c.medical_care",
+          "label": "Medical care",
+          "similarity": 0.1858
+        }
+      ]
+    },
+    {
+      "id": "f.activity_personal_private",
+      "label": "Personal/Private activities",
+      "existing_sector_links": [
+        "s.self_care"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.personal_appearance",
+          "label": "Personal appearance",
+          "similarity": 0.3145
+        },
+        {
+          "id": "c.self_reflection",
+          "label": "Self-reflection and personal growth",
+          "similarity": 0.2232
+        },
+        {
+          "id": "c.hygiene_grooming",
+          "label": "Hygiene and grooming",
+          "similarity": 0.0902
+        }
+      ]
+    },
+    {
+      "id": "f.activity_related_work",
+      "label": "Work-Related Activities",
+      "existing_sector_links": [
+        "s.work"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.hospitality_work",
+          "label": "Hospitality and food service work",
+          "similarity": 0.4706
+        },
+        {
+          "id": "c.finance_accounting",
+          "label": "Finance and accounting work",
+          "similarity": 0.4419
+        },
+        {
+          "id": "c.business_administration",
+          "label": "Office and administrative work",
+          "similarity": 0.4389
+        }
+      ]
+    },
+    {
+      "id": "f.activity_related_work_work",
+      "label": "Work & Work Related Activities",
+      "existing_sector_links": [
+        "s.work"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.hospitality_work",
+          "label": "Hospitality and food service work",
+          "similarity": 0.3919
+        },
+        {
+          "id": "c.finance_accounting",
+          "label": "Finance and accounting work",
+          "similarity": 0.368
+        },
+        {
+          "id": "c.business_administration",
+          "label": "Office and administrative work",
+          "similarity": 0.3655
+        }
+      ]
+    },
+    {
+      "id": "f.activity_religious_spiritual",
+      "label": "Religious and Spiritual Activities",
+      "existing_sector_links": [
+        "s.meaning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.religious_community",
+          "label": "Religious community and clergy",
+          "similarity": 0.2698
+        },
+        {
+          "id": "c.religion_worship",
+          "label": "Religious worship and practice",
+          "similarity": 0.2242
+        },
+        {
+          "id": "c.identity_change",
+          "label": "Identity and life change",
+          "similarity": 0.0718
+        }
+      ]
+    },
+    {
+      "id": "f.admission_fee",
+      "label": "Fees and admissions",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": []
+    },
+    {
+      "id": "f.adult_after_household_looking_non",
+      "label": "Looking after non-household adult (as a primary activity)",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.mediation_dispute_resolution",
+          "label": "Mediation and dispute resolution",
+          "similarity": 0.0121
+        }
+      ]
+    },
+    {
+      "id": "f.adult_caring_household",
+      "label": "Caring for Household Adults",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.marriage_cohabitation",
+          "label": "Marriage and cohabitation",
+          "similarity": 0.0532
+        }
+      ]
+    },
+    {
+      "id": "f.adult_caring_nonhousehold",
+      "label": "Caring for Nonhousehold Adults",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.mutual_aid",
+          "label": "Helping others informally",
+          "similarity": 0.1299
+        }
+      ]
+    },
+    {
+      "id": "f.adult_dropping_household_off_picking_up",
+      "label": "Picking up/dropping off household adult",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.marriage_cohabitation",
+          "label": "Marriage and cohabitation",
+          "similarity": 0.047
+        }
+      ]
+    },
+    {
+      "id": "f.adult_helping_household",
+      "label": "Helping Household Adults",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.marriage_cohabitation",
+          "label": "Marriage and cohabitation",
+          "similarity": 0.0533
+        }
+      ]
+    },
+    {
+      "id": "f.adultery",
+      "label": "adultery",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.sexuality",
+          "label": "Sexuality and sex",
+          "similarity": 0.1423
+        },
+        {
+          "id": "c.marriage_wedding",
+          "label": "Wedding and partnership formation",
+          "similarity": 0.0657
+        }
+      ]
+    },
+    {
+      "id": "f.agrarian_society",
+      "label": "agrarian society",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.neighbours_community",
+          "label": "Neighbours and local community",
+          "similarity": 0.1303
+        },
+        {
+          "id": "c.community_groups",
+          "label": "Clubs and community groups",
+          "similarity": 0.1274
+        },
+        {
+          "id": "c.volunteering",
+          "label": "Volunteering",
+          "similarity": 0.1058
+        }
+      ]
+    },
+    {
+      "id": "f.agreement_contract_negotiate",
+      "label": "Negotiate contracts or agreements",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.legal_system",
+          "label": "Law and courts",
+          "similarity": 0.1042
+        }
+      ]
+    },
+    {
+      "id": "f.anarchism_green",
+      "label": "green anarchism",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.ecology_science",
+          "label": "Ecology and environmental science",
+          "similarity": 0.1158
+        },
+        {
+          "id": "c.environmental_stewardship",
+          "label": "Environmental stewardship",
+          "similarity": 0.088
+        },
+        {
+          "id": "c.environmental_harm",
+          "label": "Environmental harm and pollution",
+          "similarity": 0.0802
+        }
+      ]
+    },
+    {
+      "id": "f.animal_cruelty",
+      "label": "cruelty to animals",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.animal_care_husbandry",
+          "label": "Animal care and husbandry",
+          "similarity": 0.2537
+        },
+        {
+          "id": "c.pet_ownership",
+          "label": "Pets and companion animals",
+          "similarity": 0.1878
+        },
+        {
+          "id": "c.self_harm_suicide",
+          "label": "Self-harm and suicide",
+          "similarity": 0.1561
+        }
+      ]
+    },
+    {
+      "id": "f.annexation",
+      "label": "annexation",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": []
+    },
+    {
+      "id": "f.appliance_tool_toy",
+      "label": "Appliances, Tools, and Toys",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.household_planning",
+          "label": "Household management",
+          "similarity": 0.1959
+        },
+        {
+          "id": "c.digital_tool_use",
+          "label": "Everyday digital tool use",
+          "similarity": 0.1819
+        },
+        {
+          "id": "c.household_budgeting",
+          "label": "Household budgeting",
+          "similarity": 0.1572
+        }
+      ]
+    },
+    {
+      "id": "f.area_development_expertise_monitoring",
+      "label": "monitoring developments in area of expertise",
+      "existing_sector_links": [
+        "s.learning",
+        "s.work"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.science_research_work",
+          "label": "Research and scientific work",
+          "similarity": 0.0692
+        }
+      ]
+    },
+    {
+      "id": "f.art_entertainment",
+      "label": "Arts and Entertainment (other than sports)",
+      "existing_sector_links": [
+        "s.leisure"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.nightlife",
+          "label": "Nightlife and entertainment venues",
+          "similarity": 0.2677
+        },
+        {
+          "id": "c.sport_spectating",
+          "label": "Watching sport",
+          "similarity": 0.2305
+        },
+        {
+          "id": "c.sport_participation",
+          "label": "Playing sport",
+          "similarity": 0.2302
+        }
+      ]
+    },
+    {
+      "id": "f.artistic_associate_culinary_cultural_professional",
+      "label": "Artistic, cultural and culinary associate professionals",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.anthropology",
+          "label": "Anthropology and cultural studies",
+          "similarity": 0.1859
+        },
+        {
+          "id": "c.cultural_visits",
+          "label": "Museums, heritage and cultural visits",
+          "similarity": 0.1331
+        },
+        {
+          "id": "c.cooking",
+          "label": "Cooking and food preparation",
+          "similarity": 0.1105
+        }
+      ]
+    },
+    {
+      "id": "f.as_exercise_job_part_sport",
+      "label": "Sports and exercise as part of job",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.employment_job",
+          "label": "Having a job",
+          "similarity": 0.3843
+        },
+        {
+          "id": "c.job_loss",
+          "label": "Job loss and unemployment",
+          "similarity": 0.2359
+        },
+        {
+          "id": "c.job_search",
+          "label": "Job search and hiring",
+          "similarity": 0.2167
+        }
+      ]
+    },
+    {
+      "id": "f.as_job_leisure_part_relaxing_socializing",
+      "label": "Socializing, relaxing, and leisure as part of job",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.employment_job",
+          "label": "Having a job",
+          "similarity": 0.3197
+        },
+        {
+          "id": "c.job_loss",
+          "label": "Job loss and unemployment",
+          "similarity": 0.1962
+        },
+        {
+          "id": "c.job_search",
+          "label": "Job search and hiring",
+          "similarity": 0.1803
+        }
+      ]
+    },
+    {
+      "id": "f.assisting_caring",
+      "label": "assisting and caring",
+      "existing_sector_links": [
+        "s.family",
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.mentoring_peer_support",
+          "label": "Mentoring and peer support",
+          "similarity": 0.1371
+        },
+        {
+          "id": "c.eldercare",
+          "label": "Care of older people",
+          "similarity": 0.0914
+        },
+        {
+          "id": "c.care_of_ill_disabled",
+          "label": "Care of the ill or disabled",
+          "similarity": 0.0805
+        }
+      ]
+    },
+    {
+      "id": "f.associate_legal_professional_religious_social",
+      "label": "Legal, social and religious associate professionals",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.legal_profession",
+          "label": "Legal profession",
+          "similarity": 0.3916
+        },
+        {
+          "id": "c.religious_community",
+          "label": "Religious community and clergy",
+          "similarity": 0.242
+        },
+        {
+          "id": "c.therapy_social_work",
+          "label": "Counselling, therapy and social work",
+          "similarity": 0.2034
+        }
+      ]
+    },
+    {
+      "id": "f.attending_children_event_household_s",
+      "label": "Attending household children's events",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.2921
+        },
+        {
+          "id": "c.childcare_other",
+          "label": "Childcare by others",
+          "similarity": 0.0853
+        },
+        {
+          "id": "c.child_abuse_neglect",
+          "label": "Child abuse and neglect",
+          "similarity": 0.073
+        }
+      ]
+    },
+    {
+      "id": "f.attending_conference_meeting_training",
+      "label": "Attending Meetings, Conferences, & Training",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.volunteering",
+          "label": "Volunteering",
+          "similarity": 0.2819
+        },
+        {
+          "id": "c.vocational_training",
+          "label": "Vocational and on-the-job training",
+          "similarity": 0.1985
+        },
+        {
+          "id": "c.research_training",
+          "label": "Research training and scholarship",
+          "similarity": 0.1726
+        }
+      ]
+    },
+    {
+      "id": "f.award_franklin_institute",
+      "label": "Franklin Institute award",
+      "existing_sector_links": [
+        "s.science",
+        "s.technology"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_health_science",
+          "label": "Public health and epidemiology",
+          "similarity": 0.0491
+        }
+      ]
+    },
+    {
+      "id": "f.award_international",
+      "label": "international award",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.0734
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.054
+        },
+        {
+          "id": "c.urban_planning",
+          "label": "Urban planning and infrastructure",
+          "similarity": 0.0538
+        }
+      ]
+    },
+    {
+      "id": "f.award_science",
+      "label": "science award",
+      "existing_sector_links": [
+        "s.science"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.agricultural_science",
+          "label": "Agricultural and food science",
+          "similarity": 0.0452
+        },
+        {
+          "id": "c.computer_science",
+          "label": "Computer science",
+          "similarity": 0.0447
+        },
+        {
+          "id": "c.earth_sciences",
+          "label": "Earth and planetary science",
+          "similarity": 0.0442
+        }
+      ]
+    },
+    {
+      "id": "f.baby_shaken_syndrome",
+      "label": "shaken baby syndrome",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.birth_of_child",
+          "label": "Childbirth and having a baby",
+          "similarity": 0.2544
+        },
+        {
+          "id": "c.medical_care",
+          "label": "Medical care",
+          "similarity": 0.1229
+        },
+        {
+          "id": "c.pregnancy_birth",
+          "label": "Pregnancy and prenatal care",
+          "similarity": 0.1135
+        }
+      ]
+    },
+    {
+      "id": "f.betrayal",
+      "label": "Betrayal",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": []
+    },
+    {
+      "id": "f.bioethics",
+      "label": "bioethics",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.life_sciences",
+          "label": "Biology and life sciences",
+          "similarity": 0.2101
+        },
+        {
+          "id": "c.medicine_science",
+          "label": "Medicine and clinical science",
+          "similarity": 0.1334
+        },
+        {
+          "id": "c.neuroscience",
+          "label": "Neuroscience",
+          "similarity": 0.0708
+        }
+      ]
+    },
+    {
+      "id": "f.business_model_subscription",
+      "label": "subscription business model",
+      "existing_sector_links": [
+        "s.work"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.entrepreneurship",
+          "label": "Entrepreneurship and small business",
+          "similarity": 0.2736
+        }
+      ]
+    },
+    {
+      "id": "f.call_care_from_personal_professional_provider_service_telephone",
+      "label": "Telephone calls to/from professional or personal care services providers",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.personal_appearance",
+          "label": "Personal appearance",
+          "similarity": 0.1281
+        },
+        {
+          "id": "c.medical_care",
+          "label": "Medical care",
+          "similarity": 0.1102
+        },
+        {
+          "id": "c.customer_service",
+          "label": "Customer service",
+          "similarity": 0.1061
+        }
+      ]
+    },
+    {
+      "id": "f.camp_concentration",
+      "label": "concentration camp",
+      "existing_sector_links": [
+        "s.harm"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.outdoor_recreation",
+          "label": "Outdoor recreation",
+          "similarity": 0.1627
+        }
+      ]
+    },
+    {
+      "id": "f.care_children_household_medical_providing",
+      "label": "Providing medical care to household children",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.3287
+        },
+        {
+          "id": "c.eldercare",
+          "label": "Care of older people",
+          "similarity": 0.1267
+        },
+        {
+          "id": "c.childcare_other",
+          "label": "Childcare by others",
+          "similarity": 0.1241
+        }
+      ]
+    },
+    {
+      "id": "f.care_emergency_personal",
+      "label": "Personal Care Emergencies",
+      "existing_sector_links": [
+        "s.self_care"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.personal_appearance",
+          "label": "Personal appearance",
+          "similarity": 0.3517
+        },
+        {
+          "id": "c.medical_care",
+          "label": "Medical care",
+          "similarity": 0.3026
+        },
+        {
+          "id": "c.eldercare",
+          "label": "Care of older people",
+          "similarity": 0.2699
+        }
+      ]
+    },
+    {
+      "id": "f.care_health_related_self",
+      "label": "Health-related Self Care",
+      "existing_sector_links": [
+        "s.self_care"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.medical_care",
+          "label": "Medical care",
+          "similarity": 0.4982
+        },
+        {
+          "id": "c.personal_appearance",
+          "label": "Personal appearance",
+          "similarity": 0.3965
+        },
+        {
+          "id": "c.preventive_health",
+          "label": "Preventive health",
+          "similarity": 0.3252
+        }
+      ]
+    },
+    {
+      "id": "f.care_personal_professional_service",
+      "label": "Professional & Personal Care Services",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.personal_appearance",
+          "label": "Personal appearance",
+          "similarity": 0.2467
+        },
+        {
+          "id": "c.medical_care",
+          "label": "Medical care",
+          "similarity": 0.2123
+        },
+        {
+          "id": "c.eldercare",
+          "label": "Care of older people",
+          "similarity": 0.1893
+        }
+      ]
+    },
+    {
+      "id": "f.caring_children_helping_hh",
+      "label": "Caring For & Helping HH Children",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.1154
+        },
+        {
+          "id": "c.childcare_other",
+          "label": "Childcare by others",
+          "similarity": 0.0337
+        },
+        {
+          "id": "c.child_abuse_neglect",
+          "label": "Child abuse and neglect",
+          "similarity": 0.0289
+        }
+      ]
+    },
+    {
+      "id": "f.caring_children_helping_nonhh",
+      "label": "Caring For & Helping NonHH Children",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.1121
+        },
+        {
+          "id": "c.childcare_other",
+          "label": "Childcare by others",
+          "similarity": 0.0327
+        },
+        {
+          "id": "c.child_abuse_neglect",
+          "label": "Child abuse and neglect",
+          "similarity": 0.028
+        }
+      ]
+    },
+    {
+      "id": "f.caring_helping_household_member",
+      "label": "Caring For & Helping Household (HH) Members",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.marriage_cohabitation",
+          "label": "Marriage and cohabitation",
+          "similarity": 0.0356
+        }
+      ]
+    },
+    {
+      "id": "f.caring_helping_member_nonhousehold",
+      "label": "Caring For & Helping Nonhousehold (NonHH) Members",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.mutual_aid",
+          "label": "Helping others informally",
+          "similarity": 0.1825
+        }
+      ]
+    },
+    {
+      "id": "f.change_climate",
+      "label": "climate change",
+      "existing_sector_links": [
+        "s.nature"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.weather_climate_adaptation",
+          "label": "Weather, climate and adaptation",
+          "similarity": 0.2897
+        },
+        {
+          "id": "c.environmental_stewardship",
+          "label": "Environmental stewardship",
+          "similarity": 0.0546
+        },
+        {
+          "id": "c.energy_systems",
+          "label": "Energy generation and supply",
+          "similarity": 0.0363
+        }
+      ]
+    },
+    {
+      "id": "f.child_development",
+      "label": "child development",
+      "existing_sector_links": [
+        "s.science"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.anthropology",
+          "label": "Anthropology and cultural studies",
+          "similarity": 0.0313
+        },
+        {
+          "id": "c.geography_science",
+          "label": "Geography and planning research",
+          "similarity": 0.0283
+        }
+      ]
+    },
+    {
+      "id": "f.child_marriage",
+      "label": "child marriage",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.marriage_cohabitation",
+          "label": "Marriage and cohabitation",
+          "similarity": 0.3643
+        },
+        {
+          "id": "c.coming_of_age",
+          "label": "Coming of age and graduation",
+          "similarity": 0.1413
+        },
+        {
+          "id": "c.child_abuse_neglect",
+          "label": "Child abuse and neglect",
+          "similarity": 0.1073
+        }
+      ]
+    },
+    {
+      "id": "f.children_dropping_household_off_picking_up",
+      "label": "Picking up/dropping off household children",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.24
+        },
+        {
+          "id": "c.childcare_other",
+          "label": "Childcare by others",
+          "similarity": 0.0701
+        },
+        {
+          "id": "c.child_abuse_neglect",
+          "label": "Child abuse and neglect",
+          "similarity": 0.06
+        }
+      ]
+    },
+    {
+      "id": "f.children_home_household_schooling",
+      "label": "Home schooling of household children",
+      "existing_sector_links": [
+        "s.learning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.school_education",
+          "label": "School education",
+          "similarity": 0.411
+        },
+        {
+          "id": "c.higher_education",
+          "label": "Higher education",
+          "similarity": 0.1903
+        },
+        {
+          "id": "c.early_childhood_education",
+          "label": "Early childhood education",
+          "similarity": 0.1439
+        }
+      ]
+    },
+    {
+      "id": "f.children_household_listening_talking",
+      "label": "Talking with/listening to household children",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.2683
+        },
+        {
+          "id": "c.childcare_other",
+          "label": "Childcare by others",
+          "similarity": 0.0784
+        },
+        {
+          "id": "c.child_abuse_neglect",
+          "label": "Child abuse and neglect",
+          "similarity": 0.0671
+        }
+      ]
+    },
+    {
+      "id": "f.civic_government_obligation_service",
+      "label": "Government Services & Civic Obligations",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.2141
+        }
+      ]
+    },
+    {
+      "id": "f.civic_obligation_participation",
+      "label": "Civic Obligations & Participation",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.political_participation",
+          "label": "Political participation",
+          "similarity": 0.1367
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.1286
+        },
+        {
+          "id": "c.voting_elections",
+          "label": "Voting and elections",
+          "similarity": 0.0922
+        }
+      ]
+    },
+    {
+      "id": "f.civil_decoration",
+      "label": "civil decoration",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.civil_society_advocacy",
+          "label": "Advocacy and civil society",
+          "similarity": 0.1702
+        },
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.1375
+        },
+        {
+          "id": "c.human_rights",
+          "label": "Rights and justice",
+          "similarity": 0.0769
+        }
+      ]
+    },
+    {
+      "id": "f.class_interest_personal_taking",
+      "label": "Taking class for personal interest",
+      "existing_sector_links": [
+        "s.learning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.exams_assessment",
+          "label": "Exams and assessment",
+          "similarity": 0.1287
+        }
+      ]
+    },
+    {
+      "id": "f.class_taking",
+      "label": "Taking Class",
+      "existing_sector_links": [
+        "s.learning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.higher_education",
+          "label": "Higher education",
+          "similarity": 0.2568
+        },
+        {
+          "id": "c.school_education",
+          "label": "School education",
+          "similarity": 0.2439
+        },
+        {
+          "id": "c.early_childhood_education",
+          "label": "Early childhood education",
+          "similarity": 0.1942
+        }
+      ]
+    },
+    {
+      "id": "f.climate_finance",
+      "label": "climate finance",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.economics",
+          "label": "Economics and finance research",
+          "similarity": 0.2971
+        },
+        {
+          "id": "c.finance_accounting",
+          "label": "Finance and accounting work",
+          "similarity": 0.2401
+        },
+        {
+          "id": "c.weather_climate_adaptation",
+          "label": "Weather, climate and adaptation",
+          "similarity": 0.1348
+        }
+      ]
+    },
+    {
+      "id": "f.club_sex",
+      "label": "sex club",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.sexuality",
+          "label": "Sexuality and sex",
+          "similarity": 0.3626
+        },
+        {
+          "id": "c.community_groups",
+          "label": "Clubs and community groups",
+          "similarity": 0.2635
+        },
+        {
+          "id": "c.sexual_violence",
+          "label": "Sexual violence and abuse",
+          "similarity": 0.2225
+        }
+      ]
+    },
+    {
+      "id": "f.collaboration_communication_creativity",
+      "label": "communication, collaboration and creativity",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.music_making",
+          "label": "Making music",
+          "similarity": 0.1696
+        },
+        {
+          "id": "c.music_listening",
+          "label": "Listening to music",
+          "similarity": 0.1079
+        },
+        {
+          "id": "c.civil_engineering",
+          "label": "Civil engineering and construction design",
+          "similarity": 0.085
+        }
+      ]
+    },
+    {
+      "id": "f.communication",
+      "label": "Communication",
+      "existing_sector_links": [
+        "s.science"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.life_purpose",
+          "label": "Meaning, values and purpose",
+          "similarity": 0.2613
+        },
+        {
+          "id": "c.religion_worship",
+          "label": "Religious worship and practice",
+          "similarity": 0.0857
+        },
+        {
+          "id": "c.rites_of_passage",
+          "label": "Rites of passage",
+          "similarity": 0.0853
+        }
+      ]
+    },
+    {
+      "id": "f.community",
+      "label": "community",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.etiquette_norms",
+          "label": "Etiquette and social norms",
+          "similarity": 0.1775
+        },
+        {
+          "id": "c.loneliness_isolation",
+          "label": "Loneliness and social isolation",
+          "similarity": 0.1647
+        },
+        {
+          "id": "c.neighbours_community",
+          "label": "Neighbours and local community",
+          "similarity": 0.152
+        }
+      ]
+    },
+    {
+      "id": "f.community_international",
+      "label": "international community",
+      "existing_sector_links": [
+        "s.public",
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.community_groups",
+          "label": "Clubs and community groups",
+          "similarity": 0.1929
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.1342
+        },
+        {
+          "id": "c.neighbours_community",
+          "label": "Neighbours and local community",
+          "similarity": 0.1121
+        }
+      ]
+    },
+    {
+      "id": "f.community_leadership",
+      "label": "Community leadership",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.neighbours_community",
+          "label": "Neighbours and local community",
+          "similarity": 0.3381
+        },
+        {
+          "id": "c.community_groups",
+          "label": "Clubs and community groups",
+          "similarity": 0.3306
+        },
+        {
+          "id": "c.religious_community",
+          "label": "Religious community and clergy",
+          "similarity": 0.3285
+        }
+      ]
+    },
+    {
+      "id": "f.community_scientific",
+      "label": "scientific community",
+      "existing_sector_links": [
+        "s.science"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.science_research_work",
+          "label": "Research and scientific work",
+          "similarity": 0.2789
+        }
+      ]
+    },
+    {
+      "id": "f.composing_writing",
+      "label": "writing and composing",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.creative_writing",
+          "label": "Creative writing",
+          "similarity": 0.3151
+        },
+        {
+          "id": "c.music_making",
+          "label": "Making music",
+          "similarity": 0.2692
+        },
+        {
+          "id": "c.music_listening",
+          "label": "Listening to music",
+          "similarity": 0.1306
+        }
+      ]
+    },
+    {
+      "id": "f.condo_hotel",
+      "label": "condo hotel",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.construction_trades",
+          "label": "Construction and building trades",
+          "similarity": 0.1396
+        },
+        {
+          "id": "c.hospitality_work",
+          "label": "Hospitality and food service work",
+          "similarity": 0.1031
+        },
+        {
+          "id": "c.restaurants_dining",
+          "label": "Dining out and accommodation services",
+          "similarity": 0.1003
+        }
+      ]
+    },
+    {
+      "id": "f.conference_meeting_school",
+      "label": "Meetings and school conferences (household children)",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.school_education",
+          "label": "School education",
+          "similarity": 0.3543
+        },
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.2588
+        },
+        {
+          "id": "c.children_play",
+          "label": "Children's play",
+          "similarity": 0.196
+        }
+      ]
+    },
+    {
+      "id": "f.conflict",
+      "label": "conflict",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.conflict_interpersonal",
+          "label": "Interpersonal conflict",
+          "similarity": 0.1485
+        },
+        {
+          "id": "c.etiquette_norms",
+          "label": "Etiquette and social norms",
+          "similarity": 0.1316
+        },
+        {
+          "id": "c.community_groups",
+          "label": "Clubs and community groups",
+          "similarity": 0.0845
+        }
+      ]
+    },
+    {
+      "id": "f.congregate_housing",
+      "label": "Congregate housing",
+      "existing_sector_links": [
+        "s.home"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.rent_mortgage",
+          "label": "Housing costs",
+          "similarity": 0.3931
+        },
+        {
+          "id": "c.housing_search",
+          "label": "Finding and securing housing",
+          "similarity": 0.2699
+        }
+      ]
+    },
+    {
+      "id": "f.conspiracy_theory",
+      "label": "conspiracy theory",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.computer_science",
+          "label": "Computer science",
+          "similarity": 0.0692
+        },
+        {
+          "id": "c.economics",
+          "label": "Economics and finance research",
+          "similarity": 0.0429
+        }
+      ]
+    },
+    {
+      "id": "f.consumer_direct",
+      "label": "direct-to-consumer",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.customer_service",
+          "label": "Customer service",
+          "similarity": 0.2532
+        },
+        {
+          "id": "c.self_directed_learning",
+          "label": "Self-directed learning",
+          "similarity": 0.1147
+        },
+        {
+          "id": "c.political_participation",
+          "label": "Political participation",
+          "similarity": 0.0653
+        }
+      ]
+    },
+    {
+      "id": "f.consumer_purchase",
+      "label": "Consumer Purchases",
+      "existing_sector_links": [
+        "s.consumption"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.online_commerce",
+          "label": "Online shopping and platforms",
+          "similarity": 0.0869
+        }
+      ]
+    },
+    {
+      "id": "f.controversy",
+      "label": "controversy",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.mediation_dispute_resolution",
+          "label": "Mediation and dispute resolution",
+          "similarity": 0.2417
+        },
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.1111
+        },
+        {
+          "id": "c.public_transport",
+          "label": "Public transport",
+          "similarity": 0.1019
+        }
+      ]
+    },
+    {
+      "id": "f.cop_suicide",
+      "label": "suicide by cop",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.self_harm_suicide",
+          "label": "Self-harm and suicide",
+          "similarity": 0.3024
+        }
+      ]
+    },
+    {
+      "id": "f.corporal_home_punishment",
+      "label": "corporal punishment in the home",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.home_repair_diy",
+          "label": "Home repair and DIY",
+          "similarity": 0.1368
+        },
+        {
+          "id": "c.household_gardening",
+          "label": "Home gardening",
+          "similarity": 0.1353
+        },
+        {
+          "id": "c.parenting_adolescents",
+          "label": "Parenting adolescents",
+          "similarity": 0.1262
+        }
+      ]
+    },
+    {
+      "id": "f.counterculture",
+      "label": "counterculture",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.etiquette_norms",
+          "label": "Etiquette and social norms",
+          "similarity": 0.1514
+        }
+      ]
+    },
+    {
+      "id": "f.craft_food_generating_hobby_income",
+      "label": "Income-generating hobbies, crafts, and food",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.crafts_hobbies",
+          "label": "Crafts and hobbies",
+          "similarity": 0.3317
+        },
+        {
+          "id": "c.income_earning",
+          "label": "Receiving income and transfers",
+          "similarity": 0.2203
+        },
+        {
+          "id": "c.maker_tinkering",
+          "label": "Making and tinkering",
+          "similarity": 0.1727
+        }
+      ]
+    },
+    {
+      "id": "f.crime_immigration",
+      "label": "immigration and crime",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.theft_property_crime",
+          "label": "Theft and property crime",
+          "similarity": 0.2978
+        },
+        {
+          "id": "c.cybercrime",
+          "label": "Cybercrime",
+          "similarity": 0.1376
+        },
+        {
+          "id": "c.domestic_abuse",
+          "label": "Domestic and partner abuse",
+          "similarity": 0.1236
+        }
+      ]
+    },
+    {
+      "id": "f.culture_hip_hop",
+      "label": "hip hop culture",
+      "existing_sector_links": [
+        "s.leisure"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.music_making",
+          "label": "Making music",
+          "similarity": 0.1261
+        },
+        {
+          "id": "c.music_listening",
+          "label": "Listening to music",
+          "similarity": 0.1167
+        }
+      ]
+    },
+    {
+      "id": "f.culture_underground",
+      "label": "underground culture",
+      "existing_sector_links": [
+        "s.leisure"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.cultural_identity",
+          "label": "Culture and identity",
+          "similarity": 0.2038
+        },
+        {
+          "id": "c.alternative_medicine",
+          "label": "Traditional and alternative healing",
+          "similarity": 0.1943
+        },
+        {
+          "id": "c.youth_culture",
+          "label": "Youth and peer culture",
+          "similarity": 0.1674
+        }
+      ]
+    },
+    {
+      "id": "f.cursus_honorum",
+      "label": "cursus honorum",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.0824
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.0607
+        },
+        {
+          "id": "c.urban_planning",
+          "label": "Urban planning and infrastructure",
+          "similarity": 0.0605
+        }
+      ]
+    },
+    {
+      "id": "f.dating_interfaith",
+      "label": "Interfaith dating",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.partnership_romance",
+          "label": "Dating and romantic partnership",
+          "similarity": 0.3791
+        }
+      ]
+    },
+    {
+      "id": "f.dating_online_service",
+      "label": "online dating service",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.partnership_romance",
+          "label": "Dating and romantic partnership",
+          "similarity": 0.1601
+        },
+        {
+          "id": "c.housing_search",
+          "label": "Finding and securing housing",
+          "similarity": 0.1547
+        },
+        {
+          "id": "c.social_media",
+          "label": "Social media and online communities",
+          "similarity": 0.1219
+        }
+      ]
+    },
+    {
+      "id": "f.dating_sugar",
+      "label": "sugar dating",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.partnership_romance",
+          "label": "Dating and romantic partnership",
+          "similarity": 0.2687
+        },
+        {
+          "id": "c.friendship",
+          "label": "Friendship",
+          "similarity": 0.1925
+        },
+        {
+          "id": "c.banking_payments",
+          "label": "Banking and payments",
+          "similarity": 0.14
+        }
+      ]
+    },
+    {
+      "id": "f.decision_making",
+      "label": "making decisions",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.alternative_medicine",
+          "label": "Traditional and alternative healing",
+          "similarity": 0.1793
+        },
+        {
+          "id": "c.personal_finance",
+          "label": "Personal financial decisions",
+          "similarity": 0.1681
+        },
+        {
+          "id": "c.ethical_choice",
+          "label": "Ethics and moral decisions",
+          "similarity": 0.1534
+        }
+      ]
+    },
+    {
+      "id": "f.decoration",
+      "label": "decoration",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.1011
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.0744
+        },
+        {
+          "id": "c.urban_planning",
+          "label": "Urban planning and infrastructure",
+          "similarity": 0.0742
+        }
+      ]
+    },
+    {
+      "id": "f.dropout",
+      "label": "Dropouts",
+      "existing_sector_links": [
+        "s.learning"
+      ],
+      "candidate_coarse_parents": []
+    },
+    {
+      "id": "f.dwelling",
+      "label": "dwelling",
+      "existing_sector_links": [
+        "s.home"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.home_repair_diy",
+          "label": "Home repair and DIY",
+          "similarity": 0.2648
+        },
+        {
+          "id": "c.household_gardening",
+          "label": "Home gardening",
+          "similarity": 0.2619
+        },
+        {
+          "id": "c.home_energy_utilities",
+          "label": "Home utilities and energy use",
+          "similarity": 0.2417
+        }
+      ]
+    },
+    {
+      "id": "f.education",
+      "label": "Education",
+      "existing_sector_links": [
+        "s.learning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.higher_education",
+          "label": "Higher education",
+          "similarity": 0.2633
+        },
+        {
+          "id": "c.basic_skills",
+          "label": "Literacy, numeracy and basic skills",
+          "similarity": 0.257
+        },
+        {
+          "id": "c.school_education",
+          "label": "School education",
+          "similarity": 0.2501
+        }
+      ]
+    },
+    {
+      "id": "f.electoral_fraud",
+      "label": "electoral fraud",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.voting_elections",
+          "label": "Voting and elections",
+          "similarity": 0.1111
+        },
+        {
+          "id": "c.fraud_deception",
+          "label": "Fraud, scams and deception",
+          "similarity": 0.1082
+        },
+        {
+          "id": "c.environmental_harm",
+          "label": "Environmental harm and pollution",
+          "similarity": 0.0347
+        }
+      ]
+    },
+    {
+      "id": "f.elevator",
+      "label": "elevator",
+      "existing_sector_links": [
+        "s.mobility"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_transport",
+          "label": "Public transport",
+          "similarity": 0.2286
+        },
+        {
+          "id": "c.transport_logistics",
+          "label": "Transport and logistics work",
+          "similarity": 0.1821
+        }
+      ]
+    },
+    {
+      "id": "f.engagement_ring",
+      "label": "engagement ring",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.it_operations",
+          "label": "IT operations and networks",
+          "similarity": 0.1118
+        },
+        {
+          "id": "c.marriage_wedding",
+          "label": "Wedding and partnership formation",
+          "similarity": 0.0529
+        }
+      ]
+    },
+    {
+      "id": "f.engineering_environmental",
+      "label": "Environmental Engineering",
+      "existing_sector_links": [
+        "s.nature",
+        "s.technology"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.ecology_science",
+          "label": "Ecology and environmental science",
+          "similarity": 0.444
+        },
+        {
+          "id": "c.mechanical_engineering",
+          "label": "Mechanical engineering",
+          "similarity": 0.3882
+        },
+        {
+          "id": "c.electrical_engineering",
+          "label": "Electrical and energy engineering",
+          "similarity": 0.3611
+        }
+      ]
+    },
+    {
+      "id": "f.engineering_general",
+      "label": "General Engineering",
+      "existing_sector_links": [
+        "s.technology"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.mechanical_engineering",
+          "label": "Mechanical engineering",
+          "similarity": 0.3617
+        },
+        {
+          "id": "c.electrical_engineering",
+          "label": "Electrical and energy engineering",
+          "similarity": 0.3364
+        },
+        {
+          "id": "c.civil_engineering",
+          "label": "Civil engineering and construction design",
+          "similarity": 0.2976
+        }
+      ]
+    },
+    {
+      "id": "f.ergonomics_factor_human",
+      "label": "Human Factors and Ergonomics",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.civil_engineering",
+          "label": "Civil engineering and construction design",
+          "similarity": 0.1243
+        },
+        {
+          "id": "c.visual_arts",
+          "label": "Visual arts and design",
+          "similarity": 0.1112
+        },
+        {
+          "id": "c.exercise_fitness",
+          "label": "Exercise and fitness",
+          "similarity": 0.1104
+        }
+      ]
+    },
+    {
+      "id": "f.estate_real",
+      "label": "Real Estate",
+      "existing_sector_links": [
+        "s.work"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.personal_services_work",
+          "label": "Personal and domestic services work",
+          "similarity": 0.1327
+        }
+      ]
+    },
+    {
+      "id": "f.ethics_political",
+      "label": "political ethics",
+      "existing_sector_links": [
+        "s.meaning",
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.political_participation",
+          "label": "Political participation",
+          "similarity": 0.3545
+        },
+        {
+          "id": "c.ethical_choice",
+          "label": "Ethics and moral decisions",
+          "similarity": 0.3353
+        },
+        {
+          "id": "c.political_discourse",
+          "label": "Political discussion and ideology",
+          "similarity": 0.3018
+        }
+      ]
+    },
+    {
+      "id": "f.exchange_prisoner",
+      "label": "prisoner exchange",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.1928
+        },
+        {
+          "id": "c.mediation_dispute_resolution",
+          "label": "Mediation and dispute resolution",
+          "similarity": 0.0555
+        }
+      ]
+    },
+    {
+      "id": "f.exercise_recreation_sport",
+      "label": "Sports, Exercise, and Recreation",
+      "existing_sector_links": [
+        "s.leisure",
+        "s.self_care"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.outdoor_recreation",
+          "label": "Outdoor recreation",
+          "similarity": 0.2627
+        },
+        {
+          "id": "c.sport_spectating",
+          "label": "Watching sport",
+          "similarity": 0.2243
+        },
+        {
+          "id": "c.sport_participation",
+          "label": "Playing sport",
+          "similarity": 0.2239
+        }
+      ]
+    },
+    {
+      "id": "f.false_flag",
+      "label": "false flag",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.civil_engineering",
+          "label": "Civil engineering and construction design",
+          "similarity": 0.1608
+        },
+        {
+          "id": "c.visual_arts",
+          "label": "Visual arts and design",
+          "similarity": 0.1439
+        },
+        {
+          "id": "c.it_operations",
+          "label": "IT operations and networks",
+          "similarity": 0.1415
+        }
+      ]
+    },
+    {
+      "id": "f.family",
+      "label": "family",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.family_ties",
+          "label": "Family relations",
+          "similarity": 0.1598
+        },
+        {
+          "id": "c.family_rituals",
+          "label": "Family occasions and traditions",
+          "similarity": 0.1423
+        },
+        {
+          "id": "c.childcare_other",
+          "label": "Childcare by others",
+          "similarity": 0.0524
+        }
+      ]
+    },
+    {
+      "id": "f.family_nuclear",
+      "label": "nuclear family",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.family_ties",
+          "label": "Family relations",
+          "similarity": 0.4187
+        },
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.4063
+        },
+        {
+          "id": "c.family_rituals",
+          "label": "Family occasions and traditions",
+          "similarity": 0.3278
+        }
+      ]
+    },
+    {
+      "id": "f.family_policy",
+      "label": "family policy",
+      "existing_sector_links": [
+        "s.family",
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.4866
+        },
+        {
+          "id": "c.family_ties",
+          "label": "Family relations",
+          "similarity": 0.3952
+        },
+        {
+          "id": "c.family_rituals",
+          "label": "Family occasions and traditions",
+          "similarity": 0.352
+        }
+      ]
+    },
+    {
+      "id": "f.fandom",
+      "label": "fandom",
+      "existing_sector_links": [
+        "s.leisure"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.sport_spectating",
+          "label": "Watching sport",
+          "similarity": 0.0957
+        },
+        {
+          "id": "c.music_making",
+          "label": "Making music",
+          "similarity": 0.0925
+        },
+        {
+          "id": "c.reading",
+          "label": "Reading",
+          "similarity": 0.0492
+        }
+      ]
+    },
+    {
+      "id": "f.feminist_spirituality",
+      "label": "Feminist spirituality",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.spirituality",
+          "label": "Spirituality and meditation",
+          "similarity": 0.3988
+        }
+      ]
+    },
+    {
+      "id": "f.fighter_freedom",
+      "label": "freedom fighter",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.1183
+        },
+        {
+          "id": "c.public_transport",
+          "label": "Public transport",
+          "similarity": 0.1085
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.0871
+        }
+      ]
+    },
+    {
+      "id": "f.fishing_illegal_unregulated_unreported",
+      "label": "illegal, unreported and unregulated fishing",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.agri_forestry_fishing_work",
+          "label": "Agricultural, forestry and fishing work",
+          "similarity": 0.1733
+        },
+        {
+          "id": "c.fishing_hunting_foraging",
+          "label": "Fishing, hunting and foraging",
+          "similarity": 0.1374
+        },
+        {
+          "id": "c.horticulture_farming",
+          "label": "Crop farming and horticulture",
+          "similarity": 0.0672
+        }
+      ]
+    },
+    {
+      "id": "f.friendship_people",
+      "label": "friendship of peoples",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.friendship",
+          "label": "Friendship",
+          "similarity": 0.2994
+        },
+        {
+          "id": "c.sociology",
+          "label": "Sociology and social research",
+          "similarity": 0.12
+        },
+        {
+          "id": "c.etiquette_norms",
+          "label": "Etiquette and social norms",
+          "similarity": 0.1124
+        }
+      ]
+    },
+    {
+      "id": "f.garden_lawn_service",
+      "label": "Lawn & Garden Services (not done by self)",
+      "existing_sector_links": [
+        "s.home"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.household_gardening",
+          "label": "Home gardening",
+          "similarity": 0.3549
+        },
+        {
+          "id": "c.household_planning",
+          "label": "Household management",
+          "similarity": 0.2156
+        },
+        {
+          "id": "c.waste_recycling",
+          "label": "Waste and recycling",
+          "similarity": 0.0826
+        }
+      ]
+    },
+    {
+      "id": "f.gender_identity",
+      "label": "Gender identity",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.cultural_identity",
+          "label": "Culture and identity",
+          "similarity": 0.356
+        },
+        {
+          "id": "c.identity_change",
+          "label": "Identity and life change",
+          "similarity": 0.2745
+        },
+        {
+          "id": "c.sexuality",
+          "label": "Sexuality and sex",
+          "similarity": 0.1024
+        }
+      ]
+    },
+    {
+      "id": "f.get",
+      "label": "get",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.divorce",
+          "label": "Separation and divorce",
+          "similarity": 0.4426
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.112
+        }
+      ]
+    },
+    {
+      "id": "f.grant_repatriation",
+      "label": "repatriation grant",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": []
+    },
+    {
+      "id": "f.greenwashing",
+      "label": "greenwashing",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.sales_marketing",
+          "label": "Sales, marketing and advertising",
+          "similarity": 0.1435
+        },
+        {
+          "id": "c.environmental_stewardship",
+          "label": "Environmental stewardship",
+          "similarity": 0.0749
+        },
+        {
+          "id": "c.retail_shopping",
+          "label": "Retail shopping",
+          "similarity": 0.0423
+        }
+      ]
+    },
+    {
+      "id": "f.health",
+      "label": "Health",
+      "existing_sector_links": [
+        "s.self_care"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.physical_health",
+          "label": "Physical health and illness",
+          "similarity": 0.1673
+        },
+        {
+          "id": "c.preventive_health",
+          "label": "Preventive health",
+          "similarity": 0.1221
+        },
+        {
+          "id": "c.public_health_science",
+          "label": "Public health and epidemiology",
+          "similarity": 0.1181
+        }
+      ]
+    },
+    {
+      "id": "f.health_informatics",
+      "label": "Health Informatics",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.computer_science",
+          "label": "Computer science",
+          "similarity": 0.3451
+        },
+        {
+          "id": "c.preventive_health",
+          "label": "Preventive health",
+          "similarity": 0.2704
+        },
+        {
+          "id": "c.physical_health",
+          "label": "Physical health and illness",
+          "similarity": 0.261
+        }
+      ]
+    },
+    {
+      "id": "f.health_information_management",
+      "label": "Health Information Management",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.business_science",
+          "label": "Business and management research",
+          "similarity": 0.2415
+        },
+        {
+          "id": "c.household_planning",
+          "label": "Household management",
+          "similarity": 0.1971
+        },
+        {
+          "id": "c.management_executive",
+          "label": "Management and leadership",
+          "similarity": 0.1939
+        }
+      ]
+    },
+    {
+      "id": "f.health_literacy",
+      "label": "Health literacy",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.basic_skills",
+          "label": "Literacy, numeracy and basic skills",
+          "similarity": 0.3673
+        },
+        {
+          "id": "c.preventive_health",
+          "label": "Preventive health",
+          "similarity": 0.2752
+        },
+        {
+          "id": "c.public_health_science",
+          "label": "Public health and epidemiology",
+          "similarity": 0.2661
+        }
+      ]
+    },
+    {
+      "id": "f.health_mutagenesis_toxicology",
+      "label": "Health, Toxicology and Mutagenesis",
+      "existing_sector_links": [
+        "s.science",
+        "s.self_care"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.chemistry",
+          "label": "Chemistry",
+          "similarity": 0.2774
+        },
+        {
+          "id": "c.life_sciences",
+          "label": "Biology and life sciences",
+          "similarity": 0.2008
+        },
+        {
+          "id": "c.preventive_health",
+          "label": "Preventive health",
+          "similarity": 0.1386
+        }
+      ]
+    },
+    {
+      "id": "f.hh_mail_message_personal",
+      "label": "HH & personal mail & messages (except e-mail)",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.household_planning",
+          "label": "Household management",
+          "similarity": 0.2584
+        },
+        {
+          "id": "c.household_budgeting",
+          "label": "Household budgeting",
+          "similarity": 0.1718
+        },
+        {
+          "id": "c.everyday_conversation",
+          "label": "Everyday conversation and messaging",
+          "similarity": 0.158
+        }
+      ]
+    },
+    {
+      "id": "f.hinduism",
+      "label": "Hinduism",
+      "existing_sector_links": [
+        "s.meaning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.alternative_medicine",
+          "label": "Traditional and alternative healing",
+          "similarity": 0.0511
+        }
+      ]
+    },
+    {
+      "id": "f.homelessness",
+      "label": "Homelessness",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": []
+    },
+    {
+      "id": "f.homework_research",
+      "label": "Research/Homework",
+      "existing_sector_links": [
+        "s.learning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.higher_education",
+          "label": "Higher education",
+          "similarity": 0.2487
+        },
+        {
+          "id": "c.school_education",
+          "label": "School education",
+          "similarity": 0.2362
+        },
+        {
+          "id": "c.early_childhood_education",
+          "label": "Early childhood education",
+          "similarity": 0.1881
+        }
+      ]
+    },
+    {
+      "id": "f.hospitality_service",
+      "label": "hospitality service",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.hospitality_hosting",
+          "label": "Hosting and hospitality",
+          "similarity": 0.2123
+        },
+        {
+          "id": "c.neighbours_community",
+          "label": "Neighbours and local community",
+          "similarity": 0.1999
+        },
+        {
+          "id": "c.air_travel",
+          "label": "Air travel",
+          "similarity": 0.1684
+        }
+      ]
+    },
+    {
+      "id": "f.household_service",
+      "label": "Household Services",
+      "existing_sector_links": [
+        "s.home"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.household_planning",
+          "label": "Household management",
+          "similarity": 0.3327
+        },
+        {
+          "id": "c.waste_recycling",
+          "label": "Waste and recycling",
+          "similarity": 0.1275
+        },
+        {
+          "id": "c.self_provisioning",
+          "label": "Subsistence and own-use production",
+          "similarity": 0.1223
+        }
+      ]
+    },
+    {
+      "id": "f.housing",
+      "label": "housing",
+      "existing_sector_links": [
+        "s.home"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.rent_mortgage",
+          "label": "Housing costs",
+          "similarity": 0.5277
+        },
+        {
+          "id": "c.housing_search",
+          "label": "Finding and securing housing",
+          "similarity": 0.3622
+        }
+      ]
+    },
+    {
+      "id": "f.identity_mistaken",
+      "label": "Mistaken identity",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.cultural_identity",
+          "label": "Culture and identity",
+          "similarity": 0.3237
+        },
+        {
+          "id": "c.identity_change",
+          "label": "Identity and life change",
+          "similarity": 0.2495
+        },
+        {
+          "id": "c.sexuality",
+          "label": "Sexuality and sex",
+          "similarity": 0.0931
+        }
+      ]
+    },
+    {
+      "id": "f.impact_investing",
+      "label": "impact investing",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.saving_investing",
+          "label": "Saving and investing",
+          "similarity": 0.2556
+        },
+        {
+          "id": "c.ecology_science",
+          "label": "Ecology and environmental science",
+          "similarity": 0.1035
+        },
+        {
+          "id": "c.sociology",
+          "label": "Sociology and social research",
+          "similarity": 0.0815
+        }
+      ]
+    },
+    {
+      "id": "f.incest",
+      "label": "incest",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.sexual_violence",
+          "label": "Sexual violence and abuse",
+          "similarity": 0.2065
+        },
+        {
+          "id": "c.family_ties",
+          "label": "Family relations",
+          "similarity": 0.1922
+        },
+        {
+          "id": "c.family_rituals",
+          "label": "Family occasions and traditions",
+          "similarity": 0.1712
+        }
+      ]
+    },
+    {
+      "id": "f.information_library_science",
+      "label": "Library and Information Sciences",
+      "existing_sector_links": [
+        "s.learning",
+        "s.science"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.computer_science",
+          "label": "Computer science",
+          "similarity": 0.1778
+        },
+        {
+          "id": "c.agricultural_science",
+          "label": "Agricultural and food science",
+          "similarity": 0.1681
+        },
+        {
+          "id": "c.earth_sciences",
+          "label": "Earth and planetary science",
+          "similarity": 0.1643
+        }
+      ]
+    },
+    {
+      "id": "f.information_presenting",
+      "label": "presenting information",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.visual_arts",
+          "label": "Visual arts and design",
+          "similarity": 0.1637
+        },
+        {
+          "id": "c.materials_science",
+          "label": "Materials science",
+          "similarity": 0.1498
+        },
+        {
+          "id": "c.news_media",
+          "label": "News and information media",
+          "similarity": 0.1411
+        }
+      ]
+    },
+    {
+      "id": "f.information_skill",
+      "label": "information skills",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.news_media",
+          "label": "News and information media",
+          "similarity": 0.1629
+        },
+        {
+          "id": "c.arts_humanities_studies",
+          "label": "Arts, music and religion studies",
+          "similarity": 0.0924
+        },
+        {
+          "id": "c.anthropology",
+          "label": "Anthropology and cultural studies",
+          "similarity": 0.077
+        }
+      ]
+    },
+    {
+      "id": "f.inspecting_monitoring_testing",
+      "label": "monitoring, inspecting and testing",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.taxation_compliance",
+          "label": "Tax and regulatory compliance",
+          "similarity": 0.1336
+        },
+        {
+          "id": "c.journalism",
+          "label": "Journalism and reporting",
+          "similarity": 0.0562
+        },
+        {
+          "id": "c.exams_assessment",
+          "label": "Exams and assessment",
+          "similarity": 0.0467
+        }
+      ]
+    },
+    {
+      "id": "f.investing_responsible_socially",
+      "label": "socially responsible investing",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.saving_investing",
+          "label": "Saving and investing",
+          "similarity": 0.1814
+        },
+        {
+          "id": "c.sociology",
+          "label": "Sociology and social research",
+          "similarity": 0.1757
+        },
+        {
+          "id": "c.etiquette_norms",
+          "label": "Etiquette and social norms",
+          "similarity": 0.1344
+        }
+      ]
+    },
+    {
+      "id": "f.joke_practical",
+      "label": "practical joke",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.environmental_harm",
+          "label": "Environmental harm and pollution",
+          "similarity": 0.089
+        },
+        {
+          "id": "c.negligence_recklessness",
+          "label": "Negligence and recklessness",
+          "similarity": 0.0815
+        },
+        {
+          "id": "c.self_harm_suicide",
+          "label": "Self-harm and suicide",
+          "similarity": 0.0613
+        }
+      ]
+    },
+    {
+      "id": "f.kidnapping",
+      "label": "kidnapping",
+      "existing_sector_links": [
+        "s.harm"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.cybersecurity",
+          "label": "Cybersecurity",
+          "similarity": 0.073
+        },
+        {
+          "id": "c.exams_assessment",
+          "label": "Exams and assessment",
+          "similarity": 0.0649
+        },
+        {
+          "id": "c.medication_adherence",
+          "label": "Medication and treatment adherence",
+          "similarity": 0.0519
+        }
+      ]
+    },
+    {
+      "id": "f.kitchen_soup",
+      "label": "soup kitchen",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.charity_giving",
+          "label": "Charity and giving",
+          "similarity": 0.2254
+        },
+        {
+          "id": "c.rent_mortgage",
+          "label": "Housing costs",
+          "similarity": 0.1784
+        },
+        {
+          "id": "c.cooking",
+          "label": "Cooking and food preparation",
+          "similarity": 0.1688
+        }
+      ]
+    },
+    {
+      "id": "f.lease_operating",
+      "label": "operating lease",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.personal_finance",
+          "label": "Personal financial decisions",
+          "similarity": 0.3047
+        },
+        {
+          "id": "c.saving_investing",
+          "label": "Saving and investing",
+          "similarity": 0.0655
+        },
+        {
+          "id": "c.finance_accounting",
+          "label": "Finance and accounting work",
+          "similarity": 0.0649
+        }
+      ]
+    },
+    {
+      "id": "f.lecture_series",
+      "label": "lecture series",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.0767
+        },
+        {
+          "id": "c.public_transport",
+          "label": "Public transport",
+          "similarity": 0.0704
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.0565
+        }
+      ]
+    },
+    {
+      "id": "f.leisure_relaxing",
+      "label": "Relaxing and Leisure",
+      "existing_sector_links": [
+        "s.leisure"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.tourism_travel",
+          "label": "Tourism and leisure travel",
+          "similarity": 0.2464
+        },
+        {
+          "id": "c.reuse_repair",
+          "label": "Second-hand, repair and reuse",
+          "similarity": 0.0779
+        }
+      ]
+    },
+    {
+      "id": "f.leisure_relaxing_socializing",
+      "label": "Socializing, Relaxing, and Leisure",
+      "existing_sector_links": [
+        "s.leisure",
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.tourism_travel",
+          "label": "Tourism and leisure travel",
+          "similarity": 0.1798
+        },
+        {
+          "id": "c.identity_change",
+          "label": "Identity and life change",
+          "similarity": 0.0639
+        }
+      ]
+    },
+    {
+      "id": "f.liaising_networking",
+      "label": "liaising and networking",
+      "existing_sector_links": [
+        "s.social",
+        "s.work"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.partnership_romance",
+          "label": "Dating and romantic partnership",
+          "similarity": 0.1192
+        },
+        {
+          "id": "c.mutual_aid",
+          "label": "Helping others informally",
+          "similarity": 0.1076
+        },
+        {
+          "id": "c.loneliness_isolation",
+          "label": "Loneliness and social isolation",
+          "similarity": 0.0616
+        }
+      ]
+    },
+    {
+      "id": "f.lifting_moving",
+      "label": "moving and lifting",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.moving_relocation",
+          "label": "Moving house and relocation",
+          "similarity": 0.1623
+        },
+        {
+          "id": "c.employment_transition",
+          "label": "Job change and career moves",
+          "similarity": 0.1367
+        },
+        {
+          "id": "c.reuse_repair",
+          "label": "Second-hand, repair and reuse",
+          "similarity": 0.1067
+        }
+      ]
+    },
+    {
+      "id": "f.locust_plague",
+      "label": "locust plague",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": []
+    },
+    {
+      "id": "f.mainstream",
+      "label": "mainstream",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.self_harm_suicide",
+          "label": "Self-harm and suicide",
+          "similarity": 0.0889
+        },
+        {
+          "id": "c.news_media",
+          "label": "News and information media",
+          "similarity": 0.0702
+        }
+      ]
+    },
+    {
+      "id": "f.maint_repair_service_vehicle",
+      "label": "Vehicle Maint. & Repair Services (not done by self)",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.reuse_repair",
+          "label": "Second-hand, repair and reuse",
+          "similarity": 0.2589
+        },
+        {
+          "id": "c.household_planning",
+          "label": "Household management",
+          "similarity": 0.2011
+        },
+        {
+          "id": "c.home_repair_diy",
+          "label": "Home repair and DIY",
+          "similarity": 0.1767
+        }
+      ]
+    },
+    {
+      "id": "f.maintaining_repairing_sewing_textile",
+      "label": "Sewing, repairing, & maintaining textiles",
+      "existing_sector_links": [
+        "s.home"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.home_repair_diy",
+          "label": "Home repair and DIY",
+          "similarity": 0.1672
+        }
+      ]
+    },
+    {
+      "id": "f.maintenance_repair_service_using_vehicle",
+      "label": "Using vehicle maintenance or repair services",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.reuse_repair",
+          "label": "Second-hand, repair and reuse",
+          "similarity": 0.2257
+        },
+        {
+          "id": "c.home_repair_diy",
+          "label": "Home repair and DIY",
+          "similarity": 0.1903
+        },
+        {
+          "id": "c.self_harm_suicide",
+          "label": "Self-harm and suicide",
+          "similarity": 0.1162
+        }
+      ]
+    },
+    {
+      "id": "f.maintenance_repair_vehicle",
+      "label": "Vehicle repair and maintenance (by self)",
+      "existing_sector_links": [
+        "s.mobility"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.driving",
+          "label": "Driving",
+          "similarity": 0.0904
+        }
+      ]
+    },
+    {
+      "id": "f.management_online_reputation",
+      "label": "Online reputation management",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.reputation_gossip",
+          "label": "Reputation and gossip",
+          "similarity": 0.4791
+        },
+        {
+          "id": "c.social_media",
+          "label": "Social media and online communities",
+          "similarity": 0.302
+        },
+        {
+          "id": "c.business_science",
+          "label": "Business and management research",
+          "similarity": 0.2844
+        }
+      ]
+    },
+    {
+      "id": "f.meal_preparation_service_using",
+      "label": "Using meal preparation services",
+      "existing_sector_links": [
+        "s.home"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.cooking",
+          "label": "Cooking and food preparation",
+          "similarity": 0.4159
+        },
+        {
+          "id": "c.household_planning",
+          "label": "Household management",
+          "similarity": 0.2236
+        },
+        {
+          "id": "c.hospitality_hosting",
+          "label": "Hosting and hospitality",
+          "similarity": 0.098
+        }
+      ]
+    },
+    {
+      "id": "f.medal",
+      "label": "medal",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.0335
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.0247
+        },
+        {
+          "id": "c.urban_planning",
+          "label": "Urban planning and infrastructure",
+          "similarity": 0.0246
+        }
+      ]
+    },
+    {
+      "id": "f.method_scout",
+      "label": "scout method",
+      "existing_sector_links": [
+        "s.learning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.self_directed_learning",
+          "label": "Self-directed learning",
+          "similarity": 0.0576
+        }
+      ]
+    },
+    {
+      "id": "f.mode_transport",
+      "label": "mode of transport",
+      "existing_sector_links": [
+        "s.mobility"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_transport",
+          "label": "Public transport",
+          "similarity": 0.2806
+        },
+        {
+          "id": "c.transport_logistics",
+          "label": "Transport and logistics work",
+          "similarity": 0.2235
+        }
+      ]
+    },
+    {
+      "id": "f.model",
+      "label": "model",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.1515
+        },
+        {
+          "id": "c.public_transport",
+          "label": "Public transport",
+          "similarity": 0.1389
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.1115
+        }
+      ]
+    },
+    {
+      "id": "f.morality_political",
+      "label": "political morality",
+      "existing_sector_links": [
+        "s.meaning",
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.political_participation",
+          "label": "Political participation",
+          "similarity": 0.2749
+        },
+        {
+          "id": "c.political_discourse",
+          "label": "Political discussion and ideology",
+          "similarity": 0.2341
+        },
+        {
+          "id": "c.voting_elections",
+          "label": "Voting and elections",
+          "similarity": 0.1113
+        }
+      ]
+    },
+    {
+      "id": "f.morality_victorian",
+      "label": "Victorian morality",
+      "existing_sector_links": [
+        "s.meaning"
+      ],
+      "candidate_coarse_parents": []
+    },
+    {
+      "id": "f.murdersuicide",
+      "label": "murder\u2013suicide",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.self_harm_suicide",
+          "label": "Self-harm and suicide",
+          "similarity": 0.1917
+        },
+        {
+          "id": "c.self_directed_learning",
+          "label": "Self-directed learning",
+          "similarity": 0.0659
+        },
+        {
+          "id": "c.sport_participation",
+          "label": "Playing sport",
+          "similarity": 0.046
+        }
+      ]
+    },
+    {
+      "id": "f.neet",
+      "label": "NEET",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.vocational_training",
+          "label": "Vocational and on-the-job training",
+          "similarity": 0.2895
+        },
+        {
+          "id": "c.research_training",
+          "label": "Research training and scholarship",
+          "similarity": 0.2694
+        },
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.223
+        }
+      ]
+    },
+    {
+      "id": "f.neglect",
+      "label": "neglect",
+      "existing_sector_links": [
+        "s.harm"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.child_abuse_neglect",
+          "label": "Child abuse and neglect",
+          "similarity": 0.2553
+        },
+        {
+          "id": "c.substance_use",
+          "label": "Substance use",
+          "similarity": 0.0615
+        },
+        {
+          "id": "c.negligence_recklessness",
+          "label": "Negligence and recklessness",
+          "similarity": 0.0336
+        }
+      ]
+    },
+    {
+      "id": "f.operating_watercraft",
+      "label": "operating watercraft",
+      "existing_sector_links": [
+        "s.mobility"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.outdoor_recreation",
+          "label": "Outdoor recreation",
+          "similarity": 0.0467
+        }
+      ]
+    },
+    {
+      "id": "f.order",
+      "label": "order",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.0798
+        },
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.0587
+        },
+        {
+          "id": "c.urban_planning",
+          "label": "Urban planning and infrastructure",
+          "similarity": 0.0586
+        }
+      ]
+    },
+    {
+      "id": "f.organizing_preparing",
+      "label": "Organizing and preparing",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.business_administration",
+          "label": "Office and administrative work",
+          "similarity": 0.2433
+        },
+        {
+          "id": "c.mentoring_peer_support",
+          "label": "Mentoring and peer support",
+          "similarity": 0.2314
+        },
+        {
+          "id": "c.exams_assessment",
+          "label": "Exams and assessment",
+          "similarity": 0.0754
+        }
+      ]
+    },
+    {
+      "id": "f.overflow_river",
+      "label": "river overflow",
+      "existing_sector_links": [
+        "s.nature"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.weather_climate_adaptation",
+          "label": "Weather, climate and adaptation",
+          "similarity": 0.0448
+        }
+      ]
+    },
+    {
+      "id": "f.parent_single",
+      "label": "single parent",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.3606
+        },
+        {
+          "id": "c.parenting_adolescents",
+          "label": "Parenting adolescents",
+          "similarity": 0.3207
+        },
+        {
+          "id": "c.child_abuse_neglect",
+          "label": "Child abuse and neglect",
+          "similarity": 0.1244
+        }
+      ]
+    },
+    {
+      "id": "f.parenting",
+      "label": "parenting",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.3701
+        },
+        {
+          "id": "c.parenting_adolescents",
+          "label": "Parenting adolescents",
+          "similarity": 0.2741
+        },
+        {
+          "id": "c.child_abuse_neglect",
+          "label": "Child abuse and neglect",
+          "similarity": 0.2126
+        }
+      ]
+    },
+    {
+      "id": "f.parenting_tiger",
+      "label": "tiger parenting",
+      "existing_sector_links": [
+        "s.family"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.parenting_adolescents",
+          "label": "Parenting adolescents",
+          "similarity": 0.3798
+        },
+        {
+          "id": "c.parenting_young_children",
+          "label": "Parenting young children",
+          "similarity": 0.3414
+        },
+        {
+          "id": "c.birth_of_child",
+          "label": "Childbirth and having a baby",
+          "similarity": 0.1298
+        }
+      ]
+    },
+    {
+      "id": "f.peer_pressure",
+      "label": "peer pressure",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.mentoring_peer_support",
+          "label": "Mentoring and peer support",
+          "similarity": 0.1956
+        },
+        {
+          "id": "c.youth_culture",
+          "label": "Youth and peer culture",
+          "similarity": 0.1927
+        },
+        {
+          "id": "c.community_groups",
+          "label": "Clubs and community groups",
+          "similarity": 0.1592
+        }
+      ]
+    },
+    {
+      "id": "f.phreaking",
+      "label": "phreaking",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.children_play",
+          "label": "Children's play",
+          "similarity": 0.0744
+        },
+        {
+          "id": "c.customer_service",
+          "label": "Customer service",
+          "similarity": 0.0522
+        },
+        {
+          "id": "c.life_purpose",
+          "label": "Meaning, values and purpose",
+          "similarity": 0.0507
+        }
+      ]
+    },
+    {
+      "id": "f.problem_solving",
+      "label": "solving problems",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.hospitality_work",
+          "label": "Hospitality and food service work",
+          "similarity": 0.0743
+        },
+        {
+          "id": "c.finance_accounting",
+          "label": "Finance and accounting work",
+          "similarity": 0.0698
+        },
+        {
+          "id": "c.business_administration",
+          "label": "Office and administrative work",
+          "similarity": 0.0693
+        }
+      ]
+    },
+    {
+      "id": "f.propaganda",
+      "label": "propaganda",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.materials_science",
+          "label": "Materials science",
+          "similarity": 0.2305
+        }
+      ]
+    },
+    {
+      "id": "f.prostitution",
+      "label": "prostitution",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.family_ties",
+          "label": "Family relations",
+          "similarity": 0.2077
+        },
+        {
+          "id": "c.sexual_violence",
+          "label": "Sexual violence and abuse",
+          "similarity": 0.2025
+        },
+        {
+          "id": "c.banking_payments",
+          "label": "Banking and payments",
+          "similarity": 0.1961
+        }
+      ]
+    },
+    {
+      "id": "f.pseudoscience",
+      "label": "pseudoscience",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.science_research_work",
+          "label": "Research and scientific work",
+          "similarity": 0.1619
+        },
+        {
+          "id": "c.insurance_risk",
+          "label": "Insurance and risk cover",
+          "similarity": 0.0867
+        }
+      ]
+    },
+    {
+      "id": "f.puberty",
+      "label": "puberty",
+      "existing_sector_links": [
+        "s.self_care",
+        "s.transitions"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.coming_of_age",
+          "label": "Coming of age and graduation",
+          "similarity": 0.0916
+        },
+        {
+          "id": "c.migration",
+          "label": "Migration and displacement",
+          "similarity": 0.0784
+        },
+        {
+          "id": "c.disaster_experience",
+          "label": "Disasters and emergencies",
+          "similarity": 0.0711
+        }
+      ]
+    },
+    {
+      "id": "f.purchase_researching",
+      "label": "Researching Purchases",
+      "existing_sector_links": [
+        "s.consumption"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.online_commerce",
+          "label": "Online shopping and platforms",
+          "similarity": 0.1251
+        },
+        {
+          "id": "c.reuse_repair",
+          "label": "Second-hand, repair and reuse",
+          "similarity": 0.0884
+        }
+      ]
+    },
+    {
+      "id": "f.pyramid_scheme",
+      "label": "pyramid scheme",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.entrepreneurship",
+          "label": "Entrepreneurship and small business",
+          "similarity": 0.1789
+        },
+        {
+          "id": "c.business_science",
+          "label": "Business and management research",
+          "similarity": 0.1503
+        },
+        {
+          "id": "c.crafts_hobbies",
+          "label": "Crafts and hobbies",
+          "similarity": 0.067
+        }
+      ]
+    },
+    {
+      "id": "f.quackery",
+      "label": "quackery",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.medication_adherence",
+          "label": "Medication and treatment adherence",
+          "similarity": 0.1397
+        },
+        {
+          "id": "c.medical_care",
+          "label": "Medical care",
+          "similarity": 0.1108
+        },
+        {
+          "id": "c.religion_worship",
+          "label": "Religious worship and practice",
+          "similarity": 0.0941
+        }
+      ]
+    },
+    {
+      "id": "f.reality_virtual",
+      "label": "virtual reality",
+      "existing_sector_links": [
+        "s.technology"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.computer_science",
+          "label": "Computer science",
+          "similarity": 0.1179
+        },
+        {
+          "id": "c.ai_ml",
+          "label": "Artificial intelligence and machine learning",
+          "similarity": 0.0314
+        },
+        {
+          "id": "c.digital_tool_use",
+          "label": "Everyday digital tool use",
+          "similarity": 0.0287
+        }
+      ]
+    },
+    {
+      "id": "f.rebellion",
+      "label": "rebellion",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.government_services",
+          "label": "Dealing with government",
+          "similarity": 0.1898
+        }
+      ]
+    },
+    {
+      "id": "f.rent_seeking",
+      "label": "rent-seeking",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.economics",
+          "label": "Economics and finance research",
+          "similarity": 0.1919
+        },
+        {
+          "id": "c.rent_mortgage",
+          "label": "Housing costs",
+          "similarity": 0.1504
+        },
+        {
+          "id": "c.housing_search",
+          "label": "Finding and securing housing",
+          "similarity": 0.1377
+        }
+      ]
+    },
+    {
+      "id": "f.repair",
+      "label": "repair",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.reuse_repair",
+          "label": "Second-hand, repair and reuse",
+          "similarity": 0.1349
+        },
+        {
+          "id": "c.home_repair_diy",
+          "label": "Home repair and DIY",
+          "similarity": 0.1137
+        },
+        {
+          "id": "c.skilled_trades",
+          "label": "Craft and skilled trades",
+          "similarity": 0.0384
+        }
+      ]
+    },
+    {
+      "id": "f.research_safety",
+      "label": "Safety Research",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.research_training",
+          "label": "Research training and scholarship",
+          "similarity": 0.424
+        },
+        {
+          "id": "c.business_science",
+          "label": "Business and management research",
+          "similarity": 0.4227
+        },
+        {
+          "id": "c.science_research_work",
+          "label": "Research and scientific work",
+          "similarity": 0.3726
+        }
+      ]
+    },
+    {
+      "id": "f.restoration",
+      "label": "restoration",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.cultural_visits",
+          "label": "Museums, heritage and cultural visits",
+          "similarity": 0.3919
+        },
+        {
+          "id": "c.anthropology",
+          "label": "Anthropology and cultural studies",
+          "similarity": 0.1911
+        },
+        {
+          "id": "c.medical_care",
+          "label": "Medical care",
+          "similarity": 0.1552
+        }
+      ]
+    },
+    {
+      "id": "f.revolution",
+      "label": "revolution",
+      "existing_sector_links": [
+        "s.public"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.identity_change",
+          "label": "Identity and life change",
+          "similarity": 0.143
+        },
+        {
+          "id": "c.employment_transition",
+          "label": "Job change and career moves",
+          "similarity": 0.0856
+        },
+        {
+          "id": "c.public_transport",
+          "label": "Public transport",
+          "similarity": 0.0639
+        }
+      ]
+    },
+    {
+      "id": "f.riot",
+      "label": "riot",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.theft_property_crime",
+          "label": "Theft and property crime",
+          "similarity": 0.1069
+        },
+        {
+          "id": "c.public_administration",
+          "label": "Public administration and policy",
+          "similarity": 0.0998
+        },
+        {
+          "id": "c.public_transport",
+          "label": "Public transport",
+          "similarity": 0.0915
+        }
+      ]
+    },
+    {
+      "id": "f.salvation",
+      "label": "salvation",
+      "existing_sector_links": [
+        "s.meaning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.environmental_harm",
+          "label": "Environmental harm and pollution",
+          "similarity": 0.1806
+        },
+        {
+          "id": "c.self_harm_suicide",
+          "label": "Self-harm and suicide",
+          "similarity": 0.1243
+        },
+        {
+          "id": "c.negligence_recklessness",
+          "label": "Negligence and recklessness",
+          "similarity": 0.1057
+        }
+      ]
+    },
+    {
+      "id": "f.selling_wife",
+      "label": "wife selling",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.religion_worship",
+          "label": "Religious worship and practice",
+          "similarity": 0.1047
+        },
+        {
+          "id": "c.sales_marketing",
+          "label": "Sales, marketing and advertising",
+          "similarity": 0.0848
+        },
+        {
+          "id": "c.philosophical_inquiry",
+          "label": "Philosophical inquiry",
+          "similarity": 0.0371
+        }
+      ]
+    },
+    {
+      "id": "f.sex_strike",
+      "label": "sex strike",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.sexuality",
+          "label": "Sexuality and sex",
+          "similarity": 0.2124
+        },
+        {
+          "id": "c.domestic_abuse",
+          "label": "Domestic and partner abuse",
+          "similarity": 0.1241
+        },
+        {
+          "id": "c.life_purpose",
+          "label": "Meaning, values and purpose",
+          "similarity": 0.0414
+        }
+      ]
+    },
+    {
+      "id": "f.shinto",
+      "label": "Shinto",
+      "existing_sector_links": [
+        "s.meaning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.arts_humanities_studies",
+          "label": "Arts, music and religion studies",
+          "similarity": 0.1499
+        }
+      ]
+    },
+    {
+      "id": "f.slavery_wage",
+      "label": "wage slavery",
+      "existing_sector_links": [
+        "s.work"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.income_earning",
+          "label": "Receiving income and transfers",
+          "similarity": 0.1397
+        },
+        {
+          "id": "c.exploitation_trafficking",
+          "label": "Exploitation and trafficking",
+          "similarity": 0.0638
+        }
+      ]
+    },
+    {
+      "id": "f.slum",
+      "label": "Slums",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": []
+    },
+    {
+      "id": "f.sodomy",
+      "label": "sodomy",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.sexuality",
+          "label": "Sexuality and sex",
+          "similarity": 0.2254
+        },
+        {
+          "id": "c.animal_care_husbandry",
+          "label": "Animal care and husbandry",
+          "similarity": 0.0886
+        },
+        {
+          "id": "c.elementary_occupations",
+          "label": "Elementary and manual labour",
+          "similarity": 0.0671
+        }
+      ]
+    },
+    {
+      "id": "f.solarpunk",
+      "label": "solarpunk",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.political_participation",
+          "label": "Political participation",
+          "similarity": 0.1479
+        },
+        {
+          "id": "c.political_discourse",
+          "label": "Political discussion and ideology",
+          "similarity": 0.1259
+        },
+        {
+          "id": "c.political_science",
+          "label": "Political science and law scholarship",
+          "similarity": 0.1255
+        }
+      ]
+    },
+    {
+      "id": "f.speciesism",
+      "label": "speciesism",
+      "existing_sector_links": [
+        "s.meaning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.wildlife_conservation",
+          "label": "Wildlife and conservation",
+          "similarity": 0.0732
+        },
+        {
+          "id": "c.political_participation",
+          "label": "Political participation",
+          "similarity": 0.0707
+        },
+        {
+          "id": "c.sport_participation",
+          "label": "Playing sport",
+          "similarity": 0.0397
+        }
+      ]
+    },
+    {
+      "id": "f.sport",
+      "label": "sports",
+      "existing_sector_links": [
+        "s.leisure"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.sport_spectating",
+          "label": "Watching sport",
+          "similarity": 0.6419
+        },
+        {
+          "id": "c.sport_participation",
+          "label": "Playing sport",
+          "similarity": 0.641
+        },
+        {
+          "id": "c.music_making",
+          "label": "Making music",
+          "similarity": 0.2154
+        }
+      ]
+    },
+    {
+      "id": "f.squatting",
+      "label": "squatting",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.construction_trades",
+          "label": "Construction and building trades",
+          "similarity": 0.1639
+        },
+        {
+          "id": "c.maker_tinkering",
+          "label": "Making and tinkering",
+          "similarity": 0.0527
+        },
+        {
+          "id": "c.home_repair_diy",
+          "label": "Home repair and DIY",
+          "similarity": 0.0418
+        }
+      ]
+    },
+    {
+      "id": "f.stalinka",
+      "label": "Stalinka",
+      "existing_sector_links": [
+        "s.home"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.rent_mortgage",
+          "label": "Housing costs",
+          "similarity": 0.229
+        },
+        {
+          "id": "c.housing_search",
+          "label": "Finding and securing housing",
+          "similarity": 0.1572
+        }
+      ]
+    },
+    {
+      "id": "f.stilt",
+      "label": "stilts",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.games_play",
+          "label": "Games and play",
+          "similarity": 0.1641
+        },
+        {
+          "id": "c.performing_arts",
+          "label": "Theatre, dance and performance",
+          "similarity": 0.0742
+        },
+        {
+          "id": "c.video_gaming",
+          "label": "Video and online gaming",
+          "similarity": 0.0585
+        }
+      ]
+    },
+    {
+      "id": "f.subculture",
+      "label": "subculture",
+      "existing_sector_links": [
+        "s.social"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.cultural_identity",
+          "label": "Culture and identity",
+          "similarity": 0.3698
+        },
+        {
+          "id": "c.youth_culture",
+          "label": "Youth and peer culture",
+          "similarity": 0.3344
+        },
+        {
+          "id": "c.etiquette_norms",
+          "label": "Etiquette and social norms",
+          "similarity": 0.1266
+        }
+      ]
+    },
+    {
+      "id": "f.sunscreen",
+      "label": "sunscreen",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.mutual_aid",
+          "label": "Helping others informally",
+          "similarity": 0.1365
+        },
+        {
+          "id": "c.cybersecurity",
+          "label": "Cybersecurity",
+          "similarity": 0.0714
+        },
+        {
+          "id": "c.wildlife_conservation",
+          "label": "Wildlife and conservation",
+          "similarity": 0.0608
+        }
+      ]
+    },
+    {
+      "id": "f.tengrism",
+      "label": "Tengrism",
+      "existing_sector_links": [
+        "s.meaning"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.arts_humanities_studies",
+          "label": "Arts, music and religion studies",
+          "similarity": 0.153
+        },
+        {
+          "id": "c.anthropology",
+          "label": "Anthropology and cultural studies",
+          "similarity": 0.0763
+        }
+      ]
+    },
+    {
+      "id": "f.tipping",
+      "label": "tipping",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.religion_worship",
+          "label": "Religious worship and practice",
+          "similarity": 0.1327
+        },
+        {
+          "id": "c.philosophical_inquiry",
+          "label": "Philosophical inquiry",
+          "similarity": 0.047
+        },
+        {
+          "id": "c.therapy_social_work",
+          "label": "Counselling, therapy and social work",
+          "similarity": 0.0388
+        }
+      ]
+    },
+    {
+      "id": "f.urbanization",
+      "label": "urbanization",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.urban_planning",
+          "label": "Urban planning and infrastructure",
+          "similarity": 0.1793
+        },
+        {
+          "id": "c.public_health_science",
+          "label": "Public health and epidemiology",
+          "similarity": 0.0546
+        }
+      ]
+    },
+    {
+      "id": "f.vehicle",
+      "label": "Vehicles",
+      "existing_sector_links": [
+        "s.home",
+        "s.mobility"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.household_planning",
+          "label": "Household management",
+          "similarity": 0.2746
+        },
+        {
+          "id": "c.driving",
+          "label": "Driving",
+          "similarity": 0.1208
+        },
+        {
+          "id": "c.waste_recycling",
+          "label": "Waste and recycling",
+          "similarity": 0.1053
+        }
+      ]
+    },
+    {
+      "id": "f.working",
+      "label": "Working",
+      "existing_sector_links": [
+        "s.work"
+      ],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.hospitality_work",
+          "label": "Hospitality and food service work",
+          "similarity": 0.4706
+        },
+        {
+          "id": "c.finance_accounting",
+          "label": "Finance and accounting work",
+          "similarity": 0.4419
+        },
+        {
+          "id": "c.business_administration",
+          "label": "Office and administrative work",
+          "similarity": 0.4389
+        }
+      ]
+    },
+    {
+      "id": "f.writing",
+      "label": "Writing",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.creative_writing",
+          "label": "Creative writing",
+          "similarity": 0.3505
+        },
+        {
+          "id": "c.business_administration",
+          "label": "Office and administrative work",
+          "similarity": 0.268
+        },
+        {
+          "id": "c.mentoring_peer_support",
+          "label": "Mentoring and peer support",
+          "similarity": 0.2549
+        }
+      ]
+    },
+    {
+      "id": "f.zud",
+      "label": "zud",
+      "existing_sector_links": [],
+      "candidate_coarse_parents": [
+        {
+          "id": "c.animal_care_husbandry",
+          "label": "Animal care and husbandry",
+          "similarity": 0.0537
+        }
+      ]
+    }
+  ],
+  "alias_proposals": [
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic sphere",
+      "relation": "setting",
+      "items": 14,
+      "events": 14,
+      "similarity": 0.7274
+    },
+    {
+      "domain_id": "f.screen_time",
+      "domain_label": "screen time",
+      "proposed_alias": "time management",
+      "relation": "competence",
+      "items": 13,
+      "events": 13,
+      "similarity": 0.4869
+    },
+    {
+      "domain_id": "f.student_union",
+      "domain_label": "students' union",
+      "proposed_alias": "student",
+      "relation": "form",
+      "items": 6,
+      "events": 6,
+      "similarity": 0.7753
+    },
+    {
+      "domain_id": "f.activity_related_work_work",
+      "domain_label": "Work & Work Related Activities",
+      "proposed_alias": "shift work",
+      "relation": "form",
+      "items": 6,
+      "events": 6,
+      "similarity": 0.3851
+    },
+    {
+      "domain_id": "f.etiquette_internet",
+      "domain_label": "Internet etiquette",
+      "proposed_alias": "internet",
+      "relation": "setting",
+      "items": 5,
+      "events": 5,
+      "similarity": 0.5803
+    },
+    {
+      "domain_id": "f.functional_literacy",
+      "domain_label": "Functional literacy",
+      "proposed_alias": "digital literacy",
+      "relation": "competence",
+      "items": 5,
+      "events": 5,
+      "similarity": 0.5714
+    },
+    {
+      "domain_id": "f.communicating_socializing",
+      "domain_label": "Socializing and Communicating",
+      "proposed_alias": "socializing",
+      "relation": "form",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.682
+    },
+    {
+      "domain_id": "f.engineering_environmental",
+      "domain_label": "Environmental Engineering",
+      "proposed_alias": "software engineering",
+      "relation": "form",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.4782
+    },
+    {
+      "domain_id": "f.burial_space",
+      "domain_label": "space burial",
+      "proposed_alias": "outdoor public space",
+      "relation": "setting",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.4277
+    },
+    {
+      "domain_id": "f.disability_physical",
+      "domain_label": "physical disability",
+      "proposed_alias": "physical stamina",
+      "relation": "competence",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.4166
+    },
+    {
+      "domain_id": "f.communication_freedom",
+      "domain_label": "freedom of communication",
+      "proposed_alias": "digital communication",
+      "relation": "form",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.3922
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "indoor domestic space",
+      "relation": "setting",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.388
+    },
+    {
+      "domain_id": "f.clean_indoor_maintenance_outdoor_repair_up",
+      "domain_label": "Indoor & outdoor maintenance, repair, & clean-up",
+      "proposed_alias": "indoor environment",
+      "relation": "setting",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.3775
+    },
+    {
+      "domain_id": "f.activity_related_work_work",
+      "domain_label": "Work & Work Related Activities",
+      "proposed_alias": "morning work completed",
+      "relation": "outcome",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.9059
+    },
+    {
+      "domain_id": "f.driving_vehicle",
+      "domain_label": "driving vehicles",
+      "proposed_alias": "distracted driving",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6909
+    },
+    {
+      "domain_id": "f.insurance_social",
+      "domain_label": "social insurance",
+      "proposed_alias": "social bonding",
+      "relation": "outcome",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6851
+    },
+    {
+      "domain_id": "f.intimate_partner_violence",
+      "domain_label": "intimate partner violence",
+      "proposed_alias": "partner",
+      "relation": "content",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6372
+    },
+    {
+      "domain_id": "f.best_friend",
+      "domain_label": "Best friends",
+      "proposed_alias": "friends",
+      "relation": "content",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6244
+    },
+    {
+      "domain_id": "f.other_public_transportation",
+      "domain_label": "Public and other transportation",
+      "proposed_alias": "public sphere",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6244
+    },
+    {
+      "domain_id": "f.marketplace_online",
+      "domain_label": "online marketplace",
+      "proposed_alias": "online platform",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6119
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic household",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6092
+    },
+    {
+      "domain_id": "f.screen_time",
+      "domain_label": "screen time",
+      "proposed_alias": "time spent",
+      "relation": "outcome",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.5322
+    },
+    {
+      "domain_id": "f.attending_event_hosting_social",
+      "domain_label": "Attending or Hosting Social Events",
+      "proposed_alias": "host",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.5258
+    },
+    {
+      "domain_id": "f.assistance_assistance_income_nutrition_program_public_security_supplemental_supplementary",
+      "domain_label": "Public assistance, Supplemental Security Income, Supplementary Nutrition Assistance Program (SNAP)",
+      "proposed_alias": "neighborly assistance",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.5185
+    },
+    {
+      "domain_id": "f.game_table",
+      "domain_label": "table games",
+      "proposed_alias": "dining table",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.5048
+    },
+    {
+      "domain_id": "f.insurance_social",
+      "domain_label": "social insurance",
+      "proposed_alias": "social recreation",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.4457
+    },
+    {
+      "domain_id": "f.listening_music_playing",
+      "domain_label": "Listening to/playing music (not radio)",
+      "proposed_alias": "active listening",
+      "relation": "competence",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.4076
+    },
+    {
+      "domain_id": "f.academic_ceremony",
+      "domain_label": "academic ceremonies",
+      "proposed_alias": "academic publishing",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.4055
+    },
+    {
+      "domain_id": "f.computer_use",
+      "domain_label": "Computer Use",
+      "proposed_alias": "digital workspace",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.3719
+    },
+    {
+      "domain_id": "f.insurance_social",
+      "domain_label": "social insurance",
+      "proposed_alias": "social gathering",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.3581
+    },
+    {
+      "domain_id": "f.burial_space",
+      "domain_label": "space burial",
+      "proposed_alias": "indoor residential space",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.3566
+    },
+    {
+      "domain_id": "f.activity_related_work_work",
+      "domain_label": "Work & Work Related Activities",
+      "proposed_alias": "morning work session",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.9059
+    },
+    {
+      "domain_id": "f.walking",
+      "domain_label": "Walking",
+      "proposed_alias": "walk completed",
+      "relation": "outcome",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8791
+    },
+    {
+      "domain_id": "f.activity_household",
+      "domain_label": "Household Activities",
+      "proposed_alias": "household setup",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8691
+    },
+    {
+      "domain_id": "f.activity_household",
+      "domain_label": "Household Activities",
+      "proposed_alias": "household upkeep",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8691
+    },
+    {
+      "domain_id": "f.theft",
+      "domain_label": "theft",
+      "proposed_alias": "property theft",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8655
+    },
+    {
+      "domain_id": "f.management_online_reputation",
+      "domain_label": "Online reputation management",
+      "proposed_alias": "reputation management",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8549
+    },
+    {
+      "domain_id": "f.job_other_work",
+      "domain_label": "Work, other job(s)",
+      "proposed_alias": "job seeker",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8392
+    },
+    {
+      "domain_id": "f.care_personal_service",
+      "domain_label": "Personal Care Services",
+      "proposed_alias": "personal workspace",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.7847
+    },
+    {
+      "domain_id": "f.interest_personal_writing",
+      "domain_label": "Writing for personal interest",
+      "proposed_alias": "resume writing",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.7408
+    },
+    {
+      "domain_id": "f.participation_social",
+      "domain_label": "Social participation",
+      "proposed_alias": "classroom participation",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.7317
+    },
+    {
+      "domain_id": "f.banking",
+      "domain_label": "Banking",
+      "proposed_alias": "online banking portal",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.7301
+    },
+    {
+      "domain_id": "f.information_security",
+      "domain_label": "information security",
+      "proposed_alias": "information retrieval",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.7261
+    },
+    {
+      "domain_id": "f.related_service_street_worker",
+      "domain_label": "Street and related service workers",
+      "proposed_alias": "street",
+      "relation": "setting",
+      "items": 2,
+      "events": 3,
+      "similarity": 0.7224
+    },
+    {
+      "domain_id": "f.apartment_hotel",
+      "domain_label": "apartment hotel",
+      "proposed_alias": "apartment stairwell",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6961
+    },
+    {
+      "domain_id": "f.cardiovascular_equipment_using",
+      "domain_label": "Using cardiovascular equipment",
+      "proposed_alias": "cardiovascular endurance",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6882
+    },
+    {
+      "domain_id": "f.home_security",
+      "domain_label": "Home security",
+      "proposed_alias": "home bathroom",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6772
+    },
+    {
+      "domain_id": "f.activity_cultural_participating_performance",
+      "domain_label": "Participating in Performance & Cultural Activities",
+      "proposed_alias": "theatrical performance",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6728
+    },
+    {
+      "domain_id": "f.research_safety",
+      "domain_label": "Safety Research",
+      "proposed_alias": "ethnographic research",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6696
+    },
+    {
+      "domain_id": "f.banking",
+      "domain_label": "Banking",
+      "proposed_alias": "retail banking",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6617
+    },
+    {
+      "domain_id": "f.bicycle_commuting",
+      "domain_label": "bicycle commuting",
+      "proposed_alias": "commuting home",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6465
+    },
+    {
+      "domain_id": "f.financial_management",
+      "domain_label": "Financial management",
+      "proposed_alias": "corporate management",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6465
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic family sphere",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6418
+    },
+    {
+      "domain_id": "f.organizing_preparing",
+      "domain_label": "Organizing and preparing",
+      "proposed_alias": "organizing",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6394
+    },
+    {
+      "domain_id": "f.art_as_craft_hobby",
+      "domain_label": "Arts and crafts as a hobby",
+      "proposed_alias": "crafting",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6283
+    },
+    {
+      "domain_id": "f.medication",
+      "domain_label": "medication",
+      "proposed_alias": "medication management",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6254
+    },
+    {
+      "domain_id": "f.other_public_transportation",
+      "domain_label": "Public and other transportation",
+      "proposed_alias": "public roadway",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6244
+    },
+    {
+      "domain_id": "f.legal_service",
+      "domain_label": "Legal Services",
+      "proposed_alias": "legal institution",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6139
+    },
+    {
+      "domain_id": "f.fraud",
+      "domain_label": "fraud",
+      "proposed_alias": "fraud victim",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6137
+    },
+    {
+      "domain_id": "f.screen_time",
+      "domain_label": "screen time",
+      "proposed_alias": "time pacing",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6117
+    },
+    {
+      "domain_id": "f.architecture",
+      "domain_label": "Architecture",
+      "proposed_alias": "system architecture",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6098
+    },
+    {
+      "domain_id": "f.academic_ceremony",
+      "domain_label": "academic ceremonies",
+      "proposed_alias": "academic coursework",
+      "relation": "content",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6062
+    },
+    {
+      "domain_id": "f.preschool",
+      "domain_label": "preschool",
+      "proposed_alias": "preschool classroom",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6058
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic social sphere",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5981
+    },
+    {
+      "domain_id": "f.garment_related_trade_worker",
+      "domain_label": "Garment and related trades workers",
+      "proposed_alias": "garment care",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.597
+    },
+    {
+      "domain_id": "f.kitchen_soup",
+      "domain_label": "soup kitchen",
+      "proposed_alias": "vegetable soup",
+      "relation": "content",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5938
+    },
+    {
+      "domain_id": "f.false_flag",
+      "domain_label": "false flag",
+      "proposed_alias": "false accusation",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5844
+    },
+    {
+      "domain_id": "f.functional_literacy",
+      "domain_label": "Functional literacy",
+      "proposed_alias": "administrative literacy",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5832
+    },
+    {
+      "domain_id": "f.activity_public_safety",
+      "domain_label": "Public safety activities",
+      "proposed_alias": "public safety sector",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5801
+    },
+    {
+      "domain_id": "f.hire_purchase",
+      "domain_label": "hire purchase",
+      "proposed_alias": "purchase",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5791
+    },
+    {
+      "domain_id": "f.activity_administrative_class_interest_personal",
+      "domain_label": "Administrative activities: class for personal interest",
+      "proposed_alias": "administrative sphere",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5767
+    },
+    {
+      "domain_id": "f.hospitality_leisure_management_tourism",
+      "domain_label": "Tourism, Leisure and Hospitality Management",
+      "proposed_alias": "social hospitality",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5743
+    },
+    {
+      "domain_id": "f.media_social",
+      "domain_label": "social media",
+      "proposed_alias": "social media platforms",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5654
+    },
+    {
+      "domain_id": "f.burial_space",
+      "domain_label": "space burial",
+      "proposed_alias": "public space",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5645
+    },
+    {
+      "domain_id": "f.attending_museum",
+      "domain_label": "Attending museums",
+      "proposed_alias": "museum visitor",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5618
+    },
+    {
+      "domain_id": "f.execute_financial_transaction",
+      "domain_label": "Execute financial transactions",
+      "proposed_alias": "transaction completed",
+      "relation": "outcome",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5557
+    },
+    {
+      "domain_id": "f.designing_product_system",
+      "domain_label": "designing systems and products",
+      "proposed_alias": "curriculum design",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5553
+    },
+    {
+      "domain_id": "f.hospitality_industry",
+      "domain_label": "hospitality industry",
+      "proposed_alias": "construction industry",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5541
+    },
+    {
+      "domain_id": "f.care_long_term",
+      "domain_label": "long-term care",
+      "proposed_alias": "long-term project management",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5529
+    },
+    {
+      "domain_id": "f.communication_freedom",
+      "domain_label": "freedom of communication",
+      "proposed_alias": "empathetic communication",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.552
+    },
+    {
+      "domain_id": "f.community_online",
+      "domain_label": "online community",
+      "proposed_alias": "online learning",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5496
+    },
+    {
+      "domain_id": "f.clerk_general_office",
+      "domain_label": "General office clerks",
+      "proposed_alias": "corporate office",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5463
+    },
+    {
+      "domain_id": "f.guest",
+      "domain_label": "guest",
+      "proposed_alias": "guests served",
+      "relation": "outcome",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5429
+    },
+    {
+      "domain_id": "f.burial_space",
+      "domain_label": "space burial",
+      "proposed_alias": "community space",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.541
+    },
+    {
+      "domain_id": "f.administration_professional",
+      "domain_label": "Administration professionals",
+      "proposed_alias": "corporate administration",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5387
+    },
+    {
+      "domain_id": "f.road_safety",
+      "domain_label": "road safety",
+      "proposed_alias": "road transport",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5384
+    },
+    {
+      "domain_id": "f.activity_personal_private",
+      "domain_label": "Personal/Private activities",
+      "proposed_alias": "private household",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5314
+    },
+    {
+      "domain_id": "f.attending_event_hosting_social",
+      "domain_label": "Attending or Hosting Social Events",
+      "proposed_alias": "hosting",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5258
+    },
+    {
+      "domain_id": "f.device_intrauterine",
+      "domain_label": "intrauterine device",
+      "proposed_alias": "device operation",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5234
+    },
+    {
+      "domain_id": "f.attending_religious_service",
+      "domain_label": "Attending religious services",
+      "proposed_alias": "religious institution",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5212
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic interior",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5205
+    },
+    {
+      "domain_id": "f.analyst_application_developer_software",
+      "domain_label": "Software and applications developers and analysts",
+      "proposed_alias": "software deployment",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5169
+    },
+    {
+      "domain_id": "f.animal_exercising_playing_walking",
+      "domain_label": "Walking / exercising / playing with animals",
+      "proposed_alias": "dog exercised",
+      "relation": "outcome",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5151
+    },
+    {
+      "domain_id": "f.activity_public_safety",
+      "domain_label": "Public safety activities",
+      "proposed_alias": "safety planning",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5148
+    },
+    {
+      "domain_id": "f.cognitive_experimental_psychology",
+      "domain_label": "Experimental and Cognitive Psychology",
+      "proposed_alias": "experimental validation",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5109
+    },
+    {
+      "domain_id": "f.activity_personal_private",
+      "domain_label": "Personal/Private activities",
+      "proposed_alias": "private home",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5091
+    },
+    {
+      "domain_id": "f.functional_literacy",
+      "domain_label": "Functional literacy",
+      "proposed_alias": "civic literacy",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.508
+    },
+    {
+      "domain_id": "f.lifting_moving",
+      "domain_label": "moving and lifting",
+      "proposed_alias": "moving in",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.4982
+    },
+    {
+      "domain_id": "f.machinery_mechanics_repairer",
+      "domain_label": "Machinery mechanics and repairers",
+      "proposed_alias": "industrial machinery",
+      "relation": "content",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.4966
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic space",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.4939
+    }
+  ],
+  "clean_lexical_alias_proposals": [
+    {
+      "domain_id": "f.activity_household",
+      "domain_label": "Household Activities",
+      "proposed_alias": "household setup",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8691
+    },
+    {
+      "domain_id": "f.activity_household",
+      "domain_label": "Household Activities",
+      "proposed_alias": "household upkeep",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8691
+    },
+    {
+      "domain_id": "f.theft",
+      "domain_label": "theft",
+      "proposed_alias": "property theft",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8655
+    },
+    {
+      "domain_id": "f.management_online_reputation",
+      "domain_label": "Online reputation management",
+      "proposed_alias": "reputation management",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8549
+    },
+    {
+      "domain_id": "f.job_other_work",
+      "domain_label": "Work, other job(s)",
+      "proposed_alias": "job seeker",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8392
+    },
+    {
+      "domain_id": "f.banking",
+      "domain_label": "Banking",
+      "proposed_alias": "online banking portal",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.7301
+    },
+    {
+      "domain_id": "f.banking",
+      "domain_label": "Banking",
+      "proposed_alias": "retail banking",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6617
+    },
+    {
+      "domain_id": "f.medication",
+      "domain_label": "medication",
+      "proposed_alias": "medication management",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6254
+    },
+    {
+      "domain_id": "f.fraud",
+      "domain_label": "fraud",
+      "proposed_alias": "fraud victim",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6137
+    },
+    {
+      "domain_id": "f.architecture",
+      "domain_label": "Architecture",
+      "proposed_alias": "system architecture",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6098
+    },
+    {
+      "domain_id": "f.preschool",
+      "domain_label": "preschool",
+      "proposed_alias": "preschool classroom",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6058
+    },
+    {
+      "domain_id": "f.activity_public_safety",
+      "domain_label": "Public safety activities",
+      "proposed_alias": "public safety sector",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5801
+    },
+    {
+      "domain_id": "f.media_social",
+      "domain_label": "social media",
+      "proposed_alias": "social media platforms",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5654
+    },
+    {
+      "domain_id": "f.activity_public_safety",
+      "domain_label": "Public safety activities",
+      "proposed_alias": "safety planning",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5148
+    }
+  ],
+  "shortlister_collision_traps": [
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic sphere",
+      "relation": "setting",
+      "items": 14,
+      "events": 14,
+      "similarity": 0.7274
+    },
+    {
+      "domain_id": "f.screen_time",
+      "domain_label": "screen time",
+      "proposed_alias": "time management",
+      "relation": "competence",
+      "items": 13,
+      "events": 13,
+      "similarity": 0.4869
+    },
+    {
+      "domain_id": "f.student_union",
+      "domain_label": "students' union",
+      "proposed_alias": "student",
+      "relation": "form",
+      "items": 6,
+      "events": 6,
+      "similarity": 0.7753
+    },
+    {
+      "domain_id": "f.activity_related_work_work",
+      "domain_label": "Work & Work Related Activities",
+      "proposed_alias": "shift work",
+      "relation": "form",
+      "items": 6,
+      "events": 6,
+      "similarity": 0.3851
+    },
+    {
+      "domain_id": "f.etiquette_internet",
+      "domain_label": "Internet etiquette",
+      "proposed_alias": "internet",
+      "relation": "setting",
+      "items": 5,
+      "events": 5,
+      "similarity": 0.5803
+    },
+    {
+      "domain_id": "f.functional_literacy",
+      "domain_label": "Functional literacy",
+      "proposed_alias": "digital literacy",
+      "relation": "competence",
+      "items": 5,
+      "events": 5,
+      "similarity": 0.5714
+    },
+    {
+      "domain_id": "f.communicating_socializing",
+      "domain_label": "Socializing and Communicating",
+      "proposed_alias": "socializing",
+      "relation": "form",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.682
+    },
+    {
+      "domain_id": "f.engineering_environmental",
+      "domain_label": "Environmental Engineering",
+      "proposed_alias": "software engineering",
+      "relation": "form",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.4782
+    },
+    {
+      "domain_id": "f.burial_space",
+      "domain_label": "space burial",
+      "proposed_alias": "outdoor public space",
+      "relation": "setting",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.4277
+    },
+    {
+      "domain_id": "f.disability_physical",
+      "domain_label": "physical disability",
+      "proposed_alias": "physical stamina",
+      "relation": "competence",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.4166
+    },
+    {
+      "domain_id": "f.communication_freedom",
+      "domain_label": "freedom of communication",
+      "proposed_alias": "digital communication",
+      "relation": "form",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.3922
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "indoor domestic space",
+      "relation": "setting",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.388
+    },
+    {
+      "domain_id": "f.clean_indoor_maintenance_outdoor_repair_up",
+      "domain_label": "Indoor & outdoor maintenance, repair, & clean-up",
+      "proposed_alias": "indoor environment",
+      "relation": "setting",
+      "items": 4,
+      "events": 4,
+      "similarity": 0.3775
+    },
+    {
+      "domain_id": "f.activity_related_work_work",
+      "domain_label": "Work & Work Related Activities",
+      "proposed_alias": "morning work completed",
+      "relation": "outcome",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.9059
+    },
+    {
+      "domain_id": "f.driving_vehicle",
+      "domain_label": "driving vehicles",
+      "proposed_alias": "distracted driving",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6909
+    },
+    {
+      "domain_id": "f.insurance_social",
+      "domain_label": "social insurance",
+      "proposed_alias": "social bonding",
+      "relation": "outcome",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6851
+    },
+    {
+      "domain_id": "f.intimate_partner_violence",
+      "domain_label": "intimate partner violence",
+      "proposed_alias": "partner",
+      "relation": "content",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6372
+    },
+    {
+      "domain_id": "f.best_friend",
+      "domain_label": "Best friends",
+      "proposed_alias": "friends",
+      "relation": "content",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6244
+    },
+    {
+      "domain_id": "f.other_public_transportation",
+      "domain_label": "Public and other transportation",
+      "proposed_alias": "public sphere",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6244
+    },
+    {
+      "domain_id": "f.marketplace_online",
+      "domain_label": "online marketplace",
+      "proposed_alias": "online platform",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6119
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic household",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.6092
+    },
+    {
+      "domain_id": "f.screen_time",
+      "domain_label": "screen time",
+      "proposed_alias": "time spent",
+      "relation": "outcome",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.5322
+    },
+    {
+      "domain_id": "f.attending_event_hosting_social",
+      "domain_label": "Attending or Hosting Social Events",
+      "proposed_alias": "host",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.5258
+    },
+    {
+      "domain_id": "f.assistance_assistance_income_nutrition_program_public_security_supplemental_supplementary",
+      "domain_label": "Public assistance, Supplemental Security Income, Supplementary Nutrition Assistance Program (SNAP)",
+      "proposed_alias": "neighborly assistance",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.5185
+    },
+    {
+      "domain_id": "f.game_table",
+      "domain_label": "table games",
+      "proposed_alias": "dining table",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.5048
+    },
+    {
+      "domain_id": "f.insurance_social",
+      "domain_label": "social insurance",
+      "proposed_alias": "social recreation",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.4457
+    },
+    {
+      "domain_id": "f.listening_music_playing",
+      "domain_label": "Listening to/playing music (not radio)",
+      "proposed_alias": "active listening",
+      "relation": "competence",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.4076
+    },
+    {
+      "domain_id": "f.academic_ceremony",
+      "domain_label": "academic ceremonies",
+      "proposed_alias": "academic publishing",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.4055
+    },
+    {
+      "domain_id": "f.computer_use",
+      "domain_label": "Computer Use",
+      "proposed_alias": "digital workspace",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.3719
+    },
+    {
+      "domain_id": "f.insurance_social",
+      "domain_label": "social insurance",
+      "proposed_alias": "social gathering",
+      "relation": "form",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.3581
+    },
+    {
+      "domain_id": "f.burial_space",
+      "domain_label": "space burial",
+      "proposed_alias": "indoor residential space",
+      "relation": "setting",
+      "items": 3,
+      "events": 3,
+      "similarity": 0.3566
+    },
+    {
+      "domain_id": "f.activity_related_work_work",
+      "domain_label": "Work & Work Related Activities",
+      "proposed_alias": "morning work session",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.9059
+    },
+    {
+      "domain_id": "f.walking",
+      "domain_label": "Walking",
+      "proposed_alias": "walk completed",
+      "relation": "outcome",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.8791
+    },
+    {
+      "domain_id": "f.care_personal_service",
+      "domain_label": "Personal Care Services",
+      "proposed_alias": "personal workspace",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.7847
+    },
+    {
+      "domain_id": "f.interest_personal_writing",
+      "domain_label": "Writing for personal interest",
+      "proposed_alias": "resume writing",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.7408
+    },
+    {
+      "domain_id": "f.participation_social",
+      "domain_label": "Social participation",
+      "proposed_alias": "classroom participation",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.7317
+    },
+    {
+      "domain_id": "f.information_security",
+      "domain_label": "information security",
+      "proposed_alias": "information retrieval",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.7261
+    },
+    {
+      "domain_id": "f.related_service_street_worker",
+      "domain_label": "Street and related service workers",
+      "proposed_alias": "street",
+      "relation": "setting",
+      "items": 2,
+      "events": 3,
+      "similarity": 0.7224
+    },
+    {
+      "domain_id": "f.apartment_hotel",
+      "domain_label": "apartment hotel",
+      "proposed_alias": "apartment stairwell",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6961
+    },
+    {
+      "domain_id": "f.cardiovascular_equipment_using",
+      "domain_label": "Using cardiovascular equipment",
+      "proposed_alias": "cardiovascular endurance",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6882
+    },
+    {
+      "domain_id": "f.home_security",
+      "domain_label": "Home security",
+      "proposed_alias": "home bathroom",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6772
+    },
+    {
+      "domain_id": "f.activity_cultural_participating_performance",
+      "domain_label": "Participating in Performance & Cultural Activities",
+      "proposed_alias": "theatrical performance",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6728
+    },
+    {
+      "domain_id": "f.research_safety",
+      "domain_label": "Safety Research",
+      "proposed_alias": "ethnographic research",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6696
+    },
+    {
+      "domain_id": "f.bicycle_commuting",
+      "domain_label": "bicycle commuting",
+      "proposed_alias": "commuting home",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6465
+    },
+    {
+      "domain_id": "f.financial_management",
+      "domain_label": "Financial management",
+      "proposed_alias": "corporate management",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6465
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic family sphere",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6418
+    },
+    {
+      "domain_id": "f.organizing_preparing",
+      "domain_label": "Organizing and preparing",
+      "proposed_alias": "organizing",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6394
+    },
+    {
+      "domain_id": "f.art_as_craft_hobby",
+      "domain_label": "Arts and crafts as a hobby",
+      "proposed_alias": "crafting",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6283
+    },
+    {
+      "domain_id": "f.other_public_transportation",
+      "domain_label": "Public and other transportation",
+      "proposed_alias": "public roadway",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6244
+    },
+    {
+      "domain_id": "f.legal_service",
+      "domain_label": "Legal Services",
+      "proposed_alias": "legal institution",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6139
+    },
+    {
+      "domain_id": "f.screen_time",
+      "domain_label": "screen time",
+      "proposed_alias": "time pacing",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6117
+    },
+    {
+      "domain_id": "f.academic_ceremony",
+      "domain_label": "academic ceremonies",
+      "proposed_alias": "academic coursework",
+      "relation": "content",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.6062
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic social sphere",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5981
+    },
+    {
+      "domain_id": "f.garment_related_trade_worker",
+      "domain_label": "Garment and related trades workers",
+      "proposed_alias": "garment care",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.597
+    },
+    {
+      "domain_id": "f.kitchen_soup",
+      "domain_label": "soup kitchen",
+      "proposed_alias": "vegetable soup",
+      "relation": "content",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5938
+    },
+    {
+      "domain_id": "f.false_flag",
+      "domain_label": "false flag",
+      "proposed_alias": "false accusation",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5844
+    },
+    {
+      "domain_id": "f.functional_literacy",
+      "domain_label": "Functional literacy",
+      "proposed_alias": "administrative literacy",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5832
+    },
+    {
+      "domain_id": "f.hire_purchase",
+      "domain_label": "hire purchase",
+      "proposed_alias": "purchase",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5791
+    },
+    {
+      "domain_id": "f.activity_administrative_class_interest_personal",
+      "domain_label": "Administrative activities: class for personal interest",
+      "proposed_alias": "administrative sphere",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5767
+    },
+    {
+      "domain_id": "f.hospitality_leisure_management_tourism",
+      "domain_label": "Tourism, Leisure and Hospitality Management",
+      "proposed_alias": "social hospitality",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5743
+    },
+    {
+      "domain_id": "f.burial_space",
+      "domain_label": "space burial",
+      "proposed_alias": "public space",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5645
+    },
+    {
+      "domain_id": "f.attending_museum",
+      "domain_label": "Attending museums",
+      "proposed_alias": "museum visitor",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5618
+    },
+    {
+      "domain_id": "f.execute_financial_transaction",
+      "domain_label": "Execute financial transactions",
+      "proposed_alias": "transaction completed",
+      "relation": "outcome",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5557
+    },
+    {
+      "domain_id": "f.designing_product_system",
+      "domain_label": "designing systems and products",
+      "proposed_alias": "curriculum design",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5553
+    },
+    {
+      "domain_id": "f.hospitality_industry",
+      "domain_label": "hospitality industry",
+      "proposed_alias": "construction industry",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5541
+    },
+    {
+      "domain_id": "f.care_long_term",
+      "domain_label": "long-term care",
+      "proposed_alias": "long-term project management",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5529
+    },
+    {
+      "domain_id": "f.communication_freedom",
+      "domain_label": "freedom of communication",
+      "proposed_alias": "empathetic communication",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.552
+    },
+    {
+      "domain_id": "f.community_online",
+      "domain_label": "online community",
+      "proposed_alias": "online learning",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5496
+    },
+    {
+      "domain_id": "f.clerk_general_office",
+      "domain_label": "General office clerks",
+      "proposed_alias": "corporate office",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5463
+    },
+    {
+      "domain_id": "f.guest",
+      "domain_label": "guest",
+      "proposed_alias": "guests served",
+      "relation": "outcome",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5429
+    },
+    {
+      "domain_id": "f.burial_space",
+      "domain_label": "space burial",
+      "proposed_alias": "community space",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.541
+    },
+    {
+      "domain_id": "f.administration_professional",
+      "domain_label": "Administration professionals",
+      "proposed_alias": "corporate administration",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5387
+    },
+    {
+      "domain_id": "f.road_safety",
+      "domain_label": "road safety",
+      "proposed_alias": "road transport",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5384
+    },
+    {
+      "domain_id": "f.activity_personal_private",
+      "domain_label": "Personal/Private activities",
+      "proposed_alias": "private household",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5314
+    },
+    {
+      "domain_id": "f.attending_event_hosting_social",
+      "domain_label": "Attending or Hosting Social Events",
+      "proposed_alias": "hosting",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5258
+    },
+    {
+      "domain_id": "f.device_intrauterine",
+      "domain_label": "intrauterine device",
+      "proposed_alias": "device operation",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5234
+    },
+    {
+      "domain_id": "f.attending_religious_service",
+      "domain_label": "Attending religious services",
+      "proposed_alias": "religious institution",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5212
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic interior",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5205
+    },
+    {
+      "domain_id": "f.analyst_application_developer_software",
+      "domain_label": "Software and applications developers and analysts",
+      "proposed_alias": "software deployment",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5169
+    },
+    {
+      "domain_id": "f.animal_exercising_playing_walking",
+      "domain_label": "Walking / exercising / playing with animals",
+      "proposed_alias": "dog exercised",
+      "relation": "outcome",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5151
+    },
+    {
+      "domain_id": "f.cognitive_experimental_psychology",
+      "domain_label": "Experimental and Cognitive Psychology",
+      "proposed_alias": "experimental validation",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5109
+    },
+    {
+      "domain_id": "f.activity_personal_private",
+      "domain_label": "Personal/Private activities",
+      "proposed_alias": "private home",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.5091
+    },
+    {
+      "domain_id": "f.functional_literacy",
+      "domain_label": "Functional literacy",
+      "proposed_alias": "civic literacy",
+      "relation": "competence",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.508
+    },
+    {
+      "domain_id": "f.lifting_moving",
+      "domain_label": "moving and lifting",
+      "proposed_alias": "moving in",
+      "relation": "form",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.4982
+    },
+    {
+      "domain_id": "f.machinery_mechanics_repairer",
+      "domain_label": "Machinery mechanics and repairers",
+      "proposed_alias": "industrial machinery",
+      "relation": "content",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.4966
+    },
+    {
+      "domain_id": "f.domestic_violence",
+      "domain_label": "domestic violence",
+      "proposed_alias": "domestic space",
+      "relation": "setting",
+      "items": 2,
+      "events": 2,
+      "similarity": 0.4939
+    }
+  ],
+  "clean_lexical_alias_count": 14,
+  "shortlister_collision_traps_count": 86
+}

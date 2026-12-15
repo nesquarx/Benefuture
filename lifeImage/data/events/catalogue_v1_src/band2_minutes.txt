@@ -1,0 +1,306 @@
+2|cooking,eating_drinking|Makes a pot of tea for two and brings it to the table.
+2|cooking|Boils three eggs for eight minutes and peels them under cold water.
+2|cooking|She stirs the dal for ten minutes until it thickens.
+2|hygiene_grooming|Brushes her teeth for two minutes, as she does every morning.
+2|hygiene_grooming|Takes a five-minute shower before work.
+2|hygiene_grooming|Shaves and washes his face at the sink.
+2|hygiene_grooming|Trims his nails while the news plays.
+2|personal_appearance|Braids her daughter's hair for the school photo.
+2|everyday_conversation|Calls her mother for the third time this week and talks for twenty minutes.
+2|everyday_conversation|Phones the pharmacy to ask whether the prescription is ready.
+2|everyday_conversation|Sends a voice message of about forty seconds to a friend abroad.
+2|everyday_conversation|Chats with the neighbour over the fence about the weather and the price of onions.
+2|friendship|Texts a friend "thinking of you" on the anniversary of her loss.
+2|socialising|Stops for a ten-minute chat with an old school friend at the market.
+2|public_transport|Waits twelve minutes for the minibus and then squeezes in.
+2|public_transport|Rides the metro four stops and gives up a seat to an older woman.
+2|commuting|Walks fifteen minutes to the station every morning.
+2|walking_cycling|Cycles two kilometres to the shop and back.
+2|driving|Reverses the car out of the garage and drives to the corner shop.
+2|driving|Fills the tank with 40 litres of diesel and pays 62 euros.
+2|shopping_errands|Buys bread, two tomatoes and a litre of milk on the way home.
+2|shopping_errands|Posts a parcel at the counter and pays 3.50 for the stamp.
+2|banking_payments|Sends 2,000 shillings by mobile money to a relative.
+2|banking_payments|Pays the electricity bill through the app in three taps.
+2|banking_payments|Withdraws 100 from the cash machine and checks the balance.
+2|online_commerce|Orders a pair of trainers online and pays for same-day delivery.
+2|online_commerce|Returns a faulty kettle at the parcel locker.
+2|food_purchasing|Haggles for two minutes over a bag of rice and settles at 15 rupees less.
+2|retail_shopping|Compares the price of two kettles in the shop and picks the cheaper one.
+2|subscriptions_telecom|Tops up the phone credit with a 5-dollar voucher.
+2|subscriptions_telecom|Cancels a streaming subscription after the free month.
+2|digital_tool_use|Resets a forgotten password through a link in an email.
+2|digital_tool_use|Takes a photo of a document and uploads it to the council portal.
+2|digital_tool_use|Translates a menu with a phone camera.
+2|digital_tool_use|Searches for the opening hours of the clinic.
+2|news_media|Reads the headlines on the phone while waiting for the kettle.
+2|news_media|Listens to the radio news bulletin on the way to work.
+2|social_media|Posts a photo of the sunset with a short caption.
+2|social_media|Watches a short cooking video and saves the recipe.
+2|music_listening|Listens to a favourite song for the hundredth time.
+2|music_making|Tunes the guitar and plays a few chords before bed.
+2|reading|Reads two pages of a book before falling asleep.
+2|children_play|Plays hide and seek with her little brother for ten minutes.
+2|children_play|A child builds a tower of six blocks and knocks it over.
+2|games_play|Plays one round of cards with the grandmother.
+2|games_play|Finishes the daily crossword in twelve minutes.
+2|video_gaming|Plays a quick match online before dinner.
+2|parenting_young_children|Reads a bedtime story and says goodnight, as every night.
+2|parenting_young_children|Changes a nappy and sings to the baby.
+2|parenting_young_children|Soothes a crying baby for fifteen minutes in the night.
+2|parenting_young_children|Feeds the toddler porridge, wiping the spoon twice.
+2|parenting_adolescents|Asks her teenager how the exam went and gets a one-word answer.
+2|childcare_other|Drops the child at the nursery and waves from the door.
+2|eldercare|Helps her grandfather into his shoes and out the door.
+2|eldercare|Gives an older neighbour her morning tablets.
+2|care_of_ill_disabled|Turns the bedridden patient to ease the pressure.
+2|medication_adherence|Takes the evening dose of blood pressure medicine.
+2|medication_adherence|Skips a dose because of a stomach upset.
+2|medical_care|Has her blood pressure taken at the clinic: 142 over 90.
+2|medical_care|A nurse puts in a stitch to close a small cut.
+2|preventive_health|Gets the seasonal flu jab at the pharmacy.
+2|preventive_health|A child is weighed and measured at the health post.
+2|physical_health|Takes his temperature after a night of chills.
+2|alternative_medicine|Drinks a ginger and honey remedy her grandmother taught her.
+2|mental_health|Writes three lines in a gratitude journal.
+2|mental_health|Takes five minutes in the stairwell to calm down after a panic attack.
+2|self_reflection|Sits for ten minutes thinking over a decision before sleeping.
+2|spirituality|Meditates for ten minutes before breakfast.
+2|religion_worship|Says the five daily prayers' midday prayer in the prayer room at work.
+2|religion_worship|Lights a candle in the church and stays a while.
+2|religion_worship|Offers flowers and incense at the household shrine.
+2|folk_belief|Knocks on wood after saying something hopeful.
+2|home_organisation|Tidies the shelf by the door in five minutes.
+2|cleaning_laundry|Hangs out a line of washing before the rain.
+2|cleaning_laundry|Sweeps the yard each morning with a handmade broom.
+2|cleaning_laundry|Runs the dishwasher and wipes the counter.
+2|home_repair_diy|Replaces a light bulb standing on a chair.
+2|home_repair_diy|Tightens a loose hinge with a screwdriver.
+2|home_energy_utilities|Reads the electricity meter and writes down the number.
+2|waste_recycling|Sorts the rubbish into three bins.
+2|household_gardening|Waters the tomato plants on the balcony.
+2|household_gardening|Picks a handful of chillies for the evening meal.
+2|pet_ownership|Takes the dog out for a ten-minute walk around the block.
+2|pet_ownership|Feeds the cat and refills the water bowl.
+2|animal_care_husbandry|Milks two cows by hand before dawn.
+2|animal_care_husbandry|Fills the trough for the sheep.
+2|horticulture_farming|Sows a row of beans along the ridge.
+2|fishing_hunting_foraging|Casts a net from the canoe and pulls in a small catch.
+2|self_provisioning|Grinds a kilo of maize at the village mill.
+2|self_provisioning|Fetches two buckets of water from the well.
+2|household_planning|Writes the weekly shopping list on the back of an envelope.
+2|household_budgeting|Checks the month's spending against the budget on the phone.
+2|personal_finance|Moves 50 into the savings account after payday.
+2|saving_investing|Buys a small share of an index fund through the app.
+2|gifts_exchange|Wraps a present for a colleague's farewell.
+2|charity_giving|Puts a coin in the collection box at the temple gate.
+2|charity_giving|Donates 10 dollars to a flood appeal by text message.
+2|mutual_aid|Helps a stranger carry a pushchair up the stairs.
+2|mutual_aid|Gives a lost tourist directions to the station.
+2|neighbours_community|Takes in a neighbour's parcel and leaves a note.
+2|hospitality_hosting|Pours coffee for a guest who arrived without warning.
+2|hospitality_hosting|Lays out dates and tea for a visiting relative.
+2|celebrations|Sings happy birthday for a friend and lights the candles.
+2|conflict_interpersonal|Raises her voice at her brother over the broken radio and walks away.
+2|reconciliation|Says sorry to her sister and is forgiven.
+2|etiquette_norms|Takes off her shoes at the door of the house.
+2|mentoring_peer_support|Gives a new colleague a quick tip on the filing system.
+2|tutoring_teaching|Explains a fraction to a younger cousin with a drawing.
+2|basic_skills|Counts the change at the till and checks it is right.
+2|language_learning|Practises ten Spanish words on a phone app on the bus.
+2|self_directed_learning|Watches a ten-minute tutorial on fixing a bicycle chain.
+2|exams_assessment|Answers a multiple choice question in forty seconds.
+2|school_education|Raises her hand and answers the teacher's question.
+2|early_childhood_education|Sings the morning song with the nursery group.
+2|mathematics|Solves a quadratic equation on the back of a napkin.
+2|statistics_data|Computes the mean of twelve readings by hand.
+2|computer_science|Writes a ten-line function and runs the test.
+2|ai_ml|Types a question into a chatbot and reads its answer.
+2|it_operations|Restarts a router to bring the office network back.
+2|software_development|Reviews a colleague's three-line code change and approves it.
+2|cybersecurity|Reports a suspicious email to the security desk.
+2|maker_tinkering|Solders a loose wire on a broken radio.
+2|electrical_engineering|Replaces a fuse in the consumer unit.
+2|mechanical_engineering|Greases a bearing on the pump.
+2|manufacturing|Changes the die on a stamping press in six minutes.
+2|energy_systems|Switches the solar inverter to grid mode.
+2|biotechnology|Pipettes samples into a 96-well plate.
+2|chemistry|Titrates a sample until the colour turns pink.
+2|life_sciences|Counts cells under a microscope for ten minutes.
+2|physics|Records the oscillation period of a pendulum.
+2|astronomy_space|Looks at Saturn's rings through a small telescope for the first time.
+2|earth_sciences|Reads a rain gauge after a storm: 34 millimetres.
+2|ecology_science|Counts butterflies along a transect for ten minutes.
+2|medicine_science|Reads an x-ray and notes a hairline fracture.
+2|neuroscience|Fits an electrode cap on a volunteer.
+2|psychology|Gives a participant a five-minute reaction test.
+2|sociology|Interviews a shopkeeper for fifteen minutes about the market.
+2|history_science|Dusts off a pottery shard at the dig and labels it.
+2|linguistics_literature|Writes down a word an elder uses that has no dictionary entry.
+2|employment_job|Clocks in for the night shift and says hello to the guard.
+2|employment_job|Takes a fifteen-minute break and drinks a coffee.
+2|workplace_relations|Joins a ten-minute stand-up meeting.
+2|workplace_relations|Thanks a colleague for covering her desk.
+2|management_executive|Approves a leave request on the phone.
+2|customer_service|Answers a customer's question about a refund in four minutes.
+2|customer_service|Calms an angry caller and offers a replacement.
+2|sales_marketing|Makes a cold call and is hung up on, for the twentieth time that day.
+2|retail_work|Rings up a basket of nine items and bags them.
+2|hospitality_work|Takes a table's order of two soups and a salad.
+2|hospitality_work|Pulls an espresso and steams the milk.
+2|personal_services_work|Gives a ten-minute head massage to a client.
+2|transport_logistics|Loads twelve boxes onto the delivery van.
+2|transport_logistics|Delivers a parcel to the third floor and gets a signature.
+2|elementary_occupations|Sweeps the shop floor before opening.
+2|agri_forestry_fishing_work|Fells a small tree with a chainsaw in five minutes.
+2|construction_trades|Lays a row of ten bricks and checks the level.
+2|skilled_trades|Sharpens a chisel on a whetstone.
+2|security_services|Walks the night round of the car park with a torch.
+2|healthcare_work|Takes a patient's history in ten minutes.
+2|healthcare_work|Washes her hands for the ritual twenty seconds before the exam.
+2|therapy_social_work|Opens a counselling session with a client's check-in.
+2|teaching_profession|Hands back the marked tests and goes through the first answer.
+2|legal_profession|Reads a contract clause twice and flags it.
+2|finance_accounting|Posts twelve invoices into the ledger.
+2|business_administration|Files a stack of forms and updates the register.
+2|media_publishing|Edits a headline and sends the page to print.
+2|journalism|Phones a source to verify a quote.
+2|informal_gig|Accepts a delivery job on an app and rides eight minutes to the restaurant.
+2|occupational_safety|Checks a harness is clipped on before stepping onto the scaffold.
+2|job_search|Sends a short application message for a vacancy.
+2|entrepreneurship|Pitches a business idea to a neighbour in two minutes.
+2|government_services|Takes a ticket and waits twenty minutes at the permit office.
+2|taxation_compliance|Submits a simple tax form online in ten minutes.
+2|legal_system|A witness takes the oath and sits down.
+2|policing_enforcement|Stops a car for a broken tail light and gives a verbal warning.
+2|public_safety_emergency|Dials the emergency number and describes a car crash.
+2|public_safety_emergency|A firefighter puts out a bin fire in four minutes.
+2|military_defence|Stands a two-minute silence at a memorial ceremony.
+2|voting_elections|Queues for ten minutes and votes.
+2|political_participation|Signs a petition to keep the clinic open.
+2|political_discourse|Argues about the price of bread with a taxi driver.
+2|civil_society_advocacy|Hands out leaflets at the station for ten minutes.
+2|labour_organising|Signs a union card at the factory gate.
+2|volunteering|Hands out soup at the shelter for five minutes before the next shift arrives.
+2|human_rights|Speaks up when a colleague is mocked for her religion.
+2|urban_planning|Reports a pothole through the city app.
+2|cultural_identity|Greets an elder in the language of her grandparents.
+2|youth_culture|Sends a meme to the group chat and waits for the laughs.
+2|sport_spectating|Cheers as the home team scores in the 12th minute.
+2|sport_participation|Warms up with ten minutes of stretching before the match.
+2|exercise_fitness|Does a five-minute plank and a set of twenty squats.
+2|outdoor_recreation|Takes a short walk to the lookout and photographs the valley.
+2|nightlife|Orders a drink at the bar and dances one song.
+2|gambling|Places a small bet on the afternoon race and loses it.
+2|cultural_visits|Spends five minutes in front of one painting.
+2|visual_arts|Draws a quick sketch of the tree outside the window.
+2|crafts_hobbies|Knits two rows of a scarf on the bus.
+2|creative_writing|Writes the first paragraph of a short story.
+2|performing_arts|Rehearses the opening scene's first speech.
+2|film_tv_video|Watches a three-minute film trailer.
+2|festivals_events|Lights a firework at the festival and steps back.
+2|tourism_travel|Takes a selfie in front of the monument.
+2|air_travel|Goes through the security check at the airport in eleven minutes.
+2|road_safety|Fastens the child's seat belt before driving off.
+2|moving_relocation|Hands the keys of the old flat to the landlord.
+2|housing_search|Views a rental flat for fifteen minutes and asks about the deposit.
+2|rent_mortgage|Pays the month's rent of 480 by transfer.
+2|borrowing_debt|Borrows 20 from a friend until Friday.
+2|insurance_risk|Takes a photo of the dent and files a claim online.
+2|income_earning|Receives a 300 transfer from a relative abroad.
+2|welfare_benefits|Collects the monthly cash transfer from the post office.
+2|poverty_scarcity|Skips lunch to make the rice last until the weekend.
+2|clothing_footwear|Mends a torn sleeve with needle and thread.
+2|reuse_repair|Fixes a bicycle puncture in ten minutes.
+2|restaurants_dining|Pays the bill for two at the street stall: 7 dollars.
+2|eating_drinking|Eats a bowl of noodles at a roadside stall.
+2|nutrition_diet|Counts the portions of vegetables on the plate and adds one more.
+2|sexuality|Has a private conversation with a partner about boundaries.
+2|partnership_romance|Sends a goodnight message to her partner every evening.
+2|marriage_cohabitation|Cooks dinner for his wife as a surprise.
+2|family_ties|Video calls the grandparents for fifteen minutes on Sunday.
+2|family_rituals|Says grace with the family before the evening meal.
+2|disability_adaptation|Switches on the screen reader to read the day's mail.
+2|ageing_body|Takes a minute to stand from the low chair, hand on the wall.
+2|reproduction_fertility|Takes a pregnancy test and waits three minutes.
+2|substance_use|Smokes a cigarette on the step outside the office.
+2|substance_use|Orders a second beer with lunch.
+2|counselling_therapy|Takes the first call to a helpline and says "I need to talk".
+2|identity_change|Tells a friend for the first time that she is leaving her faith.
+2|loneliness_isolation|Eats alone at the canteen table and checks the phone.
+2|reputation_gossip|Hears a rumour about a colleague at the coffee machine.
+2|inclusion_discrimination|Offers a seat to a wheelchair user at the meeting.
+2|mediation_dispute_resolution|Calms two neighbours arguing about a fence in five minutes.
+2|community_groups|Pays the annual fee to the allotment association.
+2|philosophical_inquiry|Asks herself whether a promise made under pressure still binds.
+2|ethical_choice|Returns a wallet found on the street to the police desk.
+2|life_purpose|Writes down three things that matter and reads them aloud.
+2|rites_of_passage|Receives a blessing from the elder at the threshold.
+2|death_dying|A family member sits by the bedside holding a hand for the last ten minutes.
+2|funeral_mourning|Places a flower on the grave and stands for a minute.
+2|bereavement|Hears the news of a friend's death by phone.
+2|serious_illness|Is told the biopsy result in a five-minute consultation.
+2|accident_injury|A fall from a ladder breaks a wrist.
+2|disaster_experience|Runs to the shelter when the siren sounds.
+2|disaster_experience|A flash flood fills the street in twenty minutes.
+2|war_experience|Takes cover in a basement during a ten-minute air raid.
+2|migration|Fills in the entry card at passport control.
+2|border_migration_admin|Answers an immigration officer's questions for six minutes.
+2|exams_assessment|Hands in the exam paper with two minutes to spare.
+2|higher_education|Asks the professor one question after the lecture.
+2|research_training|Presents a two-minute summary of her project at a poster session.
+2|vocational_training|Watches the instructor demonstrate a weld and tries one.
+2|teaching_profession|Greets each pupil by name at the classroom door.
+2!|theft_property_crime|A teenager takes a phone from an unattended table.
+2!|theft_property_crime|A burglar forces a back window in under two minutes.
+2!|violence_assault|A mugger demands a bag at knifepoint and runs off.
+2!|violence_assault|An argument outside a bar ends in a punch and a broken tooth.
+2!|fraud_deception|A caller poses as a bank officer and gets a pensioner's card number.
+2!|fraud_deception|A seller takes a deposit for a flat that does not exist.
+2!|cybercrime|A message with a fake parcel link steals a login.
+2!|online_harassment|A group sends forty abusive messages to a classmate in ten minutes.
+2!|bullying_harassment|Older pupils block a younger boy from entering the toilet.
+2!|corruption|A traffic officer asks for 20 dollars to skip a fine.
+2!|corruption|A clerk asks for an extra payment to move a file to the top.
+2!|negligence_recklessness|A driver overtakes on a blind bend.
+2!|traffic_offences|Drives home after four drinks and is stopped at a checkpoint.
+2!|child_abuse_neglect|A mother leaves a toddler alone in a locked car for twenty minutes.
+2!|domestic_abuse|A partner shouts for ten minutes and breaks a plate against the wall.
+2!|sexual_violence|A man follows a woman and makes lewd demands on the street.
+2!|stalking_privacy|Uses a hidden tracker to see where an ex-partner is.
+2!|academic_dishonesty|Copies two paragraphs from a website into an essay.
+2!|misinformation_defamation|Posts a false claim about a doctor's treatment that spreads to three hundred people.
+2!|substance_use|Takes a first pill at a party and feels nothing at first.
+2!|drug_crime|Sells a small quantity of cannabis behind the school.
+2!|self_harm_suicide|A student tells a counsellor she has thought about ending her life.
+2!|environmental_harm|A factory valve opens and a chemical leak runs into the stream for fifteen minutes.
+2!|exploitation_trafficking|A broker takes a deposit from a family for a job abroad that does not exist.
+2!|harassment_discrimination|A landlord says on the phone that the flat is "not for people like you".
+2!|accident_injury|A kitchen fire starts from oil left on the stove and is put out with a wet towel.
+2!|road_safety,accident_injury|A scooter and a car collide at the junction at low speed.
+2!|negligence_recklessness|A worker removes a machine guard to speed up a job.
+2!|extremism_terrorism|A speaker at a gathering calls for violence against a minority.
+2!|incarceration|The cell door is locked behind him for the first time.
+2!|exploitation_trafficking|A worker is told that her wages will be held until the debt is paid.
+2!|conflict_interpersonal|A shouting match between two brothers ends with one leaving the house.
+2@es|cooking,eating_drinking|Prepara un café para su abuelo y se lo lleva a la mesa.
+2@es|public_transport,commuting|Espera el autobús diez minutos y se sube con la tarjeta.
+2@es|everyday_conversation,family_ties|Llama a su madre por teléfono y hablan veinte minutos.
+2@es|games_play|Juega una partida de dominó con sus vecinos después de comer.
+2@hi|cooking,family_rituals|वह रसोई में सुबह की चाय बनाकर पूरे परिवार को देती है।
+2@hi|public_transport|वह बारह मिनट इंतज़ार करके बस पकड़ती है।
+2@hi|banking_payments|मोबाइल से बिजली का बिल पाँच मिनट में भर देता है।
+2@hi|everyday_conversation|दोपहर को माँ से फ़ोन पर बीस मिनट बात करती है।
+2@sw|cooking,eating_drinking|Anapika chai na mandazi kwa wageni wake.
+2@sw|banking_payments|Anatuma shilingi elfu mbili kwa simu kwa mama yake.
+2@sw|food_purchasing|Anapigana bei na muuzaji wa nyanya sokoni kwa dakika mbili.
+2@ja|public_transport|ホームで電車を五分待ってから乗り込む。
+2@ja|cooking|味噌汁を作りながら味見を二度する。
+2@ja|family_rituals|仏壇に線香をあげて手を合わせる。
+2@ja|neighbours_community|隣の人に回覧板を渡して一言挨拶する。
+2@ar|cooking,hospitality_hosting|تحضّر القهوة العربية للضيوف وتقدّمها مع التمر.
+2@ar|religion_worship|يصلي صلاة الظهر في المسجد القريب من العمل.
+2@ar|shopping_errands|تشتري الخبز والحليب من البقالة في طريق العودة.
+2@pt|cooking,eating_drinking|Faz um café e leva à vizinha que está doente.
+2@pt|banking_payments|Paga uma conta de luz pelo celular em poucos toques.
+2@pt|public_transport|Espera o ônibus quinze minutos e consegue um lugar sentado.

@@ -1,0 +1,168 @@
+{
+  "adapter": "world_bank",
+  "code": "SP.POP.0014.TO.ZS",
+  "url": "https://api.worldbank.org/v2/country/WLD/indicator/SP.POP.0014.TO.ZS?format=json&mrnev=10&per_page=15",
+  "retrieved": "2026-12-13",
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 15,
+      "total": 10,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SP.POP.0014.TO.ZS",
+          "value": "Population ages 0-14 (% of total population)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2025",
+        "value": 24.4090574609901,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.0014.TO.ZS",
+          "value": "Population ages 0-14 (% of total population)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2024",
+        "value": 24.7257206805965,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.0014.TO.ZS",
+          "value": "Population ages 0-14 (% of total population)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2023",
+        "value": 25.0442037224277,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.0014.TO.ZS",
+          "value": "Population ages 0-14 (% of total population)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2022",
+        "value": 25.3456693717104,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.0014.TO.ZS",
+          "value": "Population ages 0-14 (% of total population)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2021",
+        "value": 25.605851117477,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.0014.TO.ZS",
+          "value": "Population ages 0-14 (% of total population)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2020",
+        "value": 25.8301291742004,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.0014.TO.ZS",
+          "value": "Population ages 0-14 (% of total population)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2019",
+        "value": 26.0344735868631,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.0014.TO.ZS",
+          "value": "Population ages 0-14 (% of total population)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2018",
+        "value": 26.2125879952862,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.0014.TO.ZS",
+          "value": "Population ages 0-14 (% of total population)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2017",
+        "value": 26.3630292682555,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SP.POP.0014.TO.ZS",
+          "value": "Population ages 0-14 (% of total population)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2016",
+        "value": 26.4949107579803,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

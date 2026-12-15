@@ -1,0 +1,1796 @@
+{
+ "stage": "w05",
+ "blind_version": 10,
+ "n": 94,
+ "agency_agreement": 0.681,
+ "agency_agreement_reviewed": 0.819,
+ "agency_agreement_judge": 0.851,
+ "rows": [
+  {
+   "id": "st.w05.0000",
+   "want": "affected",
+   "want_reviewed": "affected",
+   "got": "affected",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "chemotherapy course",
+    "hospital admission",
+    "cancer treatment"
+   ],
+   "outcome": [
+    "husband now an inpatient",
+    "household routine disrupted"
+   ]
+  },
+  {
+   "id": "st.w05.0001",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a wedding",
+    "nikah",
+    "guest"
+   ],
+   "outcome": [
+    "attended the service",
+    "time spent at the mosque"
+   ]
+  },
+  {
+   "id": "st.w05.0002",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "bringing a baby home",
+    "transporting a child",
+    "carer"
+   ],
+   "outcome": [
+    "baby at home",
+    "routine changed"
+   ]
+  },
+  {
+   "id": "st.w05.0003",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "transport planning",
+    "report writing",
+    "policy review"
+   ],
+   "outcome": [
+    "report written",
+    "suggestions recorded"
+   ]
+  },
+  {
+   "id": "st.w05.0004",
+   "want": "beneficiary",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "visiting a government counter",
+    "estate administration",
+    "requesting a document"
+   ],
+   "outcome": [
+    "rules explained to her",
+    "forms identified"
+   ]
+  },
+  {
+   "id": "st.w05.0005",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "arguing",
+    "family dispute",
+    "parent"
+   ],
+   "outcome": [
+    "an hour of her time spent",
+    "money for the ticket disputed"
+   ]
+  },
+  {
+   "id": "st.w05.0006",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a funeral",
+    "graveside service",
+    "mourning"
+   ],
+   "outcome": [
+    "present at the burial",
+    "time spent at the graveside"
+   ]
+  },
+  {
+   "id": "st.w05.0007",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a union assembly",
+    "union meeting",
+    "member"
+   ],
+   "outcome": [
+    "present at the assembly",
+    "time spent at the meeting"
+   ]
+  },
+  {
+   "id": "st.w05.0008",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "running a practical session",
+    "teaching knots",
+    "session leader"
+   ],
+   "outcome": [
+    "most tied a bowline",
+    "session delivered"
+   ]
+  },
+  {
+   "id": "st.w05.0009",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "running a community lunch",
+    "hosting guests",
+    "host"
+   ],
+   "outcome": [
+    "lunch held for guests",
+    "tables ready for guests"
+   ]
+  },
+  {
+   "id": "st.w05.0010",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "leading a course",
+    "teaching software",
+    "course leader"
+   ],
+   "outcome": [
+    "course delivered",
+    "learners taught"
+   ]
+  },
+  {
+   "id": "st.w05.0011",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "sponge bath",
+    "childcare",
+    "carer"
+   ],
+   "outcome": [
+    "child washed",
+    "child calmer"
+   ]
+  },
+  {
+   "id": "st.w05.0012",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "building a brick house",
+    "construction play",
+    "older cousin"
+   ],
+   "outcome": [
+    "brick house built",
+    "roof added"
+   ]
+  },
+  {
+   "id": "st.w05.0013",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "month-end close",
+    "bookkeeping",
+    "bookkeeper"
+   ],
+   "outcome": [
+    "totals reconciled with bank",
+    "shortfall noted"
+   ]
+  },
+  {
+   "id": "st.w05.0014",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "staying over",
+    "family care",
+    "visiting a relative"
+   ],
+   "outcome": [
+    "fed and taken out",
+    "a bed of her own"
+   ]
+  },
+  {
+   "id": "st.w05.0015",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "meeting a pupil",
+    "options advice",
+    "advising a pupil"
+   ],
+   "outcome": [
+    "options reviewed with the pupil",
+    "meeting held"
+   ]
+  },
+  {
+   "id": "st.w05.0016",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "washing dishes",
+    "household chores",
+    "household member"
+   ],
+   "outcome": [
+    "dishes clean",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0017",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "bagging laundry",
+    "doing a favour",
+    "helper"
+   ],
+   "outcome": [
+    "laundry bagged",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0018",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "trading cards",
+    "swapping collectibles",
+    "collecting"
+   ],
+   "outcome": [
+    "owl and fox obtained",
+    "doubles given away"
+   ]
+  },
+  {
+   "id": "st.w05.0019",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "collecting forms",
+    "record keeping",
+    "data clerk"
+   ],
+   "outcome": [
+    "forms collected",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0020",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "making concrete blocks",
+    "pouring concrete",
+    "block maker"
+   ],
+   "outcome": [
+    "new batch made",
+    "cement and sand used"
+   ]
+  },
+  {
+   "id": "st.w05.0021",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "crawling",
+    "moving about",
+    "toddler"
+   ],
+   "outcome": [
+    "trip made twice",
+    "time spent outdoors"
+   ]
+  },
+  {
+   "id": "st.w05.0022",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "reviewing an order queue",
+    "order management",
+    "supervisor"
+   ],
+   "outcome": [
+    "orders reviewed",
+    "team briefed"
+   ]
+  },
+  {
+   "id": "st.w05.0023",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "mediation session",
+    "client meeting",
+    "mediator"
+   ],
+   "outcome": [
+    "facts heard",
+    "two hours used"
+   ]
+  },
+  {
+   "id": "st.w05.0024",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "taking stock",
+    "inventory checking",
+    "store keeper"
+   ],
+   "outcome": [
+    "stock counted",
+    "holdings known"
+   ]
+  },
+  {
+   "id": "st.w05.0025",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "checking projects",
+    "assessing pupils' work",
+    "teacher"
+   ],
+   "outcome": [
+    "projects checked",
+    "progress seen"
+   ]
+  },
+  {
+   "id": "st.w05.0026",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "helping with homework",
+    "tutoring",
+    "helper"
+   ],
+   "outcome": [
+    "words read out",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0027",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "fetching water",
+    "household water supply",
+    "water carrier"
+   ],
+   "outcome": [
+    "water collected",
+    "time spent before school"
+   ]
+  },
+  {
+   "id": "st.w05.0028",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "beneficiary",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "receiving a gift",
+    "gift giving",
+    "gift recipient"
+   ],
+   "outcome": [
+    "crayons held",
+    "gift kept"
+   ]
+  },
+  {
+   "id": "st.w05.0029",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "being fed",
+    "feeding",
+    "infant meal"
+   ],
+   "outcome": [
+    "food taken in",
+    "food refused"
+   ]
+  },
+  {
+   "id": "st.w05.0030",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "escorting a patient",
+    "transport of a person",
+    "escort"
+   ],
+   "outcome": [
+    "patient reached the appointment",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0031",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "being driven to sport",
+    "transport of a child",
+    "child passenger"
+   ],
+   "outcome": [
+    "at practice",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0032",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "reviewing a manuscript",
+    "peer review",
+    "peer reviewer"
+   ],
+   "outcome": [
+    "manuscript read",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0033",
+   "want": "affected",
+   "want_reviewed": "subject",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "correcting paperwork",
+    "checking documents",
+    "depot staff member"
+   ],
+   "outcome": [
+    "signatures added",
+    "paperwork time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0034",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "being bathed",
+    "bathing",
+    "child in nursery"
+   ],
+   "outcome": [
+    "child washed",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0035",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "breaking up a fight",
+    "intervening",
+    "intervener"
+   ],
+   "outcome": [
+    "fight prevented",
+    "boys separated"
+   ]
+  },
+  {
+   "id": "st.w05.0036",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "giving a talk",
+    "classroom presentation",
+    "presenter"
+   ],
+   "outcome": [
+    "talk given",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0037",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "comforting a child",
+    "holding a child",
+    "parent"
+   ],
+   "outcome": [
+    "crying stops",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0038",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "leading a group",
+    "school trip",
+    "group leader"
+   ],
+   "outcome": [
+    "class arrives",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0039",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "voice breaking",
+    "speaking in class",
+    "pupil"
+   ],
+   "outcome": [
+    "voice cracked",
+    "answer interrupted"
+   ]
+  },
+  {
+   "id": "st.w05.0040",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "meeting friends",
+    "socialising",
+    "friend"
+   ],
+   "outcome": [
+    "met up",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0041",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "grocery shopping",
+    "helping a neighbour",
+    "helper"
+   ],
+   "outcome": [
+    "groceries bought",
+    "time and money spent"
+   ]
+  },
+  {
+   "id": "st.w05.0042",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "giving a music lesson",
+    "private tuition",
+    "music teacher"
+   ],
+   "outcome": [
+    "lesson given",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0043",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "hunting",
+    "sealing",
+    "hunter"
+   ],
+   "outcome": [
+    "seal taken",
+    "food gained"
+   ]
+  },
+  {
+   "id": "st.w05.0044",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "subject",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "being taken to care",
+    "health visit",
+    "infant patient"
+   ],
+   "outcome": [
+    "visit made",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0045",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "starting a class",
+    "teaching a language",
+    "language teacher"
+   ],
+   "outcome": [
+    "group opened",
+    "classes begun"
+   ]
+  },
+  {
+   "id": "st.w05.0046",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "running a drill",
+    "chanting practice",
+    "teacher"
+   ],
+   "outcome": [
+    "drill run",
+    "class practised"
+   ]
+  },
+  {
+   "id": "st.w05.0047",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "demonstrating a skill",
+    "teaching self-care",
+    "parent"
+   ],
+   "outcome": [
+    "skill shown",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0048",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "driving lesson",
+    "supervised driving",
+    "driving instructor"
+   ],
+   "outcome": [
+    "lesson given",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0049",
+   "want": "subject",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "taking a lesson",
+    "music instruction",
+    "pupil"
+   ],
+   "outcome": [
+    "lesson taken",
+    "time spent"
+   ]
+  },
+  {
+   "id": "st.w05.0050",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "reading aloud",
+    "classroom lesson",
+    "learner"
+   ],
+   "outcome": [
+    "page read aloud",
+    "reading practice done"
+   ]
+  },
+  {
+   "id": "st.w05.0051",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "bike riding practice",
+    "being taught to ride",
+    "learner"
+   ],
+   "outcome": [
+    "twenty minutes of practice done",
+    "unsupported riding for seconds"
+   ]
+  },
+  {
+   "id": "st.w05.0052",
+   "want": "subject",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "swimming lesson",
+    "kicking drills",
+    "learner"
+   ],
+   "outcome": [
+    "floated unaided for five seconds",
+    "water swallowed twice"
+   ]
+  },
+  {
+   "id": "st.w05.0053",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "toileting assistance",
+    "child toileting routine",
+    "caregiver"
+   ],
+   "outcome": [
+    "child guided to the latrine",
+    "sitting prompted"
+   ]
+  },
+  {
+   "id": "st.w05.0054",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "tooth-throwing custom",
+    "throwing an object",
+    "family tradition"
+   ],
+   "outcome": [
+    "tooth thrown onto the roof",
+    "custom carried out for Jess"
+   ]
+  },
+  {
+   "id": "st.w05.0055",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "hearing a dispute",
+    "adjudication",
+    "evidence review"
+   ],
+   "outcome": [
+    "evidence weighed",
+    "both witnesses heard"
+   ]
+  },
+  {
+   "id": "st.w05.0056",
+   "want": "subject",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "dietary change",
+    "cutting back on food",
+    "patient"
+   ],
+   "outcome": [
+    "less bread eaten",
+    "less sweet drinks taken"
+   ]
+  },
+  {
+   "id": "st.w05.0057",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "moving goods by handcart",
+    "helping a relative move",
+    "carrying boxes"
+   ],
+   "outcome": [
+    "boxes moved across town",
+    "physical effort spent"
+   ]
+  },
+  {
+   "id": "st.w05.0058",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "singing a solo",
+    "musical performance",
+    "performing"
+   ],
+   "outcome": [
+    "solo performed",
+    "audience reached"
+   ]
+  },
+  {
+   "id": "st.w05.0059",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "supervising children",
+    "childcare",
+    "parent"
+   ],
+   "outcome": [
+    "children kept in view",
+    "time spent watching"
+   ]
+  },
+  {
+   "id": "st.w05.0060",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "subject",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "being selected for a team",
+    "team selection",
+    "selected player"
+   ],
+   "outcome": [
+    "starting place held",
+    "team role given"
+   ]
+  },
+  {
+   "id": "st.w05.0061",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "team travel",
+    "organising a fixture",
+    "coaching"
+   ],
+   "outcome": [
+    "team at the away pitch",
+    "match ready to start"
+   ]
+  },
+  {
+   "id": "st.w05.0062",
+   "want": "beneficiary",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a concert",
+    "applauding",
+    "audience member"
+   ],
+   "outcome": [
+    "applause given",
+    "hands sore"
+   ]
+  },
+  {
+   "id": "st.w05.0063",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "playing a game",
+    "red rover",
+    "breaking through a line"
+   ],
+   "outcome": [
+    "broke through the line",
+    "time spent at play"
+   ]
+  },
+  {
+   "id": "st.w05.0064",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "online gaming",
+    "cooperative play",
+    "player"
+   ],
+   "outcome": [
+    "levels completed together",
+    "time spent playing"
+   ]
+  },
+  {
+   "id": "st.w05.0065",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "viewing content",
+    "browsing social media",
+    "viewer"
+   ],
+   "outcome": [
+    "meme seen",
+    "time spent on the feed"
+   ]
+  },
+  {
+   "id": "st.w05.0066",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "pretend play",
+    "acting out a folk tale",
+    "storytelling"
+   ],
+   "outcome": [
+    "tale performed",
+    "time spent in play"
+   ]
+  },
+  {
+   "id": "st.w05.0067",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "reciting a surah",
+    "memorising scripture",
+    "religious education"
+   ],
+   "outcome": [
+    "second page recited unaided",
+    "memory practised"
+   ]
+  },
+  {
+   "id": "st.w05.0068",
+   "want": "affected",
+   "want_reviewed": "affected",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "crop trial",
+    "technology trial",
+    "farm work"
+   ],
+   "outcome": [
+    "sensors installed in two fields",
+    "trial started"
+   ]
+  },
+  {
+   "id": "st.w05.0069",
+   "want": "subject",
+   "want_reviewed": "subject",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "subject",
+   "ok_judge": false,
+   "form": [
+    "shop work",
+    "retail work",
+    "final day at work"
+   ],
+   "outcome": [
+    "job ended",
+    "wages from the shop end"
+   ]
+  },
+  {
+   "id": "st.w05.0070",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "giving pocket money",
+    "allowance",
+    "giver"
+   ],
+   "outcome": [
+    "cash handed over",
+    "weekly allowance paid"
+   ]
+  },
+  {
+   "id": "st.w05.0071",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "affected",
+   "ok": true,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "witnessing a milestone",
+    "hearing speech",
+    "child development"
+   ],
+   "outcome": [
+    "first word heard",
+    "attention drawn to the child"
+   ]
+  },
+  {
+   "id": "st.w05.0072",
+   "want": "beneficiary",
+   "want_reviewed": "participant",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "irrigation installation",
+    "layout work",
+    "construction work"
+   ],
+   "outcome": [
+    "work begun on the field",
+    "crew effort spent"
+   ]
+  },
+  {
+   "id": "st.w05.0073",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "subject",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "appointment to a committee",
+    "committee membership",
+    "community governance"
+   ],
+   "outcome": [
+    "committee seat held",
+    "duty to decide rules"
+   ]
+  },
+  {
+   "id": "st.w05.0074",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "rocking a baby to sleep",
+    "baby care",
+    "caregiver"
+   ],
+   "outcome": [
+    "time spent rocking",
+    "baby put down to sleep"
+   ]
+  },
+  {
+   "id": "st.w05.0075",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "producer",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "ordering a made-to-order item",
+    "commissioning work",
+    "buying furniture"
+   ],
+   "outcome": [
+    "order placed",
+    "custom chair commissioned"
+   ]
+  },
+  {
+   "id": "st.w05.0076",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "collecting signatures",
+    "petitioning",
+    "civic campaigning"
+   ],
+   "outcome": [
+    "signatures added to the sheet",
+    "petition sheet nearly full"
+   ]
+  },
+  {
+   "id": "st.w05.0077",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "joining in a song",
+    "singing a lullaby",
+    "singing"
+   ],
+   "outcome": [
+    "a line of the song sung",
+    "shared song with mother"
+   ]
+  },
+  {
+   "id": "st.w05.0078",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "sitting an exam",
+    "practical examination",
+    "graded assessment"
+   ],
+   "outcome": [
+    "practical test completed",
+    "examination time used"
+   ]
+  },
+  {
+   "id": "st.w05.0079",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "sleeping over",
+    "staying overnight away from home",
+    "guest"
+   ],
+   "outcome": [
+    "slept away from home overnight",
+    "time with Ben"
+   ]
+  },
+  {
+   "id": "st.w05.0080",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "sorting waste",
+    "bagging garden waste",
+    "waste separation"
+   ],
+   "outcome": [
+    "garden waste bagged",
+    "garden waste separated from rubbish"
+   ]
+  },
+  {
+   "id": "st.w05.0081",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "meeting a new person",
+    "being introduced to someone",
+    "social meeting"
+   ],
+   "outcome": [
+    "acquaintance with Ravi begun",
+    "time with Ravi spent"
+   ]
+  },
+  {
+   "id": "st.w05.0082",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "attending daycare",
+    "daycare attendance",
+    "early childhood education"
+   ],
+   "outcome": [
+    "a day spent at daycare",
+    "time away from home"
+   ]
+  },
+  {
+   "id": "st.w05.0083",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "bat mitzvah",
+    "leading a religious ceremony",
+    "reading blessings"
+   ],
+   "outcome": [
+    "ceremony conducted",
+    "blessings read aloud"
+   ]
+  },
+  {
+   "id": "st.w05.0084",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "watching a sports event",
+    "spectating",
+    "sports day attendance"
+   ],
+   "outcome": [
+    "watched Kofi's race",
+    "time spent at sports day"
+   ]
+  },
+  {
+   "id": "st.w05.0085",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "riding lesson",
+    "horse riding",
+    "gymkhana riding"
+   ],
+   "outcome": [
+    "lesson completed",
+    "time spent riding"
+   ]
+  },
+  {
+   "id": "st.w05.0086",
+   "want": "participant",
+   "want_reviewed": "producer",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": false,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "video call",
+    "keeping in touch with a friend",
+    "long-distance conversation"
+   ],
+   "outcome": [
+    "an hour in conversation",
+    "news of sightings exchanged"
+   ]
+  },
+  {
+   "id": "st.w05.0087",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "subject",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "subject",
+   "ok_judge": true,
+   "form": [
+    "having well water sampled",
+    "water testing",
+    "nitrate assay"
+   ],
+   "outcome": [
+    "sample taken for assay",
+    "nitrate test pending"
+   ]
+  },
+  {
+   "id": "st.w05.0088",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "colour fastness testing",
+    "quality testing",
+    "bench testing"
+   ],
+   "outcome": [
+    "colour fastness result recorded",
+    "panel tested"
+   ]
+  },
+  {
+   "id": "st.w05.0089",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "pouring a drink",
+    "serving drinks",
+    "fetching drinks from the fridge"
+   ],
+   "outcome": [
+    "two cups of cider poured",
+    "cider taken from the fridge"
+   ]
+  },
+  {
+   "id": "st.w05.0090",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "gambling",
+    "playing slot machines",
+    "casino visit"
+   ],
+   "outcome": [
+    "money lost",
+    "two hours spent"
+   ]
+  },
+  {
+   "id": "st.w05.0091",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "starting a disability assessment",
+    "assessment meeting",
+    "client meeting"
+   ],
+   "outcome": [
+    "assessment started",
+    "assessment forms taken"
+   ]
+  },
+  {
+   "id": "st.w05.0092",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "beneficiary",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "beneficiary",
+   "ok_judge": true,
+   "form": [
+    "collecting food",
+    "visiting a food bank",
+    "food aid"
+   ],
+   "outcome": [
+    "food taken away",
+    "food held for the week"
+   ]
+  },
+  {
+   "id": "st.w05.0093",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "preparing a space for a child",
+    "encouraging a child to walk",
+    "child care"
+   ],
+   "outcome": [
+    "space cleared of obstacles",
+    "a target set for the child"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{"count": 1, "domain": "f.accident", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "accident", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.accounting", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "accounting", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.activity_administrative_performing", "facets": {"form": 1}, "items": 1, "kind": "exact_alias", "label": "administration", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.administration_public", "facets": {"form": 1}, "items": 1, "kind": "exact_alias", "label": "administration", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.agronomy_crop_science", "facets": {"setting": 1}, "items": 1, "kind": "exact_alias", "label": "agriculture", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "c.air_travel", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "air travel", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.analytical_chemistry", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "analytical chemistry", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.applied_psychology", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "applied psychology", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.astronomy_astrophysics", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "astronomy and astrophysics", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.bistro", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "bistro", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.bribery", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "bribery", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.childbirth", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "childbirth", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.clothing", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "clothing", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.behavioral_cognitive_therapy", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "cognitive behavioral therapy", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.communication", "facets": {"competence": 2}, "items": 2, "kind": "exact_label", "label": "communication", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.community_leadership", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "community leadership", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "c.commuting", "facets": {"form": 2}, "items": 2, "kind": "exact_label", "label": "commuting", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.cooking", "facets": {"competence": 1, "form": 1}, "items": 2, "kind": "exact_label", "label": "cooking", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.corruption", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "corruption", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.creative_writing", "facets": {"competence": 1, "form": 1}, "items": 1, "kind": "exact_label", "label": "creative writing", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "c.customer_service", "facets": {"form": 2}, "items": 2, "kind": "exact_label", "label": "customer service", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.cyberbullying", "facets": {"form": 2}, "items": 2, "kind": "exact_label", "label": "cyberbullying", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.defamation", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "defamation", "new_alias": false, "via": "label"}
+{"count": 3, "domain": "f.diner", "facets": {"form": 3}, "items": 3, "kind": "exact_label", "label": "diner", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.driving", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "driving", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.early_childhood_education", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "early childhood education", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.electrical_electronic_engineering", "facets": {"content": 1}, "items": 1, "kind": "exact_alias", "label": "electronics", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.emergency_medicine", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "emergency medicine", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.engineering_general", "facets": {"form": 2}, "items": 2, "kind": "normalised_alias", "label": "engineering practice", "new_alias": true, "via": "alias"}
+{"count": 1, "domain": "f.engineering_environmental", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "environmental engineering", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.extended_family", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "extended family", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.financial_literacy", "facets": {"competence": 2}, "items": 2, "kind": "exact_label", "label": "financial literacy", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.financial_management", "facets": {"competence": 1, "form": 1}, "items": 2, "kind": "exact_label", "label": "financial management", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.art_art_performing_visual", "facets": {"content": 1}, "items": 1, "kind": "exact_alias", "label": "fine art", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.food_presentation", "facets": {"competence": 1}, "items": 1, "kind": "exact_label", "label": "food presentation", "new_alias": false, "via": "label"}
+{"count": 3, "domain": "f.gardening", "facets": {"form": 3}, "items": 3, "kind": "exact_label", "label": "gardening", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.grocery_shopping", "facets": {"form": 2}, "items": 2, "kind": "exact_label", "label": "grocery shopping", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.harassment", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "harassment", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.health_literacy", "facets": {"competence": 1}, "items": 1, "kind": "exact_label", "label": "health literacy", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.higher_education", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "higher education", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.household_gardening", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "home gardening", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.horticulture", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "horticulture", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.hospitality", "facets": {"competence": 1, "form": 1}, "items": 2, "kind": "exact_label", "label": "hospitality", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.hotel", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "hotel", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.household_budgeting", "facets": {"competence": 1, "form": 1}, "items": 1, "kind": "exact_label", "label": "household budgeting", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.household_planning", "facets": {"competence": 1}, "items": 1, "kind": "exact_label", "label": "household management", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.housework", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "housework", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.information_system", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "information systems", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.leading_motivating", "facets": {"form": 1}, "items": 1, "kind": "exact_alias", "label": "leadership", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.law", "facets": {"setting": 1}, "items": 1, "kind": "exact_alias", "label": "legal system", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.law_management_monitoring_policy", "facets": {"setting": 1}, "items": 1, "kind": "exact_alias", "label": "legal system", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.mourning", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "mourning", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.music", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "music", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.marketplace_online", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "online marketplace", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.online_shopping", "facets": {"form": 2}, "items": 2, "kind": "exact_label", "label": "online shopping", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.pharmacology", "facets": {"content": 1}, "items": 1, "kind": "exact_label", "label": "pharmacology", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.problem_solving", "facets": {"competence": 1}, "items": 1, "kind": "exact_alias", "label": "problem solving", "new_alias": false, "via": "alias"}
+{"count": 9, "domain": "f.administration_public", "facets": {"competence": 1, "form": 2, "setting": 7}, "items": 9, "kind": "exact_label", "label": "public administration", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.reading", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "reading", "new_alias": false, "via": "label"}
+{"count": 2, "domain": "f.repair", "facets": {"form": 2}, "items": 2, "kind": "exact_label", "label": "repair", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "c.retirement", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "retirement", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.running", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "running", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.screen_time", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "screen time", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.isolation_social", "facets": {"outcome": 1}, "items": 1, "kind": "exact_label", "label": "social isolation", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.media_social", "facets": {"setting": 1}, "items": 1, "kind": "exact_label", "label": "social media", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.theft", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "theft", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.transportation", "facets": {"form": 1}, "items": 1, "kind": "exact_alias", "label": "transit", "new_alias": false, "via": "alias"}
+{"count": 1, "domain": "f.transportation", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "transportation", "new_alias": false, "via": "label"}
+{"count": 1, "domain": "f.voting", "facets": {"form": 1}, "items": 1, "kind": "exact_label", "label": "voting", "new_alias": false, "via": "label"}
+{"count": 4, "domain": "f.walking", "facets": {"form": 4}, "items": 4, "kind": "exact_label", "label": "walking", "new_alias": false, "via": "label"}

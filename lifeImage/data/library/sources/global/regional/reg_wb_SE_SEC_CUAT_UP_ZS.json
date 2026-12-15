@@ -1,0 +1,313 @@
+{
+  "adapter": "world_bank",
+  "code": "SE.SEC.CUAT.UP.ZS",
+  "url": "https://api.worldbank.org/v2/country/IND;CHN;JPN;KOR;IDN;PHL;VNM;THA;MYS;NGA;ETH;EGY;KEN;ZAF;BGD;PAK;BRA;MEX;EAS;SAS;SSF;LCN;MEA/indicator/SE.SEC.CUAT.UP.ZS?format=json&mrnev=1&per_page=100",
+  "retrieved": "2026-12-13",
+  "countries_or_regions": [
+    "IND",
+    "CHN",
+    "JPN",
+    "KOR",
+    "IDN",
+    "PHL",
+    "VNM",
+    "THA",
+    "MYS",
+    "NGA",
+    "ETH",
+    "EGY",
+    "KEN",
+    "ZAF",
+    "BGD",
+    "PAK",
+    "BRA",
+    "MEX",
+    "EAS",
+    "SAS",
+    "SSF",
+    "LCN",
+    "MEA"
+  ],
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 100,
+      "total": 18,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "BD",
+          "value": "Bangladesh"
+        },
+        "countryiso3code": "BGD",
+        "date": "2021",
+        "value": 33.6561393737793,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "BR",
+          "value": "Brazil"
+        },
+        "countryiso3code": "BRA",
+        "date": "2024",
+        "value": 61.7327776308577,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "CN",
+          "value": "China"
+        },
+        "countryiso3code": "CHN",
+        "date": "2020",
+        "value": 31.7697906494141,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "EG",
+          "value": "Egypt, Arab Rep."
+        },
+        "countryiso3code": "EGY",
+        "date": "2023",
+        "value": 55.6923702917355,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "ET",
+          "value": "Ethiopia"
+        },
+        "countryiso3code": "ETH",
+        "date": "2022",
+        "value": 9.91870021820068,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "ID",
+          "value": "Indonesia"
+        },
+        "countryiso3code": "IDN",
+        "date": "2023",
+        "value": 39.1046221610504,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "IN",
+          "value": "India"
+        },
+        "countryiso3code": "IND",
+        "date": "2023",
+        "value": 41.3380012512207,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "JP",
+          "value": "Japan"
+        },
+        "countryiso3code": "JPN",
+        "date": "2020",
+        "value": 85.1767120361328,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "KE",
+          "value": "Kenya"
+        },
+        "countryiso3code": "KEN",
+        "date": "2024",
+        "value": 39.2403411865234,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "KR",
+          "value": "Korea, Rep."
+        },
+        "countryiso3code": "KOR",
+        "date": "2024",
+        "value": 81.467907393989,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "MX",
+          "value": "Mexico"
+        },
+        "countryiso3code": "MEX",
+        "date": "2025",
+        "value": 42.4773369188305,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "MY",
+          "value": "Malaysia"
+        },
+        "countryiso3code": "MYS",
+        "date": "2022",
+        "value": 69.8045806884766,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "NG",
+          "value": "Nigeria"
+        },
+        "countryiso3code": "NGA",
+        "date": "2024",
+        "value": 48.0727996826172,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "PK",
+          "value": "Pakistan"
+        },
+        "countryiso3code": "PAK",
+        "date": "2018",
+        "value": 26.0640049316992,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "PH",
+          "value": "Philippines"
+        },
+        "countryiso3code": "PHL",
+        "date": "2022",
+        "value": 34.4608001708984,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "TH",
+          "value": "Thailand"
+        },
+        "countryiso3code": "THA",
+        "date": "2024",
+        "value": 39.1148991116155,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "VN",
+          "value": "Viet Nam"
+        },
+        "countryiso3code": "VNM",
+        "date": "2023",
+        "value": 39.4747561493698,
+        "obs_status": "",
+        "decimal": 1
+      },
+      {
+        "indicator": {
+          "id": "SE.SEC.CUAT.UP.ZS",
+          "value": "Educational attainment, at least completed upper secondary, population 25+, total (%) (cumulative)"
+        },
+        "country": {
+          "id": "ZA",
+          "value": "South Africa"
+        },
+        "countryiso3code": "ZAF",
+        "date": "2024",
+        "value": 47.9632415771484,
+        "obs_status": "",
+        "decimal": 1
+      }
+    ]
+  ]
+}

@@ -1,0 +1,626 @@
+{
+  "band_counts": {
+    "abstain": 0,
+    "high": 257,
+    "low": 32,
+    "moderate": 84
+  },
+  "band_shares": {
+    "abstain": 0.0,
+    "high": 0.689,
+    "low": 0.0858,
+    "moderate": 0.2252
+  },
+  "coarse_top2_hit_rate": 0.2735,
+  "entities": [
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 0.5,
+        "coarse_top2_hits": 5,
+        "evaluated": 10,
+        "sector_hit_rate": 0.7,
+        "sector_hits": 7
+      },
+      "bts_count": 10,
+      "bts_invalid": 0,
+      "drawable_rows": 10,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 6,
+          "low": 2,
+          "moderate": 2
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.6,
+          "low": 0.2,
+          "moderate": 0.2
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 10,
+        "total_events": 10,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/florence-nightingale_lifeimage.png",
+      "rendered_points": 44,
+      "shape_stats": {
+        "effective_sectors": 6.706297402382375,
+        "mass": 17.07318499999999,
+        "radial_centroid": 0.5774322544220225,
+        "radial_sd": 0.20502590055786268,
+        "sector_share": {
+          "s.consumption": 0.10710667557808956,
+          "s.family": 0.05185293832117694,
+          "s.harm": 3.459108953738574e-09,
+          "s.home": 2.0231923457723514e-07,
+          "s.learning": 0.1768589713769745,
+          "s.leisure": 0.15940759481649228,
+          "s.meaning": 0.0007068222228642355,
+          "s.mobility": 4.581649531449057e-06,
+          "s.nature": 1.818014834923048e-08,
+          "s.public": 0.2926366797222459,
+          "s.science": 0.025103342971421895,
+          "s.self_care": 5.6724659197850625e-08,
+          "s.social": 0.06865000912423666,
+          "s.technology": 0.0042299672523995165,
+          "s.transitions": 1.1184167745818634e-06,
+          "s.work": 0.1134410178646414
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.6289032459157127
+      },
+      "slug": "florence-nightingale"
+    },
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 1.0,
+        "coarse_top2_hits": 3,
+        "evaluated": 3,
+        "sector_hit_rate": 1.0,
+        "sector_hits": 3
+      },
+      "bts_count": 3,
+      "bts_invalid": 0,
+      "drawable_rows": 3,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 2,
+          "low": 0,
+          "moderate": 1
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.6667,
+          "low": 0.0,
+          "moderate": 0.3333
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 3,
+        "total_events": 3,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/frida-kahlo_lifeimage.png",
+      "rendered_points": 13,
+      "shape_stats": {
+        "effective_sectors": 2.6571874286577715,
+        "mass": 5.742174999999998,
+        "radial_centroid": 0.7575782834509158,
+        "radial_sd": 0.0980539339334518,
+        "sector_share": {
+          "s.consumption": 0.0,
+          "s.family": 0.0,
+          "s.harm": 0.0,
+          "s.home": 0.0,
+          "s.learning": 0.0,
+          "s.leisure": 0.6075052866688978,
+          "s.meaning": 0.0,
+          "s.mobility": 1.7828657526497852e-07,
+          "s.nature": 0.0,
+          "s.public": 0.0,
+          "s.science": 0.0,
+          "s.self_care": 0.23573355575579313,
+          "s.social": 0.0,
+          "s.technology": 0.01240089348699655,
+          "s.transitions": 0.0,
+          "s.work": 0.14436008580173715
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.9875989282264281
+      },
+      "slug": "frida-kahlo"
+    },
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 0.4211,
+        "coarse_top2_hits": 8,
+        "evaluated": 19,
+        "sector_hit_rate": 0.5789,
+        "sector_hits": 11
+      },
+      "bts_count": 19,
+      "bts_invalid": 0,
+      "drawable_rows": 19,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 12,
+          "low": 1,
+          "moderate": 6
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.6316,
+          "low": 0.0526,
+          "moderate": 0.3158
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 19,
+        "total_events": 19,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/hedy-lamarr_lifeimage.png",
+      "rendered_points": 79,
+      "shape_stats": {
+        "effective_sectors": 7.453045620225805,
+        "mass": 32.99929499999998,
+        "radial_centroid": 0.6050228334092054,
+        "radial_sd": 0.1750968045713373,
+        "sector_share": {
+          "s.consumption": 0.21544678791117416,
+          "s.family": 0.0,
+          "s.harm": 1.8412051943617279e-09,
+          "s.home": 0.045490531846441154,
+          "s.learning": 0.05358467807606782,
+          "s.leisure": 0.2564503227387105,
+          "s.meaning": 0.0606037405732986,
+          "s.mobility": 4.914471341437832e-08,
+          "s.nature": 4.55541134789863e-08,
+          "s.public": 0.0265377722821226,
+          "s.science": 0.0020155285347490323,
+          "s.self_care": 0.08758893526414038,
+          "s.social": 0.11506753920973044,
+          "s.technology": 0.004026194149888287,
+          "s.transitions": 5.953078675350234e-07,
+          "s.work": 0.13318727756577745
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.6050843882156621
+      },
+      "slug": "hedy-lamarr"
+    },
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 0.3529,
+        "coarse_top2_hits": 6,
+        "evaluated": 17,
+        "sector_hit_rate": 0.4706,
+        "sector_hits": 8
+      },
+      "bts_count": 17,
+      "bts_invalid": 0,
+      "drawable_rows": 17,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 14,
+          "low": 3,
+          "moderate": 0
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.8235,
+          "low": 0.1765,
+          "moderate": 0.0
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 17,
+        "total_events": 17,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/jesse-owens_lifeimage.png",
+      "rendered_points": 75,
+      "shape_stats": {
+        "effective_sectors": 9.823508126921931,
+        "mass": 29.070254999999985,
+        "radial_centroid": 0.6200415483476315,
+        "radial_sd": 0.19930583838018281,
+        "sector_share": {
+          "s.consumption": 0.0616175747519165,
+          "s.family": 0.036794025195934735,
+          "s.harm": 3.2540638872888754e-09,
+          "s.home": 0.15374403454675703,
+          "s.learning": 0.1647196060656197,
+          "s.leisure": 0.11038903400408492,
+          "s.meaning": 0.024505914468809255,
+          "s.mobility": 0.04702308535731394,
+          "s.nature": 0.004395257290777882,
+          "s.public": 0.09069875963908665,
+          "s.science": 1.630394702329438e-08,
+          "s.self_care": 0.06398838211914201,
+          "s.social": 0.07105288564325805,
+          "s.technology": 0.004627591362216298,
+          "s.transitions": 1.0521205564142504e-06,
+          "s.work": 0.16644277787651574
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.4849064184888925
+      },
+      "slug": "jesse-owens"
+    },
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 0.5333,
+        "coarse_top2_hits": 24,
+        "evaluated": 45,
+        "sector_hit_rate": 0.6444,
+        "sector_hits": 29
+      },
+      "bts_count": 45,
+      "bts_invalid": 0,
+      "drawable_rows": 45,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 32,
+          "low": 4,
+          "moderate": 9
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.7111,
+          "low": 0.0889,
+          "moderate": 0.2
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 45,
+        "total_events": 45,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/johann-sebastian-bach_lifeimage.png",
+      "rendered_points": 194,
+      "shape_stats": {
+        "effective_sectors": 7.682867854721178,
+        "mass": 85.13302499999996,
+        "radial_centroid": 0.6788796570767673,
+        "radial_sd": 0.1677629675963839,
+        "sector_share": {
+          "s.consumption": 0.16509244611340215,
+          "s.family": 0.005429215893007861,
+          "s.harm": 1.038017705254968e-05,
+          "s.home": 0.0,
+          "s.learning": 0.028021238503441816,
+          "s.leisure": 0.12636550070411393,
+          "s.meaning": 0.1992475197531353,
+          "s.mobility": 1.53470608007378e-07,
+          "s.nature": 0.0,
+          "s.public": 0.021315302280619463,
+          "s.science": 0.16582957160102607,
+          "s.self_care": 0.020836091401378376,
+          "s.social": 0.14191480937053497,
+          "s.technology": 0.008458008436896137,
+          "s.transitions": 5.757352274452333e-05,
+          "s.work": 0.11742218877203883
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.5301695374675635
+      },
+      "slug": "johann-sebastian-bach"
+    },
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 0.2558,
+        "coarse_top2_hits": 11,
+        "evaluated": 43,
+        "sector_hit_rate": 0.4651,
+        "sector_hits": 20
+      },
+      "bts_count": 43,
+      "bts_invalid": 0,
+      "drawable_rows": 43,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 28,
+          "low": 5,
+          "moderate": 10
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.6512,
+          "low": 0.1163,
+          "moderate": 0.2326
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 43,
+        "total_events": 43,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/marie-curie_lifeimage.png",
+      "rendered_points": 181,
+      "shape_stats": {
+        "effective_sectors": 6.898546631515974,
+        "mass": 72.97334999999997,
+        "radial_centroid": 0.6478204720381477,
+        "radial_sd": 0.16649587154600726,
+        "sector_share": {
+          "s.consumption": 0.03659167124526435,
+          "s.family": 0.11673534151663618,
+          "s.harm": 0.0012205289398680122,
+          "s.home": 0.0023377981136952905,
+          "s.learning": 0.2584582127504498,
+          "s.leisure": 0.025978123549654775,
+          "s.meaning": 0.06210538380344817,
+          "s.mobility": 0.0038249775136791116,
+          "s.nature": 0.006225275685188539,
+          "s.public": 0.0565016222100227,
+          "s.science": 0.04562259797157228,
+          "s.self_care": 1.0282015330484875e-09,
+          "s.social": 0.055580279442617786,
+          "s.technology": 0.007579140097193289,
+          "s.transitions": 0.00018065875846439417,
+          "s.work": 0.3210583873740438
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.6962519416411298
+      },
+      "slug": "marie-curie"
+    },
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 0.1905,
+        "coarse_top2_hits": 20,
+        "evaluated": 105,
+        "sector_hit_rate": 0.2571,
+        "sector_hits": 27
+      },
+      "bts_count": 105,
+      "bts_invalid": 0,
+      "drawable_rows": 105,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 70,
+          "low": 4,
+          "moderate": 31
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.6667,
+          "low": 0.0381,
+          "moderate": 0.2952
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 105,
+        "total_events": 105,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/nelson-mandela_lifeimage.png",
+      "rendered_points": 445,
+      "shape_stats": {
+        "effective_sectors": 7.900847401327829,
+        "mass": 181.07668999999987,
+        "radial_centroid": 0.6761272976501388,
+        "radial_sd": 0.19183636976077742,
+        "sector_share": {
+          "s.consumption": 0.04039338382740064,
+          "s.family": 0.009217121627325091,
+          "s.harm": 4.642468580112795e-09,
+          "s.home": 0.012674956873307879,
+          "s.learning": 0.09913416600387809,
+          "s.leisure": 0.09349855045657693,
+          "s.meaning": 0.08980137110592733,
+          "s.mobility": 0.009314414678306057,
+          "s.nature": 4.192368417643076e-07,
+          "s.public": 0.12467989384167966,
+          "s.science": 0.027960012312064225,
+          "s.self_care": 0.028967013574597033,
+          "s.social": 0.1367811506074686,
+          "s.technology": 0.005561262589650556,
+          "s.transitions": 1.501026653079457e-06,
+          "s.work": 0.32201477759585473
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.5834758220450029
+      },
+      "slug": "nelson-mandela"
+    },
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 0.1714,
+        "coarse_top2_hits": 6,
+        "evaluated": 35,
+        "sector_hit_rate": 0.2286,
+        "sector_hits": 8
+      },
+      "bts_count": 35,
+      "bts_invalid": 0,
+      "drawable_rows": 35,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 31,
+          "low": 2,
+          "moderate": 2
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.8857,
+          "low": 0.0571,
+          "moderate": 0.0571
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 35,
+        "total_events": 35,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/srinivasa-ramanujan_lifeimage.png",
+      "rendered_points": 144,
+      "shape_stats": {
+        "effective_sectors": 5.081066282919835,
+        "mass": 67.14464499999995,
+        "radial_centroid": 0.5600816757134501,
+        "radial_sd": 0.2825499243333136,
+        "sector_share": {
+          "s.consumption": 0.10145387229130173,
+          "s.family": 0.02472637211427979,
+          "s.harm": 8.582214272785028e-05,
+          "s.home": 0.000345203089273313,
+          "s.learning": 0.04309763140883163,
+          "s.leisure": 0.012546781094673541,
+          "s.meaning": 0.0013025742891670832,
+          "s.mobility": 0.019877356551067416,
+          "s.nature": 0.0003735972761896737,
+          "s.public": 0.410154287269358,
+          "s.science": 0.01606122246666288,
+          "s.self_care": 2.1261989523830214e-05,
+          "s.social": 0.2844149272065181,
+          "s.technology": 0.0037686719291587806,
+          "s.transitions": 0.0004739665744240047,
+          "s.work": 0.08129645230684246
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.7960230867671778
+      },
+      "slug": "srinivasa-ramanujan"
+    },
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 0.1311,
+        "coarse_top2_hits": 8,
+        "evaluated": 61,
+        "sector_hit_rate": 0.2295,
+        "sector_hits": 14
+      },
+      "bts_count": 61,
+      "bts_invalid": 0,
+      "drawable_rows": 61,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 43,
+          "low": 6,
+          "moderate": 12
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.7049,
+          "low": 0.0984,
+          "moderate": 0.1967
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 61,
+        "total_events": 61,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/toni-morrison_lifeimage.png",
+      "rendered_points": 255,
+      "shape_stats": {
+        "effective_sectors": 7.694619419700282,
+        "mass": 107.86236499999995,
+        "radial_centroid": 0.6929584389556944,
+        "radial_sd": 0.17482042718925586,
+        "sector_share": {
+          "s.consumption": 0.03563713505269693,
+          "s.family": 0.02470009573175683,
+          "s.harm": 2.19449286454917e-09,
+          "s.home": 0.014778537103172156,
+          "s.learning": 0.26752883908523606,
+          "s.leisure": 0.09193793001741606,
+          "s.meaning": 0.13396158856073384,
+          "s.mobility": 0.0038907515909432366,
+          "s.nature": 0.00023569488585686974,
+          "s.public": 0.007425709332920295,
+          "s.science": 0.09446103123197538,
+          "s.self_care": 0.011078182559075021,
+          "s.social": 0.09023408964634945,
+          "s.technology": 0.010224415667264864,
+          "s.transitions": 7.0953464150337e-07,
+          "s.work": 0.21390528780546858
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.6153957154514385
+      },
+      "slug": "toni-morrison"
+    },
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 0.3143,
+        "coarse_top2_hits": 11,
+        "evaluated": 35,
+        "sector_hit_rate": 0.3714,
+        "sector_hits": 13
+      },
+      "bts_count": 35,
+      "bts_invalid": 0,
+      "drawable_rows": 35,
+      "extraction": {
+        "band_counts": {
+          "abstain": 0,
+          "high": 19,
+          "low": 5,
+          "moderate": 11
+        },
+        "band_shares": {
+          "abstain": 0.0,
+          "high": 0.5429,
+          "low": 0.1429,
+          "moderate": 0.3143
+        },
+        "fidelity_non_abstain_share": 1.0,
+        "llm_escalated": 0,
+        "non_abstain": 35,
+        "total_events": 35,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/wangari-maathai_lifeimage.png",
+      "rendered_points": 153,
+      "shape_stats": {
+        "effective_sectors": 7.577046378819322,
+        "mass": 59.08247999999996,
+        "radial_centroid": 0.7066744573644843,
+        "radial_sd": 0.1768335215874915,
+        "sector_share": {
+          "s.consumption": 0.04688479926119011,
+          "s.family": 0.04669172007578478,
+          "s.harm": 2.1182837995410585e-09,
+          "s.home": 0.0,
+          "s.learning": 0.19257052946579392,
+          "s.leisure": 0.04369179151759366,
+          "s.meaning": 0.08061899799096649,
+          "s.mobility": 4.237089370654199e-07,
+          "s.nature": 0.0,
+          "s.public": 0.04843029890235674,
+          "s.science": 0.03892641756772874,
+          "s.self_care": 0.07371513490893496,
+          "s.social": 0.06611769513562991,
+          "s.technology": 0.017106730442160687,
+          "s.transitions": 6.84894337361417e-07,
+          "s.work": 0.3452447740103019
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.6184343014670624
+      },
+      "slug": "wangari-maathai"
+    }
+  ],
+  "entities_count": 10,
+  "evaluated_mapped_events": 373,
+  "llm_backend_active": false,
+  "non_abstain": 373,
+  "overall_non_abstain_share": 1.0,
+  "sector_hit_rate": 0.3753,
+  "total_bts_invalid": 0,
+  "total_events": 373,
+  "total_verification_errors": 0
+}

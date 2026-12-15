@@ -33,8 +33,10 @@ Everything is deterministic: ties break by id, no randomness, no clock.
 """
 import json
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
+
+from .. import governed as gv
 
 from ..axes import axes_input, parse_scores
 from ..axes_v3 import parse_scale
@@ -62,13 +64,49 @@ FINE_BAND = 0.5  # governed: a fine domain's radial band as a share of its (narr
 EXTENT_MARGIN = 0.25  # room outside the outermost ring for the orientation flange
 SMOOTHING = 1.0  # governed: additive pressure smoothing (`pressure.py`)
 
+# Coarse ring order (LI.66, LI.80). A layout is a pinned file holding the field order and the slot angles the tiling is turned to;
+# "axes_v0" is the earlier order (circular order of the axes angles, no file) and keeps the bare card version.
+# "axes_v1" and "seriation_v1" apply LI.80 (180-degree axes flip: North=personal, South=public/global, East=abstract, West=tangible).
+LAYOUTS = {
+    "axes_v0": None,
+    "seriation_v0": "data/coarse/layout_seriation_v0.json",
+    "axes_v1": None,
+    "seriation_v1": "data/coarse/layout_seriation_v1.json",
+    "tessellation_v1": "data/coarse/layout_seriation_v1.json",
+}
+LAYOUT_ORIENTATION = {
+    "axes_v0": "v0",
+    "seriation_v0": "v0",
+    "axes_v1": "v1",
+    "seriation_v1": "v1",
+    "tessellation_v1": "v1",
+}
+DEFAULT_LAYOUT = "seriation_v0"
+V1_DEFAULT_LAYOUT = "seriation_v1"
+TESSELLATION_LAYOUT = "tessellation_v1"
+
+
+def layout_version(card_version, layout):
+    """The basemap version id: bare card version for legacy `axes_v0`, `<card version>+<layout>` otherwise."""
+    if layout not in LAYOUTS:
+        raise ValueError(f"unknown layout {layout!r}; known: {sorted(LAYOUTS)}")
+    return card_version if layout == "axes_v0" else f"{card_version}+{layout}"
+
+
+def load_layout(layout, root=None):
+    """The pinned ring order of `layout` ({"order": [...], "angles": {...}}), or None for the axes layout."""
+    if layout not in LAYOUTS:
+        raise ValueError(f"unknown layout {layout!r}; known: {sorted(LAYOUTS)}")
+    return None if LAYOUTS[layout] is None else json.loads((Path(root or ROOT) / LAYOUTS[layout]).read_text(encoding="utf-8"))
+
 OPEN_NOTES = [
     "[OPEN] Radius within a ring comes from the mechanical proxies of `lifeimage.radius` (LI.26): complexity and "
     "specificity cover every domain, difficulty under a fifth (ISCO skill level), and specificity does not yet "
     "correlate positively with the other two; novelty (L159) is not used. A domain with no composite spans its whole ring (logged).",
     "[OPEN] Pressure here is the share of the synthetic persona, organisation and public-figure rows, a tiny and "
     "unrepresentative sample; real pressure is the smoothed share of recent works, postings and evidence rows (LI.25).",
-    "Slice order is the circular order of axes angles, from the 0-10 axes scores (v3, two variants per axis) where "
+    "Field order (LI.66): the pinned seriation order of the default layout; the `axes_v0` layout orders by axes angle. "
+    "Sector order, and for `axes_v0` the field order, is the circular order of axes angles, from the 0-10 axes scores (v3, two variants per axis) where "
     "present, else the five-point v1/v2 means (logged); ties break by their primary sector's angle, then id.",
 ]
 
@@ -86,6 +124,7 @@ class Slice:
     source: str  # axes | upstream | children
     composite: float = None  # radius composite behind the band; None when the domain fell back to depth
     parent: str = None  # fine slices: the main parent whose arc holds this slice
+    profile: dict = None  # optional LI.82 depth profile: {r_min, r_max, shape, params, quantiles, source}
 
     @property
     def angle(self):
@@ -154,9 +193,9 @@ def axes_means(cards, answers_path=ANSWERS, legacy=LEGACY_CARDS, v3_paths=None, 
     return dict(sorted(out.items()))
 
 
-def _own(ax):
+def _own(ax, orientation="v0"):
     if ax and math.hypot(ax["abstract_tangible"], ax["personal_global"]) >= AXES_MIN:
-        return angle_from_axes(ax)
+        return angle_from_axes(ax, orientation=orientation)
     return None
 
 
@@ -164,13 +203,13 @@ def _upstream(card):
     return [(l["id"], l["weight"]) for l in card["links"] if l["rel"] == "upstream"]
 
 
-def place_angles(cards, axes):
+def place_angles(cards, axes, orientation="v0"):
     """({id: degrees}, {id: source}, [inherited field ids]). Fields: own axes, else upstream mean once the upstream is
     placed (sectors place from their children first). Sectors: weighted mean of the fields placed under them."""
     by = {c["id"]: c for c in cards}
     angle, source = {}, {}
     for c in cards:
-        if not is_sector(c) and (a := _own(axes.get(c["id"]))) is not None:
+        if not is_sector(c) and (a := _own(axes.get(c["id"]), orientation=orientation)) is not None:
             angle[c["id"]], source[c["id"]] = a, "axes"
     for c in cards:
         if is_sector(c):
@@ -245,11 +284,32 @@ def radial_bands(cards, ring_of, log=None, by_depth=False):
     return out, sorted(fallback)
 
 
-def build(cards, axes, rows, version="0.0.0-draft", log=None, by_depth=False, fine_cards=None):
+def pinned_order(fields, angle, ring_order, log=None):
+    """[(id, target angle)] in the pinned order. A field the pinned order does not know (added since) goes after the listed
+    field nearest its axes angle, recorded loudly (`layout_order`); a pinned id that no longer exists is dropped."""
+    have = set(fields)
+    order = [i for i in ring_order["order"] if i in have]
+    target = {i: ring_order["angles"].get(i, angle[i]) for i in fields}
+    listed = set(order)
+    new = sorted(i for i in fields if i not in listed)
+    for i in new:
+        k = min(range(len(order)), key=lambda p: (circ_diff(target[order[p]], angle[i]), p))
+        order.insert(k + 1, i)
+        target[i] = angle[i]
+    if new:
+        shown = ", ".join(new[:5]) + (f" and {len(new) - 5} more" if len(new) > 5 else "")
+        record_degradation(f"pinned_order: {shown}", "layout_order", "after the nearest-axes listed field",
+                           f"{len(new)} fields are not in the pinned ring order", log)
+    return [(i, target[i]) for i in order]
+
+
+def build(cards, axes, rows, version="0.0.0-draft", log=None, by_depth=False, fine_cards=None, ring_order=None, orientation="v0"):
+    """`ring_order` ({"order", "angles"}, see `load_layout`) fixes the order of the field ring (LI.66); none: the circular
+    order of the axes angles. Widths follow pressure either way, sectors always follow their axes angles."""
     by = {c["id"]: c for c in cards}
     if fine_cards:
         rows = coarsen_rows(rows, fine_cards)  # pressure is counted at the coarse fields
-    angle, source, inherited = place_angles(cards, axes)
+    angle, source, inherited = place_angles(cards, axes, orientation=orientation)
     ids = sorted(by)
     p = evidence_pressure(rows, ids)
     primary = {}
@@ -266,7 +326,8 @@ def build(cards, axes, rows, version="0.0.0-draft", log=None, by_depth=False, fi
     fields = sorted((i for i in ids if not is_sector(by[i])),
                     key=lambda i: (round(angle[i], 6), round(angle.get(primary[i], 0.0), 6), i))
     s_arcs = slice_ring([(i, angle[i]) for i in sectors], sector_p, MIN_SECTOR_SLICE)
-    f_arcs = slice_ring([(i, angle[i]) for i in fields], p, MIN_FIELD_SLICE)
+    f_items = pinned_order(fields, angle, ring_order, log) if ring_order else [(i, angle[i]) for i in fields]
+    f_arcs = slice_ring(f_items, p, MIN_FIELD_SLICE)
     bands, fallback = radial_bands(cards, {i: "sector" if is_sector(by[i]) else "field" for i in ids}, log, by_depth)
     slices = {}
     for ring, arcs, press in (("sector", s_arcs, sector_p), ("field", f_arcs, p)):
@@ -349,15 +410,82 @@ def evidence_rows(root=ROOT):
     return rows
 
 
-def build_v0(root=ROOT, by_depth=False, fine=True, log=None):
+def build_v0(root=ROOT, by_depth=False, fine=True, log=None, layout=DEFAULT_LAYOUT):
     """The basemap of the coarse seed (v3) with, unless `fine=False`, the fine level (`data/fine/fine_v1.jsonl`) placed
-    inside it; `log` takes the loud degradation records."""
+    inside it; `log` takes the loud degradation records. `layout` names the coarse ring order (LI.66): the default is the
+    seriation order (version `<card version>+seriation_v0`), `"axes_v0"` rebuilds the earlier basemap (the bare card version)."""
+    if layout == TESSELLATION_LAYOUT:
+        return build_tessellation_v1(root=root, fine=fine, log=log)
     cards = load_cards(root / "data/coarse/seed_v3.jsonl")
     fine_cards = load_fine(root / "data/fine/fine_v1.jsonl")
     bm = build(cards, axes_means(cards, root / "data/answers/axes.jsonl", [root / f"data/coarse/seed_v{v}.jsonl" for v in (0, 1, 2)],
                                  [root / "data/answers/axis_at.jsonl", root / "data/answers/axis_pg.jsonl"]),
                coarsen_rows(evidence_rows(root), fine_cards),  # pressure is counted at the coarse fields either way
-               cards[0]["basemap_version"], log=log, by_depth=by_depth, fine_cards=fine_cards if fine else None)
+               layout_version(cards[0]["basemap_version"], layout), log=log, by_depth=by_depth,
+               fine_cards=fine_cards if fine else None, ring_order=load_layout(layout, root),
+               orientation=LAYOUT_ORIENTATION[layout])
+    return bm
+
+
+def build_v1(root=ROOT, by_depth=False, fine=True, log=None, layout=V1_DEFAULT_LAYOUT):
+    """Basemap with the LI.80 axes orientation (`seriation_v1` default: North=personal, South=public/global, East=abstract, West=tangible)."""
+    return build_v0(root=root, by_depth=by_depth, fine=fine, log=log, layout=layout)
+
+
+def load_depth_profiles(root=ROOT):
+    """Load per-domain radial profiles (`data/events/depth_profiles_v2.json`, falling back to `_v1.json`) if present."""
+    for fname in ("data/events/depth_profiles_v2.json", "data/events/depth_profiles_v1.json"):
+        path = Path(root) / fname
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8")).get("domains", {})
+    return {}
+
+
+def build_tessellation_v1(root=ROOT, fine=True, log=None):
+    """Overlapping multi-level full-circle tessellation on LI.80 axes + LI.82 event-depth profiles (`tessellation_v1`).
+
+    Sectors and coarse fields each tessellate [0, 1] completely (`r0=0.0, r1=1.0`), fine domains sit inside their main
+    parent's angular arc and inside [0, 1], and empirical `depth_profiles` (`v2`/`v1`) metadata is attached where supported.
+    """
+    bm = build_v1(root=root, by_depth=False, fine=fine, log=log, layout=V1_DEFAULT_LAYOUT)
+    profiles = load_depth_profiles(root)
+    src_tag = "depth_v2" if (Path(root) / "data/events/depth_profiles_v2.json").exists() else "depth_v1"
+    hs = float(gv.governed("tessellation.fallback_half_span"))
+
+    bm.version = layout_version(load_cards(Path(root) / "data/coarse/seed_v3.jsonl")[0]["basemap_version"], TESSELLATION_LAYOUT)
+    new_slices = {}
+    for i, s in bm.slices.items():
+        p = profiles.get(i)
+        prof = {**p, "source": src_tag} if p else None
+        new_slices[i] = replace(s, r0=0.0, r1=1.0, profile=prof)
+    bm.slices = new_slices
+
+    fallback_fine = []
+    new_fine = {}
+    for i, f in bm.fine.items():
+        p = profiles.get(i)
+        if p:
+            r0, r1 = float(p["r_min"]), float(p["r_max"])
+            prof = {**p, "source": src_tag}
+        else:
+            fallback_fine.append(i)
+            prof = None
+            if f.composite is not None:
+                c = min(1.0, max(0.0, float(f.composite)))
+                r0 = max(0.0, round(c - hs, 4))
+                r1 = min(1.0, round(c + hs, 4))
+                if r1 - r0 < 0.08:
+                    r0 = max(0.0, min(0.92, round(c - 0.04, 4)))
+                    r1 = min(1.0, round(r0 + 0.08, 4))
+            else:
+                r0, r1 = 0.0, 1.0
+        new_fine[i] = replace(f, r0=r0, r1=r1, profile=prof)
+    bm.fine = new_fine
+    if fallback_fine:
+        shown = ", ".join(sorted(fallback_fine)[:5]) + (f" and {len(fallback_fine) - 5} more" if len(fallback_fine) > 5 else "")
+        record_degradation(f"tessellation_v1: {shown}", "depth_profile", "composite half-span or full radius",
+                           f"no {src_tag} depth profile on {len(fallback_fine)} of {len(bm.fine)} fine domains", log)
+    bm.extent = round(1.0 + EXTENT_MARGIN, 3)
     return bm
 
 

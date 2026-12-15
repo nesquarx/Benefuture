@@ -1,0 +1,1179 @@
+{
+ "st.w04.0000": {
+  "agency": "participant",
+  "reason": "Dinara sat through Aigerim's slide talk and asked one question inside it, so she took part in the talk",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "Aigerim's talk on customs"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0001": {
+  "agency": "participant",
+  "reason": "The narrator attended the safety induction, took notes and passed the quiz, so took part without making anything",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the safety induction"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0002": {
+  "agency": "subject",
+  "reason": "The narrator was handed a glass of spirits and burned and coughed, so something was done to them",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "the spirits poured by Karim"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0003": {
+  "agency": "producer",
+  "reason": "Lusi carried her son to the health post and waited, so she brought about his drops and weighing visit",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "bringing Tevita to the health post"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0004": {
+  "agency": "producer",
+  "reason": "Nina made the choice of biology for next year with her mum's agreement, so she brought about that arrangement",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "her choice of biology for next year"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0005": {
+  "agency": "producer",
+  "reason": "Bakyt tested coatings on the prototype over six weeks and wrote up results, so he made the work",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the coating tests and write-up"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0006": {
+  "agency": "producer",
+  "reason": "The family arranged the burial and hosted the feast at their house, so they brought about the arrangements",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the father's burial and the feast"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0007": {
+  "agency": "beneficiary",
+  "reason": "A neighbour cleaned the kitchen and floors for the narrator, who could not do it, so the result was delivered to them",
+  "agency_mix": [
+   {
+    "agency": "beneficiary",
+    "weight": 1,
+    "scope": "the neighbour's cleaning of the kitchen and floors"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0008": {
+  "agency": "participant",
+  "reason": "Margarethe joined the Tuesday club and attended the religious study session, so she took part in it",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the Tuesday club study session"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0009": {
+  "agency": "producer",
+  "reason": "The narrator coached the cousins' positions and lines for the recital, so produced most of its staging while also performing in it",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 0.7,
+    "scope": "directing the cousins' recital"
+   },
+   {
+    "agency": "participant",
+    "weight": 0.3,
+    "scope": "the poetry recital"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0010": {
+  "agency": "producer",
+  "reason": "The narrator ran the drills and picked the five players for Saturday's game, so made the session and selection",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "running the drills and picking the league team"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0011": {
+  "agency": "affected",
+  "reason": "The baby came home and the narrator must now stay quiet, so the narrator is changed by the event without taking part",
+  "agency_mix": [
+   {
+    "agency": "affected",
+    "weight": 1,
+    "scope": "the baby's arrival at home"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0012": {
+  "agency": "producer",
+  "reason": "Amara stacked the clay blocks into a bridge and rebuilt it after it fell, so she made the bridge",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the clay block bridge"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0013": {
+  "agency": "producer",
+  "reason": "Gulnara gave her husband his medicine, checked his sugar and walked him to the clinic, so she carried out his care",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "caring for her husband's medicine and clinic visit"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0014": {
+  "agency": "participant",
+  "reason": "The narrator performed a floor routine at the local meet and was scored by judges, so took part in the sport",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the local Masters floor routine meet"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0015": {
+  "agency": "producer",
+  "reason": "The narrator collected Sami from school and drove him to his friend's house as his mum asked, so brought that arrangement about",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "driving Sami to his friend's house"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0016": {
+  "agency": "participant",
+  "reason": "The narrator bagged rubbish on the charity group's litter pick, whose route the coordinator set, so took part in the shared clean-up",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the charity litter pick at Riverside Park"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0017": {
+  "agency": "beneficiary",
+  "reason": "Mario collected the prescription for the narrator, who received the box without taking part, so the result was delivered to them",
+  "agency_mix": [
+   {
+    "agency": "beneficiary",
+    "weight": 1,
+    "scope": "the prescription handed over at the pharmacy"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0018": {
+  "agency": "participant",
+  "reason": "Priya took part in the kitchen row with her mum, which fizzled out after her dad intervened",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the row with her mum over going out"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0019": {
+  "agency": "producer",
+  "reason": "The narrator collected the grandchildren, arranged their play and made them a meal, so made the afternoon",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "minding the grandchildren: the yard play and the meal"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0020": {
+  "agency": "subject",
+  "reason": "Owen's own milk tooth came loose and fell out, a change in his own body, with his mum helping him wrap it",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "Owen's first milk tooth falling out"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0021": {
+  "agency": "producer",
+  "reason": "Kofi held his sister and showed her how to kick while she floated, so he taught and helped her swimming",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "teaching his sister to kick at the pool"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0022": {
+  "agency": "producer",
+  "reason": "After the officer's visit Gulzhan started sorting waste into three bins, so she made that change in her household",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "sorting the household's waste into three bins"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0023": {
+  "agency": "producer",
+  "reason": "The narrator did the sevens flash cards at home and got nine of twelve right, a pupil's homework, so produced the practice",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the flash-card practice at the kitchen table"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0024": {
+  "agency": "producer",
+  "reason": "Tane sent mean messages to a classmate and shouted at him, so his own acts produced the incident",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the mean messages and shouting at a classmate"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0025": {
+  "agency": "producer",
+  "reason": "the narrator bought and checked the pipe fittings for the kitchen refit, which they made ready",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the kitchen refit"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0026": {
+  "agency": "producer",
+  "reason": "the narrator opened and ran bingo night, calling the games and fixing the machine jam",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "bingo night in hall 2"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0027": {
+  "agency": "producer",
+  "reason": "the narrator did their own reading homework with Mum's help, which is a pupil's made work",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the reading homework"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0028": {
+  "agency": "producer",
+  "reason": "the narrator ran the reading lesson, writing on the board and leading the class through each word",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the reading lesson"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0029": {
+  "agency": "participant",
+  "reason": "the narrator watched the group-chat bullying and said nothing, so they were present as a watcher",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the group-chat bullying"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0030": {
+  "agency": "subject",
+  "reason": "Linh's manuscript was sent out for review and examined, and the report asked for a second chapter",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "the manuscript's review"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0031": {
+  "agency": "affected",
+  "reason": "the narrator's sister started seeing someone, changing the narrator's home without the narrator taking part",
+  "agency_mix": [
+   {
+    "agency": "affected",
+    "weight": 1,
+    "scope": "the sister's new relationship"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0032": {
+  "agency": "participant",
+  "reason": "Marcus played the full away match at centre back",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the away match"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0033": {
+  "agency": "participant",
+  "reason": "the narrator loaded boxes into a move the removal firm carried out, a small made share inside a larger move",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 0.8,
+    "scope": "the move to the new flat"
+   },
+   {
+    "agency": "producer",
+    "weight": 0.2,
+    "scope": "the loaded boxes"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0034": {
+  "agency": "subject",
+  "reason": "the narrator was admitted and treated on the ward, and their own body was the one changed",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "the hospital stay"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0035": {
+  "agency": "participant",
+  "reason": "Ruth signed the park petition, joining a shared campaign by giving her name and address",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the park petition"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0036": {
+  "agency": "producer",
+  "reason": "the narrator read the picture book aloud to Arjun, making the bedtime reading",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the bedtime reading"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0037": {
+  "agency": "subject",
+  "reason": "the narrator used the potty with Mama's help and got a sticker, so they were looked after and rewarded",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "the potty visit and sticker"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0038": {
+  "agency": "producer",
+  "reason": "the Bekovs arranged the evening childcare by leaving their son with neighbour Aigul",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the evening childcare arrangement"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0039": {
+  "agency": "subject",
+  "reason": "Nan bathed the narrator and washed their hair, so the narrator was the one bathed",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "the evening bath"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0040": {
+  "agency": "participant",
+  "reason": "the narrator walked the golf day and watched the pros putt, taking part as a spectator",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the charity pro-am golf day"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0041": {
+  "agency": "participant",
+  "reason": "Kofi traded cards at Yaw's house most Saturdays, taking part in the trading and filling albums",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the card trading at Yaw's house"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0042": {
+  "agency": "producer",
+  "reason": "the narrator ran the backyard school game, playing the teacher and assigning jobs",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the backyard school game"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0043": {
+  "agency": "producer",
+  "reason": "Lucia walked her son to nursery and waited at the gate until the teacher took his hand",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the first nursery morning"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0044": {
+  "agency": "subject",
+  "reason": "Saule did the narrator's bath, teeth and bedtime story, so the narrator was looked after",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "the bedtime routine at the neighbours' flat"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0045": {
+  "agency": "producer",
+  "reason": "the narrator said Dog at the gate and repeated it, making the word and getting Mama's clap",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the word Dog at the gate"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0046": {
+  "agency": "producer",
+  "reason": "the narrator ran Dan's farewell and gave the speech, though the team presented the gift",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "Dan's farewell"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0047": {
+  "agency": "producer",
+  "reason": "the narrator asked Jun to run the payroll totals and signed off the bonuses after checking them",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the payroll bonuses"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0048": {
+  "agency": "subject",
+  "reason": "Daniel read his portion at the hall and was welcomed by the family as a young man, so being honoured is the main event",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 0.6,
+    "scope": "his welcome into the family"
+   },
+   {
+    "agency": "producer",
+    "weight": 0.4,
+    "scope": "his reading of the portion"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0049": {
+  "agency": "producer",
+  "reason": "the narrator ran the first nursery day with the new three-year-olds and settled two who cried after storytime",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the first nursery day of the new group"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0050": {
+  "agency": "participant",
+  "reason": "the narrator practised past-tense verbs in the class drill, a lesson they took part in",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the class verb drill"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0051": {
+  "agency": "participant",
+  "reason": "Rekha attended her brother's birthday as a guest, sang along and brought a gift",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 0.8,
+    "scope": "brother's birthday celebration"
+   },
+   {
+    "agency": "producer",
+    "weight": 0.2,
+    "scope": "the gift she brought"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0052": {
+  "agency": "producer",
+  "reason": "Layla's mother taught her to read, correcting her letters and going over the page",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "Layla's reading lessons"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0053": {
+  "agency": "subject",
+  "reason": "Mariana was patted, soothed and carried to sleep, with her grandmother taking over",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "Mariana's nap after being patted"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0054": {
+  "agency": "producer",
+  "reason": "Sofia set aside and moved part of her allowance into a wallet to save for the trip fund",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "her school trip fund savings"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0055": {
+  "agency": "producer",
+  "reason": "Eduardo wrote and posted a status about the new bus route",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the bus route status post"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0056": {
+  "agency": "producer",
+  "reason": "the narrator looked after six children in the yard and kept an eye on them",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the afternoon yard care of six children"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0057": {
+  "agency": "subject",
+  "reason": "Timur was pushed to the ground by Arman and separated by the teacher, so things were done to him",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "the push on the field"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0058": {
+  "agency": "producer",
+  "reason": "Arman pushed Timur over on the field, an act that brought about the fight, and he has to sit out break",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the push on the field"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0059": {
+  "agency": "producer",
+  "reason": "the Cohen family booked the hall, ordered lunch and brought the cake for the bar mitzvah",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the bar mitzvah celebration"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0060": {
+  "agency": "beneficiary",
+  "reason": "Ignacio applied, and the approved monthly food box is delivered to him as a result",
+  "agency_mix": [
+   {
+    "agency": "beneficiary",
+    "weight": 1,
+    "scope": "the monthly food box approval"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0061": {
+  "agency": "producer",
+  "reason": "the narrator collected the bins on the round with the crew, carrying out the service",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "Tuesday bin collection round"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0062": {
+  "agency": "beneficiary",
+  "reason": "Lucía's mother came home to laundry Lucía had folded, a result delivered to her without her taking part",
+  "agency_mix": [
+   {
+    "agency": "beneficiary",
+    "weight": 1,
+    "scope": "the folded laundry"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0063": {
+  "agency": "producer",
+  "reason": "Dilnoza set each day's tasks for the trainee and reviewed every draft before it left the office",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the trainee's tasks and drafts"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0064": {
+  "agency": "participant",
+  "reason": "the narrator took part in the neighbours' vote that directed the savings to the school roof",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the neighbourhood vote on the school roof"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0065": {
+  "agency": "participant",
+  "reason": "Anil practised parking and hill starts in a lesson with his instructor",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "driving lessons"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0066": {
+  "agency": "participant",
+  "reason": "the narrator attended a video call with the lawyer, who went through the contract",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the video call about the house sale"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0067": {
+  "agency": "subject",
+  "reason": "Ada was bathed and washed by her aunt, with things done to her",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "the river wash at dusk"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0068": {
+  "agency": "producer",
+  "reason": "Ms Ortega ran the sack race heats for the pupils, organising the event",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the sack race heats"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0069": {
+  "agency": "subject",
+  "reason": "Aziza's body changed as she took three steps, and her mother clapped and caught her",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "Aziza's first steps"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0070": {
+  "agency": "participant",
+  "reason": "Yasmin took part in the class outing, the train ride and the afternoon in the woods",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the class outing to the education centre"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0071": {
+  "agency": "beneficiary",
+  "reason": "the narrator receives the deer meat for the winter, which Dad cut and packed, not for sale",
+  "agency_mix": [
+   {
+    "agency": "beneficiary",
+    "weight": 1,
+    "scope": "the winter meat from the deer"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0072": {
+  "agency": "producer",
+  "reason": "the narrator logged rainfall and temperature for three weeks and made the weather record report",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the weather record project"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0073": {
+  "agency": "producer",
+  "reason": "Helen Marsh ran the gymkhana lesson, calling the times for the riders",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the gymkhana lesson"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0074": {
+  "agency": "producer",
+  "reason": "Megan spooned lentils into her son's mouth, feeding him and doing the act",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the lentil feeding"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0075": {
+  "agency": "participant",
+  "reason": "Priya supervised the hall for the paper by checking candidates in and enforcing rules, taking part in the sitting rather than making it",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the Abitur multiple-choice paper"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0076": {
+  "agency": "producer",
+  "reason": "the narrator taught the Quran school group that day, making the lesson",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the Quran lesson at the community centre"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0077": {
+  "agency": "participant",
+  "reason": "Kofi went up and down on the seesaw with the older boys, taking part in play",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the seesaw play at the park"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0078": {
+  "agency": "participant",
+  "reason": "Dana reviewed Ilse's compiled register, flagging two gauges and signing off the rest; mostly taking part in the review, with her flags and sign-offs as a made part",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 0.7,
+    "scope": "Ilse's sensor project register"
+   },
+   {
+    "agency": "producer",
+    "weight": 0.3,
+    "scope": "the recalibration flags and sign-offs"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0079": {
+  "agency": "producer",
+  "reason": "Somchai led the cave descent and rigged his own ropes, making the descent happen",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the cave descent"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0080": {
+  "agency": "producer",
+  "reason": "Lusia cut and stitched the cotton garment herself, finishing the seams by hand",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the garment for the church group customer"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0081": {
+  "agency": "producer",
+  "reason": "the narrator showed Layla how to bake biscuits, making them after tea",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the biscuits baked for Layla"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0082": {
+  "agency": "producer",
+  "reason": "the narrator played the guitar solo at band practice, making the performance",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the band practice and guitar solo"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0083": {
+  "agency": "producer",
+  "reason": "the narrator went through the contract clauses with the client and advised which to push back on",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "advice on the employment contract clauses"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0084": {
+  "agency": "producer",
+  "reason": "the narrator taught the arithmetic lesson and marked the answers",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the arithmetic lesson with beans"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0085": {
+  "agency": "participant",
+  "reason": "Mei chaired the afternoon panel, taking part in the conference session rather than making the conference",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the trade conference panel in room B"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0086": {
+  "agency": "producer",
+  "reason": "Rafael arranged the purchase of concrete blocks for his own house build",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "buying blocks for his own house"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0087": {
+  "agency": "participant",
+  "reason": "Jordan attended the knot tying session and learned a bowline",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the knot tying session in the park"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0088": {
+  "agency": "subject",
+  "reason": "the narrator married, and the vows and dance were held for them",
+  "agency_mix": [
+   {
+    "agency": "subject",
+    "weight": 1,
+    "scope": "the narrator's wedding"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0089": {
+  "agency": "participant",
+  "reason": "Ravi pedalled and steered round the bins on his bike while his father held the seat, taking part in the ride",
+  "agency_mix": [
+   {
+    "agency": "participant",
+    "weight": 1,
+    "scope": "the bike ride down the street"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0090": {
+  "agency": "producer",
+  "reason": "Aibek taught the erhu to children twice a week, making the lessons",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "erhu lessons for children"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0091": {
+  "agency": "beneficiary",
+  "reason": "the panel ruled in Musa's favour and ordered the deposit returned; he attended, but the main event is the ruling delivered to him",
+  "agency_mix": [
+   {
+    "agency": "beneficiary",
+    "weight": 1,
+    "scope": "the tribunal ruling on the deposit"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0092": {
+  "agency": "producer",
+  "reason": "Naledi served customers and counted change on her first shift",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the kiosk shift service"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0093": {
+  "agency": "beneficiary",
+  "reason": "Elena's team received the reagents on the weekly round; she signed the delivery sheet for them",
+  "agency_mix": [
+   {
+    "agency": "beneficiary",
+    "weight": 1,
+    "scope": "the lab reagent delivery"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0094": {
+  "agency": "producer",
+  "reason": "the narrator gave the oral drops and weighed the baby, acting on the child",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the rotavirus dose and weighing at the health post"
+   }
+  ],
+  "weight_basis": "production_share"
+ },
+ "st.w04.0095": {
+  "agency": "producer",
+  "reason": "the narrator collected the household goods and took them to the charity drop-off",
+  "agency_mix": [
+   {
+    "agency": "producer",
+    "weight": 1,
+    "scope": "the donation of household goods to charity"
+   }
+  ],
+  "weight_basis": "production_share"
+ }
+}

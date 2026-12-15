@@ -1,0 +1,88 @@
+{
+ "batches": {
+  "check": 21,
+  "check_tasks": 508,
+  "main": 204,
+  "tasks": 5080
+ },
+ "corpus": {
+  "distinct_facet_labels": 29211,
+  "distinct_labels": 26656,
+  "events": 2352
+ },
+ "labelmap.min_count": 2,
+ "labels": 5114,
+ "labels_already_in_synonym_log": 258,
+ "labels_by_facet": {
+  "competence": 927,
+  "content": 1306,
+  "form": 1618,
+  "outcome": 356,
+  "setting": 907
+ },
+ "labels_without_candidates": [
+  "form:arrival",
+  "form:being robbed",
+  "form:explosion",
+  "form:incarceration",
+  "form:omission",
+  "form:waving goodbye",
+  "form:weekend activity",
+  "content:belt",
+  "content:blast",
+  "content:cravings",
+  "content:cyclist",
+  "content:finger",
+  "content:grain",
+  "content:headline",
+  "content:image",
+  "content:jumping",
+  "content:luck",
+  "content:oath",
+  "content:page",
+  "content:parade",
+  "content:plate",
+  "content:qualification",
+  "content:razor",
+  "content:schoolwork",
+  "content:sneezing",
+  "content:spoon",
+  "content:statement",
+  "content:stroke",
+  "content:throwing",
+  "outcome:injured",
+  "setting:beach",
+  "setting:bench",
+  "setting:footpath",
+  "competence:arithmetic"
+ ],
+ "model": "haiku-subagent-low",
+ "parent_candidates": 5,
+ "prompt": "label_map.v1",
+ "recall": {
+  "top10+0parents": {
+   "hits": 259,
+   "n": 399,
+   "recall": 0.6491228070175439,
+   "recall_field": 0.7719298245614035,
+   "recall_with_parents": 0.6491228070175439
+  },
+  "top10+5parents": {
+   "hits": 259,
+   "n": 399,
+   "recall": 0.6491228070175439,
+   "recall_field": 0.9172932330827067,
+   "recall_with_parents": 0.706766917293233
+  },
+  "top15+0parents": {
+   "hits": 282,
+   "n": 399,
+   "recall": 0.706766917293233,
+   "recall_field": 0.8170426065162907,
+   "recall_with_parents": 0.706766917293233
+  }
+ },
+ "recall_cases": 399,
+ "shortlist_size": 10,
+ "wave": 1
+}

@@ -1,0 +1,62 @@
+{
+ "stage": "stage1",
+ "source": "events",
+ "model": "haiku-subagent-low",
+ "prompt": "prompts/final_match.v1.md",
+ "events": [
+  {
+   "id": "li119.r1.01",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r1.09",
+   "sector": "s.family"
+  },
+  {
+   "id": "li119.r1.08",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r1.06",
+   "sector": "s.home"
+  },
+  {
+   "id": "li119.r2.03",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r1.10",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r1.04",
+   "sector": "s.meaning"
+  },
+  {
+   "id": "li119.r1.03",
+   "sector": "s.mobility"
+  },
+  {
+   "id": "li119.r2.07",
+   "sector": "s.nature"
+  },
+  {
+   "id": "li119.r1.02",
+   "sector": "s.public"
+  }
+ ],
+ "batches": {
+  "main": [
+   "data/batches/library/final_match.v1.stage1.jsonl"
+  ],
+  "check": [
+   "data/batches/library/final_match.v1.stage1.check.jsonl"
+  ]
+ },
+ "validate": [
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v1.stage1.jsonl data/batches/library/final_match.v1.stage1.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v1.stage1.check.jsonl data/batches/library/final_match.v1.stage1.check.answers.jsonl"
+ ],
+ "ingest": "cd lifeImage && python3 tools/final_match_ingest.py --stage stage1 --source events            # dry run: prints the report, writes nothing\ncd lifeImage && python3 tools/final_match_ingest.py --stage stage1 --source events --write    # writes the bank, candidates, proposals and the stage report",
+ "report": "cd lifeImage && python3 tools/final_match_report.py --stage stage1 --source events"
+}

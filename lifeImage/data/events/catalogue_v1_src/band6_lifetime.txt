@@ -1,0 +1,154 @@
+6|horticulture_farming,family_ties|Farms the family field for forty years and hands it to the youngest son.
+6|horticulture_farming,agri_forestry_fishing_work|A family farms the same terraced hillside for six generations.
+6|animal_care_husbandry,cultural_identity|A clan of herders follows the seasonal pastures along the same route for centuries.
+6|fishing_hunting_foraging,cultural_identity|A fishing community keeps the same dawn catch rituals for ten generations.
+6|skilled_trades,family_ties|A dynasty of craftsmen makes violins in the same workshop for five generations.
+6|skilled_trades|Spends a forty-year career as a carpenter and builds three hundred houses.
+6|employment_job|Works a 40-year career at the same company and retires with a gold watch.
+6|employment_job,retirement|Works forty-five years as a bus driver without a day's sickness.
+6|employment_job|Spends a working life of fifty years in a market stall that her mother started.
+6|management_executive|Leads a company for thirty years and builds it from ten staff to ten thousand.
+6|entrepreneurship,family_ties|A family business of bakers passes through four generations in the same town.
+6|entrepreneurship|Builds a trading house over a lifetime and leaves a fortune to a foundation.
+6|healthcare_work|Practices as a country doctor for forty years and delivers three generations of children.
+6|healthcare_work|Nurses for thirty-eight years and trains hundreds of younger nurses.
+6|teaching_profession|Teaches in the same village school for thirty-five years.
+6|teaching_profession,tutoring_teaching|Trains generations of weavers in a craft school over a lifetime.
+6|legal_profession|Serves for forty years as a judge and writes landmark decisions.
+6|science_research_work|Spends a lifetime studying one species of coral and publishes two hundred papers.
+6|science_research_work,physics|Works a career of forty years that leads to a unified model of a field.
+6|science_research_work,mathematics|A family of mathematicians produces notable results across three generations.
+6|journalism|Reports for forty years on the same city and its changes.
+6|media_publishing|A publishing house stays in one family for a century.
+6|music_making,performing_arts|A musician plays for seventy years and passes the instrument to a granddaughter.
+6|music_making,cultural_identity|An oral tradition of songs is passed down by singers across twenty generations.
+6|creative_writing|Writes for sixty years and publishes forty books.
+6|visual_arts|A painter works for fifty years and leaves four thousand canvases.
+6|crafts_hobbies|Keeps a stamp collection for sixty years and passes it on.
+6|sport_participation|Competes in the same sport from age ten to fifty and keeps a daily training habit.
+6|sport_participation|A team plays in the same league for a hundred years and has one title.
+6|religious_community,religion_worship|Serves a congregation as a priest for forty years and buries many of its members.
+6|religion_worship|A temple is tended by the same family for twenty generations.
+6|religion_worship,spirituality|Follows a daily prayer and fasting practice for seventy years.
+6|spirituality|Lives as a hermit for thirty years in the mountains.
+6|religious_community|A community keeps its faith through generations of persecution.
+6|ethical_choice,life_purpose|Lives by a promise made at twenty to care for the poor and keeps it for sixty years.
+6|life_purpose,self_reflection|Looks back at seventy on a life spent in one town and feels it was enough.
+6|marriage_cohabitation|Is married for sixty years and dies a week after her husband.
+6|marriage_cohabitation,family_ties|Celebrates a diamond wedding anniversary with four generations at the table.
+6|parenting_young_children,family_ties|Raises five children and sees ten grandchildren and four great-grandchildren.
+6|family_ties,family_rituals|A family keeps the same recipe and the same feast for twelve generations.
+6|family_ties|Spends a lifetime sending money home to support the extended family.
+6|eldercare,care_of_ill_disabled|Cares for a disabled child for fifty years and plans for her care after death.
+6|friendship|Keeps a friendship from school until death at eighty-five.
+6|neighbours_community|Lives in the same house on the same street for seventy years.
+6|community_groups,volunteering|Volunteers for fifty years in the village fire brigade.
+6|charity_giving|Gives away most of a fortune over a lifetime to hospitals and schools.
+6|cultural_identity|A people keeps its language alive in exile across five generations.
+6|cultural_identity,history_science|An archive records a community's history over three hundred years.
+6|public_administration|Serves forty years in the civil service and rises to permanent secretary.
+6|political_participation,voting_elections|Votes in every election for sixty years, from the first after independence.
+6|political_participation|Serves in parliament for thirty years and leaves after the fourth government.
+6|political_participation,public_administration|A dynasty of politicians holds the same district for four generations.
+6|military_defence|Serves in the army for thirty years from private to colonel.
+6|war_experience,migration|A family is displaced twice in two generations by two different wars.
+6|human_rights,civil_society_advocacy|A lifetime of activism leads to the abolition of a discriminatory law.
+6|legal_system|A land claim is pursued by a family through the courts for three generations.
+6|policing_enforcement|Serves as a police officer for thirty years and ends as chief.
+6|labour_organising|A union survives for a century and wins the eight-hour day, pensions and holidays.
+6|urban_planning|A city is planned and grown over two centuries from a village to a metropolis.
+6|civil_engineering,construction_trades|A cathedral is built over two hundred years by generations of masons.
+6|civil_engineering|A canal system is dug by generations of labourers over a century.
+6|environmental_stewardship|A community protects a sacred forest for hundreds of years.
+6|environmental_stewardship,wildlife_conservation|A conservationist spends forty years restoring a species and a habitat.
+6|weather_climate_adaptation|A people adapts to a changing climate over generations by shifting crops and homes.
+6|energy_systems|A hydropower station runs for a century and powers a region.
+6|manufacturing|A family firm of steelmakers makes the same product for five generations.
+6|software_development|Writes software over a forty-year career from assembly to cloud.
+6|computer_science,ai_ml|A field grows over seventy years from a few papers to a global industry.
+6|maker_tinkering|Tinkers with machines all her life and passes the workshop to a grandson.
+6|medicine_science|A disease is eradicated after a century-long campaign of vaccination.
+6|public_health_science|A lifelong epidemiologist tracks a cohort of her town for fifty years.
+6|agricultural_science|A seed bank preserves the varieties of a region across generations of farmers.
+6|history_science,anthropology|A scholar spends a lifetime deciphering an ancient script.
+6|linguistics_literature|A dictionary of a language takes a hundred years and three editors to complete.
+6|economics|A family builds wealth over three generations through property.
+6|poverty_scarcity,family_ties|A family stays in poverty across three generations despite working each day.
+6|poverty_scarcity,welfare_benefits|A person lives on welfare for most of an adult life.
+6|saving_investing,personal_finance|Saves a little each month for fifty years and retires comfortably.
+6|borrowing_debt,poverty_scarcity|A family's debt to a landlord is inherited by the children for decades.
+6|rent_mortgage,housing_search|A family keeps a home for a hundred years through three owners and a war.
+6|retirement,ageing_body|Lives twenty-five years in retirement and travels to forty countries.
+6|ageing_body,death_dying|Ages from a healthy sixty to a frail ninety over thirty years and dies in her sleep.
+6|death_dying,bereavement|A person lives to a hundred and outlives her partner, her siblings and two children.
+6|death_dying,funeral_mourning|A matriarch dies at ninety-four and is mourned by three hundred descendants.
+6|migration,cultural_identity|A family emigrates and over three generations becomes part of a new country.
+6|migration,family_ties|A diaspora keeps its language and food alive for five generations abroad.
+6|border_migration_admin,migration|A stateless family waits sixty years for citizenship.
+6|identity_change|Lives most of her life under one name and gender and changes both at seventy.
+6|disability_adaptation|Lives with a physical disability for sixty years, building a career around it.
+6|serious_illness|Lives with a chronic illness for fifty years and manages it daily.
+6|mental_health|Lives with bipolar disorder over decades and finds a stable pattern.
+6|substance_use|Struggles with addiction for decades and spends the last twenty years sober.
+6|nutrition_diet|A people keeps a traditional diet for centuries and has low rates of heart disease.
+6|exercise_fitness|Swims every morning for sixty years and into her nineties.
+6|alternative_medicine|A line of healers passes the same remedies down through twelve generations.
+6|folk_belief|A community keeps a harvest superstition for hundreds of years.
+6|rites_of_passage,cultural_identity|A people keeps its coming-of-age rite unchanged for a thousand years.
+6|celebrations,festivals_events|A town holds the same festival every year for six hundred years.
+6|games_play|A game of chess between two friends goes on by post for forty years.
+6|reading,self_directed_learning|Reads for a lifetime and owns ten thousand books.
+6|school_education|A school educates the children of a town for two hundred years.
+6|higher_education|A university trains generations of the region's doctors for three centuries.
+6|philosophical_inquiry|A tradition of philosophical debate continues in a school for a thousand years.
+6|public_safety_emergency|A lifeboat station is crewed by volunteers from the same families for 150 years.
+6|journalism,misinformation_defamation|A newspaper reports on the same region through three wars and a dictatorship.
+6!|violence_assault,mental_health|A survivor of violence spends a lifetime coping with the harm, from youth to old age.
+6!|child_abuse_neglect,mental_health|Carries the effects of childhood abuse through a whole life and into the next generation.
+6!|domestic_abuse,family_ties|A pattern of abuse is repeated across three generations of a family.
+6!|poverty_scarcity,inclusion_discrimination|A group faces discrimination in jobs and housing for generations.
+6!|harassment_discrimination,human_rights|A system of segregation lasts for decades and shapes a life from birth.
+6!|war_experience,disaster_experience|A region is torn by conflict for thirty years and a generation grows up in it.
+6!|war_experience,migration|A people is driven from its homeland and spends three generations in camps.
+6!|extremism_terrorism|A conflict between two groups is fuelled by violence and revenge across generations.
+6!|environmental_harm|A polluted river harms the health of three generations downstream.
+6!|environmental_harm|A mine's tailings poison a valley for a century.
+6!|corruption,public_administration|A system of bribes runs through a country's administration for decades.
+6!|fraud_deception|A fraud runs through a family business for decades and is found by the heirs.
+6!|exploitation_trafficking|Debt bondage binds a family to a landowner for generations.
+6!|incarceration|A man spends thirty years in prison for a crime he did not commit and is exonerated.
+6!|incarceration,legal_system|A lifelong offender spends half his adult life in prison.
+6!|substance_use,physical_health|A person smokes for fifty years and dies of lung cancer.
+6!|substance_use|A family loses three generations to alcohol.
+6!|serious_illness,disaster_experience|A disease spreads through a region and kills a fifth of its people over decades.
+6!|self_harm_suicide,bereavement|A family carries the grief of a suicide for the rest of their lives.
+6!|negligence_recklessness,disaster_experience|A nuclear accident leaves an area uninhabited for generations.
+6!|loneliness_isolation|An elderly woman lives alone for the last twenty years with almost no visitors.
+6!|job_loss,poverty_scarcity|A region loses its main industry and two generations never find stable work.
+6!|child_abuse_neglect|An orphanage mistreats children for decades before closure.
+6!|misinformation_defamation|A false story about a people is repeated for generations and fuels hatred.
+6!|academic_dishonesty,science_research_work|A fraud in a field misleads research for thirty years before being exposed.
+6!|stalking_privacy|A state spies on its citizens for forty years and keeps files on millions.
+6@es|horticulture_farming,family_ties|La familia cultiva la misma tierra durante cuatro generaciones.
+6@es|marriage_cohabitation|Están casados durante sesenta años y celebran las bodas de diamante.
+6@es|teaching_profession|Es maestra de la misma escuela rural durante treinta y cinco años.
+6@hi|horticulture_farming,family_ties|उनका परिवार कई पीढ़ियों से उसी खेत में खेती करता आ रहा है।
+6@hi|skilled_trades,family_ties|कुम्हारों का परिवार पाँच पीढ़ियों से उसी गाँव में मिट्टी के बर्तन बनाता है।
+6@sw|animal_care_husbandry,cultural_identity|Jamii ya wafugaji inafuata njia ileile ya malisho kwa vizazi vingi.
+6@sw|marriage_cohabitation|Wanaishi pamoja kwa miaka hamsini na kulea watoto sita.
+6@ja|skilled_trades,family_ties|老舗の和菓子屋は十二代にわたって同じ味を守っている。
+6@ja|employment_job,retirement|一つの会社で四十年働き、定年退職を迎える。
+6@ar|family_ties,horticulture_farming|تزرع العائلة بستان الزيتون نفسه منذ أجيال عديدة.
+6@ar|marriage_cohabitation|يعيشان معًا ستين عامًا ويحتفلان مع أحفادهما.
+6@pt|horticulture_farming,family_ties|A família cultiva a mesma terra há várias gerações no interior.
+6@pt|teaching_profession|Leciona na mesma escola rural durante trinta e cinco anos.
+6p|research_training,science_research_work|Wins the Nobel Prize after a lifetime of work on one problem.
+6p|sport_participation|Becomes a legend with five Olympic gold medals over twenty years.
+6p|public_administration|Leads a country for twenty years through war and peace.
+6p|entrepreneurship|Builds a global company over fifty years and gives away most of the wealth.
+6p|migration,war_experience|Survives a genocide as a child, builds a life abroad and returns as a judge to try its perpetrators.
+6p|serious_illness|Lives to a hundred and ten, one of the oldest people on record.
+6p|civil_society_advocacy,human_rights|Spends twenty-seven years in prison for opposing an unjust regime and then leads the country to democracy.
+6p|astronomy_space,physics|Observes the same comet on its return after seventy-six years.
+6p|disaster_experience,war_experience|A city is destroyed and rebuilt twice within a single lifetime.
+6p|public_administration,legal_system|A constitution written in a convention endures for two centuries.

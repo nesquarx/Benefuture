@@ -1,0 +1,93 @@
+{
+  "adapter": "world_bank",
+  "code": "FX.OWN.TOTL.ZS",
+  "url": "https://api.worldbank.org/v2/country/WLD/indicator/FX.OWN.TOTL.ZS?format=json&mrnev=10&per_page=15",
+  "retrieved": "2026-12-13",
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 15,
+      "total": 5,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "FX.OWN.TOTL.ZS",
+          "value": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2024",
+        "value": 78.7424041479406,
+        "obs_status": "",
+        "decimal": 2
+      },
+      {
+        "indicator": {
+          "id": "FX.OWN.TOTL.ZS",
+          "value": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2021",
+        "value": 73.8299210455306,
+        "obs_status": "",
+        "decimal": 2
+      },
+      {
+        "indicator": {
+          "id": "FX.OWN.TOTL.ZS",
+          "value": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2017",
+        "value": 69.3221452759169,
+        "obs_status": "",
+        "decimal": 2
+      },
+      {
+        "indicator": {
+          "id": "FX.OWN.TOTL.ZS",
+          "value": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2014",
+        "value": 61.6740154472993,
+        "obs_status": "",
+        "decimal": 2
+      },
+      {
+        "indicator": {
+          "id": "FX.OWN.TOTL.ZS",
+          "value": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2011",
+        "value": 50.6106440304562,
+        "obs_status": "",
+        "decimal": 2
+      }
+    ]
+  ]
+}

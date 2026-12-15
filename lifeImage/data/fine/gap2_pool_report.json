@@ -1,0 +1,93 @@
+{
+ "candidates": 131,
+ "dropped": [
+  {
+   "label": "occupational therapy",
+   "reason": "restates existing candidate f.occupational_therapy",
+   "source": "wikidata"
+  },
+  {
+   "label": "computer virus",
+   "reason": "restates existing candidate f.computer_virus",
+   "source": "wikidata"
+  },
+  {
+   "label": "malware",
+   "reason": "restates existing candidate f.malware",
+   "source": "wikidata"
+  },
+  {
+   "label": "phishing",
+   "reason": "restates existing candidate f.phishing",
+   "source": "wikidata"
+  },
+  {
+   "label": "ransomware",
+   "reason": "restates existing candidate f.ransomware",
+   "source": "wikidata"
+  },
+  {
+   "label": "computer worm",
+   "reason": "restates existing candidate f.computer_worm",
+   "source": "wikidata"
+  },
+  {
+   "label": "denial-of-service attack",
+   "reason": "restates existing candidate f.attack_denial_service",
+   "source": "wikidata"
+  },
+  {
+   "label": "spyware",
+   "reason": "restates existing candidate f.spyware",
+   "source": "wikidata"
+  },
+  {
+   "label": "pollution",
+   "reason": "restates existing candidate f.pollution",
+   "source": "wikidata"
+  },
+  {
+   "label": "parenting",
+   "reason": "restates existing candidate f.parenting",
+   "source": "wikidata"
+  },
+  {
+   "label": "physical education",
+   "reason": "restates existing candidate f.education_physical",
+   "source": "wikidata"
+  },
+  {
+   "label": "hunting",
+   "reason": "restates existing candidate f.hunting",
+   "source": "wikidata"
+  },
+  {
+   "label": "fishing",
+   "reason": "restates existing candidate f.fishing",
+   "source": "wikidata"
+  },
+  {
+   "label": "flood",
+   "reason": "restates existing candidate f.flood",
+   "source": "wikidata"
+  },
+  {
+   "label": "Lodging-houses",
+   "reason": "restates existing candidate f.house_lodging",
+   "source": "lcsh"
+  },
+  {
+   "label": "Floods",
+   "reason": "restates existing candidate f.flood",
+   "source": "lcsh"
+  }
+ ],
+ "licence_status": "verified",
+ "merged": 12,
+ "raw": 159,
+ "sources": [
+  "wikidata",
+  "doid",
+  "lcsh"
+ ]
+}

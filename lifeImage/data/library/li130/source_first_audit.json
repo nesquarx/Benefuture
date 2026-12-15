@@ -1,0 +1,3181 @@
+{
+ "classes": 1029,
+ "used": 89,
+ "held_back": 13,
+ "unused_usable": 329,
+ "excluded": 598,
+ "by_field": {
+  "education": {
+   "classes": 170,
+   "used": 7,
+   "held_back": 3,
+   "unused_usable": 67,
+   "excluded": 93
+  },
+  "policy": {
+   "classes": 36,
+   "used": 5,
+   "held_back": 1,
+   "unused_usable": 13,
+   "excluded": 17
+  },
+  "health": {
+   "classes": 253,
+   "used": 23,
+   "held_back": 6,
+   "unused_usable": 89,
+   "excluded": 135
+  },
+  "academia": {
+   "classes": 95,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 18,
+   "excluded": 77
+  },
+  "science": {
+   "classes": 222,
+   "used": 2,
+   "held_back": 0,
+   "unused_usable": 77,
+   "excluded": 143
+  },
+  "arts": {
+   "classes": 92,
+   "used": 7,
+   "held_back": 1,
+   "unused_usable": 31,
+   "excluded": 53
+  },
+  "early_childhood": {
+   "classes": 25,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 6,
+   "excluded": 19
+  },
+  "other": {
+   "classes": 136,
+   "used": 45,
+   "held_back": 2,
+   "unused_usable": 28,
+   "excluded": 61
+  }
+ },
+ "by_table": {
+  "crim_pris_cap": {
+   "classes": 1,
+   "used": 1,
+   "held_back": 0,
+   "unused_usable": 0,
+   "excluded": 0
+  },
+  "cult_emp_art": {
+   "classes": 1,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 0
+  },
+  "educ_uoe_enrp02": {
+   "classes": 23,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 5,
+   "excluded": 18
+  },
+  "educ_uoe_enrt03": {
+   "classes": 183,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 77,
+   "excluded": 106
+  },
+  "educ_uoe_grad02_ed58": {
+   "classes": 183,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 77,
+   "excluded": 106
+  },
+  "educ_uoe_grad02_ed8": {
+   "classes": 183,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 20,
+   "excluded": 163
+  },
+  "educ_uoe_lang01": {
+   "classes": 31,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 21,
+   "excluded": 10
+  },
+  "educ_uoe_perp01": {
+   "classes": 15,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 5,
+   "excluded": 10
+  },
+  "hetus_tus_00age_ptp_rt": {
+   "classes": 56,
+   "used": 30,
+   "held_back": 0,
+   "unused_usable": 17,
+   "excluded": 9
+  },
+  "hlth_co_proc3": {
+   "classes": 13,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 9,
+   "excluded": 4
+  },
+  "hlth_ehis_ac1e": {
+   "classes": 4,
+   "used": 2,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 1
+  },
+  "hlth_ehis_ac2e": {
+   "classes": 4,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 2,
+   "excluded": 2
+  },
+  "hlth_ehis_al1e": {
+   "classes": 7,
+   "used": 0,
+   "held_back": 4,
+   "unused_usable": 0,
+   "excluded": 3
+  },
+  "hlth_ehis_al3e": {
+   "classes": 4,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 3,
+   "excluded": 1
+  },
+  "hlth_ehis_am1e": {
+   "classes": 20,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 3,
+   "excluded": 17
+  },
+  "hlth_ehis_am2e": {
+   "classes": 12,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 6,
+   "excluded": 6
+  },
+  "hlth_ehis_am6e": {
+   "classes": 2,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 2,
+   "excluded": 0
+  },
+  "hlth_ehis_am7e": {
+   "classes": 1,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 0
+  },
+  "hlth_ehis_aw1e": {
+   "classes": 1,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 0
+  },
+  "hlth_ehis_cd1e": {
+   "classes": 16,
+   "used": 10,
+   "held_back": 0,
+   "unused_usable": 6,
+   "excluded": 0
+  },
+  "hlth_ehis_fv1e": {
+   "classes": 8,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 2,
+   "excluded": 6
+  },
+  "hlth_ehis_fv3e": {
+   "classes": 3,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 2
+  },
+  "hlth_ehis_fv5e": {
+   "classes": 4,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 3
+  },
+  "hlth_ehis_fv7e": {
+   "classes": 4,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 3
+  },
+  "hlth_ehis_ho1e": {
+   "classes": 2,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 2,
+   "excluded": 0
+  },
+  "hlth_ehis_ic1e": {
+   "classes": 4,
+   "used": 1,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 2
+  },
+  "hlth_ehis_md1e": {
+   "classes": 1,
+   "used": 1,
+   "held_back": 0,
+   "unused_usable": 0,
+   "excluded": 0
+  },
+  "hlth_ehis_md2e": {
+   "classes": 1,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 0
+  },
+  "hlth_ehis_mh1e": {
+   "classes": 3,
+   "used": 1,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 1
+  },
+  "hlth_ehis_pa1e": {
+   "classes": 1,
+   "used": 1,
+   "held_back": 0,
+   "unused_usable": 0,
+   "excluded": 0
+  },
+  "hlth_ehis_pa2e": {
+   "classes": 18,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 3,
+   "excluded": 15
+  },
+  "hlth_ehis_pa5e": {
+   "classes": 7,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 6
+  },
+  "hlth_ehis_pa6e": {
+   "classes": 6,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 5
+  },
+  "hlth_ehis_pa7e": {
+   "classes": 7,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 6
+  },
+  "hlth_ehis_pa8e": {
+   "classes": 6,
+   "used": 1,
+   "held_back": 0,
+   "unused_usable": 0,
+   "excluded": 5
+  },
+  "hlth_ehis_pe3e": {
+   "classes": 4,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 4,
+   "excluded": 0
+  },
+  "hlth_ehis_pe6e": {
+   "classes": 1,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 0
+  },
+  "hlth_ehis_pe9e": {
+   "classes": 3,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 2
+  },
+  "hlth_ehis_sk1e": {
+   "classes": 4,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 2,
+   "excluded": 2
+  },
+  "hlth_ehis_sk6e": {
+   "classes": 4,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 2,
+   "excluded": 2
+  },
+  "hlth_ehis_un1e": {
+   "classes": 4,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 3,
+   "excluded": 1
+  },
+  "hlth_ehis_un2e": {
+   "classes": 5,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 4,
+   "excluded": 1
+  },
+  "hrst_st_ncat": {
+   "classes": 5,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 3,
+   "excluded": 2
+  },
+  "ilc_scp03": {
+   "classes": 5,
+   "used": 2,
+   "held_back": 0,
+   "unused_usable": 0,
+   "excluded": 3
+  },
+  "ilc_scp07": {
+   "classes": 6,
+   "used": 2,
+   "held_back": 0,
+   "unused_usable": 1,
+   "excluded": 3
+  },
+  "ilc_scp19": {
+   "classes": 3,
+   "used": 2,
+   "held_back": 0,
+   "unused_usable": 0,
+   "excluded": 1
+  },
+  "ilc_scp27": {
+   "classes": 4,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 3,
+   "excluded": 1
+  },
+  "isoc_ci_ac_i": {
+   "classes": 58,
+   "used": 12,
+   "held_back": 9,
+   "unused_usable": 0,
+   "excluded": 37
+  },
+  "isoc_ciegi_ac": {
+   "classes": 26,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 10,
+   "excluded": 16
+  },
+  "lfsa_egai2d": {
+   "classes": 55,
+   "used": 23,
+   "held_back": 0,
+   "unused_usable": 17,
+   "excluded": 15
+  },
+  "pat_ep_ntec": {
+   "classes": 7,
+   "used": 0,
+   "held_back": 0,
+   "unused_usable": 5,
+   "excluded": 2
+  }
+ },
+ "excluded_rows": [
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F00",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F000",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F001",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F002",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F003",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F009",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F01",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F011",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0110",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0119",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F018",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F02",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F020",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F021",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0210",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0219",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F022",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0220",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0229",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F023",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0230",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0239",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F028",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F029",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F03",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F030",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F031",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0310",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0319",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F032",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0320",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0329",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F038",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F039",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F04",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F040",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F041",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0410",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0419",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F048",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F049",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F05",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F050",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F051",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0510",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0519",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F052",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0520",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0529",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F053",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0530",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0539",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F054",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0540",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F058",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F059",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F05_06_07",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F06",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F061",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0610",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0619",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F068",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F07",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F070",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F071",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0710",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0719",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F072",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0720",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0729",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F073",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0730",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F078",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F079",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F08",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F080",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F081",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0810",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0819",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F088",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F089",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F09",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F090",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F091",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0910",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0919",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F092",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0920",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F0929",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F098",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F099",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F10",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F100",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F101",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F1010",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F1019",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F102",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F1020",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F1029",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F103",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F1030",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F1039",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F108",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=F109",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=TOTAL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrt03|iscedf13=UNK",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F00",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F000",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F001",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F002",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F003",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F009",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F01",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F011",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0110",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0119",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F018",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F02",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F020",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F021",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0210",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0219",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F022",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0220",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0229",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F023",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0230",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0239",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F028",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F029",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F03",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F030",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F031",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0310",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0319",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F032",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0320",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0329",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F038",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F039",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F04",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F040",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F041",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0410",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0419",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F048",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F049",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F05",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F050",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F051",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0510",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0519",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F052",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0520",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0529",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F053",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0530",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0539",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F054",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0540",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F058",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F059",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F05_06_07",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F06",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F061",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0610",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0619",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F068",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F07",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F070",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F071",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0710",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0719",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F072",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0720",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0729",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F073",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0730",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F078",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F079",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F08",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F080",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F081",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0810",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0819",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F088",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F089",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F09",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F090",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F091",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0910",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0919",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F092",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0920",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F0929",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F098",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F099",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F10",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F100",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F101",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F1010",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F1019",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F102",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F1020",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F1029",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F103",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F1030",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F1039",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F108",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=F109",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=TOTAL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed58|iscedf13=UNK",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F00",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F000",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F001",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F002",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F003",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F009",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F01",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0110",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0111",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0112",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0113",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0114",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0119",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F018",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F02",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F020",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0210",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0211",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0212",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0213",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0214",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0215",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0219",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0220",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0221",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0222",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0223",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0229",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0230",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0231",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0232",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0239",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F028",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F029",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F03",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F030",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0310",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0311",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0312",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0313",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0314",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0319",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0320",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0321",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0322",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0329",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F038",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F039",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F04",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F040",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0410",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0411",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0412",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0413",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0414",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0415",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0416",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0417",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0419",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F048",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F049",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F05",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F050",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0510",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0511",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0512",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0519",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0520",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0521",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0522",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0529",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0530",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0531",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0532",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0533",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0539",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0540",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0541",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0542",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F058",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F059",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F05_06_07",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F06",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0610",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0611",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0612",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0613",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0619",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F068",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F07",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F070",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0710",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0711",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0712",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0713",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0714",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0715",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0716",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0719",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0720",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0721",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0722",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0723",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0724",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0729",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0730",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0731",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0732",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F078",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F079",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F08",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F080",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0810",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0811",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0812",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0819",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F082",
+   "reason": "the share 6e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F083",
+   "reason": "the share 1e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F088",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F089",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F09",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F090",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0910",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0911",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0912",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0913",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0914",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0915",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0916",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0917",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0919",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F092",
+   "reason": "the share 4e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0920",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0921",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0922",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0923",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F0929",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F098",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F099",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F10",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F100",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1010",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1011",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1012",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1013",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1014",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1015",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1019",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F102",
+   "reason": "the share 1e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1020",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1021",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1022",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1029",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F103",
+   "reason": "the share 6e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1030",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1031",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1032",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F1039",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F104",
+   "reason": "the share 2e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F108",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=F109",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=TOTAL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_grad02_ed8|iscedf13=UNK",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_lang01|language=BUL",
+   "reason": "the share 2e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  },
+  {
+   "class_id": "educ_uoe_lang01|language=DAN",
+   "reason": "no usable share: prevalence: share_engaged is a number in (0, 1]"
+  },
+  {
+   "class_id": "educ_uoe_lang01|language=EST",
+   "reason": "the share 2e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  },
+  {
+   "class_id": "educ_uoe_lang01|language=GLE",
+   "reason": "no usable share: prevalence: share_engaged is a number in (0, 1]"
+  },
+  {
+   "class_id": "educ_uoe_lang01|language=GRE",
+   "reason": "the share 6e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  },
+  {
+   "class_id": "educ_uoe_lang01|language=LAV",
+   "reason": "no usable share: prevalence: share_engaged is a number in (0, 1]"
+  },
+  {
+   "class_id": "educ_uoe_lang01|language=LIT",
+   "reason": "the share 3e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  },
+  {
+   "class_id": "educ_uoe_lang01|language=MLT",
+   "reason": "no usable share: prevalence: share_engaged is a number in (0, 1]"
+  },
+  {
+   "class_id": "educ_uoe_lang01|language=OTH",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_lang01|language=TOTAL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=TOTAL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=UNK",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y10",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y11",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y12",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y13",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y14",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y15",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y15-19",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y20-24",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y25-29",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y30-34",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y35-39",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y6",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y7",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y8",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y9",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_enrp02|age=Y_GE40",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_perp01|isced11=ED0",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_perp01|isced11=ED01",
+   "reason": "the cube holds no value for this class"
+  },
+  {
+   "class_id": "educ_uoe_perp01|isced11=ED2-4",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_perp01|isced11=ED34",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_perp01|isced11=ED35",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_perp01|isced11=ED4",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_perp01|isced11=ED44",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_perp01|isced11=ED45",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_perp01|isced11=ED5",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "educ_uoe_perp01|isced11=ED6-8",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_co_proc3|icd9cm=CM410",
+   "reason": "the cube holds no value for this class"
+  },
+  {
+   "class_id": "hlth_co_proc3|icd9cm=CM4701_4711",
+   "reason": "the cube holds no value for this class"
+  },
+  {
+   "class_id": "hlth_co_proc3|icd9cm=CM5123",
+   "reason": "the cube holds no value for this class"
+  },
+  {
+   "class_id": "hlth_co_proc3|icd9cm=CM_LPR",
+   "reason": "the cube holds no value for this class"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=M6-12,isco08=OC221",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=M6-12,isco08=OC2211",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=M6-12,isco08=OC2212",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=M6-12,isco08=OC2261",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=M_LT6,isco08=OC221",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=M_LT6,isco08=OC2211",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=M_LT6,isco08=OC2212",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=M_LT6,isco08=OC2261",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=NEV,isco08=OC221",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=NEV,isco08=OC2211",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=NEV,isco08=OC2212",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=NEV,isco08=OC2261",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=Y_GE1,isco08=OC221",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=Y_GE1,isco08=OC2211",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=Y_GE1,isco08=OC2212",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=Y_GE1,isco08=OC2261",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am1e|duration=Y_LT1,isco08=OC221",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am2e|isco08=OC221,n_contact=0",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am2e|isco08=OC2211,n_contact=0",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am2e|isco08=OC2212,n_contact=0",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am2e|isco08=OC221,n_contact=1",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am2e|isco08=OC221,n_contact=2",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_am2e|isco08=OC221,n_contact=GE3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_ac1e|accident=HOM_LEIS",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_ac2e|hlthcare=HC",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_ac2e|hlthcare=NHC",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=NEV,hlthcare=HC_BLCH",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=NEV,hlthcare=HC_BLPR",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=NEV,hlthcare=HC_BLSU",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y1-3,hlthcare=HC_BLCH",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y1-3,hlthcare=HC_BLPR",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y1-3,hlthcare=HC_BLSU",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y3-5,hlthcare=HC_BLCH",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y3-5,hlthcare=HC_BLPR",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y3-5,hlthcare=HC_BLSU",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y_GE5,hlthcare=HC_BLCH",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y_GE5,hlthcare=HC_BLPR",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y_GE5,hlthcare=HC_BLSU",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y_LT5,hlthcare=HC_BLCH",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y_LT5,hlthcare=HC_BLPR",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa2e|duration=Y_LT5,hlthcare=HC_BLSU",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa5e|duration=NEV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa5e|duration=Y1-2",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa5e|duration=Y2-3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa5e|duration=Y_GE3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa5e|duration=Y_LT2",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa5e|duration=Y_LT3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa6e|duration=NEV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa6e|duration=Y1-5",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa6e|duration=Y5-10",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa6e|duration=Y_GE10",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa6e|duration=Y_LT10",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_un1e|reason=FIN_DST_TRA_WAIT",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_un2e|hlthcare=TOTAL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pe9e|physact=MV_AERO",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pe9e|physact=MV_MSC",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv3e|n_portion=0",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv3e|n_portion=1-4",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv1e|coicop=CP0116,frequenc=1-3W",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv1e|coicop=CP0117,frequenc=1-3W",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv1e|coicop=CP0116,frequenc=4-6W",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv1e|coicop=CP0117,frequenc=4-6W",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv1e|coicop=CP0116,frequenc=NVR_OCC",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv1e|coicop=CP0117,frequenc=NVR_OCC",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv5e|frequenc=1-3W",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv5e|frequenc=4-6W",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv5e|frequenc=NVR_OCC",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv7e|frequenc=1-3W",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv7e|frequenc=4-6W",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_fv7e|frequenc=NVR_OCC",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_sk1e|smoking=NSM",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_sk1e|smoking=SM_CUR",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_sk6e|frequenc=FMR",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_sk6e|frequenc=NVR",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_al1e|frequenc=NM12",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_al1e|frequenc=NVR",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_al1e|frequenc=NVR_NM12",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_al3e|frequenc=NVR_NM12",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_ic1e|assist=NPROV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_ic1e|assist=PROV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa8e|duration=NEV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa8e|duration=Y1-2",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa8e|duration=Y2-3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa8e|duration=Y_GE3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa8e|duration=Y_LT3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa7e|duration=NEV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa7e|duration=Y1-2",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa7e|duration=Y2-3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa7e|duration=Y_GE3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa7e|duration=Y_LT2",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_pa7e|duration=Y_LT3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hlth_ehis_mh1e|hlth_pb=DPR",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC0",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC03",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC1B",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC2",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC3",
+   "reason": "an aggregate of finer classes of the table that have values (leaf classes only)"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC4-8NSP",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC90NSP",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC99NSP",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=TOTAL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=NRP",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC0",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC01",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC02",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC03",
+   "reason": "the class is a residual or generic category (not elsewhere classified, generic, total or none)"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC1",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC2",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC3",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC4",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC5",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC6",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC7",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC8",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC9",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=TOTAL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hrst_st_ncat|category=HRST",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "hrst_st_ncat|category=HRSTC",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOV12FM",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOV12IF",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOV12RT",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOVANYS",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOVDOC",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOVED",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOVIX",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOVLIB",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOVMV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOVRX",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOVSS",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOVTAX",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOVTAX1_SLF",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IGOV_ANY",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IUGOV1",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ciegi_ac|indic_is=I_IUGOV12",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IHIFPH",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUBK",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUCWEB",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUEDUIF",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUENT",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUFORIM",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUGM",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUGMNET",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUGMV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUHOLS",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUIF",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUMUSS",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUNET",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUNW",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUOANY",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUOCIS",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUOLANY",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUPAYAC",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUPHCHAT1",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUPNET",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUPOL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUPOL1",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUPOL2",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUSELL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUSNET",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUSOFT",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUSTV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUSTVV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUUPL",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUUPL1",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUV",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUVOD",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUVOTE",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUVSS",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUWEB",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUWEB2",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUWIKI",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "ilc_scp03|acl00=AC522A",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "ilc_scp03|acl00=AC523H",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "ilc_scp03|acl00=AC52A",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "ilc_scp07|frequenc=DAY",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "ilc_scp07|frequenc=GE1Y",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "ilc_scp07|frequenc=NM12",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "ilc_scp19|acl00=AC42A",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "ilc_scp27|n_book=0",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "pat_ep_ntec|ipc=HT",
+   "reason": "the plan keeps disjoint event-like classes: this one is an aggregate, an absence or an overlapping class of the table"
+  },
+  {
+   "class_id": "pat_ep_ntec|ipc=LSR",
+   "reason": "the share 2e-07 is below the 1e-06 floor (less than one significant digit after rounding)"
+  }
+ ],
+ "used_rows": [
+  {
+   "class_id": "hlth_ehis_ac1e|accident=HOM",
+   "via": "bank li119.r3.23 (a part of the aggregate it covers)"
+  },
+  {
+   "class_id": "hlth_ehis_ac1e|accident=LEIS",
+   "via": "bank li119.r3.23 (by the class's words)"
+  },
+  {
+   "class_id": "hlth_ehis_md1e|",
+   "via": "bank li119.r2.06"
+  },
+  {
+   "class_id": "hlth_ehis_ic1e|assist=PROV_NR",
+   "via": "pending candidate cev.dbd1fd92e244ce16.00"
+  },
+  {
+   "class_id": "hlth_ehis_cd1e|hlth_pb=ALLGY",
+   "via": "bank li119.r7.043"
+  },
+  {
+   "class_id": "hlth_ehis_cd1e|hlth_pb=ARTHRO",
+   "via": "bank li119.r7.044"
+  },
+  {
+   "class_id": "hlth_ehis_cd1e|hlth_pb=ASTHMA",
+   "via": "bank li119.r7.042"
+  },
+  {
+   "class_id": "hlth_ehis_cd1e|hlth_pb=CHRT_ANGPEC",
+   "via": "bank li119.r7.047"
+  },
+  {
+   "class_id": "hlth_ehis_cd1e|hlth_pb=CHR_LW_RES",
+   "via": "bank li119.r7.046"
+  },
+  {
+   "class_id": "hlth_ehis_cd1e|hlth_pb=DIAB",
+   "via": "bank li119.r7.041"
+  },
+  {
+   "class_id": "hlth_ehis_cd1e|hlth_pb=DPR_CHR",
+   "via": "bank li119.r7.048"
+  },
+  {
+   "class_id": "hlth_ehis_cd1e|hlth_pb=HBLLIP",
+   "via": "bank li119.r7.045"
+  },
+  {
+   "class_id": "hlth_ehis_cd1e|hlth_pb=HBLPR",
+   "via": "pending candidate cev.0cddca157f8c90bf.00"
+  },
+  {
+   "class_id": "hlth_ehis_cd1e|hlth_pb=LW_CHR_BACK",
+   "via": "bank li119.r7.039"
+  },
+  {
+   "class_id": "hlth_ehis_pa8e|duration=Y_LT1",
+   "via": "pending candidate cev.004d18e68cdf87d8.01"
+  },
+  {
+   "class_id": "hlth_ehis_mh1e|hlth_pb=DPR_MJR",
+   "via": "pending candidate cev.6b9e93c6a79cc0c1.00"
+  },
+  {
+   "class_id": "hlth_ehis_pa1e|",
+   "via": "pending candidate cev.004d18e68cdf87d8.00"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC01",
+   "via": "bank li119.r4.01"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC02",
+   "via": "bank li119.r5.001"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC212",
+   "via": "bank li119.r4.05"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC21A",
+   "via": "bank li119.r7.011"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC22",
+   "via": "bank li119.r7.013"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC31A",
+   "via": "bank li119.r6.050"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC332",
+   "via": "bank li119.r7.001"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC33A",
+   "via": "bank li119.r7.016"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC342",
+   "via": "bank li119.r7.002"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC344",
+   "via": "bank li119.r6.060"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC34A",
+   "via": "bank li119.r7.017"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC35",
+   "via": "bank li119.r7.018"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC36",
+   "via": "bank li119.r6.051"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC37_39",
+   "via": "bank li119.r7.019"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC38B",
+   "via": "bank li119.r7.003"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC41",
+   "via": "bank li119.r7.020"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC42",
+   "via": "bank li119.r7.005"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC51A",
+   "via": "bank li119.r7.014"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC53",
+   "via": "bank li119.r7.010"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC611",
+   "via": "bank li119.r7.021"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC733",
+   "via": "bank li119.r7.006"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC7B",
+   "via": "bank li119.r7.007"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC811",
+   "via": "pending candidate cev.a598a896d86af432.00"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC82",
+   "via": "bank li119.r5.022"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC83",
+   "via": "bank li119.r7.009"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC913",
+   "via": "bank li119.r4.06"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC936",
+   "via": "bank li119.r7.015"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC938",
+   "via": "bank li119.r7.004"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC9B",
+   "via": "bank li119.r7.012"
+  },
+  {
+   "class_id": "hetus_tus_00age_ptp_rt|acl00=AC9D",
+   "via": "bank li119.r7.022"
+  },
+  {
+   "class_id": "crim_pris_cap|",
+   "via": "pending candidate cev.c26006b9ec08afe8.00"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC12",
+   "via": "bank li119.r5.088"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC13",
+   "via": "bank li119.r5.071"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC21",
+   "via": "bank li119.r5.099"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC23",
+   "via": "bank li119.r5.077"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC24",
+   "via": "bank li119.r5.061"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC25",
+   "via": "bank li119.r5.101"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC26",
+   "via": "bank li119.r5.062"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC32",
+   "via": "bank li119.r5.076"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC33",
+   "via": "bank li119.r5.063"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC35",
+   "via": "bank li119.r5.100"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC41",
+   "via": "bank li119.r5.074"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC42",
+   "via": "bank li119.r5.066"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC43",
+   "via": "bank li119.r5.096"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC51",
+   "via": "bank li119.r5.065"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC52",
+   "via": "bank li119.r5.064"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC53",
+   "via": "bank li119.r5.070"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC54",
+   "via": "bank li119.r5.134"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC61",
+   "via": "bank li119.r5.097"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC62",
+   "via": "bank li119.r5.075"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC73",
+   "via": "bank li119.r5.073"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC81",
+   "via": "bank li119.r5.068"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC83",
+   "via": "bank li119.r5.067"
+  },
+  {
+   "class_id": "lfsa_egai2d|isco08=OC93",
+   "via": "bank li119.r5.069"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IHIFMH",
+   "via": "bank li119.r7.029"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUAPR",
+   "via": "bank li119.r7.025"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUEM",
+   "via": "bank li119.r6.053"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUIFSP",
+   "via": "bank li119.r7.030"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUJOB",
+   "via": "bank li119.r7.035"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUNW1",
+   "via": "bank li119.r7.037"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUOCIS1",
+   "via": "bank li119.r7.036"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUOHC",
+   "via": "bank li119.r7.026"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUOLC",
+   "via": "bank li119.r6.056"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUOW",
+   "via": "bank li119.r7.032"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUPCAST",
+   "via": "bank li119.r7.028"
+  },
+  {
+   "class_id": "isoc_ci_ac_i|indic_is=I_IUPH1",
+   "via": "bank li119.r7.038"
+  },
+  {
+   "class_id": "ilc_scp03|acl00=AC521",
+   "via": "bank li119.r7.051"
+  },
+  {
+   "class_id": "ilc_scp03|acl00=AC525",
+   "via": "bank li119.r7.054"
+  },
+  {
+   "class_id": "ilc_scp07|frequenc=1M",
+   "via": "bank li119.r7.057"
+  },
+  {
+   "class_id": "ilc_scp07|frequenc=WEEK",
+   "via": "bank li119.r7.056"
+  },
+  {
+   "class_id": "ilc_scp19|acl00=AC41A",
+   "via": "bank li119.r7.058"
+  },
+  {
+   "class_id": "ilc_scp19|acl00=AC43A",
+   "via": "bank li119.r7.060"
+  }
+ ],
+ "held_back_tables": [
+  "hlth_ehis_al1e",
+  "isoc_ci_ac_i"
+ ],
+ "priority_fields_unused_usable": 301
+}

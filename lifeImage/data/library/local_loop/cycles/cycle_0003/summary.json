@@ -1,0 +1,200 @@
+{
+  "completed_at": "2026-12-13T22:39:39Z",
+  "cycle": 3,
+  "milestone_triggered": null,
+  "paused_for_review": false,
+  "stage_a": {
+    "agreed": 2,
+    "candidate_events_added": 0,
+    "disagreed": 0,
+    "disagreements_added": 0,
+    "proposals_added": 0,
+    "rejected": 0,
+    "style_audit": {
+      "dominant_style_share": 0.875,
+      "repeated_openings": 0,
+      "style_counts": {
+        "formal_record": 1,
+        "third_person_narrative": 7
+      },
+      "total": 8,
+      "unique_styles": 2
+    },
+    "tasks": 2
+  },
+  "stage_b": {
+    "code_depth_fixed": 0,
+    "drafted_added": 0,
+    "rarity_approximated": 1,
+    "rarity_events": 2,
+    "rarity_no_basis": 1,
+    "relevance_judged": 0,
+    "relevance_relevant": 0,
+    "style_audit": {
+      "dominant_style_share": 1.0,
+      "repeated_openings": 0,
+      "style_counts": {
+        "third_person_narrative": 2
+      },
+      "total": 2,
+      "unique_styles": 1
+    },
+    "tasks": 4
+  },
+  "stage_c_open_text": {
+    "agency_match_rate": 0.5417,
+    "bts_invalid": 0,
+    "by_genre": {
+      "biography": {
+        "agency_hits": 3,
+        "agency_match_rate": 0.5,
+        "coarse_top3_hit_rate": 0.8333,
+        "coarse_top3_hits": 5,
+        "coverage": 1.0,
+        "non_abstain": 6,
+        "sector_hit_rate": 1.0,
+        "sector_hits": 6,
+        "total": 6
+      },
+      "open_internet": {
+        "agency_hits": 3,
+        "agency_match_rate": 0.5,
+        "coarse_top3_hit_rate": 1.0,
+        "coarse_top3_hits": 6,
+        "coverage": 1.0,
+        "non_abstain": 6,
+        "sector_hit_rate": 1.0,
+        "sector_hits": 6,
+        "total": 6
+      },
+      "prospectus": {
+        "agency_hits": 5,
+        "agency_match_rate": 0.8333,
+        "coarse_top3_hit_rate": 1.0,
+        "coarse_top3_hits": 6,
+        "coverage": 1.0,
+        "non_abstain": 6,
+        "sector_hit_rate": 0.8333,
+        "sector_hits": 5,
+        "total": 6
+      },
+      "resume": {
+        "agency_hits": 2,
+        "agency_match_rate": 0.3333,
+        "coarse_top3_hit_rate": 0.6667,
+        "coarse_top3_hits": 4,
+        "coverage": 1.0,
+        "non_abstain": 6,
+        "sector_hit_rate": 1.0,
+        "sector_hits": 6,
+        "total": 6
+      }
+    },
+    "coarse_top3_hit_rate": 0.875,
+    "confidence_bands": {},
+    "coverage": 1.0,
+    "sample_misses": [
+      {
+        "expected_any": [
+          "c.employment_job",
+          "c.workplace_relations",
+          "c.urban_planning",
+          "c.business_administration"
+        ],
+        "genre": "resume",
+        "id": "ot.res.01",
+        "predicted_top3": [
+          "c.civil_engineering",
+          "c.skilled_trades",
+          "c.civil_engineering"
+        ]
+      },
+      {
+        "expected_any": [
+          "c.digital_tool_use",
+          "c.science_research_work",
+          "c.horticulture_farming",
+          "c.it_operations",
+          "c.agri_forestry_fishing_work"
+        ],
+        "genre": "resume",
+        "id": "ot.res.04",
+        "predicted_top3": [
+          "c.agricultural_science",
+          "c.environmental_harm",
+          "c.agricultural_science"
+        ]
+      },
+      {
+        "expected_any": [
+          "c.eldercare",
+          "c.care_of_ill_disabled",
+          "c.family_ties"
+        ],
+        "genre": "biography",
+        "id": "ot.bio.02",
+        "predicted_top3": [
+          "c.ageing_body",
+          "c.tutoring_teaching",
+          "c.ageing_body"
+        ]
+      }
+    ],
+    "sector_hit_rate": 0.9583,
+    "total": 24
+  },
+  "stage_c_profiles": {
+    "band_counts": {
+      "abstain": 0,
+      "high": 257,
+      "low": 32,
+      "moderate": 84
+    },
+    "band_shares": {
+      "abstain": 0.0,
+      "high": 0.689,
+      "low": 0.0858,
+      "moderate": 0.2252
+    },
+    "coarse_top2_hit_rate": 0.2735,
+    "entities_count": 10,
+    "evaluated_mapped_events": 373,
+    "llm_backend_active": false,
+    "non_abstain": 373,
+    "overall_non_abstain_share": 1.0,
+    "sector_hit_rate": 0.3753,
+    "total_bts_invalid": 0,
+    "total_events": 373,
+    "total_verification_errors": 0
+  },
+  "stage_d_bf_export": {
+    "bts": {
+      "errors": [],
+      "invalid_templates": 0,
+      "total_templates": 223,
+      "valid_templates": 223
+    },
+    "domain_graph": {
+      "canonical_nodes": 1897,
+      "edge_counts_by_rel": {
+        "overlap": 1040,
+        "upstream": 3267,
+        "via_competence": 9,
+        "via_content": 28,
+        "via_purpose": 17,
+        "via_setting": 14
+      },
+      "provisional_nodes": 360,
+      "total_edges": 4375,
+      "total_nodes": 2257,
+      "upstream_acyclic": true
+    }
+  },
+  "state_counts": {
+    "bank_v4": 223,
+    "local_candidate_events": 64,
+    "local_drafted_sf_events": 2,
+    "local_proposals": 16,
+    "total_bank_plus_local": 289
+  }
+}

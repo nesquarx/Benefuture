@@ -1,0 +1,280 @@
+{
+ "stage": "w03",
+ "blind_version": 11,
+ "n": 10,
+ "agency_agreement": 0.7,
+ "agency_agreement_reviewed": 0.7,
+ "agency_agreement_judge": 0.7,
+ "rows": [
+  {
+   "id": "st.w03.0000",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "checks the safety log against the plant rules"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": false,
+   "form": [
+    "safety log check",
+    "record inspection",
+    "compliance checking"
+   ],
+   "outcome": [
+    "log checked",
+    "faults found"
+   ]
+  },
+  {
+   "id": "st.w03.0001",
+   "want": "beneficiary",
+   "want_reviewed": "beneficiary",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "the rods from the line sent for testing"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": false,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "sending items for testing",
+    "dispatch to a lab",
+    "production line work"
+   ],
+   "outcome": [
+    "rods at the lab",
+    "line stock reduced"
+   ]
+  },
+  {
+   "id": "st.w03.0002",
+   "want": "participant",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "enters and runs the sack race"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "entering a race",
+    "racing",
+    "physical competition"
+   ],
+   "outcome": [
+    "placed fourth",
+    "race completed"
+   ]
+  },
+  {
+   "id": "st.w03.0003",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "participant",
+   "got_mix": [
+    {
+     "agency": "participant",
+     "weight": 1,
+     "scope": "goes to the community centre to watch a poetry recital"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "participant",
+   "ok_judge": true,
+   "form": [
+    "attending a recital",
+    "watching a performance",
+    "audience member"
+   ],
+   "outcome": [
+    "recital watched",
+    "time spent at the centre"
+   ]
+  },
+  {
+   "id": "st.w03.0004",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "leads a singing game with the child"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "leading a song",
+    "singing game",
+    "carer"
+   ],
+   "outcome": [
+    "song led",
+    "clapping guided"
+   ]
+  },
+  {
+   "id": "st.w03.0005",
+   "want": "affected",
+   "want_reviewed": "participant",
+   "got": "affected",
+   "got_mix": [
+    {
+     "agency": "affected",
+     "weight": 1,
+     "scope": "the clinic intake steps change for the narrator"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "procedure change",
+    "intake procedure",
+    "workplace change"
+   ],
+   "outcome": [
+    "steps changed",
+    "routine altered for the narrator"
+   ]
+  },
+  {
+   "id": "st.w03.0006",
+   "want": "affected",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "clears sticks off the packed earth in the back yard"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": false,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "clearing ground",
+    "yard work",
+    "hazard removal"
+   ],
+   "outcome": [
+    "ground cleared",
+    "time spent on the yard"
+   ]
+  },
+  {
+   "id": "st.w03.0007",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "plans weekly Scratch exercises for the school ICT lessons"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "lesson planning",
+    "exercise design",
+    "ICT teaching"
+   ],
+   "outcome": [
+    "weekly exercises set",
+    "lesson plan made"
+   ]
+  },
+  {
+   "id": "st.w03.0008",
+   "want": "producer",
+   "want_reviewed": "producer",
+   "got": "producer",
+   "got_mix": [
+    {
+     "agency": "producer",
+     "weight": 1,
+     "scope": "takes a water sample from the well"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": true,
+   "want_judge": "producer",
+   "ok_judge": true,
+   "form": [
+    "sampling water",
+    "water testing",
+    "field sampling"
+   ],
+   "outcome": [
+    "sample taken",
+    "sample ready for testing"
+   ]
+  },
+  {
+   "id": "st.w03.0009",
+   "want": "subject",
+   "want_reviewed": "participant",
+   "got": "subject",
+   "got_mix": [
+    {
+     "agency": "subject",
+     "weight": 1,
+     "scope": "is shown how to pull on his trousers and start the zip"
+    }
+   ],
+   "weight_basis": "production_share",
+   "ok": true,
+   "ok_reviewed": false,
+   "want_judge": "producer",
+   "ok_judge": false,
+   "form": [
+    "being shown a skill",
+    "dressing",
+    "learning to dress"
+   ],
+   "outcome": [
+    "shown the steps",
+    "instruction received"
+   ]
+  }
+ ]
+}

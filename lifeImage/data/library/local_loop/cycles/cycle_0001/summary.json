@@ -1,0 +1,70 @@
+{
+  "completed_at": "2026-12-13T19:32:24Z",
+  "cycle": 1,
+  "stage_a": {
+    "agreed": 5,
+    "candidate_events_added": 20,
+    "disagreed": 1,
+    "disagreements_added": 1,
+    "proposals_added": 5,
+    "rejected": 0,
+    "tasks": 6
+  },
+  "stage_b": {
+    "code_depth_fixed": 0,
+    "drafted_added": 0,
+    "relevance_judged": 6,
+    "relevance_relevant": 6,
+    "tasks": 6
+  },
+  "stage_c_profiles": {
+    "band_counts": {
+      "abstain": 0,
+      "high": 154,
+      "low": 20,
+      "moderate": 64
+    },
+    "band_shares": {
+      "abstain": 0.0,
+      "high": 0.6471,
+      "low": 0.084,
+      "moderate": 0.2689
+    },
+    "entities_count": 5,
+    "llm_backend_active": false,
+    "non_abstain": 238,
+    "overall_non_abstain_share": 1.0,
+    "total_bts_invalid": 0,
+    "total_events": 238,
+    "total_verification_errors": 0
+  },
+  "stage_d_bf_export": {
+    "bts": {
+      "errors": [],
+      "invalid_templates": 0,
+      "total_templates": 223,
+      "valid_templates": 223
+    },
+    "domain_graph": {
+      "canonical_nodes": 1897,
+      "edge_counts_by_rel": {
+        "overlap": 1037,
+        "upstream": 3242,
+        "via_competence": 9,
+        "via_content": 20,
+        "via_purpose": 11,
+        "via_setting": 12
+      },
+      "provisional_nodes": 350,
+      "total_edges": 4331,
+      "total_nodes": 2247,
+      "upstream_acyclic": true
+    }
+  },
+  "state_counts": {
+    "bank_v4": 223,
+    "local_candidate_events": 20,
+    "local_drafted_sf_events": 0,
+    "local_proposals": 5
+  }
+}

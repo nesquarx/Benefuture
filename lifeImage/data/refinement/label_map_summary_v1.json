@@ -1,0 +1,14 @@
+{
+ "corpus": "label_map.wave1",
+ "counts": {
+  "broader": 299,
+  "labels": 5080,
+  "mapped": 4068,
+  "narrower": 1490,
+  "none": 1012,
+  "related": 2178,
+  "synonym": 942
+ },
+ "events_with_domains": 2352,
+ "min_confidence": 2
+}

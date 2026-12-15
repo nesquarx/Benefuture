@@ -1,0 +1,1772 @@
+{
+ "000c5afb709a0422-v0": {
+  "key": "gaps:esco_isco:523",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "0055121e69fec10a-v0": {
+  "key": "description:c.sleep:sleeping",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "00fb48b7fbc8658d-v0": {
+  "key": "f.point_of_sale",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "013c0000d91ee3ad-v0": {
+  "key": "f.conscience",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "01a5d062709c4d0d-v0": {
+  "key": "f.aircraft",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "03c4ad2b4d44d076-v0": {
+  "key": "f.communal_feasts",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "03e768bb6b9b0cc1-v0": {
+  "key": "gaps:atus:140105",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "04a3573b14ac13e7-v0": {
+  "key": "f.population_health",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "05469368121d0d23-v0": {
+  "key": "f.collaboration",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "065c41713f941738-v0": {
+  "key": "f.coordinating_reporting_or_editing_activities",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "065dc1aadbe9ff20-v0": {
+  "key": "f.casual_labour",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "06a5fd83661f29b7-v0": {
+  "key": "f.travel_work",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "06cf15fd1ceb6c9f-v0": {
+  "key": "f.commuter",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "06d388e6b8f756a6-v0": {
+  "key": "f.speeding",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "0742c3b25c0394a3-v0": {
+  "key": "f.cosmology",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "0798224426a7c5fa-v0": {
+  "key": "f.training_staff_members_in_social_services_skills",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "08d2811960e19a5f-v0": {
+  "key": "4.A.4.c.3.g.2",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "08da48329bdd076d-v0": {
+  "key": "f.eating_a_meal",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "091f9853af6dd329-v0": {
+  "key": "f.airport",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "093305013781b8b8-v0": {
+  "key": "f.inspections",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "09838c455c7bcb49-v0": {
+  "key": "f.sustainable_living",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "099e11072c41995f-v0": {
+  "key": "f.nurse",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "0aa67dc52fa35332-v0": {
+  "key": "f.heritage_sites",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "0ad5b0499f4fff18-v0": {
+  "key": "f.food_retail",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "0be07d196a9e0b67-v0": {
+  "key": "f.health_and_safety",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "0be86ba6a3fb7b06-v0": {
+  "key": "f.negotiation",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "0ca808561b03b9d7-v0": {
+  "key": "f.retirement_life",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "0dc59dfb82952e95-v0": {
+  "key": "f.trips",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "0f1338f1eec4f1ba-v0": {
+  "key": "4.A.4.a.2.c.9",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "0f36018b2ca31b97-v0": {
+  "key": "f.litigation",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "1217f7478f59e9ff-v0": {
+  "key": "f.worldview",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "12522f701cb7279e-v0": {
+  "key": "f.domestic_economy",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "1338445077da9f15-v0": {
+  "key": "gaps:atus:0203",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "143ef2018a41f39c-v0": {
+  "key": "f.online_courses",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "144c849a9c2a205a-v0": {
+  "key": "f.human_evolution",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "157d845195d45f56-v0": {
+  "key": "f.cultural_practice",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "17942f8629d95b39-v0": {
+  "key": "f.filing_taxes",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "18cfbde34fb6624a-v0": {
+  "key": "f.researchers_as_a_profession",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "190c23fdf0a0ffa9-v0": {
+  "key": "f.managers",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "199641f7532114c7-v0": {
+  "key": "f.online_harassment",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "19d6373a5408feaa-v0": {
+  "key": "f.recommending_improvements",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "1aa71b58c0b2404c-v0": {
+  "key": "f.lotteries",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "1b66d5f322860fdc-v0": {
+  "key": "f.public_space",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "1ba9ef7f85bafb63-v0": {
+  "key": "f.eating_habits",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "1d66474a19b20725-v0": {
+  "key": "f.budgeting",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "1d6da7082cc29e4c-v0": {
+  "key": "f.religious_leadership",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "1e3185a1996c0295-v0": {
+  "key": "f.setting_limits_for_teenagers",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "1e36cd3379631284-v0": {
+  "key": "f.translation",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "1ed6e69a942f88f7-v0": {
+  "key": "gaps:atus:100102",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "1ee0774f784fbe1c-v0": {
+  "key": "gaps:atus:020303",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "1ef7c313dd51b625-v0": {
+  "key": "f.resolving_interpersonal_conflicts",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2048f3e2ff5d184e-v0": {
+  "key": "f.interpreting_cultural_or_religious_information_for_others",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "20eed218d96270c8-v0": {
+  "key": "f.policing",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "210bfe29a44d98c0-v0": {
+  "key": "f.apprenticeship_in_research",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2120a1ecf1efe91b-v0": {
+  "key": "f.licences",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "214cc77ba14982ba-v0": {
+  "key": "f.wildlife",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "21d806ff8bf198b4-v0": {
+  "key": "4.A.1.a.1.b.11",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "236da0f3239b5e83-v0": {
+  "key": "f.conducting_employee_training_programs",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "23bfad7d8e06fe81-v0": {
+  "key": "f.supporting",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "23d8e295fbd6867f-v0": {
+  "key": "f.toys",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "245fd6a1769f1b3a-v0": {
+  "key": "f.depression",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2472027154621069-v0": {
+  "key": "f.platform_work",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2519df358f1d5d9a-v0": {
+  "key": "f.feuds",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "25dd10b8a4570bbe-v0": {
+  "key": "f.check_ups",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2612801a3d5a761b-v0": {
+  "key": "f.taking_or_skipping_prescribed_medicine",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "26365dab132a3283-v0": {
+  "key": "f.machine",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2647d1a02895741d-v0": {
+  "key": "f.trainers_in_schools",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "26e774bd6073f4b1-v0": {
+  "key": "f.peoples",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "27688d4e61b54986-v0": {
+  "key": "f.public_works",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "27f1dd4fb977f2ef-v0": {
+  "key": "f.enjoying_music",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2a741c2f2db72810-v0": {
+  "key": "gaps:esco_isco:511",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "2ac06d220872c660-v0": {
+  "key": "f.retiree",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2acd7085a336e1c8-v0": {
+  "key": "f.nursery_and_early_learning",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2b25e36d97ce0d8c-v0": {
+  "key": "f.protective_roles",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2bb788535be8cd48-v0": {
+  "key": "f.towns_or_regions",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2c35fdaf3e9f9195-v0": {
+  "key": "f.coordinating_enforcement_of_laws_or_regulations",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2e358d47653aa78b-v0": {
+  "key": "f.following_rules",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2e739d99816edb36-v0": {
+  "key": "f.lessons",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2e8bb4210578bc9a-v0": {
+  "key": "f.monitoring_nutrition_related_activities_of_individuals_or_groups",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2f7cae20e2f0464e-v0": {
+  "key": "f.editing",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2f8b6600f0ee1a13-v0": {
+  "key": "f.neighbourly_relations",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "2f8ed40e30cbc03d-v0": {
+  "key": "gaps:esco_skills:S2",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "319d902f2ec7455d-v0": {
+  "key": "f.legal_disputes",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3203f234a6b07792-v0": {
+  "key": "f.instructing",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "328250aaa1b84caa-v0": {
+  "key": "f.sharing_and_swapping_goods",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3337d55e17199b58-v0": {
+  "key": "4.A.2.b.4.a.3",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "346669b91dc4f181-v0": {
+  "key": "gaps:atus:120201",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "34f3c95fc90362b7-v0": {
+  "key": "f.jury_duty",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "368801151bd088e6-v0": {
+  "key": "f.arguments",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3759c07aed9ccf03-v0": {
+  "key": "f.permits",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "376348593fa9168a-v0": {
+  "key": "f.household_living",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "380b62c13484faae-v0": {
+  "key": "f.changing_faith_or_name",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3c3d39311f72d366-v0": {
+  "key": "f.journaling",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3c9fd506cff2e4ac-v0": {
+  "key": "f.current_affairs",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3dadde1ae37a574b-v0": {
+  "key": "f.electricity",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3ddc1f0f474af800-v0": {
+  "key": "f.career_breaks",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3f30b141aed50d37-v0": {
+  "key": "f.judges",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3f61ba6090a8e331-v0": {
+  "key": "f.inspecting_safety_equipment",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3f671232e67f80e5-v0": {
+  "key": "f.directing_law_enforcement_activities",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "3f77b6212daad16c-v0": {
+  "key": "f.reporting",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "40a1fdbb7a47a9ff-v0": {
+  "key": "f.forgiving",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "40c18b11e8d3aac9-v0": {
+  "key": "f.party",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "40e244ae5b03cd58-v0": {
+  "key": "f.hacking",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "41485411dc6a1b24-v0": {
+  "key": "f.time_spent_travelling",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "426afb2e997a241c-v0": {
+  "key": "f.legal_advice",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "44e05fd7a98bfa7e-v0": {
+  "key": "f.medical_devices",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "459aba92c7b48876-v0": {
+  "key": "f.inspecting_material_moving_equipment",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "45b87ba118b46d05-v0": {
+  "key": "f.attending_training",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4604bd6169035f9a-v0": {
+  "key": "f.community_spirit",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "46e21b95080120ae-v0": {
+  "key": "f.directing_security_operations",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "47fb33621d3d8907-v0": {
+  "key": "f.retraining",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "48726605fe3c793e-v0": {
+  "key": "f.old_friend",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "48f70e38339b7993-v0": {
+  "key": "f.street_trading",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "498ef4d417af362f-v0": {
+  "key": "f.leaving_home",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4a43acd880aa6c6c-v0": {
+  "key": "refinement:leaf:the_family",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "4a63f09c3b7e84e0-v0": {
+  "key": "f.furnishing",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4b40d72fc9edbe5c-v0": {
+  "key": "f.customer",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4c9faa148527ab73-v0": {
+  "key": "f.impaired_driving",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4cac5e4c08a867d4-v0": {
+  "key": "f.internet",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4cd75569de3596c1-v0": {
+  "key": "f.visiting_individuals_in_their_homes",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4cfee60ce4c572ba-v0": {
+  "key": "description:c.traffic_offences:hit_and_run",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "4d149d5126569faa-v0": {
+  "key": "f.regional_studies",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4d9ee4b28aedc17c-v0": {
+  "key": "f.following_news",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4da0e6f06ba8163b-v0": {
+  "key": "f.napping",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4dc94c591eef977a-v0": {
+  "key": "gaps:esco_isco:961",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "4dc983c444fb2fe8-v0": {
+  "key": "4.A.3.b.6.i.3",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "4dd59aa4f77d07cf-v0": {
+  "key": "f.buying_goods_in_shops",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4df582aa58e5a515-v0": {
+  "key": "f.later_life",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "4f48d5c00e28af7a-v0": {
+  "key": "f.mediating_disputes",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "51b3b2f0af59579e-v0": {
+  "key": "f.making_moral_choices",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "522fa419247c350e-v0": {
+  "key": "f.doctoral_study",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "533bf61b4bb19e90-v0": {
+  "key": "f.aviation",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5357f804e07f7ef8-v0": {
+  "key": "f.non_institutional_spirituality",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "54d91d3a8ae29435-v0": {
+  "key": "f.learning_a_new_language",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5548609d60c22d8a-v0": {
+  "key": "f.housing_market",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "555393af2a715f9d-v0": {
+  "key": "f.washing_hands",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "59188be85b2911f8-v0": {
+  "key": "f.casinos",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "592b0ef23f3b2665-v0": {
+  "key": "f.social_worker",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5b5a2fdfa864fd85-v0": {
+  "key": "f.life",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5c963492d9e41076-v0": {
+  "key": "f.prison",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5caa2be3df539b0e-v0": {
+  "key": "f.supervising_engineering_or_other_technical_personnel",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5cc66163321118cb-v0": {
+  "key": "f.front_desk",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5d70743ccc192eeb-v0": {
+  "key": "f.basic_digital_skills",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5d71e6df48670145-v0": {
+  "key": "f.student",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5d81b5df512a873b-v0": {
+  "key": "f.market",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5e024e31d7001664-v0": {
+  "key": "f.call_centres",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5e373b058e097d9d-v0": {
+  "key": "f.arbitrating_disputes_between_parties",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5e7fbc259a82b181-v0": {
+  "key": "f.gene_technology",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5eda4a7a8df922bc-v0": {
+  "key": "f.bodily_and_functional_ageing",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5f11d7c44f3c7cdd-v0": {
+  "key": "f.language_skill_gained",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5f54eb4a8e9808cd-v0": {
+  "key": "f.monitoring_financial_activities",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5f95aa4db80a8bff-v0": {
+  "key": "f.food_allergies",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5f9f61b46a2e0911-v0": {
+  "key": "f.graduating",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "5ff790ba0585b9c0-v0": {
+  "key": "f.museums",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "603b0c02d6fadb2e-v0": {
+  "key": "f.connectivity",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "6159fb2be3c66c31-v0": {
+  "key": "f.designing_research_studies",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "639af5cf82a1abd3-v0": {
+  "key": "gaps:atus:020301",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "66be33b6c19ea345-v0": {
+  "key": "4.A.3.a.2.au.5",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "677298ae1f2b1d61-v0": {
+  "key": "f.data_science_practice",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "67e631e36df91888-v0": {
+  "key": "f.surveillance",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "689355b343590c8c-v0": {
+  "key": "f.older_person",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "69fc4f8d46d7fb6a-v0": {
+  "key": "4.A.2.a.2.e.3",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "6a489f6920df599e-v0": {
+  "key": "f.teaching_online_courses",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "6a82762972075519-v0": {
+  "key": "f.philology",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "6c4d19ea739f1646-v0": {
+  "key": "f.apprenticeship",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "6dee2de137eb63a4-v0": {
+  "key": "f.emotional_regulation",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "6f84c6a3b54982f3-v0": {
+  "key": "f.family_meals_as_rituals",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "6ffc02f04dec66dd-v0": {
+  "key": "f.by_bicycle_or_scooter",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7017bd112ac4ae77-v0": {
+  "key": "4.A.4.c.3.g.5",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "711fa789fdecfb42-v0": {
+  "key": "f.food_budgeting",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "718cf0544b8a1b5d-v0": {
+  "key": "f.anxiety",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "71abdbef401b494d-v0": {
+  "key": "f.running_errands",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7228704aef4bac8f-v0": {
+  "key": "f.climate_action",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "73a686ce78ad6ab9-v0": {
+  "key": "f.machine_learning",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "763ccc85ecb4c121-v0": {
+  "key": "f.resolving_conflicts_through_third_parties_or_negotiation",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "764074066a2df599-v0": {
+  "key": "gaps:atus:020104",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "767abe2f14bde09b-v0": {
+  "key": "f.probation_and_release",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "76d79b00bde5414a-v0": {
+  "key": "f.imaginative_play",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7777170c8718c59b-v0": {
+  "key": "f.determining_the_value_of_goods_or_services",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "77902d1cf9e5025d-v0": {
+  "key": "f.moving_homes",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "79510d2802b4e874-v0": {
+  "key": "f.frailty",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7a8b8e828f2564f0-v0": {
+  "key": "f.arrest",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7a90510a4efe07e3-v0": {
+  "key": "f.goods_bought",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7b6b75fb50d63e11-v0": {
+  "key": "f.parish",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7bff0552a33e1569-v0": {
+  "key": "f.leisure_activity",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7c14eb0a8a725ab6-v0": {
+  "key": "f.drugs",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7d9887dc37d342a9-v0": {
+  "key": "f.congregations",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7dbdd8e1fca49596-v0": {
+  "key": "f.pastoral_care",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "7f2af3d31082cf44-v0": {
+  "key": "f.buying_goods_and_services",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "804b4655201f0656-v0": {
+  "key": "gaps:atus:120308",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "81a27862a9ed3775-v0": {
+  "key": "f.dietary_choices",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "83fc531a45015bf4-v0": {
+  "key": "f.podcasts",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "840b2ae4ce9e434e-v0": {
+  "key": "f.data_misuse",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "84510646d8714bec-v0": {
+  "key": "f.modifying_treatment_plans",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "85dca0680cc3c9f3-v0": {
+  "key": "f.meditation",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "85f596a05d57b357-v0": {
+  "key": "f.identity_change",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "86732b5bb9a546aa-v0": {
+  "key": "f.free_play",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "86af0d1501b2fb91-v0": {
+  "key": "f.gaming_for_money",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "89c56ad748eabbd5-v0": {
+  "key": "f.language_science",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "89de2e116f96fb4a-v0": {
+  "key": "f.seller",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "8a6bc463a9d460ac-v0": {
+  "key": "f.painting",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "8a966102566a9f52-v0": {
+  "key": "f.media_use",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "8b44f332cbe4b430-v0": {
+  "key": "f.holidays",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "8c096d6e3fe2ac1e-v0": {
+  "key": "f.purchase",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "8c9f1a3588d83038-v0": {
+  "key": "f.illicit_markets",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "8d1a294a974ee21f-v0": {
+  "key": "f.internet_at_home",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "8ddf821f403b5aaa-v0": {
+  "key": "f.training_course",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "90768f50feb2bd92-v0": {
+  "key": "f.heating",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "90cd8ebd3a27b7a1-v0": {
+  "key": "f.transport_sector",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "91af0e30ffed74d9-v0": {
+  "key": "f.workplace_training",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "926f4451e6d069f8-v0": {
+  "key": "f.casework_done",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "92f420b59db6c289-v0": {
+  "key": "f.reunion",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "93b3d7e9bac27756-v0": {
+  "key": "f.teaching_life_skills_or_strategies",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "9423974a86f5fd73-v0": {
+  "key": "f.table_manners",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "942556a1a1061d1c-v0": {
+  "key": "f.playgrounds",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "94e0a46fc0b0bc0c-v0": {
+  "key": "f.literature",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "95a27dd998baa1de-v0": {
+  "key": "f.coming_of_age_celebration",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "95c5a24351afd546-v0": {
+  "key": "f.lawyers",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "96abf468e76b3190-v0": {
+  "key": "f.housing_support",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "970f93d653e012b8-v0": {
+  "key": "f.flying",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "97fef0d252a339f5-v0": {
+  "key": "f.daily_travel_to_work_or_school",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "9b27bb79d1869f98-v0": {
+  "key": "f.decorating",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "9b711c425cd8baa1-v0": {
+  "key": "f.experiencing_or_countering_discrimination",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "9b74e20d73d53c70-v0": {
+  "key": "gaps:atus:120404",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "9bb17d0a046f5e87-v0": {
+  "key": "f.tax_form",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "9de130d5ad4064a0-v0": {
+  "key": "4.A.4.a.2.g.1",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "9df91785d4232674-v0": {
+  "key": "f.change",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "9e2b976701f1ccc6-v0": {
+  "key": "f.unskilled_labour",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "9e7151318db35f69-v0": {
+  "key": "f.concealing_goods",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "9f0e888dd40453b6-v0": {
+  "key": "gaps:atus:060102",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "9f9e51bea7ad7d24-v0": {
+  "key": "f.tutoring",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a096477959be950c-v0": {
+  "key": "f.firefighters",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a166a049955dd6db-v0": {
+  "key": "f.changing_jobs",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a29a8c4c70bc0349-v0": {
+  "key": "f.publishing_house",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a2a36fb131b4ae68-v0": {
+  "key": "f.guiding",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a301c3e8bbd40001-v0": {
+  "key": "f.colleagues",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a3887ef362912790-v0": {
+  "key": "f.privacy",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a43079fa31b4a391-v0": {
+  "key": "f.positioning_hand_tools",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a459934ca532c2c8-v0": {
+  "key": "f.the_region",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a509968ff6d71d9a-v0": {
+  "key": "f.civil_liberties",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a51e4ded47abc61d-v0": {
+  "key": "f.moving_on_foot",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a563fb2c37de387f-v0": {
+  "key": "gaps:atus:11",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "a6713e8e8895b24b-v0": {
+  "key": "f.dieting",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a74b9c904d2382f6-v0": {
+  "key": "f.time_spent_cooking",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a791d0376eed3eab-v0": {
+  "key": "f.tactful_communication",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a7a6fd917bcbc56e-v0": {
+  "key": "f.teaching_vocational_courses",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a804cb18079cbab0-v0": {
+  "key": "f.buying_or_leaving_a_home",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a8683d0b976f2058-v0": {
+  "key": "f.occupational_hazards",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "a8d63415f2c6d7d5-v0": {
+  "key": "f.safety_precautions",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "aa6133d6d00f52c6-v0": {
+  "key": "f.planning_spending",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ab83caa299ebbb18-v0": {
+  "key": "f.advice_and_financial_literacy",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "acb63a5049081721-v0": {
+  "key": "f.repairing_relationships",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "acdcf5e9679a1d1c-v0": {
+  "key": "f.office_politics",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ae47fb3a2086b581-v0": {
+  "key": "f.time_spent_awake",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ae7ccbe2cd051f60-v0": {
+  "key": "f.developing_safety_standards_policies_or_procedures",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "aead06df949de2af-v0": {
+  "key": "f.informal_learning",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "af530a7551012dc1-v0": {
+  "key": "f.family_leisure",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "af6c88173f856b1e-v0": {
+  "key": "f.sightseeing",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "af6f18f8e6832bc3-v0": {
+  "key": "f.calculating_tax_information",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "afa111727dd8bf7b-v0": {
+  "key": "f.teaching_oneself",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "afbf95026570225b-v0": {
+  "key": "f.childhood",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b29c9cbb5bf37547-v0": {
+  "key": "f.planning_repairs",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b36ec5d48a77e41c-v0": {
+  "key": "f.water",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b39be789a004f033-v0": {
+  "key": "f.human_rights",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b4fb5af8bd8eb7e0-v0": {
+  "key": "f.coordinating_training_activities",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b5e59efd3076473b-v0": {
+  "key": "f.listening_to_recorded_or_live_music",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b637557b0a927f15-v0": {
+  "key": "f.walking_route",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b63b31238e09fd81-v0": {
+  "key": "f.health_systems_research",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b64606feb3dad8ad-v0": {
+  "key": "f.cultures",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b7e9d9260ed340de-v0": {
+  "key": "gaps:atus:050303",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "b8973733390fda49-v0": {
+  "key": "f.human_and_physical_geography",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b8ccf1a6e4d01fe7-v0": {
+  "key": "gaps:atus:150601",
+  "proposal": "reject",
+  "role": "probe_dup"
+ },
+ "b905c040bc6dbe66-v0": {
+  "key": "f.managing_organizational_security_activities",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "b952d16b94599bf2-v0": {
+  "key": "f.planning_cities",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ba7fb5cf621cc793-v0": {
+  "key": "f.habits",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "bac9d822801e93db-v0": {
+  "key": "f.documents",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "bd8942598ab680c6-v0": {
+  "key": "f.disputes_between_people",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "be57562d2e76027e-v0": {
+  "key": "4.A.3.b.1.f.8",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "bf570eab6bffe0fa-v0": {
+  "key": "f.developing_training_materials",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "bfbee3d6347d2593-v0": {
+  "key": "f.becoming_adult",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "c076fec150e4bc3a-v0": {
+  "key": "f.graphic_and_visual_design",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "c1e36141dac2808e-v0": {
+  "key": "f.financial_planning",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "c3e6f40f78ad0863-v0": {
+  "key": "f.legal_work",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "c45c20197a617dd8-v0": {
+  "key": "f.drug_dealing",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "c52fcf4142a75b4c-v0": {
+  "key": "f.informal_economy",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "c695495f4a68dbcd-v0": {
+  "key": "f.travel_leisure",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "c86460fc6db255f4-v0": {
+  "key": "f.prescribing_medications",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "c89ce4867b022508-v0": {
+  "key": "f.investigating",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "c9e9be5e4104ae75-v0": {
+  "key": "f.managing_financial_activities_of_the_organization",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "c9ec720837cc90f1-v0": {
+  "key": "4.A.4.b.4.h.4",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "caa8590b756b9e73-v0": {
+  "key": "f.courses",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "cb55ffdd30be8a4f-v0": {
+  "key": "f.betting",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "cc1f525e7eadefff-v0": {
+  "key": "f.screening",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "cdca2ff741c301cf-v0": {
+  "key": "f.local_gatherings",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ce4fe7cb3724bf57-v0": {
+  "key": "f.odd_jobs",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ceae783cb8c5cc2f-v0": {
+  "key": "f.drawing",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "cee3cb2886431947-v0": {
+  "key": "f.astronomy",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "cf505a5eb89b2e88-v0": {
+  "key": "f.ai_systems",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "d14651858d9c9f1b-v0": {
+  "key": "f.benefits",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "d33cb35a110efc2c-v0": {
+  "key": "f.self_improvement",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "d51f11ff5ba61fa2-v0": {
+  "key": "f.lying_awake",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "d539bc07d0147f31-v0": {
+  "key": "f.staying_independent",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "d5832992dbababb5-v0": {
+  "key": "f.trafficking",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "d696d002c953aae5-v0": {
+  "key": "4.A.1.a.1.b.1",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "d93d674770a3be6f-v0": {
+  "key": "f.the_exam",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "da01598f001fbf51-v0": {
+  "key": "f.leaving_work_in_later_life",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "da03c8c33750f741-v0": {
+  "key": "f.galleries",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "da958d45eaa66e9d-v0": {
+  "key": "f.contracts",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "dac093db1f692453-v0": {
+  "key": "f.thrifting",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "db87163682815ca1-v0": {
+  "key": "f.doxxing",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "dd737754a7557853-v0": {
+  "key": "f.building_gadgets",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ddd487b3d8701a7c-v0": {
+  "key": "f.handling_customers",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "de2d4f65d6b5bbc7-v0": {
+  "key": "f.repairing",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "df187b6bd8907318-v0": {
+  "key": "f.enforcement",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "df23291efd6ed85b-v0": {
+  "key": "f.explaining_to_others",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "e049add78b0fbb5b-v0": {
+  "key": "f.major_personal_change",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "e05d93ed7449cce7-v0": {
+  "key": "f.having_meals_and_drinks",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "e07e617ca65581c2-v0": {
+  "key": "f.scientists",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "e1a174c96cd59a09-v0": {
+  "key": "f.early_death",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "e2149c269b24a6c3-v0": {
+  "key": "f.therapist",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "e2ec70d7bcace85c-v0": {
+  "key": "f.mood",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "e59674bb7ff726b5-v0": {
+  "key": "f.bed",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "e7320625c7f01baf-v0": {
+  "key": "f.tradition",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "e886847b35f64519-v0": {
+  "key": "f.making_ends_meet",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "e8ce9888055d1625-v0": {
+  "key": "f.nutrition_science_in_practice",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ea36c090a54dd437-v0": {
+  "key": "4.A.2.a.3.b.4",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "eb209784f1df74d7-v0": {
+  "key": "f.using_online_services",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ed03003b21ea2c09-v0": {
+  "key": "f.money_spent",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ed431b1286b79b1a-v0": {
+  "key": "f.trolling",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "edc90879117be056-v0": {
+  "key": "f.libraries",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ee0b1df0c8ea61e4-v0": {
+  "key": "f.decluttering",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ee46481e4a0cccba-v0": {
+  "key": "4.A.2.a.4.g.12",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "eeacb13b217f462a-v0": {
+  "key": "f.equity",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ef48877fe0db3cd3-v0": {
+  "key": "f.taking",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f010c1593c36acf9-v0": {
+  "key": "f.live_music",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f063cbebf9279601-v0": {
+  "key": "f.eco_friendly_behaviours",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f10aee4032ac604c-v0": {
+  "key": "f.planning_for_retirement",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f2535678a6b88ce6-v0": {
+  "key": "f.institutions",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f25596674b34b15d-v0": {
+  "key": "f.time_spent_in_argument",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f43d7128603cff68-v0": {
+  "key": "f.security_guards",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f499fd2bb6057497-v0": {
+  "key": "f.snooping",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f54b57bf8c304f5f-v0": {
+  "key": "f.vaccination",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f627fe1a27e8c422-v0": {
+  "key": "f.counsellor",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f706737d740fa2a6-v0": {
+  "key": "f.wild_animals",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f8a5e11c9bcf6bd1-v0": {
+  "key": "f.searching_for",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "f9125b9776ef0ebf-v0": {
+  "key": "4.A.4.b.1.f.3",
+  "proposal": "reject",
+  "role": "probe_step"
+ },
+ "fb3aacd4168339b5-v0": {
+  "key": "f.counting",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "fb6abce3d1e0e1e7-v0": {
+  "key": "f.apologising",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "fb7746fdde95ecbc-v0": {
+  "key": "f.life_goals",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "fbe5794573c4bd2f-v0": {
+  "key": "f.village_community",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "fc8daac26abd6426-v0": {
+  "key": "f.seeking_meaning",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "fd8db1bacd1890f1-v0": {
+  "key": "f.introspection",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "fee1e1df67919065-v0": {
+  "key": "f.following_a_treatment_plan",
+  "proposal": "accept",
+  "role": "main"
+ },
+ "ffa45ed8b671143d-v0": {
+  "key": "4.A.1.a.1.w.4",
+  "proposal": "reject",
+  "role": "probe_step"
+ }
+}

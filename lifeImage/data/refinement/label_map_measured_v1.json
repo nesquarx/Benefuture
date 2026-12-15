@@ -1,0 +1,60 @@
+{
+ "agreement": {
+  "n": 508,
+  "overlap": 0.8543307086614174,
+  "top": 0.7578740157480315,
+  "top_kind": 0.6161417322834646
+ },
+ "counts": {
+  "broader": 299,
+  "labels": 5080,
+  "mapped": 4068,
+  "narrower": 1490,
+  "none": 1012,
+  "related": 2178,
+  "synonym": 942
+ },
+ "coverage_after": {
+  "pairs_observed": 12701,
+  "reached": 246,
+  "share_support_2plus": 0.2574964616042922
+ },
+ "coverage_after_event_weight_over_0.1": {
+  "pairs_observed": 8427,
+  "reached": 244,
+  "share_support_2plus": 0.1484151278759751
+ },
+ "coverage_before": {
+  "pairs_observed": 1600,
+  "reached": 221,
+  "share_support_2plus": 0.02004542312629604
+ },
+ "fields_only": {
+  "after": {
+   "pairs_observed": 10189,
+   "pairs_support_2plus": 5882,
+   "share": 0.3353740824857641,
+   "share_support_2plus": 0.19360784700964417
+  },
+  "after_event_weight_over_0.1": {
+   "pairs_observed": 6425,
+   "pairs_support_2plus": 3119,
+   "share": 0.21148085974786873,
+   "share_support_2plus": 0.10266284849083308
+  },
+  "before": {
+   "pairs_observed": 1066,
+   "pairs_support_2plus": 354,
+   "share": 0.03508771929824561,
+   "share_support_2plus": 0.01165201935420164
+  }
+ },
+ "predictions": {
+  "agreement_top_ge_70pct": true,
+  "fields_reached_ge_240": true,
+  "pair_support_2plus_ge_5pct": true
+ },
+ "still_unreached": [
+  "c.negligence_recklessness"
+ ]
+}

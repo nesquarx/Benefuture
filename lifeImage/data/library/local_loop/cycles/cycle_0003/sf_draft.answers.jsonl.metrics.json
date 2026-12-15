@@ -1,0 +1,19 @@
+{
+  "answers": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/cycles/cycle_0003/sf_draft.answers.jsonl",
+  "batch": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/cycles/cycle_0003/sf_draft.jsonl",
+  "elapsed_seconds": 9.012,
+  "errors": [],
+  "failed": 0,
+  "first_pass_valid": 2,
+  "load_seconds": 0.0,
+  "model": "local-mlx:qwen3.6-35b-a3b-4bit",
+  "output_tokens": 114,
+  "peak_gb": 0.0,
+  "retried_valid": 0,
+  "sec_per_task": 4.506,
+  "tasks_completed": 2,
+  "tasks_newly_completed": 2,
+  "tasks_resumed": 0,
+  "tasks_total": 2,
+  "tok_per_s": 12.65
+}

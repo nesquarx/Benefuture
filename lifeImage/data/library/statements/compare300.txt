@@ -1,0 +1,13 @@
+n 300
+self: judge 0.943 v9 0.893 v10 0.903
+v9 vs judge 0.797  vs label 0.670
+v10 vs judge 0.841  vs label 0.670
+v10 - v9 = 0.043  se 0.016 (z 2.71)  clustered se 0.015 over 105 types (z 2.80)
+judge vs label 0.685
+  judge producer     n 178  v9 0.83  v10 0.89
+  judge participant  n  71  v9 0.93  v10 0.87
+  judge subject      n  26  v9 0.60  v10 0.75
+  judge judge split  n  17  v9 0.37  v10 0.43
+  judge beneficiary  n   6  v9 0.42  v10 0.75
+  judge affected     n   2  v9 1.00  v10 0.75
+v10 rep1 misses (judge, v10): [(('producer', 'participant'), 19), (('participant', 'producer'), 9), (('subject', 'producer'), 4), (('participant', 'subject'), 3), (('producer', 'affected'), 2), (('subject', 'participant'), 2)]

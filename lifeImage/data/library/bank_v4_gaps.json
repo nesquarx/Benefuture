@@ -1,0 +1,56 @@
+{
+ "bank": "event_types_v4",
+ "entries": 5,
+ "floor": 0.5,
+ "candidates": {
+  "rows": 102,
+  "entries": 102
+ },
+ "missing": {
+  "domains": 5,
+  "agency_mix_beyond_migration": 5,
+  "roles_migrated_single_agency": 8,
+  "roles": 8,
+  "provenance_notes": 5,
+  "rarity.share_global_by_stage": 5,
+  "rarity.share_by_relative_age": 5,
+  "rarity.share_by_birth_cohort": 5,
+  "rarity.share_by_prior_experience": 5,
+  "rarity.context_rates": 5,
+  "rarity.typical_age": 5
+ },
+ "degraded": [
+  {
+   "mechanism": "admission floor bank.admit_confidence",
+   "substitute": "candidates file, not the bank",
+   "entries": 102,
+   "reason": "102 candidate rows below the floor or without stated confidence"
+  },
+  {
+   "mechanism": "domains (angle, colour)",
+   "substitute": "none: empty list, not drawable",
+   "entries": 5,
+   "reason": "v3 carries no domains and the repo holds no deterministic event-type to domain mapping (hetus_map maps types to survey rows, not domains)"
+  },
+  {
+   "mechanism": "agency_mix",
+   "substitute": "single-agency mix of weight 1, basis production_share, migrated true",
+   "entries": 5,
+   "reason": "v3 records one agency per role; no mix was judged"
+  },
+  {
+   "mechanism": "rarity",
+   "substitute": "share_pure from prevalence.share_engaged (share of the named cohort); privileged inputs absent",
+   "entries": 5,
+   "reason": "v3 holds the cohort share only; global, relative-age, birth-cohort, experience, context rates and typical age are unsourced"
+  }
+ ],
+ "map_ready": {
+  "angle": 0,
+  "colour": 0,
+  "radius": 5,
+  "depth": 5,
+  "complete": 0,
+  "entries": 5
+ }
+}

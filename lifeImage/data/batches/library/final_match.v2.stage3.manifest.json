@@ -1,0 +1,175 @@
+{
+ "stage": "stage3",
+ "source": "events",
+ "model": "haiku-subagent-low",
+ "prompt": "prompts/final_match.v2.md",
+ "version": 2,
+ "events": [
+  {
+   "id": "li119.r3.01",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r1.12",
+   "sector": "s.family"
+  },
+  {
+   "id": "li119.r4.26",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r4.02",
+   "sector": "s.home"
+  },
+  {
+   "id": "li119.r3.10",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r4.09",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r4.22",
+   "sector": "s.meaning"
+  },
+  {
+   "id": "li119.r4.06",
+   "sector": "s.mobility"
+  },
+  {
+   "id": "li119.r4.21",
+   "sector": "s.nature"
+  },
+  {
+   "id": "li119.r3.20",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r4.23",
+   "sector": "s.science"
+  },
+  {
+   "id": "li119.r1.05",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r4.05",
+   "sector": "s.social"
+  },
+  {
+   "id": "li119.r4.24",
+   "sector": "s.technology"
+  },
+  {
+   "id": "li119.r4.04",
+   "sector": "s.transitions"
+  },
+  {
+   "id": "li119.r3.17",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r4.07",
+   "sector": "s.consumption"
+  },
+  {
+   "id": "li119.r4.08",
+   "sector": "s.family"
+  },
+  {
+   "id": "li119.r4.27",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r4.03",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r4.10",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r4.17",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r4.01",
+   "sector": "s.self_care"
+  },
+  {
+   "id": "li119.r3.31",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r4.28",
+   "sector": "s.harm"
+  },
+  {
+   "id": "li119.r4.16",
+   "sector": "s.learning"
+  },
+  {
+   "id": "li119.r4.11",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r4.25",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r4.13",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r4.12",
+   "sector": "s.leisure"
+  },
+  {
+   "id": "li119.r4.29",
+   "sector": "s.public"
+  },
+  {
+   "id": "li119.r4.14",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r4.15",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r4.18",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r4.19",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r4.20",
+   "sector": "s.work"
+  },
+  {
+   "id": "li119.r4.30",
+   "sector": "s.work"
+  }
+ ],
+ "batches": {
+  "main": [
+   "data/batches/library/final_match.v2.stage3.part0.jsonl",
+   "data/batches/library/final_match.v2.stage3.part1.jsonl"
+  ],
+  "check": [
+   "data/batches/library/final_match.v2.stage3.part0.check.jsonl",
+   "data/batches/library/final_match.v2.stage3.part1.check.jsonl"
+  ]
+ },
+ "validate": [
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage3.part0.jsonl data/batches/library/final_match.v2.stage3.part0.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage3.part1.jsonl data/batches/library/final_match.v2.stage3.part1.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage3.part0.check.jsonl data/batches/library/final_match.v2.stage3.part0.check.answers.jsonl",
+  "cd lifeImage && python -c \"import sys; from lifeimage.validate import validate_answers as v; b=open(sys.argv[1]).read().splitlines(); a=open(sys.argv[2]).read().splitlines(); e=v(b,a); print('\\n'.join(e) or 'ok')\" data/batches/library/final_match.v2.stage3.part1.check.jsonl data/batches/library/final_match.v2.stage3.part1.check.answers.jsonl"
+ ],
+ "ingest": "cd lifeImage && python3 tools/final_match_ingest.py --stage stage3 --version 2 --source events            # dry run: prints the report, writes nothing\ncd lifeImage && python3 tools/final_match_ingest.py --stage stage3 --version 2 --source events --write    # writes the bank, candidates, proposals and the stage report",
+ "report": "cd lifeImage && python3 tools/final_match_report.py --stage stage3 --version 2 --source events"
+}

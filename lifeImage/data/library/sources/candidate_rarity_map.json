@@ -1,0 +1,516 @@
+{
+ "events": {
+  "cev.004d18e68cdf87d8.00": {
+   "confidence": 0.7,
+   "filters": {
+    "age": "TOTAL",
+    "time": "2019",
+    "unit": "PC"
+   },
+   "fit": "Event is having the influenza vaccination; the EHIS table gives the self-reported share of people aged 15+ vaccinated against influenza (EU-27, 2019). Booking at a pharmacy is the setting, not the act. The recall window is the survey's own and is not stated in the cached cube.",
+   "kind": "rate_pct",
+   "population": "15+",
+   "stock_or_flow": "flow",
+   "table": "hlth_ehis_pa1e",
+   "verdict": "sourced",
+   "year": "2019"
+  },
+  "cev.004d18e68cdf87d8.01": {
+   "confidence": 0.7,
+   "filters": {
+    "age": "Y20-69",
+    "duration": "Y_LT1",
+    "time": "2019",
+    "unit": "PC"
+   },
+   "fit": "Event is a cervical smear screening in the year; the EHIS table gives the share of women 20-69 whose last cervical smear test was less than 1 year ago (EU-27, 2019); the whole-population denominator is women 20-69. 'Came back clear' is the usual result and is not measured.",
+   "kind": "rate_pct",
+   "population": "F20-69",
+   "stock_or_flow": "flow",
+   "table": "hlth_ehis_pa8e",
+   "verdict": "sourced",
+   "year": "2019"
+  },
+  "cev.00bdb5a0c41d50d2.00": {
+   "reason": "The event is a new diagnosis with treatment starting (a flow); the cached EHIS table gives hypertension prevalence (a stock), which is not the incidence.",
+   "verdict": "unsourced"
+  },
+  "cev.04bda2c540b1563a.00": {
+   "reason": "No cached or findable official table measures a childcare career break of two years; the EU labour force survey ad hoc leave module counts leave taken, not a break of this length.",
+   "verdict": "unsourced"
+  },
+  "cev.0a6653b11ab2fa0f.00": {
+   "reason": "A national institution's own records (civil service, vetting, licence, tenure, bar, council seat) with no harmonised official table at the event's granularity in the cached or reachable Eurostat cubes; no figure was found, and none is estimated.",
+   "verdict": "unsourced"
+  },
+  "cev.0cddca157f8c90bf.00": {
+   "confidence": 0.6,
+   "filters": {
+    "age": "TOTAL",
+    "hlth_pb": "HBLPR",
+    "sex": "T",
+    "time": "2019",
+    "unit": "PC"
+   },
+   "fit": "Event is taking a daily blood-pressure tablet; the table gives the share of people 15+ reporting high blood pressure, which bounds the share on treatment from above (the treated fraction of those with it is not in the table, so the figure may be high by up to x2). Alarm use is the setting.",
+   "kind": "rate_pct",
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "table": "hlth_ehis_cd1e",
+   "verdict": "sourced",
+   "year": "2019"
+  },
+  "cev.0d141dd58ede63c3.00": {
+   "reason": "The event is an application or award outcome of a single body class (bursary, grant, admission, transcript) with no official table of the share of the population it applies to found at this granularity.",
+   "verdict": "unsourced"
+  },
+  "cev.12b701c50c55ccf2.00": {
+   "reason": "Mode or place of travel (bicycle to market, bus to a warehouse, airport cafe) is not measured by the cached time-use cube (travel is coded by purpose, not mode), and no official table of the share was found.",
+   "verdict": "unsourced"
+  },
+  "cev.1396d101d24549d4.00": {
+   "reason": "The Eurostat ICT cubes measure e-mail use or online forms generally (sending/receiving e-mails, submitting forms), a class broader than the event (a poster in a free app, a tax return, an e-mail with a photo, a school portal); broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.1406ea6a8c00edf5.00": {
+   "reason": "Eurostat ilc_scp27 gives the share reading any book in 12 months; a popular book on one topic (human evolution, cosmology) is a narrower class by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.1406ea6a8c00edf5.01": {
+   "reason": "A specific hobby or visit (skulls at a museum, parish records, borrowing local history books, paper lanterns, park sketching, soldering a sensor, a home gadget, selling bread, a first short story) with no official table of its share found; the broader cultural participation tables are more than x2 off.",
+   "verdict": "unsourced"
+  },
+  "cev.195d8032d02d67d3.00": {
+   "reason": "The Eurostat tables give the average age of leaving the parental home and the share of young people living with parents (a stock), not the share moving out at a given age.",
+   "verdict": "unsourced"
+  },
+  "cev.19915d66d032274b.00": {
+   "reason": "The Eurostat ICT cubes measure e-mail use or online forms generally (sending/receiving e-mails, submitting forms), a class broader than the event (a poster in a free app, a tax return, an e-mail with a photo, a school portal); broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.19915d66d032274b.01": {
+   "reason": "The Eurostat ICT cubes measure e-mail use or online forms generally (sending/receiving e-mails, submitting forms), a class broader than the event (a poster in a free app, a tax return, an e-mail with a photo, a school portal); broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.1b9efeff41cd1e65.00": {
+   "reason": "Disputes between neighbours, relatives or flatmates are not measured by an official survey at this granularity found (the EU victimisation and civil-justice surveys do not ask).",
+   "verdict": "unsourced"
+  },
+  "cev.1bab85a9330d796c.00": {
+   "reason": "Air passenger counts are trips, not persons, and a three-hour wait is not measured; no table of the share of people with such a wait was found.",
+   "verdict": "unsourced"
+  },
+  "cev.1d0d12d8bb6f6679.00": {
+   "reason": "Live or recorded music, theatre and dance events (jazz, concert, theatre, rehearsal): the cached cultural participation and time-use classes (entertainment and culture, radio and music, live performances) are broader than the genre or art form named, by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.1fc3da011293b916.00": {
+   "reason": "Live or recorded music, theatre and dance events (jazz, concert, theatre, rehearsal): the cached cultural participation and time-use classes (entertainment and culture, radio and music, live performances) are broader than the genre or art form named, by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.1fc3da011293b916.01": {
+   "reason": "Live or recorded music, theatre and dance events (jazz, concert, theatre, rehearsal): the cached cultural participation and time-use classes (entertainment and culture, radio and music, live performances) are broader than the genre or art form named, by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.2017a943a97de174.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.218670581d157ea8.00": {
+   "reason": "The event is an application or award outcome of a single body class (bursary, grant, admission, transcript) with no official table of the share of the population it applies to found at this granularity.",
+   "verdict": "unsourced"
+  },
+  "cev.22569cf6f1fdfbe6.00": {
+   "reason": "A work task or arrangement (call centre evening shift, data model, casual building shifts, journals, literature review, quiet hours, weekly plan, Sunday e-mail): the labour force survey tables measure employment by sector and hours, not these tasks; none at this granularity found.",
+   "verdict": "unsourced"
+  },
+  "cev.26ff1c208ccc4ccb.00": {
+   "reason": "A specific investigative, legal or offending act (tracing a contract, reading a statute, selling cannabis): the nearest Eurostat class (drug offences, ICCS0601) includes possession and use and is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.270cc788cd1c1ae9.00": {
+   "reason": "A health behaviour in a subgroup (child dental visit, diet change after advice, label checking for an allergy): the EHIS tables cover people 15+ and not these behaviours at this granularity.",
+   "verdict": "unsourced"
+  },
+  "cev.289b3af63b1d2ea7.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.29b9c73af06f2164.00": {
+   "reason": "A national institution's own records (civil service, vetting, licence, tenure, bar, council seat) with no harmonised official table at the event's granularity in the cached or reachable Eurostat cubes; no figure was found, and none is estimated.",
+   "verdict": "unsourced"
+  },
+  "cev.29bdf51ae9af5f4c.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.2aced1050300821b.00": {
+   "reason": "A work task or arrangement (call centre evening shift, data model, casual building shifts, journals, literature review, quiet hours, weekly plan, Sunday e-mail): the labour force survey tables measure employment by sector and hours, not these tasks; none at this granularity found.",
+   "verdict": "unsourced"
+  },
+  "cev.2d791070fd4a0f41.00": {
+   "reason": "Live or recorded music, theatre and dance events (jazz, concert, theatre, rehearsal): the cached cultural participation and time-use classes (entertainment and culture, radio and music, live performances) are broader than the genre or art form named, by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.2d791070fd4a0f41.01": {
+   "reason": "Live or recorded music, theatre and dance events (jazz, concert, theatre, rehearsal): the cached cultural participation and time-use classes (entertainment and culture, radio and music, live performances) are broader than the genre or art form named, by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.2df790c361cf8599.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.2eaa2220c30cdc50.00": {
+   "reason": "A degree completion with a field, mode or class detail (thesis on fishing communities, part-time master's in data science, bachelor's in chemistry, first-class honours, doctorate in river ecology): the graduates cube measures completion by level or broad field, not by these details, and the all-field level share would be more than x2 off for a single field.",
+   "verdict": "unsourced"
+  },
+  "cev.3b953bb6df523b9c.00": {
+   "reason": "Disputes between neighbours, relatives or flatmates are not measured by an official survey at this granularity found (the EU victimisation and civil-justice surveys do not ask).",
+   "verdict": "unsourced"
+  },
+  "cev.3b953bb6df523b9c.01": {
+   "reason": "Disputes between neighbours, relatives or flatmates are not measured by an official survey at this granularity found (the EU victimisation and civil-justice surveys do not ask).",
+   "verdict": "unsourced"
+  },
+  "cev.3cfe53f88ec91695.00": {
+   "reason": "Disputes between neighbours, relatives or flatmates are not measured by an official survey at this granularity found (the EU victimisation and civil-justice surveys do not ask).",
+   "verdict": "unsourced"
+  },
+  "cev.3d330eeeea104ab6.00": {
+   "reason": "A specific investigative, legal or offending act (tracing a contract, reading a statute, selling cannabis): the nearest Eurostat class (drug offences, ICCS0601) includes possession and use and is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.41143bab32dd2ac4.00": {
+   "reason": "A specific hobby or visit (skulls at a museum, parish records, borrowing local history books, paper lanterns, park sketching, soldering a sensor, a home gadget, selling bread, a first short story) with no official table of its share found; the broader cultural participation tables are more than x2 off.",
+   "verdict": "unsourced"
+  },
+  "cev.421d77bd6fcc5f73.00": {
+   "reason": "A national institution's own records (civil service, vetting, licence, tenure, bar, council seat) with no harmonised official table at the event's granularity in the cached or reachable Eurostat cubes; no figure was found, and none is estimated.",
+   "verdict": "unsourced"
+  },
+  "cev.43425647c04d7d56.00": {
+   "reason": "The event is an application or award outcome of a single body class (bursary, grant, admission, transcript) with no official table of the share of the population it applies to found at this granularity.",
+   "verdict": "unsourced"
+  },
+  "cev.43ff3186734c09e7.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.456611cfc2aea664.00": {
+   "reason": "Letting rooms to tenants is not measured by the EU-SILC or housing tables found at the share-of-people level.",
+   "verdict": "unsourced"
+  },
+  "cev.4e5f3db6147c9aec.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.5298cdfd094abfb6.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.52da471afee76599.00": {
+   "reason": "A specific hobby or visit (skulls at a museum, parish records, borrowing local history books, paper lanterns, park sketching, soldering a sensor, a home gadget, selling bread, a first short story) with no official table of its share found; the broader cultural participation tables are more than x2 off.",
+   "verdict": "unsourced"
+  },
+  "cev.52da471afee76599.01": {
+   "reason": "A specific hobby or visit (skulls at a museum, parish records, borrowing local history books, paper lanterns, park sketching, soldering a sensor, a home gadget, selling bread, a first short story) with no official table of its share found; the broader cultural participation tables are more than x2 off.",
+   "verdict": "unsourced"
+  },
+  "cev.5a49885844171b08.00": {
+   "reason": "A work task or arrangement (call centre evening shift, data model, casual building shifts, journals, literature review, quiet hours, weekly plan, Sunday e-mail): the labour force survey tables measure employment by sector and hours, not these tasks; none at this granularity found.",
+   "verdict": "unsourced"
+  },
+  "cev.5ba0123161d89ced.00": {
+   "reason": "The HETUS classes nearest (teaching, reading and talking with a child; eating) are broader than homework checking or a family dinner by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.5db5d62b3b46a3bb.00": {
+   "reason": "A health behaviour in a subgroup (child dental visit, diet change after advice, label checking for an allergy): the EHIS tables cover people 15+ and not these behaviours at this granularity.",
+   "verdict": "unsourced"
+  },
+  "cev.61f44ff37710aee9.00": {
+   "reason": "Live or recorded music, theatre and dance events (jazz, concert, theatre, rehearsal): the cached cultural participation and time-use classes (entertainment and culture, radio and music, live performances) are broader than the genre or art form named, by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.6b114d66ebd6202f.00": {
+   "reason": "A degree completion with a field, mode or class detail (thesis on fishing communities, part-time master's in data science, bachelor's in chemistry, first-class honours, doctorate in river ecology): the graduates cube measures completion by level or broad field, not by these details, and the all-field level share would be more than x2 off for a single field.",
+   "verdict": "unsourced"
+  },
+  "cev.6b9e93c6a79cc0c1.00": {
+   "confidence": 0.6,
+   "filters": {
+    "age": "TOTAL",
+    "hlth_pb": "DPR_MJR",
+    "time": "2019",
+    "unit": "PC"
+   },
+   "fit": "Event is a severe depressive episode that returned; the table gives the share of people 15+ with major depressive symptoms in the EHIS depression scale (EU-27, 2019), the severe end of the scale; any depressive symptoms is about x2.5 higher, so the severe class is read.",
+   "kind": "rate_pct",
+   "population": "15+",
+   "stock_or_flow": "stock",
+   "table": "hlth_ehis_mh1e",
+   "verdict": "sourced",
+   "year": "2019"
+  },
+  "cev.708feea3a2d0ab73.00": {
+   "reason": "A national institution's own records (civil service, vetting, licence, tenure, bar, council seat) with no harmonised official table at the event's granularity in the cached or reachable Eurostat cubes; no figure was found, and none is estimated.",
+   "verdict": "unsourced"
+  },
+  "cev.72f210009fdd6500.00": {
+   "reason": "Care for a spouse after a stroke or a lift for a neighbour's child: the informal care tables cover care at least weekly of any kind (more than x2 broader) and no table of this specific care was found.",
+   "verdict": "unsourced"
+  },
+  "cev.736698b8c4f4546d.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.736698b8c4f4546d.01": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.7731b746eac1736d.00": {
+   "reason": "A national institution's own records (civil service, vetting, licence, tenure, bar, council seat) with no harmonised official table at the event's granularity in the cached or reachable Eurostat cubes; no figure was found, and none is estimated.",
+   "verdict": "unsourced"
+  },
+  "cev.7e6faaa7edd5ac74.00": {
+   "reason": "Religious attendance is not in the Eurostat cubes cached or found, and the HETUS participatory-activities class mixes meetings and religion (broader by more than x2); no official table was found.",
+   "verdict": "unsourced"
+  },
+  "cev.8463356834fde9df.00": {
+   "reason": "A degree completion with a field, mode or class detail (thesis on fishing communities, part-time master's in data science, bachelor's in chemistry, first-class honours, doctorate in river ecology): the graduates cube measures completion by level or broad field, not by these details, and the all-field level share would be more than x2 off for a single field.",
+   "verdict": "unsourced"
+  },
+  "cev.8558b6c17990ddff.00": {
+   "reason": "A national institution's own records (civil service, vetting, licence, tenure, bar, council seat) with no harmonised official table at the event's granularity in the cached or reachable Eurostat cubes; no figure was found, and none is estimated.",
+   "verdict": "unsourced"
+  },
+  "cev.8a6e2c4b28141dcc.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.8a6e2c4b28141dcc.01": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.90e6809b2a700237.00": {
+   "reason": "The event is an application or award outcome of a single body class (bursary, grant, admission, transcript) with no official table of the share of the population it applies to found at this granularity.",
+   "verdict": "unsourced"
+  },
+  "cev.912c024205bc6cc7.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.931b7bbb37f0c049.00": {
+   "reason": "A degree completion with a field, mode or class detail (thesis on fishing communities, part-time master's in data science, bachelor's in chemistry, first-class honours, doctorate in river ecology): the graduates cube measures completion by level or broad field, not by these details, and the all-field level share would be more than x2 off for a single field.",
+   "verdict": "unsourced"
+  },
+  "cev.96b4cccf28b01d29.00": {
+   "reason": "A specific hobby or visit (skulls at a museum, parish records, borrowing local history books, paper lanterns, park sketching, soldering a sensor, a home gadget, selling bread, a first short story) with no official table of its share found; the broader cultural participation tables are more than x2 off.",
+   "verdict": "unsourced"
+  },
+  "cev.96ec558d959043d8.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.96ec558d959043d8.02": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.97724bac19ac2f9d.00": {
+   "reason": "Reporting of a notifiable disease by one nurse type: no table of the share of people in this role found.",
+   "verdict": "unsourced"
+  },
+  "cev.9dee214290856c4a.00": {
+   "reason": "Mode or place of travel (bicycle to market, bus to a warehouse, airport cafe) is not measured by the cached time-use cube (travel is coded by purpose, not mode), and no official table of the share was found.",
+   "verdict": "unsourced"
+  },
+  "cev.a2f30953c89baae4.00": {
+   "reason": "Live or recorded music, theatre and dance events (jazz, concert, theatre, rehearsal): the cached cultural participation and time-use classes (entertainment and culture, radio and music, live performances) are broader than the genre or art form named, by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.a4190b62b2a38f2b.00": {
+   "reason": "Eurostat patent tables count applications and grants per million inhabitants (patents, not persons named as inventors), so they are not the share of people.",
+   "verdict": "unsourced"
+  },
+  "cev.a50921340a778681.00": {
+   "reason": "The HETUS classes nearest (teaching, reading and talking with a child; eating) are broader than homework checking or a family dinner by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.a598a896d86af432.00": {
+   "confidence": 0.65,
+   "filters": {
+    "acl00": "AC811",
+    "age": "TOTAL",
+    "sex": "T",
+    "time": "2010",
+    "unit": "PTP_RT"
+   },
+   "fit": "Event is reading a newspaper section each morning; HETUS 'Reading, except books' (newspapers, periodicals) gives the diary-day participation rate, median of the countries with a value, times the 15+ share (the registry's own convention for per-day rates). The current-affairs section is part of the activity, not a restriction.",
+   "kind": "hetus_median",
+   "population": "15+",
+   "stock_or_flow": "flow",
+   "table": "hetus_tus_00age_ptp_rt",
+   "verdict": "sourced",
+   "year": "2010"
+  },
+  "cev.a771fff9f4451175.00": {
+   "reason": "A specific hobby or visit (skulls at a museum, parish records, borrowing local history books, paper lanterns, park sketching, soldering a sensor, a home gadget, selling bread, a first short story) with no official table of its share found; the broader cultural participation tables are more than x2 off.",
+   "verdict": "unsourced"
+  },
+  "cev.af391a3d9fc92440.00": {
+   "reason": "A health behaviour in a subgroup (child dental visit, diet change after advice, label checking for an allergy): the EHIS tables cover people 15+ and not these behaviours at this granularity.",
+   "verdict": "unsourced"
+  },
+  "cev.b1703a9869599aa5.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.b8b27cc98347f2af.00": {
+   "reason": "A specific investigative, legal or offending act (tracing a contract, reading a statute, selling cannabis): the nearest Eurostat class (drug offences, ICCS0601) includes possession and use and is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.b8b27cc98347f2af.01": {
+   "reason": "A specific investigative, legal or offending act (tracing a contract, reading a statute, selling cannabis): the nearest Eurostat class (drug offences, ICCS0601) includes possession and use and is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.bb0191fb65a0a3a1.00": {
+   "reason": "Mode or place of travel (bicycle to market, bus to a warehouse, airport cafe) is not measured by the cached time-use cube (travel is coded by purpose, not mode), and no official table of the share was found.",
+   "verdict": "unsourced"
+  },
+  "cev.bb0191fb65a0a3a1.01": {
+   "reason": "A licensed aircraft engineer's training is an occupation-specific path; no table of its share found.",
+   "verdict": "unsourced"
+  },
+  "cev.c04164311acf0e03.00": {
+   "reason": "A specific study, training, teaching or professional task (report card, enrolment, microscope slide, toddler milestones, survey design, lesson plan, poster, teaching licence, maths class, safety course, forklift training, bus timetable, trade assessment, freelance tax, peer review): no official table measures it at this granularity, and the nearest cached class (graduates, teachers, adult training) is broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.c26006b9ec08afe8.00": {
+   "confidence": 0.65,
+   "filters": {
+    "indic_cr": "PRIS_ACT_CAP",
+    "time": "2022",
+    "unit": "NR"
+   },
+   "fit": "Event is being held in prison for a spell; the table gives the persons held in prison on the count date (EU-27, 2022), summed over the countries and divided by their population: the share of the population in prison at a time, a stock. A regional prison and 18 months are the setting.",
+   "kind": "sum_over_countries",
+   "source_kind": "statistic",
+   "stock_or_flow": "stock",
+   "table": "crim_pris_cap",
+   "verdict": "sourced",
+   "year": "2022"
+  },
+  "cev.c3340d2b7d450e28.00": {
+   "confidence": 0.8,
+   "filters": {
+    "geo": "EU27_2020",
+    "isced11": "ED8",
+    "iscedf13": "TOTAL",
+    "sex": "T",
+    "time": "2023",
+    "unit": "NR"
+   },
+   "fit": "Event is completing a doctorate (the defence); the table counts doctoral (ISCED 8) graduates of all fields in the EU-27 in 2023, over the EU-27 population: the share of the population receiving a doctorate in the year.",
+   "kind": "count_per_pop",
+   "source_kind": "statistic",
+   "stock_or_flow": "flow",
+   "table": "educ_uoe_grad02",
+   "verdict": "sourced",
+   "year": "2023"
+  },
+  "cev.c3ae4108e73ad195.00": {
+   "reason": "A specific hobby or visit (skulls at a museum, parish records, borrowing local history books, paper lanterns, park sketching, soldering a sensor, a home gadget, selling bread, a first short story) with no official table of its share found; the broader cultural participation tables are more than x2 off.",
+   "verdict": "unsourced"
+  },
+  "cev.c3fe8407cf16ed89.00": {
+   "reason": "Care for a spouse after a stroke or a lift for a neighbour's child: the informal care tables cover care at least weekly of any kind (more than x2 broader) and no table of this specific care was found.",
+   "verdict": "unsourced"
+  },
+  "cev.d024d9f51b56889b.00": {
+   "reason": "A specific hobby or visit (skulls at a museum, parish records, borrowing local history books, paper lanterns, park sketching, soldering a sensor, a home gadget, selling bread, a first short story) with no official table of its share found; the broader cultural participation tables are more than x2 off.",
+   "verdict": "unsourced"
+  },
+  "cev.d024d9f51b56889b.01": {
+   "reason": "A specific hobby or visit (skulls at a museum, parish records, borrowing local history books, paper lanterns, park sketching, soldering a sensor, a home gadget, selling bread, a first short story) with no official table of its share found; the broader cultural participation tables are more than x2 off.",
+   "verdict": "unsourced"
+  },
+  "cev.d326b475a6caa4f8.00": {
+   "reason": "Live or recorded music, theatre and dance events (jazz, concert, theatre, rehearsal): the cached cultural participation and time-use classes (entertainment and culture, radio and music, live performances) are broader than the genre or art form named, by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.dbd1fd92e244ce16.00": {
+   "confidence": 0.65,
+   "filters": {
+    "age": "TOTAL",
+    "assist": "PROV_NR",
+    "sex": "T",
+    "time": "2019",
+    "unit": "PC"
+   },
+   "fit": "Event is helping a neighbour with shopping and medication; the table gives the share of people 15+ providing informal care or assistance at least once a week, mainly to non-relatives (EU-27, 2019). Three afternoons a week is the intensity, at or above the table's weekly floor.",
+   "kind": "rate_pct",
+   "population": "15+",
+   "stock_or_flow": "flow",
+   "table": "hlth_ehis_ic1e",
+   "verdict": "sourced",
+   "year": "2019"
+  },
+  "cev.de1764cdf7773260.00": {
+   "reason": "A work task or arrangement (call centre evening shift, data model, casual building shifts, journals, literature review, quiet hours, weekly plan, Sunday e-mail): the labour force survey tables measure employment by sector and hours, not these tasks; none at this granularity found.",
+   "verdict": "unsourced"
+  },
+  "cev.de1764cdf7773260.01": {
+   "reason": "A work task or arrangement (call centre evening shift, data model, casual building shifts, journals, literature review, quiet hours, weekly plan, Sunday e-mail): the labour force survey tables measure employment by sector and hours, not these tasks; none at this granularity found.",
+   "verdict": "unsourced"
+  },
+  "cev.e147741ec57ae16e.00": {
+   "reason": "A degree completion with a field, mode or class detail (thesis on fishing communities, part-time master's in data science, bachelor's in chemistry, first-class honours, doctorate in river ecology): the graduates cube measures completion by level or broad field, not by these details, and the all-field level share would be more than x2 off for a single field.",
+   "verdict": "unsourced"
+  },
+  "cev.e276b830a4add94c.00": {
+   "reason": "The Eurostat ICT cubes measure e-mail use or online forms generally (sending/receiving e-mails, submitting forms), a class broader than the event (a poster in a free app, a tax return, an e-mail with a photo, a school portal); broader by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.e5c0e3aab3f82c99.00": {
+   "reason": "Religious attendance is not in the Eurostat cubes cached or found, and the HETUS participatory-activities class mixes meetings and religion (broader by more than x2); no official table was found.",
+   "verdict": "unsourced"
+  },
+  "cev.e7aca6816f9c331e.00": {
+   "reason": "Child pretend play: HETUS covers ages 10+ and no official table of this play was found.",
+   "verdict": "unsourced"
+  },
+  "cev.ee9e87bdc7f2c140.00": {
+   "reason": "A work task or arrangement (call centre evening shift, data model, casual building shifts, journals, literature review, quiet hours, weekly plan, Sunday e-mail): the labour force survey tables measure employment by sector and hours, not these tasks; none at this granularity found.",
+   "verdict": "unsourced"
+  },
+  "cev.f0085c4adfca3906.00": {
+   "reason": "Reading a story aloud to grandchildren is not measured by the PIAAC or HETUS classes (reading books, child care) at this granularity.",
+   "verdict": "unsourced"
+  },
+  "cev.f261d53ecb2be245.00": {
+   "reason": "A national institution's own records (civil service, vetting, licence, tenure, bar, council seat) with no harmonised official table at the event's granularity in the cached or reachable Eurostat cubes; no figure was found, and none is estimated.",
+   "verdict": "unsourced"
+  },
+  "cev.f87a1f6fd7bb0db7.00": {
+   "reason": "Eurostat ilc_scp27 gives the share reading any book in 12 months; a popular book on one topic (human evolution, cosmology) is a narrower class by more than x2.",
+   "verdict": "unsourced"
+  },
+  "cev.fa06c978cc0e039e.00": {
+   "reason": "A territory change by treaty is a state-level event with no population share; no official table at the person level.",
+   "verdict": "unsourced"
+  },
+  "cev.fa06c978cc0e039e.01": {
+   "reason": "A national institution's own records (civil service, vetting, licence, tenure, bar, council seat) with no harmonised official table at the event's granularity in the cached or reachable Eurostat cubes; no figure was found, and none is estimated.",
+   "verdict": "unsourced"
+  },
+  "cev.fdefdddeb777ab53.00": {
+   "reason": "A work task or arrangement (call centre evening shift, data model, casual building shifts, journals, literature review, quiet hours, weekly plan, Sunday e-mail): the labour force survey tables measure employment by sector and hours, not these tasks; none at this granularity found.",
+   "verdict": "unsourced"
+  },
+  "cev.fdefdddeb777ab53.01": {
+   "reason": "A work task or arrangement (call centre evening shift, data model, casual building shifts, journals, literature review, quiet hours, weekly plan, Sunday e-mail): the labour force survey tables measure employment by sector and hours, not these tasks; none at this granularity found.",
+   "verdict": "unsourced"
+  }
+ },
+ "retrieved_note": "Tables cached by tools/fetch_candidate_tables.py (retrieval dates inside each file); HETUS is the 2026-12-05 cache."
+}

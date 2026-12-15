@@ -1,0 +1,1816 @@
+{
+ "intent_is_not_gold": true,
+ "solo_routine_pure_agency": [
+  {
+   "id": "li119.r1.07",
+   "role": "gardener",
+   "agency": "producer"
+  }
+ ],
+ "events": 44,
+ "events_with_intent": 44,
+ "agreement_with_intent": {
+  "top_coarse": 0.6363636363636364,
+  "any_coarse": 0.8863636363636364,
+  "intended_recall": 0.8636363636363636
+ },
+ "check_agreement": {
+  "n": 44,
+  "top_coarse_equal": 0.8863636363636364,
+  "coarse_jaccard": 0.8484848484848485
+ },
+ "admitted": 15,
+ "candidates": 29,
+ "candidate_rows": 93,
+ "admitted_entries": [
+  {
+   "id": "li119.r3.01",
+   "bank_id": "bk.d9a83dc3265f",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r1.12",
+   "bank_id": "bk.16653dd97f88",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.3
+   }
+  },
+  {
+   "id": "li119.r2.08",
+   "bank_id": "bk.af6a5bf7fbbf",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r1.05",
+   "bank_id": "bk.78f1ed1a4974",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r1.11",
+   "bank_id": "bk.1cb9e1ef48b4",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r3.16",
+   "bank_id": "bk.f8db6ec83799",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r2.10",
+   "bank_id": "bk.6d82b5d763f3",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r2.06",
+   "bank_id": "bk.ee332ac0df81",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r3.17",
+   "bank_id": "bk.1e01d11ecafd",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r3.03",
+   "bank_id": "bk.e037a226332b",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {
+    "coarse": 0.4
+   }
+  },
+  {
+   "id": "li119.r3.10",
+   "bank_id": "bk.e8406e330fc1",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "coarse",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r3.20",
+   "bank_id": "bk.d2ea18911e39",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r3.31",
+   "bank_id": "bk.75eeb807385a",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r3.23",
+   "bank_id": "bk.7f5c1b625a03",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  },
+  {
+   "id": "li119.r3.26",
+   "bank_id": "bk.d3f954f598b3",
+   "map_ready": {
+    "angle": true,
+    "colour": true,
+    "radius": true,
+    "depth": true
+   },
+   "placed_by": "fine",
+   "unassigned_weight": {}
+  }
+ ],
+ "map_ready_before": {
+  "angle": 0,
+  "colour": 0,
+  "radius": 0,
+  "depth": 0,
+  "complete": 0,
+  "entries": 0
+ },
+ "map_ready_after": {
+  "angle": 15,
+  "colour": 15,
+  "radius": 15,
+  "depth": 15,
+  "complete": 15,
+  "entries": 15
+ },
+ "proposals": 1,
+ "promotions": 0,
+ "review_holds": 0,
+ "review_corrections": 5,
+ "field_balance": {
+  "channels": {
+   "doing": 126,
+   "knowing": 10
+  },
+  "top_coarse_by_sector": {
+   "s.consumption": 4,
+   "s.family": 2,
+   "s.home": 4,
+   "s.learning": 3,
+   "s.leisure": 4,
+   "s.meaning": 1,
+   "s.mobility": 4,
+   "s.public": 3,
+   "s.science": 4,
+   "s.self_care": 5,
+   "s.social": 4,
+   "s.transitions": 2,
+   "s.work": 4
+  },
+  "max_sector_share": 0.11363636363636363,
+  "heaviest_agency_of_roles": {
+   "participant": 15,
+   "producer": 27,
+   "subject": 3
+  }
+ },
+ "gate_failure_rates": {
+  "domain": {
+   "fields": 136,
+   "failing": 15,
+   "share": 0.11029411764705882,
+   "gate": 0.8
+  },
+  "rarity": {
+   "fields": 58,
+   "failing": 32,
+   "share": 0.5517241379310345,
+   "gate": 0.8
+  },
+  "relations": {
+   "fields": 45,
+   "failing": 0,
+   "share": 0.0,
+   "gate": 0.7
+  },
+  "depth": {
+   "fields": 46,
+   "failing": 9,
+   "share": 0.1956521739130435,
+   "gate": 0.7
+  }
+ },
+ "parent_overlap": {
+  "li119.r3.01": {
+   "parents": [
+    "c.banking_payments",
+    "c.food_purchasing"
+   ],
+   "chosen_parents": [
+    "c.banking_payments",
+    "c.food_purchasing"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r1.12": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.eating_drinking",
+    "c.family_rituals"
+   ]
+  },
+  "li119.r3.06": {
+   "parents": [
+    "c.driving",
+    "c.road_safety"
+   ],
+   "chosen_parents": [
+    "c.driving",
+    "c.road_safety"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r1.07": {
+   "parents": [
+    "c.horticulture_farming",
+    "c.household_gardening"
+   ],
+   "chosen_parents": [
+    "c.household_gardening"
+   ],
+   "unchosen_parents": [
+    "c.horticulture_farming"
+   ],
+   "coarse_not_parents": [
+    "c.crafts_hobbies"
+   ]
+  },
+  "li119.r3.05": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.academic_dishonesty",
+    "c.exams_assessment"
+   ]
+  },
+  "li119.r2.08": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.festivals_events",
+    "c.music_listening",
+    "c.socialising"
+   ]
+  },
+  "li119.r3.14": {
+   "parents": [
+    "c.creative_writing",
+    "c.employment_transition"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.creative_writing",
+    "c.employment_transition"
+   ],
+   "coarse_not_parents": [
+    "c.life_purpose",
+    "c.self_reflection"
+   ]
+  },
+  "li119.r2.05": {
+   "parents": [
+    "c.commuting",
+    "c.walking_cycling"
+   ],
+   "chosen_parents": [
+    "c.commuting",
+    "c.walking_cycling"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r3.18": {
+   "parents": [
+    "c.household_gardening"
+   ],
+   "chosen_parents": [
+    "c.household_gardening"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.waste_recycling"
+   ]
+  },
+  "li119.r2.09": {
+   "parents": [
+    "c.voting_elections"
+   ],
+   "chosen_parents": [
+    "c.voting_elections"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r2.04": {
+   "parents": [
+    "c.ecology_science"
+   ],
+   "chosen_parents": [
+    "c.ecology_science"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.wildlife_conservation"
+   ]
+  },
+  "li119.r1.05": {
+   "parents": [
+    "c.medicine_science"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medicine_science"
+   ],
+   "coarse_not_parents": [
+    "c.medical_care",
+    "c.preventive_health"
+   ]
+  },
+  "li119.r2.01": {
+   "parents": [
+    "c.cooking",
+    "c.hospitality_hosting",
+    "c.socialising"
+   ],
+   "chosen_parents": [
+    "c.cooking",
+    "c.hospitality_hosting",
+    "c.socialising"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r1.11": {
+   "parents": [
+    "c.banking_payments"
+   ],
+   "chosen_parents": [
+    "c.banking_payments"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.home_energy_utilities"
+   ]
+  },
+  "li119.r3.16": {
+   "parents": [
+    "c.moving_relocation"
+   ],
+   "chosen_parents": [
+    "c.moving_relocation"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.migration"
+   ]
+  },
+  "li119.r2.02": {
+   "parents": [
+    "c.employment_transition",
+    "c.job_search"
+   ],
+   "chosen_parents": [
+    "c.employment_transition",
+    "c.job_search"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r3.02": {
+   "parents": [
+    "c.insurance_risk"
+   ],
+   "chosen_parents": [
+    "c.insurance_risk"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.digital_tool_use"
+   ]
+  },
+  "li119.r2.10": {
+   "parents": [
+    "c.eldercare"
+   ],
+   "chosen_parents": [
+    "c.eldercare"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r3.07": {
+   "parents": [
+    "c.cleaning_laundry"
+   ],
+   "chosen_parents": [
+    "c.cleaning_laundry"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r3.09": {
+   "parents": [
+    "c.basic_skills",
+    "c.mathematics"
+   ],
+   "chosen_parents": [
+    "c.basic_skills"
+   ],
+   "unchosen_parents": [
+    "c.mathematics"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r3.11": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.children_play",
+    "c.crafts_hobbies"
+   ]
+  },
+  "li119.r3.15": {
+   "parents": [
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.transport_logistics"
+   ],
+   "coarse_not_parents": [
+    "c.air_travel"
+   ]
+  },
+  "li119.r3.19": {
+   "parents": [
+    "c.government_services",
+    "c.migration"
+   ],
+   "chosen_parents": [
+    "c.government_services"
+   ],
+   "unchosen_parents": [
+    "c.migration"
+   ],
+   "coarse_not_parents": [
+    "c.border_migration_admin"
+   ]
+  },
+  "li119.r3.21": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.anthropology",
+    "c.cultural_identity"
+   ]
+  },
+  "li119.r2.06": {
+   "parents": [
+    "c.medical_care"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.medical_care"
+   ],
+   "coarse_not_parents": [
+    "c.medication_adherence",
+    "c.physical_health"
+   ]
+  },
+  "li119.r3.08": {
+   "parents": [
+    "c.cooking",
+    "c.hospitality_hosting"
+   ],
+   "chosen_parents": [
+    "c.cooking",
+    "c.hospitality_hosting"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r3.29": {
+   "parents": [
+    "c.bereavement"
+   ],
+   "chosen_parents": [
+    "c.bereavement"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r3.17": {
+   "parents": [
+    "c.horticulture_farming"
+   ],
+   "chosen_parents": [
+    "c.horticulture_farming"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.agri_forestry_fishing_work"
+   ]
+  },
+  "li119.r3.03": {
+   "parents": [
+    "c.eldercare"
+   ],
+   "chosen_parents": [
+    "c.eldercare"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.care_of_ill_disabled"
+   ]
+  },
+  "li119.r3.10": {
+   "parents": [],
+   "chosen_parents": [],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.school_education"
+   ]
+  },
+  "li119.r3.12": {
+   "parents": [
+    "c.news_media"
+   ],
+   "chosen_parents": [
+    "c.news_media"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.commuting"
+   ]
+  },
+  "li119.r3.20": {
+   "parents": [
+    "c.policing_enforcement"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.policing_enforcement"
+   ],
+   "coarse_not_parents": [
+    "c.military_defence"
+   ]
+  },
+  "li119.r3.22": {
+   "parents": [
+    "c.materials_science",
+    "c.statistics_data"
+   ],
+   "chosen_parents": [
+    "c.materials_science"
+   ],
+   "unchosen_parents": [
+    "c.statistics_data"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r3.13": {
+   "parents": [
+    "c.shopping_errands"
+   ],
+   "chosen_parents": [
+    "c.shopping_errands"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.retail_shopping"
+   ]
+  },
+  "li119.r3.25": {
+   "parents": [
+    "c.hospitality_hosting"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.hospitality_hosting"
+   ],
+   "coarse_not_parents": [
+    "c.celebrations",
+    "c.family_rituals"
+   ]
+  },
+  "li119.r3.30": {
+   "parents": [
+    "c.disaster_experience"
+   ],
+   "chosen_parents": [
+    "c.disaster_experience"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.weather_climate_adaptation"
+   ]
+  },
+  "li119.r3.31": {
+   "parents": [
+    "c.business_administration",
+    "c.business_science",
+    "c.finance_accounting"
+   ],
+   "chosen_parents": [
+    "c.business_administration",
+    "c.finance_accounting"
+   ],
+   "unchosen_parents": [
+    "c.business_science"
+   ],
+   "coarse_not_parents": []
+  },
+  "li119.r3.04": {
+   "parents": [
+    "c.marriage_cohabitation"
+   ],
+   "chosen_parents": [
+    "c.marriage_cohabitation"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.housing_search"
+   ]
+  },
+  "li119.r3.28": {
+   "parents": [
+    "c.manufacturing",
+    "c.skilled_trades"
+   ],
+   "chosen_parents": [],
+   "unchosen_parents": [
+    "c.manufacturing",
+    "c.skilled_trades"
+   ],
+   "coarse_not_parents": [
+    "c.maker_tinkering"
+   ]
+  },
+  "li119.r3.27": {
+   "parents": [
+    "c.digital_tool_use",
+    "c.software_development"
+   ],
+   "chosen_parents": [
+    "c.software_development"
+   ],
+   "unchosen_parents": [
+    "c.digital_tool_use"
+   ],
+   "coarse_not_parents": [
+    "c.ai_ml"
+   ]
+  },
+  "li119.r3.23": {
+   "parents": [
+    "c.accident_injury"
+   ],
+   "chosen_parents": [
+    "c.accident_injury"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.walking_cycling"
+   ]
+  },
+  "li119.r3.26": {
+   "parents": [
+    "c.mutual_aid"
+   ],
+   "chosen_parents": [
+    "c.mutual_aid"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r3.32": {
+   "parents": [
+    "c.transport_logistics"
+   ],
+   "chosen_parents": [
+    "c.transport_logistics"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": []
+  },
+  "li119.r3.24": {
+   "parents": [
+    "c.counselling_therapy"
+   ],
+   "chosen_parents": [
+    "c.counselling_therapy"
+   ],
+   "unchosen_parents": [],
+   "coarse_not_parents": [
+    "c.mental_health"
+   ]
+  }
+ },
+ "degraded": [
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r3.01: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.01: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.01: all-age rarity 0.523812 = group rate 0.74 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r1.12: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.7",
+   "entries": 1,
+   "reason": "li119.r3.06: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the subgroup rate stands as stated",
+   "entries": 1,
+   "reason": "li119.r3.06: no population share for group '16+' in region 'other'"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.7",
+   "entries": 1,
+   "reason": "li119.r1.07: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.7",
+   "entries": 1,
+   "reason": "li119.r1.07: the matcher stated 0.8, but the entry's radius rests on a source of 0.7"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r3.05: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r2.08: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r3.14: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r3.14: the matcher stated 0.45, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "li119.r2.05: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r2.05: all-age rarity 0.200219 = group rate 0.236 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.6"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.6",
+   "entries": 1,
+   "reason": "li119.r2.05: the matcher stated 0.75, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "li119.r3.18: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.6",
+   "entries": 1,
+   "reason": "li119.r3.18: the matcher stated 0.7, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r2.09: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r2.09: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r2.04: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r2.04: all-age rarity 0.0126003 = group rate 0.015 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.35"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r2.04: the matcher stated 0.6, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.85",
+   "entries": 1,
+   "reason": "li119.r1.05: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r2.01: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r2.01: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r1.11: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.9",
+   "entries": 1,
+   "reason": "li119.r3.16: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r2.02: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r2.02: the matcher stated 0.6, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r3.02: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r2.10: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.5",
+   "entries": 1,
+   "reason": "li119.r3.07: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.5",
+   "entries": 1,
+   "reason": "li119.r3.07: the matcher stated 0.6, but the entry's radius rests on a source of 0.5"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.5",
+   "entries": 1,
+   "reason": "li119.r3.09: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the subgroup rate stands as stated",
+   "entries": 1,
+   "reason": "li119.r3.09: no population share for group '15+' in region 'other'"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.5",
+   "entries": 1,
+   "reason": "li119.r3.09: the matcher stated 0.55, but the entry's radius rests on a source of 0.5"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.5",
+   "entries": 1,
+   "reason": "li119.r3.11: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r3.15: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.15: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.15: all-age rarity 0.318534 = group rate 0.45 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.55"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r3.15: the matcher stated 0.65, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r3.19: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r3.21: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r2.06: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r3.08: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r3.08: the matcher stated 0.7, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r3.29: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.88",
+   "entries": 1,
+   "reason": "li119.r3.17: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r3.03: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.03: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.03: all-age rarity 0.169885 = group rate 0.24 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.03: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.24), the subgroup rate; the notes state the all-age share_pure 0.169885 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.88",
+   "entries": 1,
+   "reason": "li119.r3.10: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.75",
+   "entries": 1,
+   "reason": "li119.r3.12: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.12: the Global (47 markets) adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.12: all-age rarity 0.0637069 = group rate 0.09 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.75"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.12: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.09), the subgroup rate; the notes state the all-age share_pure 0.0637069 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.86",
+   "entries": 1,
+   "reason": "li119.r3.20: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.65",
+   "entries": 1,
+   "reason": "li119.r3.22: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r3.13: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.13: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.13: all-age rarity 0.126706 = group rate 0.179 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.55"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.13: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.179), the subgroup rate; the notes state the all-age share_pure 0.1267059 (LI.141c)"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r3.13: the matcher stated 0.6, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.45",
+   "entries": 1,
+   "reason": "li119.r3.25: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.45",
+   "entries": 1,
+   "reason": "li119.r3.25: the matcher stated 0.5, but the entry's radius rests on a source of 0.45"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "li119.r3.30: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.30: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.30: all-age rarity 0.00990996 = group rate 0.014 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.6"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.30: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.014), the subgroup rate; the notes state the all-age share_pure 0.00991 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r3.31: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r3.04: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.04: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.04: all-age rarity 0.0644147 = group rate 0.091 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.55"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.04: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.091), the subgroup rate; the notes state the all-age share_pure 0.0644147 (LI.141c)"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.55",
+   "entries": 1,
+   "reason": "li119.r3.04: the matcher stated 0.6, but the entry's radius rests on a source of 0.55"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.35",
+   "entries": 1,
+   "reason": "li119.r3.28: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.35",
+   "entries": 1,
+   "reason": "li119.r3.28: the matcher stated 0.5, but the entry's radius rests on a source of 0.35"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.5",
+   "entries": 1,
+   "reason": "li119.r3.27: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.5",
+   "entries": 1,
+   "reason": "li119.r3.27: the matcher stated 0.55, but the entry's radius rests on a source of 0.5"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.82",
+   "entries": 1,
+   "reason": "li119.r3.23: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.23: all-age rarity 0.0602354 = group rate 0.071 x group share 0.8484 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.82"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.23: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.071), the subgroup rate; the notes state the all-age share_pure 0.0602354 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.8",
+   "entries": 1,
+   "reason": "li119.r3.26: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.26: all-age rarity 0.115923 = group rate 0.138 x group share 0.84 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.8"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.26: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.138), the subgroup rate; the notes state the all-age share_pure 0.1159227 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.55",
+   "entries": 1,
+   "reason": "li119.r3.32: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.32: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.32: all-age rarity 0.0637069 = group rate 0.09 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.55"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.32: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.09), the subgroup rate; the notes state the all-age share_pure 0.0637069 (LI.141c)"
+  },
+  {
+   "mechanism": "rarity fit category",
+   "substitute": "the current score 0.6",
+   "entries": 1,
+   "reason": "li119.r3.24: no source-first spec records this event's fit, so its category cannot be told"
+  },
+  {
+   "mechanism": "group share",
+   "substitute": "world partition",
+   "entries": 1,
+   "reason": "li119.r3.24: the United States adult share is taken from the world partition (no regional table cached)"
+  },
+  {
+   "mechanism": "outside-group rate",
+   "substitute": "the outside group counted zero",
+   "entries": 1,
+   "reason": "li119.r3.24: all-age rarity 0.0990996 = group rate 0.14 x group share 0.7079 + the outside counted zero (its approximation has not run: LI.141 fallback); claim 0.6"
+  },
+  {
+   "mechanism": "converted share",
+   "substitute": "the notes' all-age share_pure",
+   "entries": 1,
+   "reason": "li119.r3.24: rarity.share_pure: the runner named 'prevalence.share_engaged' (0.14), the subgroup rate; the notes state the all-age share_pure 0.0990996 (LI.141c)"
+  },
+  {
+   "mechanism": "confidence cap (notes source)",
+   "substitute": "the notes' prevalence confidence 0.6",
+   "entries": 1,
+   "reason": "li119.r3.24: the matcher stated 0.8, but the entry's radius rests on a source of 0.6"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.05: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.023: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r4.27: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r5.052: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.084: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.066: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.071: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.016: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.076: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.077: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.086: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.087: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.088: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.069: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.072: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.068: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.075: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.078: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.062: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.082: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.063: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.064: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.065: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.067: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.073: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.074: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.079: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.080: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.081: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.083: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.061: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.085: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.070: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.002: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.010: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.008: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.028: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.009: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.029: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.037: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.044: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.045: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.001: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.017: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.021: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.013: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.024: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.027: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.023: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.024: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r6.060: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.002: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.007: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.039: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.040: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.041: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.042: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.043: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.046: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.001: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.017: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.021: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.013: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.002: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.007: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r7.027: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "li119.r1.10: correct not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "sf.487cee77b7: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "sf.6330755152: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "sf.63ab490d90: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "sf.bcc9469f96: hold not in the stage"
+  },
+  {
+   "mechanism": "review action",
+   "substitute": "none: action skipped",
+   "entries": 1,
+   "reason": "sf.f0bfb30933: hold not in the stage"
+  }
+ ]
+}

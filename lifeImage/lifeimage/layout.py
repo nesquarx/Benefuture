@@ -24,10 +24,17 @@ INSERT_WIDTH = 3.0  # governed: default arc width (degrees) of a node inserted b
 AXES_MIN = 0.05  # governed: axes shorter than this carry no direction and defer to the upstream domains
 MEAN_MIN = 1e-9  # upstream directions that cancel out give no mean
 TOL = 1e-6
+ORIENTATIONS = ("v0", "v1")
 
 
-def angle_from_axes(axes):
-    return math.degrees(math.atan2(axes["personal_global"], axes["abstract_tangible"])) % 360
+def angle_from_axes(axes, orientation="v0"):
+    if orientation == "v0":
+        return math.degrees(math.atan2(axes["personal_global"], axes["abstract_tangible"])) % 360
+    if orientation == "v1":
+        # LI.80: North (90 deg) = personal (-1), South (270 deg) = public/global (+1),
+        # East (0 deg) = abstract (-1), West (180 deg) = tangible (+1).
+        return math.degrees(math.atan2(-axes["personal_global"], -axes["abstract_tangible"])) % 360
+    raise ValueError(f"unknown orientation {orientation!r}; expected one of {ORIENTATIONS}")
 
 
 def _norm(start, width):
@@ -81,18 +88,18 @@ def tile_arcs(angles):
     return out
 
 
-def coarse_arcs(cards):
-    return tile_arcs({c["id"]: angle_from_axes(c["axes"]) for c in cards})
+def coarse_arcs(cards, orientation="v0"):
+    return tile_arcs({c["id"]: angle_from_axes(c["axes"], orientation=orientation) for c in cards})
 
 
 def _links(card, rel=UPSTREAM):
     return [l for l in card["links"] if l["rel"] == rel]
 
 
-def _own_angle(card):
+def _own_angle(card, orientation="v0"):
     ax = card["axes"]
     if ax and math.hypot(ax["abstract_tangible"], ax["personal_global"]) >= AXES_MIN:
-        return angle_from_axes(ax)
+        return angle_from_axes(ax, orientation=orientation)
     return None
 
 
@@ -104,11 +111,11 @@ def _mean_angle(pairs):
     return math.degrees(math.atan2(y, x)) % 360
 
 
-def resolve_angles(cards):
+def resolve_angles(cards, orientation="v0"):
     """({id: degrees}, [unresolved ids]). Own axes first; else the weighted circular mean of the upstream domains,
     once all of them are placed. Where upstream domains wait on each other (a cycle), the placed ones decide."""
     by_id = {c["id"]: c for c in cards}
-    got = {c["id"]: a for c in cards if (a := _own_angle(c)) is not None}
+    got = {c["id"]: a for c in cards if (a := _own_angle(c, orientation=orientation)) is not None}
     pending = sorted(i for i in by_id if i not in got)
 
     def step(complete):

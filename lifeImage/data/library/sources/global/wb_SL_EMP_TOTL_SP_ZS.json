@@ -1,0 +1,168 @@
+{
+  "adapter": "world_bank",
+  "code": "SL.EMP.TOTL.SP.ZS",
+  "url": "https://api.worldbank.org/v2/country/WLD/indicator/SL.EMP.TOTL.SP.ZS?format=json&mrnev=10&per_page=15",
+  "retrieved": "2026-12-13",
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 15,
+      "total": 10,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SL.EMP.TOTL.SP.ZS",
+          "value": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2025",
+        "value": 58.0590350423143,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.TOTL.SP.ZS",
+          "value": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2024",
+        "value": 58.1947453467219,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.TOTL.SP.ZS",
+          "value": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2023",
+        "value": 58.2309285293986,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.TOTL.SP.ZS",
+          "value": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2022",
+        "value": 57.5572678784449,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.TOTL.SP.ZS",
+          "value": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2021",
+        "value": 56.7338124088397,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.TOTL.SP.ZS",
+          "value": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2020",
+        "value": 55.715585009247,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.TOTL.SP.ZS",
+          "value": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2019",
+        "value": 57.6186945546076,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.TOTL.SP.ZS",
+          "value": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2018",
+        "value": 57.6415566793881,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.TOTL.SP.ZS",
+          "value": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2017",
+        "value": 57.6830227972906,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.EMP.TOTL.SP.ZS",
+          "value": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2016",
+        "value": 57.8135145857493,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

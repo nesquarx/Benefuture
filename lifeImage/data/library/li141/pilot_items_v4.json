@@ -1,0 +1,1775 @@
+{
+ "deriv10": [
+  {
+   "anchors": [
+    {
+     "id": "an.16745a95",
+     "kind": "rate",
+     "label": "Ruth spent three afternoons a week helping her neighbour with shopping and medication.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0407225
+    },
+    {
+     "id": "an.2493eaa0",
+     "kind": "rate",
+     "label": "Twice a year during routine checkups, 58-year-old Viktor sits down with his family physician to review his fasting lipid panel results.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.117525
+    },
+    {
+     "id": "an.3705b56f",
+     "kind": "rate",
+     "label": "Elena spent her afternoon presiding as a criminal trial judge hearing felony arraignments and sentencing motions in court.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.00025
+    },
+    {
+     "id": "an.5d1b79ee",
+     "kind": "rate",
+     "label": "Judge Vance spent the morning presiding as a magistrate hearing civil and commercial disputes in court.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.00025
+    },
+    {
+     "id": "an.81216aa2",
+     "kind": "rate",
+     "label": "Jamal spent eighteen months in a regional prison before his release hearing.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0010839
+    },
+    {
+     "id": "an.af414975",
+     "kind": "rate",
+     "label": "Six-month-old Leo is brought to the pediatric clinic by his mother for a routine developmental checkup, where the nurse measures his length, weight, and motor milestones.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.229
+    },
+    {
+     "id": "an.d5bafa3e",
+     "kind": "rate",
+     "label": "Every morning, 61-year-old Ingrid straps on an upper-arm cuff to check her systolic blood pressure and log the reading.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.186507
+    },
+    {
+     "id": "an.db5f1d7d",
+     "kind": "rate",
+     "label": "Aaron booked his flu jab at the pharmacy before the winter season began.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.142529
+    },
+    {
+     "id": "pg.15+",
+     "kind": "population",
+     "label": "residents of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.850362
+    },
+    {
+     "id": "pg.F15+",
+     "kind": "population",
+     "label": "women of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.438131
+    },
+    {
+     "id": "pg.total",
+     "kind": "population",
+     "label": "all residents of the EU-27",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 1.0
+    }
+   ],
+   "domains": [
+    "c.preventive_health",
+    "f.routine_vaccination_and_screening"
+   ],
+   "id": "cev.004d18e68cdf87d8.01",
+   "statement": "Ruth's cervical screening came back clear, and she was relieved to hear it in person.",
+   "target": {
+    "kind": "share_of_population"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.0317eac3",
+     "kind": "rate",
+     "label": "Every morning, 28-year-old Diego swallows an antihistamine tablet and checks the local spring tree-pollen forecast.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.157552
+    },
+    {
+     "id": "an.200c6a7f",
+     "kind": "rate",
+     "label": "Every morning at eight, Arthur takes his prescribed blood-pressure tablet with a glass of water in his kitchen.",
+     "measured_on": "people aged 15+",
+     "on_group": false,
+     "share": 0.479
+    },
+    {
+     "id": "an.3c3f80a5",
+     "kind": "rate",
+     "label": "Tariq, aged 59, checks his pre-meal blood glucose with a fingerstick meter every day and adjusts his carbohydrate portions accordingly.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.063021
+    },
+    {
+     "id": "an.785f0d1b",
+     "kind": "rate",
+     "label": "Every morning before stepping out for a brisk walk in the cold air, 34-year-old Camille takes a puff from her prescribed preventive inhaler.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.048543
+    },
+    {
+     "id": "an.bcd00ab6",
+     "kind": "rate",
+     "label": "Fatima, aged 66, attends a warm-pool aquatic therapy session once a week to relieve her chronic knee joint pain.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.138816
+    },
+    {
+     "id": "an.d5bafa3e",
+     "kind": "rate",
+     "label": "Every morning, 61-year-old Ingrid straps on an upper-arm cuff to check her systolic blood pressure and log the reading.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.186507
+    },
+    {
+     "id": "an.e99b1b37",
+     "kind": "rate",
+     "label": "Twice a year, 68-year-old Tomas visits his cardiologist for a follow-up to review his stable angina medication and safe exercise limits.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.027252
+    },
+    {
+     "id": "an.f08de078",
+     "kind": "rate",
+     "label": "Every evening after work, 52-year-old Lukas goes through prescribed lumbar mobility stretches to ease his chronic lower back stiffness.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.202688
+    },
+    {
+     "id": "pg.15+",
+     "kind": "population",
+     "label": "residents of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.850362
+    },
+    {
+     "id": "pg.total",
+     "kind": "population",
+     "label": "all residents of the EU-27",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 1.0
+    }
+   ],
+   "domains": [
+    "c.medication_adherence",
+    "c.physical_health",
+    "f.daily_prescribed_medicine_routine"
+   ],
+   "id": "cev.0cddca157f8c90bf.00",
+   "statement": "Dimitri sets a phone alarm each evening so he takes his blood-pressure tablet on time.",
+   "target": {
+    "kind": "share_of_population"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.13dfe320",
+     "kind": "rate",
+     "label": "Derek spent his evening shift working as an adult correctional officer supervising cellblock safety and inmate security protocols.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.00075
+    },
+    {
+     "id": "an.16745a95",
+     "kind": "rate",
+     "label": "Ruth spent three afternoons a week helping her neighbour with shopping and medication.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0407225
+    },
+    {
+     "id": "an.20b02237",
+     "kind": "rate",
+     "label": "Aisha spent her afternoon working as an energy utility engineer balancing regional electric grid generation during peak demand hours.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.00106
+    },
+    {
+     "id": "an.3705b56f",
+     "kind": "rate",
+     "label": "Elena spent her afternoon presiding as a criminal trial judge hearing felony arraignments and sentencing motions in court.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.00025
+    },
+    {
+     "id": "an.47c117a6",
+     "kind": "rate",
+     "label": "At a regional prison facility each weekday, 42-year-old officer Hannah supervises correctional education workshops and afternoon headcounts.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.000451
+    },
+    {
+     "id": "an.5b5d694c",
+     "kind": "rate",
+     "label": "Brenda registered at a public employment office on Monday morning and applied for unemployment benefits following her sudden layoff.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0682
+    },
+    {
+     "id": "an.5d1b79ee",
+     "kind": "rate",
+     "label": "Judge Vance spent the morning presiding as a magistrate hearing civil and commercial disputes in court.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.00025
+    },
+    {
+     "id": "an.ad5d3ad7",
+     "kind": "rate",
+     "label": "Ruth's cervical screening came back clear, and she was relieved to hear it in person.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.11926
+    },
+    {
+     "id": "pg.15+",
+     "kind": "population",
+     "label": "residents of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.850362
+    },
+    {
+     "id": "pg.total",
+     "kind": "population",
+     "label": "all residents of the EU-27",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 1.0
+    }
+   ],
+   "domains": [
+    "c.incarceration",
+    "c.welfare_benefits",
+    "f.release_from_prison_and_reentry"
+   ],
+   "id": "cev.c26006b9ec08afe8.00",
+   "statement": "Jamal spent eighteen months in a regional prison before his release hearing.",
+   "target": {
+    "kind": "share_of_population"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.07d9b9ae",
+     "kind": "rate",
+     "label": "Once a year, 45-year-old Samira signs into her online patient health portal to review her recent blood-test laboratory results.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.204827
+    },
+    {
+     "id": "an.2493eaa0",
+     "kind": "rate",
+     "label": "Twice a year during routine checkups, 58-year-old Viktor sits down with his family physician to review his fasting lipid panel results.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.117525
+    },
+    {
+     "id": "an.9e6411fc",
+     "kind": "rate",
+     "label": "Once a year, 43-year-old Jonas submits a prescription-renewal request through the national telehealth app rather than visiting a clinic.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.154157
+    },
+    {
+     "id": "an.ad5d3ad7",
+     "kind": "rate",
+     "label": "Ruth's cervical screening came back clear, and she was relieved to hear it in person.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.11926
+    },
+    {
+     "id": "an.bcd00ab6",
+     "kind": "rate",
+     "label": "Fatima, aged 66, attends a warm-pool aquatic therapy session once a week to relieve her chronic knee joint pain.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.138816
+    },
+    {
+     "id": "an.d5bafa3e",
+     "kind": "rate",
+     "label": "Every morning, 61-year-old Ingrid straps on an upper-arm cuff to check her systolic blood pressure and log the reading.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.186507
+    },
+    {
+     "id": "an.db5f1d7d",
+     "kind": "rate",
+     "label": "Aaron booked his flu jab at the pharmacy before the winter season began.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.142529
+    },
+    {
+     "id": "an.e99b1b37",
+     "kind": "rate",
+     "label": "Twice a year, 68-year-old Tomas visits his cardiologist for a follow-up to review his stable angina medication and safe exercise limits.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.027252
+    },
+    {
+     "id": "pg.15+",
+     "kind": "population",
+     "label": "residents of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.850362
+    },
+    {
+     "id": "pg.F15+",
+     "kind": "population",
+     "label": "women of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.438131
+    },
+    {
+     "id": "pg.total",
+     "kind": "population",
+     "label": "all residents of the EU-27",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 1.0
+    }
+   ],
+   "domains": [
+    "c.medical_care",
+    "c.preventive_health",
+    "f.care_medical_service",
+    "f.child_health_pediatrics_perinatology"
+   ],
+   "id": "li119.r1.05",
+   "statement": "Six-month-old Leo is brought to the pediatric clinic by his mother for a routine developmental checkup, where the nurse measures his length, weight, and motor milestones.",
+   "target": {
+    "kind": "share_of_population"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.0317eac3",
+     "kind": "rate",
+     "label": "Every morning, 28-year-old Diego swallows an antihistamine tablet and checks the local spring tree-pollen forecast.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.157552
+    },
+    {
+     "id": "an.33c42a1f",
+     "kind": "rate",
+     "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.491955
+    },
+    {
+     "id": "an.71c7f25d",
+     "kind": "rate",
+     "label": "Every morning at dawn, 48-year-old Mateo refills the waterers, scatters grain, and checks fresh straw bedding for his backyard hens.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.028955
+    },
+    {
+     "id": "an.785f0d1b",
+     "kind": "rate",
+     "label": "Every morning before stepping out for a brisk walk in the cold air, 34-year-old Camille takes a puff from her prescribed preventive inhaler.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.048543
+    },
+    {
+     "id": "an.a25e5716",
+     "kind": "rate",
+     "label": "Every morning before breakfast in every season, 71-year-old George clipped a leash onto his spaniel and walked two brisk miles around the neighborhood park.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.25
+    },
+    {
+     "id": "an.acdea276",
+     "kind": "rate",
+     "label": "Every weekend on a crisp morning, 43-year-old Elena laces up her boots to hike along a wooded regional footpath.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.132854
+    },
+    {
+     "id": "an.d5bafa3e",
+     "kind": "rate",
+     "label": "Every morning, 61-year-old Ingrid straps on an upper-arm cuff to check her systolic blood pressure and log the reading.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.186507
+    },
+    {
+     "id": "an.eb238820",
+     "kind": "rate",
+     "label": "Every morning before breakfast, 40-year-old Maya sat cross-legged on a quiet cushion for fifteen minutes of mindful breath meditation and personal gratitude reflection.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.2478
+    },
+    {
+     "id": "pg.15+",
+     "kind": "population",
+     "label": "residents of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.850362
+    },
+    {
+     "id": "pg.F15+",
+     "kind": "population",
+     "label": "women of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.438131
+    },
+    {
+     "id": "pg.total",
+     "kind": "population",
+     "label": "all residents of the EU-27",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 1.0
+    },
+    {
+     "id": "tt.5881eb2fc1",
+     "kind": "total",
+     "label": "total over every class of the table, everyone who was enrolled in a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0423811
+    },
+    {
+     "id": "tt.60259a9954",
+     "kind": "total",
+     "label": "total over every class of the table, everyone who graduated from a tertiary education programme (short-cycle, bachelor's, master's or doctoral) in the field",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0099555
+    }
+   ],
+   "domains": [
+    "c.animal_care_husbandry",
+    "f.animal_handling",
+    "f.farmer_livestock_subsistence"
+   ],
+   "id": "li119.r5.052",
+   "statement": "Every morning at dawn on her rural homestead, 46-year-old Miriam spends twenty minutes refilling the water troughs and tossing dry hay to the family's goats and barnyard hens.",
+   "target": {
+    "kind": "share_of_population"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.361701a0",
+     "kind": "rate",
+     "label": "During factory shifts, Hannah spends her shift working as an industrial machinery operator monitoring precision production lines for quality control.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.012334
+    },
+    {
+     "id": "an.4382095e",
+     "kind": "rate",
+     "label": "Julian spent the afternoon working as a mechanical engineer designing industrial production tooling for automotive assembly lines.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.010128
+    },
+    {
+     "id": "an.467918da",
+     "kind": "rate",
+     "label": "Marcus spent his morning shift coordinating workplace teams and daily production schedules across the manufacturing floor.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.008638
+    },
+    {
+     "id": "an.a9814fba",
+     "kind": "rate",
+     "label": "Working as a construction project manager overseeing multi-crew commercial builds, Marcus inspected the structural framing on the downtown job site.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.002159
+    },
+    {
+     "id": "an.baad3fa9",
+     "kind": "rate",
+     "label": "Dante spent his morning working as a fire protection technician inspecting commercial fire suppression alarms for code violations.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0055
+    },
+    {
+     "id": "an.bfb54211",
+     "kind": "rate",
+     "label": "On a residential building site each weekday, 39-year-old carpenter Diego frames roof rafters and squares custom oak window sills.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.017465
+    },
+    {
+     "id": "an.d4e0fefa",
+     "kind": "rate",
+     "label": "Each morning on the job, Ivan spends hours working as a material-handling laborer moving heavy supplies on an active construction site.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.01371
+    },
+    {
+     "id": "an.dd7bdb39",
+     "kind": "rate",
+     "label": "Devin spent the night shift working as an ICT support technician maintaining enterprise servers and network infrastructure across the data center.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.005274
+    },
+    {
+     "id": "pg.15+",
+     "kind": "population",
+     "label": "residents of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.850362
+    },
+    {
+     "id": "pg.total",
+     "kind": "population",
+     "label": "all residents of the EU-27",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 1.0
+    },
+    {
+     "id": "tt.aaf62e0fc7",
+     "kind": "total",
+     "label": "total over every class of the table, everyone who worked in this occupation (ISCO-08 two-digit group)",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.4622884
+    }
+   ],
+   "domains": [
+    "c.construction_trades",
+    "c.manufacturing",
+    "f.electrical_equipment_installer_repairer"
+   ],
+   "id": "li119.r5.104",
+   "statement": "Mateo spent his shift working as an electrical trades technician wiring industrial power distribution equipment at the new manufacturing plant.",
+   "target": {
+    "kind": "share_of_population"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.22aca2af",
+     "kind": "rate",
+     "label": "Lucas spent the morning working as an agricultural extension technician advising growers on soil and crop nutrition management practices.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.000522
+    },
+    {
+     "id": "an.3eb653b2",
+     "kind": "rate",
+     "label": "Mateo spent his shift working as an electrical trades technician wiring industrial power distribution equipment at the new manufacturing plant.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.000767
+    },
+    {
+     "id": "an.41affd0c",
+     "kind": "rate",
+     "label": "Inside the secure logistical hangar at the regional military base, Sergeant Vance methodically inspected the communications gear and inventory logs before the morning platoon briefing.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0036
+    },
+    {
+     "id": "an.5d1b79ee",
+     "kind": "rate",
+     "label": "Judge Vance spent the morning presiding as a magistrate hearing civil and commercial disputes in court.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.00025
+    },
+    {
+     "id": "an.6788f9f0",
+     "kind": "rate",
+     "label": "Marcus spent the entire morning working as a hospital administrator coordinating clinical departments across three hospital wings.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.001286
+    },
+    {
+     "id": "an.7557a19d",
+     "kind": "rate",
+     "label": "Elena spent the morning working as a civil engineer on structural infrastructure projects across the municipal bridge district.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.002094
+    },
+    {
+     "id": "an.7c87dd2a",
+     "kind": "rate",
+     "label": "Marcus spent his morning shift working as a sworn municipal police officer conducting neighborhood patrol and responding to emergency calls across the downtown district.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.004
+    },
+    {
+     "id": "an.a9814fba",
+     "kind": "rate",
+     "label": "Working as a construction project manager overseeing multi-crew commercial builds, Marcus inspected the structural framing on the downtown job site.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.002159
+    },
+    {
+     "id": "pg.15+",
+     "kind": "population",
+     "label": "residents of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.850362
+    },
+    {
+     "id": "pg.total",
+     "kind": "population",
+     "label": "all residents of the EU-27",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 1.0
+    },
+    {
+     "id": "tt.aaf62e0fc7",
+     "kind": "total",
+     "label": "total over every class of the table, everyone who worked in this occupation (ISCO-08 two-digit group)",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.4622884
+    }
+   ],
+   "domains": [
+    "c.public_safety_emergency",
+    "f.inspecting_monitoring_testing"
+   ],
+   "id": "li119.r5.135",
+   "statement": "Dante spent his morning working as a fire protection technician inspecting commercial fire suppression alarms for code violations.",
+   "target": {
+    "kind": "share_of_population"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.0317eac3",
+     "kind": "rate",
+     "label": "Every morning, 28-year-old Diego swallows an antihistamine tablet and checks the local spring tree-pollen forecast.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.157552
+    },
+    {
+     "id": "an.0fbcacdc",
+     "kind": "rate",
+     "label": "At the local grocery store checkout, Arthur tapped his contactless debit card on the payment terminal to settle his weekly household grocery bill.",
+     "measured_on": "people aged 18+",
+     "on_group": false,
+     "share": 0.74
+    },
+    {
+     "id": "an.3292137e",
+     "kind": "rate",
+     "label": "Each weekday, 41-year-old Jonas delivers a morning undergraduate lecture and advises students on their graduate seminar papers.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.023887
+    },
+    {
+     "id": "an.33c42a1f",
+     "kind": "rate",
+     "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.491955
+    },
+    {
+     "id": "an.38b1c480",
+     "kind": "rate",
+     "label": "Once a month, 34-year-old Leila opens her personal mobile banking app to transfer the rent payment directly to her landlord.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.516031
+    },
+    {
+     "id": "an.47a456b2",
+     "kind": "rate",
+     "label": "Marcus logged into his online banking portal on Tuesday evening to pay utility bills and review his checking account balances.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.4768
+    },
+    {
+     "id": "an.b2afe17d",
+     "kind": "rate",
+     "label": "Each weekday, 38-year-old Kenji drives his son to morning school drop-off and returns to pick him up after afternoon clubs.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.052801
+    },
+    {
+     "id": "an.ceb2ad94",
+     "kind": "rate",
+     "label": "Sarah logged into her banking app on her smartphone to pay her monthly electricity and internet bills securely before the deadline.",
+     "measured_on": "people aged 16-74",
+     "on_group": false,
+     "share": 0.6966
+    },
+    {
+     "id": "pg.15+",
+     "kind": "population",
+     "label": "residents of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.850362
+    },
+    {
+     "id": "pg.F15+",
+     "kind": "population",
+     "label": "women of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.438131
+    },
+    {
+     "id": "pg.total",
+     "kind": "population",
+     "label": "all residents of the EU-27",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 1.0
+    }
+   ],
+   "domains": [
+    "c.banking_payments",
+    "f.execute_financial_transaction"
+   ],
+   "id": "li119.r6.052",
+   "statement": "Each morning at a busy subway kiosk, 33-year-old Sofia tapped her smartphone at the contactless reader to pay for her commuter pass and morning coffee.",
+   "target": {
+    "kind": "share_of_population"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.1e687862",
+     "kind": "rate",
+     "label": "Once a month on a Saturday afternoon, 37-year-old Rafael drives across the county for a relaxing outing to a quiet lakeside town.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.346613
+    },
+    {
+     "id": "an.3ea5c85c",
+     "kind": "rate",
+     "label": "Each weekday, 45-year-old commercial driver Viktor pilots a scheduled regional freight haul across overnight highway corridors.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.010517
+    },
+    {
+     "id": "an.4adfaa6b",
+     "kind": "rate",
+     "label": "Before lights-out every evening, Hannah, aged 35, reads a picture book aloud and helps her young daughter sound out unfamiliar words.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.086866
+    },
+    {
+     "id": "an.8411480b",
+     "kind": "rate",
+     "label": "Each weekday morning over tea, 36-year-old Omar opened his email inbox to reply cleanly to school notices, appointment confirmations, and family updates.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.6332
+    },
+    {
+     "id": "an.90854bfd",
+     "kind": "rate",
+     "label": "Julian intentionally drove 15 mph above the posted highway speed limit during his late-night commute on the open interstate.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.3185
+    },
+    {
+     "id": "an.bda157a8",
+     "kind": "rate",
+     "label": "Each weekday morning, 17-year-old Yuna sits through her high-school classes and fills her spiral notebook with careful notes.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.040027
+    },
+    {
+     "id": "an.ce1f3286",
+     "kind": "rate",
+     "label": "On a clear Saturday morning, Maya spent twenty minutes driving a personal car on local suburban roads to run routine weekly errands.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.585
+    },
+    {
+     "id": "an.f31be620",
+     "kind": "rate",
+     "label": "Once a week, 50-year-old Elena drives her elderly neighbor to the outpatient pharmacy for prescription pickups and helps carry the parcels inside.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.116079
+    },
+    {
+     "id": "pg.15+",
+     "kind": "population",
+     "label": "residents of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.850362
+    },
+    {
+     "id": "pg.total",
+     "kind": "population",
+     "label": "all residents of the EU-27",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 1.0
+    },
+    {
+     "id": "tt.9c2decbe15",
+     "kind": "total",
+     "label": "total over every class of the table, everyone who studied this modern foreign language as a pupil in lower secondary school",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0645343
+    }
+   ],
+   "domains": [
+    "c.driving",
+    "f.parenting"
+   ],
+   "id": "li119.r7.004",
+   "statement": "Each weekday, 38-year-old Kenji drives his son to morning school drop-off and returns to pick him up after afternoon clubs.",
+   "target": {
+    "kind": "share_of_population"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.0317eac3",
+     "kind": "rate",
+     "label": "Every morning, 28-year-old Diego swallows an antihistamine tablet and checks the local spring tree-pollen forecast.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.157552
+    },
+    {
+     "id": "an.25270046",
+     "kind": "rate",
+     "label": "Julian worked late into the evening as a printer producing bound commercial publications for a regional art exhibition.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.002321
+    },
+    {
+     "id": "an.293dc6ba",
+     "kind": "rate",
+     "label": "Each weekday, 21-year-old Tomas rides the municipal tram across town to make his morning university lectures on time.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.045988
+    },
+    {
+     "id": "an.3292137e",
+     "kind": "rate",
+     "label": "Each weekday, 41-year-old Jonas delivers a morning undergraduate lecture and advises students on their graduate seminar papers.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.023887
+    },
+    {
+     "id": "an.3eb653b2",
+     "kind": "rate",
+     "label": "Mateo spent his shift working as an electrical trades technician wiring industrial power distribution equipment at the new manufacturing plant.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.000767
+    },
+    {
+     "id": "an.a9814fba",
+     "kind": "rate",
+     "label": "Working as a construction project manager overseeing multi-crew commercial builds, Marcus inspected the structural framing on the downtown job site.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.002159
+    },
+    {
+     "id": "an.b2afe17d",
+     "kind": "rate",
+     "label": "Each weekday, 38-year-old Kenji drives his son to morning school drop-off and returns to pick him up after afternoon clubs.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.052801
+    },
+    {
+     "id": "an.d4e0fefa",
+     "kind": "rate",
+     "label": "Each morning on the job, Ivan spends hours working as a material-handling laborer moving heavy supplies on an active construction site.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.01371
+    },
+    {
+     "id": "pg.15+",
+     "kind": "population",
+     "label": "residents of the EU-27 aged 15 and over",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 0.850362
+    },
+    {
+     "id": "pg.total",
+     "kind": "population",
+     "label": "all residents of the EU-27",
+     "measured_on": "the EU-27 population",
+     "on_group": false,
+     "share": 1.0
+    }
+   ],
+   "domains": [
+    "c.construction_trades",
+    "c.skilled_trades",
+    "f.building_construction"
+   ],
+   "id": "li119.r7.108",
+   "statement": "On a residential building site each weekday, 39-year-old carpenter Diego frames roof rafters and squares custom oak window sills.",
+   "target": {
+    "kind": "share_of_population"
+   }
+  }
+ ],
+ "outside10": [
+  {
+   "anchors": [
+    {
+     "id": "an.0317eac3",
+     "kind": "rate",
+     "label": "Every morning, 28-year-old Diego swallows an antihistamine tablet and checks the local spring tree-pollen forecast.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.157552
+    },
+    {
+     "id": "an.22aca2af",
+     "kind": "rate",
+     "label": "Lucas spent the morning working as an agricultural extension technician advising growers on soil and crop nutrition management practices.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.000522
+    },
+    {
+     "id": "an.47a456b2",
+     "kind": "rate",
+     "label": "Marcus logged into his online banking portal on Tuesday evening to pay utility bills and review his checking account balances.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.4768
+    },
+    {
+     "id": "an.77a5906c",
+     "kind": "rate",
+     "label": "Fiona relied on her home broadband internet in the evening for browsing and messaging.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.9476
+    },
+    {
+     "id": "an.88290ffa",
+     "kind": "rate",
+     "label": "Elena browsed the fresh produce aisle at the neighborhood supermarket, carefully comparing prices for organic vegetables.",
+     "measured_on": "people aged 18+",
+     "on_group": false,
+     "share": 0.9
+    },
+    {
+     "id": "an.aa37bab5",
+     "kind": "rate",
+     "label": "Elena browsed an online marketplace on her laptop and successfully placed a digital retail order for household cleaning items.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.5215
+    },
+    {
+     "id": "an.ceb2ad94",
+     "kind": "rate",
+     "label": "Sarah logged into her banking app on her smartphone to pay her monthly electricity and internet bills securely before the deadline.",
+     "measured_on": "people aged 16-74",
+     "on_group": false,
+     "share": 0.6966
+    },
+    {
+     "id": "an.ebf90e2e",
+     "kind": "rate",
+     "label": "Liam spent his break checking social media feeds, posting a photo update, and replying to messages online.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.4843
+    }
+   ],
+   "domains": [],
+   "id": "li119.r1.01.outside",
+   "statement": "Lucas browsed an online storefront to purchase a replacement smartphone charger, comparing prices before checking out.",
+   "target": {
+    "group": "children under sixteen and people aged seventy-five and over",
+    "group_share_of_population": 0.2587,
+    "kind": "share_within_group"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.10c0b4cc",
+     "kind": "rate",
+     "label": "Elena slept soundly for eight hours to recover from her demanding workweek.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.999
+    },
+    {
+     "id": "an.47a456b2",
+     "kind": "rate",
+     "label": "Marcus logged into his online banking portal on Tuesday evening to pay utility bills and review his checking account balances.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.4768
+    },
+    {
+     "id": "an.809f1dd5",
+     "kind": "rate",
+     "label": "Once a year, 36-year-old Noor logs onto the city's public consultation portal to submit a thoughtful comment on a municipal transit plan.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.076004
+    },
+    {
+     "id": "an.88290ffa",
+     "kind": "rate",
+     "label": "Elena browsed the fresh produce aisle at the neighborhood supermarket, carefully comparing prices for organic vegetables.",
+     "measured_on": "people aged 18+",
+     "on_group": false,
+     "share": 0.9
+    },
+    {
+     "id": "an.9e6411fc",
+     "kind": "rate",
+     "label": "Once a year, 43-year-old Jonas submits a prescription-renewal request through the national telehealth app rather than visiting a clinic.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.154157
+    },
+    {
+     "id": "an.ceb2ad94",
+     "kind": "rate",
+     "label": "Sarah logged into her banking app on her smartphone to pay her monthly electricity and internet bills securely before the deadline.",
+     "measured_on": "people aged 16-74",
+     "on_group": false,
+     "share": 0.6966
+    },
+    {
+     "id": "an.dc7a3afe",
+     "kind": "rate",
+     "label": "Elena relaxed on the sofa while watching evening television news and a film in the living room.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.92
+    },
+    {
+     "id": "an.fa4f3d1e",
+     "kind": "rate",
+     "label": "Tom Reilly walked or cycled at least 30 minutes a day and logged it on the phone app every weekday.",
+     "measured_on": "EU-27 residents aged 15 and over",
+     "on_group": false,
+     "share": 0.15
+    }
+   ],
+   "domains": [],
+   "id": "li119.r1.02.outside",
+   "statement": "Elena logged into the national tax authority portal to complete and submit her annual income tax declaration.",
+   "target": {
+    "group": "children under sixteen and people aged seventy-five and over",
+    "group_share_of_population": 0.2587,
+    "kind": "share_within_group"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.1e687862",
+     "kind": "rate",
+     "label": "Once a month on a Saturday afternoon, 37-year-old Rafael drives across the county for a relaxing outing to a quiet lakeside town.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.346613
+    },
+    {
+     "id": "an.29d15c2f",
+     "kind": "rate",
+     "label": "Marcus spends his Saturday afternoon walking through the local history museum, examining ancient artifacts and reading informational plaques about regional heritage.",
+     "measured_on": "people aged 16+",
+     "on_group": false,
+     "share": 0.409
+    },
+    {
+     "id": "an.2ff60ece",
+     "kind": "rate",
+     "label": "Every Saturday afternoon, 43-year-old David pushed a cart through neighborhood supermarket aisles choosing fresh fruit, bread, and pantry staples for the week.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.88
+    },
+    {
+     "id": "an.47c117a6",
+     "kind": "rate",
+     "label": "At a regional prison facility each weekday, 42-year-old officer Hannah supervises correctional education workshops and afternoon headcounts.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.000451
+    },
+    {
+     "id": "an.4d6fbb7c",
+     "kind": "rate",
+     "label": "On Saturday evening, Maya attends a local live acoustic music performance at a community café with her friends.",
+     "measured_on": "people aged 16+",
+     "on_group": false,
+     "share": 0.407
+    },
+    {
+     "id": "an.7de945bd",
+     "kind": "rate",
+     "label": "Working as a museum curator organising public exhibitions, Clara spent the afternoon cataloging historical artifacts for an upcoming gallery display.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.002609
+    },
+    {
+     "id": "an.c3c4ebf5",
+     "kind": "rate",
+     "label": "On a crisp autumn Saturday afternoon, 69-year-old Henrik walked slowly through a municipal history museum studying maritime artifacts and regional paintings.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.5066
+    },
+    {
+     "id": "an.e385ad26",
+     "kind": "rate",
+     "label": "Once a month, 37-year-old Noor spends an afternoon throwing stoneware mugs on the wheel at a neighborhood ceramics workshop.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.040375
+    }
+   ],
+   "domains": [],
+   "id": "li119.r1.10.outside",
+   "statement": "Marcus spends his Saturday afternoon walking through the local history museum, examining ancient artifacts and reading informational plaques about regional heritage.",
+   "target": {
+    "group": "children under sixteen",
+    "group_share_of_population": 0.16,
+    "kind": "share_within_group"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.38b1c480",
+     "kind": "rate",
+     "label": "Once a month, 34-year-old Leila opens her personal mobile banking app to transfer the rent payment directly to her landlord.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.516031
+    },
+    {
+     "id": "an.47a456b2",
+     "kind": "rate",
+     "label": "Marcus logged into his online banking portal on Tuesday evening to pay utility bills and review his checking account balances.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.4768
+    },
+    {
+     "id": "an.77a5906c",
+     "kind": "rate",
+     "label": "Fiona relied on her home broadband internet in the evening for browsing and messaging.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.9476
+    },
+    {
+     "id": "an.7be3b98e",
+     "kind": "rate",
+     "label": "Each morning at a busy subway kiosk, 33-year-old Sofia tapped her smartphone at the contactless reader to pay for her commuter pass and morning coffee.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.6198
+    },
+    {
+     "id": "an.ba0f83d7",
+     "kind": "rate",
+     "label": "Siddharth received his monthly payroll wages directly into his bank account from his regular full-time job.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.4389
+    },
+    {
+     "id": "an.c5bc5aa3",
+     "kind": "rate",
+     "label": "Elena logged into the national tax authority portal to complete and submit her annual income tax declaration.",
+     "measured_on": "people aged 16-74",
+     "on_group": false,
+     "share": 0.2931
+    },
+    {
+     "id": "an.de227005",
+     "kind": "rate",
+     "label": "Lucas browsed an online storefront to purchase a replacement smartphone charger, comparing prices before checking out.",
+     "measured_on": "people aged 16-74",
+     "on_group": false,
+     "share": 0.5979
+    },
+    {
+     "id": "an.fa4f3d1e",
+     "kind": "rate",
+     "label": "Tom Reilly walked or cycled at least 30 minutes a day and logged it on the phone app every weekday.",
+     "measured_on": "EU-27 residents aged 15 and over",
+     "on_group": false,
+     "share": 0.15
+    }
+   ],
+   "domains": [],
+   "id": "li119.r1.11.outside",
+   "statement": "Sarah logged into her banking app on her smartphone to pay her monthly electricity and internet bills securely before the deadline.",
+   "target": {
+    "group": "children under sixteen and people aged seventy-five and over",
+    "group_share_of_population": 0.2594,
+    "kind": "share_within_group"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.0317eac3",
+     "kind": "rate",
+     "label": "Every morning, 28-year-old Diego swallows an antihistamine tablet and checks the local spring tree-pollen forecast.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.157552
+    },
+    {
+     "id": "an.33c42a1f",
+     "kind": "rate",
+     "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.491955
+    },
+    {
+     "id": "an.4c89bd86",
+     "kind": "rate",
+     "label": "Dimitri sets a phone alarm each evening so he takes his blood-pressure tablet on time.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.185797
+    },
+    {
+     "id": "an.764c0d42",
+     "kind": "rate",
+     "label": "Ruben reads the current affairs section of his newspaper every morning before work.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.19876
+    },
+    {
+     "id": "an.785f0d1b",
+     "kind": "rate",
+     "label": "Every morning before stepping out for a brisk walk in the cold air, 34-year-old Camille takes a puff from her prescribed preventive inhaler.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.048543
+    },
+    {
+     "id": "an.c3ab1d62",
+     "kind": "rate",
+     "label": "Every weekday morning, Arthur spends several hours as an accountant preparing statutory financial statements for corporate clients.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.023815
+    },
+    {
+     "id": "an.d5bafa3e",
+     "kind": "rate",
+     "label": "Every morning, 61-year-old Ingrid straps on an upper-arm cuff to check her systolic blood pressure and log the reading.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.186507
+    },
+    {
+     "id": "an.f1697821",
+     "kind": "rate",
+     "label": "Every morning at dawn on her rural homestead, 46-year-old Miriam spends twenty minutes refilling the water troughs and tossing dry hay to the family's goats and barnyard hens.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.12
+    }
+   ],
+   "domains": [],
+   "id": "li119.r2.06.outside",
+   "statement": "Every morning at eight, Arthur takes his prescribed blood-pressure tablet with a glass of water in his kitchen.",
+   "target": {
+    "group": "children under fifteen",
+    "group_share_of_population": 0.1516,
+    "kind": "share_within_group"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.29d15c2f",
+     "kind": "rate",
+     "label": "Marcus spends his Saturday afternoon walking through the local history museum, examining ancient artifacts and reading informational plaques about regional heritage.",
+     "measured_on": "people aged 16+",
+     "on_group": false,
+     "share": 0.409
+    },
+    {
+     "id": "an.3fa3d021",
+     "kind": "rate",
+     "label": "Every weekend on Saturday evening, Diego, aged 41, welcomes visiting friends around the dining table for a home-cooked dinner.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.223127
+    },
+    {
+     "id": "an.4d6fbb7c",
+     "kind": "rate",
+     "label": "On Saturday evening, Maya attends a local live acoustic music performance at a community café with her friends.",
+     "measured_on": "people aged 16+",
+     "on_group": false,
+     "share": 0.407
+    },
+    {
+     "id": "an.a577bb73",
+     "kind": "rate",
+     "label": "Every evening, 36-year-old Nadia sits quietly in her study to listen closely to the classical music broadcast on the radio.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.053653
+    },
+    {
+     "id": "an.b731d862",
+     "kind": "rate",
+     "label": "Sitting on lawn blankets with friends on Sunday evening, 26-year-old Maya listened happily to a live folk-jazz band performing at an outdoor amphitheater concert.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.4321
+    },
+    {
+     "id": "an.b8d39610",
+     "kind": "rate",
+     "label": "Maya met her close friend at the neighborhood park to study together after school.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0628
+    },
+    {
+     "id": "an.ce1f3286",
+     "kind": "rate",
+     "label": "On a clear Saturday morning, Maya spent twenty minutes driving a personal car on local suburban roads to run routine weekly errands.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.585
+    },
+    {
+     "id": "an.fb3390e1",
+     "kind": "rate",
+     "label": "Chloe joined friends for dinner, having an alcoholic drink with friends on a weekend evening.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.4535
+    }
+   ],
+   "domains": [],
+   "id": "li119.r2.08.outside",
+   "statement": "On Saturday evening, Maya attends a local live acoustic music performance at a community café with her friends.",
+   "target": {
+    "group": "children under sixteen",
+    "group_share_of_population": 0.16,
+    "kind": "share_within_group"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.16745a95",
+     "kind": "rate",
+     "label": "Ruth spent three afternoons a week helping her neighbour with shopping and medication.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0407225
+    },
+    {
+     "id": "an.3471a724",
+     "kind": "rate",
+     "label": "Every Tuesday afternoon, Clara visits her elderly mother at home to assist her with medication management and physical therapy exercises following a hip surgery.",
+     "measured_on": "people aged 18+",
+     "on_group": false,
+     "share": 0.24
+    },
+    {
+     "id": "an.407c6696",
+     "kind": "rate",
+     "label": "Clara spent the afternoon processing official institutional records as an administrative clerk in the municipal registry office.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.021439
+    },
+    {
+     "id": "an.6cfcfb3f",
+     "kind": "rate",
+     "label": "Marcus spent his Sunday afternoon helping his elderly neighbor Clara carry groceries up the stairs and clearing heavy snow from her front walkway without expecting anything in return.",
+     "measured_on": "people aged 16+",
+     "on_group": false,
+     "share": 0.138
+    },
+    {
+     "id": "an.7de945bd",
+     "kind": "rate",
+     "label": "Working as a museum curator organising public exhibitions, Clara spent the afternoon cataloging historical artifacts for an upcoming gallery display.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.002609
+    },
+    {
+     "id": "an.d9b64b81",
+     "kind": "rate",
+     "label": "Once a week, Amara, now 52, helps her elderly neighbor carry heavy grocery bags upstairs and sort through the household mail.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.055356
+    },
+    {
+     "id": "an.e99b1b37",
+     "kind": "rate",
+     "label": "Twice a year, 68-year-old Tomas visits his cardiologist for a follow-up to review his stable angina medication and safe exercise limits.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.027252
+    },
+    {
+     "id": "an.f31be620",
+     "kind": "rate",
+     "label": "Once a week, 50-year-old Elena drives her elderly neighbor to the outpatient pharmacy for prescription pickups and helps carry the parcels inside.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.116079
+    }
+   ],
+   "domains": [],
+   "id": "li119.r2.10.outside",
+   "statement": "On Sunday afternoon, Clara visits her elderly mother to help sort weekly groceries and organize her prescription medications.",
+   "target": {
+    "group": "children under sixteen",
+    "group_share_of_population": 0.16,
+    "kind": "share_within_group"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.200c6a7f",
+     "kind": "rate",
+     "label": "Every morning at eight, Arthur takes his prescribed blood-pressure tablet with a glass of water in his kitchen.",
+     "measured_on": "people aged 15+",
+     "on_group": false,
+     "share": 0.479
+    },
+    {
+     "id": "an.424067bc",
+     "kind": "rate",
+     "label": "Mateo, 29, advises hardware-store customers on timber fasteners and rings up contractor orders at the counter each weekday.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.025884
+    },
+    {
+     "id": "an.4d6fbb7c",
+     "kind": "rate",
+     "label": "On Saturday evening, Maya attends a local live acoustic music performance at a community café with her friends.",
+     "measured_on": "people aged 16+",
+     "on_group": false,
+     "share": 0.407
+    },
+    {
+     "id": "an.7be3b98e",
+     "kind": "rate",
+     "label": "Each morning at a busy subway kiosk, 33-year-old Sofia tapped her smartphone at the contactless reader to pay for her commuter pass and morning coffee.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.6198
+    },
+    {
+     "id": "an.93ee6179",
+     "kind": "rate",
+     "label": "On weekend shifts, Diana spends her entire shift working as a retail store associate assisting customers and operating point-of-sale checkouts on the busy shop floor.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.034723
+    },
+    {
+     "id": "an.a43fb68f",
+     "kind": "rate",
+     "label": "Leo tripped over an uneven cobblestone while walking to the grocery store, spraining his ankle and requiring a temporary walking boot.",
+     "measured_on": "people aged 15+",
+     "on_group": false,
+     "share": 0.071
+    },
+    {
+     "id": "an.ce1f3286",
+     "kind": "rate",
+     "label": "On a clear Saturday morning, Maya spent twenty minutes driving a personal car on local suburban roads to run routine weekly errands.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.585
+    },
+    {
+     "id": "an.d9b64b81",
+     "kind": "rate",
+     "label": "Once a week, Amara, now 52, helps her elderly neighbor carry heavy grocery bags upstairs and sort through the household mail.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.055356
+    }
+   ],
+   "domains": [],
+   "id": "li119.r3.01.outside",
+   "statement": "At the local grocery store checkout, Arthur tapped his contactless debit card on the payment terminal to settle his weekly household grocery bill.",
+   "target": {
+    "group": "children and teenagers under eighteen",
+    "group_share_of_population": 0.2921,
+    "kind": "share_within_group"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.16745a95",
+     "kind": "rate",
+     "label": "Ruth spent three afternoons a week helping her neighbour with shopping and medication.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.0407225
+    },
+    {
+     "id": "an.26c6f4a9",
+     "kind": "rate",
+     "label": "On Sunday afternoon, Clara visits her elderly mother to help sort weekly groceries and organize her prescription medications.",
+     "measured_on": "people aged 16+",
+     "on_group": false,
+     "share": 0.148
+    },
+    {
+     "id": "an.3fa3d021",
+     "kind": "rate",
+     "label": "Every weekend on Saturday evening, Diego, aged 41, welcomes visiting friends around the dining table for a home-cooked dinner.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.223127
+    },
+    {
+     "id": "an.407c6696",
+     "kind": "rate",
+     "label": "Clara spent the afternoon processing official institutional records as an administrative clerk in the municipal registry office.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.021439
+    },
+    {
+     "id": "an.6cfcfb3f",
+     "kind": "rate",
+     "label": "Marcus spent his Sunday afternoon helping his elderly neighbor Clara carry groceries up the stairs and clearing heavy snow from her front walkway without expecting anything in return.",
+     "measured_on": "people aged 16+",
+     "on_group": false,
+     "share": 0.138
+    },
+    {
+     "id": "an.7de945bd",
+     "kind": "rate",
+     "label": "Working as a museum curator organising public exhibitions, Clara spent the afternoon cataloging historical artifacts for an upcoming gallery display.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.002609
+    },
+    {
+     "id": "an.820e3694",
+     "kind": "rate",
+     "label": "Every afternoon, 58-year-old Henrik steps away from screens and chores to take a quiet rest in his armchair.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.287851
+    },
+    {
+     "id": "an.e99b1b37",
+     "kind": "rate",
+     "label": "Twice a year, 68-year-old Tomas visits his cardiologist for a follow-up to review his stable angina medication and safe exercise limits.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.027252
+    }
+   ],
+   "domains": [],
+   "id": "li119.r3.03.outside",
+   "statement": "Every Tuesday afternoon, Clara visits her elderly mother at home to assist her with medication management and physical therapy exercises following a hip surgery.",
+   "target": {
+    "group": "children and teenagers under eighteen",
+    "group_share_of_population": 0.2921,
+    "kind": "share_within_group"
+   }
+  },
+  {
+   "anchors": [
+    {
+     "id": "an.0fbcacdc",
+     "kind": "rate",
+     "label": "At the local grocery store checkout, Arthur tapped his contactless debit card on the payment terminal to settle his weekly household grocery bill.",
+     "measured_on": "people aged 18+",
+     "on_group": false,
+     "share": 0.74
+    },
+    {
+     "id": "an.1b6faa37",
+     "kind": "rate",
+     "label": "Throughout his weekday store schedule, retail manager Oliver balanced store staff rosters and reviewed fresh-produce supplier deliveries.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.004758
+    },
+    {
+     "id": "an.424067bc",
+     "kind": "rate",
+     "label": "Mateo, 29, advises hardware-store customers on timber fasteners and rings up contractor orders at the counter each weekday.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.025884
+    },
+    {
+     "id": "an.5f8c3d82",
+     "kind": "rate",
+     "label": "Following a store break-in, 35-year-old detective Tariq spends each weekday interviewing neighborhood witnesses and securing forensic CCTV logs.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.003111
+    },
+    {
+     "id": "an.785f0d1b",
+     "kind": "rate",
+     "label": "Every morning before stepping out for a brisk walk in the cold air, 34-year-old Camille takes a puff from her prescribed preventive inhaler.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.048543
+    },
+    {
+     "id": "an.acdea276",
+     "kind": "rate",
+     "label": "Every weekend on a crisp morning, 43-year-old Elena laces up her boots to hike along a wooded regional footpath.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.132854
+    },
+    {
+     "id": "an.dc7a3afe",
+     "kind": "rate",
+     "label": "Elena relaxed on the sofa while watching evening television news and a film in the living room.",
+     "measured_on": "the whole population",
+     "on_group": false,
+     "share": 0.92
+    },
+    {
+     "id": "an.fa4f3d1e",
+     "kind": "rate",
+     "label": "Tom Reilly walked or cycled at least 30 minutes a day and logged it on the phone app every weekday.",
+     "measured_on": "EU-27 residents aged 15 and over",
+     "on_group": false,
+     "share": 0.15
+    }
+   ],
+   "domains": [],
+   "id": "li119.r3.23.outside",
+   "statement": "Leo tripped over an uneven cobblestone while walking to the grocery store, spraining his ankle and requiring a temporary walking boot.",
+   "target": {
+    "group": "children under fifteen",
+    "group_share_of_population": 0.1516,
+    "kind": "share_within_group"
+   }
+  }
+ ]
+}

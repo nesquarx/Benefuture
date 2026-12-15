@@ -1,0 +1,19 @@
+{
+ "batched": 30,
+ "by_kind": {
+  "cross_table_composition": {
+   "batched": 15,
+   "part": 0,
+   "qualifying": 22
+  },
+  "subgroup_rate_times_population": {
+   "batched": 15,
+   "part": 1,
+   "qualifying": 120
+  }
+ },
+ "composable_events": 142,
+ "note": "Structure only (see the module doc); `reachable_within_x1_25` is information, not a selection rule. Truth lives in dbt30_truth.json, outside the batches.",
+ "rate_events": 223,
+ "reachable_within_x1_25_among_batched": 30
+}

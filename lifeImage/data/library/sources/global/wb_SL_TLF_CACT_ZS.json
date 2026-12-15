@@ -1,0 +1,168 @@
+{
+  "adapter": "world_bank",
+  "code": "SL.TLF.CACT.ZS",
+  "url": "https://api.worldbank.org/v2/country/WLD/indicator/SL.TLF.CACT.ZS?format=json&mrnev=10&per_page=15",
+  "retrieved": "2026-12-13",
+  "data": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": 15,
+      "total": 10,
+      "sourceid": null,
+      "lastupdated": "2026-11-11"
+    },
+    [
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2025",
+        "value": 60.9808041802524,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2024",
+        "value": 61.1328825665623,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2023",
+        "value": 61.1989275299866,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2022",
+        "value": 60.736673176034,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2021",
+        "value": 60.3845265818053,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2020",
+        "value": 59.6447533933384,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2019",
+        "value": 61.029381926591,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2018",
+        "value": 61.1644554588884,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2017",
+        "value": 61.2982591216865,
+        "obs_status": "",
+        "decimal": 0
+      },
+      {
+        "indicator": {
+          "id": "SL.TLF.CACT.ZS",
+          "value": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)"
+        },
+        "country": {
+          "id": "1W",
+          "value": "World"
+        },
+        "countryiso3code": "WLD",
+        "date": "2016",
+        "value": 61.4846212125077,
+        "obs_status": "",
+        "decimal": 0
+      }
+    ]
+  ]
+}

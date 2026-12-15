@@ -1,0 +1,375 @@
+{
+ "competence_form_overlap": {
+  "events": 108,
+  "events_identical": 9,
+  "events_near": 14,
+  "labels": 363,
+  "labels_identical": 9,
+  "labels_near": 15,
+  "share_events_identical": 0.08333333333333333,
+  "share_events_near": 0.12962962962962962,
+  "share_labels_identical": 0.024793388429752067,
+  "share_labels_near": 0.04132231404958678
+ },
+ "competence_form_overlap_share": 0.08333333333333333,
+ "competence_s08_matched": {
+  "0": [],
+  "1": []
+ },
+ "events_per_answer": {
+  "cal.d01": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.d02": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.d03": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.d04": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.d05": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.d06": {
+   "0": 2,
+   "1": 2
+  },
+  "cal.d07": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.d08": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.m01": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.m02": {
+   "0": 2,
+   "1": 2
+  },
+  "cal.m03": {
+   "0": 2,
+   "1": 2
+  },
+  "cal.m04": {
+   "0": 2,
+   "1": 2
+  },
+  "cal.m05": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.m06": {
+   "0": 2,
+   "1": 2
+  },
+  "cal.m07": {
+   "0": 1,
+   "1": 2
+  },
+  "cal.m08": {
+   "0": 2,
+   "1": 2
+  },
+  "cal.m09": {
+   "0": 2,
+   "1": 2
+  },
+  "cal.m10": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.m11": {
+   "0": 2,
+   "1": 2
+  },
+  "cal.m12": {
+   "0": 3,
+   "1": 3
+  },
+  "cal.s01": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.s02": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.s03": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.s04": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.s05": {
+   "0": 2,
+   "1": 1
+  },
+  "cal.s06": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.s07": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.s08": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.s09": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.s10": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.s11": {
+   "0": 1,
+   "1": 1
+  },
+  "cal.s12": {
+   "0": 1,
+   "1": 1
+  },
+  "fresh.f01": {
+   "0": 1,
+   "1": 1
+  },
+  "fresh.f02": {
+   "0": 1,
+   "1": 1
+  },
+  "fresh.f03": {
+   "0": 1,
+   "1": 1
+  },
+  "prof.01": {
+   "0": 1,
+   "1": 1
+  },
+  "prof.02": {
+   "0": 1,
+   "1": 1
+  },
+  "prof.03": {
+   "0": 1,
+   "1": 1
+  },
+  "prof.04": {
+   "0": 1,
+   "1": 1
+  },
+  "prof.05": {
+   "0": 1,
+   "1": 1
+  },
+  "prof.06": {
+   "0": 1,
+   "1": 1
+  },
+  "prof.07": {
+   "0": 1,
+   "1": 1
+  },
+  "prof.08": {
+   "0": 1,
+   "1": 1
+  }
+ },
+ "fresh_basis_agreement": {
+  "fresh.f03:basketball knowledge": {
+   "agree_attested": 2,
+   "agree_unvalidated": 2,
+   "author_basis": "predicted",
+   "judged": 2
+  }
+ },
+ "fresh_short_reason": {
+  "events": 6,
+  "events_with_short_reason": 2,
+  "facets": {
+   "setting": 2
+  }
+ },
+ "heldout_fresh": {
+  "fresh.f01": {
+   "competence": 0.45454545454545453,
+   "content": 0.1875,
+   "form": 0.5833333333333334,
+   "outcome": 0.9166666666666666,
+   "setting": 0.5
+  },
+  "fresh.f02": {
+   "competence": 0.25,
+   "content": 0.0,
+   "form": 0.875,
+   "outcome": 0.5,
+   "setting": 1.0
+  },
+  "fresh.f03": {
+   "competence": 0.25,
+   "content": 0.9166666666666666,
+   "form": 0.625,
+   "outcome": 0.75
+  }
+ },
+ "heldout_match": {
+  "cal.s04": {
+   "content": 0.8333333333333334,
+   "form": 0.7,
+   "outcome": 0.5,
+   "setting": 0.75
+  },
+  "cal.s08": {
+   "competence": 0.2,
+   "content": 0.3125,
+   "form": 0.6666666666666666,
+   "outcome": 1.0,
+   "setting": 0.7083333333333334
+  }
+ },
+ "heldout_match_strict": {
+  "cal.s04": {
+   "content": 0.6666666666666666,
+   "form": 0.5,
+   "outcome": 0.375,
+   "setting": 0.5
+  },
+  "cal.s08": {
+   "competence": 0.0,
+   "content": 0.0,
+   "form": 0.4444444444444444,
+   "outcome": 1.0,
+   "setting": 0.4166666666666667
+  }
+ },
+ "in_prompt_match": 0.7672413793103449,
+ "in_prompt_match_strict": 0.6206896551724138,
+ "ladder": {
+  "eligible": 223,
+  "flagged": 59,
+  "lists": 388,
+  "share": 0.15206185567010308,
+  "share_eligible": 0.2645739910313901
+ },
+ "layers_none": {
+  "events": 108,
+  "purpose": 30,
+  "role": 5,
+  "sub_skill": 1
+ },
+ "list_lengths": {
+  "below_former_minimum": {
+   "competence": 3,
+   "content": 102,
+   "form": 15,
+   "outcome": 21,
+   "setting": 108
+  },
+  "events": 108,
+  "median": {
+   "competence": 3.0,
+   "content": 3.0,
+   "form": 5.0,
+   "outcome": 2.0,
+   "setting": 2.0
+  },
+  "share_below_former_minimum": {
+   "competence": 0.027777777777777776,
+   "content": 0.9444444444444444,
+   "form": 0.1388888888888889,
+   "outcome": 0.19444444444444445,
+   "setting": 1.0
+  }
+ },
+ "median_labels": {
+  "competence": 3.0,
+  "content": 3.0,
+  "form": 5.0,
+  "outcome": 2.0,
+  "setting": 2.0
+ },
+ "minimums": {
+  "competence": 3,
+  "content": 4,
+  "form": 5,
+  "outcome": 2,
+  "setting": 4
+ },
+ "mode_counts_other_items": {
+  "occurred": 92
+ },
+ "mode_profile": {
+  "correct": 16,
+  "share": 1.0,
+  "total": 16
+ },
+ "n_answers": 86,
+ "n_judged": 250,
+ "negatives": {
+  "cal.s08": {
+   "arrival at work": {
+    "match": 0,
+    "none": 2,
+    "partial": 0
+   },
+   "passenger carried": {
+    "match": 1,
+    "none": 0,
+    "partial": 1
+   }
+  }
+ },
+ "negatives_judged": {
+  "judgements": 4,
+  "match_or_partial": 2
+ },
+ "predictions": {
+  "basketball_basis_agrees_with_author_under_attested": null,
+  "fresh_content_at_least_0.6_each_item": false,
+  "fresh_form_and_setting_at_least_0.6": false,
+  "quantities_present_on_90pct_of_stated": false,
+  "world_null_everywhere": true
+ },
+ "quantities": {
+  "events": 108,
+  "share_stated": 0.4166666666666667,
+  "stated": 12,
+  "stated_with_quantities": 5,
+  "with_costs": 2,
+  "with_duration": 1,
+  "with_recurrence": 2,
+  "world_filled": 0
+ },
+ "reference_checks": {
+  "ballot_all_facets_at_least_0.6": false,
+  "commuter_competence_at_least_0.5": false,
+  "commuter_form_at_least_0.7": false,
+  "competence_form_overlap_at_most_20pct": true,
+  "fresh_held_out_at_least_0.6": false,
+  "in_prompt_match_at_least_0.85": false,
+  "maize_split_in_both_variants": true,
+  "median_labels_at_least_minimum": false,
+  "mode_correct_at_least_90pct_of_profile": true,
+  "rejected_outcomes_bad_at_most_1_of_4": false,
+  "short_reason_at_most_15pct": true
+ },
+ "setting_unknown_weights_zero": true,
+ "short_reason_facets": 31,
+ "short_reason_share": 0.05740740740740741,
+ "unknown_setting_lists": 3
+}

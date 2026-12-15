@@ -1,0 +1,284 @@
+{
+  "candidates_snapshot": [
+    {
+      "code": "09.1.1",
+      "description": "Pre-primary education: a function of government in COFOG division 09 (Education), class 09.1.1 of group 09.1. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "early_childhood",
+      "id": "new.std_cofog_09_1_1_pre_primary_education",
+      "keyword_parents": [
+        "c.early_childhood_education"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Pre-primary education",
+      "standard": "COFOG"
+    },
+    {
+      "code": "09.1",
+      "description": "Pre-primary and primary education: a function of government in COFOG division 09 (Education), group 09.1. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "education",
+      "id": "new.std_cofog_09_1_pre_primary_and_primary",
+      "keyword_parents": [
+        "c.school_education"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Pre-primary and primary education",
+      "standard": "COFOG"
+    },
+    {
+      "code": "07.1",
+      "description": "Medical products, appliances and equipment: a function of government in COFOG division 07 (Health), group 07.1. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "health",
+      "id": "new.std_cofog_07_1_medical_products_applian",
+      "keyword_parents": [
+        "c.medical_care"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Medical products, appliances and equipment",
+      "standard": "COFOG"
+    },
+    {
+      "code": "01.4",
+      "description": "Basic research: a function of government in COFOG division 01 (General public services), group 01.4. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "science",
+      "id": "new.std_cofog_01_4_basic_research",
+      "keyword_parents": [
+        "c.business_science",
+        "c.research_training"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Basic research",
+      "standard": "COFOG"
+    },
+    {
+      "code": "09.4",
+      "description": "Tertiary education: a function of government in COFOG division 09 (Education), group 09.4. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "academia",
+      "id": "new.std_cofog_09_4_tertiary_education",
+      "keyword_parents": [
+        "c.higher_education"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Tertiary education",
+      "standard": "COFOG"
+    },
+    {
+      "code": "08.2",
+      "description": "Cultural services: a function of government in COFOG division 08 (Recreation, culture and religion), group 08.2. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "arts",
+      "id": "new.std_cofog_08_2_cultural_services",
+      "keyword_parents": [
+        "c.cultural_visits"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Cultural services",
+      "standard": "COFOG"
+    }
+  ],
+  "created_at": "2026-12-13T19:28:52Z",
+  "cycle": 1,
+  "domain_candidate_ids": [
+    "new.std_cofog_09_1_1_pre_primary_education",
+    "new.std_cofog_09_1_pre_primary_and_primary",
+    "new.std_cofog_07_1_medical_products_applian",
+    "new.std_cofog_01_4_basic_research",
+    "new.std_cofog_09_4_tertiary_education",
+    "new.std_cofog_08_2_cultural_services"
+  ],
+  "model": "local-subagent:antigravity",
+  "paths": {
+    "dre_v0": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/cycles/cycle_0001/dre_v0.jsonl",
+    "dre_v1": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/cycles/cycle_0001/dre_v1.jsonl",
+    "rel_judge": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/cycles/cycle_0001/rel_judge.jsonl",
+    "sf_draft": null
+  },
+  "relevance_row_ids": [
+    "cev.b518d7f240b120ac.00",
+    "cev.69770e6ec2a016a3.00",
+    "cev.fdefdddeb777ab53.02",
+    "cev.8d17fbf3e6bad759.00",
+    "cev.6cf99d41a7fd62b1.00",
+    "cev.445cd86e13deffbb.00"
+  ],
+  "relevance_snapshot": [
+    {
+      "agency": "participant",
+      "cadence_hint": "week",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "academia",
+        "id": "f.academic_bachelor_s_degree_programmes",
+        "name": "Academic bachelor's degree programmes",
+        "upstream": {
+          "c.higher_education": 1.0
+        }
+      },
+      "focus": "Sofia",
+      "id": "cev.b518d7f240b120ac.00",
+      "relation_type": "content",
+      "relevant": null,
+      "runner_track": "high_value",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "National university course catalogue statistics",
+      "source_task_id": "b518d7f240b120ac-v0",
+      "statement": "Sofia reads philosophy and writes an essay each week during her three-year bachelor's programme.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "participant",
+      "cadence_hint": "year",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "academia",
+        "id": "f.academic_master_s_level_study",
+        "name": "Academic master's level study",
+        "upstream": {
+          "c.higher_education": 0.9,
+          "c.research_training": 0.1
+        }
+      },
+      "focus": "Clara",
+      "id": "cev.69770e6ec2a016a3.00",
+      "relation_type": "form",
+      "relevant": null,
+      "runner_track": "universal_floor",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "University registrar enrolment records",
+      "source_task_id": "69770e6ec2a016a3-v0",
+      "statement": "Clara spends two years on a master's degree in history, writing a long thesis on regional archives.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "beneficiary",
+      "cadence_hint": "year",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "academia",
+        "id": "f.academic_research",
+        "name": "Academic research",
+        "upstream": {
+          "c.research_training": 0.5,
+          "c.science_research_work": 0.5
+        }
+      },
+      "focus": "Priya",
+      "id": "cev.fdefdddeb777ab53.02",
+      "relation_type": "outcome",
+      "relevant": null,
+      "runner_track": "high_value",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "national labour force skills survey",
+      "source_task_id": "fdefdddeb777ab53-v0",
+      "statement": "After six years of academic research, Priya's findings were cited in a national policy report.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "participant",
+      "cadence_hint": "week",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "education",
+        "id": "c.basic_skills",
+        "name": "Adult literacy and numeracy",
+        "upstream": {
+          "c.basic_skills": 1.0
+        }
+      },
+      "focus": "Yusuf",
+      "id": "cev.8d17fbf3e6bad759.00",
+      "relation_type": "form",
+      "relevant": null,
+      "runner_track": "universal_floor",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "National adult learning survey",
+      "source_task_id": "8d17fbf3e6bad759-v0",
+      "statement": "Yusuf attends evening classes where he learns to read letters and write short forms for work.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "perpetrator",
+      "cadence_hint": "month",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": null,
+        "id": "f.adultery",
+        "name": "Adultery",
+        "upstream": {
+          "c.marriage_cohabitation": 0.6,
+          "c.sexuality": 0.4
+        }
+      },
+      "focus": "Carla",
+      "id": "cev.6cf99d41a7fd62b1.00",
+      "relation_type": "form",
+      "relevant": null,
+      "runner_track": "negative_utility",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "national relationships survey",
+      "source_task_id": "6cf99d41a7fd62b1-v0",
+      "statement": "Carla starts a secret affair with a colleague while she is still married to Daniel.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "negative_utility"
+    },
+    {
+      "agency": "producer",
+      "cadence_hint": "month",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "science",
+        "id": "f.agricultural_biotechnology_research",
+        "name": "Agricultural biotechnology research",
+        "upstream": {
+          "c.agricultural_science": 0.55,
+          "c.biotechnology": 0.44999999999999996
+        }
+      },
+      "focus": "Priya",
+      "id": "cev.445cd86e13deffbb.00",
+      "relation_type": "competence",
+      "relevant": null,
+      "runner_track": "universal_floor",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "National agricultural research survey",
+      "source_task_id": "445cd86e13deffbb-v0",
+      "statement": "Priya edited wheat seeds in a greenhouse to test drought tolerance.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    }
+  ],
+  "source_first_spec_ids": [],
+  "specs_snapshot": []
+}

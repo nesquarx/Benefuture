@@ -4,22 +4,277 @@
   "title": "Answer (one line of an answers file)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["task_id", "task_type", "input_hash", "variant", "model", "prompt_version", "verdict", "reason"],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "task_type": {
+            "not": {
+              "const": "source_depth"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "frequency": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "duration": {
+            "type": [
+              "object",
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "required": [
+    "task_id",
+    "task_type",
+    "input_hash",
+    "variant",
+    "model",
+    "prompt_version",
+    "verdict",
+    "reason"
+  ],
   "properties": {
-    "task_id": {"type": "string", "minLength": 1},
-    "task_type": {"type": "string", "minLength": 1},
-    "input_hash": {"type": "string", "minLength": 1},
-    "variant": {"type": "integer", "minimum": 0},
-    "model": {"type": "string", "minLength": 1},
-    "prompt_version": {"type": "integer", "minimum": 1},
-    "verdict": {"type": "string", "minLength": 1},
-    "weights": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}},
-    "upstream": {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}},
-    "overlap": {"type": "array", "items": {"type": "string", "minLength": 1}},
-    "types": {"type": "object", "additionalProperties": {"anyOf": [{"type": "null"}, {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}}]}},
-    "other": {"type": ["string", "null"]},
-    "rows": {"type": "array", "items": {"type": "object"}},
-    "reason": {"type": "string", "minLength": 1, "pattern": "^[^\\n]*$"},
-    "run_id": {"type": "string"}
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "variant": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "verdict": {
+      "type": "string",
+      "minLength": 1
+    },
+    "weights": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1
+      }
+    },
+    "overlap": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "types": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          }
+        ]
+      }
+    },
+    "ranks": {
+      "type": "object"
+    },
+    "other": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "blind": {
+      "type": "object"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "run_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "best_rejected": {
+      "type": "string"
+    },
+    "relational": {
+      "type": "object"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "unlabelled_add": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\n]*$"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "object",
+      "description": "event_type batches (LI.96): one drafted event type, checked by lifeimage/library.py"
+    },
+    "statement": {
+      "type": "string",
+      "description": "statement batches (LI.96-97): one written statement, checked by lifeimage/writer.py"
+    },
+    "agencies": {
+      "type": "array",
+      "description": "role_review batches (LI.98): one {role, agency, reason} per role, checked by lifeimage/review.py"
+    },
+    "prevalence": {
+      "type": "object",
+      "description": "prevalence batches (LI.101): {cohort, share_engaged, confidence, reason}, checked by lifeimage/prevalence.py"
+    },
+    "agency": {
+      "type": "string",
+      "description": "agency_judge batches (LI.98-99): the focus person's agency in the statement, checked by lifeimage/review.py"
+    },
+    "focus": {
+      "type": "string",
+      "description": "focus batches (LI.98) and statement v3: how the statement refers to its perspective person, checked by lifeimage/review.py"
+    },
+    "agency_mix": {
+      "type": "array",
+      "description": "agency_judge v2 (LI.105): optional weighted relations [{agency, weight, scope}], heaviest equals `agency`, checked by lifeimage/agency_mix.py"
+    },
+    "weight_basis": {
+      "type": "string",
+      "description": "agency_judge v2 (LI.105): causal or production_share, given with agency_mix"
+    },
+    "domains": {
+      "type": "array",
+      "description": "final_match batches (LI.122): [{id, channel, weight, reason, confidence}], checked by lifeimage/final_match.py"
+    },
+    "roles": {
+      "type": "array",
+      "description": "final_match batches (LI.122): [{role, agency_mix, weight_basis}]"
+    },
+    "rarity": {
+      "type": [
+        "object",
+        "array"
+      ],
+      "description": "final_match batches (LI.122): the notes paths of the rarity figures that apply, e.g. [\"prevalence.share_pure\", \"typical_age\"] (ingest copies value and confidence from the notes); the older {field: {from, value}} form is still read"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "final_match batches (LI.122): the whole match's confidence; statement_rewrite batches: confidence in the rewrite, strictly between 0 and 1"
+    },
+    "new_domains": {
+      "type": "array",
+      "description": "final_match batches (LI.122): [{label, parent_id, gloss, evidence}] proposals, logged never adopted"
+    },
+    "frequency": {
+      "type": [
+        "object",
+        "string",
+        "null"
+      ],
+      "description": "final_match v2 (LI.122-124): the name of the notes field that applies (\"frequency\"; ingest copies value and confidence from the notes); the older {from, value} form is still read"
+    },
+    "duration": {
+      "type": [
+        "object",
+        "string",
+        "null"
+      ],
+      "description": "final_match v2 (LI.122-124): the name of the notes field that applies (\"duration\"; ingest copies value and confidence from the notes); the older {from, value} form is still read"
+    },
+    "no_fine_fits": {
+      "type": "boolean",
+      "description": "final_match v2 (LI.123): true when no shortlisted fine domain fits; requires no_fine_reason"
+    },
+    "no_fine_reason": {
+      "type": "string",
+      "description": "final_match v2 (LI.123): why no shortlisted fine domain fits"
+    },
+    "rewritten": {
+      "type": "string",
+      "description": "statement_rewrite batches (LI.127): the rewritten statement, checked by lifeimage/statement_rewrite.py"
+    },
+    "class_kept": {
+      "type": "boolean",
+      "description": "statement_rewrite batches (LI.127): the rewrite names the same class"
+    },
+    "activity": {
+      "type": ["string", "null"],
+      "description": "hetus_match batches (P.LI140.8): one activity code of the offered list, or null for none, checked by lifeimage/sf_hetus.py"
+    },
+    "fit": {
+      "type": ["string", "null"],
+      "description": "hetus_match batches (P.LI140.8): exact or broader (null for none), checked by lifeimage/sf_hetus.py"
+    }
   }
 }

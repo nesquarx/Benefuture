@@ -1,0 +1,868 @@
+{
+  "candidates_snapshot": [
+    {
+      "code": "010",
+      "description": "ISCED level 0 category for programmes with educational content designed for children aged 0 to 2 years, led by staff in a learning environment rich in language and play.",
+      "field": "early_childhood",
+      "id": "new.std_isced2011_010_early_childhood_educatio",
+      "keyword_parents": [
+        "c.early_childhood_education"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Early childhood educational development programmes",
+      "standard": "ISCED 2011"
+    },
+    {
+      "code": "09.2",
+      "description": "Secondary education: a function of government in COFOG division 09 (Education), group 09.2. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "education",
+      "id": "new.std_cofog_09_2_secondary_education",
+      "keyword_parents": [
+        "c.school_education"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Secondary education",
+      "standard": "COFOG"
+    },
+    {
+      "code": "07.2",
+      "description": "Outpatient services: a function of government in COFOG division 07 (Health), group 07.2. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "health",
+      "id": "new.std_cofog_07_2_outpatient_services",
+      "keyword_parents": [
+        "c.medical_care"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Outpatient services",
+      "standard": "COFOG"
+    },
+    {
+      "code": "01.5",
+      "description": "R&D General public services: a function of government in COFOG division 01 (General public services), group 01.5. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "science",
+      "id": "new.std_cofog_01_5_r_d_general_public_servi",
+      "keyword_parents": [
+        "c.public_health_science"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "R&D General public services",
+      "standard": "COFOG"
+    },
+    {
+      "code": "5.1",
+      "description": "Psychology and cognitive sciences, a second-level field of the OECD Fields of Research and Development classification under 5. Social sciences; the field a research unit, journal or degree is placed in when R&D is classified by discipline.",
+      "field": "academia",
+      "id": "new.std_ford_5_1_psychology_and_cognitive",
+      "keyword_parents": [
+        "c.agricultural_science",
+        "c.astronomy_space"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Psychology and cognitive sciences research",
+      "standard": "FORD (Frascati 2015)"
+    },
+    {
+      "code": "01.1.1",
+      "description": "Executive and legislative organs: a function of government in COFOG division 01 (General public services), class 01.1.1 of group 01.1. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "policy_governance",
+      "id": "new.std_cofog_01_1_1_executive_and_legislativ",
+      "keyword_parents": [
+        "c.public_administration"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Executive and legislative organs",
+      "standard": "COFOG"
+    },
+    {
+      "code": "08.3",
+      "description": "Broadcasting and publishing services: a function of government in COFOG division 08 (Recreation, culture and religion), group 08.3. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "arts",
+      "id": "new.std_cofog_08_3_broadcasting_and_publish",
+      "keyword_parents": [
+        "c.media_publishing"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Broadcasting and publishing services",
+      "standard": "COFOG"
+    },
+    {
+      "code": "020",
+      "description": "ISCED level 0 category for programmes designed for children from age 3 years to the start of primary education, building language, social skills and school readiness.",
+      "field": "early_childhood",
+      "id": "new.std_isced2011_020_pre_primary_education_pr",
+      "keyword_parents": [
+        "c.early_childhood_education"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Pre-primary education programmes",
+      "standard": "ISCED 2011"
+    },
+    {
+      "code": "09.5",
+      "description": "Education not definable by level: a function of government in COFOG division 09 (Education), group 09.5. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "education",
+      "id": "new.std_cofog_09_5_education_not_definable",
+      "keyword_parents": [
+        "c.school_education"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Education not definable by level",
+      "standard": "COFOG"
+    },
+    {
+      "code": "07.3",
+      "description": "Hospital services: a function of government in COFOG division 07 (Health), group 07.3. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "health",
+      "id": "new.std_cofog_07_3_hospital_services",
+      "keyword_parents": [
+        "c.medical_care"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Hospital services",
+      "standard": "COFOG"
+    },
+    {
+      "code": "03.5",
+      "description": "R&D Public order and safety: a function of government in COFOG division 03 (Public order and safety), group 03.5. Public bodies carry out and fund it, so people meet it as services, rules or benefits.",
+      "field": "science",
+      "id": "new.std_cofog_03_5_r_d_public_order_and_saf",
+      "keyword_parents": [
+        "c.public_health_science"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "R&D Public order and safety",
+      "standard": "COFOG"
+    },
+    {
+      "code": "5.2",
+      "description": "Economics and business, a second-level field of the OECD Fields of Research and Development classification under 5. Social sciences; the field a research unit, journal or degree is placed in when R&D is classified by discipline.",
+      "field": "academia",
+      "id": "new.std_ford_5_2_economics_and_business_r",
+      "keyword_parents": [
+        "c.business_science",
+        "c.economics"
+      ],
+      "kind": "li130_standard_candidate",
+      "label": "Economics and business research",
+      "standard": "FORD (Frascati 2015)"
+    }
+  ],
+  "created_at": "2026-12-13T21:13:18Z",
+  "cycle": 2,
+  "domain_candidate_ids": [
+    "new.std_isced2011_010_early_childhood_educatio",
+    "new.std_cofog_09_2_secondary_education",
+    "new.std_cofog_07_2_outpatient_services",
+    "new.std_cofog_01_5_r_d_general_public_servi",
+    "new.std_ford_5_1_psychology_and_cognitive",
+    "new.std_cofog_01_1_1_executive_and_legislativ",
+    "new.std_cofog_08_3_broadcasting_and_publish",
+    "new.std_isced2011_020_pre_primary_education_pr",
+    "new.std_cofog_09_5_education_not_definable",
+    "new.std_cofog_07_3_hospital_services",
+    "new.std_cofog_03_5_r_d_public_order_and_saf",
+    "new.std_ford_5_2_economics_and_business_r"
+  ],
+  "model": "local-subagent:antigravity",
+  "paths": {
+    "dre_v0": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/cycles/cycle_0002/dre_v0.jsonl",
+    "dre_v1": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/cycles/cycle_0002/dre_v1.jsonl",
+    "rarity_v0": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/cycles/cycle_0002/rarity_v0.jsonl",
+    "rarity_v1": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/cycles/cycle_0002/rarity_v1.jsonl",
+    "rel_judge": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/cycles/cycle_0002/rel_judge.jsonl",
+    "sf_draft": null
+  },
+  "rarity_event_ids": [
+    "cev.b518d7f240b120ac.00",
+    "cev.69770e6ec2a016a3.00",
+    "cev.fdefdddeb777ab53.00",
+    "cev.8d17fbf3e6bad759.00",
+    "cev.6cf99d41a7fd62b1.00",
+    "cev.445cd86e13deffbb.00"
+  ],
+  "rarity_snapshot": [
+    {
+      "anchors": [
+        {
+          "id": "an.fa0c0b78",
+          "label": "Having finished her student teaching placement, 22-year-old Priya is awarded her bachelor's degree in primary school education at this year's annual summer commencement ceremony.",
+          "share": 0.007754
+        },
+        {
+          "id": "an.baca2895",
+          "label": "Liam attended a morning university lecture and afternoon seminar as an enrolled undergraduate degree student.",
+          "share": 0.034
+        },
+        {
+          "id": "an.0edfbb8d",
+          "label": "At this year's annual summer commencement ceremony, 22-year-old Tariq graduates with a bachelor's degree in investigative journalism and broadcast reporting.",
+          "share": 0.002112
+        },
+        {
+          "id": "an.c3fe6b8d",
+          "label": "At this year's annual summer commencement ceremony, 22-year-old Fatima earns her bachelor's degree in probability theory and applied statistics.",
+          "share": 0.000277
+        },
+        {
+          "id": "an.1321bdb6",
+          "label": "Having completed her surgical ward placements, 22-year-old Aisha earns her bachelor's degree in clinical nursing at this year's annual summer commencement ceremony.",
+          "share": 0.011961
+        },
+        {
+          "id": "an.0927fbc5",
+          "label": "Diego, aged 22, graduates with a bachelor's degree in social work and family advocacy at this year's annual summer commencement ceremony.",
+          "share": 0.002554
+        },
+        {
+          "id": "an.687aa019",
+          "label": "At this year's annual summer commencement ceremony, 22-year-old Soren receives his bachelor's degree in forest ecology and timberland management.",
+          "share": 0.000316
+        },
+        {
+          "id": "an.7a457bbd",
+          "label": "At this year's annual summer commencement ceremony, 23-year-old Yuna graduates with a bachelor's degree in architectural design and urban building science.",
+          "share": 0.001866
+        }
+      ],
+      "domains": [
+        "c.higher_education",
+        "f.academic_bachelor_s_degree_programmes"
+      ],
+      "id": "cev.b518d7f240b120ac.00",
+      "statement": "Sofia reads philosophy and writes an essay each week during her three-year bachelor's programme."
+    },
+    {
+      "anchors": [
+        {
+          "id": "an.fd83f090",
+          "label": "Ravi defended his doctoral thesis before a panel of three examiners in the university hall.",
+          "share": 0.0002291
+        },
+        {
+          "id": "an.fa0c0b78",
+          "label": "Having finished her student teaching placement, 22-year-old Priya is awarded her bachelor's degree in primary school education at this year's annual summer commencement ceremony.",
+          "share": 0.007754
+        },
+        {
+          "id": "an.baca2895",
+          "label": "Liam attended a morning university lecture and afternoon seminar as an enrolled undergraduate degree student.",
+          "share": 0.034
+        },
+        {
+          "id": "an.0edfbb8d",
+          "label": "At this year's annual summer commencement ceremony, 22-year-old Tariq graduates with a bachelor's degree in investigative journalism and broadcast reporting.",
+          "share": 0.002112
+        },
+        {
+          "id": "an.c3fe6b8d",
+          "label": "At this year's annual summer commencement ceremony, 22-year-old Fatima earns her bachelor's degree in probability theory and applied statistics.",
+          "share": 0.000277
+        },
+        {
+          "id": "an.1321bdb6",
+          "label": "Having completed her surgical ward placements, 22-year-old Aisha earns her bachelor's degree in clinical nursing at this year's annual summer commencement ceremony.",
+          "share": 0.011961
+        },
+        {
+          "id": "an.0927fbc5",
+          "label": "Diego, aged 22, graduates with a bachelor's degree in social work and family advocacy at this year's annual summer commencement ceremony.",
+          "share": 0.002554
+        },
+        {
+          "id": "an.687aa019",
+          "label": "At this year's annual summer commencement ceremony, 22-year-old Soren receives his bachelor's degree in forest ecology and timberland management.",
+          "share": 0.000316
+        }
+      ],
+      "domains": [
+        "c.higher_education",
+        "c.research_training",
+        "f.academic_master_s_level_study"
+      ],
+      "id": "cev.69770e6ec2a016a3.00",
+      "statement": "Clara spends two years on a master's degree in history, writing a long thesis on regional archives."
+    },
+    {
+      "anchors": [
+        {
+          "id": "an.42028c62",
+          "label": "Hi Mum, still loving the lab work in Valencia, setting up instruments for the engineers all day. Speak soon.",
+          "share": 0.0157329
+        },
+        {
+          "id": "an.7c6977cf",
+          "label": "Hiroshi spent the afternoon working as a scientific researcher in a professional R&D institute analyzing experimental data from molecular biology trials.",
+          "share": 0.01491
+        },
+        {
+          "id": "an.89680c57",
+          "label": "Amina spent the afternoon working as a materials engineer conducting laboratory and R&D analysis on composite materials.",
+          "share": 0.016234
+        },
+        {
+          "id": "an.fd83f090",
+          "label": "Ravi defended his doctoral thesis before a panel of three examiners in the university hall.",
+          "share": 0.0002291
+        },
+        {
+          "id": "an.764c0d42",
+          "label": "Ruben reads the current affairs section of his newspaper every morning before work.",
+          "share": 0.19876
+        },
+        {
+          "id": "an.33c42a1f",
+          "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+          "share": 0.491955
+        },
+        {
+          "id": "an.af28172a",
+          "label": "Over coffee and toast every morning, Tariq, aged 54, reads through the daily newspaper columns and weekly current-affairs magazines.",
+          "share": 0.200133
+        },
+        {
+          "id": "an.d5bafa3e",
+          "label": "Every morning, 61-year-old Ingrid straps on an upper-arm cuff to check her systolic blood pressure and log the reading.",
+          "share": 0.186507
+        }
+      ],
+      "domains": [
+        "c.research_training",
+        "c.science_research_work",
+        "f.academic_research"
+      ],
+      "id": "cev.fdefdddeb777ab53.00",
+      "statement": "Amara reads journal articles every morning to keep up with her field."
+    },
+    {
+      "anchors": [
+        {
+          "id": "an.b971ee00",
+          "label": "Working as a trained education support worker assisting early-years classroom instruction, Beatrice guided the children through a morning reading exercise.",
+          "share": 0.003082
+        },
+        {
+          "id": "an.764c0d42",
+          "label": "Ruben reads the current affairs section of his newspaper every morning before work.",
+          "share": 0.19876
+        },
+        {
+          "id": "an.25270046",
+          "label": "Julian worked late into the evening as a printer producing bound commercial publications for a regional art exhibition.",
+          "share": 0.002018
+        },
+        {
+          "id": "an.4d6fbb7c",
+          "label": "On Saturday evening, Maya attends a local live acoustic music performance at a community caf\u00e9 with her friends.",
+          "share": 0.3630505
+        },
+        {
+          "id": "an.13dfe320",
+          "label": "Derek spent his evening shift working as an adult correctional officer supervising cellblock safety and inmate security protocols.",
+          "share": 0.000629
+        },
+        {
+          "id": "an.33c42a1f",
+          "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+          "share": 0.491955
+        },
+        {
+          "id": "an.4adfaa6b",
+          "label": "Before lights-out every evening, Hannah, aged 35, reads a picture book aloud and helps her young daughter sound out unfamiliar words.",
+          "share": 0.086866
+        },
+        {
+          "id": "an.6d446033",
+          "label": "Once a week, 38-year-old Hannah attends a structured therapy intake group as she works through persistent low mood.",
+          "share": 0.022994
+        }
+      ],
+      "domains": [
+        "c.basic_skills"
+      ],
+      "id": "cev.8d17fbf3e6bad759.00",
+      "statement": "Yusuf attends evening classes where he learns to read letters and write short forms for work."
+    },
+    {
+      "anchors": [
+        {
+          "id": "an.8de41993",
+          "label": "Behind closed bedroom doors on Sunday evening, 32-year-old Marcus and his consenting partner shared private physical intimacy and affectionate conversation before going to sleep.",
+          "share": 0.5522
+        },
+        {
+          "id": "an.764c0d42",
+          "label": "Ruben reads the current affairs section of his newspaper every morning before work.",
+          "share": 0.19876
+        },
+        {
+          "id": "an.1c725190",
+          "label": "Doris Engel, 63, spent Tuesday afternoon minding her two grandchildren while their parents were at work.",
+          "share": 0.1302532
+        },
+        {
+          "id": "an.dc7a3afe",
+          "label": "Elena relaxed on the sofa while watching evening television news and a film in the living room.",
+          "share": 0.88
+        },
+        {
+          "id": "an.42028c62",
+          "label": "Hi Mum, still loving the lab work in Valencia, setting up instruments for the engineers all day. Speak soon.",
+          "share": 0.0157329
+        },
+        {
+          "id": "an.a43fb68f",
+          "label": "Leo tripped over an uneven cobblestone while walking to the grocery store, spraining his ankle and requiring a temporary walking boot.",
+          "share": 0.0602354
+        },
+        {
+          "id": "an.33c42a1f",
+          "label": "Every morning before starting work, 49-year-old Henrik reads the digital editions of two national newspapers over a cup of coffee.",
+          "share": 0.491955
+        },
+        {
+          "id": "an.af28172a",
+          "label": "Over coffee and toast every morning, Tariq, aged 54, reads through the daily newspaper columns and weekly current-affairs magazines.",
+          "share": 0.200133
+        }
+      ],
+      "domains": [
+        "c.marriage_cohabitation",
+        "c.sexuality",
+        "f.adultery"
+      ],
+      "id": "cev.6cf99d41a7fd62b1.00",
+      "statement": "Carla starts a secret affair with a colleague while she is still married to Daniel."
+    },
+    {
+      "anchors": [
+        {
+          "id": "an.22aca2af",
+          "label": "Lucas spent the morning working as an agricultural extension technician advising growers on soil and crop nutrition management practices.",
+          "share": 0.000454
+        },
+        {
+          "id": "an.7744b63d",
+          "label": "Once a month, 45-year-old Priya meets with a primary-care psychologist to look over her mood logs and sleep habits.",
+          "share": 0.061317
+        },
+        {
+          "id": "an.9c16ece1",
+          "label": "Twice a week on weekday evenings, 42-year-old Priya irons dress shirts and crisp household linens with her steam iron.",
+          "share": 0.074092
+        },
+        {
+          "id": "an.07d9b9ae",
+          "label": "Once a year, 45-year-old Samira signs into her online patient health portal to review her recent blood-test laboratory results.",
+          "share": 0.204827
+        },
+        {
+          "id": "an.121527bd",
+          "label": "Henrik, aged 48, operates a combine harvester each weekday during the late-summer wheat harvest and logs grain moisture levels in the cab.",
+          "share": 0.010673
+        },
+        {
+          "id": "an.71e485a2",
+          "label": "Throughout her standard weekday engineering schedule, software developer Priya audited distributed database replication logs and deployed a latency patch.",
+          "share": 0.0102
+        },
+        {
+          "id": "an.fa0c0b78",
+          "label": "Having finished her student teaching placement, 22-year-old Priya is awarded her bachelor's degree in primary school education at this year's annual summer commencement ceremony.",
+          "share": 0.007754
+        },
+        {
+          "id": "an.00cf6329",
+          "label": "Vikram evaluated equity markets throughout the morning trading hours as an investment portfolio analyst in the financial sector.",
+          "share": 0.003942
+        }
+      ],
+      "domains": [
+        "c.agricultural_science",
+        "c.biotechnology",
+        "f.agricultural_biotechnology_research"
+      ],
+      "id": "cev.445cd86e13deffbb.00",
+      "statement": "Priya edited wheat seeds in a greenhouse to test drought tolerance."
+    }
+  ],
+  "relevance_row_ids": [
+    "cev.b518d7f240b120ac.01",
+    "cev.69770e6ec2a016a3.01",
+    "cev.8d17fbf3e6bad759.01",
+    "cev.6cf99d41a7fd62b1.01",
+    "cev.445cd86e13deffbb.01",
+    "cev.c8de6af35e5a5462.00",
+    "cev.728b68f7a79293d3.00",
+    "cev.7be54b064a6e9eef.00",
+    "cev.fa06c978cc0e039e.02",
+    "cev.c3cd3b6ec6d923e3.00",
+    "cev.20f1d013420f99a9.00",
+    "cev.b9ffb8d167b8d597.00"
+  ],
+  "relevance_snapshot": [
+    {
+      "agency": "beneficiary",
+      "cadence_hint": "year",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "academia",
+        "id": "f.academic_bachelor_s_degree_programmes",
+        "name": "Academic bachelor's degree programmes",
+        "upstream": {
+          "c.higher_education": 1.0
+        }
+      },
+      "focus": "Tunde",
+      "id": "cev.b518d7f240b120ac.01",
+      "relation_type": "outcome",
+      "relevant": null,
+      "runner_track": "high_value",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "National graduate destinations survey",
+      "source_task_id": "b518d7f240b120ac-v0",
+      "statement": "Tunde graduated with an academic bachelor's degree and went on to a master's programme in economics.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "participant",
+      "cadence_hint": "week",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "academia",
+        "id": "f.academic_master_s_level_study",
+        "name": "Academic master's level study",
+        "upstream": {
+          "c.higher_education": 0.9,
+          "c.research_training": 0.1
+        }
+      },
+      "focus": "Tomas",
+      "id": "cev.69770e6ec2a016a3.01",
+      "relation_type": "content",
+      "relevant": null,
+      "runner_track": "universal_floor",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "University registrar programme records",
+      "source_task_id": "69770e6ec2a016a3-v0",
+      "statement": "Tomas's seminars cover advanced theory and a critical reading list in sociology.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "participant",
+      "cadence_hint": "week",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "education",
+        "id": "c.basic_skills",
+        "name": "Adult literacy and numeracy",
+        "upstream": {
+          "c.basic_skills": 1.0
+        }
+      },
+      "focus": "Amara",
+      "id": "cev.8d17fbf3e6bad759.01",
+      "relation_type": "content",
+      "relevant": null,
+      "runner_track": "universal_floor",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "National adult learning survey",
+      "source_task_id": "8d17fbf3e6bad759-v0",
+      "statement": "Amara practises adding and subtracting money in the numeracy class she joined last spring.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "victim",
+      "cadence_hint": "year",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": null,
+        "id": "f.adultery",
+        "name": "Adultery",
+        "upstream": {
+          "c.marriage_cohabitation": 0.6,
+          "c.sexuality": 0.4
+        }
+      },
+      "focus": "Daniel",
+      "id": "cev.6cf99d41a7fd62b1.01",
+      "relation_type": "impacted",
+      "relevant": null,
+      "runner_track": "negative_utility",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "national relationships survey",
+      "source_task_id": "6cf99d41a7fd62b1-v0",
+      "statement": "Daniel learns from a friend that his wife has been seeing another man for months.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "negative_utility"
+    },
+    {
+      "agency": "participant",
+      "cadence_hint": "year",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "science",
+        "id": "f.agricultural_biotechnology_research",
+        "name": "Agricultural biotechnology research",
+        "upstream": {
+          "c.agricultural_science": 0.55,
+          "c.biotechnology": 0.44999999999999996
+        }
+      },
+      "focus": "Dmitri",
+      "id": "cev.445cd86e13deffbb.01",
+      "relation_type": "content",
+      "relevant": null,
+      "runner_track": "universal_floor",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "National agricultural research survey",
+      "source_task_id": "445cd86e13deffbb-v0",
+      "statement": "Dmitri compared gene-modified and conventional maize plants in a field trial over two seasons.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "producer",
+      "cadence_hint": "month",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "science",
+        "id": "f.agriculture_forestry_and_fisheries_resea",
+        "name": "Agriculture, forestry and fisheries research",
+        "upstream": {
+          "c.agri_forestry_fishing_work": 0.2,
+          "c.agricultural_science": 0.6,
+          "c.ecology_science": 0.2
+        }
+      },
+      "focus": "Ruth",
+      "id": "cev.c8de6af35e5a5462.00",
+      "relation_type": "content",
+      "relevant": null,
+      "runner_track": "universal_floor",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "National agricultural research survey",
+      "source_task_id": "c8de6af35e5a5462-v0",
+      "statement": "Ruth measured soil moisture across twelve plots to compare crop yields in a forestry trial.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "participant",
+      "cadence_hint": "day",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "policy_governance",
+        "id": "f.ambulance_emergency_care_and_transport",
+        "name": "Ambulance emergency care and transport",
+        "upstream": {
+          "c.healthcare_work": 0.45,
+          "c.public_safety_emergency": 0.55
+        }
+      },
+      "focus": "Kwame",
+      "id": "cev.728b68f7a79293d3.00",
+      "relation_type": "competence",
+      "relevant": null,
+      "runner_track": "high_value",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "Ambulance service response and training records",
+      "source_task_id": "728b68f7a79293d3-v0",
+      "statement": "Kwame stabilised the patient's breathing in the back of the ambulance on the way to hospital.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "producer",
+      "cadence_hint": "month",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "science",
+        "id": "f.animal_and_dairy_science_research",
+        "name": "Animal and dairy science research",
+        "upstream": {
+          "c.agricultural_science": 0.5,
+          "c.animal_care_husbandry": 0.5
+        }
+      },
+      "focus": "Hugo",
+      "id": "cev.7be54b064a6e9eef.00",
+      "relation_type": "competence",
+      "relevant": null,
+      "runner_track": "universal_floor",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "National dairy herd recording scheme",
+      "source_task_id": "7be54b064a6e9eef-v0",
+      "statement": "Hugo tracked milk yields in a herd of forty cows for a research study on feed.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "beneficiary",
+      "cadence_hint": "year",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": "policy_governance",
+        "id": "f.annexation",
+        "name": "Annexation of territory",
+        "upstream": {
+          "c.border_migration_admin": 0.125,
+          "c.military_defence": 0.5,
+          "c.political_science": 0.375
+        }
+      },
+      "focus": "Anna",
+      "id": "cev.fa06c978cc0e039e.02",
+      "relation_type": "outcome",
+      "relevant": null,
+      "runner_track": "high_value",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "Citizenship registry class",
+      "source_task_id": "fa06c978cc0e039e-v0",
+      "statement": "Anna's family received new citizenship documents after the annexation took effect.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "high_value"
+    },
+    {
+      "agency": "producer",
+      "cadence_hint": "month",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": null,
+        "id": "f.apologising_and_making_amends",
+        "name": "Apologising and making amends",
+        "upstream": {
+          "c.conflict_interpersonal": 0.15,
+          "c.reconciliation": 0.85
+        }
+      },
+      "focus": "Tomas",
+      "id": "cev.c3cd3b6ec6d923e3.00",
+      "relation_type": "form",
+      "relevant": null,
+      "runner_track": "high_value",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "National social survey module on interpersonal relations",
+      "source_task_id": "c3cd3b6ec6d923e3-v0",
+      "statement": "Tomas writes a short, sincere apology letter to his sister Lena after he missed her wedding speech.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "universal_floor"
+    },
+    {
+      "agency": "producer",
+      "cadence_hint": "year",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": null,
+        "id": "f.architectural_design_services",
+        "name": "Architectural design services",
+        "upstream": {
+          "c.civil_engineering": 0.55,
+          "c.urban_planning": 0.2,
+          "c.visual_arts": 0.25
+        }
+      },
+      "focus": "Jorge",
+      "id": "cev.20f1d013420f99a9.00",
+      "relation_type": "form",
+      "relevant": null,
+      "runner_track": "high_value",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "Professional services register",
+      "source_task_id": "20f1d013420f99a9-v0",
+      "statement": "Jorge drew the plans for the extension to his client's family home.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "universal_floor"
+    },
+    {
+      "agency": "producer",
+      "cadence_hint": "week",
+      "confidence": null,
+      "denominator": null,
+      "denominator_rule": "whole known population (LI.111(1)): the share is of everyone the statement could apply to, stock or flow as the bank rules say; no figure is filled until it is sourced",
+      "domain_proposal": {
+        "agreed": true,
+        "field": null,
+        "id": "f.archiving_and_curating_collections",
+        "name": "Archiving and curating collections",
+        "upstream": {
+          "c.cultural_identity": 0.2,
+          "c.cultural_visits": 0.6,
+          "c.history_science": 0.2
+        }
+      },
+      "focus": "Halima",
+      "id": "cev.b9ffb8d167b8d597.00",
+      "relation_type": "competence",
+      "relevant": null,
+      "runner_track": "universal_floor",
+      "share_pure": null,
+      "source": null,
+      "source_class_hint": "National archives and heritage workforce class",
+      "source_task_id": "b9ffb8d167b8d597-v0",
+      "statement": "Halima catalogues the town's photographs so that visitors can find old family records.",
+      "status": "awaiting_rarity_sourcing",
+      "stock_or_flow": null,
+      "track_proposal": "universal_floor"
+    }
+  ],
+  "source_first_spec_ids": [],
+  "specs_snapshot": []
+}
