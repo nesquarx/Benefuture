@@ -1156,3 +1156,7 @@ Archived verbatim (pointer at the top of this file).
   - Added deterministic pre-validation normalization (`_normalize_parsed_answer`, `_sanitize_rarity_reason`, `ValidationContext.fine_to_coarse`) plus a flat 4-message retry window with `fine_neighbors` ID hints and `rarity` band-limit hints in `tools/local_runner.py`.
   - Verified (`BF_FAST_CLF=1 -m "not full" tests/test_local_runner.py tests/test_loop_daemon.py tests/test_local_loop.py`: `13 passed, 1 deselected` in `5.87s`).
 - **2026-12-15 03:21 UTC · Autonomous Loop Finished (`Canary +100`):** reached `1280` entries (`223` `bank_v4` + `23` `drafted_sf` + `1034` `candidate_events_local`, cycle `48`, `283` agreed proposals, `paused_for_review=false`, `pending_milestone=None`) — ready for quality audit.
+
+- **2026-12-14 · Local LLM Console Live Last-Token Relative Age (`tools/serve_local_llm.py`, `tools/local_llm_ui.html`, `wip/li133-local-loop` `e59a8a3d` → `main`):**
+  - Tracked `_last_token_at_mono` / `_last_token_at_epoch` on completed generation requests in `LocalLlmSupervisor` and exposed `last_token_at` and `last_token_age_s` on `/api/state` and `/api/glimpse`; rendered a live 1s-ticking `last token <fuzzy relative duration> ago` readout via `Intl.RelativeTimeFormat` right under the status badge in `tools/local_llm_ui.html`.
+  - Verified (`tests/test_local_runner.py`: `8 passed` in `1.94s`) and restarted live `com.benefuture.local-llm` (`worker_pid=1685`).
