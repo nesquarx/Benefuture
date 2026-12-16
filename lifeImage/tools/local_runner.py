@@ -390,15 +390,26 @@ _PROPER_OR_TITLE_WORDS = frozenset({
 def _normalize_role_opening_and_focus(statement: str, focus: str) -> tuple[str, str]:
     s = str(statement or "")
     foc = str(focus or "")
-    m_role = re.match(r"^(A|An|The)\s+([A-Z][a-z]+)\b(.*)$", s)
+    m_role = re.match(r"^(A|An|The)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3})\b(.*)$", s)
     if m_role and foc:
-        w2 = m_role.group(2)
-        foc_head = foc.strip().split()[0].lower() if foc.strip() else ""
-        if w2 not in _PROPER_OR_TITLE_WORDS and foc_head == w2.lower():
-            w2_low = w2.lower()
-            s = f"{m_role.group(1)} {w2_low}{m_role.group(3)}"
-            if foc.lower().startswith(w2_low):
-                foc = w2_low + foc[len(w2_low):]
+        role_phrase = m_role.group(2)
+        words = role_phrase.split()
+        if (
+            not any(w in _PROPER_OR_TITLE_WORDS for w in words)
+            and foc.strip().lower() == role_phrase.lower()
+        ):
+            role_low = role_phrase.lower()
+            s = f"{m_role.group(1)} {role_low}{m_role.group(3)}"
+            foc = role_low
+        else:
+            w2 = words[0]
+            foc_head = foc.strip().split()[0].lower() if foc.strip() else ""
+            if w2 not in _PROPER_OR_TITLE_WORDS and foc_head == w2.lower():
+                w2_low = w2.lower()
+                rest_words = " ".join(words[1:])
+                s = f"{m_role.group(1)} {w2_low}{(' ' + rest_words) if rest_words else ''}{m_role.group(3)}"
+                if foc.lower().startswith(w2_low):
+                    foc = w2_low + foc[len(w2_low):]
 
     def _fix_a_an(m: re.Match[str]) -> str:
         full = m.group(0)

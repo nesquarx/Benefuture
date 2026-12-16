@@ -85,7 +85,8 @@ _BARE_ROLE_FOCUS_RX = re.compile(
     r"Researcher|Scholar|Conservator|Archivist|Practitioner|Interpreter|Designer|Developer|"
     r"Analyst|Instructor|Educator|Surgeon|Nurse|Architect|Coordinator|Administrator|Assistant|"
     r"Director|Manager|Counselor|Counsellor|Stonemason|Bookbinder|Saddler|Cooper|Carpenter|"
-    r"Brewer|Brewmaster|Printmaker|Gemologist|Auditor|Attendant|Inspector|Driver|Pilot|Farmer|Worker)$"
+    r"Brewer|Brewmaster|Printmaker|Gemologist|Auditor|Attendant|Inspector|Driver|Pilot|Farmer|Worker|"
+    r"Philosopher|Conservationist|Dowsing\s+practitioner)$"
 )
 
 
@@ -275,31 +276,47 @@ def _fix_role_opening(statement: str, focus: str) -> tuple[str, str, bool]:
         if role not in foc and not foc:
             foc = role
         changed = True
-    m_cap = re.match(r"^(A|An|The)\s+([A-Z][a-z]+)(?:\s+([a-z]+))?\b(.*)$", s)
+    m_cap = re.match(r"^(A|An|The)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3})\b(.*)$", s)
     if m_cap and foc:
-        w2 = m_cap.group(2)
-        w3 = m_cap.group(3)
-        cand_role = f"{w2} {w3}" if w3 else w2
+        role_phrase = m_cap.group(2)
+        words = role_phrase.split()
         foc_low = foc.lower()
         if (
-            w2 not in _PROPER_ROLE_GUARD
-            and w2.lower() not in _KNOWN_GIVEN_NAMES
-            and (foc_low == cand_role.lower() or foc_low == w2.lower())
+            not any(w in _PROPER_ROLE_GUARD for w in words)
+            and words[0].lower() not in _KNOWN_GIVEN_NAMES
+            and foc_low == role_phrase.lower()
         ):
-            w2_low = w2.lower()
-            rest = m_cap.group(4) or ""
-            s = f"{m_cap.group(1)} {w2_low}{' ' + w3 if w3 else ''}{rest}"
-            foc = f"{w2_low} {w3}" if (w3 and foc_low == cand_role.lower()) else w2_low
+            role_low = role_phrase.lower()
+            s = f"{m_cap.group(1)} {role_low}{m_cap.group(3) or ''}"
+            foc = role_low
             changed = True
+        elif len(words) == 1:
+            w2 = words[0]
+            m_w3 = re.match(r"^(A|An|The)\s+([A-Z][a-z]+)\s+([a-z]+)\b(.*)$", s)
+            if m_w3:
+                w3 = m_w3.group(3)
+                cand_role = f"{w2} {w3}"
+                if (
+                    w2 not in _PROPER_ROLE_GUARD
+                    and w2.lower() not in _KNOWN_GIVEN_NAMES
+                    and (foc_low == cand_role.lower() or foc_low == w2.lower())
+                ):
+                    w2_low = w2.lower()
+                    s = f"{m_w3.group(1)} {w2_low} {w3}{m_w3.group(4) or ''}"
+                    foc = f"{w2_low} {w3}" if foc_low == cand_role.lower() else w2_low
+                    changed = True
     if (
         foc
         and foc.lower() not in _KNOWN_GIVEN_NAMES
         and _BARE_ROLE_FOCUS_RX.match(foc)
         and s.startswith(foc + " ")
         and not re.match(r"^(?:A|An|The)\s+", s)
+        and not re.match(rf"^{re.escape(foc)}\s+[A-Z][a-z]+\b", s)
     ):
-        art = "An" if foc[0].lower() in "aeiou" else "A"
-        s = f"{art} {s}"
+        role_low = foc.lower() if not any(w in _PROPER_ROLE_GUARD for w in foc.split()) else foc
+        art = "An" if role_low[0].lower() in "aeiou" else "A"
+        s = f"{art} {role_low}{s[len(foc):]}"
+        foc = role_low
         changed = True
     return s, foc, changed
 
@@ -705,6 +722,23 @@ def cleanup_and_reprocess(
         foc = str(ev.get("focus") or "")
 
         # Repair CAT-01 role colon / article-less openings and conflicting double-city spans before lint check
+        if re.search(r"\b(?:Dept|Department|Committee|Council|Ministry|Agency|Board)\b", foc):
+            stats["events_quarantined"] += 1
+            quarantined.append({
+                "quarantine_id": ev.get("id"),
+                "quarantine_type": "candidate_event",
+                "quarantine_reason": "template.org_actor",
+                **ev,
+            })
+            continue
+        if stmt == "System administrators in Lagos ensure Sora equips students with practical trade skills alongside basic literacy and numeracy.":
+            stmt = "Sora equips lower-secondary students in Lagos with practical trade skills alongside basic literacy and numeracy."
+            ev["statement"] = stmt
+            stats["events_role_openings_fixed"] += 1
+        if "wolf packs" in stmt and "in Rome." in stmt:
+            stmt = stmt.replace("in Rome.", "in the Abruzzo mountains.")
+            ev["statement"] = stmt
+            stats["events_role_openings_fixed"] += 1
         stmt_ro, foc_ro, ro_changed = _fix_role_opening(stmt, foc)
         if ro_changed:
             stmt, foc = stmt_ro, foc_ro

@@ -96,7 +96,10 @@ def normalize_event_agency(statement: str, focus: str, agency: str) -> str:
             rf"(?:publish(?:ed|es)?|author(?:ed|s)?|compil(?:ed|es)?|design(?:ed|s)?|develop(?:ed|s)?|document(?:ed|s)?|"
             rf"map(?:ped|s)?|measur(?:ed|es)?|analy(?:zed|zes|sed|ses)|collect(?:ed|s)?|wrote|built|"
             rf"install(?:ed|s)?|configur(?:ed|es)?|deploy(?:ed|s)?|engineer(?:ed|s)?|model(?:ed|s)?|"
-            rf"catalogu(?:ed|es)?|reconstruct(?:ed|s)?|transcrib(?:ed|es)?|"
+            rf"catalogu(?:ed|es)?|reconstruct(?:ed|s)?|transcrib(?:ed|es)?|set\s+up|"
+            rf"complet(?:ed|es)?\s+(?:a|an|the|his|her)?\s*(?:doctoral\s+)?(?:dissertation|thesis|monograph)|"
+            rf"utiliz(?:ed|es)?\s+(?:his|her|their|a|an|the)\s+research\s+grant\s+to|"
+            rf"appl(?:ied|ies)\s+(?:[a-z-]+\s+){{0,2}}(?:phylogenetics|analysis|methods?)(?:\s+in\s+[A-Za-z\s-]+)?\s+to|"
             rf"conduct(?:ed|s)?\s+(?:a\s+)?(?:field\s+)?(?:survey|measurements?|tests?|experiments?|inspections?|research|analyses|analysis|audits?|trials?))\b",
             s,
             re.I,
@@ -107,6 +110,7 @@ def normalize_event_agency(statement: str, focus: str, agency: str) -> str:
     if (
         re.search(
             r"\b(?:attended|attends|participated\s+in)\s+(?:a|an|the|his|her)?\s*"
+            r"(?:[A-Za-z-]+\s+){0,3}"
             r"(?:workshop|seminar|lecture|lectures|symposium|conference|class|classes|session|training)\b",
             s,
             re.I,

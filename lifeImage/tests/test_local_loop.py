@@ -205,3 +205,37 @@ def test_canary49_post_fix_helpers():
     )
     assert changed2 is False
     assert kept_s == "Aoi Zhou in Tokyo watched a live jazz concert at a small venue in Shimokitazawa last Saturday."
+
+    # 5. Multi-word capitalized role & bare role opening & workshop/producer agency fixes
+    s_mc, f_mc, ch_mc = crb._fix_role_opening(
+        "An Evolutionary Biologist models speciation events using genomic data.",
+        "Evolutionary Biologist",
+    )
+    assert ch_mc is True
+    assert s_mc == "An evolutionary biologist models speciation events using genomic data."
+    assert f_mc == "evolutionary biologist"
+
+    s_br, f_br, ch_br = crb._fix_role_opening(
+        "Philosopher evaluates the limits of human perception.",
+        "Philosopher",
+    )
+    assert ch_br is True
+    assert s_br == "A philosopher evaluates the limits of human perception."
+    assert f_br == "philosopher"
+
+    assert (
+        ll.normalize_event_agency(
+            "Aoife Andersson in Athens attended a clinical nutrition workshop where she learned how metabolomics can personalize dietary advice.",
+            "Aoife",
+            "consumer",
+        )
+        == "participant"
+    )
+    assert (
+        ll.normalize_event_agency(
+            "Christian set up the temporary broadband station in the remote valley to monitor the swarm of micro-tremors.",
+            "Christian",
+            "consumer",
+        )
+        == "producer"
+    )

@@ -547,3 +547,12 @@ def test_validation_context_excludes_sector_ids():
     assert not any(cid.startswith("s.") for cid in ctx.coarse_ids)
     for ups in ctx.fine_to_coarse.values():
         assert all(pid.startswith("c.") for pid in ups)
+
+
+def test_multiword_role_opening_lowercased():
+    s_fixed, f_fixed = lr._normalize_role_opening_and_focus(
+        "A Systems Biologist developed predictive algorithms for protein interaction networks.",
+        "Systems Biologist",
+    )
+    assert s_fixed == "A systems biologist developed predictive algorithms for protein interaction networks."
+    assert f_fixed == "systems biologist"
