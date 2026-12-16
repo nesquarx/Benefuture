@@ -1595,6 +1595,7 @@ def extract_profile(
     raw_prose: bool = False,
     auto_propose_fine_details: bool = True,
     proposed_domains_path: Path | None = None,
+    on_progress: Any = None,
 ) -> tuple[list[dict], dict]:
     """Run all 4 layers over `items` (with optional multi-event decomposition) and return `(extracted_events, fidelity_summary)`."""
     extracted: list[dict] = []
@@ -1605,7 +1606,10 @@ def extract_profile(
     decomposed_inputs = 0
     atomic_events_created = 0
 
-    for item in items:
+    total_items = len(items)
+    for item_idx, item in enumerate(items, 1):
+        if on_progress is not None:
+            on_progress(item_idx - 1, total_items, item.get("statement", ""))
         if decompose_multi_event:
             item_map = assess_mappability(item.get("statement", ""), focus=item.get("focus") or "")
             if not item_map["mappable"]:
@@ -1659,6 +1663,8 @@ def extract_profile(
         if rec.get("mappable") is False:
             rsn = str(rec.get("abstain_reason") or "non_mappable")
             non_mappable_reasons[rsn] = non_mappable_reasons.get(rsn, 0) + 1
+    if on_progress is not None:
+        on_progress(total_items, total_items, "done")
 
     if gaps_path is not None and gaps:
         gp = Path(gaps_path)

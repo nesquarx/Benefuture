@@ -419,13 +419,36 @@ def test_wikipedia_target_parsing_and_fetch_cleaning():
             opener=_FakeOpener({"query": {"pages": {"-1": {"missing": ""}}}}),
         )
 
+    # action=parse HTML format with <sup class="reference"> preserves [CITED] tag while skipping infobox/references
+    html_page = pg.fetch_wikipedia_page(
+        "Ian Fleming",
+        opener=_FakeOpener({
+            "parse": {
+                "title": "Ian Fleming",
+                "text": {
+                    "*": (
+                        "<table class='infobox'><tr><td>Born 1908</td></tr></table>"
+                        "<p>Ian Fleming served in Britain's Naval Intelligence Division during World War II.<sup class='reference'>[1]</sup></p>"
+                        "<p>He also wrote children's stories in his spare time.</p>"
+                        "<h2><span class='mw-headline'>References</span></h2>"
+                        "<p>1. Lycett, Andrew (1996).</p>"
+                    )
+                },
+            }
+        }),
+    )
+    assert html_page["title"] == "Ian Fleming"
+    assert "[CITED]" in html_page["text"]
+    assert "Lycett" not in html_page["text"]
+    assert "Born 1908" not in html_page["text"]
+
 
 def test_wikipedia_parser_splits_extracts_and_composes_into_circle(state):
     sample_text = (
-        "Marie Curie was born in Warsaw in 1867.\n"
-        "She studied physics, chemistry, and mathematics at the University of Paris.\n"
-        "In 1898, she discovered the radioactive elements polonium and radium and developed techniques for isolating radioactive isotopes.\n"
-        "She founded the Curie Institute in Paris and directed pioneering research in radiology during World War I.\n"
+        "Marie Curie was born in Warsaw in 1867 [CITED].\n"
+        "She studied physics, chemistry, and mathematics at the University of Paris [CITED].\n"
+        "Marie Curie also taught physics seminars in Paris.\n"
+        "She founded the Curie Institute in Paris and directed pioneering research in radiology during World War I [CITED].\n"
     )
     res = state.parse_wikipedia(
         {"query": "Marie Curie", "doc_type": "biography", "use_llm": False},
@@ -441,6 +464,8 @@ def test_wikipedia_parser_splits_extracts_and_composes_into_circle(state):
     assert res["kept_count"] >= 2
     assert res["bts_count"] >= 2
     assert res["rows"]
+    assert any(r["tier"] == "attested" for r in res["rows"])
+    assert any(r["tier"] == "claimed" for r in res["rows"])
     for row in res["rows"]:
         state.validate_row(row)
         assert row["basemap_version"] == state.bm_default.version
@@ -452,10 +477,21 @@ def test_wikipedia_parser_splits_extracts_and_composes_into_circle(state):
     assert composed["stats"]["lit_domains"] > 0
     assert composed["levels"]["points"]
 
-    html = pg.render_html()
-    assert 'id="wiki-query"' in html and 'id="wiki-run"' in html and "/api/wikipedia" in html
+    # Open Text Parser + Async Job Progress endpoints
+    text_res = state.parse_text({
+        "subject": "Ada Lovelace",
+        "doc_type": "biography",
+        "text": "Ada Lovelace wrote the first algorithm intended for a machine and studied mathematics with Augustus De Morgan.",
+    })
+    assert text_res["title"] == "Ada Lovelace"
+    assert text_res["bts_count"] >= 1
+    assert all(r["tier"] == "attested" for r in text_res["rows"])
 
-    # Also verify HTTP /api/wikipedia validation error path
+    html = pg.render_html()
+    assert 'id="wiki-query"' in html and 'id="wiki-run"' in html
+    assert 'id="text-subject"' in html and 'id="text-body"' in html and 'id="text-run"' in html
+    assert 'id="parse-progress"' in html and "/api/parse_start" in html and "/api/parse_status/" in html
+
     handler = pg.make_handler(state)
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = server.server_address[1]
@@ -471,6 +507,31 @@ def test_wikipedia_parser_splits_extracts_and_composes_into_circle(state):
         with pytest.raises(urllib.error.HTTPError) as exc:
             urllib.request.urlopen(bad_req)
         assert exc.value.code == 400
+
+        start_req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/parse_start",
+            data=json.dumps({
+                "kind": "text",
+                "subject": "Ada Lovelace",
+                "doc_type": "biography",
+                "text": "Ada Lovelace studied mathematics and wrote an algorithm for the Analytical Engine.",
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(start_req) as r:
+            job_id = json.loads(r.read())["job_id"]
+        import time
+        final_job = None
+        for _ in range(50):
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/parse_status/{job_id}") as r:
+                snap = json.loads(r.read())
+            if snap["state"] in ("done", "error"):
+                final_job = snap
+                break
+            time.sleep(0.1)
+        assert final_job is not None and final_job["state"] == "done"
+        assert final_job["result"]["bts_count"] >= 1
     finally:
         server.shutdown()
         server.server_close()

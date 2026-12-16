@@ -7,6 +7,7 @@ overlay mode and A-vs-B comparison mode.
 """
 from functools import partial
 from html import escape
+from html.parser import HTMLParser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler
 import json
@@ -14,6 +15,9 @@ import math
 import os
 import re
 import ssl
+import threading
+import time
+import uuid
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 import urllib.error
@@ -89,7 +93,134 @@ _WIKI_TAIL_SECTION_RX = re.compile(
     re.S | re.I,
 )
 _WIKI_HEADING_RX = re.compile(r"^=+\s*(.*?)\s*=+$", re.M)
-_WIKI_CITE_RX = re.compile(r"\[(?:\d+|citation needed|note \d+|[a-z])\]", re.I)
+_WIKI_NUM_CITE_RX = re.compile(r"\[\d+\]")
+_WIKI_CITE_RX = re.compile(r"\[(?:citation needed|note \d+|[a-z])\]", re.I)
+_WIKI_SKIP_HEADINGS = frozenset({"references", "external links", "see also", "further reading", "notes", "bibliography", "sources"})
+
+
+class _WikiParagraphParser(HTMLParser):
+    """Extract clean paragraphs and headings from Wikipedia parse HTML while tagging `<sup class='reference'>` as `[CITED]`."""
+
+    def __init__(self):
+        super().__init__()
+        self.blocks = []
+        self._buf = []
+        self._in_block = False
+        self._skip_depth = 0
+        self._sup_cite = False
+        self._stop = False
+
+    def handle_starttag(self, tag, attrs):
+        if self._stop:
+            return
+        attr_map = dict(attrs)
+        cls = str(attr_map.get("class") or "")
+        if self._skip_depth > 0:
+            self._skip_depth += 1
+            return
+        if tag in ("table", "style", "script", "noscript") or any(k in cls for k in ("infobox", "navbox", "reflist", "mw-editsection", "sidebar", "metadata")):
+            self._skip_depth = 1
+            return
+        if tag == "sup" and "reference" in cls:
+            self._sup_cite = True
+            return
+        if tag in ("p", "h2", "h3", "li") and not self._in_block:
+            self._in_block = tag
+            self._buf = []
+
+    def handle_endtag(self, tag):
+        if self._stop:
+            return
+        if self._skip_depth > 0:
+            self._skip_depth -= 1
+            return
+        if tag == "sup" and self._sup_cite:
+            self._sup_cite = False
+            if self._in_block:
+                self._buf.append(" [CITED]")
+            return
+        if self._in_block == tag:
+            txt = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+            txt = _WIKI_CITE_RX.sub("", txt).strip()
+            txt = re.sub(r"([.!?])\s*\[CITED\]", r" [CITED]\1", txt)
+            if tag in ("h2", "h3"):
+                clean_h = txt.rstrip(":").strip()
+                if clean_h.lower() in _WIKI_SKIP_HEADINGS:
+                    self._stop = True
+                elif clean_h:
+                    self.blocks.append(f"{clean_h}:")
+            elif txt and len(txt) > 20:
+                self.blocks.append(txt)
+            self._in_block = False
+            self._buf = []
+
+    def handle_data(self, data):
+        if self._stop or self._skip_depth > 0 or self._sup_cite:
+            return
+        if self._in_block:
+            self._buf.append(data)
+
+
+def _clean_wikipedia_extract(text):
+    cleaned = _WIKI_TAIL_SECTION_RX.sub("", str(text or ""))
+    cleaned = _WIKI_HEADING_RX.sub(r"\1:", cleaned)
+    cleaned = _WIKI_NUM_CITE_RX.sub(" [CITED]", cleaned)
+    cleaned = _WIKI_CITE_RX.sub("", cleaned)
+    cleaned = re.sub(r"([.!?])\s*\[CITED\]", r" [CITED]\1", cleaned)
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+
+
+def _default_https_opener():
+    cafile = (
+        os.environ.get("SSL_CERT_FILE")
+        or next(
+            (str(p) for p in (Path.home() / ".config/certs/macos-keychain-ca.pem", Path("/etc/ssl/cert.pem")) if p.exists()),
+            None,
+        )
+    )
+    if cafile:
+        ctx = ssl.create_default_context(cafile=cafile)
+        return urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
+    return urllib.request.build_opener()
+
+
+def fetch_wikipedia_page(query, *, opener=None, timeout=20):
+    """Fetch article text from Wikipedia Action API (`action=parse` preserving citations, or `query.pages` extract)."""
+    lang, title = parse_wikipedia_target(query)
+    api_url = (
+        f"https://{lang}.wikipedia.org/w/api.php"
+        f"?action=parse&prop=text&redirects=1&format=json&page={quote(title)}"
+    )
+    req = urllib.request.Request(api_url, headers={"User-Agent": "LifeImagePlayground/1.0"})
+    op = opener or _default_https_opener()
+    with op.open(req, timeout=int(timeout)) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    if "parse" in data:
+        parse_obj = data["parse"] or {}
+        html_str = ((parse_obj.get("text") or {}).get("*")) or ""
+        parser = _WikiParagraphParser()
+        parser.feed(html_str)
+        extract = "\n\n".join(parser.blocks).strip()
+        final_title = str(parse_obj.get("title") or title).strip()
+    elif "error" in data:
+        raise ValueError(f"Wikipedia page not found: {title!r} ({data['error'].get('info', 'missing')}).")
+    else:
+        pages = ((data.get("query") or {}).get("pages") or {})
+        if not pages:
+            raise ValueError(f"Wikipedia returned no page results for {title!r}.")
+        page = next(iter(pages.values()))
+        if int(page.get("pageid") or -1) < 0 or page.get("missing") is not None:
+            raise ValueError(f"Wikipedia page not found: {title!r}.")
+        extract = _clean_wikipedia_extract(page.get("extract") or "")
+        final_title = str(page.get("title") or title).strip()
+    if not extract:
+        raise ValueError(f"Wikipedia page {final_title!r} has empty extract text.")
+    return {
+        "lang": lang,
+        "title": final_title,
+        "url": f"https://{lang}.wikipedia.org/wiki/{quote(final_title.replace(' ', '_'))}",
+        "text": extract,
+    }
 
 _LEVELS_AGENCY_MAP = {
     "producer": "producer",
@@ -129,56 +260,6 @@ def parse_wikipedia_target(query):
             raise ValueError("Could not extract a Wikipedia page title from URL.")
         return lang, title
     return "en", raw.replace("_", " ").strip()
-
-
-def _clean_wikipedia_extract(text):
-    cleaned = _WIKI_TAIL_SECTION_RX.sub("", str(text or ""))
-    cleaned = _WIKI_HEADING_RX.sub(r"\1:", cleaned)
-    cleaned = _WIKI_CITE_RX.sub("", cleaned)
-    return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
-
-
-def _default_https_opener():
-    cafile = (
-        os.environ.get("SSL_CERT_FILE")
-        or next(
-            (str(p) for p in (Path.home() / ".config/certs/macos-keychain-ca.pem", Path("/etc/ssl/cert.pem")) if p.exists()),
-            None,
-        )
-    )
-    if cafile:
-        ctx = ssl.create_default_context(cafile=cafile)
-        return urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
-    return urllib.request.build_opener()
-
-
-def fetch_wikipedia_page(query, *, opener=None, timeout=20):
-    """Fetch plaintext article content from the Wikipedia Action API for a URL or title."""
-    lang, title = parse_wikipedia_target(query)
-    api_url = (
-        f"https://{lang}.wikipedia.org/w/api.php"
-        f"?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles={quote(title)}"
-    )
-    req = urllib.request.Request(api_url, headers={"User-Agent": "LifeImagePlayground/1.0"})
-    op = opener or _default_https_opener()
-    with op.open(req, timeout=int(timeout)) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    pages = ((data.get("query") or {}).get("pages") or {})
-    if not pages:
-        raise ValueError(f"Wikipedia returned no page results for {title!r}.")
-    page = next(iter(pages.values()))
-    if int(page.get("pageid") or -1) < 0 or page.get("missing") is not None:
-        raise ValueError(f"Wikipedia page not found: {title!r}.")
-    extract = _clean_wikipedia_extract(page.get("extract") or "")
-    if not extract:
-        raise ValueError(f"Wikipedia page {page.get('title') or title!r} has empty extract text.")
-    final_title = str(page.get("title") or title).strip()
-    return {
-        "lang": lang,
-        "title": final_title,
-        "url": f"https://{lang}.wikipedia.org/wiki/{quote(final_title.replace(' ', '_'))}",
-        "text": extract,
-    }
 
 
 def _bts_record_to_row(bts_rec, *, entity):
@@ -513,6 +594,8 @@ class PlaygroundState:
         self._clf_mtime = None
         self._local_prop_up = None
         self._local_prop_mtime = None
+        self._jobs = {}
+        self._jobs_lock = threading.Lock()
 
     def latest_classifier(self):
         """Return a cached NeurosymbolicClassifier backed by the latest local_loop model or full bank."""
@@ -579,28 +662,29 @@ class PlaygroundState:
         self.validate_row(out)
         return out
 
-    def parse_wikipedia(self, payload, *, fetcher=None):
-        """Fetch a Wikipedia URL or page title, split + extract with latest bank, and return basemap rows."""
-        if not isinstance(payload, dict):
-            raise ValueError("payload must be a JSON object")
-        query = str(payload.get("query") or "").strip()
-        if not query:
-            raise ValueError("Enter a Wikipedia URL or page name.")
-        doc_type = str(payload.get("doc_type") or "biography").strip()
-        if doc_type not in ("biography", "resume", "prospectus"):
-            doc_type = "biography"
-        use_llm = bool(payload.get("use_llm", False))
-
-        page = fetcher(query) if fetcher is not None else fetch_wikipedia_page(query)
+    def _ingest_text_to_result(
+        self,
+        *,
+        text,
+        subject,
+        doc_type="biography",
+        use_llm=False,
+        url=None,
+        lang="en",
+        require_citations_for_attested=False,
+        on_progress=None,
+    ):
         backend = None
         if use_llm:
             from tools import local_runner as lr
             backend = lr.OpenAiCompatBackend("http://127.0.0.1:8080/v1")
 
+        if on_progress is not None:
+            on_progress("loading_model", 0, 1, "Loading latest bank classifier...")
         clf = self.latest_classifier()
         doc_res = di.ingest_document_to_lifeimage(
-            page["text"],
-            subject=page["title"],
+            text,
+            subject=subject,
             doc_type=doc_type,
             splitter="auto",
             classifier=clf,
@@ -609,7 +693,11 @@ class PlaygroundState:
             cards=self.cards,
             bm=self.bm_default,
             out_dir=None,
+            on_progress=on_progress,
+            require_citations_for_attested=require_citations_for_attested,
         )
+        if on_progress is not None:
+            on_progress("normalizing", 0, 1, "Mapping extracted events onto basemap...")
         ver = self.bm_default.version
         valid_rows = []
         for rec in doc_res["extracted"]:
@@ -623,11 +711,11 @@ class PlaygroundState:
             if normed is not None:
                 valid_rows.append(normed)
         return {
-            "title": page["title"],
-            "url": page["url"],
-            "lang": page["lang"],
-            "subject": page["title"],
-            "text_chars": len(page["text"]),
+            "title": subject,
+            "url": url,
+            "lang": lang,
+            "subject": subject,
+            "text_chars": len(text),
             "splitter": doc_res["splitter"],
             "filter_stats": doc_res["filter_stats"],
             "kept_count": len(doc_res["kept"]),
@@ -647,6 +735,124 @@ class PlaygroundState:
                 for r in valid_rows[:12]
             ],
         }
+
+    def parse_wikipedia(self, payload, *, fetcher=None, on_progress=None):
+        """Fetch a Wikipedia URL or page title, split + extract with latest bank, and return basemap rows."""
+        if not isinstance(payload, dict):
+            raise ValueError("payload must be a JSON object")
+        query = str(payload.get("query") or "").strip()
+        if not query:
+            raise ValueError("Enter a Wikipedia URL or page name.")
+        doc_type = str(payload.get("doc_type") or "biography").strip()
+        if doc_type not in ("biography", "resume", "prospectus"):
+            doc_type = "biography"
+        use_llm = bool(payload.get("use_llm", False))
+
+        if on_progress is not None:
+            on_progress("fetching", 0, 1, f"Fetching Wikipedia page {query!r}...")
+        page = fetcher(query) if fetcher is not None else fetch_wikipedia_page(query)
+        return self._ingest_text_to_result(
+            text=page["text"],
+            subject=page["title"],
+            doc_type=doc_type,
+            use_llm=use_llm,
+            url=page["url"],
+            lang=page["lang"],
+            require_citations_for_attested=True,
+            on_progress=on_progress,
+        )
+
+    def parse_text(self, payload, *, on_progress=None):
+        """Split + extract arbitrary pasted text for a given subject using latest bank & basemap."""
+        if not isinstance(payload, dict):
+            raise ValueError("payload must be a JSON object")
+        subject = str(payload.get("subject") or "").strip()
+        text = str(payload.get("text") or "").strip()
+        if not subject:
+            raise ValueError("Enter a subject name.")
+        if not text:
+            raise ValueError("Paste text to parse.")
+        doc_type = str(payload.get("doc_type") or "biography").strip()
+        if doc_type not in ("biography", "resume", "prospectus"):
+            doc_type = "biography"
+        use_llm = bool(payload.get("use_llm", False))
+        return self._ingest_text_to_result(
+            text=text,
+            subject=subject,
+            doc_type=doc_type,
+            use_llm=use_llm,
+            url=None,
+            lang="en",
+            require_citations_for_attested=False,
+            on_progress=on_progress,
+        )
+
+    def start_parse_job(self, kind, payload, *, fetcher=None):
+        """Start an async parse job (`wikipedia` or `text`) and return its job metadata."""
+        if kind not in ("wikipedia", "text"):
+            raise ValueError(f"unknown parse job kind {kind!r}")
+        job_id = uuid.uuid4().hex[:12]
+        t0 = time.monotonic()
+        with self._jobs_lock:
+            self._jobs[job_id] = {
+                "job_id": job_id,
+                "kind": kind,
+                "state": "running",
+                "stage": "starting",
+                "done": 0,
+                "total": 1,
+                "message": "Starting...",
+                "started_at": t0,
+                "elapsed_s": 0.0,
+                "result": None,
+                "error": None,
+            }
+
+        def _prog(stage, done, total, msg):
+            with self._jobs_lock:
+                j = self._jobs.get(job_id)
+                if j:
+                    j["stage"] = stage
+                    j["done"] = int(done)
+                    j["total"] = max(1, int(total))
+                    j["message"] = str(msg)
+                    j["elapsed_s"] = round(time.monotonic() - t0, 1)
+
+        def _worker():
+            try:
+                if kind == "wikipedia":
+                    res = self.parse_wikipedia(payload, fetcher=fetcher, on_progress=_prog)
+                else:
+                    res = self.parse_text(payload, on_progress=_prog)
+                with self._jobs_lock:
+                    j = self._jobs[job_id]
+                    j["state"] = "done"
+                    j["stage"] = "done"
+                    j["done"] = j["total"]
+                    j["message"] = f"Done ({res['bts_count']} events)."
+                    j["elapsed_s"] = round(time.monotonic() - t0, 1)
+                    j["result"] = res
+            except Exception as exc:
+                with self._jobs_lock:
+                    j = self._jobs[job_id]
+                    j["state"] = "error"
+                    j["stage"] = "error"
+                    j["elapsed_s"] = round(time.monotonic() - t0, 1)
+                    j["error"] = str(exc)
+
+        threading.Thread(target=_worker, daemon=True).start()
+        return {"job_id": job_id, "state": "running", "stage": "starting"}
+
+    def get_parse_job(self, job_id):
+        with self._jobs_lock:
+            j = self._jobs.get(job_id)
+            if j is None:
+                raise KeyError(f"unknown parse job {job_id!r}")
+            out = dict(j)
+            if out["state"] == "running":
+                out["elapsed_s"] = round(time.monotonic() - out["started_at"], 1)
+            out.pop("started_at", None)
+            return out
 
     def basemap(self, layout=None):
         layout = layout or self.default_layout
@@ -1159,6 +1365,14 @@ def make_handler(state):
                 self._send_json(HTTPStatus.OK, state.search_events(q=q, sector=sec, band=band, harm=harm, limit=limit))
                 return
 
+            if path.startswith("/api/parse_status/"):
+                job_id = unquote(path[len("/api/parse_status/"):])
+                try:
+                    self._send_json(HTTPStatus.OK, state.get_parse_job(job_id))
+                except KeyError as exc:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": str(exc)})
+                return
+
             if path.startswith("/api/domain/"):
                 did = unquote(path[len("/api/domain/"):])
                 qs = parse_qs(parsed.query)
@@ -1173,7 +1387,7 @@ def make_handler(state):
 
         def do_POST(self):
             parsed = urlparse(self.path)
-            if parsed.path not in ("/api/compose", "/api/wikipedia"):
+            if parsed.path not in ("/api/compose", "/api/wikipedia", "/api/parse_text", "/api/parse_start"):
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": f"unknown route {parsed.path}"})
                 return
             try:
@@ -1182,6 +1396,11 @@ def make_handler(state):
                 payload = json.loads(body.decode("utf-8"))
                 if parsed.path == "/api/wikipedia":
                     res = state.parse_wikipedia(payload)
+                elif parsed.path == "/api/parse_text":
+                    res = state.parse_text(payload)
+                elif parsed.path == "/api/parse_start":
+                    kind = str(payload.get("kind") or "")
+                    res = state.start_parse_job(kind, payload)
                 else:
                     res = state.compose(payload)
                 self._send_json(HTTPStatus.OK, res)
@@ -2725,47 +2944,110 @@ _PLAYGROUND_JS = r"""
     recompose();
   });
 
-  async function runWikipediaParser() {
-    const queryEl = document.getElementById('wiki-query');
-    const typeEl = document.getElementById('wiki-type');
-    const llmEl = document.getElementById('wiki-llm');
-    const statusEl = document.getElementById('wiki-status');
-    const btn = document.getElementById('wiki-run');
-    const query = (queryEl.value || '').trim();
-    if (!query) { errEl.textContent = 'Enter a Wikipedia URL or page name.'; return; }
+  async function runParseJob(kind, payload, { prefixLabel, statusEl, btn }) {
+    const progWrap = document.getElementById('parse-prog-wrap');
+    const progBar = document.getElementById('parse-progress');
+    const progText = document.getElementById('parse-progress-text');
     errEl.textContent = '';
     btn.disabled = true;
-    statusEl.textContent = 'Fetching Wikipedia page & running splitter + extractor...';
+    progWrap.style.display = 'grid';
+    progBar.removeAttribute('value');
+    progText.textContent = 'Starting...';
+    statusEl.textContent = 'Running...';
     try {
-      const res = await fetch('/api/wikipedia', {
+      const startRes = await fetch('/api/parse_start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: query, doc_type: typeEl.value, use_llm: !!llmEl.checked }),
+        body: JSON.stringify({ kind: kind, ...payload }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      const startData = await startRes.json();
+      if (!startRes.ok) throw new Error(startData.error || ('HTTP ' + startRes.status));
+      const jobId = startData.job_id;
+      let data = null;
+      while (true) {
+        await new Promise(r => setTimeout(r, 350));
+        const stRes = await fetch('/api/parse_status/' + encodeURIComponent(jobId));
+        const st = await stRes.json();
+        if (!stRes.ok) throw new Error(st.error || ('HTTP ' + stRes.status));
+        if (st.total > 0 && st.stage === 'extracting') {
+          progBar.max = st.total;
+          progBar.value = Math.min(st.total, st.done || 0);
+        } else if (st.state === 'done') {
+          progBar.max = 100;
+          progBar.value = 100;
+        } else {
+          progBar.removeAttribute('value');
+        }
+        progText.textContent = '[' + (st.stage || 'working') + ' · ' + (st.elapsed_s || 0).toFixed(1) + 's] ' + (st.message || '');
+        if (st.state === 'done') { data = st.result; break; }
+        if (st.state === 'error') { throw new Error(st.error || 'Parse failed'); }
+      }
       if (!data.rows || !data.rows.length) {
         statusEl.textContent = 'Parsed "' + data.title + '" (' + data.kept_count + ' kept / ' + data.rejected_count + ' filtered), but 0 mappable events were extracted.';
         return;
       }
       const lst = activeList().slice();
-      lst.push({ type: 'rows', label: 'Wiki: ' + data.title, rows: data.rows });
+      lst.push({ type: 'rows', label: prefixLabel + data.title, rows: data.rows });
       setActiveList(lst);
       await recompose();
-      statusEl.innerHTML = 'Rendered <a href="' + esc(data.url) + '" target="_blank" rel="noopener">' + esc(data.title) + '</a>: '
+      const titleHtml = data.url
+        ? '<a href="' + esc(data.url) + '" target="_blank" rel="noopener">' + esc(data.title) + '</a>'
+        : esc(data.title);
+      statusEl.innerHTML = 'Rendered ' + titleHtml + ': '
         + esc(data.bts_count) + ' events (' + esc(data.kept_count) + ' kept / ' + esc(data.rejected_count)
         + ' filtered, splitter: ' + esc(data.splitter) + ', basemap: ' + esc(data.basemap_version) + ').';
     } catch (e) {
       statusEl.textContent = '';
-      errEl.textContent = 'Wikipedia parser error: ' + e.message;
+      progText.textContent = 'Failed: ' + e.message;
+      errEl.textContent = 'Parser error: ' + e.message;
     } finally {
       btn.disabled = false;
     }
+  }
+
+  function runWikipediaParser() {
+    const query = (document.getElementById('wiki-query').value || '').trim();
+    if (!query) { errEl.textContent = 'Enter a Wikipedia URL or page name.'; return; }
+    return runParseJob(
+      'wikipedia',
+      {
+        query: query,
+        doc_type: document.getElementById('wiki-type').value,
+        use_llm: !!document.getElementById('wiki-llm').checked,
+      },
+      {
+        prefixLabel: 'Wiki: ',
+        statusEl: document.getElementById('wiki-status'),
+        btn: document.getElementById('wiki-run'),
+      },
+    );
   }
   document.getElementById('wiki-run').addEventListener('click', runWikipediaParser);
   document.getElementById('wiki-query').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); runWikipediaParser(); }
   });
+
+  function runOpenTextParser() {
+    const subject = (document.getElementById('text-subject').value || '').trim();
+    const text = (document.getElementById('text-body').value || '').trim();
+    if (!subject) { errEl.textContent = 'Enter a subject name.'; return; }
+    if (!text) { errEl.textContent = 'Paste text to parse.'; return; }
+    return runParseJob(
+      'text',
+      {
+        subject: subject,
+        text: text,
+        doc_type: document.getElementById('text-type').value,
+        use_llm: !!document.getElementById('text-llm').checked,
+      },
+      {
+        prefixLabel: 'Text: ',
+        statusEl: document.getElementById('text-status'),
+        btn: document.getElementById('text-run'),
+      },
+    );
+  }
+  document.getElementById('text-run').addEventListener('click', runOpenTextParser);
 
   const dlg = document.getElementById('json-dialog');
   document.getElementById('open-json').addEventListener('click', () => {
@@ -2898,6 +3180,11 @@ def render_html():
     <h3>Active Patches <button type="button" id="clear-patches">Clear</button></h3>
     <div id="active-patches" class="pill-bar"></div>
 
+    <div id="parse-prog-wrap" class="field-grid" style="display:none; margin-block:.4rem">
+      <progress id="parse-progress" max="100" value="0" style="inline-size:100%"></progress>
+      <div id="parse-progress-text" class="mut"></div>
+    </div>
+
     <details class="drawer" open>
       <summary>Wikipedia Parser (Split + Extract)</summary>
       <div class="field-grid">
@@ -2916,6 +3203,30 @@ def render_html():
           <input type="checkbox" id="wiki-llm"> Escalate ambiguous lines to local Qwen (127.0.0.1:8080)
         </label>
         <div id="wiki-status" class="mut"></div>
+      </div>
+    </details>
+
+    <details class="drawer" open>
+      <summary>Open Text Parser (Paste + Subject)</summary>
+      <div class="field-grid">
+        <label>Subject Name
+          <input id="text-subject" type="text" placeholder="e.g. Ian Fleming">
+        </label>
+        <label>Text to Split &amp; Extract
+          <textarea id="text-body" rows="4" placeholder="Paste biography, resume, or article text..."></textarea>
+        </label>
+        <div class="group">
+          <select id="text-type" aria-label="Open text document type">
+            <option value="biography" selected>Biography</option>
+            <option value="resume">Resume / CV</option>
+            <option value="prospectus">Article / Prospectus</option>
+          </select>
+          <button type="button" class="primary" id="text-run">Parse Text &amp; Render</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:.35rem;flex-direction:row">
+          <input type="checkbox" id="text-llm"> Escalate ambiguous lines to local Qwen (127.0.0.1:8080)
+        </label>
+        <div id="text-status" class="mut"></div>
       </div>
     </details>
 
