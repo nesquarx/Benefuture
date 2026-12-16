@@ -971,3 +971,12 @@ Archived verbatim (pointer at the top of this file).
   - Added `parse_wikipedia_target`, `fetch_wikipedia_page`, `PlaygroundState.latest_classifier` (auto-reloading `data/library/local_loop/extractor_model.joblib` or fitting from the full latest bank), `PlaygroundState.parse_wikipedia`, `POST /api/wikipedia`, and the **Wikipedia Parser (Split + Extract)** drawer in `lifeimage/render/playground.py` (`tools/playground.py`).
   - Given a Wikipedia URL or page name, fetches plaintext via Wikipedia Action API, runs `document_ingest.ingest_document_to_lifeimage` (CPU/auto splitter + latest-bank neurosymbolic extractor), maps any local proposed `f.*` domains onto canonical basemap `upstream` domains in `self.bm_default`, validates against `evidence.schema.json`, and renders the resulting patch on the circle.
   - **Verification:** `17 passed in 14.98s` (`tests/test_playground.py`).
+
+- **2026-12-16 · Ruling & Architecture Task — Baby ~5GB LLM Split/Filter + Deterministic Shortlist + Baby LLM Selection (from Ian Fleming Wikipedia eval):**
+  - **Ruling:** The current deterministic document splitter + extractor fails on messy real-world biographies (e.g., *Ian Fleming* Wikipedia: wrongly pegged domains, non-personal/fictional-character statements not discarded).
+  - **Wikipedia Provenance Rule:** On Wikipedia pages, statements backed by inline citations (`[1]`, `<sup class="reference">`) MUST count as verified (`tier = "attested"`), whereas unsourced claims should be downgraded (`tier = "claimed"`).
+  - **Next Architecture Task:** Prototype and evaluate a 3-stage pipeline using a ~5GB baby LLM:
+    1. **Baby LLM Split & Subject-Relevance Filter:** Split text not just by sentence, but into `(subject, verb/action, content)` clauses and decide what is genuinely relevant to the target subject (discarding third-party/fictional/institutional statements).
+    2. **Deterministic Domain Shortlist:** Float all relevant candidate domains and suggest links per `(verb, content)` from the latest bank.
+    3. **Baby LLM Selection:** Have the baby LLM choose the appropriate `(domain, relation, agency)` from the shortlist before rendering.
+    4. **Bank Split Alignment:** Ensure the existing event bank also carries clean `(subject, verb, content)` splits so it can serve as training/context examples for the baby LLM.
