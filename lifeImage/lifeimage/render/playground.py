@@ -13,12 +13,17 @@ import json
 import math
 import re
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
+import urllib.error
+import urllib.request
 
 from jsonschema import Draft202012Validator
 
+from .. import bf_bts_export as bts
 from .. import depth as dp
+from .. import document_ingest as di
 from .. import levels as lv
+from .. import neurosymbolic_extract as nx
 from ..packs import is_sector
 from ..fine.cards import is_fine, upstream as card_upstream
 from . import basemap as bmod
@@ -75,6 +80,138 @@ BAND_MAGNITUDE = {
     "years": 0.65,
     "lifetime-generations": 0.90,
 }
+
+
+_WIKI_TAIL_SECTION_RX = re.compile(
+    r"\n==\s*(?:References|External links|See also|Further reading|Notes|Bibliography|Sources)\s*==.*$",
+    re.S | re.I,
+)
+_WIKI_HEADING_RX = re.compile(r"^=+\s*(.*?)\s*=+$", re.M)
+_WIKI_CITE_RX = re.compile(r"\[(?:\d+|citation needed|note \d+|[a-z])\]", re.I)
+
+_LEVELS_AGENCY_MAP = {
+    "producer": "producer",
+    "participant": "participant",
+    "beneficiary": "beneficiary",
+    "subject": "subject",
+    "affected": "affected",
+    "consumer": "beneficiary",
+    "victim": "affected",
+    "perpetrator": "affected",
+    "investigator": "participant",
+}
+
+
+def parse_wikipedia_target(query):
+    """Parse a Wikipedia URL or page title into `(lang, title)`."""
+    raw = str(query or "").strip()
+    if not raw:
+        raise ValueError("Enter a Wikipedia URL or page name.")
+    if raw.startswith(("http://", "https://")) or "wikipedia.org/" in raw:
+        url = raw if raw.startswith(("http://", "https://")) else f"https://{raw}"
+        u = urlparse(url)
+        host = (u.netloc or "").lower()
+        if not (host == "wikipedia.org" or host.endswith(".wikipedia.org")):
+            raise ValueError(f"Unsupported URL host {host!r}; expected a wikipedia.org URL or page name.")
+        parts = [p for p in host.split(".") if p not in ("www", "m", "mobile")]
+        lang = parts[0] if len(parts) >= 3 and parts[0] not in ("wikipedia", "org") else "en"
+        title = ""
+        if u.path.startswith("/wiki/"):
+            title = unquote(u.path[len("/wiki/"):]).split("#", 1)[0]
+        else:
+            qs = parse_qs(u.query)
+            if qs.get("title"):
+                title = unquote(qs["title"][0]).split("#", 1)[0]
+        title = title.replace("_", " ").strip()
+        if not title:
+            raise ValueError("Could not extract a Wikipedia page title from URL.")
+        return lang, title
+    return "en", raw.replace("_", " ").strip()
+
+
+def _clean_wikipedia_extract(text):
+    cleaned = _WIKI_TAIL_SECTION_RX.sub("", str(text or ""))
+    cleaned = _WIKI_HEADING_RX.sub(r"\1:", cleaned)
+    cleaned = _WIKI_CITE_RX.sub("", cleaned)
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+
+
+def fetch_wikipedia_page(query, *, opener=None, timeout=20):
+    """Fetch plaintext article content from the Wikipedia Action API for a URL or title."""
+    lang, title = parse_wikipedia_target(query)
+    api_url = (
+        f"https://{lang}.wikipedia.org/w/api.php"
+        f"?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles={quote(title)}"
+    )
+    req = urllib.request.Request(api_url, headers={"User-Agent": "LifeImagePlayground/1.0"})
+    op = opener or urllib.request.build_opener()
+    with op.open(req, timeout=int(timeout)) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    pages = ((data.get("query") or {}).get("pages") or {})
+    if not pages:
+        raise ValueError(f"Wikipedia returned no page results for {title!r}.")
+    page = next(iter(pages.values()))
+    if int(page.get("pageid") or -1) < 0 or page.get("missing") is not None:
+        raise ValueError(f"Wikipedia page not found: {title!r}.")
+    extract = _clean_wikipedia_extract(page.get("extract") or "")
+    if not extract:
+        raise ValueError(f"Wikipedia page {page.get('title') or title!r} has empty extract text.")
+    final_title = str(page.get("title") or title).strip()
+    return {
+        "lang": lang,
+        "title": final_title,
+        "url": f"https://{lang}.wikipedia.org/wiki/{quote(final_title.replace(' ', '_'))}",
+        "text": extract,
+    }
+
+
+def _bts_record_to_row(bts_rec, *, entity):
+    """Convert a 4-layer BTS record into a playground-compatible evidence row."""
+    dm = bts_rec.get("domain_memberships") or {}
+    mems = []
+    for rel, lst in dm.items():
+        if rel not in ("form", "content", "outcome"):
+            continue
+        for item in lst:
+            mems.append({
+                "domain": item["domain_id"],
+                "rel": rel,
+                "weight": float(item["weight"]),
+            })
+    if not mems:
+        return None
+    parts = bts_rec.get("participants") or []
+    raw_ag = parts[0].get("agency", "participant") if parts else "participant"
+    ag = _LEVELS_AGENCY_MAP.get(raw_ag, "participant")
+    rp = bts_rec.get("rarity_and_provenance") or {}
+    links = bts_rec.get("event_links") or {}
+    vt = links.get("valid_time")
+    valid_time = vt.strip() if isinstance(vt, str) and re.match(r"^\d{4}(?:-\d{2}(?:-\d{2})?)?$", vt.strip()) else "2026-01-01"
+    tier = rp.get("tier") if rp.get("tier") in ("measured", "attested", "claimed") else "attested"
+    conf = float(rp.get("confidence") or 0.75)
+    row = {
+        "entity": entity,
+        "entity_kind": "person",
+        "channel": "positive",
+        "sign": 1,
+        "relation": "causal",
+        "revoked": False,
+        "tier": tier,
+        "production": "produced" if ag == "producer" else "consumed",
+        "confidence": conf,
+        "magnitude": round(max(0.2, min(1.0, 0.35 + 0.55 * conf)), 4),
+        "valid_time": valid_time,
+        "record_time": "2026-12-16",
+        "memberships": mems,
+        "provenance": {
+            "source": (rp.get("sources") or [{}])[0].get("name", "wikipedia"),
+            "span": bts_rec.get("statement") or str(links.get("source_span") or bts_rec.get("id")),
+        },
+    }
+    if rp.get("depth") is not None:
+        row["depth"] = float(rp["depth"])
+        row["depth_basis"] = rp.get("depth_basis") if rp.get("depth_basis") in ("stated", "derived", "default") else "derived"
+    return row
 
 
 def _make_row(entity, domain_or_list, channel_kind, tier, magnitude, valid_time, source, span, basemap_version, entity_kind="person"):
@@ -356,6 +493,144 @@ class PlaygroundState:
         self._syn_events = it._events(self.root)
         self._depth_profiles = bmod.load_depth_profiles(self.root)
         self._public_traces = {}
+        self._clf = None
+        self._clf_mtime = None
+        self._local_prop_up = None
+        self._local_prop_mtime = None
+
+    def latest_classifier(self):
+        """Return a cached NeurosymbolicClassifier backed by the latest local_loop model or full bank."""
+        model_path = self.root / "data" / "library" / "local_loop" / "extractor_model.joblib"
+        if model_path.exists():
+            mt = model_path.stat().st_mtime
+            if self._clf is None or self._clf_mtime != mt:
+                self._clf = nx.NeurosymbolicClassifier.load(model_path)
+                self._clf_mtime = mt
+            return self._clf
+        if self._clf is None:
+            self._clf = nx.NeurosymbolicClassifier(self.root).fit()
+            self._clf_mtime = None
+        return self._clf
+
+    def _local_proposal_upstreams(self):
+        """Map local proposed domain_ids to their coarse upstream weights for basemap rendering."""
+        prop_path = self.root / "data" / "library" / "local_loop" / "domain_proposals_local.jsonl"
+        if not prop_path.exists():
+            return {}
+        mt = prop_path.stat().st_mtime
+        if self._local_prop_up is None or self._local_prop_mtime != mt:
+            mapping = {}
+            for line in prop_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                did = row.get("domain_id")
+                up = row.get("upstream")
+                if did and isinstance(up, dict) and up:
+                    mapping[did] = {k: float(v) for k, v in up.items() if k in self.by and float(v) > 0}
+            self._local_prop_up = mapping
+            self._local_prop_mtime = mt
+        return self._local_prop_up
+
+    def _normalize_extracted_row(self, row, rec, basemap_version):
+        """Map any non-basemap local domain IDs in memberships onto their basemap upstream domains."""
+        local_up = self._local_proposal_upstreams()
+        rec_up = rec.get("upstream") if isinstance(rec.get("upstream"), dict) else {}
+        merged = {}
+        for m in row.get("memberships") or []:
+            dom = m.get("domain")
+            rel = m.get("rel", "form")
+            w = float(m.get("weight") or 0.0)
+            if not dom or w <= 0:
+                continue
+            if dom in self.by:
+                merged[(dom, rel)] = merged.get((dom, rel), 0.0) + w
+                continue
+            ups = local_up.get(dom) or {k: float(v) for k, v in rec_up.items() if k in self.by and float(v) > 0}
+            if ups:
+                tot = sum(ups.values()) or 1.0
+                for pid, pw in ups.items():
+                    merged[(pid, rel)] = merged.get((pid, rel), 0.0) + w * (pw / tot)
+        if not merged:
+            return None
+        mems = [{"domain": d, "rel": r, "weight": round(wt, 6)} for (d, r), wt in sorted(merged.items())]
+        out = dict(row)
+        out["basemap_version"] = basemap_version
+        out["memberships"] = mems
+        self.validate_row(out)
+        return out
+
+    def parse_wikipedia(self, payload, *, fetcher=None):
+        """Fetch a Wikipedia URL or page title, split + extract with latest bank, and return basemap rows."""
+        if not isinstance(payload, dict):
+            raise ValueError("payload must be a JSON object")
+        query = str(payload.get("query") or "").strip()
+        if not query:
+            raise ValueError("Enter a Wikipedia URL or page name.")
+        doc_type = str(payload.get("doc_type") or "biography").strip()
+        if doc_type not in ("biography", "resume", "prospectus"):
+            doc_type = "biography"
+        use_llm = bool(payload.get("use_llm", False))
+
+        page = fetcher(query) if fetcher is not None else fetch_wikipedia_page(query)
+        backend = None
+        if use_llm:
+            from tools import local_runner as lr
+            backend = lr.OpenAiCompatBackend("http://127.0.0.1:8080/v1")
+
+        clf = self.latest_classifier()
+        doc_res = di.ingest_document_to_lifeimage(
+            page["text"],
+            subject=page["title"],
+            doc_type=doc_type,
+            splitter="auto",
+            classifier=clf,
+            backend=backend,
+            use_llm=use_llm,
+            cards=self.cards,
+            bm=self.bm_default,
+            out_dir=None,
+        )
+        ver = self.bm_default.version
+        valid_rows = []
+        for rec in doc_res["extracted"]:
+            if rec.get("band") == "abstain":
+                continue
+            b_rec = bts.event_to_bts_record(rec)
+            ev_row = _bts_record_to_row(b_rec, entity=doc_res["slug"])
+            if ev_row is None:
+                continue
+            normed = self._normalize_extracted_row(ev_row, rec, ver)
+            if normed is not None:
+                valid_rows.append(normed)
+        return {
+            "title": page["title"],
+            "url": page["url"],
+            "lang": page["lang"],
+            "subject": page["title"],
+            "text_chars": len(page["text"]),
+            "splitter": doc_res["splitter"],
+            "filter_stats": doc_res["filter_stats"],
+            "kept_count": len(doc_res["kept"]),
+            "rejected_count": len(doc_res["rejected"]),
+            "extracted_count": len(doc_res["extracted"]),
+            "bts_count": len(valid_rows),
+            "proposed_domains_count": doc_res["proposed_domains_count"],
+            "basemap_version": ver,
+            "rows": valid_rows,
+            "events_preview": [
+                {
+                    "statement": (r.get("provenance") or {}).get("span", ""),
+                    "domains": [m["domain"] for m in r.get("memberships", [])],
+                    "production": r.get("production", ""),
+                    "tier": r.get("tier", ""),
+                }
+                for r in valid_rows[:12]
+            ],
+        }
 
     def basemap(self, layout=None):
         layout = layout or self.default_layout
@@ -882,15 +1157,20 @@ def make_handler(state):
 
         def do_POST(self):
             parsed = urlparse(self.path)
-            if parsed.path != "/api/compose":
+            if parsed.path not in ("/api/compose", "/api/wikipedia"):
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": f"unknown route {parsed.path}"})
                 return
             try:
                 length = int(self.headers.get("Content-Length") or 0)
                 body = self.rfile.read(length) if length > 0 else b"{}"
                 payload = json.loads(body.decode("utf-8"))
-                res = state.compose(payload)
+                if parsed.path == "/api/wikipedia":
+                    res = state.parse_wikipedia(payload)
+                else:
+                    res = state.compose(payload)
                 self._send_json(HTTPStatus.OK, res)
+            except urllib.error.URLError as exc:
+                self._send_json(HTTPStatus.BAD_GATEWAY, {"error": f"Wikipedia fetch failed: {exc.reason}"})
             except (ValueError, KeyError, json.JSONDecodeError) as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
 
@@ -2429,6 +2709,48 @@ _PLAYGROUND_JS = r"""
     recompose();
   });
 
+  async function runWikipediaParser() {
+    const queryEl = document.getElementById('wiki-query');
+    const typeEl = document.getElementById('wiki-type');
+    const llmEl = document.getElementById('wiki-llm');
+    const statusEl = document.getElementById('wiki-status');
+    const btn = document.getElementById('wiki-run');
+    const query = (queryEl.value || '').trim();
+    if (!query) { errEl.textContent = 'Enter a Wikipedia URL or page name.'; return; }
+    errEl.textContent = '';
+    btn.disabled = true;
+    statusEl.textContent = 'Fetching Wikipedia page & running splitter + extractor...';
+    try {
+      const res = await fetch('/api/wikipedia', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: query, doc_type: typeEl.value, use_llm: !!llmEl.checked }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      if (!data.rows || !data.rows.length) {
+        statusEl.textContent = 'Parsed "' + data.title + '" (' + data.kept_count + ' kept / ' + data.rejected_count + ' filtered), but 0 mappable events were extracted.';
+        return;
+      }
+      const lst = activeList().slice();
+      lst.push({ type: 'rows', label: 'Wiki: ' + data.title, rows: data.rows });
+      setActiveList(lst);
+      await recompose();
+      statusEl.innerHTML = 'Rendered <a href="' + esc(data.url) + '" target="_blank" rel="noopener">' + esc(data.title) + '</a>: '
+        + esc(data.bts_count) + ' events (' + esc(data.kept_count) + ' kept / ' + esc(data.rejected_count)
+        + ' filtered, splitter: ' + esc(data.splitter) + ', basemap: ' + esc(data.basemap_version) + ').';
+    } catch (e) {
+      statusEl.textContent = '';
+      errEl.textContent = 'Wikipedia parser error: ' + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  document.getElementById('wiki-run').addEventListener('click', runWikipediaParser);
+  document.getElementById('wiki-query').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); runWikipediaParser(); }
+  });
+
   const dlg = document.getElementById('json-dialog');
   document.getElementById('open-json').addEventListener('click', () => {
     document.getElementById('json-text').value = JSON.stringify({ layout: LAYOUT, mode: MODE, patches: PATCHES, compare_b: COMPARE_B }, null, 2);
@@ -2559,6 +2881,27 @@ def render_html():
     <div id="compose-err" class="err" role="alert"></div>
     <h3>Active Patches <button type="button" id="clear-patches">Clear</button></h3>
     <div id="active-patches" class="pill-bar"></div>
+
+    <details class="drawer" open>
+      <summary>Wikipedia Parser (Split + Extract)</summary>
+      <div class="field-grid">
+        <label>Wikipedia URL or Page Name
+          <input id="wiki-query" type="text" placeholder="e.g. Marie Curie or https://en.wikipedia.org/wiki/Ada_Lovelace">
+        </label>
+        <div class="group">
+          <select id="wiki-type" aria-label="Document type">
+            <option value="biography" selected>Biography</option>
+            <option value="resume">Resume / CV</option>
+            <option value="prospectus">Article / Prospectus</option>
+          </select>
+          <button type="button" class="primary" id="wiki-run">Parse &amp; Render</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:.35rem;flex-direction:row">
+          <input type="checkbox" id="wiki-llm"> Escalate ambiguous lines to local Qwen (127.0.0.1:8080)
+        </label>
+        <div id="wiki-status" class="mut"></div>
+      </div>
+    </details>
 
     <details class="drawer" open>
       <summary>Credentials &amp; Milestones (12)</summary>
