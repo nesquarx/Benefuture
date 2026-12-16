@@ -11,7 +11,9 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler
 import json
 import math
+import os
 import re
+import ssl
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 import urllib.error
@@ -136,6 +138,20 @@ def _clean_wikipedia_extract(text):
     return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
 
 
+def _default_https_opener():
+    cafile = (
+        os.environ.get("SSL_CERT_FILE")
+        or next(
+            (str(p) for p in (Path.home() / ".config/certs/macos-keychain-ca.pem", Path("/etc/ssl/cert.pem")) if p.exists()),
+            None,
+        )
+    )
+    if cafile:
+        ctx = ssl.create_default_context(cafile=cafile)
+        return urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
+    return urllib.request.build_opener()
+
+
 def fetch_wikipedia_page(query, *, opener=None, timeout=20):
     """Fetch plaintext article content from the Wikipedia Action API for a URL or title."""
     lang, title = parse_wikipedia_target(query)
@@ -144,7 +160,7 @@ def fetch_wikipedia_page(query, *, opener=None, timeout=20):
         f"?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles={quote(title)}"
     )
     req = urllib.request.Request(api_url, headers={"User-Agent": "LifeImagePlayground/1.0"})
-    op = opener or urllib.request.build_opener()
+    op = opener or _default_https_opener()
     with op.open(req, timeout=int(timeout)) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     pages = ((data.get("query") or {}).get("pages") or {})
