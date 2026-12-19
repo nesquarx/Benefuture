@@ -654,6 +654,15 @@ deleted. Numbering is stable (LI.n).
   the notes, the row is tagged `approximated`; code, not the runner, does the arithmetic from the cited figures; a derivation ranks above
   a similarity estimate and below a direct source; its confidence comes from its own back-test (derivations of rates that are also
   sourced directly), with the LI.141 approximated gate until that back-test exists. PIPELINE.
+- **LI.143** [P] (2026-12-19; author direction, recorded for further refinement; refines the 2026-12-16 Ian Fleming task in COORDINATION) The extractor becomes a three-step pipeline run by a
+  small local model (about 5 GB) and embedding models as the workhorses, replacing the 20 GB local model only on evidence. (1) The small model parses each sentence into propositions
+  (subject, verbs, contents, agency per verb), each tied to its span, and decontextualises what does not pertain to the single subject; the original sentence travels with it.
+  (2) A deterministic step floats every existing domain association of the verbs and contents: a lexicon from the bank, descriptions and accepted promotions, plus nearest
+  neighbours over the domain descriptions under a pinned embedding model (cached by hash). (3) A cross-encoder reranker prunes; the small model relates the survivors, settles
+  uncertain leaves (abstaining at the parent below a governed confidence) and suggests new domains, which the promotion process incorporates. Lead notes for refinement: measure
+  each step on its own (subject attribution; gold-leaf recall of the shortlist, target >= 0.95 at about 30 candidates; final precision and recall by the four failure types:
+  wrong subject, leaf miss, wrong coarse from a trivial word, relation type); distil the small model from a stronger teacher on step-1 parses; step-3 decisions may update step-2
+  associations, with gold frozen for evaluation only; retire the 20 GB model where the small stack is equivalent within a stated margin. PIPELINE.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
