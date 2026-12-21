@@ -1,0 +1,193 @@
+"""Offline unit tests for LI.144 training-bank preparation, biography fetcher, and seeded paragraph sampler."""
+from __future__ import annotations
+
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lifeimage import wiki_bio_sampler as wbs
+from tools import fetch_li144_biographies as flb
+from tools import prepare_li144_training_bank as prep
+
+
+def test_deterministic_bank_repair_clean_invariants():
+    rep = prep.repair_bank_deterministic(root=ROOT, dry_run=True)
+    assert rep["after_unknown_domain_events"] == 0
+    assert rep["after_duplicate_statements"] == 0
+    assert rep["unique_leaf_domains"] >= 400
+
+
+def test_enrich_single_event_and_hard_negative_with_mock_llm():
+    known = {"c.finance_accounting": "Finance", "c.medical_care": "Medical care", "c.sport_participation": "Sport"}
+    catalog = ", ".join(sorted(known))
+
+    def fake_llm(sys_p, user_p, temp, max_tok):
+        if "independent agency auditor" in sys_p:
+            return {"agency": "consumer", "reason": "client uses advisory service"}
+        if "2 hard negative" in sys_p:
+            return {
+                "trivial_word_sense": {
+                    "statement": "Omar watched a Celtic football match in Glasgow with his brother.",
+                    "focus": "Omar",
+                    "shared_word": "Celtic",
+                    "true_coarse_hint": "c.sport_participation",
+                },
+                "wrong_subject": {
+                    "statement": "Tariq sat beside Dr. Mei Chen while she transcribed ancient Celtic manuscripts.",
+                    "target_subject": "Tariq",
+                    "actual_actor": "Mei Chen",
+                    "should_discard_for_target": True,
+                },
+            }
+        return {
+            "propositions": [
+                {
+                    "subject": "Elena",
+                    "verb": "met with",
+                    "content": "financial adviser about retirement savings",
+                    "agency": "consumer",
+                    "span": "Elena met with a financial adviser about retirement savings.",
+                }
+            ],
+            "agency": "consumer",
+            "agency_reason": "client receiving advisory service",
+            "second_domain": "c.medical_care",
+            "second_domain_reason": "cross-check test",
+        }
+
+    rec = prep.enrich_single_event(
+        {
+            "id": "ev.test.1",
+            "domain_id": "f.financial_advisory",
+            "domain_name": "Financial advisory",
+            "statement": "Elena met with a financial adviser about retirement savings.",
+            "focus": "Elena",
+            "agency": "producer",
+            "upstream": {"c.finance_accounting": 1.0},
+        },
+        known_ids=known,
+        coarse_catalog=catalog,
+        llm_call=fake_llm,
+    )
+    assert rec["agency_original"] == "producer"
+    assert rec["agency_main"] == "consumer"
+    assert rec["agency_check"] == "consumer"
+    assert rec["agency_agreed"] is True
+    assert rec["agency"] == "consumer"
+    assert rec["agency_changed"] is True
+    assert len(rec["propositions"]) == 1
+    assert rec["second_domain"] == "c.medical_care"
+
+    neg = prep.generate_leaf_hard_negative(
+        "f.celtic_studies",
+        "Celtic studies",
+        "A scholar translated an Old Irish manuscript.",
+        known_ids=known,
+        coarse_catalog=catalog,
+        llm_call=fake_llm,
+    )
+    assert len(neg["negatives"]) == 2
+    assert neg["negatives"][0]["hard_negative_type"] == "trivial_word_sense"
+    assert neg["negatives"][0]["true_coarse_hint"] == "c.sport_participation"
+    assert neg["negatives"][1]["hard_negative_type"] == "wrong_subject"
+    assert neg["negatives"][1]["should_discard_for_target"] is True
+
+
+def test_wikipedia_biographies_list_invariants():
+    rows = wbs.load_biography_list(ROOT / "data/library/li144/wikipedia_biographies.jsonl")
+    assert len(rows) >= 100
+    titles = [r["title"] for r in rows]
+    assert len(titles) == len(set(titles))
+    train_titles = {r["title"] for r in rows if r["split"] == "train"}
+    held_titles = {r["title"] for r in rows if r["split"] == "held_out"}
+    assert train_titles.isdisjoint(held_titles)
+    assert 0.20 <= len(held_titles) / len(rows) <= 0.40
+
+    by_sec = Counter(r["sector"] for r in rows)
+    assert len(by_sec) == 16
+    assert all(cnt >= 5 for cnt in by_sec.values())
+
+    by_angle = Counter(r["angle_group"] for r in rows)
+    assert all(cnt >= 5 for cnt in by_angle.values())
+
+
+def test_pinned_fetcher_and_seeded_paragraph_sampler(tmp_path):
+    class _FakeResp:
+        def __init__(self, payload):
+            self._raw = json.dumps(payload).encode("utf-8")
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return self._raw
+
+    class _FakeOpener:
+        def __init__(self):
+            self.urls = []
+
+        def open(self, req, timeout=20):
+            self.urls.append(req.full_url)
+            return _FakeResp({
+                "parse": {
+                    "title": "Marie Curie",
+                    "pageid": 20408,
+                    "revid": 123456789,
+                    "text": {
+                        "*": (
+                            "<p>Marie Curie conducted pioneering research on radioactivity and won two Nobel Prizes.<sup class='reference'>[1]</sup></p>"
+                            "<h2><span class='mw-headline'>Early life</span></h2>"
+                            "<p>She grew up in Warsaw where she attended clandestine classes at the Flying University during her youth.</p>"
+                            "<h2><span class='mw-headline'>References</span></h2>"
+                            "<p>1. Quinn, Susan (1995).</p>"
+                        )
+                    },
+                }
+            })
+
+    lp = tmp_path / "bios.jsonl"
+    cd = tmp_path / "cache"
+    lp.write_text(
+        json.dumps({
+            "title": "Marie Curie",
+            "lang": "en",
+            "sector": "s.science",
+            "coarse_domain": "c.physics",
+            "angle_group": "experimental_sciences",
+            "split": "held_out",
+            "pageid": None,
+            "revid": None,
+            "url": "https://en.wikipedia.org/wiki/Marie_Curie",
+        }) + "\n",
+        encoding="utf-8",
+    )
+
+    opener = _FakeOpener()
+    res = flb.fetch_all(list_path=lp, cache_dir=cd, opener=opener, delay_s=0.0)
+    assert res["fetched_and_pinned"] == 1
+    assert not res["errors"]
+
+    pinned = wbs.load_biography_list(lp)[0]
+    assert pinned["pageid"] == 20408
+    assert pinned["revid"] == 123456789
+
+    # Re-fetch with --force uses pinned oldid=<revid>
+    flb.fetch_all(list_path=lp, cache_dir=cd, opener=opener, delay_s=0.0, force=True)
+    assert "oldid=123456789" in opener.urls[-1]
+
+    # Seeded paragraph getter is deterministic and preserves attested/claimed tier
+    p1 = wbs.get_random_paragraph("seed-abc", split="held_out", list_path=lp, cache_dir=cd, min_chars=40)
+    p2 = wbs.get_random_paragraph("seed-abc", split="held_out", list_path=lp, cache_dir=cd, min_chars=40)
+    assert p1 == p2
+    assert p1["revid"] == 123456789
+    assert p1["tier"] == ("attested" if p1["has_citation"] else "claimed")

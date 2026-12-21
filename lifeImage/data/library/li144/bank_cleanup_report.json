@@ -1,0 +1,35 @@
+{
+  "after_agency_counts": {
+    "beneficiary": 60,
+    "consumer": 323,
+    "investigator": 73,
+    "participant": 412,
+    "producer": 859,
+    "victim": 12
+  },
+  "after_count": 1739,
+  "after_duplicate_statements": 0,
+  "after_unknown_domain_events": 0,
+  "before_agency_counts": {
+    "beneficiary": 60,
+    "consumer": 323,
+    "investigator": 73,
+    "participant": 414,
+    "producer": 872,
+    "victim": 12
+  },
+  "before_count": 1754,
+  "before_unknown_domain_events": 13,
+  "dropped_duplicates_count": 15,
+  "dry_run": false,
+  "mapped_unknown_count": 13,
+  "mapped_unknown_summary": {
+    "f.computer_and_information_sciences_resear -> c.computer_science": 1,
+    "f.hospital_services -> c.medical_care": 4,
+    "f.police_services -> c.policing_enforcement": 4,
+    "f.sociology_research -> c.sociology": 4
+  },
+  "survivors_with_secondary_domains_from_dups": 13,
+  "unique_leaf_domains": 444,
+  "updated_at": "2026-12-21T18:12:06Z"
+}
