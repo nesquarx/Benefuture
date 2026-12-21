@@ -1,10 +1,10 @@
 {
   "accuracy_vs_public_rows": {
-    "coarse_top2_hit_rate": 0.4211,
-    "coarse_top2_hits": 8,
+    "coarse_top2_hit_rate": 0.5263,
+    "coarse_top2_hits": 10,
     "evaluated": 19,
-    "sector_hit_rate": 0.5789,
-    "sector_hits": 11
+    "sector_hit_rate": 0.5263,
+    "sector_hits": 10
   },
   "bts_count": 19,
   "bts_invalid": 0,
@@ -12,49 +12,54 @@
   "extraction": {
     "band_counts": {
       "abstain": 0,
-      "high": 12,
-      "low": 1,
-      "moderate": 6
+      "high": 13,
+      "low": 3,
+      "moderate": 3
     },
     "band_shares": {
       "abstain": 0.0,
-      "high": 0.6316,
-      "low": 0.0526,
-      "moderate": 0.3158
+      "high": 0.6842,
+      "low": 0.1579,
+      "moderate": 0.1579
     },
     "fidelity_non_abstain_share": 1.0,
+    "fine_detail_failures": 0,
     "llm_escalated": 0,
+    "mappable_events": 19,
     "non_abstain": 19,
+    "non_mappable_count": 0,
+    "non_mappable_reasons": {},
+    "proposed_domains_count": 2,
     "total_events": 19,
     "verification_errors": 0
   },
   "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/hedy-lamarr_lifeimage.png",
-  "rendered_points": 79,
+  "rendered_points": 78,
   "shape_stats": {
-    "effective_sectors": 7.453045620225805,
-    "mass": 32.99929499999998,
-    "radial_centroid": 0.6050228334092054,
-    "radial_sd": 0.1750968045713373,
+    "effective_sectors": 7.167270943406762,
+    "mass": 31.815839999999984,
+    "radial_centroid": 0.6501606252448867,
+    "radial_sd": 0.1334816211768319,
     "sector_share": {
-      "s.consumption": 0.21544678791117416,
-      "s.family": 0.0,
-      "s.harm": 1.8412051943617279e-09,
-      "s.home": 0.045490531846441154,
-      "s.learning": 0.05358467807606782,
-      "s.leisure": 0.2564503227387105,
-      "s.meaning": 0.0606037405732986,
-      "s.mobility": 4.914471341437832e-08,
-      "s.nature": 4.55541134789863e-08,
-      "s.public": 0.0265377722821226,
-      "s.science": 0.0020155285347490323,
-      "s.self_care": 0.08758893526414038,
-      "s.social": 0.11506753920973044,
-      "s.technology": 0.004026194149888287,
-      "s.transitions": 5.953078675350234e-07,
-      "s.work": 0.13318727756577745
+      "s.consumption": 0.22160687797936537,
+      "s.family": 1.2849711767788343e-06,
+      "s.harm": 0.0005401448410482305,
+      "s.home": 0.048925752245896,
+      "s.learning": 0.03231606431575941,
+      "s.leisure": 0.2640019848140229,
+      "s.meaning": 0.057565854371043446,
+      "s.mobility": 1.9461795260916517e-07,
+      "s.nature": 0.0,
+      "s.public": 0.04700261392744327,
+      "s.science": 0.002889986739394381,
+      "s.self_care": 0.012150274396009943,
+      "s.social": 0.1388266726324678,
+      "s.technology": 0.006066188566543539,
+      "s.transitions": 0.010025164666175838,
+      "s.work": 0.15808094091570046
     },
     "sigma": 0.01535,
-    "top3_share": 0.6050843882156621
+    "top3_share": 0.6436898037090888
   },
   "slug": "hedy-lamarr"
 }

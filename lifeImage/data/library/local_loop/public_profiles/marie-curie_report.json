@@ -1,60 +1,65 @@
 {
   "accuracy_vs_public_rows": {
-    "coarse_top2_hit_rate": 0.2558,
-    "coarse_top2_hits": 11,
+    "coarse_top2_hit_rate": 0.3023,
+    "coarse_top2_hits": 13,
     "evaluated": 43,
-    "sector_hit_rate": 0.4651,
-    "sector_hits": 20
+    "sector_hit_rate": 0.5581,
+    "sector_hits": 24
   },
-  "bts_count": 43,
+  "bts_count": 42,
   "bts_invalid": 0,
-  "drawable_rows": 43,
+  "drawable_rows": 42,
   "extraction": {
     "band_counts": {
-      "abstain": 0,
+      "abstain": 1,
       "high": 28,
-      "low": 5,
-      "moderate": 10
+      "low": 10,
+      "moderate": 4
     },
     "band_shares": {
-      "abstain": 0.0,
+      "abstain": 0.0233,
       "high": 0.6512,
-      "low": 0.1163,
-      "moderate": 0.2326
+      "low": 0.2326,
+      "moderate": 0.093
     },
-    "fidelity_non_abstain_share": 1.0,
+    "fidelity_non_abstain_share": 0.9767,
+    "fine_detail_failures": 0,
     "llm_escalated": 0,
-    "non_abstain": 43,
+    "mappable_events": 43,
+    "non_abstain": 42,
+    "non_mappable_count": 0,
+    "non_mappable_reasons": {},
+    "proposed_domains_count": 24,
     "total_events": 43,
     "verification_errors": 0
   },
   "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/marie-curie_lifeimage.png",
-  "rendered_points": 181,
+  "rendered_points": 169,
   "shape_stats": {
-    "effective_sectors": 6.898546631515974,
-    "mass": 72.97334999999997,
-    "radial_centroid": 0.6478204720381477,
-    "radial_sd": 0.16649587154600726,
+    "effective_sectors": 6.757832246114044,
+    "mass": 66.67765499999996,
+    "radial_centroid": 0.6427244388418829,
+    "radial_sd": 0.16179463082938417,
     "sector_share": {
-      "s.consumption": 0.03659167124526435,
-      "s.family": 0.11673534151663618,
-      "s.harm": 0.0012205289398680122,
-      "s.home": 0.0023377981136952905,
-      "s.learning": 0.2584582127504498,
-      "s.leisure": 0.025978123549654775,
-      "s.meaning": 0.06210538380344817,
-      "s.mobility": 0.0038249775136791116,
-      "s.nature": 0.006225275685188539,
-      "s.public": 0.0565016222100227,
-      "s.science": 0.04562259797157228,
-      "s.self_care": 1.0282015330484875e-09,
-      "s.social": 0.055580279442617786,
-      "s.technology": 0.007579140097193289,
-      "s.transitions": 0.00018065875846439417,
-      "s.work": 0.3210583873740438
+      "s.consumption": 0.05606116831116727,
+      "s.family": 0.10526134968457447,
+      "s.harm": 0.0002623734919546948,
+      "s.home": 0.0014922131800494875,
+      "s.learning": 0.21170074890521565,
+      "s.leisure": 0.0035298812961167074,
+      "s.meaning": 0.011480551736090108,
+      "s.mobility": 0.0052313817391962366,
+      "s.nature": 0.0069515854875712504,
+      "s.public": 0.14815824424117305,
+      "s.science": 0.024627466524400798,
+      "s.self_care": 0.02698092786856407,
+      "s.social": 0.051519350501959854,
+      "s.technology": 0.0044703535636384404,
+      "s.transitions": 0.004246332506755437,
+      "s.work": 0.33802607096157256
     },
     "sigma": 0.01535,
-    "top3_share": 0.6962519416411298
+    "top3_share": 0.6978850641079613
   },
   "slug": "marie-curie"
 }

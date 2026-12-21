@@ -1,10 +1,10 @@
 {
   "accuracy_vs_public_rows": {
-    "coarse_top2_hit_rate": 0.1714,
-    "coarse_top2_hits": 6,
+    "coarse_top2_hit_rate": 0.2286,
+    "coarse_top2_hits": 8,
     "evaluated": 35,
-    "sector_hit_rate": 0.2286,
-    "sector_hits": 8
+    "sector_hit_rate": 0.2571,
+    "sector_hits": 9
   },
   "bts_count": 35,
   "bts_invalid": 0,
@@ -13,48 +13,53 @@
     "band_counts": {
       "abstain": 0,
       "high": 31,
-      "low": 2,
-      "moderate": 2
+      "low": 3,
+      "moderate": 1
     },
     "band_shares": {
       "abstain": 0.0,
       "high": 0.8857,
-      "low": 0.0571,
-      "moderate": 0.0571
+      "low": 0.0857,
+      "moderate": 0.0286
     },
     "fidelity_non_abstain_share": 1.0,
+    "fine_detail_failures": 0,
     "llm_escalated": 0,
+    "mappable_events": 35,
     "non_abstain": 35,
+    "non_mappable_count": 0,
+    "non_mappable_reasons": {},
+    "proposed_domains_count": 7,
     "total_events": 35,
     "verification_errors": 0
   },
   "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/srinivasa-ramanujan_lifeimage.png",
-  "rendered_points": 144,
+  "rendered_points": 134,
   "shape_stats": {
-    "effective_sectors": 5.081066282919835,
-    "mass": 67.14464499999995,
-    "radial_centroid": 0.5600816757134501,
-    "radial_sd": 0.2825499243333136,
+    "effective_sectors": 4.93200163632406,
+    "mass": 54.10623999999997,
+    "radial_centroid": 0.7394262600957305,
+    "radial_sd": 0.17651881698611543,
     "sector_share": {
-      "s.consumption": 0.10145387229130173,
-      "s.family": 0.02472637211427979,
-      "s.harm": 8.582214272785028e-05,
-      "s.home": 0.000345203089273313,
-      "s.learning": 0.04309763140883163,
-      "s.leisure": 0.012546781094673541,
-      "s.meaning": 0.0013025742891670832,
-      "s.mobility": 0.019877356551067416,
-      "s.nature": 0.0003735972761896737,
-      "s.public": 0.410154287269358,
-      "s.science": 0.01606122246666288,
-      "s.self_care": 2.1261989523830214e-05,
-      "s.social": 0.2844149272065181,
-      "s.technology": 0.0037686719291587806,
-      "s.transitions": 0.0004739665744240047,
-      "s.work": 0.08129645230684246
+      "s.consumption": 0.09007660038566791,
+      "s.family": 0.07588024484277818,
+      "s.harm": 0.00655548012906716,
+      "s.home": 0.0,
+      "s.learning": 0.03450819282477128,
+      "s.leisure": 0.0011940648462443438,
+      "s.meaning": 3.5979838073597492e-06,
+      "s.mobility": 0.01795052336243883,
+      "s.nature": 7.613771119740329e-10,
+      "s.public": 0.5161421530679305,
+      "s.science": 0.028700706399037736,
+      "s.self_care": 0.0,
+      "s.social": 0.0692279889220745,
+      "s.technology": 0.00024466433769382236,
+      "s.transitions": 0.00771713831191706,
+      "s.work": 0.15179864382519423
     },
     "sigma": 0.01535,
-    "top3_share": 0.7960230867671778
+    "top3_share": 0.7580173972787927
   },
   "slug": "srinivasa-ramanujan"
 }

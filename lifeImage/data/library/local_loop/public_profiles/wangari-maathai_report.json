@@ -1,10 +1,10 @@
 {
   "accuracy_vs_public_rows": {
-    "coarse_top2_hit_rate": 0.3143,
-    "coarse_top2_hits": 11,
+    "coarse_top2_hit_rate": 0.4,
+    "coarse_top2_hits": 14,
     "evaluated": 35,
-    "sector_hit_rate": 0.3714,
-    "sector_hits": 13
+    "sector_hit_rate": 0.4857,
+    "sector_hits": 17
   },
   "bts_count": 35,
   "bts_invalid": 0,
@@ -12,49 +12,54 @@
   "extraction": {
     "band_counts": {
       "abstain": 0,
-      "high": 19,
+      "high": 23,
       "low": 5,
-      "moderate": 11
+      "moderate": 7
     },
     "band_shares": {
       "abstain": 0.0,
-      "high": 0.5429,
+      "high": 0.6571,
       "low": 0.1429,
-      "moderate": 0.3143
+      "moderate": 0.2
     },
     "fidelity_non_abstain_share": 1.0,
+    "fine_detail_failures": 0,
     "llm_escalated": 0,
+    "mappable_events": 35,
     "non_abstain": 35,
+    "non_mappable_count": 0,
+    "non_mappable_reasons": {},
+    "proposed_domains_count": 16,
     "total_events": 35,
     "verification_errors": 0
   },
   "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/wangari-maathai_lifeimage.png",
-  "rendered_points": 153,
+  "rendered_points": 146,
   "shape_stats": {
-    "effective_sectors": 7.577046378819322,
-    "mass": 59.08247999999996,
-    "radial_centroid": 0.7066744573644843,
-    "radial_sd": 0.1768335215874915,
+    "effective_sectors": 6.880270453135427,
+    "mass": 55.350129999999965,
+    "radial_centroid": 0.6970674813432253,
+    "radial_sd": 0.16713443776259068,
     "sector_share": {
-      "s.consumption": 0.04688479926119011,
-      "s.family": 0.04669172007578478,
-      "s.harm": 2.1182837995410585e-09,
+      "s.consumption": 0.07633195877264992,
+      "s.family": 0.033798803396454476,
+      "s.harm": 0.001769610951761504,
       "s.home": 0.0,
-      "s.learning": 0.19257052946579392,
-      "s.leisure": 0.04369179151759366,
-      "s.meaning": 0.08061899799096649,
-      "s.mobility": 4.237089370654199e-07,
+      "s.learning": 0.15517786876855946,
+      "s.leisure": 0.0011966154135423367,
+      "s.meaning": 0.03625634699370922,
+      "s.mobility": 2.817342428692258e-09,
       "s.nature": 0.0,
-      "s.public": 0.04843029890235674,
-      "s.science": 0.03892641756772874,
-      "s.self_care": 0.07371513490893496,
-      "s.social": 0.06611769513562991,
-      "s.technology": 0.017106730442160687,
-      "s.transitions": 6.84894337361417e-07,
-      "s.work": 0.3452447740103019
+      "s.public": 0.09179152021664234,
+      "s.science": 0.02323992244667678,
+      "s.self_care": 0.09546858011634207,
+      "s.social": 0.08651177506457458,
+      "s.technology": 0.007538018647087231,
+      "s.transitions": 0.008906671216316534,
+      "s.work": 0.3820123051783412
     },
     "sigma": 0.01535,
-    "top3_share": 0.6184343014670624
+    "top3_share": 0.6326587540632428
   },
   "slug": "wangari-maathai"
 }

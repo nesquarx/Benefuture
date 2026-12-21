@@ -1,10 +1,10 @@
 {
   "accuracy_vs_public_rows": {
-    "coarse_top2_hit_rate": 0.5,
-    "coarse_top2_hits": 5,
+    "coarse_top2_hit_rate": 0.6,
+    "coarse_top2_hits": 6,
     "evaluated": 10,
-    "sector_hit_rate": 0.7,
-    "sector_hits": 7
+    "sector_hit_rate": 0.8,
+    "sector_hits": 8
   },
   "bts_count": 10,
   "bts_invalid": 0,
@@ -13,48 +13,53 @@
     "band_counts": {
       "abstain": 0,
       "high": 6,
-      "low": 2,
-      "moderate": 2
+      "low": 4,
+      "moderate": 0
     },
     "band_shares": {
       "abstain": 0.0,
       "high": 0.6,
-      "low": 0.2,
-      "moderate": 0.2
+      "low": 0.4,
+      "moderate": 0.0
     },
     "fidelity_non_abstain_share": 1.0,
+    "fine_detail_failures": 0,
     "llm_escalated": 0,
+    "mappable_events": 10,
     "non_abstain": 10,
+    "non_mappable_count": 0,
+    "non_mappable_reasons": {},
+    "proposed_domains_count": 2,
     "total_events": 10,
     "verification_errors": 0
   },
   "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/florence-nightingale_lifeimage.png",
-  "rendered_points": 44,
+  "rendered_points": 46,
   "shape_stats": {
-    "effective_sectors": 6.706297402382375,
-    "mass": 17.07318499999999,
-    "radial_centroid": 0.5774322544220225,
-    "radial_sd": 0.20502590055786268,
+    "effective_sectors": 7.9004554211065665,
+    "mass": 16.63619999999999,
+    "radial_centroid": 0.5965296292449297,
+    "radial_sd": 0.17959944247908408,
     "sector_share": {
-      "s.consumption": 0.10710667557808956,
-      "s.family": 0.05185293832117694,
-      "s.harm": 3.459108953738574e-09,
-      "s.home": 2.0231923457723514e-07,
-      "s.learning": 0.1768589713769745,
-      "s.leisure": 0.15940759481649228,
-      "s.meaning": 0.0007068222228642355,
-      "s.mobility": 4.581649531449057e-06,
-      "s.nature": 1.818014834923048e-08,
-      "s.public": 0.2926366797222459,
-      "s.science": 0.025103342971421895,
-      "s.self_care": 5.6724659197850625e-08,
-      "s.social": 0.06865000912423666,
-      "s.technology": 0.0042299672523995165,
-      "s.transitions": 1.1184167745818634e-06,
-      "s.work": 0.1134410178646414
+      "s.consumption": 0.09141551306121808,
+      "s.family": 0.05340377797827131,
+      "s.harm": 0.001545630744452126,
+      "s.home": 0.0011650011175648159,
+      "s.learning": 0.12069282890364738,
+      "s.leisure": 0.09632796770659137,
+      "s.meaning": 3.8653806823559974e-10,
+      "s.mobility": 0.020814670913643408,
+      "s.nature": 0.0012608415227922892,
+      "s.public": 0.26735878526810464,
+      "s.science": 0.009173004192205554,
+      "s.self_care": 7.177956130995502e-05,
+      "s.social": 0.12298592203521788,
+      "s.technology": 0.016563513666092756,
+      "s.transitions": 0.018777953705704325,
+      "s.work": 0.17844280923664602
     },
     "sigma": 0.01535,
-    "top3_share": 0.6289032459157127
+    "top3_share": 0.5687875165399685
   },
   "slug": "florence-nightingale"
 }

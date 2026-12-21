@@ -1,60 +1,67 @@
 {
   "accuracy_vs_public_rows": {
-    "coarse_top2_hit_rate": 0.5333,
-    "coarse_top2_hits": 24,
+    "coarse_top2_hit_rate": 0.5778,
+    "coarse_top2_hits": 26,
     "evaluated": 45,
     "sector_hit_rate": 0.6444,
     "sector_hits": 29
   },
-  "bts_count": 45,
+  "bts_count": 43,
   "bts_invalid": 0,
-  "drawable_rows": 45,
+  "drawable_rows": 43,
   "extraction": {
     "band_counts": {
-      "abstain": 0,
-      "high": 32,
-      "low": 4,
-      "moderate": 9
+      "abstain": 2,
+      "high": 29,
+      "low": 6,
+      "moderate": 8
     },
     "band_shares": {
-      "abstain": 0.0,
-      "high": 0.7111,
-      "low": 0.0889,
-      "moderate": 0.2
+      "abstain": 0.0444,
+      "high": 0.6444,
+      "low": 0.1333,
+      "moderate": 0.1778
     },
     "fidelity_non_abstain_share": 1.0,
+    "fine_detail_failures": 0,
     "llm_escalated": 0,
-    "non_abstain": 45,
+    "mappable_events": 43,
+    "non_abstain": 43,
+    "non_mappable_count": 2,
+    "non_mappable_reasons": {
+      "non_mappable:non_english_text": 2
+    },
+    "proposed_domains_count": 30,
     "total_events": 45,
     "verification_errors": 0
   },
   "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/johann-sebastian-bach_lifeimage.png",
-  "rendered_points": 194,
+  "rendered_points": 192,
   "shape_stats": {
-    "effective_sectors": 7.682867854721178,
-    "mass": 85.13302499999996,
-    "radial_centroid": 0.6788796570767673,
-    "radial_sd": 0.1677629675963839,
+    "effective_sectors": 7.724507984055288,
+    "mass": 74.86952999999997,
+    "radial_centroid": 0.6863364466450886,
+    "radial_sd": 0.14895464289313845,
     "sector_share": {
-      "s.consumption": 0.16509244611340215,
-      "s.family": 0.005429215893007861,
-      "s.harm": 1.038017705254968e-05,
+      "s.consumption": 0.16853005060410858,
+      "s.family": 0.0527154614128738,
+      "s.harm": 0.004147538933077202,
       "s.home": 0.0,
-      "s.learning": 0.028021238503441816,
-      "s.leisure": 0.12636550070411393,
-      "s.meaning": 0.1992475197531353,
-      "s.mobility": 1.53470608007378e-07,
+      "s.learning": 0.044451426042635925,
+      "s.leisure": 0.044496204922179115,
+      "s.meaning": 0.21313208003212705,
+      "s.mobility": 1.1030637962979958e-07,
       "s.nature": 0.0,
-      "s.public": 0.021315302280619463,
-      "s.science": 0.16582957160102607,
-      "s.self_care": 0.020836091401378376,
-      "s.social": 0.14191480937053497,
-      "s.technology": 0.008458008436896137,
-      "s.transitions": 5.757352274452333e-05,
-      "s.work": 0.11742218877203883
+      "s.public": 2.964137907513864e-05,
+      "s.science": 0.15438085677759797,
+      "s.self_care": 0.00989794060581595,
+      "s.social": 0.20961420318832413,
+      "s.technology": 0.010008272529306807,
+      "s.transitions": 0.013211865856362776,
+      "s.work": 0.07538434741013579
     },
     "sigma": 0.01535,
-    "top3_share": 0.5301695374675635
+    "top3_share": 0.5912763338245598
   },
   "slug": "johann-sebastian-bach"
 }
