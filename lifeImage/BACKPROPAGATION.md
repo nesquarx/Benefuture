@@ -663,6 +663,13 @@ deleted. Numbering is stable (LI.n).
   each step on its own (subject attribution; gold-leaf recall of the shortlist, target >= 0.95 at about 30 candidates; final precision and recall by the four failure types:
   wrong subject, leaf miss, wrong coarse from a trivial word, relation type); distil the small model from a stronger teacher on step-1 parses; step-3 decisions may update step-2
   associations, with gold frozen for evaluation only; retire the 20 GB model where the small stack is equivalent within a stated margin. PIPELINE.
+- **LI.144** (2026-12-21; author, extends LI.143) Extractor training plan. (a) Local cleans the 2,000 bank first, per the lead audit
+  (`data/library/reviews/local_bank_2000_training_audit.md`): unknown domains, duplicates, agency re-judged, second domains, (subject, verb, content) splits, hard negatives.
+  (b) A list of 100+ Wikipedia biographies (good articles, public figures, no minors) spread across the domain angles. (c) A random biography-paragraph getter for testing.
+  (d) The extractor is trained to come close to a frontier LLM on extraction, with as much of it deterministic as possible. Lead reading: paragraphs are fetched by pinned
+  revision and cached, drawn by seed (reproducible); frontier labels for the same paragraphs are stored as the reference; people are split into train and held-out sets so no
+  test paragraph's subject is seen in training; agreement with the frontier is scored per failure type (wrong subject, leaf miss, wrong coarse, relation type, agency), with the
+  deterministic share of decisions reported beside it. PIPELINE.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
