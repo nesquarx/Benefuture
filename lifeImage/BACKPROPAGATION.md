@@ -669,7 +669,7 @@ deleted. Numbering is stable (LI.n).
   (d) The extractor is trained to come close to a frontier LLM on extraction, with as much of it deterministic as possible. Lead reading: paragraphs are fetched by pinned
   revision and cached, drawn by seed (reproducible); frontier labels for the same paragraphs are stored as the reference; people are split into train and held-out sets so no
   test paragraph's subject is seen in training; agreement with the frontier is scored per failure type (wrong subject, leaf miss, wrong coarse, relation type, agency), with the
-  deterministic share of decisions reported beside it. PIPELINE.
+  deterministic share of decisions reported beside it. Staging (author, 2026-12-21): the first target is to match the cleaned bank's quality; frontier reference labels come only once the extractor at least matches it. PIPELINE.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
