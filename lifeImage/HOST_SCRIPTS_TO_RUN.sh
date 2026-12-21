@@ -9,3 +9,6 @@ cd /Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage && python3 tools/fetch
 
 # [2026-12-21] LI.144 Task 2+3: Fetch and pin pageid+revid for 128 Wikipedia biographies (caches paragraphs with citation flags)
 cd /Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage && /Users/arko.sen/Desktop/BfTest/.venv-lifeimage/bin/python tools/fetch_li144_biographies.py
+
+# [2026-12-21] LI.144: Fetch contemporary mundane biographies (bias_in_bios + LoC OFP + BLS Career Outlook)
+cd /Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage && /Users/arko.sen/Desktop/BfTest/.venv-lifeimage/bin/python tools/fetch_li144_mundane_biographies.py

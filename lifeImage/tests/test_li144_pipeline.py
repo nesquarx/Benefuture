@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
 
 from lifeimage import wiki_bio_sampler as wbs
 from tools import fetch_li144_biographies as flb
+from tools import fetch_li144_mundane_biographies as flm
 from tools import prepare_li144_training_bank as prep
 
 
@@ -249,3 +250,134 @@ def test_fetch_pinned_biography_retries_on_429():
     assert waits[0] >= 3.0
     assert doc["revid"] == 987654321
     assert doc["cited_paragraph_count"] == 1
+
+
+def test_mundane_biography_fetchers_and_sampler(tmp_path):
+    class _RawResp:
+        def __init__(self, body: bytes):
+            self._body = body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return self._body
+
+    bias_payload = {
+        "features": [
+            {"name": "hard_text", "type": {"_type": "Value", "dtype": "string"}},
+            {"name": "profession", "type": {"_type": "ClassLabel", "names": ["accountant", "nurse"]}},
+        ],
+        "rows": [
+            {
+                "row_idx": i,
+                "row": {
+                    "hard_text": (
+                        f"Person {i} is a licensed {'accountant' if i < 3 else 'nurse'} working in a busy "
+                        f"neighborhood {'tax practice preparing small business filings and payroll' if i < 3 else 'clinic caring for outpatient families and coordinating follow-ups'}."
+                    ),
+                    "profession": 0 if i < 3 else 1,
+                },
+            }
+            for i in range(6)
+        ],
+    }
+    loc_search_payload = {
+        "results": [
+            {"title": "Interview with a Portland baker", "url": "https://www.loc.gov/item/afc2020001/"}
+        ]
+    }
+    loc_item_payload = {
+        "item": {
+            "id": "https://www.loc.gov/item/afc2020001/",
+            "title": "Interview with a Portland baker",
+            "subject": ["bakers", "artisan bread"],
+            "description": ["Oral history interview with a contemporary neighborhood baker."],
+        },
+        "resources": [
+            {"fulltext_file": "https://www.loc.gov/resource/afc2020001/transcript.txt"}
+        ],
+    }
+    loc_transcript = (
+        "WEBVTT\n\n00:00:01.000 --> 00:00:09.000\n"
+        "I wake up around four in the morning to check the sourdough starter and preheat the deck ovens "
+        "before the rest of the bakery crew arrives for the morning shift.\n\n"
+        "After the loaves come out, we pack orders for three local cafes and sweep the flour off the benches.\n"
+    )
+    bls_index_html = (
+        "<html><body>"
+        "<a href='/careeroutlook/2023/interview/electrician.htm'>Electrician interview</a>"
+        "</body></html>"
+    )
+    bls_article_html = (
+        "<html><head><title>Interview with an electrician</title></head><body>"
+        "<h1>Interview with an electrician</h1>"
+        "<p>I completed a four-year apprenticeship learning residential wiring, safety codes, and troubleshooting circuit breakers across older homes.</p>"
+        "<p>Last Modified Date: January 1, 2023</p>"
+        "</body></html>"
+    )
+
+    class _MultiSourceOpener:
+        def __init__(self):
+            self.bias_calls = 0
+
+        def open(self, req, timeout=20):
+            url = req.full_url
+            if "datasets-server.huggingface.co/rows" in url:
+                self.bias_calls += 1
+                if self.bias_calls == 1:
+                    raise urllib.error.HTTPError(url, 429, "Too Many Requests", {"Retry-After": "2"}, None)
+                if "offset=0&" in url:
+                    return _RawResp(json.dumps(bias_payload).encode("utf-8"))
+                return _RawResp(json.dumps({"rows": []}).encode("utf-8"))
+            if "collections/occupational-folklife-project/" in url:
+                if "sp=1" in url:
+                    return _RawResp(json.dumps(loc_search_payload).encode("utf-8"))
+                return _RawResp(json.dumps({"results": []}).encode("utf-8"))
+            if "loc.gov/item/afc2020001/" in url:
+                return _RawResp(json.dumps(loc_item_payload).encode("utf-8"))
+            if "transcript.txt" in url:
+                return _RawResp(loc_transcript.encode("utf-8"))
+            if "bls.gov/careeroutlook/subject/interview.htm" in url:
+                return _RawResp(bls_index_html.encode("utf-8"))
+            if "bls.gov/careeroutlook/subject/youre-a-what.htm" in url:
+                return _RawResp(b"<html><body></body></html>")
+            if "bls.gov/careeroutlook/2023/interview/electrician.htm" in url:
+                return _RawResp(bls_article_html.encode("utf-8"))
+            raise AssertionError(f"Unexpected URL: {url}")
+
+    mp = tmp_path / "mundane.jsonl"
+    mcd = tmp_path / "mundane_cache"
+    waits: list[float] = []
+    res = flm.fetch_all_mundane(
+        list_path=mp,
+        cache_dir=mcd,
+        bias_per_occ=3,
+        loc_count=1,
+        bls_count=1,
+        delay_s=0.0,
+        opener=_MultiSourceOpener(),
+        sleep_fn=waits.append,
+    )
+    assert not res["errors"]
+    assert len(waits) == 1 and waits[0] >= 2.0
+    assert res["by_source"]["bias_in_bios"] == 6
+    assert res["by_source"]["loc_ofp"] == 1
+    assert res["by_source"]["bls_career_outlook"] == 1
+
+    rows = wbs.load_biography_list(mp)
+    splits = {r["split"] for r in rows}
+    assert splits == {"train", "held_out"}
+
+    p1 = wbs.get_random_paragraph("seed-m1", split="all", source="mundane", list_path=mp, cache_dir=mcd, min_chars=40)
+    p2 = wbs.get_random_paragraph("seed-m1", split="all", source="mundane", list_path=mp, cache_dir=mcd, min_chars=40)
+    assert p1 == p2
+    assert p1["tier"] == "claimed"
+    assert p1["source"] in ("bias_in_bios", "loc_ofp", "bls_career_outlook")
+
+    p_loc = wbs.get_random_paragraph("seed-loc", split="all", source="loc_ofp", list_path=mp, cache_dir=mcd, min_chars=40)
+    assert p_loc["source"] == "loc_ofp"
+    assert "WEBVTT" not in p_loc["text"]
