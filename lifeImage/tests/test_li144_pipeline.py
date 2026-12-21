@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+import urllib.error
 from collections import Counter
 from pathlib import Path
 
@@ -191,3 +192,60 @@ def test_pinned_fetcher_and_seeded_paragraph_sampler(tmp_path):
     assert p1 == p2
     assert p1["revid"] == 123456789
     assert p1["tier"] == ("attested" if p1["has_citation"] else "claimed")
+
+
+def test_fetch_pinned_biography_retries_on_429():
+    class _FakeResp:
+        def __init__(self, payload):
+            self._raw = json.dumps(payload).encode("utf-8")
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return self._raw
+
+    class _FlakyOpener:
+        def __init__(self):
+            self.calls = 0
+
+        def open(self, req, timeout=20):
+            self.calls += 1
+            if self.calls == 1:
+                raise urllib.error.HTTPError(
+                    req.full_url,
+                    429,
+                    "Too Many Requests",
+                    {"Retry-After": "3"},
+                    None,
+                )
+            return _FakeResp({
+                "parse": {
+                    "title": "Ada Lovelace",
+                    "pageid": 974,
+                    "revid": 987654321,
+                    "text": {
+                        "*": (
+                            "<p>Ada Lovelace was an English mathematician known for her work on the "
+                            "Analytical Engine and her published notes on the first algorithm.<sup class='reference'>[1]</sup></p>"
+                        )
+                    },
+                }
+            })
+
+    waits: list[float] = []
+    opener = _FlakyOpener()
+    doc = flb.fetch_pinned_biography(
+        {"title": "Ada Lovelace", "lang": "en"},
+        opener=opener,
+        base_backoff_s=1.0,
+        sleep_fn=lambda s: waits.append(s),
+    )
+    assert opener.calls == 2
+    assert len(waits) == 1
+    assert waits[0] >= 3.0
+    assert doc["revid"] == 987654321
+    assert doc["cited_paragraph_count"] == 1

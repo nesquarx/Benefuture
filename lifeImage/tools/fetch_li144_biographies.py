@@ -20,6 +20,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+import urllib.error
 from urllib.parse import quote
 import urllib.request
 
@@ -74,6 +75,9 @@ def fetch_pinned_biography(
     *,
     opener: Any = None,
     timeout: int = 25,
+    max_retries: int = 6,
+    base_backoff_s: float = 10.0,
+    sleep_fn: Any = time.sleep,
 ) -> dict[str, Any]:
     """Fetch one Wikipedia biography (by pinned `revid` if set, else latest and pin it)."""
     lang = str(entry.get("lang") or "en")
@@ -89,10 +93,39 @@ def fetch_pinned_biography(
             f"https://{lang}.wikipedia.org/w/api.php"
             f"?action=parse&prop=text|revid&redirects=1&format=json&page={quote(title)}"
         )
-    req = urllib.request.Request(api_url, headers={"User-Agent": "LifeImageLI144/1.0"})
+    req = urllib.request.Request(
+        api_url,
+        headers={
+            "User-Agent": "LifeImageLI144/1.0 (https://github.com/nesquarx/Benefuture; local-research-corpus)"
+        },
+    )
     op = opener or _default_https_opener()
-    with op.open(req, timeout=int(timeout)) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    data: dict[str, Any] | None = None
+    for attempt in range(max_retries + 1):
+        try:
+            with op.open(req, timeout=int(timeout)) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as err:
+            if err.code not in (429, 502, 503) or attempt >= max_retries:
+                raise
+            retry_after_s = 0.0
+            if err.headers:
+                ra = err.headers.get("Retry-After")
+                if ra:
+                    try:
+                        retry_after_s = float(str(ra).strip())
+                    except ValueError:
+                        retry_after_s = 0.0
+            wait_s = max(retry_after_s, min(120.0, base_backoff_s * (2 ** attempt)))
+            print(
+                f"[RATE-LIMIT {err.code}] {title}: waiting {wait_s:.1f}s "
+                f"(retry {attempt + 1}/{max_retries})...",
+                flush=True,
+            )
+            sleep_fn(wait_s)
+    if data is None:
+        raise RuntimeError(f"Failed to fetch {title!r} after retries")
     if "error" in data:
         raise ValueError(f"Wikipedia API error for {title!r}: {data['error'].get('info', data['error'])}")
     parse_obj = data.get("parse") or {}
@@ -138,7 +171,7 @@ def fetch_all(
     cache_dir: Path = DEFAULT_CACHE_DIR,
     opener: Any = None,
     limit: int = 0,
-    delay_s: float = 0.15,
+    delay_s: float = 1.2,
     force: bool = False,
 ) -> dict[str, Any]:
     list_path = Path(list_path)
@@ -175,6 +208,8 @@ def fetch_all(
                 f"paras={doc['paragraph_count']} cited={doc['cited_paragraph_count']}",
                 flush=True,
             )
+            if fetched % 10 == 0:
+                _write_jsonl_atomic(list_path, rows)
         except Exception as exc:
             errors.append({"title": row["title"], "error": f"{type(exc).__name__}: {exc}"})
             print(f"[ERR] {row['title']}: {type(exc).__name__}: {exc}", flush=True)
@@ -197,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--list-path", type=Path, default=DEFAULT_LIST_PATH)
     ap.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--delay-s", type=float, default=0.15)
+    ap.add_argument("--delay-s", type=float, default=1.2)
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args(argv)
     res = fetch_all(
