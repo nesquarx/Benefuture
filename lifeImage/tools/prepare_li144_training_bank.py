@@ -300,22 +300,24 @@ _AGENCY_CHECK_SYSTEM = (
 )
 
 _HARD_NEG_SYSTEM = (
-    "You generate 2 hard negative training examples for a Life Image domain leaf. Output ONLY valid JSON:\n"
+    "You generate 2 hard negative training examples for a Life Image domain category. Output ONLY valid JSON:\n"
     "{\n"
     '  "trivial_word_sense": {\n'
-    '    "statement": "<single natural sentence using a key word from the leaf name in a DIFFERENT unrelated domain/sense>",\n'
+    '    "statement": "<single natural sentence using one exact word from the target domain name in a DIFFERENT unrelated meaning/domain>",\n'
     '    "focus": "<actor name verbatim inside statement>",\n'
-    '    "shared_word": "<the leaf word/stem used in the unrelated sense>",\n'
-    '    "true_coarse_hint": "<c.* id from allowed coarse list>"\n'
+    '    "shared_word": "<the EXACT word copied verbatim from the domain name above>",\n'
+    '    "true_coarse_hint": "<c.* id from allowed coarse list — MUST NOT equal the excluded domain>"\n'
     "  },\n"
     '  "wrong_subject": {\n'
-    '    "statement": "<single natural sentence where target_subject is mentioned only in passing while another named person actually performs the leaf event>",\n'
-    '    "target_subject": "<person who did NOT perform the event>",\n'
-    '    "actual_actor": "<person who DID perform the event>",\n'
+    '    "statement": "<single natural sentence where target_subject is mentioned only in passing while another named person actually performs the domain action>",\n'
+    '    "target_subject": "<person who did NOT perform the action>",\n'
+    '    "actual_actor": "<person who DID perform the action>",\n'
     '    "should_discard_for_target": true\n'
     "  }\n"
     "}\n"
-    "Use realistic, diverse names. Never repeat the same person name for both target_subject and actual_actor."
+    "RULES: `shared_word` MUST be a word literally inside the target domain name (NEVER the word 'leaf' or 'leaflet'). "
+    "Use realistic, diverse names (never Aris, Thorne, Elena, Marcus, Liam, Maya, Vance). "
+    "Never repeat the same person name for both target_subject and actual_actor."
 )
 
 
@@ -353,7 +355,7 @@ def enrich_single_event(
     ag_main = _validate_agency(main_obj.get("agency"), orig_ag)
     ag_check = _validate_agency(check_obj.get("agency"), ag_main)
     ag_agreed = ag_main == ag_check
-    final_ag = ag_main if ag_agreed else (ag_main if ag_main != orig_ag else ag_check)
+    final_ag = ag_main if ag_agreed else orig_ag
 
     raw_props = main_obj.get("propositions") or []
     clean_props: list[dict[str, str]] = []
@@ -419,17 +421,24 @@ def generate_leaf_hard_negative(
     llm_call: Callable[[str, str, float, int], dict[str, Any]],
 ) -> dict[str, Any]:
     user_msg = (
-        f"Leaf domain: {domain_id} ({domain_name})\n"
+        f"Target domain: {domain_id} ({domain_name})\n"
         f"Positive example: {sample_statement}\n"
-        f"Allowed coarse IDs for true_coarse_hint: {coarse_catalog}\n"
-        "Generate 1 trivial_word_sense negative and 1 wrong_subject negative."
+        f"Allowed coarse IDs for true_coarse_hint (must differ from {domain_id}): {coarse_catalog}\n"
+        f"Pick one concrete word literally present in '{domain_name}' and generate 1 trivial_word_sense negative and 1 wrong_subject negative."
     )
     obj = llm_call(_HARD_NEG_SYSTEM, user_msg, 0.2, 420)
     tws = obj.get("trivial_word_sense") or {}
     ws = obj.get("wrong_subject") or {}
     hint = str(tws.get("true_coarse_hint") or "").strip()
-    if hint not in known_ids or not hint.startswith("c."):
+    if hint not in known_ids or not hint.startswith("c.") or hint == domain_id:
         hint = ""
+    shared_w = str(tws.get("shared_word") or "").strip()
+    tws_stmt = str(tws.get("statement") or "").strip()
+    shared_valid = bool(shared_w) and (
+        shared_w.lower() in domain_name.lower() or any(tok.lower() in domain_name.lower() for tok in shared_w.split() if len(tok) >= 4)
+    )
+    if not shared_valid:
+        raise ValueError(f"trivial_word_sense shared_word {shared_w!r} not in domain_name {domain_name!r}")
     return {
         "domain_id": domain_id,
         "domain_name": domain_name,
@@ -437,9 +446,9 @@ def generate_leaf_hard_negative(
             {
                 "hard_negative_type": "trivial_word_sense",
                 "excluded_domain": domain_id,
-                "statement": str(tws.get("statement") or "").strip(),
+                "statement": tws_stmt,
                 "focus": str(tws.get("focus") or "").strip(),
-                "shared_word": str(tws.get("shared_word") or "").strip(),
+                "shared_word": shared_w,
                 "true_coarse_hint": hint or None,
             },
             {
