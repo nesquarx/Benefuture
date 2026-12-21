@@ -985,10 +985,14 @@ def ingest_document_to_lifeimage(
     bm: Any = None,
     cards: list[dict] | None = None,
     proposed_domains_path: Path | None = None,
+    on_progress: Any = None,
+    require_citations_for_attested: bool = False,
 ) -> dict[str, Any]:
     """Segment, subject-filter, extract, validate BTS, and optionally render PNG Life Image."""
     from tools import profile_to_lifeimage as p2l
 
+    if on_progress is not None:
+        on_progress("splitting", 0, 1, f"Splitting text for {subject}...")
     if splitter == "llm":
         filtered = split_and_filter_with_llm(text, subject, backend, doc_type=doc_type, cohort_aliases=cohort_aliases)
         filtered["stats"].setdefault("escalated_to_llm_splitter", False)
@@ -1092,21 +1096,27 @@ def ingest_document_to_lifeimage(
         filtered["stats"]["escalated_units_count"] = 0
     doc_slug = slug or re.sub(r"[^a-z0-9]+", "_", subject.lower()).strip("_") or "entity"
 
-    tier = "claimed" if doc_type == "resume" else "attested"
-    items = [
-        {
+    default_tier = "claimed" if (doc_type == "resume" or require_citations_for_attested) else "attested"
+    items = []
+    for idx, u in enumerate(filtered["kept"]):
+        u_txt = str(u["text"])
+        has_cite = "[CITED]" in u_txt
+        clean_u_txt = re.sub(r"\s*\[CITED\]", "", u_txt).strip()
+        u["text"] = clean_u_txt
+        item_tier = "attested" if (has_cite and doc_type != "resume") else default_tier
+        items.append({
             "id": f"{doc_slug}.{idx:03d}",
-            "statement": u["text"],
+            "statement": clean_u_txt,
             "focus": u["focus"],
             "valid_time": u.get("valid_time"),
-            "tier": tier,
+            "tier": item_tier,
             "source": f"doc:{doc_type}:{doc_slug}",
             "source_span": f"{u.get('section', 'main')}#{u.get('index', idx)}",
             "role_header": u.get("role_header"),
-        }
-        for idx, u in enumerate(filtered["kept"])
-    ]
+        })
 
+    if on_progress is not None:
+        on_progress("extracting", 0, len(items), f"Extracting {len(items)} kept units...")
     extracted, ext_summary = nx.extract_profile(
         items,
         classifier,
@@ -1115,6 +1125,7 @@ def ingest_document_to_lifeimage(
         decompose_multi_event=True,
         raw_prose=True,
         proposed_domains_path=proposed_domains_path,
+        on_progress=(lambda done, tot, _stmt: on_progress("extracting", done, tot, f"Extracting {done}/{tot} kept units...")) if on_progress is not None else None,
     )
 
     bts_records: list[dict] = []

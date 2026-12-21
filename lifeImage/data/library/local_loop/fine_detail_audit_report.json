@@ -1,0 +1,589 @@
+{
+  "by_source": {
+    "bank_v4": 223,
+    "candidate_events_local": 1754,
+    "drafted_sf": 23
+  },
+  "post_depollution_bank_v4_failures": 0,
+  "post_depollution_local_failures": 0,
+  "pre_depollution_failures_by_source": {
+    "bank_v4": 19,
+    "candidate_events_local": 46,
+    "drafted_sf": 1
+  },
+  "pre_depollution_total_failures": 66,
+  "sample_proposed_domains": [
+    {
+      "chain": [
+        "replacement smartphone charger",
+        "online shopping"
+      ],
+      "confidence": 0.72,
+      "label": "replacement smartphone charger",
+      "parent_id": "f.online_shopping",
+      "proposal_key": "replacement smartphone charger",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r1.01",
+      "source_event_ids": [
+        "li119.r1.01"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Lucas browsed an online storefront to purchase a replacement smartphone charger, comparing prices before checking out.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "ancient artifacts",
+        "Attending museums"
+      ],
+      "confidence": 0.72,
+      "label": "ancient artifacts",
+      "parent_id": "f.attending_museum",
+      "proposal_key": "ancient artifacts",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r1.10",
+      "source_event_ids": [
+        "li119.r1.10"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Marcus spends his Saturday afternoon walking through the local history museum, examining ancient artifacts and reading informational plaques about regional heritage.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "informational plaques",
+        "Attending museums"
+      ],
+      "confidence": 0.72,
+      "label": "informational plaques",
+      "parent_id": "f.attending_museum",
+      "proposal_key": "informational plaques",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r1.10",
+      "source_event_ids": [
+        "li119.r1.10"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Marcus spends his Saturday afternoon walking through the local history museum, examining ancient artifacts and reading informational plaques about regional heritage.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "tax authority portal",
+        "Obtaining licenses & paying fines, fees, taxes"
+      ],
+      "confidence": 0.72,
+      "label": "tax authority portal",
+      "parent_id": "f.fee_fine_license_obtaining_paying_tax",
+      "proposal_key": "tax authority portal",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r1.02",
+      "source_event_ids": [
+        "li119.r1.02"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Kudzai logged into the national tax authority portal to complete and submit her annual income tax declaration.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "income tax declaration",
+        "Obtaining licenses & paying fines, fees, taxes"
+      ],
+      "confidence": 0.72,
+      "label": "income tax declaration",
+      "parent_id": "f.fee_fine_license_obtaining_paying_tax",
+      "proposal_key": "income tax declaration",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r1.02",
+      "source_event_ids": [
+        "li119.r1.02"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Kudzai logged into the national tax authority portal to complete and submit her annual income tax declaration.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "grocery store checkout",
+        "Grocery shopping"
+      ],
+      "confidence": 0.72,
+      "label": "grocery store checkout",
+      "parent_id": "f.grocery_shopping",
+      "proposal_key": "grocery store checkout",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.01",
+      "source_event_ids": [
+        "li119.r3.01"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "At the local grocery store checkout, Arthur tapped his contactless debit card on the payment terminal to settle his weekly household grocery bill.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "contactless debit card",
+        "Execute financial transactions"
+      ],
+      "confidence": 0.72,
+      "label": "contactless debit card",
+      "parent_id": "f.execute_financial_transaction",
+      "proposal_key": "contactless debit card",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.01",
+      "source_event_ids": [
+        "li119.r3.01"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "At the local grocery store checkout, Arthur tapped his contactless debit card on the payment terminal to settle his weekly household grocery bill.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "payment terminal",
+        "Execute financial transactions"
+      ],
+      "confidence": 0.72,
+      "label": "payment terminal",
+      "parent_id": "f.execute_financial_transaction",
+      "proposal_key": "payment terminal",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.01",
+      "source_event_ids": [
+        "li119.r3.01"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "At the local grocery store checkout, Arthur tapped his contactless debit card on the payment terminal to settle his weekly household grocery bill.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "household grocery bill",
+        "Grocery shopping"
+      ],
+      "confidence": 0.72,
+      "label": "household grocery bill",
+      "parent_id": "f.grocery_shopping",
+      "proposal_key": "household grocery bill",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.01",
+      "source_event_ids": [
+        "li119.r3.01"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "At the local grocery store checkout, Arthur tapped his contactless debit card on the payment terminal to settle his weekly household grocery bill.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "community caf",
+        "Listening to music"
+      ],
+      "confidence": 0.72,
+      "label": "community caf",
+      "parent_id": "c.music_listening",
+      "proposal_key": "community caf",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r2.08",
+      "source_event_ids": [
+        "li119.r2.08"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "On Saturday evening, Maya attends a local live acoustic music performance at a community café with her friends.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "routine developmental checkup",
+        "Preventive health"
+      ],
+      "confidence": 0.72,
+      "label": "routine developmental checkup",
+      "parent_id": "c.preventive_health",
+      "proposal_key": "routine developmental checkup",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r1.05",
+      "source_event_ids": [
+        "li119.r1.05"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Six-month-old Leo is brought to the pediatric clinic by his mother for a routine developmental checkup, where the nurse measures his length, weight, and motor milestones.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "motor milestones",
+        "Medical and Care Services"
+      ],
+      "confidence": 0.72,
+      "label": "motor milestones",
+      "parent_id": "f.care_medical_service",
+      "proposal_key": "motor milestones",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r1.05",
+      "source_event_ids": [
+        "li119.r1.05"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Six-month-old Leo is brought to the pediatric clinic by his mother for a routine developmental checkup, where the nurse measures his length, weight, and motor milestones.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "internet bills",
+        "Banking"
+      ],
+      "confidence": 0.72,
+      "label": "internet bills",
+      "parent_id": "f.banking",
+      "proposal_key": "internet bills",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r1.11",
+      "source_event_ids": [
+        "li119.r1.11"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Sarah logged into her banking app on her smartphone to pay her monthly electricity and internet bills securely before the deadline.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "prescription medications",
+        "elderly care"
+      ],
+      "confidence": 0.72,
+      "label": "prescription medications",
+      "parent_id": "f.care_elderly",
+      "proposal_key": "prescription medications",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r2.10",
+      "source_event_ids": [
+        "li119.r2.10"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "On Sunday afternoon, Clara visits her elderly mother to help sort weekly groceries and organize her prescription medications.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "blood-pressure tablet",
+        "Health-related Self Care"
+      ],
+      "confidence": 0.72,
+      "label": "blood-pressure tablet",
+      "parent_id": "f.care_health_related_self",
+      "proposal_key": "blood pressure tablet",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r2.06",
+      "source_event_ids": [
+        "li119.r2.06"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Every morning at eight, Arthur takes his prescribed blood-pressure tablet with a glass of water in his kitchen.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "valley orchard",
+        "Crop farming and horticulture"
+      ],
+      "confidence": 0.72,
+      "label": "valley orchard",
+      "parent_id": "c.horticulture_farming",
+      "proposal_key": "valley orchard",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.17",
+      "source_event_ids": [
+        "li119.r3.17"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "During the crisp autumn dawn in the valley orchard, Madhav carefully pruned the lower olive branches and gathered the ripe green fruit into woven wicker crates for the morning market.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "lower olive branches",
+        "Market gardeners and crop growers"
+      ],
+      "confidence": 0.72,
+      "label": "lower olive branches",
+      "parent_id": "f.crop_gardener_grower_market",
+      "proposal_key": "lower olive branches",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.17",
+      "source_event_ids": [
+        "li119.r3.17"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "During the crisp autumn dawn in the valley orchard, Madhav carefully pruned the lower olive branches and gathered the ripe green fruit into woven wicker crates for the morning market.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "ripe green fruit",
+        "Market gardeners and crop growers"
+      ],
+      "confidence": 0.72,
+      "label": "ripe green fruit",
+      "parent_id": "f.crop_gardener_grower_market",
+      "proposal_key": "ripe green fruit",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.17",
+      "source_event_ids": [
+        "li119.r3.17"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "During the crisp autumn dawn in the valley orchard, Madhav carefully pruned the lower olive branches and gathered the ripe green fruit into woven wicker crates for the morning market.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "woven wicker crates",
+        "Market gardeners and crop growers"
+      ],
+      "confidence": 0.72,
+      "label": "woven wicker crates",
+      "parent_id": "f.crop_gardener_grower_market",
+      "proposal_key": "woven wicker crates",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.17",
+      "source_event_ids": [
+        "li119.r3.17"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "During the crisp autumn dawn in the valley orchard, Madhav carefully pruned the lower olive branches and gathered the ripe green fruit into woven wicker crates for the morning market.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "medication management",
+        "elderly care"
+      ],
+      "confidence": 0.72,
+      "label": "medication management",
+      "parent_id": "f.care_elderly",
+      "proposal_key": "medication management",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.03",
+      "source_event_ids": [
+        "li119.r3.03"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Every Tuesday afternoon, Clara visits her elderly mother at home to assist her with medication management and physical therapy exercises following a hip surgery.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "physical therapy exercises",
+        "elderly care"
+      ],
+      "confidence": 0.72,
+      "label": "physical therapy exercises",
+      "parent_id": "f.care_elderly",
+      "proposal_key": "physical therapy exercises",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.03",
+      "source_event_ids": [
+        "li119.r3.03"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Every Tuesday afternoon, Clara visits her elderly mother at home to assist her with medication management and physical therapy exercises following a hip surgery.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "hip surgery",
+        "elderly care"
+      ],
+      "confidence": 0.72,
+      "label": "hip surgery",
+      "parent_id": "f.care_elderly",
+      "proposal_key": "hip surgery",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.03",
+      "source_event_ids": [
+        "li119.r3.03"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Every Tuesday afternoon, Clara visits her elderly mother at home to assist her with medication management and physical therapy exercises following a hip surgery.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "fourth-grade classroom",
+        "School education"
+      ],
+      "confidence": 0.72,
+      "label": "fourth-grade classroom",
+      "parent_id": "c.school_education",
+      "proposal_key": "fourth grade classroom",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.10",
+      "source_event_ids": [
+        "li119.r3.10"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Ten-year-old Chloe raised her hand eagerly in the crowded fourth-grade classroom to explain the water cycle diagram drawn on the chalkboard.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "water cycle diagram drawn",
+        "School education"
+      ],
+      "confidence": 0.72,
+      "label": "water cycle diagram drawn",
+      "parent_id": "c.school_education",
+      "proposal_key": "water cycle diagram drawn",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.10",
+      "source_event_ids": [
+        "li119.r3.10"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Ten-year-old Chloe raised her hand eagerly in the crowded fourth-grade classroom to explain the water cycle diagram drawn on the chalkboard.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "secure logistical hangar",
+        "monitoring, inspecting and testing"
+      ],
+      "confidence": 0.72,
+      "label": "secure logistical hangar",
+      "parent_id": "f.inspecting_monitoring_testing",
+      "proposal_key": "secure logistical hangar",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.20",
+      "source_event_ids": [
+        "li119.r3.20"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Inside the secure logistical hangar at the regional military base, Sergeant Saxena methodically inspected the communications gear and inventory logs before the morning platoon briefing.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "military base",
+        "Military and defence"
+      ],
+      "confidence": 0.72,
+      "label": "military base",
+      "parent_id": "c.military_defence",
+      "proposal_key": "military base",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.20",
+      "source_event_ids": [
+        "li119.r3.20"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Inside the secure logistical hangar at the regional military base, Sergeant Saxena methodically inspected the communications gear and inventory logs before the morning platoon briefing.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "sergeant saxena",
+        "monitoring, inspecting and testing"
+      ],
+      "confidence": 0.72,
+      "label": "sergeant saxena",
+      "parent_id": "f.inspecting_monitoring_testing",
+      "proposal_key": "sergeant saxena",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.20",
+      "source_event_ids": [
+        "li119.r3.20"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Inside the secure logistical hangar at the regional military base, Sergeant Saxena methodically inspected the communications gear and inventory logs before the morning platoon briefing.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "communications gear",
+        "monitoring, inspecting and testing"
+      ],
+      "confidence": 0.72,
+      "label": "communications gear",
+      "parent_id": "f.inspecting_monitoring_testing",
+      "proposal_key": "communications gear",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.20",
+      "source_event_ids": [
+        "li119.r3.20"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "Inside the secure logistical hangar at the regional military base, Sergeant Saxena methodically inspected the communications gear and inventory logs before the morning platoon briefing.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "dual-monitor workstation",
+        "Numerical clerks"
+      ],
+      "confidence": 0.72,
+      "label": "dual-monitor workstation",
+      "parent_id": "f.clerk_numerical",
+      "proposal_key": "dual monitor workstation",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.31",
+      "source_event_ids": [
+        "li119.r3.31"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "At her dual-monitor workstation in the corporate records department, Chloe meticulously reconciled three months of vendor invoices and verified payroll spreadsheets before submitting the final ledger to accounting.",
+      "status": "proposed"
+    },
+    {
+      "chain": [
+        "corporate records department",
+        "Numerical clerks"
+      ],
+      "confidence": 0.72,
+      "label": "corporate records department",
+      "parent_id": "f.clerk_numerical",
+      "proposal_key": "corporate records department",
+      "rel": "content",
+      "source": "auto_fine_detail_proposal",
+      "source_event_id": "li119.r3.31",
+      "source_event_ids": [
+        "li119.r3.31"
+      ],
+      "source_event_source": "bank_v4",
+      "source_statement": "At her dual-monitor workstation in the corporate records department, Chloe meticulously reconciled three months of vendor invoices and verified payroll spreadsheets before submitting the final ledger to accounting.",
+      "status": "proposed"
+    }
+  ],
+  "total_audited": 2000,
+  "unique_proposed_domains_queued": 3946
+}

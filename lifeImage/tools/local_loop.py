@@ -96,7 +96,11 @@ def normalize_event_agency(statement: str, focus: str, agency: str) -> str:
             rf"(?:publish(?:ed|es)?|author(?:ed|s)?|compil(?:ed|es)?|design(?:ed|s)?|develop(?:ed|s)?|document(?:ed|s)?|"
             rf"map(?:ped|s)?|measur(?:ed|es)?|analy(?:zed|zes|sed|ses)|collect(?:ed|s)?|wrote|built|"
             rf"install(?:ed|s)?|configur(?:ed|es)?|deploy(?:ed|s)?|engineer(?:ed|s)?|model(?:ed|s)?|"
-            rf"catalogu(?:ed|es)?|reconstruct(?:ed|s)?|transcrib(?:ed|es)?)\b",
+            rf"catalogu(?:ed|es)?|reconstruct(?:ed|s)?|transcrib(?:ed|es)?|set\s+up|"
+            rf"complet(?:ed|es)?\s+(?:a|an|the|his|her)?\s*(?:doctoral\s+)?(?:dissertation|thesis|monograph)|"
+            rf"utiliz(?:ed|es)?\s+(?:his|her|their|a|an|the)\s+research\s+grant\s+to|"
+            rf"appl(?:ied|ies)\s+(?:[a-z-]+\s+){{0,2}}(?:phylogenetics|analysis|methods?)(?:\s+in\s+[A-Za-z\s-]+)?\s+to|"
+            rf"conduct(?:ed|s)?\s+(?:a\s+)?(?:field\s+)?(?:survey|measurements?|tests?|experiments?|inspections?|research|analyses|analysis|audits?|trials?))\b",
             s,
             re.I,
         )
@@ -106,6 +110,7 @@ def normalize_event_agency(statement: str, focus: str, agency: str) -> str:
     if (
         re.search(
             r"\b(?:attended|attends|participated\s+in)\s+(?:a|an|the|his|her)?\s*"
+            r"(?:[A-Za-z-]+\s+){0,3}"
             r"(?:workshop|seminar|lecture|lectures|symposium|conference|class|classes|session|training)\b",
             s,
             re.I,
@@ -118,8 +123,11 @@ def normalize_event_agency(statement: str, focus: str, agency: str) -> str:
 
 
 def prune_nonsensical_upstreams(domain_id: str, name: str, upstream: dict[str, float]) -> dict[str, float]:
-    """Strip obviously inverted or off-topic upstream parents and renormalize."""
+    """Strip non-coarse s.* keys, obviously inverted/off-topic upstream parents, and renormalize."""
     up = {str(k): float(v) for k, v in (upstream or {}).items() if float(v) > 0}
+    c_only = {k: v for k, v in up.items() if k.startswith("c.")}
+    if c_only:
+        up = c_only
     if not up:
         return {}
     key = f"{domain_id} {name}".lower()
@@ -135,9 +143,38 @@ def prune_nonsensical_upstreams(domain_id: str, name: str, upstream: dict[str, f
     if "c.business_science" in up and len(up) >= 2 and re.search(r"\b(?:humanities|law|education|history|literature|language|philosophy|arts|sociology|political|medical|health)\b", key):
         up.pop("c.business_science", None)
     if not up:
-        up = {str(k): float(v) for k, v in (upstream or {}).items() if float(v) > 0}
+        raw_up = {str(k): float(v) for k, v in (upstream or {}).items() if float(v) > 0}
+        raw_c = {k: v for k, v in raw_up.items() if k.startswith("c.")}
+        up = raw_c or raw_up
     tot = sum(up.values()) or 1.0
     return {k: round(v / tot, 6) for k, v in sorted(up.items())}
+
+
+_UPSTREAM_FIELD_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("c.public_health_science", "c.medical_care", "c.healthcare_work", "c.preventive_health", "c.nursing"), "health"),
+    (
+        (
+            "c.physics", "c.chemistry", "c.science_research_work", "c.biology", "c.life_sciences",
+            "c.earth_sciences", "c.earth_science", "c.geography_science", "c.ecology_science",
+            "c.materials_science", "c.neuroscience", "c.medicine_science",
+        ),
+        "science",
+    ),
+    (("c.early_childhood_education", "c.higher_education", "c.school_education", "c.teaching_profession"), "education"),
+    (("c.history_science", "c.arts_humanities_studies", "c.linguistics_literature"), "humanities"),
+    (("c.border_migration_admin", "c.government_services", "c.legal_system", "c.public_administration"), "law_governance"),
+)
+
+
+def infer_field_from_upstream(upstream: dict[str, Any]) -> str | None:
+    """Infer broad field label from the highest-weight canonical coarse upstream ID."""
+    if not upstream:
+        return None
+    top_cid = max(upstream, key=lambda k: float(upstream.get(k) or 0.0))
+    for keys, fld in _UPSTREAM_FIELD_HINTS:
+        if top_cid in keys:
+            return fld
+    return None
 
 
 def _utc_now() -> str:
@@ -854,9 +891,12 @@ def _ingest_stage_a(
                 existing_typed_parents=raw_tps,
                 event_edges=_read_jsonl(loop_dir / "event_implication_edges_local.jsonl"),
             )
+            cand_field = cand.get("field")
+            if cand_field in (None, "", "other"):
+                cand_field = infer_field_from_upstream(merged_up) or cand_field
             prop_track = (
                 "universal_floor"
-                if (cand.get("field") not in PRIORITY_ORDER[:6] or _LOW_PRIORITY_TRACK_RX.search(f"{did} {ans0['name']}"))
+                if (cand_field not in PRIORITY_ORDER[:6] or _LOW_PRIORITY_TRACK_RX.search(f"{did} {ans0['name']}"))
                 else "high_value"
             )
             ep_res = ep.enforce_epistemic_placement(
@@ -865,7 +905,7 @@ def _ingest_stage_a(
                 merged_up,
                 note=str(cand.get("description") or ""),
                 typed_parents=raw_tps,
-                field=cand.get("field"),
+                field=cand_field,
                 track=prop_track,
             )
             ev_upstream = ep_res["upstream"]

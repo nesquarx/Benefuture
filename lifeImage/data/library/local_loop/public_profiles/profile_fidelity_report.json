@@ -1,25 +1,25 @@
 {
   "band_counts": {
-    "abstain": 0,
-    "high": 257,
-    "low": 32,
-    "moderate": 84
+    "abstain": 6,
+    "high": 264,
+    "low": 50,
+    "moderate": 53
   },
   "band_shares": {
-    "abstain": 0.0,
-    "high": 0.689,
-    "low": 0.0858,
-    "moderate": 0.2252
+    "abstain": 0.0161,
+    "high": 0.7078,
+    "low": 0.134,
+    "moderate": 0.1421
   },
-  "coarse_top2_hit_rate": 0.2735,
+  "coarse_top2_hit_rate": 0.3592,
   "entities": [
     {
       "accuracy_vs_public_rows": {
-        "coarse_top2_hit_rate": 0.5,
-        "coarse_top2_hits": 5,
+        "coarse_top2_hit_rate": 0.6,
+        "coarse_top2_hits": 6,
         "evaluated": 10,
-        "sector_hit_rate": 0.7,
-        "sector_hits": 7
+        "sector_hit_rate": 0.8,
+        "sector_hits": 8
       },
       "bts_count": 10,
       "bts_invalid": 0,
@@ -28,48 +28,53 @@
         "band_counts": {
           "abstain": 0,
           "high": 6,
-          "low": 2,
-          "moderate": 2
+          "low": 4,
+          "moderate": 0
         },
         "band_shares": {
           "abstain": 0.0,
           "high": 0.6,
-          "low": 0.2,
-          "moderate": 0.2
+          "low": 0.4,
+          "moderate": 0.0
         },
         "fidelity_non_abstain_share": 1.0,
+        "fine_detail_failures": 0,
         "llm_escalated": 0,
+        "mappable_events": 10,
         "non_abstain": 10,
+        "non_mappable_count": 0,
+        "non_mappable_reasons": {},
+        "proposed_domains_count": 2,
         "total_events": 10,
         "verification_errors": 0
       },
       "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/florence-nightingale_lifeimage.png",
-      "rendered_points": 44,
+      "rendered_points": 46,
       "shape_stats": {
-        "effective_sectors": 6.706297402382375,
-        "mass": 17.07318499999999,
-        "radial_centroid": 0.5774322544220225,
-        "radial_sd": 0.20502590055786268,
+        "effective_sectors": 7.9004554211065665,
+        "mass": 16.63619999999999,
+        "radial_centroid": 0.5965296292449297,
+        "radial_sd": 0.17959944247908408,
         "sector_share": {
-          "s.consumption": 0.10710667557808956,
-          "s.family": 0.05185293832117694,
-          "s.harm": 3.459108953738574e-09,
-          "s.home": 2.0231923457723514e-07,
-          "s.learning": 0.1768589713769745,
-          "s.leisure": 0.15940759481649228,
-          "s.meaning": 0.0007068222228642355,
-          "s.mobility": 4.581649531449057e-06,
-          "s.nature": 1.818014834923048e-08,
-          "s.public": 0.2926366797222459,
-          "s.science": 0.025103342971421895,
-          "s.self_care": 5.6724659197850625e-08,
-          "s.social": 0.06865000912423666,
-          "s.technology": 0.0042299672523995165,
-          "s.transitions": 1.1184167745818634e-06,
-          "s.work": 0.1134410178646414
+          "s.consumption": 0.09141551306121808,
+          "s.family": 0.05340377797827131,
+          "s.harm": 0.001545630744452126,
+          "s.home": 0.0011650011175648159,
+          "s.learning": 0.12069282890364738,
+          "s.leisure": 0.09632796770659137,
+          "s.meaning": 3.8653806823559974e-10,
+          "s.mobility": 0.020814670913643408,
+          "s.nature": 0.0012608415227922892,
+          "s.public": 0.26735878526810464,
+          "s.science": 0.009173004192205554,
+          "s.self_care": 7.177956130995502e-05,
+          "s.social": 0.12298592203521788,
+          "s.technology": 0.016563513666092756,
+          "s.transitions": 0.018777953705704325,
+          "s.work": 0.17844280923664602
         },
         "sigma": 0.01535,
-        "top3_share": 0.6289032459157127
+        "top3_share": 0.5687875165399685
       },
       "slug": "florence-nightingale"
     },
@@ -88,58 +93,63 @@
         "band_counts": {
           "abstain": 0,
           "high": 2,
-          "low": 0,
-          "moderate": 1
+          "low": 1,
+          "moderate": 0
         },
         "band_shares": {
           "abstain": 0.0,
           "high": 0.6667,
-          "low": 0.0,
-          "moderate": 0.3333
+          "low": 0.3333,
+          "moderate": 0.0
         },
         "fidelity_non_abstain_share": 1.0,
+        "fine_detail_failures": 0,
         "llm_escalated": 0,
+        "mappable_events": 3,
         "non_abstain": 3,
+        "non_mappable_count": 0,
+        "non_mappable_reasons": {},
+        "proposed_domains_count": 1,
         "total_events": 3,
         "verification_errors": 0
       },
       "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/frida-kahlo_lifeimage.png",
       "rendered_points": 13,
       "shape_stats": {
-        "effective_sectors": 2.6571874286577715,
-        "mass": 5.742174999999998,
-        "radial_centroid": 0.7575782834509158,
-        "radial_sd": 0.0980539339334518,
+        "effective_sectors": 2.6077591377661644,
+        "mass": 5.649354999999997,
+        "radial_centroid": 0.7601278331167943,
+        "radial_sd": 0.09702705104056328,
         "sector_share": {
           "s.consumption": 0.0,
           "s.family": 0.0,
           "s.harm": 0.0,
           "s.home": 0.0,
           "s.learning": 0.0,
-          "s.leisure": 0.6075052866688978,
+          "s.leisure": 0.6170149044261446,
           "s.meaning": 0.0,
-          "s.mobility": 1.7828657526497852e-07,
+          "s.mobility": 1.632440376669892e-07,
           "s.nature": 0.0,
           "s.public": 0.0,
           "s.science": 0.0,
-          "s.self_care": 0.23573355575579313,
+          "s.self_care": 0.23952181525247362,
           "s.social": 0.0,
-          "s.technology": 0.01240089348699655,
+          "s.technology": 0.011354595378181799,
           "s.transitions": 0.0,
-          "s.work": 0.14436008580173715
+          "s.work": 0.13210852169916235
         },
         "sigma": 0.01535,
-        "top3_share": 0.9875989282264281
+        "top3_share": 0.9886452413777805
       },
       "slug": "frida-kahlo"
     },
     {
       "accuracy_vs_public_rows": {
-        "coarse_top2_hit_rate": 0.4211,
-        "coarse_top2_hits": 8,
+        "coarse_top2_hit_rate": 0.5263,
+        "coarse_top2_hits": 10,
         "evaluated": 19,
-        "sector_hit_rate": 0.5789,
-        "sector_hits": 11
+        "sector_hit_rate": 0.5263,
+        "sector_hits": 10
       },
       "bts_count": 19,
       "bts_invalid": 0,
@@ -147,299 +157,326 @@
       "extraction": {
         "band_counts": {
           "abstain": 0,
-          "high": 12,
-          "low": 1,
-          "moderate": 6
+          "high": 13,
+          "low": 3,
+          "moderate": 3
         },
         "band_shares": {
           "abstain": 0.0,
-          "high": 0.6316,
-          "low": 0.0526,
-          "moderate": 0.3158
+          "high": 0.6842,
+          "low": 0.1579,
+          "moderate": 0.1579
         },
         "fidelity_non_abstain_share": 1.0,
+        "fine_detail_failures": 0,
         "llm_escalated": 0,
+        "mappable_events": 19,
         "non_abstain": 19,
+        "non_mappable_count": 0,
+        "non_mappable_reasons": {},
+        "proposed_domains_count": 2,
         "total_events": 19,
         "verification_errors": 0
       },
       "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/hedy-lamarr_lifeimage.png",
-      "rendered_points": 79,
+      "rendered_points": 78,
       "shape_stats": {
-        "effective_sectors": 7.453045620225805,
-        "mass": 32.99929499999998,
-        "radial_centroid": 0.6050228334092054,
-        "radial_sd": 0.1750968045713373,
+        "effective_sectors": 7.167270943406762,
+        "mass": 31.815839999999984,
+        "radial_centroid": 0.6501606252448867,
+        "radial_sd": 0.1334816211768319,
         "sector_share": {
-          "s.consumption": 0.21544678791117416,
-          "s.family": 0.0,
-          "s.harm": 1.8412051943617279e-09,
-          "s.home": 0.045490531846441154,
-          "s.learning": 0.05358467807606782,
-          "s.leisure": 0.2564503227387105,
-          "s.meaning": 0.0606037405732986,
-          "s.mobility": 4.914471341437832e-08,
-          "s.nature": 4.55541134789863e-08,
-          "s.public": 0.0265377722821226,
-          "s.science": 0.0020155285347490323,
-          "s.self_care": 0.08758893526414038,
-          "s.social": 0.11506753920973044,
-          "s.technology": 0.004026194149888287,
-          "s.transitions": 5.953078675350234e-07,
-          "s.work": 0.13318727756577745
+          "s.consumption": 0.22160687797936537,
+          "s.family": 1.2849711767788343e-06,
+          "s.harm": 0.0005401448410482305,
+          "s.home": 0.048925752245896,
+          "s.learning": 0.03231606431575941,
+          "s.leisure": 0.2640019848140229,
+          "s.meaning": 0.057565854371043446,
+          "s.mobility": 1.9461795260916517e-07,
+          "s.nature": 0.0,
+          "s.public": 0.04700261392744327,
+          "s.science": 0.002889986739394381,
+          "s.self_care": 0.012150274396009943,
+          "s.social": 0.1388266726324678,
+          "s.technology": 0.006066188566543539,
+          "s.transitions": 0.010025164666175838,
+          "s.work": 0.15808094091570046
         },
         "sigma": 0.01535,
-        "top3_share": 0.6050843882156621
+        "top3_share": 0.6436898037090888
       },
       "slug": "hedy-lamarr"
     },
     {
       "accuracy_vs_public_rows": {
-        "coarse_top2_hit_rate": 0.3529,
-        "coarse_top2_hits": 6,
+        "coarse_top2_hit_rate": 0.4118,
+        "coarse_top2_hits": 7,
         "evaluated": 17,
-        "sector_hit_rate": 0.4706,
-        "sector_hits": 8
+        "sector_hit_rate": 0.5294,
+        "sector_hits": 9
       },
-      "bts_count": 17,
+      "bts_count": 16,
       "bts_invalid": 0,
-      "drawable_rows": 17,
+      "drawable_rows": 16,
       "extraction": {
         "band_counts": {
-          "abstain": 0,
+          "abstain": 1,
           "high": 14,
-          "low": 3,
+          "low": 2,
           "moderate": 0
         },
         "band_shares": {
-          "abstain": 0.0,
+          "abstain": 0.0588,
           "high": 0.8235,
-          "low": 0.1765,
+          "low": 0.1176,
           "moderate": 0.0
         },
-        "fidelity_non_abstain_share": 1.0,
+        "fidelity_non_abstain_share": 0.9412,
+        "fine_detail_failures": 0,
         "llm_escalated": 0,
-        "non_abstain": 17,
+        "mappable_events": 17,
+        "non_abstain": 16,
+        "non_mappable_count": 0,
+        "non_mappable_reasons": {},
+        "proposed_domains_count": 7,
         "total_events": 17,
         "verification_errors": 0
       },
       "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/jesse-owens_lifeimage.png",
-      "rendered_points": 75,
+      "rendered_points": 65,
       "shape_stats": {
-        "effective_sectors": 9.823508126921931,
-        "mass": 29.070254999999985,
-        "radial_centroid": 0.6200415483476315,
-        "radial_sd": 0.19930583838018281,
+        "effective_sectors": 8.71673514439393,
+        "mass": 26.197934999999987,
+        "radial_centroid": 0.6449273649129865,
+        "radial_sd": 0.17121874669912968,
         "sector_share": {
-          "s.consumption": 0.0616175747519165,
-          "s.family": 0.036794025195934735,
-          "s.harm": 3.2540638872888754e-09,
-          "s.home": 0.15374403454675703,
-          "s.learning": 0.1647196060656197,
-          "s.leisure": 0.11038903400408492,
-          "s.meaning": 0.024505914468809255,
-          "s.mobility": 0.04702308535731394,
-          "s.nature": 0.004395257290777882,
-          "s.public": 0.09069875963908665,
-          "s.science": 1.630394702329438e-08,
-          "s.self_care": 0.06398838211914201,
-          "s.social": 0.07105288564325805,
-          "s.technology": 0.004627591362216298,
-          "s.transitions": 1.0521205564142504e-06,
-          "s.work": 0.16644277787651574
+          "s.consumption": 0.08150572974397147,
+          "s.family": 0.06493046479754917,
+          "s.harm": 0.0009143330283408647,
+          "s.home": 0.17197514872853786,
+          "s.learning": 0.1881307157495855,
+          "s.leisure": 0.11917138601488639,
+          "s.meaning": 0.0,
+          "s.mobility": 0.0,
+          "s.nature": 1.144917825808476e-08,
+          "s.public": 0.13823110521121332,
+          "s.science": 0.03188367114944984,
+          "s.self_care": 0.04216385497748597,
+          "s.social": 0.02739640144727591,
+          "s.technology": 5.233191288989362e-11,
+          "s.transitions": 0.005188343945492219,
+          "s.work": 0.12850883370470131
         },
         "sigma": 0.01535,
-        "top3_share": 0.4849064184888925
+        "top3_share": 0.4983369696893367
       },
       "slug": "jesse-owens"
     },
     {
       "accuracy_vs_public_rows": {
-        "coarse_top2_hit_rate": 0.5333,
-        "coarse_top2_hits": 24,
+        "coarse_top2_hit_rate": 0.5778,
+        "coarse_top2_hits": 26,
         "evaluated": 45,
         "sector_hit_rate": 0.6444,
         "sector_hits": 29
-      },
-      "bts_count": 45,
-      "bts_invalid": 0,
-      "drawable_rows": 45,
-      "extraction": {
-        "band_counts": {
-          "abstain": 0,
-          "high": 32,
-          "low": 4,
-          "moderate": 9
-        },
-        "band_shares": {
-          "abstain": 0.0,
-          "high": 0.7111,
-          "low": 0.0889,
-          "moderate": 0.2
-        },
-        "fidelity_non_abstain_share": 1.0,
-        "llm_escalated": 0,
-        "non_abstain": 45,
-        "total_events": 45,
-        "verification_errors": 0
-      },
-      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/johann-sebastian-bach_lifeimage.png",
-      "rendered_points": 194,
-      "shape_stats": {
-        "effective_sectors": 7.682867854721178,
-        "mass": 85.13302499999996,
-        "radial_centroid": 0.6788796570767673,
-        "radial_sd": 0.1677629675963839,
-        "sector_share": {
-          "s.consumption": 0.16509244611340215,
-          "s.family": 0.005429215893007861,
-          "s.harm": 1.038017705254968e-05,
-          "s.home": 0.0,
-          "s.learning": 0.028021238503441816,
-          "s.leisure": 0.12636550070411393,
-          "s.meaning": 0.1992475197531353,
-          "s.mobility": 1.53470608007378e-07,
-          "s.nature": 0.0,
-          "s.public": 0.021315302280619463,
-          "s.science": 0.16582957160102607,
-          "s.self_care": 0.020836091401378376,
-          "s.social": 0.14191480937053497,
-          "s.technology": 0.008458008436896137,
-          "s.transitions": 5.757352274452333e-05,
-          "s.work": 0.11742218877203883
-        },
-        "sigma": 0.01535,
-        "top3_share": 0.5301695374675635
-      },
-      "slug": "johann-sebastian-bach"
-    },
-    {
-      "accuracy_vs_public_rows": {
-        "coarse_top2_hit_rate": 0.2558,
-        "coarse_top2_hits": 11,
-        "evaluated": 43,
-        "sector_hit_rate": 0.4651,
-        "sector_hits": 20
       },
       "bts_count": 43,
       "bts_invalid": 0,
       "drawable_rows": 43,
       "extraction": {
         "band_counts": {
-          "abstain": 0,
-          "high": 28,
-          "low": 5,
-          "moderate": 10
+          "abstain": 2,
+          "high": 29,
+          "low": 6,
+          "moderate": 8
         },
         "band_shares": {
-          "abstain": 0.0,
-          "high": 0.6512,
-          "low": 0.1163,
-          "moderate": 0.2326
+          "abstain": 0.0444,
+          "high": 0.6444,
+          "low": 0.1333,
+          "moderate": 0.1778
         },
         "fidelity_non_abstain_share": 1.0,
+        "fine_detail_failures": 0,
         "llm_escalated": 0,
+        "mappable_events": 43,
         "non_abstain": 43,
+        "non_mappable_count": 2,
+        "non_mappable_reasons": {
+          "non_mappable:non_english_text": 2
+        },
+        "proposed_domains_count": 30,
+        "total_events": 45,
+        "verification_errors": 0
+      },
+      "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/johann-sebastian-bach_lifeimage.png",
+      "rendered_points": 192,
+      "shape_stats": {
+        "effective_sectors": 7.724507984055288,
+        "mass": 74.86952999999997,
+        "radial_centroid": 0.6863364466450886,
+        "radial_sd": 0.14895464289313845,
+        "sector_share": {
+          "s.consumption": 0.16853005060410858,
+          "s.family": 0.0527154614128738,
+          "s.harm": 0.004147538933077202,
+          "s.home": 0.0,
+          "s.learning": 0.044451426042635925,
+          "s.leisure": 0.044496204922179115,
+          "s.meaning": 0.21313208003212705,
+          "s.mobility": 1.1030637962979958e-07,
+          "s.nature": 0.0,
+          "s.public": 2.964137907513864e-05,
+          "s.science": 0.15438085677759797,
+          "s.self_care": 0.00989794060581595,
+          "s.social": 0.20961420318832413,
+          "s.technology": 0.010008272529306807,
+          "s.transitions": 0.013211865856362776,
+          "s.work": 0.07538434741013579
+        },
+        "sigma": 0.01535,
+        "top3_share": 0.5912763338245598
+      },
+      "slug": "johann-sebastian-bach"
+    },
+    {
+      "accuracy_vs_public_rows": {
+        "coarse_top2_hit_rate": 0.3023,
+        "coarse_top2_hits": 13,
+        "evaluated": 43,
+        "sector_hit_rate": 0.5581,
+        "sector_hits": 24
+      },
+      "bts_count": 42,
+      "bts_invalid": 0,
+      "drawable_rows": 42,
+      "extraction": {
+        "band_counts": {
+          "abstain": 1,
+          "high": 28,
+          "low": 10,
+          "moderate": 4
+        },
+        "band_shares": {
+          "abstain": 0.0233,
+          "high": 0.6512,
+          "low": 0.2326,
+          "moderate": 0.093
+        },
+        "fidelity_non_abstain_share": 0.9767,
+        "fine_detail_failures": 0,
+        "llm_escalated": 0,
+        "mappable_events": 43,
+        "non_abstain": 42,
+        "non_mappable_count": 0,
+        "non_mappable_reasons": {},
+        "proposed_domains_count": 24,
         "total_events": 43,
         "verification_errors": 0
       },
       "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/marie-curie_lifeimage.png",
-      "rendered_points": 181,
+      "rendered_points": 169,
       "shape_stats": {
-        "effective_sectors": 6.898546631515974,
-        "mass": 72.97334999999997,
-        "radial_centroid": 0.6478204720381477,
-        "radial_sd": 0.16649587154600726,
+        "effective_sectors": 6.757832246114044,
+        "mass": 66.67765499999996,
+        "radial_centroid": 0.6427244388418829,
+        "radial_sd": 0.16179463082938417,
         "sector_share": {
-          "s.consumption": 0.03659167124526435,
-          "s.family": 0.11673534151663618,
-          "s.harm": 0.0012205289398680122,
-          "s.home": 0.0023377981136952905,
-          "s.learning": 0.2584582127504498,
-          "s.leisure": 0.025978123549654775,
-          "s.meaning": 0.06210538380344817,
-          "s.mobility": 0.0038249775136791116,
-          "s.nature": 0.006225275685188539,
-          "s.public": 0.0565016222100227,
-          "s.science": 0.04562259797157228,
-          "s.self_care": 1.0282015330484875e-09,
-          "s.social": 0.055580279442617786,
-          "s.technology": 0.007579140097193289,
-          "s.transitions": 0.00018065875846439417,
-          "s.work": 0.3210583873740438
+          "s.consumption": 0.05606116831116727,
+          "s.family": 0.10526134968457447,
+          "s.harm": 0.0002623734919546948,
+          "s.home": 0.0014922131800494875,
+          "s.learning": 0.21170074890521565,
+          "s.leisure": 0.0035298812961167074,
+          "s.meaning": 0.011480551736090108,
+          "s.mobility": 0.0052313817391962366,
+          "s.nature": 0.0069515854875712504,
+          "s.public": 0.14815824424117305,
+          "s.science": 0.024627466524400798,
+          "s.self_care": 0.02698092786856407,
+          "s.social": 0.051519350501959854,
+          "s.technology": 0.0044703535636384404,
+          "s.transitions": 0.004246332506755437,
+          "s.work": 0.33802607096157256
         },
         "sigma": 0.01535,
-        "top3_share": 0.6962519416411298
+        "top3_share": 0.6978850641079613
       },
       "slug": "marie-curie"
     },
     {
       "accuracy_vs_public_rows": {
-        "coarse_top2_hit_rate": 0.1905,
-        "coarse_top2_hits": 20,
+        "coarse_top2_hit_rate": 0.3048,
+        "coarse_top2_hits": 32,
         "evaluated": 105,
-        "sector_hit_rate": 0.2571,
-        "sector_hits": 27
+        "sector_hit_rate": 0.3619,
+        "sector_hits": 38
       },
-      "bts_count": 105,
+      "bts_count": 103,
       "bts_invalid": 0,
-      "drawable_rows": 105,
+      "drawable_rows": 103,
       "extraction": {
         "band_counts": {
-          "abstain": 0,
-          "high": 70,
-          "low": 4,
-          "moderate": 31
+          "abstain": 2,
+          "high": 78,
+          "low": 7,
+          "moderate": 18
         },
         "band_shares": {
-          "abstain": 0.0,
-          "high": 0.6667,
-          "low": 0.0381,
-          "moderate": 0.2952
+          "abstain": 0.019,
+          "high": 0.7429,
+          "low": 0.0667,
+          "moderate": 0.1714
         },
-        "fidelity_non_abstain_share": 1.0,
+        "fidelity_non_abstain_share": 0.981,
+        "fine_detail_failures": 0,
         "llm_escalated": 0,
-        "non_abstain": 105,
+        "mappable_events": 105,
+        "non_abstain": 103,
+        "non_mappable_count": 0,
+        "non_mappable_reasons": {},
+        "proposed_domains_count": 72,
         "total_events": 105,
         "verification_errors": 0
       },
       "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/nelson-mandela_lifeimage.png",
-      "rendered_points": 445,
+      "rendered_points": 430,
       "shape_stats": {
-        "effective_sectors": 7.900847401327829,
-        "mass": 181.07668999999987,
-        "radial_centroid": 0.6761272976501388,
-        "radial_sd": 0.19183636976077742,
+        "effective_sectors": 6.032442179752781,
+        "mass": 170.15707999999992,
+        "radial_centroid": 0.7283411451177386,
+        "radial_sd": 0.1481631179908065,
         "sector_share": {
-          "s.consumption": 0.04039338382740064,
-          "s.family": 0.009217121627325091,
-          "s.harm": 4.642468580112795e-09,
-          "s.home": 0.012674956873307879,
-          "s.learning": 0.09913416600387809,
-          "s.leisure": 0.09349855045657693,
-          "s.meaning": 0.08980137110592733,
-          "s.mobility": 0.009314414678306057,
-          "s.nature": 4.192368417643076e-07,
-          "s.public": 0.12467989384167966,
-          "s.science": 0.027960012312064225,
-          "s.self_care": 0.028967013574597033,
-          "s.social": 0.1367811506074686,
-          "s.technology": 0.005561262589650556,
-          "s.transitions": 1.501026653079457e-06,
-          "s.work": 0.32201477759585473
+          "s.consumption": 0.0291828778118364,
+          "s.family": 0.014134468611668852,
+          "s.harm": 0.0006822731251926873,
+          "s.home": 0.01438083458562355,
+          "s.learning": 0.11681506352168153,
+          "s.leisure": 0.016618337199787645,
+          "s.meaning": 0.033055656789390125,
+          "s.mobility": 0.014768878287531968,
+          "s.nature": 0.00030692059266840293,
+          "s.public": 0.2032972651546187,
+          "s.science": 0.025592219160337645,
+          "s.self_care": 0.033054762959344834,
+          "s.social": 0.04249480710099971,
+          "s.technology": 0.0077403505398549385,
+          "s.transitions": 0.0014065855664579451,
+          "s.work": 0.446468698993005
         },
         "sigma": 0.01535,
-        "top3_share": 0.5834758220450029
+        "top3_share": 0.7665810276693052
       },
       "slug": "nelson-mandela"
     },
     {
       "accuracy_vs_public_rows": {
-        "coarse_top2_hit_rate": 0.1714,
-        "coarse_top2_hits": 6,
+        "coarse_top2_hit_rate": 0.2286,
+        "coarse_top2_hits": 8,
         "evaluated": 35,
-        "sector_hit_rate": 0.2286,
-        "sector_hits": 8
+        "sector_hit_rate": 0.2571,
+        "sector_hits": 9
       },
       "bts_count": 35,
       "bts_invalid": 0,
@@ -448,58 +485,63 @@
         "band_counts": {
           "abstain": 0,
           "high": 31,
-          "low": 2,
-          "moderate": 2
+          "low": 3,
+          "moderate": 1
         },
         "band_shares": {
           "abstain": 0.0,
           "high": 0.8857,
-          "low": 0.0571,
-          "moderate": 0.0571
+          "low": 0.0857,
+          "moderate": 0.0286
         },
         "fidelity_non_abstain_share": 1.0,
+        "fine_detail_failures": 0,
         "llm_escalated": 0,
+        "mappable_events": 35,
         "non_abstain": 35,
+        "non_mappable_count": 0,
+        "non_mappable_reasons": {},
+        "proposed_domains_count": 7,
         "total_events": 35,
         "verification_errors": 0
       },
       "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/srinivasa-ramanujan_lifeimage.png",
-      "rendered_points": 144,
+      "rendered_points": 134,
       "shape_stats": {
-        "effective_sectors": 5.081066282919835,
-        "mass": 67.14464499999995,
-        "radial_centroid": 0.5600816757134501,
-        "radial_sd": 0.2825499243333136,
+        "effective_sectors": 4.93200163632406,
+        "mass": 54.10623999999997,
+        "radial_centroid": 0.7394262600957305,
+        "radial_sd": 0.17651881698611543,
         "sector_share": {
-          "s.consumption": 0.10145387229130173,
-          "s.family": 0.02472637211427979,
-          "s.harm": 8.582214272785028e-05,
-          "s.home": 0.000345203089273313,
-          "s.learning": 0.04309763140883163,
-          "s.leisure": 0.012546781094673541,
-          "s.meaning": 0.0013025742891670832,
-          "s.mobility": 0.019877356551067416,
-          "s.nature": 0.0003735972761896737,
-          "s.public": 0.410154287269358,
-          "s.science": 0.01606122246666288,
-          "s.self_care": 2.1261989523830214e-05,
-          "s.social": 0.2844149272065181,
-          "s.technology": 0.0037686719291587806,
-          "s.transitions": 0.0004739665744240047,
-          "s.work": 0.08129645230684246
+          "s.consumption": 0.09007660038566791,
+          "s.family": 0.07588024484277818,
+          "s.harm": 0.00655548012906716,
+          "s.home": 0.0,
+          "s.learning": 0.03450819282477128,
+          "s.leisure": 0.0011940648462443438,
+          "s.meaning": 3.5979838073597492e-06,
+          "s.mobility": 0.01795052336243883,
+          "s.nature": 7.613771119740329e-10,
+          "s.public": 0.5161421530679305,
+          "s.science": 0.028700706399037736,
+          "s.self_care": 0.0,
+          "s.social": 0.0692279889220745,
+          "s.technology": 0.00024466433769382236,
+          "s.transitions": 0.00771713831191706,
+          "s.work": 0.15179864382519423
         },
         "sigma": 0.01535,
-        "top3_share": 0.7960230867671778
+        "top3_share": 0.7580173972787927
       },
       "slug": "srinivasa-ramanujan"
     },
     {
       "accuracy_vs_public_rows": {
-        "coarse_top2_hit_rate": 0.1311,
-        "coarse_top2_hits": 8,
+        "coarse_top2_hit_rate": 0.2459,
+        "coarse_top2_hits": 15,
         "evaluated": 61,
-        "sector_hit_rate": 0.2295,
-        "sector_hits": 14
+        "sector_hit_rate": 0.2951,
+        "sector_hits": 18
       },
       "bts_count": 61,
       "bts_invalid": 0,
@@ -507,59 +549,64 @@
       "extraction": {
         "band_counts": {
           "abstain": 0,
-          "high": 43,
-          "low": 6,
+          "high": 40,
+          "low": 9,
           "moderate": 12
         },
         "band_shares": {
           "abstain": 0.0,
-          "high": 0.7049,
-          "low": 0.0984,
+          "high": 0.6557,
+          "low": 0.1475,
           "moderate": 0.1967
         },
         "fidelity_non_abstain_share": 1.0,
+        "fine_detail_failures": 0,
         "llm_escalated": 0,
+        "mappable_events": 61,
         "non_abstain": 61,
+        "non_mappable_count": 0,
+        "non_mappable_reasons": {},
+        "proposed_domains_count": 29,
         "total_events": 61,
         "verification_errors": 0
       },
       "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/toni-morrison_lifeimage.png",
-      "rendered_points": 255,
+      "rendered_points": 261,
       "shape_stats": {
-        "effective_sectors": 7.694619419700282,
-        "mass": 107.86236499999995,
-        "radial_centroid": 0.6929584389556944,
-        "radial_sd": 0.17482042718925586,
+        "effective_sectors": 8.66944016250658,
+        "mass": 104.89798999999995,
+        "radial_centroid": 0.7027122060456189,
+        "radial_sd": 0.16247334016839185,
         "sector_share": {
-          "s.consumption": 0.03563713505269693,
-          "s.family": 0.02470009573175683,
-          "s.harm": 2.19449286454917e-09,
-          "s.home": 0.014778537103172156,
-          "s.learning": 0.26752883908523606,
-          "s.leisure": 0.09193793001741606,
-          "s.meaning": 0.13396158856073384,
-          "s.mobility": 0.0038907515909432366,
-          "s.nature": 0.00023569488585686974,
-          "s.public": 0.007425709332920295,
-          "s.science": 0.09446103123197538,
-          "s.self_care": 0.011078182559075021,
-          "s.social": 0.09023408964634945,
-          "s.technology": 0.010224415667264864,
-          "s.transitions": 7.0953464150337e-07,
-          "s.work": 0.21390528780546858
+          "s.consumption": 0.042817973859683826,
+          "s.family": 0.027000611073811336,
+          "s.harm": 0.0016938870536365707,
+          "s.home": 0.01578666498162493,
+          "s.learning": 0.21478832297092434,
+          "s.leisure": 0.08532645243876558,
+          "s.meaning": 0.16219468580804644,
+          "s.mobility": 0.008234766923832898,
+          "s.nature": 0.0007732347372177486,
+          "s.public": 0.03128907800213793,
+          "s.science": 0.03976853587883884,
+          "s.self_care": 0.03480430846941309,
+          "s.social": 0.10820398350703452,
+          "s.technology": 0.0016953528167624808,
+          "s.transitions": 0.006576152849227096,
+          "s.work": 0.21904598862904226
         },
         "sigma": 0.01535,
-        "top3_share": 0.6153957154514385
+        "top3_share": 0.5960289974080131
       },
       "slug": "toni-morrison"
     },
     {
       "accuracy_vs_public_rows": {
-        "coarse_top2_hit_rate": 0.3143,
-        "coarse_top2_hits": 11,
+        "coarse_top2_hit_rate": 0.4,
+        "coarse_top2_hits": 14,
         "evaluated": 35,
-        "sector_hit_rate": 0.3714,
-        "sector_hits": 13
+        "sector_hit_rate": 0.4857,
+        "sector_hits": 17
       },
       "bts_count": 35,
       "bts_invalid": 0,
@@ -567,49 +614,54 @@
       "extraction": {
         "band_counts": {
           "abstain": 0,
-          "high": 19,
+          "high": 23,
           "low": 5,
-          "moderate": 11
+          "moderate": 7
         },
         "band_shares": {
           "abstain": 0.0,
-          "high": 0.5429,
+          "high": 0.6571,
           "low": 0.1429,
-          "moderate": 0.3143
+          "moderate": 0.2
         },
         "fidelity_non_abstain_share": 1.0,
+        "fine_detail_failures": 0,
         "llm_escalated": 0,
+        "mappable_events": 35,
         "non_abstain": 35,
+        "non_mappable_count": 0,
+        "non_mappable_reasons": {},
+        "proposed_domains_count": 16,
         "total_events": 35,
         "verification_errors": 0
       },
       "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/wangari-maathai_lifeimage.png",
-      "rendered_points": 153,
+      "rendered_points": 146,
       "shape_stats": {
-        "effective_sectors": 7.577046378819322,
-        "mass": 59.08247999999996,
-        "radial_centroid": 0.7066744573644843,
-        "radial_sd": 0.1768335215874915,
+        "effective_sectors": 6.880270453135427,
+        "mass": 55.350129999999965,
+        "radial_centroid": 0.6970674813432253,
+        "radial_sd": 0.16713443776259068,
         "sector_share": {
-          "s.consumption": 0.04688479926119011,
-          "s.family": 0.04669172007578478,
-          "s.harm": 2.1182837995410585e-09,
+          "s.consumption": 0.07633195877264992,
+          "s.family": 0.033798803396454476,
+          "s.harm": 0.001769610951761504,
           "s.home": 0.0,
-          "s.learning": 0.19257052946579392,
-          "s.leisure": 0.04369179151759366,
-          "s.meaning": 0.08061899799096649,
-          "s.mobility": 4.237089370654199e-07,
+          "s.learning": 0.15517786876855946,
+          "s.leisure": 0.0011966154135423367,
+          "s.meaning": 0.03625634699370922,
+          "s.mobility": 2.817342428692258e-09,
           "s.nature": 0.0,
-          "s.public": 0.04843029890235674,
-          "s.science": 0.03892641756772874,
-          "s.self_care": 0.07371513490893496,
-          "s.social": 0.06611769513562991,
-          "s.technology": 0.017106730442160687,
-          "s.transitions": 6.84894337361417e-07,
-          "s.work": 0.3452447740103019
+          "s.public": 0.09179152021664234,
+          "s.science": 0.02323992244667678,
+          "s.self_care": 0.09546858011634207,
+          "s.social": 0.08651177506457458,
+          "s.technology": 0.007538018647087231,
+          "s.transitions": 0.008906671216316534,
+          "s.work": 0.3820123051783412
         },
         "sigma": 0.01535,
-        "top3_share": 0.6184343014670624
+        "top3_share": 0.6326587540632428
       },
       "slug": "wangari-maathai"
     }
@@ -617,9 +669,9 @@
   "entities_count": 10,
   "evaluated_mapped_events": 373,
   "llm_backend_active": false,
-  "non_abstain": 373,
-  "overall_non_abstain_share": 1.0,
-  "sector_hit_rate": 0.3753,
+  "non_abstain": 367,
+  "overall_non_abstain_share": 0.9839,
+  "sector_hit_rate": 0.4424,
   "total_bts_invalid": 0,
   "total_events": 373,
   "total_verification_errors": 0

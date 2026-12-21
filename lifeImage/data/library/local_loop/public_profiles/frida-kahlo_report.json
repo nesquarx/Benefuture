@@ -13,48 +13,53 @@
     "band_counts": {
       "abstain": 0,
       "high": 2,
-      "low": 0,
-      "moderate": 1
+      "low": 1,
+      "moderate": 0
     },
     "band_shares": {
       "abstain": 0.0,
       "high": 0.6667,
-      "low": 0.0,
-      "moderate": 0.3333
+      "low": 0.3333,
+      "moderate": 0.0
     },
     "fidelity_non_abstain_share": 1.0,
+    "fine_detail_failures": 0,
     "llm_escalated": 0,
+    "mappable_events": 3,
     "non_abstain": 3,
+    "non_mappable_count": 0,
+    "non_mappable_reasons": {},
+    "proposed_domains_count": 1,
     "total_events": 3,
     "verification_errors": 0
   },
   "png": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/local_loop/public_profiles/frida-kahlo_lifeimage.png",
   "rendered_points": 13,
   "shape_stats": {
-    "effective_sectors": 2.6571874286577715,
-    "mass": 5.742174999999998,
-    "radial_centroid": 0.7575782834509158,
-    "radial_sd": 0.0980539339334518,
+    "effective_sectors": 2.6077591377661644,
+    "mass": 5.649354999999997,
+    "radial_centroid": 0.7601278331167943,
+    "radial_sd": 0.09702705104056328,
     "sector_share": {
       "s.consumption": 0.0,
       "s.family": 0.0,
       "s.harm": 0.0,
       "s.home": 0.0,
       "s.learning": 0.0,
-      "s.leisure": 0.6075052866688978,
+      "s.leisure": 0.6170149044261446,
       "s.meaning": 0.0,
-      "s.mobility": 1.7828657526497852e-07,
+      "s.mobility": 1.632440376669892e-07,
       "s.nature": 0.0,
       "s.public": 0.0,
       "s.science": 0.0,
-      "s.self_care": 0.23573355575579313,
+      "s.self_care": 0.23952181525247362,
       "s.social": 0.0,
-      "s.technology": 0.01240089348699655,
+      "s.technology": 0.011354595378181799,
       "s.transitions": 0.0,
-      "s.work": 0.14436008580173715
+      "s.work": 0.13210852169916235
     },
     "sigma": 0.01535,
-    "top3_share": 0.9875989282264281
+    "top3_share": 0.9886452413777805
   },
   "slug": "frida-kahlo"
 }
