@@ -670,6 +670,17 @@ deleted. Numbering is stable (LI.n).
   revision and cached, drawn by seed (reproducible); frontier labels for the same paragraphs are stored as the reference; people are split into train and held-out sets so no
   test paragraph's subject is seen in training; agreement with the frontier is scored per failure type (wrong subject, leaf miss, wrong coarse, relation type, agency), with the
   deterministic share of decisions reported beside it. Staging (author, 2026-12-21): the first target is to match the cleaned bank's quality; frontier reference labels come only once the extractor at least matches it. PIPELINE.
+- **LI.145** (2026-12-21; lead ruling at the author's request, from a literature and leaderboard search; the author may override) Models and libraries for the LI.143/LI.144
+  extractor, each slot with a default and a challenger, decided by a bake-off on the cleaned bank's held-out split per failure type. Pre-step (deterministic): spaCy (transformer
+  English pipeline) for sentences, dependencies and lemmas, a coreference resolver (fastcoref or spaCy's coreference component) so pronouns resolve to the subject before step 1;
+  GLiNER for person and organisation spans. Step 1: Qwen 3.6 small (about 4-9B at 4-bit, under 5 GB; local already runs Qwen 3.6) on mlx-lm with grammar-constrained JSON
+  (Outlines on MLX), LoRA-distilled with mlx-lm; challenger Gemma 4 edge. Step 2: Qwen3-Embedding-0.6B (best quality per GB on MTEB; challenger granite-embedding-english-r2,
+  149M), exact nearest-neighbour search in numpy over the domain descriptions (about 2,700 domains: no approximate index, deterministic order), a lemma lexicon with rapidfuzz,
+  embeddings cached by content hash with the model revision pinned; fine-tuning with sentence-transformers (multiple-negatives ranking loss with the bank's hard negatives).
+  Step 3: Qwen3-Reranker-0.6B as cross-encoder pruner (fine-tuned as a sentence-transformers CrossEncoder; challenger the Nemotron 3.5 rerank 1B); relation candidates from
+  GLiREL over the step-1 entities, confirmed by the small model; confidences calibrated by isotonic regression (scikit-learn) on held-out events, and each gate a governed
+  threshold. Memory: about 1.2 GB for the two 0.6B models plus the small model fits the 32 GB Mac. Reasons: JSON reliability in small models comes from constrained decoding more
+  than size; sub-8B Qwen models lead a 2026 extraction study; Qwen3 embedding and reranker share a family and lead open rankings at small sizes. PIPELINE.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
