@@ -1,6 +1,6 @@
 # Long-Horizon & Century Simulation Report
 
-- **Commit**: `fdce7e17957968562944740a1380edac0560de8f`
+- **Commit**: `63d56689fc4d1978a2186be4ebd3fb9d3c7f1f8d`
 - **Consolidation**: Sharded parallel execution merged via statistical pooling
 - **Significance Standard**: Pre-stated `z = 2.0` (`z = 3.0` for README/BACKPROPAGATION).
 
