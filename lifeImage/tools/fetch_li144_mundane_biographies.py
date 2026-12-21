@@ -29,7 +29,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 import urllib.error
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,6 +132,23 @@ _KEYWORD_OCCUPATION_MAP: list[tuple[tuple[str, ...], str, tuple[str, str, str]]]
     (("clerk", "bookkeeper", "administrative"), "clerk", ("s.work", "c.everyday_work", "everyday_life")),
 ]
 
+_DEFAULT_GV_REGIONS: tuple[str, ...] = (
+    "vietnam",
+    "cambodia",
+    "laos",
+    "thailand",
+    "india",
+    "china",
+    "indonesia",
+    "myanmar",
+    "philippines",
+    "bangladesh",
+)
+_DEFAULT_ORCID_COUNTRIES: tuple[str, ...] = (
+    "VN", "KH", "LA", "TH", "IN", "CN", "ID", "PH", "MY", "JP", "KR"
+)
+_ORCID_ID_RX = re.compile(r"\b(\d{4}-\d{4}-\d{4}-\d{3}[\dX])\b", re.I)
+
 _BLS_INDEX_URLS: tuple[str, ...] = (
     "https://www.bls.gov/careeroutlook/subject/interview.htm",
     "https://www.bls.gov/careeroutlook/subject/youre-a-what.htm",
@@ -204,12 +221,13 @@ def http_get_bytes(
     sleep_fn: Any = time.sleep,
     extra_headers: dict[str, str] | None = None,
 ) -> bytes:
-    """GET bytes with Retry-After and exponential backoff on HTTP 429/502/503."""
+    """GET bytes with Retry-After and exponential backoff on HTTP 429/502/503 and timeouts."""
     headers = {"User-Agent": USER_AGENT}
     if extra_headers:
         headers.update(extra_headers)
     req = urllib.request.Request(url, headers=headers)
     op = opener or _default_https_opener()
+    timeout_retries = 0
     for attempt in range(max_retries + 1):
         try:
             with op.open(req, timeout=int(timeout)) as resp:
@@ -229,6 +247,18 @@ def http_get_bytes(
             print(
                 f"[RATE-LIMIT {err.code}] {url}: waiting {wait_s:.1f}s "
                 f"(retry {attempt + 1}/{max_retries})...",
+                flush=True,
+            )
+            sleep_fn(wait_s)
+        except (TimeoutError, urllib.error.URLError) as err:
+            is_timeout = isinstance(err, TimeoutError) or isinstance(getattr(err, "reason", None), TimeoutError) or "timed out" in str(err).lower()
+            if not is_timeout or timeout_retries >= 2:
+                raise
+            timeout_retries += 1
+            wait_s = min(60.0, base_backoff_s * timeout_retries)
+            print(
+                f"[TIMEOUT] {url}: waiting {wait_s:.1f}s "
+                f"(timeout retry {timeout_retries}/2)...",
                 flush=True,
             )
             sleep_fn(wait_s)
@@ -662,12 +692,210 @@ def fetch_bls_career_outlook(
     return docs
 
 
+def fetch_global_voices(
+    *,
+    regions: tuple[str, ...] = _DEFAULT_GV_REGIONS,
+    per_region: int = 4,
+    delay_s: float = 0.6,
+    opener: Any = None,
+    sleep_fn: Any = time.sleep,
+) -> list[dict[str, Any]]:
+    """Fetch CC-BY citizen-reported stories across Indochina, South/East/SE Asia from Global Voices."""
+    if per_region <= 0:
+        return []
+    docs: list[dict[str, Any]] = []
+    seen_ids: set[int] = set()
+
+    for region in regions:
+        url = (
+            "https://globalvoices.org/wp-json/wp/v2/posts"
+            f"?search={quote(region)}&per_page=10&_fields=id,link,title,content,date,excerpt"
+        )
+        try:
+            raw = http_get_bytes(url, opener=opener, sleep_fn=sleep_fn)
+            posts = json.loads(raw.decode("utf-8"))
+        except Exception as exc:
+            print(f"[WARN] global_voices {region}: {type(exc).__name__}: {exc}", flush=True)
+            continue
+
+        if not isinstance(posts, list):
+            continue
+        kept = 0
+        for post in posts:
+            if kept >= per_region:
+                break
+            if not isinstance(post, dict):
+                continue
+            post_id = int(post.get("id", 0))
+            if not post_id or post_id in seen_ids:
+                continue
+            content_html = ((post.get("content") or {}).get("rendered")) or ""
+            parser = _ArticleParagraphParser()
+            parser.feed(content_html)
+            paras = [p for p in parser.paragraphs if len(p) >= 80][:25]
+            if len(paras) < 2:
+                continue
+
+            seen_ids.add(post_id)
+            raw_title = ((post.get("title") or {}).get("rendered")) or f"Global Voices {region} #{post_id}"
+            title = re.sub(r"<[^>]+>", "", html.unescape(raw_title)).strip()
+            link = str(post.get("link") or f"https://globalvoices.org/?p={post_id}").strip()
+            occ = _infer_occupation(f"{title} {' '.join(paras[:3])}", default="worker")
+            sector, coarse_domain, angle_group = _map_occupation_to_domain(occ)
+            pin_id = f"gv:{post_id}"
+            slug = f"gv_{post_id}"
+            docs.append({
+                "id": f"global_voices:{pin_id}",
+                "slug": slug,
+                "source": "global_voices",
+                "source_license": "CC-BY 3.0 (Global Voices)",
+                "region": region,
+                "title": title,
+                "occupation": occ,
+                "pin_id": pin_id,
+                "url": link,
+                "sector": sector,
+                "coarse_domain": coarse_domain,
+                "angle_group": angle_group,
+                "split": _deterministic_split(pin_id),
+                "fetched_at": _utc_now(),
+                "paragraph_count": len(paras),
+                "cited_paragraph_count": 0,
+                "paragraphs": [
+                    {
+                        "index": i,
+                        "section": "Story",
+                        "text": t,
+                        "has_citation": False,
+                        "tier": "claimed",
+                    }
+                    for i, t in enumerate(paras)
+                ],
+            })
+            kept += 1
+        if delay_s > 0:
+            sleep_fn(delay_s)
+
+    return docs
+
+
+def fetch_orcid_global(
+    *,
+    countries: tuple[str, ...] = _DEFAULT_ORCID_COUNTRIES,
+    per_country: int = 4,
+    delay_s: float = 0.35,
+    opener: Any = None,
+    sleep_fn: Any = time.sleep,
+) -> list[dict[str, Any]]:
+    """Fetch CC0 self-written public biographies via OpenAlex country filter + ORCID Public API."""
+    if per_country <= 0:
+        return []
+    docs: list[dict[str, Any]] = []
+    seen_orcids: set[str] = set()
+
+    for cc in countries:
+        oa_url = (
+            "https://api.openalex.org/authors"
+            f"?filter=last_known_institutions.country_code:{quote(cc)},has_orcid:true&per-page=30"
+        )
+        try:
+            raw = http_get_bytes(oa_url, opener=opener, sleep_fn=sleep_fn)
+            payload = json.loads(raw.decode("utf-8"))
+        except Exception as exc:
+            print(f"[WARN] openalex {cc}: {type(exc).__name__}: {exc}", flush=True)
+            continue
+
+        authors = payload.get("results") or []
+        kept = 0
+        for author in authors:
+            if kept >= per_country:
+                break
+            if not isinstance(author, dict):
+                continue
+            orcid_url = str(author.get("orcid") or "")
+            m = _ORCID_ID_RX.search(orcid_url)
+            if not m:
+                continue
+            orcid_id = m.group(1)
+            if orcid_id in seen_orcids:
+                continue
+            seen_orcids.add(orcid_id)
+
+            if delay_s > 0:
+                sleep_fn(delay_s)
+            person_url = f"https://pub.orcid.org/v3.0/{orcid_id}/person"
+            try:
+                p_raw = http_get_bytes(
+                    person_url,
+                    opener=opener,
+                    sleep_fn=sleep_fn,
+                    extra_headers={"Accept": "application/json"},
+                )
+                person = json.loads(p_raw.decode("utf-8"))
+            except Exception as exc:
+                print(f"[WARN] orcid {orcid_id}: {type(exc).__name__}: {exc}", flush=True)
+                continue
+
+            bio_text = str(((person.get("biography") or {}).get("content")) or "").strip()
+            if len(bio_text) < 120:
+                continue
+            paras = _clean_transcript_paragraphs(bio_text, min_chars=80, max_paras=15)
+            if not paras:
+                continue
+
+            name_obj = person.get("name") or {}
+            given = str(((name_obj.get("given-names") or {}).get("value")) or "").strip()
+            family = str(((name_obj.get("family-name") or {}).get("value")) or "").strip()
+            display_name = " ".join(x for x in (given, family) if x) or str(author.get("display_name") or orcid_id).strip()
+            kw_list = [
+                str(k.get("content") or "").strip()
+                for k in (((person.get("keywords") or {}).get("keyword")) or [])
+                if isinstance(k, dict) and k.get("content")
+            ]
+            occ = _infer_occupation(f"{bio_text} {' '.join(kw_list)}", default="researcher")
+            sector, coarse_domain, angle_group = _map_occupation_to_domain(occ)
+            pin_id = f"orcid:{orcid_id}"
+            slug = f"orcid_{orcid_id.replace('-', '_')}"
+            docs.append({
+                "id": f"orcid_global:{pin_id}",
+                "slug": slug,
+                "source": "orcid_global",
+                "source_license": "CC0 1.0 Public Domain (ORCID)",
+                "region": cc,
+                "title": f"{display_name} ({cc})",
+                "occupation": occ,
+                "pin_id": pin_id,
+                "url": f"https://orcid.org/{orcid_id}",
+                "sector": sector,
+                "coarse_domain": coarse_domain,
+                "angle_group": angle_group,
+                "split": _deterministic_split(pin_id),
+                "fetched_at": _utc_now(),
+                "paragraph_count": len(paras),
+                "cited_paragraph_count": 0,
+                "paragraphs": [
+                    {
+                        "index": i,
+                        "section": "Biography",
+                        "text": t,
+                        "has_citation": False,
+                        "tier": "claimed",
+                    }
+                    for i, t in enumerate(paras)
+                ],
+            })
+            kept += 1
+
+    return docs
+
+
 def _manifest_row(doc: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": doc["id"],
         "slug": doc["slug"],
         "source": doc["source"],
         "source_license": doc.get("source_license"),
+        "region": doc.get("region"),
         "title": doc["title"],
         "occupation": doc.get("occupation"),
         "pin_id": doc.get("pin_id"),
@@ -685,10 +913,12 @@ def fetch_all_mundane(
     *,
     list_path: Path = DEFAULT_LIST_PATH,
     cache_dir: Path = DEFAULT_CACHE_DIR,
-    sources: tuple[str, ...] = ("bias_in_bios", "loc_ofp", "bls_career_outlook"),
+    sources: tuple[str, ...] = ("bias_in_bios", "loc_ofp", "global_voices", "orcid_global"),
     bias_per_occ: int = 3,
     loc_count: int = 36,
     bls_count: int = 24,
+    gv_per_region: int = 4,
+    orcid_per_country: int = 4,
     delay_s: float = 1.2,
     opener: Any = None,
     sleep_fn: Any = time.sleep,
@@ -732,6 +962,18 @@ def fetch_all_mundane(
             opener=opener,
             sleep_fn=sleep_fn,
         ),
+        "global_voices": lambda: fetch_global_voices(
+            per_region=gv_per_region,
+            delay_s=min(delay_s, 0.6),
+            opener=opener,
+            sleep_fn=sleep_fn,
+        ),
+        "orcid_global": lambda: fetch_orcid_global(
+            per_country=orcid_per_country,
+            delay_s=min(delay_s, 0.35),
+            opener=opener,
+            sleep_fn=sleep_fn,
+        ),
     }
 
     for src in sources:
@@ -771,12 +1013,14 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
         "--sources",
-        default="bias_in_bios,loc_ofp,bls_career_outlook",
+        default="bias_in_bios,loc_ofp,global_voices,orcid_global",
         help="Comma-separated list of sources to fetch.",
     )
     ap.add_argument("--bias-per-occ", type=int, default=3)
     ap.add_argument("--loc-count", type=int, default=36)
     ap.add_argument("--bls-count", type=int, default=24)
+    ap.add_argument("--gv-per-region", type=int, default=4)
+    ap.add_argument("--orcid-per-country", type=int, default=4)
     ap.add_argument("--delay-s", type=float, default=1.2)
     ap.add_argument("--list-path", type=Path, default=DEFAULT_LIST_PATH)
     ap.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
@@ -790,6 +1034,8 @@ def main(argv: list[str] | None = None) -> int:
         bias_per_occ=args.bias_per_occ,
         loc_count=args.loc_count,
         bls_count=args.bls_count,
+        gv_per_region=args.gv_per_region,
+        orcid_per_country=args.orcid_per_country,
         delay_s=args.delay_s,
         force=args.force,
     )

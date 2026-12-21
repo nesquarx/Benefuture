@@ -320,6 +320,35 @@ def test_mundane_biography_fetchers_and_sampler(tmp_path):
         "</body></html>"
     )
 
+    gv_payload = [
+        {
+            "id": 9001,
+            "link": "https://globalvoices.org/2024/05/01/vietnam-tailor-story/",
+            "title": {"rendered": "A tailor in Hue preserves traditional sewing skills"},
+            "content": {
+                "rendered": (
+                    "<p>Nguyen runs a small tailoring shop near the river in Hue where she fits custom coats and repairs uniforms for local teachers.</p>"
+                    "<p>Every morning she buys silk and cotton bolts at the Dong Ba market before opening the shutters for customers.</p>"
+                )
+            },
+        }
+    ]
+    oa_payload = {
+        "results": [
+            {"orcid": "https://orcid.org/0000-0001-2345-6789", "display_name": "Sokha Dara"}
+        ]
+    }
+    orcid_person_payload = {
+        "name": {"given-names": {"value": "Sokha"}, "family-name": {"value": "Dara"}},
+        "biography": {
+            "content": (
+                "I am a public-health pharmacist based in Phnom Penh focusing on rural clinic supply chains, "
+                "essential medicine storage, and training community health workers in cold-chain checks."
+            )
+        },
+        "keywords": {"keyword": [{"content": "pharmacy"}, {"content": "public health"}]},
+    }
+
     class _MultiSourceOpener:
         def __init__(self):
             self.bias_calls = 0
@@ -347,6 +376,16 @@ def test_mundane_biography_fetchers_and_sampler(tmp_path):
                 return _RawResp(b"<html><body></body></html>")
             if "bls.gov/careeroutlook/2023/interview/electrician.htm" in url:
                 return _RawResp(bls_article_html.encode("utf-8"))
+            if "globalvoices.org/wp-json/wp/v2/posts" in url:
+                if "search=vietnam" in url:
+                    return _RawResp(json.dumps(gv_payload).encode("utf-8"))
+                return _RawResp(b"[]")
+            if "api.openalex.org/authors" in url:
+                if "country_code:KH" in url:
+                    return _RawResp(json.dumps(oa_payload).encode("utf-8"))
+                return _RawResp(json.dumps({"results": []}).encode("utf-8"))
+            if "pub.orcid.org/v3.0/0000-0001-2345-6789/person" in url:
+                return _RawResp(json.dumps(orcid_person_payload).encode("utf-8"))
             raise AssertionError(f"Unexpected URL: {url}")
 
     mp = tmp_path / "mundane.jsonl"
@@ -355,9 +394,12 @@ def test_mundane_biography_fetchers_and_sampler(tmp_path):
     res = flm.fetch_all_mundane(
         list_path=mp,
         cache_dir=mcd,
+        sources=("bias_in_bios", "loc_ofp", "bls_career_outlook", "global_voices", "orcid_global"),
         bias_per_occ=3,
         loc_count=1,
         bls_count=1,
+        gv_per_region=1,
+        orcid_per_country=1,
         delay_s=0.0,
         opener=_MultiSourceOpener(),
         sleep_fn=waits.append,
@@ -367,6 +409,8 @@ def test_mundane_biography_fetchers_and_sampler(tmp_path):
     assert res["by_source"]["bias_in_bios"] == 6
     assert res["by_source"]["loc_ofp"] == 1
     assert res["by_source"]["bls_career_outlook"] == 1
+    assert res["by_source"]["global_voices"] == 1
+    assert res["by_source"]["orcid_global"] == 1
 
     rows = wbs.load_biography_list(mp)
     splits = {r["split"] for r in rows}
@@ -376,8 +420,16 @@ def test_mundane_biography_fetchers_and_sampler(tmp_path):
     p2 = wbs.get_random_paragraph("seed-m1", split="all", source="mundane", list_path=mp, cache_dir=mcd, min_chars=40)
     assert p1 == p2
     assert p1["tier"] == "claimed"
-    assert p1["source"] in ("bias_in_bios", "loc_ofp", "bls_career_outlook")
+    assert p1["source"] in ("bias_in_bios", "loc_ofp", "bls_career_outlook", "global_voices", "orcid_global")
 
     p_loc = wbs.get_random_paragraph("seed-loc", split="all", source="loc_ofp", list_path=mp, cache_dir=mcd, min_chars=40)
     assert p_loc["source"] == "loc_ofp"
     assert "WEBVTT" not in p_loc["text"]
+
+    p_gv = wbs.get_random_paragraph("seed-gv", split="all", source="global_voices", list_path=mp, cache_dir=mcd, min_chars=40)
+    assert p_gv["source"] == "global_voices"
+    assert p_gv["region"] == "vietnam"
+
+    p_or = wbs.get_random_paragraph("seed-or", split="all", source="orcid_global", list_path=mp, cache_dir=mcd, min_chars=40)
+    assert p_or["source"] == "orcid_global"
+    assert p_or["region"] == "KH"

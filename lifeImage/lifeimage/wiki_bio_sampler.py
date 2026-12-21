@@ -13,7 +13,7 @@ DEFAULT_LIST_PATH = ROOT / "data/library/li144/wikipedia_biographies.jsonl"
 DEFAULT_CACHE_DIR = ROOT / "data/library/li144/wiki_cache"
 DEFAULT_MUNDANE_LIST_PATH = ROOT / "data/library/li144/mundane_biographies.jsonl"
 DEFAULT_MUNDANE_CACHE_DIR = ROOT / "data/library/li144/mundane_cache"
-VALID_SOURCES = ("wikipedia", "mundane", "all", "bias_in_bios", "loc_ofp", "bls_career_outlook")
+VALID_SOURCES = ("wikipedia", "mundane", "all", "bias_in_bios", "loc_ofp", "bls_career_outlook", "global_voices", "orcid_global")
 
 
 def _slugify(title: str) -> str:
@@ -67,7 +67,7 @@ def get_random_paragraph(
             if split != "all" and entry.get("split") != split:
                 continue
             entry_source = str(entry.get("source") or "wikipedia")
-            if source in ("bias_in_bios", "loc_ofp", "bls_career_outlook") and entry_source != source:
+            if source in ("bias_in_bios", "loc_ofp", "bls_career_outlook", "global_voices", "orcid_global") and entry_source != source:
                 continue
             slug = str(entry.get("slug") or _slugify(str(entry["title"])))
             cache_p = cd / f"{slug}.json"
@@ -100,6 +100,7 @@ def get_random_paragraph(
     return {
         "seed": seed,
         "source": entry.get("source") or doc.get("source") or "wikipedia",
+        "region": entry.get("region") or doc.get("region"),
         "occupation": entry.get("occupation") or doc.get("occupation"),
         "split": entry.get("split"),
         "title": doc.get("title") or entry.get("title"),
