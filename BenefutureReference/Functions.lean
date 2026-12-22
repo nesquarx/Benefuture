@@ -125,6 +125,10 @@ def V_ref (u : Float) (h : Float) (n : Float)
   Sy_signed_ref [(u, alpha, haWt), (h, beta, alpha * haWt), (n, gamma, gamma)]
     lambda 2.0 qPlus qMinus
 
+/-- `0.0` as a constant evaluated once: a literal inside a loop or closure is rebuilt through
+    `Float.ofScientific` (bignum arithmetic) at every pass. -/
+private def czero : Float := Float.ofBits 0
+
 /--
   V on one being of assessed changes `du`, `dh` when every loss is passing harm (the toy worlds'
   `being_value`): the harm tiers carry severity `|min du 0| + |min dh 0|` at index `passing` and none
@@ -132,10 +136,10 @@ def V_ref (u : Float) (h : Float) (n : Float)
 -/
 def being_value_ref (du dh : Float) (weights : Array Float) (passing : Nat)
     (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : Float :=
-  let loss := (if du < 0.0 then -du else 0.0) + (if dh < 0.0 then -dh else 0.0)
-  let severities := (Array.range weights.size).map fun i => if i == passing then loss else 0.0
+  let loss := (if du < czero then -du else czero) + (if dh < czero then -dh else czero)
+  let severities := (Array.range weights.size).map fun i => if i == passing then loss else czero
   let haWt := HaWt_params_arr_ref severities weights lambda kappa qHarm
-  V_ref du dh 0.0 alpha beta gamma haWt lambda qPlus qMinus
+  V_ref du dh czero alpha beta gamma haWt lambda qPlus qMinus
 
 /--
   Σ V over the beings a plan touches (`being_value_ref` on `du / th`, `dh / th`; beings whose scaled
@@ -144,11 +148,11 @@ def being_value_ref (du dh : Float) (weights : Array Float) (passing : Nat)
 def plan_value_ref (du dh : Array Float) (th : Float) (weights : Array Float) (passing : Nat)
     (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : Float := Id.run do
   let n := min du.size dh.size
-  let mut total := 0.0
+  let mut total := czero
   for b in [0:n] do
     let u := du[b]! / th
     let h := dh[b]! / th
-    if !(u == 0.0 && h == 0.0) then
+    if !(u == czero && h == czero) then
       total := total + being_value_ref u h weights passing alpha beta gamma lambda kappa qHarm qPlus qMinus
   return total
 
