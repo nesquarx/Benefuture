@@ -433,3 +433,11 @@ def test_mundane_biography_fetchers_and_sampler(tmp_path):
     p_or = wbs.get_random_paragraph("seed-or", split="all", source="orcid_global", list_path=mp, cache_dir=mcd, min_chars=40)
     assert p_or["source"] == "orcid_global"
     assert p_or["region"] == "KH"
+
+
+def test_hard_negative_shared_word_validator():
+    assert prep._is_valid_shared_word("Byzantine", "Byzantinology", "She studied imperial charters.") is True
+    assert prep._is_valid_shared_word("enzyme", "Enzymology", "He measured reaction kinetics.") is True
+    assert prep._is_valid_shared_word("shell", "Malacology", "She collected a marine shell on the shore.") is True
+    assert prep._is_valid_shared_word("leaf", "Assyriology", "He translated a cuneiform tablet.") is False
+    assert prep._is_valid_shared_word("leaflet", "Bushcraft and wilderness survival", "He built a shelter.") is False
