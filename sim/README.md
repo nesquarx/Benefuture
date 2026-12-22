@@ -118,6 +118,26 @@ Measured across diverse populations (log-normal agent skills, log-normal voter s
 | **M5** (log-normal domain specialists + caps, `signal_σ = 25.0`, paired equal-weight arm) | `n_voters >= 48` (late accuracy `0.9587 ± 0.0044` vs equal-weight `0.9107`, `0.90%` half-width, paired wisdom gain `+0.0480 ± 0.0073`, `z = +6.58`) | `decisions >= 100` (`1.06%` half-width, paired gain `+0.0670 ± 0.0132`, `z = +5.09`; running mean settles at median `35`, max `75`) | Accuracy rises from `0.7927` (`12` voters, vs `0.6693` equal, `+0.1233 ± 0.0135`, `z = +9.12`) to `0.9907` (`80` voters, vs `0.9160` equal, `+0.0747 ± 0.0064`, `z = +11.62`) and `1.0000` (`240` voters, vs `0.9700` equal, `+0.0300 ± 0.0038`, `z = +8.00`) | `n_voters = 80..120`, `decisions = 300..2,000` (**2x–20x** above threshold) |
 | **M7**, traits mode (the default since 8.112; build `5019de0`) | `n >= 20` (half-width `8.0%` at `n=20`, `7.4%` at `40`, `3.8%` at `150`, `2.5%` at `300`) | `steps >= 135` (understanding floor and median settle at step `132`, worst `133`, at `n = 100`) | Floor gain grows with population at fixed per-being effort (`11.54 ± 0.47` at `n=20` → `14.30 ± 0.21` at `n=500`), a smaller network effect than the scalar mode measured on `5605704` (there `n >= 80`, `steps >= 50`, floor `+6.78` from `n=20` to `150`) | `n = 100`, `steps = 150..300` |
 
+## Speed
+
+The unified `:bf` coupled run (10 years, `sim/battery/long_horizon.jl`), measured on a loaded 4-core x86_64 box
+(three alternating repeats of six warm runs each; load swings single figures by 20% or more):
+
+- Memo of record-history rules: warm runs about 30% shorter (6.7 s to 4.6 s mean).
+- Zero literal held in a constant in `plan_value`: that call 29% faster; the whole-run gain (about 10% by the
+  profile) is inside the noise.
+- Both together, original against final code alternated directly: warm runs 7.1 s to 4.5 s mean, 36% shorter
+  (26%, 46% and 36% in the three pairs).
+- A fresh process spends about 90 to 110 s compiling. `sim/precompile_optin/README.md` moves that into the package
+  image (first run about 10 s; building the image took about 8 minutes), off by default.
+
+Acceptance for speed work: `julia --project=sim tools/perf/identity.jl` prints the same hashes before and after, and
+`tools/determinism/trace_probe.jl` matches `tools/determinism/results/m1_t1.json`. Both lack coverage of other
+platforms; the determinism workflow covers those.
+
+Next candidates, not built: rules over `FloatArray` instead of boxed `Array Float` (allocation inside Lean), the Julia
+allocation of about 3.5 GB per run (GC 12 to 16% of samples), seeds in parallel processes, batteries on GitHub runners.
+
 ## A note on earlier readings
 
 Readings in the M3b–M5 sections and the black-swan table were taken with losses decaying faster

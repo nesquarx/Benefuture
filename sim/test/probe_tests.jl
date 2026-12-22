@@ -4758,3 +4758,19 @@ include(joinpath(@__DIR__, "probe_p87_tests.jl"))
 
 # 8.211 (P86): the founders' noise is the same whoever else exists (UW1); its own file, runnable alone: julia --project=sim sim/test/probe_p86.jl
 include(joinpath(@__DIR__, "probe_p86_tests.jl"))
+# SP2: the memo over record-history rules returns the very bits of an uncached call, and keys on every input.
+@testset "record-history memo is bit-exact" begin
+    B = BenefutureSim
+    c, o, a = [0.9, 0.2, 0.7, 0.4], [1.0, 0.0, 1.0, 1.0], [3.0, 2.0, 1.0, 0.0]
+    fresh(f, args...; kw...) = (foreach(k -> delete!(task_local_storage(), k), (:bf_memo_accuracy, :bf_memo_murphy, :bf_memo_resolution)); f(args...; kw...))
+    bits(x) = x isa NamedTuple ? map(v -> reinterpret(UInt64, v), values(x)) : reinterpret(UInt64, x)
+    for (f, kw) in ((B.decayed_accuracy, (;)), (B.decayed_murphy, (; bins = 4)), (B.resolution_test, (; bins = 4, z = 2.0)))
+        want = bits(fresh(f, c, o, a, 5.0; kw...))
+        @test bits(f(c, o, a, 5.0; kw...)) == want                                   # a hit
+        other = bits(f(c, o, a .+ 40.0, 2.0; kw...))                                 # other inputs, then back
+        @test other == bits(fresh(f, c, o, a .+ 40.0, 2.0; kw...))
+        @test bits(f(c, o, a, 5.0; kw...)) == want
+        c2 = copy(c); c2[1] = 0.1                                                    # one value changed in place of a cached key
+        @test bits(f(c2, o, a, 5.0; kw...)) == bits(fresh(f, c2, o, a, 5.0; kw...))
+    end
+end

@@ -83,4 +83,6 @@ function __init__()
     load_harm_schedule!()
 end
 
+include("precompile.jl")
+
 end
