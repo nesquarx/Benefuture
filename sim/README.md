@@ -126,7 +126,8 @@ The unified `:bf` coupled run (10 years, `sim/battery/long_horizon.jl`), measure
 - Memo of record-history rules: warm runs about 30% shorter (6.7 s to 4.6 s mean).
 - Zero literal held in a constant in `plan_value`: that call 29% faster; the whole-run gain (about 10% by the
   profile) is inside the noise.
-- Both together: warm runs 6.7 s to between 3.5 and 4.9 s across rounds.
+- Both together, original against final code alternated directly: warm runs 7.1 s to 4.5 s mean, 36% shorter
+  (26%, 46% and 36% in the three pairs).
 - A fresh process spends about 90 to 110 s compiling. `sim/precompile_optin/README.md` moves that into the package
   image (first run about 10 s; building the image took about 8 minutes), off by default.
 
