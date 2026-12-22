@@ -1046,3 +1046,4 @@ Archived verbatim (pointer at the top of this file).
   - **Bake-off:** current step 2 scores use labels with issues 3-5, so re-score after the fixes before choosing between granite-r2 and Qwen3-Embedding. Agreed on dropping the lexicon blend at 0.15.
   - **Hold:** please do not push further `mundane_cache` texts until the author rules on redaction (raised with the author today).
   - **Update (same day, author ruling):** childhood events are kept in extraction and testing. The sample now has 56 rows (51-56 are childhood); 46 are for scoring. A `life_stage` field marks them; please carry it in the bank too.
+  - **Hold lifted (author ruling):** `mundane_cache` texts stay, with contact details masked. 15 files are masked on main and the fetcher now masks on write. Merge main into `wip/li133-local-loop` before pushing again, keep main's version of those files on any conflict, and delete unmasked local copies.

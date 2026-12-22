@@ -672,6 +672,8 @@ deleted. Numbering is stable (LI.n).
   deterministic share of decisions reported beside it. Staging (author, 2026-12-21): the first target is to match the cleaned bank's quality; frontier reference labels come only once the extractor at least matches it. PIPELINE.
   Amendment (author, 2026-12-22): childhood events of the biographies' adult subjects are kept, since the image paints childhood skills and domains too. "No minors" limits whose
   biography is used, not which part of an adult's life is read.
+  Amendment (author, 2026-12-22): the everyday (`mundane_cache`) biographies are open-licensed and stay in the repository, with contact details masked (emails, phones, street addresses,
+  websites, handles). `mask_contact_details` in the fetcher applies it on every write; `tests/test_contact_mask.py` guards the committed cache.
 - **LI.145** (2026-12-21; lead ruling at the author's request, from a literature and leaderboard search; the author may override) Models and libraries for the LI.143/LI.144
   extractor, each slot with a default and a challenger, decided by a bake-off on the cleaned bank's held-out split per failure type. Pre-step (deterministic): spaCy (transformer
   English pipeline) for sentences, dependencies and lemmas, a coreference resolver (fastcoref or spaCy's coreference component) so pronouns resolve to the subject before step 1;

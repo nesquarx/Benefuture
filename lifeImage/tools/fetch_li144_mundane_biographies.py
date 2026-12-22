@@ -205,7 +205,30 @@ def _write_jsonl_atomic(path: Path, rows: list[dict[str, Any]]) -> None:
     os.replace(tmp, path)
 
 
+_STREET = r"(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Lane|Ln|Cir|Circle|Ct|Court|Hwy|Highway|Pkwy|Parkway|Way|Plaza)"
+_CONTACT_MASKS = (
+    (re.compile(r"(?:https?://|www\.)[^\s)\]]*[^\s)\].,;]"), "[website]"),
+    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "[email]"),
+    (re.compile(r"(?<![\w@/])@\w{3,}"), "[handle]"),
+    # a US street address up to its state and ZIP code, or a numbered East Asian one up to its postcode
+    (re.compile(r"\b\d{1,5} (?:[\w.]+ ){1,5}" + _STREET + r"\b[^\n]{0,60}?\b[A-Z]{2},? \d{5}(?:-\d{4})?\b"), "[address]"),
+    (re.compile(r"\bNo\. ?\d+, ?(?:Sec|Lane|Ln|Alley)\b[^\n]{0,60}?\b\d{3,6}\b"), "[address]"),
+    (re.compile(r"((?:[Tt]ele)?[Pp]hone|\b[Tt]el|\b[Ff]ax|\b[Mm]obile)(\.?:? ?)\+?\(?\d[\d ().-]{6,}\d"), r"\1\2[phone]"),
+    (re.compile(r"(?<![\w-])(?:\+?1[ .-])?(?:\(\d{3}\) ?|\d{3}[.-])\d{3}[.-]\d{4}(?![\w-])"), "[phone]"),
+    (re.compile(r"\+\d{1,3}[ -]?\d[\d ()-]{6,}\d"), "[phone]"),
+)
+
+
+def mask_contact_details(text: str) -> str:
+    """Replace emails, phone numbers, street addresses, websites and handles: these are private people (author, 2026-12-22)."""
+    for pattern, token in _CONTACT_MASKS:
+        text = pattern.sub(token, text)
+    return text
+
+
 def _write_json_atomic(path: Path, obj: dict[str, Any]) -> None:
+    if obj.get("paragraphs"):
+        obj = {**obj, "paragraphs": [{**p, "text": mask_contact_details(p["text"])} for p in obj["paragraphs"]]}
     tmp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
     tmp.write_text(json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     os.replace(tmp, path)
