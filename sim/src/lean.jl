@@ -52,6 +52,7 @@ end
 
 "Generator state, for trace marks."
 rngsig(r::DetRNG) = UInt64[r.s0, r.s1, r.s2, r.s3, UInt64(r.has_spare), reinterpret(UInt64, r.spare)]
+rngsig(r::BeingRNG) = vcat(rngsig(r.main), rngsig(r.aux))
 rngsig(r::Random.AbstractRNG) = UInt64[getfield(r, i) for i in 1:fieldcount(typeof(r))]
 
 "Step marker with a state hash: `tag`, then the values hashed (Float64 arrays by bit pattern)."
