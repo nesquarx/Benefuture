@@ -148,17 +148,23 @@ def _extract_json_obj(text: str) -> dict[str, Any]:
     raise ValueError("No valid JSON object found in model output")
 
 
-def make_local_llm_caller(url: str = DEFAULT_LLM_URL, timeout: int = 120) -> Callable[[str, str, float, int], dict[str, Any]]:
+def make_local_llm_caller(
+    url: str = DEFAULT_LLM_URL,
+    model_id: str = "mlx-community/Qwen3.6-35B-A3B-4bit",
+    timeout: int = 120,
+) -> Callable[[str, str, float, int], dict[str, Any]]:
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def _call(sys_p: str, user_p: str, temp: float, max_tok: int) -> dict[str, Any]:
         payload = {
+            "model": model_id,
             "messages": [
                 {"role": "system", "content": sys_p},
                 {"role": "user", "content": user_p},
             ],
             "temperature": float(temp),
             "max_tokens": int(max_tok),
+            "chat_template_kwargs": {"enable_thinking": False},
         }
         req = urllib.request.Request(
             url,
