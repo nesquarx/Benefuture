@@ -447,7 +447,7 @@ Below minus 0.1 at τ = 0.45: 29%, 19%, 9%, 0.7%, 0% for the five rows.
 - Also unchecked here: `touch`'s "median 0.1 SD" cites [KRA20], whose abstract (**abs**) gives benchmarks but no median; not verified.
 
 **Findings that bear on the design.**
-1. **Trait-dependent effects are not rare in social programmes, but large ones are, and claimed ones mostly fail.** Record the modifier at about 0.3 σ_y with explained share about 0.2, not a trait that carries the whole effect (SG1's toy gives 1.0, and a δ of 0.33 to 0.93 σ_y, at or above the largest the evidence shows).
+1. **Trait-dependent effects are not rare in social programmes, but large ones are, and claimed ones mostly fail.** Record the modifier at about 0.3 σ_y with explained share about 0.2, not a trait that carries the whole effect (SG1's toy gives 1.0, and a δ of 0.33 to 0.93 σ_y, from ordinary up to larger than all but a few reported interactions).
 2. **Harm needs small mean effects to appear.** At SG1's effects of 0.5 to 1.4 and a realistic SD, almost no one is below zero (1.3% at 1.0). A harm clause is exercised only when mean effects are 0.1 to 0.5 σ_y (0.15 to 0.5) or the harm sits in a subgroup, as in the adolescent movers. Test the harm rule on a trait that reverses the sign, not on a tail.
 3. **The unexplained remainder is the larger part.** Recorded traits leave 0.24 to 0.97 of effect variance unexplained (Head Start bounds; PROGRESA 0.83), so resolution via traits has a ceiling and a model should keep an idiosyncratic term.
 
