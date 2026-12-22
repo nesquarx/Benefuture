@@ -23,7 +23,17 @@
 #   every gate passes on seeds 1:64 (0.5); off arm bit-identical to the earlier runs (0.95).
 #   noteach (no research, no lessons): floor_u gain over off goes to under 1.0 (0.9); floor_h rises over on by 1.0 (0.3).
 #
-# Usage: julia --project=sim -t 4 sim/battery/pop_gates.jl --seeds 1:64 --shard 1 --out results
+#
+# UW2 (8.213): the demography is now monthly (`demography.jl`). Fixed before any gate run on it (2026-12-22):
+#   horizons: 120 steps (24-step epochs, 60 decisions, as above) and 1,200 steps (25-step epochs, 1,200 decisions, the
+#     century spec of long_horizon.jl), here run by pop_gates_long.jl; arms off and on (the ablations stay available by --arms).
+#   gates: the seven above with the same margins and z = 2, at both horizons; at 1,200 steps also headcount: the living at the
+#     end within 0.5 to 2 times the 120 founders in every seed, read beside the floors (floors over the living rise when the
+#     lowest die).
+#   seeds: 1:64, a pass replicated on 65:128, at both horizons; no seeds added or dropped after reading.
+#   `pop = true` becomes the :bf default only if every gate passes, and replicates, at both horizons.
+#   Predictions: COORDINATION UW2 (headcount at 1,200 within 0.5-2x 0.7; 120-step gates pass 0.85; all pass at 1,200 0.35).
+# Usage: julia --project=sim -t 4 sim/battery/pop_gates.jl --seeds 1:64 --shard 1 --out results [--arms off,on]
 using BenefutureSim, Printf
 
 ENV["BF_WORLD_ONLY"] = "1"
@@ -32,47 +42,54 @@ include(joinpath(@__DIR__, "long_horizon.jl"))
 const POP_ARMS = [
     :off => (false, (;)),
     :on => (true, (;)),
-    :inert => (true, (pop_p_birth = 0.0, pop_lifespan = 0, pop_p_research = 0.0, pop_lessons = 0, pop_birth_baseline = false)),
-    :nobirth => (true, (pop_p_birth = 0.0,)),
+    :inert => (true, (pop_p_birth = 0.0, pop_birth_per_being = 0.0, pop_life_table = Float64[], pop_p_research = 0.0, pop_lessons = 0, pop_birth_baseline = false)),
+    :nobirth => (true, (pop_p_birth = 0.0, pop_birth_per_being = 0.0)),
     :nobase => (true, (pop_birth_baseline = false,)),
-    :nodeath => (true, (pop_lifespan = 0,)),
+    :nodeath => (true, (pop_life_table = Float64[],)),
     :noteach => (true, (pop_p_research = 0.0, pop_lessons = 0)),
     # pad: inert plus one bystander admitted at step 1, so only the length of the per-being draws changes.
-    :pad => (true, (pop_p_birth = 0.0, pop_lifespan = 0, pop_p_research = 0.0, pop_lessons = 0, pop_birth_baseline = false,
+    :pad => (true, (pop_p_birth = 0.0, pop_birth_per_being = 0.0, pop_life_table = Float64[], pop_p_research = 0.0, pop_lessons = 0, pop_birth_baseline = false,
                     pop_accession = [(1, [60.0], [60.0])])),
 ]
 
 with_fields(p::M3cParams, kw) = M3cParams((haskey(kw, f) ? kw[f] : getfield(p, f) for f in fieldnames(M3cParams))...)
 
-function pop_reading(seed::Integer, arm::Symbol)
+const POP_HORIZONS = Dict(120 => (epoch = 24, decisions = 60), 1200 => (epoch = 25, decisions = 1200))
+
+function pop_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
     on, over = Dict(POP_ARMS)[arm]
-    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60, pop = on)
-    tr = run_coupled(with_fields(w.econ, over), w.gov; seed = seed, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
+    h = POP_HORIZONS[steps]
+    w = world(seed; arm = :bf, stress = :stressed, steps = steps, decisions = h.decisions, pop = on)
+    tr = run_coupled(with_fields(w.econ, over), w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
     sp = tr.success
     pop = tr.pop
     (floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, peak_u = sp.peak_u,
      worst_drop = sp.worst_drop, gov_acc = tr.gov_acc,
-     births = pop === nothing ? 0 : pop.births, admitted = pop === nothing ? 0 : pop.accessions_admitted, deaths = pop === nothing ? 0 : pop.deaths, degraded = length(tr.degraded))
+     alive = pop === nothing ? 120 : pop.population_alive, births = pop === nothing ? 0 : pop.births, admitted = pop === nothing ? 0 : pop.accessions_admitted, deaths = pop === nothing ? 0 : pop.deaths, degraded = length(tr.degraded))
 end
 
-function pop_main(args = ARGS)
+function pop_main(args = ARGS; steps::Integer = 120, name::String = "pop_gates")
     opt = Dict(args[i] => args[i+1] for i in 1:2:length(args)-1)
     lo, hi = parse.(Int, split(get(opt, "--seeds", "1:2"), ":"))
     shard, out = get(opt, "--shard", "0"), get(opt, "--out", "results")
-    jobs = [(a, s) for s in lo:hi for (a, _) in POP_ARMS]
+    arms = Symbol.(split(get(opt, "--arms", "off,on"), ","))
+    jobs = [(a, s) for s in lo:hi for a in arms]
     rows = Vector{Any}(undef, length(jobs))
     Threads.@threads :dynamic for i in eachindex(jobs)
-        rows[i] = pop_reading(jobs[i][2], jobs[i][1])
+        t = @elapsed rows[i] = pop_reading(jobs[i][2], jobs[i][1]; steps = steps)
+        println("done ", jobs[i], " in ", round(t; digits = 1), " s")   # progress in the job log
+        println(join((jobs[i][1], jobs[i][2], values(rows[i])...), ","))
+        flush(stdout)
     end
     mkpath(out)
-    open(joinpath(out, "pop_gates.$shard.csv"), "w") do io
+    open(joinpath(out, "$name.$shard.csv"), "w") do io
         println(io, "arm,seed,", join(keys(rows[1]), ","))
         for (j, r) in zip(jobs, rows)
             println(io, j[1], ",", j[2], ",", join((@sprintf("%.17g", v) for v in values(r)), ","))
         end
     end
     # Echo to the job log, the fallback when artifacts cannot be fetched.
-    print(read(joinpath(out, "pop_gates.$shard.csv"), String))
+    print(read(joinpath(out, "$name.$shard.csv"), String))
 end
 
 abspath(PROGRAM_FILE) == @__FILE__() && pop_main()

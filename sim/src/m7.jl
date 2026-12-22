@@ -129,13 +129,13 @@ end
 # Causer credence under settled + optional pending-escrow shortfall ledgers (8.54).
 function birth_confidence(base_conf::Real, gain::Real, loss::Real, e::Integer,
                           born, causer, pred_h_b, elapsed_b, baseline_b, short_b;
-                          window::Integer, ratchet::Bool, pending_ledger::Bool)
+                          window::Integer, ratchet::Bool, pending_ledger::Bool, year::Integer = 1)
     ratchet || return Float64(base_conf)
     g, l = Float64(gain), Float64(loss)
     if pending_ledger
         for d in eachindex(born)
             (born[d] > 0 && causer[d] == e) || continue
-            acc = birth_accrued_escrow(0.0, pred_h_b[d]; window, elapsed = elapsed_b[d], baseline = baseline_b[d])
+            acc = birth_accrued_escrow(0.0, pred_h_b[d]; window, elapsed = elapsed_b[d], baseline = baseline_b[d]) / year
             g += min(acc, short_b[d])
             l += pending_escrow_loss(short_b[d], acc)
         end

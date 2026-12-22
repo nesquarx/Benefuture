@@ -1110,3 +1110,6 @@ end
     @test pi_def.lo > 0.75 && pe_tot_def.significant
     @info "P72 heavy 5-cluster default fork_bind (24 seeds)" linked_p = pi_def.p lo = pi_def.lo wealth_cut = pe_tot_def.mean
 end
+
+# 8.213 (P88): the living population holds its headcount on the monthly clock (UW2); its own file, runnable alone: julia --project=sim sim/test/probe_p88.jl
+include(joinpath(@__DIR__, "probe_p88_tests.jl"))

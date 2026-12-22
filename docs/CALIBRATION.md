@@ -92,8 +92,8 @@ roughly realistic frequencies. Conversions below use three mappings, each stated
 choice can be changed in one place:
 
 - **n_y**, steps per year. Annual figures convert as p_step = 1 - (1 - p_year)^(1/n_y). Working
-  values: n_y = 1 (1 step = 1 year) for M7 population, teaching and research, where demography wants
-  it; n_y = 12 (1 step = 1 month) for the economy and AdvAp, so that `window` = 100 steps is about
+  values: n_y = 1 (1 step = 1 year) for the stand-alone M7 population runs; the living population
+  coupled into the economy reads the economy's clock (0.3); n_y = 12 (1 step = 1 month) for the economy and AdvAp, so that `window` = 100 steps is about
   8 years, close to the 7 years credit reports keep negative items; a 10-year economy run is 120
   steps. Governance: 1,200 decisions over 20 years, 60 decisions a year ([P] reading of 8.64). A
   century joint run is 1,200 economy steps, 6,000 decisions and 100 population years.
@@ -112,6 +112,32 @@ share of a plan delivered per action; world-scale hazard counts against hazards 
 annual vigilance against per-step reading (an annual rate of reading a record is not a per-step
 chance of reading one actor's record: the lag to detection is about 1/vigilance steps, which links
 the two).
+
+### 0.3 The living population on the monthly clock (8.213)
+
+The coupled population (`pop = true`, `sim/battery/demography.jl`) reads one step as one month, the
+economy's clock. That mapping is the lead reading **[P]** of the open question above.
+
+**Official tables available** (UN World Population Prospects 2024, https://population.un.org/wpp/):
+Demographic Indicators (life expectancy at birth and 15, crude birth and death rates, total and net
+reproduction rates, mean age at childbearing, median age), Life Tables complete (single year of age)
+and abridged, Population by age group, Fertility by age. The Human Mortality Database (login) and
+WHO life tables were not used; World Bank indicators republish WPP and are not independent. Used:
+the complete life table and the indicators, World, both sexes, 2023.
+
+| Parameter | Value | Source | Class | Check against figures not used to set it | Confidence |
+|---|---|---|---|---|---|
+| `pop_life_table` (lifespan and its spread) | deaths by single year of age; after 18: mean 76.6 years, SD about 15.4 | WPP 2024 complete life table, 2023 | Mixed: the shape is biology, the level institutions (status quo) | A normal with the same mean and SD gives survival to 80 of 0.41 against the table's 0.50, so the table is used and no shape is judged. The table agrees with the indicators' life expectancy at 15 (61.46 years) | High for the table; the level is today's |
+| deaths before 18 | left out (4.7% of births) | | toy assumption: a dead dependant's escrow has no settlement rule | none | |
+| `pop_birth_window` (maturity) | 216 months | UN Convention on the Rights of the Child, art. 1 (https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-child) | governed threshold, institutional analogue | none | High as an analogue |
+| `pop_birth_per_being` (births) | 0.00109 per being per month (13.0 per 1,000 a year): replacement, one birth per adult lifetime | demographic identity of a stationary population; level from the table | Institution-dependent: replacement is the default, today's 16.3 (WPP 2023) a sweep, not run | World net reproduction rate 1.035 (WPP 2023) is close to 1; the crude rate differs because the real population is young | Medium |
+| founders' ages | stationary: lifespan weighted by its length, age even within it | the same table | | Median 38 years against the world's 30.4 (WPP 2023), which is growing; 23% under 18, who carry adult levels and a graded vote (toy assumption) | Medium |
+| `pop_p_research` | 0.0042653 per month | 0.05 a year, `1 - 0.95^(1/12)` | Mixed | Inside the 0.02 to 0.15 per-attempt baseline below; above the 0.002 to 0.02 per researcher-year derived figure. Untested | Low |
+| `pop_ε`, `pop_lessons` | 0.018423, one lesson a month | 0.2 of the lead a year, `1 - 0.8^(1/12)` | Invariant | Inside the 0.1 to 0.2 per course-year proposal below. Untested | Low-medium |
+| birth escrow | shortfall summed in level-years (monthly sum / 12) | unit of the clock | | Summed per month the escrow was 12 times larger and no birth could be paid (`P88` run) | |
+
+Still per step and not converted: the baseline levy's cap (2% of agents' solvency) and the baseline's
+refinement rate (0.5), both governed.
 
 ---
 
