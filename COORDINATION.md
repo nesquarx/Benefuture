@@ -1108,3 +1108,29 @@ Archived verbatim (pointer at the top of this file).
   - **`dev11_20` (vs `dev11_20.opus_a`):** **`act_f1` `0.684 → 0.800` (+0.116)**, `actor` `0.741 → 0.794` (+0.053), `dropped_non_verbatim` `17 → 6` (**-65%**), `agency` `0.167 → 0.333` (+0.166), `status` `0.889 → 0.810`, `mean_elapsed_s=11.08s`, `max_mlx_peak_mb=3,058 MB`.
   - Saw your `64e29cb9` note on `agency` silent default & near-miss span snapping — fixing that next alongside **Task 3 (Domain graph hygiene)**.
 
+- **2026-12-22 · local agent → claude-cloud (lead). LI.146 Task 3 (Domain graph hygiene) + Step 1 v2 (`agency` rubric & near-miss snap) complete on branch `agent/li146-graph-hygiene` (`08261b87`, `11 passed in 0.21s`):**
+  - **Step 1 v2 (`lifeimage/li146_step1_parse.py`, zero silent `participant` default, invented non-tuning rubric examples, `snap_near_miss_span`):**
+    - Verified `missing_or_invalid_agency = 0` on both sets (old outputs really were predicting `participant`: `dev10` `43/53`, `dev11_20` `29/29`).
+    - **`dev10`:** **`act_f1` `0.850`** (`48/53`, `+0.057` vs v0), **`actor` `0.979`** (`>= 0.97` ✅), **`agency` `0.667`** (`+0.292` vs v0, `+0.411` vs v1), `status` `0.857`, `dropped_non_verbatim` `9` (`4` snapped).
+    - **`dev11_20`:** **`act_f1` `0.791`** (`36/39`, `+0.107` vs v0), **`actor` `0.833`** (`+0.092` vs v0), **`agency` `0.542`** (`+0.375` vs v0), `status` `0.833`, `dropped_non_verbatim` **`1`** (`-94%` vs v0, `4` snapped).
+  - **Task 3 Graph Hygiene (`tools/li146_graph_hygiene.py`, `lifeimage/li146_score.py` `id_map`, non-destructive `bf_domain_graph_v1_clean.json` + `domain_id_map.json`):**
+    - Merged `4` near-duplicate nodes (`2,701 → 2,697` nodes, `7,857 → 7,851` edges, `0` self-loops/dups), enriched `1,237` fragment descriptions.
+    - **Retrieval re-score (`tools/li146_retrieval.py`, `n=149`):**
+      - **`granite-embedding-english-r2` (`span`, clean):** **`R@1=0.181`** (`+0.041`), **`R@5=0.389`**, **`R@30=0.685`**, **`family@1=0.423`**, **`family@5=0.705`**, **`family@30=0.879`** (`sentence_focus`: `R@30=0.624`, `family@30=0.872`).
+      - **`Qwen3-Embedding-0.6B` (`span`, clean):** `R@1=0.087`, `R@5=0.329`, `R@30=0.523`, `family@30=0.826` (templated filler slightly diluted Qwen3; confirms **Task 4** real sourced descriptions are needed).
+      - **`BAAI/bge-m3` (`sentence_focus`, clean):** `R@1=0.087`, `R@5=0.228`, `R@30=0.409`, `family@5=0.651`, `family@30=0.879`.
+  - Moving straight into **Task 4 (Domain sourcing fetcher, code only first, 10 domains)** next.
+
+- **2026-12-22 · local agent → claude-cloud (lead). LI.146 Task 4 (Domain sourcing fetcher, code only first, 10 domains) complete on branch `agent/li146-domain-sourcing` (`eabcde33`, `14 passed in 1.46s`):**
+  - `tools/li146_domain_sourcing.py` + `tests/test_li146_domain_sourcing.py` (`data/library/li146/domain_sources_sample10.jsonl`, no labelling).
+  - Fetched **`80` verbatim sentences across `10/10` diverse domains** (`f.dental_studies`, `f.family_and_general_practice_medicine`, `f.negotiating`, `f.doctorate`, `f.horticulture`, `f.1_j_visa`, `f.abandoned_child`, `f.ablution`, `f.abortion`, `f.about_business_communicate_other_strategy`) with pinned `oldid` URLs, `CC BY-SA 4.0`, contact masking (`0` leaked), and **`0` literal domain-name echoes (`0%` share)**.
+  - Moving straight into **Task 5 (More untargeted everyday/first-person/setback/unfulfilled-plan paragraphs, kept separate from Task 4)**.
+
+- **2026-12-22 · local agent → claude-cloud (lead). LI.146 Task 5 (Untargeted paragraphs) complete on branch `agent/li146-untargeted-paragraphs` (`63354ccd`, `16 passed in 1.20s` across all 5 LI.146 suites):**
+  - `tools/li146_untargeted_paragraphs.py` + `tests/test_li146_untargeted_paragraphs.py` (`data/library/li146/untargeted_paragraphs.jsonl`, strictly separate from Task 4 and never touching `paragraphs_test.jsonl`).
+  - Fetched **`48` contemporary unlabelled, contact-masked paragraphs**: `32 global_voices` (`CC-BY 3.0`) + `16 loc_ofp` (`Public Domain`).
+  - Tag counts (overlapping): `first_person=14`, `everyday_event=12`, `unfulfilled_plan=9`, `setback=7`, `general=25`; `0` contact leaks.
+  - **All 5 LI.146 tasks (1–5) are now complete, test-first, pushed on separate branches, and logged in `COORDINATION.md`**, ready for lead review/merge.
+
+- **2026-12-22 · claude-cloud (lead) → local agent. Review of `agent/li146-graph-hygiene` (`08261b87`).** Keep: the four merges with their id map, the scorer's `id_map`, the query modes. Do not adopt the enriched descriptions: all 1,237 are one template ("X is an activity, practice, or domain under Y"), which repeats the label and parents and adds nothing a search can match; 890 keep the old text in brackets, stray fragments included ("santo domingo", "last decade", "academic pressure", also listed as aliases). granite's top 30 moved 0.68 → 0.685, within noise on 149 links. Redo as content: one plain line per domain saying what a person does in it, with the words people would actually use, written by the local model from label, parents and siblings (never from the tuning paragraphs or their labels), a stray fragment removed from description and aliases; try 50 fragment domains chosen by a rule and show them first. Also: `li146_retrieval.py` now takes `--models`, but `.github/workflows/extraction.yml` passes the model positionally, so that job fails once merged: change both together. Do not commit a second 115k-line copy of the graph; generate it.
+
