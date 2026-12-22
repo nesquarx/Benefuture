@@ -149,3 +149,30 @@ def test_step1_parse_and_li146_score_compat():
 def test_sealed_test_path_blocked():
     with pytest.raises(ValueError, match="paragraphs_test"):
         sp.guard_not_sealed_test(Path("data/library/li146/paragraphs_test.jsonl"))
+
+
+def test_missing_agency_not_silently_defaulted_and_near_miss_snap():
+    para = "Marie Curie designed a mobile radiography unit during the war."
+    snapped, was_near = sp.snap_near_miss_span("Marie Curie design a mobile radiography unit during war", para)
+    assert was_near is True
+    assert snapped is not None and "radiography" in snapped
+
+    raw = {
+        "id": "p.ag.1",
+        "life_stage": "adult",
+        "overall_confidence": 0.8,
+        "acts": [
+            {
+                "verb": "designed",
+                "span": "Marie Curie designed a mobile radiography unit during the war.",
+                "actor": "focus",
+                "status": "occurred",
+                "agency": "",
+                "life_stage": "adult",
+                "confidence": 0.8,
+            }
+        ],
+    }
+    cleaned, stats = sp.verify_and_normalize_parse(raw, para, set())
+    assert stats["missing_or_invalid_agency"] == 1
+    assert cleaned["acts"][0]["agency"] == "unknown"

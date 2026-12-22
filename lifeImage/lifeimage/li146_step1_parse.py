@@ -15,6 +15,7 @@ Strictly adheres to `data/library/li146/LABELLING.md`:
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 import resource
@@ -48,8 +49,14 @@ STEP1_SYSTEM_PROMPT = (
     "4. An aim or purpose clause, praise, character summary, joke, hypothetical, or capability is NOT an act.\n"
     "5. Jobs, memberships, offices, family ties, honours/namings, and childhood events ARE acts.\n"
     "6. `actor`: 'focus' if the focus person does/undergoes/receives it; 'other' if someone else or a thing does it.\n"
-    "7. `agency`: producer (made/performed), participant (took part/attended/learned/studied/influenced), "
-    "subject (written about/honoured with no act), beneficiary (received/gained degree/award/naming), affected (suffered harm/loss).\n"
+    "7. `agency` — decide carefully (most active career/work verbs are `producer`, NOT `participant`!):\n"
+    "   - `producer`: the focus DID or MADE the thing (worked, wrote, led, founded, taught, competed, built, performed, served as, published).\n"
+    "     Examples: 'She designed a bridge.' -> producer; 'He ran a bakery.' -> producer; 'She taught algebra.' -> producer.\n"
+    "   - `participant`: took part in something others run (attended, studied, joined, trained under, was influenced by).\n"
+    "     Examples: 'He attended a workshop.' -> participant; 'She studied chemistry at college.' -> participant.\n"
+    "   - `beneficiary`: received or gained (award, degree, grant, treatment, honour/naming). Example: 'He received a scholarship.' -> beneficiary.\n"
+    "   - `subject`: written about or mentioned with no act of theirs. Example: 'Critics praised her novel.' -> subject.\n"
+    "   - `affected`: suffered harm or loss. Example: 'He lost his shop in the flood.' -> affected.\n"
     "8. `status`: occurred | ongoing | planned | claimed | denied (a candidacy that may not have happened is 'claimed').\n"
     "9. `outcome_text`: exact words stating a change, else ''. `outcome_strength`: 'strong' (degree/office obtained), "
     "'weak' (new classification or naming/honour), else ''.\n"
@@ -98,6 +105,43 @@ def snap_verbatim_span(span: str, paragraph: str) -> str | None:
     return None
 
 
+def snap_near_miss_span(span: str, paragraph: str, *, threshold: float = 0.72) -> tuple[str | None, bool]:
+    """Return `(verbatim_slice, was_near_miss)`. Snaps exact/whitespace first, then closest sentence window."""
+    exact = snap_verbatim_span(span, paragraph)
+    if exact is not None:
+        return exact, False
+    s = (span or "").strip()
+    if not s or not paragraph or len(s.split()) < 2:
+        return None, False
+    s_low = s.lower()
+    best_score = 0.0
+    best_slice: str | None = None
+    # Split into sentence-like windows and find closest matching word span.
+    from lifeimage import li146_prestep
+
+    for sent in li146_prestep.split_sentences(paragraph):
+        st = sent["text"]
+        st_low = st.lower()
+        ratio = difflib.SequenceMatcher(None, s_low, st_low).ratio()
+        if ratio > best_score:
+            best_score = ratio
+            best_slice = st
+        # Also test sliding word windows near the length of `s`
+        words = st.split()
+        target_n = len(s.split())
+        if target_n < len(words):
+            for win_n in (max(2, target_n - 1), target_n, min(len(words), target_n + 1)):
+                for i in range(0, len(words) - win_n + 1):
+                    cand = " ".join(words[i : i + win_n])
+                    r = difflib.SequenceMatcher(None, s_low, cand.lower()).ratio()
+                    if r > best_score:
+                        best_score = r
+                        best_slice = snap_verbatim_span(cand, paragraph) or cand
+    if best_slice is not None and best_score >= threshold:
+        return best_slice, True
+    return None, False
+
+
 def verify_and_normalize_parse(
     raw: dict[str, Any],
     paragraph_text: str,
@@ -105,9 +149,11 @@ def verify_and_normalize_parse(
     *,
     fallback_id: str = "",
 ) -> tuple[dict[str, Any], dict[str, int]]:
-    """Verify spans verbatim and domain IDs real; drop invalid spans/IDs deterministically."""
+    """Verify spans verbatim and domain IDs real; never silently default missing agency."""
     dropped_spans = 0
+    snapped_near = 0
     dropped_ids = 0
+    missing_agency = 0
     clean_acts: list[dict[str, Any]] = []
 
     top_stage = str(raw.get("life_stage") or "unspecified").strip().lower()
@@ -117,10 +163,12 @@ def verify_and_normalize_parse(
     for act in raw.get("acts") or []:
         if not isinstance(act, dict):
             continue
-        snapped = snap_verbatim_span(str(act.get("span") or ""), paragraph_text)
+        snapped, was_near = snap_near_miss_span(str(act.get("span") or ""), paragraph_text)
         if snapped is None:
             dropped_spans += 1
             continue
+        if was_near:
+            snapped_near += 1
         verb = str(act.get("verb") or "").strip() or snapped.split()[0]
         actor = str(act.get("actor") or "focus").strip().lower()
         if actor not in VALID_ACTORS:
@@ -128,9 +176,12 @@ def verify_and_normalize_parse(
         status = str(act.get("status") or "occurred").strip().lower()
         if status not in VALID_STATUSES:
             status = "occurred"
-        agency = str(act.get("agency") or "participant").strip().lower()
-        if agency not in VALID_AGENCIES:
-            agency = "participant"
+        raw_agency = str(act.get("agency") or "").strip().lower()
+        if raw_agency in VALID_AGENCIES:
+            agency = raw_agency
+        else:
+            agency = "unknown"
+            missing_agency += 1
         lstage = str(act.get("life_stage") or top_stage).strip().lower()
         if lstage not in VALID_LIFE_STAGES:
             lstage = top_stage
@@ -185,7 +236,9 @@ def verify_and_normalize_parse(
         "raw_acts": len(raw.get("acts") or []),
         "kept_acts": len(clean_acts),
         "dropped_non_verbatim_spans": dropped_spans,
+        "snapped_near_miss_spans": snapped_near,
         "dropped_invalid_ids": dropped_ids,
+        "missing_or_invalid_agency": missing_agency,
     }
     return cleaned, stats
 
@@ -412,7 +465,9 @@ def run_batch(
         "max_mlx_peak_mb": max(mlx_vals) if mlx_vals else None,
         "total_kept_acts": sum(m.get("kept_acts", 0) for m in metas),
         "total_dropped_non_verbatim": sum(m.get("dropped_non_verbatim_spans", 0) for m in metas),
+        "total_snapped_near_miss": sum(m.get("snapped_near_miss_spans", 0) for m in metas),
         "total_dropped_invalid_ids": sum(m.get("dropped_invalid_ids", 0) for m in metas),
+        "total_missing_or_invalid_agency": sum(m.get("missing_or_invalid_agency", 0) for m in metas),
         "errors": sum(1 for m in metas if "error" in m),
     }
     if score_against is not None:
