@@ -4743,3 +4743,6 @@ include(joinpath(@__DIR__, "sg1_worlds.jl"))
     @info "P82 wall time (s)" wall
     @test wall < 60
 end
+
+# 8.206 (P83): subgroup findings feed G's choice (SG2); its own file, runnable alone: julia --project=sim sim/test/probe_p83.jl
+include(joinpath(@__DIR__, "probe_p83_tests.jl"))
