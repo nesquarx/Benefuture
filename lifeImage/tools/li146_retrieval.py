@@ -50,7 +50,7 @@ def main() -> None:
     pairs = gold([json.loads(x) for f in FILES for x in (ROOT / f"data/library/li146/{f}.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()])
     golds = [d for _, d in pairs]
     report = {"files": FILES, "domains": len(ids), "models": {}}
-    for name in MODELS:
+    for name in sys.argv[1:] or MODELS:
         t = time.time()
         try:
             m = SentenceTransformer(name, device="cpu")

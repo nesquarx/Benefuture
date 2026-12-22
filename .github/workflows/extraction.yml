@@ -56,7 +56,13 @@ jobs:
   retrieval:
     if: github.event_name == 'workflow_dispatch' && inputs.retrieval
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [Qwen/Qwen3-Embedding-0.6B, BAAI/bge-m3]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,8 +74,8 @@ jobs:
           key: hf-step2-v1
       - run: python -m pip install torch --extra-index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install sentence-transformers
-      - run: python lifeImage/tools/li146_retrieval.py
+      - run: python lifeImage/tools/li146_retrieval.py "${{ matrix.model }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: li146-retrieval
+          name: li146-retrieval-${{ strategy.job-index }}
           path: lifeImage/data/library/li146/retrieval_baseline.json
