@@ -1,0 +1,326 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 17,
+  "coarse_domain": "c.home_repair_diy",
+  "fetched_at": "2026-12-21T18:23:09Z",
+  "lang": "en",
+  "pageid": 287712,
+  "paragraph_count": 44,
+  "paragraphs": [
+    {
+      "has_citation": true,
+      "index": 0,
+      "section": "Lead",
+      "text": "Robert Joseph Vila (born June 20, 1946) is an American home improvement television show host known for This Old House (1979–1989), Bob Vila's Home Again (1990–2005), and Bob Vila (2005–2007).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Contents",
+      "text": "3 Other productions 3.1 Guide to Historic Homes of America 3.1.1 The Northeast",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 2,
+      "section": "Early life and education",
+      "text": "Vila, a Cuban-American, is a native of Miami, Florida. When Vila was a child, his father built the family home by hand. Vila graduated from Miami Jackson High School and studied journalism at the University of Florida. After graduating in 1969, he served as a volunteer in the Peace Corps, working in Panama in the late 1960s. He then went to Europe for two years to study and travel, before returning to the US and enrolling at the Boston Architectural Center.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 3,
+      "section": "Career",
+      "text": "Vila was hired as the host of This Old House in 1979, after receiving the \"Heritage House of 1978\" award by Better Homes and Gardens for his restoration of a Victorian Italianate house in Newton, Massachusetts. On This Old House, Vila appeared with carpenter Norm Abram as they and others renovated houses. In 1989, he left the show following a disagreement arising from his involvement with outside commercial endorsements for New Jersey–based Rickel Home Centers, and the subsequent retaliatory pulling of underwriting by Rickel's competitor, Home Depot, and lumber supplier Weyerhaeuser. He was replaced by Steve Thomas.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 4,
+      "section": "Career",
+      "text": "After leaving This Old House, Vila began hosting Bob Vila's Home Again (renamed to simply Bob Vila in 2005), a weekly syndicated home-improvement program. His series ran for 16 seasons in syndication before it was canceled by distributor CBS Television Distribution due to declining ratings; the series remains in reruns and on the Pluto TV streaming service. His relationship with Rickel was also short-lived, as he was signed to an endorsement deal with Sears in 1990 to pitch their line of Craftsman tools; the relationship ended acrimoniously in 2006 following a lawsuit settlement.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 5,
+      "section": "Career",
+      "text": "Vila also appeared on three episodes of the situation comedy Home Improvement during 1992 and 1993 as himself on Tool Time, a fictional show within the sitcom, where main character and cable TV host Tim Taylor (played by Tim Allen) saw him as a rival, and made futile attempts to outdo Vila. Contrary to Home Improvement, when Allen was interviewed by Nintendo Power and asked if he could make a video game, Allen proposed one about aspects of carpentry, and the end scene would be the player being featured on Bob Vila's Home Again. In truth, Allen would return the favor by appearing on Home Again with a home improvement project of his own in Beverly Hills, Michigan.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 6,
+      "section": "Career",
+      "text": "Vila made a cameo in the 1993 comedy spoof Hot Shots! Part Deux.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 7,
+      "section": "Career",
+      "text": "Vila has written 10 books, including a five-book series titled Bob Vila's Guide to Historic Homes of America.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 8,
+      "section": "Career",
+      "text": "Vila has appeared on the Home Shopping Network selling a range of tools under his own name brand that he founded in 2016.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 9,
+      "section": "Other productions",
+      "text": "Bob Vila's less widely known productions include: Guide to Historic Homes of America (1996), In Search of Palladio (1996) for A&E, and Restore America for HGTV.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 10,
+      "section": "Guide to Historic Homes of America",
+      "text": "The Guide to Historic Homes of America (1996) includes two-hour segments on each of four major regions of the United States: the Northeast (including New England and the Mid-Atlantic States), the South, the Midwest, and the West.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 11,
+      "section": "Guide to Historic Homes of America",
+      "text": "Morris–Jumel Mansion overlooking the Polo Grounds in Washington Heights, Manhattan.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 12,
+      "section": "Guide to Historic Homes of America",
+      "text": "Olana – \"a palatial amalgam of Middle Eastern and European influences\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 13,
+      "section": "Guide to Historic Homes of America",
+      "text": "Chesapeake Bay and Annapolis, Maryland – William Paca House and Hammond–Harwood House.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 14,
+      "section": "Guide to Historic Homes of America",
+      "text": "New Castle, Delaware – George Read, Jr. House, built by the son of George Read.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 15,
+      "section": "Guide to Historic Homes of America",
+      "text": "Baltimore, Maryland – Homewood House on the Johns Hopkins University Homewood campus.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 16,
+      "section": "Guide to Historic Homes of America",
+      "text": "Washington, D.C. – Decatur House on President's Park and Tudor Place in Georgetown.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 17,
+      "section": "Guide to Historic Homes of America",
+      "text": "Thomas Jefferson University of Virginia – ten residential pavilions surround the great, terraced Lawn.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 18,
+      "section": "Guide to Historic Homes of America",
+      "text": "Poplar Forest – octagonal house filmed while undergoing complete restoration.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 19,
+      "section": "Guide to Historic Homes of America",
+      "text": "Monticello – includes Dome Room at top of building (not open to the public) and Honeymoon Cottage.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 20,
+      "section": "Guide to Historic Homes of America",
+      "text": "Natchez, Mississippi House on Endicott Hill – early trader's house.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 21,
+      "section": "Guide to Historic Homes of America",
+      "text": "Rosalie – Federal architecture mansion with John Henry Belter furniture and a panoramic view of Mississippi River.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 22,
+      "section": "Guide to Historic Homes of America",
+      "text": "Stanton Hall – \"perhaps the grandest Greek Revival house anywhere.\" Designed by Captain Thomas Rose.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 23,
+      "section": "Guide to Historic Homes of America",
+      "text": "Longwood – begun in 1860 by Samuel Sloan. Never finished; construction halted in April 1861.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 24,
+      "section": "Guide to Historic Homes of America",
+      "text": "Ellwood House – built by barbed wire entrepreneur Isaac L. Ellwood in DeKalb, Illinois.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 25,
+      "section": "Guide to Historic Homes of America",
+      "text": "Frank Lloyd Wright Dana-Thomas House – Prairie School style home in Springfield, Illinois. Quoted as being \"richer in detail than any other Wright home.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 26,
+      "section": "Guide to Historic Homes of America",
+      "text": "Fallingwater – Organically designed residence that draws heavily upon inspiration from Japanese architecture. Located in the Laurel Highlands near Pittsburgh.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 27,
+      "section": "Guide to Historic Homes of America",
+      "text": "Cooper–Molera Adobe – early Spanish Colonial owned by the National Trust for Historic Preservation in Monterey State Historic Park.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 28,
+      "section": "Guide to Historic Homes of America",
+      "text": "Filoli – Georgian home designed by Willis Polk; located in Woodside, California on the eastern slopes of the Santa Cruz Mountains.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 29,
+      "section": "Guide to Historic Homes of America",
+      "text": "Tor House – stone house and tower overlooking the Pacific Ocean at Carmel-by-the-Sea, California; built by Robinson Jeffers.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 30,
+      "section": "In Search of Palladio",
+      "text": "In Search of Palladio (1996) is a three-part, six-hour study of the work and lasting influence of the 16th-century architect Andrea Palladio. Palladio designed various types of buildings, but the series concentrates on his domestic architecture. (see also: Palladian Villas of the Veneto).",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 31,
+      "section": "In Search of Palladio",
+      "text": "Villa Giustinian, Roncade – For Vila, this building (not by Palladio) provided the context for Palladio's innovative thinking – gothic battlements, portcullis, and stone walls that concealed a Renaissance palace and farm buildings.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 32,
+      "section": "In Search of Palladio",
+      "text": "Villa Pisani in Montagnana – a descendant of the original owners served as Vila's guide.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 33,
+      "section": "In Search of Palladio",
+      "text": "Villa Cornaro – A suburban villa on a town street, a palatial residence which was also an on-site place of business for running a large farming enterprise.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 34,
+      "section": "In Search of Palladio",
+      "text": "Villa Emo – For Vila this is \"perhaps the most dramatic farmhouse ever built\".",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 35,
+      "section": "In Search of Palladio",
+      "text": "La Rocca Pisana – spectacular hilltop belvedere by Palladio's pupil Vincenzo Scamozzi.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 36,
+      "section": "In Search of Palladio",
+      "text": "Bath, Somerset: Queen Square, The Circus and the Royal Crescent.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 37,
+      "section": "In Search of Palladio",
+      "text": "Ireland: Casino at Marino – \"the architectural equivalent of a Fabergé egg\".",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 38,
+      "section": "In Search of Palladio",
+      "text": "Northern Ireland: Castle Ward – overlooking Strangford Lough with both Palladian and Gothic facades and interiors.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 39,
+      "section": "In Search of Palladio",
+      "text": "Marblehead and Waltham, Massachusetts: Jeremiah Lee Mansion and Gore Place",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 40,
+      "section": "In Search of Palladio",
+      "text": "Hudson Valley, New York: Boscobel House Museum – purchased in 1955 for thirty-five dollars. Meticulously restored, situated on a bluff on the east bank of the Hudson River opposite the United States Military Academy at West Point.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 41,
+      "section": "In Search of Palladio",
+      "text": "Hartford, Connecticut: Austin House – built for Wadsworth Atheneum director Arthur Everett Austin, Jr.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 42,
+      "section": "In Search of Palladio",
+      "text": "South Bend, Indiana. In Indiana, Vila looks at University of Notre Dame architectural school \"where Palladio and classical architecture are taken seriously indeed\", Vitruvian House designed by Thomas Gordon Smith and Villa Indiana designed by Duncan G. Stroik.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 43,
+      "section": "Restore America",
+      "text": "Restore America consists of 50 one-hour segments which explore historic preservation and building restoration in each of the fifty U.S. states. Anticipating the turn of the 3rd millennium, it was first broadcast on HGTV between July 4, 1999, and July 4, 2000.",
+      "tier": "attested"
+    }
+  ],
+  "revid": 1380268647,
+  "revision_url": "https://en.wikipedia.org/w/index.php?oldid=1380268647",
+  "sector": "s.home",
+  "slug": "bob_vila",
+  "split": "held_out",
+  "title": "Bob Vila",
+  "url": "https://en.wikipedia.org/wiki/Bob_Vila"
+}

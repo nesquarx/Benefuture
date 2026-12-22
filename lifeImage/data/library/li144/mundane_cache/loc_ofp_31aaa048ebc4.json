@@ -1,0 +1,47 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:36:43Z",
+  "id": "loc_ofp:loc_ofp_31aaa048ebc4",
+  "occupation": "worker",
+  "paragraph_count": 4,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Charlie Lou Paysse, office manager at South Atlantic & Gulf Coast District of the International Longshoremen's Association (ILA), recalls her mother, Emily Moses' career at the ILA, and how Charlie Lou began her career working alongside her mother. She remembers attending Labor Day parties and growing up in a union household. Paysse discusses a time when local unions were segregated and talks about how women are holding more posts in the union now than formerly.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Recorded at the Offices of the International Longshoremen's Association, Webster, Texas, September 8, 2011.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00298) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655437/",
+  "sector": "s.work",
+  "slug": "loc_ofp_31aaa048ebc4",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "train",
+  "title": "Charlie Lou Paysse interview conducted by Betsy Peterson, 2011-09-08",
+  "url": "https://www.loc.gov/item/2016655437/"
+}

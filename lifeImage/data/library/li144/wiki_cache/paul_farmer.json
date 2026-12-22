@@ -1,0 +1,403 @@
+{
+  "angle_group": "experimental_sciences",
+  "cited_paragraph_count": 40,
+  "coarse_domain": "c.physical_health",
+  "fetched_at": "2026-12-21T18:25:38Z",
+  "lang": "en",
+  "pageid": 1999202,
+  "paragraph_count": 55,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Lead",
+      "text": "Paul Edward Farmer (October 26, 1959 – February 21, 2022) was an American medical anthropologist and physician. Farmer held an MD and PhD from Harvard University, where he was a University Professor and the chair of the Department of Global Health and Social Medicine at Harvard Medical School. He was the co-founder and chief strategist of Partners In Health (PIH), an international non-profit organization that since 1987 has provided direct health care services and undertaken research and advocacy activities on behalf of those who are sick and living in poverty. He was professor of medicine and chief of the Division of Global Health Equity at Brigham and Women's Hospital.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Lead",
+      "text": "Farmer and his colleagues in the U.S. and abroad pioneered novel community-based treatment strategies that demonstrate the delivery of high-quality health care in resource-poor settings in the U.S. and abroad. Their work is documented in the Bulletin of the World Health Organization, The Lancet, The New England Journal of Medicine, Clinical Infectious Diseases, the British Medical Journal and Social Science and Medicine.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 2,
+      "section": "Lead",
+      "text": "Farmer wrote extensively on Health and Human Rights, the role of social inequalities in the distribution and outcome of infectious diseases, and global health. Farmer pioneered the concept of community health works and decentralized models of care.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 3,
+      "section": "Lead",
+      "text": "He was known as \"the man who would cure the world\", as described in Tracy Kidder's Mountains Beyond Mountains (2003). Farmer and Partners in Health received the Peace Abbey Foundation Courage of Conscience Award in 2007 for saving lives by providing free health care to people in the world's poorest communities and working to improve health care systems globally. The story of PIH is told in Bending the Arc (2017). He was a proponent of liberation theology.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 4,
+      "section": "Lead",
+      "text": "On April 24, 2021, Farmer was named Aurora Humanitarian in recognition of his work with PIH. He died of a heart attack in 2022. Following his death, the Paul E. Farmer Maternal Center of Excellence in Koidu, Sierra Leone was named in his honor.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 5,
+      "section": "Early life and education",
+      "text": "Farmer was born in North Adams, Massachusetts, and raised in Weeki Wachee, Florida. He had first lived in Alabama for some of his childhood years. Then when his family moved to Florida, Farmer and his family of eight lived in an old school bus that his father had transformed into a mobile home. Farmer recounted his father as a \"free spirit,\" as he later on pursued commercial fishing and took his family to live with him on a houseboat in the Gulf of Mexico. Farmer's father then anchored the houseboat in a primitive bayou called Jenkins Creek where the family bathed, bringing jugs with drinking water from Brooksville. Farmer prioritized his education and excelled academically in school. Farmer's parents often read serious literature to their children, motivating them to learn as much as possible in regard to all that the world had to offer. The family dealt with financial difficulties that often led them to work in different environments. One summer, Farmer's family worked with Haitian migrant workers and picked citrus fruit, which was Farmer's first encounter of many with Haitian people.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 6,
+      "section": "Early life and education",
+      "text": "He was the brother of former professional wrestler Jeff Farmer. He was a graduate of Hernando High School in Brooksville, Florida, where he was elected president of his senior class. He attended Duke University as a Benjamin N. Duke Scholar, graduating summa cum laude with a Bachelor of Arts in medical anthropology in 1982. During his time at Duke, he went to Paris for half a year and learned French fluently which benefited him in his future work. He then came across the work of Rudolf Virchow, the 19th century German physician and scientist that developed public health medicine, who inspired Farmer's career trajectory. Farmer's passions were further shaped by the political atmosphere around him at the time with civil war and revolution breaking out in Central America (including the Nicaraguan Revolution, Salvadoran Civil War, and Guatemalan Civil War), and the rise of liberation theology which the Catholic clergy used to defy authoritarianism in the region. This ideology emphasized the \"preferential option for the poor,\" which consisted of the physical and spiritual wellbeing of the poor as a crucial component of the word of God. To some followers of Christianity, part of \"liberation theology\" that Christians need to focus on as their primary obligation involves helping the least fortunate of those around them.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 7,
+      "section": "Early life and education",
+      "text": "Farmer later became involved with migrant labor camps near campus, and came into contact with Sister Juliana DeWolf. She was working with the United Farm Workers, seeking to ameliorate the living circumstances of the laborers harvesting tobacco. Through this encounter, Farmer befriended many of the Haitian farm workers, and listened to their life experiences and stories. He became interested in Haiti and began learning Creole, interviewing Haitian migrant workers, and reading about Haiti's history.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 8,
+      "section": "Early life and education",
+      "text": "After graduating from Duke, Farmer began volunteering at a hospital in Cange in the Central Plateau of Haiti. Subsequently, he attended Harvard University, earning an MD and a PhD in medical anthropology in 1990, returning to Haiti multiple times during medical school to continue his work in Cange. He completed an internal medicine residency at Brigham and Women's Hospital in 1993 and an infectious disease fellowship in 1996. Farmer was board certified in internal medicine and infectious disease.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 9,
+      "section": "International work",
+      "text": "In 1987, Farmer, along with Jim Yong Kim, Ophelia Dahl, Thomas J. White, and Todd McCormack, co-founded Partners In Health. PIH began in Cange in the Central Plateau of Haiti and at the time of Farmer's death in February 2022 operated 16 sites across the country, with approximately 7,000 employees. PIH in Cange was known as Zanmi Lasante, the sister organization of PIH. Zanmi Lasante built schools, homes, and communal sanitation and water systems to help the community in central Haiti have improved facilities and resources. The organization vaccinated all of the local children while successfully decreasing malnutrition and infant mortality rates in the area. Zanmi Lasante also focused on AIDS prevention during the HIV crisis and successfully decreased HIV transmission rates to 4% from mothers to babies.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 10,
+      "section": "International work",
+      "text": "In 1999, the World Health Organization designated Farmer and a fellow PIH worker Jim Yong Kim to facilitate global multi-drug resistant tuberculosis (MDR TB) treatment programs, ensuring successful deliveries of antibiotics. With the help of a $44.7 million grant from the Bill & Melinda Gates Foundation, Farmer created specific drug-therapy initiatives for individuals in Haiti, Peru, and Russia. With this program having some of the highest cure rates in the world, it was clear that treating MDR TB could be done cost effectively in poor countries with functional delivery systems.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 11,
+      "section": "International work",
+      "text": "Hôpital Universitaire de Mirebalais opened in 2013 and provides tertiary care to patients, including oncology and trauma surgery services. Partners In Health also works in Rwanda, Lesotho, Malawi, Mexico, Peru, Sierra Leone, Liberia, Russia, and the Navajo Nation. The University of Global Health Equity is an initiative of Partners In Health that started in 2015 and focused on delivering the highest quality of health care by addressing the critical social and systemic forces causing inequities and inefficiencies in health care delivery.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 12,
+      "section": "International work",
+      "text": "In 2003, author Tracy Kidder's Mountains Beyond Mountains: The Quest of Dr. Paul Farmer, a Man Who Would Cure the World was published. The book describes Farmer's work in Haiti, Peru, and Russia.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 13,
+      "section": "International work",
+      "text": "In May 2009, Farmer was named Chair of Harvard Medical School's Department of Global Health and Social Medicine, succeeding Jim Yong Kim, his longtime friend and colleague. On December 17, 2010, Harvard University's president, Drew Gilpin Faust, and the President and Fellows of Harvard College, named Farmer as a University Professor, the highest honor that the university can bestow on one of its faculty members.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 14,
+      "section": "International work",
+      "text": "In August 2009, Farmer was named United Nations Deputy Special Envoy to Haiti (serving under former U.S. President Bill Clinton in his capacity as Special Envoy).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 15,
+      "section": "International work",
+      "text": "In December 2012, Farmer was appointed the United Nations Special Adviser to the Secretary-General on Community Based Medicine and Lessons from Haiti.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 16,
+      "section": "International work",
+      "text": "In 2020 during the COVID-19 pandemic, Farmer worked with PIH to develop a contact-tracing program in Massachusetts.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 17,
+      "section": "International work",
+      "text": "Farmer was editor-in-chief of Health and Human Rights. He was on the board of the Aristide Foundation for Democracy and was a co-founder and board member of the Institute for Justice & Democracy in Haiti. He was on the Board of PIVOT, a recently formed healthcare and research organization operating in Madagascar. He was a member of the advisory board of Incentives for Global Health, the NGO focused on developing the Health Impact Fund. He also served on the Global Advisory Council of GlobeMed, a student-driven global health organization that works through a partnership model.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 18,
+      "section": "International work",
+      "text": "Farmer served on the advisory board of Universities Allied for Essential Medicines, an international student-driven advocacy organization that works on issues of medicine development and affordability. Farmer was a board member of Kageno Worldwide, Inc., a community development agency that has worked in Kenya and Rwanda. He was on the board of trustees for EqualHealth, which builds critical consciousness towards health equity.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 19,
+      "section": "International work",
+      "text": "He also served as Chief of the Division of Global Health Equity at Brigham and Womens Hospital and was a leader in global health education.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 20,
+      "section": "Personal life and death",
+      "text": "Farmer was married to Didi Bertrand Farmer, a Haitian medical anthropologist and community health specialist who has led several initiatives at Partners in Health. Her most recent work focuses on empowering girls and young women in Haiti and Rwanda. They had three children. Farmer was Catholic and he wrote with Peruvian liberation theologian Gustavo Gutierrez, whose emphasis on \"the preferential option for the poor\" inspired PIH's mission statement of providing \"a preferential option for the poor in healthcare.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 21,
+      "section": "Personal life and death",
+      "text": "Farmer died in his sleep from an acute cardiac event in Butaro, Rwanda, on February 21, 2022, at the age of 62. Farmer had been involved in medical education at Butaro District Hospital and the Butaro campus of the University of Global Health Equity, which accepted its first class of medical students in 2019.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 22,
+      "section": "Awards, recognition, and legacy",
+      "text": "Farmer was the recipient of numerous honors, including the Bronislaw Malinowski Award and the Margaret Mead Award from the Society for Applied Anthropology, the Outstanding International Physician (Nathan Davis) Award from the American Medical Association, a John D. and Catherine T. MacArthur Foundation Fellowship, and, with his Partners In Health colleagues, the Hilton Humanitarian Prize. He was a member of the American Academy of Arts and Sciences and the Institute of Medicine of the National Academy of Sciences, from which he was awarded the 2018 Public Welfare Medal. In 2020, he was awarded the million-dollar Berggruen Prize.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 23,
+      "section": "Awards, recognition, and legacy",
+      "text": "Farmer is the posthumous namesake for the Paul E. Farmer Maternal Center of Excellence, a maternity hospital in Koidu, Sierra Leone containing the nation's first neonatal intensive care unit. Partners in Health contributed to the hospital's construction. It opened to patients in 2026.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 24,
+      "section": "List of Awards",
+      "text": "1999: Margaret Mead Award, American Anthropological Association and Society for Applied Anthropology, for \"Infections and Inequalities\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 25,
+      "section": "List of Awards",
+      "text": "2002: Outstanding International Physician Award (Nathan Davis Award), American Medical Association",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 26,
+      "section": "List of Awards",
+      "text": "2005: Conrad N. Hilton Humanitarian Prize (awarded to Partners In Health)",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 27,
+      "section": "List of Awards",
+      "text": "2005: Rudolf Virchow Award, Professional Prize (with Dr. Arachu Castro), Society for Medical Anthropology[circular reference]",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 28,
+      "section": "List of Awards",
+      "text": "2007: The Peace Abbey Foundation Courage of Conscience Award",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 29,
+      "section": "List of Awards",
+      "text": "2010: Honorary Doctor of Science, University of Pennsylvania",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 30,
+      "section": "List of Awards",
+      "text": "2010: S. Roger Horchow Award for Greatest Public Service by a Private Citizen, an award given out annually by Jefferson Awards",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 31,
+      "section": "List of Awards",
+      "text": "2011: named by Foreign Policy magazine to its list of top global thinkers",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 32,
+      "section": "List of Awards",
+      "text": "2011: Honorary Doctor of Humane Letters, University of South Florida",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 33,
+      "section": "List of Awards",
+      "text": "2011: Doctor of Humane Letters, Honoris Causa, Georgetown University",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 34,
+      "section": "List of Awards",
+      "text": "2013: Sword of Loyola, Loyola University Chicago Stritch School of Medicine",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 35,
+      "section": "List of Awards",
+      "text": "2015: Blessed are the Peacemakers Award, Catholic Theological Union",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 36,
+      "section": "List of Awards",
+      "text": "2015: Forbes 400 Lifetime Achievement Award For Social Entrepreneurship",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 37,
+      "section": "List of Awards",
+      "text": "2016: Bronislaw Malinowski Award, Society for Applied Anthropology",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 38,
+      "section": "List of Awards",
+      "text": "2019: Gold Medal for Distinguished Service to Humanity, The National Institute of Social Sciences",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 39,
+      "section": "List of Awards",
+      "text": "2019: Rwanda National Order of Outstanding Friendship (Igihango), by the President of Rwanda His Excellency Paul Kagame",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 40,
+      "section": "List of Awards",
+      "text": "2020: Recipient of the million dollar Berggruen Prize for Philosophy and Culture",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 41,
+      "section": "List of Awards",
+      "text": "2021: Aurora Humanitarian, in recognition of his work with PIH",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 42,
+      "section": "List of Awards",
+      "text": "2022 (posthumous) WHO Director-General's Global Health Leaders Award",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 43,
+      "section": "Books",
+      "text": "Fevers, Feuds, and Diamonds: Ebola and the Ravages of History. Paul Farmer. New York: Farrar, Straus and Giroux, 2020. ISBN 978-0-374-23432-4 Farmer first visited the Western African Ebola virus epidemic site in July 2014, and much of the book is devoted to his personal experiences. Reviewing the outbreak in 2020, he noted that there were almost no Ebola deaths in the U.S. or Europe. By Farmer's account, the West Africa Ebola death toll arose from the longstanding failure to invest in basic health infrastructure which resulted in a lack of proper medical care. Looking at the history of West Africa, Farmer blames the almost five centuries of European rule that resulted in the \"rapacious extraction—of rubber latex, timber, minerals, gold, diamonds and human chattel\" for the country's inability to provide adequate health care.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 44,
+      "section": "Books",
+      "text": "AIDS and Accusation: Haiti and the Geography of Blame, Berkeley: University of California Press, 1992, 1993, 2006 edition: ISBN 978-0-520-08343-1",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 45,
+      "section": "Books",
+      "text": "The Uses of Haiti, Monroe, Maine: Common Courage Press, 1994, 2003, 2005 edition: ISBN 978-1-56751-242-7",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 46,
+      "section": "Books",
+      "text": "Infections and Inequalities: The Modern Plagues, Berkeley: University of California Press, 1999, revised 2001 edition: ISBN 978-0-520-22913-6",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 47,
+      "section": "Books",
+      "text": "Pathologies of Power: Health, Human Rights, and the New War on the Poor, Berkeley: University of California Press, 2003, 2005 edition: ISBN 978-0-520-24326-2",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 48,
+      "section": "Books",
+      "text": "Global Health in Times of Violence, co-edited with Barbara Rylko-Bauer and Linda Whiteford, School for Advanced Research Press, 2009 edition: ISBN 978-1-934691-14-4",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 49,
+      "section": "Books",
+      "text": "Women, Poverty & AIDS: Sex, Drugs and Structural Violence (Series in Health and Social Justice), with coauthor Margaret Connors, Common Courage Press; Reprint edition (September 1996), ISBN 978-1-56751-074-4",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 50,
+      "section": "Books",
+      "text": "Partner to the Poor: A Paul Farmer Reader. Ed. Haun Saussy. Berkeley: University of California Press, 2010, ISBN 978-0-520-25713-9",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 51,
+      "section": "Books",
+      "text": "Haiti After the Earthquake, Ed. Abbey Gardner and Cassia van der Hoof Holstein. PublicAffairs, July 12, 2011, ISBN 978-1-58648-973-1",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 52,
+      "section": "Books",
+      "text": "To Repair the World: Paul Farmer Speaks to the Next Generation. Ed. Jonathan Weigel. Berkeley: University of California Press, 2013. ISBN 978-0-520-27597-3",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 53,
+      "section": "Books",
+      "text": "In the Company of the Poor: conversations between Dr. Paul Farmer and Fr. Gustavo Gutierrez. Ed. Michael Griffin and Jennie Weiss Block. Orbis Books, 2013: ISBN 978-1-62698-050-1",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 54,
+      "section": "Books",
+      "text": "Reimagining Global Health. Paul Farmer, Jim Yong Kim, Arthur Kleinman, and Matthew Basilico. Berkeley: University of California Press, 2013. ISBN 978-0-520-27199-9",
+      "tier": "claimed"
+    }
+  ],
+  "revid": 1387368507,
+  "revision_url": "https://en.wikipedia.org/w/index.php?oldid=1387368507",
+  "sector": "s.self_care",
+  "slug": "paul_farmer",
+  "split": "train",
+  "title": "Paul Farmer",
+  "url": "https://en.wikipedia.org/wiki/Paul_Farmer"
+}

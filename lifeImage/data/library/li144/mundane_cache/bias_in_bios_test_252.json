@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.visual_arts",
+  "fetched_at": "2026-12-21T18:36:13Z",
+  "id": "bias_in_bios:test:252",
+  "occupation": "painter",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Sinister mushrooms growing in a dank cellar. A family s first glimpse at Martians. A wonderful white vanilla ice-cream summer suit that changes everyone who wears it. A great artist drawing in the sand on the beach. A clunky contraption made out of household implements to help some kids play a game called Invasion. The most marvelous Christmas display a little boy ever saw. All those images and many more are inside this book, a new trade edition of thirty-one of Bradbury s most arresting tales--timeless short fiction that ranges from the farthest reaches of space to the innermost stirrings of the heart. Ray Bradbury is known worldwide as one of the century s great men of imagination. Here are thirty-one reasons why.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:252",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_252",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "painter (bias_in_bios #252)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=252&length=1"
+}

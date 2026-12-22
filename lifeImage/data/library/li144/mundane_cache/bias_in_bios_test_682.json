@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.nutrition",
+  "fetched_at": "2026-12-21T18:36:17Z",
+  "id": "bias_in_bios:test:682",
+  "occupation": "dietitian",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She received her Master of Science degree in Nutrition from Case Western Reserve University and completed her dietetic internship at University Hospitals Case Medical Center.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:682",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_682",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "dietitian (bias_in_bios #682)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=682&length=1"
+}

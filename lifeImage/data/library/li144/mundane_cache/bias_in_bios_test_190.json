@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:190",
+  "occupation": "chiropractor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Ms. Suyen Chong's NPI Number is #1184676843 and has been listed in the NPI registry for 12 years. Ms. Suyen Chong's practice location is listed as: 3219 Asbury Rd Dubuque, IA 52001-8401 and can be reached via phone at (563) 556-4040.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:190",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_190",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "chiropractor (bias_in_bios #190)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=190&length=1"
+}

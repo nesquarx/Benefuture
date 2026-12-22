@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.music",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:24",
+  "occupation": "dj",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Passionate about Electronic Music from a young age, in 2005 Emilien started his career by performing in Night Clubs. His atypical journey has lead him today to be director of the Label 'IIID Music'. He is also Sylvain Sturn's main associate for the music label 'Minimalminuts'. His music is original, influenced by diverse horizons, which twine up together to create, what is in the world of electronic music, his own.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:24",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_24",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "dj (bias_in_bios #24)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=24&length=1"
+}

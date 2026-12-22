@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.school_education",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:29",
+  "occupation": "teacher",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "When he’s not teaching, he keeps busy writing, running and occasionally preaching at his local church. He has a lovely wife and two sparkling daughters. His short stories have appeared in over a dozen magazines including Neo-opsis, MindFlights and Nightblade. His first book Flight of the Cosmonaut was recently published by The Fiction Works.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:29",
+  "sector": "s.learning",
+  "slug": "bias_in_bios_test_29",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "teacher (bias_in_bios #29)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=29&length=1"
+}

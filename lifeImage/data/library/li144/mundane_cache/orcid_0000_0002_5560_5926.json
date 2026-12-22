@@ -1,0 +1,27 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T19:02:26Z",
+  "id": "orcid_global:orcid:0000-0002-5560-5926",
+  "occupation": "researcher",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "http://fs.unm.edu/FlorentinSmarandache.htm In geometry he introduced the degree of negation of an axiom or of a theorem (see the Smarandache geometries which can be partially Euclidean and partially non-Euclidean, 1969), the multi-structure (see the Smarandache n-structures, where a weak structure contains an island of a stronger structure), and multi-space (a combination of heterogeneous spaces). He created and studied many sequences and functions in number theory. He generalized the fuzzy, intuitive, paraconsistent, multi-valent, dialetheist logics to the 'neutrosophic logic' (see Denis Howe's Dictionary of Computing, England) and, similarly, he generalized the fuzzy set to the 'neutrosophic set' (and its derivatives: 'paraconsistent set', 'intuitionistic set', 'dialethist set', 'paradoxist set', 'tautological set'). Also, he proposed an extension of the classical probability and the imprecise probability to the 'neutrosophic probability', that he defined as a tridimensional vector whose components are real subsets of the non-standard interval ]-0, 1+[. In 2007 he extended the neutrosophic set to Neutrosophic Overset (when some neutrosophic component is > 1), and to Neutrosophic Underset (when some neutrosophic component is 1 and some neutrosophic component together with its opposite or negation and the spectrum of \"neutralities\" .",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-5560-5926",
+  "region": "JP",
+  "sector": "s.work",
+  "slug": "orcid_0000_0002_5560_5926",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Florentin Smarandache (JP)",
+  "url": "https://orcid.org/0000-0002-5560-5926"
+}

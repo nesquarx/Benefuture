@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.design",
+  "fetched_at": "2026-12-21T18:36:23Z",
+  "id": "bias_in_bios:test:1186",
+  "occupation": "interior_designer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Upon obtaining her associate degree in interior design, she began her career working for a local firm. After gaining some experience she started her own retail business, which she ran for six years. She currently runs her own home-based interior design business, which specializes in consultation for private clients and builders of model homes.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:1186",
+  "sector": "s.built",
+  "slug": "bias_in_bios_test_1186",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "interior_designer (bias_in_bios #1186)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=1186&length=1"
+}

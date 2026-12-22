@@ -1,0 +1,47 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:45:23Z",
+  "id": "loc_ofp:loc_ofp_d9aa144a50c5",
+  "occupation": "first_responder",
+  "paragraph_count": 4,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Capt. William Diehl talks to Pat Jasper about his career in the coastguard and at the Houston Port Bureau. He recollects how the coastguard handled Hurricane Ike and what it means to save lives. He also talks about how important it is to develop the waterways as a pivotal point in global trading.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Recorded at the offices at the Greater Houston Port Bureau, Inc. of the Port of Houston Authority, Houston, Texas, May 15, 2012.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00368) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655484/",
+  "sector": "s.work",
+  "slug": "loc_ofp_d9aa144a50c5",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "train",
+  "title": "William Justin Diehl interview conducted by Pat Jasper, 2012-05-15",
+  "url": "https://www.loc.gov/item/2016655484/"
+}

@@ -1,0 +1,27 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T19:01:42Z",
+  "id": "orcid_global:orcid:0000-0001-6310-5342",
+  "occupation": "researcher",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "My current research interests are metabolomics-based functional genomics, biochemistry, molecular biology and biotechnology of primary and secondary metabolism in plants. Recent focus has been put on the development of integration of multi-omics emphasizing metabolomics. By means of this integrated approach, I am engaging in biosynthetic/metabolic study of a wide-range of plant products; e.g., sulfur-containing compounds, amino acids, flavonoids, phenolics, alkaloids and terpenoids.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0001-6310-5342",
+  "region": "PH",
+  "sector": "s.work",
+  "slug": "orcid_0000_0001_6310_5342",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "held_out",
+  "title": "Kazuki Saito (PH)",
+  "url": "https://orcid.org/0000-0001-6310-5342"
+}

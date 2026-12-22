@@ -1,0 +1,27 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T19:02:31Z",
+  "id": "orcid_global:orcid:0000-0003-3983-9009",
+  "occupation": "researcher",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Generally, I am interested in studying complex systems using both mechanism-based and data-driven approaches. The ultimate goal is to understand (some of) the design principles of complex systems, whether it is physical, biological or social systems. Such design principles will guide us on de novo design or systematic control of these complex systems.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0003-3983-9009",
+  "region": "KR",
+  "sector": "s.work",
+  "slug": "orcid_0000_0003_3983_9009",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Song Feng (KR)",
+  "url": "https://orcid.org/0000-0003-3983-9009"
+}

@@ -1,0 +1,886 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 106,
+  "coarse_domain": "c.charity_giving",
+  "fetched_at": "2026-12-21T18:22:37Z",
+  "lang": "en",
+  "pageid": 211518,
+  "paragraph_count": 124,
+  "paragraphs": [
+    {
+      "has_citation": true,
+      "index": 0,
+      "section": "Lead",
+      "text": "Warren Edward Buffett (/ˈbʌfɪt/ BUFF-it; August 30, 1930 – December 1, 2026) was an American businessman, investor and philanthropist who was the chairman and CEO of the conglomerate holding company Berkshire Hathaway. Buffett was dubbed one of the greatest investors of all time. According to Forbes, Buffett's estimated net worth made him the richest person in the world for a year (US$62 billion in 2008, equivalent to US$92.7 billion in 2025) and the seventh richest person in the world at the time of his death (US$157.5 billion in 2026).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Lead",
+      "text": "Buffett was born in Omaha, Nebraska. As the son of U.S. congressman and businessman Howard Buffett, he developed an interest in business and investing during his youth. He entered the Wharton School of the University of Pennsylvania in 1947 before graduating from the University of Nebraska in Lincoln at 20. He went on to graduate from Columbia Business School, where he molded his investment approach around the concept of value investing pioneered by Benjamin Graham. He attended the New York Institute of Finance to focus on his economics background and soon pursued a business career.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 2,
+      "section": "Lead",
+      "text": "In 1954, he went to work for Graham at the Graham-Newman Corporation. After Graham retired, he created Buffett Partnership Ltd. in 1956 and his investment firm eventually acquired textile manufacturer Berkshire Hathaway. After the partnership's dissolution in 1969, Buffett emerged as the company's chairman, CEO and largest shareholder in 1970, transforming it into a conglomerate holding company. In 1978, fellow investor and long-time business associate Charlie Munger joined Buffett as vice-chairman.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 3,
+      "section": "Lead",
+      "text": "Buffett's investment record at Berkshire Hathaway from 1965 to 2025 made it one of America's foremost holding companies and one of the world's leading corporate conglomerates. He was nicknamed the \"Oracle\" or \"Sage\" of Omaha. Buffett adhered to the principles of value investing and frugality despite his wealth. He pledged to give away 99 percent of his fortune to philanthropic causes; he founded the Giving Pledge in 2010, with Bill Gates and Melinda French Gates, whereby billionaires pledge to give away at least half of their fortunes. By 2026 he had given away over 60% of his Berkshire shares, primarily to family foundations (including the Susan Thompson Buffett Foundation) and to the Gates Foundation. His will provides for the distribution of his remaining Berkshire shares to charity by 2034.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 4,
+      "section": "Contents",
+      "text": "3 Investment philosophy 3.1 Index funds versus active management",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 5,
+      "section": "Contents",
+      "text": "6 Philanthropy 6.1 Giving away his fortune 6.1.1 During his lifetime",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 6,
+      "section": "Early life and education",
+      "text": "Buffett was born on August 30, 1930, in Omaha, Nebraska, as the second of three children and the only son of Congressman Howard Buffett and his wife, Leila (née Stahl) Buffett. He began his education at Rose Hill Elementary School. His grandparents on his father's side were Ernest P. Buffett and Henrietta Duvall Buffett, owners of a grocery business. The Buffet surname (renamed to Buffett) originates in France with a Huguenot weaver, named John Buffett, who became Buffett's first American Buffett ancestor when he emigrated to New York in the late 17th century.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 7,
+      "section": "Early life and education",
+      "text": "In 1942, his father was elected to the first of four terms in the United States Congress. After moving with his family to Washington, D.C., Warren finished elementary school, attended Alice Deal Junior High School and graduated from what was then Woodrow Wilson High School in 1947, where his senior yearbook picture reads: \"likes math; a future stockbroker\". Upon finishing high school and finding success with his side entrepreneurial and investment ventures, Buffett wanted to skip college to go directly into business, but was overruled by his father.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 8,
+      "section": "Early life and education",
+      "text": "He showcased an interest in business and investing at a young age. He was inspired by a book he borrowed from the Omaha public library at age seven, One Thousand Ways to Make $1000. Much of Buffett's early childhood years were enlivened with entrepreneurial ventures. In one of his first business ventures, Buffett sold chewing gum, Coca-Cola, and weekly magazines door to door. He worked in his grandfather's grocery store. During his high school years, he also made money delivering newspapers, selling golf balls and stamps, and detailing cars, among other means.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 9,
+      "section": "Early life and education",
+      "text": "On his first income tax return in 1944, Buffett took a $35 deduction (equivalent to $640 in 2025) for the use of his bicycle and watch on his paper route. In 1945, as a high school sophomore, Buffett and a friend spent $25 (equivalent to $450 in 2025) to purchase a used pinball machine, which they placed in the local barber shop. Within months, they owned several machines in three different barber shops across Omaha. In 1947 they sold the business to a war veteran for $1,200 (equivalent to $17,000 in 2025).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 10,
+      "section": "Early life and education",
+      "text": "Buffett's interest in the stock market and investing dates back to his schoolboy days spent in the customers' lounge of a regional stock brokerage near his father's own brokerage office. His father took interest in cultivating and educating the young Warren's curiosity surrounding the subject of business and investing, even at one point taking him to visit the New York Stock Exchange when he was 10. At 11, he bought three shares of Cities Service Preferred for himself, and three for his sister Doris Buffett.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 11,
+      "section": "Early life and education",
+      "text": "At 15, Warren made more than $175 monthly (equivalent to $3,130 in 2025) delivering Washington Post newspapers. In high school, he invested in a business owned by his father and bought a 40-acre farm worked by a tenant farmer. He bought the land when he was 14 years old with $1,200 (equivalent to $22,000 in 2025) of his savings. By the time he graduated from college, Buffett had amassed $9,800 in savings (equivalent to $133,000 in 2025).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 12,
+      "section": "Early life and education",
+      "text": "In 1947, Buffett matriculated at the Wharton School of the University of Pennsylvania. He would have preferred to focus on his business ventures, but enrolled due to pressure from his father. Warren studied there for two years and joined the Alpha Sigma Phi fraternity. He then transferred to the University of Nebraska where he graduated with a Bachelor of Science in business administration with major in Investment management in 1951. After being rejected by Harvard Business School in the spring of 1950, Buffett enrolled at Columbia Business School of Columbia University upon learning that Benjamin Graham taught there. He earned a Master of Science in Economics from Columbia in 1951. After graduating, Buffett attended the New York Institute of Finance. In 1951, following his graduation from Columbia Business School, Buffett enlisted in the Nebraska Army National Guard at age 21. Serving during the Korean War era, he worked as an enlisted pay specialist responsible for manually disbursing cash salaries to soldiers and maintaining payroll records. During the spring of 1952, his unit was mobilized to assist with flood relief efforts in Omaha—an assignment that nearly coincided with his wedding to Susan Thompson. When Buffett relocated to New York in 1954 to work for Benjamin Graham, he transferred to the New York Army National Guard. He reached the rank of corporal before being discharged in November 1956 as his family and business commitments expanded.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 13,
+      "section": "Early life and education",
+      "text": "The basic ideas of investing are to look at stocks as business, use the market's fluctuations to your advantage, and seek a margin of safety. That's what Ben Graham taught us. A hundred years from now they will still be the cornerstones of investing.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 14,
+      "section": "Early business career",
+      "text": "In 1951, Buffett discovered that Graham was on the board of GEICO insurance. Taking a train to Washington, D.C., on a Saturday, he knocked on the door of GEICO's headquarters until a janitor admitted him. There he met Lorimer Davidson, GEICO's vice president, and the two discussed the insurance business for hours, and Buffett made his first purchase of GEICO stock. Davidson would eventually become Buffett's lifelong friend and a lasting influence, and would later recall that he found Buffett to be an \"extraordinary man\" after only fifteen minutes. Buffett wanted to work on Wall Street, but both his father and Ben Graham urged him not to. He offered to work for Graham for free, but Graham refused.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 15,
+      "section": "Early business career",
+      "text": "He returned to Omaha and worked as a stockbroker at his father's firm, Buffett-Falk & Co., as an investment salesman, while taking a Dale Carnegie public speaking course. Using what he learned, he felt confident enough to teach an \"Investment Principles\" night class at the University of Nebraska-Omaha. The average age of his students was more than twice his own. During this time he also purchased a Sinclair gas station as a side investment, but it was unsuccessful.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 16,
+      "section": "Early business career",
+      "text": "In 1954, Buffett accepted a job at Graham's partnership, the Graham-Newman Corporation, as a securities analyst. His starting salary was $12,000 a year (equivalent to $144,000 in 2025). There he worked closely with Walter Schloss. Graham was adamant that stock picks should provide a wide margin of safety after weighing the trade-off between their price and their intrinsic value. In 1956, Graham retired and closed his partnership. At this time Buffett, who had amassed personal savings of over $174,000 (equivalent to $2.06 million in 2025), decided to return to Omaha, where he would quickly start a series of investment partnerships.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 17,
+      "section": "Early business career",
+      "text": "He formed the first Buffett Partnership in 1956, raising money from friends and family. In 1957, Buffett operated three investment partnerships. By 1959, the total had grown to six partnerships. That summer, Buffett was introduced to his future partner Charlie Munger during a business luncheon at The Omaha Club. In 1961, Buffett revealed that 35% of the partnership's assets were invested in the Sanborn Map Company. He explained that Sanborn stock sold for only $45 per share in 1958 (equivalent to $502 in 2025), but the company's investment portfolio was worth $65 per share (equivalent to $725 in 2025). This meant that Sanborn's map business was being valued at \"minus $20\". Buffett eventually purchased 23% of the company's outstanding shares as an activist investor, obtaining a seat for himself on the board of directors, and allied with other dissatisfied shareholders to control 44% of the shares. To avoid a proxy fight, the board offered to repurchase shares at fair value, paying with a portion of its investment portfolio. 77% of the outstanding shares were turned in. Buffett reaped a 50 percent return on investment in just two years.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 18,
+      "section": "Early business career",
+      "text": "In 1962, Buffett became a millionaire with the success of his partnerships, which by then had grown to 11 entities and held nearly $7.2 million (equivalent to $76.6 million in 2025), of which more than $1,025,000 (equivalent to $10.9 million in 2025) belonged to Buffett. At the start of the year, he merged the various partnerships into the single entity Buffett Partnership, Ltd., and put all of his own money into the partnership. The agreement with the partners stipulated that he got 25% of all annual profits over 6%. The most profitable investment for the partnership was American Express.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 19,
+      "section": "Assuming Berkshire",
+      "text": "In 1962 Buffett began buying stock of Berkshire Hathaway, a struggling textile manufacturer, for Buffett Partnership Ltd. at $7.50 per share, anticipating that as the company liquidated textile mills there would come a tender offer when he could sell the shares at a profit. A year later, Buffett's partnership owned 7% of the company. In 1964, Buffett offered to sell his shares back to the company for $11.50 each. Seabury Stanton, the president of Berkshire Hathaway, told Buffett orally that he had a deal. A few weeks later, Warren Buffett received the tender offer in writing, but the tender offer was for only $11.375 per share. Buffett later admitted that this lower, undercutting offer made him angry. Instead of selling at the slightly lower price, Buffett bought more of the stock at an even higher price to take control of the company and fire Stanton; Stanton and his son resigned in 1965. However, this left Buffett's fund with a controlling interest in a declining textile business.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 20,
+      "section": "Assuming Berkshire",
+      "text": "Buffett, together with Charlie Munger and other partners, formed Diversified Retailing Company (DRC) to conduct his first investment in a private business – Hochschild, Kohn and Co, a privately owned Baltimore department store. Buffett and Munger, both through DRC and through their individual partnerships, also began buying shares in Blue Chip Stamps, later taking control of the company and using it to acquire See's Candies.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 21,
+      "section": "Assuming Berkshire",
+      "text": "In 1969, Buffett dissolved his investment partnership, and distributed its shares of Berkshire Hathaway, Diversified Retailing Company and Blue Chip Stamps to the partners (of which he was the largest). He also spent almost all his cash proceeds from the partnership (around $15 million) to buy more shares in BH and DRC from his former partners. DRC merged with Berkshire in 1978 (bringing Charlie Munger in as Vice-Chairman) and with Blue Chip Stamps in 1983, bringing all of Buffett's investment operations under Berkshire.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 22,
+      "section": "Assuming Berkshire",
+      "text": "Buffett has described buying the Berkshire Hathaway textile company as the biggest investment mistake he had ever made, denying him and his partners around 40% of all future appreciation. He has estimated that had he invested his partnership's money directly in insurance businesses in 1967 instead of indirectly via Berkshire Hathaway (due to what he perceived as a slight by an individual), he and his partners would have double the money. In 1985, the company's last textile operations were shut down.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 23,
+      "section": "Assuming Berkshire",
+      "text": "In 1973, Berkshire began to acquire stock in the Washington Post Company. Buffett became close friends with Katharine Graham, who controlled the company and its flagship newspaper and joined its board. In 1974, the SEC opened a formal investigation into Buffett and Berkshire's acquisition of Wesco Financial, due to possible conflict of interest. No charges were brought. In 1977, Berkshire indirectly purchased the Buffalo Evening News for $32.5 million (equivalent to $173 million in 2025). Antitrust charges started, instigated by its rival, the Buffalo Courier-Express. Both papers lost money until the Courier-Express folded in 1982.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 24,
+      "section": "Assuming Berkshire",
+      "text": "In 1979, Berkshire began to acquire stock in ABC. Capital Cities announced a $3.5 billion ($10.5 billion in 2025) purchase of ABC on March 18, 1985, surprising the media industry, as ABC was four times bigger than Capital Cities at the time. Buffett helped finance the deal in return for a 25% stake in the combined company. The newly merged company, known as Capital Cities/ABC (or CapCities/ABC), was forced to sell some stations due to Federal Communications Commission ownership rules. The two companies also owned several radio stations in the same markets. Buffett's net worth passed one billion dollars in 1985.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 25,
+      "section": "Assuming Berkshire",
+      "text": "In 1987, Berkshire Hathaway purchased a 12% stake in Salomon Inc., making it the largest shareholder and Buffett a director. In 1990, a scandal involving John Gutfreund (former CEO of Salomon Brothers) surfaced. A rogue trader, Paul Mozer, was submitting bids in excess of what was allowed by Treasury rules. When this was brought to Gutfreund's attention, he did not immediately suspend Mozer. Gutfreund left the company in August 1991. Buffett became chairman of Salomon until the crisis passed. In 1988, Buffett began buying The Coca-Cola Company stock, eventually purchasing up to 7% of the company for $1.02 billion (equivalent to $2.78 billion in 2025). It would turn out to be one of Berkshire's most lucrative investments and one which it still holds. In November 1991, Buffett had a cameo on All My Children as himself giving advice to Erica Kane (Susan Lucci).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 26,
+      "section": "As a billionaire",
+      "text": "In 1998, Buffett acquired General Re (Gen Re) as a subsidiary in a deal that presented difficulties – according to the Rational Walk investment website, \"underwriting standards proved to be inadequate\", while a \"problematic derivatives book\" was resolved after numerous years and a significant loss. Gen Re later provided reinsurance after Buffett became involved with Maurice R. Greenberg at AIG in 2002.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 27,
+      "section": "As a billionaire",
+      "text": "During a 2005 investigation of an accounting fraud case involving AIG, Gen Re executives became implicated. On March 15, 2005, the AIG board forced Greenberg to resign from his post as chairman and CEO after New York state regulators claimed that AIG had engaged in questionable transactions and improper accounting. On February 9, 2006, AIG agreed to pay a $1.6 billion fine (equivalent to $2.56 billion in 2025).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 28,
+      "section": "As a billionaire",
+      "text": "In 2010, the U.S. government agreed to a $92 million (equivalent to $136 million in 2025) settlement with Gen Re, allowing the Berkshire Hathaway subsidiary to avoid prosecution in the AIG case. Gen Re also made a commitment to implement \"corporate governance concessions\", which required Berkshire Hathaway's chief financial officer to attend General Re's audit committee meetings and mandated the appointment of an independent director.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 29,
+      "section": "As a billionaire",
+      "text": "In 2002, Buffett entered into $11 billion (equivalent to $19.7 billion in 2025) worth of forward contracts to deliver U.S. dollars against other currencies. By April 2006, his total gain on these contracts was over $2 billion (equivalent to $3.19 billion in 2025). Buffett announced in June 2006 that he would gradually give away 85% of his Berkshire holdings to five foundations in annual gifts of stock, starting in July 2006—the largest contribution going to the Bill and Melinda Gates Foundation. In 2007, in a letter to shareholders, Buffett announced that he was looking for a younger successor, or perhaps successors, to run his investment business.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 30,
+      "section": "2007–08 financial crisis",
+      "text": "Buffett ran into criticism during the subprime mortgage crisis of 2007 and 2008, part of the Great Recession starting in 2007, that he had allocated capital too early resulting in suboptimal deals. \"Buy American. I am\", he wrote for an opinion piece published in the New York Times in 2008. Buffett called the downturn in the financial sector that started in 2007 \"poetic justice\". Buffett's Berkshire Hathaway suffered a 77% drop in earnings during Q3 2008 and several of his later deals suffered large mark-to-market losses.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 31,
+      "section": "2007–08 financial crisis",
+      "text": "On September 23, 2008, Berkshire Hathaway acquired 10 percent of perpetual preferred stock of Goldman Sachs. Some of Buffett's put options (European exercise at expiry only) that he wrote (sold) were running at around $6.73 billion (equivalent to $10.1 billion in 2025) mark-to-market losses as of late 2008. The scale of the potential loss prompted the SEC to demand that Berkshire produce, \"a more robust disclosure\" of factors used to value the contracts. Buffett also helped Dow Chemical pay for its $18.8 billion (equivalent to $28.1 billion in 2025) takeover of Rohm & Haas. He thus became the single largest shareholder in the enlarged group with his Berkshire Hathaway, which provided $3 billion (equivalent to $4.49 billion in 2025), underlining his instrumental role during the crisis in debt and equity markets.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 32,
+      "section": "2007–08 financial crisis",
+      "text": "In 2008, Buffett became the richest person in the world, garnering a total net worth estimated at $62 billion (equivalent to $92.7 billion in 2025) by Forbes and at $58 billion (equivalent to $86.7 billion in 2025) by Yahoo, dethroning Bill Gates, who had been number one on the Forbes list for 13 consecutive years. In 2009, Gates regained the top position on the Forbes list, with Buffett shifted to second place. Both of the men's values dropped, to $40 billion (equivalent to $60 billion in 2025) and $37 billion (equivalent to $55.5 billion in 2025) respectively—according to Forbes, Buffett lost $25 billion (equivalent to $37.5 billion in 2025) over a 12-month period during 2008/2009.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 33,
+      "section": "2007–08 financial crisis",
+      "text": "In October 2008, the media reported that Buffett had agreed to buy General Electric (GE) preferred stock. The operation included special incentives: he received warrants to buy $3 billion worth of GE common stock at $22.25 per share (equivalent to $33.27 in 2025) over the five years following the agreement, and Buffett also received a 10% dividend (callable within three years). In February 2009, Buffett sold some Procter & Gamble Co. and Johnson & Johnson shares from his personal portfolio. In addition to suggestions of mistiming, the wisdom in keeping some of Berkshire's major holdings, including The Coca-Cola Company, which in 1998 peaked at $86 (equivalent to $170 in 2025), raised questions. Buffett discussed the difficulties of knowing when to sell in the company's 2004 annual report:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 34,
+      "section": "2007–08 financial crisis",
+      "text": "That may seem easy to do when one looks through an always-clean, rear-view mirror. Unfortunately, however, it's the windshield through which investors must peer, and that glass is invariably fogged.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 35,
+      "section": "2007–08 financial crisis",
+      "text": "In March 2009, Buffett said in a cable television interview that the economy had \"fallen off a cliff ... Not only has the economy slowed down a lot, but people have really changed their habits like I haven't seen\". Additionally, Buffett feared that inflation levels that occurred in the 1970s—which led to years of painful stagflation—might re-emerge.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 36,
+      "section": "A capitalized Berkshire",
+      "text": "In 2009, Buffett invested $2.6 billion (equivalent to $3.9 billion in 2025) as a part of Swiss Re's campaign to raise equity capital. Berkshire Hathaway already owned a 3% stake, with rights to own more than 20%. Also in 2009, Buffett acquired Burlington Northern Santa Fe Corp. for $34 billion (equivalent to $51 billion in 2025) in cash and stock. Alice Schroeder, author of Snowball, said that a key reason for the purchase was to diversify Berkshire Hathaway from the financial industry. Measured by market capitalization in the Financial Times Global 500, Berkshire Hathaway was the eighteenth largest corporation in the world as of June 2009.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 37,
+      "section": "A capitalized Berkshire",
+      "text": "In 2009, Buffett divested his failed investment in ConocoPhillips.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 38,
+      "section": "A capitalized Berkshire",
+      "text": "The merger with the Burlington Northern Santa Fe Railway (BNSF) closed upon BNSF shareholder approval during Q1 of 2010. This deal was valued at approximately $44 billion (equivalent to $65 billion in 2025), with $10 billion of outstanding BNSF debt and represented an increase of the previously existing stake of 22%.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 39,
+      "section": "A capitalized Berkshire",
+      "text": "In June 2010, Buffett defended the credit-rating agencies for their role in the U.S. financial crisis, claiming:",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 40,
+      "section": "A capitalized Berkshire",
+      "text": "Very, very, very few people could appreciate the bubble. That's the nature of bubbles—they become mass delusions.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 41,
+      "section": "A capitalized Berkshire",
+      "text": "On March 18, 2011, Goldman Sachs was given Federal Reserve approval to buy back Berkshire's preferred stock in Goldman. Buffett had been reluctant to give up the stock, which averaged $1.4 million (equivalent to $2 million in 2025) in dividends per day, saying:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 42,
+      "section": "A capitalized Berkshire",
+      "text": "I'm going to be the Osama bin Laden of capitalism. I'm on my way to an unknown destination in Asia where I'm going to look for a cave. If the U.S. Armed forces can't find Osama bin Laden in 10 years, let Goldman Sachs try to find me.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 43,
+      "section": "A capitalized Berkshire",
+      "text": "In November 2011, it was announced that over the course of the previous eight months, Buffett had bought 64 million shares of International Business Machines Corp (IBM) stock, worth around $11 billion (equivalent to $15.7 billion in 2025). This unanticipated investment raised his stake in the company to around 5.5 percent—the largest stake in IBM alongside that of State Street Global Advisors. Buffett had said on numerous prior occasions that he would not invest in technology because he did not fully understand it, so the move came as a surprise to many investors and observers. During the interview, in which he revealed the investment to the public, Buffett stated that he was impressed by the company's ability to retain corporate clients and said, \"I don't know of any large company that really has been as specific on what they intend to do and how they intend to do it as IBM\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 44,
+      "section": "A capitalized Berkshire",
+      "text": "In May 2012, Buffett's acquisition of Media General, consisting of 63 newspapers in the south-eastern U.S., was announced. The company was the second news print purchase made by Buffett in one year. Interim publisher James W. Hopson announced on July 18, 2013, that the Press of Atlantic City would be sold to Buffett's BH Media Group by ABARTA, a private holding company based in Pittsburgh, U.S. At the Berkshire shareholders meeting in May 2013, Buffett explained that he did not expect to \"move the needle\" at Berkshire with newspaper acquisitions, but he anticipates an annual return of 10 percent. The Press of Atlantic City became Berkshire's 30th daily newspaper, following other purchases such as Virginia, U.S.' Roanoke Times and The Tulsa World in Oklahoma, U.S.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 45,
+      "section": "A capitalized Berkshire",
+      "text": "After the difficulties of the economic crisis, Buffett managed to bring its company back to its pre-recession standards: in Q2 2014, Berkshire Hathaway made $6.4 billion (equivalent to $8.7 billion in 2025) in net profit, the most it had ever made in a three-month period. On August 14, 2014, the price of Berkshire Hathaway's shares hit $200,000 a share (equivalent to $271,999 in 2025) for the first time, capitalizing the company at $328 billion (equivalent to $446 billion in 2025). While Buffett had given away much of his stock to charities by this time, he still held 321,000 shares worth $64.2 billion (equivalent to $87.3 billion in 2025). On August 20, 2014, Berkshire Hathaway was fined $896,000 (equivalent to $1,219,000 in 2025) for failing to report as required the December 9, 2013, purchase of shares in USG Corporation.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 46,
+      "section": "A capitalized Berkshire",
+      "text": "A 2023 ProPublica article based on a leak of confidential IRS data alleged that Buffett had made equity trades in his personal portfolio involving companies that Berkshire Hathaway bought or sold during the same quarter or the quarter before, raising concerns about conflicts of interest. On three dates between 2009 and 2012, Buffett sold shares of Johnson and Johnson, Walmart, and Wells Fargo, with the sales totaling $80 million in value (equivalent to $120 million in 2025). Although Buffett did not comment, Berkshire Hathaway's Vice Chairman Charlie Munger dismissed the allegations, saying \"I don't think there's the slightest chance that Warren Buffett is doing something that is deeply evil to make money for himself.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 47,
+      "section": "A capitalized Berkshire",
+      "text": "At Berkshire Hathaway's annual meeting on May 3, 2025, Buffett requested that the board appoint Greg Abel to succeed him as CEO of the company at the end of the year. On May 5, 2025, the company announced the appointment of Abel as president and CEO, effective January 1, 2026, with Buffett remaining chairman. Buffett stepped down as chairman on September 18, 2026, effective immediately, with his son Howard Graham Buffett succeeding him. He remained a director of the company until his death.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 48,
+      "section": "Investment philosophy",
+      "text": "Buffett's writings included his annual reports and various articles. Buffett was recognized by communicators as a great story-teller, as evidenced by his annual letters to shareholders. He warned about the pernicious effects of inflation:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 49,
+      "section": "Investment philosophy",
+      "text": "The arithmetic makes it plain that inflation is a far more devastating tax than anything that has been enacted by our legislatures. The inflation tax has a fantastic ability to simply consume capital. It makes no difference to a widow with her savings in a 5 percent passbook account whether she pays 100 percent income tax on her interest income during a period of zero inflation, or pays no income taxes during years of 5 percent inflation.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 50,
+      "section": "Investment philosophy",
+      "text": "In his article, \"The Superinvestors of Graham-and-Doddsville\", Buffett rebutted the academic efficient-market hypothesis, that beating the S&P 500 was \"pure chance\", by highlighting the results achieved by a number of students of the Graham and Dodd value investing school of thought. In addition to himself, Buffett named Walter J. Schloss, Tom Knapp, Ed Anderson (Tweedy, Browne LLC), William J. Ruane (Sequoia Fund), Charlie Munger (Buffett's partner at Berkshire), Rick Guerin (Pacific Partners Ltd.), and Stan Perlmeter (Perlmeter Investments). In his November 1999 Fortune article, he warned of investors' unrealistic expectations:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 51,
+      "section": "Investment philosophy",
+      "text": "Let me summarize what I've been saying about the stock market: I think it's very hard to come up with a persuasive case that equities will over the next 17 years perform anything like—anything like—they've performed in the past 17. If I had to pick the most probable return, from appreciation and dividends combined, that investors in aggregate—repeat, aggregate—would earn in a world of constant interest rates, 2% inflation, and those ever hurtful frictional costs, it would be 6%!",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 52,
+      "section": "Index funds versus active management",
+      "text": "Buffett was a supporter of index funds for people who are either not interested in managing their own money or do not have the time. Buffett was skeptical that active management can outperform the market in the long run, and advised both individual and institutional investors to move their money to low-cost index funds that track broad, diversified stock market indices. Buffett said in one of his letters to shareholders that \"when trillions of dollars are managed by Wall Streeters charging high fees, it will usually be the managers who reap outsized profits, not the clients.\" In 2007, Buffett made a bet with numerous managers that a simple S&P 500 index fund will outperform hedge funds that charge exorbitant fees. By 2017, the index fund was outperforming every hedge fund that made the bet against Buffett.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 53,
+      "section": "Using investment banks",
+      "text": "Buffett had a long-standing aversion to using the services of investment banks via Berkshire Hathaway.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 54,
+      "section": "Investment style",
+      "text": "In his early years, Warren Buffett was influenced by Benjamin Graham, who was known as \"the father of value investing.” When studying under Graham in Columbia Business School, Buffett adopted that style which was to find undervalued stocks below their intrinsic value known as \"cigar butts\". He believed in buying \"durable competitive stocks\" rather than just \"cheap stocks\" which he assessed by brand loyalty, strong consistent earnings, competitive advantage and pricing power in addition to holding it for long term. He came up with rules such as 1. \"Never lose money,\" 2. \"Never forget rule number 1,\" believing in the importance of protecting capital. He believed the ideal holding period for a stock was forever and he even said in a 1996 letter to Berkshire Hathaway shareholders \"If you aren't willing to own a stock for ten years, don't even think about owning it for ten minutes.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 55,
+      "section": "Dollar and gold",
+      "text": "The trade deficit induced Buffett to enter the foreign currency market for the first time in 2002. He substantially reduced his stake in 2005 as changing interest rates increased the costs of holding currency contracts. Buffett remained bearish on the dollar, stating that he was looking to acquire companies with substantial foreign revenues. Buffett was critical of gold as an investment, with his critique being based primarily on its non-productive nature. In a 1998 address at Harvard,[full citation needed] Buffett said:",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 56,
+      "section": "Dollar and gold",
+      "text": "It gets dug out of the ground in Africa, or someplace. Then we melt it down, dig another hole, bury it again and pay people to stand around guarding it. It has no utility. Anyone watching from Mars would be scratching their head.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 57,
+      "section": "In 1977, about stocks, gold, farmland and inflation, he stated",
+      "text": "Stocks are probably still the best of all the poor alternatives in an era of inflation—at least they are if you buy in at appropriate prices.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 58,
+      "section": "In 1977, about stocks, gold, farmland and inflation, he stated",
+      "text": "From 2020 to 2021, Berkshire Hathaway owned shares in Barrick Gold, a gold mining company.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 59,
+      "section": "In 1977, about stocks, gold, farmland and inflation, he stated",
+      "text": "Between July 1997 and January 1998, Berkshire Hathaway purchased 129.7 million ounces of silver.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 60,
+      "section": "High technology",
+      "text": "In May 2012, Buffett said he had avoided buying stock in high-technology companies such as Facebook and Google, due to them being complex and difficult to understand on top of their concomitant complications from being hard to confidently estimate their future value. Starting in 2016, however, Berkshire Hathaway started buying Apple stock. He also stated that initial public offerings (IPO) of new stock issues are almost always bad investments. Buffett advised investors to look for companies that would have good value in ten years.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 61,
+      "section": "Bitcoin and cryptocurrencies",
+      "text": "In an interview with CNBC in January 2018, Buffett said the recent craze over bitcoin and other cryptocurrencies would not end well, adding that \"when it happens or how or anything else, I don't know,\" and later that year calling it \"rat poison squared.\" But he also said he would not take a short position on bitcoin futures.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 62,
+      "section": "Personal life",
+      "text": "In 1949, Buffett developed a crush on a young woman whose boyfriend had a ukulele. In an attempt to compete, he bought one of the instruments and played it thereafter. Though the attempt to capture her attention was unsuccessful, his music interest became a key part of his becoming a part of Susan Thompson's life, and led to their marriage. Buffett often played the instrument at stockholder meetings and other opportunities. His love of the instrument led to the commissioning of two custom Dairy Queen ukuleles by Dave Talsma, one of which was auctioned for charity.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 63,
+      "section": "Personal life",
+      "text": "In 1952, Buffett married Susan at Dundee Presbyterian Church. The following year, they had their first child, Susan Alice. She was followed by Howard (b. 1954) and Peter (b. 1958). The couple began living separately in 1977, although they remained married until Susan's death in July 2004.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 64,
+      "section": "Personal life",
+      "text": "In 2006, on his 76th birthday, Buffett married his longtime companion, Astrid Menks, who was then 60 years old—she had lived with him since his wife's departure to San Francisco in 1977. Susan had arranged for the two to meet when she left Omaha to pursue her singing career. All three were close and Christmas cards to friends were signed \"Warren, Susie and Astrid.\" Susan briefly discussed this relationship in an interview on the Charlie Rose Show shortly before her death, in a rare glimpse into Buffett's personal life. Buffett also had a relationship with Katharine Graham, longtime publisher of the Washington Post.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 65,
+      "section": "Personal life",
+      "text": "Buffett disowned his son Peter's adopted daughter, Nicole, in 2006 after she participated in the Jamie Johnson documentary The One Percent about the growing economic inequality between the wealthy and the average citizen in the United States. Although his first wife referred to Nicole as one of her \"adored grandchildren\", Buffett wrote Nicole a letter stating, \"I have not emotionally or legally adopted you as a grandchild, nor have the rest of my family adopted you as a niece or a cousin.\" By 2022, she and Buffett had reconciled, and she was included in his will.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 66,
+      "section": "Personal life",
+      "text": "In 1958, Buffett purchased a five-bedroom stucco house in Omaha, where he lived throughout his life, for $31,500 (equivalent to $352,000 in 2025). He also owned a vacation home in Laguna Beach, California, which he purchased for $150,000 in 1971 (equivalent to $1,192,000 in 2025). He sold it for $7.5 million (equivalent to $9,620,000 in 2025) in 2018.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 67,
+      "section": "Personal life",
+      "text": "Bridge is such a sensational game that I wouldn't mind being in jail if I had three cellmates who were decent players and who were willing to keep the game going twenty-four hours a day.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 68,
+      "section": "Personal life",
+      "text": "Buffett was an avid bridge player, which he played with Bill Gates and champion player Sharon Osberg; he was said to spend 12 hours a week playing the game. In 2006, he sponsored a bridge match for the Buffett Cup. Modeled on the Ryder Cup in golf—held immediately before it in the same city—the teams are chosen by invitation, with a female team and five male teams provided by each country.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 69,
+      "section": "Personal life",
+      "text": "When he purchased the Omaha Sun from Stanford Lipsey in 1969, Buffett volunteered to become the first non-Jewish member of Omaha's Highland Club, to set an example of nondiscrimination. According to Lipsey, at that time the Omaha Country Club did not take Jewish members, and the Highland Club had no non-Jewish members.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 70,
+      "section": "Personal life",
+      "text": "He was a dedicated, lifelong follower of Nebraska football, and attended as many games as his schedule permitted. He supported the hire of Bo Pelini, following the 2007 season, stating, \"It was getting kind of desperate around here\". He watched the 2009 game against Oklahoma from the Nebraska sideline, after being named an honorary assistant coach. Buffett was elected to the American Philosophical Society in 2009. He worked with Christopher Webber on an animated series called Secret Millionaires Club with chief Andy Heyward of DiC Entertainment. The series features Buffett and Munger and teaches children healthy financial habits.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 71,
+      "section": "Personal life",
+      "text": "Buffett was raised as a Presbyterian, but later described himself as agnostic. As of December 2006, Buffett did not carry a mobile phone or have a computer at his desk. He drove his own car, a Cadillac DTS. In 2014, Buffett said on the Piers Morgan Live talk show that he used an old Nokia flip phone and had sent one email in his entire life. In February 2020, Buffett shared in a CNBC interview that he had traded in his flip phone for an iPhone 11.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 72,
+      "section": "Personal life",
+      "text": "In April 2017, Buffett (an avid Coca-Cola drinker and shareholder in the company) agreed to have his likeness placed on Cherry Coke products in China. Buffett was not compensated for this advertisement. Buffett was very distantly related to the 44th president of the United States, Barack Obama. Buffett was a longtime friend of singer-songwriter Jimmy Buffett until Jimmy's death in September 2023, and they would often refer to one another as \"Uncle Warren\" and \"Cousin Jimmy.\" The two took a DNA test which revealed no relation.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 73,
+      "section": "Health",
+      "text": "Buffett was a teetotaler. In 2012 Buffett was diagnosed with stage I prostate cancer during a routine test and subsequently underwent two months of daily radiation treatment. He completed the full 44-day radiation treatment cycle by mid-September.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 74,
+      "section": "Death",
+      "text": "Buffett died on December 1, 2026, at the age of 96. The cause and location of his death has not been disclosed. On December 4, 2026, his son Howard Buffett told the Associated Press that Buffett had been buried in a small ceremony, attended by his three children and sister, at Forest Lawn Cemetery in North Omaha, Nebraska, where his first wife Susan was interred.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 75,
+      "section": "Death",
+      "text": "In remembrance, Shadow Culture Innovation CEO Paul Riedner posted a photo of himself with Buffett once where he commanded him to take his order and do pushups in a steakhouse in Omaha.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 76,
+      "section": "Wealth",
+      "text": "In 2008, Buffett was ranked by Forbes as the richest person in the world with an estimated net worth of approximately $62 billion (equivalent to $93 billion in 2025). In 2009, after donating billions of dollars to charity, he was ranked as the second richest man in the United States with a net worth of $37 billion (equivalent to $56 billion in 2025) with only Bill Gates ranked higher than Buffett. His net worth had risen to $58.5 billion as of September 2013 (equivalent to $81 billion in 2025). At the time of his death, Buffett's net worth was estimated at $157.5 billion, placing him as the 7th richest person in the world on the Forbes Real-Time Billionaires List.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 77,
+      "section": "Wealth",
+      "text": "In 1999, Buffett was named the Top Money Manager of the Twentieth Century in a survey by the Carson Group, ahead of Peter Lynch and John Templeton. In 2007, he was listed among Time's 100 Most Influential People in the world. In 2011, President Barack Obama awarded him the Presidential Medal of Freedom. Buffett, along with Bill Gates, was named the most influential global thinker in Foreign Policy's 2010 report.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 78,
+      "section": "Wealth",
+      "text": "Buffett wrote several times of his belief that, in a market economy, the rich earn outsized rewards for their talents. He did not plan for his children to inherit a significant proportion of his wealth. He once commented, \"I want to give my kids just enough so that they would feel that they could do anything, but not so much that they would feel like doing nothing.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 79,
+      "section": "Last will and testament",
+      "text": "Warren Buffett had publicly pledged that he would donate over 99% of his net worth to charity (see Philanthropy below) and that the full text of his will would be made public.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 80,
+      "section": "Last will and testament",
+      "text": "His last will and testament, dated July 2024, was filed in court and made public on December 11, 2026. It contains bequests to friends and family, sets up a number of testamentary trusts, and provides for the remainder of his estate to be distributed to charity. His three children were named executors of his will.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 81,
+      "section": "Last will and testament",
+      "text": "Buffett's will provides for a number of bequests to family members, friends and colleagues. He specifies that all of these transfers are intended to be net of estate tax, so beneficiaries will receive the full stated amounts.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 82,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "an 11-acre property in Omaha (value at around $3 million), divided equally among them;",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 83,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "his shares in Uniway Partners LP, an investment partnership that historically held real estate in Greenwich Village (of unknown value), divided equally among them;",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 84,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "a 400-acre farm in Iowa (value at around $5 million) to his son Howard, with the stipulation that the farm shall be valued, and an equal amount paid in cash to Susan and Peter;",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 85,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "the proceeds from the sale of his NetJets fractional shares, divided equally among them;",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 86,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "He bequeathed his historic Omaha house (valued around $1.5 million) and all of his personal possessions to his wife Astrid, with the wish that she would distribute them among his children and grandchildren.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 87,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "Buffett also made other cash bequests, totaling around $17.7 million, to a number of beneficiaries, among them:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 88,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "$500 thousand each ($4.5 million total) to each of his nine grandchildren and step-grandchildren;",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 89,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "$100 thousand each to all employees at Berkshire headquarters in Omaha, provided they have worked there for the last 6 months.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 90,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "Finally, he provided for his executors to forgive a mortgage he had granted to his bridge partner Sharon Osberg in 2016, and for all of his personal copyrights to be transferred to his friend Carol Loomis. He also directed his daughter Susan to go through his records and destroy all documents that she deemed part of his personal files.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 91,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "In his will, Buffett also set up two testamentary trusts, one for the benefit of his wife and the other to pay for healthcare and emergency expenses for a number of beneficiaries. He named his former son-in-law, Allen Greenberg, as the initial trustee for both.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 92,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "Specifically, he provided for the creation of a marital trust for his wife Astrid (relying on the spousal exemption for estate tax), with the sum of $100 million. He suggested that it shall be invested 90% in a S&P 500 index fund and 10% in short term treasury bonds, and directed that the net income (dividends and interest) be paid to her annually, subject to a minimum of 2% of assets. Upon her death, unless she decides differently in her will, the principal will go to the Susan Thompson Buffett Foundation.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 93,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "The second trust is funded with $20 million (net of estate tax) and has 28 beneficiaries, including his children, grandchildren and friends (among them CNBC journalist Becky Quick). The trust's purpose is to pay or reimburse any medical expenses of the beneficiaries, as well as to provide grants to them in case of \"personal financial disaster\". The trust shall invest the capital the same way as the marital trust, and shall dissolve 25 years after Buffett's death, with the remaining balance going to the STB Foundation.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 94,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "The will specifically instructs the executors that, unless all other funds have been depleted (which is deemed unlikely), none of Buffett's shares in Berkshire Hathaway shall be sold or converted during the duration of his estate. It does however authorize the executors to donate a portion of the shares during the administration of his estate, to fund the ongoing operations of the family's charitable foundations.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 95,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "Upon settlement of his estate all his shares of Berkshire Hathaway, valued at $156.9 billion upon his death and representing over 99% of his estate, plus the sum of $10 million cash, shall be transferred to a newly formed charitable trust, known as the Buffett Family Foundation (see Philanthropy below). He also directed a $25 million cash donation to The Jait Foundation, a nonprofit established by Berkshire vice-chairman Ajit Jain.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 96,
+      "section": "Regarding his three children (Howard, Susan and Peter) the will provides for",
+      "text": "His residuary estate after settling all liabilities, paying all bequests (estimated around $107 million), funding the testamentary trusts ($120 million), paying all estate taxes (estimated around $79 million) and completing his charitable contributions ($35 million plus all Berkshire shares) will go to the Susan Thompson Buffett Foundation.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 97,
+      "section": "Philanthropy",
+      "text": "In 2006, he auctioned his 2001 Lincoln Town Car on eBay to raise money for Girls, Inc. In 2007, he auctioned a luncheon with himself that raised a final bid of $650,100 ($1.01 million in 2025) for the Glide Foundation. Later auctions raised $2.1 million (equivalent to $3.16 million in 2025), $1.7 million (equivalent to $2.51 million in 2025) and $3.5 million (equivalent to $4.91 million in 2025). The winners traditionally dined with Buffett at New York's Smith and Wollensky steak house. The restaurant donated at least $10,000 to Glide each year to host the meal.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 98,
+      "section": "Philanthropy",
+      "text": "On December 9, 2010, Buffett, Bill Gates, and Mark Zuckerberg signed a promise they called the Giving Pledge, in which they promised to donate to charity at least half of their wealth, and invite other wealthy people to follow suit.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 99,
+      "section": "Giving away his fortune",
+      "text": "In 2006 Buffett announced his intention to give away all of his then 474,998 Class A shares of Berkshire Hathaway, representing over 99% of his net worth. Following his announcement, he began annually converting a portion of his Class A shares into Class B to make gifts to charity.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 100,
+      "section": "Giving away his fortune",
+      "text": "According to his initial plan, a majority of these shares would go to the Gates Foundation. He joined the Gates Foundation's board as a founding trustee, but did not initially plan to be actively involved in the foundation's investments. Buffett announced his resignation as a trustee of the Gates Foundation on June 23, 2021. The other major recipients of his gifts were the Susan Thompson Buffett Foundation (STB Foundation), which had received the bulk of his wife's estate (valued at $2.6 billion) upon her death in 2004, and his children's foundations.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 101,
+      "section": "Giving away his fortune",
+      "text": "In July 2026, Buffett omitted the Gates Foundation from its annual giving list, due to Bill Gates's ties to convicted sex offender Jeffrey Epstein. Buffett, who was a founding trustee of the Gates Foundation, announced that he would cease donations, including the portion of his Berkshire shares it was supposed to receive upon his death. Buffett apparently cut off all ties to Bill Gates in 2025, but personally informed him of his decision to cease the donations.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 102,
+      "section": "Giving away his fortune",
+      "text": "According to SEC filings, between 2006 and his death in 2026, Buffett donated 439,285,838 shares of Berkshire Class B common stock (equivalent to 292,857.23 shares of Class A stock) to the following entities:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 103,
+      "section": "Giving away his fortune",
+      "text": "Susan Thompson Buffett Foundation: 50,765,710 shares, worth $13.9 billion;",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 104,
+      "section": "Giving away his fortune",
+      "text": "Sherwood Foundation (run by Susan Buffett): 21,318,897 shares, worth $5.1 billion;",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 105,
+      "section": "Giving away his fortune",
+      "text": "Howard G. Buffett Foundation (run by Howard Buffett): 21,318,897 shares, worth $5.1 billion;",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 106,
+      "section": "Giving away his fortune",
+      "text": "NoVo Foundation (run by Peter Buffett): 21,318,897 shares, worth $5.1 billion;",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 107,
+      "section": "Giving away his fortune",
+      "text": "Other charitable foundations: 3,803,238 shares, worth $450 million;",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 108,
+      "section": "Giving away his fortune",
+      "text": "Between 2023 and 2026, Buffett explained in a series of letters how his estate would complete his philanthropic pledge upon his death. In 2026, he added his wish that all the shares must be distributed to charity by December 31, 2034.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 109,
+      "section": "Giving away his fortune",
+      "text": "Upon his death on December 1, 2026 Buffett’s ownership of Berkshire consisted of 182,140 Class A shares and 1,162 Class B shares, worth $156.9 billion.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 110,
+      "section": "Giving away his fortune",
+      "text": "His last will and testament, dated July 2024, was filed in court and made public in December 11 2026, and it follows through on his previous plans. The will gives the executors (his children) the power to make interim contributions of Berkshire shares to the family foundations to fund their ongoing operations.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 111,
+      "section": "Giving away his fortune",
+      "text": "Eventually, upon settlement of the estate, all Berkshire shares (plus the sum of $10 million) will be transferred to a newly formed charitable trust, known as the Buffett Family Foundation. Buffett's three children will serve as the initial unpaid trustees, and all charitable contributions will require their unanimous consent. He has also provided for the selection of successor trustees. Although the will was written before he instructed to distribute the shares by 2034, and contains no such provision, it is understood his children will follow through.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 112,
+      "section": "Giving away his fortune",
+      "text": "As part of his will, he also directed a $25 million cash donation to The Jait Foundation (a nonprofit established by Berkshire vice-chairman Ajit Jain) and provided for his residuary estate (after all personal bequests have been settled) to be donated to the STB Foundation. The value of the latter is currently unknown.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 113,
+      "section": "Political and public policy views",
+      "text": "Buffett generally did not make public statements about his political views. In 2023, journalist Roger Lowenstein described Buffett's politics as having remained internally consistent over the decades, adhering to a classical liberal viewpoint, in favor of civil rights and regulated capitalism. He left his father's Republican Party for the Democratic Party in the 1960s over civil rights, but expressed a willingness to support candidates from either party.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 114,
+      "section": "Political and public policy views",
+      "text": "In the 1990s, after passage of the 1993 Deficit Reduction Package, Buffett fundraised for and endorsed Nebraska Democrats Bob Kerrey and Peter Hoagland in their re-election efforts. He was a financial advisor to Republican candidate Arnold Schwarzenegger during the 2003 California gubernatorial election. Buffett endorsed and donated to Barack Obama's first presidential campaign, and endorsed Hillary Clinton in her 2016 presidential campaign.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 115,
+      "section": "Health care",
+      "text": "Buffett described the health care reform under President Barack Obama as insufficient to deal with the costs of health care in the U.S., though he supported its aim of expanding health insurance coverage. Buffett compared health care costs to a tapeworm, commenting that they compromise US economic competitiveness by increasing manufacturing costs. Buffett said in 2010 that it was unsustainable for the U.S. to devote 17% of its GDP to healthcare expenditure, noting that many other nations spent a much smaller proportion of their GDP on health expenditures, with better healthcare outcomes.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 116,
+      "section": "Health care",
+      "text": "He faulted the incentives in the United States medical industry, that payers reimburse doctors for procedures (fee-for-service) leading to unnecessary care (overuse), instead of paying for results. Buffett raised the problem of lobbying by the medical industry, remarking that they are very focused on maintaining their income.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 117,
+      "section": "Curbing population growth",
+      "text": "Buffett had expressed concerns about unchecked population growth. In 2009, he met with several other billionaires to discuss healthcare, education and slowing population growth. Called \"The Good Club\" by an insider, the billionaires had given away $45 billion (equivalent to $55 billion in 2025) to philanthropic causes and included Oprah Winfrey, Michael Bloomberg and David Rockefeller Jr. The meeting drew criticism from some right-wing blogs, with some[who?] believing the group to be a part of a secret sterilization society. Buffett was a long-time supporter of family planning. The Buffett Foundation has given over $1.5 billion (equivalent to $2.0 billion in 2025) to abortion research, including $427 million (equivalent to $561 million in 2025) to Planned Parenthood.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 118,
+      "section": "Taxes",
+      "text": "Buffett stated that he only paid 19% of his income for 2006, or around $48.1 million (equivalent to $76.8 million in 2025) in total federal taxes (due to their source as dividends and capital gains) while his employees paid 33% of theirs, despite making much less money. Regarding how little he pays in taxes compared to his employees, he said, \"How can this be fair? How can this be right? There's class warfare, all right, but it's my class, the rich class, that's making war, and we're winning.\" After Donald Trump accused him of taking \"massive deductions\", Buffett countered, \"I have copies of all 72 of my returns and none uses a carryforward.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 119,
+      "section": "Taxes",
+      "text": "He favored the inheritance tax, saying that repealing it would be like \"choosing the 2020 Olympic team by picking the eldest sons of the gold-medal winners in the 2000 Olympics\". In 2007, Buffett testified before the Senate and urged them to preserve the estate tax so as to avoid a plutocracy. Some critics argued that Buffett (through Berkshire Hathaway) had a personal interest in the continuation of the estate tax, since Berkshire Hathaway benefited from the estate tax in past business dealings and had developed and marketed insurance policies to protect policy holders against future estate tax payments. Buffett believed government should not be in the business of gambling, or legalizing casinos, calling it a tax on ignorance.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 120,
+      "section": "Expensing of stock options",
+      "text": "Buffett was a strong proponent of stock option expensing on corporate income statements. At the 2004 annual meeting, he lambasted a bill before the United States Congress that would consider only some company-issued stock options compensation as an expense, likening the bill to one that was almost passed by the Indiana House of Representatives to change the value of Pi from 3.14159 to 3.2 through legislative fiat.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 121,
+      "section": "Expensing of stock options",
+      "text": "When a company gives something of value to its employees in return for their services, it is clearly a compensation expense. And if expenses don't belong in the earnings statement, where in the world do they belong?",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 122,
+      "section": "COVID-19 pandemic",
+      "text": "In a June 2021 interview with CNBC, Buffett said that the COVID-19 pandemic had increased economic inequality and bemoaned that most people were unaware that \"hundreds of thousands or millions\" of small businesses have been negatively impacted. He also stated that the markets and the economy would likely be unpredictable well into the post-pandemic recovery period, even with the Biden administration and the United States Federal Reserve having a plan in place. He said the unpredictability and the effects of COVID-19 were far from over.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 123,
+      "section": "Film and television",
+      "text": "Aside from countless television appearances on various news programs (Adam Smith's Money World in 1985 reportedly being the first), Buffett appeared in numerous films and TV programs, both documentary, and fiction. Some film and television cameos he made include Wall Street: Money Never Sleeps (2010), The Office (U.S.), All My Children, and Entourage (2015). He was a guest 10 times on Charlie Rose, and was the subject of the HBO documentary feature Becoming Warren Buffett (2017) and the BBC production The World's Greatest Money Maker (2009).",
+      "tier": "attested"
+    }
+  ],
+  "revid": 1392368480,
+  "revision_url": "https://en.wikipedia.org/w/index.php?oldid=1392368480",
+  "sector": "s.consumption",
+  "slug": "warren_buffett",
+  "split": "train",
+  "title": "Warren Buffett",
+  "url": "https://en.wikipedia.org/wiki/Warren_Buffett"
+}

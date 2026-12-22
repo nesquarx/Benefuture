@@ -1,0 +1,27 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.higher_education",
+  "fetched_at": "2026-12-21T19:02:33Z",
+  "id": "orcid_global:orcid:0000-0002-5530-0380",
+  "occupation": "professor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Dr. Zhong Lin Wang is the Director of the Beijing Institute of Nanoenergy and Nanosystems, and Regents' Professor and Hightower Chair (Emeritus) at Georgia Institute of Technology. Dr. Wang pioneered the nanogenerators field for distributed energy, self-powered sensors and large-scale blue energy. He coined the fields of piezotronics and piezo-phototronics for the third generation semiconductors. Dr. Wang has received the Global Energy Prize (2023); The Albert Einstein World Award of Science (2019); Diels-Planck lecture award (2019); ENI award in Energy Frontiers (2018); The James C. McGroddy Prize in New Materials from American Physical Society (2014); and MRS Medal from Materials Research Soci. (2011). Dr. Wang was elected as a fellow of the US National Academy of Inventors, foreign academician of the Chinese Academy of Sciences, fellow of European Academy of Sciences, fellow of European Academy of Engineering, foreign fellow of Korea Academy of Science and Technology; academician of Academia of Sinica, International fellow of Canadian Academy of Engineering. Personal website: http://www.wanggenerator.com/",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-5530-0380",
+  "region": "KR",
+  "sector": "s.learning",
+  "slug": "orcid_0000_0002_5530_0380",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "held_out",
+  "title": "Zhong Lin Wang (KR)",
+  "url": "https://orcid.org/0000-0002-5530-0380"
+}

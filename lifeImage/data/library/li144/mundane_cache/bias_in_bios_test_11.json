@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.law_practice",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:11",
+  "occupation": "attorney",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Prosper was born and raised in Miami Beach, FL. He received his Bachelor’s degree from Emory University and graduated with honors from the University of Miami School of Law. Upon graduation, Prosper spent several years serving a prosecutor at the Miami-Dade State Attorney’s Office. During this time, he aggressively protected the rights of victims and prosecuted crimes involving attempted murders, trafficking, life felonies, and DUIs. As a prosecutor, Prosper conducted over 30 trials, gaining extensive litigation and courtroom experience. Prosper focuses his practice on helping individuals who have suffered from catastrophic injuries obtain the compensation they deserve.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:11",
+  "sector": "s.law",
+  "slug": "bias_in_bios_test_11",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "attorney (bias_in_bios #11)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=11&length=1"
+}

@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fitness",
+  "fetched_at": "2026-12-21T18:36:17Z",
+  "id": "bias_in_bios:test:671",
+  "occupation": "yoga_teacher",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Her flow of movements, inspired by Ashtanga and Viniyoga, are mixed with the popular yin yoga. This is an approach that is suitable for beginners, as well as experienced yogis. Her yoga DVDs place a special emphasis on the internal aspect of yoga, and focus on self-improvement from the inside out.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:671",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_671",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "yoga_teacher (bias_in_bios #671)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=671&length=1"
+}

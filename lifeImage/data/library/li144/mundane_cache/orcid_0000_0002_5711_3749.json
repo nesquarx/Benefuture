@@ -1,0 +1,27 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.higher_education",
+  "fetched_at": "2026-12-21T18:59:37Z",
+  "id": "orcid_global:orcid:0000-0002-5711-3749",
+  "occupation": "professor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Charlene Tan, PhD (Philosophy), is a researcher, author and educator who began her career as a high school teacher in Singapore. She was an associate professor at the National Institute of Education, Nanyang Technological University (Singapore) and subsequently a tenured professor in the Faculty of Education at the University of Hong Kong. She has published more than 200 books, journal articles and book chapters on ancient Chinese philosophy, applied ethics and education policy in Asia.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-5711-3749",
+  "region": "KH",
+  "sector": "s.learning",
+  "slug": "orcid_0000_0002_5711_3749",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Charlene Tan (KH)",
+  "url": "https://orcid.org/0000-0002-5711-3749"
+}

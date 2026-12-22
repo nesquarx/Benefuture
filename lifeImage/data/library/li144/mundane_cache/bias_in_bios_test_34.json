@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:34",
+  "occupation": "nurse",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She graduated with honors in 2012. Having more than 5 years of diverse experiences, especially in NURSE PRACTITIONER, Melissa R Kludt affiliates with many hospitals including Landmann-jungman Memorial Hospital - Cah, Avera Sacred Heart Hospital, Avera Flandreau Hospital - Cah, and cooperates with other doctors and specialists in many medical groups including Avera Mckennan, Landmann Jungman Memorial Hospital Corporation, Sacred Heart Health Services. Call Melissa R Kludt on phone number (605) 583-2226 for more information and advises or to book an appointment.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:34",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_34",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "nurse (bias_in_bios #34)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=34&length=1"
+}

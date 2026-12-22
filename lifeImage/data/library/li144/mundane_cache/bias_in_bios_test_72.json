@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.film_media",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:72",
+  "occupation": "filmmaker",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She is currently in post-production on CRSHD, her first feature film that follows three college freshmen friends chasing their crushes the last night of school before summer break. Website: emily-cohn.squarespace.com/.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:72",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_72",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "filmmaker (bias_in_bios #72)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=72&length=1"
+}

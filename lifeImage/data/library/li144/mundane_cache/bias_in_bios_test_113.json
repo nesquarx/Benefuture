@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.music",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:113",
+  "occupation": "dj",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "His musical inspirations started at an early age. His father Ray was a soul dj in London in the late 70's and raised Scott with the sweet sounds of Earth Wind and Fire, Chic and Stevie Wonder to name but a few.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:113",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_113",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "dj (bias_in_bios #113)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=113&length=1"
+}

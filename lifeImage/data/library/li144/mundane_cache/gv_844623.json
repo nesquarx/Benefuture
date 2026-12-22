@@ -1,0 +1,146 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.journalism",
+  "fetched_at": "2026-12-21T18:58:44Z",
+  "id": "global_voices:gv:844623",
+  "occupation": "journalist",
+  "paragraph_count": 18,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Story",
+      "text": "Retired Australian academic Murray Hunter, 66, was arrested on September 29 at Bangkok airport in relation to a defamation suit filed by the Malaysian Communications and Multimedia Commission (MCMC). Hunter’s arrest has underscored the alarming trend of transnational repression across Southeast Asia, where some governments conspire and coordinate to target critics, journalists, and human rights defenders.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Story",
+      "text": "Hunter has lived in Malaysia for years and was a university lecturer until 2015. He moved to Thailand but continued to write about Malaysian politics and Southeast Asian issues through his Substack page and several news websites.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Story",
+      "text": "Hunter’s critical reports have earned the ire of Malaysian authorities. In April 2024, the MCMC accused him of “slanderous postings.” In February 2025, it filed defamation charges against the writer. It was only after Hunter’s arrest that it was revealed that an unnamed complainant filed a case in Thailand, which compelled Thai officials to initiate proceedings against him.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Story",
+      "text": "In an interview with veteran journalist Luke Hunt of The Diplomat news website, Hunter said that his Substack page is blocked in Malaysia. He also discussed how Strategic Lawsuits Against Public Participation (SLAPP suits) are increasingly being used by authorities to silence criticism. “The new rule is ‘thou shalt not criticize’; and if you do, there will be consequences,” he said.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 4,
+      "section": "Story",
+      "text": "In another interview with ABC Radio, Hunter thinks the MCMC is treating him as a “public enemy” even though his work is related to public interest. He also warned about the dangers of transnational repression and how his case could set an alarming precedent, especially since Thailand is a regional hub for exiled journalists, scholars, and dissidents.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 5,
+      "section": "Story",
+      "text": "The MCMC conned the Thai police to use criminal defamation on me. Now journalists in Thailand are not safe if third countries seek Thai assistance to prosecute people they don’t like.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 6,
+      "section": "Story",
+      "text": "Another example of a coordinated crackdown in recent years in the region was the arrest of a Montagnard Indigenous activist in Thailand after the Vietnamese government sought his extradition. Human Rights Watch also flagged how Thai authorities engage in a “swap mart” of refugees and dissidents with neighboring countries, citing the arrest of Thai critics living in Laos, Vietnam, and Cambodia.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 7,
+      "section": "Story",
+      "text": "In a joint statement, the Centre for Independent Journalism (CIJ) and PEN Malaysia raised the following questions addressed to Malaysian authorities.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 8,
+      "section": "Story",
+      "text": "Is this a justifiable use of law enforcement and taxpayers’ money to pursue a political commentator abroad for alleged defamation against a public institution?",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 9,
+      "section": "Story",
+      "text": "How is this alleged action by MCMC justified when taxpayers’ money is spent on silencing critics instead of addressing urgent online issues like scams, fraud, child sexual abuse, disinformation and hate speech?",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 10,
+      "section": "Story",
+      "text": "#Malaysia #Thailand: We join PEN Malaysia in expressing concern over the arrest of writer & journalist #MurrayHunter by the Thai police, reportedly at the behest of the Malaysian authorities. As ASEAN chair, Malaysia must reflect on the signal this sends. abcnews.go.com/Internationa…",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 11,
+      "section": "Story",
+      "text": "An online article in the Thai Examiner news site discussed the implications of the case:",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 12,
+      "section": "Story",
+      "text": "If convicted, it could embolden similar actions against critics in other countries.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 13,
+      "section": "Story",
+      "text": "Conversely, a dismissal might reinforce the principle that cross-border defamation complaints should not override national legal protections. Either way, the case highlights vividly both the powerful role and vulnerabilities of independent journalists in a globalised, digitally connected world.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 14,
+      "section": "Story",
+      "text": "Some Malaysian commentators insisted that Hunter should “be held accountable for what he writes online.” News reports said the MCMC is aware of Hunter’s arrest and that it will abide by due process in Thailand:",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 15,
+      "section": "Story",
+      "text": "All matters relating to the arrest, potential offences, and possible charges fall under the jurisdiction of the Thai authorities.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 16,
+      "section": "Story",
+      "text": "MCMC respects, and will abide by, the due process and decisions of the Thai justice system.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 17,
+      "section": "Story",
+      "text": "Hunter was released after posting a USD 620 bail. His next court appearance is scheduled for November 17. If found guilty, he could face a two-year prison term.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "gv:844623",
+  "region": "laos",
+  "sector": "s.media",
+  "slug": "gv_844623",
+  "source": "global_voices",
+  "source_license": "CC-BY 3.0 (Global Voices)",
+  "split": "held_out",
+  "title": "Australian researcher arrested in Thailand for allegedly defaming Malaysian government",
+  "url": "https://globalvoices.org/2025/10/08/australian-researcher-arrested-in-thailand-for-allegedly-defaming-malaysian-government/"
+}

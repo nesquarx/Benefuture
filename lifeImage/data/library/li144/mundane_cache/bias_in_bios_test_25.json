@@ -1,0 +1,26 @@
+{
+  "angle_group": "experimental_sciences",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.mental_health",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:25",
+  "occupation": "psychologist",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Since completing his doctoral training at the Institute of Psychiatry, Psychology and Neuroscience, King’s College London, in 2012, he has been employed by the South London & Maudsley NHS Trust. Sunil predominantly uses the principles of Cognitive Behavioural Therapy (CBT) in his work, and is particularly interested in how connecting with others and engaging in valued, meaningful activity can be effective in helping people to improve their well-being and quality of life.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:25",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_25",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "psychologist (bias_in_bios #25)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=25&length=1"
+}

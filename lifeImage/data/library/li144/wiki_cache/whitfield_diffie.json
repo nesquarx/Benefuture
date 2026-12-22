@@ -1,0 +1,179 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 21,
+  "coarse_domain": "c.cybersecurity",
+  "fetched_at": "2026-12-21T18:26:19Z",
+  "lang": "en",
+  "pageid": 427776,
+  "paragraph_count": 23,
+  "paragraphs": [
+    {
+      "has_citation": true,
+      "index": 0,
+      "section": "Lead",
+      "text": "Bailey Whitfield 'Whit' Diffie ForMemRS (born June 5, 1944) is an American cryptographer and mathematician and one of the pioneers of public-key cryptography along with Martin Hellman and Ralph Merkle. Diffie and Hellman's 1976 paper New Directions in Cryptography introduced a radically new method of distributing cryptographic keys, that helped solve key distribution—a fundamental problem in cryptography. Their technique became known as Diffie–Hellman key exchange. The article stimulated the almost immediate public development of a new class of encryption algorithms, the asymmetric key algorithms.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 1,
+      "section": "Lead",
+      "text": "After his career at Sun Microsystems, where he became a Sun Fellow, Diffie served for two and a half years as Vice President for Information Security and Cryptography at the Internet Corporation for Assigned Names and Numbers (2010–2012). He has also served as a visiting scholar (2009–2010) and affiliate (2010–2012) at the Freeman Spogli Institute's Center for International Security and Cooperation at Stanford University, where he is currently a consulting scholar.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 2,
+      "section": "Early life and education",
+      "text": "Diffie was born in Washington, D.C. His mother is Justine Louise (Whitfield), a writer and scholar. His father is Bailey Wallys Diffie, who taught Iberian history and culture at the City College of New York. His interest in cryptography began at \"age 10 when his father, a professor, brought home the entire crypto shelf of the City College Library in New York\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 3,
+      "section": "Early life and education",
+      "text": "At Jamaica High School in Queens, New York, Diffie \"performed competently\" but \"never did apply himself to the degree his father hoped\". Although he graduated with a local diploma, he did not take the statewide Regents examinations that would have awarded him an academic diploma because he had previously secured admission to the Massachusetts Institute of Technology on the basis of \"stratospheric scores on standardized tests\". During the first two years of his undergraduate studies at MIT, he felt unengaged and seriously considered transferring to the University of California, Berkeley, which he perceived as a more hospitable academic environment. At MIT, he began to program computers (in an effort to cultivate a practical skill set) while continuing to perceive the devices \"as very low class... I thought of myself as a pure mathematician and was very interested in partial differential equations and topology and things like that.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 4,
+      "section": "Early life and education",
+      "text": "Diffie received a Bachelor of Science with a major in mathematics from the MIT in 1965.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 5,
+      "section": "Career and research",
+      "text": "From 1965 to 1969, he remained in Greater Boston as a research assistant for the MITRE Corporation in Bedford, Massachusetts. As MITRE was a defense contractor, this position enabled Diffie (a pacifist who opposed the Vietnam War) to avoid the draft. During this period, he helped to develop MATHLAB (an early symbolic manipulation system that served as the basis for Macsyma) and other non-military applications.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 6,
+      "section": "Career and research",
+      "text": "In November 1969, Diffie became a research programmer at the Stanford Artificial Intelligence Laboratory, where he worked on LISP 1.6 (widely distributed to PDP-10 systems running the TOPS-10 operating system) and correctness problems while cultivating interests in cryptography and computer security under the aegis of John McCarthy.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 7,
+      "section": "Career and research",
+      "text": "Diffie left SAIL to pursue independent research in cryptography in May 1973. As the most current research in the field during the epoch fell under the classified oversight of the National Security Agency, Diffie \"went around doing one of the things I am good at, which is digging up rare manuscripts in libraries, driving around, visiting friends at universities.\" He was assisted by his new girlfriend and future wife, Mary Fischer.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 8,
+      "section": "Career and research",
+      "text": "In the summer of 1974, Diffie and Fischer met with a friend at the Thomas J. Watson Research Center (headquarters of IBM Research) in Yorktown Heights, New York, which housed one of the only nongovernmental cryptographic research groups in the United States. While group director Alan Konheim \"couldn't tell [Diffie] very much because of a secrecy order,\" he advised him to meet with Martin Hellman, a young electrical engineering professor at Stanford University who was also pursuing a cryptographic research program. A planned half-hour meeting between Diffie and Hellman extended over many hours as they shared ideas and information.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 9,
+      "section": "Career and research",
+      "text": "Hellman then hired Diffie as a grant-funded part-time research programmer for the 1975 spring term. Under Hellman's sponsorship, Diffie also enrolled as a doctoral student in electrical engineering at Stanford in June 1975. However, he was once again unable to acclimate to \"homework assignments [and] the structure\" and eventually dropped out after failing to complete a required physical examination: \"I didn't feel like doing it, I didn't get around to it.\" Although it is unclear when he dropped out, Diffie remained employed in Hellman's lab as a research assistant through June 1978.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 10,
+      "section": "Career and research",
+      "text": "In 1975–76, Diffie and Hellman criticized the NBS proposed Data Encryption Standard, largely because its 56-bit key length was too short to prevent brute-force attack. An audio recording survives of their review of DES at Stanford in 1976 with Dennis Branstad of NBS and representatives of the National Security Agency. Their concern was well-founded: subsequent history has shown not only that NSA actively intervened with IBM and NBS to shorten the key size, but also that the short key size enabled exactly the kind of massively parallel key crackers that Hellman and Diffie sketched out.[citation needed ] When these were ultimately built outside the classified world (EFF DES cracker), they made it clear that DES was insecure and obsolete.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 11,
+      "section": "Career and research",
+      "text": "From 1978 to 1991, Diffie was Manager of Secure Systems Research for Northern Telecom in Mountain View, California, where he designed the key management architecture for the PDSO security system for X.25 networks. He was named an IEEE fellow in 2025 for the development of public key cryptography and its applications.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 12,
+      "section": "Career and research",
+      "text": "In 1991, he joined Sun Microsystems Laboratories in Menlo Park, California, as a distinguished engineer, working primarily on public policy aspects of cryptography. Diffie remained with Sun, serving as its chief security officer and as a vice president until November 2009. He was also a Sun Fellow.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 13,
+      "section": "Career and research",
+      "text": "As of 2008[update], Diffie was a visiting professor at the Information Security Group based at Royal Holloway, University of London.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 14,
+      "section": "Career and research",
+      "text": "In May 2010, Diffie joined the Internet Corporation for Assigned Names and Numbers (ICANN) as vice president for information security and cryptography, a position he left in October 2012.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 15,
+      "section": "Career and research",
+      "text": "Diffie is a member of the technical advisory boards of BlackRidge Technology, and Cryptomathic where he collaborates with researchers such as Vincent Rijmen, Ivan Damgård and Peter Landrock.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 16,
+      "section": "Career and research",
+      "text": "In 2018, he joined Zhejiang University, China, as a full-time visiting professor.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 17,
+      "section": "Public key cryptography",
+      "text": "In the early 1970s, Diffie worked with Martin Hellman to develop the fundamental ideas of dual-key, or public key, cryptography. They published their results in 1976—solving one of the fundamental problems of cryptography, key distribution—and essentially broke the monopoly that had previously existed where government entities controlled cryptographic technology and the terms on which other individuals could have access to it. \"From the moment Diffie and Hellman published their findings..., the National Security Agency's crypto monopoly was effectively terminated. ... Every company, every citizen now had routine access to the sorts of cryptographic technology that not many years ago ranked alongside the atom bomb as a source of power.\" The solution has become known as Diffie–Hellman key exchange.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 18,
+      "section": "Publications",
+      "text": "Privacy on the Line with Susan Landau in 1998. An updated and expanded edition was published in 2007.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 19,
+      "section": "Awards and honors",
+      "text": "Together with Martin Hellman, Diffie won the 2015 Turing Award, widely considered the most prestigious award in the field of computer science. The citation for the award was: \"For fundamental contributions to modern cryptography. Diffie and Hellman's groundbreaking 1976 paper, 'New Directions in Cryptography', introduced the ideas of public-key cryptography and digital signatures, which are the foundation for most regularly-used security protocols on the internet today.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 20,
+      "section": "Awards and honors",
+      "text": "Diffie received an honorary doctorate from the Swiss Federal Institute of Technology in 1992. He is also a fellow of the Marconi Foundation and visiting fellow of the Isaac Newton Institute. He has received various awards from other organisations. In July 2008, he was awarded a degree of Doctor of Science (Honoris Causa) by Royal Holloway, University of London.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 21,
+      "section": "Awards and honors",
+      "text": "He was awarded the IEEE Donald G. Fink Prize Paper Award in 1981 (together with Martin E. Hellman),, the NIST and NSA's National Computer Systems Security Award jointly with Hellman and Rivest in 1996, The Franklin Institute's Louis E. Levy Medal in 1997, a Golden Jubilee Award for Technological Innovation from the IEEE Information Theory Society in 1998, and the IEEE Richard W. Hamming Medal in 2010. In 2011, Diffie was inducted into the National Inventors Hall of Fame and named a Fellow of the Computer History Museum \"for his work, with Martin Hellman and Ralph Merkle, on public key cryptography.\" Diffie was elected a Foreign Member of the Royal Society (ForMemRS) in 2017. Diffie was also elected a member of the National Academy of Engineering in 2017 for the invention of public key cryptography and for broader contributions to privacy.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 22,
+      "section": "Personal life",
+      "text": "Diffie self-identifies as an iconoclast. He has stated that he \"was always concerned about individuals, an individual's privacy as opposed to government secrecy.\"",
+      "tier": "attested"
+    }
+  ],
+  "revid": 1386329295,
+  "revision_url": "https://en.wikipedia.org/w/index.php?oldid=1386329295",
+  "sector": "s.technology",
+  "slug": "whitfield_diffie",
+  "split": "train",
+  "title": "Whitfield Diffie",
+  "url": "https://en.wikipedia.org/wiki/Whitfield_Diffie"
+}

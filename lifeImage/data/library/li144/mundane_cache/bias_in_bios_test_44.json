@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:44",
+  "occupation": "nurse",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She provides primary care to veteran patients in an ambulatory care setting. In addition, Mary works for Walgreens Healthcare Clinic, providing treatment for minor acute care issues and illnesses as well as school and work physicals and immunizations.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:44",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_44",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "nurse (bias_in_bios #44)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=44&length=1"
+}

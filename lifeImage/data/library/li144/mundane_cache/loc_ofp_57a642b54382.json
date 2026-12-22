@@ -1,0 +1,47 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:44:46Z",
+  "id": "loc_ofp:loc_ofp_57a642b54382",
+  "occupation": "worker",
+  "paragraph_count": 4,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Charles King talks to Betsy Peterson about his career at the United States Coast Guard. He explains the work involved in being part of the merchant marine safety unit. He also talks about the difficulty in finding good quality personnel to replace those that retire and stresses on the importance of safety and training in the industry.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Recorded at the Buffalo Marine Service, Houston Ship Channel, Houston, Texas, January 11, 2011.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00365) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655481/",
+  "sector": "s.work",
+  "slug": "loc_ofp_57a642b54382",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "train",
+  "title": "Charles H. King interview conducted by Betsy Peterson, 2011-01-11",
+  "url": "https://www.loc.gov/item/2016655481/"
+}

@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.journalism",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:132",
+  "occupation": "journalist",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He has worked for major Sri Lankan newspapers and international news agencies Reuters (Colombo and India) and Bloomberg (Colombo), covering sports, culture, entertainment, law, politics, business, and development and social issues. He is currently Business Editor of a leading Colombo Sunday newspaper.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:132",
+  "sector": "s.media",
+  "slug": "bias_in_bios_test_132",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "journalist (bias_in_bios #132)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=132&length=1"
+}

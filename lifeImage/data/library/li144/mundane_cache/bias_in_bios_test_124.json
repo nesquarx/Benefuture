@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fashion",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:124",
+  "occupation": "model",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She has also worked on various campaigns for Maybelline Cosmetics and Giorgio Armani, has appeared in several films about the fashion industry, and was a co-founder of the now defunct Fashion Café.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:124",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_124",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "model (bias_in_bios #124)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=124&length=1"
+}

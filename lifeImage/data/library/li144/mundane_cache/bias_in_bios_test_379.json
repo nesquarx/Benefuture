@@ -1,0 +1,26 @@
+{
+  "angle_group": "cultural_religious_belief",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.religion_spirituality",
+  "fetched_at": "2026-12-21T18:36:14Z",
+  "id": "bias_in_bios:test:379",
+  "occupation": "pastor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She home-schools her children and loves to teach others what she has learned. For more books and resources on how to communicate better, express yourself, and strengthen social skills, please visit: fitlyspoken.org See Liberty Baker's article directory at: articles.christianbaptists.com",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:379",
+  "sector": "s.culture",
+  "slug": "bias_in_bios_test_379",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "pastor (bias_in_bios #379)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=379&length=1"
+}

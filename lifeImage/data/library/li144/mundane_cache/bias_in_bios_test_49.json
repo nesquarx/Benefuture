@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.software_engineering",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:49",
+  "occupation": "software_engineer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Overall, he has 12 years of software-development experience, working across different CAD software products. He has been with Autodesk for the last 6 years as part of the AutoCAD product group. Prior to Autodesk, he was working as a software developer for NX (formerly Unigraphics) with Siemens PLM Software.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:49",
+  "sector": "s.technology",
+  "slug": "bias_in_bios_test_49",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "software_engineer (bias_in_bios #49)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=49&length=1"
+}

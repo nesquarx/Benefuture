@@ -1,0 +1,47 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:37:15Z",
+  "id": "loc_ofp:loc_ofp_63143e659514",
+  "occupation": "worker",
+  "paragraph_count": 4,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Clyde Fitzgerald, President of the International Longshoremen's Association, speaks about his experience working at the waterfront. He talks about the different people in a gang, how containerization came to be very important for Houston, container royalty, and how automation is slowly phasing out the workforce.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Recorded at the Offices of the International Longshoremen's Association, Webster, Texas, September 9, 2011.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00300) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655439/",
+  "sector": "s.work",
+  "slug": "loc_ofp_63143e659514",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "train",
+  "title": "Clyde Fitzgerald interview conducted by Betsy Peterson, 2011-09-09",
+  "url": "https://www.loc.gov/item/2016655439/"
+}

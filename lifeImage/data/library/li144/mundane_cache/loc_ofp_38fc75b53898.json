@@ -1,0 +1,40 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:44:52Z",
+  "id": "loc_ofp:loc_ofp_38fc75b53898",
+  "occupation": "worker",
+  "paragraph_count": 3,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Joe Burkett talks to Pat Jasper about business at Texas Terminals and his role as General Manager. He explains the different jobs at the terminal and how they contribute to the daily work. He discusses how Texas Terminals owns the biggest crane on the waterfront and the business they are able to generate from that. He also talks about the competition between terminals and the unique ways in which they attract business to their terminal.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00366) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655482/",
+  "sector": "s.work",
+  "slug": "loc_ofp_38fc75b53898",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "held_out",
+  "title": "Joe L. Burkett interview conducted by Pat Jasper, 2012-03-08",
+  "url": "https://www.loc.gov/item/2016655482/"
+}

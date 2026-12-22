@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.law_practice",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:177",
+  "occupation": "paralegal",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She joined the firm in March of 2018. Her role is to assist the firm’s attorneys in making sure deadlines are met, clients are up to date on case process, and ensure each day runs as smooth as possible. Tatiana graduated from Sheldon High School in 2012 and studied at Sacramento City and San Diego City colleges. She received her Paralegal Certificate from California State University East Bay in June 2017.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:177",
+  "sector": "s.law",
+  "slug": "bias_in_bios_test_177",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "paralegal (bias_in_bios #177)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=177&length=1"
+}

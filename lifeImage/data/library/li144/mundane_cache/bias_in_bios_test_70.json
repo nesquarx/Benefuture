@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.film_media",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:70",
+  "occupation": "filmmaker",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "His work in cinematography and lighting for film and television has taken him to exotic locations in North America, Africa, and Asia. Mr. Kavanaugh has worked on set with several of cinema's established greats as well as a few of its up-and-coming darlings: Robert Frank, Ramin Bahrani, Lisa Rinzler, Michael Cuesta, Peter Sollett, Alex Gibney (Mea Culpa Maxima), Sean Durkin (Martha Marcy May Marlene), and Bhen Zeitlin (Beasts of the Southern Wild). In his free time, Mr. Kavanaugh illustrates comic books and enjoys editing and shooting for the Syndicate. He prefers New York-style pizza over Chicago-style deep dish and hopes to one day build a geodesic dome in the Catskills. He's now working on a graphic novel about Alexander the Great.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:70",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_70",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "filmmaker (bias_in_bios #70)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=70&length=1"
+}

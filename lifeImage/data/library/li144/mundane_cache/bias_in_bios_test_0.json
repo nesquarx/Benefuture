@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.higher_education",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:0",
+  "occupation": "professor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He specializes in development economics, household economics, and personnel economics. In 2003 he received his Ph.D. in Economics from the London School of Economics. Previously, he has worked as an Assistant Professor of Economics at the University of Chicago, Graduate School of Business and also, as a consultant for the World Bank. Centre for Research and Analysis of Migration",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:0",
+  "sector": "s.learning",
+  "slug": "bias_in_bios_test_0",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "professor (bias_in_bios #0)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=0&length=1"
+}

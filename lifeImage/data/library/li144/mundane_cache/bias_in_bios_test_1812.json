@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fitness",
+  "fetched_at": "2026-12-21T18:36:30Z",
+  "id": "bias_in_bios:test:1812",
+  "occupation": "personal_trainer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Her interest in fitness started young with sports but after discovering she had a congenital heart defect at age 19, her interest turned into passion. It took multiple surgeries and almost 2 years to fix this condition, and after attending cardiac rehab, wellness became her main focus. After finishing a degree in Psychology it was followed up by a diploma in Personal Training, to make wellness not only a focus in her own life but in the life of others.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:1812",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_1812",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "personal_trainer (bias_in_bios #1812)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=1812&length=1"
+}

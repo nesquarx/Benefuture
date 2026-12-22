@@ -1,0 +1,40 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.architecture_urban_design",
+  "fetched_at": "2026-12-21T18:44:38Z",
+  "id": "loc_ofp:loc_ofp_e23aa919954e",
+  "occupation": "architect",
+  "paragraph_count": 3,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Tom Tellepsen II, building contractor, talks to Pat Jasper about his family business. He remembers how his grandfather built his business from humble beginnings and grew to be widely recognized in Houston. He also reminisces about his grandfather's and father's achievements and how he feels proud every time he comes across a building that they have constructed. He also discusses why he decided to start his own business.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00361) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655479/",
+  "sector": "s.built",
+  "slug": "loc_ofp_e23aa919954e",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "train",
+  "title": "Tom Tellepsen interview conducted by Pat Jasper, 2012-03-29",
+  "url": "https://www.loc.gov/item/2016655479/"
+}

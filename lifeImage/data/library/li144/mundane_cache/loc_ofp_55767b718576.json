@@ -1,0 +1,40 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:44:24Z",
+  "id": "loc_ofp:loc_ofp_55767b718576",
+  "occupation": "worker",
+  "paragraph_count": 3,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "William Benajamin Patton talked to Pat Jasper about his career on the waterfront including how he reluctantly took a job with his father and ended up heading the company before joining the Houston Pilots Association. He thinks towboat captains are the best pilots. He talks about working for Dow Chemical, about inland oil and petrochemical transport on barges; how banks need to change the way they look at loans; and the changes in safety and the environment that have taken place in the industry since he started working until now.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00359) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655477/",
+  "sector": "s.work",
+  "slug": "loc_ofp_55767b718576",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "train",
+  "title": "William Benjamin Patton interview conducted by Pat Jasper, 2012-03-01",
+  "url": "https://www.loc.gov/item/2016655477/"
+}

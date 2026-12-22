@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.music",
+  "fetched_at": "2026-12-21T18:36:18Z",
+  "id": "bias_in_bios:test:718",
+  "occupation": "dj",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Ian's technical abilities, song selection and versatility as a DJ has allowed him to warm up for superstar acts such as Steve Lawler, Markus Schulz, Sander Van Dorn, Luke Chable and Seb Fontaine at clubs like Pacha, Sullivan Room and Shelter while headlining clubs like Rebel and Love.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:718",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_718",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "dj (bias_in_bios #718)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=718&length=1"
+}

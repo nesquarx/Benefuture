@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.school_education",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:76",
+  "occupation": "teacher",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He holds a M.Ed. in Humanities Studies (University of The Aegean, department of Pre School Education and Educational Design). He is currently working as a choir conductor and as a music tutor in conservatories. He is a member of the Board of Experts on EMP MATHS project",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:76",
+  "sector": "s.learning",
+  "slug": "bias_in_bios_test_76",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "teacher (bias_in_bios #76)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=76&length=1"
+}

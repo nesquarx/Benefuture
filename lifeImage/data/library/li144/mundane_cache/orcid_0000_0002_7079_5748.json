@@ -1,0 +1,48 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fashion",
+  "fetched_at": "2026-12-21T19:01:13Z",
+  "id": "orcid_global:orcid:0000-0002-7079-5748",
+  "occupation": "model",
+  "paragraph_count": 4,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "I am an Indonesian National Bestselling Author and Head of the Medical Biochemistry Laboratory at the University of Surabaya. My work focuses on translational metabolism, molecular medicine, clinical biochemistry, and evidence-based biomedical research.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "Core expertise: Clinical Research, Clinical Data Analysis, and Predictive Modeling Carbohydrate & Fructose Metabolism, Molecular Biology, and Metabolic Disorders Systematic Review & Meta-analysis (SLR-MA), Bibliometric Analysis, and Scientific Data Preparation Medical Education, Research Methodology, and Academic Referencing",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Biography",
+      "text": "Actively involved in scientific publication, peer review, academic mentoring, and interdisciplinary research collaboration.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Biography",
+      "text": "Open for national and international collaboration in biomedical research, scientific writing, and academic projects. 📧 baharuddin@staff.ubaya.ac.id",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-7079-5748",
+  "region": "ID",
+  "sector": "s.arts",
+  "slug": "orcid_0000_0002_7079_5748",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Baharuddin Baharuddin (ID)",
+  "url": "https://orcid.org/0000-0002-7079-5748"
+}

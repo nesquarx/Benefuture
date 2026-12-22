@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.music",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:119",
+  "occupation": "composer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She started her musical studies as a tradicional latvian music instrument – kokle – player. Later on she finished studies in music theory and composition both at highschool and music academy (studied at Romualds Kalsons and Selga Mence). Gustovska is now studying for a master’s degree in composition in Jazeps Vitols Latvian music academy. Currently she is also a pedagogue in Liepaja music highschool.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:119",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_119",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "composer (bias_in_bios #119)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=119&length=1"
+}

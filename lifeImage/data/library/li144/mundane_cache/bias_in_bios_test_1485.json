@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.design",
+  "fetched_at": "2026-12-21T18:36:26Z",
+  "id": "bias_in_bios:test:1485",
+  "occupation": "interior_designer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She is the creative force behind Essential Interiors Consultancy and Aesthetics Design Studio, and has been providing bespoke interiors for clientele in both residential and commercial projects since 1999.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:1485",
+  "sector": "s.built",
+  "slug": "bias_in_bios_test_1485",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "interior_designer (bias_in_bios #1485)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=1485&length=1"
+}

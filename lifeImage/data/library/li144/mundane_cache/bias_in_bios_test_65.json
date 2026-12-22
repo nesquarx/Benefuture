@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.software_engineering",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:65",
+  "occupation": "software_engineer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He gets an request from a matrimonial website from Devagi/ Ishwarya ( Arundathi Nair), who is an orphan. Everything is nice in his happy married life but suddenly he is getting some suspicious voice which is insisting him to kill a lady named Jayalakshmi. This unusual disturbance in his life makes him little crazy and his friend takes him to a psychiatrist.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:65",
+  "sector": "s.technology",
+  "slug": "bias_in_bios_test_65",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "software_engineer (bias_in_bios #65)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=65&length=1"
+}

@@ -1,0 +1,41 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.higher_education",
+  "fetched_at": "2026-12-21T19:00:35Z",
+  "id": "orcid_global:orcid:0000-0002-3440-2767",
+  "occupation": "professor",
+  "paragraph_count": 3,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "More than 30 years' of diverse experience as a teacher and researcher, I have been imparting education with diligence, commitment and innovation with efficient utilization of available resources. I aim to be a highly motivated professional with a commitment to deliver the best. My research interests are focused on improving our present day understanding of the hadronic structure of matter. Hadrons are the basic building blocks of all matter and are envisaged to be composed of truly elementary particles called quarks and gluons which are confined inside hadrons by strong forces. All experimental efforts to isolate a quark or gluon have so far remained in vain. Quantum Chromo-dynamics , the theory of strong interactions offers the best possible explanation of the behavior of quarks and gluons.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "I have been working on L3, Zeus and CMS experiments, using different particles as probes to study the hadronic structure.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Biography",
+      "text": "Professor of Physics 2002 – present Associate Professor 1994 – 2004 Assistant Professor 1984 –1994 Department of Physics, Panjab University, Chandigarh, India Research, teaching and University Administration",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-3440-2767",
+  "region": "IN",
+  "sector": "s.learning",
+  "slug": "orcid_0000_0002_3440_2767",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Manjit Kaur (IN)",
+  "url": "https://orcid.org/0000-0002-3440-2767"
+}

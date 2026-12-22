@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:30",
+  "occupation": "dentist",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She has been a successful Dentist for the last 16 years. She is a BDS . She is currently associated with SMII Dental Art Studio in Koregaon Park, Pune. Don’t wait in a queue, book an instant appointment online with Dr. Manasi Jadhav on Lybrate.com.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:30",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_30",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "dentist (bias_in_bios #30)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=30&length=1"
+}

@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.music",
+  "fetched_at": "2026-12-21T18:36:14Z",
+  "id": "bias_in_bios:test:325",
+  "occupation": "rapper",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Last year he burst into the lime light with his upbeat single ‘Drunk’. Mason’s playful lyrics flow over the top of a very cool layer of beats, synths and melodies compiled by French producer FKJ, check it out below.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:325",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_325",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "rapper (bias_in_bios #325)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=325&length=1"
+}

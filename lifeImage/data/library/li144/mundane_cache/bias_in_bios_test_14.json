@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.visual_arts",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:14",
+  "occupation": "photographer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She studied at EFET Paris and NYU New-York respectively. While working in a post-production, she develops her own photographic concept. For a little more than 10 years, Peggy Mella models her world of images and compositions creating a portfolio with a free spirit and modern. She was the winner of the first Paris / Miami Art Fair (100 participants) in 2015.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:14",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_14",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "photographer (bias_in_bios #14)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=14&length=1"
+}

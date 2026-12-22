@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.nutrition",
+  "fetched_at": "2026-12-21T18:36:19Z",
+  "id": "bias_in_bios:test:802",
+  "occupation": "dietitian",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "In her view, people go for these teas because they are lazy and do not want to take the healthier course of regular exercise and diet. She warned that the teas are dangerous to health, when abused.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:802",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_802",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "dietitian (bias_in_bios #802)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=802&length=1"
+}

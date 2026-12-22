@@ -1,0 +1,1432 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 188,
+  "coarse_domain": "c.games_play",
+  "fetched_at": "2026-12-21T18:23:43Z",
+  "lang": "en",
+  "pageid": 442682,
+  "paragraph_count": 202,
+  "paragraphs": [
+    {
+      "has_citation": true,
+      "index": 0,
+      "section": "Lead",
+      "text": "Sven Magnus Øen Carlsen (born 30 November 1990) is a Norwegian chess grandmaster. Carlsen is a five-time World Chess Champion, reigning six-time World Rapid Chess Champion, reigning nine-time World Blitz Chess Champion and the reigning FIDE Freestyle Chess World Champion. Carlsen has held the No. 1 position in the FIDE rankings since 1 July 2011, the longest consecutive period, and trails only Garry Kasparov in time spent as the highest-rated player in the world. His peak Elo rating of 2882 is the highest rating achieved since FIDE adopted the system in 1970. He also holds the record for the longest unbeaten streak at the elite level in classical chess at 125 games.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 1,
+      "section": "Lead",
+      "text": "A chess prodigy, Carlsen earned the title of grandmaster at age 13, at the time becoming the second-youngest grandmaster in history (then behind Sergey Karjakin). Two years later, he won his first Norwegian Chess Championship. At 17, he achieved his first victory in an elite tournament, finishing joint first in the top group of Corus. He surpassed a rating of 2800 at 18, the youngest at the time to do so, after winning the 2009 Pearl Spring Chess Tournament with a performance rating of 3002. In 2010, at 19, Carlsen reached the No. 1 position in the FIDE world rankings, the youngest person ever to do so.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 2,
+      "section": "Lead",
+      "text": "Carlsen became World Chess Champion in 2013 by defeating Viswanathan Anand. He retained his title against Anand the following year and won both the 2014 World Rapid Championship and World Blitz Championship, becoming the first player to hold all three titles simultaneously, a feat which he repeated in 2019 and 2022. No other player has achieved the World Rapid and World Blitz double, which Carlsen achieved five times. He defended his classical world title against Sergey Karjakin in 2016, Fabiano Caruana in 2018, and Ian Nepomniachtchi in 2021. He declined to defend his title in 2023, citing a lack of motivation. In 2023, he won his first Chess World Cup. He has also won every single edition of the Champions Chess Tour and its successor, the Esports World Cup, from 2020 through 2026.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 3,
+      "section": "Lead",
+      "text": "Known for his attacking style as a teenager, Carlsen has since developed into a universal player. He uses a variety of openings to make it harder for opponents to prepare against him and reduce the utility of pre-game computer analysis. In particular, Carlsen has been praised for his endgame play and exceptional ability to outplay his opponents in equal positions.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 4,
+      "section": "Early life",
+      "text": "Carlsen was born in Tønsberg, Norway, on 30 November 1990 to Sigrun Øen (1963–2024), a chemical engineer, and Henrik Albert Carlsen (1959), an IT consultant. The family spent one year in Espoo, Finland, and then in Brussels, Belgium, before returning to Norway in 1998, where they lived in Lommedalen, Bærum. They later moved to Haslum. Carlsen showed an aptitude for intellectual challenges at a young age. At the age of two, he could solve 50-piece jigsaw puzzles; at four, he enjoyed assembling Lego sets with instructions intended for children aged 10–14.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 5,
+      "section": "Early life",
+      "text": "His father, a keen amateur chess player, taught him to play at the age of five, although he initially showed little interest in it. Magnus has three sisters; he has said his original motivation to study chess seriously was a desire to be able to beat his elder sister.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 6,
+      "section": "Early life",
+      "text": "Carlsen developed his early chess skills by playing alone. He had an exceptional memory and could recall the locations, populations, flags and capitals of all the countries in the world by the age of five. In 1999, he participated in his first tournament—the youngest division of the 1999 Norwegian Chess Championship—at 8 years and 7 months, and scored 6/11.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 7,
+      "section": "Early life",
+      "text": "Carlsen was coached at the Norwegian College of Elite Sport by the country's top player, Simen Agdestein, who in turn cites Norwegian football manager Egil Olsen as a key inspiration for his coaching strategy.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 8,
+      "section": "Early life",
+      "text": "Over the course of that year, Carlsen's rating rose from 904 to 1907. His breakthrough occurred in the Norwegian junior teams championship in September 2000, where he scored 3½/5 against the country's top junior players and gained a tournament performance rating (TPR) of around 2000. Apart from chess, which he studied about three to four hours a day, his favourite pastimes included playing football and reading Donald Duck comics. He also practised skiing until the age of ten.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 9,
+      "section": "Early life",
+      "text": "From autumn 2000 to the end of 2002, Carlsen played almost 300 rated tournament games, as well as in several blitz tournaments, and participated in other minor events. In October 2002, he placed sixth in the European Under-12 Championship in Peñiscola. The following month, he tied for first place in the 2002 World Under-12 Championship in Heraklion, placing second to Ian Nepomniachtchi on tiebreak. He then obtained three IM norms in relatively quick succession: the first at the January 2003 Gausdal Troll Masters (score 7/10, 2453 PR); the second at the June 2003 Salongernas IM-tournament in Stockholm (6/9, 2470 PR); and the third at the July 2003 Politiken Cup in Copenhagen (8/11, 2503 PR). He was officially awarded the IM title on 20 August 2003.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 10,
+      "section": "Early life",
+      "text": "After finishing primary school, Carlsen took a year off to participate in international chess tournaments in Europe during the autumn of 2003, then returned to complete secondary education at a sports school. During the year away from school, he placed joint-third in the European Under-14 Championship and ninth in the 2003 World Under-14 Championship.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 11,
+      "section": "2004",
+      "text": "At age 13, Carlsen made headlines after his victory in the C group of the Corus Chess Tournament 2004 at Wijk aan Zee, having lost only one game to the section's top seed, Duško Pavasovič. As a result he earned his first GM norm, was dubbed \"the Mozart of chess\" by GM Lubomir Kavalek, and became sponsored by Microsoft.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 12,
+      "section": "2004",
+      "text": "Carlsen obtained his second GM norm at the Moscow Aeroflot Open in February. And his third at the Dubai Open Chess Championship in April, making him the world's youngest GM at the time and the second-youngest GM in history at the time (after Sergey Karjakin, who earned the title at 12 years and 7 months). On 17 March, in a blitz chess tournament in Reykjavík, Iceland, he defeated former World Champion Anatoly Karpov. In the rapid knockout tournament the next day, he drew a game with Garry Kasparov, then the top-rated player in the world, but lost the followup.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 13,
+      "section": "2004",
+      "text": "In July, Carlsen and Berge Østenstad, then the reigning Norwegian champion, tied for first in the Norwegian Chess Championship. Østenstad eventually won in the tiebreaks.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 14,
+      "section": "2005–2009",
+      "text": "Carlsen played in the B group of the Corus Chess Tournament 2005, and 2006 and the A group in 2007, 2008, and 2009. He finished in seventh, shared first (with Alexander Motylev), last, shared first (with Levon Aronian), and shared fifth respectively. In the 2005 and 2006 Norwegian Chess Championships, Carlsen placed second and first respectively, first losing to and then beating his mentor Simen Agdestein on tiebreaks.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 15,
+      "section": "2005–2009",
+      "text": "In the semi-finals of the Ciudad de León rapid chess tournament in June 2005, Carlsen played a four-game match against reigning World Rapid Champion and World No. 2 Viswanathan Anand, losing 3–1. In October 2005, Carlsen took first place at the Arnold Eikrem Memorial in Gausdal. At the end of 2005, Carlsen finished tenth in the Chess World Cup in Khanty-Mansiysk, Russia, making him the youngest player to be an official World Championship Candidate.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 16,
+      "section": "2005–2009",
+      "text": "In 2006, Carlsen shared first place in the international 'Bosna' tournament in Sarajevo with Liviu-Dieter Nisipeanu (who won on tiebreak) and Vladimir Malakhov. Carlsen won the Glitnir Blitz Tournament in Iceland and scored 6/8 in the 37th Chess Olympiad, achieving a PR of 2820. In the Midnight Sun Chess Tournament in Tromsø, Carlsen finished second to Sergei Shipov. In the Biel Grandmaster Tournament, he placed second, beating the tournament winner Alexander Morozevich twice. In the NH Chess Tournament held in Amsterdam in August, Carlsen participated in an \"Experience\" vs. \"Rising Stars\" Scheveningen team match. The \"Rising Stars\" won the match, with Carlsen achieving the best individual score for the Rising Stars team and a 2700 PR, thus winning the right to participate in the 2007 Melody Amber tournament. In September, Carlsen placed 8th out of 16 participants at the World Blitz Championship in Rishon LeZion, Israel. In the rapid chess tournament Rencontres nationales et internationales d'échecs in Cap d'Agde, France, he reached the semi-final, losing there to Sergey Karjakin. In November, Carlsen achieved a shared 8th place of 10 participants in the Mikhail Tal Memorial in Moscow with two losses and seven draws. He finished ninth in a group of 18 participants in the associated blitz tournament.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 17,
+      "section": "2005–2009",
+      "text": "In the 2007, 2008, and 2009 Linares International Chess Tournaments, Carlsen finished in shared second, second, and third respectively. In the 2007 and 2008 Melody Amber blind and rapid tournaments, he finished in shared eighth and shared second respectively.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 18,
+      "section": "2005–2009",
+      "text": "In May and June 2007, Carlsen drew against Aronian in the Candidates Tournament for the FIDE World Chess Championship, though Aronian won both tiebreak blitz games. In July and August, Carlsen won the Biel Grandmaster Tournament after a tie-breaking armageddon match against Alexander Onischuk. He entered the open Arctic Chess Challenge afterwards, but his fourth-place result was a slight underperformance in terms of rating. A game which attracted some attention was his sixth-round win over his father, Henrik Carlsen. He reached the semi-final round of the World Chess Cup in December, after defeating Michael Adams and Ivan Cheparinov, but was eliminated by eventual winner, Gata Kamsky.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 19,
+      "section": "2005–2009",
+      "text": "Carlsen tied for first in the FIDE Grand Prix 2008–2010, a qualifier for the World Chess Championship 2012, but later withdrew from the Grand Prix cycle, criticising FIDE for \"changing the rules dramatically in the middle of a World Championship cycle\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 20,
+      "section": "2005–2009",
+      "text": "In June 2008, Carlsen won a rapid match against Peter Leko held in Miskolc, Hungary and won the annual Aerosvit chess tournament, finishing undefeated and achieving a PR of 2877, his best PR at that point in his career. In August, he finished third in the category 18 Biel Grandmaster Tournament. He finished second behind Anand the Mainz World Rapid Chess Championship that same month.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 21,
+      "section": "2005–2009",
+      "text": "In early 2009, Carlsen hired Kasparov as a personal trainer, though this was not known by the public until September. In May, he tied for second place with Veselin Topalov, the world's highest-rated player at the time, at the M-Tel Masters (category 21) tournament in Sofia, Bulgaria. He lost to eventual winner Alexei Shirov in their final game, dropping him from first. In October, he won the category 21 Nanjing Pearl Spring tournament against Topalov, achieving a PR of 3002, one of the best in history. Chess statistician Jeff Sonas declared it one of the 20 best tournament performances of all time, and the best chess performance of all time by a teenager. As a result, he became the youngest ever player at the time to pass 2800 in rating. In November, he finished shared second (with Vasyl Ivanchuk behind Vladimir Kramnik) in the Tal Memorial and first in the World Blitz Championship. Carlsen won the London Chess Classic in December, propelling him to No. 1 on the FIDE rating list, surpassing Topalov at age 20.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 22,
+      "section": "2005–2009",
+      "text": "Carlsen qualified for the Candidates Tournament that would determine the challenger to World Champion Anand in 2012, but withdrew after describing the 2008–12 cycle as \"[not] sufficiently modern and fair\". He wrote that \"Reigning champion privileges, the long (five-year) span of the cycle, changes made during the cycle resulting in a new format (Candidates) that no World Champion has had to go through since Kasparov, puzzling ranking criteria as well as the shallow ceaseless match-after-match concept are all less than satisfactory in my opinion.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 23,
+      "section": "2010",
+      "text": "Carlsen won the 72nd Corus chess tournament in January, after a streak of 36 rated games undefeated.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 24,
+      "section": "2010",
+      "text": "In March it was announced that Carlsen had split from Kasparov and would no longer use him as a trainer, although Carlsen later stated that they would remain in contact and he would continue to attend training sessions with Kasparov.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 25,
+      "section": "2010",
+      "text": "Carlsen shared first place alongside Ivanchuk in the Amber blindfold and rapid tournament. He helped Anand prepare for the World Championship 2010 against Veselin Topalov, which Anand won to retain the title. Carlsen had earlier helped Anand prepare for his World Championships in 2007 and 2008.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 26,
+      "section": "2010",
+      "text": "Carlsen won the Bazna Kings Tournament in Romania in June, beating Teimour Radjabov and Boris Gelfand and the Arctic Securities Chess Stars tournament in Norway in June, beating Anand.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 27,
+      "section": "2010",
+      "text": "Carlsen suffered setbacks in his next two tournaments, losing three games in the 39th Chess Olympiad to Baadur Jobava, Michael Adams, and Sanan Sjugirov. His team, Norway, finished 51st out of 149 teams.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 28,
+      "section": "2010",
+      "text": "Carlsen finished third in the Grand Slam Masters Final in October. The average Elo of the participants was 2789, making it the strongest chess tournament in history. He then won first place at the Pearl Spring chess tournament in Nanjing, China. This was the only tournament in 2010 to feature Anand, Carlsen and Topalov, at the time the top three players in the world, and was the first tournament in history to feature three players rated at least 2800.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 29,
+      "section": "2010",
+      "text": "On 5 November, Carlsen withdrew from the 2011 Candidates Tournament, having qualified as the highest rated challenger, citing dissatisfaction with the World Championship cycle format.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 30,
+      "section": "2010",
+      "text": "In the World Blitz Championship, held in Moscow in November, Carlsen finished third, behind Radjabov and Aronian. After the tournament, Carlsen won a private 40-game blitz match against Nakamura. Carlsen won the London Chess Classic in December, ahead of Anand and McShane.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 31,
+      "section": "2011",
+      "text": "In January, Carlsen finished third in the 73rd Tata Steel Chess Tournament (formerly called the Corus chess tournament) behind Nakamura and Anand.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 32,
+      "section": "2011",
+      "text": "Carlsen then had a series of tournament victories with the Bazna Kings tournament in June, the 44th Biel Grandmaster tournament in July, the Grand Slam Chess Final in October, and the Tal Memorial in November.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 33,
+      "section": "2011",
+      "text": "His streak ended with London Chess Classic in December, where he finished third behind Kramnik and Nakamura. Although he did not win the tournament, Carlsen gained rating points, rising to a new personal record of 2835.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 34,
+      "section": "2012",
+      "text": "At the 74th Tata Steel Chess Tournament, Carlsen finished in a shared second place, behind Aronian, and equal with Radjabov and Caruana. At the blitz chess tournament at Tal Memorial in Moscow in June, Carlsen shared first place with Morozevich, though he won sole first place at the main event.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 35,
+      "section": "2012",
+      "text": "Carlsen then went on to finish second in the Biel Grandmaster Tournament just one point behind Wang Hao, and finishing the tournament without any losses. He also defeated Wang in both of their individual games. In the exhibition blitz tournament before the GM tournament, Carlsen was eliminated in the first round by Étienne Bacrot.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 36,
+      "section": "2012",
+      "text": "Carlsen won the Grand Slam Chess Final after two tiebreaking matches against Caruana. Then field also included Aronian, Karjakin and Anand.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 37,
+      "section": "2012",
+      "text": "In November, Carlsen took part in the chess festival Segunda Gran Fiesta Internacional de Ajedrez in Mexico City. As part of it, Carlsen took on an online audience (dubbed as \"The World\") and won. He then took part in the knockout exhibition event \"Cuadrangular UNAM\", beating Lázaro Bruzón and Judit Polgár.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 38,
+      "section": "2012",
+      "text": "Carlsen won the London Chess Classic in December with five wins (over McShane, Aronian, Gawain Jones, Adams and Judit Polgár) and three draws (against Kramnik, Nakamura and Anand). This win, the third time Carlsen had won the tournament in the past four years, increased his rating to a new record of 2861, breaking Kasparov's 13-year record of 2851. By rating performance, this was one of the best results in history, with a PR of 2994.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 39,
+      "section": "2013",
+      "text": "Carlsen came first in the 75th Tata Steel Chess Tournament, ahead of Aronian. On 1 February, Danish GM Peter Heine Nielsen joined the team of assistants who helped Carlsen prepare for the Candidates Tournament in March. Before this, Nielsen was on Vishy Anand's team.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 40,
+      "section": "2013",
+      "text": "Carlsen then won the 2013 Candidates Tournament in London on tiebreak over Vladimir Kramnik. As a result, he earned the right to challenge Anand for the World Championship.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 41,
+      "section": "2013",
+      "text": "In May, Carlsen finished second in the inaugural Norway Chess tournament, half a point behind Sergey Karjakin.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 42,
+      "section": "2013",
+      "text": "Carlsen finished second in the Tal Memorial in June, again only half a point behind Boris Gelfand and beating Anand, Kramnik and Nakamura. Later that month, Carlsen won a four-game friendly rapid match against Borki Predojević.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 43,
+      "section": "2013",
+      "text": "Carlsen then won the inaugural Sinquefield Cup in September, this time a full point ahead of Nakamura.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 44,
+      "section": "2013",
+      "text": "In November, Carlsen faced Anand in his first World Chess Championship, at Hyatt Regency in Chennai, India. Carlsen won the match 6½–3½, becoming the 16th undisputed World Chess Champion.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 45,
+      "section": "2014",
+      "text": "From January to February, Carlsen played in the Zurich Chess Challenge, winning the blitz event and the classical event. He fared worse in the rapid event but retained enough of a lead to win the tournament. In March, Carlsen played a game for his club Stavanger in the final team match for promotion to the Norwegian Premier League. His win over Vladimir Georgiev helped his team win against Nordstrand.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 46,
+      "section": "2014",
+      "text": "Carlsen won the Vugar Gashimov Memorial in Şəmkir, Azerbaijan, in April, beating Shakhriyar Mamedyarov and Nakamura and drawing against Karjakin, but losing to Caruana and Radjabov, his first time in four years losing two consecutive games. Carlsen beat Mamedyarov and Nakamura again in the second, and beat Caruana in the final round.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 47,
+      "section": "2014",
+      "text": "On 8 May, Carlsen played an exhibition game at Oslo City against the people of Norway, assisted by a grandmaster panel consisting of Simen Agdestein, Jon Ludvig Hammer, and Leif Erlend Johannessen, each of whom was allowed three chances to consult a chess engine during the game. The game was drawn when Carlsen forced a perpetual check.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 48,
+      "section": "2014",
+      "text": "Carlsen placed second in Norway Chess 2014 in June, a ten-player round robin, half a point behind Karjakin.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 49,
+      "section": "2014",
+      "text": "Carlsen won the World Rapid Championship 2014, which was held in Dubai in June. He went on to claim the World Blitz Championship two days later, becoming the first player to simultaneously hold the title in all three FIDE rated time controls, known as the \"triple crown\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 50,
+      "section": "2014",
+      "text": "Carlsen played nine games for Norway in the 41st Chess Olympiad, scoring five wins, two draws, and two losses (against Arkadij Naiditsch and Ivan Šarić).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 51,
+      "section": "2014",
+      "text": "Carlsen placed second to Fabiano Caruana in the Sinquefield Cup, a six-player double round robin held from 27 August to 7 September. Billed as the strongest chess tournament ever held, the remaining 4 players in the event were Levon Aronian, Hikaru Nakamura, Veselin Topalov, and Maxime Vachier-Lagrave. Carlsen lost to Caruana in round 3 and defeated Aronian and Nakamura in rounds 5 and 7, respectively.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 52,
+      "section": "2014",
+      "text": "Carlsen successfully defended his World Champion title against Anand in the World Chess Championship 2014 in Sochi, Russia in November, winning 6½–4½",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 53,
+      "section": "2015",
+      "text": "Carlsen won the 77th Tata Steel Chess Tournament in January, despite a notable loss in the third round to Radosław Wojtaszek.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 54,
+      "section": "2015",
+      "text": "In February, Carlsen won the 3rd Grenke Chess Classic after a five-game tiebreak with Arkadij Naiditsch. In April, Carlsen won Shamkir Chess, defeating Mamedyarov, Caruana, Vachier-Lagrave, Kramnik, and Rauf Mamedov.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 55,
+      "section": "2015",
+      "text": "Carlsen had a poor result in the third edition of Norway Chess, in June, coming in seventh. Carlsen said of this result: \"It's just extremely frustrating not to be able to show anything close to what I am capable of in my home country.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 56,
+      "section": "2015",
+      "text": "Carlsen finished second in the 2015 Sinquefield Cup, one point behind Aronian, but defeating the 2014 Sinquefield winner Fabiano Caruana.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 57,
+      "section": "2015",
+      "text": "In October, Carlsen successfully defended his title in the FIDE World Rapid Championships held in Berlin, as the first World Rapid Champion to do so in history. He reached the highest live rapid rating in history after the tournament, and was at that point ranked No. 1 in all three disciplines simultaneously.[verification needed] However, Carlsen lost his No. 1 blitz ranking after he had a weak second day in the World Blitz Championship, and was unable to retain his World Blitz Champion title, losing it to Alexander Grischuk.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 58,
+      "section": "2015",
+      "text": "In November, Carlsen participated in the European Team Chess Championship with the Norwegian team. He started off poorly, losing to Aronian and Yannick Pelletier and drawing against Sune Berg Hansen, but finished strongly, scoring victories against Peter Leko and Radoslaw Wojtaszek. Despite this, his performance was not enough to earn his team a medal, and he lost 16 rating points during the event.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 59,
+      "section": "2015",
+      "text": "In December, Carlsen participated in the final leg of the Grand Chess Tour, the London Chess Classic, finishing joint first with Anish Giri and Maxime Vachier-Lagrave. Carlsen eventually won the tiebreak. Carlsen then played in the second edition of the Qatar Masters Open, which was held from 20 to 29 December. He finished joint first with Yu Yangyi, who he then defeated in the tiebreaking match.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 60,
+      "section": "2016",
+      "text": "Carlsen again won the year's Tata Steel Chess Tournament in January, his fifth time doing so.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 61,
+      "section": "2016",
+      "text": "In April, Carlsen played in the fourth edition of Norway Chess. He finished in first, half a point ahead of Aronian. This was his first Norway Chess victory.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 62,
+      "section": "2016",
+      "text": "In June, Carlsen placed first in the Leuven leg of the Grand Chess Tour, two and a half points ahead of Wesley So.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 63,
+      "section": "2016",
+      "text": "In July, Carlsen won the 9th edition of the Bilbao Masters Final. His only loss was to Hikaru Nakamura, who had never beaten Carlsen in classical chess before.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 64,
+      "section": "2016",
+      "text": "Carlsen represented 12th-seeded Norway in the 42nd Chess Olympiad, leading the team to a 5th-place finish out of 180.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 65,
+      "section": "2016",
+      "text": "Carlsen also played in Chess.com's inaugural Grandmaster Blitz Battle Championship in October, a blitz and bullet knockout event. Magnus defeated Tigran L. Petrosian in the first round, and beat Alexander Grischuk in the semi-final. He defeated Nakamura in the final to become the first Speed Chess Champion.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 66,
+      "section": "2016",
+      "text": "In December, Carlsen played in the World Rapid and Blitz Championships held in Doha, Qatar. He tied for first with Vasyl Ivanchuk and Grischuk, but finished third on tiebreak. In the blitz tournament, he finished second on tiebreak behind Karjakin.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 67,
+      "section": "2016",
+      "text": "Carlsen faced Karjakin in the 2016 World Chess Championship in New York City. The match began with seven consecutive draws and concluded with a 6–6 tie. Carlsen won the tiebreaking games and retained his World Champion title. In the fourth rapid tiebreak game, Carlsen won through a queen sacrifice that Grandmaster Lubomir Kavalek described as \"the most brilliant final move of any world chess championship in history.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 68,
+      "section": "2017",
+      "text": "Carlsen placed second in the 79th Tata Steel Chess Tournament, one point behind So.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 69,
+      "section": "2017",
+      "text": "In April, Carlsen competed in the 4th Grenke Chess Classic, finishing in joint second place with Caruana behind Aronian, but dropping to third on tiebreaks. As a result, Carlsen's FIDE rating dropped to 2832, his lowest since November 2011 (2826).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 70,
+      "section": "2017",
+      "text": "Carlsen placed ninth in the fifth edition of Norway Chess in June after losing to tournament winner Aronian and Kramnik and winning against Karjakin, but came first in the Paris leg of the 2017 Grand Chess Tour later that month. Carlsen then won Leuven leg of the Grand Chess Tour in July with a performance that Leonard Barden said was only matched by Bobby Fischer at the 1970 World Blitz Championship.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 71,
+      "section": "2017",
+      "text": "Carlsen competed in the Sinquefield Cup in August, the first classical event of the Grand Chess Tour. He finished joint second with Anand behind Vachier-Lagrave. This result left Carlsen in first place in the Grand Chess Tour standings with 34 points, three points ahead of Vachier-Lagrave.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 72,
+      "section": "2017",
+      "text": "In September, he took part in the Chess World Cup 2017. He defeated Oluwafemi Balogun and Aleksey Dreev in the first two round, but was then defeated in the third by Bu Xiangzhi and eliminated.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 73,
+      "section": "2017",
+      "text": "Carlsen won the Isle of Man Open in October, his first classical tournament victory in 435 days.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 74,
+      "section": "2017",
+      "text": "In November, Carlsen defeated Ding Liren in the 2017 Champions Showdown, a match consisting of 10 rapid and 20 blitz games, hosted by the Saint Louis Chess Club.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 75,
+      "section": "2017",
+      "text": "In December, Carlsen competed in the 2017 London Chess Classic, the final event of the 2017 Grand Chess Tour. He finished in a 3-way tie for 3rd, which was enough to crown him the 2017 Grand Chess Tour champion.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 76,
+      "section": "2017",
+      "text": "Later that month, Carlsen played in the 2017 World Rapid and World Blitz Championships, held in Riyadh, Saudi Arabia, finishing fifth in the rapid event and winning the blitz event, which was his third World Blitz Chess Championship victory.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 77,
+      "section": "2017",
+      "text": "Carlsen set records for the highest FIDE ratings in rapid (2919) and blitz (2986).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 78,
+      "section": "2018",
+      "text": "From October 2017 to January 2018, Carlsen played in the second edition of Chess.com's Speed Chess Championship. He defeated Gadir Guseinov, So and Grischuk in the first three rounds and Nakamura in the final, thus winning the tournament for a consecutive time.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 79,
+      "section": "2018",
+      "text": "From 13 to 28 January, Carlsen competed in the 80th Tata Steel Chess Tournament. He placed joint first with Giri then won in the blitz playoff, thus winning the tournament for a record sixth time. In February, Carlsen won a Chess960 match against Nakamura by a score of 14–10.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 80,
+      "section": "2018",
+      "text": "Carlsen placed second in the 5th Grenke Chess Classic in April, behind Caruana, then won the fifth edition of Shamkir Chess later that month. From 28 May to 7 June, he competed in the sixth edition of Norway Chess, placing second behind Caruana.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 81,
+      "section": "2018",
+      "text": "Carlsen participated in the 51st Biel Grandmaster tournament, held from 23 July to 1 August. He finished second behind Mamedyarov. In August, he competed in the 6th Sinquefield Cup, tying for first with Caruana and Aronian and jointly winning after the trio decided to share the title. Carlsen represented Vålerenga sjakklubb at the 34th European Chess Club Cup in October; his team finished fifth.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 82,
+      "section": "2018",
+      "text": "Carlsen played in the 2018 World Rapid and World Blitz Chess Championships in December, held in Saint Petersburg, Russia. He lost three of his first eight games to significantly lower-rated opponents in the rapid event and placed fifth overall, but successfully defended his blitz title.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 83,
+      "section": "2018",
+      "text": "Carlsen faced Caruana in the 2018 World Chess Championship in London from 9 and 28 November. All 12 classical games were drawn, but Carlsen defeated Caruana 3–0 in rapid tiebreak games, winning his fourth World Championship.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 84,
+      "section": "2019",
+      "text": "Carlsen again won the year's Tata Steel Chess Tournament in January, acheiving his record-extending seventh Tata Steel title.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 85,
+      "section": "2019",
+      "text": "Carlsen also won the sixth edition of Shamkir Chess, held from 31 March to 9 April, and said at the event's closing ceremony that it was \"one of the best tournaments I've ever played, both in terms of performance and also the quality of the games.\" Later in April, Carlsen won the 6th Grenke Chess Classic.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 86,
+      "section": "2019",
+      "text": "In early May, Carlsen won the Côte d'Ivoire Rapid & Blitz, the first leg of the 2019 Grand Chess Tour. In late May, Carlsen won his sixth consecutive tournament, winning the Lindores Abbey Chess Stars Tournament.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 87,
+      "section": "2019",
+      "text": "In June, he won the seventh edition of Norway Chess in June and the second leg of the 2019 Grand Chess Tour, held in Zagreb, in July. The latter was Carlsen's eighth consecutive tournament victory and improved his rating to 2882, equalling his peak set in 2014.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 88,
+      "section": "2019",
+      "text": "In August, Carlsen participated in the fourth leg of the 2019 Grand Chess Tour, the St. Louis Rapid & Blitz, finishing in sixth. The fifth leg, the 7th Sinquefield Cup, was a classical tournament. Carlsen finished second after losing a tiebreak to Ding.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 89,
+      "section": "2019",
+      "text": "At the FIDE Grand Swiss Tournament 2019 held in October on the Isle of Man, Carlsen placed sixth. He thus extended his unbeaten streak in classical chess to 101 games, surpassing Ding's record of 100 games. The 101 games consisted of 33 wins and 68 draws.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 90,
+      "section": "2019",
+      "text": "From 27 October to 2 November, Carlsen played in the inaugural FIDE World Fischer Random Chess Championship. He defeated Caruana in the semi-finals but lost to So in the final. In late November, Carlsen won the Tata Steel Rapid & Blitz, the final leg of the 2019 Grand Chess Tour. At the 2019 London Chess Classic in December, the finals of the 2019 Grand Chess Tour, Carlsen was defeated in the semi-finals by Vachier-Lagrave on tie-breaks, eventually finishing in third.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 91,
+      "section": "2019",
+      "text": "From 26 to 30 December, Carlsen played in the World Rapid and World Blitz Championships, held in Moscow, Russia, where he won his third World Rapid title and his fifth World Blitz title. With these two tournament wins, Carlsen also claimed his third triple crown.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 92,
+      "section": "2020",
+      "text": "From 10 to 26 January, Carlsen competed in the 82nd Tata Steel Chess Tournament. He finished in second place with a score of 8/13 (+3−0=10), two points behind Caruana, who dominated the tournament. During the tournament, Carlsen surpassed Sergei Tiviakov's unbeaten streak in classical chess of 110 games.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 93,
+      "section": "2020",
+      "text": "During the COVID-19 pandemic, which prompted the cancellation of many physical tournaments, Carlsen organized the Magnus Carlsen Invitational along with Chess24. Billed as \"the first professional online chess tournament,\" the eight-player rapid tournament was held from 18 April to 3 May, with a $250,000 prize fund. The first phase consisted of a single round-robin, after which the top four players would advance to the playoffs. Carlsen won the event by defeating Hikaru Nakamura 2½–1½ in the final.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 94,
+      "section": "2020",
+      "text": "Carlsen competed in the 8th Norway Chess from 5 to 16 October, which was the first elite over-the-board tournament held since social restrictions related to the COVID-19 pandemic were enforced. During the tournament, Carlsen's unbeaten streak in classical chess was ended by Jan-Krzysztof Duda. Carlsen had gone 125 games without defeat, a period spanning 2 years, 2 months and 10 days. During his streak, he recorded 42 wins and 83 draws with an average opponent rating of 2745, equivalent to the rating typically held by a top-20 player in the world. Despite the setback, Carlsen won the tournament with a round to spare, finishing on 19½ points, one point ahead of runner-up Alireza Firouzja.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 95,
+      "section": "2020",
+      "text": "In November, Carlsen played in the Skilling Open, the first leg of the Champions Chess Tour 2021. After advancing to the knockout stage, he won his matches against Anish Giri and Levon Aronian, but was beaten by Wesley So in the finals. In December, he played in the next leg of the tour, the Airthings Masters. He advanced to the knockout stage, but was eliminated by Daniil Dubov in the quarterfinals.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 96,
+      "section": "2021",
+      "text": "Carlsen again participated in the 83rd Tata Steel Chess Tournament in January, this time finishing in sixth. His loss to young Russian grandmaster Andrey Esipenko was his first loss to a sub-2700 rated player since 2015.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 97,
+      "section": "2021",
+      "text": "Throughout the year, Carlsen played in six more events of the inaugural Champions Chess Tour 2021, and qualified for the knockout stage in each of his appearances. In the Opera Euro Rapid in February, he won matches against Daniil Dubov and Vachier-Lagrave, but was beaten by So in the final. In the Magnus Carlsen Invitational (a major) in March, he beat Aronian in the quarterfinals, but was eliminated by Ian Nepomniachtchi in the semifinals. In April, Carlsen won the New In Chess Classic by winning matches against Teimour Radjabov, Aronian, and Nakamura in the finals. He also won the FTX Crypto Cup (major) in May by winning matches against Nakamura, Radjabov, and So in the finals. In the Goldmoney Asian Rapid in June/July, he won his quarterfinals match against So, but was eliminated by Aronian in the semifinals; he beat Nepomniachtchi in the 3rd place match.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 98,
+      "section": "2021",
+      "text": "In July, Carlsen played in the FIDE World Cup 2021 held in Sochi. He reached the semifinals by winning matches against Saša Martinović, Aryan Tari, Radosław Wojtaszek, Esipenko, and Étienne Bacrot. He was then eliminated by eventual tournament winner Jan-Krzysztof Duda in the semifinals, but won the third-place match against Vladimir Fedoseev.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 99,
+      "section": "2021",
+      "text": "Returning to the Champions Chess Tour in August, Carlsen won the Aimchess US Rapid by winning matches against Duda, Aronian, and Vladislav Artemiev. In total, he won one of the three major events and two of the remaining six regular events. In the tour finals in September/October, Carlsen finished in fourth but was still named the overall tour winner due to the high number of tour points he had accumulated.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 100,
+      "section": "2021",
+      "text": "In September, Carlsen won Norway Chess 2021 ahead of runner-up Alireza Firouzja. After his sole loss in the fifth round of the classical portion to Sergey Karjakin, Carlsen won four straight classical games against Firouzja, Tari, Karjakin, and Richard Rapport.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 101,
+      "section": "2021",
+      "text": "From 26 to 30 December, Carlsen played in the World Rapid and World Blitz Chess Championships, held in Astana, Kazakhstan. He tied for first with Nodirbek Abdusattorov, Nepomniachtchi, and Fabiano Caruana in the rapid championship, but placed third on tiebreak. He finished twelfth in the blitz championship.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 102,
+      "section": "2021",
+      "text": "Carlsen faced Nepomniachtchi in the World Chess Championship 2021 in Dubai. The match began with five consecutive draws, before Carlsen won a closely-contested eight-hour struggle in Game 6 that, with 136 moves, was the longest ever game in a World Chess Championship. Carlsen went on to win another three games, retaining his World Championship title. After the match, Carlsen announced that he was unlikely to play the next World Championship unless his challenger was rising star Alireza Firouzja.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 103,
+      "section": "2022",
+      "text": "Carlsen again won Tata Steel in January, further extending his record to eight Tata Steel titles.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 104,
+      "section": "2022",
+      "text": "In February, Carlsen won the Airthings Masters, the first leg of the Champions Chess Tour 2022, by advancing to the knockout and winning his matches against Lê Quang Liêm, Vladislav Artemiev, and Ian Nepomniachtchi in the finals. Similarly, Carlsen won the next leg, the Charity Cup, winning matches against Hans Niemann, Ding Liren, and Jan-Krzysztof Duda in the finals. Carlsen tied for 3rd in the Oslo Esports Cup in April. In May, he advanced to the knockouts of the Chessable Masters, but after defeating David Antón Guijarro, he was eliminated by Ding in the semifinals.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 105,
+      "section": "2022",
+      "text": "Carlsen won Norway Chess 2022 in June, his fourth consecutive Norway Chess title and his fifth overall.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 106,
+      "section": "2022",
+      "text": "On 20 July, the deadline FIDE had given him, Carlsen announced that he would not defend his World Championship title against Nepomniachtchi in the following year's World Chess Championship match. Carlsen said he enjoyed playing chess tournaments more than championships, and would still continue playing professional chess.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 107,
+      "section": "2022",
+      "text": "In August, Carlsen represented 3rd-seeded team Norway for the 44th Chess Olympiad in Chennai, India. The team significantly underperformed to finish in 59th place, though Carlsen earned an individual bronze medal for board one. Later that month, he finished clear first in the next tour major, the FTX Crypto Cup.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 108,
+      "section": "2022",
+      "text": "In September, he won the Julius Baer Generation Cup. In October, he advanced to the knockouts of the Aimchess Rapid, but was defeated by Duda in the semifinals. In November, Carlsen won all his matches in the tour finals.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 109,
+      "section": "2022",
+      "text": "Earlier in November, Carlsen represented Norway at the European Team Championship 2023. He earned an individual gold medal for board one, his first in an international team competition. Carlsen played in the Speed Chess Championship 2022, convincingly winning his matches against Gukesh Dommaraju, Caruana, and Vachier-Lagrave, but was narrowly defeated by Nakamura in the finals in December.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 110,
+      "section": "2022",
+      "text": "From 26 to 30 December, Carlsen played in the World Rapid and World Blitz Chess Championships, held in Almaty, Kazakhstan, winning his fourth World Rapid title and his sixth World Blitz title. This marked the third time in Carlsen's career that he held the triple crown.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 111,
+      "section": "2022",
+      "text": "In September, Carlsen participated as a wildcard in the Sinquefield Cup 2022 as part of the Grand Chess Tour 2022. He won his first game against Nepomniachtchi, the Candidates Tournament 2022 winner. In the third game, Carlsen was defeated by American wildcard Hans Niemann, ending his 53-game unbeaten streak in classical chess in a game that chess24 described as a \"stunning victory\". Carlsen soon after announced his withdrawal in a tweet with a video of Portuguese football manager José Mourinho saying, \"I prefer really not to speak. If I speak, I am in big trouble.\" Carlsen's post was widely seen by the chess community as an insinuation that Niemann cheated in some way during the game, but no evidence of cheating had been found. This was the first time in Carlsen's career to withdraw from a major event in progress, and was considered \"virtually unprecedented\" in top level chess.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 112,
+      "section": "2022",
+      "text": "Two weeks later, Carlsen faced Niemann in the Julius Baer Generation Cup, a leg of the Champions Chess Tour 2022, an online chess tour. Carlsen, playing as black, resigned after one move, inviting more speculation. On 26 September, Carlsen finally broke his silence and accused Niemann of cheating. Subsequently, on 20 October, Niemann filed a lawsuit against Carlsen and four other defendants, alleging five counts of action, including libel, slander, and unlawful collusion.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 113,
+      "section": "2022",
+      "text": "In August 2023, Chess.com announced that all parties involved in the lawsuit had settled; Chess.com reinstated Niemann on their platform and Carlsen admitted that there was no determinative evidence that Niemann had cheated in their Sinquefield Cup game. He promised to play against Niemann should they be paired. That December, FIDE fined Carlsen €10,000 for his withdrawal from the Sinquefield Cup, but acquitted him of all charges related to his allegations against Niemann.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 114,
+      "section": "2023",
+      "text": "Carlsen again participated in the Tata Steel Chess Tournament in January. For the first time since 2015, he lost consecutive games, first to Anish Giri and then to Nodirbek Abdusattorov. He recovered and finished in joint 2nd with Abdusattorov, a half point behind tournament winner Giri.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 115,
+      "section": "2023",
+      "text": "Carlsen competed in the Norway Chess tournament, and performed poorly with a winless score of 11½/27 (+0–1=8). He finished in 6th place out of 10, helped by his 7/8 score in the armageddon games.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 116,
+      "section": "2023",
+      "text": "Carlsen competed in two Grand Chess Tour Rapid & Blitz events as a wildcard. In May and July, Carlsen won the Superbet Rapid & Blitz Poland and the SuperUnited Rapid and Blitz Croatia respectively.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 117,
+      "section": "2023",
+      "text": "In the Chess World Cup 2023, Carlsen reached the finals by winning his matches against Levan Pantsulaia, Aryan Tari, Vincent Keymer (in tiebreaks), Vasyl Ivanchuk, Gukesh Dommaraju, and Nijat Abasov. Carlsen was sickened by food poisoning during the tournament. In the finals against R Praggnanandhaa, Carlsen won during the tiebreaks to claim his first World Cup title. With this tournament win, Carlsen qualified for the Candidates Tournament 2024, but he declined his invitation.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 118,
+      "section": "2023",
+      "text": "Carlsen won the Speed Chess Championship 2023 in October. Later that month, Carlsen played in the Qatar Masters 2023. He had a very poor event and lost 17 rating points. Notably, he was \"completely crushed\" in round two by Alisher Suleymenov, his lowest-rated loss in 15 years. Carlsen attributed his loss to losing concentration as his opponent was wearing a watch. He also stated that the anti-cheating measures at the tournament were not sufficient.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 119,
+      "section": "2023",
+      "text": "Throughout the year, Carlsen played in five of the six legs of the Champions Chess Tour and won three: the Airthings Masters, Aimchess Rapid, and Julius Baer Generation Cup. In the Chessable Masters, he was knocked out by Nakamura in the losers final and in the AI Cup, he lost to Vachier-Lagrave in the grand final. In December, Carlsen played the tour finals at Toronto, tying for first with So in the preliminary stag. He then defeated Caruana in the semifinals and So in the finals, both in straight sets, to win his third Champions Chess Tour title.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 120,
+      "section": "2023",
+      "text": "In December, Carlsen played in the World Rapid and World Blitz Championships in Samarkand, Uzbekistan, winning his fifth World Rapid title and his seventh World Blitz title, marking his fourth double crown.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 121,
+      "section": "2024",
+      "text": "In February, Carlsen co-organized (alongside German entrepreneur Jan Henric Buettner) and played in the Freestyle Chess G.O.A.T. Challenge at Buettner's resort, the first-ever classical Chess960 super-tournament. He won the main event and reached the finals by defeating Firouzja in the quarterfinals (in tiebreak) and Nodirbek Abdusattorov in the semifinals. He then beat Caruana in the finals to win the tournament.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 122,
+      "section": "2024",
+      "text": "In March, Buettner and Carlsen announced that the Freestyle Chess G.O.A.T. Challenge would expand into a yearly series of events with increased prize funds.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 123,
+      "section": "2024",
+      "text": "In May, Carlsen won the GCT Superbet Rapid and Blitz Poland as a wildcard. Carlsen then played in Norway Chess 2024 from 29 May – 7 June and won the tournament, winning his 6th Norway Chess title.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 124,
+      "section": "2024",
+      "text": "Carlsen reached the final-four of the Speed Chess Championship 2024 by winning matches against Minh Le and Arjun Erigaisi. The live finals held in Paris was highly anticipated due to his semi-final match against Niemann, their first in-person encounter since Carlsen's cheating accusations. Carlsen defeated Niemann 17½–12½ and then beat Firouzja in the finals 23½–7½, winning his fourth Speed Chess Championship. Later that month, Carlsen represented sixth-seeded team Norway at the 45th Chess Olympiad in Budapest, Hungary. The team finished in 14th place among the 188 participating countries. Carlsen won an individual bronze medal for board one.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 125,
+      "section": "2024",
+      "text": "Throughout the year, Carlsen played in all four legs of the Champions Chess Tour 2024. He won two of them — the Chessable Masters and Julius Baer Generation Cup — defeating Firouzja in the grand final of both events. In the Chess.com Classic, he lost to Firouzja in the grand final and in the Crunchlabs Masters, he was knocked out by So in elimination round 2. In December, Carlsen played in the tour finals in Oslo. He defeated Vachier-Lagrave in the semifinals and Nepomniachtchi in the finals to win his fifth Champions Chess Tour title.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 126,
+      "section": "2024",
+      "text": "From 26 to 31 December, Carlsen played in the World Rapid and World Blitz Championships at New York. After round 6 of the rapid championship, Carlsen was warned and fined US$200 for wearing jeans, a dress code violation. He refused to change his jeans after being given the opportunity, causing him to not be paired for round nine. In protest, he withdrew himself from both the Rapid and the blitz championships. Prior to his forfeit, he had done poorly, scoring 5/8 (+3–1=4) and losing 19 rapid rating points.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 127,
+      "section": "2024",
+      "text": "After a loosening of the dress code, Carlsen reversed his decision and announced he would take part in the blitz championship. He advanced to the eight-player knockout after finishing in a large tie for 1st in the preliminary stage. He defeated Niemann in the quarterfinals and Jan-Krzysztof Duda in the semifinals matches. In the finals against Nepomniachtchi, he took a 2–0 lead, but Nepomniachtchi won two games on demand and the match remained deadlocked after seven games. The two requested that they share the title, which FIDE agreed to, receiving widespread criticism from the chess community.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 128,
+      "section": "2025",
+      "text": "From 26 May to 6 June 2025, Carlsen played in Norway Chess 2025. A critical moment occurred in round six when Carlsen had a decisive advantage against Gukesh Dommaraju, but ended up losing after a dramatic turnaround. Distraught from the loss, Carlsen slammed the table, a moment that went viral on social media. However, he recovered to win his 7th Norway Chess title with wins over Gukesh, Arjun Erigaisi, and Fabiano Caruana.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 129,
+      "section": "2025",
+      "text": "In July, Carlsen again won the GCT SuperUnited Rapid & Blitz Croatia as a wildcard. In October, Carlsen won the Clutch Chess Champions Showdown in St. Louis.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 130,
+      "section": "2025",
+      "text": "Carlsen had been announced in February as the second chess player to be signed by Dutch esports organization Team Liquid, after Caruana. As part of the deal, Carlsen would represent Liquid during the Champions Chess Tour 2025. Carlsen won both legs of the tour, the Chessable Masters and Chess.com Classic, defeating Nakamura and Vachier-Lagrave respectively in the grand finals. Then, from 29 July to Aug 1, Carlsen represented Liquid at the inaugural Esports World Cup chess event. After advancing to the playoffs, he reached the finals by defeating Nihal Sarin and Nakamura. He then defeated Firouzja in the finals across two sets to become the first-ever Chess Esports World Cup Champion.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 131,
+      "section": "2025",
+      "text": "Throughout the year, Carlsen participated in the Freestyle Chess Tour, a novel series of elite Chess960 tournaments. In the first leg at Wangels in February, he was eliminated by eventual winner Vincent Keymer in the semifinals but then beat Javokhir Sindarov in the 3rd place match. In April, he won the second leg in Paris, defeating Nakamura in the finals. Later that month, he won the Grenke Freestyle Open in Karlsruhe, recording a perfect score of 9/9, two points clear of the field. A very rare achievement for an elite tournament, this result is considered one of the greatest tournament performances of all time. In July, he played in the fourth leg in Las Vegas. His group stage result limited him to a 3rd-place finish at best, which he managed by winning all of his knockout matches. In December, he played in the tour finals in Cape Town where he was defeated by Aronian in the finals. However, due to his significant lead in tour points, he was still crowned the Freestyle Tour Champion.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 132,
+      "section": "2025",
+      "text": "From 26 to 30 December, Carlsen played in the World Rapid and World Blitz Championships, held in Doha, Qatar. He again won his sixth World Rapid title and ninth World Blitz title, which was his fifth double crown. Carlsen garnered controversy when he pushed away the camera of a videographer who was filming him after he had lost to Vladislav Artemiev in round 7 of the World Rapid.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 133,
+      "section": "2026",
+      "text": "Carlsen reached the final-four of the Speed Chess Championship 2025 by winning matches against José Martínez Alcántara and Caruana. In the live finals in February at London, he defeated Denis Lazavik in the semifinals and Firouzja in the finals, winning his fifth Speed Chess Championship. Later that month, he won the FIDE Freestyle Chess World Championship 2026. After qualifying for the knockout stage, he beat Nodirbek Abdusattorov in the semifinals and Caruana in the final to win his 21st world championship title.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 134,
+      "section": "2026",
+      "text": "In April, Carlsen played in the Grenke Freestyle Open at Karlsruhe, finishing in a tie for third. He then won the online Chess.com Open, defeating Jan-Krzysztof Duda in the grand final. The next week, he returned to classical chess at the TePe Sigeman Chess Tournament 2026 in Malmo, where he tied for first place with Arjun Erigaisi, who he then defeated in the tiebreaks.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 135,
+      "section": "2026",
+      "text": "Carlsen went on to play at Norway Chess 2026, where he finished fourth. His losses were to Firouzja, So, and twice to tournament winner R Praggnanandhaa. This marked Carlsen's first time losing four games in a classical tournament since Norway Chess 2015.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 136,
+      "section": "2026",
+      "text": "In June, Carlsen represented WR Chess in the World Rapid & Blitz Team Championships at Hong Kong. He had a very poor result in rapid, dropping 29 points and losing four consecutive games, his first time doing so since 2003, when he was 12 years old.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 137,
+      "section": "2026",
+      "text": "At the 2026 Esports World Cup in August, Carlsen defended his title, going unbeaten throughout the event with wins against Andrey Esipenko and Niemann in the group stage, Nihal Sarin in the quarter-final, Firouzja in the semi-final, and Lazavik over two sets in the final. In September, Carlsen represented the Alpine APL Pipers in the Global Chess League 2026. His team reached the finals of the event, where they lost to the Ganges Grandmasters.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 138,
+      "section": "2026",
+      "text": "In November, Carlsen participated in the inaugural Total Chess World Championship 2026, a tournament that combines all three standard formats of chess into one event, including a unique \"fast\" classical style with a time control of 45+30. He won the pre-tournament blitz swiss by half a point with 7/9 (+5-0=4). Being paired as the top seed in group C in the fast classical section, he played unexpectedly poorly, placing 5th/6 without winning a single game. He lost 21.8 points in live classical rating and dropped dangerously close to 2800, which he hadn't been below since 2009. These included 9 draws in total while losing in a major upset to Haik M. Martirosyan on day 3. As a result, Carlsen was placed in the fifth knockout bracket, fighting for the 17th-20th places in the overall tournament.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 139,
+      "section": "2026",
+      "text": "In the knockout stage he was paired with Bibisara Assaubayeva, and obtained an insurmountable lead going into the fast classical section in both sets. Due to this, he proceeded to forfeit both of his fast classical games leading to controversy. With the win, he got paired against Vladislav Artemiev and won the set in armageddon, finishing in 17th place overall. Carlsen had forfeited both rapid games in the first set. In the second set he lost a rapid game, leading to him going below 2800 in the live rapid ratings for the first time in 14 years. Carlsen had played his fast classical white game in the first set, but forfeited his game in the second set with the black pieces. Chief arbiter Anastasia Sorokina published a statement affirming that players were required to play all their games in the event, and that the organisers would be submitting the daily reports of the chief arbiter to FIDE. Following this, FIDE stated that they would refer the matter to the Ethics and Disciplinary Commission to investigate potential violations of the code by Carlsen.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 140,
+      "section": "2026",
+      "text": "In December, Carlsen shared first place at the London Chess Classic Super Rapid alongside Maxime Vachier-Lagrave and Nihal Sarin, with all three finishing undefeated on 9/10.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 141,
+      "section": "Tournament and match results",
+      "text": "TPR (Tournament Performance ratings) of FIDE-rated events calculated according to FIDE.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 142,
+      "section": "Honours",
+      "text": "Carlsen won the Chess Oscars from 2009 to 2013. The Chess Oscar, organised by the Russian chess magazine 64, was awarded to the year's best player according to a worldwide poll of leading chess critics, writers, and journalists, but it was no longer awarded after 2013, as 64 ceased publication.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 143,
+      "section": "Honours",
+      "text": "The Norwegian tabloid Verdens Gang (VG) has awarded Carlsen the \"Name of the Year\" (Årets navn) twice, in 2009 and 2013. VG also named him \"Sportsman of the Year\" in 2009, and he was additionally honored with the Open Class (Åpen klasse) and \"Utøvernes pris\" awards in 2013. Carlsen has also won the Folkets idrettspris, a people's choice award for \"Sportsman of the Year\" from the Norwegian newspaper Dagbladet, in 2009, 2012, 2013, 2014, and 2016.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 144,
+      "section": "Honours",
+      "text": "In 2011, he was awarded the Peer Gynt Prize, a Norwegian prize awarded annually to \"a person or institution that has achieved distinction in society\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 145,
+      "section": "Honours",
+      "text": "In 2013, Time magazine named Carlsen one of the 100 most influential people in the world.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 146,
+      "section": "Honours",
+      "text": "In 2020, Forbes named Carlsen the highest-earning esports player in the world.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 147,
+      "section": "Honours",
+      "text": "Carlsen was named Player of the Year at the inaugural Chess.com Awards in 2020. He received the same honor again in 2021, 2023, and 2025.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 148,
+      "section": "Honours",
+      "text": "At the centenary celebration of the International Chess Federation in 2024, Carlsen accepted the FIDE award for best player of the past century.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 149,
+      "section": "Rating",
+      "text": "In the January 2006 FIDE rankings, at the age of 15 years and 32 days, Carlsen attained a 2625 Elo rating, which made him the youngest person to surpass 2600 (the record has since been broken by Wesley So, Wei Yi, John M. Burke, and Yağız Kaan Erdoğmuş). In the July 2007 FIDE rankings, at the age of 16 years and 213 days, Carlsen attained a 2710 Elo rating, which made him the youngest person to surpass 2700 (the record has since been broken by Wei Yi and Erdoğmuş).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 150,
+      "section": "Rating",
+      "text": "On 5 September 2008, after winning in round 4 of the Bilbao Masters, Carlsen, aged 17 years and 280 days old, briefly became No. 1 on the unofficial live ratings list. Carlsen's victory in the 2009 Nanjing Pearl tournament raised his FIDE rating to 2801, making him, aged 18 years and 336 days, at the time the youngest player ever to surpass 2800 (a record subsequently broken by Alireza Firouzja). The youngest before Carlsen to achieve this feat was Vladimir Kramnik at the age of 25, and up until this point only Kasparov, Topalov, Kramnik, and Anand had achieved a 2800+ rating.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 151,
+      "section": "Rating",
+      "text": "The FIDE rankings in January 2010 recorded Carlsen's rating at 2810, which made him No. 1 rated player in the world. This meant that Carlsen became, at the age of 19 years and 32 days, the youngest ever world No. 1, as well as the first player from a Western nation to reach the top of the FIDE rankings since Bobby Fischer in 1971.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 152,
+      "section": "Rating",
+      "text": "Carlsen lost the No. 1 ranking in November 2010, regained it in January 2011, lost it again in March 2011, and regained it in the July 2011 list. As of July 2026, he has held the number one position continuously since then; this is the longest that any player has held that rank continuously.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 153,
+      "section": "Rating",
+      "text": "On the January 2013 FIDE rankings, Carlsen reached 2861, thus surpassing Garry Kasparov's 2851 record from July 1999. In the May 2014 rankings, Carlsen achieved an all-time high record of 2882, with a peak of 2889 on the live ratings list achieved on 21 April 2014. In August 2019 he equalled his peak FIDE rating of 2882.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 154,
+      "section": "Rating",
+      "text": "As of July 2026,[update] Carlsen is also ranked No. 1 in the FIDE rapid rating list with a rating of 2803, and No. 1 in the FIDE blitz rating list with a rating of 2860.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 155,
+      "section": "Playing style",
+      "text": "Carlsen had an aggressive style of play as a youth, and, according to Simen Agdestein, his play was characterised by \"a fearless readiness to offer material for activity\". As he matured, Carlsen found that this risky playing style was not as well suited against the elite of the chess world. When he started playing in top tournaments, he had trouble getting much out of the opening. To progress, Carlsen's style became more universal, capable of handling all sorts of positions well. He most commonly opens with 1.e4 or 1.d4, followed by 1.c4 and 1.Nf3, but has played a wide range of openings over the years to make it harder for opponents to prepare against him and reduce the effect of computer analysis. He said in 2015 that the middlegame is his favourite part of the game as it comes down to \"pure chess\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 156,
+      "section": "Playing style",
+      "text": "In a 2016 interview, Anish Giri said: \"Magnus and I are very close in terms of style, but in our approach to the game we're total opposites. Magnus tries to put the accent only on play, getting away from preparation, but for me preparation plays an enormous role.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 157,
+      "section": "Playing style",
+      "text": "[Carlsen] has been known to say that he isn't all that interested in opening preparation; his main forte is the middlegame, in which he manages to outplay many of his opponents with positional means. ... Carlsen's repertoire is aimed at avoiding an early crisis in the game. He invariably aims for middlegames that lend themselves to a strategic approach.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 158,
+      "section": "Playing style",
+      "text": "Garry Kasparov, who coached Carlsen from 2009 to 2010, said that Carlsen has a positional style similar to that of past world champions such as Anatoly Karpov, José Raúl Capablanca, and Vasily Smyslov, rather than the tactical style of Alexander Alekhine, Mikhail Tal, and Kasparov himself. In a 2013 interview, Peter Heine Nielsen said: \"The days of big novelties are over, and that fits Magnus' style well.\" According to Carlsen, however, he does not have any preferences in playing style. Kasparov said in 2013 that \"Carlsen is a combination of Karpov [and] Fischer. He gets his positions [and] then never lets go of that bulldog bite. Exhausting for opponents.\"[non-primary source needed] Carlsen has also stated that he follows in the traditions of Karpov and Fischer, but additionally mentions Reuben Fine as a player who \"was doing in chess similar to what I am doing\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 159,
+      "section": "Playing style",
+      "text": "Anand said of Carlsen in 2012: \"Magnus has an incredible innate sense. ... The majority of ideas occur to him absolutely naturally. He's also very flexible, he knows all the structures and he can play almost any position.\" He also compared Carlsen to Boris Spassky in his prime, and stated that \"Magnus can literally do almost everything.\" Kasparov expressed similar sentiments: \"[Carlsen] has the ability to correctly evaluate any position, which only Karpov could boast of before him.\" In 2014, Fabiano Caruana spoke of Carlsen’s deep knowledge of the opponent's strengths and weaknesses: \"In some positions you can't compete with him. Certain pawn structures he just plays like a machine. There are certain openings where I say, 'I just can't do that.' But OK, certain positions he's not as comfortable with. Just like any player, he can also play unconfidently.\" When asked in a 2016 interview whether Carlsen's style resembles his own, Karpov answered: \"It is quite possible. He grew up when I was in power, and perhaps he studied my games. He can convert a minimal advantage into a real one.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 160,
+      "section": "Playing style",
+      "text": "In a 2012 interview, Vladimir Kramnik stated that Carlsen's \"excellent physical shape\" was a contributing factor to his success against other top players as it prevents \"psychological lapses\", which enables him to maintain a high standard of play over long games and at the end of tournaments, when the energy levels of others have dropped. Levon Aronian said in 2015: \"Magnus' main secret is his composure and the absence of any soul-searching after mistakes during a game.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 161,
+      "section": "Playing style",
+      "text": "Carlsen's endgame prowess has been singled out for praise. Jon Speelman, analysing several of Carlsen's endgames from the 2012 London Classic (in particular, his wins against McShane, Aronian, and Adams), described what he calls the \"Carlsen effect\":",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 162,
+      "section": "Playing style",
+      "text": "... through the combined force of his skill and no less important his reputation, he drives his opponents into errors. ... He plays on for ever, calmly, methodically and, perhaps most importantly of all, without fear: calculating superbly, with very few outright mistakes and a good proportion of the \"very best\" moves. This makes him a monster and makes many opponents wilt.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 163,
+      "section": "Playing style",
+      "text": "An artificial intelligence-based ranking system developed by Jean-Marc Alliot of the Institut de recherche en informatique de Toulouse (\"Toulouse Computer Science Research Institute\") compared the moves of chess world champions against those recommended by Stockfish. Based on probabilistic models derived from 26,000 games played by world champions since Wilhelm Steinitz, the system ranked Carlsen highest among world champions in terms of the likelihood of selecting the engine's top moves.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 164,
+      "section": "Playing style",
+      "text": "According to CAPS (Computer Aggregated Precision Score), a system created by Chess.com that compares players from different eras by finding the percentage of moves that matches that of a chess engine, Carlsen ranks highest among all world champions, demonstrating exceptional precision and consistency in his play.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 165,
+      "section": "Notable games",
+      "text": "Magnus Carlsen vs Sipke Ernst, Corus Group C (2004), Wijk aan Zee NED, rd 12, Jan-24. Caro-Kann Defense: Classical Variation, main lines (B18). A 13-year-old Carlsen plays a brilliant attacking game, sacrificing a knight and rook for mate.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 166,
+      "section": "Notable games",
+      "text": "Carlsen vs. Garry Kasparov, Reykjavík Rapid (2004), Queen's Gambit Declined: Cambridge Springs Defense (D52), ½–½. At the age of 13, Carlsen had serious winning chances in a rapid game against Kasparov, who was ranked No. 1 in the world at the time.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 167,
+      "section": "Notable games",
+      "text": "Carlsen vs. Veselin Topalov, M-Tel Masters (2009), Semi-Slav Defense: General (D43), 1–0. This was Carlsen's first win against a 2800+ player.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 168,
+      "section": "Notable games",
+      "text": "Carlsen vs. Boris Gelfand, Tal Memorial (2011), Slav Defense: Quiet Variation. Schallopp Defense (D12), 1–0. The No. 1 Israeli player creates a seemingly decisive rook invasion into White's back rank, but Carlsen vanquishes the threats. Carlsen called it \"one of the most interesting games I have played in recent times\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 169,
+      "section": "Notable games",
+      "text": "Carlsen vs. Viswanathan Anand, Bilbao Masters (2012), Sicilian Defense: Canal Attack. Main Line (B52), 1–0. Playing against the then-World Champion, Carlsen sacrifices a pawn to leave Black with a cramped position, which leads to Anand's resignation at move 30. Carlsen stated in 2013 that he considers this game to be one of his very best.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 170,
+      "section": "Notable games",
+      "text": "Magnus Carlsen vs Boris Gelfand, World Championship Candidates (2013), London ENG, rd 10, Mar-27. Sicilian Defense: Nezhmetdinov-Rossolimo Attack (B30). Carlsen sees 28.Qa5! from afar to justify the improving move 23.b4!!",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 171,
+      "section": "Notable games",
+      "text": "Magnus Carlsen vs Chao Li, Qatar Masters (2015), Doha QAT, rd 5, Dec-24. Neo-Grünfeld Defense: Goglidze Attack (D70), 1–0. Carlsen defuses a dangerous attack from his opponent with accurate play and a sham queen sacrifice, reaching a winning position when the dust settles.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 172,
+      "section": "Notable games",
+      "text": "Carlsen vs. Ian Nepomniachtchi, 2021 World Championship game 6 (2021), Queen's Pawn Game, Symmetrical Variation, Pseudo-Catalan, 1–0. Game 6 was a 136-move win for Carlsen that lasted 7 hours 45 minutes. As of 2025[update], it is the longest game in the history of the World Chess Championship, surpassing the previous record, a 124-move draw in game 5 of the World Chess Championship 1978 between Anatoly Karpov and Viktor Korchnoi.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 173,
+      "section": "Business endeavours",
+      "text": "Carlsen modelled for G-Star Raw's Fall/Winter 2010 advertising campaign along with American actress Liv Tyler. The campaign was shot by Dutch film director and photographer Anton Corbijn. The campaign was coordinated with the RAW World Chess Challenge in New York, an event in which Carlsen played an online team of global chess players, who voted on moves suggested by Maxime Vachier-Lagrave, Hikaru Nakamura and Judit Polgár. Carlsen, playing white, won in 43 moves. In February 2014, he appeared in G-Star Raw's Spring/Summer 2014 campaign along with actress and model Lily Cole.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 174,
+      "section": "Business endeavours",
+      "text": "Film director J. J. Abrams offered Carlsen a role in the movie Star Trek Into Darkness as \"a chess player from the future\", but Carlsen was unable to get a work permit in time for shooting. In 2012, Carlsen was featured in a 60 Minutes segment and appeared as a guest on The Colbert Report. He was also interviewed by Rainn Wilson for SoulPancake in 2013.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 175,
+      "section": "Business endeavours",
+      "text": "As of 2012[update], Carlsen is the only active chess professional with a full-time manager; Espen Agdestein, a FIDE Master and brother of Carlsen's former trainer Simen Agdestein, began working as an agent for Carlsen in late 2008. Agdestein's work consisted initially of finding sponsors and negotiating media contacts but, since 2011, he has taken over management tasks formerly performed by Carlsen's father Henrik. According to The New York Times, Carlsen earned US$1.2 million in 2012, the bulk of which was from sponsorships.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 176,
+      "section": "Business endeavours",
+      "text": "In August 2013, Carlsen became an ambassador for Nordic Semiconductor, and in November was selected as one of the \"sexiest men of 2013\" by Cosmopolitan. In 2017, Carlsen made a special guest appearance on The Simpsons in an episode where Homer's chess history is revealed.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 177,
+      "section": "Business endeavours",
+      "text": "In 2019, Carlsen supported an offer by the Kindred Group to pay the Norwegian Chess Federation 5 million Euros over five years in exchange for lobbying for the removal of the ban on private gambling companies in Norway. Offerspill Chess Club was founded by Carlsen to gain delegates to vote for accepting Kindred's offer. Free membership resulted in the club gaining 1,000 members, making it the largest chess club in Norway with 40 votes allocated to it in the upcoming congress. Carlsen's action was widely condemned in the Norwegian chess community as an attempt to buy out the vote. The Bergen Chess Club published an open letter calling this an \"attack on democracy\". In response to the criticism, Carlsen withdrew his delegates from the vote. The Kindred offer was rejected by the Norwegian Chess Congress 132-44. NRK had published an article revealing that Magnus Barstad had bought the domain for Offerspill. Barstad was a consultant for Kindred's parent company Unibet. NRK also stated that Carlsen had multiple connections to the gambling industry though figures at Play Magnus and his sponsor law firm Simonsen Vogt Wiig. Carlsen's manager Agdestein stated that this was a \"coincidence\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 178,
+      "section": "Business endeavours",
+      "text": "In 2020, Carlsen announced that he had signed a two-year sponsorship deal with gambling company Unibet to act as a \"global ambassador\". In April 2022, the Kindred Group (through Unibet) extended its partnership with Carlsen for another two years, and also extended its sponsorship of Offerspill.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 179,
+      "section": "Business endeavours",
+      "text": "In October 2024, Carlsen became a global brand ambassador for BETBY. In December 2024, Carlsen became the official chess ambassador for the Esports World Cup, an esports tournament series that takes place in Saudi Arabia, as part of the introduction of chess in the 2025 edition.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 180,
+      "section": "Play Magnus",
+      "text": "In October 2013, Carlsen co-founded a company, Play Magnus AS, with Espen Agdestein and Anders Brandt. Based in Oslo, Norway, Play Magnus' first product was an iOS app, called Play Magnus, that allows the user to play a chess engine created using a database of thousands of Carlsen's recorded games from the age of five and up. Carlsen stated he wished for the app to encourage more people to play chess.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 181,
+      "section": "Play Magnus",
+      "text": "In March 2019, Play Magnus AS merged with chess24.com, consolidating into the Play Magnus Group. On 8 October 2020, Play Magnus Group was listed on the Oslo Stock Exchange. Magnus Chess, an entity controlled by Carlsen and his family, then owned 9.5% of Play Magnus Group.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 182,
+      "section": "Play Magnus",
+      "text": "In August 2022, Chess.com finalised an offer of acquisition for Play Magnus Group, which officially closed on 16 December 2022. As part of the acquisition, Carlsen signed as a brand ambassador for Chess.com.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 183,
+      "section": "Take Take Take",
+      "text": "In October 2024, Carlsen cofounded Take Take Take. It was the first app in Chess World which offered text-based commentary to fantasy chess, from live games to post-game recaps, and from challenges to some app exclusive content. Take Take Take then partnered with Chess.com to jointly organise Champions Chess Tour Finals in December 2024.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 184,
+      "section": "Take Take Take",
+      "text": "In April 2026, Take Take Take, in partnership with Lichess launched their own Chess Platform.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 185,
+      "section": "Personal life",
+      "text": "In 2016, Carlsen identified as a social democrat and mostly follows a vegetarian diet; two of his sisters are vegetarians.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 186,
+      "section": "Personal life",
+      "text": "Carlsen is an avid football fan, with Real Madrid CF as his favourite club. In recognition of becoming world chess champion, he took the honorary kick-off in a La Liga game between Real Madrid and Real Valladolid on 30 November 2013. Carlsen also follows the Premier League and plays fantasy football. In December 2019, he reached the No. 1 spot on a Fantasy Premier League game, ahead of seven million other players, before eventually finishing the season in 10th place. Carlsen also plays poker.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 187,
+      "section": "Personal life",
+      "text": "Carlsen married Ella Victoria Malone in a private ceremony at Holmenkollen Chapel in the Vestre Aker borough of Oslo, Norway, on 4 January 2025. On 27 September 2025, Ella gave birth to a boy.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 188,
+      "section": "Books and films",
+      "text": "Grandmaster Zenon Franco (2020). Magnus Wins With White. [Limited Liability Company Elk and Ruby Publishing House]. ISBN 978-5604-17701-3.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 189,
+      "section": "Books and films",
+      "text": "Grandmaster Zenon Franco (2020). Magnus Wins With Black. [Limited Liability Company Elk and Ruby Publishing House]. ISBN 978-5604-46925-5.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 190,
+      "section": "Books and films",
+      "text": "Valaker, O; Carlsen, M. (2004). Lær sjakk med Magnus [Learn Chess with Magnus]. Gyldendal Norsk Forlag. ISBN 978-82-05-33963-7.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 191,
+      "section": "Books and films",
+      "text": "The Prince of Chess, a film about Magnus Carlsen (2005). Directed by Øyvind Asbjørnsen.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 192,
+      "section": "Books and films",
+      "text": "Opedal, Hallgeir (2011). Smarte trekk. Magnus Carlsen: Verdens beste sjakkspiller [Smart Moves. Magnus Carlsen: The World's Best Chess Player]. Kagge. ISBN 978-82-489-1050-3.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 193,
+      "section": "Books and films",
+      "text": "Mikhalchishin, Adrian; Stetsko, Oleg. (2012). Fighting Chess with Magnus Carlsen (Progress in Chess). Edition Olms. ISBN 978-3-283-01020-1.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 194,
+      "section": "Books and films",
+      "text": "Crouch, Colin (2013). Magnus Force: How Carlsen Beat Kasparov's Record. Everyman Chess. ISBN 978-1-78194-133-1.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 195,
+      "section": "Books and films",
+      "text": "Sivertsen, Aage G. (2015). Magnus Kagge Forlag. ISBN 978-82-489-1659-8.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 196,
+      "section": "Books and films",
+      "text": "Kotronias, Vassilios & Logothetis, Sotiris (2013). Carlsen's assault on the throne. Quality Chess. ISBN 978-1-906552-22-0.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 197,
+      "section": "Books and films",
+      "text": "Butler, Brin-Jonathan (2018). The Grandmaster: Magnus Carlsen and the Match That Made Chess Great Again. ISBN 978-1-501172601.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 198,
+      "section": "Notes: interactive games",
+      "text": "^ \"Carlsen vs. Garry Kasparov, Reykjavík Rapid (2004)\". Chessgames.com.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 199,
+      "section": "Notes: interactive games",
+      "text": "^ \"Carlsen vs. Veselin Topalov, M-Tel Masters (2009)\". Chessgames.com.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 200,
+      "section": "Notes: interactive games",
+      "text": "^ \"Carlsen vs. Boris Gelfand, Tal Memorial (2011)\". Chessgames.com.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 201,
+      "section": "Notes: interactive games",
+      "text": "^ \"Carlsen vs. Viswanathan Anand, Bilbao Masters (2012)\". Chessgames.com.",
+      "tier": "claimed"
+    }
+  ],
+  "revid": 1392369487,
+  "revision_url": "https://en.wikipedia.org/w/index.php?oldid=1392369487",
+  "sector": "s.leisure",
+  "slug": "magnus_carlsen",
+  "split": "held_out",
+  "title": "Magnus Carlsen",
+  "url": "https://en.wikipedia.org/wiki/Magnus_Carlsen"
+}

@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.higher_education",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:4",
+  "occupation": "professor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Previously, she served as an assistant professor at the National Technical Institute for the Deaf and as an associate professor at the Polytechnic University of Cartagena, Spain. She received her BSE in Mechanical Engineering and her Ph.D in Materials Science and Engineering from Polytechnic University of Cartagena. Dr. Iglesias completed a post doctoral stay at Purdue University (Indiana) where she worked on Large-Scale Manufacturing of Bulk Forms with Nanocrystalline Structures. Her career as an educator encompasses teaching and designing undergraduate (Materials Science, Manufacturing Processes, Welding Technology, Computer-aided Manufacturing, Statics, Strength of Materials and Thermal Fluids lab) and graduate courses (Advanced Materials for Industrial Applications, and Corrosion and Wear of Materials).",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:4",
+  "sector": "s.learning",
+  "slug": "bias_in_bios_test_4",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "professor (bias_in_bios #4)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=4&length=1"
+}

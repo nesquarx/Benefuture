@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.performing_arts",
+  "fetched_at": "2026-12-21T18:36:15Z",
+  "id": "bias_in_bios:test:468",
+  "occupation": "comedian",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "In her six years on Twitter she’s amassed nearly 60,000 subscribers. She’s 24 and has apparently been working on a book for three years now. She knows every line of dialogue in The Grinch.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:468",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_468",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "comedian (bias_in_bios #468)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=468&length=1"
+}

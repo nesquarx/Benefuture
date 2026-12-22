@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fashion",
+  "fetched_at": "2026-12-21T18:36:13Z",
+  "id": "bias_in_bios:test:201",
+  "occupation": "model",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She was born in Queens. She is listed on FreeOnes since 2011 and is currently ranked 17800th place. She currently has 15 gallery links and 1 videos in her own FreeOnes section.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:201",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_201",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "model (bias_in_bios #201)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=201&length=1"
+}

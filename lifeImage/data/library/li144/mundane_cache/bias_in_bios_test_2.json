@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.performing_arts",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:2",
+  "occupation": "comedian",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She is averse to all things scary or sad, so she grew up almost exclusively watching sitcoms, romantic and slapstick comedies. She cites “The Simpsons ®” as one of her biggest influences to the degree she has references to the show tattooed on her person. She began writing comedy in 2009 and has been performing stand-up since June 2016. She will eventually be survived by several cats and her hair stylist Geoffrey.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:2",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_2",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "comedian (bias_in_bios #2)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=2&length=1"
+}

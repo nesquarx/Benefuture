@@ -1,0 +1,26 @@
+{
+  "angle_group": "experimental_sciences",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:20",
+  "occupation": "physician",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He has performed more than 4,000 safe, successful outpatient and clinic procedures and has a broad spectrum of experience in patient care within the hospital, clinic, and emergency department settings.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:20",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_20",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "physician (bias_in_bios #20)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=20&length=1"
+}

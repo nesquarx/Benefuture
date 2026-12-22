@@ -1,0 +1,34 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.construction_trades",
+  "fetched_at": "2026-12-21T19:02:04Z",
+  "id": "orcid_global:orcid:0000-0001-8544-8995",
+  "occupation": "electrician",
+  "paragraph_count": 2,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Prof. Dr. Saad Mekhilef is an IEEE and IET Fellow. He is a Distinguished Professor at the School of Engineering, Swinburne University of Technology, Australia, an Honorary Professor at the Department of Electrical Engineering, University of Malaya, and an Adjunct Professor at UNITEN and Presidency University. He authored and co-authored more than 800 publications in academic journals and proceedings, and five books, with more than 67,000 citations, and supervised more than 80 Ph.D. students. He serves as an editorial board member for several top journals, including IEEE Transactions on Power Electronics, IEEE Open Journal of Industrial Electronics, IET Renewable Power Generation, Journal of Power Electronics, and International Journal of Circuit Theory and Applications.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "Prof. Mekhilef has been listed by Thomson Reuters (Clarivate Analytics) as one of the world's Highly Cited (World's Top 1%) engineering researchers. He is actively involved in industrial consultancy for major corporations on power electronics and renewable energy projects.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0001-8544-8995",
+  "region": "MY",
+  "sector": "s.built",
+  "slug": "orcid_0000_0001_8544_8995",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "held_out",
+  "title": "Saad Mekhilef (MY)",
+  "url": "https://orcid.org/0000-0001-8544-8995"
+}

@@ -1,0 +1,27 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.logistics_transport",
+  "fetched_at": "2026-12-21T19:01:53Z",
+  "id": "orcid_global:orcid:0000-0001-9970-067X",
+  "occupation": "transit_worker",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Scientific Achievements of Emeritus Professor Fun Hoong Kun, F.A.Sc. Emeritus Prof. Fun Hoong Kun, Fellow of the Academy of Sciences Malaysia, was born in Penang, Malaysia on 1946. He completed his B.Sc. (1stClass Honors) in Physics at University of Malaya in 1969 and proceeded to Purdue University for his graduate studies under the Fulbright Fellowship. He obtained his M.S. in 1971 and his Ph.D. in experimental Solid State Physics (Solid State Electron-Nuclear Double Resonance technique) in 1974. Upon return to Malaysia in September 1974, he has worked at Universiti Sains Malaysia until 30 August 2012 when he joined King Saud University, Riyadh, Kingdom of Saudi Arabia as a full professor at the Department of Pharmaceutical Chemistry, College of Pharmacy. Prof. Fun has studied on his own in the field of X-ray crystallography while in service at Universiti Sains Malaysia.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0001-9970-067X",
+  "region": "MY",
+  "sector": "s.transport",
+  "slug": "orcid_0000_0001_9970_067X",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "held_out",
+  "title": "Hoong Kun Fun (MY)",
+  "url": "https://orcid.org/0000-0001-9970-067X"
+}

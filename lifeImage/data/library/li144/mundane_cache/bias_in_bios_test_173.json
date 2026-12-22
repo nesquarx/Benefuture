@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:173",
+  "occupation": "chiropractor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He knows nothing about raising a child, but that’s the predicament he’s in when he and his ex-girlfriend end up having a daughter, Airi. With his friend, divorced manga artist with a son of his own, Harumi Masahiro, they figure the first step to being a single dad… is knowing how to cook. How hard can it be?",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:173",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_173",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "chiropractor (bias_in_bios #173)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=173&length=1"
+}

@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fashion",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:91",
+  "occupation": "model",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He left the show when he was offered the role of Neev Shergill in Ekta Kapoor’s Kayamath. He has also featured in several commercials—the latest being the Lays ad with Saif Ali Khan—and featured in Indian Idol contestant Prajakta Shukre’s music video called Ithun Dhakka.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:91",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_91",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "model (bias_in_bios #91)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=91&length=1"
+}

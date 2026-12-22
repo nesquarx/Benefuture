@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:100",
+  "occupation": "dentist",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Dr. Vishal Gundlapally practices at Vishal Dental Clinic in Prabhadevi, Mumbai. He completed BDS from Terna Dental Hospital in 2008. He is a member of Indian Dental Association. Some of the services provided by the doctor are: Artificial Teeth,BPS Dentures Fixing,Crowns and Bridges Fixing,Impaction / Impacted Tooth Extraction and Complete/Partial Dentures Fixing etc.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:100",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_100",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "dentist (bias_in_bios #100)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=100&length=1"
+}

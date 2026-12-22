@@ -1,0 +1,27 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.maintenance_repair",
+  "fetched_at": "2026-12-21T19:01:23Z",
+  "id": "orcid_global:orcid:0000-0002-7190-5849",
+  "occupation": "mechanic",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Ubaidillah is currently senior lecturer in Mechanical Engineering Department, Universitas Sebelas Maret (UNS), Indonesia. He was awarded as PhD from Malaysia-Japan International Institute of Technology (MJIIT), Universiti Teknologi Malaysia (UTM) in 2016. He earned his master from Universiti Teknikal Malaysia (UTeM) in 2010. His research interest is focused on the synthesis, characterization, physical and mechanical properties evaluation as well as development of magnetorheological solids. He has worked in many research areas of magnetorheological devices (MR damper, MR brake and MR engine mounting) including synthesize, device design, characterization and related applications. He also experienced in fabrication of composite material based on natural fiber reinforced polymer.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-7190-5849",
+  "region": "ID",
+  "sector": "s.built",
+  "slug": "orcid_0000_0002_7190_5849",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "held_out",
+  "title": "Ubaidillah Ubaidillah (ID)",
+  "url": "https://orcid.org/0000-0002-7190-5849"
+}
