@@ -37,3 +37,4 @@ yarn-error.log*
 /sim/battery/state/
 *.joblib
 *.partial.jsonl
+sim/precompile_optin/on
