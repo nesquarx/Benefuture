@@ -29,6 +29,11 @@
 #  Degenerate explanations ruled out by reporting: records per technique (a technique with fewer than 20 records is never assessed), the share of plans priced on a cold start, groups found
 #         where a modifier exists and where none does, plans chosen and executed per config, held-out beings.
 #  Misses and surprises: an ablation that identifies the cause is run before any is called unexplained. Only distributional claims are portable across platforms.
+#  ABLATION 1 (added 2026-12-22 after the first 36 seeds of the main run and the development-seed trace of per-technique groups, before running it; seeds 1..24, :bf, paired with avg_L and grp_L):
+#         the trace shows a modifier is found only in techniques with at least about 40 trait holders in the records (a group needs `min_group` = 20 records per side in each half of the
+#         records, the repo's discovery rule with the placeholder `n_start` = 20), that is about 150 records or ten executions of one technique, which half of the techniques do not reach
+#         in 120 steps. Hypothesis: the discovery floor, not the harm clause, limits `grp_L`. Config `grp_L10` is `grp_L` with `min_group` 10. Predictions: modifiers found (mod_found / mod_assessed) rise
+#         from about 0.3 to at least 0.5 (P0.7), and `grp_L10 - avg_L` on floor_u exceeds `grp_L - avg_L` by at least 1.0 (P0.55). Run: `--ablate-worker=K/4 --cap=24`, then `--ablate-analyse --cap=24`, after the main workers end.
 ENV["BF_WORLD_ONLY"] = "1"
 include(joinpath(@__DIR__, "long_horizon.jl"))
 using Printf, Statistics
@@ -38,6 +43,7 @@ const LE_CFGS = (:truth, :avg, :grp, :avg_L, :grp_L, :avg_0, :grp_0)
 le_params(c::Symbol) = c == :truth ? LearnedParams(mode = :truth) : c == :avg ? LearnedParams(mode = :average) : c == :grp ? LearnedParams(mode = :group) :
     c == :avg_L ? LearnedParams(mode = :average, p_mod = 0.4, delta = 1.2, delta_sign = -1.0) : c == :grp_L ? LearnedParams(mode = :group, p_mod = 0.4, delta = 1.2, delta_sign = -1.0) :
     c == :avg_0 ? LearnedParams(mode = :average, p_mod = 0.0) : LearnedParams(mode = :group, p_mod = 0.0)
+le_params10() = LearnedParams(mode = :group, p_mod = 0.4, delta = 1.2, delta_sign = -1.0, min_group = 10)
 const LE_COLS = (:floor_u, :floor_h, :median_u, :peak_u, :worst_drop, :chosen, :executed, :neg_exec, :techniques, :records_mean, :records_max, :assessable, :mod_assessed, :mod_found,
                  :plain_assessed, :false_found, :start, :assessed, :with_groups, :touched, :held, :retested, :secs)
 const LE_STATE = joinpath(@__DIR__, "state")
@@ -147,6 +153,40 @@ function le_analyse(; dev::Bool = false)
     print(String(take!(out)))
 end
 
+function le_ablate(k::Int, of::Int, cap::Int)
+    mkpath(LE_STATE)
+    path = joinpath(LE_STATE, "learned_ablate_w$(k).csv")
+    open(path, "a") do io
+        for s in k:of:cap
+            tr = le_run(s, :bf, le_params10()); t0 = time()
+            r = le_row(tr, 0.0)
+            println(io, join([s, :bf, :grp_L10, (@sprintf("%.17g", Float64(getfield(r, n))) for n in LE_COLS)...], ","))
+            flush(io)
+        end
+    end
+end
+
+function le_ablate_analyse(cap::Int)
+    rows = le_load()
+    ab = Dict{Int,Vector{Float64}}()
+    for k in 1:8
+        p = joinpath(LE_STATE, "learned_ablate_w$(k).csv"); isfile(p) || continue
+        for l in eachline(p)
+            c = split(l, ","); length(c) == 3 + length(LE_COLS) || continue
+            ab[parse(Int, c[1])] = parse.(Float64, c[4:end])
+        end
+    end
+    seeds = [s for s in 1:cap if haskey(ab, s) && haskey(rows, (s, :bf, :avg_L)) && haskey(rows, (s, :bf, :grp_L))]
+    n = length(seeds); n >= 3 || (println("only $n seeds"); return)
+    g(c) = [ab[s][findfirst(==(c), LE_COLS)] for s in seeds]
+    v(cfg, c) = [rows[(s, :bf, cfg)][findfirst(==(c), LE_COLS)] for s in seeds]
+    d10 = g(:floor_u) .- v(:avg_L, :floor_u); d20 = v(:grp_L, :floor_u) .- v(:avg_L, :floor_u); dd = d10 .- d20
+    @printf("ablation seeds %d: mod found/assessed grp_L10 %.2f/%.2f (share %.2f) vs grp_L %.2f/%.2f (share %.2f)\n", n, mean(g(:mod_found)), mean(g(:mod_assessed)), sum(g(:mod_found)) / sum(g(:mod_assessed)),
+            mean(v(:grp_L, :mod_found)), mean(v(:grp_L, :mod_assessed)), sum(v(:grp_L, :mod_found)) / sum(v(:grp_L, :mod_assessed)))
+    @printf("  floor_u: grp_L10 - avg_L %.3f se %.3f; grp_L - avg_L %.3f se %.3f; difference %.3f se %.3f; worst_drop grp_L10 - avg_L %.3f se %.3f; held grp_L10 %.1f grp_L %.1f\n", mean(d10), std(d10) / sqrt(n), mean(d20), std(d20) / sqrt(n), mean(dd), std(dd) / sqrt(n),
+            mean(g(:worst_drop) .- v(:avg_L, :worst_drop)), std(g(:worst_drop) .- v(:avg_L, :worst_drop)) / sqrt(n), mean(g(:held)), mean(v(:grp_L, :held)))
+end
+
 # P7: timing on development seeds, one process at a time (run alone: no other process on the machine)
 function le_timing(; seeds = 9001:9006)
     tm = Dict(c => Float64[] for c in (:off, :truth, :avg, :grp))
@@ -165,6 +205,12 @@ if any(a -> startswith(a, "--worker="), ARGS)
     cap = let i = findfirst(a -> startswith(a, "--cap="), ARGS); i === nothing ? 60 : parse(Int, split(ARGS[i], "=")[2]) end
     dev = "--dev" in ARGS
     le_worker(parse(Int, spec[1]), parse(Int, spec[2]), cap; seeds = dev ? collect(9000 .+ (parse(Int, spec[1]):parse(Int, spec[2]):8)) : nothing)
+elseif any(a -> startswith(a, "--ablate-worker="), ARGS)
+    spec = split(split(first(filter(a -> startswith(a, "--ablate-worker="), ARGS)), "=")[2], "/")
+    cap = let i = findfirst(a -> startswith(a, "--cap="), ARGS); i === nothing ? 24 : parse(Int, split(ARGS[i], "=")[2]) end
+    le_ablate(parse(Int, spec[1]), parse(Int, spec[2]), cap)
+elseif "--ablate-analyse" in ARGS
+    le_ablate_analyse(let i = findfirst(a -> startswith(a, "--cap="), ARGS); i === nothing ? 24 : parse(Int, split(ARGS[i], "=")[2]) end)
 elseif "--analyse" in ARGS
     le_analyse(; dev = "--dev" in ARGS)
 elseif "--timing" in ARGS

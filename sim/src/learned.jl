@@ -25,6 +25,7 @@ Base.@kwdef struct LearnedParams
     z::Float64 = 2.0
     being_min::Int = 10                # records per being for unresolved_harm
     max_groups::Int = 4
+    min_group::Int = 0                 # records per side a split needs (0: `n_start`); an ablation lever, 8.209
     prior_mean::Float64 = 0.2          # what a model expects of a technique with no record anywhere: the typical mean effect of real programmes, 0.1 to 0.3 σ_y (CALIBRATION 3.12); 0 would admit nothing and stall
     relabel::Int = 0                   # gaming test: rename a technique after this many executions (0: never)
 end
@@ -172,7 +173,7 @@ function lw_assess!(L::LearnedWorld, key::NTuple{4,Int})
     c !== nothing && return c
     p = L.p
     T = lw_trait_rows(L, r.idx)
-    pe = subgroup_peel(r.u, T; z = p.z, min_group = p.n_start, max_groups = p.max_groups)
+    pe = subgroup_peel(r.u, T; z = p.z, min_group = p.min_group == 0 ? p.n_start : p.min_group, max_groups = p.max_groups)
     lab = lw_assign(T, pe.rounds); G = maximum(lab) + 1
     v = group_verdict(r.u, lab, G; harm_boundary = p.hb, z = p.z, min_records = p.n_start)
     vh = group_verdict(r.h, lab, G; harm_boundary = p.hb, z = p.z, min_records = p.n_start)
@@ -259,7 +260,11 @@ function lw_report(L::LearnedWorld)
             first != 0 && (false_found += 1)
         end
     end
-    (techniques = length(ns), records_mean = isempty(ns) ? 0.0 : det_mean(ns), records_max = isempty(ns) ? 0 : maximum(ns), total_mean = isempty(tot) ? 0.0 : det_mean(tot),
+    details = L.p.mode == :group ? [(key = key, n = length(r.u), total = r.total, trait = lw_spec!(L, key[1], key[2], key[3]).trait, delta = lw_spec!(L, key[1], key[2], key[3]).delta,
+                                     holders = lw_spec!(L, key[1], key[2], key[3]).trait == 0 ? 0 : count(i -> lw_trait_rows(L, [i])[1, lw_spec!(L, key[1], key[2], key[3]).trait] > 0.5, r.idx),
+                                     rounds = length(r.u) >= L.p.n_start ? lw_assess!(L, key).rounds : Int[], cl = length(r.u) >= L.p.n_start ? lw_assess!(L, key).cl : Int[],
+                                     execs = get(L.execs, key, 0)) for (key, r) in L.rec] : []
+    (techniques = length(ns), details = details, records_mean = isempty(ns) ? 0.0 : det_mean(ns), records_max = isempty(ns) ? 0 : maximum(ns), total_mean = isempty(tot) ? 0.0 : det_mean(tot),
      assessable = count(>=(L.p.n_start), ns), with_modifier_assessed = assessed_mod, modifier_found = found, plain_assessed = assessed_plain, false_found = false_found,
      diag = copy(L.diag))
 end
