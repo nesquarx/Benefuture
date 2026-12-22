@@ -215,7 +215,7 @@ function hz_analyse()
         println(out)
     end
     # ABLATION 1: every proposer renames (10 years), on the seeds that have it
-    let rows, act = R[10]
+    let (rows, act) = R[10]
         sa = [s for s in S[10] if haskey(rows, (s, :avg_A)) && haskey(rows, (s, :grp_A))]
         if length(sa) >= 3
             n = length(sa)
