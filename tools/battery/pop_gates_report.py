@@ -23,6 +23,9 @@ for label, sel in (("first16", seeds[:16]), ("all", seeds)):
     for a, b in [(a, "off") for a in arms if a != "off"] + [(a, "on") for a in arms if a not in ("off", "on")]:
         ss = [s for s in sel if (a, s) in rows and (b, s) in rows]
         same = sum(all(rows[a, s][k] == rows[b, s][k] for k in keys) for s in ss)
+        if "alive" in rows[a, ss[0]]:
+            n = [rows[a, s]["alive"] for s in ss]
+            print(f"\n{label}: headcount at the end, arm {a}: min {min(n):.0f} max {max(n):.0f} mean {sum(n)/len(n):.1f}; within 60..240 in {sum(60 <= x <= 240 for x in n)}/{len(n)} seeds")
         print(f"\n{label}: {a} - {b}  n={len(ss)} identical={same} births={sum(rows[a,s]['births'] for s in ss)/len(ss):.2f} deaths={sum(rows[a,s]['deaths'] for s in ss)/len(ss):.2f}")
         for k in keys:
             m, se, lo, hi, med = stats([rows[a, s][k] - rows[b, s][k] for s in ss])
