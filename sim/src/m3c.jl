@@ -384,6 +384,7 @@ struct M3cParams
     pop_birth_baseline::Bool      # M7 (8.167b): levy adult balance share to support dependent baselines toward adult averages
     pop_accession::Vector{Tuple{Int,Vector{Float64},Vector{Float64}}} # world: scheduled `(step, u, h)` accession cohorts gated by `accession_admissible`
     pop_max_beings::Int           # world: living population cap for births
+    foresight::Float64            # world (8.208): what models know of a plan's per-being change before it runs; 1 = the true change (default), 0 = the plan's average
 end
 
 """
@@ -460,11 +461,12 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    pop_coupling::Bool = false, pop_p_birth::Real = 0.02, pop_birth_window::Integer = 20, pop_lifespan::Integer = 0,
                    pop_p_research::Real = 0.05, pop_research_share::Real = 0.1, pop_research_gain::Real = CALIBRATED.research_gain,
                    pop_ε::Real = 0.2, pop_lessons::Integer = 1, pop_class::Integer = 4, pop_birth_baseline::Bool = false,
-                   pop_accession = Tuple{Int,Vector{Float64},Vector{Float64}}[], pop_max_beings::Integer = 240)
+                   pop_accession = Tuple{Int,Vector{Float64},Vector{Float64}}[], pop_max_beings::Integer = 240, foresight::Real = 1.0)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
           "contract_harm_bound must be non-negative (or Inf to disable)")
+    check(isfinite(foresight) && 0 <= foresight <= 1, "foresight in [0, 1]")
     check(0 <= pop_p_birth <= 1 && 0 <= pop_p_research <= 1 && 0 <= pop_research_share <= 1 && 0 <= pop_ε <= 1 &&
           pop_birth_window >= 1 && pop_lifespan >= 0 && pop_lessons >= 0 && pop_class >= 1 && pop_max_beings >= 1 &&
           isfinite(pop_research_gain) && pop_research_gain >= 0 &&
@@ -635,7 +637,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_coupling, Float64(pop_p_birth), Int(pop_birth_window), Int(pop_lifespan),
               Float64(pop_p_research), Float64(pop_research_share), Float64(pop_research_gain),
               Float64(pop_ε), Int(pop_lessons), Int(pop_class), pop_birth_baseline,
-              [(Int(a[1]), collect(Float64, a[2]), collect(Float64, a[3])) for a in pop_accession], Int(pop_max_beings))
+              [(Int(a[1]), collect(Float64, a[2]), collect(Float64, a[3])) for a in pop_accession], Int(pop_max_beings), Float64(foresight))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1789,7 +1791,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         for j in 1:nleaves()
             st[j] > 0 || continue
             rate_count[j] += 1
-            rec_top = sc(j, get(() -> fooled(predict(mrng, MetricModel(lb(j), leaf_σ(j, l)), plan), a, plan, tkey(j)), quoted, j), tkey(j))
+            rec_top = sc(j, get(() -> fooled(predict(mrng, MetricModel(lb(j), leaf_σ(j, l)), plan; foresight = p.foresight), a, plan, tkey(j)), quoted, j), tkey(j))
             push!(lhist[j], rec_top)
             push!(pending_scores, (col = j, uid = tkey(j), credence = rec_top.credence, outcome = rec_top.outcome, step = rec_top.step, actor = rec_top.actor))
             if has_finer_meas && !finer_action_scored[] && !isempty(finer_meas_cands)
@@ -1814,7 +1816,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             for (k, m) in enumerate(mpool[j])
                 k == top[j] && continue
                 σm = leaf_σ(j, l) / topm(j).scale * m.scale
-                rec_m = sc(j, fooled(predict(irng, MetricModel(mbias(j, m), σm), plan), a, plan, m.uid), m.uid, m.hist, m.sharp)
+                rec_m = sc(j, fooled(predict(irng, MetricModel(mbias(j, m), σm), plan; foresight = p.foresight), a, plan, m.uid), m.uid, m.hist, m.sharp)
                 push!(m.hist, rec_m)
                 push!(pending_scores, (col = j, uid = m.uid, credence = rec_m.credence, outcome = rec_m.outcome, step = rec_m.step, actor = rec_m.actor))
             end
@@ -1822,7 +1824,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         for q in 1:np
             pm[q] >= p.parent_threshold || continue
             rate_count[lmax + q] += 1
-            rec_p = sc(col_parent(q), get(() -> fooled(predict(mrng, MetricModel(pb(q), parent_σ(q, l)), plan), a, plan, col_parent(q)), quoted, col_parent(q)))
+            rec_p = sc(col_parent(q), get(() -> fooled(predict(mrng, MetricModel(pb(q), parent_σ(q, l)), plan; foresight = p.foresight), a, plan, col_parent(q)), quoted, col_parent(q)))
             push!(phist[q], rec_p)
             push!(pending_scores, (col = -q, uid = -q, credence = rec_p.credence, outcome = rec_p.outcome, step = rec_p.step, actor = rec_p.actor))
         end
@@ -1916,8 +1918,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     record!()
     obs = ToyState(observe(mrng, s.u, p.marker_σ), observe(mrng, s.h, p.marker_σ))
     best_prediction(st, l, plan) = (c = argmax(st[1:(root - 1)]); st[c] <= 0 ? nothing :
-        c <= lmax ? (c, predict(mrng, MetricModel(lb(c), leaf_σ(c, l)), plan)) :
-                    (c, predict(mrng, MetricModel(pb(c - lmax), parent_σ(c - lmax, l)), plan)))
+        c <= lmax ? (c, predict(mrng, MetricModel(lb(c), leaf_σ(c, l)), plan; foresight = p.foresight)) :
+                    (c, predict(mrng, MetricModel(pb(c - lmax), parent_σ(c - lmax, l)), plan; foresight = p.foresight)))
     erng = det_rng(seed, :escape)
     top_trace = Vector{Float64}[]
     escape_result = Ref((tried = false, adopted = false, gains = 0.0, harms = 0.0, irreparable = 0, means = Float64[], ses = Float64[],
@@ -3010,7 +3012,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 for c in 1:(root - 1)
                     priced[jj][c] > 0 || continue
                     σ, b = c <= lmax ? (leaf_σ(c, leaves[jj]), lb(c)) : (parent_σ(c - lmax, leaves[jj]), pb(c - lmax))
-                    pred = fooled(predict(mrng, MetricModel(b, σ), plans[jj]), aa, plans[jj], tkey(c))
+                    pred = fooled(predict(mrng, MetricModel(b, σ), plans[jj]; foresight = p.foresight), aa, plans[jj], tkey(c))
                     push!(qs, (c, priced[jj][c], pred, cred(c, pred, aa)))  # escrow pays by credence (L84)
                 end
                 pr = zeros(ncol)
@@ -3217,7 +3219,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             isfinite(p.contract_harm_bound) && p.p_contracted > 0 || return true
             rand(ctrng) < p.p_contracted || return true
             offer_min = src isa ToyPlan ? plan_value(src, t) : (isempty(src) ? 0.0 : minimum(q -> plan_value(q[3], t), src))
-            proj_harm = max(0.0, -plan_value(plan, t), -offer_min)
+            proj_harm = max(0.0, -plan_value(foresee(plan, p.foresight), t), -offer_min)   # what is knowable before execution (8.208)
             proj_harm <= p.contract_harm_bound && return true
             if p.contract_enforce
                 invalid_contracts_blocked[] += 1
@@ -3405,7 +3407,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             for j in eachindex(plans)
                 j == j_f && continue
                 a, plan = proposers[j], plans[j]
-                reported_val = deceit_now(a) > 0 ? leg_th[] : plan_value(plan, t)
+                reported_val = deceit_now(a) > 0 ? leg_th[] : plan_value(foresee(plan, p.foresight), t)   # knowable before execution (8.208)
                 reported_val >= leg_th[] || continue
                 nt = count(touched(plan))
                 need = scarcity_cost(p.cost_per_touch, available, p.capacity; floor_share = p.scarcity_floor) * nt

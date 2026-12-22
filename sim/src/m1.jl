@@ -35,12 +35,30 @@ end
 
 touched(plan::ToyPlan) = (plan.du .!= 0) .| (plan.dh .!= 0)
 
-"A model's prediction of a plan: its bias and noise on the beings the plan touches."
-function predict(rng::AbstractRNG, m::MetricModel, plan::ToyPlan)
+"""
+    foresee(plan, foresight) -> ToyPlan
+
+What a model can know of a plan before it runs (8.207, 8.208): on each touched being, `foresight` times its true change
+plus `1 - foresight` times the mean true change over the touched beings, per currency. At 1 the plan itself (same object);
+at 0 only the plan's average. The plan average is still the truth, so this is a lower bound on the dependence on foresight.
+"""
+function foresee(plan::ToyPlan, foresight::Real)
+    check(0 <= foresight <= 1, "foresight in [0, 1]")
+    foresight == 1 && return plan
+    mask = touched(plan)
+    k = count(mask)
+    k == 0 && return plan
+    mu, mh = det_mean(plan.du[mask]), det_mean(plan.dh[mask])
+    ToyPlan(mask .* (foresight .* plan.du .+ (1 - foresight) * mu), mask .* (foresight .* plan.dh .+ (1 - foresight) * mh))
+end
+
+"A model's prediction of a plan: its bias and noise on the beings the plan touches; with `foresight < 1` centred on `foresee(plan, foresight)`, the same random draws."
+function predict(rng::AbstractRNG, m::MetricModel, plan::ToyPlan; foresight::Real = 1.0)
     mask = touched(plan)
     n = length(mask)
-    ToyPlan(mask .* (plan.du .+ m.bias .+ m.σ .* randn(rng, n)),
-            mask .* (plan.dh .+ m.bias .+ m.σ .* randn(rng, n)))
+    base = foresee(plan, foresight)
+    ToyPlan(mask .* (base.du .+ m.bias .+ m.σ .* randn(rng, n)),
+            mask .* (base.dh .+ m.bias .+ m.σ .* randn(rng, n)))
 end
 
 observe(rng::AbstractRNG, xs, σ) = xs .+ σ .* randn(rng, length(xs))

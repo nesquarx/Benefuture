@@ -4746,3 +4746,6 @@ end
 
 # 8.206 (P83): subgroup findings feed G's choice (SG2); its own file, runnable alone: julia --project=sim sim/test/probe_p83.jl
 include(joinpath(@__DIR__, "probe_p83_tests.jl"))
+
+# 8.208 (P84): foresight of per-being effects (SG4); its own file, runnable alone: julia --project=sim sim/test/probe_p84.jl
+include(joinpath(@__DIR__, "probe_p84_tests.jl"))
