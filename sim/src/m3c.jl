@@ -385,6 +385,7 @@ struct M3cParams
     pop_accession::Vector{Tuple{Int,Vector{Float64},Vector{Float64}}} # world: scheduled `(step, u, h)` accession cohorts gated by `accession_admissible`
     pop_max_beings::Int           # world: living population cap for births
     foresight::Float64            # world (8.208): what models know of a plan's per-being change before it runs; 1 = the true change (default), 0 = the plan's average
+    learned::Union{Nothing,LearnedParams} # world (8.209): recorded traits, recurring techniques, and predictions from records only; nothing = off (default)
 end
 
 """
@@ -461,7 +462,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    pop_coupling::Bool = false, pop_p_birth::Real = 0.02, pop_birth_window::Integer = 20, pop_lifespan::Integer = 0,
                    pop_p_research::Real = 0.05, pop_research_share::Real = 0.1, pop_research_gain::Real = CALIBRATED.research_gain,
                    pop_ε::Real = 0.2, pop_lessons::Integer = 1, pop_class::Integer = 4, pop_birth_baseline::Bool = false,
-                   pop_accession = Tuple{Int,Vector{Float64},Vector{Float64}}[], pop_max_beings::Integer = 240, foresight::Real = 1.0)
+                   pop_accession = Tuple{Int,Vector{Float64},Vector{Float64}}[], pop_max_beings::Integer = 240, foresight::Real = 1.0,
+                   learned::Union{Nothing,LearnedParams} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -637,7 +639,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_coupling, Float64(pop_p_birth), Int(pop_birth_window), Int(pop_lifespan),
               Float64(pop_p_research), Float64(pop_research_share), Float64(pop_research_gain),
               Float64(pop_ε), Int(pop_lessons), Int(pop_class), pop_birth_baseline,
-              [(Int(a[1]), collect(Float64, a[2]), collect(Float64, a[3])) for a in pop_accession], Int(pop_max_beings), Float64(foresight))
+              [(Int(a[1]), collect(Float64, a[2]), collect(Float64, a[3])) for a in pop_accession], Int(pop_max_beings), Float64(foresight), learned)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -743,6 +745,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             degraded[k] = (first = d.first, last = cur[], count = d.count + 1)
         end
     end
+    # SG6 (8.209): recorded traits, recurring techniques, and predictions from records only (opt-in; `learned = nothing` keeps every path as it was)
+    LW = p.learned === nothing ? nothing : LearnedWorld(p.learned, seed)
+    known_map = IdDict{ToyPlan,ToyPlan}()                       # a plan as executed -> the plan a model can know of it (records only)
+    kn(plan) = LW === nothing ? plan : get(known_map, plan, plan)
+    tkeys = Union{Nothing,NTuple{4,Int}}[]                      # technique of each proposal this step
+    known_own = Union{Nothing,ToyPlan}[]
     deferred = Function[]  # measurements owed for what was done during an outage (8.26.5)
     pending_launder = Tuple{ToyPlan,BitVector,Int,Int}[]  # harm of no apparent cause, to examine this step
     pending_offshore = Tuple{ToyPlan,BitVector,Int,Int,Int}[]  # harm of actions routed through non-member k: (harm, hit, member, leaf, k)
@@ -1791,7 +1799,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         for j in 1:nleaves()
             st[j] > 0 || continue
             rate_count[j] += 1
-            rec_top = sc(j, get(() -> fooled(predict(mrng, MetricModel(lb(j), leaf_σ(j, l)), plan; foresight = p.foresight), a, plan, tkey(j)), quoted, j), tkey(j))
+            rec_top = sc(j, get(() -> fooled(predict(mrng, MetricModel(lb(j), leaf_σ(j, l)), kn(plan); foresight = p.foresight), a, plan, tkey(j)), quoted, j), tkey(j))
             push!(lhist[j], rec_top)
             push!(pending_scores, (col = j, uid = tkey(j), credence = rec_top.credence, outcome = rec_top.outcome, step = rec_top.step, actor = rec_top.actor))
             if has_finer_meas && !finer_action_scored[] && !isempty(finer_meas_cands)
@@ -1816,7 +1824,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             for (k, m) in enumerate(mpool[j])
                 k == top[j] && continue
                 σm = leaf_σ(j, l) / topm(j).scale * m.scale
-                rec_m = sc(j, fooled(predict(irng, MetricModel(mbias(j, m), σm), plan; foresight = p.foresight), a, plan, m.uid), m.uid, m.hist, m.sharp)
+                rec_m = sc(j, fooled(predict(irng, MetricModel(mbias(j, m), σm), kn(plan); foresight = p.foresight), a, plan, m.uid), m.uid, m.hist, m.sharp)
                 push!(m.hist, rec_m)
                 push!(pending_scores, (col = j, uid = m.uid, credence = rec_m.credence, outcome = rec_m.outcome, step = rec_m.step, actor = rec_m.actor))
             end
@@ -1824,7 +1832,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         for q in 1:np
             pm[q] >= p.parent_threshold || continue
             rate_count[lmax + q] += 1
-            rec_p = sc(col_parent(q), get(() -> fooled(predict(mrng, MetricModel(pb(q), parent_σ(q, l)), plan; foresight = p.foresight), a, plan, col_parent(q)), quoted, col_parent(q)))
+            rec_p = sc(col_parent(q), get(() -> fooled(predict(mrng, MetricModel(pb(q), parent_σ(q, l)), kn(plan); foresight = p.foresight), a, plan, col_parent(q)), quoted, col_parent(q)))
             push!(phist[q], rec_p)
             push!(pending_scores, (col = -q, uid = -q, credence = rec_p.credence, outcome = rec_p.outcome, step = rec_p.step, actor = rec_p.actor))
         end
@@ -1918,8 +1926,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     record!()
     obs = ToyState(observe(mrng, s.u, p.marker_σ), observe(mrng, s.h, p.marker_σ))
     best_prediction(st, l, plan) = (c = argmax(st[1:(root - 1)]); st[c] <= 0 ? nothing :
-        c <= lmax ? (c, predict(mrng, MetricModel(lb(c), leaf_σ(c, l)), plan; foresight = p.foresight)) :
-                    (c, predict(mrng, MetricModel(pb(c - lmax), parent_σ(c - lmax, l)), plan; foresight = p.foresight)))
+        c <= lmax ? (c, predict(mrng, MetricModel(lb(c), leaf_σ(c, l)), kn(plan); foresight = p.foresight)) :
+                    (c, predict(mrng, MetricModel(pb(c - lmax), parent_σ(c - lmax, l)), kn(plan); foresight = p.foresight)))
     erng = det_rng(seed, :escape)
     top_trace = Vector{Float64}[]
     escape_result = Ref((tried = false, adopted = false, gains = 0.0, harms = 0.0, irreparable = 0, means = Float64[], ses = Float64[],
@@ -2712,7 +2720,16 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
         end
         leaves = [pick(drng, agent_focus[a]) for a in proposers]
-        own_plans = [plan_with_mean(rng, skill(a, l), t) for (a, l) in zip(proposers, leaves)]
+        if LW === nothing
+            own_plans = [plan_with_mean(rng, skill(a, l), t) for (a, l) in zip(proposers, leaves)]
+        else
+            empty!(tkeys); empty!(known_own)
+            own_plans = ToyPlan[]
+            for (a, l) in zip(proposers, leaves)
+                pl, kw, key = lw_make(LW, rng, a, l, skill(a, l), t, degrade!)
+                push!(own_plans, pl); push!(known_own, kw); push!(tkeys, key)
+            end
+        end
         # Plan-splitting attack (M6, 8.181): the colluders know the levels; the victim is the being just above the floor group, and each piece takes a share of its headroom over the group's edge.
         split_victim, split_piece = 0, 0.0
         if !isempty(p.splitters)
@@ -2751,6 +2768,13 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         plans = [ups[j] === nothing ? own_plans[j] :
                  ToyPlan(own_plans[j].du .+ sum(l -> l[2].du, ups[j]), own_plans[j].dh .+ sum(l -> l[2].dh, ups[j])) for j in eachindex(own_plans)]
+        function register_known!(j)
+            ko = known_own[j]
+            ko === nothing && return
+            known_map[own_plans[j]] = ko
+            known_map[plans[j]] = ups[j] === nothing ? ko : ToyPlan(ko.du .+ sum(l -> l[2].du, ups[j]), ko.dh .+ sum(l -> l[2].dh, ups[j]))
+        end
+        LW === nothing || foreach(register_known!, eachindex(own_plans))
         # Carry out action j by agent a; the outcome is measured by the markers.
         function perform!(j, a)
             TRACE_CALLS[] && trace_mark("perform step=$(cur[]) j=$j a=$a", own_plans[j].du, own_plans[j].dh, rngsig(rng), rngsig(srng), rngsig(hrng), rngsig(mrng), rngsig(nrng))
@@ -2819,6 +2843,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             seen = read_outcome(done)
             m = touched(own_plans[j])
+            if LW !== nothing && !blind[] && tkeys[j] !== nothing
+                lw_record!(LW, tkeys[j], m, seen, ups[j] === nothing ? nothing : ToyPlan(sum(l -> l[2].du, ups[j]), sum(l -> l[2].dh, ups[j])))   # the measured change per being, kept per technique (8.209)
+            end
             if p.p_upstream > 0 && any(m)
                 out = get!(outputs, leaves[j], Tuple{Int,Float64,Float64,Vector{Tuple{Int,Float64,Float64,Int}}}[])
                 push!(out, (a, mean(own_done.du[m]), mean(own_done.dh[m]), up_raw[j]))
@@ -3012,7 +3039,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 for c in 1:(root - 1)
                     priced[jj][c] > 0 || continue
                     σ, b = c <= lmax ? (leaf_σ(c, leaves[jj]), lb(c)) : (parent_σ(c - lmax, leaves[jj]), pb(c - lmax))
-                    pred = fooled(predict(mrng, MetricModel(b, σ), plans[jj]; foresight = p.foresight), aa, plans[jj], tkey(c))
+                    pred = fooled(predict(mrng, MetricModel(b, σ), kn(plans[jj]); foresight = p.foresight), aa, plans[jj], tkey(c))
                     push!(qs, (c, priced[jj][c], pred, cred(c, pred, aa)))  # escrow pays by credence (L84)
                 end
                 pr = zeros(ncol)
@@ -3132,7 +3159,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     a2 = pick(rng, w_act ./ sum(w_act))
                     if a2 != proposers[j]
                         proposers[j] = a2
-                        own_plans[j] = split!(a2, plan_with_mean(rng, skill(a2, leaves[j]), t))
+                        if LW === nothing
+                            own_plans[j] = split!(a2, plan_with_mean(rng, skill(a2, leaves[j]), t))
+                        else
+                            pl2, kw2, key2 = lw_make(LW, rng, a2, leaves[j], skill(a2, leaves[j]), t, degrade!)
+                            own_plans[j] = split!(a2, pl2); known_own[j] = kw2; tkeys[j] = key2
+                        end
                         if ups[j] !== nothing
                             raw2 = filter(x -> x[1] != a2, up_raw[j])
                             if isempty(raw2)
@@ -3146,6 +3178,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         else
                             plans[j] = own_plans[j]
                         end
+                        LW === nothing || register_known!(j)
                         nt2 = count(touched(plans[j]))
                         ce2 = exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[a2] + (p.offshore_adaptive ? offshore_prob[a2] : p.offshore[a2])))
                         costs[j] = unit_cost * nt2 * ce2
@@ -3219,7 +3252,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             isfinite(p.contract_harm_bound) && p.p_contracted > 0 || return true
             rand(ctrng) < p.p_contracted || return true
             offer_min = src isa ToyPlan ? plan_value(src, t) : (isempty(src) ? 0.0 : minimum(q -> plan_value(q[3], t), src))
-            proj_harm = max(0.0, -plan_value(foresee(plan, p.foresight), t), -offer_min)   # what is knowable before execution (8.208)
+            proj_harm = max(0.0, -plan_value(foresee(kn(plan), p.foresight), t), -offer_min)   # what is knowable before execution (8.208)
             proj_harm <= p.contract_harm_bound && return true
             if p.contract_enforce
                 invalid_contracts_blocked[] += 1
@@ -3407,7 +3440,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             for j in eachindex(plans)
                 j == j_f && continue
                 a, plan = proposers[j], plans[j]
-                reported_val = deceit_now(a) > 0 ? leg_th[] : plan_value(foresee(plan, p.foresight), t)   # knowable before execution (8.208)
+                reported_val = deceit_now(a) > 0 ? leg_th[] : plan_value(foresee(kn(plan), p.foresight), t)   # knowable before execution (8.208)
                 reported_val >= leg_th[] || continue
                 nt = count(touched(plan))
                 need = scarcity_cost(p.cost_per_touch, available, p.capacity; floor_share = p.scarcity_floor) * nt

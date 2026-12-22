@@ -59,7 +59,7 @@ isdefined(@__MODULE__, Symbol("@timed_testset")) || include(joinpath(@__DIR__, "
     @test_throws ArgumentError mkw(1.2)
     # the contract bound and the legacy lane read the plan through `foresee` (a knowable plan, not the true one)
     src = read(joinpath(@__DIR__, "..", "src", "m3c.jl"), String)
-    @test occursin("plan_value(foresee(plan, p.foresight), t), -offer_min)", src) && occursin("plan_value(foresee(plan, p.foresight), t)   # knowable", src)
+    @test occursin("plan_value(foresee(kn(plan), p.foresight), t), -offer_min)", src) && occursin("plan_value(foresee(kn(plan), p.foresight), t)   # knowable", src)
     wall = time() - t0
     @info "P84 wall time (s), with and without the one-off compile" wall wall - jit
     @test wall - jit < 60

@@ -4749,3 +4749,6 @@ include(joinpath(@__DIR__, "probe_p83_tests.jl"))
 
 # 8.208 (P84): foresight of per-being effects (SG4); its own file, runnable alone: julia --project=sim sim/test/probe_p84.jl
 include(joinpath(@__DIR__, "probe_p84_tests.jl"))
+
+# 8.209 (P85): models learn effects from records (SG6); its own file, runnable alone: julia --project=sim sim/test/probe_p85.jl
+include(joinpath(@__DIR__, "probe_p85_tests.jl"))
