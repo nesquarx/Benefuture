@@ -1,0 +1,132 @@
+{
+  "device": "cpu",
+  "lexicon_compute_s": 1.06,
+  "lexicon_weight": 0.15,
+  "models": {
+    "BAAI/bge-m3": {
+      "cache_hit_dom": false,
+      "cache_hit_held": false,
+      "device": "cpu",
+      "model": "BAAI/bge-m3",
+      "ms_per_query": 18.05,
+      "pure": {
+        "agency_accuracy": 0.2087,
+        "deterministic_share": 1.0,
+        "leaf_miss_rate": 0.6575,
+        "leaf_recall_at_1": 0.3425,
+        "leaf_recall_at_30": 0.8898,
+        "leaf_recall_at_5": 0.685,
+        "n_held_out": 508,
+        "second_domain_n": 310,
+        "second_domain_recall": 0.4677,
+        "trivial_word_sense_error_rate": 0.2555,
+        "wrong_coarse_rate": 0.4232,
+        "wrong_subject_error_rate": 1.0
+      },
+      "revision": "main",
+      "status": "ok",
+      "total_s": 299.73,
+      "with_lexicon": {
+        "agency_accuracy": 0.2087,
+        "deterministic_share": 1.0,
+        "leaf_miss_rate": 0.6043,
+        "leaf_recall_at_1": 0.3957,
+        "leaf_recall_at_30": 0.8957,
+        "leaf_recall_at_5": 0.7028,
+        "n_held_out": 508,
+        "second_domain_n": 310,
+        "second_domain_recall": 0.4677,
+        "trivial_word_sense_error_rate": 0.3268,
+        "wrong_coarse_rate": 0.3898,
+        "wrong_subject_error_rate": 1.0
+      }
+    },
+    "Qwen/Qwen3-Embedding-0.6B": {
+      "cache_hit_dom": false,
+      "cache_hit_held": false,
+      "device": "cpu",
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "ms_per_query": 137.01,
+      "pure": {
+        "agency_accuracy": 0.2087,
+        "deterministic_share": 1.0,
+        "leaf_miss_rate": 0.4823,
+        "leaf_recall_at_1": 0.5177,
+        "leaf_recall_at_30": 0.9567,
+        "leaf_recall_at_5": 0.8209,
+        "n_held_out": 508,
+        "second_domain_n": 310,
+        "second_domain_recall": 0.4806,
+        "trivial_word_sense_error_rate": 0.2162,
+        "wrong_coarse_rate": 0.2815,
+        "wrong_subject_error_rate": 1.0
+      },
+      "revision": "main",
+      "status": "ok",
+      "total_s": 450.88,
+      "with_lexicon": {
+        "agency_accuracy": 0.2087,
+        "deterministic_share": 1.0,
+        "leaf_miss_rate": 0.4882,
+        "leaf_recall_at_1": 0.5118,
+        "leaf_recall_at_30": 0.9547,
+        "leaf_recall_at_5": 0.8327,
+        "n_held_out": 508,
+        "second_domain_n": 310,
+        "second_domain_recall": 0.4774,
+        "trivial_word_sense_error_rate": 0.2604,
+        "wrong_coarse_rate": 0.2835,
+        "wrong_subject_error_rate": 1.0
+      }
+    },
+    "google/embeddinggemma-300m": {
+      "device": "cpu",
+      "error": "GatedRepoError: 401 Client Error. (Request ID: Root=1-6b2a04ee-683cc1f42ab3440177e085f8;58f8794f-f1b8-4cf3-b7ee-843deb26c7f9)\n\nCannot access gated repo for url https://huggingface.co/google/embeddinggemma-300m/resolve/57c266a740f537b4dc058e1b0cda161fd15afa75/modules.json.\nAccess to model google/embeddinggemma-300m is restricted. You must have access to it and be authenticated to access it. Please log in.",
+      "model": "google/embeddinggemma-300m",
+      "status": "error"
+    },
+    "ibm-granite/granite-embedding-english-r2": {
+      "cache_hit_dom": false,
+      "cache_hit_held": false,
+      "device": "cpu",
+      "model": "ibm-granite/granite-embedding-english-r2",
+      "ms_per_query": 59.11,
+      "pure": {
+        "agency_accuracy": 0.2087,
+        "deterministic_share": 1.0,
+        "leaf_miss_rate": 0.4409,
+        "leaf_recall_at_1": 0.5591,
+        "leaf_recall_at_30": 0.9685,
+        "leaf_recall_at_5": 0.8445,
+        "n_held_out": 508,
+        "second_domain_n": 310,
+        "second_domain_recall": 0.5161,
+        "trivial_word_sense_error_rate": 0.3219,
+        "wrong_coarse_rate": 0.2736,
+        "wrong_subject_error_rate": 1.0
+      },
+      "revision": "main",
+      "status": "ok",
+      "total_s": 151.79,
+      "with_lexicon": {
+        "agency_accuracy": 0.2087,
+        "deterministic_share": 1.0,
+        "leaf_miss_rate": 0.4528,
+        "leaf_recall_at_1": 0.5472,
+        "leaf_recall_at_30": 0.9646,
+        "leaf_recall_at_5": 0.8209,
+        "n_held_out": 508,
+        "second_domain_n": 310,
+        "second_domain_recall": 0.4839,
+        "trivial_word_sense_error_rate": 0.398,
+        "wrong_coarse_rate": 0.2677,
+        "wrong_subject_error_rate": 1.0
+      }
+    }
+  },
+  "n_domains": 442,
+  "n_held_out": 508,
+  "n_train": 1230,
+  "n_tws_negs": 407,
+  "seed": "li145-bank-split-v1"
+}
