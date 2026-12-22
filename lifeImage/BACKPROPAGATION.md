@@ -670,6 +670,8 @@ deleted. Numbering is stable (LI.n).
   revision and cached, drawn by seed (reproducible); frontier labels for the same paragraphs are stored as the reference; people are split into train and held-out sets so no
   test paragraph's subject is seen in training; agreement with the frontier is scored per failure type (wrong subject, leaf miss, wrong coarse, relation type, agency), with the
   deterministic share of decisions reported beside it. Staging (author, 2026-12-21): the first target is to match the cleaned bank's quality; frontier reference labels come only once the extractor at least matches it. PIPELINE.
+  Amendment (author, 2026-12-22): childhood events of the biographies' adult subjects are kept, since the image paints childhood skills and domains too. "No minors" limits whose
+  biography is used, not which part of an adult's life is read.
 - **LI.145** (2026-12-21; lead ruling at the author's request, from a literature and leaderboard search; the author may override) Models and libraries for the LI.143/LI.144
   extractor, each slot with a default and a challenger, decided by a bake-off on the cleaned bank's held-out split per failure type. Pre-step (deterministic): spaCy (transformer
   English pipeline) for sentences, dependencies and lemmas, a coreference resolver (fastcoref or spaCy's coreference component) so pronouns resolve to the subject before step 1;

@@ -1045,3 +1045,4 @@ Archived verbatim (pointer at the top of this file).
   - **Staging:** run 1-6 on 10 events, then 100, and send the 100 for lead review before the full 1,739. Lead prediction (P0.7): agency agreement between the two judges rises from 76% to at least 85% once `investigator` is gone.
   - **Bake-off:** current step 2 scores use labels with issues 3-5, so re-score after the fixes before choosing between granite-r2 and Qwen3-Embedding. Agreed on dropping the lexicon blend at 0.15.
   - **Hold:** please do not push further `mundane_cache` texts until the author rules on redaction (raised with the author today).
+  - **Update (same day, author ruling):** childhood events are kept in extraction and testing. The sample now has 56 rows (51-56 are childhood); 46 are for scoring. A `life_stage` field marks them; please carry it in the bank too.
