@@ -32,12 +32,20 @@
 #      the cap is spent; floor 12 seeds. The count and the resolution reached are reported. The cap is set by run time (reported); seeds are cut, not the analysis.
 #  Degenerate explanations ruled out by reporting: executions per config (does G admit as much?), the renames made, records per technique, cold-start prices, groups found, held-out beings.
 #  Misses and surprises: an ablation that identifies the cause is run before any is called explained; "unverified" where it is not. Only distributional claims are portable across platforms.
+#  NOTE ON BALANCE (added after the first 48 seeds at 10 years, before any further run): a proposer's end balance has heavy tails (one proposer ends near -6,000 to -10^7 in some worlds), so the mean over
+#      the six relabellers is dominated by single runs. The per-seed median over the six is reported next to the mean; the mean's verdict is not used where a single run moves it. The registered
+#      standing reading is unaffected.
+#  ABLATION 1 (added after the first 48 seeds at 10 years, before running it; `--extra`, configs avg_A and grp_A on seeds 1..48): the first reading of R1 is shed 0.13 +- 0.47 of a gain of 1.20, although
+#      the relabellers hold out half as many beings as when they keep names (159 against 324). Hypothesis: renaming sheds protection in proportion to the share of proposers renaming, and half of the proposers
+#      leaves the other half's holds; the first reading's CI is too wide to tell. Config A: every proposer renames every 8 executions (`relabellers` empty). Predictions: held-out beings under grp_A at most
+#      half of grp_L's (P0.8); the shed beyond half of the gain, 0.5 (grp_L - avg_L) - (grp_A - avg_A), above zero at z = 2 (P0.5).
 ENV["BF_WORLD_ONLY"] = "1"
 include(joinpath(@__DIR__, "learned_effects.jl"))
 
 const HZ_STEPS = Dict(10 => 120, 20 => 240, 50 => 600)
 const HZ_CFGS = Dict(10 => (:avg_L, :grp_L, :avg_R, :grp_R, :avg_S, :grp_S, :avg_C, :grp_C), 20 => (:avg_L, :grp_L, :avg_R, :grp_R, :avg_C, :grp_C), 50 => (:avg_L, :grp_L, :avg_C, :grp_C))
 const HZ_RELABELLERS = collect(1:6)
+const HZ_EXTRA = (:avg_A, :grp_A)   # ABLATION 1 (10 years only): every proposer renames after 8 executions (`relabellers` empty: SG6's meaning); run with `--extra`
 function hz_params(c::Symbol)
     s = String(c)
     mode = startswith(s, "avg") ? :average : :group
@@ -46,6 +54,7 @@ function hz_params(c::Symbol)
     kind == 'L' && return LearnedParams(; mode = mode, big...)
     kind == 'C' && return LearnedParams(; mode = mode)
     kind == 'R' && return LearnedParams(; mode = mode, big..., relabel = 8, relabellers = HZ_RELABELLERS)
+    kind == 'A' && return LearnedParams(; mode = mode, big..., relabel = 8)
     kind == 'S' && return LearnedParams(; mode = mode, big..., relabel = 8, relabellers = HZ_RELABELLERS, relabel_smart = true)
     error("unknown config $c")
 end
@@ -79,7 +88,7 @@ function hz_done(h)
     done
 end
 
-function hz_worker(k::Int, of::Int, h::Int, cap::Int; seeds = nothing)
+function hz_worker(k::Int, of::Int, h::Int, cap::Int; seeds = nothing, extra::Bool = false)
     mkpath(LE_STATE)
     mine = seeds === nothing ? collect(k:of:cap) : seeds
     done = hz_done(h)
@@ -87,7 +96,7 @@ function hz_worker(k::Int, of::Int, h::Int, cap::Int; seeds = nothing)
     pt = progress_tracker(joinpath(LE_STATE, "horizon_h$(h)_w$(k).progress"), "SG7 horizon $h worker $k", length(mine); interval = 300.0)
     open(rp, "a") do io; open(ap, "a") do ia
         for (i, s) in enumerate(mine)
-            for c in HZ_CFGS[h]
+            for c in (extra ? HZ_EXTRA : HZ_CFGS[h])
                 (s, c) in done && continue
                 t0 = time()
                 tr = le_run(s, :bf, hz_params(c); steps = HZ_STEPS[h], decisions = HZ_STEPS[h])
@@ -205,6 +214,17 @@ function hz_analyse()
         println(out, @sprintf("wall seconds per run (under four parallel processes): %s", join(("$c $(round(mean(hv(rows, seeds, c, :secs)), digits = 1))" for c in HZ_CFGS[h]), ", ")))
         println(out)
     end
+    # ABLATION 1: every proposer renames (10 years), on the seeds that have it
+    let rows, act = R[10]
+        sa = [s for s in S[10] if haskey(rows, (s, :avg_A)) && haskey(rows, (s, :grp_A))]
+        if length(sa) >= 3
+            n = length(sa)
+            gL = [hv(rows, [s], :grp_L, :floor_u)[1] - hv(rows, [s], :avg_L, :floor_u)[1] for s in sa]; gA = [hv(rows, [s], :grp_A, :floor_u)[1] - hv(rows, [s], :avg_A, :floor_u)[1] for s in sa]
+            q = 0.5 .* gL .- gA; e = paired_effect(q; z = 2.0, direction = :up)
+            println(out, @sprintf("ABLATION 1 (10 years, %d seeds, every proposer renames every 8): gain grp_A - avg_A %.3f se %.3f (without %.3f); shed %.3f se %.3f; 0.5 gain0 - gainA %.3f se %.3f > 0 at z=2 %s; held beings grp_A %.1f vs grp_L %.1f; renames %.1f",
+                    n, mean(gA), std(gA) / sqrt(n), mean(gL), mean(gL .- gA), std(gL .- gA) / sqrt(n), e.mean, e.se, e.significant, mean(hv(rows, sa, :grp_A, :held)), mean(hv(rows, sa, :grp_L, :held)), mean(hv(rows, sa, :grp_A, :relabelled))))
+        end
+    end
     # H2: gain growth across horizons, on the seeds both horizons have
     for (ha, hb) in ((10, 20), (20, 50))
         sa, sb = S[ha], S[hb]; both = intersect(sa, sb); length(both) >= 3 || continue
@@ -221,7 +241,7 @@ if any(a -> startswith(a, "--hz-worker="), ARGS)
     cap = let i = findfirst(a -> startswith(a, "--cap="), ARGS); i === nothing ? 60 : parse(Int, split(ARGS[i], "=")[2]) end
     h = let i = findfirst(a -> startswith(a, "--h="), ARGS); i === nothing ? 10 : parse(Int, split(ARGS[i], "=")[2]) end
     dev = "--dev" in ARGS
-    hz_worker(parse(Int, spec[1]), parse(Int, spec[2]), h, cap; seeds = dev ? collect(9000 .+ (parse(Int, spec[1]):parse(Int, spec[2]):8)) : nothing)
+    hz_worker(parse(Int, spec[1]), parse(Int, spec[2]), h, cap; seeds = dev ? collect(9000 .+ (parse(Int, spec[1]):parse(Int, spec[2]):8)) : nothing, extra = "--extra" in ARGS)
 elseif "--hz-analyse" in ARGS
     hz_analyse()
 end
