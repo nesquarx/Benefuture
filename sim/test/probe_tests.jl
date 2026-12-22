@@ -4561,7 +4561,7 @@ end
     end
     wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
     rs = [let w = wfn(s; arm = :bf, stress = :stressed, steps = 120, decisions = 60, pop = true);
-              @test w.econ.pop_coupling && w.econ.pop_p_birth == 0.005 && w.econ.pop_lifespan == 240 && w.econ.pop_birth_baseline;
+              @test w.econ.pop_coupling && w.econ.pop_birth_window == 216 && !isempty(w.econ.pop_life_table) && w.econ.pop_birth_baseline;
               run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified) end for s in 1:2]
     for tr in rs
         @test tr.pop !== nothing && tr.pop.breakthroughs > 0 && tr.pop.lessons > 0
@@ -4755,3 +4755,5 @@ include(joinpath(@__DIR__, "probe_p85_tests.jl"))
 
 # 8.211 (P86): the founders' noise is the same whoever else exists (UW1); its own file, runnable alone: julia --project=sim sim/test/probe_p86.jl
 include(joinpath(@__DIR__, "probe_p86_tests.jl"))
+# 8.213 (P88): the living population holds its headcount on the monthly clock (UW2); its own file, runnable alone: julia --project=sim sim/test/probe_p88.jl
+include(joinpath(@__DIR__, "probe_p88_tests.jl"))

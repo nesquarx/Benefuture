@@ -384,6 +384,9 @@ struct M3cParams
     pop_birth_baseline::Bool      # M7 (8.167b): levy adult balance share to support dependent baselines toward adult averages
     pop_accession::Vector{Tuple{Int,Vector{Float64},Vector{Float64}}} # world: scheduled `(step, u, h)` accession cohorts gated by `accession_admissible`
     pop_max_beings::Int           # world: living population cap for births
+    pop_life_table::Vector{Float64} # world (8.213): deaths by year of age (index 1 = age 0); empty = the fixed `pop_lifespan`
+    pop_year::Int                 # world: steps per year, the clock of `pop_life_table` and of the birth escrow (a shortfall in level-years)
+    pop_birth_per_being::Float64  # world: births proposed per living being per step, shared among live agents; 0 = `pop_p_birth` per agent
     foresight::Float64            # world (8.208): what models know of a plan's per-being change before it runs; 1 = the true change (default), 0 = the plan's average
     learned::Union{Nothing,LearnedParams} # world (8.209): recorded traits, recurring techniques, and predictions from records only; nothing = off (default)
 end
@@ -463,6 +466,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    pop_p_research::Real = 0.05, pop_research_share::Real = 0.1, pop_research_gain::Real = CALIBRATED.research_gain,
                    pop_ε::Real = 0.2, pop_lessons::Integer = 1, pop_class::Integer = 4, pop_birth_baseline::Bool = false,
                    pop_accession = Tuple{Int,Vector{Float64},Vector{Float64}}[], pop_max_beings::Integer = 240, foresight::Real = 1.0,
+                   pop_life_table = Float64[], pop_year::Integer = 1, pop_birth_per_being::Real = 0.0,
                    learned::Union{Nothing,LearnedParams} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
@@ -474,6 +478,10 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
           isfinite(pop_research_gain) && pop_research_gain >= 0 &&
           all(a -> a[1] >= 1 && !isempty(a[2]) && length(a[2]) == length(a[3]) && all(isfinite, a[2]) && all(isfinite, a[3]), pop_accession),
           "valid pop_coupling parameters")
+    check(pop_year >= 1 && isfinite(pop_birth_per_being) && pop_birth_per_being >= 0 &&
+          (isempty(pop_life_table) || (all(w -> isfinite(w) && w >= 0, pop_life_table) &&
+               any(y -> pop_life_table[y] > 0 && (y - 1) * pop_year >= pop_birth_window, eachindex(pop_life_table)))),
+          "a life table with non-negative weights and some death after maturity; non-negative births per being")
     check(all(d -> d[1] >= 1 && 1 <= d[2] <= length(agents), deaths) && length(unique(d[2] for d in deaths)) == length(deaths), "deaths: step ≥ 1, a distinct agent each")
     check(isempty(opportunists) || (length(opportunists) == length(agents) && all(x -> isfinite(x) && x >= 0, opportunists)), "one non-negative opportunism per agent")
     check(0 <= defect_caught <= 1 && eos_window >= 0 && coupling_rate >= 0 && 0 <= coupling_decay <= 1 && eos_σ >= 0 && defect_harm >= 0 && defect_deceit >= 0, "valid end-of-horizon parameters")
@@ -639,7 +647,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_coupling, Float64(pop_p_birth), Int(pop_birth_window), Int(pop_lifespan),
               Float64(pop_p_research), Float64(pop_research_share), Float64(pop_research_gain),
               Float64(pop_ε), Int(pop_lessons), Int(pop_class), pop_birth_baseline,
-              [(Int(a[1]), collect(Float64, a[2]), collect(Float64, a[3])) for a in pop_accession], Int(pop_max_beings), Float64(foresight), learned)
+              [(Int(a[1]), collect(Float64, a[2]), collect(Float64, a[3])) for a in pop_accession], Int(pop_max_beings),
+              collect(Float64, pop_life_table), Int(pop_year), Float64(pop_birth_per_being), Float64(foresight), learned)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1583,7 +1592,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     pop_srng = p.pop_coupling ? det_rng(seed, :pop_settle) : nothing
     pop_lrng = p.pop_coupling ? det_rng(seed, :pop_life) : nothing
     being_alive = p.pop_coupling ? trues(t.n) : BitVector()
-    being_age = p.pop_coupling ? (p.pop_lifespan > 0 ? rand(pop_lrng, 1:max(1, p.pop_lifespan ÷ 2), t.n) : fill(p.pop_birth_window, t.n)) : Int[]
+    # With a life table (8.213) each being has its own lifespan. Deaths before maturity are left out (a dead dependant's escrow
+    # would never settle). Founders are a stationary population: lifespan weighted by its length, age uniform within it.
+    tabled = p.pop_coupling && !isempty(p.pop_life_table)
+    pop_drng = tabled ? det_rng(seed, :pop_lifespan) : nothing
+    adult_table = tabled ? [(y - 1) * p.pop_year >= p.pop_birth_window ? p.pop_life_table[y] : 0.0 for y in eachindex(p.pop_life_table)] : Float64[]
+    founder_table = [adult_table[y] * (y - 0.5) for y in eachindex(adult_table)]
+    being_lifespan = !p.pop_coupling ? Int[] : tabled ? [lifespan_draw(pop_drng, founder_table, p.pop_year) for _ in 1:t.n] : fill(p.pop_lifespan, t.n)
+    being_age = !p.pop_coupling ? Int[] : tabled ? [rand(pop_lrng, 1:being_lifespan[b]) - 1 for b in 1:t.n] :
+                p.pop_lifespan > 0 ? rand(pop_lrng, 1:max(1, p.pop_lifespan ÷ 2), t.n) : fill(p.pop_birth_window, t.n)
     being_personhood = p.pop_coupling ? [newborn_base_vote(1.0, p.newborn_min, being_age[b], p.pop_birth_window) for b in 1:t.n] : Float64[]
     pop_born = p.pop_coupling ? zeros(Int, t.n) : Int[]
     pop_causer = p.pop_coupling ? zeros(Int, t.n) : Int[]
@@ -1974,10 +1991,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                              avg_u::Float64 = 0.0, avg_h::Float64 = 0.0)
         push!(s.u, u_val); push!(s.h, h_val)
         push!(being_alive, true); push!(being_age, age)
+        push!(being_lifespan, tabled ? lifespan_draw(pop_drng, adult_table, p.pop_year) : p.pop_lifespan)
         push!(being_personhood, newborn_base_vote(1.0, p.newborn_min, age, p.pop_birth_window))
         push!(pop_born, born_at); push!(pop_causer, causer); push!(pop_elapsed, 0)
         push!(pop_mature_u, mu); push!(pop_mature_h, mh); push!(pop_read_u, lu); push!(pop_pred_h, lh)
-        push!(pop_posted, esc); push!(pop_baseline, base); push!(pop_short, max(0.0, base - h_val))
+        push!(pop_posted, esc); push!(pop_baseline, base); push!(pop_short, max(0.0, base - h_val) / p.pop_year)
         push!(pop_tacit, 0.0)
         push!(pop_bb_income, bb_inc); push!(pop_bb_init, bb_inc)
         push!(pop_bb_up_u, 0.0); push!(pop_bb_up_h, 0.0)
@@ -2037,7 +2055,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             own_h = nat_h + pop_bb_up_h[d]
             s.u[d] += pop_mature_u[d] / p.pop_birth_window + step_bb_u
             s.h[d] = max(s.h[d] + pop_mature_h[d] / p.pop_birth_window + step_bb_h, own_h, pop_baseline[d])
-            pop_short[d] += max(0.0, pop_baseline[d] - own_h)
+            pop_short[d] += max(0.0, pop_baseline[d] - own_h) / p.pop_year
             el >= p.pop_birth_window || continue
             measured = max(0.0, pop_short[d] * (1.0 + 0.1 * randn(pop_srng)))
             st_esc = settlement(measured, pop_posted[d])
@@ -2063,7 +2081,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         for b in eachindex(being_alive)
             being_alive[b] || continue
             being_age[b] += 1
-            if p.pop_lifespan > 0 && being_age[b] >= p.pop_lifespan && count(being_alive) > 1
+            if being_lifespan[b] > 0 && being_age[b] >= being_lifespan[b] && count(being_alive) > 1
                 being_alive[b] = false
                 pop_deaths[] += 1
             end
@@ -2100,7 +2118,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
         end
         # 5. Living births with escrow, pending shortfall ratchet, and pop_choose (row 42)
-        if p.pop_p_birth > 0 && count(being_alive) < p.pop_max_beings
+        if (p.pop_p_birth > 0 || p.pop_birth_per_being > 0) && count(being_alive) < p.pop_max_beings
             alive_now = findall(being_alive)
             adults_b = [b for b in alive_now if pop_born[b] == 0]
             if !isempty(adults_b) && !isempty(alive_now)
@@ -2109,19 +2127,21 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 base_h = floor_quantile(s.h[alive_now], t.q)
                 alive_state = ToyState(copy(s.u[alive_now]), copy(s.h[alive_now]))
                 t_alive = resize_toy(t, length(alive_now))
+                live_agents = count(e -> !dead[e] && !dormant[e], 1:na)
+                chance_b = p.pop_birth_per_being > 0 ? min(1.0, p.pop_birth_per_being * length(alive_now) / max(1, live_agents)) : p.pop_p_birth
                 for e in 1:na
                     (dead[e] || dormant[e] || count(being_alive) >= p.pop_max_beings) && continue
-                    rand(pop_brng) < p.pop_p_birth || continue
+                    rand(pop_brng) < chance_b || continue
                     rep_b = alive_now[1 + (e - 1) % length(alive_now)]
                     mu = max(1.0, med_u + 0.5 * (s.u[rep_b] - med_u) + 1.0 * randn(pop_brng))
                     mh = max(1.0, med_h + 0.5 * (s.h[rep_b] - med_h) + 1.0 * randn(pop_brng))
                     pu = max.(0.0, mu .+ CALIBRATED.birth_pred_σ .* randn(pop_mrng, 5))
                     ph = max.(0.0, mh .+ CALIBRATED.birth_pred_σ .* randn(pop_mrng, 5))
                     c = birth_confidence(0.9, pop_gains[e], pop_losses[e], e, pop_born, pop_causer, pop_pred_h,
-                                         pop_elapsed, pop_baseline, pop_short; window = p.pop_birth_window, ratchet = true, pending_ledger = true)
+                                         pop_elapsed, pop_baseline, pop_short; window = p.pop_birth_window, ratchet = true, pending_ledger = true, year = p.pop_year)
                     lu = birth_level(pu; q = 0.5, confidence = c, threshold = 0.75, initial = 0.0)
                     lh = birth_level(ph; q = 0.5, confidence = c, threshold = 0.75, initial = 0.0)
-                    esc = birth_escrow(0.0, lh; window = p.pop_birth_window, baseline = base_h)
+                    esc = birth_escrow(0.0, lh; window = p.pop_birth_window, baseline = base_h) / p.pop_year   # level-years (8.213)
                     avail_e = sum(col -> max(0.0, balance[e, col]), acols)
                     avail_e >= esc || continue
                     joy = zeros(length(alive_now)); joy[1 + (e - 1) % length(alive_now)] = 0.5
@@ -4420,4 +4440,14 @@ function recount_cc(tr)
     end
     (credit_pos = cpos, credit_neg = cneg, upstream_pos = upos, upstream_neg = uneg,
      upstream_pos_by_degree = dpos, upstream_neg_by_degree = dneg)
+end
+
+"A lifespan in steps drawn from a table of deaths by year of age (index 1 = age 0): the year by its weight, the step within it evenly (8.213)."
+function lifespan_draw(rng, weights::Vector{Float64}, year::Int)
+    left = rand(rng) * sum(weights)
+    for y in eachindex(weights)
+        left -= weights[y]
+        left < 0 && return (y - 1) * year + rand(rng, 1:year)
+    end
+    (findlast(>(0), weights) - 1) * year + rand(rng, 1:year)
 end
