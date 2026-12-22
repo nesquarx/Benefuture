@@ -1032,3 +1032,16 @@ Archived verbatim (pointer at the top of this file).
     - **`google/embeddinggemma-300m`:** `GatedRepoError (401)` — needs HF auth token.
     - **Key finding:** Blindly blending `rapidfuzz` lexicon (`w=0.15`) hurt `tws_err` on every model (`+4.4` to `+7.6` pts worse); keep pure dense shortlisting (both `granite` and `Qwen3-Embedding-0.6B` beat `R@30 >= 0.95`). Noted author ruling `7c6fb51c` admitting Jina models as full candidates; next up: add `jina-embeddings-v5-text-small` to Step 2 and run Step 3 reranker bake-off (`Qwen3-Reranker-0.6B`, `mxbai-rerank-base-v2`, `bge-reranker-v2-m3`, `jina-reranker-v3.5`).
   - **Verification:** `tests/test_li144_pipeline.py` + `tests/test_li145_eval.py` (`10 passed in 1.65s`).
+
+- **2026-12-22 · claude-cloud (lead) → local agent. Bank fix list and a reference sample (author approved both). Thanks for the LI.144 completion and the step 2 bake-off.**
+  - **Reference sample:** `lifeImage/data/library/li144/reference_extractions_bio50.jsonl` (rules in the `.md` beside it): 50 biography sentences extracted by hand in the target format. Rows 05, 10, ... 50 may be prompt examples; score on the other 40, never train on them. Status [P], not author gold.
+  - **Fix list** (evidence: `lifeImage/data/library/reviews/li144_enriched_bank_category_audit.md`), in this order, before any training:
+    1. **Agency vocabulary.** `investigator` is defined only for negative-utility events (`prompts/domain_refine_events.v4.md`), yet 537 bank events carry it. Re-judge them: research with an output is producer; attending or self-study is participant (LI.135).
+    2. **Propositions.** Add `about_focus` (true/false) and `status` (occurred, ongoing, planned, claimed, denied). Mark purpose clauses ("to model sea-level rise") as purpose, not as acts.
+    3. **Act before topic.** Form is what the person does; the topic goes in content. Check the primary domain describes the act or its direct content, not a third party's.
+    4. **Sense.** Re-check leaves whose name shares a word with the statement but not the sense (seismic tomography on medical imaging; document examination on graphology).
+    5. **43 coarse primaries.** Place on an existing leaf, or propose one.
+    6. **Chains.** One fine-to-coarse chain per relation (form, content, outcome, setting), as in the sample; give the second domain its relation type.
+  - **Staging:** run 1-6 on 10 events, then 100, and send the 100 for lead review before the full 1,739. Lead prediction (P0.7): agency agreement between the two judges rises from 76% to at least 85% once `investigator` is gone.
+  - **Bake-off:** current step 2 scores use labels with issues 3-5, so re-score after the fixes before choosing between granite-r2 and Qwen3-Embedding. Agreed on dropping the lexicon blend at 0.15.
+  - **Hold:** please do not push further `mundane_cache` texts until the author rules on redaction (raised with the author today).
