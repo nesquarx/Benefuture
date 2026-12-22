@@ -748,7 +748,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # SG6 (8.209): recorded traits, recurring techniques, and predictions from records only (opt-in; `learned = nothing` keeps every path as it was)
     LW = p.learned === nothing ? nothing : LearnedWorld(p.learned, seed)
     known_map = IdDict{ToyPlan,ToyPlan}()                       # a plan as executed -> the plan a model can know of it (records only)
-    kn(plan) = LW === nothing ? plan : get(known_map, plan, plan)
+    function kn(plan)
+        LW === nothing && return plan
+        LW.p.mode == :truth && return plan
+        lw_count!(LW, :reads)
+        get(known_map, plan) do
+            lw_count!(LW, :unregistered)   # a plan with no record-built version is read as it is: counted, never silent
+            plan
+        end
+    end
     tkeys = Union{Nothing,NTuple{4,Int}}[]                      # technique of each proposal this step
     known_own = Union{Nothing,ToyPlan}[]
     deferred = Function[]  # measurements owed for what was done during an outage (8.26.5)

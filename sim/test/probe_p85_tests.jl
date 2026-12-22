@@ -119,6 +119,8 @@ end
     rv = run_m3c(mkw(LearnedParams(mode = :average, p_mod = 0.5)); seed = 7)
     @test rt.exec_true != off.exec_true && rv.exec_true != rt.exec_true
     @test length(rv.exec_true) > 20 && all(isfinite, rv.exec_pred)
+    # NO SILENT LEAK: every pre-execution read found the plan built from records, none fell back to the true plan
+    @test get(rv.learned.diag, :reads, 0) > 0 && get(rv.learned.diag, :unregistered, 0) == 0
     wall = time() - t0
     @info "P85 wall time (s), with and without the one-off compile" wall wall - jit
     @info "P85 readings" holders_group = mean(r.holder_change for r in rg) holders_average = mean(r.holder_change for r in ra) holders_relabel = mean(r.holder_change for r in rl) modifier_found = sum(x.modifier_found for x in rep) held = sum(get(x.diag, :held, 0) for x in rep) records_mean = mean(x.records_mean for x in rep)
