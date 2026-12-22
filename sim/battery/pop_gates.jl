@@ -18,6 +18,9 @@
 # Added after the first 64-seed run (worst_drop on-off: median 0, se 4.4, paired correlation 0.02; nobirth-off 1.00):
 #   pad: worst_drop paired correlation with off below 0.3 and se above 3 (0.85): adding one bystander re-rolls the
 #        hazard lottery, so harm's-peak spread is lost pairing, not the population.
+# Added before the run with the common-random-numbers fix (8.211; pad - off read corr 0.00, se 3.8, as predicted):
+#   worst_drop on - off: paired correlation above 0.8 (0.75), se below 1.5 (0.7), upper bound below +2.0 (0.55);
+#   every gate passes on seeds 1:64 (0.5); off arm bit-identical to the earlier runs (0.95).
 #   noteach (no research, no lessons): floor_u gain over off goes to under 1.0 (0.9); floor_h rises over on by 1.0 (0.3).
 #
 # Usage: julia --project=sim -t 4 sim/battery/pop_gates.jl --seeds 1:64 --shard 1 --out results

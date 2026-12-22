@@ -802,3 +802,37 @@ var(args...; kw...) = det_var(args...; kw...)
 std(args...; kw...) = det_std(args...; kw...)
 dot(x, y) = det_dot(x, y)
 cor(x, y) = det_cor(x, y)
+
+"""
+    BeingRNG(main, aux, n)
+
+Common random numbers across population sizes (8.211): an array drawn from it takes its first `n` entries (one per
+founding being) from `main` and the rest from `aux`, so the founders' noise, and every later draw from `main`, is the
+same whoever else has been born or admitted. Scalar, range and permutation draws come from `main`. With no one added it
+is `main` draw for draw.
+"""
+struct BeingRNG <: AbstractRNG
+    main::DetRNG
+    aux::DetRNG
+    n::Int
+end
+
+function _founders_then(draw, r::BeingRNG, m::Integer)
+    m <= r.n && return draw(r.main, m)
+    a = draw(r.main, r.n)
+    append!(a, draw(r.aux, m - r.n))
+end
+
+Base.rand(r::BeingRNG) = rand(r.main)
+Base.rand(r::BeingRNG, ::Type{Float64}) = rand(r.main, Float64)
+Base.rand(r::BeingRNG, ::Random.SamplerType{Float64}) = rand(r.main, Float64)
+Base.rand(r::BeingRNG, ::Random.SamplerType{UInt64}) = rand(r.main, UInt64)
+Base.rand(r::BeingRNG, ::Random.SamplerType{Bool}) = rand(r.main, Bool)
+Base.rand(r::BeingRNG, a::AbstractUnitRange{<:Integer}) = rand(r.main, a)
+Base.rand(r::BeingRNG, c::Union{AbstractVector,Tuple}) = rand(r.main, c)
+Base.rand(r::BeingRNG, c::Union{AbstractVector,Tuple}, k::Integer) = rand(r.main, c, k)
+Base.rand(r::BeingRNG, m::Integer) = _founders_then(rand, r, m)
+Base.randn(r::BeingRNG) = randn(r.main)
+Base.randn(r::BeingRNG, m::Integer) = _founders_then(randn, r, m)
+Random.randperm(r::BeingRNG, k::Integer) = randperm(r.main, k)
+Random.shuffle!(r::BeingRNG, a::AbstractVector) = shuffle!(r.main, a)
