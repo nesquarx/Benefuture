@@ -4774,3 +4774,6 @@ include(joinpath(@__DIR__, "probe_p86_tests.jl"))
         @test bits(f(c2, o, a, 5.0; kw...)) == bits(fresh(f, c2, o, a, 5.0; kw...))
     end
 end
+
+# 8.214 (P89): lineage found by fingerprint, weighted by resemblance (SG8); its own file, runnable alone: julia --project=sim sim/test/probe_p89.jl
+include(joinpath(@__DIR__, "probe_p89_tests.jl"))
