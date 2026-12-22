@@ -494,5 +494,75 @@ theorem base_rate_arm_ratchets (r s n u m m' b : Int) (hm : m' ≤ m) (hu : m' <
   unfold murphy_detects at *
   omega
 
-end Benefuture.Measurement
+/-! ## Heterogeneous effects and the harm clause (author clarification 2026-11-26, 8.205)
+  A model is scored on the counterfactual effect; an intervention is useful for a group when its effect is significantly above
+  zero, and refused for a group whose effect is significantly below minus the harm boundary. A positive mean over everyone is
+  therefore not usefulness: one group can be refused while another is useful. Millionths scale; `zse` is `z` standard errors of the
+  group's mean, `hb` the harm boundary; mirrors `group_verdict_ref` and `clearance_ref` in the reference. Codes: 1 useful,
+  0 neither shown, -1 refused, -2 under-measured. -/
 
+/-- The verdict on one group of `n` records (at least `minN` needed) with mean effect `mean`. -/
+def group_verdict (n minN mean zse hb : Int) : Int :=
+  if n < minN then -2 else if mean + hb + zse < 0 then -1 else if zse < mean then 1 else 0
+
+/-- The final clearance: a useful group carrying unresolved harm (`u = 1`) is not cleared (code 3). -/
+def clearance (v u : Int) : Int := if v = 1 ∧ u = 1 then 3 else v
+
+/-- THEOREM (counterexample): a positive mean over everyone does not make an intervention useful for everyone. A group of 300
+    gains 1.0 and a group of 100 loses 0.5: the pooled mean is positive (0.625), the second group is refused and the first
+    is useful (standard errors 0.1, harm boundary 0.1). -/
+theorem positive_mean_not_useful_for_all :
+    0 < (300 * 1000000 + 100 * (-500000)) / 400 ∧
+    group_verdict 100 20 (-500000) 100000 100000 = -1 ∧ group_verdict 300 20 1000000 100000 100000 = 1 := by decide
+
+/-- THEOREM: a refused group is never counted useful (nor cleared). -/
+theorem refused_group_not_useful (n minN mean zse hb : Int) (hn : minN ≤ n) (h : mean + hb + zse < 0) :
+    group_verdict n minN mean zse hb = -1 ∧ group_verdict n minN mean zse hb ≠ 1 := by
+  unfold group_verdict
+  have : ¬ n < minN := by omega
+  simp [this, h]
+
+/-- THEOREM: an under-measured group is never proven useful or safe, whatever its mean. -/
+theorem under_measured_not_useful (n minN mean zse hb : Int) (hn : n < minN) :
+    group_verdict n minN mean zse hb = -2 := by
+  unfold group_verdict; simp [hn]
+
+/-- THEOREM (acceptance): a group shown useful has a positive mean effect, and one that is not under-measured (with a
+    non-negative standard error) is not harmed. -/
+theorem useful_group_positive (n minN mean zse hb : Int) (hzse : 0 ≤ zse)
+    (h : group_verdict n minN mean zse hb = 1) : 0 < mean ∧ 0 ≤ mean + hb + zse := by
+  unfold group_verdict at h
+  split_ifs at h with h1 h2 h3 <;> omega
+
+/-- THEOREM (counterexample): a useful group with unresolved harm is not cleared; every cleared group was shown useful and
+    had no unresolved harm. -/
+theorem unresolved_harm_not_cleared (v : Int) : clearance v 1 ≠ 1 := by
+  unfold clearance; split_ifs <;> omega
+
+theorem cleared_was_useful (v u : Int) (h : clearance v u = 1) : v = 1 ∧ u ≠ 1 := by
+  unfold clearance at h
+  split_ifs at h with h1
+  · omega
+  · refine ⟨h, ?_⟩; intro hu; exact h1 ⟨h, hu⟩
+
+/-- A discovered subgroup stands when the trait chosen from many tried (`bar`, corrected for the number tried) is significant on
+    the records that chose it, and again at `z` on records that did not, with the same sign. -/
+def subgroup_confirmed (tsel tconf bar z : Int) : Prop := bar < |tsel| ∧ z < |tconf| ∧ 0 < tsel * tconf
+
+instance (a b c d : Int) : Decidable (subgroup_confirmed a b c d) := by unfold subgroup_confirmed; infer_instance
+
+/-- THEOREM (counterexample, fishing): a split that tops many tried (t = 3.1 against the corrected bar 2.9) but does not hold on
+    fresh records (t = 0.4 against z = 2) is not a subgroup. -/
+theorem fished_split_not_confirmed : ¬ subgroup_confirmed 3100000 400000 2900000 2000000 := by decide
+
+/-- THEOREM (acceptance): a split significant at the corrected bar on the choosing records and at z on the confirming ones, with the
+    same sign, is a subgroup. -/
+theorem real_split_confirmed : subgroup_confirmed 4300000 3900000 2900000 2000000 := by decide
+
+/-- THEOREM: a confirmed subgroup was significant beyond the plain `z` on both halves, whatever the correction. -/
+theorem confirmed_beyond_z (tsel tconf bar z : Int) (hb : z ≤ bar) (h : subgroup_confirmed tsel tconf bar z) :
+    z < |tsel| ∧ z < |tconf| := by
+  obtain ⟨h1, h2, _⟩ := h
+  exact ⟨by omega, h2⟩
+
+end Benefuture.Measurement
