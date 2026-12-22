@@ -6,11 +6,11 @@ build-backend = "setuptools.build_meta"
 name = "lifeimage"
 version = "0.0.0"
 description = "Life Image tooling: domain cards, cached micro-tasks, basemap invariants, migration."
-requires-python = ">=3.11"
-dependencies = ["jsonschema>=4", "numpy>=1.24", "pillow>=10"]
+requires-python = ">=3.12"
+dependencies = ["jsonschema>=4", "numpy>=1.24", "pillow>=10", "scikit-learn>=1.10", "scipy>=1.10", "joblib>=1.3"]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "pytest-xdist"]
 
 [tool.setuptools]
 packages = ["lifeimage", "lifeimage.generators", "lifeimage.sources", "lifeimage.eventgen"]

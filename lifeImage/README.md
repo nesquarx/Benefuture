@@ -54,7 +54,7 @@ Governed thresholds (default and source in `lifeimage/governed.py`): `render.par
 
 ## Build and test
 
-Python 3.11+, with `jsonschema` and `pytest`; nothing from the parent repository is imported.
+Python 3.12+; `pip install -e "lifeImage[test]"` from the repository root installs what the tests need; nothing from the parent repository is imported.
 
 ```
 python -m pip install jsonschema pytest

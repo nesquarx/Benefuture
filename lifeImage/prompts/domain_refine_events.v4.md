@@ -11,7 +11,7 @@ You perform TWO coupled tasks for each candidate domain (`input.candidate`) agai
    - Diverse universal examples:
      1. *Language & Region* (`Tibetology` / Tibetan language): `upstream` near `c.arts_humanities_studies`/`c.linguistics_literature`; non-spatial `typed_parents` link to **Tibet** (`f.region_tibet` / `c.geography_science`), **languages/linguistics** (`f.language_linguistics`), `c.cultural_identity`, `c.history_science`.
      2. *Social Interaction & Caregiving* (e.g., `Eldercare` / `Parenting`): `upstream` near `c.eldercare`/`c.childcare_other`; `typed_parents` link across to `c.medical_care`, `c.personal_finance`, `c.legal_system`, `c.nutrition_diet`.
-     3. *Workplace, Commerce & Civic Life* (e.g., `Artisanal bakery operation` / `Tenants union organizing`): `typed_parents` link across to `c.business_science`, `c.public_health_science`, `c.legal_system`, `c.public_administration`, `c.housing_shelter`.
+     3. *Workplace, Commerce & Public Affairs* (e.g., `Artisanal bakery operation` / `Tenants union organizing`): `typed_parents` link across to `c.business_science`, `c.public_health_science`, `c.legal_system`, `c.public_administration`, `c.housing_shelter`.
    - Never use `typed_parents` just to mirror `upstream`. `typed_parents` MUST capture **cross-cutting domains NOT already in `upstream`**.
 3. **Only valid coarse (`c.*`) / fine (`f.*`) IDs from the pack or `input.fine_neighbors` may appear as parents.** Sectors (`s.*`) are top-level rings only; anchor fine domains to `1..3` `c.*` `upstream` parents, and link to `c.*` OR `f.*` targets in `typed_parents`.
 4. **Confidence never reaches `1.0` (`DESIGN.md`):**

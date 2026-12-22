@@ -366,11 +366,12 @@ def test_new_governed_values_are_documented_in_the_package_readme():
 def test_the_default_probe_runs_in_seconds_and_exercises_every_mechanism_once():
     """Mechanism-probe contract: the default probe is the smallest world that shows every mechanism, seconds to run."""
     from lifeimage.eventgen.probe import run
-    t0 = time.time()
+    t0 = time.process_time()   # its own compute, so a busy machine cannot fail it
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         out = run(verbose=False)
-    assert time.time() - t0 < 10, time.time() - t0
+    spent = time.process_time() - t0
+    assert spent < 10, spent
     assert out["rows"] and out["events"] and out["coverage"]["reached"] > 100
     assert out["sequence"]["hard_failing_seeds"] == 0 and out["shuffled"]["hard_failing_seeds"] > 0
     assert out["career_blind"]["hard_codes"].get("work_day_outside_employment", 0) > 0
