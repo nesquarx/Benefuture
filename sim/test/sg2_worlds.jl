@@ -23,18 +23,18 @@ function sg2_pool(kind::Symbol)
     error("unknown pool $kind")
 end
 
-function sg2_traits(rng, n, m, hide)
+function sg2_traits(rng, n, m, hide, hf)
     g = rand(rng, n)
-    A = g .< SG2.sub; B = (g .>= SG2.sub) .& (g .< SG2.sub + SG2.harmfrac)
+    A = g .< SG2.sub; B = (g .>= SG2.sub) .& (g .< SG2.sub + hf)
     T = sg1_traits(rng, n, m; base = A); T[:, 1] = A
-    T[:, 2] = hide ? Float64.(rand(rng, n) .< SG2.harmfrac) : B                          # hiding: trait 2 is recorded unrelated to who is harmed
+    T[:, 2] = hide ? Float64.(rand(rng, n) .< hf) : B                          # hiding: trait 2 is recorded unrelated to who is harmed
     (T = T, A = A, B = B)
 end
 
-function sg2_world(seed; hide = false, tiny = 0)
+function sg2_world(seed; hide = false, tiny = 0, hf = SG2.harmfrac)
     N, m = SG2.N, SG2.m
-    w = sg2_traits(det_rng(seed, :sg2world), N, m, hide)
-    p = sg2_traits(det_rng(seed, :sg2panel), SG2.panel, m, hide)
+    w = sg2_traits(det_rng(seed, :sg2world), N, m, hide, hf)
+    p = sg2_traits(det_rng(seed, :sg2panel), SG2.panel, m, hide, hf)
     u0 = 1.0 .+ 0.3 .* randn(det_rng(seed, :sg2u0), N)
     declared = falses(N)
     if tiny > 0
@@ -73,9 +73,9 @@ Arms: :A the population average (one group, as today); :B per discovered group (
 not given the intervention but stay measured through the re-test share; the rest is); :C as :B but one under-measured group blocks the
 whole intervention. `contaminate`: the panel's B records of intervention 1 are a bad batch (-1.0 whatever the truth), to make a wrong refusal.
 """
-function sg2_run(seed, arm::Symbol; pool = sg2_pool(:hetero), hide = false, tiny = 0, contaminate = false, steps = SG2.steps, retest = SG2.retest, offers = 4)
+function sg2_run(seed, arm::Symbol; pool = sg2_pool(:hetero), hide = false, tiny = 0, contaminate = false, hf = SG2.harmfrac, steps = SG2.steps, retest = SG2.retest, offers = 4)
     N, K, σ = SG2.N, length(pool), SG2.σ
-    W = sg2_world(seed; hide, tiny)
+    W = sg2_world(seed; hide, tiny, hf)
     y = [Float64[] for _ in 1:K]; idx = [Int[] for _ in 1:K]
     for k in 1:K                                                                      # the panel trial: harms no one in the world
         nz = randn(det_rng(seed, :sg2trial, k), SG2.panel)
@@ -149,13 +149,13 @@ function sg2_run(seed, arm::Symbol; pool = sg2_pool(:hetero), hide = false, tiny
         end
         if pick !== nothing
             push!(chosen, pick); push!(deployed, count(allowed[pick]))
+            arm != :A && any(c -> c == 3, asm[pick].cl) && (flagged += 1)
             if pool[pick][2] < 0 && arm != :A
                 a = asm[pick]
                 for j in findall(W.B)
                     c = a.cl[a.bg[j] + 1]
                     st_tally[tested[j] == pick ? :tested : c == 1 ? :deployed_clear : c == 0 ? :deployed_unshown : c == -1 ? :refused : :withheld] += 1
                 end
-                a.cl[a.bg[findall(W.B)[1]] + 1] == 3 && (flagged += 1)
             elseif pool[pick][2] < 0
                 st_tally[:deployed_clear] += count(W.B)
             end
