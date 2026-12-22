@@ -2279,7 +2279,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    educations = world.educations[], accident_capped = world.accident_capped[],
                    accident_admin_rest = world.accident_admin_rest[], accident_admin_paid = world.accident_admin_paid[],
                    unattributed = world.unattributed[], hazard_penalties = world.hazard_penalties[], hazard_debits = world.hazard_debits[],
-                   repaired = world.repaired[], side_hazards = world.side_hazards[], degraded = degraded,
+                   repaired = world.repaired[], side_hazards = world.side_hazards[], degraded = degraded, learned = LW === nothing ? nothing : lw_report(LW),
                    sanction_escalations = sanction_escalations[], sanction_restraints = sanction_restraints[],
                    false_restraints = false_restraints[], false_restraints_effective = false_restr_effective[],
                    justified_restraints = justified_restraints[], justified_restraints_effective = justified_restr_effective[],
