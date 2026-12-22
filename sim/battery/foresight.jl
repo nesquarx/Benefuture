@@ -22,6 +22,9 @@
 #  ABLATION (added 2026-12-22 after the stressed readings, before running it): P2 missed in the stressed world (harm's peak there is 13.5, an order above what one plan can do, so the stress
 #         events may set it). Prediction: in the `:unstressed` world (`--stress=unstressed`, seeds 1..60, same arms) the worst_drop level is far lower (under half of the stressed 13.5, P0.7) and foresight 0
 #         deepens it by at least 0.30 at z = 3 in the :bf arm (P0.55). A deeper peak there with none in the stressed world says the stress events, not the choices, set the stressed peak.
+#  ABLATION 2 (added after the unstressed readings, before running it): the unstressed prediction on the level held (worst_drop 4.2 against 13.5) but not on the effect (+0.16 +- 0.17 in :bf, 0 in
+#         :status_quo, in a level identical across arms to the third decimal). Hypothesis: the peak is set by the hazard and side-effect hits (`p_hazard` 0.10, `p_side` 0.02), which no choice touches.
+#         `--nohazard` sets both to 0 (with `--stress=unstressed`, seeds 1..40): worst_drop falls below 2.5 (P0.6) and foresight 0 then deepens it by at least 0.30 at z = 3 in :bf (P0.5).
 #  Only distributional claims are portable across platforms (floating point moves single seeds), and all of these are.
 ENV["BF_WORLD_ONLY"] = "1"
 include(joinpath(@__DIR__, "long_horizon.jl"))
@@ -32,9 +35,10 @@ const FS_LEVELS = (1.0, 0.0, 0.5)
 const FS_COLS = (:floor_u, :floor_h, :median_u, :median_h, :peak_u, :worst_drop, :chosen, :executed, :neg_exec, :neg_mass)
 const FS_STATE = joinpath(@__DIR__, "state")
 const FS_STRESS = let i = findfirst(a -> startswith(a, "--stress="), ARGS); i === nothing ? :stressed : Symbol(split(ARGS[i], "=")[2]) end
-const FS_TAG = FS_STRESS == :stressed ? "" : "_$(FS_STRESS)"
+const FS_NOHAZ = "--nohazard" in ARGS
+const FS_TAG = (FS_STRESS == :stressed ? "" : "_$(FS_STRESS)") * (FS_NOHAZ ? "_nohazard" : "")
 
-with_foresight(econ, f) = M3cParams((get(Dict{Symbol,Any}(:foresight => Float64(f)), n, getfield(econ, n)) for n in fieldnames(M3cParams))...)
+with_foresight(econ, f) = M3cParams((get(FS_NOHAZ ? Dict{Symbol,Any}(:foresight => Float64(f), :p_hazard => 0.0, :p_side => 0.0) : Dict{Symbol,Any}(:foresight => Float64(f)), n, getfield(econ, n)) for n in fieldnames(M3cParams))...)
 
 function fs_run(seed::Integer, arm::Symbol, f::Real; steps::Integer = 120, epoch::Integer = 24, decisions::Integer = 120, plain::Bool = false)
     w = world(seed; arm = arm, stress = FS_STRESS, steps = steps, decisions = decisions)
@@ -92,7 +96,7 @@ function fs_analyse(; dev::Bool = false)
     seeds = Int[]; for s in done; (isempty(seeds) ? s == (dev ? 9001 : 1) : s == seeds[end] + 1) || break; push!(seeds, s); end
     n = length(seeds); n >= 3 || (println("only $n complete seeds"); return)
     out = IOBuffer()
-    println(out, "seeds: $n (", first(seeds), "..", last(seeds), "), 10-year coupled world, $(FS_STRESS), 120 steps")
+    println(out, "seeds: $n (", first(seeds), "..", last(seeds), "), 10-year coupled world, $(FS_STRESS)$(FS_NOHAZ ? " no hazards" : ""), 120 steps")
     function d(arm, c, fa, fb) col(rows, seeds, arm, fa, c) .- col(rows, seeds, arm, fb, c) end
     mean_se(x) = (mean(x), std(x) / sqrt(length(x)))
     println(out, "\nmeans per arm (foresight 1 / 0.5 / 0):")
