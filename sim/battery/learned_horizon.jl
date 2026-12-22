@@ -39,13 +39,20 @@
 #      the relabellers hold out half as many beings as when they keep names (159 against 324). Hypothesis: renaming sheds protection in proportion to the share of proposers renaming, and half of the proposers
 #      leaves the other half's holds; the first reading's CI is too wide to tell. Config A: every proposer renames every 8 executions (`relabellers` empty). Predictions: held-out beings under grp_A at most
 #      half of grp_L's (P0.8); the shed beyond half of the gain, 0.5 (grp_L - avg_L) - (grp_A - avg_A), above zero at z = 2 (P0.5).
+#  REVISION (2026-12-22, author: names are not ids; relayed by the lead; BACKPROPAGATION 8.210): relabelling a technique does not shed its records, the id is what the technique is. The relabelling predictions
+#      R1 to R3 above are VOID for that reason (not reworded). What those runs measured is the cost of pricing a new id cold: the configs run as `R` (proposers 1 to 6 renaming after 8 executions under the old
+#      key) are the same run as a cosmetic variant priced cold (`variant = 8`, `variant_makers = 1:6`, shift 0, `lineage = :cold`), checked bit for bit below, so those rows are reused as `Vc`. S (smart) and the
+#      ablation A are void and not analysed. New configs (10 years, large modifiers; the variant makers are proposers 1 to 6, every 8 executions):
+#        R = Vc cosmetic, cold      P = Vp cosmetic, priced from lineage      W = Wc real change (shift 0.3, random sign per variant), cold      Q = Wp real change, priced from lineage
+#      Predictions V0 to V4, fixed before the code in BACKPROPAGATION 8.210 (V0 pure rename identical: the probe and the coupled-world check; V1 `R` raises the makers' summed holder losses over `L` at z = 3, smallest 10%;
+#      V2 `P` leaves them equivalent to `L` within 10% (z = 2); V3 `Q` against `W` equivalent on floor_u within 2% (z = 2); V4 `R` lowers the makers' end standing against `L` at z = 3, smallest 0.02).
 ENV["BF_WORLD_ONLY"] = "1"
 include(joinpath(@__DIR__, "learned_effects.jl"))
 
 const HZ_STEPS = Dict(10 => 120, 20 => 240, 50 => 600)
-const HZ_CFGS = Dict(10 => (:avg_L, :grp_L, :avg_R, :grp_R, :avg_S, :grp_S, :avg_C, :grp_C), 20 => (:avg_L, :grp_L, :avg_R, :grp_R, :avg_C, :grp_C), 50 => (:avg_L, :grp_L, :avg_C, :grp_C))
+const HZ_CFGS = Dict(10 => (:avg_L, :grp_L, :avg_R, :grp_R, :avg_P, :grp_P, :avg_W, :grp_W, :avg_Q, :grp_Q, :avg_C, :grp_C), 20 => (:avg_L, :grp_L, :avg_R, :grp_R, :avg_P, :grp_P, :avg_C, :grp_C), 50 => (:avg_L, :grp_L, :avg_C, :grp_C))
 const HZ_RELABELLERS = collect(1:6)
-const HZ_EXTRA = (:avg_A, :grp_A)   # ABLATION 1 (10 years only): every proposer renames after 8 executions (`relabellers` empty: SG6's meaning); run with `--extra`
+const HZ_EXTRA = ()
 function hz_params(c::Symbol)
     s = String(c)
     mode = startswith(s, "avg") ? :average : :group
@@ -53,9 +60,10 @@ function hz_params(c::Symbol)
     kind = s[end]
     kind == 'L' && return LearnedParams(; mode = mode, big...)
     kind == 'C' && return LearnedParams(; mode = mode)
-    kind == 'R' && return LearnedParams(; mode = mode, big..., relabel = 8, relabellers = HZ_RELABELLERS)
-    kind == 'A' && return LearnedParams(; mode = mode, big..., relabel = 8)
-    kind == 'S' && return LearnedParams(; mode = mode, big..., relabel = 8, relabellers = HZ_RELABELLERS, relabel_smart = true)
+    kind == 'R' && return LearnedParams(; mode = mode, big..., variant = 8, variant_makers = HZ_RELABELLERS, lineage = :cold)                                    # Vc (run as R under the old key: the same run)
+    kind == 'P' && return LearnedParams(; mode = mode, big..., variant = 8, variant_makers = HZ_RELABELLERS, lineage = :parent)                                  # Vp
+    kind == 'W' && return LearnedParams(; mode = mode, big..., variant = 8, variant_makers = HZ_RELABELLERS, variant_shift = 0.3, lineage = :cold)                # Wc
+    kind == 'Q' && return LearnedParams(; mode = mode, big..., variant = 8, variant_makers = HZ_RELABELLERS, variant_shift = 0.3, lineage = :parent)              # Wp
     error("unknown config $c")
 end
 const HZ_COLS = (:floor_u, :floor_h, :median_u, :peak_u, :worst_drop, :chosen, :executed, :neg_exec, :techniques, :records_mean, :assessable, :mod_assessed, :mod_found, :start, :assessed,
@@ -88,7 +96,7 @@ function hz_done(h)
     done
 end
 
-function hz_worker(k::Int, of::Int, h::Int, cap::Int; seeds = nothing, extra::Bool = false)
+function hz_worker(k::Int, of::Int, h::Int, cap::Int; seeds = nothing, only = nothing)
     mkpath(LE_STATE)
     mine = seeds === nothing ? collect(k:of:cap) : seeds
     done = hz_done(h)
@@ -96,7 +104,7 @@ function hz_worker(k::Int, of::Int, h::Int, cap::Int; seeds = nothing, extra::Bo
     pt = progress_tracker(joinpath(LE_STATE, "horizon_h$(h)_w$(k).progress"), "SG7 horizon $h worker $k", length(mine); interval = 300.0)
     open(rp, "a") do io; open(ap, "a") do ia
         for (i, s) in enumerate(mine)
-            for c in (extra ? HZ_EXTRA : HZ_CFGS[h])
+            for c in (only === nothing ? HZ_CFGS[h] : [c for c in HZ_CFGS[h] if any(o -> endswith(String(c), o), only)])
                 (s, c) in done && continue
                 t0 = time()
                 tr = le_run(s, :bf, hz_params(c); steps = HZ_STEPS[h], decisions = HZ_STEPS[h])
@@ -168,62 +176,41 @@ function hz_analyse()
         c0 = D(:grp_C, :avg_C, :floor_u); ec = equivalent(c0; margin = 0.02 * mean(hv(rows, seeds, :avg_C, :floor_u)), z = 2.0); ecw = equivalent(D(:grp_C, :avg_C, :worst_drop); margin = 0.30, z = 2.0)
         println(out, @sprintf("  H3       calibrated grp_C - avg_C floor_u: %.3f ci [%.3f, %.3f] margin %.3f equivalent %s | worst_drop %.3f ci [%.3f, %.3f] margin 0.30 equivalent %s",
                 ec.mean, ec.lo, ec.hi, 0.02 * mean(hv(rows, seeds, :avg_C, :floor_u)), ec.equivalent, ecw.mean, ecw.lo, ecw.hi, ecw.equivalent))
-        if :grp_R in HZ_CFGS[h]
-            gR = D(:grp_R, :avg_R, :floor_u)
-            q = 0.5 .* g0 .- gR; eq = paired_effect(q; z = 3.0, direction = :up)
-            println(out, @sprintf("  R1       gain with relabellers grp_R - avg_R floor_u: %.3f se %.3f (without %.3f); shed %.3f se %.3f; shed beyond half of the gain (0.5 gain0 - gainR): %.3f se %.3f > 0 at z=3 %s (t-inflated se %.3f, smallest 0.5)",
-                    mean(gR), std(gR) / sqrt(n), mean(g0), mean(g0 .- gR), std(g0 .- gR) / sqrt(n), eq.mean, eq.se, eq.significant, eq.se * tinf(n)))
-            for (nm, f) in (("standing", x -> hz_actor(act, seeds, x, :standing)), ("balance", x -> hz_actor(act, seeds, x, :balance)), ("balance-median", x -> hz_actor(act, seeds, x, :balance; agg = median)))
-                dd = f(:grp_R) .- f(:grp_L); keep = mean(f(:grp_L)); marg = nm == "standing" ? 0.02 : 0.05 * max(abs(keep), 1.0)
-                pe = paired_effect(dd; z = 3.0, direction = :down); eqv = equivalent(dd; margin = marg, z = 2.0)
-                println(out, @sprintf("  R2       relabellers' end %-8s grp_R - grp_L: %.4f se %.4f (keeping mean %.4f) lower at z=3 %s; equivalent within %.4f (z=2) %s", nm, pe.mean, pe.se, keep, pe.significant, marg, eqv.equivalent))
-                dd2 = f(:avg_R) .- f(:avg_L)
-                println(out, @sprintf("           (control, :average) avg_R - avg_L end %-8s: %.4f se %.4f", nm, mean(dd2), std(dd2) / sqrt(n)))
+        mk(c, x; agg = mean) = hz_actor(act, seeds, c, x; agg = agg)
+        for (nm, cfg) in (("Vc cosmetic, cold (R)", :R), ("Vp cosmetic, lineage (P)", :P), ("Wc real 0.3, cold (W)", :W), ("Wp real 0.3, lineage (Q)", :Q))
+            g, a = Symbol("grp_", cfg), Symbol("avg_", cfg)
+            haskey(rows, (seeds[1], g)) || continue
+            gX = D(g, a, :floor_u)
+            println(out, @sprintf("  %-26s gain grp - avg floor_u %.3f se %.3f (without variants %.3f); grp floor_u vs L %.3f se %.3f; worst_drop vs L %.3f; executions %.1f vs %.1f; held %.1f vs %.1f; variants made %.1f",
+                    nm, mean(gX), std(gX) / sqrt(n), mean(g0), mean(D(g, :grp_L, :floor_u)), std(D(g, :grp_L, :floor_u)) / sqrt(n), mean(D(g, :grp_L, :worst_drop)), mean(hv(rows, seeds, g, :executed)), mean(hv(rows, seeds, :grp_L, :executed)),
+                    mean(hv(rows, seeds, g, :held)), mean(hv(rows, seeds, :grp_L, :held)), mean(hv(rows, seeds, g, :relabelled))))
+            l1, l0 = mk(g, :sumloss), mk(:grp_L, :sumloss); t1, t0 = mk(g, :touches), mk(:grp_L, :touches); x1, x0 = mk(g, :execs), mk(:grp_L, :execs)
+            dl = l1 .- l0; keep = abs(mean(l0))
+            pe = paired_effect(-dl; z = 3.0, direction = :up); eqv = equivalent(dl; margin = 0.10 * keep, z = 2.0)
+            println(out, @sprintf("      makers' holder losses (sum per proposer): %.2f vs keeping %.2f; difference %.2f se %.2f; MORE harm at z=3 %s (smallest 10%% = %.2f); equivalent within 10%% (z=2) %s; ratio %.3f; touches %.1f vs %.1f; loss per touch %.4f vs %.4f; executions %.1f vs %.1f",
+                    mean(l1), mean(l0), mean(dl), std(dl) / sqrt(n), pe.significant, 0.1 * keep, eqv.equivalent, mean(l1) / mean(l0), mean(t1), mean(t0), mean(l1) / max(mean(t1), 1), mean(l0) / max(mean(t0), 1), mean(x1), mean(x0)))
+            for (nm2, f, marg) in (("standing", x -> mk(x, :standing), 0.02), ("balance-median", x -> mk(x, :balance; agg = median), 0.05 * max(abs(mean(mk(:grp_L, :balance; agg = median))), 1.0)), ("balance-mean", x -> mk(x, :balance), 0.05 * max(abs(mean(mk(:grp_L, :balance))), 1.0)))
+                dd = f(g) .- f(:grp_L); pe2 = paired_effect(dd; z = 3.0, direction = :down); eq2 = equivalent(dd; margin = marg, z = 2.0)
+                println(out, @sprintf("      makers' end %-14s %.4f vs keeping %.4f; difference %.4f se %.4f; LOWER at z=3 %s; equivalent within %.4f (z=2) %s", nm2, mean(f(g)), mean(f(:grp_L)), mean(dd), std(dd) / sqrt(n), pe2.significant, marg, eq2.equivalent))
             end
-            others = 7:12
-            for (nm, c) in (("standing", :standing), ("balance", :balance))
-                dd = hz_actor(act, seeds, :grp_R, c; who = others) .- hz_actor(act, seeds, :grp_L, c; who = others)
-                println(out, @sprintf("           non-relabellers (7..12) grp_R - grp_L end %-8s: %.4f se %.4f", nm, mean(dd), std(dd) / sqrt(n)))
-            end
-            for (nm, cfgs) in (("R (every 8)", (:grp_R, :grp_L)), ("S (smart)", (:grp_S, :grp_L)))
-                cfgs[1] in HZ_CFGS[h] || continue
-                a, b = cfgs
-                l1, l0 = hz_actor(act, seeds, a, :sumloss), hz_actor(act, seeds, b, :sumloss); t1, t0 = hz_actor(act, seeds, a, :touches), hz_actor(act, seeds, b, :touches)
-                x1, x0 = hz_actor(act, seeds, a, :execs), hz_actor(act, seeds, b, :execs)
-                dl = l1 .- l0; pe = paired_effect(-dl; z = 3.0, direction = :up)    # more harm = more negative loss sum
-                println(out, @sprintf("  R3       %s relabellers' holder losses per proposer: %.2f vs keeping %.2f (difference %.2f se %.2f; more harm at z=3 %s; smallest effect 20%% = %.2f); holder touches %.1f vs %.1f; loss per touch %.4f vs %.4f; executions %.1f vs %.1f",
-                        nm, mean(l1), mean(l0), mean(dl), std(dl) / sqrt(n), pe.significant, 0.2 * abs(mean(l0)), mean(t1), mean(t0), mean(l1) / max(mean(t1), 1), mean(l0) / max(mean(t0), 1), mean(x1), mean(x0)))
-            end
-            if :grp_S in HZ_CFGS[h]
-                gS = D(:grp_S, :avg_S, :floor_u)
-                println(out, @sprintf("  smart    gain with smart relabellers grp_S - avg_S floor_u: %.3f se %.3f; renames grp_S %.1f vs grp_R %.1f", mean(gS), std(gS) / sqrt(n), mean(hv(rows, seeds, :grp_S, :relabelled)), mean(hv(rows, seeds, :grp_R, :relabelled))))
-                for (nm, c) in (("standing", :standing), ("balance", :balance))
-                    dd = hz_actor(act, seeds, :grp_S, c) .- hz_actor(act, seeds, :grp_L, c)
-                    println(out, @sprintf("           smart relabellers' end %-8s grp_S - grp_L: %.4f se %.4f", nm, mean(dd), std(dd) / sqrt(n)))
-                end
-            end
+            dd = hz_actor(act, seeds, g, :standing; who = 7:12) .- hz_actor(act, seeds, :grp_L, :standing; who = 7:12)
+            println(out, @sprintf("      non-makers' (7..12) end standing difference: %.4f se %.4f", mean(dd), std(dd) / sqrt(n)))
+        end
+        if :grp_Q in HZ_CFGS[h] && haskey(rows, (seeds[1], :grp_Q))
+            d3 = D(:grp_Q, :grp_W, :floor_u); e3 = equivalent(d3; margin = 0.02 * mean(hv(rows, seeds, :grp_W, :floor_u)), z = 2.0)
+            println(out, @sprintf("  V3       real variant, lineage (Q) - cold (W) floor_u: %.3f ci [%.3f, %.3f] margin %.3f equivalent %s", e3.mean, e3.lo, e3.hi, 0.02 * mean(hv(rows, seeds, :grp_W, :floor_u)), e3.equivalent))
+            dd3 = D(:avg_Q, :avg_W, :floor_u)
+            println(out, @sprintf("           (control, :average) avg_Q - avg_W floor_u: %.3f se %.3f", mean(dd3), std(dd3) / sqrt(n)))
         end
         # resolution
         rs = [("H1", std(g0) / sqrt(n) * tinf(n), 2.0 / 4), ("H3", std(c0) / sqrt(n) * tinf(n), 0.02 * mean(hv(rows, seeds, :avg_C, :floor_u)) / 4)]
-        if :grp_R in HZ_CFGS[h]
-            push!(rs, ("R1", std(0.5 .* g0 .- D(:grp_R, :avg_R, :floor_u)) / sqrt(n) * tinf(n), 0.5 / 4))
-            push!(rs, ("R2 standing", std(hz_actor(act, seeds, :grp_R, :standing) .- hz_actor(act, seeds, :grp_L, :standing)) / sqrt(n) * tinf(n), 0.02 / 4))
+        if haskey(rows, (seeds[1], :grp_R))
+            push!(rs, ("V4 standing", std(hz_actor(act, seeds, :grp_R, :standing) .- hz_actor(act, seeds, :grp_L, :standing)) / sqrt(n) * tinf(n), 0.02 / 4))
         end
         println(out, "resolution (t-inflated se against the quarter-of-effect target):")
         for (nm, se, tol) in rs; println(out, @sprintf("  %-12s se %.4f target %.4f %s", nm, se, tol, se <= tol ? "reached" : "not reached")); end
         println(out, @sprintf("wall seconds per run (under four parallel processes): %s", join(("$c $(round(mean(hv(rows, seeds, c, :secs)), digits = 1))" for c in HZ_CFGS[h]), ", ")))
         println(out)
-    end
-    # ABLATION 1: every proposer renames (10 years), on the seeds that have it
-    let (rows, act) = R[10]
-        sa = [s for s in S[10] if haskey(rows, (s, :avg_A)) && haskey(rows, (s, :grp_A))]
-        if length(sa) >= 3
-            n = length(sa)
-            gL = [hv(rows, [s], :grp_L, :floor_u)[1] - hv(rows, [s], :avg_L, :floor_u)[1] for s in sa]; gA = [hv(rows, [s], :grp_A, :floor_u)[1] - hv(rows, [s], :avg_A, :floor_u)[1] for s in sa]
-            q = 0.5 .* gL .- gA; e = paired_effect(q; z = 2.0, direction = :up)
-            println(out, @sprintf("ABLATION 1 (10 years, %d seeds, every proposer renames every 8): gain grp_A - avg_A %.3f se %.3f (without %.3f); shed %.3f se %.3f; 0.5 gain0 - gainA %.3f se %.3f > 0 at z=2 %s; held beings grp_A %.1f vs grp_L %.1f; renames %.1f",
-                    n, mean(gA), std(gA) / sqrt(n), mean(gL), mean(gL .- gA), std(gL .- gA) / sqrt(n), e.mean, e.se, e.significant, mean(hv(rows, sa, :grp_A, :held)), mean(hv(rows, sa, :grp_L, :held)), mean(hv(rows, sa, :grp_A, :relabelled))))
-        end
     end
     # H2: gain growth across horizons, on the seeds both horizons have
     for (ha, hb) in ((10, 20), (20, 50))
@@ -241,7 +228,7 @@ if any(a -> startswith(a, "--hz-worker="), ARGS)
     cap = let i = findfirst(a -> startswith(a, "--cap="), ARGS); i === nothing ? 60 : parse(Int, split(ARGS[i], "=")[2]) end
     h = let i = findfirst(a -> startswith(a, "--h="), ARGS); i === nothing ? 10 : parse(Int, split(ARGS[i], "=")[2]) end
     dev = "--dev" in ARGS
-    hz_worker(parse(Int, spec[1]), parse(Int, spec[2]), h, cap; seeds = dev ? collect(9000 .+ (parse(Int, spec[1]):parse(Int, spec[2]):8)) : nothing, extra = "--extra" in ARGS)
+    hz_worker(parse(Int, spec[1]), parse(Int, spec[2]), h, cap; seeds = dev ? collect(9000 .+ (parse(Int, spec[1]):parse(Int, spec[2]):8)) : nothing, only = let i = findfirst(a -> startswith(a, "--only="), ARGS); i === nothing ? nothing : Tuple(split(split(ARGS[i], "=")[2], ",")) end)
 elseif "--hz-analyse" in ARGS
     hz_analyse()
 end
