@@ -34,6 +34,10 @@
 #         records, the repo's discovery rule with the placeholder `n_start` = 20), that is about 150 records or ten executions of one technique, which half of the techniques do not reach
 #         in 120 steps. Hypothesis: the discovery floor, not the harm clause, limits `grp_L`. Config `grp_L10` is `grp_L` with `min_group` 10. Predictions: modifiers found (mod_found / mod_assessed) rise
 #         from about 0.3 to at least 0.5 (P0.7), and `grp_L10 - avg_L` on floor_u exceeds `grp_L - avg_L` by at least 1.0 (P0.55). Run: `--ablate-worker=K/4 --cap=24`, then `--ablate-analyse --cap=24`, after the main workers end.
+#  ABLATION 2 (added after 52 seeds of the main run, before running it): P2 missed with a resolved reading (`avg - truth` on floor_u in :bf, -0.54 +- 0.40 at 52 seeds; predicted at least -2.0). SG4 found no dependence on
+#         foresight when the plan has no spread, and the technique spread here is 0.3 against 1.0 there. Hypothesis: the dependence on knowing the true effect scales with the plan's individual spread, and
+#         the miss comes from the technique world's small calibrated spread, not from records carrying the truth. Configs `truth_S` and `avg_S`: the same technique world with `tech_sd` 1.0 (SG4's spread; modifiers as in `truth`),
+#         :bf, seeds 1..24. Prediction: `avg_S - truth_S` on floor_u is lower by at least 2.0 at z = 3 (P0.6) and at least 3 times the calibrated reading (P0.7).
 ENV["BF_WORLD_ONLY"] = "1"
 include(joinpath(@__DIR__, "long_horizon.jl"))
 using Printf, Statistics
@@ -44,6 +48,8 @@ le_params(c::Symbol) = c == :truth ? LearnedParams(mode = :truth) : c == :avg ? 
     c == :avg_L ? LearnedParams(mode = :average, p_mod = 0.4, delta = 1.2, delta_sign = -1.0) : c == :grp_L ? LearnedParams(mode = :group, p_mod = 0.4, delta = 1.2, delta_sign = -1.0) :
     c == :avg_0 ? LearnedParams(mode = :average, p_mod = 0.0) : LearnedParams(mode = :group, p_mod = 0.0)
 le_params10() = LearnedParams(mode = :group, p_mod = 0.4, delta = 1.2, delta_sign = -1.0, min_group = 10)
+const LE_ABL = (:grp_L10, :truth_S, :avg_S)
+le_params_abl(c::Symbol) = c == :grp_L10 ? le_params10() : c == :truth_S ? LearnedParams(mode = :truth, tech_sd = 1.0) : LearnedParams(mode = :average, tech_sd = 1.0)
 const LE_COLS = (:floor_u, :floor_h, :median_u, :peak_u, :worst_drop, :chosen, :executed, :neg_exec, :techniques, :records_mean, :records_max, :assessable, :mod_assessed, :mod_found,
                  :plain_assessed, :false_found, :start, :assessed, :with_groups, :touched, :held, :retested, :secs)
 const LE_STATE = joinpath(@__DIR__, "state")
@@ -157,10 +163,9 @@ function le_ablate(k::Int, of::Int, cap::Int)
     mkpath(LE_STATE)
     path = joinpath(LE_STATE, "learned_ablate_w$(k).csv")
     open(path, "a") do io
-        for s in k:of:cap
-            tr = le_run(s, :bf, le_params10()); t0 = time()
-            r = le_row(tr, 0.0)
-            println(io, join([s, :bf, :grp_L10, (@sprintf("%.17g", Float64(getfield(r, n))) for n in LE_COLS)...], ","))
+        for s in k:of:cap, c in LE_ABL
+            r = le_row(le_run(s, :bf, le_params_abl(c)), 0.0)
+            println(io, join([s, :bf, c, (@sprintf("%.17g", Float64(getfield(r, n))) for n in LE_COLS)...], ","))
             flush(io)
         end
     end
@@ -168,23 +173,29 @@ end
 
 function le_ablate_analyse(cap::Int)
     rows = le_load()
-    ab = Dict{Int,Vector{Float64}}()
+    ab = Dict{Tuple{Int,Symbol},Vector{Float64}}()
     for k in 1:8
         p = joinpath(LE_STATE, "learned_ablate_w$(k).csv"); isfile(p) || continue
         for l in eachline(p)
             c = split(l, ","); length(c) == 3 + length(LE_COLS) || continue
-            ab[parse(Int, c[1])] = parse.(Float64, c[4:end])
+            ab[(parse(Int, c[1]), Symbol(c[3]))] = parse.(Float64, c[4:end])
         end
     end
-    seeds = [s for s in 1:cap if haskey(ab, s) && haskey(rows, (s, :bf, :avg_L)) && haskey(rows, (s, :bf, :grp_L))]
+    seeds = [s for s in 1:cap if all(haskey(ab, (s, c)) for c in LE_ABL) && haskey(rows, (s, :bf, :avg_L)) && haskey(rows, (s, :bf, :grp_L))]
     n = length(seeds); n >= 3 || (println("only $n seeds"); return)
-    g(c) = [ab[s][findfirst(==(c), LE_COLS)] for s in seeds]
+    g(c) = [ab[(s, :grp_L10)][findfirst(==(c), LE_COLS)] for s in seeds]
+    ga(cfg, c) = [ab[(s, cfg)][findfirst(==(c), LE_COLS)] for s in seeds]
     v(cfg, c) = [rows[(s, :bf, cfg)][findfirst(==(c), LE_COLS)] for s in seeds]
     d10 = g(:floor_u) .- v(:avg_L, :floor_u); d20 = v(:grp_L, :floor_u) .- v(:avg_L, :floor_u); dd = d10 .- d20
     @printf("ablation seeds %d: mod found/assessed grp_L10 %.2f/%.2f (share %.2f) vs grp_L %.2f/%.2f (share %.2f)\n", n, mean(g(:mod_found)), mean(g(:mod_assessed)), sum(g(:mod_found)) / sum(g(:mod_assessed)),
             mean(v(:grp_L, :mod_found)), mean(v(:grp_L, :mod_assessed)), sum(v(:grp_L, :mod_found)) / sum(v(:grp_L, :mod_assessed)))
     @printf("  floor_u: grp_L10 - avg_L %.3f se %.3f; grp_L - avg_L %.3f se %.3f; difference %.3f se %.3f; worst_drop grp_L10 - avg_L %.3f se %.3f; held grp_L10 %.1f grp_L %.1f\n", mean(d10), std(d10) / sqrt(n), mean(d20), std(d20) / sqrt(n), mean(dd), std(dd) / sqrt(n),
             mean(g(:worst_drop) .- v(:avg_L, :worst_drop)), std(g(:worst_drop) .- v(:avg_L, :worst_drop)) / sqrt(n), mean(g(:held)), mean(v(:grp_L, :held)))
+
+    dS = ga(:avg_S, :floor_u) .- ga(:truth_S, :floor_u); dC = [rows[(s, :bf, :avg)][findfirst(==(:floor_u), LE_COLS)] - rows[(s, :bf, :truth)][findfirst(==(:floor_u), LE_COLS)] for s in seeds]
+    pS = paired_effect(dS; z = 3.0, direction = :down)
+    @printf("ablation 2, spread 1.0: avg_S - truth_S floor_u %.3f se %.3f (lower at z=3: %s); calibrated avg - truth on the same seeds %.3f se %.3f; worst_drop %.3f; neg_exec %.3f\n", pS.mean, pS.se, pS.significant, mean(dC), std(dC) / sqrt(n),
+            mean(ga(:avg_S, :worst_drop) .- ga(:truth_S, :worst_drop)), mean(ga(:avg_S, :neg_exec) .- ga(:truth_S, :neg_exec)))
 end
 
 # P7: timing on development seeds, one process at a time (run alone: no other process on the machine)
