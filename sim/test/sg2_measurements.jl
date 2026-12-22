@@ -34,11 +34,11 @@ include(joinpath(@__DIR__, "sg2_worlds.jl"))
 const MODE = isempty(ARGS) ? "" : ARGS[1]
 const ARMS = (:A, :B, :C)
 
-const ONLY = get(ENV, "SG2_ONLY", "")                                              # "uni": only the uniform world (more seeds for P4, whose margin is tight)
+const ONLY = get(ENV, "SG2_ONLY", "")                                                # "uni" or "het": only that world (more seeds for the claims still unsettled: P4 has a tight margin, P1 a small effect)
 
 function one_seed(s, put)
     for (tag, kw) in ((:het, (;)), (:uni, (pool = sg2_pool(:uniform),)))
-        ONLY == "uni" && tag != :uni && continue
+        ONLY != "" && String(tag) != ONLY && continue
         for arm in ARMS
             r = sg2_run(s, arm; kw...)
             put("$(tag)_$(arm)_wd", r.sp.worst_drop); put("$(tag)_$(arm)_floor", r.sp.floor_u); put("$(tag)_$(arm)_median", r.sp.median_u)
@@ -47,7 +47,7 @@ function one_seed(s, put)
             tag == :het && arm == :A && put("base_median", floor_quantile(r.u0, 0.5))
         end
     end
-    ONLY == "uni" && return
+    ONLY != "" && return
     for arm in (:B, :C)
         r = sg2_run(s, arm; pool = sg2_pool(:uniform), tiny = 5)
         put("tiny_$(arm)_share", count(>=(SG2.N / 2), r.deployed) / length(r.deployed))
