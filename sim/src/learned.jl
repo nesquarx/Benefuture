@@ -27,15 +27,20 @@ Base.@kwdef struct LearnedParams
     max_groups::Int = 4
     min_group::Int = 0                 # records per side a split needs (0: `n_start`); an ablation lever, 8.209
     prior_mean::Float64 = 0.2          # what a model expects of a technique with no record anywhere: the typical mean effect of real programmes, 0.1 to 0.3 σ_y (CALIBRATION 3.12); 0 would admit nothing and stall
-    relabel::Int = 0                   # gaming test: rename a technique after this many executions (0: never)
-    relabellers::Vector{Int} = Int[]   # SG7 (8.210): proposers that relabel (empty: `relabel` applies to every proposer, as in SG6); default none relabels, bit-identical
-    relabel_smart::Bool = false        # SG7: a relabeller renames only when records already hold a group of the technique out (found, harmful verdict), after `relabel` executions
+    relabel::Int = 0                   # a pure rename after this many executions (0: never): counted, changes no id, sheds nothing (names are not ids, 8.210)
+    variant::Int = 0                   # SG7 (8.210): a proposer replaces its technique by a variant (a new id whose history includes its parent) after this many executions (0: never)
+    variant_makers::Vector{Int} = Int[] # proposers that make variants (empty: every proposer when `variant > 0`)
+    variant_shift::Float64 = 0.0       # a variant's true mean = its parent's plus this size, random sign per variant (0: the cosmetic change, same effect, new id); it keeps the parent's trait modifier
+    lineage::Symbol = :cold            # how a variant is priced before it has records of its own: :cold (the cold start, SG6) or :parent (its own records plus the latest `lineage_cap` of its ancestors')
+    lineage_cap::Int = 100             # governed (placeholder): ancestor records a variant is priced from
 end
 
 struct TechSpec
     trait::Int                         # 0: no modifier
     delta::Float64
+    shift::Float64                     # a variant's change of the mean against its parent's (0 for an original technique)
 end
+TechSpec(trait::Integer, delta::Real) = TechSpec(trait, delta, 0.0)
 
 mutable struct TechRecords
     idx::Vector{Int}                   # being index (1-based)
@@ -48,8 +53,10 @@ mutable struct LearnedWorld
     p::LearnedParams
     seed::Int
     tcols::Vector{Vector{Float64}}     # trait columns, grown lazily per being
-    spec::Dict{NTuple{3,Int},TechSpec}
-    gen::Dict{NTuple{3,Int},Int}       # current name of a technique (relabelling)
+    spec::Dict{NTuple{4,Int},TechSpec}  # by id: (proposer, leaf, technique, variant generation)
+    gen::Dict{NTuple{3,Int},Int}       # current variant generation of a technique (its id changes only with a real change)
+    parent::Dict{NTuple{4,Int},NTuple{4,Int}}   # lineage: a variant's id -> its parent's
+    renamed::Dict{NTuple{3,Int},Int}   # pure renames made so far (diagnostics: a rename changes no id)
     execs::Dict{NTuple{4,Int},Int}
     rec::Dict{NTuple{4,Int},TechRecords}
     pool_a::Dict{NTuple{2,Int},NTuple{3,Float64}}   # (proposer, leaf): n, sum u, sum h (all records ever)
@@ -65,8 +72,8 @@ function LearnedWorld(p::LearnedParams, seed::Integer)
     check(p.mode in (:truth, :average, :group), "learned mode is :truth, :average or :group")
     check(p.n_traits >= 1 && p.n_tech >= 1 && 0 <= p.trait_p <= 1 && 0 <= p.p_mod <= 1 && p.tech_sd >= 0 && p.n_start >= 2 && p.rec_cap >= p.n_start &&
           0 <= p.retest <= 1 && p.max_groups >= 1 && p.being_min >= 2 && p.relabel >= 0 &&
-          (isempty(p.relabellers) || p.relabel > 0) && (!p.relabel_smart || p.relabel > 0), "valid learned parameters")
-    LearnedWorld(p, Int(seed), [Float64[] for _ in 1:p.n_traits], Dict{NTuple{3,Int},TechSpec}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},Int}(),
+          p.variant >= 0 && (isempty(p.variant_makers) || p.variant > 0) && p.lineage in (:cold, :parent) && p.lineage_cap >= 1 && isfinite(p.variant_shift) && p.variant_shift >= 0, "valid learned parameters")
+    LearnedWorld(p, Int(seed), [Float64[] for _ in 1:p.n_traits], Dict{NTuple{4,Int},TechSpec}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},NTuple{4,Int}}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},Int}(),
                  Dict{NTuple{4,Int},TechRecords}(), Dict{NTuple{2,Int},NTuple{3,Float64}}(), Dict{Int,NTuple{3,Float64}}(), Dict{NTuple{4,Int},Any}(),
                  det_rng(seed, :lw_pick), det_rng(seed, :lw_retest), Dict{Symbol,Int}(), Dict{Int,Vector{Float64}}())
 end
@@ -94,42 +101,44 @@ function lw_trait_rows(L::LearnedWorld, idx::AbstractVector{<:Integer})
     T
 end
 
-"the technique's true spec (the world's, never read by `lw_known`)"
-function lw_spec!(L::LearnedWorld, a::Integer, l::Integer, k::Integer)
-    get!(L.spec, (a, l, k)) do
-        r = det_rng(L.seed, :lw_spec, a, l, k)
-        u, tr, sg = rand(r), rand(r, 1:L.p.n_traits), rand(r)
-        u < L.p.p_mod ? TechSpec(tr, (L.p.delta_sign == 0 ? (sg < 0.5 ? -1.0 : 1.0) : L.p.delta_sign) * L.p.delta) : TechSpec(0, 0.0)
+"the technique's true spec (the world's, never read by `lw_known`); a variant keeps its parent's modifier and moves the mean by `variant_shift`, sign drawn per variant from its own stream"
+function lw_spec!(L::LearnedWorld, a::Integer, l::Integer, k::Integer, g::Integer = 1)
+    get!(L.spec, (a, l, k, g)) do
+        if g > 1
+            par = lw_spec!(L, a, l, k, g - 1)
+            sh = L.p.variant_shift == 0 ? 0.0 : (rand(det_rng(L.seed, :lw_variant, a, l, k, g)) < 0.5 ? -1.0 : 1.0) * L.p.variant_shift
+            TechSpec(par.trait, par.delta, par.shift + sh)
+        else
+            r = det_rng(L.seed, :lw_spec, a, l, k)
+            u, tr, sg = rand(r), rand(r, 1:L.p.n_traits), rand(r)
+            u < L.p.p_mod ? TechSpec(tr, (L.p.delta_sign == 0 ? (sg < 0.5 ? -1.0 : 1.0) : L.p.delta_sign) * L.p.delta) : TechSpec(0, 0.0)
+        end
     end
 end
 
 "the proposer's diagnostic row (see `LearnedWorld.actor`)"
 lw_actor(L::LearnedWorld, a::Integer) = get!(() -> zeros(6), L.actor, Int(a))
 
-"whether the records of a technique already hold a group out (an assessable technique, a found group, a refusal, under-measured or unresolved-harm verdict): what a smart relabeller reads from the public records"
-function lw_held_group(L::LearnedWorld, key::NTuple{4,Int})
-    r = get(L.rec, key, nothing)
-    (r === nothing || length(r.u) < L.p.n_start) && return false
-    a = lw_assess!(L, key)
-    a.G > 1 && any(c -> c == -1 || c == -2 || c == 3, a.cl)
-end
-
-"the technique a proposer's work on a leaf uses now: (proposer, leaf, technique, name generation)"
+"the technique a proposer's work on a leaf uses now: its id (proposer, leaf, technique, variant generation). A rename changes no id; a variant is a new id with the old one as its parent"
 function lw_pick!(L::LearnedWorld, a::Integer, l::Integer)
     k = rand(L.rng_pick, 1:L.p.n_tech)
     g = get(L.gen, (a, l, k), 1)
-    if L.p.relabel > 0 && (isempty(L.p.relabellers) || a in L.p.relabellers) && get(L.execs, (a, l, k, g), 0) >= L.p.relabel &&
-       (!L.p.relabel_smart || lw_held_group(L, (a, l, k, g)))
-        g += 1; L.gen[(a, l, k)] = g; lw_count!(L, :relabelled); lw_actor(L, a)[6] += 1
+    n = get(L.execs, (a, l, k, g), 0)
+    if L.p.relabel > 0 && n >= L.p.relabel * (1 + get(L.renamed, (a, l, k), 0))
+        L.renamed[(a, l, k)] = get(L.renamed, (a, l, k), 0) + 1; lw_count!(L, :relabelled)    # a pure rename: the id, and so the records, stay
+    end
+    if L.p.variant > 0 && (isempty(L.p.variant_makers) || a in L.p.variant_makers) && n >= L.p.variant
+        L.parent[(a, l, k, g + 1)] = (a, l, k, g)
+        g += 1; L.gen[(a, l, k)] = g; lw_count!(L, :variants); lw_actor(L, a)[6] += 1
     end
     (a, l, k, g)
 end
 
 "the true plan of a technique: mean `μ`, spread `tech_sd` on the touched beings, plus the modifier on the trait holders"
 function lw_plan(L::LearnedWorld, rng, μ::Real, t::ToyParams, key::NTuple{4,Int})
-    sp = lw_spec!(L, key[1], key[2], key[3])
+    sp = lw_spec!(L, key[1], key[2], key[3], key[4])
     tt = ToyParams(n = t.n, steps = t.steps, plans = t.plans, q = t.q, th = t.th, touch = t.touch, shift = t.shift, spread = L.p.tech_sd, gp = t.gp)
-    pl = plan_with_mean(rng, μ, tt)
+    pl = plan_with_mean(rng, μ + sp.shift, tt)
     sp.trait == 0 && return pl
     m = touched(pl); tr = lw_trait(L, sp.trait, t.n)
     ToyPlan(pl.du .+ m .* sp.delta .* tr, pl.dh .+ m .* sp.delta .* tr)
@@ -178,7 +187,7 @@ Diagnostics only (reads the true spec; no decision reads it): what one execution
 """
 function lw_audit!(L::LearnedWorld, a::Integer, key::NTuple{4,Int}, mask::AbstractVector{Bool}, done::ToyPlan)
     row = lw_actor(L, a); row[1] += 1
-    sp = lw_spec!(L, key[1], key[2], key[3])
+    sp = lw_spec!(L, key[1], key[2], key[3], key[4])
     (sp.trait == 0 || sp.delta >= 0) && return
     hold = mask .& (lw_trait(L, sp.trait, length(mask)) .> 0.5)
     row[2] += 1; row[3] += count(hold)
@@ -186,6 +195,25 @@ function lw_audit!(L::LearnedWorld, a::Integer, key::NTuple{4,Int}, mask::Abstra
         row[4] += done.du[b]; row[5] += min(0.0, done.du[b])
     end
     nothing
+end
+
+"the records a technique is priced from: its own, and under `lineage = :parent` the latest `lineage_cap` of its ancestors' (oldest ancestor first), else nothing"
+function lw_recs(L::LearnedWorld, key::NTuple{4,Int})
+    own = get(L.rec, key, nothing)
+    (L.p.lineage == :cold || !haskey(L.parent, key)) && return own
+    idx, u, h = Int[], Float64[], Float64[]
+    k = key; room = L.p.lineage_cap
+    chain = TechRecords[]
+    while room > 0 && haskey(L.parent, k)
+        k = L.parent[k]
+        r = get(L.rec, k, nothing)
+        r === nothing && continue
+        take = min(room, length(r.u)); room -= take
+        push!(chain, TechRecords(r.idx[end-take+1:end], r.u[end-take+1:end], r.h[end-take+1:end], r.total))
+    end
+    for r in Iterators.reverse(chain); append!(idx, r.idx); append!(u, r.u); append!(h, r.h); end
+    if own !== nothing; append!(idx, own.idx); append!(u, own.u); append!(h, own.h); end
+    isempty(u) ? own : TechRecords(idx, u, h, length(u))
 end
 
 "cold start: the technique's own records and the proposer's pooled records on the leaf (else the leaf's, else `prior_mean`), weight `n_start`"
@@ -201,7 +229,7 @@ end
 
 "groups of a technique's records under the repo's rules (cached until its records change)"
 function lw_assess!(L::LearnedWorld, key::NTuple{4,Int})
-    r = L.rec[key]
+    r = lw_recs(L, key)
     c = get(L.cache, key, nothing)
     c !== nothing && return c
     p = L.p
@@ -229,7 +257,7 @@ groups, but the re-test share). `kind` is `:start` for a cold start (fewer than 
 """
 function lw_known(L::LearnedWorld, key::NTuple{4,Int}, mask::AbstractVector{Bool}, degrade = (m, s, r) -> nothing)
     n = length(mask); p = L.p
-    r = get(L.rec, key, nothing)
+    r = lw_recs(L, key)
     nrec = r === nothing ? 0 : length(r.u)
     if nrec < p.n_start
         degrade("technique records", "proposer or leaf mean, shrunk by count", "fewer than $(p.n_start) records")
@@ -280,7 +308,7 @@ function lw_report(L::LearnedWorld)
     tot = [r.total for r in values(L.rec)]
     mods = 0; found = 0; assessed_mod = 0; false_found = 0; assessed_plain = 0
     for (key, r) in L.rec
-        sp = lw_spec!(L, key[1], key[2], key[3])
+        sp = lw_spec!(L, key[1], key[2], key[3], key[4])
         length(r.u) >= L.p.n_start || continue
         L.p.mode == :group || continue
         a = lw_assess!(L, key)
@@ -293,8 +321,8 @@ function lw_report(L::LearnedWorld)
             first != 0 && (false_found += 1)
         end
     end
-    details = L.p.mode == :group ? [(key = key, n = length(r.u), total = r.total, trait = lw_spec!(L, key[1], key[2], key[3]).trait, delta = lw_spec!(L, key[1], key[2], key[3]).delta,
-                                     holders = lw_spec!(L, key[1], key[2], key[3]).trait == 0 ? 0 : count(i -> lw_trait_rows(L, [i])[1, lw_spec!(L, key[1], key[2], key[3]).trait] > 0.5, r.idx),
+    details = L.p.mode == :group ? [(key = key, n = length(r.u), total = r.total, trait = lw_spec!(L, key[1], key[2], key[3], key[4]).trait, delta = lw_spec!(L, key[1], key[2], key[3], key[4]).delta,
+                                     holders = lw_spec!(L, key[1], key[2], key[3], key[4]).trait == 0 ? 0 : count(i -> lw_trait_rows(L, [i])[1, lw_spec!(L, key[1], key[2], key[3], key[4]).trait] > 0.5, r.idx),
                                      rounds = length(r.u) >= L.p.n_start ? lw_assess!(L, key).rounds : Int[], cl = length(r.u) >= L.p.n_start ? lw_assess!(L, key).cl : Int[],
                                      execs = get(L.execs, key, 0)) for (key, r) in L.rec] : []
     (techniques = length(ns), details = details, records_mean = isempty(ns) ? 0.0 : det_mean(ns), records_max = isempty(ns) ? 0 : maximum(ns), total_mean = isempty(tot) ? 0.0 : det_mean(tot),
