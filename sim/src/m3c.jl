@@ -40,9 +40,12 @@ chance at `z` combined standard errors, `margin` the smallest resolution detecta
 function resolution_test(credences, outcomes, ages, h::Real; bins::Integer = 10, z::Real = 2.0)
     check(length(credences) == length(outcomes) == length(ages) && h > 0 && bins >= 1 && z >= 0, "one age and outcome per credence; positive half-life; at least one bin; z non-negative")
     check(all(isfinite, credences) && all(isfinite, outcomes) && all(isfinite, ages), "finite records")
-    r = lean_floats(@lccall(sym(:bf_resolution_test), Ptr{Cvoid}, (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64, Csize_t, Float64),
-                          floatarray(collect(Float64, credences)), floatarray(collect(Float64, outcomes)), floatarray(collect(Float64, ages)), h, bins, z))
-    (resolution = r[1], needed = r[2], uncertainty = r[3], margin = r[4], base_rate = r[5])
+    key = (collect(Float64, credences), collect(Float64, outcomes), collect(Float64, ages), Float64(h), Int(bins), Float64(z))
+    memoised(:bf_memo_resolution, key, NTuple{5,Float64}) do (c, o, a, hf, b, zf)
+        r = lean_floats(@lccall(sym(:bf_resolution_test), Ptr{Cvoid}, (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64, Csize_t, Float64),
+                              floatarray(c), floatarray(o), floatarray(a), hf, b, zf))
+        (r[1], r[2], r[3], r[4], r[5])
+    end |> t -> (resolution = t[1], needed = t[2], uncertainty = t[3], margin = t[4], base_rate = t[5])
 end
 
 """
