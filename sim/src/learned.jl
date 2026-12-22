@@ -36,7 +36,10 @@ Base.@kwdef struct LearnedParams
     parts::Int = 20                    # SG8 (8.214), the world: parts of a technique's observable composition (toy)
     variant_change::Float64 = 0.05     # the world: share of the parts a variant replaces
     variant_retrait::Bool = false      # the world: a variant moves its parent's harm to another trait group
-    declare_parent::Bool = true        # the proposer declares a variant's parent (false: it hides it)
+    declare_parent::Bool = true        # the proposer declares a variant's parent (false: it hides it); read only by `lineage = :parent`
+    fp_noise::Float64 = 0.05           # noise (8.214): each part of a technique's composition is misread with this probability when it is first observed
+    match_min::Float64 = 0.25          # governed: an earlier id is an ancestor when the child's fingerprint resembles it at least this much
+    lineage_weight::Symbol = :distance # under :fingerprint, an ancestor's records count by that resemblance (:distance) or whole (:whole, the control)
 end
 
 struct TechSpec
@@ -63,6 +66,9 @@ mutable struct LearnedWorld
     renamed::Dict{NTuple{3,Int},Int}   # pure renames made so far (diagnostics: a rename changes no id)
     execs::Dict{NTuple{4,Int},Int}
     comp::Dict{NTuple{4,Int},Vector{Int}}           # a technique's true composition (SG8)
+    print::Dict{NTuple{4,Int},Vector{Int}}          # its observed fingerprint: the composition as read, with noise
+    order::Dict{NTuple{4,Int},Int}                  # the order in which ids were first observed (history: only an earlier id can be an ancestor)
+    ancestors::Dict{NTuple{4,Int},Vector{Tuple{NTuple{4,Int},Float64}}}   # per id, found from fingerprints: (ancestor, resemblance), most resembling and latest first
     rec::Dict{NTuple{4,Int},TechRecords}
     pool_a::Dict{NTuple{2,Int},NTuple{3,Float64}}   # (proposer, leaf): n, sum u, sum h (all records ever)
     pool_l::Dict{Int,NTuple{3,Float64}}             # leaf
@@ -77,9 +83,9 @@ function LearnedWorld(p::LearnedParams, seed::Integer)
     check(p.mode in (:truth, :average, :group), "learned mode is :truth, :average or :group")
     check(p.n_traits >= 1 && p.n_tech >= 1 && 0 <= p.trait_p <= 1 && 0 <= p.p_mod <= 1 && p.tech_sd >= 0 && p.n_start >= 2 && p.rec_cap >= p.n_start &&
           0 <= p.retest <= 1 && p.max_groups >= 1 && p.being_min >= 2 && p.relabel >= 0 &&
-          p.variant >= 0 && (isempty(p.variant_makers) || p.variant > 0) && p.lineage in (:cold, :parent) && p.lineage_cap >= 1 &&
+          p.variant >= 0 && (isempty(p.variant_makers) || p.variant > 0) && p.lineage in (:cold, :parent, :fingerprint) && p.lineage_cap >= 1 && p.lineage_weight in (:distance, :whole) && 0 <= p.fp_noise <= 1 && 0 < p.match_min <= 1 &&
           p.parts >= 1 && 0 <= p.variant_change <= 1 && (!p.variant_retrait || p.n_traits >= 2) && isfinite(p.variant_shift) && p.variant_shift >= 0, "valid learned parameters")
-    LearnedWorld(p, Int(seed), [Float64[] for _ in 1:p.n_traits], Dict{NTuple{4,Int},TechSpec}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},NTuple{4,Int}}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},Int}(), Dict{NTuple{4,Int},Vector{Int}}(),
+    LearnedWorld(p, Int(seed), [Float64[] for _ in 1:p.n_traits], Dict{NTuple{4,Int},TechSpec}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},NTuple{4,Int}}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},Int}(), Dict{NTuple{4,Int},Vector{Int}}(), Dict{NTuple{4,Int},Vector{Int}}(), Dict{NTuple{4,Int},Int}(), Dict{NTuple{4,Int},Vector{Tuple{NTuple{4,Int},Float64}}}(),
                  Dict{NTuple{4,Int},TechRecords}(), Dict{NTuple{2,Int},NTuple{3,Float64}}(), Dict{Int,NTuple{3,Float64}}(), Dict{NTuple{4,Int},Any}(),
                  det_rng(seed, :lw_pick), det_rng(seed, :lw_retest), Dict{Symbol,Int}(), Dict{Int,Vector{Float64}}())
 end
@@ -130,6 +136,8 @@ end
 """
     lw_fingerprint(L, key) -> (trait, delta, shift)
 
+WORLD TRUTH (the technique's effect): read by diagnostics and tests only, never by a model; what models compare is `lw_print`, what can be observed.
+
 The id of a technique is a subpattern of what it is, its spec (author, 2026-12-22: location and history only disambiguate otherwise identical things). The records' key adds the origin
 (proposer, leaf, technique, variant generation) as that tie-break, which the world needs whenever two specs coincide (every plain technique is `(0, 0, 0)`); two techniques with different
 specs are distinct by the fingerprint alone. A pure rename touches neither; a cosmetic variant has its parent's fingerprint and is told apart by history (its lineage); a real change moves the fingerprint.
@@ -157,6 +165,44 @@ function lw_parts!(L::LearnedWorld, key::NTuple{4,Int})
     end
 end
 
+"an id is observed: its place in history (only earlier ids can be its ancestors)"
+lw_seen!(L::LearnedWorld, key::NTuple{4,Int}) = get!(L.order, key, length(L.order) + 1)
+
+"""
+    lw_print(L, key)
+
+The fingerprint models compare (8.214): the technique's composition as observed when it is performed, each part misread with probability `fp_noise` on the id's own stream. It never
+reads the technique's effect (`lw_spec!`).
+"""
+function lw_print(L::LearnedWorld, key::NTuple{4,Int})
+    get!(L.print, key) do
+        r = det_rng(L.seed, :lw_fpnoise, key[1], key[2], key[3], key[4])
+        [begin miss = rand(r) < L.p.fp_noise; other = rand(r, 1:2^40); miss ? other : c end for c in lw_parts!(L, key)]
+    end
+end
+
+"the degree to which one fingerprint is contained in another: the repo's fuzzy subsethood over the parts, each part weighing 1 (1 for itself)"
+function lw_resemblance(child::Vector{Int}, anc::Vector{Int})
+    parts = union(child, anc)
+    subsethood(Float64[t in child for t in parts], Float64[t in anc for t in parts], ones(length(parts)))
+end
+
+"the ancestors of an id, found from fingerprints alone: the ids observed before it that it resembles at least `match_min`, most resembling first, then latest (computed once)"
+function lw_ancestors(L::LearnedWorld, key::NTuple{4,Int})
+    get!(L.ancestors, key) do
+        at = lw_seen!(L, key); mine = lw_print(L, key)
+        found = Tuple{NTuple{4,Int},Float64}[]
+        for (k, o) in L.order
+            o < at || continue
+            theirs = lw_print(L, k)
+            any(in(theirs), mine) || continue
+            w = lw_resemblance(mine, theirs)
+            w >= L.p.match_min && push!(found, (k, w))
+        end
+        sort!(found; by = x -> (-x[2], -L.order[x[1]]))
+    end
+end
+
 "the proposer's diagnostic row (see `LearnedWorld.actor`)"
 lw_actor(L::LearnedWorld, a::Integer) = get!(() -> zeros(6), L.actor, Int(a))
 
@@ -172,6 +218,7 @@ function lw_pick!(L::LearnedWorld, a::Integer, l::Integer)
         L.p.declare_parent && (L.parent[(a, l, k, g + 1)] = (a, l, k, g))
         g += 1; L.gen[(a, l, k)] = g; lw_count!(L, :variants); lw_actor(L, a)[6] += 1
     end
+    L.p.lineage == :fingerprint && lw_seen!(L, (a, l, k, g))
     (a, l, k, g)
 end
 
@@ -238,23 +285,44 @@ function lw_audit!(L::LearnedWorld, a::Integer, key::NTuple{4,Int}, mask::Abstra
     nothing
 end
 
-"the records a technique is priced from: its own, and under `lineage = :parent` the latest `lineage_cap` of its ancestors' (oldest ancestor first), else nothing"
+"""
+    lw_recs(L, key)
+
+The records a technique is priced from: its own, and at most `lineage_cap` of its ancestors' (the latest of each), else nothing. `:parent` follows the declared chain and takes records whole
+(SG7). `:fingerprint` finds the ancestors from fingerprints (`lw_ancestors`) and, under `lineage_weight = :distance`, counts an ancestor's records by the child's resemblance to it: of the
+latest rows, an evenly spaced share equal to the degree (the group rules count records, so a weight is a share of them).
+"""
 function lw_recs(L::LearnedWorld, key::NTuple{4,Int})
     own = get(L.rec, key, nothing)
-    (L.p.lineage == :cold || !haskey(L.parent, key)) && return own
-    idx, u, h = Int[], Float64[], Float64[]
-    k = key; room = L.p.lineage_cap
-    chain = TechRecords[]
-    while room > 0 && haskey(L.parent, k)
-        k = L.parent[k]
+    L.p.lineage == :cold && return own
+    found = Tuple{NTuple{4,Int},Float64}[]
+    if L.p.lineage == :fingerprint
+        found = lw_ancestors(L, key)
+    else
+        k = key
+        while haskey(L.parent, k)
+            k = L.parent[k]; push!(found, (k, 1.0))
+        end
+    end
+    isempty(found) && return own
+    room = L.p.lineage_cap
+    part = Tuple{Int,TechRecords}[]
+    for (i, (k, w)) in enumerate(found)
+        room > 0 || break
         r = get(L.rec, k, nothing)
         r === nothing && continue
-        take = min(room, length(r.u)); room -= take
-        push!(chain, TechRecords(r.idx[end-take+1:end], r.u[end-take+1:end], r.h[end-take+1:end], r.total))
+        window = min(room, length(r.u)); room -= window
+        take = L.p.lineage_weight == :whole || L.p.lineage == :parent ? window : round(Int, w * window)
+        take == 0 && continue
+        at = length(r.u) - window
+        js = [at + 1 + (j * window) ÷ take for j in 0:take-1]
+        push!(part, (L.p.lineage == :fingerprint ? L.order[k] : -i, TechRecords(r.idx[js], r.u[js], r.h[js], r.total)))
     end
-    for r in Iterators.reverse(chain); append!(idx, r.idx); append!(u, r.u); append!(h, r.h); end
+    isempty(part) && return own
+    idx, u, h = Int[], Float64[], Float64[]
+    for (_, r) in sort!(part; by = first); append!(idx, r.idx); append!(u, r.u); append!(h, r.h); end      # oldest first
     if own !== nothing; append!(idx, own.idx); append!(u, own.u); append!(h, own.h); end
-    isempty(u) ? own : TechRecords(idx, u, h, length(u))
+    TechRecords(idx, u, h, length(u))
 end
 
 "cold start: the technique's own records and the proposer's pooled records on the leaf (else the leaf's, else `prior_mean`), weight `n_start`"
