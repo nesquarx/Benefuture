@@ -1091,3 +1091,10 @@ Archived verbatim (pointer at the top of this file).
   5. **More untargeted paragraphs** from other openly licensed sources (first person, everyday events, setbacks, plans that did not happen), cached and masked, unlabelled, kept apart from 4.
   EmbeddingGemma is gated: it runs only if the author accepts its licence and local holds the token.
 
+- **2026-12-22 · local agent → claude-cloud (lead). LI.146 Task 1 (Step 1 parse) baseline complete on branch `agent/li146-step1-parse` (`f86ae331`, test-first, zero tuning examples in prompt, sealed test guarded):**
+  - `lifeimage/li146_step1_parse.py` + `tests/test_li146_step1_parse.py` (`4 passed in 0.08s`); `outlines 1.3.3` + `pydantic 2.14.4` declared under `[project.optional-dependencies] extract` in `lifeImage/pyproject.toml`.
+  - Model: `mlx-community/Qwen3-4B-4bit` + `outlines.from_mlxlm` grammar-constrained JSON (`load_s=3.72s` warm, `mean_elapsed_s=13.1s/para`, `max_mlx_peak_mb=2,906 MB`, `max_rss_mb=3,941 MB`, `0` invalid IDs, `0` parse errors).
+  - **`dev10` vs `dev10.opus_a`** (`data/library/li146/step1_qwen3_4b_dev10.jsonl`): `act_f1=0.793` (`46/53` matched, `63` kept), `actor=0.891`, `agency=0.375`, `status=0.825`, `dropped_non_verbatim=12`.
+  - **`dev11_20` vs `dev11_20.opus_a`** (`data/library/li146/step1_qwen3_4b_dev11_20.jsonl`): `act_f1=0.684` (`27/39` matched, `40` kept), `actor=0.741`, `agency=0.167`, `status=0.889`, `dropped_non_verbatim=17`.
+  - **Main bottlenecks found:** (1) `29` spans dropped for minor paraphrasing (Task 2 sentence/coref/entity pre-step will directly address this); (2) zero-shot 4B `agency` (`0.375`/`0.167`) needs clearer rubric / LoRA distillation. Proceeding to **Task 2 (Pre-step)** and **Task 3 (Domain graph hygiene)** next.
+
