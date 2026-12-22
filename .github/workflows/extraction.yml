@@ -43,7 +43,7 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-step2-v1
       - run: python -m pip install -e 'lifeImage[test]' torch --extra-index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pip install sentence-transformers
+      - run: python -m pip install sentence-transformers rapidfuzz
       - run: cd lifeImage && python -m lifeimage.li145_step2_bakeoff --lexicon-weight 0
       - uses: actions/upload-artifact@v4
         with:

@@ -58,3 +58,36 @@ def test_set_faults_are_counted_over_the_whole_bank():
 def test_leaf_names_quoted_in_statements_are_counted():
     rows = [{"id": "a", "statement": "I study glaciology at night.", "leaf_label": "Glaciology"}, {"id": "b", "statement": "I drill ice cores.", "leaf_label": "Glaciology"}]
     assert b.lint_bank(rows)["leaf_named"] == ["a"]
+
+
+def test_write_tasks_vary_voice_status_and_opening_by_code_and_repeat_exactly():
+    leaves = [f"f.x{i}" for i in range(200)]
+    specs = [b.spec(x, 0) for x in leaves]
+    assert specs == [b.spec(x, 0) for x in leaves] and specs != [b.spec(x, 1) for x in leaves]
+    for key, least in (("voice", 2), ("status", 5), ("life_stage", 4), ("opening", 4), ("agency", 4)):
+        assert len({s[key] for s in specs}) >= least
+
+
+@pytest.mark.parametrize("statement,spec,fault", [
+    ("Last spring I mapped where the old wells had stood behind our barn.", {"purpose": False}, None),
+    ("Last spring I studied glaciology behind our barn with my aunt.", {"purpose": False}, "names_domain"),
+    ("Last spring I dug out the old well to find my ring behind the barn.", {"purpose": False}, "purpose"),
+    ("After the same checks, I filed the resulting data with the night desk.", {"purpose": False}, "needs_context"),
+    ("Too short here.", {"purpose": False}, "length"),
+])
+def test_statement_faults_are_named(statement, spec, fault):
+    got = b.lint_statement(statement, {"voice": "I", **spec}, "Glaciology")
+    assert got == ([] if fault is None else [fault])
+
+
+def test_an_invented_verb_and_a_purpose_recorded_as_an_act_are_caught():
+    assert b.lint_entry(entry(act={"verb": "published"}), b.Graph(GRAPH)) == ["verb_unstated"]
+    e = entry(act={"span": "to find my ring", "verb": "find"}, statement="I dug the well to find my ring.")
+    assert b.lint_entry(e, b.Graph(GRAPH)) == ["purpose_as_act"]
+
+
+def test_the_shortlist_holds_the_seed_and_its_siblings_in_an_order_that_hides_them():
+    raw = {"nodes": GRAPH["nodes"] + [{"id": "f.sib", "label": "sib", "level": "fine"}], "edges": GRAPH["edges"] + [{"source": "f.sib", "target": "c.near", "rel": "upstream", "weight": 1.0}]}
+    got = b.Shortlist(b.Graph(raw)).candidates("I measure the ice.", "f.leaf")
+    ids = [c["id"] for c in got]
+    assert {"f.leaf", "f.sib", "c.near"} <= set(ids) and ids == sorted(ids)

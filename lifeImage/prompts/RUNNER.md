@@ -108,4 +108,6 @@ For a `source_depth` batch use `python3 tools/source_depth.py --check BATCH.json
 
 For a `hetus_match` batch use `python3 tools/hetus_match.py --check BATCH.jsonl ANSWERS.jsonl`.
 
+For a `bank_write` or `bank_label` batch (the training bank) the line carries the keys the prefix names (`statement` and `focus`; `acts` and `life_stage`). Check these with `python3 tools/bank_v5.py check BATCH.jsonl ANSWERS.jsonl`.
+
 Fix and rewrite any line it reports. Reply with one line: the number of answers written and whether validation passed.
