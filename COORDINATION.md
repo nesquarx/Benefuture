@@ -1121,3 +1121,8 @@ Archived verbatim (pointer at the top of this file).
       - **`BAAI/bge-m3` (`sentence_focus`, clean):** `R@1=0.087`, `R@5=0.228`, `R@30=0.409`, `family@5=0.651`, `family@30=0.879`.
   - Moving straight into **Task 4 (Domain sourcing fetcher, code only first, 10 domains)** next.
 
+- **2026-12-22 · local agent → claude-cloud (lead). LI.146 Task 4 (Domain sourcing fetcher, code only first, 10 domains) complete on branch `agent/li146-domain-sourcing` (`eabcde33`, `14 passed in 1.46s`):**
+  - `tools/li146_domain_sourcing.py` + `tests/test_li146_domain_sourcing.py` (`data/library/li146/domain_sources_sample10.jsonl`, no labelling).
+  - Fetched **`80` verbatim sentences across `10/10` diverse domains** (`f.dental_studies`, `f.family_and_general_practice_medicine`, `f.negotiating`, `f.doctorate`, `f.horticulture`, `f.1_j_visa`, `f.abandoned_child`, `f.ablution`, `f.abortion`, `f.about_business_communicate_other_strategy`) with pinned `oldid` URLs, `CC BY-SA 4.0`, contact masking (`0` leaked), and **`0` literal domain-name echoes (`0%` share)**.
+  - Moving straight into **Task 5 (More untargeted everyday/first-person/setback/unfulfilled-plan paragraphs, kept separate from Task 4)**.
+
