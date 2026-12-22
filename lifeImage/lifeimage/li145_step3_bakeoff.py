@@ -225,12 +225,22 @@ class _Qwen3CausalReranker:
         self.yes_id = self.tok.convert_tokens_to_ids("yes")
         self.no_id = self.tok.convert_tokens_to_ids("no")
 
-    def predict(self, pairs: list[tuple[str, str]], *, batch_size: int = 16) -> list[float]:
+    def predict(
+        self,
+        pairs: list[tuple[str, str]],
+        *,
+        batch_size: int = 16,
+        label: str = "qwen3-reranker",
+        progress_interval_s: float = 60.0,
+    ) -> list[float]:
         import torch
 
         scores: list[float] = []
+        total = len(pairs)
+        t_start = time.perf_counter()
+        t_last = t_start
         with torch.no_grad():
-            for i in range(0, len(pairs), batch_size):
+            for i in range(0, total, batch_size):
                 chunk = pairs[i : i + batch_size]
                 prompts = [
                     "Decide whether the life event belongs to the domain category. Answer yes or no.\n"
@@ -242,6 +252,18 @@ class _Qwen3CausalReranker:
                 yn = logits[:, [self.no_id, self.yes_id]]
                 probs = torch.softmax(yn, dim=-1)[:, 1].detach().cpu().numpy().tolist()
                 scores.extend(float(x) for x in probs)
+                now = time.perf_counter()
+                done = min(total, i + len(chunk))
+                if done < total and (now - t_last) >= progress_interval_s:
+                    elapsed = now - t_start
+                    rate = done / max(elapsed, 1e-6)
+                    eta = (total - done) / max(rate, 1e-6)
+                    print(
+                        f"[PROGRESS] {label}: {done}/{total} ({100.0 * done / total:.1f}%) "
+                        f"elapsed={elapsed:.0f}s eta={eta:.0f}s",
+                        flush=True,
+                    )
+                    t_last = now
         return scores
 
 
@@ -261,6 +283,8 @@ def _score_shortlists(
     desc_by_id: dict[str, str],
     *,
     batch_size: int = 32,
+    label: str = "rerank",
+    progress_interval_s: float = 60.0,
 ) -> list[list[tuple[str, float]]]:
     flat_pairs: list[tuple[str, str]] = []
     offsets: list[tuple[int, int]] = []
@@ -271,9 +295,35 @@ def _score_shortlists(
         offsets.append((start, len(flat_pairs)))
 
     if isinstance(reranker, _Qwen3CausalReranker):
-        raw_scores = reranker.predict(flat_pairs, batch_size=min(16, batch_size))
+        raw_scores = reranker.predict(
+            flat_pairs,
+            batch_size=min(16, batch_size),
+            label=label,
+            progress_interval_s=progress_interval_s,
+        )
     else:
-        raw_scores = [float(x) for x in reranker.predict(flat_pairs, batch_size=batch_size, show_progress_bar=False)]
+        raw_scores = []
+        total = len(flat_pairs)
+        step = max(batch_size * 4, 128)
+        t_start = time.perf_counter()
+        t_last = t_start
+        for i in range(0, total, step):
+            chunk = flat_pairs[i : i + step]
+            raw_scores.extend(
+                float(x) for x in reranker.predict(chunk, batch_size=batch_size, show_progress_bar=False)
+            )
+            now = time.perf_counter()
+            done = min(total, i + len(chunk))
+            if done < total and (now - t_last) >= progress_interval_s:
+                elapsed = now - t_start
+                rate = done / max(elapsed, 1e-6)
+                eta = (total - done) / max(rate, 1e-6)
+                print(
+                    f"[PROGRESS] {label}: {done}/{total} ({100.0 * done / total:.1f}%) "
+                    f"elapsed={elapsed:.0f}s eta={eta:.0f}s",
+                    flush=True,
+                )
+                t_last = now
 
     out: list[list[tuple[str, float]]] = []
     for cands, (s, e) in zip(shortlists, offsets):
@@ -332,9 +382,9 @@ def run_step3_bakeoff(
         try:
             rr = _load_reranker(model_name, device)
             tq0 = time.perf_counter()
-            held_reranked = _score_shortlists(rr, held_texts, held_shortlists, desc_by_id)
+            held_reranked = _score_shortlists(rr, held_texts, held_shortlists, desc_by_id, label=f"{model_name} held")
             q_s = time.perf_counter() - tq0
-            tws_reranked = _score_shortlists(rr, tws_texts, tws_shortlists, desc_by_id)
+            tws_reranked = _score_shortlists(rr, tws_texts, tws_shortlists, desc_by_id, label=f"{model_name} tws")
 
             preds_by_id: dict[str, dict[str, Any]] = {}
             fine_n = fine_hit = coarse_hit = 0

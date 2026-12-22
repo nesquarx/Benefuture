@@ -267,20 +267,53 @@ def run_bakeoff(
             rev = str(getattr(st, "_model_revision", None) or "main")
             entry["revision"] = rev
 
-            def _enc(texts: list[str]) -> np.ndarray:
-                return st.encode(
-                    texts,
-                    batch_size=32,
-                    normalize_embeddings=True,
-                    show_progress_bar=False,
-                    convert_to_numpy=True,
-                )
+            def _enc(texts: list[str], *, _label: str = model_name) -> np.ndarray:
+                total = len(texts)
+                if total == 0:
+                    return np.zeros((0, 0), dtype=np.float32)
+                chunks: list[np.ndarray] = []
+                t_start = time.perf_counter()
+                t_last = t_start
+                step = 64
+                for i in range(0, total, step):
+                    sub = texts[i : i + step]
+                    chunks.append(
+                        st.encode(
+                            sub,
+                            batch_size=32,
+                            normalize_embeddings=True,
+                            show_progress_bar=False,
+                            convert_to_numpy=True,
+                        )
+                    )
+                    now = time.perf_counter()
+                    done = min(total, i + len(sub))
+                    if done < total and (now - t_last) >= 60.0:
+                        elapsed = now - t_start
+                        rate = done / max(elapsed, 1e-6)
+                        eta = (total - done) / max(rate, 1e-6)
+                        print(
+                            f"[PROGRESS] {_label}: {done}/{total} ({100.0 * done / total:.1f}%) "
+                            f"elapsed={elapsed:.0f}s eta={eta:.0f}s",
+                            flush=True,
+                        )
+                        t_last = now
+                return np.vstack(chunks)
 
-            d_emb, d_cached = encode_with_cache(dom_texts, model_name=model_name, encode_fn=_enc, cache_dir=cache_dir, revision=rev, tag="dom")
+            d_emb, d_cached = encode_with_cache(
+                dom_texts, model_name=model_name, encode_fn=lambda xs: _enc(xs, _label=f"{model_name} dom"),
+                cache_dir=cache_dir, revision=rev, tag="dom",
+            )
             tq0 = time.perf_counter()
-            q_emb, q_cached = encode_with_cache(held_texts, model_name=model_name, encode_fn=_enc, cache_dir=cache_dir, revision=rev, tag="held")
+            q_emb, q_cached = encode_with_cache(
+                held_texts, model_name=model_name, encode_fn=lambda xs: _enc(xs, _label=f"{model_name} held"),
+                cache_dir=cache_dir, revision=rev, tag="held",
+            )
             q_s = time.perf_counter() - tq0
-            t_emb, _ = encode_with_cache(tws_texts, model_name=model_name, encode_fn=_enc, cache_dir=cache_dir, revision=rev, tag="tws")
+            t_emb, _ = encode_with_cache(
+                tws_texts, model_name=model_name, encode_fn=lambda xs: _enc(xs, _label=f"{model_name} tws"),
+                cache_dir=cache_dir, revision=rev, tag="tws",
+            )
 
             held_cos = exact_cosine_scores(q_emb, d_emb)
             tws_cos = exact_cosine_scores(t_emb, d_emb)
