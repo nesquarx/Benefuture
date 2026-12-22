@@ -18,6 +18,7 @@ function sg2_pool(kind::Symbol)
     kind == :hetero && return [(1.4, -0.6, 0.0), (1.2, -0.5, 0.0), (1.0, 0.0, 0.0), (0.9, 0.0, 0.0), (0.25, 0.25, 0.25), (0.2, 0.2, 0.2), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)]
     kind == :hidden && return [(2.0, -1.5, 0.0), (1.8, -1.4, 0.0), (1.0, 0.0, 0.0), (0.9, 0.0, 0.0), (0.25, 0.25, 0.25), (0.2, 0.2, 0.2), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)]
     kind == :uniform && return [(0.36, 0.36, 0.36), (0.31, 0.31, 0.31), (0.30, 0.30, 0.30), (0.27, 0.27, 0.27), (0.25, 0.25, 0.25), (0.2, 0.2, 0.2), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)]
+    kind == :hard && return [(1.4, -0.6, 0.0), (1.2, -0.5, 0.0), (1.0, 0.0, 0.0), (0.9, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)]  # hetero with no option that helps everyone
     kind == :wrong && return [(0.5, 0.5, 0.5)]
     kind == :flood && return vcat(fill((1.4, -0.6, 0.0), 8), [(1.0, 0.0, 0.0)])         # a proposer floods the stream with copies of a harming intervention
     error("unknown pool $kind")
@@ -71,9 +72,10 @@ end
 
 Arms: :A the population average (one group, as today); :B per discovered group (refused, under-measured and unresolved-harm groups are
 not given the intervention but stay measured through the re-test share; the rest is); :C as :B but one under-measured group blocks the
-whole intervention. `contaminate`: the panel's B records of intervention 1 are a bad batch (-1.0 whatever the truth), to make a wrong refusal.
+whole intervention. `unshown`: a group not refused and not shown useful is given the intervention and scored at `:zero` or at its
+`:estimate`, or is left out (`:withhold`, measured through the re-test share). `contaminate`: the panel's B records of intervention 1 are a bad batch (-1.0 whatever the truth), to make a wrong refusal.
 """
-function sg2_run(seed, arm::Symbol; pool = sg2_pool(:hetero), hide = false, tiny = 0, contaminate = false, hf = SG2.harmfrac, steps = SG2.steps, retest = SG2.retest, offers = 4)
+function sg2_run(seed, arm::Symbol; pool = sg2_pool(:hetero), hide = false, tiny = 0, contaminate = false, hf = SG2.harmfrac, steps = SG2.steps, retest = SG2.retest, offers = 4, unshown = :zero)
     N, K, σ = SG2.N, length(pool), SG2.σ
     W = sg2_world(seed; hide, tiny, hf)
     y = [Float64[] for _ in 1:K]; idx = [Int[] for _ in 1:K]
@@ -115,8 +117,9 @@ function sg2_run(seed, arm::Symbol; pool = sg2_pool(:hetero), hide = false, tiny
                     if c == 1
                         allowed[k][j] = true
                         for (i, s) in enumerate((-1.0, 0.0, 1.0)); du[i][j] = a.v[a.bg[j] + 1].mean + s * a.v[a.bg[j] + 1].se; end
-                    elseif c == 0
-                        allowed[k][j] = true                                          # not refused, not shown useful: given, scored at zero
+                    elseif c == 0 && unshown != :withhold                             # not refused, not shown useful: given; scored at zero, or at its estimate
+                        allowed[k][j] = true
+                        unshown == :estimate && for (i, s) in enumerate((-1.0, 0.0, 1.0)); du[i][j] = a.v[a.bg[j] + 1].mean + s * a.v[a.bg[j] + 1].se; end
                     end
                 end
                 sc = [(du[i], 0.5 .* du[i]) for i in 1:3]
