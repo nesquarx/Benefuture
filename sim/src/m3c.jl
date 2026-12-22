@@ -718,13 +718,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     check(governor === nothing || governor_every >= 1, "a governor needs a positive period")
     th_now, tw_now = Ref(p.threshold), Ref(p.track_window)
     bar_off = Ref(Float64[])   # scoped status bars (unified world phase D): per true domain, an offset (>= 0, the bar only rises, 8.84) a governor sets from the fractal clusters' decisions
-    rng, mrng = DetRNG(seed), det_rng(seed, :measurement)
-    drng, crng = det_rng(seed, :domain), det_rng(seed, :classification)
-    nrng = det_rng(seed, :noise)  # the extra noise sources, so their absence changes nothing else
-    urng, arng = det_rng(seed, :upstream), det_rng(seed, :attribution)
+    # Under `pop_coupling` the streams that draw one value per being keep the founders' noise whoever else exists (8.211).
+    percap(r, tag) = p.pop_coupling ? BeingRNG(r, det_rng(seed, :pop_beings, tag), p.toy.n) : r
+    rng, mrng = percap(DetRNG(seed), :main), percap(det_rng(seed, :measurement), :measurement)
+    drng, crng = det_rng(seed, :domain), percap(det_rng(seed, :classification), :classification)
+    nrng = percap(det_rng(seed, :noise), :noise)  # the extra noise sources, so their absence changes nothing else
+    urng, arng = det_rng(seed, :upstream), percap(det_rng(seed, :attribution), :attribution)
     krng = det_rng(seed, :contract)
-    hrng, srng = det_rng(seed, :hazard), det_rng(seed, :side)
-    xrng = det_rng(seed, :nonmember)  # routing through non-members and the observation of it; drawn only when `offshore` is set
+    hrng, srng = percap(det_rng(seed, :hazard), :hazard), percap(det_rng(seed, :side), :side)
+    xrng = percap(det_rng(seed, :nonmember), :nonmember)  # routing through non-members and the observation of it; drawn only when `offshore` is set
     grng = det_rng(seed, :governance)
     # Governed value parameters (α, β, γ, q₊, q₋, λ), from the bootstrap point.
     governed = [1, 2, 3, 6, 7, 8]
@@ -801,7 +803,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # standard errors, an audit re-reads the outcome on the shared observable (the full loss).
     eff_marker_σ = Ref(p.marker_σ)
     has_finer_meas = any(e -> e.kind == :add_finer_measurement, p.events)
-    finer_rng = has_finer_meas ? det_rng(seed, :finer_meas) : mrng
+    finer_rng = has_finer_meas ? percap(det_rng(seed, :finer_meas), :finer_meas) : mrng
     finer_last_done = Ref(ToyPlan(zeros(t.n), zeros(t.n)))
     finer_action_scored = Ref(false)
     attributed(pl, a) = ToyPlan(ifelse.(pl.du .< 0, a .* pl.du, pl.du), ifelse.(pl.dh .< 0, a .* pl.dh, pl.dh))
@@ -944,7 +946,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     reports_by = zeros(Int, na)  # reports filed, per reporter
     propose_w = ones(na); last_props = Ref(Int[]); last_exec = Ref(0)  # proposal weights (8.115)
     agent_focus = [Float64.(a.focus) for a in p.agents]
-    chain_bias = Float64[]; chain_audits = Ref(0); chain_err = [Float64[] for _ in p.chain_attrib]; crng = det_rng(seed, :chains); chain_demoted = falses(length(p.chain_attrib)); chain_copied = falses(length(p.chain_attrib)); chain_copies = Ref(0); chain_serr = [Float64[] for _ in p.chain_attrib]; chain_pair = Dict((k, l) => Float64[] for k in eachindex(p.chain_attrib) for l in eachindex(p.chain_attrib) if k < l); chain_co = Dict{Tuple{Int,Int},Vector{Int}}()  # measured less true value of each outcome read; audits by divergence (8.107)
+    chain_bias = Float64[]; chain_audits = Ref(0); chain_err = [Float64[] for _ in p.chain_attrib]; crng = percap(det_rng(seed, :chains), :chains); chain_demoted = falses(length(p.chain_attrib)); chain_copied = falses(length(p.chain_attrib)); chain_copies = Ref(0); chain_serr = [Float64[] for _ in p.chain_attrib]; chain_pair = Dict((k, l) => Float64[] for k in eachindex(p.chain_attrib) for l in eachindex(p.chain_attrib) if k < l); chain_co = Dict{Tuple{Int,Int},Vector{Int}}()  # measured less true value of each outcome read; audits by divergence (8.107)
     founded_on = zeros(Int, na)  # founded reports, per audited actor (trace only)
     pending_lies = zeros(Int, na)  # untraced founded reports before detection: charged back if the reporter is found lying (8.82)
     vrng = det_rng(seed, :advap)
@@ -1670,9 +1672,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # Imperfect agents (8.31): each agent's choice-noise ceiling per true domain, inverse to its skill
     # there on average; its choices draw noise on their own stream.
     xrng = det_rng(seed, :choice)
-    gvrng = det_rng(seed, :g_view)
-    avrng = det_rng(seed, :admin_view)
-    privrng = det_rng(seed, :privacy)
+    gvrng = percap(det_rng(seed, :g_view), :g_view)
+    avrng = percap(det_rng(seed, :admin_view), :admin_view)
+    privrng = percap(det_rng(seed, :privacy), :privacy)
     # Privacy as access tiers on measurements (W12, 8.186 (3)): a reader's tier comes from its own measured record (never currency); a tier's view of the levels
     # carries that tier's noise, one release per tier per step shared by all its readers, so pooling readers cannot average the noise away.
     ntier = max(1, length(p.tier_σ)); tiers_on = !isempty(p.tier_σ)

@@ -1,6 +1,6 @@
 {
   "device": "cpu",
-  "lexicon_compute_s": 1.06,
+  "lexicon_compute_s": 1.12,
   "lexicon_weight": 0.15,
   "models": {
     "BAAI/bge-m3": {
@@ -122,11 +122,49 @@
         "wrong_coarse_rate": 0.2677,
         "wrong_subject_error_rate": 1.0
       }
+    },
+    "jinaai/jina-embeddings-v5-text-small": {
+      "cache_hit_dom": false,
+      "cache_hit_held": false,
+      "device": "cpu",
+      "model": "jinaai/jina-embeddings-v5-text-small",
+      "ms_per_query": 173.05,
+      "pure": {
+        "agency_accuracy": 0.2087,
+        "deterministic_share": 1.0,
+        "leaf_miss_rate": 0.5157,
+        "leaf_recall_at_1": 0.4843,
+        "leaf_recall_at_30": 0.9587,
+        "leaf_recall_at_5": 0.8346,
+        "n_held_out": 508,
+        "second_domain_n": 310,
+        "second_domain_recall": 0.4935,
+        "trivial_word_sense_error_rate": 0.2815,
+        "wrong_coarse_rate": 0.2992,
+        "wrong_subject_error_rate": 1.0
+      },
+      "revision": "main",
+      "status": "ok",
+      "total_s": 540.39,
+      "with_lexicon": {
+        "agency_accuracy": 0.2087,
+        "deterministic_share": 1.0,
+        "leaf_miss_rate": 0.4862,
+        "leaf_recall_at_1": 0.5138,
+        "leaf_recall_at_30": 0.9626,
+        "leaf_recall_at_5": 0.8484,
+        "n_held_out": 508,
+        "second_domain_n": 310,
+        "second_domain_recall": 0.4839,
+        "trivial_word_sense_error_rate": 0.3295,
+        "wrong_coarse_rate": 0.2933,
+        "wrong_subject_error_rate": 1.0
+      }
     }
   },
   "n_domains": 442,
   "n_held_out": 508,
-  "n_train": 1230,
-  "n_tws_negs": 407,
+  "n_train": 1231,
+  "n_tws_negs": 437,
   "seed": "li145-bank-split-v1"
 }

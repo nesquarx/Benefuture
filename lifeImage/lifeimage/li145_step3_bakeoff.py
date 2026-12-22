@@ -267,12 +267,85 @@ class _Qwen3CausalReranker:
         return scores
 
 
+_JINA_CHAT_TEMPLATE = (
+    '<Query>: {{ messages | selectattr("role", "eq", "query") | map(attribute="content") | first }}\n'
+    '<Document>: {{ messages | selectattr("role", "eq", "document") | map(attribute="content") | first }}'
+)
+
+
+class _JinaRerankerV3:
+    """Native wrapper for `jinaai/jina-reranker-v3` listwise `.rerank()` API on CPU/MPS."""
+
+    def __init__(self, model_name: str, *, device: str = "cpu") -> None:
+        import torch
+        from transformers import AutoModel
+
+        self.device = device
+        self.model = AutoModel.from_pretrained(model_name, trust_remote_code=True, torch_dtype=torch.float32)
+        if hasattr(self.model, "to"):
+            self.model.to(device)
+        self.model.eval()
+        if not hasattr(self.model, "rerank"):
+            raise AttributeError(f"{model_name} has no native .rerank() method")
+
+    def score_shortlists(
+        self,
+        queries: list[str],
+        shortlists: list[list[str]],
+        desc_by_id: dict[str, str],
+        *,
+        label: str = "jina-reranker-v3",
+        progress_interval_s: float = 60.0,
+    ) -> list[list[tuple[str, float]]]:
+        import torch
+
+        out: list[list[tuple[str, float]]] = []
+        total = len(queries)
+        t_start = time.perf_counter()
+        t_last = t_start
+        with torch.no_grad():
+            for i, (q, cands) in enumerate(zip(queries, shortlists)):
+                docs = [desc_by_id.get(did, did) for did in cands]
+                res = self.model.rerank(q, docs)
+                by_idx = {int(r["index"]): float(r["relevance_score"]) for r in res}
+                paired = [(did, by_idx.get(j, 0.0)) for j, did in enumerate(cands)]
+                paired.sort(key=lambda kv: (-kv[1], kv[0]))
+                out.append(paired)
+                now = time.perf_counter()
+                done = i + 1
+                if done < total and (now - t_last) >= progress_interval_s:
+                    elapsed = now - t_start
+                    rate = done / max(elapsed, 1e-6)
+                    eta = (total - done) / max(rate, 1e-6)
+                    print(
+                        f"[PROGRESS] {label}: {done}/{total} ({100.0 * done / total:.1f}%) "
+                        f"elapsed={elapsed:.0f}s eta={eta:.0f}s",
+                        flush=True,
+                    )
+                    t_last = now
+        return out
+
+
 def _load_reranker(model_name: str, device: str) -> Any:
-    if "qwen3-reranker" in model_name.lower():
+    low = model_name.lower()
+    if "qwen3-reranker" in low:
         return _Qwen3CausalReranker(model_name, device=device)
+    if "jina-reranker-v3" in low:
+        try:
+            return _JinaRerankerV3(model_name, device=device)
+        except Exception as exc:
+            print(f"[WARN] native _JinaRerankerV3 failed ({exc}); falling back to CrossEncoder", flush=True)
+            from sentence_transformers import CrossEncoder
+            return CrossEncoder(
+                model_name,
+                device=device,
+                max_length=256,
+                trust_remote_code=True,
+                processor_kwargs={"chat_template": _JINA_CHAT_TEMPLATE},
+            )
     from sentence_transformers import CrossEncoder
 
-    trust = "jinaai/" in model_name.lower()
+    trust = "jinaai/" in low
     return CrossEncoder(model_name, device=device, max_length=256, trust_remote_code=trust)
 
 
@@ -286,6 +359,15 @@ def _score_shortlists(
     label: str = "rerank",
     progress_interval_s: float = 60.0,
 ) -> list[list[tuple[str, float]]]:
+    if isinstance(reranker, _JinaRerankerV3):
+        return reranker.score_shortlists(
+            queries,
+            shortlists,
+            desc_by_id,
+            label=label,
+            progress_interval_s=progress_interval_s,
+        )
+
     flat_pairs: list[tuple[str, str]] = []
     offsets: list[tuple[int, int]] = []
     for q, cands in zip(queries, shortlists):
@@ -342,6 +424,7 @@ def run_step3_bakeoff(
     device: str = "cpu",
     out_path: Path = DEFAULT_OUT_PATH,
     seed: str = ev.DEFAULT_SEED,
+    merge_existing: bool = False,
 ) -> dict[str, Any]:
     from sentence_transformers import SentenceTransformer
 
@@ -376,6 +459,14 @@ def run_step3_bakeoff(
     tws_shortlists = b2.rank_deterministic(b2.exact_cosine_scores(t_emb, d_emb), dom_ids, top_k=tws_top_k)
 
     results: dict[str, Any] = {}
+    out_p = Path(out_path)
+    if merge_existing and out_p.exists():
+        try:
+            prev = json.loads(out_p.read_text(encoding="utf-8"))
+            if isinstance(prev.get("models"), dict):
+                results.update(prev["models"])
+        except Exception:
+            pass
     for model_name in models:
         t0 = time.perf_counter()
         entry: dict[str, Any] = {"model": model_name, "device": device, "shortlist_model": shortlist_model, "top_k": top_k}
@@ -513,6 +604,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--out-path", type=Path, default=DEFAULT_OUT_PATH)
     ap.add_argument("--seed", default=ev.DEFAULT_SEED)
+    ap.add_argument("--merge-existing", action="store_true")
     args = ap.parse_args(argv)
     models = tuple(m.strip() for m in args.models.split(",") if m.strip())
     rep = run_step3_bakeoff(
@@ -523,6 +615,7 @@ def main(argv: list[str] | None = None) -> int:
         device=args.device,
         out_path=args.out_path,
         seed=args.seed,
+        merge_existing=args.merge_existing,
     )
     print(json.dumps(rep, indent=2, sort_keys=True))
     return 0

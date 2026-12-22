@@ -4755,3 +4755,6 @@ include(joinpath(@__DIR__, "probe_p85_tests.jl"))
 
 # 8.210 (P87): names are not ids, variants have lineage (SG7); its own file, runnable alone: julia --project=sim sim/test/probe_p87.jl
 include(joinpath(@__DIR__, "probe_p87_tests.jl"))
+
+# 8.211 (P86): the founders' noise is the same whoever else exists (UW1); its own file, runnable alone: julia --project=sim sim/test/probe_p86.jl
+include(joinpath(@__DIR__, "probe_p86_tests.jl"))
