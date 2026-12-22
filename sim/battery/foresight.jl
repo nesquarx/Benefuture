@@ -19,6 +19,9 @@
 #         0.84 at the smallest effect), or the cap of 120 seeds is spent; the count and the resolution reached are reported. Floor at 12 seeds.
 #  Dose check: foresight 0.5 reported against 1 and 0 on the same metrics (no prediction, a monotonic-dose look).
 #  Misses and surprises: an ablation that identifies the cause is run before any is called unexplained (foresight applied to the choice only, to the scoring only).
+#  ABLATION (added 2026-12-22 after the stressed readings, before running it): P2 missed in the stressed world (harm's peak there is 13.5, an order above what one plan can do, so the stress
+#         events may set it). Prediction: in the `:unstressed` world (`--stress=unstressed`, seeds 1..60, same arms) the worst_drop level is far lower (under half of the stressed 13.5, P0.7) and foresight 0
+#         deepens it by at least 0.30 at z = 3 in the :bf arm (P0.55). A deeper peak there with none in the stressed world says the stress events, not the choices, set the stressed peak.
 #  Only distributional claims are portable across platforms (floating point moves single seeds), and all of these are.
 ENV["BF_WORLD_ONLY"] = "1"
 include(joinpath(@__DIR__, "long_horizon.jl"))
@@ -28,11 +31,13 @@ const FS_ARMS = (:bf, :status_quo)
 const FS_LEVELS = (1.0, 0.0, 0.5)
 const FS_COLS = (:floor_u, :floor_h, :median_u, :median_h, :peak_u, :worst_drop, :chosen, :executed, :neg_exec, :neg_mass)
 const FS_STATE = joinpath(@__DIR__, "state")
+const FS_STRESS = let i = findfirst(a -> startswith(a, "--stress="), ARGS); i === nothing ? :stressed : Symbol(split(ARGS[i], "=")[2]) end
+const FS_TAG = FS_STRESS == :stressed ? "" : "_$(FS_STRESS)"
 
 with_foresight(econ, f) = M3cParams((get(Dict{Symbol,Any}(:foresight => Float64(f)), n, getfield(econ, n)) for n in fieldnames(M3cParams))...)
 
 function fs_run(seed::Integer, arm::Symbol, f::Real; steps::Integer = 120, epoch::Integer = 24, decisions::Integer = 120, plain::Bool = false)
-    w = world(seed; arm = arm, stress = :stressed, steps = steps, decisions = decisions)
+    w = world(seed; arm = arm, stress = FS_STRESS, steps = steps, decisions = decisions)
     econ = plain ? w.econ : with_foresight(w.econ, f)
     run_coupled(econ, w.gov; seed = seed, epoch = epoch, coupled = true, m5_decisions = decisions, continuous = true, unified = w.unified)
 end
@@ -47,8 +52,8 @@ end
 function fs_worker(k::Int, of::Int, cap::Int; seeds = nothing)
     mkpath(FS_STATE)
     mine = seeds === nothing ? collect(k:of:cap) : seeds
-    path = joinpath(FS_STATE, "foresight_w$(k).csv")
-    pt = progress_tracker(joinpath(FS_STATE, "foresight_w$(k).progress"), "SG4 foresight worker $k", length(mine); interval = 300.0)
+    path = joinpath(FS_STATE, "foresight$(FS_TAG)_w$(k).csv")
+    pt = progress_tracker(joinpath(FS_STATE, "foresight$(FS_TAG)_w$(k).progress"), "SG4 foresight worker $k", length(mine); interval = 300.0)
     open(path, "a") do io
         for (i, s) in enumerate(mine)
             for arm in FS_ARMS, f in FS_LEVELS
@@ -64,7 +69,7 @@ end
 function fs_load(; dev::Bool = false)
     rows = Dict{Tuple{Int,Symbol,Float64},Vector{Float64}}()
     for k in 1:8
-        p = joinpath(FS_STATE, "foresight_w$(k).csv")
+        p = joinpath(FS_STATE, "foresight$(FS_TAG)_w$(k).csv")
         isfile(p) || continue
         for l in eachline(p)
             c = split(l, ",")
@@ -87,7 +92,7 @@ function fs_analyse(; dev::Bool = false)
     seeds = Int[]; for s in done; (isempty(seeds) ? s == (dev ? 9001 : 1) : s == seeds[end] + 1) || break; push!(seeds, s); end
     n = length(seeds); n >= 3 || (println("only $n complete seeds"); return)
     out = IOBuffer()
-    println(out, "seeds: $n (", first(seeds), "..", last(seeds), "), 10-year coupled world, stressed, 120 steps")
+    println(out, "seeds: $n (", first(seeds), "..", last(seeds), "), 10-year coupled world, $(FS_STRESS), 120 steps")
     function d(arm, c, fa, fb) col(rows, seeds, arm, fa, c) .- col(rows, seeds, arm, fb, c) end
     mean_se(x) = (mean(x), std(x) / sqrt(length(x)))
     println(out, "\nmeans per arm (foresight 1 / 0.5 / 0):")
