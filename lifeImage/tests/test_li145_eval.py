@@ -52,3 +52,30 @@ def test_score_predictions_math():
     assert sc["trivial_word_sense_error_rate"] == 0.5
     assert sc["wrong_subject_error_rate"] == 0.5
     assert sc["deterministic_share"] == 0.5
+
+
+def test_step2_exact_search_cache_and_lexicon(tmp_path):
+    import numpy as np
+    from lifeimage import li145_step2_bakeoff as b2
+
+    calls = {"n": 0}
+
+    def fake_enc(texts):
+        calls["n"] += 1
+        return np.array([[1.0, 0.0] if "bread" in t.lower() else [0.0, 1.0] for t in texts], dtype=np.float32)
+
+    m1, hit1 = b2.encode_with_cache(["baking bread", "dental hygiene"], model_name="mock/emb", encode_fn=fake_enc, cache_dir=tmp_path)
+    m2, hit2 = b2.encode_with_cache(["baking bread", "dental hygiene"], model_name="mock/emb", encode_fn=fake_enc, cache_dir=tmp_path)
+    assert hit1 is False
+    assert hit2 is True
+    assert calls["n"] == 1
+    assert np.allclose(m1, m2)
+
+    # Exact tie-break sorts deterministically by domain_id
+    ties = np.array([[0.5, 0.5, 0.5]], dtype=np.float32)
+    ranked = b2.rank_deterministic(ties, ["f.zeta", "f.alpha", "f.mid"], top_k=3)
+    assert ranked == [["f.alpha", "f.mid", "f.zeta"]]
+
+    # Exact cosine search matches identical embedding vector
+    cos = b2.exact_cosine_scores(np.array([[1.0, 0.0]], dtype=np.float32), m1)
+    assert cos[0, 0] > cos[0, 1]
