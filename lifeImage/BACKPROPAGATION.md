@@ -686,9 +686,9 @@ deleted. Numbering is stable (LI.n).
   structured extraction; an extraction-tuned model is the likeliest strong start for LoRA). Phi and SmolLM were not found in comparable results and enter only if a source
   shows them competitive. GLiNER2 (205M/340M, CPU, one schema for entities, structures and relations) is tried as the rule-leaning path for simple sentences and as a
   replacement for GLiNER plus GLiREL. Step 2: Qwen3-Embedding-0.6B, EmbeddingGemma (300M; second among sub-1B English on MTEB per its authors), jina-embeddings-v5-text-small
-  (677M; vendor 67.0 MMTEB against 64.3) if its licence allows, and BGE-M3 (568M; dense plus sparse lexical output, a fit for the lexicon); granite-r2 kept as the small CPU
-  baseline. Step 3: Qwen3-Reranker-0.6B, mxbai-rerank-base-v2 (0.5B, Apache-2.0) and bge-reranker-v2-m3 (568M); jina-reranker-v3.5 scores highest in reported tables but its
-  open weights are non-commercial, so it is a reference only; Nemotron 3.5 rerank stays. Most figures are vendor-reported on different datasets: the bake-off decides, and
+  (677M; vendor 67.0 MMTEB against 64.3), and BGE-M3 (568M; dense plus sparse lexical output, a fit for the lexicon); granite-r2 kept as the small CPU
+  baseline. Step 3: Qwen3-Reranker-0.6B, mxbai-rerank-base-v2 (0.5B, Apache-2.0) and bge-reranker-v2-m3 (568M); jina-reranker-v3.5 scores highest in reported tables and is a full
+  candidate (author, 2026-12-22: the base setup is wholly non-commercial, so non-commercial licences are acceptable); Nemotron 3.5 rerank stays. Most figures are vendor-reported on different datasets: the bake-off decides, and
   every candidate runs on CPU so the GitHub runner tier tests all of them (step 1 through llama.cpp GGUF).
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
