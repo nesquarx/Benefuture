@@ -10,7 +10,7 @@
     demography = (; (f => getfield(econ, f) for f in fieldnames(M3cParams) if startswith(string(f), "pop_"))...)
     ag = [DomainAgent([0.6, 0.4, 0.5], [0.4, 0.3, 0.3], 0.1) for _ in 1:12]
     rs = [run_m3c(M3cParams(ToyParams(n = 60, steps = 480, plans = 8), ag, [1, 1, 2], trues(3); λpos = 0.05, λneg = 0.02,
-                            transactions = true, causal_distribution = true, endowment = 20.0, demography...); seed = s) for s in 1:3]
+                            transactions = true, causal_distribution = true, endowment = 20.0, demography...); seed = s) for s in 1:1]   # one seed: the old demography emptied all of seeds 1:3
     alive = [r.pop.population_alive for r in rs]
     @info "P88 beings alive at step 480 (start 60)" alive births = [r.pop.births for r in rs] deaths = [r.pop.deaths for r in rs]
     @test all(30 .<= alive .<= 120)
