@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.music",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:1",
+  "occupation": "composer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He started out as a DJ and music producer in the electronic music scene in London during the mid 90's. In 2006 he was hired as a composer and music supervisor for Viacom's MTV Networks. At MTV, Emanuel would score several title songs and trailers for programs such as Next, Exposed, the Agency, the MTV Movie Awards and the MTV Music Video Awards. In 2009 Emanuel launched the online searchable music catalog UrbanStyleMusic.com (USM). USM is a one-stop-shop music website for agencies and production companies.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:1",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_1",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "composer (bias_in_bios #1)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=1&length=1"
+}

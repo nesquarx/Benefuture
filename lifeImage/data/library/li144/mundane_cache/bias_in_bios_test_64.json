@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.visual_arts",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:64",
+  "occupation": "painter",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He embraces a visual language of complementary contradictions--negative space becomes an expression of form; solid areas of color are balanced by energetic markings and precise patterns; concrete elements like hard edged lines, grids, and geometric shapes are juxtaposed alongside expressionistic elements, like gestural brushwork, smudges, drips and stains.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:64",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_64",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "painter (bias_in_bios #64)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=64&length=1"
+}

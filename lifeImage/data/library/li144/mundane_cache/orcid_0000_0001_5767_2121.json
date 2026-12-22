@@ -1,0 +1,34 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T19:03:20Z",
+  "id": "orcid_global:orcid:0000-0001-5767-2121",
+  "occupation": "researcher",
+  "paragraph_count": 2,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Jochen Dingfelder is an experimental particle physicist. His research focuses on the search for direct and indirect evidence for new phenomena with the ATLAS Experiment at CERN and the Belle II Experiment at KEK. His research topics include studies of the Higgs boson and searches for new heavy particles with ATLAS and studies of semileptonic and rare B-meson decays with Belle II. He is also pursuing detector R&D for silicon pixel detectors and is the head of the Silicon Lab (SILAB) at Bonn.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "Roles/functions 2024 – present: Spokesperson of the German Silicon Detector Consortium in the context of the BMBF Joint Project “R&D Detectors (Silicon Detectors)” 2024 – present: Front-End Chip / Wafer Probing Coordinator of the ATLAS ITk Pixel Upgrade 2023-present Designated Spokesperson Cluster of Excellence initiative \"Color meets Flavor\" 2023 – 2024: Managing Director of the Physikalisches Institut, University of Bonn, Germany 2023 – present: Member of the ATLAS Collaboration Board Advisory Group 2021 – present: Member of the BMBF Advisory Panel on Particle Physics 2021 – present: Spokesperson of the BMBF Joint Project “R&D Detectors (New Tracking Technologies)” 2020 – present: Member of the External Council of the Center for Particle Physics Siegen (CPPS), University of Siegen, Germany 2023 – 2024: Managing Director of the Physikalisches Institut, University of Bonn, Germany 2019 – 2021: Chairman of the Advisory Board of the BMBF Outreach Project KONTAKT 2016 – present: Co-Spokesperson of the Research and Technology Center for Detector Physics (FTD), University of Bonn, Germany 2016 – present: Member of the ELSA Board of Directors 2016 – 2022: Institute Board Chair of the DEPFET Collaboration 2015 – 2020: Coordinator/BMBF Contact of the German Belle II groups 2012 – 2018: Member of the European Committee for Future Accelerators (ECFA) 2008 – 2009: Spokesperson of the program “New Symmetries and Extra Dimensions” of the State Graduate Program, Heidelberg University, Germany 2005 – 2007: Convener of the BaBar Semileptonic Decays Working Group",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0001-5767-2121",
+  "region": "KR",
+  "sector": "s.work",
+  "slug": "orcid_0000_0001_5767_2121",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Jochen Dingfelder (KR)",
+  "url": "https://orcid.org/0000-0001-5767-2121"
+}

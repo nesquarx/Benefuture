@@ -1,0 +1,27 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.higher_education",
+  "fetched_at": "2026-12-21T18:59:36Z",
+  "id": "orcid_global:orcid:0000-0002-1013-7815",
+  "occupation": "professor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Director / Clinical Microbiologist at the Cambodia-Oxford Medical Research Unit. Clinical Microbiologist at Angkor Hospital for Children, Siem Reap, Cambodia. Professor of Paediatric Microbiology, Universtiy of Oxford, UK. Honorary Consultant Microbiologist, Oxford University Hospital NHS Trust, Oxford, UK.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-1013-7815",
+  "region": "KH",
+  "sector": "s.learning",
+  "slug": "orcid_0000_0002_1013_7815",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Paul Turner (KH)",
+  "url": "https://orcid.org/0000-0002-1013-7815"
+}

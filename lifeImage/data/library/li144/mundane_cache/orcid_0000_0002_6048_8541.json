@@ -1,0 +1,48 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.higher_education",
+  "fetched_at": "2026-12-21T19:01:21Z",
+  "id": "orcid_global:orcid:0000-0002-6048-8541",
+  "occupation": "professor",
+  "paragraph_count": 4,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Name Peng-Hui, Wang Title Professor, Director, Department of Obstetrics and Gynecology, National Yang-Ming University Address No. 201, Sec.2, Shih-Pai Road, Taipei, 112 Taiwan Email phwang@vghtpe.gov.tw pongpongwang@gmail.com Telephone 886-2-2875-7566",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "Education 2002-2003 Post-Dr. Pathology University of Rochester, NY, USA 2002 Ph.D. Philosophy National Yang-Ming University, Taiwan 1990 M.D. Medicine National Yang-Ming University, Taiwan. Academic appointments 2009-present Professor, Department of Obstetrics and Gynecology, National Yang-Ming University 2009-present Professor and Director, Department of Obstetrics and Gynecology, National Yang-Ming University 2009-present Professor, Department of Obstetrics and Gynecology, Taipei Veterans General Hospital 2011- present Chief, Division of Gynecology, Department of Obstetrics and Gynecology, Taipei Veterans General Hospital 2006-2009 Associate Professor, Department of Obstetrics and Gynecology, National Yang-Ming University 2002-2006 Assistant Professor, Department of Obstetrics and Gynecology, National Yang-Ming University 1998-2002 Instructor, Department of Obstetrics and Gynecology, National Yang-Ming University 1996-present More than 300 SCI peer review papers",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Biography",
+      "text": "Honors 2015 Silver Award of Research Paper for Cancer in the Hsu Chien-Tien Cancer Foundation 2015 Golden Award of Research Paper in the Taiwan Association of Obstetrics and Gynecology 2014 Silver Award of Research Paper in the Taipei Veterans General Hospital, Taipei 2013 Golden Award of Research Paper in the Chinese Medical Association, Taipei 2012 Life-long Outstanding Teacher Award from the National Yang-Ming University 2008-2012 Outstanding Teacher Award from the National Yang-Ming University 2010 Yung-Kuei Soong Endoscopy and Minimally Invasive Medicine Best paper honor (6th Taiwan Association for Minimally Invasive Gynecology) in 2010 2004 The outstanding Young Persons of Republic of China (42th) in 2004 2003 Prize Paper Award-Honorable Mention- Best Clinical Research Article form a Developing Country in 2003 2003 Best Postgraduate Prize Paper third place in Global Congress of Gynecologic Endoscopy AAGL 32nd Annual Meeting in 2003 2000 Outstanding Performance Award from the Taipei Veterans General Hospital, Taiwan in 2000 1999 Outstanding Researcher Award from the National Science Council, Taiwan in 1999",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Biography",
+      "text": "Academic Members 2014-present Supervisor, The Taiwan Association of Perinatology 2014-present Director, The Taiwan Society of Gynecologic Cancer 2013-present President, The Taiwan Association of Gynecology 2013-present Supervisor, The Taiwan Association of Obstetrics and Gynecology 201- present Chief, Division of Gynecology, Department of Obstetrics and Gynecology, Taipei Veterans General Hospital",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-6048-8541",
+  "region": "ID",
+  "sector": "s.learning",
+  "slug": "orcid_0000_0002_6048_8541",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "held_out",
+  "title": "Peng-Hui Wang (ID)",
+  "url": "https://orcid.org/0000-0002-6048-8541"
+}

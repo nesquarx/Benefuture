@@ -1,0 +1,1033 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 133,
+  "coarse_domain": "c.sport_participation",
+  "fetched_at": "2026-12-21T18:23:40Z",
+  "lang": "en",
+  "pageid": 46827,
+  "paragraph_count": 145,
+  "paragraphs": [
+    {
+      "has_citation": true,
+      "index": 0,
+      "section": "Lead",
+      "text": "James Cleveland \"Jesse\" Owens (September 12, 1913 – March 31, 1980) was an American track and field athlete. He made history at the 1936 Olympic Games by winning four gold medals, setting individual Olympic records in each event, plus another as a member of the 400-meter relay. He is widely regarded as one of the greatest athletes in track and field history.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 1,
+      "section": "Lead",
+      "text": "Owens excelled in short sprints and the long jump and was lauded in his lifetime as \"perhaps the greatest and most famous athlete in track and field history\". Earlier he won four events, set five world records, and tied another—all in less than an hour, at the 1935 Big Ten Championships in Ann Arbor, Michigan, a feat that has never been equaled and was called \"the greatest 45 minutes ever in sport\". He won four NCAA titles in both 1935 and 1936, bringing his total to eight—an unparalleled achievement still unmatched.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 2,
+      "section": "Lead",
+      "text": "He achieved international fame at the 1936 Summer Olympics in Berlin, Germany, by winning four gold medals: 100 meters, long jump, 200 meters, and 4 × 100-meter relay. He was the most successful athlete at the Games and, as a black American man, was credited by ESPN with \"single-handedly crushing Hitler's myth of Aryan supremacy\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 3,
+      "section": "Lead",
+      "text": "The Jesse Owens Award is USA Track & Field's accolade for the year's best track and field athlete. In a 1950 Associated Press poll, Owens was voted the greatest track and field athlete for the first half of the century. In 1999, he made the six-man short-list for the BBC's Sports Personality of the Century. That same year, ESPN ranked him sixth-greatest North American athlete of the twentieth century and the highest-ranked in his sport.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 4,
+      "section": "Early life",
+      "text": "Jesse Owens, originally known as J. C., was born on September 12, 1913. He was the youngest of ten children (three girls and seven boys) born to Henry Cleveland Owens (1881–1942), a sharecropper, and Mary Emma Fitzgerald (1876–1940) in Oakville, Alabama. He was the grandson of a slave. At age nine, he and his family moved to Cleveland, Ohio for better opportunities as part of the Great Migration (1910–70) when millions of African Americans left the segregated and rural South for the urban and industrial North. When his new teacher asked his name to enter in her roll book, he said \"J. C.\", but because of his strong Southern accent, she thought he said \"Jesse\". The name stuck, and he was known as Jesse Owens thereafter.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 5,
+      "section": "Early life",
+      "text": "In his younger years, Owens took menial jobs in his spare time: he delivered groceries, loaded freight cars, and worked in a shoe repair shop while his father and older brother worked at a steel mill. During this period, Owens developed a passion for running. Throughout his life, Owens attributed the success of his athletic career to the encouragement of Charles Riley, his track coach at Fairmount Junior High School. Since Owens worked after class, Riley allowed him to practice before school instead.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 6,
+      "section": "Early life",
+      "text": "Owens and Minnie Ruth Solomon (1915–2001) met at Fairmont Junior High School in Cleveland when he was 15 and she was 13. They dated steadily through high school. Ruth gave birth to their first daughter, Gloria, in 1932. They married on July 5, 1935, and had two more daughters together: Marlene (1937), and Beverly (1940). They remained married until his death in 1980.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 7,
+      "section": "Early life",
+      "text": "Owens gained national attention as a student of East Technical High School in Cleveland; he equaled the world record of 9.4 seconds in the 100-yard (91 m) dash, broke the national high school record with 20.7 seconds in the 220-yard (200 m) dash, and long-jumped 24 feet 9+1⁄2 inches (7.56 m) at the 1933 National High School Championship in Chicago. His 100-yard dash remained the national high school record until 1967, while his 200-yard dash remained the national record for 20 years.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 8,
+      "section": "Ohio State University",
+      "text": "Owens entered Ohio State University in 1933 after his father found employment, which supported the family. Affectionately known as the \"Buckeye Bullet\" and under the coaching of Larry Snyder, Owens won a record eight individual NCAA championships, four each in 1935 and 1936. His career total of eight individual NCAA titles remains the most, despite only two years of varsity competition—which included an undefeated junior year in 1936 where he won all 42 events he entered. Though Owens enjoyed athletic success, he was forced to live off campus with other African-American athletes. When he traveled with the team, Owens was restricted to ordering carry-out or eating at \"blacks-only\" restaurants and had to stay at \"blacks-only\" hotels. Owens did not receive a scholarship, so he continued to work part-time jobs to pay for school. Owens struggled as a student at Ohio State, and was placed on academic probation in 1936 and 1940. He dropped out in 1941 without earning a degree.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 9,
+      "section": "Ohio State University",
+      "text": "On May 25, 1935, Owens won four events and established six world records in athletics at the Big Ten Championships. On that day, Owens battled through a lower back injury, set five world records, and tied a sixth in 45 minutes from 3:15–4 p.m. during the Big Ten meet at Ferry Field in Ann Arbor, Michigan. He equaled the world record for the 100-yard dash (9.4 seconds), and set world records in the long jump (26 feet 8+1⁄4 inches or 8.13 metres, a world record that lasted for 25 years); 220-yard (201.2 m) sprint (20.3 seconds); and 220-yard low hurdles (22.6 seconds, the first to break 23 seconds). Both 220-yard records had smashed the metric records for 200 meters (flat and hurdles), which counted as two additional world records from the same performances.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 10,
+      "section": "Ohio State University",
+      "text": "At the 1936 Big Ten Championships, Owens dominated, winning the long jump, 100-yard dash, 220-yard dash, and 100-yard low hurdles. With these victories, he concluded his Big Ten Championship career undefeated—winning nine titles in nine events.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 11,
+      "section": "USA Track and Field Championships",
+      "text": "At the 1934 USA Indoor Track and Field Championships, Owens captured the long jump gold with a world-record leap of 25 ft 3+1⁄8 in (7.699 m). Two years later, at his final appearance at the Outdoor Championships in 1936, he again shattered the long jump world record with a leap of 26 feet, 8¼ inches. He also set a championship record in the 100 meters, clocking 10.4 seconds. Over the course of his career at these championships, Owens amassed six gold medals—five in the long jump and one in the 100 meters.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 12,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "In the months prior to the Games, a movement gained momentum in favor of boycotting them given their racist attitudes towards Africans. The NAACP Owens convinced to declare \"If there are minorities in Germany who are being discriminated against, the United States should withdraw from the 1936 Olympics.\" Yet he and others eventually took part after Avery Brundage, president of the American Olympic Committee branded them \"un-American agitators\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 13,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "In 1936, Owens and his US teammates sailed on the SS Manhattan to the Games. Just before the competitions, Adidas athletic shoe company founder Adi Dassler visited Owens in the Olympic village and persuaded him to wear Gebrüder Dassler Schuhfabrik shoes; this was the first sponsorship for a male African American athlete.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 14,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "On August 3, Owens won the 100 m dash with a time of 10.3 seconds, defeating teammate and college friend Ralph Metcalfe by one tenth of a second and Tinus Osendarp of the Netherlands by two-tenths.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 15,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "On August 4, he won the long jump with a leap of 8.06 metres (26 ft 5 in) (3¼ inches short of his own world record). He initially credited this achievement to the technical advice that he received from Luz Long, the German competitor whom he defeated, but later admitted that this was not true, as he and Long did not meet until after the competition.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 16,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "On August 5, he won the 200-meter sprint with a time of 20.7 seconds, defeating fellow American teammate Mack Robinson (Jackie Robinson's older brother).",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 17,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "On August 9, Owens won his fourth gold medal in the 4 × 100 m sprint relay when head coach Lawson Robertson replaced Jewish-American sprinters Marty Glickman and Sam Stoller with Owens and Ralph Metcalfe, who teamed with Frank Wykoff and Foy Draper to set a world record of 39.8 seconds.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 18,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "Owens's record-breaking performance of four gold medals was not equaled until Carl Lewis won gold medals in the same events at the 1984 Summer Olympics. Owens had set the world record in the long jump with a leap of 8.13 m (26 ft 8 in) in 1935, the year before the Berlin Olympics, and this record stood until it was broken in 1960 by countryman Ralph Boston. Owens was a spectator at the 1960 Summer Olympics when Boston took the gold medal in the long jump.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 19,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "The long-jump victory is documented, along with many other 1936 events, in the 1938 film Olympia by Leni Riefenstahl. On August 1, 1936, Nazi leader, Adolf Hitler, shook hands with the German victors only and left the stadium. International Olympic Committee president Henri de Baillet-Latour insisted that Hitler greet every medalist or none at all. Hitler opted for the latter and skipped all further medal presentations.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 20,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "Owens ran his first race on August 2. He ran in the first (10:30 a.m.) and second (3:00 p.m.) qualifying rounds. He tied the Olympic and world record in the first race and broke them in the second race, but this was wind-assisted. Later the same day, Owens's African-American team-mate Cornelius Johnson won gold in the high jump final (which began at 5:00 p.m.) with a new Olympic record of 2.03 meters. Hitler did not publicly congratulate any of the medal winners; even so, the communist New York City newspaper the Daily Worker claimed Hitler received all the track winners except Johnson and left the stadium in a \"deliberate snub\" after watching Johnson's winning jump. Hitler was subsequently accused of failing to acknowledge Owens (who won gold medals on August 3, 4 (two), and 9) or shake his hand. Owens responded to these claims at the time:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 21,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "Hitler had a certain time to come to the stadium and a certain time to leave. It happened he had to leave before the victory ceremony after the 100 meters [race began at 5:45 p.m.]. But before he left I was on my way to a broadcast and passed near his box. He waved at me and I waved back. I think it was bad taste to criticize the \"man of the hour\" in another country.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 22,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "In an article dated August 4, 1936, African-American newspaper editor Robert L. Vann described witnessing Hitler \"salute\" Owens for having won gold in the 100 m sprint (August 3):",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 23,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "And then ... wonder of wonders ... I saw Herr Adolph [sic] Hitler, salute this lad. I looked on with a heart which beat proudly as the lad who was crowned king of the 100 meters event, get an ovation the like of which I have never heard before. I saw Jesse Owens greeted by the Grand Chancellor of this country as a brilliant sun peeped out through the clouds. I saw a vast crowd of some 85,000 or 90,000 people stand up and cheer him to the echo.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 24,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "In 2014, Eric Brown, British fighter pilot and test pilot, aged 17 in 1936 and later becoming the Fleet Air Arm's most decorated pilot, stated in a BBC documentary: \"I actually witnessed Hitler shaking hands with Jesse Owens and congratulating him on what he had achieved\". Additionally, an article in The Baltimore Sun in August 1936 reported that Hitler sent Owens a commemorative inscribed cabinet photograph of himself. Later, on October 15, 1936, Owens repeated this claim when he addressed an audience of African Americans at a Republican rally in Kansas City, remarking: \"Hitler didn't snub me—it was our president who snubbed me. The president didn't even send me a telegram.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 25,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "Owens's success at the games caused consternation for Hitler, who was using them to show the world a resurgent Nazi Germany. He and other government officials had hoped that German athletes would dominate the games. Nazi minister Albert Speer wrote that Hitler \"was highly annoyed by the series of triumphs by the marvelous colored American runner, Jesse Owens. People whose antecedents came from the jungle were primitive, Hitler said with a shrug; their physiques were stronger than those of civilized whites and hence should be excluded from future games.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 26,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "In Germany, Owens was allowed to travel with and stay in the same hotels as whites, at a time when African Americans in many parts of the United States had to stay in segregated hotels. When Owens returned to the United States, he was greeted in New York City by Mayor Fiorello La Guardia. During a Manhattan ticker-tape parade in his honor, someone handed Owens a paper bag. Owens paid it little mind until the parade concluded. When he opened it up, he found that the bag contained $10,000 in cash (equivalent to $232,000 in 2025). Owens's wife, Ruth, later said: \"And he [Owens] didn't know who was good enough to do a thing like that. And with all the excitement around, he didn't pick it up right away. He didn't pick it up until he got ready to get out of the car\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 27,
+      "section": "1936 Berlin Summer Olympics",
+      "text": "After the parade, Owens was not permitted to enter through the main doors of the Waldorf Astoria New York and was instead forced to travel to the reception honoring him in a freight elevator. President Franklin D. Roosevelt (FDR) never invited Jesse Owens to the White House. When the Democrats bid for his support, Owens rejected those overtures: as a staunch Republican, he endorsed Alf Landon, in the 1936 presidential race. Owens was employed to do campaign outreach for African American votes for Landon.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 28,
+      "section": "Later life",
+      "text": "Owens was quoted saying the secret behind his success was, \"I let my feet spend as little time on the ground as possible. From the air, fast down, and from the ground, fast up.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 29,
+      "section": "Later life",
+      "text": "After the 1936 Olympics, Avery Brundage organized a European exhibition tour to profit the AAU and USOC, both of which he led. Owens, exhausted but pressured to compete, ran multiple races across Europe with little rest, food, or support. Despite such treatment, Brundage continued booking events across Scandinavia. Owens, drained and frustrated, eventually refused to continue. Brundage retaliated by having Owens permanently suspended from amateur competition, which immediately ended his career. Owens was angry and stated that \"A fellow desires something for himself.\" As Ruth Owens later recalled, \"That Avery Brundage feller tore a big hole inside Jesse.\" Owens argued that the racial discrimination he had faced throughout his athletic career, such as his ineligibility for scholarships in college and his inability to take classes between training and working to pay his way, meant he had to give up on amateur athletics in pursuit of earning a living.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 30,
+      "section": "Later life",
+      "text": "After returning to the US, racism back home led to financial difficulty despite his successes. Owens struggled to find work and took on menial jobs as a gas station attendant, playground janitor, and manager of a dry cleaning firm and at times resorted to racing against motorbikes, cars, trucks, and horses for a cash prize.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 31,
+      "section": "Later life",
+      "text": "People say it was degrading for an Olympic champion to run against a horse, but what was I supposed to do? I had four gold medals, but you can't eat four gold medals.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 32,
+      "section": "Later life",
+      "text": "Owens was not greeted with the glory and praise that White Olympians had received. He stated, \"No one had offered me a job\" and \"I had jumped farther and run faster than any man ever had before, and it left me with next to nothing.\" He also said, \"So I sold myself into a new kind of slavery. I was no longer a proud man who had won four Olympic gold medals. I was a spectacle, a freak who made his living by competing—dishonestly—against dumb animals.\" Despite his athletic triumphs, he had to take on manual labor work to afford basic necessities.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 33,
+      "section": "Later life",
+      "text": "Tyson Evans writes, of Owens, that “his dominance shattered the myth of Aryan supremacy and made him an international star... Owens’ achievements played a pivotal role in breaking racial barriers in sports, inspiring future Black athletes, and advancing the civil rights movement.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 34,
+      "section": "Later life",
+      "text": "Owens was banned from attending amateur events to enhance his visibility, and soon discovered that commercial opportunities had almost completely disappeared. In 1937, he briefly toured with a twelve-piece jazz band under contract with Consolidated Artists but found it unfulfilling. He also made appearances at baseball games and other events.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 35,
+      "section": "Later life",
+      "text": "Owens was involved politically and lent his support to the Republican Party and Landon in the 1936 United States Presidential Election, saying that Hitler congratulated him, but that he was snubbed by President Franklin Roosevelt. In 1942, Willis Ward—a friend and former competitor from the University of Michigan—who was then working at Ford Motor Company as Assistant Personnel Director, invited Owens to Detroit. Ward worked for the Ford Motor Company's \"ad hoc civil rights division, serving as the liaison between black and white workers\" and was an advocate for African American employees. Owens wound up replacing him and remained with Ford until 1946. In the late 1940s, Owens moved his family to Chicago and opened his own public relations agency.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 36,
+      "section": "Later life",
+      "text": "In 1946, Owens collaborated with Abe Saperstein to establish the West Coast Negro Baseball League, where he served as Vice-President and owned the Portland (Oregon) Rosebuds franchise in Oregon. He toured with the Rosebuds, sometimes entertaining the audience in between doubleheader games by competing in races against horses. The WCBA disbanded after only two months.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 37,
+      "section": "Later life",
+      "text": "Owens helped promote the exploitation film Mom and Dad in African American neighborhoods. He tried to make a living as a sports promoter, essentially an entertainer. He would give local sprinters a 10- or 20-yard start and still beat them in the 100-yd (91-m) dash. He also challenged and defeated racehorses; as he revealed later, the trick was to race a high-strung Thoroughbred that would be frightened by the starter's shotgun and give him a bad jump. On the lack of opportunities, Owens added, \"There was no television, no big advertising, no endorsements then. Not for a black man, anyway.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 38,
+      "section": "Later life",
+      "text": "During spring training in 1965, Owens was hired by the New York Mets as a running instructor.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 39,
+      "section": "Later life",
+      "text": "Owens ran a dry cleaning business and worked as a gas station attendant to earn a living, but he eventually filed for bankruptcy. In 1966, he was convicted of tax evasion. President Dwight D. Eisenhower enlisted Owens as a goodwill ambassador in 1955 and sent him to India, the Philippines, and Malaya to promote physical exercise and American freedom and economic opportunity. He continued his goodwill tours in the 1960s and 1970s. Although he lost his patronage job with the Illinois Youth Commission in 1960, Owens continued his product endorsement work for corporations such as Quaker Oats, Sears and Roebuck, and Johnson & Johnson. Owens traveled the world and spoke to companies such as the Ford Motor Company and stakeholders such as the United States Olympic Committee. In 1972, he and his wife retired to Arizona.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 40,
+      "section": "Later life",
+      "text": "Owens initially refused to support the black power salute by African-American sprinters Tommie Smith and John Carlos at the 1968 Summer Olympics. He told them:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 41,
+      "section": "Later life",
+      "text": "The black fist is a meaningless symbol. When you open it, you have nothing but fingers—weak, empty fingers. The only time the black fist has significance is when there's money inside. There's where the power lies.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 42,
+      "section": "Four years later, in his 1972 book I Have Changed, he revised his opinion",
+      "text": "I realized now that militancy in the best sense of the word was the only answer where the black man was concerned, that any black man who wasn't a militant in 1970 was either blind or a coward.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 43,
+      "section": "Four years later, in his 1972 book I Have Changed, he revised his opinion",
+      "text": "Owens traveled to Munich for the 1972 Summer Olympics as a guest of the West German government, meeting West German Chancellor Willy Brandt and former boxer Max Schmeling.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 44,
+      "section": "Four years later, in his 1972 book I Have Changed, he revised his opinion",
+      "text": "From 1974 to 1977, Owens served on the Boys Town Board of Directors, frequently meeting with students to share his life experiences and the challenges that he had overcome.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 45,
+      "section": "Four years later, in his 1972 book I Have Changed, he revised his opinion",
+      "text": "A few months before his death, Owens unsuccessfully tried to convince President Jimmy Carter to withdraw his demand that the United States boycott the 1980 Moscow Olympics in protest of the Soviet invasion of Afghanistan. He argued that the Olympic ideal was supposed to be observed as a time-out from war and that it was above politics.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 46,
+      "section": "Death",
+      "text": "Owens was a pack-a-day cigarette smoker for 35 years, starting at age 32. Beginning in December 1979, he was hospitalized on and off with an extremely aggressive and drug-resistant type of lung cancer. He died of the disease at age 66 in Tucson, Arizona, on March 31, 1980, with his wife and other family members at his bedside. He was buried next to the Lake of Memories at Oak Woods Cemetery in Chicago, near where his children and extended family still lived. The grave is inscribed:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 47,
+      "section": "Death",
+      "text": "Jesse Owens. Olympic Champion. 1936. Athlete and humanitarian. A master of the spirit as well as the mechanics of sports. A winner who knew that winning was not everything. He showed extraordinary love for his family and friends. His achievements have shown us all the promise of America. His faith in America inspired countless others to do their best for themselves and their country. September 12, 1913 – March 31, 1980.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 48,
+      "section": "Death",
+      "text": "President Jimmy Carter issued a tribute to Owens, stating: \"Perhaps no athlete better symbolized the human struggle against tyranny, poverty, and racial bigotry.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 49,
+      "section": "Legacy",
+      "text": "Owens is widely considered one of the greatest athletes in history. Over the course of his career, he earned nine Big Ten titles, eight NCAA titles, and six USA Track & Field titles. His international legacy was cemented at the Olympics, where he won gold in all four events he entered—each in Olympic record time–delivering a powerful rebuttal to Hitler's ideology of Aryan supremacy and dealt a symbolic blow to the Nazi's racist propaganda. Several of his world records endured for decades, including his long jump record, which lasted 25 years, and his 100-meter dash record, which stood for 20.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 50,
+      "section": "Legacy",
+      "text": "Following his athletic career, Owens experienced difficulties securing financial stability, a circumstance attributed in part to limited opportunities available to African Americans. Later in life, his contributions to sport and society were acknowledged through honors such as the Presidential Medal of Freedom in 1976 and the Congressional Gold Medal posthumously in 1990.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 51,
+      "section": "Legacy",
+      "text": "\"Giants like Jesse Owens show us why politics will never defeat the Olympic spirit. His character, his achievements have continued to inspire Americans as they did the whole world in 1936.\"—Gerald Ford",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 52,
+      "section": "Legacy",
+      "text": "Owens was honored by naming schools, streets, and athletic facilities after him—including Jesse Owens Memorial Stadium—and his life inspired documentaries, books, and the biopic Race. Notably, the documentary Olympic Pride, American Prejudice highlights his story as part of a broader examination of the 18 Black American athletes who competed in the 1936 Berlin Olympics. He is a member of several halls of fame, including the U.S. Olympic and National Track and Field Hall of Fame.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 53,
+      "section": "Legacy",
+      "text": "The dormitory that Owens occupied during the Berlin Olympics was fully restored into a living museum, with pictures of his accomplishments, and a letter (intercepted by the Gestapo) from a fan urging him not to shake hands with Hitler.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 54,
+      "section": "Fairmount Junior High School",
+      "text": "Annual Cleveland Athletic Club Indoor Meet at Cleveland Public Hall",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 55,
+      "section": "College – Ohio State University",
+      "text": "Quad Meet vs. Wisconsin, Northwestern and Chicago (May 18, 1935)",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 56,
+      "section": "College – Ohio State University",
+      "text": "Central Intercollegiate Conference Championships (1935, 1936)",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 57,
+      "section": "College – Ohio State University",
+      "text": "Central Intercollegiate Conference Champions – Ohio State University (1935)",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 58,
+      "section": "World records",
+      "text": "1933: 5.2 seconds February 19, 1939: Broken by Henry Norwood Ewell in 5.1 seconds",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 59,
+      "section": "World records",
+      "text": "March 23, 1935: 6.09 seconds February 28, 1959: Broken by Herb Carper in 6 seconds flat",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 60,
+      "section": "World records",
+      "text": "February 23, 1935: 6.6 seconds March 12, 1955: Broken by Heinz Fütterer in 6.5 seconds",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 61,
+      "section": "World records",
+      "text": "June 17, 1933: Tied WR in 9.4 seconds May 15, 1948: Broken by Melvin E. Patton in 9.3 seconds",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 62,
+      "section": "World records",
+      "text": "June 20, 1936: 10.2 seconds August 3, 1956: Broken by Willie Williams in 10.1 seconds",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 63,
+      "section": "World records",
+      "text": "May 25, 1935: 20.3 seconds May 7, 1949: Broken by Melvin E. Patton in 20.2 seconds",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 64,
+      "section": "World records",
+      "text": "August 5, 1936: 20.7 seconds May 26, 1951: Broken by Andy Stanfield in 20.6 seconds",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 65,
+      "section": "World records",
+      "text": "May 25, 1935: 22.6 seconds June 8, 1940: Broken by Fred Wolcott in 22.5 seconds",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 66,
+      "section": "World records",
+      "text": "May 25, 1935: 26 feet 8¼ inches or 8.13 metres August 12, 1960: Broken by Ralph Boston with a leap of 26 feet 11¼ inches or 8.21 metres",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 67,
+      "section": "World records",
+      "text": "February 23, 1935: 25 feet 9 inches or 7.85 metres February 20, 1960: Broken by Irvin Roberson with a leap of 25 feet 9.5 inches or 7.86 metres",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 68,
+      "section": "World records",
+      "text": "August 9, 1936: 39.8 seconds along with Ralph Metcalfe, Foy Draper, and Frank Wykoff December 1, 1956: Broken by Ira Murchison, Leamon King, Thane Baker, and Bobby Morrow in 39.5 seconds",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 69,
+      "section": "Non-standard world records",
+      "text": "Broken by Jesse Owens on May 4, 1934, with a time of 8.6 seconds",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 70,
+      "section": "Non-standard world records",
+      "text": "Broken by Jesse Owens on May 4, 1934, with a time of 11.5 seconds",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 71,
+      "section": "Halls of Fame",
+      "text": "Helms Athletic Foundation Hall of Fame – Inaugural Class of 1949",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 72,
+      "section": "Halls of Fame",
+      "text": "National Track and Field Hall of Fame – Inaugural Class of 1974",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 73,
+      "section": "Halls of Fame",
+      "text": "Greater Cleveland Sports Hall of Fame – Inaugural Class of 1976",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 74,
+      "section": "Halls of Fame",
+      "text": "National High School Track and Field Hall of Fame – Inaugural Class of 2018",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 75,
+      "section": "Halls of Fame",
+      "text": "United States Athletics Hall of Fame – Inaugural Class of 2023",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 76,
+      "section": "Awards and tributes",
+      "text": "1930: The city's athletic council voted him the most outstanding junior high athlete.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 77,
+      "section": "Awards and tributes",
+      "text": "1936: The Associated Press named Owens the most outstanding athlete of the Olympic Trials.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 78,
+      "section": "Awards and tributes",
+      "text": "1936: Four Olympic oak saplings, one for each Olympic gold medal, from the German Olympic Committee, planted.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 79,
+      "section": "Awards and tributes",
+      "text": "1950: Voted the greatest black athlete of all time and the greatest track and field athlete for the first half of the century in a poll conducted by the Associated Press.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 80,
+      "section": "Awards and tributes",
+      "text": "1950: At the 50th anniversary of the Big Ten Championships, Owens was unanimously named the top track athlete of the half-century and the only athlete selected for the all-star team in more than one individual event—earning spots in the 100-yard dash, 220-yard dash, 220-yard low hurdles, and long jump.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 81,
+      "section": "Awards and tributes",
+      "text": "1955: President Dwight D. Eisenhower honored Owens by naming him an \"Ambassador of Sports\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 82,
+      "section": "Awards and tributes",
+      "text": "October 18, 1955: Track and Field magazine names Owens all-time Track and Field athlete.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 83,
+      "section": "Awards and tributes",
+      "text": "1956: Owens was elected an honorary member of OSU's chapter of the Senior honor society Sphinx.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 84,
+      "section": "Awards and tributes",
+      "text": "1959: Owens returned to Des Moines and was celebrated at the Drake Relays as the most outstanding athlete to compete in the first 50 years of the competition.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 85,
+      "section": "Awards and tributes",
+      "text": "October 1963: Track & Field News named Owens the athlete of the decade from 1931–1940.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 86,
+      "section": "Awards and tributes",
+      "text": "1965: The Ohio State Alumni Association presented Owens with the Alumni Citizenship Award.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 87,
+      "section": "Awards and tributes",
+      "text": "1971: The Ivory Coast named the street on which the U.S. embassy is located \"Rue Jesse Owens\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 88,
+      "section": "Awards and tributes",
+      "text": "1972: The Ohio State University awarded Owens an honorary doctorate of athletic arts.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 89,
+      "section": "Awards and tributes",
+      "text": "1974: The NCAA presented Owens with the Theodore Roosevelt Award.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 90,
+      "section": "Awards and tributes",
+      "text": "1976: Awarded Presidential Medal of Freedom by President Gerald Ford.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 91,
+      "section": "Awards and tributes",
+      "text": "1976: Recipient of the Silver Olympic Order for his quadruple victory in the 1936 games and his defense of sport and the ethics of sport.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 92,
+      "section": "Awards and tributes",
+      "text": "1979: Awarded Living Legend Award by President Jimmy Carter.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 93,
+      "section": "Awards and tributes",
+      "text": "1979: The Spirit of America Festival honored Owens with the Audie Murphy Patriotism Award.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 94,
+      "section": "Awards and tributes",
+      "text": "1980: Asteroid newly discovered by Antonín Mrkos at the Kleť Observatory named 6758 Jesseowens.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 95,
+      "section": "Awards and tributes",
+      "text": "1980: Jesse Owens Academy in Chicago was named in his honor, but it closed in 2013 and merged with Gompers Elementary. Following public outcry, the merged school was once again named after him.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 96,
+      "section": "Awards and tributes",
+      "text": "1980: The Chicago Park District renamed Stony Island Park, Jesse Owens Park in his honor.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 97,
+      "section": "Awards and tributes",
+      "text": "1980: Jesse Owens Park, in Tucson, Arizona, is a center of local youth athletics there.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 98,
+      "section": "Awards and tributes",
+      "text": "1980: The Ohio Stadium track and University Recreation Centers were named after Owens.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 99,
+      "section": "Awards and tributes",
+      "text": "1981: USA Track and Field created the Jesse Owens Award which is given annually to the country's top track and field athlete.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 100,
+      "section": "Awards and tributes",
+      "text": "1981: The International Athletic Association has annually presented the Jesse Owens International Trophy, with the exception of a ten-year break from 2004 to 2014.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 101,
+      "section": "Awards and tributes",
+      "text": "1982: In Cleveland, Ohio, a statue of Owens in his Ohio State track suit was installed at Fort Huntington Park, west of the old Courthouse.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 102,
+      "section": "Awards and tributes",
+      "text": "1982: The Big Ten Athlete of the Year award is named in his honor.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 103,
+      "section": "Awards and tributes",
+      "text": "1983: Track and field stadium at Cal State Los Angeles is named in Owens's honor.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 104,
+      "section": "Awards and tributes",
+      "text": "1984: Street south of the Olympic Stadium in Berlin renamed Jesse-Owens-Allee",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 105,
+      "section": "Awards and tributes",
+      "text": "1984: For his contribution to sports in Los Angeles, Owens was honored with a Los Angeles Memorial Coliseum \"Court of Honor\" plaque by the Coliseum commissioners.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 106,
+      "section": "Awards and tributes",
+      "text": "1984: Secondary school Jesse Owens Realschule/Oberschule in Lichtenberg, Berlin named for Owens.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 107,
+      "section": "Awards and tributes",
+      "text": "1987: NYC Parks named the playground at Stuyvesant and Lafayette Avenues the Jesse Owens Playground.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 108,
+      "section": "Awards and tributes",
+      "text": "March 28, 1990: Posthumously presented a Congressional Gold Medal by President George H. W. Bush.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 109,
+      "section": "Awards and tributes",
+      "text": "1990 and 1998: Two U.S. postage stamps have been issued to honor Owens, one in each year.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 110,
+      "section": "Awards and tributes",
+      "text": "1996: Owens's hometown of Oakville, Alabama, dedicated the Jesse Owens Memorial Park and Museum along with a statue in his honor at the same time that the Olympic torch came through the community, 60 years after his Olympic wins. An article in the Wall Street Journal of June 7, 1996, covered the event and included this inscription written by poet Charles Ghigna that appears on a bronze plaque at the park:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 111,
+      "section": "Awards and tributes",
+      "text": "May this light shine forever as a symbol to all who run for the freedom of sport, for the spirit of humanity, for the memory of Jesse Owens.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 112,
+      "section": "Awards and tributes",
+      "text": "1999: Ranked the sixth greatest North American athlete of the twentieth century and the highest-ranked in his sport by ESPN.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 113,
+      "section": "Awards and tributes",
+      "text": "1999: On the six-man shortlist for the BBC's Sports Personality of the Century.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 114,
+      "section": "Awards and tributes",
+      "text": "2001: Ohio State University dedicated Jesse Owens Memorial Stadium for track and field events. A sculpture honoring Owens occupies a place of honor in the esplanade leading to the rotunda entrance to Ohio Stadium. Owens competed for the Buckeyes on the track surrounding the football field that existed prior to the 2001 expansion of Ohio Stadium. The campus also houses three recreational centers for students and staff named in his honor.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 115,
+      "section": "Awards and tributes",
+      "text": "2002: Scholar Molefi Kete Asante listed Owens on his list of 100 Greatest African Americans.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 116,
+      "section": "Awards and tributes",
+      "text": "2009: At the 2009 World Athletic Championships in Berlin, all members of the United States Track and Field team wore badges with \"JO\" on them to commemorate Owens's victories in the same stadium 73 years before.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 117,
+      "section": "Awards and tributes",
+      "text": "2009: The Drake Relays honored Owens as the Athlete of the Century.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 118,
+      "section": "Awards and tributes",
+      "text": "2010: Ohio Historical Society proposed Owens as a finalist from a statewide vote for inclusion in Statuary Hall at the United States Capitol.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 119,
+      "section": "Awards and tributes",
+      "text": "November 15, 2010: The city of Cleveland renamed East Roadway, between Rockwell and Superior avenues in Public Square, Jesse Owens Way.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 120,
+      "section": "Awards and tributes",
+      "text": "2011: Ohio State University paid tribute to Owens by unveiling the Jesse Owens Memorial Statue outside the Jesse Owens Memorial Stadium.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 121,
+      "section": "Awards and tributes",
+      "text": "2011: In the Big Ten Icons countdown of the Top 50 Athletes on the Big Ten Network, Owens was ranked the third greatest athlete in Big Ten history.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 122,
+      "section": "Awards and tributes",
+      "text": "2012: 80,000 individual pixels in the audience seating area were used as a giant video screen to show footage of Owens running around the stadium in the London 2012 Summer Olympics opening ceremony, just after the Olympic cauldron had been lit.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 123,
+      "section": "Awards and tributes",
+      "text": "2012: The Jesse Owens Room, named in his honor at the NCAA campus in Indianapolis.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 124,
+      "section": "Awards and tributes",
+      "text": "2016: A portion of Highway 36 beginning at I-65 Exit 328 and ending at the Lawrence County line just west of Danville was renamed Jesse Owens Parkway.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 125,
+      "section": "Awards and tributes",
+      "text": "2016: The Jesse Owens Olympic Spirit Award is presented annually by the U.S. Olympic Committee to recognize those who have served as an inspiration in society.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 126,
+      "section": "Awards and tributes",
+      "text": "2017: Inaugural recipient of the AAU Gussie Crawford Lifetime Achievement Award.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 127,
+      "section": "Awards and tributes",
+      "text": "July 2018: Ohio governor John Kasich dedicated the 75th state park, Jesse Owens State Park. It is located on AEP reclaimed mining land south of Zanesville, OH.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 128,
+      "section": "Awards and tributes",
+      "text": "2021: A horticulturally propagated tree from the original Jesse Owens Olympic Oak was planted by the Rockefeller Park Lagoon. In 2022, another was planted beside the original tree at James Ford Rhodes High School.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 129,
+      "section": "Awards and tributes",
+      "text": "2023: The team at University Circle Inc. dedicated the Jesse Owens Olympic Oak Plaza in Rockefeller Park.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 130,
+      "section": "Awards and tributes",
+      "text": "2024: Posthumously received the Olympians for Life award by World Olympians Association.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 131,
+      "section": "Awards and tributes",
+      "text": "2024: Named the greatest U.S. Summer Olympic athlete of all time by The Sporting News.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 132,
+      "section": "Awards and tributes",
+      "text": "2024: A plaque in honor of Owens's track and field accomplishments on the Day of days is dedicated outside the University of Michigan's Ferry Field.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 133,
+      "section": "Awards and tributes",
+      "text": "2024: The former home of Owens was unanimously approved to become a Cleveland landmark.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 134,
+      "section": "Awards and tributes",
+      "text": "Phoenix, Arizona named the Jesse Owens Medical Centre in his honor, as well as Jesse Owens Parkway.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 135,
+      "section": "Awards and tributes",
+      "text": "LA County Parks and Recreation renamed Sportsman Park to Jesse Owens Park in his honor.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 136,
+      "section": "Awards and tributes",
+      "text": "P.S. 26 in Brooklyn, New York, is named the Jesse Owens School.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 137,
+      "section": "Literature",
+      "text": "2006: The Book Thief by Markus Zusak is released, in which a character named Rudy Steiner idolizes Owens.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 138,
+      "section": "Literature",
+      "text": "2025: The book Jesse Owens by Alain Foix [fr] was awarded the Sportilivre Prize by the Voies Civiles think tank.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 139,
+      "section": "The Jesse Owens Rising Star Award",
+      "text": "Beginning in 2024, a collaboration among the Owens family, the Jesse Owens Foundation, and the Wanda Diamond League recognized two exceptional emerging top-performing male and female athletes, aged 23 or under.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 140,
+      "section": "The Jesse Owens Rising Star Award",
+      "text": "Each winner receives a bronze statuette of Owens designed by Belgian sculptor Jan Desmarets. Two oak trees are planted in the host city in honor of the two winners.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 141,
+      "section": "The Jesse Owens Rising Star Award",
+      "text": "The inaugural awards ceremony was held in Brussels in September 2024, honoring 2023 World Championship silver medalist Diribe Welteji as the top female performer and 2024 Olympic gold medalist Letsile Tebogo as the top male performer.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 142,
+      "section": "Other",
+      "text": "2017: In Get Out, a film directed by Jordan Peele, the villainous patriarch Roman Armitage lost the qualification round for the 1936 Olympics to Owens, instigating his neurosurgical research and theft of young black men via brain transplant.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 143,
+      "section": "Other",
+      "text": "2019: In Jojo Rabbit, directed by Taika Waititi, an incarnation of Adolf Hitler refers to the character Elsa as \"a little female Jewish Jesse Owens\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 144,
+      "section": "Other",
+      "text": "2023: In The Boys in the Boat, Jyuddah Jaymes portrays Owens in a cameo as the University of Washington Eight rowing team enters the stadium with the United States Olympic team.",
+      "tier": "attested"
+    }
+  ],
+  "revid": 1392247303,
+  "revision_url": "https://en.wikipedia.org/w/index.php?oldid=1392247303",
+  "sector": "s.leisure",
+  "slug": "jesse_owens",
+  "split": "train",
+  "title": "Jesse Owens",
+  "url": "https://en.wikipedia.org/wiki/Jesse_Owens"
+}

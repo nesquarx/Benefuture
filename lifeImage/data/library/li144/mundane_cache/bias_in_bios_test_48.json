@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.finance_accounting",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:48",
+  "occupation": "accountant",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He has been in public accounting since 1979 and established J Honsberger & Co. CPA,s in 1994. J Honsberger & Co. also owned and operated Ramsey Tax...",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:48",
+  "sector": "s.economy",
+  "slug": "bias_in_bios_test_48",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "accountant (bias_in_bios #48)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=48&length=1"
+}

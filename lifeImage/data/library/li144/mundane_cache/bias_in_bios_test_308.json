@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.literature",
+  "fetched_at": "2026-12-21T18:36:14Z",
+  "id": "bias_in_bios:test:308",
+  "occupation": "poet",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Born in New Jersey, she was educated at Harvard University, the University of Iowa—where she took an MFA at the prestigious writers’ program—and at Manchester Metropolitan University. She has taught at a number of universities in the UK, including Oxford Brookes University, and is now a Senior Researcher in Creative Writing at Kingston University. She has published two collections with Carcanet: Marabou (2005), which was nominated for the Forward Prize for Best First Collection, the Whitbread Book Award and the Jerwood Aldeburgh First Collection Prize, and The Ninjas (2012).",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:308",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_308",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "poet (bias_in_bios #308)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=308&length=1"
+}

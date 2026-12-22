@@ -1,0 +1,40 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:43:34Z",
+  "id": "loc_ofp:loc_ofp_001b4722350c",
+  "occupation": "worker",
+  "paragraph_count": 3,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "James Patrick Cooney talks to Pat Jasper about his education at Notre Dame, and his subsequent career as an admiralty lawyer. He focuses on his cases over the years and talks about the international aspect of his job. He also talks about how containerization and automation has drastically reduced manpower and has led to containerization and non-local ownership.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00341) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655467/",
+  "sector": "s.work",
+  "slug": "loc_ofp_001b4722350c",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "held_out",
+  "title": "James Patrick Cooney interview conducted by Pat Jasper, 2012-02-27",
+  "url": "https://www.loc.gov/item/2016655467/"
+}

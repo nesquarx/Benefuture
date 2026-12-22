@@ -1,0 +1,55 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fashion",
+  "fetched_at": "2026-12-21T19:00:33Z",
+  "id": "orcid_global:orcid:0000-0002-4238-9822",
+  "occupation": "model",
+  "paragraph_count": 5,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "My current interest is bottom-up approach of designing searches based on uncovered topologies, rather than the top-down, mostly signature driven approach mostly employed so far at the colliders. I have managed to publish pioneering search results using ATLAS data. They include the search for a boosted heavy neutrino, and the search for semi-visible jets, which arise if we consider a strongly interacting dark-sector (as opposed to the weakly interacting scenario searched for so far). I work closely with theorists and phenomenologists to design such models, design sensitive observables (potentially using anomaly detection algorithms) for these signatures, and also to check what are the current constraints on such models.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "Previously I worked on different aspects of QCD, including first measurement of underlying event at the LHC, novel jet substructure measurements, and tuning of Monte Carlo event generators.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Biography",
+      "text": "I have authored a textbook on experimental particle physics based on the honours course I started at Wits, which was the first such book in the field, which was published by Institute of Physics (UK) and has been downloaded over thousands of times.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Biography",
+      "text": "I have secured support from NRF (South Africa) CNRS (France), STINT (Sweden) and was awarded the UCL-Wits seed fund. The funding from CNRS is to organise a school on computing in High Energy Physics for African students at Wits in January 2024 with leading international researchers as lecturers.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 4,
+      "section": "Biography",
+      "text": "I was awarded Royal Society Wolfson Visiting Fellowship to spend my sabbatical year at the University of Glasgow in 2024.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-4238-9822",
+  "region": "IN",
+  "sector": "s.arts",
+  "slug": "orcid_0000_0002_4238_9822",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Deepak Kar (IN)",
+  "url": "https://orcid.org/0000-0002-4238-9822"
+}

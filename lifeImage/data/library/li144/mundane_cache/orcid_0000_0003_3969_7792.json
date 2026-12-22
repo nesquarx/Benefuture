@@ -1,0 +1,41 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.maintenance_repair",
+  "fetched_at": "2026-12-21T19:00:12Z",
+  "id": "orcid_global:orcid:0000-0003-3969-7792",
+  "occupation": "mechanic",
+  "paragraph_count": 3,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Prof Marcus Schultz is widely known and admired for his scientific productivity, he is one of the most highly cited Critical Care researchers in the world.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "Schultz is a founding member of the ‘PROtective VEntilation’ (PROVE) Network (www.provenetwork.org), ‘CRIT CARE ASIA & AFRICA’, and ‘famICom’,",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Biography",
+      "text": "He is a researcher at Oxford University, Mahidol University, Medical University Vienna, and Kantonspital St. Gallen.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0003-3969-7792",
+  "region": "TH",
+  "sector": "s.built",
+  "slug": "orcid_0000_0003_3969_7792",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Marcus Schultz (TH)",
+  "url": "https://orcid.org/0000-0003-3969-7792"
+}

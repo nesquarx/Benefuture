@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.finance_accounting",
+  "fetched_at": "2026-12-21T18:36:13Z",
+  "id": "bias_in_bios:test:246",
+  "occupation": "accountant",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He is dedicated to helping clients make intelligent financial decisions and ethically minimize tax liability. His patience and determination ensure that every client is treated with high regard. Steve earned a Bachelors of Science in Accounting from Olivet University in Kankakee, IL. Mr. Bate also has a Master of Science in Business Administration from Saint Francis University in Fort Wayne, IN and a Master of Accounting and Financial Management from Keller Graduate School. Steve has a great deal of experience helping businesses with their Forecasts and Budgeting, expense control, and Financial Accounting and Analysis.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:246",
+  "sector": "s.economy",
+  "slug": "bias_in_bios_test_246",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "accountant (bias_in_bios #246)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=246&length=1"
+}

@@ -1,0 +1,26 @@
+{
+  "angle_group": "experimental_sciences",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:15",
+  "occupation": "physician",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He attended the University of California, San Francisco (UCSF), School of Medicine and subsequently trained at Children's Hospital Los Angeles for residency. The average patient rating for Dr. Tolcher is 4.5 stars out of 5. Anthem, Blue Cross/Blue Shield, and Coventry are among the insurance carriers that Dr. Tolcher honors. He has received the following distinction: Southern California Super Doctors. Dr. Tolcher's hospital/clinic affiliations include Providence Tarzana Medical Center, West Hills Hospital & Medical Center, and Children's Hospital Los Angeles (CHLA). He is open to new patients.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:15",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_15",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "physician (bias_in_bios #15)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=15&length=1"
+}

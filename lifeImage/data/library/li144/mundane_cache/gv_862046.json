@@ -1,0 +1,195 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:58:55Z",
+  "id": "global_voices:gv:862046",
+  "occupation": "worker",
+  "paragraph_count": 25,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Story",
+      "text": "This article was published on October 8, 2026, in O Joio e O Trigo. It was written and reported through a joint investigation by Thalita Pires Rodrigo Oliveira João Peres (O Joio e O Trigo), Andrea Rincón e Edier Buitrago (Cuestión Pública), Armando Talamantes e Kennia Velazquez (Quinto ElementoLAB), Ed Wanderley e Guilherme Cavalcanti (Agência Pública) with Lighthouse Reports. It is republished by Global Voices as part of a content partnership agreement, with minor edits to fit our style guide and length limits.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Story",
+      "text": "The world’s largest food and beverage manufacturers, along with the trade associations that represent them, have turned to the courts to delay, weaken, or prevent policies aimed at promoting healthier eating. A joint international investigation involving Global Voices partner O Joio e O Trigo identified 239 legal challenges against public health measures in six countries between 2010 and 2025. The lawsuits were filed in Brazil, Colombia, the United States, India, Mexico, and the United Kingdom. They involved policies such as front-of-package nutrition labeling, restrictions on advertising unhealthy products to children, and taxes on sugary drinks and ultra-processed foods. Combined, the cases add up to 595 years of litigation.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Story",
+      "text": "More than a third of the lawsuits filed by private companies whose identity could be determined were tied to just nine corporate groups. Among those with the largest number of cases are Coca-Cola, PepsiCo, and Mondelez.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Story",
+      "text": "The investigation found that companies do not necessarily need to win their cases to achieve favorable outcomes. In many instances, the time disputes take is enough to suspend a policy’s rollout, raise public-sector costs, and discourage governments from adopting new measures.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 4,
+      "section": "Story",
+      "text": "Even though most of the concluded cases ended with rulings against corporate interests, this delay produces what experts call regulatory chill: governments with limited staff and resources may avoid new policies out of fear of facing long, costly legal battles.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 5,
+      "section": "Story",
+      "text": "The most emblematic Brazilian case identified by the investigation involves RDC 24, a resolution approved in 2010 by Brazil’s National Health Surveillance Agency (Anvisa), a regulatory agency for the sector.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 6,
+      "section": "Story",
+      "text": "The regulation required that advertisements for foods and beverages high in sugar, sodium, and fat had to carry warnings about the risks of excessive consumption. The original proposal also included broader measures to protect children from advertising of unhealthy foods, but it was progressively weakened during the regulatory process.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 7,
+      "section": "Story",
+      "text": "Even in its more limited version, focused mainly on the consumer’s right to information, the resolution was challenged by organizations representing the food industry, the advertising sector, and media companies. Sixteen years later, it has never taken effect.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 8,
+      "section": "Story",
+      "text": "Children born the year the resolution was approved grew up without the protection Brazil’s health authority intended to create. Since Brazil’s minimum voting age is 16 years old, it means some of them would now be old enough to vote.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 9,
+      "section": "Story",
+      "text": "In total, the investigation identified 17 legal disputes related to food policy in Brazil. In 16 of them, the plaintiffs were trade associations rather than individually identified companies. Experts interviewed for the report said this model lets companies show a united front while shielding well-known brands from the public exposure that comes with litigation.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 10,
+      "section": "Story",
+      "text": "Twelve of the Brazilian disputes were related to RDC 24. The case contributed to Brazil having the longest average time in the higher courts among the countries analyzed: approximately eight and a half years.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 11,
+      "section": "Story",
+      "text": "The dispute reached Brazil’s Supreme Federal Court (STF), the country’s highest court, without a definitive answer to the central question: whether Anvisa has the authority to require health warnings on advertising for products high in sugar, fat, and sodium.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 12,
+      "section": "Story",
+      "text": "The absence of a ruling created a regulatory vacuum. Different courts issued contradictory decisions, and while the dispute dragged on, RDC 24 remained suspended in practice. Food advertising continued to be regulated mainly through a private self-regulation system run by the industry itself.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 13,
+      "section": "Story",
+      "text": "Throughout this period, the controversy also appears to have had an effect inside Anvisa. Former agency officials and experts interviewed for this report said the risk of further lawsuits heightened institutional insecurity and contributed to the health authority avoiding more ambitious proposals on food advertising.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 14,
+      "section": "Story",
+      "text": "After the investigation was published, World Health Organization (WHO) Director-General Tedros Adhanom Ghebreyesus said the findings were met with a “grim recognition.”",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 15,
+      "section": "Story",
+      "text": "“When harm and profit are tied to the same product, a familiar pattern of industry interference emerges: sowing doubt and obstructing regulation,” Tedros said, in comments sent to The Guardian.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 16,
+      "section": "Story",
+      "text": "According to him, the nearly 600 years of accumulated litigation documented by the investigation represent costly battles that drain countries’ legal and health resources. Tedros noted, however, that the outcomes of the lawsuits offer an encouraging conclusion: when governments hold firm on their policies, they win far more often than they lose, and public health measures tend to remain in force.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 17,
+      "section": "Story",
+      "text": "The WHO Director-General remembered that nearly one billion people — one out of seven people worldwide — were living with obesity in 2024. Unhealthy diets are also among the leading preventable drivers of chronic noncommunicable diseases, such as cardiovascular problems, diabetes, and cancer. These diseases caused at least 43 million deaths in 2021, more than 70 percent of them in low- and middle-income countries.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 18,
+      "section": "Story",
+      "text": "Among the measures recommended by the WHO are front-of-package nutrition warnings, restrictions on marketing unhealthy products, and taxes on sugary drinks. According to Tedros, these policies have already produced measurable results in different countries, but remain concentrated mainly in high- and upper-middle-income nations.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 19,
+      "section": "Story",
+      "text": "“This reflects a broader inequity, not only in the growing burden of disease but also in governments’ capacity to respond, an inequity that litigation compounds by delaying action where the need is greatest,” he said to The Guardian",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 20,
+      "section": "Story",
+      "text": "Tedros acknowledged the progress announced by some major companies in eliminating industrially produced trans fats, but noted these initiatives are not enough given the scale of the global health crisis.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 21,
+      "section": "Story",
+      "text": "Although judicialization takes different forms in each country, the investigation identified a transnational pattern. Mexico accounted for 193 of the 239 mapped lawsuits, many of them against the country’s nutrition warning label system. Companies argued, among other things, that the rules violated constitutional rights or “demonized” their products. Many of these arguments were rejected by the courts.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 22,
+      "section": "Story",
+      "text": "In the United States, beverage manufacturers’ associations went to court against municipal soda taxes. In Europe, legal threats often emerge even before laws are passed, creating uncertainty about whether taxes and restrictions are compatible with European Union rules. In the United Kingdom, Kellogg’s tried to overturn rules limiting the promotion of certain products in supermarkets, but lost the case.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 23,
+      "section": "Story",
+      "text": "In India, the investigation tracked the delay in adopting a front-of-package nutrition labeling system and lawsuits filed by companies against influencers who publicly reviewed the listed ingredients in products such as instant noodles and children’s foods.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 24,
+      "section": "Story",
+      "text": "The coalition built a database of legal challenges to laws and regulations aimed at improving the population’s diet between 2010 and 2025. Only cases that could be verified through official legal databases, court documents, or reliable secondary sources were included. The research excluded lawsuits related solely to fines or to rulings with no direct connection to public health policy.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "gv:862046",
+  "region": "india",
+  "sector": "s.work",
+  "slug": "gv_862046",
+  "source": "global_voices",
+  "source_license": "CC-BY 3.0 (Global Voices)",
+  "split": "train",
+  "title": "Ultra-processed food industry turns to the courts to delay public health policies in Brazil",
+  "url": "https://globalvoices.org/2026/12/21/ultra-processed-food-industry-turns-to-the-courts-to-delay-public-health-policies-in-brazil/"
+}

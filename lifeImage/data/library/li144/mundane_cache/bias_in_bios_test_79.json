@@ -1,0 +1,26 @@
+{
+  "angle_group": "experimental_sciences",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:79",
+  "occupation": "surgeon",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Dr. Almans Khan practices at Saifee Hospital in Charni Road, Mumbai and Masina Hospital in Byculla, Mumbai. She completed MBBS from D Y Patil Dental College, Navi Mumbai (New Mumbai) in 2007 and DNB - General Surgery from National Board Of Examination in 2012.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:79",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_79",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "surgeon (bias_in_bios #79)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=79&length=1"
+}

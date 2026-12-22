@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.music",
+  "fetched_at": "2026-12-21T18:36:14Z",
+  "id": "bias_in_bios:test:333",
+  "occupation": "rapper",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "A recurring theme in his works is his the love/hate relationship with the Borough of Amsterdam he grew up in: Amsterdam South East, better and infamously known as the Bijlmer, the name of one of the neighbourhoods within South East. In 2006 he released his solo debute ´BioLogica´. Read more on Last.fm. User-contributed text is available under the Creative Commons By-SA License; additional terms may apply..",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:333",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_333",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "rapper (bias_in_bios #333)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=333&length=1"
+}

@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fitness",
+  "fetched_at": "2026-12-21T18:36:13Z",
+  "id": "bias_in_bios:test:237",
+  "occupation": "yoga_teacher",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Her endeavours typically hold high regard for the environment and sustainability as she is passionate about creative activism through various expressions. Pema creates sculpture using predominantly natural materials and upcycled objects to portray her messages and has been a part of projects such as the Tarkine in Motion.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:237",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_237",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "yoga_teacher (bias_in_bios #237)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=237&length=1"
+}

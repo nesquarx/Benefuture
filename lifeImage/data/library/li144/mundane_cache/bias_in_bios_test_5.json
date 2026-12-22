@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.architecture_urban_design",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:5",
+  "occupation": "architect",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He holds a degree in B.A.Arch from the University of Nairobi.He is a passionate supporter of the venerable in the society that is why he works and support Rona Foundation in the Advisory board. He is God fearing and a member of Synod of the ACK Diocese of Maseno West. Married to Leah and 4 kids Betty, Noella and Emmanuel.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:5",
+  "sector": "s.built",
+  "slug": "bias_in_bios_test_5",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "architect (bias_in_bios #5)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=5&length=1"
+}

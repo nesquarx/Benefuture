@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.visual_arts",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:13",
+  "occupation": "photographer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She has been travelling the world, and worked, amongst others, on a documentary photography project in India with an orphanage. Check out her work here: www.abelinebentzon.dk",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:13",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_13",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "photographer (bias_in_bios #13)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=13&length=1"
+}

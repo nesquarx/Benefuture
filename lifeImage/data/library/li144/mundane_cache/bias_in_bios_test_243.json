@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.nutrition",
+  "fetched_at": "2026-12-21T18:36:13Z",
+  "id": "bias_in_bios:test:243",
+  "occupation": "dietitian",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Guided culinary nutrition tours at grocery stores, label reading workshops, plant-based cooking classes, and private nutrition counseling are some of the services offered. Heather completed her nutrition training at the University of North Florida and her Dietetic Internship was through Wellness Workdays. She has been a Food for Life instructor with PCRM since 2012, completed the Rouxbe professional certification in plant-based nutrition, and completed the plant-based nutrition certification through Cornell and the T. Colin Campbell foundation. 16. Randolph-Sheppard Vendors of Florida",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:243",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_243",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "dietitian (bias_in_bios #243)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=243&length=1"
+}

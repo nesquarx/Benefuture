@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.literature",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:145",
+  "occupation": "poet",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Her books include 'The Shuttered Eye' (1995), which won her an Eric Gregory Award and was shortlisted for the Forward Prize for Best First Collection, and 'In Defence of Adultery' (2003).",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:145",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_145",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "poet (bias_in_bios #145)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=145&length=1"
+}

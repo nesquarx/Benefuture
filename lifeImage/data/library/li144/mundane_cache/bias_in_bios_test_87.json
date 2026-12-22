@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:87",
+  "occupation": "nurse",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Mrs. Kristina A Burkland's NPI Number is #1487802997 and has been listed in the NPI registry for 10 years. Mrs. Kristina A Burkland's practice location is listed as: 455 Barclay Cir Suite D Rochester Hills, MI 48307-4774 and can be reached via phone at (248) 852-9596.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:87",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_87",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "nurse (bias_in_bios #87)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=87&length=1"
+}

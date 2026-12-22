@@ -1,0 +1,809 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 97,
+  "coarse_domain": "c.political_participation",
+  "fetched_at": "2026-12-21T18:25:09Z",
+  "lang": "en",
+  "pageid": 21492751,
+  "paragraph_count": 113,
+  "paragraphs": [
+    {
+      "has_citation": true,
+      "index": 0,
+      "section": "Lead",
+      "text": "Nelson Rolihlahla Mandela (18 July 1918 – 5 December 2013) was a South African anti-apartheid revolutionary, politician, and philanthropist who served as the first black and democratically elected president of South Africa from 1994 to 1999. His government focused on dismantling the legacy of apartheid by tackling institutionalised racism and fostering racial reconciliation. Ideologically an African nationalist and socialist, he served as president of the African National Congress (ANC) party from 1991 to 1997.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Lead",
+      "text": "A Xhosa, Mandela was born in Mvezo to the Thembu royal family. He studied law at the University of Fort Hare and the University of the Witwatersrand before working as a lawyer in Johannesburg. There he became involved in anti-colonial and African nationalist politics, joining the ANC in 1943 and co-founding its Youth League in 1944. After the National Party's white-only government established apartheid—a system of racial segregation that privileged whites—he and the ANC committed themselves to its overthrow. Mandela was appointed president of the ANC's Transvaal branch, rising to prominence for his involvement in the 1952 Defiance Campaign and the 1955 Congress of the People. He was repeatedly arrested for seditious activities and was unsuccessfully prosecuted in the 1956 Treason Trial. Influenced by Marxism, he secretly joined the South African Communist Party (SACP). Although initially committed to non-violent protest, in association with the SACP he co-founded the militant Umkhonto we Sizwe in 1961 and led a sabotage campaign against the government. In the Rivonia Trial in 1962 he was tried for conspiring to overthrow the state, and sentenced to life imprisonment.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Lead",
+      "text": "Mandela served 27 years in prison, initially on Robben Island, and later in Pollsmoor Prison and Victor Verster Prison. Amid growing domestic and international pressure, and with fears of a racial civil war, President F. W. de Klerk released him in 1990. Mandela and de Klerk negotiated an end to apartheid and organised the 1994 multiracial general election in which Mandela led the ANC to victory and became president. Leading a broad coalition government which promulgated a new constitution, Mandela emphasised reconciliation between the country's racial groups and created the Truth and Reconciliation Commission to investigate past human rights abuses. Economically, Mandela's administration retained its predecessor's liberal framework despite his own socialist beliefs, also introducing measures to encourage land reform, combat poverty, and expand healthcare services. Internationally, he acted as mediator in the Pan Am Flight 103 bombing trial and served as Secretary-General of the Non-Aligned Movement from 1998 to 1999. He declined a second presidential term and in 1999 was succeeded by his deputy, Thabo Mbeki. Mandela became an elder statesman and focused on combating poverty and HIV/AIDS through the charitable Nelson Mandela Foundation.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Lead",
+      "text": "Mandela was a controversial figure for much of his life. Although critics on the right denounced him as a communist terrorist and those on the radical left deemed him too eager to negotiate and reconcile with apartheid's supporters, he gained international acclaim for his activism. Widely regarded as an icon of moral leadership, democracy and social justice, he received more than 250 honours—including the Nobel Peace Prize—and became the subject of a cult of personality. He is held in deep respect within South Africa, where he is often referred to by his Xhosa clan name, Madiba, and described as the Father of the Nation.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 4,
+      "section": "Contents",
+      "text": "2 Early revolutionary activity 2.1 Law studies and the ANC Youth League: 1943–1949",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 5,
+      "section": "Contents",
+      "text": "2.2 Defiance Campaign and Transvaal ANC Presidency: 1950–1954",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 6,
+      "section": "Contents",
+      "text": "4 Negotiations to end apartheid 4.1 Early negotiations: 1990–1991",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 7,
+      "section": "Contents",
+      "text": "5 Presidency of South Africa (1994–1999) 5.1 General election: 1994",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 8,
+      "section": "Contents",
+      "text": "6 Post-presidency and final years (1999–2013) 6.1 Continued activism and philanthropy: 1999–2004",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 9,
+      "section": "Contents",
+      "text": "6.2 \"Retiring from retirement\": 2004–2013 6.2.1 Illness and death: 2011–2013",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 10,
+      "section": "Childhood: 1918–1934",
+      "text": "Mandela was born on 18 July 1918, in the village of Mvezo in Umtata, then part of South Africa's Cape Province. He received the forename Rolihlahla, a Xhosa term colloquially meaning \"troublemaker\", and in later years became known by his clan name, Madiba. His patrilineal great-grandfather, Ngubengcuka, was ruler of the Thembu Kingdom in the Transkeian Territories of South Africa's modern Eastern Cape province. Ngubengcuka's son Mandela was Nelson's grandfather and the source of his surname. Because Mandela was the king's child by a wife of the Ixhiba clan, a so-called \"Left-Hand House\", the descendants of his cadet branch of the royal family were morganatic, ineligible to inherit the throne but recognised as hereditary royal councillors.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 11,
+      "section": "Childhood: 1918–1934",
+      "text": "Nelson Mandela's father, Gadla Henry Mphakanyiswa Mandela, was a local chief; he was appointed royal councillor in 1915, after a governing white magistrate accused his predecessor of corruption. In 1926, Gadla was also sacked for corruption, but Nelson was told that his father had lost his job for standing up to the magistrate's unreasonable demands. A devotee of the god Qamata, Gadla was a polygamist with four wives, four sons and nine daughters, who lived in different villages. Nelson's mother was Gadla's third wife, Nosekeni Fanny, daughter of Nkedama of the Right Hand House and a member of the amaMpemvu clan of the Xhosa.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 12,
+      "section": "Childhood: 1918–1934",
+      "text": "No one in my family had ever attended school ... On the first day of school my teacher, Miss Mdingane, gave each of us an English name. This was the custom among Africans in those days and was undoubtedly due to the British bias of our education. That day, Miss Mdingane told me that my new name was Nelson. Why this particular name, I have no idea.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 13,
+      "section": "Childhood: 1918–1934",
+      "text": "Traditional Xhosa custom and taboo dominated Mandela's early life. He grew up with two sisters in his mother's kraal in the village of Qunu, where he tended herds and spent much time outside with other boys. Both his parents were illiterate, but Nosekeni, a devout Christian, sent him to a local Methodist school when he was about seven. Baptised a Methodist, Mandela received the English forename Nelson from his teacher. When Mandela was about nine, Gadla came to stay at Qunu, where he died of an undiagnosed ailment that Nelson believed to be lung disease. He later said that he inherited his father's \"proud rebelliousness\" and \"stubborn sense of fairness\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 14,
+      "section": "Childhood: 1918–1934",
+      "text": "Nosekeni took Nelson to the \"Great Place\" palace at Mqhekezweni, entrusting him to the guardianship of the Thembu regent, Chief Jongintaba Dalindyebo. Although he did not see his mother again for years, Mandela felt that Jongintaba and his wife Noengland treated him equally to their own children. As Mandela attended church services every Sunday with his guardians, Christianity became a significant part of his life. He attended a Methodist mission school next to the palace, where he studied English, Xhosa, history and geography. He developed a love of African history, listening to the tales told by elderly visitors to the palace. Nevertheless, at the time he considered the European colonizers not as oppressors but as benefactors who had brought education and other benefits. Aged 16, he, his cousin Justice and several other boys travelled to Tyhalarha to undergo the ulwaluko circumcision ritual that marked their transition from boys to men; afterwards he received the name Dalibunga.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 15,
+      "section": "Clarkebury, Healdtown, and Fort Hare: 1934–1940",
+      "text": "Intending to gain skills needed to become a privy councillor for the Thembu royal house, Mandela began his secondary education in 1933 at Clarkebury Methodist High School in Engcobo, a Western-style institution that was the largest school for black Africans in Thembuland. He claimed that he lost his \"stuck up\" attitude; he began playing sports and developed his lifelong love of gardening. He completed his Junior Certificate in two years, and in 1937 he moved to Healdtown, the Methodist college in Fort Beaufort attended by most Thembu royalty, including Justice. Mandela gained interest in native African culture, making his first non-Xhosa friend, a speaker of Sotho, and coming under the influence of one of his favourite teachers, a Xhosa who broke taboo by marrying a Sotho. Mandela spent much of his spare time at Healdtown as a long-distance runner and boxer, and in his second year he became a prefect.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 16,
+      "section": "Clarkebury, Healdtown, and Fort Hare: 1934–1940",
+      "text": "In 1939, Mandela began work on a BA degree at the University of Fort Hare, an elite black institution of approximately 150 students in Alice, Eastern Cape. He studied English, anthropology, politics, \"native administration\" and Roman-Dutch law in his first year, desiring to become an interpreter or clerk in the Native Affairs Department. Mandela befriended his kinsman K. D. Matanzima, as well as Oliver Tambo, who became a lifelong friend. He took up ballroom dancing, performed in a drama society play about Abraham Lincoln, and gave Bible classes in the local community. Although he had friends connected to the African National Congress (ANC) who wanted South Africa to be independent of the British Empire, Mandela avoided any involvement with the nascent movement, and became a vocal supporter of the British war effort when the Second World War began. At the end of his first year he became involved in a students' representative council (SRC) boycott against the quality of food, for which he was suspended from the university; he never returned.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 17,
+      "section": "Arriving in Johannesburg: 1941–1943",
+      "text": "Returning to Mqhekezweni in December 1940, Mandela found that Jongintaba had arranged marriages for him and Justice; dismayed, they fled to Johannesburg, arriving in April 1941. Mandela found work as a night watchman at Crown Mines, but was fired when the induna (headman) discovered that he was a runaway. He stayed with a cousin in George Goch Township, who introduced Mandela to realtor and ANC activist Walter Sisulu. Sisulu secured Mandela a job as an articled clerk at the law firm of Witkin, Sidelsky and Eidelman, run by Lazar Sidelsky, a liberal Jew sympathetic to the ANC's cause. At the firm, Mandela befriended Gaur Radebe—a Hlubi member of the ANC and Communist Party—and Nat Bregman, a Jewish communist who became his first white friend. Mandela attended Communist Party gatherings, where he was impressed that Europeans, Africans, Indians, and Coloureds mixed as equals. He later stated that he did not join the party because its atheism conflicted with his Christian faith, and because he saw the South African struggle as being racially based rather than as class warfare. Mandela signed up to a University of South Africa correspondence course, working on his bachelor's degree at night.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 18,
+      "section": "Arriving in Johannesburg: 1941–1943",
+      "text": "Earning a small wage, Mandela rented a room in the Xhoma family's house in the Alexandra township; Alexandra always remained a special place for him. Although embarrassed by his poverty, he briefly dated a Swazi woman before unsuccessfully courting his landlord's daughter. To save money and be closer to downtown Johannesburg, Mandela moved into the compound of the Witwatersrand Native Labour Association, living among miners of various tribes; as various chiefs visited the compound, he once met the Queen Regent of Basutoland. In late 1941, Jongintaba visited Johannesburg—there forgiving Mandela for running away—before returning to Thembuland, where he died in the winter of 1942. After passing his BA exams in early 1943, Mandela returned to Johannesburg to follow a political path as a lawyer rather than become a privy councillor in Thembuland.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 19,
+      "section": "Law studies and the ANC Youth League: 1943–1949",
+      "text": "Mandela began studying law at the University of the Witwatersrand, where he was the only black African student and faced racism. There, he befriended liberal and communist European, Jewish and Indian students, among them Joe Slovo and Ruth First. Mandela marched in August 1943 in support of a successful bus boycott to reverse fare rises. Joining the ANC, he became influenced by Sisulu, spending time with other activists at Sisulu's Orlando house, including his old friend Oliver Tambo. In 1943, Mandela met Anton Lembede, an ANC member affiliated with the \"Africanist\" branch of African nationalism virulently opposed to a racially united front against colonialism and imperialism or to an alliance with the communists. Despite his friendships with non-blacks and communists, Mandela embraced Lembede's views. Deciding on the need for a youth wing to mass-mobilise Africans in opposition to their subjugation, he was among a delegation that approached ANC president Alfred Bitini Xuma on the subject at his home in Sophiatown; the African National Congress Youth League (ANCYL) was founded on Easter Sunday 1944 in the Bantu Men's Social Centre, with Lembede as president; Mandela served on its executive committee.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 20,
+      "section": "Law studies and the ANC Youth League: 1943–1949",
+      "text": "At Sisulu's house, Mandela met Evelyn Mase, a trainee nurse and ANC activist from Engcobo, Transkei. Entering a relationship and marrying in October 1944, they lived with her relatives until moving into a rented house in the township of Orlando in early 1946. Their first child, Madiba \"Thembi\" Thembekile, was born in February 1945; a daughter, Makaziwe, was born in 1947 but died of meningitis nine months later. In early 1947, his three years of articles ended at Witkin, Sidelsky and Eidelman, and he decided to become a full-time student, subsisting on loans from the Bantu Welfare Trust.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 21,
+      "section": "Law studies and the ANC Youth League: 1943–1949",
+      "text": "In July 1947, Mandela rushed the ailing Lembede to hospital, where he died; his successor as ANCYL president, the more moderate Peter Mda, agreed to co-operate with communists and non-blacks, appointing Mandela ANCYL secretary. Mandela disagreed with Mda's approach, and in December 1947 supported an unsuccessful measure to expel communists from the ANCYL. In 1947, Mandela was elected to the executive committee of the ANC's Transvaal Province branch, serving under regional president C. S. Ramohanoe. Mandela and others forced Ramohanoe's resignation after he co-operated with Indians and communists.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 22,
+      "section": "Law studies and the ANC Youth League: 1943–1949",
+      "text": "In the 1948 South African general election, in which only whites were permitted to vote, the Afrikaner-dominated Herenigde Nasionale Party took power, soon uniting with the Afrikaner Party to form the National Party. The party codified and expanded racial segregation with new apartheid legislation. Gaining influence in the ANC, Mandela and his party cadre allies began advocating direct action against apartheid, such as boycotts and strikes; South African Indians had already carried out similar tactics. Xuma did not support these measures and was removed from the presidency in a vote of no confidence, replaced by James Moroka and a more militant executive committee containing Sisulu, Mda, Tambo and Godfrey Pitje. Having devoted his time to politics, Mandela failed his final year at Witwatersrand three times; he was denied his degree in December 1949.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 23,
+      "section": "Defiance Campaign and Transvaal ANC Presidency: 1950–1954",
+      "text": "Mandela took Xuma's place on the ANC national executive in March 1950, and that same year was elected national president of the ANCYL. In March, the Defend Free Speech Convention was held in Johannesburg, bringing together African, Indian and communist activists to call a general strike on May Day in protest against apartheid and white minority rule. Mandela opposed the strike because it was multi-racial and not ANC-led, but a majority of black workers took part, resulting in increased police repression and the introduction of the Suppression of Communism Act, 1950, affecting the actions of all protest groups. At the ANC national conference of December 1951, he continued arguing against a racially united front, but was outvoted.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 24,
+      "section": "Defiance Campaign and Transvaal ANC Presidency: 1950–1954",
+      "text": "Thereafter, Mandela rejected Lembede's Africanism and embraced the idea of a multi-racial front against apartheid. Influenced by friends like Moses Kotane and by the Soviet Union's support for wars of national liberation, his mistrust of communism broke down and he began reading literature by Karl Marx, Vladimir Lenin, and Mao Zedong, embracing the Marxist philosophy of dialectical materialism. Commenting on communism, he later stated that he \"found [himself] strongly drawn to the idea of a classless society which, to [his] mind, was similar to traditional African culture where life was shared and communal.\" In April 1952, Mandela began work at the H.M. Basner law firm, which was owned by a communist, although his increasing commitment to work and activism meant he spent less time with his family.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 25,
+      "section": "Defiance Campaign and Transvaal ANC Presidency: 1950–1954",
+      "text": "In 1952, the ANC prepared for a joint Defiance Campaign against apartheid with Indian and communist groups. The campaign was designed to follow the path of nonviolent resistance influenced by Mahatma Gandhi. At a Durban rally on 22 June, Mandela addressed an assembled crowd of 10,000 people, initiating the campaign protests for which he was arrested and briefly interned in Marshall Square prison. These events enhanced his political reputation. With further protests, the ANC's membership grew from 20,000 to 100,000 members; the government responded with mass arrests and introduced the Public Safety Act, 1953 to permit martial law. In May, authorities banned Transvaal ANC president J. B. Marks from making public appearances; he recommended Mandela as his successor. Although Africanists opposed his candidacy, Mandela was elected regional president in October.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 26,
+      "section": "Defiance Campaign and Transvaal ANC Presidency: 1950–1954",
+      "text": "In July 1952, Mandela was arrested under the Suppression of Communism Act and stood trial as one of the 21 accused—among them Moroka, Sisulu and Yusuf Dadoo—in Johannesburg. Found guilty of \"statutory communism\", a term that the government used to describe most opposition to apartheid, their sentence of nine months' hard labour was suspended for two years. In December, Mandela was given a six-month ban from attending meetings or talking to more than one individual at a time, making his Transvaal ANC presidency impractical, and during this period the Defiance Campaign petered out. In September 1953, Andrew Kunene read Mandela's \"No Easy Walk to Freedom\" speech at a Transvaal ANC meeting; the title was taken from a quote by Indian independence leader Jawaharlal Nehru, a seminal influence on Mandela's thought. The speech laid out a contingency plan for a scenario in which the ANC was banned. This Mandela Plan, or M-Plan, involved dividing the organisation into a cell structure with a more centralised leadership.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 27,
+      "section": "Defiance Campaign and Transvaal ANC Presidency: 1950–1954",
+      "text": "Mandela obtained work as an attorney for the firm Terblanche and Brigish, before moving to the liberal-run Helman and Michel, passing qualification exams to become a full-fledged attorney. In August 1953, Mandela and Tambo opened a law firm in downtown Johannesburg. The only African-run law firm in the country, it was popular with aggrieved black people, often dealing with cases of police brutality. The authorities forced the firm to transfer to a remote location after removing their office permit under the Group Areas Act; their clientele dwindled. As a lawyer of aristocratic heritage, Mandela was part of Johannesburg's elite black middle-class, and accorded much respect from the black community. Although Nelson and Evelyn had a second daughter, Makaziwe Phumia, in May 1954, their relationship became strained, and she accused him of adultery. He may have had affairs with ANC member Lillian Ngoyi and secretary Ruth Mompati; various individuals close to Mandela in this period have stated that Mompati bore him a child. His mother returned to Transkei, disgusted by her son's behaviour, while Evelyn embraced the Jehovah's Witnesses and rejected Nelson's preoccupation with politics.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 28,
+      "section": "Congress of the People and the Treason Trial: 1955–1961",
+      "text": "We, the people of South Africa, declare for all our country and the world to know:That South Africa belongs to all who live in it, black and white, and that no government can justly claim authority unless it is based on the will of the people.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 29,
+      "section": "Congress of the People and the Treason Trial: 1955–1961",
+      "text": "After taking part in the unsuccessful protest to prevent the forced relocation of all black people from the Sophiatown suburb of Johannesburg in February 1955, Mandela concluded that violent action would prove necessary to end apartheid and white minority rule. On his advice, Sisulu requested weaponry from the People's Republic of China, which was denied. Although the Chinese government supported the anti-apartheid struggle, they believed the movement unprepared for guerrilla warfare. With the involvement of the South African Indian Congress, the Coloured People's Congress, the South African Congress of Trade Unions and the Congress of Democrats, the ANC planned a Congress of the People, calling on all South Africans to send in proposals for a post-apartheid era. Based on the responses, Rusty Bernstein drafted a Freedom Charter calling for the creation of a democratic, non-racialist state with the nationalisation of major industry. The charter was adopted at a June 1955 conference in Kliptown, which police closed down. The tenets of the Freedom Charter remained important for Mandela.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 30,
+      "section": "Congress of the People and the Treason Trial: 1955–1961",
+      "text": "Following the end of a second ban in September 1955, Mandela went on a working holiday to Transkei to discuss the implications of the Bantu Authorities Act, 1951 with local Xhosa chiefs, also visiting his mother and foster mother before proceeding to Cape Town. In March 1956, he received his third ban on public appearances, but he often defied it. Mandela's marriage broke down and Evelyn left him, taking their children to live with her brother. Initiating divorce proceedings in May 1956, she claimed that Mandela had physically abused her; he denied the allegations and fought for custody of their children. She withdrew her petition of separation in November, but Mandela filed for divorce in January 1958; the divorce was finalised in March, with the children placed in Evelyn's care. During the divorce proceedings, he began courting a social worker, Winnie Madikizela, whom he married in Bizana in June 1958. Together they had two children: Zenani in 1959 and Zindziswa in 1960.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 31,
+      "section": "Congress of the People and the Treason Trial: 1955–1961",
+      "text": "In December 1956, Mandela was arrested alongside most of the ANC national executive and accused of \"high treason\" against the state. Held in Johannesburg Prison amid mass protests, they underwent a preparatory examination before being granted bail. The defence's refutation began in January 1957, overseen by lawyer Vernon Berrangé, and continued until the case was adjourned in September. In January 1958, Oswald Pirow was appointed prosecutor, and in February the judge ruled that there was \"sufficient reason\" for the defendants to go on trial in the Transvaal Supreme Court. The formal Treason Trial began in Pretoria in August 1958; the defendants successfully applied to have the three judges—all linked to the governing National Party—replaced. In August, one charge was dropped, and in October the prosecution withdrew its indictment, submitting a reformulated version in November which argued that the ANC leadership committed high treason by advocating violent revolution, a charge the defendants denied.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 32,
+      "section": "Congress of the People and the Treason Trial: 1955–1961",
+      "text": "In April 1959, Africanists dissatisfied with the ANC's united front approach founded the Pan-Africanist Congress (PAC); Mandela described the PAC's racially exclusionary views as \"immature\" and \"naïve\". Both parties took part in an anti-pass campaign in early 1960, in which Africans burned the passes that they were legally obliged to carry. Police fired upon one of the PAC-organised demonstrations, resulting in the deaths of 69 protesters in the Sharpeville massacre. The incident brought the government international condemnation and resulted in rioting throughout South Africa; Mandela publicly burned his pass in solidarity.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 33,
+      "section": "Congress of the People and the Treason Trial: 1955–1961",
+      "text": "The government implemented state of emergency measures, declaring martial law and banning the ANC and PAC; in March, they arrested Mandela and other activists, imprisoning them for five months without charge in the unsanitary conditions of the Pretoria Local prison. Unable to reach Mandela and his co-defendants in the Treason Trial, the lawyers decided to withdraw in protest until the accused were released when the state of emergency was lifted in late August 1960. Over the following months, Mandela used his free time to organise an All-In African Conference near Pietermaritzburg, Natal, in March 1961, at which 1,400 anti-apartheid delegates met, agreeing on a stay-at-home strike to mark 31 May, the day South Africa became a republic. On 29 March 1961, the judges produced a verdict of not guilty in the Treason Trial, ruling that there was insufficient evidence to convict the accused of \"high treason\"; the outcome embarrassed the government.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 34,
+      "section": "MK, the SACP, and African tour: 1961–1962",
+      "text": "Disguised as a chauffeur, Mandela travelled around the country incognito, organising the ANC's new cell structure and the planned mass stay-at-home strike. Referred to as the \"Black Pimpernel\" in the press—a reference to Emma Orczy's 1905 novel The Scarlet Pimpernel—the police put out a warrant for his arrest. Mandela held secret meetings with reporters, and after the government failed to prevent the strike, he warned them that many anti-apartheid activists would soon resort to violence through groups like the PAC's Poqo. He believed that the ANC should form an armed group to channel some of this violence in a controlled direction, convincing both ANC leader Albert Luthuli—who was morally opposed to violence—and allied activist groups of its necessity.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 35,
+      "section": "MK, the SACP, and African tour: 1961–1962",
+      "text": "Inspired by the actions of Fidel Castro's 26th of July Movement in the Cuban Revolution, in 1961, Mandela, Sisulu and Slovo co-founded Umkhonto we Sizwe (\"Spear of the Nation\", abbreviated MK). Becoming chairman of the militant group, Mandela gained ideas from literature on guerrilla warfare by Marxist militants Mao and Che Guevara as well as from the military theorist Carl von Clausewitz. MK later gained recognition as the ANC's armed wing. Most early MK members were white communists who were able to conceal Mandela in their homes; after hiding in communist Wolfie Kodesh's flat in Berea, Mandela moved to the communist-owned Liliesleaf Farm in Rivonia, there joined by Raymond Mhlaba, Slovo and Bernstein, who put together the MK constitution. Although in later life Mandela denied ever being a member of the Communist Party, historical research published in 2011 suggested that he had joined in the late 1950s or early 1960s. Both the SACP and the ANC confirmed this after Mandela's death.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 36,
+      "section": "MK, the SACP, and African tour: 1961–1962",
+      "text": "We of Umkhonto have always sought to achieve liberation without bloodshed and civil clash. Even at this late hour, we hope that our first actions will awaken everyone to a realisation of the dangerous situation to which Nationalist policy is leading. We hope that we will bring the Government and its supporters to their senses before it is too late so that both government and its policies can be changed before matters reach the desperate stage of civil war.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 37,
+      "section": "MK, the SACP, and African tour: 1961–1962",
+      "text": "Operating through a cell structure, MK planned to carry out acts of sabotage that would exert maximum pressure on the government with minimum casualties; they sought to bomb military installations, power plants, telephone lines, and transport links at night, when civilians were not present. Mandela stated that they chose sabotage because it was the least harmful action, did not involve killing, and offered the best hope for racial reconciliation afterwards. Soon after ANC leader Luthuli was awarded the Nobel Peace Prize, MK announced its existence with 57 bombings on Dingane's Day (16 December) 1961, followed by further attacks on New Year's Eve.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 38,
+      "section": "MK, the SACP, and African tour: 1961–1962",
+      "text": "The ANC sent Mandela as a delegate to the February 1962 meeting of the Pan-African Freedom Movement for East, Central and Southern Africa (PAFMECSA) in Addis Ababa, Ethiopia. Leaving South Africa in secret via Bechuanaland, on his way Mandela visited Tanganyika and met with President Julius Nyerere. Arriving in Ethiopia, Mandela met with Emperor Haile Selassie I, and gave his speech after Selassie's at the conference. After the symposium, he visited Egypt, Tunisia, Morocco, Mali, Guinea, Sierra Leone, Liberia and Senegal, receiving funds from Tunisian president Habib Bourguiba, Liberian president William Tubman and Guinean president Ahmed Sékou Touré. He left Africa for London, England, where he met anti-apartheid activists, reporters and politicians. Upon returning to Ethiopia, he began a six-month course in guerrilla warfare, but the ANC recalled him to South Africa after two months.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 39,
+      "section": "Arrest and Rivonia trial: 1962–1964",
+      "text": "On 5 August 1962, police captured Mandela along with fellow activist Cecil Williams near Howick. Many MK members suspected that the authorities had been tipped off with regard to Mandela's whereabouts. In later years, American diplomat Donald Rickard revealed that the Central Intelligence Agency, which feared Mandela's associations with communists, had informed the South African police of his location. Jailed in Johannesburg's Marshall Square prison, Mandela was charged with inciting workers' strikes and leaving the country without permission. Representing himself with Slovo as legal advisor, Mandela intended to use the trial to showcase the ANC's antiracist stance while supporters demonstrated outside the court. Moved to Pretoria, where his wife could visit him, he began correspondence studies for a Bachelor of Laws (LLB) degree from the University of London International Programmes. His hearing began in October, but he disrupted proceedings by wearing a traditional kaross, refusing to call any witnesses, and turning his plea of mitigation into a political speech. Found guilty, he was sentenced to five years' imprisonment; as he left the courtroom, supporters sang \"Nkosi Sikelel iAfrika\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 40,
+      "section": "Arrest and Rivonia trial: 1962–1964",
+      "text": "I have fought against white domination, and I have fought against black domination. I have cherished the ideal of a democratic and free society in which all persons will live together in harmony and with equal opportunities. It is an ideal which I hope to live for and to see realised. But if it needs be, it is an ideal for which I am prepared to die.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 41,
+      "section": "Arrest and Rivonia trial: 1962–1964",
+      "text": "On 11 July 1963, police raided Liliesleaf Farm, arresting those that they found there and uncovering paperwork documenting MK's activities, some of which mentioned Mandela. The Rivonia Trial began at Pretoria Supreme Court in October, with Mandela and his comrades charged with four counts of sabotage and conspiracy to violently overthrow the government. Judge Quartus de Wet soon threw out the prosecution's case for insufficient evidence, but prosecutor Percy Yutar reformulated the charges, presenting his new case from December 1963 until February 1964, calling 173 witnesses and bringing thousands of documents and photographs to the trial.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 42,
+      "section": "Arrest and Rivonia trial: 1962–1964",
+      "text": "Although four of the accused denied involvement with MK, Mandela and the other five accused admitted sabotage but denied that they had ever agreed to initiate guerrilla war against the government. At the opening of the defence's proceedings, Mandela gave his three-hour \"I Am Prepared to Die\" speech. Despite official censorship, the press widely reported the speech, inspired by Castro's \"History Will Absolve Me\". Mandela had had South African novelist and Nobel laureate Nadine Gordimer and British journalist Anthony Sampson edit the speech; both cherished the ideal of a democratic and free society. The trial gained international attention; the United Nations and World Peace Council called for the release of the accused, while the University of London Union voted Mandela to its presidency. On 12 June 1964, Justice De Wet found Mandela and two of his co-accused guilty on all four charges; although the prosecution had called for death sentences, the judge instead condemned them to life imprisonment.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 43,
+      "section": "Robben Island: 1964–1982",
+      "text": "In 1964, Mandela and his co-accused were transferred from Pretoria to the prison on Robben Island, remaining there for the next 18 years. Isolated from non-political prisoners in Section B, Mandela was imprisoned in a damp concrete cell measuring 8 by 7 feet (2.4 by 2.1 m), with a straw mat on which to sleep. Verbally and physically harassed by white prison wardens, the Rivonia Trial prisoners spent their days breaking rocks into gravel, until being reassigned in January 1965 to work in a lime quarry. Mandela was initially forbidden to wear sunglasses, and the glare from the lime permanently damaged his eyesight. At night, he worked on his LLB degree, which he obtained from the University of London through a correspondence course with Wolsey Hall, Oxford, but he was locked in solitary confinement on several occasions for the possession of smuggled news clippings. He was initially classified as the lowest grade of prisoner, Class D, meaning that he was permitted one visit and one letter every six months, although all mail was censored. By 1975, Mandela had become a Class A prisoner, allowing him greater numbers of visits and letters. He corresponded with anti-apartheid activists like Mangosuthu Buthelezi and Desmond Tutu, and wrote to Albert Luthuli's widow Nokukhanya Bhengu to offer his condolences when Luthuli died. In 1975, he began his autobiography, which was smuggled to London, but remained unpublished at the time; prison authorities discovered several pages, and his LLB study privileges were revoked for four years. Instead, he devoted his spare time to gardening and reading until the authorities permitted him to resume his LLB degree studies in 1980.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 44,
+      "section": "Robben Island: 1964–1982",
+      "text": "The political prisoners took part in work and hunger strikes to improve prison conditions. ANC prisoners elected Mandela to their four-man \"High Organ\" along with Sisulu, Govan Mbeki and Raymond Mhlaba, and he involved himself in a group, named Ulundi, that represented all political prisoners on the island, through which he forged links with PAC and Yu Chi Chan Club members. Initiating the \"University of Robben Island\", whereby prisoners lectured on their own areas of expertise, he debated socio-political topics with his comrades.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 45,
+      "section": "Robben Island: 1964–1982",
+      "text": "Though attending Christian Sunday services, Mandela studied Islam. He also studied Afrikaans, hoping to build a mutual respect with the warders and convert them to his cause. Various official visitors met with Mandela, most significantly the liberal parliamentary representative Helen Suzman of the Progressive Party, who championed Mandela's cause outside of prison. Mandela's mother visited in 1968, dying soon after, and his firstborn son Thembi died in a car accident the following year; he was forbidden from attending either funeral. His wife Winnie was rarely able to see him, being imprisoned for political activity until 1977, and his daughters first visited in December 1975.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 46,
+      "section": "Robben Island: 1964–1982",
+      "text": "After 1967, prison conditions improved. Black prisoners were given trousers rather than shorts, games were permitted, and the standard of their food was raised. In 1969, Gordon Bruce developed an escape plan for Mandela, but it was abandoned after a Bureau of State Security (BOSS) agent infiltrated the conspiracy; the agent hoped to see Mandela shot during the escape. In 1970, Commander Piet Badenhorst became commanding officer. Mandela, seeing increased physical and mental abuse of prisoners, complained to visiting judges, who had Badenhorst reassigned. He was replaced by Commander Willie Willemse, who developed a co-operative relationship with Mandela and sought to improve prison standards.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 47,
+      "section": "Robben Island: 1964–1982",
+      "text": "By the late 1960s, Mandela's fame had been eclipsed by Steve Biko and the Black Consciousness Movement (BCM). Seeing the ANC as ineffectual, the BCM called for militant action, but, following the Soweto uprising of 1976, many BCM activists were imprisoned on Robben Island. Mandela tried to build a relationship with these young radicals, although he criticised their racialism and contempt for white anti-apartheid activists. Renewed international interest in his plight came at his 60th birthday in July 1978. He was awarded an honorary doctorate in Lesotho, the Jawaharlal Nehru Award for International Understanding in India in 1979, and the Freedom of the City of Glasgow, Scotland in 1981. In March 1980, journalist Percy Qoboza developed the slogan \"Free Mandela!\", sparking an international campaign that led the UN Security Council to call for his release. Despite increasing foreign pressure, the government refused, relying on the United States and the United Kingdom, whose leaders considered the ANC a terrorist organisation and supported its suppression.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 48,
+      "section": "Pollsmoor Prison: 1982–1988",
+      "text": "In April 1982, Mandela was transferred to Pollsmoor Prison in Tokai, Cape Town, along with senior ANC leaders Walter Sisulu, Andrew Mlangeni, Ahmed Kathrada and Raymond Mhlaba; they believed that they were being isolated to remove their influence on younger activists at Robben Island. Conditions at Pollsmoor were better than at Robben Island, although Mandela missed the camaraderie and scenery of the island. Getting on well with Pollsmoor's commanding officer, Mandela was permitted to create a roof garden; he also read voraciously and corresponded widely, now being permitted 52 letters a year. He was appointed patron of the multi-racial United Democratic Front (UDF), founded to combat the reforms of South African president P. W. Botha, whose National Party government had permitted Coloured and Indian citizens—but not black Africans—to vote for their own parliaments with control over education, health and housing. Like Mandela, the UDF saw this as an attempt to divide the anti-apartheid movement on racial lines.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 49,
+      "section": "Pollsmoor Prison: 1982–1988",
+      "text": "The early 1980s witnessed heightened violence across the country, and many predicted civil war. Under pressure from an international lobby, various multinational banks stopped investing in South Africa, leading to economic stagnation. Numerous banks and British prime minister Margaret Thatcher asked Botha to release Mandela—then at the height of his international fame—to defuse the volatile situation. Although considering Mandela a dangerous \"arch-Marxist\", Botha offered him, in February 1985, a release from prison if he stated his opposition to political violence. Mandela spurned the offer, releasing a statement through his daughter Zindzi: \"What freedom am I being offered while the organisation of the people [ANC] remains banned? Only free men can negotiate. A prisoner cannot enter into contracts.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 50,
+      "section": "Pollsmoor Prison: 1982–1988",
+      "text": "In 1985, Mandela underwent surgery on an enlarged prostate gland before being given new solitary quarters on the ground floor. He was met by an international delegation sent to negotiate a settlement, but Botha's government refused to co-operate, calling a state of emergency in June and initiating a police crackdown on unrest. In response, the ANC committed 466 attacks in the next two years. The violence escalated as the government used the army and police to combat the resistance and provided covert support for vigilante groups and the Zulu nationalist movement Inkatha, which was involved in an increasingly violent struggle with the ANC. Mandela requested talks with Botha but was denied, instead meeting with various government ministers between 1987 and 1990. The ministers agreed to the release of political prisoners and the legalisation of the ANC if they would permanently renounce violence, break links with the Communist Party, and not insist on majority rule. Mandela rejected these conditions, insisting that the ANC would end its armed activities only when the government renounced violence.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 51,
+      "section": "Pollsmoor Prison: 1982–1988",
+      "text": "Mandela's 70th birthday in July 1988 attracted international attention, including a tribute concert at London's Wembley Stadium televised and watched by an estimated 200 million viewers. Although presented globally as a heroic figure, he faced personal problems when ANC leaders informed him that his wife Winnie had set herself up as head of a gang, the \"Mandela United Football Club\", which had been responsible for torturing and killing opponents—including children—in Soweto. Though some encouraged him to divorce her, he decided to remain loyal until she was found guilty by trial.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 52,
+      "section": "Victor Verster Prison and release: 1988–1990",
+      "text": "Recovering from tuberculosis exacerbated by the damp conditions in his cell, Mandela was moved to Victor Verster Prison, near Paarl, in December 1988. He was housed in the relative comfort of a warder's house with a personal cook, and he used the time to complete his LLB degree. He was permitted many visitors and organised secret communications with exiled ANC leader Oliver Tambo.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 53,
+      "section": "Victor Verster Prison and release: 1988–1990",
+      "text": "After suffering a stroke in 1989, Botha resigned as leader of the National Party and was replaced by F. W. de Klerk. Botha unexpectedly invited Mandela to a meeting over tea in July 1989, an invitation Mandela considered genial. De Klerk succeeded Botha as state president six weeks later; the new president believed that apartheid was unsustainable and released a number of ANC prisoners. Following the fall of the Berlin Wall in November 1989, de Klerk called his cabinet together to debate legalising the ANC and freeing Mandela. Although some opposed his plans, de Klerk met with Mandela in December to discuss the situation, a meeting both men considered friendly, before legalising all formerly banned political parties in February 1990 and announcing Mandela's unconditional release. For the first time in 20 years, photographs of Mandela were allowed to be published in South Africa.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 54,
+      "section": "Victor Verster Prison and release: 1988–1990",
+      "text": "Leaving Victor Verster Prison on 11 February, Mandela held his wife's hand in front of amassed crowds and the press; the event was broadcast live across the world. Driven to Cape Town's City Hall through crowds, he gave a speech declaring his commitment to peace and reconciliation with the white minority, but he made it clear that the ANC's armed struggle would continue in defense against apartheid. He expressed hope that the government would agree to negotiations, and insisted on giving the black majority the right to vote in national and local elections. Staying at Desmond Tutu's home, in the following days Mandela met with friends, activists, and press, speaking to an estimated 100,000 people at Johannesburg's FNB Stadium. Mandela was a planned target of Project Coast with the intention to poison him with toxic agents to damage his mental capacities whilst he was incarcerated during the Botha regime. According to later witnesses during the trial of Dr. Wouter Basson in 2002, the initial plan was to poison Mandela with thallium shortly before his release in 1990.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 55,
+      "section": "Early negotiations: 1990–1991",
+      "text": "Mandela proceeded on an African tour, meeting supporters and politicians in Zambia, Zimbabwe, Namibia, Libya and Algeria, and continuing to Sweden, where he was reunited with Tambo, and London, where he appeared at the Nelson Mandela: An International Tribute for a Free South Africa concert at Wembley Stadium. Encouraging foreign countries to support sanctions against the apartheid government, he met state leaders in France, the Vatican, and the United Kingdom. In the United States, he met President George H. W. Bush, addressed both Houses of Congress and visited eight cities, being particularly popular among the African American community. In Cuba, he became friends with President Castro, whom he had long admired. He met the Indian, Indonesian, Malaysian, and Australian leaders and visited Japan, but not the Soviet Union, a longtime ANC supporter.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 56,
+      "section": "Early negotiations: 1990–1991",
+      "text": "In May 1990, Mandela led a multiracial ANC delegation into preliminary negotiations with a government delegation of 11 Afrikaner men. Mandela impressed them with his discussions of Afrikaner history, and the negotiations led to the Groot Schuur Minute, in which the government lifted the state of emergency. In August, Mandela offered a ceasefire, the Pretoria Minute; MK activists criticised this move. He spent much time trying to unify the ANC, appearing at a Johannesburg conference in December attended by 1,600 delegates, many of whom found him more moderate than expected. At the ANC's July 1991 national conference in Durban, Mandela admitted that the party had faults and wanted to build a task force for securing majority rule. At the conference, a 50-strong multiracial, mixed gendered national executive was elected; Mandela replaced the ailing Tambo as ANC president.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 57,
+      "section": "Early negotiations: 1990–1991",
+      "text": "Mandela was given an office in the newly purchased ANC headquarters at Shell House, Johannesburg, and moved into Winnie's large Soweto home. Their marriage became strained as he learned of her affair with Dali Mpofu, but he supported her during her trial for kidnapping and assault. He gained funding for her defence from the International Defence and Aid Fund for Southern Africa and from Libyan leader Muammar Gaddafi, but, in June 1991, she was found guilty and sentenced to six years in prison, reduced to two on appeal. On 13 April 1992, Mandela publicly announced his separation from Winnie. The ANC forced her to step down from the national executive for misappropriating ANC funds; Mandela moved into the mostly white Johannesburg suburb of Houghton. Mandela's prospects for a peaceful transition were further damaged by an increase in \"black-on-black\" violence, particularly between ANC and Inkatha supporters in KwaZulu-Natal, which resulted in thousands of deaths. Mandela met with Inkatha leader Mangosuthu Buthelezi, but the ANC prevented further negotiations on the issue. Mandela argued that a \"third force\" within the state intelligence services was fuelling the killings of civilians and blamed President de Klerk—whom he increasingly distrusted—for the Sebokeng massacre. In September 1991, Mandela, Buthelezi and de Klerk signed a peace accord at a national conference in Johannesburg, though the violence continued.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 58,
+      "section": "CODESA talks: 1991–1992",
+      "text": "The Convention for a Democratic South Africa (CODESA) began in December 1991 at the Johannesburg World Trade Centre, attended by 228 delegates from 19 political parties. Although Cyril Ramaphosa led the ANC's delegation, Mandela remained a key figure. After de Klerk used the closing speech to condemn the ANC's violence, Mandela took to the stage to denounce him as an illegitimate president. Little negotiation was achieved. CODESA 2 was held in May 1992, at which de Klerk insisted that post-apartheid South Africa must use a federal system with a rotating presidency to ensure the protection of ethnic minorities; Mandela opposed this, demanding a unitary system governed by majority rule. After government-aided Inkatha militants massacred ANC activists, Mandela called off the negotiations, before attending a meeting of the Organisation of African Unity in Senegal, at which he called for a special session of the UN Security Council and proposed that a UN peacekeeping force be stationed in South Africa to prevent \"state terrorism\". In August, the ANC organised the largest-ever strike in South African history, and supporters marched on Pretoria.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 59,
+      "section": "CODESA talks: 1991–1992",
+      "text": "Following the Bisho massacre, in which the Ciskei Defence Force shot dead 28 ANC supporters and one soldier during a protest march, Mandela realised that mass action was leading to further violence and resumed negotiations in September. He agreed to do so on the conditions that all political prisoners be released, that Zulu traditional weapons be banned, and that Zulu hostels would be fenced off; de Klerk relented. The negotiations called for a multiracial general election, resulting in a five-year coalition government of national unity and a constitutional assembly that gave the National Party continuing influence. The ANC also conceded to safeguarding the jobs of white civil servants; such concessions brought fierce internal criticism. The duo agreed on an interim constitution based on a liberal democratic model, guaranteeing separation of powers, creating a constitutional court, and including a US-style bill of rights; it also divided the country into nine provinces, each with its own premier and civil service.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 60,
+      "section": "CODESA talks: 1991–1992",
+      "text": "The democratic process was threatened by the Concerned South Africans Group (COSAG), an alliance of black ethnic-secessionist groups like Inkatha and far-right Afrikaner parties; in June 1993, the far-right Afrikaner Weerstandsbeweging (AWB) stormed the Kempton Park World Trade Centre. Following the murder of ANC activist Chris Hani, Mandela made a publicised speech to calm rioting, soon after appearing at a mass funeral in Soweto for Tambo, who had died of a stroke. In July 1993, both Mandela and de Klerk visited the United States, independently meeting President Bill Clinton, and each receiving the Liberty Medal. Soon after, Mandela and de Klerk were jointly awarded the Nobel Peace Prize in Norway. Influenced by Thabo Mbeki, Mandela began meeting with big business figures, and he played down his support for nationalisation, fearing that he would scare away much-needed foreign investment. At the January 1992 World Economic Forum in Switzerland, members of the Chinese and Vietnamese Communist parties had encouraged him to embrace private enterprise, though socialist ANC members criticised this.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 61,
+      "section": "General election: 1994",
+      "text": "With the election set for 27 April 1994, the ANC began campaigning, opening 100 election offices and orchestrating People's Forums across the country at which Mandela could appear, as a highly popular figure among black South Africans. With the slogan \"a better life for all\", the ANC campaigned on a Reconstruction and Development Programme (RDP) to build a million houses in five years, introduce universal free education and extend access to water and electricity. Except for the Weekly Mail and the New Nation, South Africa's press opposed Mandela's election, fearing continued ethnic strife, instead supporting the National or Democratic Party. Mandela devoted much time to fundraising for the ANC, touring North America, Europe and Asia to meet wealthy donors, including former supporters of the apartheid regime. He also urged a reduction in the voting age from 18 to 14; rejected by the ANC, this policy became the subject of ridicule.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 62,
+      "section": "General election: 1994",
+      "text": "Concerned that COSAG would undermine the election, particularly in the wake of the conflict in Bophuthatswana and the Shell House massacre—incidents of violence involving the AWB and Inkatha, respectively—Mandela met with Afrikaner politicians and generals, including P. W. Botha, Pik Botha and Constand Viljoen, persuading many to work within the democratic system. He and de Klerk convinced Inkatha's Buthelezi to enter the elections rather than launch a war of secession. De Klerk and Mandela appeared on a televised debate; Mandela's offer to shake de Klerk's hand surprised him. The election went ahead with little violence, although an AWB cell killed 20 with car bombs. The ANC won 63% of the vote, just short of the two-thirds majority needed to change the constitution. The ANC took seven provinces, while Inkatha and the National Party each took one. Mandela voted at the Ohlange High School in Durban, and though the ANC's victory assured his election as president, he accepted that the election had witnessed fraud and sabotage.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 63,
+      "section": "Tenure",
+      "text": "The newly elected National Assembly's first act was to formally elect Mandela as South Africa's first black chief executive. His inauguration in Pretoria, on 10 May 1994, was televised to a billion viewers globally, and was attended by four thousand guests including various world leaders. Mandela headed a Government of National Unity dominated by the ANC—which had no experience of governing by itself—but containing representatives from the National Party and Inkatha, both of which were entitled under the Interim Constitution to government seats by virtue of winning at least 20 seats. Mandela appointed both de Klerk and Thabo Mbeki as deputy presidents. Although Mbeki had not been his first choice for the job, Mandela grew to rely on him throughout his presidency, allowing him to shape policy details. Moving into the presidential office at Tuynhuys in Cape Town, Mandela allowed de Klerk to retain the presidential residence in the Groote Schuur estate, instead settling into the nearby Westbrooke manor, which he renamed \"Genadendal\", meaning \"Valley of Mercy\" in Afrikaans. Retaining his Houghton home, he also had a house built in his home village of Qunu, which he visited regularly, meeting with locals and judging tribal disputes.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 64,
+      "section": "Tenure",
+      "text": "Aged 76, Mandela faced various ailments, and although exhibiting continued energy, he felt isolated and lonely. He often entertained celebrities, befriended wealthy businessmen, and met with Queen Elizabeth II on her March 1995 state visit to South Africa, which earned him strong criticism from ANC anti-capitalists. However, Mandela lived simply, donating a third of his R 552,000 annual income to the Nelson Mandela Children's Fund, which he had founded in 1995. Although dismantling press censorship, speaking out in favour of freedom of the press and befriending many journalists, Mandela criticised much of the country's media, noting that it was overwhelmingly owned and run by middle-class whites and believing that it focused too much on scaremongering about crime.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 65,
+      "section": "Tenure",
+      "text": "In December 1994, Mandela published Long Walk to Freedom, an autobiography based around a manuscript he had written in prison, augmented by interviews conducted with American journalist Richard Stengel. In late 1994, he attended the 49th conference of the ANC in Bloemfontein, at which a more militant national executive was elected; among them was his wife, Winnie Mandela. She expressed an interest in reconciling, but Nelson initiated divorce proceedings in August 1995. By 1995, he had entered into a relationship with Graça Machel, the widow of Mozambican president Samora Machel. She was 27 years Mandela's junior. They had first met in July 1990 when she was still in mourning, but their friendship grew into a partnership, with Machel accompanying him on many of his foreign visits. She turned down Mandela's first marriage proposal, wanting to retain some independence and dividing her time between Maputo and Johannesburg.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 66,
+      "section": "Tenure",
+      "text": "Gracious but steely, [Mandela] steered a country in turmoil toward a negotiated settlement: a country that days before its first democratic election remained violent, riven by divisive views and personalities. He endorsed national reconciliation, an idea he did not merely foster in the abstract, but performed with panache and conviction in reaching out to former adversaries. He initiated an era of hope that, while not long-lasting, was nevertheless decisive, and he garnered the highest international recognition and affection.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 67,
+      "section": "Tenure",
+      "text": "Mandela saw national reconciliation as the primary task of his presidency. Having seen other post-colonial African economies damaged by the departure of white elites, Mandela worked to reassure South Africa's white population that they were protected and represented in \"the Rainbow Nation\". Although the ANC would dominate his Government of National Unity, he attempted to create a broad coalition by appointing de Klerk as deputy president and other National Party officials and Buthelezi as ministers. The remainder of Mandela's Cabinet were ANC members; some had long been his comrades, while others were far younger. Mandela's relationship with de Klerk was strained; Mandela found de Klerk provocative, and de Klerk felt that Mandela was intentionally humiliating him. In January 1995, Mandela chastised de Klerk for awarding amnesty to 3,500 police officers just before the election, and later criticised him for defending former minister of defence Magnus Malan when Malan was charged with murder.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 68,
+      "section": "Tenure",
+      "text": "Mandela met with senior figures of the apartheid regime, including lawyer Percy Yutar and Betsie Schoombee, widow of Prime Minister Hendrik Verwoerd, also laying a wreath by the statue of Afrikaner hero Daniel Theron. Emphasising personal forgiveness and reconciliation, He encouraged black South Africans to get behind the previously hated national rugby team, the Springboks, as South Africa hosted the 1995 Rugby World Cup. Mandela wore a Springbok shirt at the final against New Zealand, and after the Springboks won the match, Mandela presented the trophy to captain Francois Pienaar, an Afrikaner. Mandela's efforts at reconciliation assuaged the fears of white people, but also drew criticism from more militant black people, including his estranged wife, Winnie, who accused the ANC of being more interested in appeasing the white community than in helping the black majority.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 69,
+      "section": "Tenure",
+      "text": "Mandela oversaw the formation of a Truth and Reconciliation Commission to investigate crimes committed under apartheid by both the government and the ANC, appointing Desmond Tutu as its chair. To prevent the creation of martyrs, the commission granted individual amnesties in exchange for testimony of crimes committed during the apartheid era. Dedicated in February 1996, it held two years of hearings before issuing its final report in October 1998. Deputy presidents de Klerk and Mbeki both appealed to have parts of the report suppressed, though only de Klerk's appeal was successful. Mandela praised the commission's work as enabling South Africa \"to concentrate on the present and the future\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 70,
+      "section": "Tenure",
+      "text": "Mandela's administration inherited a country with a huge racial disparity in wealth and services. Of a population of 40 million, around 23 million lacked electricity or adequate sanitation, and 12 million lacked clean water supplies, with 2 million children not in school and a third of the population illiterate. There was 33% unemployment, and almost half of the population lived below the poverty line. Government financial reserves were nearly depleted, with a fifth of the national budget being spent on debt repayment, meaning that the extent of the promised Reconstruction and Development Programme (RDP) was scaled back, with none of the proposed nationalisation or job creation. In 1996, the RDP was replaced with a new policy, Growth, Employment and Redistribution (GEAR), which maintained South Africa's mixed economy but placed an emphasis on economic growth through a framework of market economics and the encouragement of foreign investment; many in the ANC derided it as a neo-liberal policy that did not address social inequality. In adopting this approach, Mandela's government adhered to the set of policies known as the \"Washington consensus\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 71,
+      "section": "Tenure",
+      "text": "Under Mandela's presidency, welfare spending increased by 13% in 1996–97, 13% in 1997–98, and 7% in 1998–99. The government introduced parity in grants for communities, including disability grants, child maintenance grants and old-age pensions, which had previously been set at different levels for South Africa's different racial groups. In 1994, free healthcare was introduced for children under six and pregnant women, a provision extended to all those using primary level public sector health care services in 1996. By the 1999 election, Mandela's government had connected 3 million people to telephone lines, brought 1.5 million children into the education system, constructed or upgraded 500 clinics, connected 2 million people to the electricity grid, extended water access to 3 million people, and constructed 750,000 houses, housing nearly 3 million people.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 72,
+      "section": "Tenure",
+      "text": "Critics like Judge Edwin Cameron accused Mandela's government of doing little to stem the HIV/AIDS pandemic in the country; by 1999, 10% of South Africa's population were HIV positive. Mandela later admitted that he had neglected the issue, in part due to public reticence in discussing issues surrounding sex in South Africa, and that he had instead left the issue for Mbeki to deal with. Mandela likewise received criticism for failing to sufficiently combat crime; South Africa had one of the world's highest crime rates, and the activities of international crime syndicates in the country grew significantly throughout the decade. There were also concerns of continued corruption.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 73,
+      "section": "Tenure",
+      "text": "The Land Reform Act 3 of 1996 safeguarded the rights of labour tenants living on farms where they grew crops or grazed livestock. This legislation ensured that such tenants could not be evicted without a court order or if they were over the age of 65. Recognising that arms manufacturing was a key industry for the South African economy, Mandela endorsed the trade in weapons but tightly regulated Armscor to ensure that South African weaponry was not sold to authoritarian regimes. Under Mandela's administration, tourism was increasingly promoted, becoming a major sector of the national economy.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 74,
+      "section": "Tenure",
+      "text": "Further problems were caused by the exodus of thousands of skilled white South Africans from the country, who were escaping the increasing crime rates, higher taxes and the impact of positive discrimination toward black people in employment. This exodus resulted in a brain drain, and Mandela criticised those who left. At the same time, South Africa experienced an influx of millions of illegal migrants from poorer parts of Africa; although public opinion characterised them as disease-spreading criminals who were a drain on resources, Mandela called on South Africans to embrace them as \"brothers and sisters\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 75,
+      "section": "Tenure",
+      "text": "Mandela expressed the view that human rights should guide South Africa's foreign relations. Following the South African example, Mandela encouraged other nations to resolve conflicts through diplomacy and reconciliation. In September 1998, the Non-Aligned Movement appointed him secretary-general and held their annual conference in Durban. Mandela used the event to criticise the \"narrow, chauvinistic interests\" of the Israeli government in stalling negotiations to end the Israeli–Palestinian conflict and urged India and Pakistan to negotiate to end the Kashmir conflict; both Israel and India criticised him. Inspired by the region's economic boom, Mandela sought greater economic relations with East Asia, in particular with Malaysia, although the 1997 Asian financial crisis prevented this. He extended diplomatic recognition to the People's Republic of China (PRC), who were growing as an economic force, and initially also to Taiwan, who were already longstanding investors in the South African economy. However, under pressure from the PRC, he cut recognition of Taiwan in November 1996, and he paid an official visit to Beijing in May 1999.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 76,
+      "section": "Tenure",
+      "text": "Mandela attracted controversy for his close relationship with Indonesian president Suharto, whose regime committed mass human rights abuses, although on a July 1997 visit to Indonesia he privately urged Suharto to end the Indonesian occupation of East Timor. He faced similar criticism from the West for his government's trade links to Syria, Cuba and Libya and his personal friendships with their leaders. South Africans appreciated Fidel Castro's visit in 1998, and Mandela met Muammar Gaddafi in Libya to award him the Order of Good Hope. Mandela lambasted Western criticism of these visits as having racist undertones, and stated that these countries were not South Africa's enemies. Mandela hoped to resolve Libya's long-running dispute with the United States and the United Kingdom over bringing to trial the two Libyans, Abdelbaset al-Megrahi and Lamin Khalifah Fhimah, who were indicted in November 1991 and accused of sabotaging Pan Am Flight 103. Mandela proposed that they be tried in a third country, which all parties agreed to; governed by Scots law, the trial was held at Camp Zeist in the Netherlands in April 1999, and found Megrahi guilty.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 77,
+      "section": "Tenure",
+      "text": "Greatly concerned with issues affecting Africa, Mandela echoed Thabo Mbeki's calls for an \"African Renaissance\". He took a soft diplomatic approach to removing Sani Abacha's military junta in Nigeria but later became a leading figure in calling for sanctions when Abacha's regime increased human rights violations. In 1996, he was appointed chairman of the Southern African Development Community (SADC) and initiated unsuccessful negotiations to end the First Congo War in Zaire. He also played a key role as a mediator in the ethnic conflict between Tutsi and Hutu political groups in the Burundian Civil War, helping to initiate a settlement which brought increased stability to the country but did not end the ethnic violence. In South Africa's first post-apartheid military operation, Mangosuthu Buthelezi, serving as acting president during Mandela's absence, ordered troops into Lesotho in September 1998 to protect the government of Prime Minister Pakalitha Mosisili after a disputed election had prompted opposition uprisings.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 78,
+      "section": "Withdrawing from politics",
+      "text": "Parliament agreed upon the new Constitution of South Africa in May 1996, enshrining a series of institutions to place checks on political and administrative authority within a constitutional democracy. F. W. de Klerk opposed this constitution, and that month he and the National Party withdrew from the coalition government in protest, claiming that the ANC were not treating them as equals. The ANC took over the cabinet positions formerly held by the Nationals; Mbeki became sole deputy president. Inkatha remained part of the coalition, and was appointed acting president when both Mandela and Mbeki were out of the country in September 1998. Although Mandela had governed decisively in his first two years as president, he subsequently delegated many duties to Mbeki, retaining only a close personal supervision of intelligence and security measures. During a 1997 visit to London, he said that he was handing power to Mbeki, calling him \"the ruler of South Africa, the de facto ruler\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 79,
+      "section": "Withdrawing from politics",
+      "text": "Mandela stepped down as ANC president at the party's December 1997 conference. He hoped that Cyril Ramaphosa would succeed him, believing Mbeki to be too inflexible, but the ANC elected Mbeki regardless. Mandela and the Executive supported Jacob Zuma, a Zulu who had been imprisoned on Robben Island, as the new deputy president. Winnie Mandela, whose populist rhetoric had gained her a strong following within the party, challenged Zuma's candidacy, although Zuma defeated her in a landslide victory vote at the election.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 80,
+      "section": "Withdrawing from politics",
+      "text": "Mandela's relationship with Machel had intensified; in February 1998, he stated that he was \"in love with a remarkable lady\", and under pressure from Tutu, who urged him to set an example for young people, he organised a wedding for his 80th birthday, in July that year. The following day, he held a grand party with many foreign dignitaries. Although the 1996 constitution allowed the president to serve two consecutive five-year terms, Mandela did not seek a second term in office. He gave his farewell speech to Parliament on 29 March 1999 when it adjourned prior to the 1999 general elections. Although opinion polls in South Africa showed wavering support for both the ANC and the government, a 1999 poll indicated 80% of South Africans were satisfied with Mandela's performance as president.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 81,
+      "section": "Continued activism and philanthropy: 1999–2004",
+      "text": "Retiring in June 1999, Mandela aimed to lead a quiet family life, divided between Johannesburg and Qunu. Although he set about authoring a sequel to his first autobiography, to be titled The Presidential Years, it remained unfinished and was only published posthumously in 2017. Mandela soon reverted to a busy public life involving a daily programme of tasks, meetings with world leaders and celebrities, and—when in Johannesburg—working with the Nelson Mandela Foundation, founded in 1999 to focus on rural development, school construction, and combating HIV/AIDS. He devoted much of his time to the HIV/AIDS pandemic, describing it as an especially deadly war; affiliating himself with the Treatment Action Campaign, he urged Mbeki's government to ensure that HIV-positive South Africans had access to anti-retrovirals. Meanwhile, Mandela was successfully treated for prostate cancer in July 2001.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 82,
+      "section": "Continued activism and philanthropy: 1999–2004",
+      "text": "In 2002, Mandela inaugurated the Nelson Mandela Annual Lecture, and in 2003 the Mandela Rhodes Foundation was created at Rhodes House, University of Oxford, to provide postgraduate scholarships to African students. These projects were followed by the Nelson Mandela Centre of Memory and the 46664 campaign against HIV/AIDS. He gave the closing address at the XIII International AIDS Conference in Durban in 2000, and spoke at the XV International AIDS Conference in Bangkok, Thailand, in 2004, calling for greater measures to tackle tuberculosis and HIV/AIDS. Mandela publicised AIDS as the cause of his son Makgatho's death in January 2005, to defy the stigma about discussing the disease.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 83,
+      "section": "Continued activism and philanthropy: 1999–2004",
+      "text": "Mandela became more vocal in criticising Western powers. He opposed the 1999 NATO intervention in Kosovo and called it an attempt by the world's powerful nations to police the entire world. In 2003, he spoke out against the plans for the United States to launch a war in Iraq, describing it as \"a tragedy\" and lambasting US president George W. Bush and British prime minister Tony Blair for undermining the UN, saying, \"All that (Mr. Bush) wants is Iraqi oil\". He attacked the United States more generally, asserting that it had \"committed unspeakable atrocities\" such as the atomic bombing of Japan; this attracted international controversy, although he later improved his relationship with Bush. Retaining an interest in the Lockerbie suspect Abdelbaset al-Megrahi, he visited Megrahi in Barlinnie prison and spoke out against the conditions of his treatment.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 84,
+      "section": "\"Retiring from retirement\": 2004–2013",
+      "text": "In June 2004, aged 85 and amid failing health, Mandela announced that he was \"retiring from retirement\" and retreating from public life, remarking, \"Don't call me, I will call you.\" Although continuing to meet with close friends and family, the foundation discouraged invitations for him to appear at public events and denied most interview requests. He retained some involvement in international affairs. In 2005, he founded the Nelson Mandela Legacy Trust, travelling to the United States to speak before the Brookings Institution and the NAACP on the need for economic assistance to Africa. He met President George W. Bush and senators Hillary Clinton and Barack Obama. Mandela also encouraged Zimbabwean president Robert Mugabe to resign over growing human rights abuses in the country. When this proved ineffective, he spoke out publicly against Mugabe in 2007. That year, Mandela, his wife Machel, and Desmond Tutu convened a group of world leaders in Johannesburg to contribute their wisdom and leadership to some of the world's toughest problems. Mandela announced the formation of this new group, The Elders, in a speech delivered on his 89th birthday.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 85,
+      "section": "\"Retiring from retirement\": 2004–2013",
+      "text": "The country marked Mandela's 90th birthday on 18 July 2008; a tribute concert was held in Hyde Park, London. Throughout Mbeki's presidency, Mandela continued to support the ANC, overshadowing Mbeki at most public events that the two attended. Mandela got on better with Mbeki's successor, Jacob Zuma, although the Nelson Mandela Foundation was upset when his grandson, Mandla Mandela, flew him out to the Eastern Cape to attend a pro-Zuma rally in the midst of a storm in 2009.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 86,
+      "section": "\"Retiring from retirement\": 2004–2013",
+      "text": "In 2004, Mandela successfully campaigned for South Africa to host the 2010 FIFA World Cup. Despite maintaining a low profile during the event due to ill health, he made his final public appearance during the World Cup closing ceremony, where he received much applause. Between 2005 and 2013, Mandela and his family were embroiled in a series of legal disputes regarding money held in family trusts for the benefit of his descendants. In mid-2013, as Mandela was hospitalised for a lung infection in Pretoria, his descendants were involved in an intra-family legal dispute relating to the burial place of Mandela and his children.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 87,
+      "section": "\"Retiring from retirement\": 2004–2013",
+      "text": "In February 2011, Mandela was briefly hospitalised with a respiratory infection, attracting international attention, before being re-admitted for a lung infection and gallstone removal in December 2012. After a successful medical procedure in March 2013, his lung infection recurred and he was briefly hospitalised in Pretoria. In June 2013, the infection worsened and he was readmitted to a Pretoria hospital in serious condition. The Archbishop of Cape Town, Thabo Makgoba, visited Mandela at the hospital and prayed with Machel, while President Zuma cancelled a trip to Mozambique to visit him the following day. In September 2013, Mandela was discharged from hospital, although his condition remained unstable.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 88,
+      "section": "\"Retiring from retirement\": 2004–2013",
+      "text": "After suffering from a prolonged respiratory infection, Mandela died on 5 December 2013 at the age of 95, at around 20:50 local time at his home in Houghton, surrounded by his family. Many people falsely believed that he had died in prison in the 1980s, coining the phrase \"Mandela effect\". Zuma publicly announced Mandela's death on television, proclaiming ten days of national mourning, a memorial service held at Johannesburg's FNB Stadium on 10 December 2013, and 8 December as a national day of prayer and reflection. Mandela's body lay in state from 11 to 13 December at the Union Buildings in Pretoria and a state funeral was held on 15 December in Qunu. Approximately 90 dignitaries travelled to South Africa to attend memorial events. It was later revealed that 300 million rand (about 20 million dollars) originally earmarked for humanitarian development projects had been redirected to finance the funeral. The media was awash with tributes and reminiscences, while images of tributes to Mandela proliferated across social media. His US$4.1 million estate was left to his widow, other family members, staff, and educational institutions.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 89,
+      "section": "Political positions",
+      "text": "A friend once asked me how I could reconcile my creed of African nationalism with a belief in dialectical materialism. For me, there was no contradiction. I was first and foremost an African nationalist fighting for our emancipation from minority rule and the right to control our own destiny. But at the same time, South Africa and the African continent were part of the larger world. Our problems, while distinctive and special, were not unique, and a philosophy that placed those problems in an international and historical context of the greater world and the course of history was valuable. I was prepared to use whatever means necessary to speed up the erasure of human prejudice and the end of chauvinistic and violent nationalism.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 90,
+      "section": "Political positions",
+      "text": "Mandela identified as both an African nationalist and as a socialist. He was a practical politician, rather than an intellectual scholar or political theorist. According to biographer Tom Lodge, \"for Mandela, politics has always been primarily about enacting stories, about making narratives, primarily about morally exemplary conduct, and only secondarily about ideological vision, more about means rather than ends.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 91,
+      "section": "Political positions",
+      "text": "The historian Sabelo J. Ndlovu-Gatsheni described Mandela as a \"liberal African nationalist–decolonial humanist\", while political analyst Raymond Suttner cautioned against labelling Mandela a liberal and stated that he displayed a \"hybrid socio-political make-up\". Mandela adopted some of his political ideas from other thinkers—among them Indian independence leaders like Gandhi and Nehru, African American civil rights activists, and African nationalists like Nkrumah—and applied them to the South African situation. He rejected other aspects of their thought, such as the anti-white sentiment of many African nationalists. In doing so he synthesised both counter-cultural and hegemonic views, for instance by drawing upon ideas from the then-dominant Afrikaner nationalism in promoting his anti-apartheid vision.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 92,
+      "section": "Political positions",
+      "text": "Mandela's political development was influenced by his legal training and practice, in particular his hope to achieve change not through violence but through \"legal revolution\". Over the course of his life, he alternately advocated violence and non-violence, ultimately adopting a non-violent approach to negotiation and reconciliation. He endorsed violence when he saw no alternative, and was always pragmatic about it, perceiving it as a means to make his opponent negotiate. He sought to target symbols of white supremacy and racist oppression rather than white people as individuals and was anxious not to inaugurate a race war in South Africa. This willingness to use violence distinguishes Mandela from the ideology of Gandhism.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 93,
+      "section": "Democracy",
+      "text": "Although he presented himself in an autocratic manner in several speeches, Mandela believed strongly in democracy and abided by majority decisions even when disagreeing with them. He had exhibited a commitment to the values of democracy and human rights since at least the 1960s. He saw \"inclusivity, accountability and freedom of speech\" as the fundamentals of democracy, and was driven by a belief in natural and human rights. Suttner argued that Mandela adopted \"two modes of leadership\". On one side he adhered to ideas about collective leadership, although on the other believed that in some scenarios a leader had to be decisive and act without consultation to achieve a particular objective.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 94,
+      "section": "Democracy",
+      "text": "According to Lodge, Mandela's political thought reflected tensions between his support for liberal democracy and pre-colonial African forms of consensus decision making. He admired British-style parliamentary democracy, calling the British Parliament \"the most democratic institution in the world\" and highlighting British judicial independence. In this he has been described as being committed to \"the Euro-North American modernist project of emancipation\", something which distinguishes him from other African nationalist and socialist leaders like Nyerere who were concerned about embracing styles of democratic governance that were Western, rather than African, in origin. Mandela nevertheless also expressed admiration for what he deemed to be indigenous forms of democracy, describing Xhosa traditional society's mode of governance as \"democracy in its purest form\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 95,
+      "section": "Socialism and Marxism",
+      "text": "Mandela advocated the ultimate establishment of a classless society, with Sampson describing him as being \"openly opposed to capitalism, private land-ownership and the power of big money\". Mandela was influenced by Marxism, and during the revolution he advocated scientific socialism. He denied being a communist at the Treason Trial, and maintained this stance both when later talking to journalists and in his autobiography, where he outlined that the cooperation with the South African Communist Party (SACP) was pragmatic. According to the sociologist Craig Soudien, \"sympathetic as Mandela was to socialism, a communist he was not.\" Conversely, the biographer David Jones Smith stated that Mandela supported communism in the late 1950s and early 1960s, while the historian Stephen Ellis commented that Mandela had assimilated much of the Marxist–Leninist ideology by 1960.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 96,
+      "section": "Socialism and Marxism",
+      "text": "Ellis also found evidence that Mandela had been an active SACP member, something that both the ANC and the SACP confirmed after his death; the SACP claimed that he had served on its Central Committee. The ANC had hidden his membership, aware that knowledge of Mandela's former SACP involvement might have been detrimental to his attempts to attract support from Western countries. Mandela's view of these Western governments differed from those of Marxist–Leninists, for he did not believe that they were anti-democratic or reactionary.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 97,
+      "section": "Socialism and Marxism",
+      "text": "Mandela helped create the 1955 Freedom Charter, which called for the nationalisation of banks, gold mines and land, to ensure equal distribution of wealth. Despite these beliefs, Mandela initiated a programme of privatisation during his presidency in line with trends in other countries of the time. It has been repeatedly suggested that he would have preferred to develop a social democratic economy in South Africa but that this was not feasible as a result of the international situation during the early 1990s, in part influenced by the fall of the socialist states in the Soviet Union and Eastern Bloc.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 98,
+      "section": "Personal life",
+      "text": "Mandela was widely considered a charismatic leader, described by biographer Mary Benson as \"a born mass leader who could not help magnetising people\". He was highly image conscious and sought out fine quality clothes, with many commentators believing that he carried himself in a regal manner. His supporters emphasised his aristocratic heritage. While living in Johannesburg in the 1950s, he cultivated the image of the \"African gentleman\". In doing so, Lodge argued that Mandela became \"one of the first media politicians ... embodying a glamour and a style that projected visually a brave new African world of modernity and freedom\". Mandela changed his clothes several times a day, and he became so associated with bright Batik shirts after assuming the presidency that they became known as \"Madiba shirts\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 99,
+      "section": "Personal life",
+      "text": "Political scientists Betty Glad and Robert Blanton described Mandela as a skilled and intelligent leader. His official biographer, Anthony Sampson, commented that he was a \"master of imagery and performance\". He spoke publicly in a formal, stiff manner, often using clichéd set phrases. He typically spoke slowly, and carefully chose his words. Although he was not considered a great orator, his speeches conveyed \"his personal commitment, charm and humour\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 100,
+      "section": "Personal life",
+      "text": "Mandela was a private person who confided in very few people. Privately, he lived an austere life, refusing to drink alcohol or smoke, and even as president made his own bed. Renowned for his mischievous sense of humour, he was known for being both stubborn and loyal, and at times exhibited a quick temper. He was typically friendly and welcoming, and appeared relaxed in conversation with everyone, including his opponents. A self-described Anglophile, he claimed to have lived by the \"trappings of British style and manners\". He was attentive to all, irrespective of their age or status, and was known for his ability to find common ground with very different communities. In later life, he always looked for the best in people, even defending political opponents to his allies, who sometimes thought him too trusting. He was fond of Indian cuisine, and had a lifelong interest in archaeology and boxing.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 101,
+      "section": "Personal life",
+      "text": "The significance of Mandela can be considered in two related ways. First, he has provided through his personal presence as a benign and honest conviction politician, skilled at exerting power but not obsessed with it to the point of view of excluding principles, a man who struggled to display respect to all ... Second, in so doing he was able to be a hero and a symbol to an array of otherwise unlikely mates through his ability, like all brilliant nationalist politicians, to speak to very different audiences effectively at once.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 102,
+      "section": "Personal life",
+      "text": "Mandela was raised a Methodist Christian; the Methodist Church of Southern Africa claimed that he retained his allegiance to them throughout his life. The theologian Dion Forster described him as a Christian humanist, while noting that his philosophy relied on the Southern African concept of Ubuntu. Sampson stated that Mandela was never religious; Elleke Boehmer likewise stated that Mandela's religious belief was \"never robust\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 103,
+      "section": "Personal life",
+      "text": "Mandela was self-conscious about being a man and regularly made references to manhood. He was heterosexual, and biographer Fatima Meer said that he was \"easily tempted\" by women. He had relationships with various women; he was married three times, fathered six children, and had seventeen grandchildren. He could be stern to his children, although he was more affectionate with his grandchildren. His first marriage was to Evelyn Ntoko Mase in October 1944; they divorced in March 1958 under the multiple strains of his alleged adultery, revolutionary politics, and the fact that she was a Jehovah's Witness, a religion requiring political neutrality. Mandela married his second wife, the social worker Winnie Madikizela, in June 1958. They divorced in March 1996, following reports of her affairs and her involvement in political corruption and violence. Mandela married his third wife, Graça Machel, on his 80th birthday in July 1998.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 104,
+      "section": "Personal life",
+      "text": "Mandela's early life included complex and often private relationships. British journalist David James Smith noted: \"He constantly had a multiplicity of relationships in those years... Zindzi [his daughter] told me he was a bit of a player and she wouldn't be surprised if more children came forward\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 105,
+      "section": "Personal life",
+      "text": "In 2010, the South African newspaper Mail & Guardian reported the case of Mpho Pule, who believed she was Mandela's daughter and had attempted multiple times to meet Mandela. Pule claimed that Mandela had a brief relationship with her mother, Seipati Monakali, in Cape Town in 1945. She died in 2009. Mandela's grandson, Mandla Mandela, dismissed the claim due to the lack of DNA evidence. Verne Harris of the Nelson Mandela Foundation acknowledged that Pule's account aligned with Mandela's historical timeline but deferred responsibility to the family. In 2013, Onica Nyembezi Mothoa claimed to be Mandela's daughter, born in 1947 to Sophie Majeni, a domestic worker in Pretoria. Mothoa alleged that her mother had a relationship with Mandela during the 1940s and was forced into hiding due to fears of political repercussions under apartheid.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 106,
+      "section": "Legacy",
+      "text": "Various sources have highlighted Mandela's moral leadership in rehabilitating South Africa's stature in the wider world. By the time of his death, South Africans widely considered him \"the father of the nation\" and \"the founding father of democracy\"; internationally he was a \"global icon\", with the scholar of South African studies Rita Barnard describing him as highly revered. Some have portrayed Mandela in messianic terms, in contrast to his own statements. He is often cited alongside Mahatma Gandhi and Martin Luther King Jr. as one of the 20th century's exemplary anti-racist and anti-colonial leaders. Boehmer described him as \"a totem of the totemic values of our age: toleration and liberal democracy\" and \"a universal symbol of social justice\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 107,
+      "section": "Legacy",
+      "text": "Mandela's international fame emerged during his incarceration in the 1980s, when he became the world's most famous political prisoner, a symbol of the anti-apartheid cause, and an icon for millions who embraced the ideal of human equality. In 1986, Mandela's biographer characterised him as \"the embodiment of the struggle for liberation\" in South Africa. Sampson commented that even during his life, myths about Mandela had distorted his real character, converting him into \"a secular saint\". A decade after his presidency ended, many saw it as \"a golden age\", with much nostalgia being expressed for it. Mandela earned international acclaim for his activism in overcoming apartheid and fostering racial reconciliation, coming to be viewed as \"a moral authority\" with a great \"concern for truth\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 108,
+      "section": "Legacy",
+      "text": "Mandela generated controversy throughout his career as an activist and politician, having detractors on both the right and the left. During the 1980s, Western political figures labelled him a terrorist for his embrace of political violence. The US government's State and Defense departments designated the ANC as a terrorist organisation; Mandela remained on their terrorism watchlist until 2008. On the left, some in the ANC—among them Frank B. Wilderson III—accused him of selling out for agreeing to enter negotiations with the apartheid government and for not implementing the reforms of the Freedom Charter during his presidency. According to Barnard, his behaviour and statesmanship were in some ways anti-democratic, and concerns were similarly expressed that he placed his celebrity above the transformation of his country.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 109,
+      "section": "Orders, decorations, monuments, and honours",
+      "text": "Mandela received more than 250 awards in recognition of his political achievements. Among these were the Nobel Peace Prize, the US Congressional Gold Medal, and the Presidential Medal of Freedom, the Soviet Union's Lenin Peace Prize, and the Libyan Al-Gaddafi International Prize for Human Rights. In 1990, India awarded him the Bharat Ratna, and in 1992 Pakistan gave him their Nishan-e-Pakistan. The same year, Turkey awarded him the Atatürk International Peace Prize; he at first refused the award, citing Turkey's human rights violations. Appointed to the Order of Isabella the Catholic and the Order of Canada, he was the first living person to be made an honorary Canadian citizen. Queen Elizabeth II appointed him as a Bailiff Grand Cross of the Order of St. John and granted him membership in the Order of Merit.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 110,
+      "section": "Orders, decorations, monuments, and honours",
+      "text": "In 2004, Johannesburg granted Mandela the Freedom of the City, and in 2008 a Mandela statue was unveiled at the spot where he was released from prison. On the Day of Reconciliation 2013, a bronze statue of Mandela was unveiled at Pretoria's Union Buildings. In November 2009, the United Nations General Assembly proclaimed Mandela's birthday, 18 July, as \"Mandela Day\", marking his contribution to the anti-apartheid struggle. It called on individuals to donate 67 minutes to doing something for others, commemorating the 67 years that Mandela had been a part of the movement. In 2015, the UN General Assembly named the amended Standard Minimum Rules for the Treatment of Prisoners as \"the Mandela Rules\" to honour his legacy. The years 2019 to 2028 were also designated the United Nations Nelson Mandela Decade of Peace.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 111,
+      "section": "Biographies and popular media",
+      "text": "Mary Benson wrote the first biography of Mandela based on brief interviews she had conducted with him in the 1960s. Friends of Mandela later produced two authorised biographies; the first was Fatima Meer's Higher Than Hope, which placed great emphasis on his family, and the second was Anthony Sampson's Mandela published in 1999. Other biographies were written by Martin Meredith in 1997 and Tom Lodge in 2006. His daughter Pumla Makaziwe Mandela published a 2023 photo biography, Mandela: In Honor of an Extraordinary Life.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 112,
+      "section": "Biographies and popular media",
+      "text": "Since the late 1980s, Mandela's image has appeared on various artistic expressions such as paintings, buttons, and T-shirts, with the items characterised as \"Mandela kitsch\". He was the subject of various songs, which helped to bring awareness of his imprisonment to an international audience. Mandela has been depicted in films. Some, such as the 2013 feature film Mandela: Long Walk to Freedom and the 2017 miniseries Madiba, have focused on covering large periods of time in his adult life. Others, such as the 2009 feature film Invictus and the 2010 documentary The 16th Man, have focused on specific events. Lukhele has argued that in Invictus and other films, \"the America film industry\" has played a significant part in \"the crafting of Mandela's global image\".",
+      "tier": "attested"
+    }
+  ],
+  "revid": 1392557710,
+  "revision_url": "https://en.wikipedia.org/w/index.php?oldid=1392557710",
+  "sector": "s.public",
+  "slug": "nelson_mandela",
+  "split": "train",
+  "title": "Nelson Mandela",
+  "url": "https://en.wikipedia.org/wiki/Nelson_Mandela"
+}

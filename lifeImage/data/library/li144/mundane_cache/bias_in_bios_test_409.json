@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.music",
+  "fetched_at": "2026-12-21T18:36:15Z",
+  "id": "bias_in_bios:test:409",
+  "occupation": "rapper",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "His only release has been the 2004 collaboration album The Majority Report with South Park Coalition members K-Rino and Murdoq. Lo produced the song \"eSpionage\" from the same album. He has not released any new music or made a guest appearance since then.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:409",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_409",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "rapper (bias_in_bios #409)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=409&length=1"
+}

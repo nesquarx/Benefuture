@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.law_practice",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:17",
+  "occupation": "attorney",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He is a veteran of the state and federal courts who is regularly called upon by other law firms to handle their cases. He represents clients in matters throughout the metropolitan area.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:17",
+  "sector": "s.law",
+  "slug": "bias_in_bios_test_17",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "attorney (bias_in_bios #17)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=17&length=1"
+}

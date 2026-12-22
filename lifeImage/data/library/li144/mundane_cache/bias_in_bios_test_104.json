@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.journalism",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:104",
+  "occupation": "journalist",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She holds a Bachelor's degree in sciences of information and audio-visual communication, and Bachelor's degree in translation (Arabic/French, Arabic/English) from the University of Mentouri Constantine",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:104",
+  "sector": "s.media",
+  "slug": "bias_in_bios_test_104",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "journalist (bias_in_bios #104)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=104&length=1"
+}

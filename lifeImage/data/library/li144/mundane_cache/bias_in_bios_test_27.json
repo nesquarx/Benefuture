@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.visual_arts",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:27",
+  "occupation": "photographer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Her love for photography began early while she was growing up in the Turks and Caicos Islands. Myriah re-located to Asheville in 2004, and has been pursuing portrait photography ever since then. She specializes in natural light portraiture and fashion. Myriah is inspired by the beauty of untamed nature, the feral nature of the human spirit, and the people she works with. She is currently working on several projects, including expanding her fashion portfolio and a fairy tale series.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:27",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_27",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "photographer (bias_in_bios #27)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=27&length=1"
+}

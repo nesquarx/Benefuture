@@ -1,0 +1,26 @@
+{
+  "angle_group": "experimental_sciences",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.mental_health",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:35",
+  "occupation": "psychologist",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "His major research has been on the beneficial aspects of psychedelic experience. He was a Research Associate with the International Foundation for Advanced Study in the late",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:35",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_35",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "psychologist (bias_in_bios #35)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=35&length=1"
+}

@@ -1,0 +1,27 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.higher_education",
+  "fetched_at": "2026-12-21T18:59:23Z",
+  "id": "orcid_global:orcid:0000-0003-3247-5337",
+  "occupation": "professor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Prof. Mika E. T. Sillanpää is an internationally recognized researcher and Professor in Chemical and Environmental Engineering. His research focuses on sustainable water and wastewater treatment, environmental remediation, green chemistry, and resource recovery within a circular economy framework. Mika Sillanpää's primary scientific work investigates advanced oxidation processes (AOPs), photocatalysis, adsorption, electrochemical treatment, membrane technologies, and the application of novel nanomaterials for removing emerging contaminants, heavy metals, and persistent organic pollutants from aquatic environments. Recognized among the world's most highly cited researchers in environmental sciences and chemical engineering, Prof. Sillanpää has authored and co-authored over 1,600 peer-reviewed scientific articles, reviews, and books. He actively collaborates with international research institutions, universities, and industry partners to develop scalable, clean water technologies and sustainable environmental solutions.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0003-3247-5337",
+  "region": "VN",
+  "sector": "s.learning",
+  "slug": "orcid_0000_0003_3247_5337",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Mika E.T. Sillanpää (VN)",
+  "url": "https://orcid.org/0000-0003-3247-5337"
+}

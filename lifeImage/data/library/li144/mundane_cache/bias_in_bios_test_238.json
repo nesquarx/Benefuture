@@ -1,0 +1,26 @@
+{
+  "angle_group": "cultural_religious_belief",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.religion_spirituality",
+  "fetched_at": "2026-12-21T18:36:13Z",
+  "id": "bias_in_bios:test:238",
+  "occupation": "pastor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Her posts have appeared in the Chicago Sun Times and other national publications via Blogburst, and spotlighted on WYFF's Sound Off South. She has written several short stories and is currently working on a novel. She and her husband live in eastern North Carolina with their Westie and Jack Russell Terror.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:238",
+  "sector": "s.culture",
+  "slug": "bias_in_bios_test_238",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "pastor (bias_in_bios #238)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=238&length=1"
+}

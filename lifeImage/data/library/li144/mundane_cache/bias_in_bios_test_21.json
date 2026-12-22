@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.law_practice",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:21",
+  "occupation": "attorney",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He also currently teaches two clinical courses on immigration, including a detention clinic representing individuals facing removal while detained by the U.S. Immigration and Customs Enforcement (ICE) agency, and Criminal Procedure. Attorney Chan has been an active member of the American Immigration Lawyers Association (AILA) and has spoken at a variety of functions and conferences since 2004. He has been practicing immigration law full time since 2004. Prior to joining DePaul, Linus worked at the National Immigrant Justice Center as the Senior Staff Attorney at NIJC’s Detention Project where he represented individuals held in custody by ICE. He has provided trainings to various county public defenders on the immigration consequences of criminal violations.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:21",
+  "sector": "s.law",
+  "slug": "bias_in_bios_test_21",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "attorney (bias_in_bios #21)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=21&length=1"
+}

@@ -1,0 +1,47 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:43:27Z",
+  "id": "loc_ofp:loc_ofp_1faa82324326",
+  "occupation": "worker",
+  "paragraph_count": 4,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Dean Corgey talks to Pat Jasper about his family's career on the waterfront. He talks about his mentor Joe Perez, the labor unions, women in the industry and how technology has changed the industry completely. He also fondly remembers how he sent both his sons on ships which allowed them to have an experience of a lifetime.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00338) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "Dean Edward Corgey, born in 1952 in Houston, Texas, joined the merchant marines, was vice president of the Seafarers International Union, vice president of the Texas AFL-CIO, and was appointed in 2013 to the Port of Houston Authority Commission.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655465/",
+  "sector": "s.work",
+  "slug": "loc_ofp_1faa82324326",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "train",
+  "title": "Dean Edward Corgey interview conducted by Pat Jasper, 2012-02-21",
+  "url": "https://www.loc.gov/item/2016655465/"
+}

@@ -1,0 +1,26 @@
+{
+  "angle_group": "experimental_sciences",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:68",
+  "occupation": "surgeon",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She leads the brain tumour clinical research program in the Department of Neurosurgery at the Royal Melbourne Hospital, including clinical trials and the coordination of tissue and data collection for laboratory research. She is Divisional Director of Neurosciences, Cancer and Infection Medicine at the Royal Melbourne Hospital (RMH), leading the strategic and operational development of these specialities. She is Director of the Central Nervous System Tumour Stream across the RMH, Peter MacCallum Cancer Centre and the Royal Women's hospital, leading the clinical and research direction in this collaborative endeavour.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:68",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_68",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "surgeon (bias_in_bios #68)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=68&length=1"
+}

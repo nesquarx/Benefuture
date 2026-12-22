@@ -1,0 +1,62 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.construction_trades",
+  "fetched_at": "2026-12-21T18:59:26Z",
+  "id": "orcid_global:orcid:0000-0001-9610-846X",
+  "occupation": "electrician",
+  "paragraph_count": 6,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Dr. Tingwen Huang currently is a Chair Professor at Shenzhen University of Advanced Technology.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "His research fields include neuromorphic computing, intelligent control, computational intelligence, dynamics of nonlinear systems, reinforcement learning, cybersecurity and optimization, smart grid. He has published 4 books, more than 400 papers in high prestige IEEE Transactions, the flagship journals of IEEE societies. His research work has been sponsored by National Natural Science Foundation of China, Qatar National Research Fund （QNRF） with more than 8 million USD. One of his projects was awarded the Best Research Project Award by QNRF in 2015.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Biography",
+      "text": "He is named the Highly Cited Researcher in two fields: Engineering and Computer Science by Clarivate Analytics, formerly Thomson Reuters. Also, he is ranked 149 in the list of top scientists ranking for Electronics and Electrical Engineering, according to Research.com.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Biography",
+      "text": "He was awarded Dean’s Fellow for Recognition of Faculty’s Excellence and Achievements by TAMUQ in 2014, Faculty Research Excellence Award by TAMUQ in 2015, was elected as an IEEE Fellow in 2018, was awarded a Changjiang Chair Professor, the highest honor conferred to scholars by Ministry of Education of China in 2019.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 4,
+      "section": "Biography",
+      "text": "In 2021, he was elected as an Academician of the International Academy of Systems and Cybernetics Sciences (IASCYS), a Fellow of the Asia-Pacific Artificial Intelligence Association (AAIA), was conferred Outstanding Achievement Award by Asia Pacific Neural Networks, was selected as a Distinguished Lecturer of IEEE Computational Intelligence Society, a Member of the European Academy of Sciences and Arts.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 5,
+      "section": "Biography",
+      "text": "In 2022, he was elected as a Fellow of The World Academy of Sciences (TWAS, class 2023), a Fellow of The International Association for Pattern Recognition (IAPR), was conferred Dean's Achievement Award by Texas A&M University at Qatar, and The Association of Former Students Distinguished Achievement Award for Research, one of the highest honors the university can bestow upon a faculty member, by Texas A&M University in US, the main campus of Texas A&M University at Qatar.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0001-9610-846X",
+  "region": "VN",
+  "sector": "s.built",
+  "slug": "orcid_0000_0001_9610_846X",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Tingwen Huang (VN)",
+  "url": "https://orcid.org/0000-0001-9610-846X"
+}

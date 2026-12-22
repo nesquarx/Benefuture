@@ -1,0 +1,47 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:39:09Z",
+  "id": "loc_ofp:loc_ofp_91463fc2eba5",
+  "occupation": "worker",
+  "paragraph_count": 4,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Leo Braun, a maritime safety consultant, talks to Betsy Peterson about the sociological scenario at the waterfront when he began his career. Segregation was still prevalent. He also discusses Title 11, changes in licensing laws, and the status difference between ''ship people'' and ''tow boat people.''",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Recorded at the Offices of Houston Arts Alliance, Houston, Texas, January 10, 2012.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00310) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655447/",
+  "sector": "s.work",
+  "slug": "loc_ofp_91463fc2eba5",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "held_out",
+  "title": "Leo J. Braun interview conducted by Betsy Peterson, 2012-01-10",
+  "url": "https://www.loc.gov/item/2016655447/"
+}

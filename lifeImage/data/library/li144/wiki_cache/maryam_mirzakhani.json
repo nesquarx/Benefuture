@@ -1,0 +1,249 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 33,
+  "coarse_domain": "c.mathematics",
+  "fetched_at": "2026-12-21T18:25:21Z",
+  "lang": "en",
+  "pageid": 6409655,
+  "paragraph_count": 33,
+  "paragraphs": [
+    {
+      "has_citation": true,
+      "index": 0,
+      "section": "Lead",
+      "text": "Maryam Mirzakhani (Persian: مریم میرزاخانی, pronounced [mæɾˈjæm miːɾzɑːxɑːˈniː]; 12 May 1977 – 14 July 2017) was an Iranian mathematician and a professor of mathematics at Stanford University. Her research focused on hyperbolic geometry, dynamical systems, complex analysis, and topology. In 2014, she was awarded the Fields Medal for her work in \"the dynamics and geometry of Riemann surfaces and their moduli spaces\", becoming the first woman and the first Iranian citizen to win the prize. Along with the Fields Medal, her work earned numerous honors, including the Blumenthal Award, the Satter Prize, and the Clay Research Award.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 1,
+      "section": "Lead",
+      "text": "Born and raised in Tehran, Iran, Mirzakhani studied mathematics at Sharif University of Technology, graduating in 1999 before earning her doctorate from Harvard University in 2004 under the supervision of Curtis T. McMullen. She subsequently held positions at Princeton University and Stanford University, becoming a full professor at Stanford in 2009. Through her research in the 2000s and 2010s, Mirzakhani made major contributions to the understanding of hyperbolic surfaces, Teichmüller dynamics, and the geometry of moduli spaces. In collaboration with Alex Eskin and later Amir Mohammadi, she achieved breakthrough results on the dynamics of moduli spaces that became known as the \"magic wand theorem\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 2,
+      "section": "Lead",
+      "text": "Mirzakhani died from breast cancer on 14 July 2017 at the age of 40. Following her death, several initiatives and awards were established in her memory, including the Maryam Mirzakhani New Frontiers Prize and the 12 May Initiative, both of which aim to promote the participation of women in mathematics.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 3,
+      "section": "Early life and education",
+      "text": "Mirzakhani was born on 12 May 1977 in Tehran. As a child, she attended Tehran Farzanegan School, part of the National Organization for Development of Exceptional Talents (NODET). In her junior and senior years of high school, she won the gold medal for mathematics in the Iranian National Olympiad, thus allowing her to bypass the national college entrance exam. In 1994, Mirzakhani became the first Iranian woman to win a gold medal at the International Mathematical Olympiad in Hong Kong, scoring 41 out of 42 points. The following year, in Toronto, she became the first Iranian to achieve the full score and to win two gold medals in the International Mathematical Olympiad.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 4,
+      "section": "Early life and education",
+      "text": "Mirzakhani’s earliest published works, when she was a high school student and in early college, were in graph theory. Her first publication, in 1995, was on decomposing complete tripartite graphs into 5-cycles. Later in her life, she collaborated with friend, colleague, and IMO silver medalist Roya Beheshti Zavareh (Persian: رؤیا بهشتی زواره) on their book Elementary Number Theory, Challenging Problems (in Persian), which was published in 1999.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 5,
+      "section": "Early life and education",
+      "text": "On 17 March 1998, after attending a conference consisting of gifted individuals and former Olympiad competitors, Mirzakhani and Zavareh, along with other attendees, boarded a bus in Ahvaz en route to Tehran. The bus fell off a cliff, killing seven of the passengers, all Sharif University students, in what is remembered as a national tragedy in Iran. Mirzakhani and Zavareh were two of the survivors.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 6,
+      "section": "Early life and education",
+      "text": "In 1999, she obtained a Bachelor of Science in mathematics from the Sharif University of Technology. During her time there, she developed a simpler proof of a theorem of Schur. She then went to the United States for graduate work, earning a PhD in 2004 from Harvard University, where she worked under the supervision of the Fields Medalist, Curtis T. McMullen. At Harvard, she is said to have been \"distinguished by determination and relentless questioning\". She used to take her class notes in her native language Persian.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 7,
+      "section": "Career",
+      "text": "Mirzakhani was a 2004 research fellow of the Clay Mathematics Institute and a professor at Princeton University. In 2009, she became a professor at Stanford University.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 8,
+      "section": "Research work",
+      "text": "Mirzakhani made several contributions to the theory of moduli spaces of Riemann surfaces. Mirzakhani's early work solved the problem of counting simple closed geodesics on hyperbolic Riemann surfaces by finding a relationship to volume calculations on moduli space. Geodesics are the natural generalization of the idea of a \"straight line\" to \"curved spaces\". Slightly more formally, a curve is a geodesic if no slight deformation can make it shorter. Closed geodesics are geodesics which are also closed curves—that is, they are curves that close up into loops. A closed geodesic is simple if it does not cross itself.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 9,
+      "section": "Research work",
+      "text": "A previous result, known as the \"prime number theorem for geodesics\", established that the number of closed geodesics of length less than L grows exponentially with L – it is asymptotic to eL/L. However, the analogous counting problem for simple closed geodesics remained open, despite being \"the key object to unlocking the structure and geometry of the whole surface,\" according to University of Chicago topologist Benson Farb. Mirzakhani's 2004 PhD thesis solved this problem, showing that the number of simple closed geodesics of length less than L is polynomial in L. Explicitly, it is asymptotic to cL6g−6, where g is the genus (roughly, the number of \"holes\") and c is a constant depending on the hyperbolic structure. This result can be seen as a generalization of the theorem of the three geodesics for spherical surfaces.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 10,
+      "section": "Research work",
+      "text": "Mirzakhani solved this counting problem by relating it to the problem of computing volumes in moduli space—a space whose points correspond to different complex structures on a surface genus g. In her thesis, Mirzakhani found a volume formula for the moduli space of bordered Riemann surfaces of genus g with n geodesic boundary components. From this formula followed the counting for simple closed geodesics mentioned above, as well as a number of other results. This led her to obtain a new proof for the formula discovered by Edward Witten and Maxim Kontsevich on the intersection numbers of tautological classes on moduli space.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 11,
+      "section": "Research work",
+      "text": "Her subsequent work focused on Teichmüller dynamics of moduli space. In particular, she was able to prove the long-standing conjecture that William Thurston's earthquake flow on Teichmüller space is ergodic. One can construct a simple earthquake map by cutting a surface along a finite number of disjoint simple closed geodesics, sliding the edges of each of these cuts past each other by some amount, and closing the surface back up. One can imagine the surface being cut by strike-slip faults. An earthquake is a sort of limit of simple earthquakes, where one has an infinite number of geodesics, and instead of attaching a positive real number to each geodesic, one puts a measure on them.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 12,
+      "section": "Research work",
+      "text": "In 2014, with Alex Eskin and with input from Amir Mohammadi, Mirzakhani proved that complex geodesics and their closures in moduli space are surprisingly regular, rather than irregular or fractal. The closures of complex geodesics are algebraic objects defined in terms of polynomials and therefore, they have certain rigidity properties, which is analogous to a celebrated result that Marina Ratner arrived at during the 1990s. The International Mathematical Union said in its press release that \"It is astounding to find that the rigidity in homogeneous spaces has an echo in the inhomogeneous world of moduli space.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 13,
+      "section": "Awarding of Fields Medal",
+      "text": "Mirzakhani was awarded the Fields Medal in 2014 for \"her outstanding contributions to the dynamics and geometry of Riemann surfaces and their moduli spaces\". The award was made in Seoul at the International Congress of Mathematicians on 13 August. At the time of the award, Jordan Ellenberg explained her research to a popular audience:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 14,
+      "section": "Awarding of Fields Medal",
+      "text": "[Her] work expertly blends dynamics with geometry. Among other things, she studies billiards. But now, in a move very characteristic of modern mathematics, it gets kind of meta: She considers not just one billiard table, but the universe of all possible billiard tables. And the kind of dynamics she studies doesn't directly concern the motion of the billiards on the table, but instead a transformation of the billiard table itself, which is changing its shape in a rule-governed way; if you like, the table itself moves like a strange planet around the universe of all possible tables ... This isn't the kind of thing you do to win at pool, but it's the kind of thing you do to win a Fields Medal. And it's what you need to do in order to expose the dynamics at the heart of geometry; for there's no question that they're there.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 15,
+      "section": "Awarding of Fields Medal",
+      "text": "In 2014, President Hassan Rouhani of Iran congratulated her for winning the award.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 16,
+      "section": "Personal life",
+      "text": "In 2008, Mirzakhani married Jan Vondrák, a Czech theoretical computer scientist and applied mathematician who is a professor at Stanford University. They had a daughter. Mirzakhani lived in Palo Alto, California. Mirzakhani described herself as a \"slow\" mathematician, saying that \"you have to spend some energy and effort to see the beauty of math.\" To solve problems, Mirzakhani would draw doodles on sheets of paper and write mathematical formulas around the drawings. Her daughter described her mother's work as \"painting\". Mirzakhani declared:",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 17,
+      "section": "Personal life",
+      "text": "I don't have any particular recipe [for developing new proofs] ... It is like being lost in a jungle and trying to use all the knowledge that you can gather to come up with some new tricks, and with some luck, you might find a way out.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 18,
+      "section": "Death and legacy",
+      "text": "Mirzakhani was diagnosed with breast cancer in 2013. In 2016, the cancer spread to her bones and liver, and she died on 14 July 2017 at the age of 40 at Stanford Hospital in Stanford, California. Iranian president Hassan Rouhani and other officials offered their condolences and praised Mirzakhani's scientific achievements. Rouhani said in his message that \"the unprecedented brilliance of this creative scientist and modest human being, who made Iran's name resonate in the world's scientific forums, was a turning point in showing the great will of Iranian women and young people on the path towards reaching the peaks of glory and in various international arenas.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 19,
+      "section": "Death and legacy",
+      "text": "Upon her death, several Iranian newspapers, along with President Hassan Rouhani, broke taboo and published photographs of Mirzakhani with her hair uncovered. Although most newspapers used photographs with a dark background, digital manipulation, and even paintings to \"hide\" her hair, this gesture was widely noted in the Western press and on social media. Mirzakhani's death has also renewed debates within Iran regarding matrilineal citizenship for children of mixed-nationality parentage; Fars News Agency reported that, subsequent to Mirzakhani's death, 60 Iranian MPs urged the speeding up of an amendment to a law that would allow children of Iranian mothers married to foreigners to be given Iranian nationality, in order to make it easier for Mirzakhani's daughter to visit Iran.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 20,
+      "section": "Death and legacy",
+      "text": "Numerous obituaries and tributes were published in the days following Mirzakhani's death. As a result of advocacy carried out by the Women's Committee within the Iranian Mathematical Society (Persian: کمیته بانوان انجمن ریاضی ایران), the International Council for Science agreed to declare Mirzakhani's birthday, 12 May, as International Women in Mathematics Day in respect of her memory.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 21,
+      "section": "Death and legacy",
+      "text": "Various establishments have also been named after Mirzakhani to honor her life and achievements. In 2017, Farzanegan High School – the high school Mirzakhani formerly attended – named their amphitheater and library after her. Additionally, Sharif University of Technology, the institute wherein Mirzakhani obtained her bachelor's, has since named their main library in the College of Mathematics after her. Further, the House of Mathematics in Isfahan, in collaboration with the mayor, named a conference hall in the city after her.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 22,
+      "section": "Death and legacy",
+      "text": "In 2014, students at the University of Oxford founded the Mirzakhani Society, a society for women and non-binary students studying mathematics at the University of Oxford. Mirzakhani met the society in September 2015, when she visited Oxford. In 2016, Mirzakhani was made a member of the National Academy of Sciences (of the United States), making her the first Iranian woman to be officially accepted as a member of the academy. On 2 February 2018, Satellogic, a high-resolution Earth observation imaging and analytics company, launched a ÑuSat type micro-satellite named in honor of Mirzakhani. On 4 November 2019, The Breakthrough Prize Foundation announced that the Maryam Mirzakhani New Frontiers Prize has been created to be awarded to outstanding women in the field of mathematics each year. The $50,000 award will be presented to early-career mathematicians who have completed their PhDs within the past two years.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 23,
+      "section": "Death and legacy",
+      "text": "In February 2020, on International Day of Women and Girls in STEM, Mirzakhani was honored by UN Women as one of seven female scientists dead or alive who have shaped the world. Also in 2020, George Csicsery featured her in the documentary film Secrets of the Surface: The Mathematical Vision of Maryam Mirzakhani. The 12 May Initiative was created in Mirzakhani's honor to celebrate women in mathematics. The Initiative is coordinated by the European Women in Mathematics, Association for Women in Mathematics, African Women in Mathematics Association, Colectivo de Mujeres Matemáticas de Chile, and the Women's Committee of the Iranian Mathematical Society. In 2020, 152 events were held. In 2022, following a £2.48m donation from XTX Markets, the University of Oxford launched the Maryam Mirzakhani Scholarships, which provide support for female mathematicians pursuing doctoral studies at the university. On 8 March 2022, the Ecole Polytechnique Fédérale de Lausanne named one of its streets in honor of Mirzakhani.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 24,
+      "section": "Awards and honors",
+      "text": "Gold medal. International Mathematical Olympiad (Hong Kong 1994)",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 25,
+      "section": "Awards and honors",
+      "text": "Gold medal. International Mathematical Olympiad (Canada 1995)",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 26,
+      "section": "Awards and honors",
+      "text": "Popular Science's 2005 \"Brilliant 10\", one of the top 10 young minds who have pushed their fields in innovative directions.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 27,
+      "section": "Awards and honors",
+      "text": "Invited to talk at the International Congress of Mathematicians in 2010, on the topic of \"Topology and Dynamical Systems & ODE\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 28,
+      "section": "Awards and honors",
+      "text": "Named one of Nature magazine's ten \"people who mattered\" of 2014",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 29,
+      "section": "Awards and honors",
+      "text": "Elected foreign associate to the French Academy of Sciences in 2015",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 30,
+      "section": "Awards and honors",
+      "text": "Elected to the American Academy of Arts and Sciences in 2017",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 31,
+      "section": "Awards and honors",
+      "text": "Asteroid 321357 Mirzakhani was named in her memory. The official naming citation was published by the Minor Planet Center (MPC 108698).",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 32,
+      "section": "Awards and honors",
+      "text": "In 2024 the International Astronomical Union named the lunar crater Mirzakhani in her honor.",
+      "tier": "attested"
+    }
+  ],
+  "revid": 1389588795,
+  "revision_url": "https://en.wikipedia.org/w/index.php?oldid=1389588795",
+  "sector": "s.science",
+  "slug": "maryam_mirzakhani",
+  "split": "train",
+  "title": "Maryam Mirzakhani",
+  "url": "https://en.wikipedia.org/wiki/Maryam_Mirzakhani"
+}

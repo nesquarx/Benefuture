@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.film_media",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:26",
+  "occupation": "filmmaker",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "After spending two years at the University of Iowa, Kyle transferred to Chapman University, where he directed a superhero noir titled The League, about the 1960's superhero labor union of Chicago. In addition to opening doors at Marvel and DC Comics, the film served as a creative launch point for Kyle's 2014 Image Comics series, C.O.W.L.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:26",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_26",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "filmmaker (bias_in_bios #26)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=26&length=1"
+}

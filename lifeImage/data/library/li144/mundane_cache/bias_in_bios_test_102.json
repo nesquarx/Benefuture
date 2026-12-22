@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.literature",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:102",
+  "occupation": "poet",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He was born in 23th October 1967, in Madaripur District, Bangladesh. His mother Jyotirmoyee Bagchi is a housewife and his father Tustocharan Bagchi was grduated from the University of Dhaka and served the nation as a gazetted officer. Bagchi's wife Keya Bala is a member of BCS (general education) cadre service. They are the parents of Tuneer Bagchi & Dwitiya Bagchi Chhuti.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:102",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_102",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "poet (bias_in_bios #102)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=102&length=1"
+}

@@ -1,0 +1,41 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fashion",
+  "fetched_at": "2026-12-21T19:02:39Z",
+  "id": "orcid_global:orcid:0000-0003-3133-7119",
+  "occupation": "model",
+  "paragraph_count": 3,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Jinde Cao received the B.S. degree from Anhui Normal University, Wuhu, China, the M.S. degree from Yunnan University, Kunming, China, and the Ph.D. degree from Sichuan University, Chengdu, China, all in mathematics/applied mathematics, in 1986, 1989, and 1998, respectively. He was a Postdoctoral Research Fellow at the Department of Automation and Computer-Aided Engineering, Chinese University of Hong Kong, Hong Kong, China from 2001 to 2002.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "Professor Cao is an Endowed Chair Professor, the Dean of Science Department and the Director of the Research Center for Complex Systems and Network Sciences at Southeast University (SEU). He is also the Director of the National Center for Applied Mathematics at SEU-Jiangsu of China and the Director of the Jiangsu Provincial Key Laboratory of Networked Collective Intelligence of China. He is also Honorable Professor of Institute of Mathematics and Mathematical Modeling, Almaty, Kazakhstan.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Biography",
+      "text": "Prof. Cao was a recipient of the National Innovation Award of China, Obada Prize and the Highly Cited Researcher Award in Engineering, Computer Science, and Mathematics by Thomson Reuters/Clarivate Analytics. Professor Cao is elected as a member/fellow of several meritbased Academies of Sciences, including, Russian Academy of Sciences, Academia Europaea (Academy of Europe), Polish Academy of Sciences, European Academy of Sciences and Arts, Lithuanian Academy of Sciences, Pakistan Academy of Sciences, African Academy of Sciences. He is also elected as a fellow of IEEE.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0003-3133-7119",
+  "region": "KR",
+  "sector": "s.arts",
+  "slug": "orcid_0000_0003_3133_7119",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "held_out",
+  "title": "Jinde Cao (KR)",
+  "url": "https://orcid.org/0000-0003-3133-7119"
+}

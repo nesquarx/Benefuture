@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.journalism",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:33",
+  "occupation": "journalist",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Downs was a fellow at Northwestern University's Academy for Alternative Journalism in 2004, and he earned a degree in English literature from University of California at Santa Barbara in 2002. He has received and shared numerous professional honors, including a 2010 Knight-Batten Award for Innovations in Journalism. He produces and hosts the podcast The Hash. He lives in San Francisco with his wife and son.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:33",
+  "sector": "s.media",
+  "slug": "bias_in_bios_test_33",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "journalist (bias_in_bios #33)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=33&length=1"
+}

@@ -1,0 +1,27 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.higher_education",
+  "fetched_at": "2026-12-21T19:01:27Z",
+  "id": "orcid_global:orcid:0000-0002-6885-3611",
+  "occupation": "professor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Professor of Physics at the University of Notre Dame. Researcher in High Energy Physics. Previously Scientist at Stanford Linear Accelerator center.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-6885-3611",
+  "region": "PH",
+  "sector": "s.learning",
+  "slug": "orcid_0000_0002_6885_3611",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "held_out",
+  "title": "Colin Jessop (PH)",
+  "url": "https://orcid.org/0000-0002-6885-3611"
+}

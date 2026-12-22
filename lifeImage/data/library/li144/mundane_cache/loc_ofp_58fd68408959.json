@@ -1,0 +1,47 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:40:59Z",
+  "id": "loc_ofp:loc_ofp_58fd68408959",
+  "occupation": "worker",
+  "paragraph_count": 4,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Father Rivers Patout, chaplain and Catholic priest, talked to Pat Jasper about setting up the first secular Seafarers Center to provide seafarers with a better quality of life. He discusses learning about seafarer's lives on the job, cultural clashes, language barriers, and strict laws regarding stowaways. He also talks about how technology has drastically reduced ships' crew size which has contributed to a sharp decline in the number of people at the International Seafarer's Center.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00318) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "Rivers Aristide Patout III, born in 1938, was a chaplain and Catholic priest who co-founded the first interdenominational Seafarer's Center at the Port of Houston.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655453/",
+  "sector": "s.work",
+  "slug": "loc_ofp_58fd68408959",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "train",
+  "title": "Rivers Aristide Patout interview conducted by Pat Jasper, 2010-07-26",
+  "url": "https://www.loc.gov/item/2016655453/"
+}

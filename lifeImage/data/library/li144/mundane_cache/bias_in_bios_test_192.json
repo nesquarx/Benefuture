@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fitness",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:192",
+  "occupation": "personal_trainer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She was voted “America’s Next Fitness Phenom” in 2008. Coach Yari is an expert in functional training, weight loss, sports performance, and cellulite. She is the founder of Get Fit in 6, a six-week life transformation program for both women and men in Delray Beach, Florida. Coach Yari is the author of the e-book, Cellulite and the Featured Fitness Instructor on Dr. Al Sears World Renowned P.A.C.E Program exercise video. Read More>>",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:192",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_192",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "personal_trainer (bias_in_bios #192)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=192&length=1"
+}

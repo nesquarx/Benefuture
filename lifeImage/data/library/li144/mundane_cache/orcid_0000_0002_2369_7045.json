@@ -1,0 +1,76 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.higher_education",
+  "fetched_at": "2026-12-21T19:00:30Z",
+  "id": "orcid_global:orcid:0000-0002-2369-7045",
+  "occupation": "professor",
+  "paragraph_count": 8,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "I. University Graduation and Research Positions December 1947 : Born in Sendai, Japan",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "March 1970 Bachelor of Science, Department of Physics, Tohoku University,. Majored in theoretical physics",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Biography",
+      "text": "March 1975 : Dr. of Science, Department of Physics, Tohoku University Majored in theoretical nuclear physics",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Biography",
+      "text": "April 1975 : Research Associate, College of Arts and Sciences, Tohoku University Working on Physics Education (March~August 1981: Invited researcher at Max Planck Institute, Germany)",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 4,
+      "section": "Biography",
+      "text": "November 1981 : Associate Professor, Education Center for Information Processing, Tohoku University Working on Parallel Processing, teaching computer skills (February~May 1986: Invited Professor at WACAE, Australia)",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 5,
+      "section": "Biography",
+      "text": "May 1990 : Professor, Institute for Materials Research, Tohoku University Working on Computer simulation for materials design (December 1991~February 1992, February-May 1993: Visiting Professor at University of California at Berkeley) (December 1994~ : Advisory Professor at Fudan University, China, April 2004~Marh 2007 Director, Computer Center, Tohoku Univ.)",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 6,
+      "section": "Biography",
+      "text": "April 2012~ : Professor Emeritus, Tohoku University, New Industry Hatchery Center, Tohoku University Working on Computer simulation for materials design as a professor 2013~2015 : Russian Mega-grant Leader, Siberian Branch, Russian Academy of Science, working on Hydrates.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 7,
+      "section": "Biography",
+      "text": "June 2017~ : A. P. J. Abdul Kalam Distinguished Professor, SRMIST, India April 2018~ : Senior Research Fellow, Tohoku University October 2018~ : Distinguished Professor, Suranaree University of Technology, Thailand",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-2369-7045",
+  "region": "IN",
+  "sector": "s.learning",
+  "slug": "orcid_0000_0002_2369_7045",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "Yoshiyuki Kawazoe (IN)",
+  "url": "https://orcid.org/0000-0002-2369-7045"
+}

@@ -1,0 +1,40 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:43:31Z",
+  "id": "loc_ofp:loc_ofp_7f4d4d62d030",
+  "occupation": "worker",
+  "paragraph_count": 3,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Eric Olsen talked to Pat Jasper about his career. He graduated from the Unites States Merchant Marine Academy in Kings Point, New York, as a deck officer, traveled the world, became a cargo expediter for oil companies and is now working as a tanker operation manager. He speaks about how important an education and training is in the industry, the number of things that have changed over the years, and how the industry has diversified, but is a rough business, especially for women. He discusses international standards of operation.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00340) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655466/",
+  "sector": "s.work",
+  "slug": "loc_ofp_7f4d4d62d030",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "train",
+  "title": "Eric Carl Olsen interview conducted by Pat Jasper, 2012-02-23",
+  "url": "https://www.loc.gov/item/2016655466/"
+}

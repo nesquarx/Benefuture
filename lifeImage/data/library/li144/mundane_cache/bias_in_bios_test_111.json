@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.software_engineering",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:111",
+  "occupation": "software_engineer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "He has been with the company for the past three years. He has also been a Module Lead in UI Design for 3Pillar. Devender has experience in JQuery, JavaScript, and Angular JavaScript, as well as a background in graphic design, including creating print ads, emailers, and web templates.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:111",
+  "sector": "s.technology",
+  "slug": "bias_in_bios_test_111",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "software_engineer (bias_in_bios #111)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=111&length=1"
+}

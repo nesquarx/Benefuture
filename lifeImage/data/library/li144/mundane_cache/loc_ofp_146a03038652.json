@@ -1,0 +1,54 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T18:42:04Z",
+  "id": "loc_ofp:loc_ofp_146a03038652",
+  "occupation": "worker",
+  "paragraph_count": 5,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Interview",
+      "text": "Born in 1986 in Houston, Texas, Patrick Seeba recalls how he joined the Greater Houston Port Bureau, which has developed into an important information resource for private industries within the Port of Houston. He describes how the association is transforming itself to meet more fully the needs of its members and other industries at the Port of Houston.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Interview",
+      "text": "Recorded at the offices at the Greater Houston Port Bureau, Inc. of the Port of Houston Authority, Houston, Texas, July 19, 2012.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Interview",
+      "text": "Interviewer's note: The interviewee is very knowledgeable and passionate about the work of the Greater Houston Port Bureau. He provides insight into the Bureau's important mission, which impacts many different industries at the Port of Houston. What is very apparent is the interviewee's ability to make an informed argument and to persuade decision-makers (sometimes competitors) to agree to a position that would benefit the entire industry. The interviewee shares details on how industries work together at the Port of Houston, and how the Greater Houston Port Bureau is involved in collecting and distributing useful information to improve overall the services provided at the Port of Houston.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Interview",
+      "text": "Working the port of Houston: Archie Green Fellows Project, 2011-2012 (AFC 2012/006: 00332) Archive of Folk Culture, American Folklife Center, Library of Congress, Washington, D.C.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 4,
+      "section": "Interview",
+      "text": "To honor the memory of Archie Green (1917-2009), a fellowship program was established at the American Folklife Center in 2010. Archie Green Fellowships support new research in the contemporary culture and traditions of American workers.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "http://www.loc.gov/item/2016655459/",
+  "sector": "s.work",
+  "slug": "loc_ofp_146a03038652",
+  "source": "loc_ofp",
+  "source_license": "Public Domain / Library of Congress",
+  "split": "train",
+  "title": "Patrick Seeba interview conducted by Anthony G. Potoczniak, 2012-07-19",
+  "url": "https://www.loc.gov/item/2016655459/"
+}

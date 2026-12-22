@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fitness",
+  "fetched_at": "2026-12-21T18:36:15Z",
+  "id": "bias_in_bios:test:494",
+  "occupation": "personal_trainer",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Gary suffered from shin splints for years and at some point they became so bad that he was unable to play the sports he loved or even to go for a quick run without extreme pain. Using his knowledge and experience as a personal trainer, Gary developed a solution to shin splints that was designed to be simple, straightforward and effective. To learn more about his shin splints treatment methods check out his website at Stop Shin Splints Forever.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:494",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_494",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "personal_trainer (bias_in_bios #494)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=494&length=1"
+}

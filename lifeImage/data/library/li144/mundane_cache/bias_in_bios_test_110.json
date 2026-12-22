@@ -1,0 +1,26 @@
+{
+  "angle_group": "experimental_sciences",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:110",
+  "occupation": "surgeon",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Dr. Zemsky graduated from Wayne State University School of Medicine in 1971 and has been in practice for 46 years. He completed a residency at University of Pennsylvania Health System. He currently practices at Zemsky & Piskun MDs and is affiliated with Robert Wood Johnson University Hospital. Dr. Zemsky accepts multiple insurance plans including Aetna, Medicare and AmeriHealth. In addition to English, Dr. Zemsky's practice supports this language: Spanish.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:110",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_110",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "surgeon (bias_in_bios #110)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=110&length=1"
+}

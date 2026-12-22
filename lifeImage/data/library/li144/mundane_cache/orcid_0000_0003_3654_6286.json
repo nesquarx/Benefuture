@@ -1,0 +1,27 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.fashion",
+  "fetched_at": "2026-12-21T19:02:23Z",
+  "id": "orcid_global:orcid:0000-0003-3654-6286",
+  "occupation": "model",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Arthur Charpentier, PhD, Fellow of the French Institute of Actuaries, is full professor at UQAM, Montreal, Canada, and Université de Rennes, in France. He is member of the editorial board of the Journal of Risk and Insurance, the ASTIN Bulletin, and Risks. He edited, a few years ago, Computational Actuarial Science with R (CRC), and more recently wrote Insurance, Biases, Discrimination and Fairness (Springer). He is also the former director of the Data Science for Actuaries program of the French Institute of Actuaries. He is a Louis Bachelier Fellow, and his recent work is about climate change and predictive modeling insurance, more specifically in the context of fairness and discrimination.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0003-3654-6286",
+  "region": "JP",
+  "sector": "s.arts",
+  "slug": "orcid_0000_0003_3654_6286",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "train",
+  "title": "arthur charpentier (JP)",
+  "url": "https://orcid.org/0000-0003-3654-6286"
+}

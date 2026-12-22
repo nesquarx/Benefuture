@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.architecture_urban_design",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:53",
+  "occupation": "architect",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She is passionate about books and is an ardent admirer of P.G.Wodehouse. She inherited her love for books and storytelling from her father, a Tamil writer. Preeti is trying to publish her maiden novella in English.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:53",
+  "sector": "s.built",
+  "slug": "bias_in_bios_test_53",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "architect (bias_in_bios #53)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=53&length=1"
+}

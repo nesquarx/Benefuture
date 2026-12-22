@@ -1,0 +1,26 @@
+{
+  "angle_group": "experimental_sciences",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.mental_health",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:18",
+  "occupation": "psychologist",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "A specialist in helping families dealing with adolescent substance abuse, she authored \"From Monsters to Miracles: Parent-Driven Recovery Tools That Work\" and previously founded a sober high school. She serves on the University of Houston Board of Visitors, chairing the Medical School Task Force, and serves on the College of Education's Capital Campaign Committee. Edens has a bachelor's in math and computer science from Southern Methodist University and three degrees from UH - an M.B.A. ('77), an M.Ed. in counseling psychology ('89) and a Ph.D. in counseling psychology ('94).",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:18",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_18",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "psychologist (bias_in_bios #18)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=18&length=1"
+}

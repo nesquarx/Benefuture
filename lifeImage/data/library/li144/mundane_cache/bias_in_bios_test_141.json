@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:36:12Z",
+  "id": "bias_in_bios:test:141",
+  "occupation": "dentist",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Dr. Shantanu Patanwar practices at Arihaan Dental Care in Shanker Nagar, Raipur. He completed BDS from Government Dental College & Hospital, Nagpur in 2012. He is a member of Indian Dental Association. Some of the services provided by the doctor are: Dental Braces Fixing,Crowns and Bridges Fixing,Dental Implant Fixing,Teeth Whitening and Scaling / Polishing etc.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:141",
+  "sector": "s.health",
+  "slug": "bias_in_bios_test_141",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "dentist (bias_in_bios #141)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=141&length=1"
+}

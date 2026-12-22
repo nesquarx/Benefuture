@@ -1,0 +1,26 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.visual_arts",
+  "fetched_at": "2026-12-21T18:36:14Z",
+  "id": "bias_in_bios:test:301",
+  "occupation": "painter",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "His works too have a strong physical quality, with layers built up and taken away in a process similar to sedimentation and erosion. The resulting images are both distant and defined, glimpses from within a haze of a world that is fast retreating.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:301",
+  "sector": "s.arts",
+  "slug": "bias_in_bios_test_301",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "held_out",
+  "title": "painter (bias_in_bios #301)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=301&length=1"
+}

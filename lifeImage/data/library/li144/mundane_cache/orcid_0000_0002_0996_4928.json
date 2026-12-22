@@ -1,0 +1,76 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.everyday_work",
+  "fetched_at": "2026-12-21T19:01:10Z",
+  "id": "orcid_global:orcid:0000-0002-0996-4928",
+  "occupation": "clerk",
+  "paragraph_count": 8,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Ismail Suardi Wekke (Distinguished Professor in Muslim Society of Southeasi Asia, North Bangkok University, Thailand) earned his doctoral from Universiti Kebangsaan Malaysia under Ford Foundation International Fellowship Program. Currently, associate Academic Development Fellowship at Institut Agama Islam Rawa Aopa Konawe Selatan (www.rawaaopakonsel.ac.id). In addition to the fellowship, he is Managing Director of the publisher (Penerbit Rawa Aopa https://penerbit.rawaaopakonsel.ac.id).",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Biography",
+      "text": "Started as lecture in Universitas Indonesia Timur, and Akademi Pariwisata Fajar recently after earning master program from Sekolah Tinggi Agama Islam Negeri Malang (2002). During his master, he received Scholarship of Culture under Ford Foundation. Summer to Fall 2002, he participated on Summer Program under U.S. Department of State at The WCU Cherokee Center (operated by Western Carolina University).",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 2,
+      "section": "Biography",
+      "text": "His undergraduate program completed at Institut Agama Islam Negeri Alauddin Ujungpandang (1995-1999). He participated at various organizations during his studying, among them Koperasi Mahasiswa, Himpunan Mahasiswa Islam, Himpunan Mahasiswa Jurusan, Senat Mahasiswa Fakultas Tarbiyah. On the other side, he was active IAPIM (Ikatan Alumni Pesantren IMMIM) Pengurus Daerah Ujungpandang.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 3,
+      "section": "Biography",
+      "text": "After graduation from UKM (2019) he joined Universitas Hasanuddin (Makassar) for two semesters (2019-2010). July 2010 he started the service on status visiting lecture. Furthermore, he joined as permanent lecture the Sekolah Tinggi Agama Islam Negeri (STAIN) Sorong, West Papua, Indonesia since 2010. Chaired Director of Center for Quality Assurance (2010-2012, 2012-2016, 2016-2017) and Director of Center for Language Development (2010-2012). During his service as the acting of secretary of graduate program at STAIN Sorong, he initiated SEAAM (Southeast Asia Academic Mobility, a network of academician in regional Southeast Asia). Appointed as Director of Center of Information Technology and Database (2017-2018). Head of Department in Graduate Program (2020-2021).",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 4,
+      "section": "Biography",
+      "text": "1 February 2019 appointed as Adjunct Professor in Academy of Islamic Studies and Arabic Language, University College of Yayasan Pahang, Malaysia. He started at 2020 as the visiting professor at Fatoni University (Thailand). Saturday, 4 of June 2022, he was appointed as the Chairperson of The Abdul Haris College of Administrative Science (www.abdulharis.ac.id) (to 9 September 2023). Secretary fo Academic Senate Sekolah Tinggi Ekonomi dan Bisnis Islam (STEBI) Al Mukhsin Yogyakarta (2023-present). Indeed, 22 of May, 2024 received appoinment as Director of Indonesian Campus, Alarayik International University (The HQ is in Baghdad, Iraq).",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 5,
+      "section": "Biography",
+      "text": "Since 2023 to present, visiting lecture at graduate program of Universitas Amal Ilmiah Yapis Wamena (Indonesia). Research Fellow, University of South Wales, United Kingdom, (2024-present). Associate Fellow of Centre for Malaysia-Indonesia Relations, Institut Kajian Malaysia dan Antarabangsa, Universiti Kebangsaan Malaysia (2024-present).",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 6,
+      "section": "Biography",
+      "text": "Distinguished Professor on Social Science and Humanities at North Bangkok University, Thailand (since February 2025). Research Fellow INTI International University, Malaysia (2025-present). Academic Development Fellowship, Institut Agama Islam Rawa Aopa Konawe Selatan (June 2025-January 2026). January 2026, he is appointed as The Vice Rector for Planning, Finance, and Human Resources.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 7,
+      "section": "Biography",
+      "text": "His research interest are Islamic Education, Arabic Language Education, Islam and Environment, Gender.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-0996-4928",
+  "region": "ID",
+  "sector": "s.work",
+  "slug": "orcid_0000_0002_0996_4928",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "held_out",
+  "title": "Ismail Suardi Wekke (ID)",
+  "url": "https://orcid.org/0000-0002-0996-4928"
+}

@@ -1,0 +1,27 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.medical_care",
+  "fetched_at": "2026-12-21T18:59:38Z",
+  "id": "orcid_global:orcid:0000-0002-1931-3037",
+  "occupation": "pharmacist",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Biography",
+      "text": "Medical virologist and international health cooperation expert with over 20 years of experience leading research and public health programs in the Caribbean, French Guiana, Asia, and Africa. Currently Head of Programs for Promotion (P4P) at the International Affairs Department, Institut Pasteur, managing international fellowship. Former Director of the Institut Pasteur de Madagascar (2021–2025), where I guided multidisciplinary teams in research, training, and epidemic preparedness. Previous leadership roles include Head of Virology Units at the Institut Pasteur du Cambodge and Institut Pasteur de la Guyane, and consultant for WHO/GOARN (2009). Holder of dual doctorates in Pharmacy and Microbiology (Virology), with a focus on scientific diplomacy, capacity-building, and sustainable international health partnerships.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "orcid:0000-0002-1931-3037",
+  "region": "KH",
+  "sector": "s.health",
+  "slug": "orcid_0000_0002_1931_3037",
+  "source": "orcid_global",
+  "source_license": "CC0 1.0 Public Domain (ORCID)",
+  "split": "held_out",
+  "title": "Philippe Dussart (KH)",
+  "url": "https://orcid.org/0000-0002-1931-3037"
+}

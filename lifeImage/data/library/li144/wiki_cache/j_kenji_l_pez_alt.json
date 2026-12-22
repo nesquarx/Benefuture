@@ -1,0 +1,179 @@
+{
+  "angle_group": "everyday_life",
+  "cited_paragraph_count": 17,
+  "coarse_domain": "c.cooking",
+  "fetched_at": "2026-12-21T18:30:20Z",
+  "lang": "en",
+  "pageid": 46216942,
+  "paragraph_count": 23,
+  "paragraphs": [
+    {
+      "has_citation": true,
+      "index": 0,
+      "section": "Lead",
+      "text": "James Kenji López-Alt (né Alt; born October 31, 1979) is an American chef and food writer. His first book, The Food Lab: Better Home Cooking Through Science, became a critical and commercial success, charting on the New York Times Bestseller list and winning the 2016 James Beard Foundation Award for the best General Cooking cookbook. The cookbook expanded on López-Alt's \"The Food Lab\" column on the Serious Eats blog. López-Alt is known for using the scientific method in his cooking to improve popular American recipes and to explain the science of cooking.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 1,
+      "section": "Lead",
+      "text": "López-Alt co-founded Wursthall in 2017, a beer hall style restaurant in San Mateo, California where he stayed on until 2022. He now maintains a YouTube channel in which he demonstrates various recipes and cooking techniques with a POV filming style. He released a children's book titled Every Night is Pizza Night in 2020 and a cookbook titled The Wok: Recipes and Techniques in 2022 which focused on the eponymous cooking vessel. Both books became New York Times Bestsellers, with the latter earning López-Alt his second James Beard Foundation Award.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": true,
+      "index": 2,
+      "section": "Early life and education",
+      "text": "James Kenji Alt was born on October 31, 1979, in Boston, Massachusetts. He is the son of geneticist Frederick Alt and Keiko Nakanishi, and his maternal grandfather is Japanese organic chemist Koji Nakanishi. He and his sisters grew up in the Morningside Heights neighborhood of Manhattan, one floor above his maternal grandparents, both Japanese immigrants.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 3,
+      "section": "Early life and education",
+      "text": "Alt attended the Dalton School, and graduated from Massachusetts Institute of Technology (MIT) in 2002, where he majored in architecture.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 4,
+      "section": "Early career (2000s to 2015)",
+      "text": "Alt's first restaurant job was during his sophomore year of college. He attempted to take a job as a waiter at a local restaurant, but they needed a prep cook. He later worked with several Boston chefs including Barbara Lynch and Ken Oringer. He went on to work as a test cook and editor at Cook's Illustrated magazine and America's Test Kitchen.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 5,
+      "section": "Early career (2000s to 2015)",
+      "text": "López-Alt was the Managing Culinary Director and is the Chief Culinary Consultant of Serious Eats, a food blog, where he authored the James Beard Foundation Award–nominated column \"The Food Lab\". He later adapted this column into his first book, The Food Lab: Better Home Cooking Through Science, which was published in September 2015 by W. W. Norton & Company. It was a New York Times Bestseller and won the 2016 James Beard Foundation Award for General Cooking, as well as the International Association of Culinary Professionals awards for Best American Cookbook and Cookbook of the Year. Penny Pleasance of the New York Journal of Books called The Food Lab \"a seminal work that is encyclopedic in scope and can be used as a reference by even the most experienced home cooks\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 6,
+      "section": "After The Food Lab (2016 to present)",
+      "text": "López-Alt opened the Wursthall Restaurant & Bierhaus in San Mateo, California, in 2017, with partners Adam Simpson and Tyson Mao. He left the restaurant in 2022 after moving to Seattle; the restaurant announced its permanent closure in September 2025.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 7,
+      "section": "After The Food Lab (2016 to present)",
+      "text": "López-Alt started a YouTube channel in 2016, which, as of August 2026, had over 1.7 million subscribers and over 290 million views. The videos are POV-style demonstrations of recipes and cooking techniques in López-Alt's home kitchen that feature unscripted commentary and largely unedited footage.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 8,
+      "section": "After The Food Lab (2016 to present)",
+      "text": "In September 2019, López-Alt became a monthly columnist at The New York Times Cooking.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 9,
+      "section": "After The Food Lab (2016 to present)",
+      "text": "In 2020 López-Alt released a children's book, Every Night is Pizza Night, which debuted on the New York Times Children's Bestseller list.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 10,
+      "section": "After The Food Lab (2016 to present)",
+      "text": "After his move to Seattle in late 2020, López-Alt's Instagram posts became increasingly popular as he recommended various businesses and dishes around the area, becoming \"maybe the most powerful food influencer this city has seen in the social media age,\" according to The Seattle Times. He began a project to review every Seattle-style teriyaki restaurant in the city to highlight the local specialty.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 11,
+      "section": "After The Food Lab (2016 to present)",
+      "text": "In 2022, López-Alt released a cookbook titled The Wok: Recipes and Techniques, a 658-page book focused on woks. The Seattle Times called the book \"arguably the most anticipated cookbook of the year\" and it debuted at number one on the New York Times Bestseller list in the category of \"Advice, How-To & Miscellaneous\". It won the 2023 Pacific Northwest Book Award. The book won the 2023 James Beard Foundation Book Award in the category of \"Single Subject\".",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 12,
+      "section": "After The Food Lab (2016 to present)",
+      "text": "He remains a regular guest on the Serious Eats podcast, Special Sauce, hosted by Ed Levine.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 13,
+      "section": "Personal life",
+      "text": "As of 2021, López-Alt resides in Seattle, Washington, after previously living in San Mateo, California, New York City, and Boston. He goes by his middle name Kenji in his personal life.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 14,
+      "section": "Personal life",
+      "text": "In 2009, Alt married Adriana López, a software engineer from Colombia, and they combined their surnames. The López-Alts have two children, the second of whom was born in September 2021. In an interview in March 2025, López-Alt referred to Adriana as his ex-wife.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 15,
+      "section": "Personal life",
+      "text": "In December 2024, López-Alt disclosed that he has been in recovery from alcoholism since October 2023.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 16,
+      "section": "Personal life",
+      "text": "In January 2019, López-Alt tweeted that \"if you come to my restaurant wearing a MAGA cap, you aren't getting served, same as if you come in wearing a swastika, white hood, or any other symbol of intolerance and hate\" and \"If you’re comfortable sitting next to a MAGA wearer I’m probably not interested in serving you either.\" He later deleted the tweet and apologized to his staff for posting the tweet without consideration of their safety.",
+      "tier": "attested"
+    },
+    {
+      "has_citation": true,
+      "index": 17,
+      "section": "Personal life",
+      "text": "In 2022, López-Alt criticized Chinese-Malaysian comedian Nigel Ng's alter ego Uncle Roger, an old fashioned and chauvinistic Chinese uncle who speaks with a pronounced and exaggerated Cantonese accent and prides himself on various lost generation Chinese stereotypes. López-Alt said that \"I don't like that [Ng's] schtick seems to give a free pass to people to imitate stereotypical Asian speech patterns and pronunciation, especially as it's almost always non-Asians doing the imitating. It's ugly, it's yellowface, it's not funny, and it promotes anti-Asian racism at a time when Asians are already being heavily discriminated against.\"",
+      "tier": "attested"
+    },
+    {
+      "has_citation": false,
+      "index": 18,
+      "section": "Publications",
+      "text": "López-Alt, J. Kenji (2015). The Food Lab: Better Home Cooking Through Science (1st ed.). W. W. Norton & Company. ISBN 978-0393081084.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 19,
+      "section": "Publications",
+      "text": "López-Alt, J. Kenji (2017). Foreword. BraveTart: Iconic American Desserts. By Parks, Stella. W. W. Norton & Company. ISBN 978-0393239867.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 20,
+      "section": "Publications",
+      "text": "López-Alt, J. Kenji (2020). Every Night Is Pizza Night. Illustrations by Gianna Ruggiero. Norton Young Readers. ISBN 978-1324005254.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 21,
+      "section": "Publications",
+      "text": "López-Alt, J. Kenji; Killingsworth, Silvia, eds. (2020). The Best American Food Writing 2020. Mariner Books. ISBN 978-0358344582.",
+      "tier": "claimed"
+    },
+    {
+      "has_citation": false,
+      "index": 22,
+      "section": "Publications",
+      "text": "López-Alt, J. Kenji (2022). The Wok: Recipes and Techniques. W. W. Norton & Company. ISBN 978-0393541212.",
+      "tier": "claimed"
+    }
+  ],
+  "revid": 1391269699,
+  "revision_url": "https://en.wikipedia.org/w/index.php?oldid=1391269699",
+  "sector": "s.home",
+  "slug": "j_kenji_l_pez_alt",
+  "split": "train",
+  "title": "J. Kenji López-Alt",
+  "url": "https://en.wikipedia.org/wiki/J._Kenji_L%C3%B3pez-Alt"
+}

@@ -1,0 +1,26 @@
+{
+  "angle_group": "cultural_religious_belief",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.religion_spirituality",
+  "fetched_at": "2026-12-21T18:36:14Z",
+  "id": "bias_in_bios:test:302",
+  "occupation": "pastor",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "She gained her MBBS and MRCGP degrees at the University of London, and has worked as a General Practitioner for 20 years. She is now one of the pastors at Equippers Church London, as well as an elder. She loves to see people find true healing of mind and body, as well as discovering their true identity in God. She is blessed to have a wonderful husband and 2 grown up children who love Jesus and serve faithfully in the local church.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:302",
+  "sector": "s.culture",
+  "slug": "bias_in_bios_test_302",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "pastor (bias_in_bios #302)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=302&length=1"
+}

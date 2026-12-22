@@ -1,0 +1,26 @@
+{
+  "angle_group": "non_experimental_progress",
+  "cited_paragraph_count": 0,
+  "coarse_domain": "c.school_education",
+  "fetched_at": "2026-12-21T18:36:10Z",
+  "id": "bias_in_bios:test:43",
+  "occupation": "teacher",
+  "paragraph_count": 1,
+  "paragraphs": [
+    {
+      "has_citation": false,
+      "index": 0,
+      "section": "Bio",
+      "text": "Trained in gymnastics, dance, yoga and more than 12 different martial arts, Julio teaches his students how to move powerfully/authentically while helping them find balance in body and life. He also teaches them how to heal injuries, reduce pain and protect themselves from getting injured again. By helping clients understand their energy, Julio helps his clients be more effective, productive and happier at work and home. His work assists clients in moving through their lives efficiently by using their core strength, aligning efforts and integrating conflicting aspects of self. His specialty is showing leaders how to save time and energy, get unstuck and reach goals/dreams they once thought were unattainable.",
+      "tier": "claimed"
+    }
+  ],
+  "pin_id": "test:43",
+  "sector": "s.learning",
+  "slug": "bias_in_bios_test_43",
+  "source": "bias_in_bios",
+  "source_license": "MIT",
+  "split": "train",
+  "title": "teacher (bias_in_bios #43)",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=LabHC/bias_in_bios&config=default&split=test&offset=43&length=1"
+}
