@@ -27,3 +27,4 @@ Domains: `data/library/local_loop/bf_domain_graph_v1.json`, nodes `{id, label, l
 - Life stage comes from the text's own cues and dates; university study without an age is youth.
 - `duplicate_of` also covers a narrower term that helps a thin domain be found.
 - Near-identical domains (the family-practice three, dental studies and studying dentistry, negotiation and negotiating) count as one: record them as `duplicate_of` so they are merged.
+- A naming or other honour (a stadium, a sculpture) is an award the focus receives (author): actor "focus", agency beneficiary, outcome strength "weak"; it confers no skill, so no skill or topic domain. Until an honours domain exists, leave the relations empty and propose it in `new_domains`.
