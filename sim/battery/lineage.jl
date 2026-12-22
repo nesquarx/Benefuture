@@ -1,6 +1,6 @@
 # SG8 (8.214): lineage found by fingerprint and weighted by resemblance, in the coupled world. Reuses the harness of sim/battery/learned_effects.jl (world, learned parameters, rows).
-#   julia --project=sim sim/battery/lineage.jl --worker=K/2 --h=10 --cap=60      (K = 1..2; H = years: 10 -> 120 steps, 20 -> 240)
-#   julia --project=sim sim/battery/lineage.jl --analyse
+#   julia --project=sim sim/battery/lineage.jl --ln-worker=K/2 --h=10 --cap=60   (K = 1..2; H = years: 10 -> 120 steps, 20 -> 240)
+#   julia --project=sim sim/battery/lineage.jl --ln-analyse
 #
 # DESIGN (committed before the first measuring run, 2026-12-22; the predictions are the SG8 row of COORDINATION.md, not reworded):
 #  World: as sim/battery/learned_horizon.jl (stressed `:bf` coupled world, 12 proposers, H years, `:group`, large sign-reversing modifiers `p_mod` 0.4, -1.2, `n_start` 20). Makers: proposers 1 to 6
@@ -96,11 +96,11 @@ function ln_analyse()
     end
 end
 
-if any(a -> startswith(a, "--worker="), ARGS)
+if any(a -> startswith(a, "--ln-worker="), ARGS)
     opt(n, d) = (i = findfirst(a -> startswith(a, "--$n="), ARGS); i === nothing ? d : split(ARGS[i], "=")[2])
-    k, of = parse.(Int, split(opt("worker", "1/1"), "/"))
+    k, of = parse.(Int, split(opt("ln-worker", "1/1"), "/"))
     ln_worker(k, of, parse(Int, opt("h", "10")), parse(Int, opt("cap", "60")))
-elseif "--analyse" in ARGS
+elseif "--ln-analyse" in ARGS
     ln_analyse()
 elseif "--time" in ARGS
     for c in (:L, :F, :D); r = ln_row(9001, c, 10); println(c, " ", r); end
