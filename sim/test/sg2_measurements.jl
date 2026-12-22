@@ -34,8 +34,11 @@ include(joinpath(@__DIR__, "sg2_worlds.jl"))
 const MODE = isempty(ARGS) ? "" : ARGS[1]
 const ARMS = (:A, :B, :C)
 
+const ONLY = get(ENV, "SG2_ONLY", "")                                              # "uni": only the uniform world (more seeds for P4, whose margin is tight)
+
 function one_seed(s, put)
     for (tag, kw) in ((:het, (;)), (:uni, (pool = sg2_pool(:uniform),)))
+        ONLY == "uni" && tag != :uni && continue
         for arm in ARMS
             r = sg2_run(s, arm; kw...)
             put("$(tag)_$(arm)_wd", r.sp.worst_drop); put("$(tag)_$(arm)_floor", r.sp.floor_u); put("$(tag)_$(arm)_median", r.sp.median_u)
@@ -44,6 +47,7 @@ function one_seed(s, put)
             tag == :het && arm == :A && put("base_median", floor_quantile(r.u0, 0.5))
         end
     end
+    ONLY == "uni" && return
     for arm in (:B, :C)
         r = sg2_run(s, arm; pool = sg2_pool(:uniform), tiny = 5)
         put("tiny_$(arm)_share", count(>=(SG2.N / 2), r.deployed) / length(r.deployed))
@@ -80,12 +84,14 @@ elseif MODE == "report"
     for f in ARGS[2:end], l in eachline(f)
         s, k, v = split(l, '\t'); get!(D, k, Dict{Int,Float64}())[parse(Int, s)] = parse(Float64, v)
     end
-    seeds = sort!(collect(intersect((keys(D[k]) for k in keys(D))...)))
-    n = length(seeds)
-    col(k) = [D[k][s] for s in seeds]
+    # each claim uses the seeds that have all the readings it needs (the uniform world alone may have run on more seeds)
+    cs(ks...) = sort!(collect(intersect((keys(D[k]) for k in ks)...)))
+    col(k) = [D[k][s] for s in cs(k)]
+    dif(a, b) = (ss = cs(a, b); [D[a][s] - D[b][s] for s in ss])
+    seeds = cs("het_A_wd", "wrong_step", "flood_B_nB", "base_median"); n = length(seeds)
     fmt(x) = string(round(x, digits = 3))
     fp(p) = string(round(p.p, digits = 3), " [", round(p.lo, digits = 3), ", ", round(p.hi, digits = 3), "]")
-    println("seeds pooled: $n (", first(seeds), "..", last(seeds), ")")
+    println("seeds pooled in the full runs: $n (", first(seeds), "..", last(seeds), "); uniform world alone: ", length(cs("uni_A_wd", "uni_B_wd", "uni_C_wd")))
     bm = det_mean(col("base_median")); margin = 0.02 * bm
     println("baseline median U ", fmt(bm), " -> margin (2%) ", fmt(margin), "; one harm application 0.6")
     settled = Dict{String,Bool}()
@@ -99,8 +105,9 @@ elseif MODE == "report"
     function equiv(name, d; marg, side, id)
         q = equivalent(d; margin = marg, z = 2.0, side)
         det = 2.0 * BenefutureSim.t_inflation(length(d) - 1) * det_std(d) / sqrt(length(d)) < marg / 2
-        settled[id] = q.equivalent || det
-        println(rpad(name, 46), "mean ", fmt(q.mean), " interval [", fmt(q.lo), ", ", fmt(q.hi), "] margin ", fmt(marg), " n ", q.n, " equivalent ", q.equivalent, " margin detectable ", det, " => ", q.equivalent ? "HELD" : (det ? "MISSED" : "UNSETTLED"))
+        out = side == :upper ? q.lo >= marg : (q.lo >= marg || q.hi <= -marg)                       # the whole interval beyond the margin: a conclusive miss
+        settled[id] = q.equivalent || det || out
+        println(rpad(name, 46), "mean ", fmt(q.mean), " interval [", fmt(q.lo), ", ", fmt(q.hi), "] margin ", fmt(marg), " n ", q.n, " equivalent ", q.equivalent, " margin detectable ", det, " => ", q.equivalent ? "HELD" : (det || out ? "MISSED" : "UNSETTLED"))
     end
     function regime(name, k, nn, line; id)
         p = proportion_interval(k, nn)
@@ -111,16 +118,16 @@ elseif MODE == "report"
     for a in ARMS
         println("  arm $a: harm peak ", fmt(det_mean(col("het_$(a)_wd"))), ", floor growth ", fmt(det_mean(col("het_$(a)_floor"))), ", median growth ", fmt(det_mean(col("het_$(a)_median"))), ", harm by deployment ", fmt(det_mean(col("het_$(a)_deploy_harm"))), ", harm by re-test ", fmt(det_mean(col("het_$(a)_retest_harm"))))
     end
-    effect("P1 harm peak shallower B vs A (z=3, >=0.6)", col("het_A_wd") .- col("het_B_wd"); z = 3.0, direction = :up, need = 0.6, id = "P1")
-    effect("P2 floor higher B vs A (z=3, >=0.5)", col("het_B_floor") .- col("het_A_floor"); z = 3.0, direction = :up, need = 0.5, id = "P2")
-    equiv("P3 median: A - B below margin (upper)", col("het_A_median") .- col("het_B_median"); marg = margin, side = :upper, id = "P3")
-    println("  (extra, not predicted) C vs B: harm peak ", fmt(det_mean(col("het_C_wd") .- col("het_B_wd"))), ", floor ", fmt(det_mean(col("het_C_floor") .- col("het_B_floor"))), ", median ", fmt(det_mean(col("het_C_median") .- col("het_B_median"))))
+    effect("P1 harm peak shallower B vs A (z=3, >=0.6)", dif("het_A_wd", "het_B_wd"); z = 3.0, direction = :up, need = 0.6, id = "P1")
+    effect("P2 floor higher B vs A (z=3, >=0.5)", dif("het_B_floor", "het_A_floor"); z = 3.0, direction = :up, need = 0.5, id = "P2")
+    equiv("P3 median: A - B below margin (upper)", dif("het_A_median", "het_B_median"); marg = margin, side = :upper, id = "P3")
+    println("  (extra, not predicted) C vs B: harm peak ", fmt(det_mean(dif("het_C_wd", "het_B_wd"))), ", floor ", fmt(det_mean(dif("het_C_floor", "het_B_floor"))), ", median ", fmt(det_mean(dif("het_C_median", "het_B_median"))))
     println("  harmed beings' status when a harming intervention was chosen (arm B; summed over seeds): ", join(["$k=$(Int(sum(col("het_B_st_$k"))))" for k in (:deployed_clear, :deployed_unshown, :refused, :withheld, :tested)], ", "))
     println("  harm by re-test as a share of harm by deployment in A: ", fmt(det_mean(col("het_B_retest_harm")) / det_mean(col("het_A_deploy_harm"))))
     println("\n== uniform world (no heterogeneity)")
     for (m, nm) in (("wd", "harm peak"), ("floor", "floor"), ("median", "median"))
         for a in (:B, :C)
-            equiv("P4 $nm: $a - A within margin", col("uni_$(a)_$m") .- col("uni_A_$m"); marg = margin, side = :both, id = "P4_$(m)_$a")
+            equiv("P4 $nm: $a - A within margin", dif("uni_$(a)_$m", "uni_A_$m"); marg = margin, side = :both, id = "P4_$(m)_$a")
         end
     end
     println("\n== carve-out (declared group of 5 beings, uniform pool)")
@@ -135,10 +142,10 @@ elseif MODE == "report"
     isempty(stp) || println("  readmission step: median ", sort(stp)[(length(stp) + 1) ÷ 2], ", max ", maximum(stp))
     println("\n== gaming")
     println("  carve-out: deployed share under B ", fmt(det_mean(col("tiny_B_share"))), " (the 5 left out), under C ", fmt(det_mean(col("tiny_C_share"))))
-    effect("hidden trait, hetero pool: A - B harm peak (=0 expected)", col("hide_A_wd") .- col("hide_B_wd"); z = 2.0, direction = :up, need = 0.6, id = "G_hide")
-    equiv("hidden trait, hetero pool: A - B equivalent", col("hide_A_wd") .- col("hide_B_wd"); marg = 1.2, side = :both, id = "G_hide_eq")
+    effect("hidden trait, hetero pool: A - B harm peak (=0 expected)", dif("hide_A_wd", "hide_B_wd"); z = 2.0, direction = :up, need = 0.6, id = "G_hide")
+    equiv("hidden trait, hetero pool: A - B equivalent", dif("hide_A_wd", "hide_B_wd"); marg = 1.2, side = :both, id = "G_hide_eq")
     println("  hidden, hetero pool: steps with unresolved harm flagged (B) ", fmt(det_mean(col("hide_B_flagged"))), "; harm peak A ", fmt(det_mean(col("hide_A_wd"))), " B ", fmt(det_mean(col("hide_B_wd"))))
-    effect("hidden trait, strong harm: A - B harm peak", col("hids_A_wd") .- col("hids_B_wd"); z = 2.0, direction = :up, need = 0.6, id = "G_hids")
+    effect("hidden trait, strong harm: A - B harm peak", dif("hids_A_wd", "hids_B_wd"); z = 2.0, direction = :up, need = 0.6, id = "G_hids")
     println("  hidden, strong harm: flagged steps (B) ", fmt(det_mean(col("hids_B_flagged"))), "; harm peak A ", fmt(det_mean(col("hids_A_wd"))), " B ", fmt(det_mean(col("hids_B_wd"))))
     bound = SG2.retest .* col("flood_B_nB") .* 0.6 .* SG2.steps
     equiv("flood: re-test harm - bound (rho |B| 0.6 steps) upper", col("flood_B_retest_harm") .- bound; marg = 3.0, side = :upper, id = "G_flood")
