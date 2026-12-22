@@ -17,12 +17,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from sklearn.isotonic import IsotonicRegression
 
 from lifeimage import li145_eval as ev
 from lifeimage import li145_step2_bakeoff as b2
@@ -92,6 +94,43 @@ def transitive_ancestors(domain_id: str, parents_of: dict[str, set[str]]) -> set
     return seen
 
 
+def _sigmoid_prob(score: float) -> float:
+    x = max(-20.0, min(20.0, float(score)))
+    p = 1.0 / (1.0 + math.exp(-x))
+    return round(max(0.01, min(0.99, p)), 4)
+
+
+def fit_isotonic_calibrator(raw_scores: list[float], labels: list[int]) -> IsotonicRegression:
+    """Fit a monotonic isotonic calibrator mapping raw reranker scores to `[0.01, 0.99]`."""
+    iso = IsotonicRegression(y_min=0.01, y_max=0.99, out_of_bounds="clip")
+    iso.fit(np.asarray(raw_scores, dtype=np.float64), np.asarray(labels, dtype=np.float64))
+    return iso
+
+
+def calibrate_score(score: float, calibrator: IsotonicRegression | None = None) -> float:
+    if calibrator is not None:
+        return round(float(calibrator.predict(np.asarray([float(score)], dtype=np.float64))[0]), 4)
+    return _sigmoid_prob(score)
+
+
+def expected_calibration_error(probs: list[float], labels: list[int], *, n_bins: int = 10) -> float:
+    """Compute binned Expected Calibration Error (ECE) in `[0.0, 1.0]`."""
+    if not probs or len(probs) != len(labels):
+        return 0.0
+    p_arr = np.asarray(probs, dtype=np.float64)
+    y_arr = np.asarray(labels, dtype=np.float64)
+    n = len(p_arr)
+    ece = 0.0
+    for b in range(n_bins):
+        lo = b / n_bins
+        hi = (b + 1) / n_bins
+        mask = (p_arr >= lo) & (p_arr <= hi if b == n_bins - 1 else p_arr < hi)
+        if not np.any(mask):
+            continue
+        ece += (np.sum(mask) / n) * abs(float(np.mean(p_arr[mask])) - float(np.mean(y_arr[mask])))
+    return round(float(ece), 4)
+
+
 def build_fine_to_coarse_chain(
     ranked_scored: list[tuple[str, float]],
     parents_of: dict[str, set[str]],
@@ -99,8 +138,9 @@ def build_fine_to_coarse_chain(
     facet: str = "content",
     max_fine: int = 2,
     max_coarse: int = 2,
+    calibrator: IsotonicRegression | None = None,
 ) -> dict[str, Any]:
-    """Order matched domains fine -> coarse with strictly decreasing weights & graph checks."""
+    """Order matched domains fine -> coarse with strictly decreasing weights & confidences."""
     fines = [(did, float(sc)) for did, sc in ranked_scored if did.startswith("f.")][:max_fine]
     coarses = [(did, float(sc)) for did, sc in ranked_scored if did.startswith("c.")][:max_coarse]
 
@@ -109,47 +149,63 @@ def build_fine_to_coarse_chain(
     trivial_word_flag = bool(coarses) and not bool(fines)
 
     prev_w = 1.01
+    fine_confs: dict[str, float] = {}
     for did, sc in fines:
         w = round(min(prev_w - 0.05, max(0.20, 0.90 if not chain else 0.70)), 4)
+        conf = calibrate_score(sc, calibrator)
+        fine_confs[did] = conf
         chain.append({
             "domain_id": did,
             "level": "fine",
             "facet": facet,
-            "score": round(sc, 4),
+            "raw_score": round(sc, 4),
             "weight": w,
+            "confidence": conf,
             "graph_verified": True,
+            "graph_verified_confidence": 0.95,
         })
         prev_w = w
 
     fine_anc_union: dict[str, set[str]] = {
         fid: transitive_ancestors(fid, parents_of) for fid, _ in fines
     }
+    coarse_confs: list[float] = []
     for did, sc in coarses:
         verified = any(did in ancs for ancs in fine_anc_union.values())
+        conf = calibrate_score(sc, calibrator)
+        coarse_confs.append(conf)
+        w = round(min(prev_w - 0.05, max(0.05, 0.50 if not any(c["level"] == "coarse" for c in chain) else 0.30)), 4)
         if fines and not verified:
             for fid, _ in fines[:1]:
                 proposed_links.append({
                     "child": fid,
                     "parent": did,
                     "facet": facet,
+                    "weight": w,
+                    "confidence": round(min(fine_confs[fid], conf), 4),
                     "status": "proposed",
                 })
-        w = round(min(prev_w - 0.05, max(0.05, 0.50 if not any(c["level"] == "coarse" for c in chain) else 0.30)), 4)
         chain.append({
             "domain_id": did,
             "level": "coarse",
             "facet": facet,
-            "score": round(sc, 4),
+            "raw_score": round(sc, 4),
             "weight": w,
+            "confidence": conf,
             "graph_verified": verified if fines else False,
+            "graph_verified_confidence": 0.95 if (fines and verified) else 0.35,
         })
         prev_w = w
 
+    facet_conf = max((c["confidence"] for c in chain), default=0.0)
+    tw_conf = coarse_confs[0] if (trivial_word_flag and coarse_confs) else 0.05
     return {
         "facet": facet,
+        "facet_confidence": round(facet_conf, 4),
         "chain": chain,
         "proposed_links": proposed_links,
         "trivial_word_flag": trivial_word_flag,
+        "trivial_word_confidence": round(tw_conf, 4),
     }
 
 
@@ -284,9 +340,43 @@ def run_step3_bakeoff(
             fine_n = fine_hit = coarse_hit = 0
             chain_edges_total = chain_edges_verified = orphan_coarse = 0
 
+            # 2-fold out-of-fold isotonic calibration over reranked (score, is_gold) pairs
+            oof_scores: list[float] = []
+            oof_labels: list[int] = []
+            pair_scores_all: list[float] = []
+            pair_labels_all: list[int] = []
+            pair_folds: list[int] = []
+            for idx_ev, (ev_row, scored) in enumerate(zip(held, held_reranked)):
+                gd = str(ev_row.get("domain_id") or "")
+                fold = idx_ev % 2
+                for did, sc_val in scored:
+                    pair_scores_all.append(float(sc_val))
+                    pair_labels_all.append(1 if did == gd else 0)
+                    pair_folds.append(fold)
+            for f in (0, 1):
+                tr_x = [x for x, ff in zip(pair_scores_all, pair_folds) if ff != f]
+                tr_y = [y for y, ff in zip(pair_labels_all, pair_folds) if ff != f]
+                te_x = [x for x, ff in zip(pair_scores_all, pair_folds) if ff == f]
+                te_y = [y for y, ff in zip(pair_labels_all, pair_folds) if ff == f]
+                if tr_x and len(set(tr_y)) > 1:
+                    iso_f = fit_isotonic_calibrator(tr_x, tr_y)
+                    oof_scores.extend(calibrate_score(x, iso_f) for x in te_x)
+                    oof_labels.extend(te_y)
+            brier = (
+                round(float(np.mean((np.asarray(oof_scores) - np.asarray(oof_labels)) ** 2)), 4)
+                if oof_scores
+                else None
+            )
+            ece = expected_calibration_error(oof_scores, oof_labels) if oof_scores else None
+            full_iso = (
+                fit_isotonic_calibrator(pair_scores_all, pair_labels_all)
+                if pair_scores_all and len(set(pair_labels_all)) > 1
+                else None
+            )
+
             for ev_row, scored in zip(held, held_reranked):
                 ranked_ids = [d for d, _ in scored]
-                chain_info = build_fine_to_coarse_chain(scored, parents_of)
+                chain_info = build_fine_to_coarse_chain(scored, parents_of, calibrator=full_iso)
                 if chain_info["trivial_word_flag"]:
                     orphan_coarse += 1
                 for node in chain_info["chain"]:
@@ -328,6 +418,8 @@ def run_step3_bakeoff(
             sc["coarse_recall_at_1"] = round(coarse_hit / len(held), 4)
             sc["chain_graph_verified_rate"] = round(chain_edges_verified / chain_edges_total, 4) if chain_edges_total else None
             sc["orphan_coarse_flag_rate"] = round(orphan_coarse / len(held), 4)
+            sc["calibrated_brier"] = brier
+            sc["calibrated_ece"] = ece
 
             entry["scores"] = sc
             entry["ms_per_query"] = round((q_s / max(1, len(held))) * 1000.0, 2)

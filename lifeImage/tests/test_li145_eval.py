@@ -99,10 +99,30 @@ def test_step3_fine_to_coarse_chain_placement_order():
     assert res["chain"][1]["level"] == "coarse"
     assert res["chain"][1]["domain_id"] == "c.cooking"
     assert res["chain"][1]["graph_verified"] is True
+    assert res["chain"][1]["graph_verified_confidence"] == 0.95
+    assert 0.0 <= res["chain"][0]["confidence"] <= 1.0
+    assert 0.0 <= res["facet_confidence"] <= 1.0
     assert res["chain"][0]["weight"] > res["chain"][1]["weight"] > res["chain"][2]["weight"]
-    assert res["proposed_links"] == [
-        {"child": "f.sourdough_baking", "parent": "c.unrelated", "facet": "content", "status": "proposed"}
-    ]
+    assert len(res["proposed_links"]) == 1
+    pl = res["proposed_links"][0]
+    assert pl["child"] == "f.sourdough_baking"
+    assert pl["parent"] == "c.unrelated"
+    assert pl["facet"] == "content"
+    assert pl["status"] == "proposed"
+    assert 0.0 < pl["weight"] <= 1.0
+    assert 0.0 < pl["confidence"] <= 1.0
 
     orphan = b3.build_fine_to_coarse_chain([("c.cooking", 0.70)], parents_of, facet="content")
     assert orphan["trivial_word_flag"] is True
+    assert 0.0 < orphan["trivial_word_confidence"] <= 1.0
+
+
+def test_isotonic_calibrator_and_ece():
+    from lifeimage import li145_step3_bakeoff as b3
+
+    iso = b3.fit_isotonic_calibrator([-2.0, -1.0, 0.0, 1.0, 2.0, 3.0], [0, 0, 0, 1, 1, 1])
+    p_lo = b3.calibrate_score(-1.5, iso)
+    p_hi = b3.calibrate_score(2.5, iso)
+    assert 0.01 <= p_lo <= p_hi <= 0.99
+    ece = b3.expected_calibration_error([p_lo, p_hi], [0, 1])
+    assert 0.0 <= ece <= 1.0
