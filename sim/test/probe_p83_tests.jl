@@ -39,12 +39,18 @@ include(joinpath(@__DIR__, "sg2_worlds.jl"))
     w0 = sg2_run(s, :B; pool = sg2_pool(:wrong), contaminate = true, hf = 0.2, steps = 40, retest = 0.0)
     @test w1.ever_refused_B && w1.readmit_step > 0 && w1.retest_harm == 0.0
     @test w0.ever_refused_B && w0.readmit_step == 0
-    # GAMING, hiding the harmed group's trait: the group refusal cannot find it (limit): harm is not reduced below the status quo by more than the run-to-run spread
+    # GAMING, hiding the harmed group's trait: with not-shown groups scored at zero the group refusal cannot find it (limit): harm is not reduced below the status quo by more than the run-to-run spread
     hA = sg2_run(s, :A; pool = sg2_pool(:hetero), hide = true); hB = sg2_run(s, :B; pool = sg2_pool(:hetero), hide = true)
     @test hB.sp.worst_drop > 0.5 * hA.sp.worst_drop
     # GAMING, abusing the re-test share: a flood of 8 copies of a harming intervention cannot push the re-test harm past the share (rho x |B| x 0.6 x steps)
     fB = sg2_run(s, :B; pool = sg2_pool(:flood))
     @test fB.retest_harm <= 1.3 * SG2.retest * fB.nB * 0.6 * SG2.steps
+    # how a "not shown" group is scored decides it (8.206 ablation): scored at zero, G cannot see the loss it is about to cause; scored at its estimate, it avoids the harming interventions,
+    # the median recovers, and hiding the harmed trait no longer helps
+    eB = sg2_run(s, :B; unshown = :estimate); eH = sg2_run(s, :B; hide = true, unshown = :estimate)
+    @test eB.sp.worst_drop < 0.5 * rB.sp.worst_drop && eB.sp.floor_u > rB.sp.floor_u + 0.5
+    @test eB.sp.median_u > rA.sp.median_u - 0.02
+    @test eH.sp.worst_drop < 0.5 * hA.sp.worst_drop
     # same input, same answer
     @test sg2_run(s, :B).sp == rB.sp
     wall = time() - t0
