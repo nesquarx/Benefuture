@@ -5097,3 +5097,9 @@ Follow-up to 8.190 (`W12`, `P75`): sweep `tier_thresholds` (`[0.90, 0.97]`, `[0.
 - Author: "names are not ids; a bf id is a fingerprint, and we compare things by ids, not names." Author, on the definition: "id is a unique subpattern of the thing, location and history are used to disambiguate, but other than that it should work." Home: `Id(T)` in the pseudocode already says so; the simulation must follow it.
 - Consequence: renaming changes no id, so records, liability and reputation links follow the thing. The relabelling exposure reported in 8.209 (44% of group protection shed, `P85`) is a property of that probe's world, where a new name got a new record key; it is not an exposure of Benefuture's rules.
 - What remains [R] (the author accepted the lead reading): a real change to the pattern gives a new id; its history includes its parent, so the parent's records inform it through lineage (causal inheritance), more weakly the further it has changed. Built and tested in SG7 (8.210).
+
+### 8.215 gains and harms are tallied separately, in causal distribution and reputation (author, 2026-12-22) [R]
+- Author: "The gain adds positive reputation, the harm adds negative, they are read and tallied at the reputation level." And: "it adds positive/negative CC+CD and also reputation, not just rep."
+- The simulation does this: Shapley shares are taken per being and split by sign before summing, into each contributor's positive and negative causal-distribution parts and reputation ledgers (`m3c.jl`, `credits_for`, `apply_credit!`); balances move by their sum (mint less burn). No netting across beings hides a group's harm.
+- So 8.210 V4 (a maker's standing not detectably lower after shedding records) is a matter of size, not of offsetting: standing is gains over gains plus losses, and in one seed makers' losses run from tens to about 2,000 against gains of 500 to 3,000, while the extra harm moved standing by about 0.01.
+
