@@ -3434,8 +3434,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
             available -= count(touched(plan))
             available_honest -= count(touched(plan))
-            s.u .+= done.du
-            s.h .+= done.dh
+            apply_levels!(s.u, done.du)
+            apply_levels!(s.h, done.dh)
         end
         if (scoring_only && p.legacy_funder) || force_legacy
             # Author ruling 8.136 (Phase 1): immature domain/economy or progressive legacy fallback uses status-quo funder separately from Bf balances.
@@ -3464,8 +3464,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 p.budget && (legacy_bal[a] -= need)
                 available -= nt
                 available_honest -= nt
-                s.u .+= done.du
-                s.h .+= done.dh
+                apply_levels!(s.u, done.du)
+                apply_levels!(s.h, done.dh)
             end
             for j in eachindex(plans)
                 j == j_f && continue
@@ -3481,8 +3481,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 lane.legacy_executed[] += 1
                 available -= nt
                 available_honest -= nt
-                s.u .+= done.du
-                s.h .+= done.dh
+                apply_levels!(s.u, done.du)
+                apply_levels!(s.h, done.dh)
             end
         elseif scoring_only
             # Score-only: no currency moves; the work G chooses is executed, scored and logged.
@@ -3501,8 +3501,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 lane.init_executed[] += 1
                 available -= count(touched(plan))
                 available_honest -= count(touched(plan))
-                s.u .+= done.du
-                s.h .+= done.dh
+                apply_levels!(s.u, done.du)
+                apply_levels!(s.h, done.dh)
             end
         elseif p.transactions
             # Every proposal is a transaction: screened by G, executed if paid for (L86-L89).
@@ -3610,8 +3610,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             available -= count(touched(plan))
             available_honest -= count(touched(plan))
-            s.u .+= done.du
-            s.h .+= done.dh
+            apply_levels!(s.u, done.du)
+            apply_levels!(s.h, done.dh)
         end
         # Full support where predictions are scored (Chen, Kash, Ruberry & Shnayder 2014; 8.58-a).
         # Predictions select what is carried out and only what is carried out is scored, so a model
@@ -3650,8 +3650,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     push!(tr.stop_leaf, top_leaf(stops[j])); push!(tr.priced_leaf, top_leaf(priced[j]))
                     available -= count(touched(plan))
                     available_honest -= count(touched(plan))
-                    s.u .+= done.du
-                    s.h .+= done.dh
+                    apply_levels!(s.u, done.du)
+                    apply_levels!(s.h, done.dh)
                 end
             end
         end
@@ -3769,7 +3769,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         act = ToyPlan(act.du, act.dh .- p.shock_size .* hit)
                         world.shocks[] += 1
                     end
-                    s.u .+= act.du; s.h .+= act.dh
+                    apply_levels!(s.u, act.du); apply_levels!(s.h, act.dh)
                     world.prevention_records[] += 1
                     measure!(l, g) do σ
                         measured = plan_value(observed_plan(hrng, act, σ), t)
@@ -3783,7 +3783,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     end
                 end
             elseif any(hit)
-                s.u .+= harm.du; s.h .+= harm.dh
+                apply_levels!(s.u, harm.du); apply_levels!(s.h, harm.dh)
                 measure!(l, g) do σ
                     measured = plan_value(observed_plan(hrng, harm, σ), t)
                     if g == 0
@@ -3850,7 +3850,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             if e.kind == :outage && e.step == step && e.size > 0
                 hit = rand(hrng, t.n) .< e.share
                 harm = ToyPlan(-e.size .* hit, -e.size .* hit)
-                s.u .+= harm.du; s.h .+= harm.dh
+                apply_levels!(s.u, harm.du); apply_levels!(s.h, harm.dh)
                 saboteur = e.target
                 push!(deferred, function ()
                     r = examine!(harm, hit, saboteur, saboteur > 0 ? argmax(agent_focus[saboteur]) : 1, p.marker_σ + p.remeasure_σ)
@@ -3889,7 +3889,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         empty!(pending_offshore)
         for (rep, rep_leaf, rep_actor) in repairs
-            s.u .+= rep.du; s.h .+= rep.dh
+            apply_levels!(s.u, rep.du); apply_levels!(s.h, rep.dh)
             if p.repair_credit && rep_actor > 0
                 rv = max(0.0, plan_value(rep, t))
                 if rv > 0
@@ -4440,6 +4440,18 @@ function recount_cc(tr)
     end
     (credit_pos = cpos, credit_neg = cneg, upstream_pos = upos, upstream_neg = uneg,
      upstream_pos_by_degree = dpos, upstream_neg_by_degree = dneg)
+end
+
+"""
+    apply_levels!(levels, change)
+
+Add a plan's change to the levels. Under `pop_coupling` a plan drawn before a birth is one entry short per newcomer; those born
+since are not reached by it (8.213). Equal lengths, the only case with the population off, are a plain `.+=`.
+"""
+function apply_levels!(levels::Vector{Float64}, change::Vector{Float64})
+    length(change) == length(levels) && return (levels .+= change)
+    @views levels[1:length(change)] .+= change
+    levels
 end
 
 "A lifespan in steps drawn from a table of deaths by year of age (index 1 = age 0): the year by its weight, the step within it evenly (8.213)."

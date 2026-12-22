@@ -15,3 +15,19 @@
     @info "P88 beings alive at step 480 (start 60)" alive births = [r.pop.births for r in rs] deaths = [r.pop.deaths for r in rs]
     @test all(30 .<= alive .<= 120)
 end
+
+# A plan drawn before a birth reaches only those then alive: the composed world runs through births with plans still queued
+# (seed 120 stopped at step 44 with a length mismatch).
+@testset "Probe P88: a birth does not strand a queued plan (UW2, 8.213)" begin
+    lh = Module()
+    withenv("BF_WORLD_ONLY" => "1") do
+        Base.include(lh, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
+    end
+    w = Base.invokelatest((args...; kw...) -> Base.invokelatest(lh.world, args...; kw...), 120; arm = :bf, steps = 120, decisions = 60, pop = true)
+    r = try
+        run_coupled(w.econ, w.gov; seed = 120, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
+    catch e
+        e
+    end
+    @test !(r isa Exception)
+end
