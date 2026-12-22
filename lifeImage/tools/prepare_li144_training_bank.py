@@ -303,9 +303,9 @@ _HARD_NEG_SYSTEM = (
     "You generate 2 hard negative training examples for a Life Image domain category. Output ONLY valid JSON:\n"
     "{\n"
     '  "trivial_word_sense": {\n'
-    '    "statement": "<single natural sentence using one exact word from the target domain name in a DIFFERENT unrelated meaning/domain>",\n'
+    '    "statement": "<single natural sentence using one concrete word or root stem from the target domain name — or, if the domain name is a single specialist term with no everyday homonym, one concrete non-name word from the positive example sentence — in a DIFFERENT unrelated everyday domain>",\n'
     '    "focus": "<actor name verbatim inside statement>",\n'
-    '    "shared_word": "<the EXACT word copied verbatim from the domain name above>",\n'
+    '    "shared_word": "<the EXACT word or root stem used in the statement above>",\n'
     '    "true_coarse_hint": "<c.* id from allowed coarse list — MUST NOT equal the excluded domain>"\n'
     "  },\n"
     '  "wrong_subject": {\n'
@@ -315,10 +315,42 @@ _HARD_NEG_SYSTEM = (
     '    "should_discard_for_target": true\n'
     "  }\n"
     "}\n"
-    "RULES: `shared_word` MUST be a word literally inside the target domain name (NEVER the word 'leaf' or 'leaflet'). "
+    "RULES: `shared_word` MUST be a real content word (or root stem) from the target domain name, "
+    "or a concrete non-name word from the positive example when the domain name is a single specialist term with no everyday homonym. "
     "Use realistic, diverse names (never Aris, Thorne, Elena, Marcus, Liam, Maya, Vance). "
     "Never repeat the same person name for both target_subject and actual_actor."
 )
+
+_COMMON_STOPWORDS = frozenset({
+    "about", "after", "again", "against", "along", "among", "around", "because", "before",
+    "behind", "below", "between", "both", "could", "during", "each", "either", "every",
+    "from", "have", "having", "into", "just", "local", "many", "more", "most", "much",
+    "near", "next", "only", "other", "over", "same", "some", "such", "than", "that",
+    "their", "them", "then", "there", "these", "they", "this", "those", "through",
+    "under", "until", "very", "were", "what", "when", "where", "which", "while", "with",
+    "within", "without", "would", "your",
+})
+
+
+def _is_valid_shared_word(shared_w: str, domain_name: str, sample_statement: str) -> bool:
+    sw_l = (shared_w or "").strip().lower()
+    if not sw_l:
+        return False
+    dn_l = (domain_name or "").lower()
+    st_l = (sample_statement or "").lower()
+    if sw_l in ("leaf", "leaflet", "leaflets") and "leaf" not in dn_l and "leaf" not in st_l:
+        return False
+    if sw_l in dn_l:
+        return True
+    sw_toks = [t for t in re.findall(r"[a-z]+", sw_l) if len(t) >= 4]
+    if any(t in dn_l for t in sw_toks):
+        return True
+    dn_toks = [t for t in re.findall(r"[a-z]+", dn_l) if len(t) >= 4]
+    if any(t[:4] == dt[:4] for t in sw_toks for dt in dn_toks):
+        return True
+    if len(sw_l) >= 4 and sw_l not in _COMMON_STOPWORDS and sw_l in st_l:
+        return True
+    return False
 
 
 def _validate_agency(val: Any, fallback: str = "participant") -> str:
@@ -348,7 +380,7 @@ def enrich_single_event(
         f"Statement: {stmt}\n"
         f"Allowed coarse IDs for second_domain (pick null if single-domain): {coarse_catalog}"
     )
-    main_obj = llm_call(_EVENT_ENRICH_SYSTEM, user_msg, 0.0, 520)
+    main_obj = llm_call(_EVENT_ENRICH_SYSTEM, user_msg, 0.0, 720)
     check_msg = f"Subject focus: {foc}\nStatement: {stmt}\nDomain: {dname}\nClassify the subject's agency."
     check_obj = llm_call(_AGENCY_CHECK_SYSTEM, check_msg, 0.35, 180)
 
@@ -424,7 +456,9 @@ def generate_leaf_hard_negative(
         f"Target domain: {domain_id} ({domain_name})\n"
         f"Positive example: {sample_statement}\n"
         f"Allowed coarse IDs for true_coarse_hint (must differ from {domain_id}): {coarse_catalog}\n"
-        f"Pick one concrete word literally present in '{domain_name}' and generate 1 trivial_word_sense negative and 1 wrong_subject negative."
+        f"Pick one concrete word (or root stem) from '{domain_name}' — or, if '{domain_name}' is a single specialist term "
+        f"with no everyday homonym, pick a concrete non-name word from the positive example — and generate "
+        f"1 trivial_word_sense negative and 1 wrong_subject negative."
     )
     obj = llm_call(_HARD_NEG_SYSTEM, user_msg, 0.2, 420)
     tws = obj.get("trivial_word_sense") or {}
@@ -434,11 +468,9 @@ def generate_leaf_hard_negative(
         hint = ""
     shared_w = str(tws.get("shared_word") or "").strip()
     tws_stmt = str(tws.get("statement") or "").strip()
-    shared_valid = bool(shared_w) and (
-        shared_w.lower() in domain_name.lower() or any(tok.lower() in domain_name.lower() for tok in shared_w.split() if len(tok) >= 4)
-    )
+    shared_valid = _is_valid_shared_word(shared_w, domain_name, sample_statement)
     if not shared_valid:
-        raise ValueError(f"trivial_word_sense shared_word {shared_w!r} not in domain_name {domain_name!r}")
+        raise ValueError(f"trivial_word_sense shared_word {shared_w!r} not in domain_name {domain_name!r} or statement")
     return {
         "domain_id": domain_id,
         "domain_name": domain_name,
