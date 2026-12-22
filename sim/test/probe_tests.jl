@@ -4758,3 +4758,6 @@ include(joinpath(@__DIR__, "probe_p87_tests.jl"))
 
 # 8.211 (P86): the founders' noise is the same whoever else exists (UW1); its own file, runnable alone: julia --project=sim sim/test/probe_p86.jl
 include(joinpath(@__DIR__, "probe_p86_tests.jl"))
+
+# 8.214 (P89): lineage found by fingerprint, weighted by resemblance (SG8); its own file, runnable alone: julia --project=sim sim/test/probe_p89.jl
+include(joinpath(@__DIR__, "probe_p89_tests.jl"))

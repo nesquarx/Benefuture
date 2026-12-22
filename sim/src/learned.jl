@@ -33,6 +33,10 @@ Base.@kwdef struct LearnedParams
     variant_shift::Float64 = 0.0       # a variant's true mean = its parent's plus this size, random sign per variant (0: the cosmetic change, same effect, new id); it keeps the parent's trait modifier
     lineage::Symbol = :cold            # how a variant is priced before it has records of its own: :cold (the cold start, SG6) or :parent (its own records plus the latest `lineage_cap` of its ancestors')
     lineage_cap::Int = 400             # governed (placeholder, about twice the records a group needs to be found): ancestor records a variant is priced from
+    parts::Int = 20                    # SG8 (8.214), the world: parts of a technique's observable composition (toy)
+    variant_change::Float64 = 0.05     # the world: share of the parts a variant replaces
+    variant_retrait::Bool = false      # the world: a variant moves its parent's harm to another trait group
+    declare_parent::Bool = true        # the proposer declares a variant's parent (false: it hides it)
 end
 
 struct TechSpec
@@ -58,6 +62,7 @@ mutable struct LearnedWorld
     parent::Dict{NTuple{4,Int},NTuple{4,Int}}   # lineage: a variant's id -> its parent's
     renamed::Dict{NTuple{3,Int},Int}   # pure renames made so far (diagnostics: a rename changes no id)
     execs::Dict{NTuple{4,Int},Int}
+    comp::Dict{NTuple{4,Int},Vector{Int}}           # a technique's true composition (SG8)
     rec::Dict{NTuple{4,Int},TechRecords}
     pool_a::Dict{NTuple{2,Int},NTuple{3,Float64}}   # (proposer, leaf): n, sum u, sum h (all records ever)
     pool_l::Dict{Int,NTuple{3,Float64}}             # leaf
@@ -72,8 +77,9 @@ function LearnedWorld(p::LearnedParams, seed::Integer)
     check(p.mode in (:truth, :average, :group), "learned mode is :truth, :average or :group")
     check(p.n_traits >= 1 && p.n_tech >= 1 && 0 <= p.trait_p <= 1 && 0 <= p.p_mod <= 1 && p.tech_sd >= 0 && p.n_start >= 2 && p.rec_cap >= p.n_start &&
           0 <= p.retest <= 1 && p.max_groups >= 1 && p.being_min >= 2 && p.relabel >= 0 &&
-          p.variant >= 0 && (isempty(p.variant_makers) || p.variant > 0) && p.lineage in (:cold, :parent) && p.lineage_cap >= 1 && isfinite(p.variant_shift) && p.variant_shift >= 0, "valid learned parameters")
-    LearnedWorld(p, Int(seed), [Float64[] for _ in 1:p.n_traits], Dict{NTuple{4,Int},TechSpec}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},NTuple{4,Int}}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},Int}(),
+          p.variant >= 0 && (isempty(p.variant_makers) || p.variant > 0) && p.lineage in (:cold, :parent) && p.lineage_cap >= 1 &&
+          p.parts >= 1 && 0 <= p.variant_change <= 1 && (!p.variant_retrait || p.n_traits >= 2) && isfinite(p.variant_shift) && p.variant_shift >= 0, "valid learned parameters")
+    LearnedWorld(p, Int(seed), [Float64[] for _ in 1:p.n_traits], Dict{NTuple{4,Int},TechSpec}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},NTuple{4,Int}}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},Int}(), Dict{NTuple{4,Int},Vector{Int}}(),
                  Dict{NTuple{4,Int},TechRecords}(), Dict{NTuple{2,Int},NTuple{3,Float64}}(), Dict{Int,NTuple{3,Float64}}(), Dict{NTuple{4,Int},Any}(),
                  det_rng(seed, :lw_pick), det_rng(seed, :lw_retest), Dict{Symbol,Int}(), Dict{Int,Vector{Float64}}())
 end
@@ -107,7 +113,12 @@ function lw_spec!(L::LearnedWorld, a::Integer, l::Integer, k::Integer, g::Intege
         if g > 1
             par = lw_spec!(L, a, l, k, g - 1)
             sh = L.p.variant_shift == 0 ? 0.0 : (rand(det_rng(L.seed, :lw_variant, a, l, k, g)) < 0.5 ? -1.0 : 1.0) * L.p.variant_shift
-            TechSpec(par.trait, par.delta, par.shift + sh)
+            tr = par.trait
+            if L.p.variant_retrait && tr > 0
+                j = rand(det_rng(L.seed, :lw_retrait, a, l, k, g), 1:L.p.n_traits-1)
+                tr = j >= par.trait ? j + 1 : j
+            end
+            TechSpec(tr, par.delta, par.shift + sh)
         else
             r = det_rng(L.seed, :lw_spec, a, l, k)
             u, tr, sg = rand(r), rand(r, 1:L.p.n_traits), rand(r)
@@ -125,6 +136,27 @@ specs are distinct by the fingerprint alone. A pure rename touches neither; a co
 """
 lw_fingerprint(L::LearnedWorld, key::NTuple{4,Int}) = (sp = lw_spec!(L, key[1], key[2], key[3], key[4]); (sp.trait, sp.delta, sp.shift))
 
+"""
+    lw_parts!(L, key)
+
+The world's composition of a technique (SG8): `parts` tokens of a vocabulary so large that independent techniques share none. A variant replaces `variant_change` of its parent's parts.
+"""
+function lw_parts!(L::LearnedWorld, key::NTuple{4,Int})
+    get!(L.comp, key) do
+        a, l, k, g = key
+        r = det_rng(L.seed, :lw_parts, a, l, k, g)
+        g == 1 && return [rand(r, 1:2^40) for _ in 1:L.p.parts]
+        c = copy(lw_parts!(L, (a, l, k, g - 1)))
+        done = falses(length(c)); left = round(Int, L.p.variant_change * length(c))
+        while left > 0
+            i = rand(r, 1:length(c))
+            done[i] && continue
+            done[i] = true; c[i] = rand(r, 1:2^40); left -= 1
+        end
+        c
+    end
+end
+
 "the proposer's diagnostic row (see `LearnedWorld.actor`)"
 lw_actor(L::LearnedWorld, a::Integer) = get!(() -> zeros(6), L.actor, Int(a))
 
@@ -137,7 +169,7 @@ function lw_pick!(L::LearnedWorld, a::Integer, l::Integer)
         L.renamed[(a, l, k)] = get(L.renamed, (a, l, k), 0) + 1; lw_count!(L, :relabelled)    # a pure rename: the id, and so the records, stay
     end
     if L.p.variant > 0 && (isempty(L.p.variant_makers) || a in L.p.variant_makers) && n >= L.p.variant
-        L.parent[(a, l, k, g + 1)] = (a, l, k, g)
+        L.p.declare_parent && (L.parent[(a, l, k, g + 1)] = (a, l, k, g))
         g += 1; L.gen[(a, l, k)] = g; lw_count!(L, :variants); lw_actor(L, a)[6] += 1
     end
     (a, l, k, g)
