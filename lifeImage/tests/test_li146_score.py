@@ -32,3 +32,10 @@ def test_each_failure_type_is_counted_separately():
 def test_a_domain_placed_under_another_relation_is_a_relation_disagreement():
     r = s.compare(rows(act("sang hymns", form=["f.a"])), rows(act("sang hymns", content=["f.a"])), GRAPH)
     assert r["relation"] == 0.0 and r["leaf_exact"] == 1.0
+
+
+def test_a_domain_under_two_relations_keeps_both():
+    a = act("gained a degree", form=["f.a"])
+    a["relations"]["outcome"] = ["f.a"]
+    r = s.compare(rows(a), rows(act("gained a degree", form=["f.a"])), GRAPH)
+    assert r["relation"] == 0.5

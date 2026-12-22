@@ -31,8 +31,12 @@ def _pairs(x: list[dict], y: list[dict]) -> list[tuple[dict, dict]]:
     return out
 
 
-def _placed(a: dict) -> dict[str, str]:
-    return {d: r for r in RELATIONS for d in a["relations"].get(r, [])}
+def _placed(a: dict) -> dict[str, set[str]]:
+    out: dict[str, set[str]] = {}
+    for r in RELATIONS:
+        for d in a["relations"].get(r, []):
+            out.setdefault(d, set()).add(r)
+    return out
 
 
 def compare(a: list[dict], b: list[dict], graph: dict) -> dict:
@@ -68,7 +72,8 @@ def compare(a: list[dict], b: list[dict], graph: dict) -> dict:
                 count("leaf_exact", d in v)
                 count("leaf_family", family(d, set(v)))
                 if d in v:
-                    count("relation", u[d] == v[d])
+                    for r in u[d] | v[d]:
+                        count("relation", r in u[d] and r in v[d])
             for d in v:
                 count("leaf_exact", d in u)
                 count("leaf_family", family(d, set(u)))

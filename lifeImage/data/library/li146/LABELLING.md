@@ -21,7 +21,7 @@ Domains: `data/library/local_loop/bf_domain_graph_v1.json`, nodes `{id, label, l
 - One verb over a list ("economist, professor and lawyer") is one act; separate verbs are separate acts.
 - A thing as doer (a course, a facility) is actor "other". "other" acts give the doer's agency.
 - Completing or studying is participant; gaining or receiving an award or degree is beneficiary. Coming under an influence is participant.
-- An act that is itself the change (converted, was defeated, gained a degree) is form; outcome is for a change stated besides it. (Open: the author may rule otherwise.)
+- An act that is itself the change also has an outcome (author): what it leaves the person with. Put its domain under `outcome`, the words that state it in `outcome_text`, and `"outcome_strength"`: "strong" for something obtained or conferred (gaining a degree: the certification), "weak" for a new classification (converting: being of that faith).
 - A candidacy that may or may not have happened is status "claimed".
 - `no_leaf_fits` is judged on the form, or on the content when there is no form.
 - Life stage comes from the text's own cues and dates; university study without an age is youth.
