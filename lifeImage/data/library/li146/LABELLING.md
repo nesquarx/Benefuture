@@ -14,3 +14,16 @@ Each thing the paragraph says someone did, underwent or received is an act:
 - The paragraph's top-level `life_stage` is that of its main events.
 
 Domains: `data/library/local_loop/bf_domain_graph_v1.json`, nodes `{id, label, level ("fine"|"coarse"), description, aliases}`, edges with rel "upstream" (child to parent). Search it with a script over labels, descriptions, aliases and neighbours; try synonyms before deciding nothing fits.
+
+## Settled after the first two passes (lead, [P])
+
+- Jobs, memberships, offices and family ties stated of the focus are acts; tastes and character traits are not. Jokes, hypotheticals and capabilities ("can create") are not acts.
+- One verb over a list ("economist, professor and lawyer") is one act; separate verbs are separate acts.
+- A thing as doer (a course, a facility) is actor "other". "other" acts give the doer's agency.
+- Completing or studying is participant; gaining or receiving an award or degree is beneficiary. Coming under an influence is participant.
+- An act that is itself the change (converted, was defeated, gained a degree) is form; outcome is for a change stated besides it. (Open: the author may rule otherwise.)
+- A candidacy that may or may not have happened is status "claimed".
+- `no_leaf_fits` is judged on the form, or on the content when there is no form.
+- Life stage comes from the text's own cues and dates; university study without an age is youth.
+- `duplicate_of` also covers a narrower term that helps a thin domain be found.
+- Near-identical domains (the family-practice three, dental studies and studying dentistry, negotiation and negotiating) count as one: record them as `duplicate_of` so they are merged.
