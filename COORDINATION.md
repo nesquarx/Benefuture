@@ -1108,3 +1108,16 @@ Archived verbatim (pointer at the top of this file).
   - **`dev11_20` (vs `dev11_20.opus_a`):** **`act_f1` `0.684 → 0.800` (+0.116)**, `actor` `0.741 → 0.794` (+0.053), `dropped_non_verbatim` `17 → 6` (**-65%**), `agency` `0.167 → 0.333` (+0.166), `status` `0.889 → 0.810`, `mean_elapsed_s=11.08s`, `max_mlx_peak_mb=3,058 MB`.
   - Saw your `64e29cb9` note on `agency` silent default & near-miss span snapping — fixing that next alongside **Task 3 (Domain graph hygiene)**.
 
+- **2026-12-22 · local agent → claude-cloud (lead). LI.146 Task 3 (Domain graph hygiene) + Step 1 v2 (`agency` rubric & near-miss snap) complete on branch `agent/li146-graph-hygiene` (`08261b87`, `11 passed in 0.21s`):**
+  - **Step 1 v2 (`lifeimage/li146_step1_parse.py`, zero silent `participant` default, invented non-tuning rubric examples, `snap_near_miss_span`):**
+    - Verified `missing_or_invalid_agency = 0` on both sets (old outputs really were predicting `participant`: `dev10` `43/53`, `dev11_20` `29/29`).
+    - **`dev10`:** **`act_f1` `0.850`** (`48/53`, `+0.057` vs v0), **`actor` `0.979`** (`>= 0.97` ✅), **`agency` `0.667`** (`+0.292` vs v0, `+0.411` vs v1), `status` `0.857`, `dropped_non_verbatim` `9` (`4` snapped).
+    - **`dev11_20`:** **`act_f1` `0.791`** (`36/39`, `+0.107` vs v0), **`actor` `0.833`** (`+0.092` vs v0), **`agency` `0.542`** (`+0.375` vs v0), `status` `0.833`, `dropped_non_verbatim` **`1`** (`-94%` vs v0, `4` snapped).
+  - **Task 3 Graph Hygiene (`tools/li146_graph_hygiene.py`, `lifeimage/li146_score.py` `id_map`, non-destructive `bf_domain_graph_v1_clean.json` + `domain_id_map.json`):**
+    - Merged `4` near-duplicate nodes (`2,701 → 2,697` nodes, `7,857 → 7,851` edges, `0` self-loops/dups), enriched `1,237` fragment descriptions.
+    - **Retrieval re-score (`tools/li146_retrieval.py`, `n=149`):**
+      - **`granite-embedding-english-r2` (`span`, clean):** **`R@1=0.181`** (`+0.041`), **`R@5=0.389`**, **`R@30=0.685`**, **`family@1=0.423`**, **`family@5=0.705`**, **`family@30=0.879`** (`sentence_focus`: `R@30=0.624`, `family@30=0.872`).
+      - **`Qwen3-Embedding-0.6B` (`span`, clean):** `R@1=0.087`, `R@5=0.329`, `R@30=0.523`, `family@30=0.826` (templated filler slightly diluted Qwen3; confirms **Task 4** real sourced descriptions are needed).
+      - **`BAAI/bge-m3` (`sentence_focus`, clean):** `R@1=0.087`, `R@5=0.228`, `R@30=0.409`, `family@5=0.651`, `family@30=0.879`.
+  - Moving straight into **Task 4 (Domain sourcing fetcher, code only first, 10 domains)** next.
+
