@@ -4753,5 +4753,5 @@ include(joinpath(@__DIR__, "probe_p84_tests.jl"))
 # 8.209 (P85): models learn effects from records (SG6); its own file, runnable alone: julia --project=sim sim/test/probe_p85.jl
 include(joinpath(@__DIR__, "probe_p85_tests.jl"))
 
-# 8.210 (P87): named relabelling agents (SG7); its own file, runnable alone: julia --project=sim sim/test/probe_p87.jl
+# 8.210 (P87): names are not ids, variants have lineage (SG7); its own file, runnable alone: julia --project=sim sim/test/probe_p87.jl
 include(joinpath(@__DIR__, "probe_p87_tests.jl"))
