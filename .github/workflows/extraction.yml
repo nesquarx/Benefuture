@@ -15,7 +15,7 @@ on:
         default: false
 
 concurrency:
-  group: extraction-${{ github.ref }}
+  group: extraction-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
