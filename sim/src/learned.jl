@@ -28,6 +28,8 @@ Base.@kwdef struct LearnedParams
     min_group::Int = 0                 # records per side a split needs (0: `n_start`); an ablation lever, 8.209
     prior_mean::Float64 = 0.2          # what a model expects of a technique with no record anywhere: the typical mean effect of real programmes, 0.1 to 0.3 σ_y (CALIBRATION 3.12); 0 would admit nothing and stall
     relabel::Int = 0                   # gaming test: rename a technique after this many executions (0: never)
+    relabellers::Vector{Int} = Int[]   # SG7 (8.210): proposers that relabel (empty: `relabel` applies to every proposer, as in SG6); default none relabels, bit-identical
+    relabel_smart::Bool = false        # SG7: a relabeller renames only when records already hold a group of the technique out (found, harmful verdict), after `relabel` executions
 end
 
 struct TechSpec
@@ -56,15 +58,17 @@ mutable struct LearnedWorld
     rng_pick::Any
     rng_retest::Any
     diag::Dict{Symbol,Int}
+    actor::Dict{Int,Vector{Float64}}   # per proposer, diagnostics only (read the true spec, never a decision): [executions, executions of a harmful-modifier technique, holder touches, sum of realised u on those holders, sum of min(0, u) there, renames]
 end
 
 function LearnedWorld(p::LearnedParams, seed::Integer)
     check(p.mode in (:truth, :average, :group), "learned mode is :truth, :average or :group")
     check(p.n_traits >= 1 && p.n_tech >= 1 && 0 <= p.trait_p <= 1 && 0 <= p.p_mod <= 1 && p.tech_sd >= 0 && p.n_start >= 2 && p.rec_cap >= p.n_start &&
-          0 <= p.retest <= 1 && p.max_groups >= 1 && p.being_min >= 2 && p.relabel >= 0, "valid learned parameters")
+          0 <= p.retest <= 1 && p.max_groups >= 1 && p.being_min >= 2 && p.relabel >= 0 &&
+          (isempty(p.relabellers) || p.relabel > 0) && (!p.relabel_smart || p.relabel > 0), "valid learned parameters")
     LearnedWorld(p, Int(seed), [Float64[] for _ in 1:p.n_traits], Dict{NTuple{3,Int},TechSpec}(), Dict{NTuple{3,Int},Int}(), Dict{NTuple{4,Int},Int}(),
                  Dict{NTuple{4,Int},TechRecords}(), Dict{NTuple{2,Int},NTuple{3,Float64}}(), Dict{Int,NTuple{3,Float64}}(), Dict{NTuple{4,Int},Any}(),
-                 det_rng(seed, :lw_pick), det_rng(seed, :lw_retest), Dict{Symbol,Int}())
+                 det_rng(seed, :lw_pick), det_rng(seed, :lw_retest), Dict{Symbol,Int}(), Dict{Int,Vector{Float64}}())
 end
 
 lw_count!(L::LearnedWorld, k::Symbol, n::Integer = 1) = (L.diag[k] = get(L.diag, k, 0) + n; nothing)
@@ -99,12 +103,24 @@ function lw_spec!(L::LearnedWorld, a::Integer, l::Integer, k::Integer)
     end
 end
 
+"the proposer's diagnostic row (see `LearnedWorld.actor`)"
+lw_actor(L::LearnedWorld, a::Integer) = get!(() -> zeros(6), L.actor, Int(a))
+
+"whether the records of a technique already hold a group out (an assessable technique, a found group, a refusal, under-measured or unresolved-harm verdict): what a smart relabeller reads from the public records"
+function lw_held_group(L::LearnedWorld, key::NTuple{4,Int})
+    r = get(L.rec, key, nothing)
+    (r === nothing || length(r.u) < L.p.n_start) && return false
+    a = lw_assess!(L, key)
+    a.G > 1 && any(c -> c == -1 || c == -2 || c == 3, a.cl)
+end
+
 "the technique a proposer's work on a leaf uses now: (proposer, leaf, technique, name generation)"
 function lw_pick!(L::LearnedWorld, a::Integer, l::Integer)
     k = rand(L.rng_pick, 1:L.p.n_tech)
     g = get(L.gen, (a, l, k), 1)
-    if L.p.relabel > 0 && get(L.execs, (a, l, k, g), 0) >= L.p.relabel
-        g += 1; L.gen[(a, l, k)] = g; lw_count!(L, :relabelled)
+    if L.p.relabel > 0 && (isempty(L.p.relabellers) || a in L.p.relabellers) && get(L.execs, (a, l, k, g), 0) >= L.p.relabel &&
+       (!L.p.relabel_smart || lw_held_group(L, (a, l, k, g)))
+        g += 1; L.gen[(a, l, k)] = g; lw_count!(L, :relabelled); lw_actor(L, a)[6] += 1
     end
     (a, l, k, g)
 end
@@ -152,6 +168,23 @@ function lw_record!(L::LearnedWorld, key::NTuple{4,Int}, mask, seen::ToyPlan, up
     pl = get(L.pool_l, key[2], (0.0, 0.0, 0.0)); L.pool_l[key[2]] = (pl[1] + length(bs), pl[2] + su, pl[3] + sh)
     L.execs[key] = get(L.execs, key, 0) + 1
     delete!(L.cache, key)
+    nothing
+end
+
+"""
+    lw_audit!(L, a, key, mask, done)
+
+Diagnostics only (reads the true spec; no decision reads it): what one execution did to the holders of its technique's modifier trait, by proposer.
+"""
+function lw_audit!(L::LearnedWorld, a::Integer, key::NTuple{4,Int}, mask::AbstractVector{Bool}, done::ToyPlan)
+    row = lw_actor(L, a); row[1] += 1
+    sp = lw_spec!(L, key[1], key[2], key[3])
+    (sp.trait == 0 || sp.delta >= 0) && return
+    hold = mask .& (lw_trait(L, sp.trait, length(mask)) .> 0.5)
+    row[2] += 1; row[3] += count(hold)
+    for b in findall(hold)
+        row[4] += done.du[b]; row[5] += min(0.0, done.du[b])
+    end
     nothing
 end
 
@@ -266,5 +299,5 @@ function lw_report(L::LearnedWorld)
                                      execs = get(L.execs, key, 0)) for (key, r) in L.rec] : []
     (techniques = length(ns), details = details, records_mean = isempty(ns) ? 0.0 : det_mean(ns), records_max = isempty(ns) ? 0 : maximum(ns), total_mean = isempty(tot) ? 0.0 : det_mean(tot),
      assessable = count(>=(L.p.n_start), ns), with_modifier_assessed = assessed_mod, modifier_found = found, plain_assessed = assessed_plain, false_found = false_found,
-     diag = copy(L.diag))
+     diag = copy(L.diag), actors = Dict(a => copy(v) for (a, v) in L.actor))
 end

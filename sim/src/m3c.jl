@@ -2851,6 +2851,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             seen = read_outcome(done)
             m = touched(own_plans[j])
+            LW !== nothing && tkeys[j] !== nothing && lw_audit!(LW, a, tkeys[j], m, own_done)   # diagnostics: harm to the modifier's holders, by proposer (8.210)
             if LW !== nothing && !blind[] && tkeys[j] !== nothing
                 lw_record!(LW, tkeys[j], m, seen, ups[j] === nothing ? nothing : ToyPlan(sum(l -> l[2].du, ups[j]), sum(l -> l[2].dh, ups[j])))   # the measured change per being, kept per technique (8.209)
             end
