@@ -126,3 +126,20 @@ def test_isotonic_calibrator_and_ece():
     assert 0.01 <= p_lo <= p_hi <= 0.99
     ece = b3.expected_calibration_error([p_lo, p_hi], [0, 1])
     assert 0.0 <= ece <= 1.0
+
+
+def test_neon_train_extractions_invariants():
+    from tools import build_li145_neon_training_batch as nb
+
+    p = ROOT / "data/library/li145/neon_train_extractions_v1.jsonl"
+    assert p.exists()
+    rc = nb.validate_file(p, root=ROOT)
+    assert rc == 0
+    rows = nb._read_jsonl(p)
+    assert len(rows) >= 50
+    held_keys = nb.load_held_out_keys(ROOT)
+    for r in rows:
+        assert r["split"] == "train"
+        for k in ("title", "slug", "pin_id"):
+            v = str(r.get(k) or "").strip().lower()
+            assert v not in held_keys
