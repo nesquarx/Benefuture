@@ -690,6 +690,12 @@ deleted. Numbering is stable (LI.n).
   baseline. Step 3: Qwen3-Reranker-0.6B, mxbai-rerank-base-v2 (0.5B, Apache-2.0) and bge-reranker-v2-m3 (568M); jina-reranker-v3.5 scores highest in reported tables and is a full
   candidate (author, 2026-12-22: the base setup is wholly non-commercial, so non-commercial licences are acceptable); Nemotron 3.5 rerank stays. Most figures are vendor-reported on different datasets: the bake-off decides, and
   every candidate runs on CPU so the GitHub runner tier tests all of them (step 1 through llama.cpp GGUF).
+  Placement order (author, 2026-12-22, applying LI.71/LI.72): every level is placed, fine to coarse, as in the author's worked examples (bread, baked goods, food; inside bus,
+  inside vehicle, public transport, ... surface travel). For each facet (form, content, outcome, setting) step 2 shortlists candidates at every level, and step 3 returns an
+  ordered chain from the leaf to the most generic, weight decreasing, each level matched explicitly, since unmatched parents would never build relations. Leaf-first is a
+  matter of order and weight, not of omitting coarse levels: the chain is checked against the domain graph (each coarser entry an is-a ancestor or a recorded relative of a
+  finer one, otherwise a proposed new link for the promotion process), and a coarse entry with no finer entry beneath it in the same facet is flagged as the trivial-word
+  failure. Scored per level (leaf, fine, coarse recall and precision per facet) on the cleaned bank and the LI.71/LI.72 gold.
 - **LI.27** (2026-11-20) The visual shape is expected to come out right by construction. PLAN.
 
 ### Image and channels
