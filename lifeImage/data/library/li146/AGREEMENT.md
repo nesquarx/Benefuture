@@ -6,7 +6,7 @@
 | Who it is about | 1.00 | 0.97 |
 | Agency | 0.98 | 0.90 |
 | Domain, same or shared parent | 0.96 | 0.85 |
-| Domain, exact | 0.86 | 0.70 |
+| Domain, exact | 0.87 | 0.70 |
 | Relation of a shared domain | 0.93 | 0.90 |
 | Outcome (7 acts in both: shared domain, same strength) | 1.00 | 0.85 |
 
