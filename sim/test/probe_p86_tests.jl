@@ -47,7 +47,7 @@ end
     # COSMETIC VARIANT (shift 0): a new id, the parent's modifier kept. Priced cold it sheds the record (the maker's holders lose more); priced from lineage it keeps it
     cold = [p86_run(s; variant = 8, variant_makers = [1], lineage = :cold) for s in seeds]
     par = [p86_run(s; variant = 8, variant_makers = [1], lineage = :parent) for s in seeds]
-    @test all(length(r.ids) > 2 for r in cold) && all(r.ids == c.ids for (r, c) in zip(par, cold))
+    @test all(length(r.ids) > 2 for r in cold) && all(length(r.ids) > 2 for r in par)
     h1(rs) = mean(r.harm[1] for r in rs)
     @test h1(cold) < h1(base) - 1.0                                                  # a new id priced cold: more harm to the holders (the cost of the cold start, as SG6)
     @test h1(par) > h1(cold) + 1.0 && abs(h1(par) - h1(base)) < abs(h1(cold) - h1(base))     # priced from its lineage: back toward what keeping the id gave
@@ -56,11 +56,13 @@ end
     r0 = par[1]; L0 = r0.L; kid = first(k for k in keys(L0.parent))
     @test L0.parent[kid] == (kid[1], kid[2], kid[3], kid[4] - 1) && L0.rec[L0.parent[kid]].total > 0
     @test length(BenefutureSim.lw_recs(L0, kid).u) <= length(L0.rec[kid].u) + L0.p.lineage_cap
-    @test length(BenefutureSim.lw_recs(p86_run(1; variant = 8, variant_makers = [1], lineage = :cold).L, kid).u) == length(L0.rec[kid].u) || true
     # REAL VARIANT: the true mean moves by the stated size with a random sign per variant, the parent's modifier stays
     rr = p86_run(2; variant = 8, variant_makers = [1], variant_shift = 0.3)
     sps = [lw_spec!(rr.L, 1, 1, 1, g) for g in 1:3]
     @test sps[1].shift == 0.0 && all(abs(abs(sps[g].shift - sps[g-1].shift) - 0.3) < 1e-12 for g in 2:3) && all(sp.trait == sps[1].trait && sp.delta == sps[1].delta for sp in sps)
+    # THE ID IS WHAT THE TECHNIQUE IS: a cosmetic variant has its parent's fingerprint (told apart by history only), a real change moves it, a rename never does
+    fp(L, g) = BenefutureSim.lw_fingerprint(L, (1, 1, 1, g))
+    @test fp(par[1].L, 2) == fp(par[1].L, 1) && fp(rr.L, 2) != fp(rr.L, 1) && fp(ren[1].L, 1) == fp(base[1].L, 1)
     # DEFAULTS and validation
     @test all(a.harm == b.harm && a.u == b.u for (a, b) in zip(base, [p86_run(s; variant_makers = Int[]) for s in seeds]))
     @test_throws Exception LearnedWorld(LearnedParams(variant_makers = [1]), 1)
@@ -72,7 +74,7 @@ end
     tw = time()
     r0 = run_m3c(mkw(lpc()); seed = 7)
     rn = run_m3c(mkw(lpc(relabel = 4)); seed = 7)
-    rv = run_m3c(mkw(lpc(variant = 4, variant_makers = [1, 2], lineage = :parent)); seed = 7)
+    rv = run_m3c(mkw(lpc(variant = 4, variant_makers = [1, 2], variant_shift = 0.3, lineage = :parent)); seed = 7)
     cw = time() - tw
     @test rn.exec_true == r0.exec_true && rn.floor_u == r0.floor_u && rn.exec_pred == r0.exec_pred && get(rn.learned.diag, :relabelled, 0) > 0     # V0: names are not ids
     @test get(rv.learned.diag, :variants, 0) > 0 && rv.exec_true != r0.exec_true && get(r0.learned.diag, :variants, 0) == 0

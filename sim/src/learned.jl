@@ -32,7 +32,7 @@ Base.@kwdef struct LearnedParams
     variant_makers::Vector{Int} = Int[] # proposers that make variants (empty: every proposer when `variant > 0`)
     variant_shift::Float64 = 0.0       # a variant's true mean = its parent's plus this size, random sign per variant (0: the cosmetic change, same effect, new id); it keeps the parent's trait modifier
     lineage::Symbol = :cold            # how a variant is priced before it has records of its own: :cold (the cold start, SG6) or :parent (its own records plus the latest `lineage_cap` of its ancestors')
-    lineage_cap::Int = 100             # governed (placeholder): ancestor records a variant is priced from
+    lineage_cap::Int = 400             # governed (placeholder, about twice the records a group needs to be found): ancestor records a variant is priced from
 end
 
 struct TechSpec
@@ -115,6 +115,15 @@ function lw_spec!(L::LearnedWorld, a::Integer, l::Integer, k::Integer, g::Intege
         end
     end
 end
+
+"""
+    lw_fingerprint(L, key) -> (trait, delta, shift)
+
+The id of a technique is a subpattern of what it is, its spec (author, 2026-12-22: location and history only disambiguate otherwise identical things). The records' key adds the origin
+(proposer, leaf, technique, variant generation) as that tie-break, which the world needs whenever two specs coincide (every plain technique is `(0, 0, 0)`); two techniques with different
+specs are distinct by the fingerprint alone. A pure rename touches neither; a cosmetic variant has its parent's fingerprint and is told apart by history (its lineage); a real change moves the fingerprint.
+"""
+lw_fingerprint(L::LearnedWorld, key::NTuple{4,Int}) = (sp = lw_spec!(L, key[1], key[2], key[3], key[4]); (sp.trait, sp.delta, sp.shift))
 
 "the proposer's diagnostic row (see `LearnedWorld.actor`)"
 lw_actor(L::LearnedWorld, a::Integer) = get!(() -> zeros(6), L.actor, Int(a))
