@@ -48,20 +48,13 @@ def split_t_ref (st : Array Float) : Float :=
 def subgroup_bar_ref (z tries : Float) : Float :=
   Float.sqrt (z * z + 2.0 * det_log (max 1.0 tries))
 
-/-- Subgroup discovery with confirmation. Among the `active` records (flag > 0, in order) the even-ranked ones choose, the
-    odd-ranked ones confirm. Each of the `m` candidate binary traits splits the choosing records; a split counts only with at
-    least `minGroup` records on each side. The trait of greatest |Welch t| is chosen if |t| beats `subgroup_bar_ref z (m * looks)`
-    (corrected for the traits tried and for `looks` earlier rounds), and is kept only if on the confirming records, which did
-    not choose it, the difference has the same sign, both sides have `minGroup` records and |t| beats `z`.
-    Returns #[found, trait (1-based, 0 when not found), t chosen, bar, t confirm, mean1, mean0, n1, n0]; the means and counts
-    are over all active records. -/
-def subgroup_find_ref (effects traits : Array Float) (m : Nat) (active : Array Float) (z minGroup looks : Float) : Array Float := Id.run do
-  let n := effects.size
-  let act := (Array.range n).filter fun i => active.getD i 0.0 > 0.0
-  let mut sel : Array Nat := #[]
-  let mut conf : Array Nat := #[]
-  for r in [0:act.size] do
-    if r % 2 == 0 then sel := sel.push act[r]! else conf := conf.push act[r]!
+/-- One fold of subgroup discovery: the records `sel` choose, the records `conf` confirm. Each of the `m` candidate binary traits
+    splits the choosing records; a split counts only with at least `minGroup` records on each side. The trait of greatest
+    |Welch t| is chosen if |t| beats `subgroup_bar_ref z (m * looks)` (corrected for the traits tried and for `looks` earlier
+    rounds), and is kept only if on the confirming records, which did not choose it, the difference has the same sign, both
+    sides have `minGroup` records and |t| beats `z`. Returns #[found, trait (1-based, 0 when not found), t chosen, bar,
+    t confirm, mean1, mean0, n1, n0] with the means and counts over `act`. -/
+def subgroup_fold_ref (effects traits : Array Float) (m : Nat) (act sel conf : Array Nat) (z minGroup looks : Float) : Array Float := Id.run do
   let mut best := m
   let mut bestAbs := 0.0
   let mut bestT := 0.0
@@ -80,6 +73,23 @@ def subgroup_find_ref (effects traits : Array Float) (m : Nat) (active : Array F
   let all := split_stats_ref effects traits m best act
   let ok := Float.abs tc > z && tc * bestT > 0.0
   return #[if ok then 1.0 else 0.0, if ok then (best + 1).toFloat else 0.0, bestT, bar, tc, all[1]!, all[4]!, all[0]!, all[3]!]
+
+/-- Subgroup discovery with cross-fitted confirmation. The `active` records (flag > 0, in order) split into the even-ranked and
+    the odd-ranked; `subgroup_fold_ref` runs twice, each half choosing and the other confirming, so every trait stands on records
+    that did not choose it while no record is spent only on confirming. A fold that finds a trait wins; if both do, the one whose
+    weaker t (chosen or confirming) is larger, the first on a tie. Returns the winning fold's result, or the first fold's
+    #[0, 0, t chosen, bar, 0, ...] when neither finds one. -/
+def subgroup_find_ref (effects traits : Array Float) (m : Nat) (active : Array Float) (z minGroup looks : Float) : Array Float :=
+  let n := effects.size
+  let act := (Array.range n).filter fun i => active.getD i 0.0 > 0.0
+  let ev := (Array.range act.size).filter (fun r => r % 2 == 0) |>.map fun r => act[r]!
+  let od := (Array.range act.size).filter (fun r => r % 2 == 1) |>.map fun r => act[r]!
+  let a := subgroup_fold_ref effects traits m act ev od z minGroup looks
+  let b := subgroup_fold_ref effects traits m act od ev z minGroup looks
+  if a[0]! > 0.5 && b[0]! > 0.5 then
+    if min (Float.abs b[2]!) (Float.abs b[4]!) > min (Float.abs a[2]!) (Float.abs a[4]!) then b else a
+  else if b[0]! > 0.5 then b
+  else a
 
 /-- Peeling: repeat `subgroup_find_ref` on the records not yet peeled, up to `maxGroups` rounds, removing the smaller side of each
     found split as a group (label 1, 2, ...; label 0 is the remainder). Returns the `n` labels followed by `maxGroups` entries

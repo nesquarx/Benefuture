@@ -453,3 +453,78 @@ fin(xs...) = all(isfinite, xs)
                            end
                        end) == (guard = 0, value = 0)
 end
+
+# 8.205: heterogeneous effects and the harm clause. Oracles are independent Julia transcriptions of the Lean docstrings (two-pass moments, not Welford);
+# generated worlds mix clean and degenerate inputs (constant effects, empty groups, ties); hostile inputs must be refused by the guards.
+@testset "Differential: subgroup discovery and the harm clause against independent oracles" begin
+    welch(y, t) = begin
+        a, b = y[t .== 1], y[t .== 0]
+        (length(a) < 2 || length(b) < 2) && return 0.0
+        se = max(sqrt(var(a) / length(a) + var(b) / length(b)), 1e-12)
+        (mean(a) - mean(b)) / se
+    end
+    function fold(y, T, act, sel, conf, z, mg, looks)
+        m = size(T, 2); best = 0; ba = 0.0; bt = 0.0
+        for j in 1:m
+            s = T[sel, j]
+            (count(==(1), s) >= mg && count(==(0), s) >= mg) || continue
+            t = welch(y[sel], s)
+            abs(t) > ba && (best = j; ba = abs(t); bt = t)
+        end
+        bar = sqrt(z^2 + 2 * log(max(1.0, m * looks)))
+        (best == 0 || !(ba > bar)) && return (found = false, trait = 0, t = bt, tc = 0.0)
+        c = T[conf, best]
+        tc = (count(==(1), c) >= mg && count(==(0), c) >= mg) ? welch(y[conf], c) : 0.0
+        ok = abs(tc) > z && tc * bt > 0
+        (found = ok, trait = ok ? best : 0, t = bt, tc = tc)
+    end
+    r = det_rng(205, :subgroup_diff)
+    bad = 0
+    for trial in 1:120
+        n = rand(r, 40:200); m = rand(r, 1:6); z = rand(r, (1.0, 2.0, 3.0)); mg = rand(r, 3:12)
+        T = Float64.(rand(r, n, m) .< rand(r, 0.2:0.1:0.6))
+        y = (trial % 7 == 0 ? fill(0.5, n) : randn(r, n)) .+ (trial % 2 == 0 ? 1.5 .* T[:, 1] : 0.0)
+        act = trial % 3 == 0 ? Float64.(rand(r, n) .< 0.7) : ones(n)
+        idx = findall(>(0), act); ev = idx[1:2:end]; od = idx[2:2:end]
+        a = fold(y, T, idx, ev, od, z, mg, 1.0); b = fold(y, T, idx, od, ev, z, mg, 1.0)
+        want = a.found && b.found ? (min(abs(b.t), abs(b.tc)) > min(abs(a.t), abs(a.tc)) ? b : a) : (b.found ? b : a)
+        got = subgroup_find(y, T; z, min_group = mg, active = act)
+        ok = got.found == want.found && got.trait == want.trait && isapprox(got.t_chosen, want.t; atol = 1e-6, rtol = 1e-6)
+        ok || (bad += 1)
+    end
+    @test bad == 0
+    # the harm clause per group: -2 under-measured, -1 refused, 1 useful, 0 neither; unresolved harm and clearance
+    bad = 0
+    for trial in 1:200
+        G = rand(r, 1:6); n = rand(r, 10:120); hb = rand(r, (0.0, 0.1, 0.5)); z = rand(r, (0.0, 1.0, 2.0)); mn = rand(r, 2:15)
+        lab = rand(r, 0:G-1, n); y = randn(r, n) .+ rand(r, -1.0:0.5:1.0, G)[lab .+ 1]
+        got = group_verdict(y, lab, G; harm_boundary = hb, z, min_records = mn)
+        for g in 0:G-1
+            ys = y[lab .== g]; k = length(ys)
+            code = k < max(mn, 2) ? -2 : (mean(ys) < -hb - z * sqrt(var(ys) / k) ? -1 : (mean(ys) > z * sqrt(var(ys) / k) ? 1 : 0))
+            (got[g+1].code == code && got[g+1].n == k && isapprox(got[g+1].mean, k == 0 ? 0.0 : mean(ys); atol = 1e-9)) || (bad += 1)
+        end
+        codes = rand(r, (-2, -1, 0, 1), n); grp = rand(r, 0:G-1, n)
+        un = unresolved_harm(codes, grp, G; z = 2.0)
+        for g in 0:G-1
+            sel = grp .== g; meas = count(c -> c > -2, codes[sel]); fl = count(==(-1), codes[sel])
+            p0 = 0.5 * exp(-2.0); bar = meas * p0 + 2.0 * sqrt(meas * p0 * (1 - p0))
+            (un[g+1].flagged == fl && un[g+1].measured == meas && un[g+1].unresolved == (fl > bar && fl >= 1) && isapprox(un[g+1].bar, bar; atol = 1e-9)) || (bad += 1)
+        end
+        cl = clearance(got, un)
+        for g in 1:G
+            want = got[g].code == 1 && un[g].unresolved ? 3 : got[g].code
+            cl[g] == want || (bad += 1)
+        end
+    end
+    @test bad == 0
+    # hostile inputs are refused
+    y = randn(r, 50); T = Float64.(rand(r, 50, 3) .< 0.5)
+    @test_throws ArgumentError subgroup_find([y[1:49]; NaN], T)
+    @test_throws ArgumentError subgroup_find(y, T .+ 0.3)
+    @test_throws ArgumentError subgroup_find(y, T; z = -1.0)
+    @test_throws ArgumentError subgroup_find(y, T; min_group = 1)
+    @test_throws ArgumentError group_verdict(y, fill(5, 50), 2; harm_boundary = 0.1)
+    @test_throws ArgumentError group_verdict(y, zeros(Int, 50), 1; harm_boundary = -0.1)
+    @test_throws ArgumentError group_verdict([y[1:49]; Inf], zeros(Int, 50), 1; harm_boundary = 0.1)
+end
