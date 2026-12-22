@@ -308,11 +308,20 @@ def parse_paragraph(
     *,
     valid_domain_ids: set[str],
     backend_fn: Callable[[str, dict[str, Any]], dict[str, Any]],
+    use_prestep: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     pid = str(para_row.get("id") or "")
     focus = str(para_row.get("focus") or para_row.get("person") or "the focus person").strip()
     text = str(para_row.get("text") or "").strip()
-    user_prompt = f"Focus person: {focus}\nParagraph:\n{text}"
+    if use_prestep:
+        from lifeimage import li146_prestep
+
+        ann = li146_prestep.annotate_paragraph(text, focus)
+        user_prompt = f"Focus person: {focus}\n{li146_prestep.format_prestep_context(ann)}\n\nParagraph:\n{text}"
+        prestep_ms = ann["elapsed_ms"]
+    else:
+        user_prompt = f"Focus person: {focus}\nParagraph:\n{text}"
+        prestep_ms = 0.0
     schema = build_step1_schema()
 
     t0 = time.perf_counter()
@@ -324,6 +333,7 @@ def parse_paragraph(
     meta = {
         "id": pid,
         "elapsed_s": elapsed_s,
+        "prestep_ms": prestep_ms,
         "rss_mb": rss_mb,
         "mlx_peak_mb": mlx_peak_mb,
         **stats,
@@ -340,6 +350,7 @@ def run_batch(
     out_path: Path | None = None,
     score_against: Path | None = None,
     graph_path: Path = DEFAULT_GRAPH_PATH,
+    use_prestep: bool = False,
     progress_interval_s: float = 60.0,
 ) -> dict[str, Any]:
     guard_not_sealed_test(paragraphs_path)
@@ -362,7 +373,7 @@ def run_batch(
 
     for i, row in enumerate(batch):
         try:
-            pred, meta = parse_paragraph(row, valid_domain_ids=valid_ids, backend_fn=backend_fn)
+            pred, meta = parse_paragraph(row, valid_domain_ids=valid_ids, backend_fn=backend_fn, use_prestep=use_prestep)
         except Exception as exc:
             pid = str(row.get("id") or f"row_{i}")
             pred = {"id": pid, "life_stage": "unspecified", "overall_confidence": 0.01, "acts": [], "new_domains": []}
@@ -420,6 +431,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--score-against", type=Path, default=None)
     ap.add_argument("--graph-path", type=Path, default=DEFAULT_GRAPH_PATH)
+    ap.add_argument("--use-prestep", action="store_true")
     args = ap.parse_args(argv)
     run_batch(
         paragraphs_path=args.paragraphs,
@@ -429,6 +441,7 @@ def main(argv: list[str] | None = None) -> int:
         out_path=args.out,
         score_against=args.score_against,
         graph_path=args.graph_path,
+        use_prestep=args.use_prestep,
     )
     return 0
 
