@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -37,6 +39,26 @@ def test_split_and_agency_and_weight_conservation():
 
     parts = nx.conserve_decomposition_weights(1.0, [{"year": 1, "weight": 1}, {"year": 2, "weight": 2}, {"year": 3, "weight": 1}])
     assert abs(sum(p["weight"] for p in parts) - 1.0) < 1e-6
+
+
+@pytest.mark.parametrize("text,scored", [
+    ("Bayzo was a Maltese singer born in St. Paul's Bay.", "Bayzo was a Maltese singer."),
+    ("She is an Indian-born chemist, born in Pune, who studies polymers.", "She is an Indian-born chemist, who studies polymers."),
+    ("He was a farmer and politician born near Mt. Elgon.", "He was a farmer and politician."),
+])
+def test_a_describing_birthplace_is_not_scored_as_the_event(text, scored):
+    assert nx._clean_query_text(text) == scored
+
+
+@pytest.mark.parametrize("text", [
+    "Ambedkar was born in Mhow.",
+    "Their daughter was born in Lagos in May.",
+    "It was a healthy baby born at home.",
+    "The couple welcomed a son born in Kochi.",
+    "She was born in Pune and became a chemist.",
+])
+def test_a_birth_that_is_the_event_is_kept(text):
+    assert nx._clean_query_text(text) == text
 
 
 def test_fit_predict_verify_and_public_trace(tmp_path, fitted_classifier):

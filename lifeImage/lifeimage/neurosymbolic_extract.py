@@ -153,11 +153,20 @@ _PHYSICAL_BIO_RX = re.compile(
 )
 
 
+# "a Maltese singer born in St. Paul's Bay": born after a noun describes the person; the event is the main clause. A birth that is itself the
+# predicate ("was born in Mhow", "a daughter was born") is kept, and so is a newborn ("a baby born at home").
+_BORN_MODIFIER_RX = re.compile(
+    r"(?P<lead>\b(?:was|is|were|are)\s+(?:an?|the)\s+(?:[\w'’-]+[\s,]+){0,8}?(?!(?:baby|babies|child|children|infant|newborn|twins?|son|daughter)\b)[\w'’-]+),?\s+born\s+(?:in|at|on|near|to)\b(?:\b(?:St|Mt|Ft)\.|[^,;.])*",
+    re.IGNORECASE,
+)
+
+
 def _clean_query_text(text: str) -> str:
-    """Strip news datelines, inline wiki image tags, and language glosses for scoring only."""
+    """Strip news datelines, inline wiki image tags, language glosses and a describing "born in" clause, for scoring only."""
     cleaned = _DATELINE_PREFIX_RX.sub("", text or "")
     cleaned = _WIKI_FILE_RX.sub(" ", cleaned)
     cleaned = _PAREN_META_RX.sub(" ", cleaned)
+    cleaned = _BORN_MODIFIER_RX.sub(r"\g<lead>", cleaned)
     return re.sub(r"\s+", " ", cleaned).strip() or (text or "")
 
 
