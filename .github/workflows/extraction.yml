@@ -1,0 +1,51 @@
+name: Extraction
+
+on:
+  push:
+    paths: ['lifeImage/data/library/bank_v5/**', 'lifeImage/lifeimage/bank_v5.py', 'lifeImage/tools/bank_v5.py', '.github/workflows/extraction.yml']
+  workflow_dispatch:
+    inputs:
+      bakeoff:
+        description: 'Run the step 2 shortlist bake-off on CPU'
+        type: boolean
+        default: false
+
+concurrency:
+  group: extraction-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Faults code can see in the bank
+        run: |
+          shopt -s nullglob
+          for f in lifeImage/data/library/bank_v5/*.jsonl; do echo "== $f"; python lifeImage/tools/bank_v5.py lint "$f" --strict; done
+  bakeoff:
+    if: github.event_name == 'workflow_dispatch' && inputs.bakeoff
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-step2-v1
+      - run: python -m pip install -e 'lifeImage[test]' torch --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install sentence-transformers
+      - run: cd lifeImage && python -m lifeimage.li145_step2_bakeoff --lexicon-weight 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step2-bakeoff
+          path: lifeImage/data/library/li144/li145_step2_bakeoff.json
