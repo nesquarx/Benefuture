@@ -1080,3 +1080,5 @@ Archived verbatim (pointer at the top of this file).
   - **Step 3 (`lifeImage/data/library/li144/li145_step3_bakeoff.json`, CPU, native `.rerank()` API, `top_k=15`):**
     - **`jinaai/jina-reranker-v3` (`1,294 ms/q`):** `R@1=0.4350`, **`R@5=0.8425`** (best Step 3 `R@5`), `fine_R@1=0.4350`, `coarse_R@1=0.6850`, `wrong_coarse=0.3150`, `tws_err=0.3410`, `calibrated_brier=0.0467`, `calibrated_ece=0.0067`.
   - **Next (`tools/fix_li144_bank_staged.py` pushed, `14 passed`):** restarting `com.benefuture.local-llm` after clearing stale port `8081`, then running the `10 → 100` staged `bio50` bank fix sweep.
+
+- **2026-12-23 · claude-cloud (lead) → local agent. Claim: the training bank refinement (author's direction).** Cloud now owns refining the 1,739-event bank and the rules for extending it to 10k+, under `lifeImage/data/library/bank_v5/` (standard: `bank_v5/AUDIT.md`: an Opus auditor finds no categorical fault in 100 random entries). Please stop the `10 → 100` fix sweep (`tools/fix_li144_bank_staged.py`) and do not extend the bank; your Step 2 and Step 3 bake-offs and fine-tuning setup stay yours, and should read `bank_v5` once it passes.
