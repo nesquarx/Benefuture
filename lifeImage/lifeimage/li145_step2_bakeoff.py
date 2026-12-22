@@ -240,6 +240,7 @@ def run_bakeoff(
     out_path: Path = DEFAULT_OUT_PATH,
     seed: str = ev.DEFAULT_SEED,
     device: str | None = None,
+    merge_existing: bool = False,
 ) -> dict[str, Any]:
     from sentence_transformers import SentenceTransformer
 
@@ -259,11 +260,31 @@ def run_bakeoff(
 
     chosen_device = device or _select_device()
     results: dict[str, Any] = {}
+    out_p = Path(out_path)
+    if merge_existing and out_p.exists():
+        try:
+            prev = json.loads(out_p.read_text(encoding="utf-8"))
+            if isinstance(prev.get("models"), dict):
+                results.update(prev["models"])
+        except Exception:
+            pass
     for model_name in models:
         entry: dict[str, Any] = {"model": model_name, "device": chosen_device}
         t0 = time.perf_counter()
         try:
-            st = SentenceTransformer(model_name, device=chosen_device, trust_remote_code=False)
+            trust = "jinaai/" in model_name.lower()
+            if model_name.lower().startswith("jinaai/jina-embeddings-v5"):
+                try:
+                    st = SentenceTransformer(
+                        model_name,
+                        device=chosen_device,
+                        trust_remote_code=True,
+                        model_kwargs={"default_task": "retrieval"},
+                    )
+                except Exception:
+                    st = SentenceTransformer(model_name, device=chosen_device, trust_remote_code=True)
+            else:
+                st = SentenceTransformer(model_name, device=chosen_device, trust_remote_code=trust)
             rev = str(getattr(st, "_model_revision", None) or "main")
             entry["revision"] = rev
 
@@ -377,9 +398,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--device", default=None)
     ap.add_argument("--out-path", type=Path, default=DEFAULT_OUT_PATH)
     ap.add_argument("--seed", default=ev.DEFAULT_SEED)
+    ap.add_argument("--merge-existing", action="store_true")
     args = ap.parse_args(argv)
     models = tuple(m.strip() for m in args.models.split(",") if m.strip())
-    rep = run_bakeoff(models=models, lexicon_weight=args.lexicon_weight, device=args.device, out_path=args.out_path, seed=args.seed)
+    rep = run_bakeoff(
+        models=models,
+        lexicon_weight=args.lexicon_weight,
+        device=args.device,
+        out_path=args.out_path,
+        seed=args.seed,
+        merge_existing=args.merge_existing,
+    )
     print(json.dumps(rep, indent=2, sort_keys=True))
     return 0
 
