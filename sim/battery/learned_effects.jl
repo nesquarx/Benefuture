@@ -201,7 +201,7 @@ end
 # P7: timing on development seeds, one process at a time (run alone: no other process on the machine)
 function le_timing(; seeds = 9001:9006)
     tm = Dict(c => Float64[] for c in (:off, :truth, :avg, :grp))
-    le_run(9001, :bf, nothing)                                    # compile
+    for c in (:off, :truth, :avg, :grp); le_run(9001, :bf, c == :off ? nothing : le_params(c)); end   # compile every path once, then time
     for s in seeds, c in (:off, :truth, :avg, :grp)
         lp = c == :off ? nothing : le_params(c)
         t0 = time(); le_run(s, :bf, lp); push!(tm[c], time() - t0)
