@@ -15,6 +15,9 @@
 #   nobirth: floor_h difference from off within 1.0 (0.5); worst_drop median difference 0 (0.7).
 #   nobase (no baseline levy): floor_h differs from on by less than 1.0 (0.6).
 #   nodeath: every level within 1.0 of on (0.8).
+# Added after the first 64-seed run (worst_drop on-off: median 0, se 4.4, paired correlation 0.02; nobirth-off 1.00):
+#   pad: worst_drop paired correlation with off below 0.3 and se above 3 (0.85): adding one bystander re-rolls the
+#        hazard lottery, so harm's-peak spread is lost pairing, not the population.
 #   noteach (no research, no lessons): floor_u gain over off goes to under 1.0 (0.9); floor_h rises over on by 1.0 (0.3).
 #
 # Usage: julia --project=sim -t 4 sim/battery/pop_gates.jl --seeds 1:64 --shard 1 --out results
@@ -31,6 +34,9 @@ const POP_ARMS = [
     :nobase => (true, (pop_birth_baseline = false,)),
     :nodeath => (true, (pop_lifespan = 0,)),
     :noteach => (true, (pop_p_research = 0.0, pop_lessons = 0)),
+    # pad: inert plus one bystander admitted at step 1, so only the length of the per-being draws changes.
+    :pad => (true, (pop_p_birth = 0.0, pop_lifespan = 0, pop_p_research = 0.0, pop_lessons = 0, pop_birth_baseline = false,
+                    pop_accession = [(1, [60.0], [60.0])])),
 ]
 
 with_fields(p::M3cParams, kw) = M3cParams((haskey(kw, f) ? kw[f] : getfield(p, f) for f in fieldnames(M3cParams))...)
@@ -43,7 +49,7 @@ function pop_reading(seed::Integer, arm::Symbol)
     pop = tr.pop
     (floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, peak_u = sp.peak_u,
      worst_drop = sp.worst_drop, gov_acc = tr.gov_acc,
-     births = pop === nothing ? 0 : pop.births, deaths = pop === nothing ? 0 : pop.deaths, degraded = length(tr.degraded))
+     births = pop === nothing ? 0 : pop.births, admitted = pop === nothing ? 0 : pop.accessions_admitted, deaths = pop === nothing ? 0 : pop.deaths, degraded = length(tr.degraded))
 end
 
 function pop_main(args = ARGS)
