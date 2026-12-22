@@ -19,4 +19,4 @@ packages = ["lifeimage", "lifeimage.generators", "lifeimage.sources", "lifeimage
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-m 'not full'"
-markers = ["full: heavy tests (large worlds, many seeds); excluded from the default fast tier, run with `-m full` or BF_TIER=full"]
+markers = ["xdist_group: tests that share a worker in a parallel run (set in tests/conftest.py)", "full: heavy tests (large worlds, many seeds); excluded from the default fast tier, run with `-m full` or BF_TIER=full"]

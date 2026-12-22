@@ -443,7 +443,8 @@ def test_wikipedia_target_parsing_and_fetch_cleaning():
     assert "Born 1908" not in html_page["text"]
 
 
-def test_wikipedia_parser_splits_extracts_and_composes_into_circle(state):
+def test_wikipedia_parser_splits_extracts_and_composes_into_circle(state, fitted_classifier, monkeypatch):
+    monkeypatch.setattr(state, "latest_classifier", lambda: fitted_classifier)   # the same fit, without a second copy in memory
     sample_text = (
         "Marie Curie was born in Warsaw in 1867 [CITED].\n"
         "She studied physics, chemistry, and mathematics at the University of Paris [CITED].\n"

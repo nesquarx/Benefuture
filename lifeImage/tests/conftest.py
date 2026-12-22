@@ -14,6 +14,15 @@ def pytest_configure(config):
         config.option.markexpr = ""
 
 
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(items):
+    """Parallel runs (`-n N --dist loadgroup`) keep each file on one worker, and every file that uses the fitted classifier on the same one: it takes
+    about 7 GB and 2 to 3 minutes to fit, so one shared fit fits a CI runner where one per file exhausts its memory and hangs the run."""
+    heavy = {item.path for item in items if "fitted_classifier" in item.fixturenames}
+    for item in items:
+        item.add_marker(pytest.mark.xdist_group("classifier" if item.path in heavy else item.path.stem))
+
+
 def make_card(id="d.test", **over):
     card = {
         "id": id,

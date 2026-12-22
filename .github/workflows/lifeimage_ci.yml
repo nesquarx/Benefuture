@@ -24,4 +24,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -e 'lifeImage[test]'
-      - run: pytest lifeImage/tests -n 4 --dist loadfile --durations=15
+      - run: pytest lifeImage/tests -n 4 --dist loadgroup --durations=15 -o faulthandler_timeout=900
