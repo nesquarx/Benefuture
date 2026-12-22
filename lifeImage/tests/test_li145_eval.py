@@ -79,3 +79,30 @@ def test_step2_exact_search_cache_and_lexicon(tmp_path):
     # Exact cosine search matches identical embedding vector
     cos = b2.exact_cosine_scores(np.array([[1.0, 0.0]], dtype=np.float32), m1)
     assert cos[0, 0] > cos[0, 1]
+
+
+def test_step3_fine_to_coarse_chain_placement_order():
+    from lifeimage import li145_step3_bakeoff as b3
+
+    parents_of = {
+        "f.sourdough_baking": {"c.cooking"},
+        "c.cooking": {"c.food_and_drink"},
+    }
+    res = b3.build_fine_to_coarse_chain(
+        [("f.sourdough_baking", 0.92), ("c.cooking", 0.80), ("c.unrelated", 0.40)],
+        parents_of,
+        facet="content",
+    )
+    assert res["trivial_word_flag"] is False
+    assert res["chain"][0]["level"] == "fine"
+    assert res["chain"][0]["domain_id"] == "f.sourdough_baking"
+    assert res["chain"][1]["level"] == "coarse"
+    assert res["chain"][1]["domain_id"] == "c.cooking"
+    assert res["chain"][1]["graph_verified"] is True
+    assert res["chain"][0]["weight"] > res["chain"][1]["weight"] > res["chain"][2]["weight"]
+    assert res["proposed_links"] == [
+        {"child": "f.sourdough_baking", "parent": "c.unrelated", "facet": "content", "status": "proposed"}
+    ]
+
+    orphan = b3.build_fine_to_coarse_chain([("c.cooking", 0.70)], parents_of, facet="content")
+    assert orphan["trivial_word_flag"] is True
