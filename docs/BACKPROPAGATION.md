@@ -5114,3 +5114,10 @@ Follow-up to 8.190 (`W12`, `P75`): sweep `tier_thresholds` (`[0.90, 0.97]`, `[0.
 - **Predictions** (COORDINATION UW2): headcount at step 1,200 within 0.5 to 2 times the start (0.7), failed; 120-step gates pass (0.85), failed on peak understanding; all gates pass at 1,200 (0.35), did not.
 - **Runs.** 51163874670 (120 steps), 51163879097 (1,200); `tools/battery/pop_gates_report.py` reads their shard files. One 1,200-step run takes 281 s (on) and 316 s (off) on one core here.
 
+### 8.216 births carry no upfront escrow; support is negative pricing against the expected outcome (author, 2026-12-22) [R]
+- Author: "A birth escrow doesn't have upfront payment, all basic support is covered by negative pricing, which draws from expected outcome as sort of a conceptual escrow more than a real one." Revises the reading of 8.52 that causers post an escrow.
+- Shortfall: "yes, where their conduct contributed, unattributed shortfalls are unminted gaps, to be noted and studied so that it can be bridged."
+- Surplus: "yes, again, when contribution is clear, if the surplus is clearly due to the innate makeup of the new person, then they earn it."
+- Limit: "physical resource capacity and causer's records both contribute to the limit, unfit causers may be charged for birth via positive pricing in their case especially for suboptimal care purchases - it should be natural on a case by case."
+- Consequence: the simulation's upfront birth escrow (M7, 8.203, 8.213) models something Benefuture does not have; the long-horizon empty world of 8.213 follows from it. Build: UW3, not started.
+
