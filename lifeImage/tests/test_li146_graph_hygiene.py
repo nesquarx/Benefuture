@@ -170,3 +170,71 @@ def test_li146_retrieval_parse_args_positional_and_flag():
     assert a_flag.model_list == ("Qwen/Qwen3-Embedding-0.6B", "BAAI/bge-m3")
     a_def = ret.parse_args([])
     assert a_def.model_list == ret.MODELS
+
+
+def test_is_person_noun_domain():
+    assert gh.is_person_noun_domain({"id": "f.abandoned_child", "label": "abandoned child", "description": ""})
+    assert gh.is_person_noun_domain({"id": "f.abused_teenager", "label": "Abused teenagers", "description": ""})
+    assert gh.is_person_noun_domain({"id": "f.salesperson_shop", "label": "Shop salespersons", "description": "Shop salespersons sell goods."})
+    assert gh.is_person_noun_domain({"id": "f.autobiographer", "label": "autobiographer", "description": "Occupation seen in public records."})
+    assert gh.is_person_noun_domain({"id": "f.refugee", "label": "refugee", "description": "type of displaced person"})
+    assert gh.is_person_noun_domain({"id": "f.parent_single", "label": "single parent", "description": "parent raising a child alone"})
+    # Negatives: coarse, gerund activity, prepositional activity, physics homonym
+    assert not gh.is_person_noun_domain({"id": "c.child_abuse_neglect", "label": "Child abuse and neglect", "description": ""})
+    assert not gh.is_person_noun_domain({"id": "f.adult_helping_household", "label": "Helping Household Adults", "description": ""})
+    assert not gh.is_person_noun_domain({"id": "f.working_as_a_legislator", "label": "Working as a legislator", "description": "Legislators"})
+    assert not gh.is_person_noun_domain({"id": "f.supervising_doctoral_students", "label": "Supervising doctoral students", "description": ""})
+    assert not gh.is_person_noun_domain({"id": "f.against_domestic_men_violence", "label": "domestic violence against men", "description": ""})
+    assert not gh.is_person_noun_domain({"id": "f.rheology_and_fluid_mechanics", "label": "Rheology and fluid mechanics", "description": "Rheology"})
+
+
+def test_validate_field_rewrite():
+    ok, reasons = gh.validate_field_rewrite(
+        "Child abandonment",
+        "Leaving a child without care or support by parents or guardians, including child welfare response and study.",
+    )
+    assert ok, reasons
+
+    ok, reasons = gh.validate_field_rewrite(
+        "abandoned child",
+        "Leaving a child without care or support by parents or guardians, including child welfare response.",
+    )
+    assert not ok and any("person_noun_label" in r for r in reasons)
+
+    ok, reasons = gh.validate_field_rewrite(
+        "Child abandonment",
+        "A child who has been left without care or support by parents or guardians.",
+    )
+    assert not ok and any("person_framed_def" in r for r in reasons)
+
+    ok, reasons = gh.validate_field_rewrite(
+        "Retail shop sales",
+        "Shop salespersons sell goods directly to customers in retail stores and handle payments.",
+    )
+    assert not ok and any("person_framed_def" in r for r in reasons)
+
+
+def test_hygienize_renames_label_and_preserves_old_label_as_alias():
+    graph = {
+        "nodes": [
+            {"id": "c.child_abuse_neglect", "label": "Child abuse and neglect", "level": "coarse", "description": "Maltreatment of children", "aliases": []},
+            {"id": "f.abandoned_child", "label": "abandoned child", "level": "fine", "description": "", "aliases": []},
+        ],
+        "edges": [
+            {"source": "f.abandoned_child", "target": "c.child_abuse_neglect", "rel": "upstream"},
+        ],
+    }
+    overrides = {
+        "f.abandoned_child": {
+            "new_label": "Child abandonment",
+            "definition": "Leaving a child without care or support by parents or guardians, including child welfare response and study.",
+        }
+    }
+    clean, _, stats = gh.hygienize_graph(graph, overrides=overrides)
+    node = {n["id"]: n for n in clean["nodes"]}["f.abandoned_child"]
+    assert node["id"] == "f.abandoned_child"
+    assert node["label"] == "Child abandonment"
+    assert node["description"] == overrides["f.abandoned_child"]["definition"]
+    assert "abandoned child" in [a.lower() for a in node["aliases"]]
+    assert stats["labels_renamed"] == 1
+    assert stats["definitions_applied"] == 1

@@ -27,6 +27,7 @@ DEFAULT_GRAPH_PATH = ROOT / "data/library/local_loop/bf_domain_graph_v1.json"
 DEFAULT_OUT_GRAPH = ROOT / "data/library/li146/bf_domain_graph_v1_clean.json"
 DEFAULT_OUT_MAP = ROOT / "data/library/li146/domain_id_map.json"
 DEFAULT_OUT_PILOT = ROOT / "data/library/li146/domain_descriptions_sample50.jsonl"
+DEFAULT_OUT_PERSON_FIXES = ROOT / "data/library/li146/domain_person_noun_fixes.jsonl"
 DEFAULT_MODEL = "mlx-community/Qwen3-4B-4bit"
 
 # Explicit near-duplicate merges named in LI.146 Task 3.
@@ -58,6 +59,156 @@ _CLAUSE_VERB_ENDINGS = frozenset({
     "functioned", "confirming", "confirmed", "ensuring", "completed", "started", "reported",
     "showing", "causing", "making", "using", "having", "being", "getting",
 })
+
+_PREP_SPLIT_RX = re.compile(r"\b(?:for|with|of|to|against|by|from|among|between|in|on)\b", re.I)
+_PHYSICS_MECHANICS_RX = re.compile(
+    r"\b(?:fluid|quantum|classical|statistical|soil|structural|celestial|continuum|solid|contact|bio|wave|analytical|computational)\s+mechanics\b|\bmechanics\s+of\s+materials\b",
+    re.I,
+)
+
+_PERSON_NOUNS = frozenset({
+    "person", "people", "child", "children", "teenager", "teenagers", "adolescent", "adolescents",
+    "youth", "adult", "adults", "elder", "elders", "infant", "infants", "baby", "babies",
+    "man", "men", "woman", "women", "boy", "boys", "girl", "girls",
+    "mother", "mothers", "father", "fathers", "parent", "parents", "orphan", "orphans",
+    "widow", "widows", "widower", "widowers",
+    "student", "students", "pupil", "pupils", "teacher", "teachers", "educator", "educators",
+    "instructor", "instructors", "professor", "professors", "scholar", "scholars",
+    "researcher", "researchers", "academic", "academics",
+    "worker", "workers", "employee", "employees", "laborer", "laborers", "labourer", "labourers",
+    "staff", "officer", "officers", "official", "officials", "clerk", "clerks",
+    "secretary", "secretaries", "assistant", "assistants", "aide", "aides", "helper", "helpers",
+    "doctor", "doctors", "nurse", "nurses", "midwife", "midwives", "physician", "physicians",
+    "surgeon", "surgeons", "dentist", "dentists", "therapist", "therapists",
+    "practitioner", "practitioners", "clinician", "clinicians", "pharmacist", "pharmacists",
+    "paramedic", "paramedics", "engineer", "engineers", "scientist", "scientists",
+    "technician", "technicians", "technologist", "technologists",
+    "specialist", "specialists", "analyst", "analysts", "manager", "managers",
+    "director", "directors", "supervisor", "supervisors", "executive", "executives",
+    "administrator", "administrators", "coordinator", "coordinators",
+    "planner", "planners", "surveyor", "surveyors",
+    "artist", "artists", "painter", "painters", "sculptor", "sculptors",
+    "writer", "writers", "author", "authors", "poet", "poets", "novelist", "novelists",
+    "biographer", "autobiographer", "playwright", "journalist", "journalists",
+    "reporter", "reporters", "editor", "editors", "musician", "musicians",
+    "composer", "composers", "singer", "singers", "actor", "actors", "actress",
+    "dancer", "dancers", "performer", "performers", "narrator", "narrators",
+    "announcer", "announcers", "broadcaster", "broadcasters", "photographer", "photographers",
+    "filmmaker", "filmmakers", "virtuoso", "model", "models",
+    "athlete", "athletes", "competitor", "competitors", "player", "players",
+    "coach", "coaches", "referee", "referees", "umpire", "umpires",
+    "driver", "drivers", "pilot", "pilots", "sailor", "sailors", "captain", "captains",
+    "crew", "operator", "operators", "controller", "controllers",
+    "soldier", "soldiers", "fighter", "fighters", "warrior", "warriors",
+    "guard", "guards", "police", "detective", "detectives", "inspector", "inspectors",
+    "investigator", "investigators", "lawyer", "lawyers", "judge", "judges",
+    "attorney", "attorneys", "magistrate", "magistrates", "prosecutor", "notary", "paralegal",
+    "politician", "politicians", "legislator", "legislators", "minister", "ministers",
+    "president", "monarch", "king", "queen", "ruler", "leader", "leaders", "diplomat", "diplomats",
+    "priest", "priests", "pastor", "pastors", "monk", "monks", "nun", "nuns",
+    "rabbi", "imam", "clergy", "missionary", "missionaries",
+    "activist", "activists", "advocate", "advocates", "volunteer", "volunteers",
+    "organizer", "organizers", "campaigner", "campaigners",
+    "victim", "victims", "survivor", "survivors", "patient", "patients",
+    "refugee", "refugees", "migrant", "migrants", "immigrant", "immigrants",
+    "citizen", "citizens", "resident", "residents", "native", "foreigner", "exile",
+    "criminal", "criminals", "prisoner", "prisoners", "inmate", "inmates",
+    "offender", "offenders", "thief", "thieves", "robber", "murderer", "killer", "terrorist",
+    "hacker", "hackers",
+    "farmer", "farmers", "grower", "growers", "breeder", "breeders",
+    "fisher", "fishers", "fisherman", "fishermen", "hunter", "hunters",
+    "trapper", "trappers", "gatherer", "gatherers", "logger", "loggers", "miner", "miners",
+    "carpenter", "carpenters", "plumber", "plumbers", "electrician", "electricians",
+    "mechanic", "mechanics", "repairer", "repairers", "installer", "installers",
+    "builder", "builders", "mason", "masons", "welder", "welders",
+    "blacksmith", "blacksmiths", "toolmaker", "toolmakers", "machinist", "machinists",
+    "assembler", "assemblers", "finisher", "finishers", "cleaner", "cleaners",
+    "launderer", "launderers", "chef", "chefs", "cook", "cooks", "baker", "bakers",
+    "butcher", "butchers", "waiter", "waiters", "bartender", "bartenders",
+    "barber", "barbers", "hairdresser", "hairdressers", "beautician", "beauticians",
+    "tailor", "tailors", "shoemaker", "shoemakers", "weaver", "weavers",
+    "merchant", "merchants", "trader", "traders", "dealer", "dealers",
+    "broker", "brokers", "banker", "bankers", "teller", "tellers", "cashier", "cashiers",
+    "salesperson", "salespersons", "vendor", "vendors", "peddler",
+    "accountant", "accountants", "auditor", "auditors", "actuary", "actuaries",
+    "economist", "economists", "consultant", "consultants", "advisor", "advisors",
+    "agent", "agents", "representative", "representatives",
+    "entrepreneur", "entrepreneurs", "founder", "founders", "owner", "owners",
+    "proprietor", "proprietors", "employer", "employers",
+    "librarian", "librarians", "archivist", "archivists", "curator", "curators",
+    "architect", "architects", "designer", "designers", "developer", "developers",
+    "programmer", "programmers",
+    "astronomer", "biologist", "chemist", "physicist", "geologist", "historian",
+    "philosopher", "psychologist", "sociologist", "anthropologist", "archaeologist",
+    "linguist", "mathematician", "statistician",
+    "professional", "professionals", "expert", "experts", "apprentice", "intern",
+    "fellow", "graduate", "graduates", "alumni",
+    "spouse", "husband", "wife", "partner", "partners", "sibling", "siblings",
+    "friend", "friends", "neighbor", "neighbour", "member", "members",
+    "user", "users", "consumer", "consumers", "customer", "customers",
+    "client", "clients", "donor", "donors", "recipient", "recipients",
+    "beneficiary", "beneficiaries",
+    "firefighter", "firefighters", "lifeguard", "caretaker", "janitor", "porter",
+    "messenger", "courier", "collector", "collectors", "attendant", "attendants",
+    "guide", "guides", "host", "hosts", "steward", "stewards",
+    "printer", "printers", "potter", "potters", "glassmaker", "jeweller",
+    "craftsperson", "craftspeople", "artisan", "artisans",
+})
+
+_DESC_PERSON_OPEN_RX = re.compile(
+    r"^(?:a |an |the )?(?:person|people|individual|someone|child|teenager|worker|workers|parent|group of people|type of displaced person)\b",
+    re.I,
+)
+_DESC_PLURAL_ROLE_START_RX = re.compile(
+    r"^[A-Z][a-z]+(?:\s+[a-z,&'-]+){0,6}\s+(?:workers|professionals|managers|technicians|operators|officers|assistants|clerks|secretaries|salespersons|labourers|laborers|assemblers|practitioners|artists|officials|aides|brokers|agents|developers|analysts|architects|planners|surveyors|designers|librarians|archivists|curators|cleaners|painters|finishers|blacksmiths|toolmakers|welders|farmers|fishers|hunters|miners|builders|drivers|pilots|controllers)\b",
+)
+
+
+def _head_ends_in_person_noun(label: str) -> bool:
+    lbl = label.strip()
+    if not lbl:
+        return False
+    if _PHYSICS_MECHANICS_RX.search(lbl):
+        return False
+    head = _PREP_SPLIT_RX.split(lbl)[0].strip()
+    words = re.findall(r"[a-z]+", head.lower())
+    if not words:
+        return False
+    # Gerund activity headings ("Helping Household Adults", "Working as a legislator", etc.)
+    if words[0].endswith("ing"):
+        return False
+    return words[-1] in _PERSON_NOUNS
+
+
+def is_person_noun_domain(node: dict[str, Any], *, merge_map: dict[str, str] = DEFAULT_MERGE_MAP) -> bool:
+    """True if a fine domain (`f.*`) names a person/role/status instead of a field, practice, or phenomenon."""
+    nid = str(node.get("id") or "")
+    if not nid.startswith("f.") or nid in merge_map:
+        return False
+    lbl = str(node.get("label") or "").strip()
+    desc = str(node.get("description") or "").strip()
+    words = re.findall(r"[a-z]+", lbl.lower())
+    if words and words[0].endswith("ing"):
+        return False
+    if desc == "Occupation seen in public records.":
+        return True
+    if _DESC_PERSON_OPEN_RX.search(desc):
+        return True
+    return _head_ends_in_person_noun(lbl)
+
+
+def validate_field_rewrite(new_label: str, definition: str) -> tuple[bool, list[str]]:
+    """Validate that a rewritten label & definition name a field/practice/phenomenon, not a person."""
+    ok, reasons = validate_definition(definition, label=new_label)
+    lbl = str(new_label or "").strip()
+    if not lbl:
+        reasons.append("empty_label")
+    elif _head_ends_in_person_noun(lbl):
+        reasons.append(f"person_noun_label({lbl})")
+    d = str(definition or "").strip()
+    if _DESC_PERSON_OPEN_RX.search(d) or _DESC_PLURAL_ROLE_START_RX.search(d):
+        reasons.append("person_framed_def")
+    return (not reasons), reasons
 
 
 def _alias_text(a: Any) -> str:
@@ -412,8 +563,162 @@ def generate_definitions_mlx(
     return [done_by_id[str(n["id"])] for n in nodes if str(n["id"]) in done_by_id]
 
 
+_PERSON_FIX_SYSTEM_PROMPT = (
+    "You convert person-noun, occupation-noun, or status-noun domain labels into proper FIELD, PRACTICE, WORK, or PHENOMENON domains "
+    "for a life-activity taxonomy. People's roles (affected person, practitioner, researcher, contributor) are stored separately "
+    "as agency/relation, NOT inside the domain name.\n"
+    "Return strictly valid JSON with keys: new_label (string), definition (string), confidence (number 0.0-1.0).\n"
+    "Examples:\n"
+    '- "abandoned child" -> {"new_label": "Child abandonment", "definition": "Leaving a child without care or support by parents or guardians, including child welfare response and study.", "confidence": 0.96}\n'
+    '- "adopted child" -> {"new_label": "Child adoption", "definition": "Legal and social process of permanently placing a child with adoptive parents, including family adjustment and welfare support.", "confidence": 0.96}\n'
+    '- "Abused teenagers" -> {"new_label": "Adolescent abuse", "definition": "Physical, emotional, or sexual mistreatment of teenagers, along with prevention, support, and protection efforts.", "confidence": 0.95}\n'
+    '- "Business services and administration managers" -> {"new_label": "Business services and administration management", "definition": "Planning, directing, and coordinating administrative, financial, and operational functions within organizations.", "confidence": 0.95}\n'
+    '- "Assemblers" -> {"new_label": "Product assembly", "definition": "Putting together prefabricated parts and components into finished goods according to standardized procedures.", "confidence": 0.94}\n'
+    '- "Librarians, archivists and curators" -> {"new_label": "Library, archive, and museum curation", "definition": "Developing, organizing, preserving, and providing access to collections in libraries, archives, and museums.", "confidence": 0.95}\n'
+    '- "Shop salespersons" -> {"new_label": "Retail shop sales", "definition": "Selling goods and services directly to customers in retail stores, including assisting buyers and handling transactions.", "confidence": 0.95}\n'
+    '- "autobiographer" -> {"new_label": "Autobiographical writing", "definition": "Writing and publishing accounts of one\'s own life, experiences, and personal history.", "confidence": 0.95}\n'
+    '- "refugee" -> {"new_label": "Refugee displacement and asylum", "definition": "Forced displacement across borders due to conflict or persecution, along with asylum seeking and humanitarian protection.", "confidence": 0.93}\n'
+    '- "single parent" -> {"new_label": "Single parenting", "definition": "Raising and caring for children as the sole primary parent or guardian in a household.", "confidence": 0.96}\n'
+    "Rules:\n"
+    "- `new_label`: concise noun phrase naming the field, work, practice, or phenomenon. NEVER end in a person, worker, manager, professional, technician, assistant, officer, operator, clerk, secretary, or plural group of people.\n"
+    "- `definition`: exactly ONE plain-English sentence (10-28 words) defining the field/practice/phenomenon itself. "
+    "NEVER start with 'A person who', 'A child who', 'Workers who', or '<Role> plan/perform/sell...'."
+)
+
+
+def _format_person_fix_prompt(node: dict[str, Any], ctx: dict[str, list[str]], retry_reason: str | None = None) -> str:
+    payload = {
+        "id": node["id"],
+        "old_label": str(node.get("label") or node["id"]).strip(),
+        "old_description": str(node.get("description") or "").strip(),
+        "parents": ctx.get("parents") or [],
+        "siblings": ctx.get("siblings") or [],
+    }
+    msg = "Convert this domain from a person/role noun into a field, practice, or phenomenon:\n" + json.dumps(payload, ensure_ascii=False)
+    if retry_reason:
+        msg += (
+            f"\n\nYour previous draft failed validation ({retry_reason}). "
+            "Rewrite `new_label` so it does NOT end in a person/worker/role noun, and write ONE 10-28 word sentence defining the FIELD/PRACTICE/PHENOMENON itself."
+        )
+    return msg
+
+
+def generate_person_noun_fixes_mlx(
+    nodes: list[dict[str, Any]],
+    context: dict[str, dict[str, list[str]]],
+    *,
+    model_id: str = DEFAULT_MODEL,
+    out_path: Path,
+    resume: bool = True,
+) -> list[dict[str, Any]]:
+    """Rewrite person-noun domains into field/practice/phenomenon labels & definitions using local MLX model."""
+    from mlx_lm import load
+
+    done_by_id: dict[str, dict[str, Any]] = {}
+    if resume and out_path.exists():
+        for line in out_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            nid = str(row.get("id") or "")
+            if nid and row.get("valid"):
+                ok_cached, _ = validate_field_rewrite(str(row.get("new_label") or ""), str(row.get("definition") or ""))
+                if ok_cached:
+                    done_by_id[nid] = row
+
+    pending = [n for n in nodes if str(n["id"]) not in done_by_id]
+    if not pending:
+        ordered = [done_by_id[str(n["id"])] for n in nodes if str(n["id"]) in done_by_id]
+        out_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in ordered) + "\n", encoding="utf-8")
+        return ordered
+
+    t0 = time.time()
+    print(f"[LOAD] Loading {model_id} for {len(pending)} person-noun domain rewrites ({len(done_by_id)} cached)...", flush=True)
+    model, tokenizer = load(model_id)
+    print(f"[LOAD] Ready in {time.time() - t0:.1f}s", flush=True)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    t_gen = time.time()
+    t_hb = t_gen
+    results: list[dict[str, Any]] = list(done_by_id.values())
+
+    # Rewrite file starting with valid cached rows so there are never duplicate IDs
+    with out_path.open("w", encoding="utf-8") as fh:
+        for r in done_by_id.values():
+            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        fh.flush()
+        for idx, node in enumerate(pending, 1):
+            nid = str(node["id"])
+            old_label = str(node.get("label") or nid).strip()
+            old_desc = str(node.get("description") or "").strip()
+            ctx = context.get(nid) or {"parents": [], "siblings": []}
+
+            retry_reason: str | None = None
+            best_label = ""
+            best_def = ""
+            best_conf = 0.0
+            valid = False
+            reasons: list[str] = []
+
+            for _attempt in range(3):
+                raw = _apply_mlx_prompt(model, tokenizer, _PERSON_FIX_SYSTEM_PROMPT, _format_person_fix_prompt(node, ctx, retry_reason), max_tokens=220)
+                parsed = _extract_json_object(raw)
+                if not parsed:
+                    retry_reason = "invalid_json"
+                    reasons = ["invalid_json"]
+                    continue
+                cand_label = re.sub(r"\s+", " ", str(parsed.get("new_label") or "")).strip().rstrip(".")
+                cand_def = re.sub(r"\s+", " ", str(parsed.get("definition") or "")).strip()
+                try:
+                    conf = max(0.0, min(1.0, float(parsed.get("confidence", 0.8))))
+                except Exception:
+                    conf = 0.8
+                ok, reasons = validate_field_rewrite(cand_label, cand_def)
+                best_label = cand_label or old_label
+                best_def = cand_def
+                best_conf = round(conf, 3)
+                if ok:
+                    valid = True
+                    break
+                retry_reason = ", ".join(reasons)
+
+            rec = {
+                "id": nid,
+                "old_label": old_label,
+                "old_description": old_desc,
+                "is_person_noun": True,
+                "new_label": best_label,
+                "definition": best_def,
+                "parents": ctx.get("parents") or [],
+                "confidence": best_conf,
+                "valid": valid,
+                "validation_issues": [] if valid else reasons,
+                "model": model_id,
+            }
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            fh.flush()
+            done_by_id[nid] = rec
+            results.append(rec)
+
+            now = time.time()
+            if (now - t_hb) >= 60.0 or idx == len(pending):
+                elapsed = now - t_gen
+                rate = idx / max(elapsed, 1e-6)
+                eta = (len(pending) - idx) / max(rate, 1e-6)
+                print(
+                    f"[PROGRESS] person-noun rewrites: {idx}/{len(pending)} ({100.0 * idx / len(pending):.1f}%) "
+                    f"elapsed={elapsed:.0f}s eta={eta:.0f}s valid={sum(1 for r in results if r.get('valid'))}/{len(results)}",
+                    flush=True,
+                )
+                t_hb = now
+
+    ordered = [done_by_id[str(n["id"])] for n in nodes if str(n["id"]) in done_by_id]
+    out_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in ordered) + "\n", encoding="utf-8")
+    return ordered
+
+
 def load_overrides_jsonl(path: Path) -> dict[str, dict[str, Any]]:
-    """Load validated definition overrides keyed by domain id."""
+    """Load validated definition / label overrides keyed by domain id."""
     overrides: dict[str, dict[str, Any]] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
@@ -422,12 +727,15 @@ def load_overrides_jsonl(path: Path) -> dict[str, dict[str, Any]]:
         nid = str(row.get("id") or "").strip()
         if not nid:
             continue
-        if row.get("valid", True) and row.get("definition"):
-            overrides[nid] = {
-                "definition": str(row["definition"]).strip(),
+        if row.get("valid", True) and (row.get("definition") or row.get("new_label")):
+            entry: dict[str, Any] = {
+                "definition": str(row.get("definition") or "").strip(),
                 "drop_aliases": list(row.get("drop_aliases") or []),
                 "confidence": row.get("confidence"),
             }
+            if row.get("new_label"):
+                entry["new_label"] = str(row["new_label"]).strip()
+            overrides[nid] = entry
     return overrides
 
 
@@ -489,14 +797,23 @@ def hygienize_graph(
         seen_edges.add(key)
         clean_edges.append({**e, "source": src, "target": dst, "rel": rel})
 
-    # Apply explicit LLM-authored definitional overrides and scrub stray fragment aliases.
+    # Apply explicit LLM-authored definitional overrides, rename person-noun labels, and scrub stray aliases.
     defs_applied = 0
+    labels_renamed = 0
     aliases_dropped = 0
     for nid, ov in (overrides or {}).items():
         canon = active_map.get(nid, nid)
         if canon not in by_id:
             continue
         node = by_id[canon]
+        new_label = str(ov.get("new_label") or "").strip()
+        old_label = str(node.get("label") or "").strip()
+        if new_label and new_label.lower() != old_label.lower():
+            existing_low = {_alias_text(a).lower() for a in node["aliases"] if _alias_text(a)}
+            if old_label and old_label.lower() not in existing_low:
+                node["aliases"].append(old_label)
+            node["label"] = new_label
+            labels_renamed += 1
         new_def = str(ov.get("definition") or "").strip()
         if new_def:
             node["description"] = new_def
@@ -524,6 +841,7 @@ def hygienize_graph(
         "edges_before": len(raw_edges),
         "edges_after": len(clean_edges),
         "definitions_applied": defs_applied,
+        "labels_renamed": labels_renamed,
         "aliases_dropped": aliases_dropped,
     }
     return clean_graph, active_map, stats
@@ -537,7 +855,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--pilot-50", action="store_true", help="Generate 50 definitional descriptions chosen evenly across sorted fragments")
     ap.add_argument("--out-pilot", type=Path, default=DEFAULT_OUT_PILOT)
-    ap.add_argument("--overrides", type=Path, default=None, help="JSONL file of validated definition overrides to apply")
+    ap.add_argument("--fix-person-nouns", action="store_true", help="Rewrite person-noun fine domains into field/practice/phenomenon labels & definitions")
+    ap.add_argument("--out-person-fixes", type=Path, default=DEFAULT_OUT_PERSON_FIXES)
+    ap.add_argument("--overrides", type=Path, action="append", default=[], help="JSONL file(s) of validated definition/label overrides to apply (later files win)")
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args(argv)
@@ -565,8 +885,35 @@ def main(argv: list[str] | None = None) -> int:
         }, indent=2))
         return 0
 
-    overrides = load_overrides_jsonl(args.overrides) if (args.overrides and args.overrides.exists()) else None
-    clean, id_map, stats = hygienize_graph(graph, overrides=overrides)
+    if args.fix_person_nouns:
+        pnodes = sorted(
+            (n for n in (graph.get("nodes") or []) if isinstance(n, dict) and is_person_noun_domain(n)),
+            key=lambda x: str(x["id"]),
+        )
+        ctx = build_context(graph)
+        rows = generate_person_noun_fixes_mlx(
+            pnodes,
+            ctx,
+            model_id=args.model,
+            out_path=args.out_person_fixes,
+            resume=not args.no_resume,
+        )
+        valid_n = sum(1 for r in rows if r.get("valid"))
+        pn_n = sum(1 for r in rows if r.get("is_person_noun"))
+        print(json.dumps({
+            "person_fixes_out": str(args.out_person_fixes),
+            "total": len(rows),
+            "is_person_noun": pn_n,
+            "valid": valid_n,
+            "invalid": len(rows) - valid_n,
+        }, indent=2))
+        return 0
+
+    overrides: dict[str, dict[str, Any]] = {}
+    for ov_path in args.overrides:
+        if ov_path and ov_path.exists():
+            overrides.update(load_overrides_jsonl(ov_path))
+    clean, id_map, stats = hygienize_graph(graph, overrides=overrides or None)
     print(json.dumps({"stats": stats, "id_map": id_map}, indent=2, sort_keys=True))
     if args.apply:
         args.out_graph.parent.mkdir(parents=True, exist_ok=True)
