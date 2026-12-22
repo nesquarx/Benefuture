@@ -92,6 +92,7 @@ jobs:
 
   verify:
     needs: probe
+    if: ${{ !cancelled() }}   # a probe job that never got a runner must not hide the comparison of the others (the run stays red)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -104,6 +105,7 @@ jobs:
           FILES=(artifacts/*/*.json)
           echo "Found ${#FILES[@]} probe JSON files"
           [ "${#FILES[@]}" -ge 2 ]
+          compgen -G 'artifacts/*ubuntu*/*.json' > /dev/null && compgen -G 'artifacts/*macos*/*.json' > /dev/null || { echo "need at least one Ubuntu and one macOS trace"; exit 1; }
           BASE="${FILES[0]}"
           if [ "${SEEDS}" = "4" ] && [ -f "tools/determinism/results/m1_t1.json" ]; then
             python3 tools/determinism/compare.py --check tools/determinism/results/m1_t1.json "${BASE}"
