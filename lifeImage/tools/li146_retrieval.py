@@ -55,14 +55,26 @@ def recall(ranked: list[list[str]], golds: list[str], parents: dict[str, set[str
     return out
 
 
-def main(argv: list[str] | None = None) -> None:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("pos_models", nargs="*", help="Optional positional model IDs")
     ap.add_argument("--graph", type=Path, default=ROOT / "data/library/local_loop/bf_domain_graph_v1.json")
     ap.add_argument("--id-map", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=ROOT / "data/library/li146/retrieval_baseline.json")
     ap.add_argument("--query-mode", choices=("span", "sentence_focus", "paragraph_focus"), default="span")
-    ap.add_argument("--models", default=",".join(MODELS))
+    ap.add_argument("--models", default=None, help="Comma-separated model IDs")
     args = ap.parse_args(argv)
+    if args.pos_models:
+        args.model_list = tuple(m.strip() for m in args.pos_models if m.strip())
+    elif args.models:
+        args.model_list = tuple(m.strip() for m in args.models.split(",") if m.strip())
+    else:
+        args.model_list = MODELS
+    return args
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
 
     import numpy as np
     from sentence_transformers import SentenceTransformer
@@ -104,7 +116,7 @@ def main(argv: list[str] | None = None) -> None:
         id_map=id_map,
     )
     golds = [d for _, d in pairs]
-    model_list = tuple(m.strip() for m in args.models.split(",") if m.strip())
+    model_list = args.model_list
     report = {
         "files": list(FILES),
         "domains": len(ids),

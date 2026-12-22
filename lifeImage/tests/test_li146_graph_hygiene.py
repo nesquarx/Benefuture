@@ -1,7 +1,6 @@
 """Test-first unit tests for LI.146 Task 3 Domain Graph Hygiene."""
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -11,6 +10,7 @@ if str(ROOT) not in sys.path:
 
 from lifeimage import li146_score
 from tools import li146_graph_hygiene as gh
+from tools import li146_retrieval as ret
 
 
 def test_merge_duplicates_and_redirect_edges():
@@ -47,8 +47,110 @@ def test_merge_duplicates_and_redirect_edges():
     by_id = {n["id"]: n for n in clean["nodes"]}
     fp_aliases = {a.lower() for a in by_id["f.family_and_general_practice_medicine"]["aliases"]}
     assert "gp" in fp_aliases and "family practice" in fp_aliases
-    # Fragment description enriched
-    assert len(by_id["f.dental_studies"]["description"].split()) > 5
+    # NO boilerplate template ever injected without explicit overrides
+    desc = by_id["f.dental_studies"]["description"].lower()
+    assert "is an activity, practice, or domain under" not in desc
+    assert "is a life activity, practice, or knowledge domain" not in desc
+    assert "also known as:" not in desc
+    assert stats["definitions_applied"] == 0
+
+
+def test_is_fragment_description():
+    assert gh.is_fragment_description({"id": "f.a", "label": "Foo", "description": ""})
+    assert gh.is_fragment_description({"id": "f.a", "label": "Dental studies", "description": "dental studies"})
+    assert gh.is_fragment_description({"id": "f.a", "label": "Community health pilot programs", "description": "santo domingo"})
+    assert gh.is_fragment_description({"id": "f.a", "label": "Observing shifts", "description": "last decade"})
+    assert gh.is_fragment_description({"id": "f.a", "label": "After-school care", "description": "academic pressure"})
+    assert gh.is_fragment_description({"id": "f.a", "label": "Aerospace Engineering", "description": "branch of engineering"})
+    assert gh.is_fragment_description({"id": "f.a", "label": "Household Activities", "description": "ATUS 2025 major activity category."})
+    # Coarse nodes are not treated as fine fragments
+    assert not gh.is_fragment_description({"id": "c.chemistry", "label": "Chemistry", "description": "Chemical science and analysis"})
+    # Good >= 6-word fine definitions pass
+    assert not gh.is_fragment_description({
+        "id": "f.abuse_child",
+        "label": "child abuse",
+        "description": "physical, sexual or emotional maltreatment or neglect of a child",
+    })
+    # Genuine synonyms with different stems must NOT be auto-dropped as stray fragments
+    assert not gh.is_likely_stray_fragment("tasseography", "Tasseomancy and tea leaf reading")
+    assert not gh.is_likely_stray_fragment("health tech", "Medical diagnostic and treatment technology")
+    assert not gh.is_likely_stray_fragment("yeast biochemistry", "Zymology and fermentation science")
+    # Clearly broken clause/metadata fragments still trigger
+    assert gh.is_likely_stray_fragment("laboratory report confirming", "Agricultural laboratory testing")
+    assert gh.is_likely_stray_fragment("ATUS 2025 major activity category.", "Household Activities")
+
+
+def test_select_pilot_fragments_deterministic():
+    nodes = [
+        {"id": f"f.dom_{i:03d}", "label": f"Dom {i}", "description": ""}
+        for i in range(120)
+    ] + [
+        {"id": "c.coarse", "label": "Coarse", "description": ""},
+        {"id": "f.good", "label": "Good", "description": "A complete plain English definition with plenty of words here."},
+    ]
+    g = {"nodes": nodes, "edges": []}
+    s1 = gh.select_pilot_fragments(g, n=50)
+    s2 = gh.select_pilot_fragments(g, n=50)
+    assert len(s1) == 50
+    assert [x["id"] for x in s1] == [x["id"] for x in s2]
+    assert all(x["id"].startswith("f.dom_") for x in s1)
+    assert len({x["id"] for x in s1}) == 50
+
+
+def test_validate_definition():
+    good = "Training and study in preventing, diagnosing, and treating tooth, gum, and mouth conditions."
+    ok, reasons = gh.validate_definition(good, label="Dental studies", drop_aliases=[])
+    assert ok, reasons
+
+    bad_boilerplate = "Dental studies is an activity, practice, or domain under Health."
+    ok, reasons = gh.validate_definition(bad_boilerplate, label="Dental studies", drop_aliases=[])
+    assert not ok and any("boilerplate" in r for r in reasons)
+
+    bad_short = "Studying teeth and gums."
+    ok, reasons = gh.validate_definition(bad_short, label="Dental studies", drop_aliases=[])
+    assert not ok and any("short" in r for r in reasons)
+
+    bad_multiline = "Training in tooth care.\nUsed by dentists everywhere."
+    ok, reasons = gh.validate_definition(bad_multiline, label="Dental studies", drop_aliases=[])
+    assert not ok and any("multiline" in r for r in reasons)
+
+    bad_echo = "Running local health pilots in santo domingo to test community clinic outreach."
+    ok, reasons = gh.validate_definition(
+        bad_echo,
+        label="Community health pilot programs",
+        drop_aliases=["santo domingo"],
+    )
+    assert not ok and any("dropped_fragment" in r for r in reasons)
+
+
+def test_hygienize_applies_overrides_and_scrubs_aliases():
+    graph = {
+        "nodes": [
+            {"id": "c.health", "label": "Health", "level": "coarse", "description": "Medical care and health services", "aliases": []},
+            {
+                "id": "f.community_health_pilot_programs",
+                "label": "Community health pilot programs",
+                "level": "fine",
+                "description": "santo domingo",
+                "aliases": ["local health intervention trials", "pilot health initiatives", "santo domingo"],
+            },
+        ],
+        "edges": [
+            {"source": "f.community_health_pilot_programs", "target": "c.health", "rel": "upstream"},
+        ],
+    }
+    overrides = {
+        "f.community_health_pilot_programs": {
+            "definition": "Planning and running small, time-limited local health trials to test clinics, screening, or outreach before wider rollout.",
+            "drop_aliases": ["santo domingo"],
+        }
+    }
+    clean, _, stats = gh.hygienize_graph(graph, overrides=overrides)
+    node = {n["id"]: n for n in clean["nodes"]}["f.community_health_pilot_programs"]
+    assert node["description"] == overrides["f.community_health_pilot_programs"]["definition"]
+    assert [a.lower() for a in node["aliases"]] == ["local health intervention trials", "pilot health initiatives"]
+    assert stats["definitions_applied"] == 1
+    assert stats["aliases_dropped"] == 1
 
 
 def test_li146_score_applies_id_map():
@@ -59,3 +161,12 @@ def test_li146_score_applies_id_map():
     assert sc_raw["leaf_exact"] == 0.0
     sc_mapped = li146_score.compare(a, b, graph, id_map={"f.studying_dentistry": "f.dental_studies"})
     assert sc_mapped["leaf_exact"] == 1.0
+
+
+def test_li146_retrieval_parse_args_positional_and_flag():
+    a_pos = ret.parse_args(["Qwen/Qwen3-Embedding-0.6B"])
+    assert a_pos.model_list == ("Qwen/Qwen3-Embedding-0.6B",)
+    a_flag = ret.parse_args(["--models", "Qwen/Qwen3-Embedding-0.6B,BAAI/bge-m3"])
+    assert a_flag.model_list == ("Qwen/Qwen3-Embedding-0.6B", "BAAI/bge-m3")
+    a_def = ret.parse_args([])
+    assert a_def.model_list == ret.MODELS

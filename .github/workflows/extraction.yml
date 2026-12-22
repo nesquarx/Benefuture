@@ -74,7 +74,7 @@ jobs:
           key: hf-step2-v1
       - run: python -m pip install torch --extra-index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install sentence-transformers
-      - run: python lifeImage/tools/li146_retrieval.py "${{ matrix.model }}"
+      - run: python lifeImage/tools/li146_retrieval.py --models "${{ matrix.model }}"
       - uses: actions/upload-artifact@v4
         with:
           name: li146-retrieval-${{ strategy.job-index }}
