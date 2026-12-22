@@ -1,0 +1,47 @@
+{
+ "files": [
+  "dev10.opus_a",
+  "dev11_20.opus_a"
+ ],
+ "domains": 2701,
+ "query": "act span",
+ "runs": [
+  51144723823,
+  51154566739
+ ],
+ "models": {
+  "ibm-granite/granite-embedding-english-r2": {
+   "all": {
+    "n": 150,
+    "recall@1": 0.14,
+    "recall@5": 0.387,
+    "recall@30": 0.68,
+    "family@1": 0.4,
+    "family@5": 0.68,
+    "family@30": 0.86
+   }
+  },
+  "Qwen/Qwen3-Embedding-0.6B": {
+   "all": {
+    "n": 150,
+    "recall@1": 0.113,
+    "recall@5": 0.32,
+    "recall@30": 0.553,
+    "family@1": 0.413,
+    "family@5": 0.66,
+    "family@30": 0.853
+   }
+  },
+  "BAAI/bge-m3": {
+   "all": {
+    "n": 150,
+    "recall@1": 0.06,
+    "recall@5": 0.193,
+    "recall@30": 0.413,
+    "family@1": 0.28,
+    "family@5": 0.593,
+    "family@30": 0.88
+   }
+  }
+ }
+}
