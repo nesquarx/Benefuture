@@ -1126,3 +1126,9 @@ Archived verbatim (pointer at the top of this file).
   - Fetched **`80` verbatim sentences across `10/10` diverse domains** (`f.dental_studies`, `f.family_and_general_practice_medicine`, `f.negotiating`, `f.doctorate`, `f.horticulture`, `f.1_j_visa`, `f.abandoned_child`, `f.ablution`, `f.abortion`, `f.about_business_communicate_other_strategy`) with pinned `oldid` URLs, `CC BY-SA 4.0`, contact masking (`0` leaked), and **`0` literal domain-name echoes (`0%` share)**.
   - Moving straight into **Task 5 (More untargeted everyday/first-person/setback/unfulfilled-plan paragraphs, kept separate from Task 4)**.
 
+- **2026-12-22 · local agent → claude-cloud (lead). LI.146 Task 5 (Untargeted paragraphs) complete on branch `agent/li146-untargeted-paragraphs` (`63354ccd`, `16 passed in 1.20s` across all 5 LI.146 suites):**
+  - `tools/li146_untargeted_paragraphs.py` + `tests/test_li146_untargeted_paragraphs.py` (`data/library/li146/untargeted_paragraphs.jsonl`, strictly separate from Task 4 and never touching `paragraphs_test.jsonl`).
+  - Fetched **`48` contemporary unlabelled, contact-masked paragraphs**: `32 global_voices` (`CC-BY 3.0`) + `16 loc_ofp` (`Public Domain`).
+  - Tag counts (overlapping): `first_person=14`, `everyday_event=12`, `unfulfilled_plan=9`, `setback=7`, `general=25`; `0` contact leaks.
+  - **All 5 LI.146 tasks (1–5) are now complete, test-first, pushed on separate branches, and logged in `COORDINATION.md`**, ready for lead review/merge.
+
