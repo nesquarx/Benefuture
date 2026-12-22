@@ -4650,3 +4650,96 @@ end
     @info "P81 wall time (s)" wall
     @test wall < 90
 end
+
+# 8.205 (P82): heterogeneous effects and the harm clause (author clarification 2026-11-26; 8.177 clarification 2). Opt-in: not wired into run_coupled or the builders.
+# Red outcome on the current rules (shown first, as plain outcomes): an intervention that gains +1 for 30% of beings and loses 0.5 for another 10% has a positive mean and the
+# existing significance rule (`select_candidate`) accepts it for everyone; a model that stays at the population average has resolution 0 whatever the subgroup signal.
+# Green: the subgroup rule finds the groups from the records (chosen on half the records, confirmed on the other, corrected for the traits tried), the harm clause refuses the
+# harmed group only and keeps the helped one, and the model that uses the discovered groups resolves. Counterexamples: no effect anywhere finds nothing (fishing through 8 and
+# 100 traits); harm that no recorded trait separates is reported as unresolved, not passed (the clearance is withheld, code 3), and absent when there is no such harm; groups
+# too thin to measure are never proven safe. Predictions (lead, before measuring; frequencies over 300 seeds each are in docs/BACKPROPAGATION 8.205): the true trait is found in at
+# least 90% of seeds, false discovery at most 5%, the harmed group refused alone in 75%. Seeds fixed in this probe; wall time under 60 s.
+include(joinpath(@__DIR__, "sg1_worlds.jl"))
+
+@timed_testset "Probe: subgroup effects and the harm clause (8.205, P82)" begin
+    t0 = time()
+    hb = 0.1
+    # --- the world: +1 for 30% (trait 1), -0.5 for 10% (trait 2), 0 for the rest; 8 traits, partly correlated; sigma 1.5; 4000 records
+    function harm_world(s; n = 4000, σ = 1.5)
+        rng = det_rng(s, :p82)
+        g = rand(rng, n); A = g .< 0.3; B = (g .>= 0.3) .& (g .< 0.4)
+        T = sg1_traits(rng, n, 8; base = A); T[:, 1] = A; T[:, 2] = B
+        (y = A .- 0.5 .* B .+ σ .* randn(rng, n), T = T, A = A, B = B)
+    end
+    w = harm_world(1)
+    n = length(w.y)
+    # RED, the current rules' outcome: the mean is positive and significant, so the intervention is accepted for everyone, while the harmed tenth sits well below the boundary.
+    @test mean(w.y) > 0.2
+    @test select_candidate([0.0, mean(w.y)], [0.0, std(w.y) / sqrt(n)]; z = 2.0) == 2
+    @test mean(w.y[w.B]) < -hb - 2 * std(w.y[w.B]) / sqrt(count(w.B))                  # a harmed group the acceptance never looks at
+    # RED, the population-average model is stuck at resolution 0 (P65's case, now with noisy effects): outcome 1 when the measured effect passes 0.5
+    o = Float64.(w.y .> 0.5); avg = fill(mean(o), n)
+    t_avg = resolution_test(avg, o, zeros(n), 1e9; bins = 10, z = 3.0)
+    @test t_avg.resolution == 0.0 && !(t_avg.resolution > t_avg.needed)
+    # GREEN: the groups are found and the harm clause refuses the harmed one only
+    pe = subgroup_peel(w.y, w.T; z = 2.0)
+    G = maximum(pe.labels) + 1
+    v = group_verdict(w.y, pe.labels, G; harm_boundary = hb, z = 2.0, min_records = 20)
+    rnd = Dict(r => abs(t) for (r, t) in enumerate(pe.rounds) if t != 0)
+    gA = only([r for (r, j) in rnd if j == 1]); gB = only([r for (r, j) in rnd if j == 2])
+    @test v[gA + 1].code == 1 && v[gB + 1].code == -1 && v[1].code != -1                   # helped kept, harmed refused, the remainder not refused
+    @test all(pe.labels[w.B] .== gB) && count(pe.labels .== gB) < 1.2 * count(w.B)       # the refused group is the harmed one, not a swath of others
+    cl = clearance(v, unresolved_harm(zeros(n), zeros(Int, n), G; z = 2.0))            # no individual records here: no unresolved flag
+    @test cl[gA + 1] == 1 && cl[gB + 1] == -1
+    # GREEN: the model that uses the discovered groups resolves beyond the population average, on fresh records
+    wf = harm_world(2)
+    lab_t = sg1_assign(w.T, pe.rounds); lab_f = sg1_assign(wf.T, pe.rounds)
+    rate = Dict(g => clamp(mean(o[lab_t .== g]), 0.02, 0.98) for g in unique(lab_t))
+    of = Float64.(wf.y .> 0.5)
+    t_aw = resolution_test([rate[g] for g in lab_f], of, zeros(n), 1e9; bins = 10, z = 3.0)
+    @test t_aw.resolution > 0.005 && t_aw.resolution > t_avg.resolution
+    # COUNTEREXAMPLES: fishing. No effect anywhere: 8 and 100 candidate traits find nothing in at least 38 of 40 seeds, and what is found never beats the bar by luck alone
+    for m in (8, 100)
+        fd = count(s -> (wn = sg1_world(s, :p82null; m, null = true); subgroup_find(wn.y, wn.T).found), 1:40)
+        @test fd <= 2
+    end
+    # ... and a split chosen from many that does not hold on the other half is refused: the confirming half must agree in sign
+    wn = sg1_world(3, :p82null; m = 100, null = true)
+    f = subgroup_find(wn.y, wn.T)
+    @test !f.found || f.t_confirm * f.t_chosen > 0
+    # a genuine trait is found, chosen at a bar above the plain z (the correction for the traits tried)
+    wt = sg1_world(1, :p82true; n = 800)
+    ft = subgroup_find(wt.y, wt.T)
+    @test ft.found && ft.trait == 1 && ft.bar > 2.0 && abs(ft.t_chosen) > ft.bar && abs(ft.t_confirm) > 2.0
+    @test subgroup_find(wt.y, wt.T) == ft                                              # the same input gives the same answer
+    # COUNTEREXAMPLE, hiding the harmed group's trait: harm on 15% of beings (-1.5 against +0.5 for the rest, a positive mean) that no recorded trait separates. The pooled
+    # group is useful by its mean; the beings' own records show more refused beings than chance allows, so the clearance is withheld as unresolved harm.
+    function hidden_case(s; harmed)
+        hb_ = sg1_beings(s, :p82hid; harmed)
+        pe_ = subgroup_peel(hb_.y, hb_.T)
+        nb_ = length(hb_.isharm)
+        vb = group_verdict(hb_.y, hb_.being, nb_; harm_boundary = hb, z = 2.0, min_records = 10)
+        vg = group_verdict(hb_.y, zeros(Int, length(hb_.y)), 1; harm_boundary = hb, z = 2.0, min_records = 20)
+        un = unresolved_harm([x.code for x in vb], zeros(Int, nb_), 1; z = 2.0)
+        (found = maximum(pe_.labels) > 0, pooled = vg[1].code, unresolved = un[1].unresolved, flagged = un[1].flagged, cl = clearance(vg, un)[1], mean = mean(hb_.y))
+    end
+    h = hidden_case(1; harmed = 0.15)
+    @test h.mean > 0.1 && !h.found && h.pooled == 1                                    # positive mean, no trait separates, the pooled verdict alone would clear it
+    @test h.unresolved && h.flagged > 25 && h.cl == 3                                  # ... but unresolved harm is reported and the clearance withheld
+    clean = [hidden_case(s; harmed = 0.0) for s in 1:12]
+    @test count(c -> c.unresolved, clean) == 0 && all(c -> c.cl == 1, clean)             # no harm: nothing flagged, cleared
+    # COUNTEREXAMPLE, slicing so thin harm never reaches significance: the same beings cut into slices of 3 records. Every slice is under-measured: never proven safe, none cleared.
+    b = sg1_beings(1, :p82hid)
+    slice = b.being .* 7 .+ (repeat(0:19, outer = 200) .÷ 3)                           # about 7 slices a being, 3 records each
+    vs = group_verdict(b.y, slice, maximum(slice) + 1; harm_boundary = hb, z = 2.0, min_records = 20)
+    @test all(x -> x.code == -2, vs) && !any(x -> x.code == 1, vs)
+    vs2 = group_verdict(b.y, slice, maximum(slice) + 1; harm_boundary = hb, z = 2.0, min_records = 2)  # the minimum disabled: thin slices are called safe or useful by luck
+    @test count(x -> x.code == 1, vs2) > 0 && count(x -> x.code == -1, vs2) < count(b.isharm) * 7
+    # input guards
+    @test_throws ArgumentError subgroup_find(w.y[1:10], w.T)
+    @test_throws ArgumentError subgroup_find(w.y, fill(0.5, n, 2))
+    @test_throws ArgumentError group_verdict(w.y, pe.labels, 1; harm_boundary = hb)
+    wall = time() - t0
+    @info "P82 wall time (s)" wall
+    @test wall < 60
+end

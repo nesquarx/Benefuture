@@ -19,6 +19,7 @@ import BenefutureReference.Records
 import BenefutureReference.Sources
 import BenefutureReference.ParamSpace
 import BenefutureReference.Population
+import BenefutureReference.Subgroup
 
 namespace BenefutureReference.Export
 
@@ -649,5 +650,21 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 
 @[export bf_tier_view_sigma] def tierViewSigma (sigmas : FloatArray) (tier : USize) : Float :=
   tier_view_sigma_ref sigmas.data tier.toNat
+
+-- Heterogeneous effects and the harm clause (author clarification 2026-11-26, 8.205). Traits travel row-major (records x traits) as 0/1 floats.
+@[export bf_subgroup_find] def subgroupFind (effects traits active : FloatArray) (m : USize) (z minGroup looks : Float) : FloatArray :=
+  ⟨subgroup_find_ref effects.data traits.data m.toNat active.data z minGroup looks⟩
+
+@[export bf_subgroup_peel] def subgroupPeel (effects traits : FloatArray) (m : USize) (z minGroup : Float) (maxGroups : USize) : FloatArray :=
+  ⟨subgroup_peel_ref effects.data traits.data m.toNat z minGroup maxGroups.toNat⟩
+
+@[export bf_group_verdict] def groupVerdict (effects labels : FloatArray) (groups : USize) (hb z minN : Float) : FloatArray :=
+  ⟨group_verdict_ref effects.data labels.data groups.toNat hb z minN⟩
+
+@[export bf_unresolved_harm] def unresolvedHarm (beingCodes beingGroup : FloatArray) (groups : USize) (z : Float) : FloatArray :=
+  ⟨unresolved_harm_ref beingCodes.data beingGroup.data groups.toNat z⟩
+
+@[export bf_clearance] def clearance (verdicts unres : FloatArray) (groups : USize) : FloatArray :=
+  ⟨clearance_ref verdicts.data unres.data groups.toNat⟩
 
 end BenefutureReference.Export
