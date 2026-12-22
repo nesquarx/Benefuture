@@ -143,3 +143,73 @@ def test_neon_train_extractions_invariants():
         for k in ("title", "slug", "pin_id"):
             v = str(r.get(k) or "").strip().lower()
             assert v not in held_keys
+
+
+def test_fix_li144_bank_staged_schema_and_no_investigator():
+    from tools import fix_li144_bank_staged as fx
+
+    def fake_llm(sys_p, user_p, temp, max_tok):
+        if "independent agency judge" in sys_p:
+            return {"agency": "producer", "confidence": 0.92, "reason": "produces research output"}
+        return {
+            "agency": "investigator",
+            "agency_ruled": "producer",
+            "agency_confidence": 0.9,
+            "agency_reason": "research with output",
+            "life_stage": "adulthood",
+            "life_stage_confidence": 0.88,
+            "sense_ok": True,
+            "sense_note": "ok",
+            "proposed_leaf": None,
+            "proposed_leaf_confidence": 0.0,
+            "propositions": [
+                {
+                    "subject": "Tariq",
+                    "verb": "analyzed",
+                    "content": "coastal erosion to model sea-level rise",
+                    "span": "Tariq analyzed coastal erosion to model sea-level rise.",
+                    "about_focus": True,
+                    "status": "occurred",
+                    "is_purpose": False,
+                    "agency": "investigator",
+                    "agency_confidence": 0.85,
+                }
+            ],
+            "facets": [
+                {
+                    "facet": "form",
+                    "facet_confidence": 0.9,
+                    "chain": [
+                        {"domain_id": "f.geomorphological_field_survey", "level": "fine", "weight": 0.9, "confidence": 0.86},
+                        {"domain_id": "c.earth_sciences", "level": "coarse", "weight": 0.9, "confidence": 0.8},
+                    ],
+                }
+            ],
+            "second_domain": "c.computer_science",
+            "second_domain_relation": "content",
+            "second_domain_confidence": 0.72,
+        }
+
+    rec = fx.fix_single_event(
+        {
+            "id": "ev.test.fx1",
+            "domain_id": "f.geomorphological_field_survey",
+            "domain_name": "Geomorphological field survey",
+            "focus": "Tariq",
+            "agency": "investigator",
+            "statement": "Tariq analyzed coastal erosion to model sea-level rise.",
+        },
+        coarse_known={"c.earth_sciences": "Earth sciences", "c.computer_science": "Computer science"},
+        coarse_catalog="c.computer_science, c.earth_sciences",
+        llm_call=fake_llm,
+    )
+    assert rec["agency"] == "producer"
+    assert rec["agency_ruled"] == "producer"
+    assert rec["agency_agreed"] is True
+    assert rec["propositions"][0]["agency"] == "producer"
+    assert rec["propositions"][0]["about_focus"] is True
+    assert rec["propositions"][0]["status"] == "occurred"
+    assert rec["life_stage"] == "adulthood"
+    chain = rec["facets"][0]["chain"]
+    assert chain[0]["weight"] > chain[1]["weight"]
+    assert 0.01 <= chain[0]["confidence"] <= 0.99
