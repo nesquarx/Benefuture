@@ -25,12 +25,12 @@ end
 
 """
 The `pop_*` fields of the unified `:bf` world with its living population on (`(;)` when off). Maturity 18 years (UN Convention on
-the Rights of the Child, article 1); lifespans and founders from the life table; births at replacement; research and teaching
+the Rights of the Child, article 1); lifespans and founders from the life table; births at replacement; no upfront birth escrow (8.216); research and teaching
 per month from annual figures, `1 - (1 - p)^(1/12)`: research 0.05 a year, a lesson's share of the teacher's lead 0.2 a year.
 """
 function pop_demography(on::Bool)
     on || return (;)
-    (pop_coupling = true, pop_birth_baseline = true, pop_year = 12, pop_birth_window = 18 * 12,
+    (pop_coupling = true, pop_birth_baseline = true, pop_support = :priced,   # 8.216: no upfront birth escrow (UW3) pop_year = 12, pop_birth_window = 18 * 12,
      pop_life_table = WPP2024_WORLD_2023_DEATHS, pop_birth_per_being = replacement_births(WPP2024_WORLD_2023_DEATHS, 18 * 12, 12),
      pop_p_research = 0.0042653, pop_ε = 0.018423, pop_max_beings = 480)   # cap: four times the founders, so headcount is read uncensored
 end
