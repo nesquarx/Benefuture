@@ -140,7 +140,7 @@ def test_extract_paragraph_end_to_end_stubbed():
             ]
 
     def step3_stub(system, user, max_tokens=360):
-        if "dentistry" in user:
+        if '"verb": "studied"' in user:
             return '{"relations":{"form":["f.dental_studies"],"content":[],"outcome":[],"setting":[]},"domain_weights":{"f.dental_studies":0.9},"domain_confidences":{"f.dental_studies":0.91},"outcome_strength":null,"no_leaf_fits":false,"new_domains":[]}'
         return '{"relations":{"form":["f.doctorate"],"content":[],"outcome":["f.doctorate"],"setting":[]},"domain_weights":{"f.doctorate":0.95},"domain_confidences":{"f.doctorate":0.88},"outcome_strength":"strong","no_leaf_fits":false,"new_domains":[]}'
 
@@ -165,3 +165,52 @@ def test_extract_paragraph_end_to_end_stubbed():
     sc = li146_score.compare([rec], [rec], graph)
     assert sc["act_f1"] == 1.0
     assert sc["leaf_exact"] == 1.0
+
+
+def test_resolve_index_selection_maps_and_clamps():
+    candidates = [
+        {"id": "f.dental_studies", "label": "Dental studies"},
+        {"id": "c.health", "label": "Health"},
+        {"id": "f.doctorate", "label": "Doctorate"},
+    ]
+    raw = {
+        "form": [0, 99, 0, 2],  # 99 ignored, dup 0 collapsed, capped at max 2
+        "content": [1],
+        "outcome": [],
+        "setting": [],
+        "weight": 0.9,
+        "confidence": 0.87,
+        "outcome_strength": None,
+        "no_leaf_fits": False,
+    }
+    out = ext.resolve_index_selection(raw, candidates)
+    assert out["relations"]["form"] == ["f.dental_studies", "f.doctorate"]
+    assert out["relations"]["content"] == ["c.health"]
+    assert out["domain_weights"]["f.dental_studies"] == 0.9
+    assert out["domain_confidences"]["c.health"] == 0.87
+
+
+def test_enclosing_sentence_for_span():
+    para = "She grew up in Lisbon. Later she studied dentistry at university. She moved to Porto."
+    s = ext.enclosing_sentence_for_span(para, "studied dentistry")
+    assert s == "Later she studied dentistry at university."
+    assert ext.enclosing_sentence_for_span(para, "not present") == "not present"
+
+
+def test_shortlister_disk_cache(tmp_path):
+    graph = _mini_graph()
+    calls = {"n": 0}
+
+    class _CountingEmbedder:
+        prompts = {}
+
+        def encode(self, texts, normalize_embeddings=True, **kwargs):
+            calls["n"] += 1
+            return [[1.0, 0.0] for _ in texts]
+
+    sl1 = ext.GraniteShortlister(graph, embedder=_CountingEmbedder(), cache_dir=tmp_path)
+    assert calls["n"] == 1
+    sl2 = ext.GraniteShortlister(graph, embedder=_CountingEmbedder(), cache_dir=tmp_path)
+    # Reloaded from cache without re-encoding docs
+    assert calls["n"] == 1
+    assert len(sl1.doc_vecs) == len(sl2.doc_vecs)

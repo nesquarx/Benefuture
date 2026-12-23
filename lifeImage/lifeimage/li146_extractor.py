@@ -34,6 +34,7 @@ DEFAULT_FALLBACK_GRAPH = ROOT / "data/library/local_loop/bf_domain_graph_v1.json
 DEFAULT_ID_MAP_PATH = ROOT / "data/library/li146/domain_id_map.json"
 DEFAULT_MODEL = step1.DEFAULT_MODEL
 DEFAULT_EMBEDDER = "ibm-granite/granite-embedding-english-r2"
+DEFAULT_CACHE_DIR = ROOT / "data/library/li144/emb_cache"
 RELATIONS = ("form", "content", "outcome", "setting")
 
 guard_not_sealed_test = step1.guard_not_sealed_test
@@ -41,25 +42,100 @@ guard_not_sealed_test = step1.guard_not_sealed_test
 _THINK_RX = re.compile(r"<think>.*?</think>", re.S | re.I)
 
 _STEP3_SYSTEM_PROMPT = (
-    "You assign domain IDs and relation roles to a single extracted life/work act using ONLY the provided candidate list.\n"
+    "You assign domain candidate indices (`idx`) and relation roles to a single extracted life/work act using ONLY the numbered `candidates` list.\n"
     "Return strictly valid JSON with keys:\n"
-    '{"relations":{"form":[],"content":[],"outcome":[],"setting":[]},'
-    '"domain_weights":{"id":0.1-1.0},"domain_confidences":{"id":0.0-1.0},'
-    '"outcome_strength":"strong"|"weak"|null,"no_leaf_fits":false,"new_domains":[]}\n'
+    '{"form":[],"content":[],"outcome":[],"setting":[],"weight":0.8,"confidence":0.8,"outcome_strength":null,"no_leaf_fits":false}\n'
     "Rules:\n"
-    "- Use ONLY domain IDs present in `candidates`. Never invent an ID.\n"
-    "- `form`: the kind of act (e.g. teaching, studying, working, writing, attending).\n"
-    "- `content`: the subject, topic, or field involved. A topic or venue is never the `form`.\n"
-    "- `outcome`: a stated change only (e.g. degree/certification obtained -> outcome_strength='strong'; "
-    "new classification/conversion/honour/naming -> outcome_strength='weak').\n"
+    "- Every entry in `form`, `content`, `outcome`, `setting` MUST be an integer `idx` from `candidates`. Pick at most 1-2 tightest matches per list.\n"
+    "- `form`: the kind of act (e.g. studying, teaching, working, writing, performing). Never put a topic or venue in `form`.\n"
+    "- `content`: the subject, topic, or field involved.\n"
+    "- `outcome`: ONLY when `outcome_text` states an actual change (degree/certification obtained -> outcome_strength='strong'; "
+    "new classification/conversion/honour/naming -> outcome_strength='weak'). Otherwise leave `outcome` empty and `outcome_strength` null.\n"
     "- `setting`: a stated venue/setting only.\n"
-    "- Honours/namings (e.g. a building or award named after someone) confer no skill: leave skill/topic relations empty "
-    "and put a short entry in `new_domains` if no honours domain fits.\n"
+    "- Honours/namings (e.g. something named after someone) confer no skill: leave `form`/`content` empty.\n"
     "- Prefer the most specific `f.` fine domain that fits. If only a broad `c.` domain fits, set `no_leaf_fits`: true. "
-    "An empty relation is better than a loose one.\n"
-    "- `domain_weights`: 0.1-1.0 importance of that domain to this act. `domain_confidences`: 0.0-1.0 certainty.\n"
-    "- `new_domains`: array of {\"name\",\"description\",\"parents\":[ids],\"duplicate_of\":id_or_null,\"span\"} only when needed."
+    "Empty is better than a loose guess."
 )
+
+
+def build_step3_index_schema(top_k: int = 25) -> dict[str, Any]:
+    """Static Outlines JSON schema forcing Step 3 to pick integer candidate indices (`0..top_k-1`)."""
+    idx_arr = {
+        "type": "array",
+        "items": {"type": "integer", "minimum": 0, "maximum": max(0, top_k - 1)},
+        "maxItems": 2,
+    }
+    return {
+        "type": "object",
+        "properties": {
+            "form": idx_arr,
+            "content": idx_arr,
+            "outcome": idx_arr,
+            "setting": idx_arr,
+            "weight": {"type": "number", "minimum": 0.1, "maximum": 1.0},
+            "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+            "outcome_strength": {"enum": ["strong", "weak", None]},
+            "no_leaf_fits": {"type": "boolean"},
+        },
+        "required": ["form", "content", "outcome", "setting", "weight", "confidence", "outcome_strength", "no_leaf_fits"],
+        "additionalProperties": False,
+    }
+
+
+def resolve_index_selection(raw: dict[str, Any], candidates: list[dict[str, Any]], *, max_per_rel: int = 2) -> dict[str, Any]:
+    """Convert index-based Step 3 output into ID-based format expected by `verify_step3_selection`.
+
+    Backward-compatible: if `raw` already has a `relations` dict, returns it unchanged.
+    """
+    if isinstance(raw.get("relations"), dict):
+        return raw
+    w = _clamp(raw.get("weight"), 0.1, 1.0, 0.8)
+    c = _clamp(raw.get("confidence"), 0.0, 1.0, 0.75)
+    rels: dict[str, list[str]] = {r: [] for r in RELATIONS}
+    weights: dict[str, float] = {}
+    confs: dict[str, float] = {}
+    n = len(candidates)
+    for r in RELATIONS:
+        vals = raw.get(r)
+        if not isinstance(vals, list):
+            continue
+        seen: set[str] = set()
+        for item in vals:
+            if not isinstance(item, int) or isinstance(item, bool):
+                continue
+            if 0 <= item < n:
+                did = str(candidates[item]["id"])
+                if did not in seen:
+                    rels[r].append(did)
+                    seen.add(did)
+                    weights.setdefault(did, w)
+                    confs.setdefault(did, c)
+            if len(rels[r]) >= max_per_rel:
+                break
+    return {
+        "relations": rels,
+        "domain_weights": weights,
+        "domain_confidences": confs,
+        "outcome_strength": raw.get("outcome_strength"),
+        "no_leaf_fits": bool(raw.get("no_leaf_fits", False)),
+        "new_domains": raw.get("new_domains") if isinstance(raw.get("new_domains"), list) else [],
+    }
+
+
+def enclosing_sentence_for_span(paragraph: str, span: str) -> str:
+    """Return the verbatim enclosing sentence containing `span` (fallback: `span`)."""
+    p = str(paragraph or "").strip()
+    sp = str(span or "").strip()
+    if not p or not sp:
+        return sp
+    from lifeimage import li146_prestep
+
+    sp_low = sp.lower()
+    for sent in li146_prestep.split_sentences(p):
+        st = str(sent.get("text") or "").strip()
+        if sp_low in st.lower():
+            return st
+    return sp
 
 
 def _clamp(val: Any, lo: float, hi: float, default: float) -> float:
@@ -91,7 +167,10 @@ class GraniteShortlister:
         model_name: str = DEFAULT_EMBEDDER,
         lex_weight: float = 0.12,
         embedder: Any | None = None,
+        cache_dir: Path | None = None,
     ) -> None:
+        import hashlib
+
         self.model_name = model_name
         self.lex_weight = lex_weight
         nodes = [n for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")]
@@ -116,17 +195,46 @@ class GraniteShortlister:
             self.lex_texts.append(f"{lbl} {als}".lower().strip())
             docs.append(". ".join(filter(None, [lbl, als, desc])))
 
+        if embedder is None and cache_dir is None:
+            cache_dir = DEFAULT_CACHE_DIR
+
+        cache_file: Path | None = None
+        if cache_dir is not None:
+            sig = hashlib.sha256(
+                (model_name + "\n" + "\n".join(f"{i}\t{d}" for i, d in zip(self.ids, docs))).encode("utf-8")
+            ).hexdigest()[:16]
+            slug = re.sub(r"[^a-z0-9]+", "_", model_name.lower()).strip("_")
+            cache_file = Path(cache_dir) / f"li146_docs_{slug}_{sig}.npz"
+
+        vecs = None
+        if cache_file is not None and cache_file.exists():
+            import numpy as np
+
+            vecs = np.load(cache_file)["vecs"]
+            print(f"[CACHE] Loaded {len(vecs)} domain embeddings from {cache_file.name}", flush=True)
+
         if embedder is None:
             from sentence_transformers import SentenceTransformer
 
             t0 = time.time()
-            print(f"[LOAD] Loading shortlister embedder {model_name} for {len(docs)} domains...", flush=True)
+            print(f"[LOAD] Loading shortlister embedder {model_name}...", flush=True)
             embedder = SentenceTransformer(model_name, device="cpu")
-            print(f"[LOAD] Encoding {len(docs)} domains...", flush=True)
-            vecs = embedder.encode(docs, normalize_embeddings=True, batch_size=64, show_progress_bar=False)
+            if vecs is None:
+                print(f"[LOAD] Encoding {len(docs)} domains (first run; will cache)...", flush=True)
+                vecs = embedder.encode(docs, normalize_embeddings=True, batch_size=64, show_progress_bar=False)
+                if cache_file is not None:
+                    import numpy as np
+
+                    cache_file.parent.mkdir(parents=True, exist_ok=True)
+                    np.savez_compressed(cache_file, vecs=np.asarray(vecs, dtype=np.float32))
             print(f"[LOAD] Shortlister ready in {time.time() - t0:.1f}s", flush=True)
-        else:
+        elif vecs is None:
             vecs = embedder.encode(docs, normalize_embeddings=True)
+            if cache_file is not None:
+                import numpy as np
+
+                cache_file.parent.mkdir(parents=True, exist_ok=True)
+                np.savez_compressed(cache_file, vecs=np.asarray(vecs, dtype=np.float32))
 
         self.embedder = embedder
         self.doc_vecs = vecs
@@ -234,8 +342,19 @@ class SharedMLXEngine:
         text = self._mlx_lm.generate(self.model, self.tokenizer, prompt=prompt, max_tokens=self.step1_max_tokens, verbose=False)
         return _extract_json_obj(str(text))
 
-    def step3_backend(self, system: str, user: str, max_tokens: int = 360) -> str:
+    def step3_backend(self, system: str, user: str, max_tokens: int = 220, *, schema: dict[str, Any] | None = None) -> str:
         prompt = self._format_prompt(system, user)
+        if schema is not None and self.outlines_model is not None:
+            try:
+                return str(
+                    self.outlines_model(
+                        prompt,
+                        output_type=self._outlines.json_schema(schema),
+                        max_tokens=max_tokens,
+                    )
+                )
+            except Exception as exc:
+                print(f"[WARN] outlines step3 failed ({exc}); falling back to mlx_lm.generate", flush=True)
         return str(self._mlx_lm.generate(self.model, self.tokenizer, prompt=prompt, max_tokens=max_tokens, verbose=False))
 
 
@@ -351,27 +470,28 @@ def verify_step3_selection(
     }, stats
 
 
-def _format_step3_user(act: dict[str, Any], candidates: list[dict[str, Any]]) -> str:
-    payload = {
+def _format_step3_user(act: dict[str, Any], candidates: list[dict[str, Any]], *, sentence: str = "") -> str:
+    payload: dict[str, Any] = {
         "act": {
             "verb": act.get("verb") or "",
             "span": act.get("span") or "",
+            "sentence": sentence or act.get("span") or "",
             "status": act.get("status") or "",
             "agency": act.get("agency") or "",
             "outcome_text": act.get("outcome_text") or "",
         },
         "candidates": [
             {
-                "id": c["id"],
+                "idx": idx,
                 "label": c["label"],
                 "level": c["level"],
                 "description": c["description"],
                 "parents": c["parents"],
             }
-            for c in candidates
+            for idx, c in enumerate(candidates)
         ],
     }
-    return "Assign domain IDs and relation roles for this focus act:\n" + json.dumps(payload, ensure_ascii=False)
+    return "Select candidate `idx` values and relation roles for this focus act:\n" + json.dumps(payload, ensure_ascii=False)
 
 
 def extract_paragraph(
@@ -380,13 +500,14 @@ def extract_paragraph(
     graph: dict[str, Any],
     shortlister: Any,
     step1_backend: Callable[[str, dict[str, Any]], dict[str, Any]],
-    step3_backend: Callable[[str, str, int], str],
+    step3_backend: Callable[..., str],
     id_map: dict[str, str] | None = None,
     use_prestep: bool = True,
     top_k: int = 25,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run full Pre-step + Step 1 + Step 2 + Step 3 extraction on one paragraph."""
     valid_ids = {str(n["id"]) for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
+    para_text = str(para_row.get("text") or "")
     t0 = time.perf_counter()
 
     parsed, s1_meta = step1.parse_paragraph(
@@ -402,6 +523,7 @@ def extract_paragraph(
     kept_doms = 0
     focus_acts = 0
     t_s3 = 0.0
+    step3_schema = build_step3_index_schema(top_k)
 
     for act in parsed.get("acts") or []:
         if act.get("actor") != "focus":
@@ -410,12 +532,17 @@ def extract_paragraph(
             continue
 
         focus_acts += 1
-        cands = shortlister.shortlist(str(act.get("span") or ""), verb=str(act.get("verb") or ""), top_k=top_k)
-        user_msg = _format_step3_user(act, cands)
+        span = str(act.get("span") or "")
+        sent = enclosing_sentence_for_span(para_text, span)
+        cands = shortlister.shortlist(span, verb=str(act.get("verb") or ""), top_k=top_k)
+        user_msg = _format_step3_user(act, cands, sentence=sent)
         ts = time.perf_counter()
-        raw_text = step3_backend(_STEP3_SYSTEM_PROMPT, user_msg, 360)
+        try:
+            raw_text = step3_backend(_STEP3_SYSTEM_PROMPT, user_msg, 220, schema=step3_schema)
+        except TypeError:
+            raw_text = step3_backend(_STEP3_SYSTEM_PROMPT, user_msg, 220)
         t_s3 += time.perf_counter() - ts
-        raw_obj = _extract_json_obj(raw_text)
+        raw_obj = resolve_index_selection(_extract_json_obj(raw_text), cands)
         norm, st = verify_step3_selection(raw_obj, act, valid_ids=valid_ids, id_map=id_map)
         dropped_inv += st["dropped_invalid_domains"]
         kept_doms += st["domains_kept"]
