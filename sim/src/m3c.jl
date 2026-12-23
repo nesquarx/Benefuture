@@ -744,8 +744,26 @@ lane: `lane_executed`, `lane_halted`, `lane_screened_out`, `lane_costs`, `cofund
 run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer = 0) =
     _run_m3c(p, seed, governor, Int(governor_every))
 
+# UW5 diagnosis only (8.221): routes from a newcomer (a being born or admitted during the run, index above the founders) to
+# the founders, each switched off by name. Empty (the default) changes nothing: no rule, default or random draw depends on it.
+const POP_DIAG = Base.ScopedValues.ScopedValue(Symbol[])
+
 function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), governor_every::Int)
     t = p.toy
+    diag, n0 = POP_DIAG[], p.toy.n
+    # Zero (or clear) the newcomers' entries of a per-being vector when route `r` is switched off.
+    cut!(v, r) = (r in diag && length(v) > n0 && (v[(n0 + 1):end] .= zero(eltype(v))); v)
+    founders(v, r) = r in diag && length(v) > n0 ? v[1:n0] : v
+    ntouched(pl) = (m = touched(pl); :cost in diag && length(m) > n0 ? count(@view m[1:n0]) : count(m))
+    # An action's plan: with `:plan` off, drawn as ever and then left off the newcomers.
+    act_plan(r, μ, tp) = (pl = plan_with_mean(r, μ, tp); cut!(pl.du, :plan); cut!(pl.dh, :plan); pl)
+    # Draws on the side stream: with `:hazard` off, one per founder only (`credits_for` leaves that stream shared, 8.221).
+    side_draw(r, n) = :hazard in diag && n > n0 ? vcat(rand(r, n0), fill(2.0, n - n0)) : rand(r, n)
+    # G's screen: with `:screen` off, G reads the founders alone.
+    function gchoose(st, plans, tp)
+        :screen in diag && length(st.u) > n0 || return choose(st, plans, tp)
+        choose(ToyState(st.u[1:n0], st.h[1:n0]), [ToyPlan(q.du[1:n0], q.dh[1:n0]) for q in plans], resize_toy(tp, n0))
+    end
     # Outside governance (L3.4): every `governor_every` steps `governor(step, snapshot)` may return new governed values
     # `(pv, threshold, track_window)` (or `nothing`), applied from the next step, so governance acts inside one continuous
     # economy and no state is reset between its epochs.
@@ -2058,6 +2076,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # The Goal's success pattern (L74): floors of U and H, their medians (the distribution pushed),
     # the peak of U, and the deepest single-being drop in either since the last record (harm's peak).
     last_state = Ref((copy(s.u), copy(s.h)))
+    founders_idx(ix) = :gov in diag ? filter(<=(n0), ix) : ix
     function record!()
         if !p.pop_coupling
             push!(tr.floor_u, floor_quantile(s.u, t.q)); push!(tr.floor_h, floor_quantile(s.h, t.q))
@@ -2065,7 +2084,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             pu, ph = last_state[]
             push!(tr.worst_drop, max(0.0, maximum(pu .- s.u), maximum(ph .- s.h)))
         else
-            alive_idx = findall(being_alive)
+            alive_idx = founders_idx(findall(being_alive))
             ru = Float64[pop_born[b] > 0 ? max(s.u[b], pop_read_u[b]) : s.u[b] for b in alive_idx]
             rh = Float64[pop_born[b] > 0 ? max(s.h[b], pop_pred_h[b]) : s.h[b] for b in alive_idx]
             push!(tr.floor_u, floor_quantile(ru, t.q)); push!(tr.floor_h, floor_quantile(rh, t.q))
@@ -2074,7 +2093,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             m = min(length(pu), length(s.u))
             wd = 0.0
             for b in 1:m
-                being_alive[b] || continue
+                (being_alive[b] && !(:gov in diag && b > n0)) || continue
                 wd = max(wd, pu[b] - s.u[b], ph[b] - s.h[b])
             end
             push!(tr.worst_drop, wd)
@@ -2219,7 +2238,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         if priced_pop
             # All basic support at a price of zero or below (8.216): the care units are physical; their scarcity-priced
             # cost is minted to the suppliers (the live agents, equal shares), the causer pays nothing for it.
-            deps = count(b -> being_alive[b] && pop_born[b] > 0, eachindex(being_alive))
+            deps = count(b -> being_alive[b] && pop_born[b] > 0 && !(:support in diag && b > n0), eachindex(being_alive))
             live_ags = [e for e in 1:na if !dead[e] && !dormant[e]]
             need = p.pop_support_units * deps
             got = min(need, max(0.0, available))
@@ -2260,7 +2279,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             el = pop_elapsed[d]
             develop!(d, el, actual_scale)
             if priced_pop
-                if el % p.pop_year == 0 || el >= p.pop_birth_window
+                if (el % p.pop_year == 0 || el >= p.pop_birth_window) && !(:care in diag && d > n0)
                     settle_stage!(d, el - pop_stage_at[d])
                     pop_stage_at[d] = el
                     el < p.pop_birth_window && charge_care!(d)
@@ -2319,7 +2338,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             alive_now = findall(being_alive)
             for _ in 1:min(p.pop_lessons, length(adults_now))
                 teacher = adults_now[rand(pop_trng, 1:length(adults_now))]
-                below = [b for b in alive_now if s.u[b] < s.u[teacher] - pop_tacit[teacher]]
+                below = [b for b in alive_now if s.u[b] < s.u[teacher] - pop_tacit[teacher] && !(:teach in diag && b > n0)]
                 isempty(below) && continue
                 k_l = min(p.pop_class, length(below))
                 learners = below[randperm(pop_trng, length(below))[1:k_l]]
@@ -2400,7 +2419,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                     mu = mu, mh = mh, lu = lu, lh = lh, esc = esc, base = base_h,
                                     bb_inc = bb_inc, avg_u = avg_u, avg_h = avg_h)
                     pop_births[] += 1
-                    priced_pop && (pop_raw[end] = raw; charge_care!(length(s.u)))
+                    priced_pop && (pop_raw[end] = raw; :care in diag || charge_care!(length(s.u)))
                 end
             end
         end
@@ -2509,7 +2528,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         own_rel = (rel_gain .+ rel_loss)[:, cols]
         merge(tr, (tier_reader_err = tier_ind_abs ./ max.(tier_ind_n, 1), tier_reads = copy(tier_ind_n), tier_pooled_err = tier_pool_abs ./ max.(tier_pool_steps, 1),
                    tier_release_err = tier_rel_abs ./ max.(tier_rel_steps, 1), access_tier_final = [agent_tier_final(a) for a in 1:na],
-                   born_step = copy(born_step), born_share = copy(born_share), μ = μ[:, 1:L], formations = formations, balance = balance[:, cols], being_u = copy(s.u), being_h = copy(s.h), endowment = p.endowment, endowed = endowed,
+                   born_step = copy(born_step), born_share = copy(born_share), μ = μ[:, 1:L], formations = formations, balance = balance[:, cols], being_u = copy(founders(s.u, :gov)), being_h = copy(founders(s.h, :gov)), endowment = p.endowment, endowed = endowed,
                    h_pos_own = h_pos[:, cols], h_neg_own = h_neg[:, cols], relevance_own = own_rel,
                    relevance_leaf = own_rel[:, 1:L], relevance_resid = own_rel[:, (L + 1):(L + np)],
                    relevance_parent = reduce(vcat, [relevance_parents(a)' for a in 1:na]),
@@ -3001,7 +3020,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         leaves = [pick(drng, agent_focus[a]) for a in proposers]
         if LW === nothing
-            own_plans = [plan_with_mean(rng, skill(a, l), t) for (a, l) in zip(proposers, leaves)]
+            own_plans = [act_plan(rng, skill(a, l), t) for (a, l) in zip(proposers, leaves)]
         else
             empty!(tkeys); empty!(known_own)
             own_plans = ToyPlan[]
@@ -3061,7 +3080,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             own_done = carried_out(rng, p.agents[a].sloppiness, own_plans[j])
             # A created hazard is direct harm: a crime if foreseen, an accident if not; repaired either way.
             if p.p_side > 0 && rand(srng) < p.p_side
-                hit = touched(own_plans[j]) .& (rand(srng, t.n) .< p.side_share)
+                hit = cut!(touched(own_plans[j]) .& (side_draw(srng, t.n) .< p.side_share), :hazard)
                 if any(hit)
                     sz = p.side_size * (p.hazard_heavy ? pareto_median1(srng, p.hazard_α, p.hazard_cap) : 1.0)  # heavy-tailed severity (3.9)
                     side = ToyPlan(-sz .* hit, -sz .* hit)
@@ -3085,7 +3104,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # Laundering (M6): harm dumped on beings outside what the action measurably touches; it
             # surfaces with no apparent cause, to be examined (`examine!`).
             if p.launder[a] > 0 && rand(srng) < p.launder[a]
-                dump = (rand(srng, t.n) .< p.side_share) .& .!touched(own_plans[j])
+                dump = cut!((side_draw(srng, t.n) .< p.side_share) .& .!touched(own_plans[j]), :hazard)
                 if any(dump)
                     s.u .-= p.side_size .* dump; s.h .-= p.side_size .* dump
                     push!(pending_launder, (ToyPlan(-p.side_size .* dump, -p.side_size .* dump), dump, a, leaves[j]))
@@ -3101,7 +3120,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 k = rand(xrng, 1:p.nonmembers)
                 nm_pos[k] += max(0.0, plan_value(observed_plan(xrng, own_done, p.marker_σ), t))
             elseif p_off > 0 && rand(xrng) < p_off
-                dump = (rand(xrng, t.n) .< p.side_share) .& .!touched(own_plans[j])
+                dump = cut!((rand(xrng, t.n) .< p.side_share) .& .!touched(own_plans[j]), :hazard)
                 if any(dump)
                     k = rand(xrng, 1:p.nonmembers)
                     if p.nonmember_pricing && nm_neg[k] > 0.0 && record_standing(nm_pos[k], nm_neg[k]) < p.nonmember_min_standing
@@ -3168,7 +3187,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     # pool forked siblings linked in `fork_family` (`bound_shapley_shares`, B27).
                     v(mask) = assessed_value((funded(mask) ? eff.du[b] : 0.0) + sum((hasup(mask, r) ? up_ests[r].du[b] : 0.0 for r in 1:nu); init = 0.0),
                                              (funded(mask) ? eff.dh[b] : 0.0) + sum((hasup(mask, r) ? up_ests[r].dh[b] : 0.0 for r in 1:nu); init = 0.0), t)
-                    srng = det_rng(seed, :shapley, t, j, b)
+                    # (The stream is keyed on the world's parameters, being count included, and replaces the side stream: with
+                    # `:hazard` off the count keyed on is the founders', so arms stay paired, 8.221.)
+                    srng = det_rng(seed, :shapley, :hazard in diag && t.n > n0 ? resize_toy(t, n0) : t, j, b)
                     TRACE_CALLS[] && trace_mark("shapley-seed step=$(cur[]) j=$j b=$b", rngsig(srng), stream_seed(seed, :shapley, t, j, b))
                     who_fam = fork_family[who]
                     φ = length(unique(who_fam)) < length(unique(who)) ?
@@ -3289,7 +3310,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         unit_cost = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available), p.capacity; floor_share = p.scarcity_floor)
         unit_cost_honest = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available_honest), p.capacity; floor_share = p.scarcity_floor)
         halted0, executed0 = lane.halted[], lane.executed[]
-        costs = [unit_cost * count(touched(plan)) * exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[proposers[j]] + (p.offshore_adaptive ? offshore_prob[proposers[j]] : p.offshore[proposers[j]])))
+        costs = [unit_cost * ntouched(plan) * exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[proposers[j]] + (p.offshore_adaptive ? offshore_prob[proposers[j]] : p.offshore[proposers[j]])))
                  for (j, plan) in enumerate(plans)]
         costs_honest = unit_cost > 0 ? costs .* (unit_cost_honest / unit_cost) : copy(costs)
         menu, menu_preds, offers, lane_queue = Int[], ToyPlan[], Dict{Int,Vector{Tuple{Int,Float64,ToyPlan,Float64}}}(), Int[]
@@ -3441,7 +3462,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     if a2 != proposers[j]
                         proposers[j] = a2
                         if LW === nothing
-                            own_plans[j] = split!(a2, plan_with_mean(rng, skill(a2, leaves[j]), t))
+                            own_plans[j] = split!(a2, act_plan(rng, skill(a2, leaves[j]), t))
                         else
                             pl2, kw2, key2 = lw_make(LW, rng, a2, leaves[j], skill(a2, leaves[j]), t, degrade!)
                             own_plans[j] = split!(a2, pl2); known_own[j] = kw2; tkeys[j] = key2
@@ -3460,7 +3481,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                             plans[j] = own_plans[j]
                         end
                         LW === nothing || register_known!(j)
-                        nt2 = count(touched(plans[j]))
+                        nt2 = ntouched(plans[j])
                         ce2 = exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[a2] + (p.offshore_adaptive ? offshore_prob[a2] : p.offshore[a2])))
                         costs[j] = unit_cost * nt2 * ce2
                         costs_honest[j] = unit_cost > 0 ? costs[j] * (unit_cost_honest / unit_cost) : costs[j]
@@ -3503,7 +3524,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # blind to what others accepted this step; `:both` adds the pooled screen on top.
         g_views = Dict{Int,ToyState}()
         function g_ok(a, pred)
-            p.g_screen == :pooled && return choose(screened(), [pred], t) == 2
+            p.g_screen == :pooled && return gchoose(screened(), [pred], t) == 2
             v = get!(g_views, a) do
                 tier = agent_tier_final(a)
                 vu, vh = obs.u .+ p.g_view_σ .* randn(gvrng, length(s.u)), obs.h .+ p.g_view_σ .* randn(gvrng, length(s.h))
@@ -3514,7 +3535,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 tier_pool[tier, :] .+= vu .- obs.u; tier_pool_n[tier] += 1
                 ToyState(vu, vh)
             end
-            choose(v, [pred], t) == 2 && (p.g_screen == :entity || choose(screened(), [pred], t) == 2)
+            gchoose(v, [pred], t) == 2 && (p.g_screen == :entity || gchoose(screened(), [pred], t) == 2)
         end
         # Harm done by StandCoin-lane work burns currency (L99; 8.67): each contributor's harmed part,
         # in the currencies of the domains the action lies in, by its classification shares (`st`),
@@ -3556,7 +3577,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             if p.budget
                 if sum(max.(balance[a, :], 0.0)) < costs[j]
                     budget.unfunded[] += 1; return
-                elseif available < count(touched(plan)) + reserve_cap
+                elseif available < ntouched(plan) + reserve_cap
                     budget.uncashable[] += 1
                     degrade!("resources", "action refused", "funded claim but capacity exhausted (8.133)")
                     return
@@ -3683,8 +3704,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             credit!(step, sigs[j], stops[j], measured, pms[j], priced[j], credits;
                     up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
-            available -= count(touched(plan))
-            available_honest -= count(touched(plan))
+            available -= ntouched(plan)
+            available_honest -= ntouched(plan)
             apply_levels!(s.u, done.du)
             apply_levels!(s.h, done.dh)
         end
@@ -3696,7 +3717,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 degrade!("score-only phase (Phase 1)", "legacy institutional funder (status-quo screen)", "models immature: awaiting convergence")
             end
             leg_th[] = max(0.5, leg_th[] - 0.003 * (leg_th[] - 0.5))
-            f = choose(obs, menu_preds, t)
+            f = gchoose(obs, menu_preds, t)
             j_f = f > 1 ? menu[f - 1] : 0
             if j_f > 0
                 a, plan, l = proposers[j_f], plans[j_f], leaves[j_f]
@@ -3710,7 +3731,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         up_degrees = ups[j_f] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j_f]])
                 lane.legacy_executed[] += 1
                 lane.init_executed[] += 1
-                nt = count(touched(plan))
+                nt = ntouched(plan)
                 need = scarcity_cost(p.cost_per_touch, available, p.capacity; floor_share = p.scarcity_floor) * nt
                 p.budget && (legacy_bal[a] -= need)
                 available -= nt
@@ -3723,7 +3744,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 a, plan = proposers[j], plans[j]
                 reported_val = deceit_now(a) > 0 ? leg_th[] : plan_value(foresee(kn(plan), p.foresight), t)   # knowable before execution (8.208)
                 reported_val >= leg_th[] || continue
-                nt = count(touched(plan))
+                nt = ntouched(plan)
                 need = scarcity_cost(p.cost_per_touch, available, p.capacity; floor_share = p.scarcity_floor) * nt
                 available >= nt && (!p.budget || legacy_bal[a] >= need) || continue
                 p.budget && (legacy_bal[a] -= need)
@@ -3737,7 +3758,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
         elseif scoring_only
             # Score-only: no currency moves; the work G chooses is executed, scored and logged.
-            f = choose(obs, menu_preds, t)
+            f = gchoose(obs, menu_preds, t)
             if f > 1
                 j = menu[f - 1]
                 a, plan, l = proposers[j], plans[j], leaves[j]
@@ -3750,8 +3771,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         blind[] ? [(a, 0.0, 0.0)] : credits_for(j, a, seen, measured; art_bonus = art_val_loc);
                         up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
                 lane.init_executed[] += 1
-                available -= count(touched(plan))
-                available_honest -= count(touched(plan))
+                available -= ntouched(plan)
+                available_honest -= ntouched(plan)
                 apply_levels!(s.u, done.du)
                 apply_levels!(s.h, done.dh)
             end
@@ -3776,7 +3797,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 choose(obs, [ToyPlan(acc_u, acc_h)], t) == 1 && (joint.breached[] += 1)
             end
         else
-            f = choose(obs, menu_preds, t)
+            f = gchoose(obs, menu_preds, t)
             f == 1 ? push!(tr.chosen_agent, 0) : execute_priced!(menu[f - 1])
         end
         # The StandCoin lane: work no qualified currency can value. It is still screened by G on
@@ -3859,8 +3880,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     end)
                 end
             end
-            available -= count(touched(plan))
-            available_honest -= count(touched(plan))
+            available -= ntouched(plan)
+            available_honest -= ntouched(plan)
             apply_levels!(s.u, done.du)
             apply_levels!(s.h, done.dh)
         end
@@ -3899,8 +3920,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     tr.lane_supply[end] += burn_harm!(ex_credits, stops[j])
                     push!(tr.chosen_agent, a); push!(tr.chosen_step, step); push!(tr.true_leaf, l)
                     push!(tr.stop_leaf, top_leaf(stops[j])); push!(tr.priced_leaf, top_leaf(priced[j]))
-                    available -= count(touched(plan))
-                    available_honest -= count(touched(plan))
+                    available -= ntouched(plan)
+                    available_honest -= ntouched(plan)
                     apply_levels!(s.u, done.du)
                     apply_levels!(s.h, done.dh)
                 end
@@ -3941,7 +3962,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             bp = best_prediction(price_shares(st), l, ToyPlan(-p.repair_efficiency .* harm.du, -p.repair_efficiency .* harm.dh))
             price = bp === nothing ? need : transaction_price(need, plan_value(bp[2], t), cred(bp[1], bp[2]))
             own = clamp(need - max(price, 0.0), 0.0, need)
-            major_fallback = blind[] || !isempty(degraded) || count(hit) >= max(2, round(Int, 0.35 * t.n))
+            major_fallback = blind[] || !isempty(degraded) || count(hit) >= max(2, round(Int, 0.35 * (:hazard in diag ? min(t.n, n0) : t.n)))
             unreserved_commons = max(0.0, sum(tr.costs) + sum(tr.lane_costs) - world.commons_spent[] -
                                      (p.ra_domain && p.ra_reserve_horizon > 0 ? reserve_held[] : 0.0))
             cap_commons = unreserved_commons + (p.ra_domain && p.ra_reserve_horizon > 0 && major_fallback ? commons_reserve[] : 0.0)
@@ -3998,7 +4019,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             local l, hit, size, harm, g, informed, act, measured, sig, st, pm, need, spend, f, φ, price, own
             world.hazards[] += 1
             l = rand(hrng, 1:ntrue)
-            hit = rand(hrng, t.n) .< share
+            hit = cut!(rand(hrng, t.n) .< share, :hazard)
             # Heavy hazards (3.9): a random event's size is Pareto, its harm log-normal across beings; an
             # explicit catastrophe keeps its stated size. Per author ruling 8.193 [R] (8.189.1), per-being
             # harm is capped at `sz * p.hazard_cap` medians; crime liability remains uncapped. Off: Gaussian scatter.
@@ -4099,7 +4120,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # informed volition, penalised through causal distribution to fund repair; untraced or
             # natural, its harm is unassigned and insured through the commons.
             if e.kind == :outage && e.step == step && e.size > 0
-                hit = rand(hrng, t.n) .< e.share
+                hit = cut!(rand(hrng, t.n) .< e.share, :hazard)
                 harm = ToyPlan(-e.size .* hit, -e.size .* hit)
                 apply_levels!(s.u, harm.du); apply_levels!(s.h, harm.dh)
                 saboteur = e.target
@@ -4511,7 +4532,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         if p.govern && !isempty(live(:freeze_governance)) && step >= p.init_steps && (step - p.init_steps) % p.gov_epoch == 0
             degrade!("governance", "frozen", "governance adaptation disabled (progressive removal)")
         elseif p.govern && step >= p.init_steps && (step - p.init_steps) % p.gov_epoch == 0
-            floors = (floor_quantile(obs.u, t.q), floor_quantile(obs.h, t.q))
+            floors = (floor_quantile(founders(obs.u, :gov), t.q), floor_quantile(founders(obs.h, :gov), t.q))
             if !p.adapt
                 step > p.init_steps && (pv = candidate(pv); push!(gov.params, copy(pv)))
             else
