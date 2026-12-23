@@ -12,25 +12,39 @@
 #     care    no stage settlement, care price or care record for newcomers
 #     hazard  hazards, side effects and dumped harm miss newcomers
 #     gov     the floors and per-being levels governance and the unified world read hold founders only
-#   Arms: `nobirth`, `on` (all routes), `x_<r>` (`on` with route r off), `o_<r>` (`on` with only route r left on: the others
-#     of the seven off), `x_all` (all seven off), `x_cost`.
+#     pair    not a route from a newcomer's life but lost pairing: the founders keep their own random draws whoever else exists
+#             (two streams still shift them: the challengers' predictions and the side stream)
+#   Arms: `nobirth`; `on` (births as run); `x_pair` (births, pairing restored: the reference gap of every route);
+#     `x_<r>` (route r off, pairing restored); `o_<r>` (only route r left on, pairing restored); `x_all` (every route off,
+#     pairing restored); `o_pair` (every route off, pairing lost: the noise alone); `x_cost` and `o_free` (only `plan` on,
+#     with `cost` off: newcomers touched but free), both paired.
 #   Identity check (the placebo: births that exist and touch nothing): in `x_all` every adults' cell at every record equals
 #     `nobirth`'s, bit for bit. If not, a route is missing or pairing is lost, and the residual is reported.
 #   Accounted: |mean gap of `x_all`| <= 1.0 on each of the four statistics. A route carries more than half of a statistic when
-#     turning it off removes more than half the `on` gap (mean, `x_<r>`) and the mean gap of `o_<r>` is more than half too.
-#   Seeds: 8 first (1:8, local), then 1:64 for `on`, `nobirth`, `x_all` and every route whose |x_<r> - on| or |o_<r>| is at
+#     turning it off removes more than half the `x_pair` gap (mean, `x_<r>`) and the mean gap of `o_<r>` is more than half too.
+#   Seeds: 8 first (1:8, local), then 1:64 for `on`, `nobirth`, `x_pair`, `x_all`, `o_pair` and every route whose |x_<r> - x_pair| or |o_<r>| is at
 #     least 1.0 on some statistic at 8 seeds; z = 2 (t-inflated). No seeds added or dropped after reading.
-#   Seen before this commit: one smoke seed (1) of `nobirth`, `on`, `x_all`, used to make `x_all` identical to `nobirth`.
+#   Seen before this commit: seed 1 of `nobirth`, `on`, `x_all`, and an 8-seed run of the seven routes without `pair`, in
+#   which `x_all` differed from `nobirth` in 5 of 8 seeds (lost pairing). `pair` was added and every arm re-run; the
+#   metric, margin and seed rule are unchanged; the leave-one-out reference moved from `on` to the paired `x_pair`.
 #   Predictions: COORDINATION UW5 (not reworded here).
 # Usage: julia --project=sim -t 2 sim/battery/pop_gates_uw5.jl --seeds 1:8 --shard 1 --out results [--arms a,b]
 include(joinpath(@__DIR__, "pop_gates_uw4.jl"))
 using Base.ScopedValues: with
 
-const UW5_ROUTES = (:plan, :screen, :teach, :support, :care, :hazard, :gov)
-const UW5_ARMS = vcat([:nobirth, :on, :x_all, :x_cost], [Symbol(:x_, r) for r in UW5_ROUTES], [Symbol(:o_, r) for r in UW5_ROUTES])
+const UW5_ROUTES = (:plan, :screen, :teach, :support, :care, :hazard, :gov, :pair)
+const UW5_REAL = Tuple(r for r in UW5_ROUTES if r !== :pair)
+const UW5_ARMS = vcat([:nobirth, :on, :x_pair, :x_all, :o_pair, :x_cost, :o_free], [Symbol(:x_, r) for r in UW5_REAL], [Symbol(:o_, r) for r in UW5_REAL])
 
-uw5_off(arm) = arm === :x_all ? collect(UW5_ROUTES) : startswith(string(arm), "x_") ? [Symbol(string(arm)[3:end])] :
-               startswith(string(arm), "o_") ? Symbol[r for r in UW5_ROUTES if r !== Symbol(string(arm)[3:end])] : Symbol[]
+# The routes an arm switches off.
+function uw5_off(arm)
+    arm in (:nobirth, :on) && return Symbol[]
+    arm === :x_all && return collect(UW5_ROUTES)
+    arm === :x_pair && return [:pair]
+    arm === :o_free && return vcat([r for r in UW5_ROUTES if r !== :plan], :cost)
+    r = Symbol(string(arm)[3:end])
+    startswith(string(arm), "x_") ? [r, :pair] : Symbol[q for q in UW5_ROUTES if q !== r]
+end
 
 # Returns the reading and the adults' cell at every record (for the identity check).
 function uw5_reading(seed::Integer, arm::Symbol; steps::Integer = 120)

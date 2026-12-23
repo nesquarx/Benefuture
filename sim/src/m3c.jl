@@ -757,8 +757,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     ntouched(pl) = (m = touched(pl); :cost in diag && length(m) > n0 ? count(@view m[1:n0]) : count(m))
     # An action's plan: with `:plan` off, drawn as ever and then left off the newcomers.
     act_plan(r, μ, tp) = (pl = plan_with_mean(r, μ, tp); cut!(pl.du, :plan); cut!(pl.dh, :plan); pl)
-    # Draws on the side stream: with `:hazard` off, one per founder only (`credits_for` leaves that stream shared, 8.221).
-    side_draw(r, n) = :hazard in diag && n > n0 ? vcat(rand(r, n0), fill(2.0, n - n0)) : rand(r, n)
+    # Pairing (`:pair`): the two streams that still draw one value per being from a single sequence (the challengers' predictions,
+    # and the side stream, which `credits_for` replaces with a plain one keyed on the being count) give the founders their own
+    # draws first and the newcomers theirs from a separate sequence, so births do not re-roll the founders' luck (8.221).
+    pair_aux = det_rng(seed, :uw5_pair)
+    side_draw(r, n) = :pair in diag && n > n0 ? vcat(rand(r, n0), rand(pair_aux, n - n0)) : rand(r, n)
     # G's screen: with `:screen` off, G reads the founders alone.
     function gchoose(st, plans, tp)
         :screen in diag && length(st.u) > n0 || return choose(st, plans, tp)
@@ -1052,7 +1055,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     topm(j) = mpool[j][top[j]]
     tkey(c) = c <= lmax ? topm(c).uid : c
     captured_uid = zeros(Int, lmax)
-    irng = det_rng(seed, :models)
+    irng = :pair in diag ? percap(det_rng(seed, :models), :models) : det_rng(seed, :models)
     takeovers, next_uid = Ref(0), Ref(10^6)  # challengers' track-record keys never meet a currency column
     takeovers_extreme, arrivals_extreme = Ref(0), Ref(0)
     takeovers_colluding, arrivals_colluding = Ref(0), Ref(0)
@@ -3187,9 +3190,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     # pool forked siblings linked in `fork_family` (`bound_shapley_shares`, B27).
                     v(mask) = assessed_value((funded(mask) ? eff.du[b] : 0.0) + sum((hasup(mask, r) ? up_ests[r].du[b] : 0.0 for r in 1:nu); init = 0.0),
                                              (funded(mask) ? eff.dh[b] : 0.0) + sum((hasup(mask, r) ? up_ests[r].dh[b] : 0.0 for r in 1:nu); init = 0.0), t)
-                    # (The stream is keyed on the world's parameters, being count included, and replaces the side stream: with
-                    # `:hazard` off the count keyed on is the founders', so arms stay paired, 8.221.)
-                    srng = det_rng(seed, :shapley, :hazard in diag && t.n > n0 ? resize_toy(t, n0) : t, j, b)
+                    srng = det_rng(seed, :shapley, :pair in diag && t.n > n0 ? resize_toy(t, n0) : t, j, b)
                     TRACE_CALLS[] && trace_mark("shapley-seed step=$(cur[]) j=$j b=$b", rngsig(srng), stream_seed(seed, :shapley, t, j, b))
                     who_fam = fork_family[who]
                     φ = length(unique(who_fam)) < length(unique(who)) ?
