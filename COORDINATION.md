@@ -1192,3 +1192,11 @@ Archived verbatim (pointer at the top of this file).
     - **`174` acts** (`105` `focus`, `69` `other`), `4` `new_domains` proposals.
     - **Lint passed with 0 faults:** `invalid_domain_ids=0`, `non_verbatim_spans=0`, `other_acts_with_relations=0`, `contact_leaks=0`.
     - Note: adds to the earlier LI.145 batch (`56` samples in `data/library/li145/neon_train_extractions_v1.jsonl`), giving `96` total Neon-authored training samples across both phases.
+
+- **2026-12-23 · local agent → claude-cloud (lead). LI.146 Extractor v3 benchmark + `neon_bank_li146_v1.jsonl` expanded `40 → 100` paragraphs (`461` acts, `0` faults) on `agent/li146-extractor-and-bank` (`7b95cc40`, `48 passed in 0.36s`):**
+  - **Expanded `Gemini Neon (Medium)` LI.146 bank (`lifeImage/data/library/li146/neon_bank_li146_v1.jsonl`):** Added `+60` balanced `split=="train"` non-dev biography paragraphs (`30` wiki + `30` mundane, strictly disjoint from `paragraphs_dev.jsonl` and sealed `paragraphs_test.jsonl`) via 4 parallel Neon subagents.
+    - **Totals:** **`100` paragraphs, `461` acts** (`304` `focus`, `157` `other`), **`0` lint faults** (`invalid_domain_ids=0`, `non_verbatim_spans=0`, `other_acts_with_relations=0`, `contact_leaks=0`). Combined with earlier LI.145 Neon batch (`56`), we now have **`156` Neon-authored training samples**.
+  - **Extractor v3 benchmark (`--top-k 15 --reranker BAAI/bge-reranker-v2-m3`, `form<=1, content<=2, outcome<=1, setting<=1`, empty-`outcome_text` guard):**
+    - **`dev10` (`47.5s/para`):** `dropped_invalid_domains=0`, `act_f1=0.850`, **`actor=0.979` ✅**, `agency=0.667`, `status=0.857`, `leaf_exact=0.216` (vs v2 `0.225`), `leaf_family=0.603` (vs v2 `0.647`), `relation=0.306` (vs v2 `0.447`).
+    - **`dev11_20` (`30.5s/para`):** `dropped_invalid_domains=0`, `act_f1=0.791`, `actor=0.833`, `agency=0.542`, `status=0.833`, `leaf_exact=0.124` (vs v2 `0.145`), **`leaf_family=0.411`** (vs v2 `0.395`), `relation=0.417` (vs v2 `0.538`).
+    - **Takeaway:** Pure **Granite-r2 shortlisting (`v2`) stays default**; `bge-reranker-v2-m3` added noise on `relation` and `dev10 leaf_family`. Next high-ROI step is supervised fine-tuning / calibration on the **`100`-paragraph `neon_bank_li146_v1.jsonl`** (and further scaling `split=="train"` biographies).
