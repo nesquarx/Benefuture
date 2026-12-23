@@ -336,20 +336,25 @@ class GraniteShortlister:
 class SharedMLXEngine:
     """Loads one local MLX model once and serves both Step 1 (Outlines JSON) and Step 3 (MLX generate)."""
 
-    def __init__(self, model_name: str = DEFAULT_MODEL, *, step1_max_tokens: int = 1200) -> None:
+    def __init__(self, model_name: str = DEFAULT_MODEL, *, step1_max_tokens: int = 1200, adapter_path: str | Path | None = None) -> None:
         import mlx.core as mx
         import mlx_lm
         import outlines
 
         self.model_name = model_name
         self.step1_max_tokens = step1_max_tokens
+        self.adapter_path = str(adapter_path) if adapter_path else None
         self._mx = mx
         self._mlx_lm = mlx_lm
         self._outlines = outlines
 
         t0 = time.time()
-        print(f"[LOAD] Loading shared MLX model {model_name}...", flush=True)
-        self.model, self.tokenizer = mlx_lm.load(model_name)
+        msg = f"[LOAD] Loading shared MLX model {model_name}" + (f" + adapter {self.adapter_path}" if self.adapter_path else "") + "..."
+        print(msg, flush=True)
+        if self.adapter_path:
+            self.model, self.tokenizer = mlx_lm.load(model_name, adapter_path=self.adapter_path)
+        else:
+            self.model, self.tokenizer = mlx_lm.load(model_name)
         self.outlines_model = None
         try:
             self.outlines_model = outlines.from_mlxlm(self.model, self.tokenizer)
@@ -647,8 +652,9 @@ def run_extraction_batch(
     eval_gold_path: Path | None = None,
     offset: int = 0,
     limit: int | None = None,
-    top_k: int = 15,
+    top_k: int = 25,
     reranker_name: str | None = None,
+    adapter_path: str | Path | None = None,
     resume: bool = True,
 ) -> dict[str, Any]:
     """Run resumable end-to-end extraction over a JSONL of paragraphs with 60s heartbeats."""
@@ -681,7 +687,7 @@ def run_extraction_batch(
     if pending:
         shortlister = GraniteShortlister(graph, model_name=embedder_name)
         reranker = CrossEncoderReranker(reranker_name) if reranker_name else None
-        engine = SharedMLXEngine(model_name=model_name)
+        engine = SharedMLXEngine(model_name=model_name, adapter_path=adapter_path)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         t_start = time.time()
         t_hb = t_start
@@ -747,8 +753,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--eval-gold", type=Path, default=None)
     ap.add_argument("--offset", type=int, default=0)
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--top-k", type=int, default=15)
+    ap.add_argument("--top-k", type=int, default=25)
     ap.add_argument("--reranker", default=None, help="Optional CrossEncoder reranker model (e.g. BAAI/bge-reranker-v2-m3)")
+    ap.add_argument("--adapter-path", type=Path, default=None, help="Optional MLX LoRA adapter directory")
     ap.add_argument("--no-resume", action="store_true")
     args = ap.parse_args(argv)
 
@@ -765,6 +772,7 @@ def main(argv: list[str] | None = None) -> int:
         limit=args.limit,
         top_k=args.top_k,
         reranker_name=reranker_arg,
+        adapter_path=args.adapter_path,
         resume=not args.no_resume,
     )
     print(json.dumps(summary, indent=2), flush=True)

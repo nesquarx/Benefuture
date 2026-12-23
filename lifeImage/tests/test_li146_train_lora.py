@@ -1,0 +1,88 @@
+"""Unit tests for LI.146 MLX LoRA SFT dataset builder (zero dev/test leakage, CI-safe)."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools import li146_train_lora as tl
+
+
+def test_guard_blocks_dev_and_test_overlap(tmp_path):
+    dev_p = tmp_path / "paragraphs_dev.jsonl"
+    dev_p.write_text(json.dumps({"id": "li146.dev.1", "text": "x"}) + "\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="sealed"):
+        tl.guard_no_dev_or_test_overlap([], tmp_path / "paragraphs_test.jsonl")
+
+    with pytest.raises(ValueError, match="overlap"):
+        tl.guard_no_dev_or_test_overlap([{"id": "li146.dev.1"}], dev_p)
+
+    # Disjoint IDs pass
+    tl.guard_no_dev_or_test_overlap([{"id": "untgt.gv.1"}], dev_p)
+
+
+def test_build_step1_sft_example():
+    row = {
+        "id": "p1",
+        "focus": "Maya Lin",
+        "text": "Maya Lin studied architecture at Yale.",
+        "life_stage": "youth",
+        "acts": [
+            {
+                "verb": "studied",
+                "span": "Maya Lin studied architecture at Yale",
+                "actor": "focus",
+                "status": "occurred",
+                "agency": "participant",
+                "outcome_text": "",
+                "life_stage": "youth",
+                "confidence": 0.92,
+            }
+        ],
+    }
+    ex = tl.build_step1_sft_example(row)
+    assert [m["role"] for m in ex["messages"]] == ["system", "user", "assistant"]
+    assert "Focus person: Maya Lin" in ex["messages"][1]["content"]
+    target = json.loads(ex["messages"][2]["content"])
+    assert target["life_stage"] == "youth"
+    assert len(target["acts"]) == 1
+    assert target["acts"][0]["verb"] == "studied"
+
+
+def test_build_step3_sft_example_injects_missing_gold():
+    graph = {
+        "nodes": [
+            {"id": "f.dental_studies", "label": "Dental studies", "level": "fine", "description": "Tooth care", "aliases": []},
+            {"id": "c.health", "label": "Health", "level": "coarse", "description": "Medical care", "aliases": []},
+        ],
+        "edges": [{"source": "f.dental_studies", "target": "c.health", "rel": "upstream"}],
+    }
+    nodes_by_id = {n["id"]: n for n in graph["nodes"]}
+    act = {
+        "verb": "studied",
+        "span": "studied dentistry",
+        "status": "occurred",
+        "agency": "participant",
+        "outcome_text": "",
+        "outcome_strength": None,
+        "no_leaf_fits": False,
+        "relations": {"form": ["f.dental_studies"], "content": [], "outcome": [], "setting": []},
+        "domain_weights": {"f.dental_studies": 0.9},
+        "domain_confidences": {"f.dental_studies": 0.92},
+    }
+    # Start with only c.health in shortlist so f.dental_studies must be injected
+    cands = [{"id": "c.health", "label": "Health", "level": "coarse", "description": "Medical care", "parents": []}]
+    ex = tl.build_step3_sft_example(act, "She studied dentistry.", cands, nodes_by_id, top_k=5)
+    assert [m["role"] for m in ex["messages"]] == ["system", "user", "assistant"]
+    target = json.loads(ex["messages"][2]["content"])
+    assert len(target["form"]) == 1
+    assert target["form"][0] == 1  # injected index
+    assert target["outcome"] == []
+    assert target["outcome_strength"] is None
