@@ -402,6 +402,7 @@ struct M3cParams
     pop_support_min::Int          # governed: stages of records before a care effect (or a child's excess) may count
     pop_care::Vector{Float64}     # world: per-agent care quality (empty: drawn from `pop_care_σ`)
     pop_pred_bias::Float64        # world: levels the predicting pool adds to every birth prediction (optimism; 0)
+    pop_mixed_start::Bool         # (8.218) founders below maturity are dependants on the newborn development path, not adults (needs :priced)
     learned::Union{Nothing,LearnedParams} # world (8.209): recorded traits, recurring techniques, and predictions from records only; nothing = off (default)
 end
 
@@ -483,7 +484,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    pop_life_table = Float64[], pop_year::Integer = 1, pop_birth_per_being::Real = 0.0,
                    pop_support::Symbol = :escrow, pop_support_units::Real = 1.0, pop_care_σ::Real = 0.15, pop_care_effect::Real = 0.5,
                    pop_care_meas_σ::Real = 0.05, pop_makeup_σ::Real = 1.0, pop_growth_σ::Real = 0.1, pop_support_z::Real = 2.0,
-                   pop_support_min::Integer = 12, pop_care = Float64[], pop_pred_bias::Real = 0.0,
+                   pop_support_min::Integer = 12, pop_care = Float64[], pop_pred_bias::Real = 0.0, pop_mixed_start::Bool = false,
                    learned::Union{Nothing,LearnedParams} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
@@ -499,6 +500,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
           0 <= pop_care_effect <= 1 && pop_support_min >= 3 && (isempty(pop_care) || (length(pop_care) == length(agents) && all(x -> isfinite(x) && x >= 0, pop_care))),
           "pop_support is :escrow or :priced, with non-negative care and makeup parameters")
     check(isfinite(pop_pred_bias), "a finite prediction bias")
+    check(!pop_mixed_start || pop_support === :priced, "a mixed-age start needs :priced support (no escrow was posted for founders)")
     check(pop_year >= 1 && isfinite(pop_birth_per_being) && pop_birth_per_being >= 0 &&
           (isempty(pop_life_table) || (all(w -> isfinite(w) && w >= 0, pop_life_table) &&
                any(y -> pop_life_table[y] > 0 && (y - 1) * pop_year >= pop_birth_window, eachindex(pop_life_table)))),
@@ -671,7 +673,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               [(Int(a[1]), collect(Float64, a[2]), collect(Float64, a[3])) for a in pop_accession], Int(pop_max_beings),
               collect(Float64, pop_life_table), Int(pop_year), Float64(pop_birth_per_being), Float64(foresight),
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
-              Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), learned)
+              Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start, learned)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1967,6 +1969,92 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             apply_credit!(a, m.profile, pos, neg; dt = step - m.step)
         end
     end
+    # One step of a dependant's development at elapsed `el`: natural growth toward its mature level, plus the baseline top-up.
+    function develop!(d, el, actual_scale)
+        nat_u = pop_mature_u[d] * el / p.pop_birth_window
+        nat_h = pop_mature_h[d] * el / p.pop_birth_window
+        step_bb_u, step_bb_h = 0.0, 0.0
+        if p.pop_birth_baseline
+            gu = max(0.0, pop_bb_tu[d] - nat_u - pop_bb_up_u[d])
+            gh = max(0.0, pop_bb_th[d] - nat_h - pop_bb_up_h[d])
+            sh = gu + gh > 0.0 ? gu / (gu + gh) : 0.5
+            pay_d = actual_scale * pop_bb_income[d]
+            step_bb_u = pay_d * sh
+            step_bb_h = pay_d * (1.0 - sh)
+            pop_bb_up_u[d] += step_bb_u
+            pop_bb_up_h[d] += step_bb_h
+            if el < p.pop_birth_window
+                rem_steps = p.pop_birth_window - el
+                req_d = baseline_required(1.0, pop_bb_tu[d], pop_bb_th[d],
+                                          (nat_u + pop_bb_up_u[d]) * (1.0 + rem_steps / el),
+                                          (nat_h + pop_bb_up_h[d]) * (1.0 + rem_steps / el); remaining = rem_steps)
+                pop_bb_income[d] = baseline_refine(pop_bb_income[d], req_d; rate = 0.5, cap = 3.0 * pop_bb_init[d])
+            end
+        end
+        own_u = nat_u + pop_bb_up_u[d]
+        own_h = nat_h + pop_bb_up_h[d]
+        s.u[d] += pop_mature_u[d] / p.pop_birth_window + step_bb_u
+        s.h[d] = max(s.h[d] + pop_mature_h[d] / p.pop_birth_window + step_bb_h, own_h, pop_baseline[d])
+        pop_short[d] += max(0.0, pop_baseline[d] - own_h) / p.pop_year
+    end
+    # Records the privilege groups read (8.218): each being's logged care readings, and its recorded trait (the toy world's traits
+    # come from the being's own stream and, unless the learned world is on, have no effect).
+    pop_care_sum, pop_care_n = priced_pop ? (zeros(t.n), zeros(t.n)) : (Float64[], Float64[])
+    pop_groups = Vector{Any}()
+    pop_trait = Bool[]
+    being_trait(b) = (while length(pop_trait) < b
+                          k = length(pop_trait) + 1
+                          push!(pop_trait, rand(det_rng(seed, :lw_trait, k)) < (p.learned === nothing ? 0.3 : p.learned.trait_p))
+                      end; pop_trait[b])
+    # Who supports a being: its causer, else the founder agents in turn [P]; holdings are the supporter's, ranked among agents.
+    supporter(b) = pop_causer[b] > 0 ? pop_causer[b] : 1 + (b - 1) % na
+    function group_record()
+        alive = findall(being_alive)
+        held = [sum(c -> max(0.0, balance[e, c]), 1:ncol) for e in 1:na]
+        rank = invperm(sortperm(held; alg = MergeSort))
+        markers = [(age = being_age[b] / p.pop_year, maturity = p.pop_birth_window / p.pop_year, trait = being_trait(b),
+                    holdings_quarter = 1 + 4 * (rank[supporter(b)] - 1) ÷ na,
+                    care_n = priced_pop ? Int(pop_care_n[b]) : 0,
+                    care_deficit = priced_pop && pop_care_n[b] > 0 ? pop_care_sum[b] / pop_care_n[b] : 0.0) for b in alive]
+        group_floors(markers, Float64[pop_born[b] > 0 ? max(s.u[b], pop_read_u[b]) : s.u[b] for b in alive],
+                     Float64[pop_born[b] > 0 ? max(s.h[b], pop_pred_h[b]) : s.h[b] for b in alive], s.u[alive], s.h[alive], t.q)
+    end
+    # A mixed-age start (8.218): a founder below maturity is a dependant on the path a newborn follows. Its drawn levels are what it
+    # inherits (spoiled by its causer's care, plus its own makeup, as at a birth); its causer is the founder agents in turn [P].
+    if p.pop_coupling && p.pop_mixed_start
+        frng = det_rng(seed, :pop_founder)
+        kids = [b for b in 1:t.n if being_age[b] < p.pop_birth_window]
+        grown = [b for b in 1:t.n if being_age[b] >= p.pop_birth_window]
+        isempty(grown) && (grown = collect(1:t.n))   # nobody grown: the founders' drawn levels stand for the adult average
+        if !isempty(kids)
+            avg_u, avg_h = mean(s.u[grown]), mean(s.h[grown])
+            base_h = floor_quantile(s.h[grown], t.q)
+            for b in kids
+                e = 1 + (b - 1) % na
+                kept = clamp(1.0 - p.pop_care_effect * (1.0 - pop_quality[e]), 0.0, 2.0)
+                makeup = p.pop_makeup_σ * randn(frng)
+                c = ratchet_credence(0.9, 0.0)   # no record of care yet
+                pu = max.(0.0, s.u[b] .+ CALIBRATED.birth_pred_σ .* randn(frng, 5))
+                ph = max.(0.0, s.h[b] .+ CALIBRATED.birth_pred_σ .* randn(frng, 5))
+                lu = birth_level(pu; q = 0.5, confidence = c, threshold = 0.75, initial = 0.0)
+                lh = birth_level(ph; q = 0.5, confidence = c, threshold = 0.75, initial = 0.0)
+                pop_mature_u[b] = max(0.0, s.u[b] * kept + makeup); pop_mature_h[b] = max(0.0, s.h[b] * kept + makeup)
+                pop_read_u[b], pop_pred_h[b], pop_raw[b] = lu, lh, lu + lh
+                pop_born[b], pop_causer[b], pop_stage_at[b] = 1, e, being_age[b]
+                pop_baseline[b] = base_h
+                s.u[b] = pop_mature_u[b] / p.pop_birth_window
+                s.h[b] = max(pop_mature_h[b] / p.pop_birth_window, base_h)
+                pop_short[b] = max(0.0, base_h - s.h[b]) / p.pop_year
+                pop_bb_tu[b], pop_bb_th[b] = avg_u, avg_h
+                pop_bb_income[b] = p.pop_birth_baseline ? newborn_baseline(1.0, avg_u, avg_h; window = p.pop_birth_window) : 0.0
+                pop_bb_init[b] = pop_bb_income[b]
+                for el in 1:being_age[b]
+                    develop!(b, el, 1.0)
+                end
+                pop_elapsed[b] = being_age[b]
+            end
+        end
+    end
     # The Goal's success pattern (L74): floors of U and H, their medians (the distribution pushed),
     # the peak of U, and the deepest single-being drop in either since the last record (harm's peak).
     last_state = Ref((copy(s.u), copy(s.h)))
@@ -1990,6 +2078,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 wd = max(wd, pu[b] - s.u[b], ph[b] - s.h[b])
             end
             push!(tr.worst_drop, wd)
+            push!(pop_groups, group_record())
         end
         last_state[] = (copy(s.u), copy(s.h))
     end
@@ -2043,7 +2132,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         push!(pop_bb_income, bb_inc); push!(pop_bb_init, bb_inc)
         push!(pop_bb_up_u, 0.0); push!(pop_bb_up_h, 0.0)
         push!(pop_bb_tu, avg_u); push!(pop_bb_th, avg_h)
-        priced_pop && (push!(pop_stage_at, 0); push!(pop_charge, 0.0); push!(pop_raw, 0.0); push!(pop_child_n, 0.0); push!(pop_child_m, 0.0); push!(pop_child_s, 0.0))
+        priced_pop && (push!(pop_care_sum, 0.0); push!(pop_care_n, 0.0); push!(pop_stage_at, 0); push!(pop_charge, 0.0); push!(pop_raw, 0.0); push!(pop_child_n, 0.0); push!(pop_child_m, 0.0); push!(pop_child_s, 0.0))
     end
     # V of a level change of one being, half understanding and half happiness (the credit and the CD amounts of 8.216).
     level_value(x) = plan_value(ToyPlan([0.5 * x], [0.5 * x]), t)
@@ -2090,6 +2179,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         deficit = 1.0 - (pop_quality[e] + p.pop_care_meas_σ * randn(pop_grng))
         ledger.stages[] += 1; ledger.expected[] += pred; ledger.realised[] += real
         pop_def_sum[e] += deficit; pop_def_sq[e] += deficit * deficit; pop_def_n[e] += 1
+        pop_care_sum[d] += deficit; pop_care_n[d] += 1
         conduct, earned, unatt = 0.0, 0.0, real - pred
         if pred > 0
             rel = (real - pred) / pred
@@ -2168,31 +2258,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             (being_alive[d] && pop_born[d] > 0) || continue
             pop_elapsed[d] += 1
             el = pop_elapsed[d]
-            nat_u = pop_mature_u[d] * el / p.pop_birth_window
-            nat_h = pop_mature_h[d] * el / p.pop_birth_window
-            step_bb_u, step_bb_h = 0.0, 0.0
-            if p.pop_birth_baseline
-                gu = max(0.0, pop_bb_tu[d] - nat_u - pop_bb_up_u[d])
-                gh = max(0.0, pop_bb_th[d] - nat_h - pop_bb_up_h[d])
-                sh = gu + gh > 0.0 ? gu / (gu + gh) : 0.5
-                pay_d = actual_scale * pop_bb_income[d]
-                step_bb_u = pay_d * sh
-                step_bb_h = pay_d * (1.0 - sh)
-                pop_bb_up_u[d] += step_bb_u
-                pop_bb_up_h[d] += step_bb_h
-                if el < p.pop_birth_window
-                    rem_steps = p.pop_birth_window - el
-                    req_d = baseline_required(1.0, pop_bb_tu[d], pop_bb_th[d],
-                                              (nat_u + pop_bb_up_u[d]) * (1.0 + rem_steps / el),
-                                              (nat_h + pop_bb_up_h[d]) * (1.0 + rem_steps / el); remaining = rem_steps)
-                    pop_bb_income[d] = baseline_refine(pop_bb_income[d], req_d; rate = 0.5, cap = 3.0 * pop_bb_init[d])
-                end
-            end
-            own_u = nat_u + pop_bb_up_u[d]
-            own_h = nat_h + pop_bb_up_h[d]
-            s.u[d] += pop_mature_u[d] / p.pop_birth_window + step_bb_u
-            s.h[d] = max(s.h[d] + pop_mature_h[d] / p.pop_birth_window + step_bb_h, own_h, pop_baseline[d])
-            pop_short[d] += max(0.0, pop_baseline[d] - own_h) / p.pop_year
+            develop!(d, el, actual_scale)
             if priced_pop
                 if el % p.pop_year == 0 || el >= p.pop_birth_window
                     settle_stage!(d, el - pop_stage_at[d])
@@ -2540,7 +2606,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                       escrow_held = pop_escrow_held[], escrow_spent = pop_escrow_spent[],
                                                       escrow_clawback = pop_escrow_clawback[], escrow_refund = pop_escrow_refund[],
                                                       baseline_paid = pop_baseline_paid[],
-                                                      population_alive = count(being_alive), population_total = length(s.u),
+                                                      population_alive = count(being_alive), population_total = length(s.u), groups = pop_groups,
                                                       mean_personhood = any(being_alive) ? mean(being_personhood[being_alive]) : 0.0,
                                                       refused_money = ledger.refused_money[],
                                                       support = !priced_pop ? nothing : (; (k => getfield(ledger, k)[] for k in keys(ledger))...,

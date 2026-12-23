@@ -31,6 +31,7 @@ per month from annual figures, `1 - (1 - p)^(1/12)`: research 0.05 a year, a les
 function pop_demography(on::Bool)
     on || return (;)
     (pop_coupling = true, pop_birth_baseline = true, pop_support = :priced,   # 8.216: no upfront birth escrow (UW3)
+     pop_mixed_start = true,  # 8.218: founders below maturity start on the newborn path (UW4)
      pop_year = 12, pop_birth_window = 18 * 12,
      pop_life_table = WPP2024_WORLD_2023_DEATHS, pop_birth_per_being = replacement_births(WPP2024_WORLD_2023_DEATHS, 18 * 12, 12),
      pop_p_research = 0.0042653, pop_ε = 0.018423, pop_max_beings = 480)   # cap: four times the founders, so headcount is read uncensored
