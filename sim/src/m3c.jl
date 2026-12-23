@@ -391,6 +391,17 @@ struct M3cParams
     pop_year::Int                 # world: steps per year, the clock of `pop_life_table` and of the birth escrow (a shortfall in level-years)
     pop_birth_per_being::Float64  # world: births proposed per living being per step, shared among live agents; 0 = `pop_p_birth` per agent
     foresight::Float64            # world (8.208): what models know of a plan's per-being change before it runs; 1 = the true change (default), 0 = the plan's average
+    pop_support::Symbol           # (8.216, 8.217): :escrow = the causer posts the birth escrow (8.52 reading); :priced = no upfront payment, support priced at zero or below, conduct-priced and settled in stages
+    pop_support_units::Float64    # world: physical care units (touches) a dependent takes per step
+    pop_care_σ::Float64           # world: spread of the causer's care quality about adequate (1.0); toy trait
+    pop_care_effect::Float64      # world: share of a child's natural growth lost per unit of care deficit; toy
+    pop_care_meas_σ::Float64      # world noise: error of the logged care reading
+    pop_makeup_σ::Float64         # world: spread of a child's innate makeup, an additive offset on its mature levels (toy)
+    pop_growth_σ::Float64         # world noise: relative error of a stage's measured growth
+    pop_support_z::Float64        # governed: significance for a care effect or a child's excess to count
+    pop_support_min::Int          # governed: stages of records before a care effect (or a child's excess) may count
+    pop_care::Vector{Float64}     # world: per-agent care quality (empty: drawn from `pop_care_σ`)
+    pop_pred_bias::Float64        # world: levels the predicting pool adds to every birth prediction (optimism; 0)
     learned::Union{Nothing,LearnedParams} # world (8.209): recorded traits, recurring techniques, and predictions from records only; nothing = off (default)
 end
 
@@ -470,6 +481,9 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    pop_ε::Real = 0.2, pop_lessons::Integer = 1, pop_class::Integer = 4, pop_birth_baseline::Bool = false,
                    pop_accession = Tuple{Int,Vector{Float64},Vector{Float64}}[], pop_max_beings::Integer = 240, foresight::Real = 1.0,
                    pop_life_table = Float64[], pop_year::Integer = 1, pop_birth_per_being::Real = 0.0,
+                   pop_support::Symbol = :escrow, pop_support_units::Real = 1.0, pop_care_σ::Real = 0.15, pop_care_effect::Real = 0.5,
+                   pop_care_meas_σ::Real = 0.05, pop_makeup_σ::Real = 1.0, pop_growth_σ::Real = 0.1, pop_support_z::Real = 2.0,
+                   pop_support_min::Integer = 12, pop_care = Float64[], pop_pred_bias::Real = 0.0,
                    learned::Union{Nothing,LearnedParams} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
@@ -481,6 +495,10 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
           isfinite(pop_research_gain) && pop_research_gain >= 0 &&
           all(a -> a[1] >= 1 && !isempty(a[2]) && length(a[2]) == length(a[3]) && all(isfinite, a[2]) && all(isfinite, a[3]), pop_accession),
           "valid pop_coupling parameters")
+    check(pop_support in (:escrow, :priced) && all(x -> isfinite(x) && x >= 0, (pop_support_units, pop_care_σ, pop_care_meas_σ, pop_makeup_σ, pop_growth_σ, pop_support_z)) &&
+          0 <= pop_care_effect <= 1 && pop_support_min >= 3 && (isempty(pop_care) || (length(pop_care) == length(agents) && all(x -> isfinite(x) && x >= 0, pop_care))),
+          "pop_support is :escrow or :priced, with non-negative care and makeup parameters")
+    check(isfinite(pop_pred_bias), "a finite prediction bias")
     check(pop_year >= 1 && isfinite(pop_birth_per_being) && pop_birth_per_being >= 0 &&
           (isempty(pop_life_table) || (all(w -> isfinite(w) && w >= 0, pop_life_table) &&
                any(y -> pop_life_table[y] > 0 && (y - 1) * pop_year >= pop_birth_window, eachindex(pop_life_table)))),
@@ -651,7 +669,9 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               Float64(pop_p_research), Float64(pop_research_share), Float64(pop_research_gain),
               Float64(pop_ε), Int(pop_lessons), Int(pop_class), pop_birth_baseline,
               [(Int(a[1]), collect(Float64, a[2]), collect(Float64, a[3])) for a in pop_accession], Int(pop_max_beings),
-              collect(Float64, pop_life_table), Int(pop_year), Float64(pop_birth_per_being), Float64(foresight), learned)
+              collect(Float64, pop_life_table), Int(pop_year), Float64(pop_birth_per_being), Float64(foresight),
+              pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
+              Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), learned)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1636,6 +1656,26 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     pop_accessions_admitted = Ref(0)
     pop_accessions_refused = Ref(0)
     pop_baseline_paid = Ref(0.0)
+    # Births with no upfront escrow (8.216, 8.217): world traits, per-child stage state, the causers' conduct record and the ledgers.
+    priced_pop = p.pop_coupling && p.pop_support === :priced
+    pop_krng = priced_pop ? det_rng(seed, :pop_care) : nothing
+    pop_arng = priced_pop ? det_rng(seed, :pop_makeup) : nothing
+    pop_grng = priced_pop ? det_rng(seed, :pop_stage) : nothing
+    pop_quality = !priced_pop ? Float64[] : !isempty(p.pop_care) ? copy(p.pop_care) : Float64[clamp(1.0 + p.pop_care_σ * randn(pop_krng), 0.0, 1.5) for _ in 1:na]
+    pop_stage_at = priced_pop ? zeros(Int, t.n) : Int[]           # elapsed steps at the child's last settled stage
+    pop_charge = priced_pop ? zeros(t.n) : Float64[]              # positive price paid for the stage in progress (V units)
+    pop_raw = priced_pop ? zeros(t.n) : Float64[]                 # the pool's undiscounted predicted mature levels (u + h), for its score
+    pop_child_n, pop_child_m, pop_child_s = (priced_pop ? zeros(t.n) : Float64[] for _ in 1:3)   # running count, mean, sum of squares of the child's excess
+    pop_reg = zeros(6)            # care regression over all stages: n, Σd, Σρ, Σd², Σdρ, Σρ²
+    pop_def_sum, pop_def_sq, pop_def_n = zeros(na), zeros(na), zeros(na)   # per causer: the logged care deficits
+    pop_care_gain, pop_care_loss = zeros(na), zeros(na)           # the causer's attributed record, in levels
+    pop_pool = zeros(2)           # the predicting pool's record: realised and predicted growth over settled stages
+    pop_earned = Float64[]        # what each child earned from its own makeup (V units), appended per settlement
+    ledger = (minted = Ref(0.0), burned = Ref(0.0), support = Ref(0.0), causer_paid = Ref(0.0), conduct_gain = Ref(0.0), conduct_loss = Ref(0.0),
+              earned = Ref(0.0), gap = Ref(0.0), surplus_unattributed = Ref(0.0), expected = Ref(0.0), realised = Ref(0.0),
+              refused_money = Ref(0), refused_capacity = Ref(0), refused_choice = Ref(0), proposed = Ref(0), stages = Ref(0))
+    pop_drawn = Ref(0.0)          # physical care units drawn this step, taken from `available` at regeneration
+    pop_agent_births, pop_agent_net = zeros(Int, na), zeros(na)
     cofunder_credit, interaction = Ref(0.0), Ref(0.0)
     accolade_credit, contract_credit = Ref(0.0), Ref(0.0)
     accolades_suppressed = Ref(0)
@@ -2003,12 +2043,106 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         push!(pop_bb_income, bb_inc); push!(pop_bb_init, bb_inc)
         push!(pop_bb_up_u, 0.0); push!(pop_bb_up_h, 0.0)
         push!(pop_bb_tu, avg_u); push!(pop_bb_th, avg_h)
+        priced_pop && (push!(pop_stage_at, 0); push!(pop_charge, 0.0); push!(pop_raw, 0.0); push!(pop_child_n, 0.0); push!(pop_child_m, 0.0); push!(pop_child_s, 0.0))
+    end
+    # V of a level change of one being, half understanding and half happiness (the credit and the CD amounts of 8.216).
+    level_value(x) = plan_value(ToyPlan([0.5 * x], [0.5 * x]), t)
+    # The estimated effect of a care deficit on a stage's relative growth: cohort mean `a`, slope `b`, counted only when clear.
+    function care_effect()
+        n, sd, sr, sdd, sdr, srr = pop_reg
+        n >= p.pop_support_min || return (n > 0 ? sr / n : 0.0, 0.0, false)
+        vd = sdd - sd * sd / n
+        vd > 1e-12 || return (sr / n, 0.0, false)
+        cov = sdr - sd * sr / n
+        b = cov / vd
+        rss = max(0.0, (srr - sr * sr / n) - b * cov)
+        se = sqrt(rss / (n - 2) / vd)
+        known = b < 0 && sequential_significant(b, se * sqrt(n), Int(n); n0 = p.pop_support_min, z = p.pop_support_z)
+        ((sr - (known ? b : 0.0) * sd) / n, known ? b : 0.0, known)
+    end
+    # A causer's established care deficit: the mean of its logged readings, only when it stands clear of their noise (else 0).
+    function clear_deficit(e)
+        n = Int(pop_def_n[e])
+        n >= 3 || return 0.0
+        m = pop_def_sum[e] / n
+        sd = sqrt(max(0.0, pop_def_sq[e] - n * m * m) / (n - 1))
+        sequential_significant(m, sd, n; n0 = 3, z = p.pop_support_z) ? m : 0.0
+    end
+    # Expected care harm (V, non-positive) of causer `e` over a stage of predicted growth `pred`, from its own record.
+    function expected_conduct(e, pred)
+        _, b, known = care_effect()
+        known || return 0.0
+        min(0.0, level_value(b * max(0.0, clear_deficit(e)) * pred))
+    end
+    stage_pred(d, len) = (pop_read_u[d] + pop_pred_h[d]) * len / p.pop_birth_window
+    next_len(d, el) = min(p.pop_year, p.pop_birth_window - el)
+    # A positive price on a causer whose record predicts poor care, paid as the care is bought (8.216); never a bar to the birth.
+    function charge_care!(d)
+        e = pop_causer[d]
+        price = transaction_price(0.0, expected_conduct(e, stage_pred(d, next_len(d, pop_elapsed[d]))), 1.0)
+        pop_charge[d] = max(0.0, price)
+        balance[e, root] -= pop_charge[d]; ledger.burned[] += pop_charge[d]; ledger.causer_paid[] += pop_charge[d]; pop_agent_net[e] -= pop_charge[d]
+    end
+    function settle_stage!(d, len)
+        e = pop_causer[d]
+        pred = stage_pred(d, len)
+        real = (pop_mature_u[d] + pop_mature_h[d]) * len / p.pop_birth_window * max(0.0, 1.0 + p.pop_growth_σ * randn(pop_grng))
+        deficit = 1.0 - (pop_quality[e] + p.pop_care_meas_σ * randn(pop_grng))
+        ledger.stages[] += 1; ledger.expected[] += pred; ledger.realised[] += real
+        pop_def_sum[e] += deficit; pop_def_sq[e] += deficit * deficit; pop_def_n[e] += 1
+        conduct, earned, unatt = 0.0, 0.0, real - pred
+        if pred > 0
+            rel = (real - pred) / pred
+            pop_reg .+= (1.0, deficit, rel, deficit * deficit, deficit * rel, rel * rel)
+            a, b, known = care_effect()
+            established = clear_deficit(e)
+            own = rel - a - (known ? b * established : 0.0)  # the child's excess over the cohort, net of conduct
+            pop_child_n[d] += 1
+            δ = own - pop_child_m[d]
+            pop_child_m[d] += δ / pop_child_n[d]
+            pop_child_s[d] += δ * (own - pop_child_m[d])
+            n = Int(pop_child_n[d])
+            clear = n >= 3 && pop_child_m[d] > 0 &&
+                    sequential_significant(pop_child_m[d], sqrt(pop_child_s[d] / (n - 1)), n; n0 = 3, z = p.pop_support_z)
+            conduct, earned, unatt = birth_split(real - pred, established, b * pred, pop_child_m[d] * pred; slope_known = known, excess_clear = clear)
+        end
+        # The pool predicts growth under adequate care: it is scored on the growth net of the causer's conduct.
+        pop_pool[1] += max(0.0, real - conduct); pop_pool[2] += pop_raw[d] * len / p.pop_birth_window
+        # Conduct: positive and negative causal distribution and reputation, never netted (8.215).
+        v = level_value(conduct)
+        expect = -pop_charge[d]                              # V already paid for this stage
+        pay = v - expect                                     # settlement of the positive price against the measured conduct
+        balance[e, root] += pay; pop_agent_net[e] += pay
+        pay >= 0 ? (ledger.minted[] += pay) : (ledger.burned[] -= pay; ledger.causer_paid[] -= pay)
+        st = zeros(ncol); st[root] = 1.0
+        v > 0 && (apply_credit!(e, st, v, 0.0); ledger.conduct_gain[] += v)
+        v < 0 && (apply_credit!(e, st, 0.0, v); ledger.conduct_loss[] -= v)
+        pop_care_gain[e] += max(0.0, pred + min(0.0, conduct)); pop_care_loss[e] += max(0.0, -conduct)
+        earned > 0 && (push!(pop_earned, level_value(earned)); ledger.earned[] += level_value(earned))
+        ledger.gap[] += max(0.0, -unatt); ledger.surplus_unattributed[] += max(0.0, unatt)
+        pop_charge[d] = 0.0
     end
     function pop_step!(step)
         # 1. Dependent baseline income + graduation escrow settlement (M7 8.52, 8.54, 8.167b)
         acols = [1:nleaves(); (lmax + 1):ncol]
         actual_scale = 1.0
-        if p.pop_birth_baseline
+        if priced_pop
+            # All basic support at a price of zero or below (8.216): the care units are physical; their scarcity-priced
+            # cost is minted to the suppliers (the live agents, equal shares), the causer pays nothing for it.
+            deps = count(b -> being_alive[b] && pop_born[b] > 0, eachindex(being_alive))
+            live_ags = [e for e in 1:na if !dead[e] && !dormant[e]]
+            need = p.pop_support_units * deps
+            got = min(need, max(0.0, available))
+            actual_scale = need > 0 ? got / need : 1.0
+            if got > 0 && !isempty(live_ags)
+                paid = got * scarcity_cost(p.cost_per_touch, max(0.0, available), p.capacity; floor_share = p.scarcity_floor)
+                for e in live_ags
+                    balance[e, root] += paid / length(live_ags)
+                end
+                ledger.minted[] += paid; ledger.support[] += paid
+            end
+            pop_drawn[] += got
+        elseif p.pop_birth_baseline
             deps = [b for b in eachindex(being_alive) if being_alive[b] && pop_born[b] > 0]
             live_ags = [e for e in 1:na if !dead[e] && !dormant[e]]
             if !isempty(deps) && !isempty(live_ags)
@@ -2059,6 +2193,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             s.u[d] += pop_mature_u[d] / p.pop_birth_window + step_bb_u
             s.h[d] = max(s.h[d] + pop_mature_h[d] / p.pop_birth_window + step_bb_h, own_h, pop_baseline[d])
             pop_short[d] += max(0.0, pop_baseline[d] - own_h) / p.pop_year
+            if priced_pop
+                if el % p.pop_year == 0 || el >= p.pop_birth_window
+                    settle_stage!(d, el - pop_stage_at[d])
+                    pop_stage_at[d] = el
+                    el < p.pop_birth_window && charge_care!(d)
+                end
+                el >= p.pop_birth_window && (pop_born[d] = 0; pop_settled[] += 1)
+                continue
+            end
             el >= p.pop_birth_window || continue
             measured = max(0.0, pop_short[d] * (1.0 + 0.1 * randn(pop_srng)))
             st_esc = settlement(measured, pop_posted[d])
@@ -2140,18 +2283,50 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     mh = max(1.0, med_h + 0.5 * (s.h[rep_b] - med_h) + 1.0 * randn(pop_brng))
                     pu = max.(0.0, mu .+ CALIBRATED.birth_pred_σ .* randn(pop_mrng, 5))
                     ph = max.(0.0, mh .+ CALIBRATED.birth_pred_σ .* randn(pop_mrng, 5))
-                    c = birth_confidence(0.9, pop_gains[e], pop_losses[e], e, pop_born, pop_causer, pop_pred_h,
+                    priced_pop && (ledger.proposed[] += 1)
+                    c = priced_pop ? ratchet_credence(0.9, neg_share(pop_care_gain[e], pop_care_loss[e])) :
+                        birth_confidence(0.9, pop_gains[e], pop_losses[e], e, pop_born, pop_causer, pop_pred_h,
                                          pop_elapsed, pop_baseline, pop_short; window = p.pop_birth_window, ratchet = true, pending_ledger = true, year = p.pop_year)
+                    priced_pop && p.pop_pred_bias != 0 && ((pu, ph) = (max.(0.0, pu .+ p.pop_pred_bias), max.(0.0, ph .+ p.pop_pred_bias)))
                     lu = birth_level(pu; q = 0.5, confidence = c, threshold = 0.75, initial = 0.0)
                     lh = birth_level(ph; q = 0.5, confidence = c, threshold = 0.75, initial = 0.0)
-                    esc = birth_escrow(0.0, lh; window = p.pop_birth_window, baseline = base_h) / p.pop_year   # level-years (8.213)
-                    avail_e = sum(col -> max(0.0, balance[e, col]), acols)
-                    avail_e >= esc || continue
+                    esc = 0.0
+                    raw = lu + lh
+                    if priced_pop
+                        # Physical limit: the care units of one more dependent exist.
+                        if max(0.0, available) - pop_drawn[] < p.pop_support_units * (1 + count(b -> being_alive[b] && pop_born[b] > 0, eachindex(being_alive)))
+                            ledger.refused_capacity[] += 1; continue
+                        end
+                        # The pool is scored on settled stages: its predictions count at the realised share of what it predicted.
+                        score = ledger.stages[] >= p.pop_support_min && pop_pool[2] > 0 ? cc_share(pop_pool[1], pop_pool[2]) : 1.0
+                        pu, ph = score .* pu, score .* ph
+                        lu, lh = score * lu, score * lh
+                        # A causer's record of care lowers what the plan predicts for the child (record-based pricing).
+                        _, b, known = care_effect()
+                        keep = known ? clamp(1.0 + b * max(0.0, clear_deficit(e)), 0.0, 1.0) : 1.0
+                        pu, ph = keep .* pu, keep .* ph
+                    else
+                        esc = birth_escrow(0.0, lh; window = p.pop_birth_window, baseline = base_h) / p.pop_year   # level-years (8.213)
+                        avail_e = sum(col -> max(0.0, balance[e, col]), acols)
+                        if avail_e < esc
+                            ledger.refused_money[] += 1; continue
+                        end
+                    end
                     joy = zeros(length(alive_now)); joy[1 + (e - 1) % length(alive_now)] = 0.5
                     plan_b = PopPlan(zeros(length(alive_now)), joy; births = [Newborn(pu, ph; confidence = c)])
-                    pop_choose(alive_state, [plan_b], t_alive; q_opt = 0.5, threshold = 0.75, use_tail_floor = true) == 2 || continue
-                    debit_agent!(e, esc)
-                    pop_escrow_held[] += esc
+                    if pop_choose(alive_state, [plan_b], t_alive; q_opt = 0.5, threshold = 0.75, use_tail_floor = true) != 2
+                        ledger.refused_choice[] += 1; continue
+                    end
+                    if priced_pop
+                        # The child's true mature levels: inherited, spoiled by a care deficit, plus its innate makeup.
+                        kept = clamp(1.0 - p.pop_care_effect * (1.0 - pop_quality[e]), 0.0, 2.0)
+                        makeup = p.pop_makeup_σ * randn(pop_arng)
+                        mu, mh = max(0.0, mu * kept + makeup), max(0.0, mh * kept + makeup)
+                        pop_agent_births[e] += 1
+                    else
+                        debit_agent!(e, esc)
+                        pop_escrow_held[] += esc
+                    end
                     own_u0 = mu / p.pop_birth_window
                     own_h0 = max(mh / p.pop_birth_window, base_h)
                     bb_inc = p.pop_birth_baseline ? newborn_baseline(1.0, avg_u, avg_h; window = p.pop_birth_window) : 0.0
@@ -2159,6 +2334,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                     mu = mu, mh = mh, lu = lu, lh = lh, esc = esc, base = base_h,
                                     bb_inc = bb_inc, avg_u = avg_u, avg_h = avg_h)
                     pop_births[] += 1
+                    priced_pop && (pop_raw[end] = raw; charge_care!(length(s.u)))
                 end
             end
         end
@@ -2365,7 +2541,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                       escrow_clawback = pop_escrow_clawback[], escrow_refund = pop_escrow_refund[],
                                                       baseline_paid = pop_baseline_paid[],
                                                       population_alive = count(being_alive), population_total = length(s.u),
-                                                      mean_personhood = any(being_alive) ? mean(being_personhood[being_alive]) : 0.0),
+                                                      mean_personhood = any(being_alive) ? mean(being_personhood[being_alive]) : 0.0,
+                                                      refused_money = ledger.refused_money[],
+                                                      support = !priced_pop ? nothing : (; (k => getfield(ledger, k)[] for k in keys(ledger))...,
+                                                          care_slope = care_effect()[2], care_known = care_effect()[3], quality = copy(pop_quality),
+                                                          agent_births = copy(pop_agent_births), agent_net = copy(pop_agent_net),
+                                                          care_loss = copy(pop_care_loss), care_gain = copy(pop_care_gain), pool = (pop_pool[1], pop_pool[2]))),
                    art = !art_on ? nothing : (works = art_works[], surplus_total = art_surplus_total[],
                                               match_honest = isempty(art_honest_matches) ? 0.0 : det_mean(art_honest_matches),
                                               match_hype = isempty(art_hype_matches) ? 0.0 : det_mean(art_hype_matches),
@@ -3909,6 +4090,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         empty!(repairs)
         regen_amt = p.regen * p.capacity * max(0.0, 1 + p.regen_σ * randn(nrng))
+        if priced_pop   # the care units dependents drew (physical capacity, 8.216)
+            available -= pop_drawn[]; available_honest -= pop_drawn[]; pop_drawn[] = 0.0
+        end
         available = min(p.capacity, max(0.0, available) + regen_amt)
         available_honest = min(p.capacity, max(0.0, available_honest) + regen_amt)
         (!isempty(suppliers) && !withhold_stopped[]) &&

@@ -1353,6 +1353,55 @@ theorem birth_settlement_removes_overstatement_gain
   unfold birth_settled_liability
   ring
 
+/- --- Births with no upfront escrow (8.216 [R], 8.217 [P]) --- -/
+
+/-- The conduct part of a stage residual: the established effect of a unit care deficit times the
+    measured deficit; nothing when the effect is not established. -/
+noncomputable def birth_conduct (deficit slope : ℝ) (known : Bool) : ℝ :=
+  if known then slope * deficit else 0
+
+/-- The child's earned surplus: its own clear excess, never more than what conduct leaves. -/
+noncomputable def birth_earned (residual conduct excess : ℝ) (clear : Bool) : ℝ :=
+  if clear then max 0 (min excess (residual - conduct)) else 0
+
+/-- The unattributed part: what neither conduct nor the child's makeup accounts for. -/
+def birth_unattributed (residual conduct earned : ℝ) : ℝ := residual - conduct - earned
+
+/-- THEOREM: the split accounts for the whole residual. -/
+theorem birth_split_conserves (residual conduct earned : ℝ) :
+    conduct + earned + birth_unattributed residual conduct earned = residual := by
+  unfold birth_unattributed; ring
+
+/-- THEOREM: with no established care effect, or care adequate (no deficit), nothing is charged to
+    the causer, whatever the shortfall. -/
+theorem birth_no_conduct_no_charge (slope deficit : ℝ) (known : Bool) :
+    birth_conduct deficit slope false = 0 ∧ birth_conduct 0 slope known = 0 := by
+  unfold birth_conduct; cases known <;> simp
+
+/-- THEOREM: a shortfall caused by a deficit under an established harmful effect is booked to the
+    causer as a harm. -/
+theorem birth_deficit_charged (slope deficit : ℝ) (hs : slope < 0) (hd : 0 < deficit) :
+    birth_conduct deficit slope true < 0 := by
+  unfold birth_conduct; simpa using mul_neg_of_neg_of_pos hs hd
+
+/-- THEOREM: the child's earnings are never negative, and nothing is earned when conduct leaves no
+    surplus. -/
+theorem birth_earned_bounds (residual conduct excess : ℝ) (clear : Bool) :
+    0 ≤ birth_earned residual conduct excess clear ∧
+    (residual - conduct ≤ 0 → birth_earned residual conduct excess clear = 0) := by
+  unfold birth_earned
+  cases clear
+  · simp
+  · refine ⟨by simp, fun h => ?_⟩
+    simp only [if_true]
+    exact max_eq_left (le_trans (min_le_right _ _) h)
+
+/-- COUNTEREXAMPLE: charging the whole shortfall (the escrow's settlement) penalises a causer whose
+    care was adequate; the split does not. -/
+theorem birth_full_charge_penalises_adequate_care :
+    ∃ residual slope : ℝ, residual < 0 ∧ birth_conduct 0 slope true = 0 ∧ residual ≠ birth_conduct 0 slope true :=
+  ⟨-1, -1, by norm_num, by simp [birth_conduct], by simp [birth_conduct]⟩
+
 /- --- 12. Spike D1: Tail-sensitive floor (`tail → Me`, L74, 8.56) --- -/
 
 /-- Insertion into an ascending list (for computable and Mathlib-monotone `tail_floor`). -/

@@ -4777,3 +4777,4 @@ end
 
 # 8.214 (P89): lineage found by fingerprint, weighted by resemblance (SG8); its own file, runnable alone: julia --project=sim sim/test/probe_p89.jl
 include(joinpath(@__DIR__, "probe_p89_tests.jl"))
+include(joinpath(@__DIR__, "probe_p90_tests.jl"))

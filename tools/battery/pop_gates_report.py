@@ -26,6 +26,10 @@ for label, sel in (("first16", seeds[:16]), ("all", seeds)):
         if "alive" in rows[a, ss[0]]:
             n = [rows[a, s]["alive"] for s in ss]
             print(f"\n{label}: headcount at the end, arm {a}: min {min(n):.0f} max {max(n):.0f} mean {sum(n)/len(n):.1f}; within 60..240 in {sum(60 <= x <= 240 for x in n)}/{len(n)} seeds")
+        if "refused_money" in rows[a, ss[0]]:
+            for k in ("refused_money", "refused_capacity", "refused_choice", "gap_share", "net_gap_share", "support", "causer_paid", "conduct_gain", "conduct_loss", "earned"):
+                x = [rows[a, s][k] for s in ss]
+                print(f"  {a} {k:16s} mean {sum(x)/len(x):10.4f} max {max(x):10.4f}" + (f" upper {stats(x)[3]:.4f}" if k == "gap_share" else ""))
         print(f"\n{label}: {a} - {b}  n={len(ss)} identical={same} births={sum(rows[a,s]['births'] for s in ss)/len(ss):.2f} deaths={sum(rows[a,s]['deaths'] for s in ss)/len(ss):.2f}")
         for k in keys:
             m, se, lo, hi, med = stats([rows[a, s][k] - rows[b, s][k] for s in ss])

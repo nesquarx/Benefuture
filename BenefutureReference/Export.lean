@@ -347,6 +347,9 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_pending_escrow_loss] def pendingEscrowLoss (measuredSoFar accruedEscrow : Float) : Float :=
   pending_escrow_loss_ref measuredSoFar accruedEscrow
 
+@[export bf_birth_split] def birthSplit (residual deficit slope excess : Float) (slopeKnown excessClear : UInt8) : FloatArray :=
+  ⟨birth_split_ref residual deficit slope excess (slopeKnown != 0) (excessClear != 0)⟩
+
 @[export bf_personhood] def personhoodExport (capacities : FloatArray) : Float :=
   personhood_ref capacities.data
 
