@@ -5161,3 +5161,10 @@ Follow-up to 8.190 (`W12`, `P75`): sweep `tier_thresholds` (`[0.90, 0.97]`, `[0.
 - **Open, for the author [P].** 8.212 [R] (less the further it has changed) is built as ruled and stays the default of `:fingerprint`. The reading says the form of the weight matters: counting a share of records drops a found group entirely once below discovery. A candidate is to weaken the inherited *effect* and keep the inherited *group* to be re-measured (the re-test share already exists); it needs a weighted form of `group_verdict` or `subgroup_peel`, not built.
 - **Toy assumptions.** Composition as equally visible parts, read once; independent techniques share none; the size of a change is drawn by the world, not tied to the size of its effect; records of an id that other proposers practise would be shared (none are here); ancestors are fixed when first looked up.
 - **Regression (local, Linux).** `determinism_tests.jl` 24/24, `differential_tests.jl` 53/53, probes P89 13/13, P85 27/27, P87 19/19; both doc checkers pass. Not run: the full suite and the trace probes (CI carries them; nothing outside `learned.jl`, tests and the battery changed). In the P89 mini world the moved-harm variant also reads worse under distance weight than whole records (`-98.7` against `-89.0`, 3 seeds, a reading only).
+
+### 8.218 floors by privilege group; mixed-age start; which statistics count (author, 2026-12-23) [R]
+- Author: "Floors by privilege groups (see life image) should be tracked, for the net floor, start sim with a mixed age population including and dying of old age too. For U, we consider all the peak, floor, median, for H floor and median is all that matters."
+- "See life image": privilege there is context that changes what an outcome means (age as one marker among others, LI.110 to LI.118).
+- Finding at the time: founders are already of mixed ages and die of old age (8.213), but their levels do not depend on their age, so a child founder holds an adult's understanding and happiness while a newborn does not.
+- Build: UW4, not started. Which groups the simulation tracks is a provisional choice until ruled.
+
