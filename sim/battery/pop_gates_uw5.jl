@@ -18,6 +18,8 @@
 #     `x_<r>` (route r off, pairing restored); `o_<r>` (only route r left on, pairing restored); `x_all` (every route off,
 #     pairing restored); `o_pair` (every route off, pairing lost: the noise alone); `x_cost` and `o_free` (only `plan` on,
 #     with `cost` off: newcomers touched but free), both paired.
+#     Added after the 8-seed routes, exploratory: `o_noprice` and `o_nodraw` (only `plan` on, newcomers free in currency
+#     only, or in resources only), to say which of the two binds.
 #   Identity check (the placebo: births that exist and touch nothing): in `x_all` every adults' cell at every record equals
 #     `nobirth`'s, bit for bit. If not, a route is missing or pairing is lost, and the residual is reported.
 #   Accounted: |mean gap of `x_all`| <= 1.0 on each of the four statistics. A route carries more than half of a statistic when
@@ -34,14 +36,17 @@ using Base.ScopedValues: with
 
 const UW5_ROUTES = (:plan, :screen, :teach, :support, :care, :hazard, :gov, :pair)
 const UW5_REAL = Tuple(r for r in UW5_ROUTES if r !== :pair)
-const UW5_ARMS = vcat([:nobirth, :on, :x_pair, :x_all, :o_pair, :x_cost, :o_free], [Symbol(:x_, r) for r in UW5_REAL], [Symbol(:o_, r) for r in UW5_REAL])
+const UW5_ARMS = vcat([:nobirth, :on, :x_pair, :x_all, :o_pair, :x_cost, :o_free, :o_noprice, :o_nodraw], [Symbol(:x_, r) for r in UW5_REAL], [Symbol(:o_, r) for r in UW5_REAL])
 
 # The routes an arm switches off.
 function uw5_off(arm)
     arm in (:nobirth, :on) && return Symbol[]
     arm === :x_all && return collect(UW5_ROUTES)
     arm === :x_pair && return [:pair]
-    arm === :o_free && return vcat([r for r in UW5_ROUTES if r !== :plan], :cost)
+    only_plan = [r for r in UW5_ROUTES if r !== :plan]
+    arm === :o_free && return vcat(only_plan, :cost)
+    arm === :o_noprice && return vcat(only_plan, :price)
+    arm === :o_nodraw && return vcat(only_plan, :draw)
     r = Symbol(string(arm)[3:end])
     startswith(string(arm), "x_") ? [r, :pair] : Symbol[q for q in UW5_ROUTES if q !== r]
 end

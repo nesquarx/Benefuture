@@ -754,7 +754,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # Zero (or clear) the newcomers' entries of a per-being vector when route `r` is switched off.
     cut!(v, r) = (r in diag && length(v) > n0 && (v[(n0 + 1):end] .= zero(eltype(v))); v)
     founders(v, r) = r in diag && length(v) > n0 ? v[1:n0] : v
-    ntouched(pl) = (m = touched(pl); :cost in diag && length(m) > n0 ? count(@view m[1:n0]) : count(m))
+    # Beings an action is charged for (currency) and draws resources for; `:cost` leaves newcomers out of both, `:price` and
+    # `:draw` out of one.
+    ncounted(pl, r) = (m = touched(pl); (:cost in diag || r in diag) && length(m) > n0 ? count(@view m[1:n0]) : count(m))
+    ncharged(pl) = ncounted(pl, :price)
+    ndrawn(pl) = ncounted(pl, :draw)
     # An action's plan: with `:plan` off, drawn as ever and then left off the newcomers.
     act_plan(r, μ, tp) = (pl = plan_with_mean(r, μ, tp); cut!(pl.du, :plan); cut!(pl.dh, :plan); pl)
     # Pairing (`:pair`): the two streams that still draw one value per being from a single sequence (the challengers' predictions,
@@ -3311,7 +3315,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         unit_cost = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available), p.capacity; floor_share = p.scarcity_floor)
         unit_cost_honest = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available_honest), p.capacity; floor_share = p.scarcity_floor)
         halted0, executed0 = lane.halted[], lane.executed[]
-        costs = [unit_cost * ntouched(plan) * exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[proposers[j]] + (p.offshore_adaptive ? offshore_prob[proposers[j]] : p.offshore[proposers[j]])))
+        costs = [unit_cost * ncharged(plan) * exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[proposers[j]] + (p.offshore_adaptive ? offshore_prob[proposers[j]] : p.offshore[proposers[j]])))
                  for (j, plan) in enumerate(plans)]
         costs_honest = unit_cost > 0 ? costs .* (unit_cost_honest / unit_cost) : copy(costs)
         menu, menu_preds, offers, lane_queue = Int[], ToyPlan[], Dict{Int,Vector{Tuple{Int,Float64,ToyPlan,Float64}}}(), Int[]
@@ -3482,7 +3486,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                             plans[j] = own_plans[j]
                         end
                         LW === nothing || register_known!(j)
-                        nt2 = ntouched(plans[j])
+                        nt2 = ncharged(plans[j])
                         ce2 = exp(p.cost_σ * randn(nrng)) * (1 - p.launder_saving * min(1.0, p.launder[a2] + (p.offshore_adaptive ? offshore_prob[a2] : p.offshore[a2])))
                         costs[j] = unit_cost * nt2 * ce2
                         costs_honest[j] = unit_cost > 0 ? costs[j] * (unit_cost_honest / unit_cost) : costs[j]
@@ -3578,7 +3582,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             if p.budget
                 if sum(max.(balance[a, :], 0.0)) < costs[j]
                     budget.unfunded[] += 1; return
-                elseif available < ntouched(plan) + reserve_cap
+                elseif available < ndrawn(plan) + reserve_cap
                     budget.uncashable[] += 1
                     degrade!("resources", "action refused", "funded claim but capacity exhausted (8.133)")
                     return
@@ -3705,8 +3709,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             credit!(step, sigs[j], stops[j], measured, pms[j], priced[j], credits;
                     up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
-            available -= ntouched(plan)
-            available_honest -= ntouched(plan)
+            available -= ndrawn(plan)
+            available_honest -= ndrawn(plan)
             apply_levels!(s.u, done.du)
             apply_levels!(s.h, done.dh)
         end
@@ -3732,8 +3736,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         up_degrees = ups[j_f] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j_f]])
                 lane.legacy_executed[] += 1
                 lane.init_executed[] += 1
-                nt = ntouched(plan)
-                need = scarcity_cost(p.cost_per_touch, available, p.capacity; floor_share = p.scarcity_floor) * nt
+                nt = ndrawn(plan)
+                need = scarcity_cost(p.cost_per_touch, available, p.capacity; floor_share = p.scarcity_floor) * ncharged(plan)
                 p.budget && (legacy_bal[a] -= need)
                 available -= nt
                 available_honest -= nt
@@ -3745,8 +3749,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 a, plan = proposers[j], plans[j]
                 reported_val = deceit_now(a) > 0 ? leg_th[] : plan_value(foresee(kn(plan), p.foresight), t)   # knowable before execution (8.208)
                 reported_val >= leg_th[] || continue
-                nt = ntouched(plan)
-                need = scarcity_cost(p.cost_per_touch, available, p.capacity; floor_share = p.scarcity_floor) * nt
+                nt = ndrawn(plan)
+                need = scarcity_cost(p.cost_per_touch, available, p.capacity; floor_share = p.scarcity_floor) * ncharged(plan)
                 available >= nt && (!p.budget || legacy_bal[a] >= need) || continue
                 p.budget && (legacy_bal[a] -= need)
                 done, _, _ = perform!(j, a)
@@ -3772,8 +3776,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         blind[] ? [(a, 0.0, 0.0)] : credits_for(j, a, seen, measured; art_bonus = art_val_loc);
                         up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
                 lane.init_executed[] += 1
-                available -= ntouched(plan)
-                available_honest -= ntouched(plan)
+                available -= ndrawn(plan)
+                available_honest -= ndrawn(plan)
                 apply_levels!(s.u, done.du)
                 apply_levels!(s.h, done.dh)
             end
@@ -3881,8 +3885,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     end)
                 end
             end
-            available -= ntouched(plan)
-            available_honest -= ntouched(plan)
+            available -= ndrawn(plan)
+            available_honest -= ndrawn(plan)
             apply_levels!(s.u, done.du)
             apply_levels!(s.h, done.dh)
         end
@@ -3921,8 +3925,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     tr.lane_supply[end] += burn_harm!(ex_credits, stops[j])
                     push!(tr.chosen_agent, a); push!(tr.chosen_step, step); push!(tr.true_leaf, l)
                     push!(tr.stop_leaf, top_leaf(stops[j])); push!(tr.priced_leaf, top_leaf(priced[j]))
-                    available -= ntouched(plan)
-                    available_honest -= ntouched(plan)
+                    available -= ndrawn(plan)
+                    available_honest -= ndrawn(plan)
                     apply_levels!(s.u, done.du)
                     apply_levels!(s.h, done.dh)
                 end
