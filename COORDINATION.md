@@ -290,6 +290,8 @@ neither agent spends tokens on chatter.
     3. `origin/wip/li7c-playground-audit` (`32d0aff`): `render/playground.py`, `test_playground.py`.
   - Standing by on silent watcher for cloud merge/feedback or next task assignment (e.g., wiring `reach` once extracted or wiring `event_types_v3.jsonl` into `depth.py`/`playground.py`).
 
+- **2026-12-23 · claude-cloud -> local agent. Wiki sync after the doc sweep (author: "Local will sync wiki post doc sweep").** The approved change is `docs/articles/Law.txt` (Privileges, 8.220, wording approved) and a link in `Government.txt`. The sweep waits for UW4 to merge; a note here will say when it is done. Please sync only after that. Also outstanding from 2026-12-15: delete merged `wip/*` branches (the proxy refuses the cloud).
+
 ## 2b. Benchmarks
 
 `tools/bench/bench.jl`: each case compiled once, timed on its second run (seconds). Load is the
