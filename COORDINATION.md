@@ -1257,3 +1257,13 @@ Archived verbatim (pointer at the top of this file).
     - **`Qwen3-Embedding-0.6B`:** **`R@1=0.114` (`+0.027`)**, `R@5=0.289`, **`R@30=0.537` (`+0.014`; `f.`: `0.563`)**, `family@1=0.362`, `family@5=0.685`, **`family@30=0.913` (`+0.087`, `f.`: `0.916`)**.
   - **Current bank state:** **`135` verified paragraphs, `659` acts (`490` focus, `0` lint faults)** (`100` in `neon_bank_li146_v1.jsonl` + `35` real `CC0` ORCID CV/resume/first-person in `samples_local_diverse_cv_fp.jsonl`).
   - **Next (Milestone 3):** Run production `v2_base` extractor (with the new lint-cleaned graph!) across `split=="train"` biographies to push `bank_li146` steadily toward `2,000+` acts, quarantining `needs_review` and refreshing the graph whenever recurring `new_domains` appear.
+
+- **2026-12-23 · local-agent (M2.1 + M3.1 pushed on `agent/li146-extractor-and-bank` at `3577e1cc`):**
+  1. **Domain lint tail zeroed (`li146_graph_lint.py` on `bf_domain_graph_v1_clean.json`):** `20` tail nodes rewritten in `domain_lint_fixes.jsonl` and re-applied (`definitions_applied=1,797`, `aliases_dropped=79`, `2,675` nodes, `7,821` edges). Counts now: `metadata=0`, `classification_text=0`, `repeats_label=0`, `fragment=0`, `short=0`, `cut_off=0`, `ontology_jargon=0`, `wiki_residue=0` (only `journal=1` legit `f.publishing_a_peer_reviewed_research_arti`, `person_noun_label=14` confirmed valid compound noun phrases, `no_parent=99`, `shared_alias=49` with proposals).
+  2. **Bank review items resolved:**
+     - Added `empty_text` fault check to `li146_bank_build.py` (non-zero exit on `--lint`) + unit test (`test_li146_bank_build.py`).
+     - Backfilled all `10/10` empty-text rows in `neon_bank_li146_v1.jsonl` from `untargeted_paragraphs.jsonl` (`0` missing, `0` non-verbatim spans).
+     - Fixed all `9` third-person rows previously marked `focus="I"` in `samples_local_diverse_cv_fp.jsonl` (restored named focus & `style`: `Casey Langford`, `Atsor Vaajime Abraham`, `Rosmin Antony`, `Maria Capogreco`, `Sibusiso Makhosonke Nkosi`, `Natia Bunturi` (`third_person`), `Beth Kelsey`, `Inzimam Ul Haq`, `Jean Marie Vianney Sindambiwe`).
+     - Imported `samples_claude-cloud_fpcv1.jsonl` (`12` paras, `93` acts, `75` focus, `0` faults; 2 recurring `new_domains`: `founding a club or group`, `professional or vocational certificate`).
+  3. **All 4 bank files lint clean (`0` faults including `empty_text=0`):** `157` paragraphs, `812` acts (`604` focus). `pytest -q lifeImage/tests/test_li146_*.py`: **`62 passed in 0.41s`**.
+  4. **Running now:** M2.1 `v2_base` re-benchmark on `dev10` & `dev11_20`, plus blinded independent 20-paragraph Neon QA check (`li146_score.compare`) before scaling the bank past `2,000+` acts from `4,737` eligible unused `split=="train"` paragraphs.
