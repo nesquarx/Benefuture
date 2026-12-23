@@ -5168,3 +5168,10 @@ Follow-up to 8.190 (`W12`, `P75`): sweep `tier_thresholds` (`[0.90, 0.97]`, `[0.
 - Finding at the time: founders are already of mixed ages and die of old age (8.213), but their levels do not depend on their age, so a child founder holds an adult's understanding and happiness while a newborn does not.
 - Build: UW4, not started. Which groups the simulation tracks is a provisional choice until ruled.
 
+### 8.220 privilege: any circumstance that lowers an event's novelty (author, 2026-12-23) [R]
+- Author: "Any circumstances changing which reduces the novelty of an event given prevalence under similar circumstances is counted as a privilege."
+- Author: "All circumstances at the time of an event count, a privilege is not a measure to do something about, we don't suppress the privileged, but definitely try to uplift the handicapped where budget allows us, it is a measure of both nature and nurture and can expose gaps of understanding when anomalies are examined. - backpropagation of these rulings should reach the article (law I believe?)"
+- Backpropagated: `docs/articles/Law.txt` (Privileges), with a link from `Government.txt`. The example there (reading at twelve against three) is AI-chosen. The wiki waits for the author's review of the diff.
+- Candidate homes not yet used: a pseudocode line, and a Lean definition over measured prevalence.
+- Reading [P]: privilege of a circumstance for an event is the log ratio of the event's prevalence with it to that without it, among otherwise similar circumstances; a circumstance counts once records show the shift is significant. Events the known circumstances leave surprising are the anomalies to examine.
+

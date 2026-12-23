@@ -23,6 +23,12 @@ Rights are interaction patterns of benefits which a [[person]] is '''mandatorily
 ===Privileges===
 Privileges are benefits which a sophont may enjoy and use best to fulfill their [[goals]] but they are '''optional''' and their loss or removal is not a crime unless it causes [[significant]] [[harm]].
 
+As a measure of an [[outcome|event]], any circumstance which reduces its novelty, given how prevalent such events are under similar circumstances, is a privilege with respect to that event.
+* All circumstances at the time of the event count, whether from nature or nurture.
+* A privilege is not something to act against: the privileged are never suppressed. The handicapped are uplifted wherever the budget allows.
+* Examining anomalies, events which their circumstances do not account for, can expose gaps in [[understanding]].
+* Example: fluent reading is less novel at twelve years of age than at three, so age is a privilege with respect to it.
+
 ===Duties===
 Duties are interaction patterns which sophonts are '''mandatorily''' to perform because the patterns are discerned to best fulfill the [[goals]]. Failure to perform is a crime by the sophont. Duties are not a separate set of rules: they come from [[contract]]s and from laws, which are contracts once communicated. They stay minimal, since [[freedom]] pushes back against the encroachment of duties and laws, which protect only against outcomes beyond its harm boundary. A duty fulfilled is no special kind of payment: its record and outcomes generate currency like any other, and laws learn from it. Minimal is not none: some contribution and participation is a duty, such as voting above a threshold of expertise or impact, and taking care not to harm others in obvious ways. Where a duty becomes a [[#Responsibilities|responsibility]] is itself a governed [[Threshold of significance|threshold]].
 
