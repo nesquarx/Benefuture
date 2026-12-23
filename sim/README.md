@@ -1303,6 +1303,8 @@ Latest readings (`continuous = true`, build `2a12ac4`, 32 paired seeds, Benefutu
 
 ## Parsimony audit
 
+Diagnostic switches, not a mechanism: `POP_DIAG` (`sim/src/m3c.jl`, 8.221; empty by default, bit-identical) cuts each route from a newcomer to an adult for the UW5 batteries and probe `P92`; candidate for removal once the cause is fixed.
+
 What the simulation does beyond the Lean and the pseudocode (CLAUDE.md, Parsimony). Native: a
 pseudocode line or Lean object does it. Ruled: the author ruled it, with a home proposed in the
 sources. World: a property of reality, not a rule. Introduced: the simulation's own, a candidate
