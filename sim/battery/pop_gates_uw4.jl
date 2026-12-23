@@ -16,11 +16,21 @@
 #     life stage present in both arms the gap is under half the net gap, for floors and medians of both (0.7);
 #     (P5) 1,200-step floors still fail (0.65); (P6) default identical (0.97).
 #   A missed prediction is ablated to a cause or reported unverified.
+# Ablation (registered 2026-12-23 after the 120-step reading, before running; seeds 1:64, z = 2; arms paired with the
+# main run's `off`, `nobirth`, `on`): P2 (shrink) and P4 (within-stage gap) missed.
+#   A1 care units: dependants draw none. The floor_u and median_u gap `on - nobirth` falls under half its value (0.35).
+#   A2 `nobirth_nounits - off` recovers at least a third of the mixed start's own fall (`nobirth - off` floor_u) (0.5).
+#   A3 no care deficit or makeup: `nobirth_nocare - nobirth` and the `on - nobirth` gap each move by under 1.0 (0.8).
+#   A4 the adult life stage's floor_u gap (the adults births do not compose) falls under half with no care units (0.35).
 # Usage: julia --project=sim -t 4 sim/battery/pop_gates_uw4.jl --seeds 1:64 --shard 1 --out results [--arms off,nobirth,on,adult]
 include(joinpath(@__DIR__, "pop_gates.jl"))
 
 const UW4_ARMS = Dict(:off => (false, (;)), :nobirth => (true, (pop_p_birth = 0.0, pop_birth_per_being = 0.0)),
-                      :on => (true, (;)), :adult => (true, (pop_mixed_start = false,)))
+                      :on => (true, (;)), :adult => (true, (pop_mixed_start = false,)),
+                      :nobirth_nounits => (true, (pop_p_birth = 0.0, pop_birth_per_being = 0.0, pop_support_units = 0.0)),
+                      :on_nounits => (true, (pop_support_units = 0.0,)),
+                      :nobirth_nocare => (true, (pop_p_birth = 0.0, pop_birth_per_being = 0.0, pop_care_σ = 0.0, pop_makeup_σ = 0.0)),
+                      :on_nocare => (true, (pop_care_σ = 0.0, pop_makeup_σ = 0.0)))
 const UW4_GROUPS = (life_stage = (:child, :adult, :older), trait = (:marked, :unmarked), holdings = (:q1, :q2, :q3, :q4),
                     care = (:no_record, :deficit, :adequate))
 const UW4_STATS = (:n, :floor_u, :floor_h, :median_u, :median_h, :held_floor_u, :held_floor_h)

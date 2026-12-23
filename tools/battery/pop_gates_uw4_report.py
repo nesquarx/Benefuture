@@ -18,7 +18,9 @@ for f in sys.argv[1:]:
         rows[(r["arm"], int(r["seed"]))] = {k: float(v) for k, v in r.items() if k not in ("arm", "seed")}
 arms = sorted({a for a, _ in rows}); seeds = sorted({s for _, s in rows})
 keys = ["floor_u", "floor_h", "median_u", "median_h", "peak_u", "worst_drop", "gov_acc"]
-pairs = [(a, b) for a, b in (("on", "nobirth"), ("on", "off"), ("nobirth", "off"), ("adult", "off")) if a in arms and b in arms]
+pairs = [(a, b) for a, b in (("on", "nobirth"), ("on", "off"), ("nobirth", "off"), ("adult", "off"),
+    ("on_nounits", "nobirth_nounits"), ("nobirth_nounits", "off"), ("on_nocare", "nobirth_nocare"), ("nobirth_nocare", "nobirth"),
+    ("nobirth_nounits", "nobirth")) if a in arms and b in arms]
 for a in arms:
     ss = [s for s in seeds if (a, s) in rows]
     n = [rows[a, s]["alive"] for s in ss]
@@ -30,6 +32,12 @@ for a, b in pairs:
         m, se, lo, hi = stats([rows[a, s][k] - rows[b, s][k] for s in ss])
         gate = hi < 2 if k == "worst_drop" else (lo > -0.02 and hi < 0.02) if k == "gov_acc" else lo > -3
         print(f"  {k:10s} mean {m:+9.4f} se {se:8.4f} [{lo:+9.4f}, {hi:+9.4f}] {'pass' if gate else 'FAIL'}")
+for x, y in (("on_nounits", "nobirth_nounits"), ("on_nocare", "nobirth_nocare")):
+    if (x, y) in pairs:
+        for k in ("floor_u", "floor_h", "median_u", "median_h"):
+            col = "life_stage_adult_" + k
+            ss = [s for s in seeds if (x, s) in rows and (y, s) in rows]
+            print(f"  adult-stage gap {x} - {y} {k}: {stats([rows[x, s][col] - rows[y, s][col] for s in ss])[0]:+.3f}")
 if ("on", "nobirth") in pairs:
     ss = [s for s in seeds if ("on", s) in rows and ("nobirth", s) in rows]
     net = {k: stats([rows["on", s][k] - rows["nobirth", s][k] for s in ss])[0] for k in keys}
