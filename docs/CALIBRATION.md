@@ -141,6 +141,20 @@ refinement rate (0.5), both governed.
 
 ---
 
+### 0.4 Births with no upfront escrow (8.217)
+
+All judged and **untested**: no back-test exists.
+
+| Parameter | Value | Class | What it stands for | Source to look for |
+|---|---|---|---|---|
+| `pop_support_units` | 1 care unit per dependent per month | Mixed | physical resources a child takes | time-use and child-cost tables (OECD Family Database) |
+| `pop_care_σ` | 0.15 | Institution-dependent (status quo baseline or sweep) | spread of care quality about adequate | parenting-quality and neglect prevalence studies |
+| `pop_care_effect` | 0.5 of natural growth per unit of deficit | Invariant | effect of care on development | early-childhood intervention effect sizes |
+| `pop_makeup_σ` | 1.0 level | Invariant | innate variation beyond prediction | twin and adoption studies |
+| `pop_care_meas_σ`, `pop_growth_σ` | 0.05, 0.1 | noise | reading care and growth | test-retest reliability of development scales |
+
+---
+
 ## 1. Deliberation and persuasion in M5 (priority)
 
 ### 1.1 What the simulation does now
