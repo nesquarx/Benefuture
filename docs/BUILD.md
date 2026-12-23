@@ -7,13 +7,13 @@
 ```
 Benefuture/
 ├── Bf_Pseudocode.txt            # pseudocode copy (identical to spec/ and the block in Benefuture.txt)
-├── Benefuture/                  # Lean spec over ℝ (Mathlib): 53 files, 517 theorems
+├── Benefuture/                  # Lean spec over ℝ (Mathlib): 53 files, 587 theorems
 │   ├── Math/ Ontology/ Measurement/ Epistemology/ Axiology/
 │   ├── Subgoals/ Governance/ Economy/ Systems/ Axioms/
 │   └── Proposed/                # [P] designs: G and distribution, outcome distribution, Shapley sampling,
 │                                #   delegation wisdom, revelation game, record credence, domain hierarchy
-├── BenefutureReference/         # Float reference (no Mathlib): 12 files; Export.lean holds 169 C exports
-├── BenefutureTest/              # ℚ oracles proved = spec (41 `*_spec`, 40 suites), interval-bound oracles, checked at build time
+├── BenefutureReference/         # Float reference (no Mathlib): 12 files; Export.lean holds 208 C exports
+├── BenefutureTest/              # ℚ oracles proved = spec (42 `*_spec`, 41 checks), interval-bound oracles, checked at build time
 ├── Main.lean                    # `lake exe benefuture`: regenerates spec/vectors
 ├── cases/                       # 33 E4 historical & contrast cases; 6 E5 prospective cases in cases/e5/
 ├── spec/                        # Bf_Pseudocode.txt (source of truth), vectors/ (12 JSON), extracted/
