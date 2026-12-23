@@ -55,7 +55,7 @@ include(joinpath(@__DIR__, "long_horizon.jl"))
 const POP_ARMS = [
     :off => (false, (;)),
     :on => (true, (;)),
-    :escrow => (true, (pop_support = :escrow,)),
+    :escrow => (true, (pop_support = :escrow, pop_mixed_start = false)),
     :inert => (true, (pop_p_birth = 0.0, pop_birth_per_being = 0.0, pop_life_table = Float64[], pop_p_research = 0.0, pop_lessons = 0, pop_birth_baseline = false)),
     :nobirth => (true, (pop_p_birth = 0.0, pop_birth_per_being = 0.0)),
     :nobase => (true, (pop_birth_baseline = false,)),
