@@ -29,14 +29,25 @@ DEFAULT_OUT_MAP = ROOT / "data/library/li146/domain_id_map.json"
 DEFAULT_OUT_PILOT = ROOT / "data/library/li146/domain_descriptions_sample50.jsonl"
 DEFAULT_OUT_PERSON_FIXES = ROOT / "data/library/li146/domain_person_noun_fixes.jsonl"
 DEFAULT_OUT_NON_FIELD_FIXES = ROOT / "data/library/li146/domain_non_field_fixes.jsonl"
+DEFAULT_OUT_SHORT_DESCS = ROOT / "data/library/li146/domain_short_desc_fixes.jsonl"
+DEFAULT_OUT_WIKI_DESCS = ROOT / "data/library/li146/domain_wiki_descriptions.jsonl"
+DEFAULT_OVERRIDE_FILES: tuple[Path, ...] = (
+    DEFAULT_OUT_WIKI_DESCS,
+    DEFAULT_OUT_PILOT,
+    DEFAULT_OUT_PERSON_FIXES,
+    DEFAULT_OUT_NON_FIELD_FIXES,
+    DEFAULT_OUT_SHORT_DESCS,
+)
 DEFAULT_MODEL = "mlx-community/Qwen3-4B-4bit"
 
-# Explicit near-duplicate merges named in LI.146 Task 3.
+# Explicit near-duplicate merges named in LI.146 Task 3 & structure review.
 DEFAULT_MERGE_MAP: dict[str, str] = {
     "f.family_practice": "f.family_and_general_practice_medicine",
     "f.studying_dentistry": "f.dental_studies",
     "f.negotiation": "f.negotiating",
     "f.doctoral_degree_completion": "f.doctorate",
+    "f.associate_complementary_medicine_professional_traditional": "f.complementary_medicine_professional_traditional",
+    "f.refuse_worker": "f.disposal_management_waste",
 }
 
 _BOILERPLATE_PHRASES = (
@@ -454,11 +465,74 @@ _SYSTEM_PROMPT = (
 )
 
 
-def _format_user_prompt(node: dict[str, Any], ctx: dict[str, list[str]], retry_reason: str | None = None) -> str:
+_WIKI_UA = "BenefutureLifeImage/1.0 (domain-hygiene; open-research)"
+
+
+def fetch_wikipedia_summary(query: str, *, timeout_s: float = 5.0) -> dict[str, str] | None:
+    """Fetch a concise Wikipedia REST lead summary as grounding context for unfamiliar fine domains.
+
+    Polite and fail-soft: returns None on 404/network/disambiguation errors without raising.
+    """
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    q = str(query or "").strip()
+    if not q:
+        return None
+
+    def _get_json(url: str) -> dict[str, Any] | list[Any] | None:
+        req = urllib.request.Request(url, headers={"User-Agent": _WIKI_UA, "Accept": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                return json.loads(resp.read().decode("utf-8", errors="replace"))
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429:
+                time.sleep(2.0)
+            return None
+        except Exception:
+            return None
+
+    def _summary_for_title(title: str) -> dict[str, str] | None:
+        slug = urllib.parse.quote(title.replace(" ", "_"), safe="")
+        data = _get_json(f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}")
+        if not isinstance(data, dict):
+            return None
+        if data.get("type") == "disambiguation":
+            return None
+        extract = str(data.get("extract") or "").strip()
+        if not extract:
+            return None
+        url = str(((data.get("content_urls") or {}).get("desktop") or {}).get("page") or "")
+        return {
+            "title": str(data.get("title") or title).strip(),
+            "extract": extract[:400],
+            "url": url,
+        }
+
+    hit = _summary_for_title(q)
+    if hit:
+        return hit
+    # One opensearch fallback when the exact label doesn't match a Wikipedia title.
+    qs = urllib.parse.urlencode({"action": "opensearch", "search": q, "limit": "1", "namespace": "0", "format": "json"})
+    os_data = _get_json(f"https://en.wikipedia.org/w/api.php?{qs}")
+    if isinstance(os_data, list) and len(os_data) >= 2 and os_data[1]:
+        first_title = str(os_data[1][0] or "").strip()
+        if first_title and first_title.lower() != q.lower():
+            return _summary_for_title(first_title)
+    return None
+
+
+def _format_user_prompt(
+    node: dict[str, Any],
+    ctx: dict[str, list[str]],
+    retry_reason: str | None = None,
+    web_context: dict[str, str] | None = None,
+) -> str:
     label = str(node.get("label") or node["id"]).strip()
     old_desc = str(node.get("description") or "").strip()
     aliases = list(dict.fromkeys(_alias_text(a) for a in (node.get("aliases") or []) if _alias_text(a)))
-    payload = {
+    payload: dict[str, Any] = {
         "id": node["id"],
         "label": label,
         "parents": ctx.get("parents") or [],
@@ -466,9 +540,16 @@ def _format_user_prompt(node: dict[str, Any], ctx: dict[str, list[str]], retry_r
         "old_description": old_desc,
         "existing_aliases": aliases,
     }
+    if web_context and web_context.get("extract"):
+        payload["web_reference"] = {
+            "title": web_context.get("title") or label,
+            "extract": str(web_context["extract"])[:320],
+        }
     msg = "Define this domain from its label, parents, siblings, and aliases:\n" + json.dumps(payload, ensure_ascii=False)
     if retry_reason:
         msg += f"\n\nYour previous draft failed validation ({retry_reason}). Write one clean 10-28 word definitional sentence with no boilerplate or stray fragments."
+    elif web_context and web_context.get("extract"):
+        msg += "\n\nUse `web_reference` to ground the definition in plain English without copying jargon verbatim."
     return msg
 
 
@@ -505,6 +586,8 @@ def generate_definitions_mlx(
     model_id: str = DEFAULT_MODEL,
     out_path: Path,
     resume: bool = True,
+    web_fallback: bool = True,
+    web_conf_threshold: float = 0.80,
 ) -> list[dict[str, Any]]:
     """Generate definitional descriptions for `nodes` using local MLX model; resumable JSONL with 60s heartbeats."""
     from mlx_lm import load
@@ -547,6 +630,8 @@ def generate_definitions_mlx(
                     auto_drops.append(old_desc)
 
             retry_reason: str | None = None
+            web_context: dict[str, str] | None = None
+            web_attempted = False
             best_def = ""
             best_drops: list[str] = list(auto_drops)
             best_conf = 0.0
@@ -554,11 +639,19 @@ def generate_definitions_mlx(
             reasons: list[str] = []
 
             for _attempt in range(2):
-                raw = _apply_mlx_prompt(model, tokenizer, _SYSTEM_PROMPT, _format_user_prompt(node, ctx, retry_reason))
+                raw = _apply_mlx_prompt(
+                    model,
+                    tokenizer,
+                    _SYSTEM_PROMPT,
+                    _format_user_prompt(node, ctx, retry_reason, web_context=web_context),
+                )
                 parsed = _extract_json_object(raw)
                 if not parsed:
                     retry_reason = "invalid_json"
                     reasons = ["invalid_json"]
+                    if web_fallback and not web_attempted:
+                        web_attempted = True
+                        web_context = fetch_wikipedia_summary(label)
                     continue
                 cand_def = re.sub(r"\s+", " ", str(parsed.get("definition") or "")).strip()
                 llm_drops = [str(x).strip() for x in (parsed.get("drop_aliases") or []) if str(x).strip()]
@@ -572,13 +665,21 @@ def generate_definitions_mlx(
                 except Exception:
                     conf = 0.75
                 ok, reasons = validate_definition(cand_def, label=label, drop_aliases=drop_for_check)
-                best_def = cand_def
-                best_drops = clean_drops
-                best_conf = round(conf, 3)
-                if ok:
+                if (not valid) or ok or (conf >= best_conf):
+                    best_def = cand_def
+                    best_drops = clean_drops
+                    best_conf = round(conf, 3)
+                if ok and (conf >= web_conf_threshold or not web_fallback or web_attempted):
                     valid = True
                     break
-                retry_reason = ", ".join(reasons)
+                if ok:
+                    valid = True
+                if web_fallback and not web_attempted:
+                    web_attempted = True
+                    web_context = fetch_wikipedia_summary(label)
+                    if not web_context and ok:
+                        break
+                retry_reason = None if ok else ", ".join(reasons)
 
             drop_low = {d.lower() for d in best_drops}
             clean_aliases = [a for a in aliases if a.lower() not in drop_low]
@@ -593,6 +694,8 @@ def generate_definitions_mlx(
                 "drop_aliases": best_drops,
                 "clean_aliases": clean_aliases,
                 "confidence": best_conf,
+                "web_assisted": bool(web_context),
+                "web_source_url": (web_context.get("url") if web_context else None),
                 "valid": valid,
                 "validation_issues": [] if valid else reasons,
                 "model": model_id,
@@ -745,6 +848,8 @@ def generate_person_noun_fixes_mlx(
                 "definition": best_def,
                 "parents": ctx.get("parents") or [],
                 "confidence": best_conf,
+                "web_assisted": bool(web_context),
+                "web_source_url": (web_context.get("url") if web_context else None),
                 "valid": valid,
                 "validation_issues": [] if valid else reasons,
                 "model": model_id,
@@ -901,6 +1006,8 @@ def generate_non_field_fixes_mlx(
                 "definition": best_def,
                 "parents": ctx.get("parents") or [],
                 "confidence": best_conf,
+                "web_assisted": bool(web_context),
+                "web_source_url": (web_context.get("url") if web_context else None),
                 "valid": valid,
                 "validation_issues": [] if valid else reasons,
                 "model": model_id,
@@ -928,7 +1035,7 @@ def generate_non_field_fixes_mlx(
 
 
 def load_overrides_jsonl(path: Path) -> dict[str, dict[str, Any]]:
-    """Load validated definition / label overrides keyed by domain id."""
+    """Load validated definition / label / merge_to_parent overrides keyed by domain id."""
     overrides: dict[str, dict[str, Any]] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
@@ -937,7 +1044,11 @@ def load_overrides_jsonl(path: Path) -> dict[str, dict[str, Any]]:
         nid = str(row.get("id") or "").strip()
         if not nid:
             continue
-        if row.get("valid", True) and (row.get("definition") or row.get("new_label")):
+        if row.get("valid", True) and (
+            row.get("definition")
+            or row.get("new_label")
+            or row.get("recommended_action") == "merge_to_parent"
+        ):
             entry: dict[str, Any] = {
                 "definition": str(row.get("definition") or "").strip(),
                 "drop_aliases": list(row.get("drop_aliases") or []),
@@ -945,8 +1056,37 @@ def load_overrides_jsonl(path: Path) -> dict[str, dict[str, Any]]:
             }
             if row.get("new_label"):
                 entry["new_label"] = str(row["new_label"]).strip()
+            if row.get("recommended_action"):
+                entry["recommended_action"] = str(row["recommended_action"]).strip()
+            if row.get("merge_target"):
+                entry["merge_target"] = str(row["merge_target"]).strip()
             overrides[nid] = entry
     return overrides
+
+
+def _renormalize_upstream_weights(edges: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ensure each source node's `upstream` edge weights sum to exactly 1.0."""
+    by_src: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for e in edges:
+        if e.get("rel") == "upstream":
+            by_src[str(e["source"])].append(e)
+    for src, elist in by_src.items():
+        if not elist:
+            continue
+        raw_ws = [max(0.0, float(e.get("weight", 1.0))) for e in elist]
+        total = sum(raw_ws)
+        if total <= 0.0:
+            raw_ws = [1.0] * len(elist)
+            total = float(len(elist))
+        scaled = [round(w / total, 6) for w in raw_ws]
+        # Adjust residual on the largest-weight edge so sum is exact 1.0
+        residual = round(1.0 - sum(scaled), 6)
+        if residual != 0.0:
+            max_idx = max(range(len(scaled)), key=lambda i: scaled[i])
+            scaled[max_idx] = round(scaled[max_idx] + residual, 6)
+        for e, w in zip(elist, scaled):
+            e["weight"] = w
+    return edges
 
 
 def hygienize_graph(
@@ -955,7 +1095,7 @@ def hygienize_graph(
     merge_map: dict[str, str] = DEFAULT_MERGE_MAP,
     overrides: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, str], dict[str, int]]:
-    """Merge duplicate nodes as aliases, redirect edges, and apply definitional overrides (no boilerplate)."""
+    """Merge duplicate & merge_to_parent nodes as aliases, redirect edges, renormalize weights, and apply overrides."""
     raw_nodes = graph.get("nodes") or []
     raw_edges = graph.get("edges") or []
     present_ids = {str(n["id"]) for n in raw_nodes if isinstance(n, dict) and n.get("id")}
@@ -963,6 +1103,22 @@ def hygienize_graph(
     active_map: dict[str, str] = {
         old: new for old, new in merge_map.items() if old in present_ids and new in present_ids and old != new
     }
+    # Fold any merge_to_parent recommendations from overrides into active_map.
+    for nid, ov in (overrides or {}).items():
+        if ov.get("recommended_action") == "merge_to_parent":
+            tgt = str(ov.get("merge_target") or "").strip()
+            if nid in present_ids and tgt in present_ids and nid != tgt and nid not in active_map:
+                active_map[nid] = tgt
+
+    # Resolve transitive chains safely (guarded against cycles).
+    for old in list(active_map):
+        seen = {old}
+        cur = active_map[old]
+        while cur in active_map and active_map[cur] not in seen:
+            seen.add(cur)
+            cur = active_map[cur]
+        if cur != old and cur in present_ids:
+            active_map[old] = cur
 
     by_id: dict[str, dict[str, Any]] = {}
     for n in raw_nodes:
@@ -975,12 +1131,15 @@ def hygienize_graph(
             "description": str(n.get("description") or "").strip(),
         }
 
-    # Fold merged nodes' labels, aliases, and richer descriptions into canonical targets.
+    # Fold merged nodes' labels, aliases, and richer descriptions (only for non-parent merges) into canonical targets.
     for n in raw_nodes:
         old_id = str(n["id"])
         if old_id not in active_map:
             continue
-        tgt = by_id[active_map[old_id]]
+        tgt_id = active_map[old_id]
+        if tgt_id not in by_id:
+            continue
+        tgt = by_id[tgt_id]
         existing_lower = {_alias_text(a).lower() for a in tgt["aliases"] if _alias_text(a)}
         existing_lower.add(str(tgt.get("label") or "").strip().lower())
         cand_aliases = [str(n.get("label") or "").strip()] + [_alias_text(a) for a in (n.get("aliases") or [])]
@@ -988,8 +1147,10 @@ def hygienize_graph(
             if al and al.lower() not in existing_lower:
                 tgt["aliases"].append(al)
                 existing_lower.add(al.lower())
+        # Don't overwrite a coarse/sector parent's description with a child's stub description.
+        is_parent_merge = str(tgt_id).startswith(("c.", "s.")) and str(old_id).startswith("f.")
         old_desc = str(n.get("description") or "").strip()
-        if len(old_desc) > len(tgt["description"]):
+        if not is_parent_merge and len(old_desc) > len(tgt["description"]):
             tgt["description"] = old_desc
 
     # Redirect, deduplicate, and remove self-loops from edges.
@@ -999,7 +1160,7 @@ def hygienize_graph(
         src = active_map.get(str(e.get("source") or ""), str(e.get("source") or ""))
         dst = active_map.get(str(e.get("target") or ""), str(e.get("target") or ""))
         rel = str(e.get("rel") or "upstream")
-        if not src or not dst or src == dst:
+        if not src or not dst or src == dst or src not in by_id or dst not in by_id:
             continue
         key = (src, dst, rel)
         if key in seen_edges:
@@ -1007,15 +1168,19 @@ def hygienize_graph(
         seen_edges.add(key)
         clean_edges.append({**e, "source": src, "target": dst, "rel": rel})
 
+    clean_edges = _renormalize_upstream_weights(clean_edges)
+
     # Apply explicit LLM-authored definitional overrides, rename person-noun labels, and scrub stray aliases.
     defs_applied = 0
     labels_renamed = 0
     aliases_dropped = 0
     for nid, ov in (overrides or {}).items():
-        canon = active_map.get(nid, nid)
-        if canon not in by_id:
+        if nid in active_map:
+            # Node was merged into its canonical target/parent — do not overwrite target's label/description.
             continue
-        node = by_id[canon]
+        if nid not in by_id:
+            continue
+        node = by_id[nid]
         new_label = str(ov.get("new_label") or "").strip()
         old_label = str(node.get("label") or "").strip()
         if new_label and new_label.lower() != old_label.lower():
@@ -1069,8 +1234,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-person-fixes", type=Path, default=DEFAULT_OUT_PERSON_FIXES)
     ap.add_argument("--fix-non-fields", action="store_true", help="Reframe non-field fine domains (awards, objects, orgs, catch-alls, meta-notes)")
     ap.add_argument("--out-non-field-fixes", type=Path, default=DEFAULT_OUT_NON_FIELD_FIXES)
-    ap.add_argument("--overrides", type=Path, action="append", default=[], help="JSONL file(s) of validated definition/label overrides to apply (later files win)")
+    ap.add_argument("--fill-short-descs", action="store_true", help="Generate definitions for empty/short fine domains")
+    ap.add_argument("--max-words", type=int, default=0, help="Target fine nodes with description word count <= max-words (0 = empty only)")
+    ap.add_argument("--out-short-descs", type=Path, default=DEFAULT_OUT_SHORT_DESCS)
+    ap.add_argument("--overrides", type=Path, action="append", default=[], help="JSONL file(s) of validated definition/label overrides to apply (defaults to DEFAULT_OVERRIDE_FILES when omitted)")
     ap.add_argument("--no-resume", action="store_true")
+    ap.add_argument("--no-web-fallback", action="store_true", help="Disable Wikipedia lead-summary fallback on low-confidence/invalid drafts")
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args(argv)
 
@@ -1085,6 +1254,7 @@ def main(argv: list[str] | None = None) -> int:
             model_id=args.model,
             out_path=args.out_pilot,
             resume=not args.no_resume,
+            web_fallback=not args.no_web_fallback,
         )
         valid_n = sum(1 for r in rows if r.get("valid"))
         dropped_n = sum(len(r.get("drop_aliases") or []) for r in rows)
@@ -1152,8 +1322,45 @@ def main(argv: list[str] | None = None) -> int:
         }, indent=2))
         return 0
 
+    if args.fill_short_descs:
+        existing_overrides: dict[str, dict[str, Any]] = {}
+        for ov_path in DEFAULT_OVERRIDE_FILES:
+            if ov_path != args.out_short_descs and ov_path.exists():
+                existing_overrides.update(load_overrides_jsonl(ov_path))
+        merged_graph, _, _ = hygienize_graph(graph, overrides=existing_overrides)
+        targets = sorted(
+            (
+                n for n in (merged_graph.get("nodes") or [])
+                if str(n.get("id") or "").startswith("f.")
+                and len(str(n.get("description") or "").split()) <= args.max_words
+            ),
+            key=lambda x: str(x["id"]),
+        )
+        ctx = build_context(merged_graph)
+        rows = generate_definitions_mlx(
+            targets,
+            ctx,
+            model_id=args.model,
+            out_path=args.out_short_descs,
+            resume=not args.no_resume,
+            web_fallback=not args.no_web_fallback,
+        )
+        # Bulk fill should not auto-drop genuine synonyms; clear drop_aliases unless verified separately.
+        cleaned_rows = [{**r, "drop_aliases": [], "clean_aliases": r.get("old_aliases", [])} for r in rows]
+        args.out_short_descs.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in cleaned_rows) + ("\n" if cleaned_rows else ""), encoding="utf-8")
+        valid_n = sum(1 for r in cleaned_rows if r.get("valid"))
+        print(json.dumps({
+            "short_descs_out": str(args.out_short_descs),
+            "max_words": args.max_words,
+            "total": len(cleaned_rows),
+            "valid": valid_n,
+            "invalid": len(cleaned_rows) - valid_n,
+        }, indent=2))
+        return 0
+
+    ov_paths = list(args.overrides) if args.overrides else list(DEFAULT_OVERRIDE_FILES)
     overrides: dict[str, dict[str, Any]] = {}
-    for ov_path in args.overrides:
+    for ov_path in ov_paths:
         if ov_path and ov_path.exists():
             overrides.update(load_overrides_jsonl(ov_path))
     clean, id_map, stats = hygienize_graph(graph, overrides=overrides or None)

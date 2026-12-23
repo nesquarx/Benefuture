@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""LI.146 real-text bank builder & linter (`bank_li146.jsonl`).
+
+Reads openly licensed, unlabelled real-text paragraphs (`untargeted_paragraphs.jsonl`, strictly
+disjoint from the sealed `paragraphs_test.jsonl`), infers the focus person (or `"I"` for first-person
+narratives, skipping non-person newsletter boilerplate), runs the end-to-end LI.146 extractor
+(`li146_extractor.py`), and lints every invariant:
+- 0 invalid domain IDs
+- 0 non-verbatim spans
+- 0 `actor != "focus"` acts carrying relations
+- 0 contact leaks (emails / phone numbers)
+- Recurring `new_domains` suggestions (`>= 2` distinct paragraphs, per LI.146(b))
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any
+
+from lifeimage import li146_extractor as ext
+from lifeimage import li146_prestep as prestep
+from lifeimage import li146_step1_parse as step1
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_INPUT = ROOT / "data/library/li146/untargeted_paragraphs.jsonl"
+DEFAULT_OUT = ROOT / "data/library/li146/bank_li146.jsonl"
+DEFAULT_SUMMARY = ROOT / "data/library/li146/bank_li146_summary.json"
+DEFAULT_GRAPH = ext.DEFAULT_GRAPH_PATH
+DEFAULT_ID_MAP = ext.DEFAULT_ID_MAP_PATH
+
+guard_not_sealed_test = step1.guard_not_sealed_test
+
+_EMAIL_RX = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+_PHONE_RX = re.compile(r"(?:\+?\d[\d\s\-()]{8,}\d)")
+_FIRST_PERSON_RX = re.compile(r"\b(?:I|I'm|I've|I'd|I'll|my|me|myself)\b")
+_BOILERPLATE_RX = re.compile(r"\b(?:subscribe to|support this coverage|donating here|this story is part of|newsletter)\b", re.I)
+
+_BAD_PERSON_NAMES = frozenset({
+    "global voices", "civic media", "ranking digital rights", "digital communities",
+    "library congress", "united states", "new york", "human rights", "world war",
+    "subscribe", "undertones", "spotlight", "december", "january", "february",
+    "march", "april", "may", "june", "july", "august", "september", "october", "november",
+})
+
+
+def infer_focus_for_paragraph(text: str) -> str | None:
+    """Infer primary focus person name, `'I'` for first-person narrative, or None for boilerplate."""
+    t = str(text or "").strip()
+    if not t or len(t.split()) < 10:
+        return None
+    if _BOILERPLATE_RX.search(t):
+        return None
+
+    spans = prestep.extract_person_org_spans(t, "")
+    counts: Counter[str] = Counter()
+    for sp in spans:
+        if sp.get("type", sp.get("label")) != "PERSON":
+            continue
+        name = str(sp.get("text") or "").strip()
+        if not name or len(name.split()) > 4:
+            continue
+        # Reject possessives, prepositional openings ("In Nepal"), and short ALL-CAPS acronyms ("CJP")
+        if name.endswith(("'s", "’s")) or name.lower().startswith(("in ", "at ", "on ", "by ", "for ", "from ", "the ", "under ", "after ")):
+            continue
+        if name.isupper() and len(name) <= 5:
+            continue
+        if name.lower() in _BAD_PERSON_NAMES:
+            continue
+        counts[name] += 1
+
+    fp_count = len(_FIRST_PERSON_RX.findall(t))
+    if counts:
+        top_name, top_n = counts.most_common(1)[0]
+        # Prefer first-person narrator when clearly dominant ("I ... I ... I ...")
+        if fp_count >= 3 and top_n < 2:
+            return "I"
+        return top_name
+    if fp_count >= 2:
+        return "I"
+    return None
+
+
+def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dict[str, Any]:
+    """Check bank invariants and aggregate recurring `new_domains` suggestions."""
+    invalid_doms = 0
+    non_verbatim = 0
+    other_with_rels = 0
+    contact_leaks = 0
+    total_acts = 0
+    focus_acts = 0
+    auto_hc = 0
+    needs_rev = 0
+    new_dom_paras: dict[str, set[str]] = defaultdict(set)
+
+    for rec in records:
+        pid = str(rec.get("id") or "")
+        text = str(rec.get("text") or "")
+        if _EMAIL_RX.search(text) or _PHONE_RX.search(text):
+            contact_leaks += 1
+        if rec.get("review_status") == "auto_high_conf":
+            auto_hc += 1
+        else:
+            needs_rev += 1
+        for act in rec.get("acts") or []:
+            total_acts += 1
+            span = str(act.get("span") or "")
+            if text and span and span not in text:
+                non_verbatim += 1
+            rels = act.get("relations") or {}
+            placed = [d for r in ext.RELATIONS for d in (rels.get(r) or [])]
+            if act.get("actor") == "focus":
+                focus_acts += 1
+            elif placed:
+                other_with_rels += 1
+            for d in placed:
+                if d not in valid_ids:
+                    invalid_doms += 1
+        for nd in rec.get("new_domains") or []:
+            name = str(nd.get("name") or "").strip().lower()
+            if name:
+                new_dom_paras[name].add(pid)
+
+    recurring = sorted(
+        (
+            {"name": name, "count": len(pids), "paragraphs": sorted(pids)}
+            for name, pids in new_dom_paras.items()
+            if len(pids) >= 2
+        ),
+        key=lambda x: (-x["count"], x["name"]),
+    )
+    return {
+        "paragraphs": len(records),
+        "total_acts": total_acts,
+        "focus_acts": focus_acts,
+        "auto_high_conf": auto_hc,
+        "needs_review": needs_rev,
+        "invalid_domain_ids": invalid_doms,
+        "non_verbatim_spans": non_verbatim,
+        "other_acts_with_relations": other_with_rels,
+        "contact_leaks": contact_leaks,
+        "recurring_new_domains": recurring,
+    }
+
+
+def build_bank(
+    input_path: Path = DEFAULT_INPUT,
+    out_path: Path = DEFAULT_OUT,
+    summary_path: Path = DEFAULT_SUMMARY,
+    *,
+    graph_path: Path = DEFAULT_GRAPH,
+    id_map_path: Path | None = DEFAULT_ID_MAP,
+    model_name: str = ext.DEFAULT_MODEL,
+    embedder_name: str = ext.DEFAULT_EMBEDDER,
+    limit: int | None = None,
+    resume: bool = True,
+) -> dict[str, Any]:
+    """Run the LI.146 extractor over person-focused real paragraphs and write `bank_li146.jsonl`."""
+    guard_not_sealed_test(input_path)
+    if not graph_path.exists():
+        graph_path = ext.DEFAULT_FALLBACK_GRAPH
+    graph = step1.load_domain_graph(graph_path)
+    valid_ids = {str(n["id"]) for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
+    id_map = json.loads(id_map_path.read_text(encoding="utf-8")) if (id_map_path and id_map_path.exists()) else None
+
+    raw_rows = [json.loads(x) for x in input_path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    candidates: list[dict[str, Any]] = []
+    skipped_no_focus = 0
+    for r in raw_rows:
+        text = str(r.get("text") or "").strip()
+        focus = str(r.get("focus") or "").strip() or infer_focus_for_paragraph(text)
+        if not focus:
+            skipped_no_focus += 1
+            continue
+        candidates.append({**r, "focus": focus})
+    if limit is not None:
+        candidates = candidates[:limit]
+
+    done_by_id: dict[str, dict[str, Any]] = {}
+    if resume and out_path.exists():
+        for line in out_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if r.get("id"):
+                done_by_id[str(r["id"])] = r
+
+    pending = [r for r in candidates if str(r.get("id") or "") not in done_by_id]
+    metas: list[dict[str, Any]] = []
+    if pending:
+        shortlister = ext.GraniteShortlister(graph, model_name=embedder_name)
+        engine = ext.SharedMLXEngine(model_name=model_name)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        t_start = time.time()
+        t_hb = t_start
+        mode = "a" if (resume and out_path.exists() and done_by_id) else "w"
+        with out_path.open(mode, encoding="utf-8") as fh:
+            for idx, para in enumerate(pending, 1):
+                rec, meta = ext.extract_paragraph(
+                    para,
+                    graph=graph,
+                    shortlister=shortlister,
+                    step1_backend=engine.step1_backend,
+                    step3_backend=engine.step3_backend,
+                    id_map=id_map,
+                    use_prestep=True,
+                )
+                row = {
+                    **rec,
+                    "focus": para["focus"],
+                    "source": para.get("source"),
+                    "licence": para.get("licence"),
+                    "url": para.get("url"),
+                    "tags": para.get("tags") or [],
+                    "text": para.get("text") or "",
+                }
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+                fh.flush()
+                done_by_id[row["id"]] = row
+                metas.append(meta)
+                now = time.time()
+                if (now - t_hb) >= 60.0 or idx == len(pending):
+                    elapsed = now - t_start
+                    rate = idx / max(elapsed, 1e-6)
+                    eta = (len(pending) - idx) / max(rate, 1e-6)
+                    print(
+                        f"[PROGRESS] bank_li146: {idx}/{len(pending)} ({100.0 * idx / len(pending):.1f}%) "
+                        f"elapsed={elapsed:.0f}s eta={eta:.0f}s s/para={elapsed/idx:.1f} "
+                        f"peak_rss_mb={max(m['rss_mb'] for m in metas):.0f}",
+                        flush=True,
+                    )
+                    t_hb = now
+
+    ordered = [done_by_id[str(r["id"])] for r in candidates if str(r["id"]) in done_by_id]
+    lint = lint_bank_records(ordered, valid_ids)
+    summary = {
+        "input": str(input_path.name),
+        "out": str(out_path.name),
+        "graph": str(graph_path.name),
+        "input_rows": len(raw_rows),
+        "skipped_no_focus": skipped_no_focus,
+        "newly_processed": len(metas),
+        "avg_s_per_para": round(sum(m["elapsed_s"] for m in metas) / max(1, len(metas)), 2) if metas else None,
+        "peak_rss_mb": max((m["rss_mb"] for m in metas), default=None),
+        "lint": lint,
+    }
+    summary_path.parent.mkdir(parents=True, exist_ok=True)
+    summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    return summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--input", type=Path, default=DEFAULT_INPUT)
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--summary", type=Path, default=DEFAULT_SUMMARY)
+    ap.add_argument("--graph", type=Path, default=DEFAULT_GRAPH)
+    ap.add_argument("--id-map", type=Path, default=DEFAULT_ID_MAP)
+    ap.add_argument("--model", default=ext.DEFAULT_MODEL)
+    ap.add_argument("--embedder", default=ext.DEFAULT_EMBEDDER)
+    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--no-resume", action="store_true")
+    ap.add_argument("--lint", type=Path, default=None, help="Lint an existing bank JSONL file and exit")
+    args = ap.parse_args(argv)
+
+    if args.lint is not None:
+        guard_not_sealed_test(args.lint)
+        gpath = args.graph if args.graph.exists() else ext.DEFAULT_FALLBACK_GRAPH
+        graph = step1.load_domain_graph(gpath)
+        valid_ids = {str(n["id"]) for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
+        records = [json.loads(x) for x in args.lint.read_text(encoding="utf-8").splitlines() if x.strip()]
+        rep = lint_bank_records(records, valid_ids)
+        print(json.dumps(rep, indent=2), flush=True)
+        bad = rep["invalid_domain_ids"] + rep["non_verbatim_spans"] + rep["other_acts_with_relations"] + rep["contact_leaks"]
+        return 1 if bad else 0
+
+    summary = build_bank(
+        input_path=args.input,
+        out_path=args.out,
+        summary_path=args.summary,
+        graph_path=args.graph,
+        id_map_path=args.id_map,
+        model_name=args.model,
+        embedder_name=args.embedder,
+        limit=args.limit,
+        resume=not args.no_resume,
+    )
+    print(json.dumps(summary, indent=2), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

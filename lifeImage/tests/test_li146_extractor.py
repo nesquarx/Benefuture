@@ -1,0 +1,167 @@
+"""Unit tests for the end-to-end LI.146 neurosymbolic extractor (CI-safe, no model downloads)."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lifeimage import li146_extractor as ext
+from lifeimage import li146_score
+
+
+def _mini_graph() -> dict:
+    return {
+        "nodes": [
+            {"id": "c.health", "label": "Health", "level": "coarse", "description": "Medical care and health services", "aliases": []},
+            {"id": "c.education", "label": "Education", "level": "coarse", "description": "Formal and informal learning", "aliases": []},
+            {"id": "f.dental_studies", "label": "Dental studies", "level": "fine", "description": "Training in preventing, diagnosing, and treating tooth and gum conditions.", "aliases": ["dentistry", "studying dentistry"]},
+            {"id": "f.doctorate", "label": "Doctorate", "level": "fine", "description": "Completing an advanced doctoral research degree.", "aliases": ["PhD"]},
+        ],
+        "edges": [
+            {"source": "f.dental_studies", "target": "c.health", "rel": "upstream"},
+            {"source": "f.doctorate", "target": "c.education", "rel": "upstream"},
+        ],
+    }
+
+
+def test_guard_blocks_sealed_test():
+    with pytest.raises(ValueError, match="sealed"):
+        ext.guard_not_sealed_test(Path("lifeImage/data/library/li146/paragraphs_test.jsonl"))
+
+
+def test_verify_step3_selection_enforces_rules():
+    valid_ids = {"c.health", "c.education", "f.dental_studies", "f.doctorate"}
+    id_map = {"f.studying_dentistry": "f.dental_studies"}
+
+    # actor != focus => always empty relations
+    act_other = {"verb": "taught", "span": "Her teacher taught her", "actor": "other", "status": "occurred", "agency": "producer"}
+    res_other, stats_other = ext.verify_step3_selection(
+        {"relations": {"form": ["f.dental_studies"], "content": [], "outcome": [], "setting": []}},
+        act_other,
+        valid_ids=valid_ids,
+        id_map=id_map,
+    )
+    assert res_other["relations"] == {"form": [], "content": [], "outcome": [], "setting": []}
+    assert stats_other["dropped_invalid_domains"] == 0
+
+    # focus act => canonicalizes id_map, drops hallucinated ids, clamps weights/confidences, flags needs_review
+    act_focus = {"verb": "studied", "span": "studied dentistry", "actor": "focus", "status": "occurred", "agency": "participant", "outcome_text": ""}
+    raw = {
+        "relations": {
+            "form": ["f.studying_dentistry", "f.does_not_exist"],
+            "content": ["c.health"],
+            "outcome": [],
+            "setting": [],
+        },
+        "domain_weights": {"f.studying_dentistry": 1.8, "c.health": -0.2},
+        "domain_confidences": {"f.studying_dentistry": 0.92, "c.health": 0.55},
+        "outcome_strength": None,
+        "no_leaf_fits": False,
+        "new_domains": [],
+    }
+    res, stats = ext.verify_step3_selection(raw, act_focus, valid_ids=valid_ids, id_map=id_map)
+    assert res["relations"]["form"] == ["f.dental_studies"]
+    assert res["relations"]["content"] == ["c.health"]
+    assert res["domain_weights"]["f.dental_studies"] == 1.0
+    assert res["domain_weights"]["c.health"] == 0.1
+    assert res["domain_confidences"]["f.dental_studies"] == 0.92
+    assert res["domain_confidences"]["c.health"] == 0.55
+    assert res["min_confidence"] == 0.55
+    assert res["needs_review"] is True
+    assert stats["dropped_invalid_domains"] == 1
+
+
+def test_shortlister_ranks_with_mock_embedder():
+    graph = _mini_graph()
+
+    class _MockEmbedder:
+        prompts = {}
+
+        def encode(self, texts, normalize_embeddings=True, **kwargs):
+            # Simple 2D orthogonal mock vectors: [health/dental, education/phd]
+            import math
+            out = []
+            for t in texts:
+                tl = t.lower()
+                h = 1.0 if any(k in tl for k in ("tooth", "dent", "health", "medical")) else 0.05
+                e = 1.0 if any(k in tl for k in ("phd", "doctor", "educat", "learn")) else 0.05
+                n = math.hypot(h, e)
+                out.append([h / n, e / n])
+            return out
+
+    sl = ext.GraniteShortlister(graph, embedder=_MockEmbedder(), lex_weight=0.12)
+    cands = sl.shortlist("studied dentistry", top_k=2)
+    assert len(cands) == 2
+    assert cands[0]["id"] == "f.dental_studies"
+    assert cands[0]["parents"] == ["Health"]
+
+
+def test_extract_paragraph_end_to_end_stubbed():
+    graph = _mini_graph()
+    para = {"id": "p1", "focus": "Maya Lin", "text": "Maya Lin studied dentistry and completed a PhD."}
+
+    def step1_stub(prompt, schema):
+        return {
+            "life_stage": "youth",
+            "acts": [
+                {
+                    "verb": "studied",
+                    "span": "Maya Lin studied dentistry",
+                    "actor": "focus",
+                    "status": "occurred",
+                    "agency": "participant",
+                    "outcome_text": "",
+                    "life_stage": "youth",
+                    "confidence": 0.92,
+                },
+                {
+                    "verb": "completed",
+                    "span": "completed a PhD",
+                    "actor": "focus",
+                    "status": "occurred",
+                    "agency": "participant",
+                    "outcome_text": "completed a PhD",
+                    "life_stage": "youth",
+                    "confidence": 0.9,
+                },
+            ],
+        }
+
+    class _StubShortlister:
+        def shortlist(self, span, verb="", top_k=25):
+            return [
+                {"id": "f.dental_studies", "label": "Dental studies", "level": "fine", "description": "Tooth care", "parents": ["Health"], "score": 0.9},
+                {"id": "f.doctorate", "label": "Doctorate", "level": "fine", "description": "Doctoral degree", "parents": ["Education"], "score": 0.85},
+            ]
+
+    def step3_stub(system, user, max_tokens=360):
+        if "dentistry" in user:
+            return '{"relations":{"form":["f.dental_studies"],"content":[],"outcome":[],"setting":[]},"domain_weights":{"f.dental_studies":0.9},"domain_confidences":{"f.dental_studies":0.91},"outcome_strength":null,"no_leaf_fits":false,"new_domains":[]}'
+        return '{"relations":{"form":["f.doctorate"],"content":[],"outcome":["f.doctorate"],"setting":[]},"domain_weights":{"f.doctorate":0.95},"domain_confidences":{"f.doctorate":0.88},"outcome_strength":"strong","no_leaf_fits":false,"new_domains":[]}'
+
+    rec, meta = ext.extract_paragraph(
+        para,
+        graph=graph,
+        shortlister=_StubShortlister(),
+        step1_backend=step1_stub,
+        step3_backend=step3_stub,
+        id_map={},
+    )
+    assert rec["id"] == "p1"
+    assert len(rec["acts"]) == 2
+    assert rec["acts"][0]["relations"]["form"] == ["f.dental_studies"]
+    assert rec["acts"][1]["relations"]["outcome"] == ["f.doctorate"]
+    assert rec["acts"][1]["outcome_strength"] == "strong"
+    assert rec["review_status"] == "auto_high_conf"
+    assert rec["min_confidence"] >= 0.88
+    assert meta["dropped_invalid_domains"] == 0
+
+    # Compatible with li146_score.compare
+    sc = li146_score.compare([rec], [rec], graph)
+    assert sc["act_f1"] == 1.0
+    assert sc["leaf_exact"] == 1.0

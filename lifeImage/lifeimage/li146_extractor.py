@@ -1,0 +1,582 @@
+#!/usr/bin/env python3
+"""LI.146 end-to-end neurosymbolic extractor: Pre-step + Step 1 Parse + Step 2 Shortlist + Step 3 Selector.
+
+Combines:
+- Pre-step (`li146_prestep`): verbatim sentences, PERSON/ORG spans, focus coreference.
+- Step 1 (`li146_step1_parse`): local MLX small model (`mlx-community/Qwen3-4B-4bit`) with Outlines
+  grammar-constrained JSON producing verbatim acts with actor/status/agency/life_stage/confidence.
+- Step 2 (`GraniteShortlister`): `ibm-granite/granite-embedding-english-r2` cosine similarity +
+  `rapidfuzz` lexical bonus over the cleaned domain graph.
+- Step 3 (`step3_backend`): same loaded local MLX model (`enable_thinking=False`) selecting
+  `(relations, domain_weights, domain_confidences, outcome_strength, no_leaf_fits, new_domains)`
+  from ONLY the act and its top-K domain shortlist (never tuning paragraphs or gold labels).
+
+Heavy ML libraries (`mlx_lm`, `outlines`, `sentence_transformers`, `rapidfuzz`) are lazy-imported
+so CI remains green with zero model downloads.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import time
+from collections import defaultdict
+from pathlib import Path
+from typing import Any, Callable
+
+from lifeimage import li146_score
+from lifeimage import li146_step1_parse as step1
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_GRAPH_PATH = ROOT / "data/library/li146/bf_domain_graph_v1_clean.json"
+DEFAULT_FALLBACK_GRAPH = ROOT / "data/library/local_loop/bf_domain_graph_v1.json"
+DEFAULT_ID_MAP_PATH = ROOT / "data/library/li146/domain_id_map.json"
+DEFAULT_MODEL = step1.DEFAULT_MODEL
+DEFAULT_EMBEDDER = "ibm-granite/granite-embedding-english-r2"
+RELATIONS = ("form", "content", "outcome", "setting")
+
+guard_not_sealed_test = step1.guard_not_sealed_test
+
+_THINK_RX = re.compile(r"<think>.*?</think>", re.S | re.I)
+
+_STEP3_SYSTEM_PROMPT = (
+    "You assign domain IDs and relation roles to a single extracted life/work act using ONLY the provided candidate list.\n"
+    "Return strictly valid JSON with keys:\n"
+    '{"relations":{"form":[],"content":[],"outcome":[],"setting":[]},'
+    '"domain_weights":{"id":0.1-1.0},"domain_confidences":{"id":0.0-1.0},'
+    '"outcome_strength":"strong"|"weak"|null,"no_leaf_fits":false,"new_domains":[]}\n'
+    "Rules:\n"
+    "- Use ONLY domain IDs present in `candidates`. Never invent an ID.\n"
+    "- `form`: the kind of act (e.g. teaching, studying, working, writing, attending).\n"
+    "- `content`: the subject, topic, or field involved. A topic or venue is never the `form`.\n"
+    "- `outcome`: a stated change only (e.g. degree/certification obtained -> outcome_strength='strong'; "
+    "new classification/conversion/honour/naming -> outcome_strength='weak').\n"
+    "- `setting`: a stated venue/setting only.\n"
+    "- Honours/namings (e.g. a building or award named after someone) confer no skill: leave skill/topic relations empty "
+    "and put a short entry in `new_domains` if no honours domain fits.\n"
+    "- Prefer the most specific `f.` fine domain that fits. If only a broad `c.` domain fits, set `no_leaf_fits`: true. "
+    "An empty relation is better than a loose one.\n"
+    "- `domain_weights`: 0.1-1.0 importance of that domain to this act. `domain_confidences`: 0.0-1.0 certainty.\n"
+    "- `new_domains`: array of {\"name\",\"description\",\"parents\":[ids],\"duplicate_of\":id_or_null,\"span\"} only when needed."
+)
+
+
+def _clamp(val: Any, lo: float, hi: float, default: float) -> float:
+    try:
+        x = float(val)
+    except Exception:
+        return default
+    if math.isnan(x) or math.isinf(x):
+        return default
+    return round(max(lo, min(hi, x)), 3)
+
+
+def _alias_text(a: Any) -> str:
+    return str(a.get("text") if isinstance(a, dict) else a).strip()
+
+
+def _extract_json_obj(text: str) -> dict[str, Any]:
+    cleaned = _THINK_RX.sub("", str(text or "")).strip()
+    return step1._extract_json_obj(cleaned)
+
+
+class GraniteShortlister:
+    """Bi-encoder + lexical token_set_ratio domain shortlister over a domain graph."""
+
+    def __init__(
+        self,
+        graph: dict[str, Any],
+        *,
+        model_name: str = DEFAULT_EMBEDDER,
+        lex_weight: float = 0.12,
+        embedder: Any | None = None,
+    ) -> None:
+        self.model_name = model_name
+        self.lex_weight = lex_weight
+        nodes = [n for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")]
+        self.nodes_by_id = {str(n["id"]): n for n in nodes}
+        self.ids = sorted(self.nodes_by_id)
+        self.parents_by_id: dict[str, list[str]] = defaultdict(list)
+        for e in graph.get("edges") or []:
+            if e.get("rel") == "upstream" and e.get("source") and e.get("target"):
+                src, dst = str(e["source"]), str(e["target"])
+                if dst in self.nodes_by_id:
+                    plbl = str(self.nodes_by_id[dst].get("label") or dst).strip()
+                    if plbl and plbl not in self.parents_by_id[src]:
+                        self.parents_by_id[src].append(plbl)
+
+        self.lex_texts: list[str] = []
+        docs: list[str] = []
+        for nid in self.ids:
+            n = self.nodes_by_id[nid]
+            lbl = str(n.get("label") or nid).strip()
+            als = ", ".join(_alias_text(a) for a in (n.get("aliases") or [])[:6] if _alias_text(a))
+            desc = str(n.get("description") or "")[:240].strip()
+            self.lex_texts.append(f"{lbl} {als}".lower().strip())
+            docs.append(". ".join(filter(None, [lbl, als, desc])))
+
+        if embedder is None:
+            from sentence_transformers import SentenceTransformer
+
+            t0 = time.time()
+            print(f"[LOAD] Loading shortlister embedder {model_name} for {len(docs)} domains...", flush=True)
+            embedder = SentenceTransformer(model_name, device="cpu")
+            print(f"[LOAD] Encoding {len(docs)} domains...", flush=True)
+            vecs = embedder.encode(docs, normalize_embeddings=True, batch_size=64, show_progress_bar=False)
+            print(f"[LOAD] Shortlister ready in {time.time() - t0:.1f}s", flush=True)
+        else:
+            vecs = embedder.encode(docs, normalize_embeddings=True)
+
+        self.embedder = embedder
+        self.doc_vecs = vecs
+
+    def _dot_scores(self, q_vec: Any) -> list[float]:
+        # Works with both numpy arrays and plain Python lists (CI-safe)
+        try:
+            import numpy as np
+
+            return (np.asarray(self.doc_vecs, dtype=float) @ np.asarray(q_vec, dtype=float)).tolist()
+        except Exception:
+            return [sum(float(a) * float(b) for a, b in zip(row, q_vec)) for row in self.doc_vecs]
+
+    def _lex_score(self, q_low: str, doc_low: str) -> float:
+        if not q_low or not doc_low:
+            return 0.0
+        try:
+            from rapidfuzz import fuzz
+
+            return float(fuzz.token_set_ratio(q_low, doc_low)) / 100.0
+        except Exception:
+            qs = set(re.findall(r"[a-z0-9]+", q_low))
+            ds = set(re.findall(r"[a-z0-9]+", doc_low))
+            return len(qs & ds) / max(1, len(qs))
+
+    def shortlist(self, span: str, verb: str = "", top_k: int = 25) -> list[dict[str, Any]]:
+        query = span.strip() or verb.strip()
+        kw = {"prompt_name": "query"} if "query" in (getattr(self.embedder, "prompts", None) or {}) else {}
+        q_vecs = self.embedder.encode([query], normalize_embeddings=True, **kw)
+        q_vec = q_vecs[0]
+        cos_scores = self._dot_scores(q_vec)
+        q_low = query.lower()
+        scored: list[tuple[float, str]] = []
+        for idx, nid in enumerate(self.ids):
+            lex = self._lex_score(q_low, self.lex_texts[idx]) if self.lex_weight > 0 else 0.0
+            score = float(cos_scores[idx]) + self.lex_weight * lex
+            scored.append((score, nid))
+        scored.sort(key=lambda x: (-x[0], x[1]))
+        out: list[dict[str, Any]] = []
+        for score, nid in scored[:top_k]:
+            n = self.nodes_by_id[nid]
+            out.append({
+                "id": nid,
+                "label": str(n.get("label") or nid).strip(),
+                "level": str(n.get("level") or ("coarse" if nid.startswith("c.") else "fine")),
+                "description": str(n.get("description") or "")[:180].strip(),
+                "parents": self.parents_by_id.get(nid, [])[:3],
+                "score": round(score, 4),
+            })
+        return out
+
+
+class SharedMLXEngine:
+    """Loads one local MLX model once and serves both Step 1 (Outlines JSON) and Step 3 (MLX generate)."""
+
+    def __init__(self, model_name: str = DEFAULT_MODEL, *, step1_max_tokens: int = 1200) -> None:
+        import mlx.core as mx
+        import mlx_lm
+        import outlines
+
+        self.model_name = model_name
+        self.step1_max_tokens = step1_max_tokens
+        self._mx = mx
+        self._mlx_lm = mlx_lm
+        self._outlines = outlines
+
+        t0 = time.time()
+        print(f"[LOAD] Loading shared MLX model {model_name}...", flush=True)
+        self.model, self.tokenizer = mlx_lm.load(model_name)
+        self.outlines_model = None
+        try:
+            self.outlines_model = outlines.from_mlxlm(self.model, self.tokenizer)
+        except Exception as exc:
+            print(f"[WARN] outlines.from_mlxlm unavailable ({exc}); using mlx_lm.generate fallback", flush=True)
+        print(f"[LOAD] Shared MLX model ready in {time.time() - t0:.1f}s", flush=True)
+
+    def _format_prompt(self, system: str, user: str) -> str:
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        if hasattr(self.tokenizer, "apply_chat_template"):
+            try:
+                return self.tokenizer.apply_chat_template(
+                    messages,
+                    tokenize=False,
+                    add_generation_prompt=True,
+                    enable_thinking=False,
+                )
+            except TypeError:
+                return self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        return f"{system}\n\n{user}\n"
+
+    def step1_backend(self, user_prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        prompt = self._format_prompt(step1.STEP1_SYSTEM_PROMPT, user_prompt)
+        if hasattr(self._mx, "reset_peak_memory"):
+            self._mx.reset_peak_memory()
+        if self.outlines_model is not None:
+            try:
+                text = self.outlines_model(
+                    prompt,
+                    output_type=self._outlines.json_schema(schema),
+                    max_tokens=self.step1_max_tokens,
+                )
+                return _extract_json_obj(str(text))
+            except Exception as exc:
+                print(f"[WARN] outlines constrained decode failed ({exc}); falling back to mlx_lm.generate", flush=True)
+        text = self._mlx_lm.generate(self.model, self.tokenizer, prompt=prompt, max_tokens=self.step1_max_tokens, verbose=False)
+        return _extract_json_obj(str(text))
+
+    def step3_backend(self, system: str, user: str, max_tokens: int = 360) -> str:
+        prompt = self._format_prompt(system, user)
+        return str(self._mlx_lm.generate(self.model, self.tokenizer, prompt=prompt, max_tokens=max_tokens, verbose=False))
+
+
+def verify_step3_selection(
+    raw: dict[str, Any],
+    act: dict[str, Any],
+    *,
+    valid_ids: set[str],
+    id_map: dict[str, str] | None = None,
+    review_conf_threshold: float = 0.70,
+) -> tuple[dict[str, Any], dict[str, int]]:
+    """Validate and normalize a Step 3 domain/relation selection against the domain graph."""
+    empty_rels: dict[str, list[str]] = {r: [] for r in RELATIONS}
+    stats = {"dropped_invalid_domains": 0, "domains_kept": 0}
+
+    if str(act.get("actor") or "") != "focus":
+        return {
+            **act,
+            "relations": empty_rels,
+            "domain_weights": {},
+            "domain_confidences": {},
+            "outcome_strength": None,
+            "no_leaf_fits": False,
+            "min_confidence": round(_clamp(act.get("confidence"), 0.0, 1.0, 0.7), 3),
+            "needs_review": False,
+            "new_domains": [],
+        }, stats
+
+    raw_rels = raw.get("relations") if isinstance(raw.get("relations"), dict) else {}
+    raw_w = raw.get("domain_weights") if isinstance(raw.get("domain_weights"), dict) else {}
+    raw_c = raw.get("domain_confidences") if isinstance(raw.get("domain_confidences"), dict) else {}
+
+    # Index raw weights/confidences through id_map as well
+    mapped_w: dict[str, float] = {}
+    for k, v in raw_w.items():
+        ck = id_map.get(str(k), str(k)) if id_map else str(k)
+        mapped_w[ck] = _clamp(v, 0.1, 1.0, 0.75)
+    mapped_c: dict[str, float] = {}
+    for k, v in raw_c.items():
+        ck = id_map.get(str(k), str(k)) if id_map else str(k)
+        mapped_c[ck] = _clamp(v, 0.0, 1.0, 0.7)
+
+    clean_rels: dict[str, list[str]] = {r: [] for r in RELATIONS}
+    used_ids: list[str] = []
+    for r in RELATIONS:
+        vals = raw_rels.get(r)
+        if not isinstance(vals, list):
+            continue
+        seen: set[str] = set()
+        for d in vals:
+            ds = str(d or "").strip()
+            if not ds:
+                continue
+            canon = id_map.get(ds, ds) if id_map else ds
+            if canon not in valid_ids:
+                stats["dropped_invalid_domains"] += 1
+                continue
+            if canon not in seen:
+                clean_rels[r].append(canon)
+                seen.add(canon)
+                if canon not in used_ids:
+                    used_ids.append(canon)
+
+    weights = {d: mapped_w.get(d, 0.75) for d in used_ids}
+    confs = {d: mapped_c.get(d, 0.7) for d in used_ids}
+    stats["domains_kept"] = len(used_ids)
+
+    outcome_strength = raw.get("outcome_strength")
+    if outcome_strength not in ("strong", "weak"):
+        outcome_strength = None
+    no_leaf_fits = bool(raw.get("no_leaf_fits", False))
+
+    act_conf = _clamp(act.get("confidence"), 0.0, 1.0, 0.7)
+    all_confs = [act_conf] + list(confs.values())
+    min_conf = round(min(all_confs), 3)
+    needs_review = bool(
+        min_conf < review_conf_threshold
+        or no_leaf_fits
+        or stats["dropped_invalid_domains"] > 0
+        or (not used_ids)
+    )
+
+    new_doms = []
+    for nd in raw.get("new_domains") if isinstance(raw.get("new_domains"), list) else []:
+        if isinstance(nd, dict) and str(nd.get("name") or "").strip():
+            parents = [
+                (id_map.get(str(p), str(p)) if id_map else str(p))
+                for p in (nd.get("parents") or [])
+                if (id_map.get(str(p), str(p)) if id_map else str(p)) in valid_ids
+            ]
+            dup = nd.get("duplicate_of")
+            if dup is not None:
+                dups = id_map.get(str(dup), str(dup)) if id_map else str(dup)
+                dup = dups if dups in valid_ids else None
+            new_doms.append({
+                "name": str(nd["name"]).strip(),
+                "description": str(nd.get("description") or "").strip(),
+                "parents": parents,
+                "duplicate_of": dup,
+                "span": str(nd.get("span") or act.get("span") or "").strip(),
+            })
+
+    return {
+        **act,
+        "relations": clean_rels,
+        "domain_weights": weights,
+        "domain_confidences": confs,
+        "outcome_strength": outcome_strength,
+        "no_leaf_fits": no_leaf_fits,
+        "min_confidence": min_conf,
+        "needs_review": needs_review,
+        "new_domains": new_doms,
+    }, stats
+
+
+def _format_step3_user(act: dict[str, Any], candidates: list[dict[str, Any]]) -> str:
+    payload = {
+        "act": {
+            "verb": act.get("verb") or "",
+            "span": act.get("span") or "",
+            "status": act.get("status") or "",
+            "agency": act.get("agency") or "",
+            "outcome_text": act.get("outcome_text") or "",
+        },
+        "candidates": [
+            {
+                "id": c["id"],
+                "label": c["label"],
+                "level": c["level"],
+                "description": c["description"],
+                "parents": c["parents"],
+            }
+            for c in candidates
+        ],
+    }
+    return "Assign domain IDs and relation roles for this focus act:\n" + json.dumps(payload, ensure_ascii=False)
+
+
+def extract_paragraph(
+    para_row: dict[str, Any],
+    *,
+    graph: dict[str, Any],
+    shortlister: Any,
+    step1_backend: Callable[[str, dict[str, Any]], dict[str, Any]],
+    step3_backend: Callable[[str, str, int], str],
+    id_map: dict[str, str] | None = None,
+    use_prestep: bool = True,
+    top_k: int = 25,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run full Pre-step + Step 1 + Step 2 + Step 3 extraction on one paragraph."""
+    valid_ids = {str(n["id"]) for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
+    t0 = time.perf_counter()
+
+    parsed, s1_meta = step1.parse_paragraph(
+        para_row,
+        valid_domain_ids=valid_ids,
+        backend_fn=step1_backend,
+        use_prestep=use_prestep,
+    )
+
+    out_acts: list[dict[str, Any]] = []
+    all_new_domains: list[dict[str, Any]] = []
+    dropped_inv = 0
+    kept_doms = 0
+    focus_acts = 0
+    t_s3 = 0.0
+
+    for act in parsed.get("acts") or []:
+        if act.get("actor") != "focus":
+            norm, st = verify_step3_selection({}, act, valid_ids=valid_ids, id_map=id_map)
+            out_acts.append({k: v for k, v in norm.items() if k != "new_domains"})
+            continue
+
+        focus_acts += 1
+        cands = shortlister.shortlist(str(act.get("span") or ""), verb=str(act.get("verb") or ""), top_k=top_k)
+        user_msg = _format_step3_user(act, cands)
+        ts = time.perf_counter()
+        raw_text = step3_backend(_STEP3_SYSTEM_PROMPT, user_msg, 360)
+        t_s3 += time.perf_counter() - ts
+        raw_obj = _extract_json_obj(raw_text)
+        norm, st = verify_step3_selection(raw_obj, act, valid_ids=valid_ids, id_map=id_map)
+        dropped_inv += st["dropped_invalid_domains"]
+        kept_doms += st["domains_kept"]
+        all_new_domains.extend(norm.pop("new_domains", []))
+        out_acts.append(norm)
+
+    min_confs = [a["min_confidence"] for a in out_acts if a.get("actor") == "focus"]
+    para_min_conf = round(min(min_confs), 3) if min_confs else 1.0
+    para_needs_review = any(a.get("needs_review") for a in out_acts) or not focus_acts
+    rec = {
+        "id": parsed["id"],
+        "life_stage": parsed.get("life_stage") or "unspecified",
+        "acts": out_acts,
+        "new_domains": all_new_domains,
+        "min_confidence": para_min_conf,
+        "review_status": "needs_review" if para_needs_review else "auto_high_conf",
+    }
+    rss_mb, mlx_peak_mb = step1._memory_snapshot()
+    meta = {
+        "id": parsed["id"],
+        "elapsed_s": round(time.perf_counter() - t0, 3),
+        "step1_s": s1_meta.get("elapsed_s", 0.0),
+        "step3_s": round(t_s3, 3),
+        "focus_acts": focus_acts,
+        "domains_kept": kept_doms,
+        "dropped_invalid_domains": dropped_inv,
+        "dropped_non_verbatim": s1_meta.get("dropped_non_verbatim", 0),
+        "rss_mb": rss_mb,
+        "mlx_peak_mb": mlx_peak_mb,
+    }
+    return rec, meta
+
+
+def run_extraction_batch(
+    input_path: Path,
+    out_path: Path,
+    *,
+    graph_path: Path = DEFAULT_GRAPH_PATH,
+    id_map_path: Path | None = DEFAULT_ID_MAP_PATH,
+    model_name: str = DEFAULT_MODEL,
+    embedder_name: str = DEFAULT_EMBEDDER,
+    eval_gold_path: Path | None = None,
+    offset: int = 0,
+    limit: int | None = None,
+    top_k: int = 25,
+    resume: bool = True,
+) -> dict[str, Any]:
+    """Run resumable end-to-end extraction over a JSONL of paragraphs with 60s heartbeats."""
+    guard_not_sealed_test(input_path)
+    if eval_gold_path is not None:
+        guard_not_sealed_test(eval_gold_path)
+
+    if not graph_path.exists():
+        graph_path = DEFAULT_FALLBACK_GRAPH
+    graph = step1.load_domain_graph(graph_path)
+    id_map = json.loads(id_map_path.read_text(encoding="utf-8")) if (id_map_path and id_map_path.exists()) else None
+
+    rows = [json.loads(x) for x in input_path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    if offset:
+        rows = rows[offset:]
+    if limit is not None:
+        rows = rows[:limit]
+
+    done_by_id: dict[str, dict[str, Any]] = {}
+    if resume and out_path.exists():
+        for line in out_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if r.get("id"):
+                done_by_id[str(r["id"])] = r
+
+    pending = [r for r in rows if str(r.get("id") or "") not in done_by_id]
+    metas: list[dict[str, Any]] = []
+    if pending:
+        shortlister = GraniteShortlister(graph, model_name=embedder_name)
+        engine = SharedMLXEngine(model_name=model_name)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        t_start = time.time()
+        t_hb = t_start
+        mode = "a" if (resume and out_path.exists() and done_by_id) else "w"
+        with out_path.open(mode, encoding="utf-8") as fh:
+            for idx, para in enumerate(pending, 1):
+                rec, meta = extract_paragraph(
+                    para,
+                    graph=graph,
+                    shortlister=shortlister,
+                    step1_backend=engine.step1_backend,
+                    step3_backend=engine.step3_backend,
+                    id_map=id_map,
+                    use_prestep=True,
+                    top_k=top_k,
+                )
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                fh.flush()
+                done_by_id[rec["id"]] = rec
+                metas.append(meta)
+                now = time.time()
+                if (now - t_hb) >= 60.0 or idx == len(pending):
+                    elapsed = now - t_start
+                    rate = idx / max(elapsed, 1e-6)
+                    eta = (len(pending) - idx) / max(rate, 1e-6)
+                    print(
+                        f"[PROGRESS] extract: {idx}/{len(pending)} ({100.0 * idx / len(pending):.1f}%) "
+                        f"elapsed={elapsed:.0f}s eta={eta:.0f}s s/para={elapsed/idx:.1f} "
+                        f"peak_rss_mb={max(m['rss_mb'] for m in metas):.0f}",
+                        flush=True,
+                    )
+                    t_hb = now
+
+    ordered = [done_by_id[str(r.get("id") or "")] for r in rows if str(r.get("id") or "") in done_by_id]
+    summary: dict[str, Any] = {
+        "out": str(out_path),
+        "graph": str(graph_path.name),
+        "paragraphs": len(ordered),
+        "newly_processed": len(metas),
+        "avg_s_per_para": round(sum(m["elapsed_s"] for m in metas) / max(1, len(metas)), 2) if metas else None,
+        "peak_rss_mb": max((m["rss_mb"] for m in metas), default=None),
+        "peak_mlx_mb": max((m["mlx_peak_mb"] for m in metas if m["mlx_peak_mb"] is not None), default=None),
+        "dropped_invalid_domains": sum(m["dropped_invalid_domains"] for m in metas),
+        "dropped_non_verbatim": sum(m["dropped_non_verbatim"] for m in metas),
+        "auto_high_conf": sum(1 for r in ordered if r.get("review_status") == "auto_high_conf"),
+        "needs_review": sum(1 for r in ordered if r.get("review_status") == "needs_review"),
+    }
+    if eval_gold_path is not None:
+        gold_rows = [json.loads(x) for x in eval_gold_path.read_text(encoding="utf-8").splitlines() if x.strip()]
+        summary["score"] = li146_score.compare(ordered, gold_rows, graph, id_map=id_map)
+    return summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--input", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--graph", type=Path, default=DEFAULT_GRAPH_PATH)
+    ap.add_argument("--id-map", type=Path, default=DEFAULT_ID_MAP_PATH)
+    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--embedder", default=DEFAULT_EMBEDDER)
+    ap.add_argument("--eval-gold", type=Path, default=None)
+    ap.add_argument("--offset", type=int, default=0)
+    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--top-k", type=int, default=25)
+    ap.add_argument("--no-resume", action="store_true")
+    args = ap.parse_args(argv)
+
+    summary = run_extraction_batch(
+        args.input,
+        args.out,
+        graph_path=args.graph,
+        id_map_path=args.id_map,
+        model_name=args.model,
+        embedder_name=args.embedder,
+        eval_gold_path=args.eval_gold,
+        offset=args.offset,
+        limit=args.limit,
+        top_k=args.top_k,
+        resume=not args.no_resume,
+    )
+    print(json.dumps(summary, indent=2), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

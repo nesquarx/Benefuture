@@ -1,0 +1,87 @@
+"""Unit tests for LI.146 real-text bank builder & linter (CI-safe)."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools import li146_bank_build as bb
+
+
+def test_guard_blocks_sealed_test():
+    with pytest.raises(ValueError, match="sealed"):
+        bb.guard_not_sealed_test(Path("lifeImage/data/library/li146/paragraphs_test.jsonl"))
+
+
+def test_infer_focus_for_paragraph():
+    # Named third-person paragraph
+    f1 = bb.infer_focus_for_paragraph(
+        "Nabeel Rajab led human rights campaigns in Bahrain. Nabeel Rajab later wrote letters from prison."
+    )
+    assert f1 == "Nabeel Rajab"
+
+    # First-person narrative with no dominant third-party person
+    f2 = bb.infer_focus_for_paragraph(
+        "I moved to Lisbon last autumn and started my apprenticeship at a small bakery. I woke up at four every morning."
+    )
+    assert f2 == "I"
+
+    # Newsletter boilerplate with no person focus -> None
+    f3 = bb.infer_focus_for_paragraph(
+        "This story is part of Undertones newsletter. Subscribe here. You can support this coverage by donating here."
+    )
+    assert f3 is None
+
+
+def test_lint_bank_records_catches_faults_and_aggregates_new_domains():
+    valid_ids = {"f.dental_studies", "c.health", "f.doctorate"}
+    records = [
+        {
+            "id": "p1",
+            "text": "Maya studied dentistry at university.",
+            "review_status": "auto_high_conf",
+            "acts": [
+                {
+                    "verb": "studied",
+                    "span": "studied dentistry",
+                    "actor": "focus",
+                    "relations": {"form": ["f.dental_studies"], "content": [], "outcome": [], "setting": []},
+                },
+                {
+                    "verb": "asked",
+                    "span": "nonexistent phrase",
+                    "actor": "other",
+                    "relations": {"form": ["f.dental_studies"], "content": [], "outcome": [], "setting": []},
+                },
+            ],
+            "new_domains": [{"name": "Honours and namings", "description": "Awards and namings"}],
+        },
+        {
+            "id": "p2",
+            "text": "Email me at foo@example.com about dentistry.",
+            "review_status": "needs_review",
+            "acts": [
+                {
+                    "verb": "studied",
+                    "span": "about dentistry",
+                    "actor": "focus",
+                    "relations": {"form": ["f.fake_domain"], "content": [], "outcome": [], "setting": []},
+                }
+            ],
+            "new_domains": [{"name": "honours and namings", "description": "Awards and namings"}],
+        },
+    ]
+    report = bb.lint_bank_records(records, valid_ids)
+    assert report["invalid_domain_ids"] == 1
+    assert report["non_verbatim_spans"] == 1
+    assert report["other_acts_with_relations"] == 1
+    assert report["contact_leaks"] == 1
+    assert report["auto_high_conf"] == 1
+    assert report["needs_review"] == 1
+    # Recurring new domain suggested across >= 2 distinct texts
+    assert report["recurring_new_domains"] == [{"name": "honours and namings", "count": 2, "paragraphs": ["p1", "p2"]}]

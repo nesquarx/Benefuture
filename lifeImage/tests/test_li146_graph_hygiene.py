@@ -370,3 +370,113 @@ def test_classify_non_field_domain():
     assert gh.classify_non_field_domain({"id": "f.designing_buildings_as_an_architect", "label": "Designing buildings as an architect", "description": "Building Architects"}) is None
     assert gh.classify_non_field_domain({"id": "f.working_as_a_community_health_worker", "label": "Working as a community health worker", "description": "Community Health Workers"}) is None
     assert gh.classify_non_field_domain({"id": "c.health", "label": "Health", "description": "Medical care and health services"}) is None
+
+
+def test_hygienize_renormalizes_upstream_weights_after_merge():
+    graph = {
+        "nodes": [
+            {"id": "c.health", "label": "Health", "level": "coarse", "description": "", "aliases": []},
+            {"id": "c.education", "label": "Education", "level": "coarse", "description": "", "aliases": []},
+            {"id": "f.dental_studies", "label": "Dental studies", "level": "fine", "description": "", "aliases": []},
+            {"id": "f.studying_dentistry", "label": "Studying dentistry", "level": "fine", "description": "", "aliases": []},
+        ],
+        "edges": [
+            {"source": "f.dental_studies", "target": "c.health", "rel": "upstream", "weight": 0.6},
+            {"source": "f.dental_studies", "target": "c.education", "rel": "upstream", "weight": 0.4},
+            {"source": "f.studying_dentistry", "target": "c.health", "rel": "upstream", "weight": 0.4},
+        ],
+    }
+    clean, id_map, _ = gh.hygienize_graph(graph)
+    assert id_map["f.studying_dentistry"] == "f.dental_studies"
+    by_src: dict[str, list[float]] = {}
+    for e in clean["edges"]:
+        if e["rel"] == "upstream":
+            by_src.setdefault(e["source"], []).append(float(e.get("weight", 1.0)))
+    for src, ws in by_src.items():
+        assert abs(sum(ws) - 1.0) < 1e-6, f"{src} upstream weights sum to {sum(ws)}"
+
+
+def test_hygienize_applies_merge_to_parent_overrides():
+    graph = {
+        "nodes": [
+            {"id": "s.science", "label": "Science", "level": "sector", "description": "", "aliases": []},
+            {"id": "f.award_science", "label": "science award", "level": "fine", "description": "Award class", "aliases": []},
+            {"id": "f.medal", "label": "medal", "level": "fine", "description": "Award class", "aliases": []},
+        ],
+        "edges": [
+            {"source": "f.award_science", "target": "s.science", "rel": "upstream", "weight": 1.0},
+            {"source": "f.medal", "target": "s.science", "rel": "upstream", "weight": 1.0},
+        ],
+    }
+    overrides = {
+        "f.award_science": {
+            "recommended_action": "merge_to_parent",
+            "merge_target": "s.science",
+            "new_label": "Scientific honors and recognition",
+            "definition": "Formal awards recognizing scientific achievements.",
+        },
+        "f.medal": {
+            "recommended_action": "merge_to_parent",
+            "merge_target": "s.science",
+            "new_label": "Scientific honors and recognition",
+            "definition": "Formal awards recognizing scientific achievements.",
+        },
+    }
+    clean, id_map, stats = gh.hygienize_graph(graph, overrides=overrides)
+    node_ids = {n["id"] for n in clean["nodes"]}
+    assert "f.award_science" not in node_ids
+    assert "f.medal" not in node_ids
+    assert id_map["f.award_science"] == "s.science"
+    assert id_map["f.medal"] == "s.science"
+    assert stats["merged_nodes"] == 2
+    sci = {n["id"]: n for n in clean["nodes"]}["s.science"]
+    al_low = {a.lower() for a in sci["aliases"]}
+    assert "science award" in al_low and "medal" in al_low
+
+
+def test_default_override_files_are_listed():
+    names = [p.name for p in gh.DEFAULT_OVERRIDE_FILES]
+    assert "domain_descriptions_sample50.jsonl" in names
+    assert "domain_person_noun_fixes.jsonl" in names
+    assert "domain_non_field_fixes.jsonl" in names
+
+
+def test_fetch_wikipedia_summary_and_prompt_web_context(monkeypatch):
+    import io, json as _json, urllib.error, urllib.request
+
+    class _FakeResp(io.BytesIO):
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def _ok_urlopen(req, timeout=5.0):
+        body = {
+            "type": "standard",
+            "title": "Romanitas",
+            "extract": "Romanitas refers to the collection of political and cultural concepts and practices by which the Romans defined themselves.",
+            "content_urls": {"desktop": {"page": "https://en.wikipedia.org/wiki/Romanitas"}},
+        }
+        return _FakeResp(_json.dumps(body).encode("utf-8"))
+
+    monkeypatch.setattr(urllib.request, "urlopen", _ok_urlopen)
+    info = gh.fetch_wikipedia_summary("Romanitas")
+    assert info is not None
+    assert info["title"] == "Romanitas"
+    assert "Romans defined themselves" in info["extract"]
+    assert info["url"] == "https://en.wikipedia.org/wiki/Romanitas"
+
+    prompt = gh._format_user_prompt(
+        {"id": "f.romanita", "label": "Romanitas", "description": "", "aliases": []},
+        {"parents": ["Culture"], "siblings": []},
+        web_context=info,
+    )
+    assert "web_reference" in prompt
+    assert "Romans defined themselves" in prompt
+
+    # Network failure returns None cleanly without raising
+    def _fail_urlopen(req, timeout=5.0):
+        raise urllib.error.URLError("offline")
+
+    monkeypatch.setattr(urllib.request, "urlopen", _fail_urlopen)
+    assert gh.fetch_wikipedia_summary("NoSuchThingXYZ") is None
