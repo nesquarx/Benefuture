@@ -4,10 +4,11 @@
 using BenefutureSim, Test, Random, Statistics
 isdefined(@__MODULE__, Symbol("@timed_testset")) || include(joinpath(@__DIR__, "probe_timing.jl"))
 
-# 2 agents, 12 beings, maturity 10 steps; with `pop_lifespan = 16` and no table every founder's age is 1 to 8.
-p91_world(; steps = 2, life = 16, kw...) = M3cParams(ToyParams(n = 12, steps = steps, plans = 4),
+# 2 agents, 12 beings. Without a life table founders' ages run 1 to `life ÷ 2`: under maturity 10 (`life = 16`: ages 1 to 8),
+# or, for the levels testset, very young under maturity 100 (`life = 40`: ages 1 to 20).
+p91_world(; steps = 2, life = 16, window = 10, kw...) = M3cParams(ToyParams(n = 12, steps = steps, plans = 4),
     [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:2], [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02,
-    init_steps = steps, pop_coupling = true, pop_support = :priced, pop_birth_window = 10, pop_lifespan = life,
+    init_steps = steps, pop_coupling = true, pop_support = :priced, pop_birth_window = window, pop_lifespan = life,
     pop_p_birth = 0.0, pop_p_research = 0.0, pop_lessons = 0, kw...)
 p91_pop(seed; kw...) = run_m3c(p91_world(; kw...); seed)
 # Founder levels right at the start: the tracked groups of the first record.
@@ -15,10 +16,10 @@ p91_stage(tr, stage; at = 1) = only(g for g in tr.pop.groups[at] if g.grouping =
 
 @timed_testset "Probe: a child founder holds a child's levels (8.218, P91)" begin
     for seed in 1:3
-        adults = p91_pop(seed; life = 0).being_u          # every founder at maturity
-        new = p91_pop(seed; pop_mixed_start = true)
-        old = p91_pop(seed)
-        @test mean(new.being_u) < 0.8 * mean(adults)      # ACCEPTANCE: children hold a part of the adults' levels
+        adults = p91_pop(seed; life = 0, window = 100).being_u          # every founder at maturity
+        new = p91_pop(seed; life = 40, window = 100, pop_mixed_start = true)
+        old = p91_pop(seed; life = 40, window = 100)
+        @test mean(new.being_u) < 0.5 * mean(adults)      # ACCEPTANCE: children hold a part of the adults' levels
         # COUNTEREXAMPLE (the start before 8.218): the same children hold the adults' levels.
         @test mean(old.being_u) ≈ mean(adults)
         @test all(g -> g.group == :child, filter(g -> g.grouping == :life_stage, new.pop.groups[1]))
@@ -34,7 +35,7 @@ end
 end
 
 @timed_testset "Probe: the path is the newborn's: at age zero a founder is a newborn (P91)" begin
-    a = p91_pop(1; steps = 1, pop_mixed_start = true)
+    a = p91_pop(1; steps = 1, life = 40, window = 100, pop_mixed_start = true)
     held = p91_stage(a, :child)
     @test held.held_floor_u < held.floor_u                 # a dependant reads at least its predicted mature level, holds less
 end
