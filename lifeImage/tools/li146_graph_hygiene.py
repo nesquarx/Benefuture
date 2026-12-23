@@ -872,8 +872,6 @@ def generate_person_noun_fixes_mlx(
                 "definition": best_def,
                 "parents": ctx.get("parents") or [],
                 "confidence": best_conf,
-                "web_assisted": bool(web_context),
-                "web_source_url": (web_context.get("url") if web_context else None),
                 "valid": valid,
                 "validation_issues": [] if valid else reasons,
                 "model": model_id,
