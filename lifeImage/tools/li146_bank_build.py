@@ -36,6 +36,19 @@ guard_not_sealed_test = step1.guard_not_sealed_test
 
 _EMAIL_RX = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _PHONE_RX = re.compile(r"(?:\+?\d[\d\s\-()]{8,}\d)")
+_NON_PHONE_PREFIX_RX = re.compile(r"(?:\bISBN(?:-1[03])?[:\s#]*|\bNPI\b(?:\s+Number)?(?:\s+is)?[:\s#]*)$", re.I)
+
+
+def has_contact_leak(text: str) -> bool:
+    """Return True if text contains an email or non-ISBN/non-NPI phone number."""
+    if _EMAIL_RX.search(text):
+        return True
+    for m in _PHONE_RX.finditer(text):
+        prefix = text[max(0, m.start() - 28):m.start()]
+        if _NON_PHONE_PREFIX_RX.search(prefix):
+            continue
+        return True
+    return False
 _FIRST_PERSON_RX = re.compile(r"\b(?:I|I'm|I've|I'd|I'll|my|me|myself)\b")
 _BOILERPLATE_RX = re.compile(r"\b(?:subscribe to|support this coverage|donating here|this story is part of|newsletter)\b", re.I)
 
@@ -102,7 +115,7 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         text = str(rec.get("text") or "")
         if not text.strip():
             empty_text += 1
-        if _EMAIL_RX.search(text) or _PHONE_RX.search(text):
+        if has_contact_leak(text):
             contact_leaks += 1
         if rec.get("review_status") == "auto_high_conf":
             auto_hc += 1

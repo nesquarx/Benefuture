@@ -107,3 +107,10 @@ def test_lint_bank_records_flags_empty_text():
     ]
     report = bb.lint_bank_records(records, valid_ids)
     assert report["empty_text"] == 1
+
+
+def test_has_contact_leak_ignores_isbn_and_npi():
+    assert not bb.has_contact_leak("Published in 2014 (ISBN 978-0-3164-2332-8).")
+    assert not bb.has_contact_leak("NPI Number is #1184676843 in public registry.")
+    assert bb.has_contact_leak("Call +1 555-234-5678 for details.")
+    assert bb.has_contact_leak("Write to alice@example.org.")
