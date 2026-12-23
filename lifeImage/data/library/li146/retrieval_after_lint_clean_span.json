@@ -1,0 +1,71 @@
+{
+ "files": [
+  "dev10.opus_a",
+  "dev11_20.opus_a"
+ ],
+ "domains": 2675,
+ "graph": "bf_domain_graph_v1_clean.json",
+ "query_mode": "span",
+ "models": {
+  "ibm-granite/granite-embedding-english-r2": {
+   "all": {
+    "n": 149,
+    "recall@1": 0.154,
+    "recall@5": 0.403,
+    "recall@30": 0.671,
+    "family@1": 0.47,
+    "family@5": 0.752,
+    "family@30": 0.872
+   },
+   "seconds": 173,
+   "f.": {
+    "n": 119,
+    "recall@1": 0.168,
+    "recall@5": 0.429,
+    "recall@30": 0.706,
+    "family@1": 0.454,
+    "family@5": 0.739,
+    "family@30": 0.866
+   },
+   "c.": {
+    "n": 30,
+    "recall@1": 0.1,
+    "recall@5": 0.3,
+    "recall@30": 0.533,
+    "family@1": 0.533,
+    "family@5": 0.8,
+    "family@30": 0.9
+   }
+  },
+  "Qwen/Qwen3-Embedding-0.6B": {
+   "all": {
+    "n": 149,
+    "recall@1": 0.114,
+    "recall@5": 0.289,
+    "recall@30": 0.537,
+    "family@1": 0.362,
+    "family@5": 0.685,
+    "family@30": 0.913
+   },
+   "seconds": 639,
+   "f.": {
+    "n": 119,
+    "recall@1": 0.126,
+    "recall@5": 0.311,
+    "recall@30": 0.563,
+    "family@1": 0.361,
+    "family@5": 0.689,
+    "family@30": 0.916
+   },
+   "c.": {
+    "n": 30,
+    "recall@1": 0.067,
+    "recall@5": 0.2,
+    "recall@30": 0.433,
+    "family@1": 0.367,
+    "family@5": 0.667,
+    "family@30": 0.9
+   }
+  }
+ }
+}
