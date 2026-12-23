@@ -41,37 +41,44 @@ guard_not_sealed_test = step1.guard_not_sealed_test
 
 _THINK_RX = re.compile(r"<think>.*?</think>", re.S | re.I)
 
+_REL_CAPS: dict[str, int] = {"form": 1, "content": 2, "outcome": 1, "setting": 1}
+
 _STEP3_SYSTEM_PROMPT = (
     "You assign domain candidate indices (`idx`) and relation roles to a single extracted life/work act using ONLY the numbered `candidates` list.\n"
     "Return strictly valid JSON with keys:\n"
     '{"form":[],"content":[],"outcome":[],"setting":[],"weight":0.8,"confidence":0.8,"outcome_strength":null,"no_leaf_fits":false}\n'
     "Rules:\n"
-    "- Every entry in `form`, `content`, `outcome`, `setting` MUST be an integer `idx` from `candidates`. Pick at most 1-2 tightest matches per list.\n"
-    "- `form`: the kind of act (e.g. studying, teaching, working, writing, performing). Never put a topic or venue in `form`.\n"
-    "- `content`: the subject, topic, or field involved.\n"
-    "- `outcome`: ONLY when `outcome_text` states an actual change (degree/certification obtained -> outcome_strength='strong'; "
-    "new classification/conversion/honour/naming -> outcome_strength='weak'). Otherwise leave `outcome` empty and `outcome_strength` null.\n"
-    "- `setting`: a stated venue/setting only.\n"
-    "- Honours/namings (e.g. something named after someone) confer no skill: leave `form`/`content` empty.\n"
-    "- Prefer the most specific `f.` fine domain that fits. If only a broad `c.` domain fits, set `no_leaf_fits`: true. "
-    "Empty is better than a loose guess."
+    "- Every entry MUST be an integer `idx` from `candidates`. Limits: form<=1, content<=2, outcome<=1, setting<=1.\n"
+    "- `form`: the single kind of act (e.g. studying, teaching, working, writing, performing). Never put a topic or venue in `form`.\n"
+    "- `content`: the subject, topic, or field involved (1-2 tightest matches).\n"
+    "- `outcome`: ONLY when `outcome_text` is non-empty and states an actual change (degree/cert -> outcome_strength='strong'; "
+    "classification/conversion/honour/naming -> outcome_strength='weak'). If `outcome_text` is empty, leave `outcome` empty and `outcome_strength` null.\n"
+    "- `setting`: an explicitly stated venue/setting only.\n"
+    "- Honours/namings (e.g. a street or prize named after someone) confer no skill: leave `form`/`content` empty.\n"
+    "- Examples (illustrative format only):\n"
+    '  * "taught organic chemistry at a community college" (outcome_text="") -> 1 form (Teaching), 1 content (Organic chemistry), 0 outcome, 0-1 setting.\n'
+    '  * "earned a nursing license" (outcome_text="earned a nursing license") -> 1 form (Nursing studies), 0-1 content, 1 outcome (Nursing licence), outcome_strength="strong".\n'
+    '  * "had a fellowship named in her honour" (outcome_text="fellowship named in her honour") -> 0 form, 0 content, 1 outcome (if honours fits), outcome_strength="weak".\n'
+    "- Prefer the most specific `f.` fine domain that fits. If only a broad `c.` domain fits, set `no_leaf_fits`: true. Empty is better than a loose guess."
 )
 
 
-def build_step3_index_schema(top_k: int = 25) -> dict[str, Any]:
+def build_step3_index_schema(top_k: int = 15) -> dict[str, Any]:
     """Static Outlines JSON schema forcing Step 3 to pick integer candidate indices (`0..top_k-1`)."""
-    idx_arr = {
-        "type": "array",
-        "items": {"type": "integer", "minimum": 0, "maximum": max(0, top_k - 1)},
-        "maxItems": 2,
-    }
+    def _arr(max_items: int) -> dict[str, Any]:
+        return {
+            "type": "array",
+            "items": {"type": "integer", "minimum": 0, "maximum": max(0, top_k - 1)},
+            "maxItems": max_items,
+        }
+
     return {
         "type": "object",
         "properties": {
-            "form": idx_arr,
-            "content": idx_arr,
-            "outcome": idx_arr,
-            "setting": idx_arr,
+            "form": _arr(_REL_CAPS["form"]),
+            "content": _arr(_REL_CAPS["content"]),
+            "outcome": _arr(_REL_CAPS["outcome"]),
+            "setting": _arr(_REL_CAPS["setting"]),
             "weight": {"type": "number", "minimum": 0.1, "maximum": 1.0},
             "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
             "outcome_strength": {"enum": ["strong", "weak", None]},
@@ -82,7 +89,7 @@ def build_step3_index_schema(top_k: int = 25) -> dict[str, Any]:
     }
 
 
-def resolve_index_selection(raw: dict[str, Any], candidates: list[dict[str, Any]], *, max_per_rel: int = 2) -> dict[str, Any]:
+def resolve_index_selection(raw: dict[str, Any], candidates: list[dict[str, Any]], *, max_per_rel: int | None = None) -> dict[str, Any]:
     """Convert index-based Step 3 output into ID-based format expected by `verify_step3_selection`.
 
     Backward-compatible: if `raw` already has a `relations` dict, returns it unchanged.
@@ -99,6 +106,7 @@ def resolve_index_selection(raw: dict[str, Any], candidates: list[dict[str, Any]
         vals = raw.get(r)
         if not isinstance(vals, list):
             continue
+        cap = max_per_rel if max_per_rel is not None else _REL_CAPS[r]
         seen: set[str] = set()
         for item in vals:
             if not isinstance(item, int) or isinstance(item, bool):
@@ -110,7 +118,7 @@ def resolve_index_selection(raw: dict[str, Any], candidates: list[dict[str, Any]
                     seen.add(did)
                     weights.setdefault(did, w)
                     confs.setdefault(did, c)
-            if len(rels[r]) >= max_per_rel:
+            if len(rels[r]) >= cap:
                 break
     return {
         "relations": rels,
@@ -120,6 +128,44 @@ def resolve_index_selection(raw: dict[str, Any], candidates: list[dict[str, Any]
         "no_leaf_fits": bool(raw.get("no_leaf_fits", False)),
         "new_domains": raw.get("new_domains") if isinstance(raw.get("new_domains"), list) else [],
     }
+
+
+class CrossEncoderReranker:
+    """Optional CPU cross-encoder reranker narrowing Granite's shortlist to the top-K candidates."""
+
+    def __init__(
+        self,
+        model_name: str = "BAAI/bge-reranker-v2-m3",
+        *,
+        scorer: Callable[[list[tuple[str, str]]], list[float]] | None = None,
+    ) -> None:
+        self.model_name = model_name
+        if scorer is None:
+            from sentence_transformers import CrossEncoder
+
+            t0 = time.time()
+            print(f"[LOAD] Loading reranker {model_name}...", flush=True)
+            ce = CrossEncoder(model_name, device="cpu")
+            scorer = lambda pairs: [float(x) for x in ce.predict(pairs, show_progress_bar=False)]
+            print(f"[LOAD] Reranker ready in {time.time() - t0:.1f}s", flush=True)
+        self._scorer = scorer
+
+    def rerank(self, query: str, candidates: list[dict[str, Any]], top_k: int = 15) -> list[dict[str, Any]]:
+        if not candidates:
+            return []
+        pairs = [
+            (query, f"{c.get('label') or ''}. {c.get('description') or ''}".strip())
+            for c in candidates
+        ]
+        scores = self._scorer(pairs)
+        ranked = sorted(
+            zip(scores, candidates),
+            key=lambda x: (-float(x[0]), str(x[1].get("id") or "")),
+        )
+        return [
+            {**c, "rerank_score": round(float(sc), 4)}
+            for sc, c in ranked[:top_k]
+        ]
 
 
 def enclosing_sentence_for_span(paragraph: str, span: str) -> str:
@@ -418,11 +464,19 @@ def verify_step3_selection(
                 if canon not in used_ids:
                     used_ids.append(canon)
 
+    # Deterministic guard: if outcome_text is empty, outcome cannot be populated.
+    outcome_text = str(act.get("outcome_text") or "").strip()
+    outcome_strength = raw.get("outcome_strength")
+    if not outcome_text and clean_rels["outcome"]:
+        if not clean_rels["form"]:
+            clean_rels["form"].append(clean_rels["outcome"][0])
+        clean_rels["outcome"] = []
+        outcome_strength = None
+
     weights = {d: mapped_w.get(d, 0.75) for d in used_ids}
     confs = {d: mapped_c.get(d, 0.7) for d in used_ids}
     stats["domains_kept"] = len(used_ids)
 
-    outcome_strength = raw.get("outcome_strength")
     if outcome_strength not in ("strong", "weak"):
         outcome_strength = None
     no_leaf_fits = bool(raw.get("no_leaf_fits", False))
@@ -503,7 +557,9 @@ def extract_paragraph(
     step3_backend: Callable[..., str],
     id_map: dict[str, str] | None = None,
     use_prestep: bool = True,
-    top_k: int = 25,
+    top_k: int = 15,
+    reranker: Any | None = None,
+    shortlist_k: int = 35,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run full Pre-step + Step 1 + Step 2 + Step 3 extraction on one paragraph."""
     valid_ids = {str(n["id"]) for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
@@ -533,8 +589,12 @@ def extract_paragraph(
 
         focus_acts += 1
         span = str(act.get("span") or "")
+        verb = str(act.get("verb") or "")
         sent = enclosing_sentence_for_span(para_text, span)
-        cands = shortlister.shortlist(span, verb=str(act.get("verb") or ""), top_k=top_k)
+        fetch_k = max(top_k, shortlist_k) if reranker is not None else top_k
+        cands = shortlister.shortlist(span, verb=verb, top_k=fetch_k)
+        if reranker is not None and cands:
+            cands = reranker.rerank(f"{verb}: {span}" if verb else span, cands, top_k=top_k)
         user_msg = _format_step3_user(act, cands, sentence=sent)
         ts = time.perf_counter()
         try:
@@ -587,7 +647,8 @@ def run_extraction_batch(
     eval_gold_path: Path | None = None,
     offset: int = 0,
     limit: int | None = None,
-    top_k: int = 25,
+    top_k: int = 15,
+    reranker_name: str | None = None,
     resume: bool = True,
 ) -> dict[str, Any]:
     """Run resumable end-to-end extraction over a JSONL of paragraphs with 60s heartbeats."""
@@ -619,6 +680,7 @@ def run_extraction_batch(
     metas: list[dict[str, Any]] = []
     if pending:
         shortlister = GraniteShortlister(graph, model_name=embedder_name)
+        reranker = CrossEncoderReranker(reranker_name) if reranker_name else None
         engine = SharedMLXEngine(model_name=model_name)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         t_start = time.time()
@@ -635,6 +697,7 @@ def run_extraction_batch(
                     id_map=id_map,
                     use_prestep=True,
                     top_k=top_k,
+                    reranker=reranker,
                 )
                 fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 fh.flush()
@@ -684,10 +747,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--eval-gold", type=Path, default=None)
     ap.add_argument("--offset", type=int, default=0)
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--top-k", type=int, default=25)
+    ap.add_argument("--top-k", type=int, default=15)
+    ap.add_argument("--reranker", default=None, help="Optional CrossEncoder reranker model (e.g. BAAI/bge-reranker-v2-m3)")
     ap.add_argument("--no-resume", action="store_true")
     args = ap.parse_args(argv)
 
+    reranker_arg = None if (not args.reranker or str(args.reranker).lower() == "none") else args.reranker
     summary = run_extraction_batch(
         args.input,
         args.out,
@@ -699,6 +764,7 @@ def main(argv: list[str] | None = None) -> int:
         offset=args.offset,
         limit=args.limit,
         top_k=args.top_k,
+        reranker_name=reranker_arg,
         resume=not args.no_resume,
     )
     print(json.dumps(summary, indent=2), flush=True)

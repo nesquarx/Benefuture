@@ -184,7 +184,7 @@ def test_resolve_index_selection_maps_and_clamps():
         "no_leaf_fits": False,
     }
     out = ext.resolve_index_selection(raw, candidates)
-    assert out["relations"]["form"] == ["f.dental_studies", "f.doctorate"]
+    assert out["relations"]["form"] == ["f.dental_studies"]
     assert out["relations"]["content"] == ["c.health"]
     assert out["domain_weights"]["f.dental_studies"] == 0.9
     assert out["domain_confidences"]["c.health"] == 0.87
@@ -214,3 +214,38 @@ def test_shortlister_disk_cache(tmp_path):
     # Reloaded from cache without re-encoding docs
     assert calls["n"] == 1
     assert len(sl1.doc_vecs) == len(sl2.doc_vecs)
+
+
+def test_step3_schema_cardinality_and_empty_outcome_guard():
+    schema = ext.build_step3_index_schema(15)
+    props = schema["properties"]
+    assert props["form"]["maxItems"] == 1
+    assert props["content"]["maxItems"] == 2
+    assert props["outcome"]["maxItems"] == 1
+    assert props["setting"]["maxItems"] == 1
+
+    # When outcome_text is empty, outcome is cleared (and promoted to form if form was empty)
+    act = {"verb": "studied", "span": "studied dentistry", "actor": "focus", "status": "occurred", "agency": "participant", "outcome_text": "", "confidence": 0.9}
+    raw = {
+        "relations": {"form": [], "content": [], "outcome": ["f.dental_studies"], "setting": []},
+        "domain_weights": {"f.dental_studies": 0.9},
+        "domain_confidences": {"f.dental_studies": 0.88},
+        "outcome_strength": "weak",
+        "no_leaf_fits": False,
+    }
+    res, _ = ext.verify_step3_selection(raw, act, valid_ids={"f.dental_studies"})
+    assert res["relations"]["outcome"] == []
+    assert res["relations"]["form"] == ["f.dental_studies"]
+    assert res["outcome_strength"] is None
+
+
+def test_cross_encoder_reranker_mock():
+    cands = [
+        {"id": "f.a", "label": "Alpha", "description": "First"},
+        {"id": "f.b", "label": "Beta", "description": "Second"},
+        {"id": "f.c", "label": "Gamma", "description": "Third"},
+    ]
+    rr = ext.CrossEncoderReranker(scorer=lambda pairs: [0.1, 0.95, 0.4])
+    top = rr.rerank("verb: span", cands, top_k=2)
+    assert [c["id"] for c in top] == ["f.b", "f.c"]
+    assert top[0]["rerank_score"] == 0.95
