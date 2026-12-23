@@ -131,7 +131,7 @@ the complete life table and the indicators, World, both sexes, 2023.
 | deaths before 18 | left out (4.7% of births) | | toy assumption: a dead dependant's escrow has no settlement rule | none | |
 | `pop_birth_window` (maturity) | 216 months | UN Convention on the Rights of the Child, art. 1 (https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-child) | governed threshold, institutional analogue | none | High as an analogue |
 | `pop_birth_per_being` (births) | 0.00109 per being per month (13.0 per 1,000 a year): replacement, one birth per adult lifetime | demographic identity of a stationary population; level from the table | Institution-dependent: replacement is the default, today's 16.3 (WPP 2023) a sweep, not run | World net reproduction rate 1.035 (WPP 2023) is close to 1; the crude rate differs because the real population is young | Medium |
-| founders' ages | stationary: lifespan weighted by its length, age even within it | the same table | | Median 38 years against the world's 30.4 (WPP 2023), which is growing; 23% under 18, who carry adult levels and a graded vote (toy assumption) | Medium |
+| founders' ages | stationary: lifespan weighted by its length, age even within it | the same table | | Median 38 years against the world's 30.4 (WPP 2023), which is growing; 23% under 18, who start as dependants on the newborn path with a graded vote (8.219; causer by turn, toy assumption) | Medium |
 | `pop_p_research` | 0.0042653 per month | 0.05 a year, `1 - 0.95^(1/12)` | Mixed | Inside the 0.02 to 0.15 per-attempt baseline below; above the 0.002 to 0.02 per researcher-year derived figure. Untested | Low |
 | `pop_ε`, `pop_lessons` | 0.018423, one lesson a month | 0.2 of the lead a year, `1 - 0.8^(1/12)` | Invariant | Inside the 0.1 to 0.2 per course-year proposal below. Untested | Low-medium |
 | birth escrow | shortfall summed in level-years (monthly sum / 12) | unit of the clock | | Summed per month the escrow was 12 times larger and no birth could be paid (`P88` run) | |
@@ -147,7 +147,7 @@ All judged and **untested**: no back-test exists.
 
 | Parameter | Value | Class | What it stands for | Source to look for |
 |---|---|---|---|---|
-| `pop_support_units` | 1 care unit per dependent per month | Mixed | physical resources a child takes | time-use and child-cost tables (OECD Family Database) |
+| `pop_support_units` | 1 care unit per dependent per month (decides about 10 points of level at 120 steps with a mixed start, 8.219) | Mixed | physical resources a child takes | time-use and child-cost tables (OECD Family Database) |
 | `pop_care_σ` | 0.15 | Institution-dependent (status quo baseline or sweep) | spread of care quality about adequate | parenting-quality and neglect prevalence studies |
 | `pop_care_effect` | 0.5 of natural growth per unit of deficit | Invariant | effect of care on development | early-childhood intervention effect sizes |
 | `pop_makeup_σ` | 1.0 level | Invariant | innate variation beyond prediction | twin and adoption studies |
