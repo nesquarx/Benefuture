@@ -77,6 +77,7 @@ def test_lint_bank_records_catches_faults_and_aggregates_new_domains():
         },
     ]
     report = bb.lint_bank_records(records, valid_ids)
+    assert report["empty_text"] == 0
     assert report["invalid_domain_ids"] == 1
     assert report["non_verbatim_spans"] == 1
     assert report["other_acts_with_relations"] == 1
@@ -85,3 +86,24 @@ def test_lint_bank_records_catches_faults_and_aggregates_new_domains():
     assert report["needs_review"] == 1
     # Recurring new domain suggested across >= 2 distinct texts
     assert report["recurring_new_domains"] == [{"name": "honours and namings", "count": 2, "paragraphs": ["p1", "p2"]}]
+
+
+def test_lint_bank_records_flags_empty_text():
+    valid_ids = {"f.dental_studies"}
+    records = [
+        {
+            "id": "p_empty",
+            "text": "   ",
+            "review_status": "auto_high_conf",
+            "acts": [
+                {
+                    "verb": "studied",
+                    "span": "studied dentistry",
+                    "actor": "focus",
+                    "relations": {"form": ["f.dental_studies"], "content": [], "outcome": [], "setting": []},
+                }
+            ],
+        }
+    ]
+    report = bb.lint_bank_records(records, valid_ids)
+    assert report["empty_text"] == 1

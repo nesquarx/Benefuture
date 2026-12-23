@@ -86,6 +86,7 @@ def infer_focus_for_paragraph(text: str) -> str | None:
 
 def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dict[str, Any]:
     """Check bank invariants and aggregate recurring `new_domains` suggestions."""
+    empty_text = 0
     invalid_doms = 0
     non_verbatim = 0
     other_with_rels = 0
@@ -99,6 +100,8 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
     for rec in records:
         pid = str(rec.get("id") or "")
         text = str(rec.get("text") or "")
+        if not text.strip():
+            empty_text += 1
         if _EMAIL_RX.search(text) or _PHONE_RX.search(text):
             contact_leaks += 1
         if rec.get("review_status") == "auto_high_conf":
@@ -138,6 +141,7 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         "focus_acts": focus_acts,
         "auto_high_conf": auto_hc,
         "needs_review": needs_rev,
+        "empty_text": empty_text,
         "invalid_domain_ids": invalid_doms,
         "non_verbatim_spans": non_verbatim,
         "other_acts_with_relations": other_with_rels,
@@ -274,7 +278,13 @@ def main(argv: list[str] | None = None) -> int:
         records = [json.loads(x) for x in args.lint.read_text(encoding="utf-8").splitlines() if x.strip()]
         rep = lint_bank_records(records, valid_ids)
         print(json.dumps(rep, indent=2), flush=True)
-        bad = rep["invalid_domain_ids"] + rep["non_verbatim_spans"] + rep["other_acts_with_relations"] + rep["contact_leaks"]
+        bad = (
+            rep["empty_text"]
+            + rep["invalid_domain_ids"]
+            + rep["non_verbatim_spans"]
+            + rep["other_acts_with_relations"]
+            + rep["contact_leaks"]
+        )
         return 1 if bad else 0
 
     summary = build_bank(
