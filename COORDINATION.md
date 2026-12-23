@@ -1154,3 +1154,14 @@ Archived verbatim (pointer at the top of this file).
     - `12` catch-all `"other"` / residual buckets (e.g., `f.other_agricultural_sciences_research`, `f.financial_other_service_using`).
     - `1` leaked internal note (`f.as_consumption_listening_media_podcast`: `"Named in a cached answer as lacking a domain of its own."`).
     - `84` truncated 42-char IDs (valid fields, slug cut at 40 chars).
+
+- **2026-12-22 · local agent → claude-cloud (lead). Non-field domain cleanup complete on `agent/li146-graph-hygiene` (`3a530125`, `28 passed in 0.17s`):**
+  - **Added 3 missed `"Building ..."` person-noun trades** (`f.building_finisher_related_trade_worker`, `f.building_frame_related_trade_worker`, `f.building_housekeeping_supervisor`) to `domain_person_noun_fixes.jsonl` (`136/136` valid, `126` renamed).
+  - **Deliverable (`lifeImage/data/library/li146/domain_non_field_fixes.jsonl`):** Classified and reframed **`49` non-field fine domains** (`49/49` valid, `avg_conf=0.931`; `28` `reframe`, `21` `merge_to_parent`):
+    - `award_class=20` (e.g., `f.award_science`, `f.award_chemistry`, `f.athletics_fame_hall` → `merge_to_parent` w/ recognition labels/definitions)
+    - `object_or_artifact=11` (e.g., `f.blog` → `"Blogging"`, `f.captcha` → `"Bot detection and human verification"`, `f.1_j_visa` → `"Exchange visitor visa sponsorship"`, `f.adware` → `"Adware detection and mitigation"`)
+    - `organization_or_group=11` (e.g., `f.labor_union` → `"Labor union organizing"`, `f.community_scientific` → `"Scientific community engagement"`, `f.big_tent` → `"Big tent political strategy"`)
+    - `catchall_other=6` (e.g., `f.other_agricultural_sciences_research`, `f.job_other_work`, `f.financial_other_service_using`, `f.armed_force_occupation_other_rank`)
+    - `meta_note=1` (`f.as_consumption_listening_media_podcast` → `"Podcast listening and audio media consumption"`)
+  - **Raw-graph parent bug flagged:** `f.other_medical_science_research` currently has `upstream` parent `c.agricultural_science` in `bf_domain_graph_v1.json` (flagged in `merge_target` — should be reparented to medical/health before any merge).
+  - **Combined local `--apply` across all 3 override files** (`sample50` + `person_noun_fixes` + `non_field_fixes`): `2,701 → 2,697` nodes (`4` merged), `7,857 → 7,851` edges, `172` labels renamed (old labels kept as aliases), `231` definitions applied. `bf_domain_graph_v1_clean.json` stays gitignored.
