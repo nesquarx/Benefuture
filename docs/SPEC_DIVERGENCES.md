@@ -368,3 +368,10 @@ Per the Ground Rules:
 - **External harm response & Law/Enforcement/Continuity (`L118`, `Ontology.Law`, `Systems.Enforcement`, `Subgoals.Continuity`, [P])**: Added multi-actor dynamic worlds `run_m8_ehr` (`P31`) and `run_m8_enforcement` (`P32`, three-tier enforcement hierarchy and `CvCnt` continuity).
 - **`8.134` predict–measure–adapt on non-candidate proposals (`sim/src/m3c.jl`, [R])**: Added `proposal_pma`, `proposal_eta`, `proposal_eta_grace`, and `proposal_confidence` to `M3cParams`, resolving executed proposals against `resolution_due` / `prediction_on_track` (`P30`). **Divergence**: `proposal_pma = false` by default so baseline `M3c` suites stay comparable; empty `proposal_pma_calibration` defaults to `0.0` (never `NaN`) so `tr == run_m3c(...)` deterministic snapshot equality holds.
 - **Composed `SimTrace` (`Benefuture.Systems.Conjectures`, `analysis.jl`, [CONJ])**: Added `build_sim_trace(rc)` mapping `run_coupled(..., continuous = true)` (`econ_trace`, `gov_trace`, `thresholds`) into `SimTrace` so all 9 `Conj_*` conjecture checks run directly on composed simulations (`P33`).
+
+### 8.14 Rulings 8.212 to 8.220: where the sources, Lean and simulation differ (sweep 2026-12-23)
+- **Births (8.216, [R])**: no upfront escrow. `birth_escrow_ref`, the birth-escrow theorems, the M7 rungs and the `pop_support = :escrow` default of `M3cParams` still model the 8.52 escrow reading; only `pop_support = :priced` (used by the living population, itself off) follows the ruling, with `birth_split_ref` (8.217, [P]).
+- **Privilege (8.220, [R])**: in the Law article only; no pseudocode line and no Lean definition. Floors by privilege group (8.218, 8.219) are evaluation output with provisional groups [P]; no rule reads them.
+- **Ids as fingerprints (8.212, [R])**: the simulation follows it only in the opt-in learned-effects world (8.210, 8.214); there the inherited weight is a share of records, which loses a found group below its discovery floor (8.214, open).
+- **Subgroup harm clause (8.205)**: rules in the reference with integer-verdict theorems, opt-in; the harm boundary (0.1 in effect units) is a placeholder with no source.
+
