@@ -4779,3 +4779,4 @@ end
 include(joinpath(@__DIR__, "probe_p89_tests.jl"))
 include(joinpath(@__DIR__, "probe_p90_tests.jl"))
 include(joinpath(@__DIR__, "probe_p91_tests.jl"))
+include(joinpath(@__DIR__, "probe_p92_tests.jl"))
