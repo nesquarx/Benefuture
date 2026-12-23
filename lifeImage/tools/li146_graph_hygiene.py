@@ -31,12 +31,15 @@ DEFAULT_OUT_PERSON_FIXES = ROOT / "data/library/li146/domain_person_noun_fixes.j
 DEFAULT_OUT_NON_FIELD_FIXES = ROOT / "data/library/li146/domain_non_field_fixes.jsonl"
 DEFAULT_OUT_SHORT_DESCS = ROOT / "data/library/li146/domain_short_desc_fixes.jsonl"
 DEFAULT_OUT_WIKI_DESCS = ROOT / "data/library/li146/domain_wiki_descriptions.jsonl"
+DEFAULT_OUT_LINT_FIXES = ROOT / "data/library/li146/domain_lint_fixes.jsonl"
+DEFAULT_OUT_PROPOSALS = ROOT / "data/library/li146/domain_parent_and_alias_proposals.json"
 DEFAULT_OVERRIDE_FILES: tuple[Path, ...] = (
     DEFAULT_OUT_WIKI_DESCS,
     DEFAULT_OUT_PILOT,
     DEFAULT_OUT_PERSON_FIXES,
     DEFAULT_OUT_NON_FIELD_FIXES,
     DEFAULT_OUT_SHORT_DESCS,
+    DEFAULT_OUT_LINT_FIXES,
 )
 DEFAULT_MODEL = "mlx-community/Qwen3-4B-4bit"
 
@@ -193,6 +196,12 @@ def _head_ends_in_person_noun(label: str) -> bool:
     return words[-1] in _PERSON_NOUNS
 
 
+_LINT_PERSON_RX = re.compile(
+    r"\b(?:workers?|operators?|clerks?|technicians?|assistants?|professionals?|labourers?|supervisors?|officials?)\b",
+    re.I,
+)
+
+
 def is_person_noun_domain(node: dict[str, Any], *, merge_map: dict[str, str] = DEFAULT_MERGE_MAP) -> bool:
     """True if a fine domain (`f.*`) names a person/role/status instead of a field, practice, or phenomenon."""
     nid = str(node.get("id") or "")
@@ -200,6 +209,8 @@ def is_person_noun_domain(node: dict[str, Any], *, merge_map: dict[str, str] = D
         return False
     lbl = str(node.get("label") or "").strip()
     desc = str(node.get("description") or "").strip()
+    if _LINT_PERSON_RX.search(lbl):
+        return True
     words = re.findall(r"[a-z]+", lbl.lower())
     if words and words[0].endswith("ing") and words[0] != "building":
         return False
@@ -208,6 +219,19 @@ def is_person_noun_domain(node: dict[str, Any], *, merge_map: dict[str, str] = D
     if _DESC_PERSON_OPEN_RX.search(desc):
         return True
     return _head_ends_in_person_noun(lbl)
+
+
+def clean_cutoff_isco_desc(desc: str) -> str:
+    """Trim truncated ISCO 'Tasks performed usually include...' descriptions at a clean clause boundary."""
+    s = str(desc or "").strip()
+    if "Tasks performed usually include" not in s or s.endswith("."):
+        return s
+    for sep in ("; ", ", "):
+        if sep in s:
+            cand = s.rsplit(sep, 1)[0].rstrip(" ,;:")
+            if len(cand.split()) >= 8:
+                return cand + "."
+    return s.rstrip(" ,;:") + "."
 
 
 _NON_FIELD_ORG_RX = re.compile(
@@ -1203,6 +1227,11 @@ def hygienize_graph(
                     kept.append(a)
             node["aliases"] = kept
 
+    # Clean any truncated ISCO occupation descriptions deterministically.
+    for node in by_id.values():
+        if str(node.get("id") or "").startswith("f."):
+            node["description"] = clean_cutoff_isco_desc(str(node.get("description") or ""))
+
     clean_nodes = [by_id[k] for k in sorted(by_id)]
     clean_graph = {
         **graph,
@@ -1237,6 +1266,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fill-short-descs", action="store_true", help="Generate definitions for empty/short fine domains")
     ap.add_argument("--max-words", type=int, default=0, help="Target fine nodes with description word count <= max-words (0 = empty only)")
     ap.add_argument("--out-short-descs", type=Path, default=DEFAULT_OUT_SHORT_DESCS)
+    ap.add_argument("--fix-lint-faults", action="store_true", help="Rewrite all nodes flagged by tools/li146_graph_lint.py using local MLX model")
+    ap.add_argument("--out-lint-fixes", type=Path, default=DEFAULT_OUT_LINT_FIXES)
+    ap.add_argument("--lint-limit", type=int, default=None, help="Optional cap for --fix-lint-faults")
+    ap.add_argument("--propose-parents-and-aliases", action="store_true", help="Generate parent & shared-alias proposals JSON using cached Granite embeddings")
+    ap.add_argument("--out-proposals", type=Path, default=DEFAULT_OUT_PROPOSALS)
     ap.add_argument("--overrides", type=Path, action="append", default=[], help="JSONL file(s) of validated definition/label overrides to apply (defaults to DEFAULT_OVERRIDE_FILES when omitted)")
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--no-web-fallback", action="store_true", help="Disable Wikipedia lead-summary fallback on low-confidence/invalid drafts")
@@ -1356,6 +1390,127 @@ def main(argv: list[str] | None = None) -> int:
             "valid": valid_n,
             "invalid": len(cleaned_rows) - valid_n,
         }, indent=2))
+        return 0
+
+    if args.propose_parents_and_aliases:
+        existing_overrides: dict[str, dict[str, Any]] = {}
+        for ov_path in DEFAULT_OVERRIDE_FILES:
+            if ov_path.exists():
+                existing_overrides.update(load_overrides_jsonl(ov_path))
+        merged_graph, _, _ = hygienize_graph(graph, overrides=existing_overrides)
+        from tools import li146_graph_lint as gl
+        from lifeimage import li146_extractor as ext
+
+        has_parent = {e["source"] for e in merged_graph["edges"] if e.get("rel") == "upstream"}
+        orphans = sorted(
+            (n for n in merged_graph["nodes"] if str(n["id"]).startswith("f.") and n["id"] not in has_parent),
+            key=lambda x: str(x["id"]),
+        )
+        coarse_only = {
+            "nodes": [n for n in merged_graph["nodes"] if str(n["id"]).startswith("c.")],
+            "edges": [],
+        }
+        sl = ext.GraniteShortlister(coarse_only)
+        parent_props = []
+        for n in orphans:
+            q = f"{n.get('label') or ''}. {n.get('description') or ''}".strip()
+            cands = sl.shortlist(q[:240], top_k=2)
+            parent_props.append({
+                "id": n["id"],
+                "label": n.get("label"),
+                "proposed_parents": [{"id": c["id"], "label": c["label"], "score": c["score"]} for c in cands],
+            })
+        alias_map: dict[str, list[str]] = defaultdict(list)
+        for n in merged_graph["nodes"]:
+            for a in n.get("aliases") or []:
+                t = _alias_text(a).lower()
+                if t:
+                    alias_map[t].append(n["id"])
+        shared_props = [
+            {"alias": al, "nodes": sorted(ids), "suggested_keep": sorted(ids)[0]}
+            for al, ids in sorted(alias_map.items())
+            if len(ids) > 1
+        ]
+        rep = {
+            "no_parent_count": len(parent_props),
+            "no_parent_proposals": parent_props,
+            "shared_alias_groups": len(shared_props),
+            "shared_alias_proposals": shared_props,
+        }
+        args.out_proposals.parent.mkdir(parents=True, exist_ok=True)
+        args.out_proposals.write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(json.dumps({"out": str(args.out_proposals), "no_parent_count": len(parent_props), "shared_alias_groups": len(shared_props)}, indent=2), flush=True)
+        return 0
+
+    if args.fix_lint_faults:
+        existing_overrides: dict[str, dict[str, Any]] = {}
+        for ov_path in DEFAULT_OVERRIDE_FILES:
+            if ov_path != args.out_lint_fixes and ov_path.exists():
+                existing_overrides.update(load_overrides_jsonl(ov_path))
+        merged_graph, _, _ = hygienize_graph(graph, overrides=existing_overrides)
+        from tools import li146_graph_lint as gl
+
+        nodes_by_id = {str(n["id"]): n for n in merged_graph["nodes"]}
+        # Compute full fault id sets directly using li146_graph_lint rules.
+        fault_ids: dict[str, set[str]] = defaultdict(set)
+        for n in merged_graph["nodes"]:
+            nid = str(n["id"])
+            if not nid.startswith("f."):
+                continue
+            lbl = str(n.get("label") or "")
+            desc = str(n.get("description") or "").strip()
+            for kind, rx in gl.RULES.items():
+                if rx.search(desc) and not (kind == "journal" and "journal" in lbl.lower()):
+                    fault_ids[nid].add(kind)
+            if len(desc.split()) <= 3:
+                fault_ids[nid].add("short")
+            if "Tasks performed usually include" in desc and not desc.endswith("."):
+                fault_ids[nid].add("cut_off")
+            if gl._PERSON.search(lbl):
+                fault_ids[nid].add("person_noun_label")
+
+        target_ids = sorted(fault_ids)
+        if args.lint_limit is not None:
+            target_ids = target_ids[: args.lint_limit]
+        ctx = build_context(merged_graph)
+        # Partition into label+def rewrites (person_noun_label) and def-only rewrites.
+        p_targets = [nodes_by_id[i] for i in target_ids if "person_noun_label" in fault_ids[i]]
+        d_targets = [nodes_by_id[i] for i in target_ids if "person_noun_label" not in fault_ids[i]]
+
+        out_rows: list[dict[str, Any]] = []
+        done_by_id: dict[str, dict[str, Any]] = {}
+        if not args.no_resume and args.out_lint_fixes.exists():
+            for line in args.out_lint_fixes.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    r = json.loads(line)
+                    if r.get("id") and r.get("valid"):
+                        done_by_id[str(r["id"])] = r
+        tmp_p = args.out_lint_fixes.with_suffix(".person.jsonl")
+        tmp_d = args.out_lint_fixes.with_suffix(".def.jsonl")
+        if p_targets:
+            p_rows = generate_person_noun_fixes_mlx(p_targets, ctx, model_id=args.model, out_path=tmp_p, resume=not args.no_resume)
+            for r in p_rows:
+                done_by_id[str(r["id"])] = {**r, "faults": sorted(fault_ids[str(r["id"])])}
+        if d_targets:
+            d_rows = generate_definitions_mlx(d_targets, ctx, model_id=args.model, out_path=tmp_d, resume=not args.no_resume, web_fallback=not args.no_web_fallback)
+            for r in d_rows:
+                # Never auto-drop genuine synonyms; only drop exact stray fragment matching old_description.
+                od = str(r.get("old_description") or "").strip().lower()
+                safe_drops = [a for a in (r.get("drop_aliases") or []) if od and a.strip().lower() == od and len(od.split()) <= 3]
+                done_by_id[str(r["id"])] = {**r, "drop_aliases": safe_drops, "faults": sorted(fault_ids[str(r["id"])])}
+        out_rows = [done_by_id[i] for i in target_ids if i in done_by_id]
+        args.out_lint_fixes.parent.mkdir(parents=True, exist_ok=True)
+        args.out_lint_fixes.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in out_rows) + ("\n" if out_rows else ""), encoding="utf-8")
+        for tp in (tmp_p, tmp_d):
+            if tp.exists():
+                tp.unlink()
+        print(json.dumps({
+            "out": str(args.out_lint_fixes),
+            "targets": len(target_ids),
+            "person_rewrites": len(p_targets),
+            "def_rewrites": len(d_targets),
+            "valid": sum(1 for r in out_rows if r.get("valid")),
+        }, indent=2), flush=True)
         return 0
 
     ov_paths = list(args.overrides) if args.overrides else list(DEFAULT_OVERRIDE_FILES)

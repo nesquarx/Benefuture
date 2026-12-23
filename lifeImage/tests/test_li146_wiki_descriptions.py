@@ -51,6 +51,20 @@ def test_score_wiki_match_exact_and_rejects_homonyms():
     )
     assert not bad2 and "low_overlap" in reason_c
 
+    # Reject journal homonyms unless label itself mentions journal
+    bad_j, _, reason_j = wd.score_wiki_match(
+        "Clinical biochemistry",
+        "Clinical Biochemistry",
+        "Clinical Biochemistry is a peer-reviewed scientific journal published by Elsevier.",
+        parents=("Chemistry",),
+    )
+    assert not bad_j and reason_j == "journal_homonym"
+
+    # Strip empty parentheses and /ˈ.../ wiki residue
+    cleaned = wd.clean_wiki_first_sentence("Bioinformatics ( ; ) /ˌbaɪoʊ/ (listen) is an interdisciplinary field that develops methods for biological data.")
+    assert "()" not in cleaned and "(listen)" not in cleaned and "/ˌ" not in cleaned
+    assert "( ; )" not in cleaned
+
 
 def test_fetch_wiki_batch_handles_redirects_and_disambiguation(monkeypatch):
     class _FakeResp(io.BytesIO):

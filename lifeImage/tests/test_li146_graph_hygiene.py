@@ -480,3 +480,14 @@ def test_fetch_wikipedia_summary_and_prompt_web_context(monkeypatch):
 
     monkeypatch.setattr(urllib.request, "urlopen", _fail_urlopen)
     assert gh.fetch_wikipedia_summary("NoSuchThingXYZ") is None
+
+
+def test_clean_cutoff_isco_desc_and_lint_person_rx():
+    cut = "Tasks performed usually include: laying bricks; installing pipes; operating cranes"
+    fixed = gh.clean_cutoff_isco_desc(cut)
+    assert fixed.endswith(".")
+    assert "operating cranes" not in fixed
+    assert "installing pipes." in fixed
+
+    assert gh.is_person_noun_domain({"id": "f.printing_trade_worker", "label": "Printing trades workers", "description": ""})
+    assert gh.is_person_noun_domain({"id": "f.associate_midwifery_nursing_professional", "label": "Nursing and midwifery associate professionals", "description": ""})

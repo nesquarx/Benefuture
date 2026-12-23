@@ -52,12 +52,19 @@ def _tokens(text: str) -> set[str]:
     return {w for w in _WORD_RX.findall(text.lower()) if len(w) > 1 and w not in _STOP}
 
 
+_WIKI_RESIDUE_RX = re.compile(r"\s*\(\s*[;,:\s]*\)|\s*/[ˈˌ][^/]*/|\s*\(listen\)", re.I)
+_JOURNAL_EXTRACT_RX = re.compile(r"\b(?:peer-reviewed|scientific journal|academic journal)\b", re.I)
+
+
 def clean_wiki_first_sentence(extract: str, *, max_chars: int = 260) -> str:
     """Clean a Wikipedia extract into 1-2 crisp plain-English definitional sentences."""
     s = re.sub(r"\s+", " ", str(extract or "")).strip()
     if not s:
         return ""
     s = _IPA_PAREN_RX.sub("", s)
+    s = _WIKI_RESIDUE_RX.sub("", s)
+    # Remove any leftover empty/whitespace parentheses created by stripping pronunciation.
+    s = re.sub(r"\s*\(\s*[;,:\s]*\)", "", s)
     s = re.sub(r"\s+([,.;:])", r"\1", s)
     s = re.sub(r"\s+", " ", s).strip()
     parts = _SENT_SPLIT_RX.split(s)
@@ -91,6 +98,8 @@ def score_wiki_match(
     parent_str = " ".join(str(p) for p in parents)
     if _MEDIA_HOMONYM_RX.search(ext_str) and not _ARTS_PARENT_RX.search(parent_str):
         return False, 0.0, "media_homonym"
+    if _JOURNAL_EXTRACT_RX.search(ext_str) and "journal" not in lbl_low:
+        return False, 0.0, "journal_homonym"
 
     if tit_low == lbl_low or tit_clean == lbl_low:
         return True, 0.95, "exact_title"
