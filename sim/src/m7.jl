@@ -65,6 +65,18 @@ function shortfall(levels, baseline::Real)
 end
 
 """
+    birth_split(residual, deficit, slope, excess; slope_known, excess_clear) -> (conduct, earned, unattributed)
+
+Split of a dependency stage's measured residual (Lean `birth_split_ref`; 8.216, 8.217).
+"""
+function birth_split(residual::Real, deficit::Real, slope::Real, excess::Real; slope_known::Bool, excess_clear::Bool)
+    check(all(isfinite, (residual, deficit, slope, excess)), "finite residual, deficit, slope and excess")
+    v = lean_floats(@lccall(sym(:bf_birth_split), Ptr{Cvoid}, (Float64, Float64, Float64, Float64, UInt8, UInt8),
+                            residual, deficit, slope, excess, UInt8(slope_known), UInt8(excess_clear)))
+    (v[1], v[2], v[3])
+end
+
+"""
     birth_escrow(initial, predicted; window, baseline) -> Float64
 
 The birth escrow (8.52 [P]; Lean `birth_escrow_ref`): the predicted shortfall below the baseline over

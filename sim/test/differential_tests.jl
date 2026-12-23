@@ -528,3 +528,22 @@ end
     @test_throws ArgumentError group_verdict(y, zeros(Int, 50), 1; harm_boundary = -0.1)
     @test_throws ArgumentError group_verdict([y[1:49]; Inf], zeros(Int, 50), 1; harm_boundary = 0.1)
 end
+
+@testset "Differential: the birth stage split (8.216, `birth_split_ref`)" begin
+    oracle(r, d, b, x, known, clear) = begin
+        c = known ? b * d : 0.0
+        rest = r - c
+        e = clear ? max(0.0, min(x, rest)) : 0.0
+        (c, e, rest - e)
+    end
+    rng = det_rng(1, "birth_split")
+    bad = 0
+    for _ in 1:400
+        r, d, b, x = (10 * randn(rng) for _ in 1:4)
+        known, clear = rand(rng, Bool), rand(rng, Bool)
+        got = birth_split(r, d, b, x; slope_known = known, excess_clear = clear)
+        all(isapprox.(got, oracle(r, d, b, x, known, clear); atol = 1e-9)) && isapprox(sum(got), r; atol = 1e-9) || (bad += 1)
+    end
+    @test bad == 0
+    @test_throws ArgumentError birth_split(NaN, 0, 0, 0; slope_known = true, excess_clear = true)
+end
