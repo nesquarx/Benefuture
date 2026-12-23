@@ -47,6 +47,10 @@ function uw5_off(arm)
     arm === :o_free && return vcat(only_plan, :cost)
     arm === :o_noprice && return vcat(only_plan, :price)
     arm === :o_nodraw && return vcat(only_plan, :draw)
+    # The two draws of the shared physical stock together: an action's on behalf of newcomers, and their care units.
+    arm === :x_draw && return [:draw, :pair]
+    arm === :x_resources && return [:draw, :support, :pair]
+    arm === :o_resources && return vcat([r for r in UW5_ROUTES if r !== :plan && r !== :support], :price)
     r = Symbol(string(arm)[3:end])
     startswith(string(arm), "x_") ? [r, :pair] : Symbol[q for q in UW5_ROUTES if q !== r]
 end
