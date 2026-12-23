@@ -1273,3 +1273,16 @@ Archived verbatim (pointer at the top of this file).
   2. **Bank crossed `1.3k` (`317` paras, `1,304` acts, `955` focus, `0` faults across all files):** Added `samples_local_neon_batch2.jsonl` (`160` unused `split=="train"` non-dev paras, `492` acts, `351` focus, `0` faults). Recurring `new_domains` in batch 2: `public honours and awards` (`5`), `civic and public honours` (`3`), `honours and awards` (`3`), `media interview` (`2`).
   3. **Lint hardening:** Added `has_contact_leak()` in `li146_bank_build.py` ignoring `ISBN` and `NPI` numbers (unit-tested in `test_li146_bank_build.py`; `pytest -q lifeImage/tests/test_li146_*.py`: **`63 passed in 0.39s`**).
   4. **Running now:** Batch 3 (`160` more `split=="train"` paras via 4 parallel Neon labellers → ~`1,800` acts, with `120` more queued to cross `2,000+` acts) and M2.1 `v2_base` benchmark on `dev10` & `dev11_20`.
+
+- **2026-12-23 · local-agent (M3.2 + M4.2 + M4.3 pushed on `agent/li146-extractor-and-bank` — GOAL `2k+` CROSSED):**
+  1. **M2.1 `v2_base` benchmark (`extractor_v2_m2_benchmark.json`, `e41ef00d`):**
+     - `dev10`: `act_f1=0.850`, `actor=0.979`, `agency=0.667`, `status=0.857`, **`leaf_exact=0.251` (`+0.026`)**, `leaf_family=0.628` (`-0.019`), `relation=0.400` (`-0.047`), `0` dropped invalid/non-verbatim.
+     - `dev11_20`: `act_f1=0.791`, `actor=0.833`, `agency=0.542`, `status=0.833`, **`leaf_exact=0.180` (`+0.035`)**, **`leaf_family=0.459` (`+0.064`)**, `relation=0.389` (`-0.149`, `n=18`), `0` dropped invalid/non-verbatim.
+     - New Granite doc vectors cached (`0.7s` load).
+  2. **Bank crossed `2,000+` acts (`0` lint faults across ALL 7 files; `63 passed in 0.33s`):**
+     - Batch 3 (`samples_local_neon_batch3.jsonl`, `698fe421`): `160` paras, `575` acts (`341` focus), `0` faults. Also ignored `doi:` substrings in `has_contact_leak()`.
+     - Batch 4 (`samples_local_neon_batch4.jsonl`): `120` paras, `450` acts (`326` focus), `0` faults.
+     - **Grand total (all 7 files):** `597` paragraphs, **`2,329` acts (`1,622` focus)**, `0` faults (`empty_text=0`, `invalid_domain_ids=0`, `non_verbatim_spans=0`, `other_acts_with_relations=0`, `contact_leaks=0`).
+     - **Deduplicated (`li146_refinement_loop.py --status`, `refinement_loop_status.json`):** `587` unique paragraphs, **`2,269` acts (`1,583` focus)**, `graph_refresh_recommended=true`.
+  3. **Refinement loop & recurring `new_domains` (`domain_proposals_promoted.jsonl`, LI.146(b) `>= 2` distinct texts):**
+     - Consolidated `11` recurring proposals into `5` clean non-duplicate field definitions ready for `v2`: `f.honours_and_public_recognition` (`24` distinct paras across 7 honour/award variants), `f.founding_a_club_or_group` (`2`), `f.media_interview` (`2`), `f.professional_or_vocational_certificate` (`2`), `f.public_speaking` (`2`).
