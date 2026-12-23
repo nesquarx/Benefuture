@@ -36,7 +36,10 @@ guard_not_sealed_test = step1.guard_not_sealed_test
 
 _EMAIL_RX = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _PHONE_RX = re.compile(r"(?:\+?\d[\d\s\-()]{8,}\d)")
-_NON_PHONE_PREFIX_RX = re.compile(r"(?:\bISBN(?:-1[03])?[:\s#]*|\bNPI\b(?:\s+Number)?(?:\s+is)?[:\s#]*)$", re.I)
+_NON_PHONE_PREFIX_RX = re.compile(
+    r"(?:\bISBN(?:-1[03])?[:\s#]*|\bNPI\b(?:\s+Number)?(?:\s+is)?[:\s#]*|\bdoi:\S*)$",
+    re.I,
+)
 
 
 def has_contact_leak(text: str) -> bool:
