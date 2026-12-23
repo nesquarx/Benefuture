@@ -238,3 +238,135 @@ def test_hygienize_renames_label_and_preserves_old_label_as_alias():
     assert "abandoned child" in [a.lower() for a in node["aliases"]]
     assert stats["labels_renamed"] == 1
     assert stats["definitions_applied"] == 1
+
+
+def test_is_person_noun_catches_building_trades_not_building_activities():
+    assert gh.is_person_noun_domain({
+        "id": "f.building_finisher_related_trade_worker",
+        "label": "Building finishers and related trades workers",
+        "description": "Building finishers cover walls and floors.",
+    })
+    assert gh.is_person_noun_domain({
+        "id": "f.building_housekeeping_supervisor",
+        "label": "Building and housekeeping supervisors",
+        "description": "Building and housekeeping supervisors coordinate staff.",
+    })
+    assert not gh.is_person_noun_domain({
+        "id": "f.building_house_other_site_structure_wildlife",
+        "label": "Building houses, wildlife sites, & other structures",
+        "description": "ATUS 2025 third-tier activity category.",
+    })
+
+
+def test_classify_non_field_domain():
+    assert gh.classify_non_field_domain({
+        "id": "f.award_science",
+        "label": "science award",
+        "description": "Award class seen in public records; examples: EFF Award.",
+    }) == "award_class"
+    assert gh.classify_non_field_domain({
+        "id": "f.medal",
+        "label": "medal",
+        "description": "Award class seen in public records; examples: Albert Medal.",
+    }) == "award_class"
+    assert gh.classify_non_field_domain({
+        "id": "f.as_consumption_listening_media_podcast",
+        "label": "podcast listening as media consumption",
+        "description": "Named in a cached answer as lacking a domain of its own.",
+    }) == "meta_note"
+    assert gh.classify_non_field_domain({
+        "id": "f.other_agricultural_sciences_research",
+        "label": "Other agricultural sciences research",
+        "description": "Other agricultural sciences research",
+    }) == "catchall_other"
+    assert gh.classify_non_field_domain({
+        "id": "f.job_other_work",
+        "label": "Work, other job(s)",
+        "description": "ATUS 2025 third-tier activity category (under Working).",
+    }) == "catchall_other"
+    assert gh.classify_non_field_domain({
+        "id": "f.financial_other_service_using",
+        "label": "Using other financial services",
+        "description": "ATUS 2025 third-tier activity category.",
+    }) == "catchall_other"
+    assert gh.classify_non_field_domain({
+        "id": "f.armed_force_occupation_other_rank",
+        "label": "Armed forces occupations, other ranks",
+        "description": "Armed forces occupations, other ranks include all conscripted.",
+    }) == "catchall_other"
+    assert gh.classify_non_field_domain({
+        "id": "f.labor_union",
+        "label": "labor union",
+        "description": "organization of workers with common goals",
+    }) == "organization_or_group"
+    assert gh.classify_non_field_domain({
+        "id": "f.party_political",
+        "label": "political party",
+        "description": "organization that seeks to influence government policy",
+    }) == "organization_or_group"
+    assert gh.classify_non_field_domain({
+        "id": "f.big_tent",
+        "label": "big tent",
+        "description": "political party with a balanced program",
+    }) == "organization_or_group"
+    assert gh.classify_non_field_domain({
+        "id": "f.governmental_non_organization",
+        "label": "non-governmental organization",
+        "description": "organization independent of any government",
+    }) == "organization_or_group"
+    assert gh.classify_non_field_domain({
+        "id": "f.1_j_visa",
+        "label": "J-1 visa",
+        "description": "non-immigrant visa issued by the United States",
+    }) == "object_or_artifact"
+    assert gh.classify_non_field_domain({
+        "id": "f.captcha",
+        "label": "CAPTCHA (Challenge-response test)",
+        "description": "",
+    }) == "object_or_artifact"
+    assert gh.classify_non_field_domain({
+        "id": "f.adware",
+        "label": "adware",
+        "description": "software that automatically adds unwanted advertisements",
+    }) == "object_or_artifact"
+    assert gh.classify_non_field_domain({
+        "id": "f.malware",
+        "label": "malware",
+        "description": "software that is intentionally hostile",
+    }) == "object_or_artifact"
+    assert gh.classify_non_field_domain({
+        "id": "f.arcade_game_machine_video",
+        "label": "arcade video game machine",
+        "description": "coin-operated video game machine",
+    }) == "object_or_artifact"
+    assert gh.classify_non_field_domain({
+        "id": "f.blog",
+        "label": "blog",
+        "description": "discussion or informational website",
+    }) == "object_or_artifact"
+    assert gh.classify_non_field_domain({
+        "id": "f.gift",
+        "label": "gift",
+        "description": "object given without the expectation of payment",
+    }) == "object_or_artifact"
+    assert gh.classify_non_field_domain({
+        "id": "f.condo_hotel",
+        "label": "condo hotel",
+        "description": "building, which is legally a condominium",
+    }) == "object_or_artifact"
+    assert gh.classify_non_field_domain({
+        "id": "f.admission_fee",
+        "label": "Fees and admissions",
+        "description": "",
+    }) == "object_or_artifact"
+    assert gh.classify_non_field_domain({
+        "id": "f.control_parental",
+        "label": "parental controls",
+        "description": "software feature allowing content filtering",
+    }) == "object_or_artifact"
+    # Negatives: valid activity/field nodes & coarse nodes
+    assert gh.classify_non_field_domain({"id": "f.constructing", "label": "constructing", "description": "Building, repairing, installing and finishing."}) is None
+    assert gh.classify_non_field_domain({"id": "f.do_it_yourself", "label": "do it yourself", "description": "building, modifying, or repairing something"}) is None
+    assert gh.classify_non_field_domain({"id": "f.designing_buildings_as_an_architect", "label": "Designing buildings as an architect", "description": "Building Architects"}) is None
+    assert gh.classify_non_field_domain({"id": "f.working_as_a_community_health_worker", "label": "Working as a community health worker", "description": "Community Health Workers"}) is None
+    assert gh.classify_non_field_domain({"id": "c.health", "label": "Health", "description": "Medical care and health services"}) is None

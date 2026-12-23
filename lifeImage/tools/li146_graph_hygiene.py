@@ -28,6 +28,7 @@ DEFAULT_OUT_GRAPH = ROOT / "data/library/li146/bf_domain_graph_v1_clean.json"
 DEFAULT_OUT_MAP = ROOT / "data/library/li146/domain_id_map.json"
 DEFAULT_OUT_PILOT = ROOT / "data/library/li146/domain_descriptions_sample50.jsonl"
 DEFAULT_OUT_PERSON_FIXES = ROOT / "data/library/li146/domain_person_noun_fixes.jsonl"
+DEFAULT_OUT_NON_FIELD_FIXES = ROOT / "data/library/li146/domain_non_field_fixes.jsonl"
 DEFAULT_MODEL = "mlx-community/Qwen3-4B-4bit"
 
 # Explicit near-duplicate merges named in LI.146 Task 3.
@@ -160,7 +161,7 @@ _DESC_PERSON_OPEN_RX = re.compile(
     re.I,
 )
 _DESC_PLURAL_ROLE_START_RX = re.compile(
-    r"^[A-Z][a-z]+(?:\s+[a-z,&'-]+){0,6}\s+(?:workers|professionals|managers|technicians|operators|officers|assistants|clerks|secretaries|salespersons|labourers|laborers|assemblers|practitioners|artists|officials|aides|brokers|agents|developers|analysts|architects|planners|surveyors|designers|librarians|archivists|curators|cleaners|painters|finishers|blacksmiths|toolmakers|welders|farmers|fishers|hunters|miners|builders|drivers|pilots|controllers)\b",
+    r"^[A-Z][a-z]+(?:\s+(?!by\b|among\b|of\b|for\b|with\b|to\b|from\b)[a-z,&'-]+){0,3}\s+(?:workers|professionals|managers|technicians|operators|officers|assistants|clerks|secretaries|salespersons|labourers|laborers|assemblers|practitioners|artists|officials|aides|brokers|agents|developers|analysts|architects|planners|surveyors|designers|librarians|archivists|curators|cleaners|painters|finishers|blacksmiths|toolmakers|welders|farmers|fishers|hunters|miners|builders|drivers|pilots|controllers)\b",
 )
 
 
@@ -175,7 +176,8 @@ def _head_ends_in_person_noun(label: str) -> bool:
     if not words:
         return False
     # Gerund activity headings ("Helping Household Adults", "Working as a legislator", etc.)
-    if words[0].endswith("ing"):
+    # Allow "Building" when it modifies a person noun (e.g. "Building finishers and related trades workers").
+    if words[0].endswith("ing") and words[0] != "building":
         return False
     return words[-1] in _PERSON_NOUNS
 
@@ -188,13 +190,65 @@ def is_person_noun_domain(node: dict[str, Any], *, merge_map: dict[str, str] = D
     lbl = str(node.get("label") or "").strip()
     desc = str(node.get("description") or "").strip()
     words = re.findall(r"[a-z]+", lbl.lower())
-    if words and words[0].endswith("ing"):
+    if words and words[0].endswith("ing") and words[0] != "building":
         return False
     if desc == "Occupation seen in public records.":
         return True
     if _DESC_PERSON_OPEN_RX.search(desc):
         return True
     return _head_ends_in_person_noun(lbl)
+
+
+_NON_FIELD_ORG_RX = re.compile(
+    r"^(?:a |an |the )?(?:type of )?(?:organization|organisation|association|union|political party|group of people|community|institution|club|society|nonprofit|agency|committee)\b",
+    re.I,
+)
+_NON_FIELD_OBJ_RX = re.compile(
+    r"^(?:a |an |the )?(?:type of |coin-operated |non-immigrant )?(?:(?:device|machine|tool|instrument|weapon|vehicle|software|website|platform|discussion or informational website|structure|document|visa|credential|medal|prize|award|object|artifact)\b|building,)",
+    re.I,
+)
+_EXPLICIT_ARTIFACT_IDS = frozenset({
+    "f.captcha",
+    "f.admission_fee",
+    "f.1_j_visa",
+    "f.arcade_game_machine_video",
+    "f.blog",
+    "f.control_parental",
+})
+_CATCHALL_OTHER_RX = re.compile(
+    r"(?:^other\s+|\bother job\(s\)|\bother financial services\b|\bother ranks\b|\bother transportation\b|\bn\.e\.c\.)",
+    re.I,
+)
+
+
+def classify_non_field_domain(node: dict[str, Any], *, merge_map: dict[str, str] = DEFAULT_MERGE_MAP) -> str | None:
+    """Classify non-field fine domains into cleanup categories, or None if likely a valid field/activity."""
+    nid = str(node.get("id") or "")
+    if not nid.startswith("f.") or nid in merge_map:
+        return None
+    lbl = str(node.get("label") or "").strip()
+    desc = str(node.get("description") or "").strip()
+    dlow = desc.lower()
+    if "named in a cached answer" in dlow:
+        return "meta_note"
+    if "award class seen in public records" in dlow:
+        return "award_class"
+    if _CATCHALL_OTHER_RX.search(lbl):
+        return "catchall_other"
+    if nid in _EXPLICIT_ARTIFACT_IDS:
+        return "object_or_artifact"
+    # Skip genuine activity / gerund nodes
+    low_lbl = lbl.lower()
+    words = re.findall(r"[a-z]+", low_lbl)
+    if low_lbl in ("constructing", "do it yourself"):
+        return None
+    if words and words[0].endswith("ing") and words[0] != "building":
+        return None
+    if _NON_FIELD_ORG_RX.search(desc):
+        return "organization_or_group"
+    if _NON_FIELD_OBJ_RX.search(desc):
+        return "object_or_artifact"
+    return None
 
 
 def validate_field_rewrite(new_label: str, definition: str) -> tuple[bool, list[str]]:
@@ -717,6 +771,162 @@ def generate_person_noun_fixes_mlx(
     return ordered
 
 
+_NON_FIELD_FIX_SYSTEM_PROMPT = (
+    "You convert non-field domain entries (awards, objects, software, documents, organizations, residual 'other' buckets, or meta-notes) "
+    "into proper FIELD, PRACTICE, or PHENOMENON domains for a life-activity taxonomy, and recommend whether to 'reframe' them in place "
+    "or 'merge_to_parent'.\n"
+    "Return strictly valid JSON with keys: recommended_action ('reframe' or 'merge_to_parent'), new_label (string), definition (string), confidence (number 0.0-1.0).\n"
+    "Examples:\n"
+    '- "blog" (object_or_artifact) -> {"recommended_action": "reframe", "new_label": "Blogging", "definition": "Writing, publishing, and maintaining informational or personal posts on a website for public readers.", "confidence": 0.96}\n'
+    '- "CAPTCHA (Challenge-response test)" (object_or_artifact) -> {"recommended_action": "reframe", "new_label": "Bot detection and human verification", "definition": "Testing online users with automated challenges to prevent spam, abuse, and automated attacks on web services.", "confidence": 0.94}\n'
+    '- "J-1 visa" (object_or_artifact) -> {"recommended_action": "reframe", "new_label": "Exchange visitor visa sponsorship", "definition": "Administering or using non-immigrant visas for academic, cultural, and professional exchange programs.", "confidence": 0.93}\n'
+    '- "labor union" (organization_or_group) -> {"recommended_action": "reframe", "new_label": "Labor union organizing", "definition": "Collective representation, bargaining, and advocacy by workers to improve pay, safety, and workplace conditions.", "confidence": 0.95}\n'
+    '- "science award" (award_class) -> {"recommended_action": "merge_to_parent", "new_label": "Scientific honors and recognition", "definition": "Formal awards, prizes, and honors recognizing significant achievements and contributions in scientific research.", "confidence": 0.92}\n'
+    '- "podcast listening as media consumption" (meta_note) -> {"recommended_action": "reframe", "new_label": "Podcast listening and audio media consumption", "definition": "Listening to recorded audio shows and spoken-word series for learning, news, or entertainment.", "confidence": 0.95}\n'
+    "Rules:\n"
+    "- Use 'merge_to_parent' for narrow award/medal/decoration classes and catch-all 'other' residual buckets; use 'reframe' for genuine practices/phenomena.\n"
+    "- `new_label`: concise noun phrase naming the field, practice, or phenomenon (never a person noun, artifact, or residual 'other' bucket).\n"
+    "- `definition`: ONE plain-English sentence (10-28 words) defining the field/practice/phenomenon itself."
+)
+
+
+def _format_non_field_fix_prompt(node: dict[str, Any], category: str, ctx: dict[str, list[str]], retry_reason: str | None = None) -> str:
+    payload = {
+        "id": node["id"],
+        "category": category,
+        "old_label": str(node.get("label") or node["id"]).strip(),
+        "old_description": str(node.get("description") or "").strip(),
+        "parents": ctx.get("parents") or [],
+        "siblings": ctx.get("siblings") or [],
+    }
+    msg = "Reframe this non-field domain into a proper field, practice, or phenomenon:\n" + json.dumps(payload, ensure_ascii=False)
+    if retry_reason:
+        msg += (
+            f"\n\nYour previous draft failed validation ({retry_reason}). "
+            "Provide a clean field/practice/phenomenon `new_label` and ONE 10-28 word sentence defining the field itself."
+        )
+    return msg
+
+
+def generate_non_field_fixes_mlx(
+    items: list[tuple[dict[str, Any], str]],
+    context: dict[str, dict[str, list[str]]],
+    parent_ids_by_id: dict[str, list[str]],
+    *,
+    model_id: str = DEFAULT_MODEL,
+    out_path: Path,
+    resume: bool = True,
+) -> list[dict[str, Any]]:
+    """Reframe non-field fine domains using local MLX model; resumable JSONL with 60s heartbeats."""
+    from mlx_lm import load
+
+    done_by_id: dict[str, dict[str, Any]] = {}
+    if resume and out_path.exists():
+        for line in out_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("id") and row.get("valid"):
+                done_by_id[str(row["id"])] = row
+
+    pending = [(n, cat) for n, cat in items if str(n["id"]) not in done_by_id]
+    if not pending:
+        ordered = [done_by_id[str(n["id"])] for n, _ in items if str(n["id"]) in done_by_id]
+        out_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in ordered) + "\n", encoding="utf-8")
+        return ordered
+
+    t0 = time.time()
+    print(f"[LOAD] Loading {model_id} for {len(pending)} non-field domain fixes ({len(done_by_id)} cached)...", flush=True)
+    model, tokenizer = load(model_id)
+    print(f"[LOAD] Ready in {time.time() - t0:.1f}s", flush=True)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    t_gen = time.time()
+    t_hb = t_gen
+    results: list[dict[str, Any]] = list(done_by_id.values())
+
+    with out_path.open("w", encoding="utf-8") as fh:
+        for r in done_by_id.values():
+            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        fh.flush()
+        for idx, (node, cat) in enumerate(pending, 1):
+            nid = str(node["id"])
+            old_label = str(node.get("label") or nid).strip()
+            old_desc = str(node.get("description") or "").strip()
+            ctx = context.get(nid) or {"parents": [], "siblings": []}
+            pids = parent_ids_by_id.get(nid) or []
+
+            retry_reason: str | None = None
+            best_action = "merge_to_parent" if cat in ("award_class", "catchall_other") else "reframe"
+            best_label = ""
+            best_def = ""
+            best_conf = 0.0
+            valid = False
+            reasons: list[str] = []
+
+            for _attempt in range(3):
+                raw = _apply_mlx_prompt(model, tokenizer, _NON_FIELD_FIX_SYSTEM_PROMPT, _format_non_field_fix_prompt(node, cat, ctx, retry_reason), max_tokens=220)
+                parsed = _extract_json_object(raw)
+                if not parsed:
+                    retry_reason = "invalid_json"
+                    reasons = ["invalid_json"]
+                    continue
+                act = str(parsed.get("recommended_action") or "").strip().lower()
+                if act not in ("reframe", "merge_to_parent"):
+                    act = "merge_to_parent" if cat in ("award_class", "catchall_other") else "reframe"
+                cand_label = re.sub(r"\s+", " ", str(parsed.get("new_label") or "")).strip().rstrip(".")
+                cand_def = re.sub(r"\s+", " ", str(parsed.get("definition") or "")).strip()
+                try:
+                    conf = max(0.0, min(1.0, float(parsed.get("confidence", 0.8))))
+                except Exception:
+                    conf = 0.8
+                ok, reasons = validate_field_rewrite(cand_label, cand_def)
+                best_action = act
+                best_label = cand_label or old_label
+                best_def = cand_def
+                best_conf = round(conf, 3)
+                if ok:
+                    valid = True
+                    break
+                retry_reason = ", ".join(reasons)
+
+            rec: dict[str, Any] = {
+                "id": nid,
+                "category": cat,
+                "old_label": old_label,
+                "old_description": old_desc,
+                "recommended_action": best_action,
+                "merge_target": (pids[0] if (best_action == "merge_to_parent" and pids) else None),
+                "new_label": best_label,
+                "definition": best_def,
+                "parents": ctx.get("parents") or [],
+                "confidence": best_conf,
+                "valid": valid,
+                "validation_issues": [] if valid else reasons,
+                "model": model_id,
+            }
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            fh.flush()
+            done_by_id[nid] = rec
+            results.append(rec)
+
+            now = time.time()
+            if (now - t_hb) >= 60.0 or idx == len(pending):
+                elapsed = now - t_gen
+                rate = idx / max(elapsed, 1e-6)
+                eta = (len(pending) - idx) / max(rate, 1e-6)
+                print(
+                    f"[PROGRESS] non-field fixes: {idx}/{len(pending)} ({100.0 * idx / len(pending):.1f}%) "
+                    f"elapsed={elapsed:.0f}s eta={eta:.0f}s valid={sum(1 for r in results if r.get('valid'))}/{len(results)}",
+                    flush=True,
+                )
+                t_hb = now
+
+    ordered = [done_by_id[str(n["id"])] for n, _ in items if str(n["id"]) in done_by_id]
+    out_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in ordered) + "\n", encoding="utf-8")
+    return ordered
+
+
 def load_overrides_jsonl(path: Path) -> dict[str, dict[str, Any]]:
     """Load validated definition / label overrides keyed by domain id."""
     overrides: dict[str, dict[str, Any]] = {}
@@ -857,6 +1067,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-pilot", type=Path, default=DEFAULT_OUT_PILOT)
     ap.add_argument("--fix-person-nouns", action="store_true", help="Rewrite person-noun fine domains into field/practice/phenomenon labels & definitions")
     ap.add_argument("--out-person-fixes", type=Path, default=DEFAULT_OUT_PERSON_FIXES)
+    ap.add_argument("--fix-non-fields", action="store_true", help="Reframe non-field fine domains (awards, objects, orgs, catch-alls, meta-notes)")
+    ap.add_argument("--out-non-field-fixes", type=Path, default=DEFAULT_OUT_NON_FIELD_FIXES)
     ap.add_argument("--overrides", type=Path, action="append", default=[], help="JSONL file(s) of validated definition/label overrides to apply (later files win)")
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--apply", action="store_true")
@@ -904,6 +1116,37 @@ def main(argv: list[str] | None = None) -> int:
             "person_fixes_out": str(args.out_person_fixes),
             "total": len(rows),
             "is_person_noun": pn_n,
+            "valid": valid_n,
+            "invalid": len(rows) - valid_n,
+        }, indent=2))
+        return 0
+
+    if args.fix_non_fields:
+        person_ids = {str(n["id"]) for n in (graph.get("nodes") or []) if isinstance(n, dict) and is_person_noun_domain(n)}
+        items: list[tuple[dict[str, Any], str]] = []
+        for n in sorted((graph.get("nodes") or []), key=lambda x: str(x.get("id") or "")):
+            if not isinstance(n, dict) or str(n.get("id") or "") in person_ids:
+                continue
+            cat = classify_non_field_domain(n)
+            if cat:
+                items.append((n, cat))
+        ctx = build_context(graph)
+        parent_ids_by_id: dict[str, list[str]] = defaultdict(list)
+        for e in graph.get("edges") or []:
+            if e.get("rel") == "upstream" and e.get("source") and e.get("target"):
+                parent_ids_by_id[str(e["source"])].append(str(e["target"]))
+        rows = generate_non_field_fixes_mlx(
+            items,
+            ctx,
+            parent_ids_by_id,
+            model_id=args.model,
+            out_path=args.out_non_field_fixes,
+            resume=not args.no_resume,
+        )
+        valid_n = sum(1 for r in rows if r.get("valid"))
+        print(json.dumps({
+            "non_field_fixes_out": str(args.out_non_field_fixes),
+            "total": len(rows),
             "valid": valid_n,
             "invalid": len(rows) - valid_n,
         }, indent=2))
