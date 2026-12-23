@@ -40,7 +40,7 @@ end
     @test held.held_floor_u < held.floor_u                 # a dependant reads at least its predicted mature level, holds less
 end
 
-@timed_testset "Probe: groups are tracked, partition the living and leave the run unchanged (8.218, P91)" begin
+@timed_testset "Probe: groups are tracked, partition the living (8.218, P91)" begin
     tr = p91_pop(1; steps = 20, pop_mixed_start = true)
     for rec in tr.pop.groups, name in keys(BenefutureSim.PRIVILEGE_GROUPINGS)
         gs = filter(g -> g.grouping == name, rec)
