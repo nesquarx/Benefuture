@@ -323,8 +323,8 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_draw_units] def drawUnits (uPos hAbs heads : Float) : Float :=
   draw_units_ref uPos hAbs heads
 
-@[export bf_birth_room] def birthRoom (extraction draw care perHead : Float) : Float :=
-  birth_room_ref extraction draw care perHead
+@[export bf_birth_admit] def birthAdmit (flow stock care dependants buffer : Float) : UInt8 :=
+  if birth_admit_ref flow stock care dependants buffer then 1 else 0
 
 @[export bf_scarcity_cost] def scarcityCost (base available capacity floorShare : Float) : Float :=
   scarcity_cost_ref base available capacity floorShare

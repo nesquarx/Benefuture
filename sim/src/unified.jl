@@ -149,6 +149,7 @@ Base.@kwdef struct UnifiedParams
     liar_share::Float64 = 1 / 3
     liar_stride::Int = 3
     claims_per_epoch::Int = 4
+    rehearsal_steps::Int = 6     # world (8.231): the months the economy is run beforehand, only for the reputations the claims read
     rounds::Int = 2
     domains::Vector{Int} = [1, 2, 3, 4]
     ih_flag::Bool = true
@@ -162,6 +163,19 @@ Base.@kwdef struct UnifiedParams
     settle::Bool = false         # phase D: the fractal's reserves settle into the economy (level-1 balances to the members' purses, the rest back to the commons, mint and burn into the supply)
     bar_step::Float64 = 0.05     # governed (phase D): how far a decided "raise" lifts a domain's status bar above the economy's own (the bar only rises, 8.84; "hold" leaves it)
     fractal_truth::Union{Nothing,Vector{Int}} = nothing   # world (tests): the right option (+1 raise, -1 hold) per decision class, in place of the random draw (a planted heterogeneity)
+end
+
+"""
+The economy the rehearsal runs (8.231): the first `steps` months only, with events and agent deaths after them left out. Only its
+final reputations reach the claims.
+"""
+function rehearsal_economy(econ::M3cParams, steps::Integer)
+    check(steps >= 1, "rehearsal_steps at least 1")
+    steps >= econ.toy.steps && return econ
+    t = econ.toy
+    short = ToyParams(t.n, Int(steps), t.plans, t.q, t.th, t.touch, t.shift, t.spread, t.gp)
+    _with_fields(econ, Dict{Symbol,Any}(:toy => short, :events => filter(e -> e.step <= steps, econ.events),
+                                        :deaths => filter(d -> d[1] <= steps, econ.deaths)))
 end
 
 "Set the unified world up: the network, the claim stream on it (a pre-pass over the horizon's epochs), the economy with the claims' outputs as its inputs."
@@ -181,7 +195,7 @@ function unified_setup(econ::M3cParams, up::UnifiedParams, n_epochs::Integer; se
         check(k_id < na && k_id > 0, "unified: newcomers + sybils are the economy's trailing agents, fewer than the agents")
         econ = _with_fields(econ, Dict{Symbol,Any}(:allowance => allow))   # the live vector the economy reads; updated at each epoch end
     end
-    m3 = run_m3c(econ; seed = seed)   # the society the claims circulate in (reputations)
+    m3 = run_m3c(rehearsal_economy(econ, up.rehearsal_steps); seed = seed)   # the society the claims circulate in (reputations)
     ihp = IhWorldParams(; m3, econ, domains = up.domains, steps = n_epochs, claims_per_step = up.claims_per_epoch, ih = up.ih_flag,
                         network = net, rounds = up.rounds, liars_override = liars, run_economy = false, seed = seed, up.over...)
     cl = run_ih_world(ihp)
