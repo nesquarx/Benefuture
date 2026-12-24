@@ -7,44 +7,59 @@ from pathlib import Path
 import pytest
 
 from lifeimage import degradation
-from lifeimage import li146_credentials as C
+from lifeimage import depth as D
+from lifeimage import credentials as C
 from lifeimage.validate import ValidationError
 
 DATA = Path(__file__).resolve().parents[1] / "data"
-SAT, PHD, MED = "tmpl.sat", "tmpl.phd_english_literature", "tmpl.medical_licence"
+SAT, DOC, MED = "cred.sat.total", "cred.isced.8_doctorate", "cred.prof.medical_licence"
+BANK = DATA / "library/credentials/credentials_v1.jsonl"
 RW, MATH = "c.reading", "c.mathematics"
 CORE = {"f.poetics_and_literary_theory", "f.language_and_literature_research", "f.anglistics_and_anglophone_literary_studies"}
+LEVEL = {"c.higher_education", "c.science_research_work"}  # the doctorate record's own domains, any field
+
+
+def _records():
+    return {r["id"]: r for r in C.load_bank(BANK)}
+
+
+def _intensity(got):
+    return {e["domain"]: e["intensity"] for e in got["domains"]}
+
+
+def _depth(got):
+    return {e["domain"]: e["depth"] for e in got["domains"]}
 
 
 def test_sat_without_a_score_is_the_minimum_pass_per_section():
     got = C.instantiate(SAT)
-    assert got["intensities"] == {RW: 200 / 800, "f.writing": 200 / 800, MATH: 200 / 800}
+    assert _intensity(got) == {RW: 200 / 800, "f.writing": 200 / 800, MATH: 200 / 800}
     assert got["score_source"] == "assumed_min_pass"
 
 
 def test_sat_reported_scores_are_pro_rated_per_section():
     got = C.instantiate(SAT, scores={"reading_and_writing": 700, "math": 600})
-    assert got["intensities"][RW] == 700 / 800 and got["intensities"][MATH] == 600 / 800
+    assert _intensity(got)[RW] == 700 / 800 and _intensity(got)[MATH] == 600 / 800
     assert got["score_source"] == "reported"
 
 
 def test_withholding_a_score_never_gains():
-    silent = C.instantiate(SAT)["intensities"]
+    silent = _intensity(C.instantiate(SAT))
     for score in range(200, 801, 10):
-        told = C.instantiate(SAT, scores={"reading_and_writing": score, "math": score})["intensities"]
+        told = _intensity(C.instantiate(SAT, scores={"reading_and_writing": score, "math": score}))
         assert all(told[d] >= silent[d] for d in silent)
 
 
 def test_one_withheld_section_takes_the_minimum_and_is_recorded():
     got = C.instantiate(SAT, scores={"math": 800})
-    assert got["intensities"][MATH] == 1.0 and got["intensities"][RW] == 0.25
+    assert _intensity(got)[MATH] == 1.0 and _intensity(got)[RW] == 0.25
     assert got["score_source"] == "assumed_min_pass"
     assert got["section_score_source"] == {"reading_and_writing": "assumed_min_pass", "math": "reported"}
 
 
 def test_a_total_score_is_pro_rated_against_the_total():
     got = C.instantiate(SAT, scores={"total": 1200})
-    assert got["intensities"][RW] == got["intensities"][MATH] == 1200 / 1600
+    assert _intensity(got)[RW] == _intensity(got)[MATH] == 1200 / 1600
     assert got["score_source"] == "reported"
 
 
@@ -56,54 +71,115 @@ def test_impossible_scores_are_refused(scores):
 
 
 def test_phd_with_thesis_patch_keeps_the_core_and_adds_the_specialisation():
-    core = C.instantiate(PHD)
-    patched = C.instantiate(PHD, patch="Victorian fiction", issuer="University of Leeds")
-    assert set(core["intensities"]) == CORE
-    assert all(patched["intensities"][d] == core["intensities"][d] for d in CORE)
-    assert set(patched["intensities"]) == CORE | {"c.linguistics_literature"}
-    assert patched["depth"] == core["depth"] and patched["issuer"] == "University of Leeds"
+    core = C.instantiate(DOC, patch="English literature")
+    patched = C.instantiate(DOC, patch="Victorian fiction", issuer="University of Leeds")
+    assert {e["domain"] for e in core["achievement"]["domains"]} == LEVEL
+    assert set(_intensity(core)) == CORE
+    assert all(_intensity(patched)[d] == _intensity(core)[d] and _depth(patched)[d] == _depth(core)[d] for d in CORE)
+    assert set(_intensity(patched)) == CORE | {"c.linguistics_literature"}
+    assert patched["achievement"] == core["achievement"] and patched["issuer"] == "University of Leeds"
     assert patched["score_source"] is None and patched["patch"] == "victorian_fiction"
 
 
-def test_unknown_thesis_field_degrades_loudly_to_the_core():
+def test_a_credential_paints_the_achievement_and_the_knowledge_at_their_own_depths():
+    """LI.146(e): the doctorate at its level's rarity; the field rarer; the thesis rarer still."""
     degradation.reset_warned()
     with pytest.warns(RuntimeWarning):
-        got = C.instantiate(PHD, patch="Klingon opera")
-    assert set(got["intensities"]) == CORE and got["patch"] is None
-    assert got["degraded"] == [{"mechanism": "credential_patch", "substitute": "template core", "reason": "no patch 'Klingon opera'"}]
+        got = C.instantiate(DOC, patch="Victorian fiction")
+    level = got["achievement"]["depth"]
+    assert got["achievement"]["level"] == {"name": "ISCED-2011", "level": "8"}
+    assert level == C.credential_radius(_records()[DOC]) == D.prevalence_radius("adulthood", 0.013292)
+    share = 0.013292 * 1017 / 58131
+    assert _depth(got)["f.poetics_and_literary_theory"] == D.prevalence_radius("adulthood", share)
+    assert _depth(got)["c.linguistics_literature"] == D.prevalence_radius("adulthood", share * 0.1)
+    assert level < _depth(got)["f.poetics_and_literary_theory"] < _depth(got)["c.linguistics_literature"]
+    assert [e["mechanism"] for e in got["degraded"]] == ["credential_assumed_share"]
+    assert C.instantiate(DOC, patch="English literature")["degraded"] == []
+
+
+def test_a_field_without_a_share_keeps_the_level_depth_loudly():
+    rec = copy.deepcopy(_records()[DOC])
+    del rec["patches"]["english_literature"]["field_share"]
+    got = C.instantiate(rec, patch="English literature")
+    assert set(_depth(got).values()) == {got["achievement"]["depth"]}
+    assert [e["mechanism"] for e in got["degraded"]] == ["credential_field_share"]
+
+
+def test_unknown_thesis_field_degrades_loudly_to_the_level():
+    degradation.reset_warned()
+    with pytest.warns(RuntimeWarning):
+        got = C.instantiate(DOC, patch="Klingon opera")
+    assert got["domains"] == [] and got["patch"] is None
+    assert got["achievement"] == C.instantiate(DOC)["achievement"]
+    assert got["degraded"] == [{"mechanism": "credential_patch", "substitute": "record domains", "reason": "no patch 'Klingon opera'"},
+                               {"mechanism": "credential_field_share", "substitute": "no content domains", "reason": "no sourced field share for 'Klingon opera'"}]
 
 
 def test_medical_licence_is_threshold_only():
     got = C.instantiate(MED)
-    assert got["intensities"]["f.doctor_medical"] == 1.0 and got["score_source"] is None and got["strength"] == "strong"
+    assert _intensity(got)["f.doctor_medical"] == 1.0 and got["score_source"] is None and got["strength"] == "strong"
     with pytest.raises(ValidationError):
         C.instantiate(MED, scores={"total": 90})
 
 
-def test_depth_is_rarity_distance_from_the_centre():
-    sat, phd, med = (C.instantiate(t)["depth"] for t in (SAT, PHD, MED))
-    assert 0 < sat < phd < 1 and sat < med < 1
+def test_achievement_depth_is_the_bank_radius_and_rarer_credentials_sit_further_out():
+    recs = _records()
+    sat, phd, med = (C.instantiate(t)["achievement"]["depth"] for t in (SAT, DOC, MED))
+    assert (sat, phd, med) == tuple(C.credential_radius(recs[t]) for t in (SAT, DOC, MED))
+    assert 0 < sat < phd < med < 1
+    assert set(_depth(C.instantiate(SAT)).values()) == {sat} and set(_depth(C.instantiate(MED)).values()) == {med}
 
 
-def test_every_number_is_sourced_or_marked_assumed():
-    for t in C.load_templates().values():
-        blocks = [t["depth"]["provenance"], t["weights_provenance"]]
-        for s in t["sections"]:
-            if "score" in s:
-                blocks += [s["score"]["scale_provenance"], s["score"]["min_pass_provenance"]]
+def test_a_scorecard_without_sections_takes_the_scale_floor_loudly():
+    degradation.reset_warned()
+    with pytest.warns(RuntimeWarning):
+        silent = C.instantiate("cred.gmat.focus_705_plus")
+    assert silent["score_source"] == "assumed_min_pass" and set(_intensity(silent).values()) == {205 / 805}
+    assert silent["degraded"][0]["mechanism"] == "credential_min_pass"
+    told = C.instantiate("cred.gmat.focus_705_plus", scores={"total": 705})
+    assert set(_intensity(told).values()) == {705 / 805} and told["score_source"] == "reported"
+
+
+def test_every_record_in_the_bank_instantiates():
+    for r in _records().values():
+        got = C.instantiate(r)
+        entries = got["domains"] + got["achievement"]["domains"]
+        assert entries and all(0 <= e["intensity"] <= 1 for e in entries), r["id"]
+
+
+def test_the_three_records_use_domains_of_the_cleaned_graph():
+    recs = _records()
+    for i in (SAT, DOC, MED):
+        domains = list(recs[i]["domains"]) + [d for p in recs[i].get("patches", {}).values() for d in p["domains"]]
+        assert {d["id"] for d in domains} <= C.graph_domain_ids()
+
+
+def test_every_new_number_is_sourced_or_marked_assumed():
+    for i in (SAT, DOC, MED):
+        r = _records()[i]
+        blocks = [r["shape_provenance"]] + [p["provenance"] for p in r.get("patches", {}).values()]
+        for sec in r.get("sections", []):
+            blocks += [sec["provenance"], sec["min_pass_provenance"]]
         for p in blocks:
             assert p.get("assumed") is True and p["note"] or p["url"].startswith("https://")
 
 
-def test_a_template_with_an_invented_domain_or_unsourced_number_is_refused():
-    good = C.load_templates()[PHD]
-    for mutate in (lambda t: t["sections"][0]["domains"][0].update(id="f.literary_history"),
-                   lambda t: t["depth"].update(provenance={"note": "trust me"}),
-                   lambda t: t["sections"][0]["domains"][0].update(id="f.family_practice")):  # merged away by hygiene
-        bad = copy.deepcopy(good)
-        mutate(bad)
-        with pytest.raises(ValidationError):
-            C.validate_template(bad)
+@pytest.mark.parametrize("record, mutate", [
+    (DOC, lambda r: r["patches"]["english_literature"]["domains"][0].update(id="f.literary_history")),
+    (DOC, lambda r: r["patches"]["english_literature"]["domains"][0].update(id="f.family_practice")),  # merged away by hygiene
+    (DOC, lambda r: r["patches"]["victorian_fiction"].update(extends="missing")),
+    (DOC, lambda r: r.pop("shape_provenance")),
+    (DOC, lambda r: r["patches"]["english_literature"]["field_share"].pop("provenance")),
+    (DOC, lambda r: r["patches"]["english_literature"]["field_share"].update(share=0)),
+    (SAT, lambda r: r["sections"][0].update(min_pass_provenance={"note": "trust me"})),
+    (SAT, lambda r: r["sections"][0].update(min_pass=900)),
+    (SAT, lambda r: r["sections"][0].update(domains=["c.higher_education"])),
+])
+def test_a_record_with_an_invented_domain_or_unsourced_number_is_refused(record, mutate):
+    bad = copy.deepcopy(_records()[record])
+    mutate(bad)
+    with pytest.raises(ValidationError):
+        C.validate_credential(bad)
 
 
 def test_every_credential_like_node_is_classified():
