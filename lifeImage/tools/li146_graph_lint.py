@@ -19,7 +19,7 @@ RULES = {
     "wiki_residue": re.compile(r"\(\s*[;,]?\s*\)|/ˈ|\(listen\)"),
     "ontology_jargon": re.compile(r"located_in|has_material_basis|material basis in|anatomical entity"),
 }
-_PERSON = re.compile(r"\b(workers?|operators?|clerks?|technicians?|assistants?|professionals?|labourers?|supervisors?|officials?)\b", re.I)
+_PERSON = re.compile(r"\b(workers|operators|clerks|technicians|assistants|professionals|labourers|supervisors|officials)\b", re.I)  # plural: a group of people; singular forms qualify activities ("professional photography")
 
 
 def _words(s: str) -> set[str]:
