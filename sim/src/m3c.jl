@@ -392,7 +392,7 @@ struct M3cParams
     pop_birth_per_being::Float64  # world: births proposed per living being per step, shared among live agents; 0 = `pop_p_birth` per agent
     foresight::Float64            # world (8.208): what models know of a plan's per-being change before it runs; 1 = the true change (default), 0 = the plan's average
     pop_support::Symbol           # (8.216, 8.217): :priced (default) = no upfront payment; :escrow = the causer posts the birth escrow (8.52 reading, superseded), support priced at zero or below, conduct-priced and settled in stages
-    pop_support_units::Float64    # world: physical care units (touches) a dependent takes per step
+    pop_support_units::Float64    # world: physical care units (touches) a dependant takes per step, at a share of 1
     pop_care_σ::Float64           # world: spread of the causer's care quality about adequate (1.0); toy trait
     pop_care_effect::Float64      # world: share of a child's natural growth lost per unit of care deficit; toy
     pop_care_meas_σ::Float64      # world noise: error of the logged care reading
@@ -413,6 +413,7 @@ struct M3cParams
     stock0::Float64               # world: share of the capacity held at the start (1)
     pop_founder_ages::Vector{Float64} # world (8.231): founders' share by year of age (index 1 = age 0); empty = stationary under the life table (limiting case)
     pop_fertile_end::Int          # world (8.231): last full year of age at which a grown being is a parent; 0 = no upper age
+    pop_support_ages::Vector{Float64} # world (8.239): share of `pop_support_units` a dependant takes, by full year of age (index 1 = age 0, the last holds on); empty = 1 at every age (limiting case)
     learned::Union{Nothing,LearnedParams} # world (8.209): recorded traits, recurring techniques, and predictions from records only; nothing = off (default)
 end
 
@@ -498,6 +499,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extraction::Symbol = :renewable, extract_e_work::Real = 1.0, extract_e_under::Real = 0.5, extract_ceiling::Real = 9.0,
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
+                   pop_support_ages = Float64[],
                    learned::Union{Nothing,LearnedParams} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
@@ -517,6 +519,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
           all(x -> isfinite(x) && x >= 0, (extract_e_work, extract_e_under, extract_ceiling)) && extract_speed >= 0,
           "extraction is :renewable or :fixed with non-negative elasticities and ceiling; draw_rule :by_output or :per_head")
     check(isfinite(pop_birth_buffer) && pop_birth_buffer >= 0 && 0 <= stock0 <= 1 && pop_fertile_end >= 0, "a non-negative birth buffer and fertile age; stock0 in [0, 1]")
+    check(all(w -> isfinite(w) && w >= 0, pop_support_ages), "a dependant's shares of the care units by age are non-negative")
     check(all(w -> isfinite(w) && w >= 0, pop_founder_ages) && (isempty(pop_founder_ages) || (sum(pop_founder_ages) > 0 && !isempty(pop_life_table))),
           "founders' ages are non-negative weights, used with a life table")
     check(!pop_mixed_start || pop_support === :priced, "a mixed-age start needs :priced support (no escrow was posted for founders)")
@@ -693,7 +696,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               collect(Float64, pop_life_table), Int(pop_year), Float64(pop_birth_per_being), Float64(foresight),
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
-              extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end), learned)
+              extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
+              collect(Float64, pop_support_ages), learned)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -2341,9 +2345,17 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # live agents, equal shares), the causer pays nothing for it. Then `pop_birth_buffer` months of that care are held back
     # from actions, the first instance of resource accounting's surplus (8.232, 8.233). When the flow falls, care may use the
     # reserve and actions may not.
+    # Living dependants, each at its age's share of the care units (8.239).
+    function dependants_worth(counts = b -> true)
+        local worth = 0.0
+        for b in eachindex(being_alive)
+            being_alive[b] && pop_born[b] > 0 && counts(b) || continue
+            worth += isempty(p.pop_support_ages) ? 1.0 : p.pop_support_ages[min(being_age[b] ÷ p.pop_year + 1, length(p.pop_support_ages))]
+        end
+        worth
+    end
     function draw_care!()
-        deps = count(b -> being_alive[b] && pop_born[b] > 0 && !(:support in diag && b > n0), eachindex(being_alive))
-        need = p.pop_support_units * deps
+        need = p.pop_support_units * dependants_worth(b -> !(:support in diag && b > n0))
         got = min(need, max(0.0, available))
         care_scale[] = need > 0 ? got / need : 1.0
         if got > 0
@@ -2525,8 +2537,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     raw = lu + lh
                     if priced_pop
                         # The only permission check (8.229, 8.232): the care of every dependant with the newcomer is assured.
-                        deps_n = count(b -> being_alive[b] && pop_born[b] > 0, eachindex(being_alive))
-                        if !birth_admit(p.regen * cap_now[], max(0.0, available), p.pop_support_units, deps_n, p.pop_birth_buffer)
+                        # The newcomer counts at a full share, what it takes once nearly grown (8.239).
+                        if !birth_admit(p.regen * cap_now[], max(0.0, available), p.pop_support_units, dependants_worth(), p.pop_birth_buffer)
                             ledger.refused_capacity[] += 1; continue
                         end
                         # The pool is scored on settled stages: its predictions count at the realised share of what it predicted.

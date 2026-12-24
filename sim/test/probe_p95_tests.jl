@@ -138,3 +138,34 @@ end
         @test run_m3c(w(1; pop_birth_buffer = 0.0); seed).pop.births == 1     # limiting case: care fits this month, no reserve asked
     end
 end
+
+# 8.239: what a child takes. The composed world's founders and flow (60 units a month for 120 people), no actions.
+p95_children(; steps = 12, kw...) = M3cParams(ToyParams(n = 120, steps = steps, plans = 0), P95_AGENTS, [1, 1, 2, 2], trues(4); λpos = 0.05,
+    λneg = 0.02, budget = true, endowment = 20.0, capacity = 1200.0, regen = 0.05, regen_σ = 0.0, extraction = :fixed, cost_per_touch = 0.05,
+    scarcity_floor = 1.0, merge(P95Demography.pop_demography(true), (; kw...))...)
+p95_taken(r, steps) = r.pop.support.support / 0.05 / steps          # units of care a month
+
+@timed_testset "Probe: children take a child's share of what people use, not most of it (8.239, P95)" begin
+    share = mean(p95_taken(run_m3c(p95_children(); seed), 12) for seed in 1:8) / 60
+    @test 0.15 <= share <= 0.25                                     # a fifth: 30% of people, each at 0.4 to 0.9 of an adult's use
+end
+
+# Everyone a child of one age, for one month.
+@timed_testset "Probe: a child takes more as it grows, and never more than an adult (8.239, P95)" begin
+    at(age) = p95_taken(run_m3c(p95_children(; steps = 1, pop_founder_ages = [zeros(age); 1.0], pop_birth_per_being = 0.0); seed = 1), 1) / 120
+    infant, pupil, youth = at.((1, 8, 16))
+    @test infant < pupil < youth
+    @test infant < 0.5                                              # less than the average person's 0.5 units a month
+    @test youth <= 0.6                                              # an adult's month in this world is 0.57 units
+end
+
+# The scale is checked on figures it was not taken from: the share of a couple's spending that goes to one, two and three children
+# (USDA, Expenditures on Children by Families 2015, table 9: its own 26, 39, 49%; six other estimates 21-32, 31-47, 38-57%).
+@timed_testset "Probe: the child's share agrees with what families spend (8.239, P95)" begin
+    c = mean(P95Demography.NTA_CHILD_SHARE)
+    for (kids, own, lo, hi) in ((1, 0.26, 0.21, 0.32), (2, 0.39, 0.31, 0.47), (3, 0.49, 0.38, 0.57))
+        x = kids * c / (2 + kids * c)
+        @test lo <= x <= hi
+        @test abs(x - own) <= 0.04
+    end
+end

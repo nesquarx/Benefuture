@@ -447,7 +447,8 @@ def draw_units_ref (uPos hAbs heads : Float) : Float :=
 
 /--
   Whether a birth's care is assured (8.216, 8.229, 8.232): the care of every living dependant with the newcomer fits the
-  expected monthly flow, and the stock held at the start of the month, after the care of those there are, still covers
+  expected monthly flow (`care` is one full share; `dependants` counts each at its age's share of it, the newcomer at a full
+  one, 8.239), and the stock held at the start of the month, after the care of those there are, still covers
   `buffer` months of care for all of them with the newcomer. `buffer` is the first instance of resource accounting's
   surplus (8.233); at 0 only "care fits this month" is left.
 -/

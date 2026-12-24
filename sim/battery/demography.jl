@@ -37,6 +37,15 @@ const WPP2024_WORLD_2023_BIRTH_RATE = 16.327
 # Reproductive ages 15 to 49 (UN); maturity here is 18, so parents are 18 to 49 full years.
 const PARENT_LAST_AGE = 49
 
+# Source: the equivalence scale of the National Transfer Accounts, which counts what a child uses against an adult (Lee, Lee and Mason 2008,
+# "Charting the Economic Life Cycle", https://pmc.ncbi.nlm.nih.gov/articles/PMC4551437/, after Deaton 1997): 0.4 to age 4, rising evenly
+# to 1 at 20. It leaves out education and health care; lessons are teaching here. Back-test: `docs/CALIBRATION.md` 0.4.
+nta_share(age::Integer) = clamp(0.4 + 0.6 * (age - 4) / 16, 0.4, 1.0)
+const NTA_CHILD_SHARE = [nta_share(a) for a in 0:17]
+
+"What an adult uses in a normal month when a population of these ages uses `per_head` a month per person."
+adult_month(per_head::Real, ages) = per_head * foldl(+, ages) / foldl(+, (ages[i] * nta_share(i - 1) for i in eachindex(ages)))
+
 "Births per living being per month that hold a stationary population: one birth per lifetime, over the mean lifespan (replacement)."
 function replacement_births(table, year::Integer)
     total = foldl(+, table)
@@ -47,16 +56,18 @@ end
 The `pop_*` fields of the unified `:bf` world with its living population on (`(;)` when off). Maturity 18 years (UN Convention on
 the Rights of the Child, article 1); lifespans from the life table, at every age; no upfront birth escrow (8.216); research and
 teaching per month from annual figures, `1 - (1 - p)^(1/12)`: research 0.05 a year, a lesson's share of the teacher's lead 0.2 a
-year. `start = :world` (default) takes founders' ages and births from the world of 2023; `:stationary` is the limiting case of a
+year. A child takes its age's share of an adult's normal month (8.239); `per_head` is the flow a person a month that the world's normal
+use matches (capacity times regeneration over founders, 0.5 in the composed world). `start = :world` (default) takes founders' ages and births from the world of 2023; `:stationary` is the limiting case of a
 stationary population under the life table, with births at replacement.
 """
-function pop_demography(on::Bool; start::Symbol = :world)
+function pop_demography(on::Bool; start::Symbol = :world, per_head::Real = 0.5)
     on || return (;)
     start in (:world, :stationary) || error("start is :world or :stationary")
     world = start == :world
     (pop_coupling = true, pop_birth_baseline = true, pop_support = :priced,   # 8.216: no upfront birth escrow (UW3)
      pop_mixed_start = true,  # 8.218: founders below maturity start on the newborn path (UW4)
      pop_year = 12, pop_birth_window = 18 * 12, pop_fertile_end = PARENT_LAST_AGE,
+     pop_support_units = adult_month(per_head, WPP2024_WORLD_2023_AGES), pop_support_ages = NTA_CHILD_SHARE,
      pop_life_table = WPP2024_WORLD_2023_DEATHS, pop_founder_ages = world ? WPP2024_WORLD_2023_AGES : Float64[],
      pop_birth_per_being = world ? WPP2024_WORLD_2023_BIRTH_RATE / 1000 / 12 : replacement_births(WPP2024_WORLD_2023_DEATHS, 12),
      pop_p_research = 0.0042653, pop_ε = 0.018423, pop_max_beings = 480)   # cap: four times the founders, so headcount is read uncensored
