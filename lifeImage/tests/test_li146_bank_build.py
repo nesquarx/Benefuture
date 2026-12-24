@@ -145,3 +145,70 @@ def test_lint_bank_records_catches_deep_audit_faults():
     assert rep["dup_act_in_para"] == 1
     assert rep["focus_empty_rels_without_no_leaf_fits"] == 1
     assert rep["missing_act_confidence"] == 1
+
+
+def test_lint_bank_records_catches_prevention_guardrails():
+    valid_ids = {"f.master_s_degree"}
+    records = [
+        {
+            "id": "p_boiler",
+            "focus": "John Smith interview conducted by Jane Doe, 2012-03-01",
+            "text": "Recorded at the offices in Houston, Texas.",
+            "review_status": "needs_review",
+            "acts": [],
+        },
+        {
+            "id": "p_verb_deg",
+            "focus": "Baharuddin (ID)",
+            "text": "Citation [E&N:10] and ongoing master's degree study.",
+            "review_status": "needs_review",
+            "acts": [
+                {
+                    "verb": "E&N:10",
+                    "span": "E&N:10",
+                    "actor": "focus",
+                    "status": "ongoing",
+                    "outcome_strength": "strong",
+                    "relations": {"form": [], "content": [], "outcome": ["f.master_s_degree"], "setting": []},
+                    "confidence": 0.9,
+                }
+            ],
+        },
+    ]
+    rep = bb.lint_bank_records(records, valid_ids)
+    assert rep["zero_act_para"] == 1
+    assert rep["boilerplate_text"] == 1
+    assert rep["bad_focus"] == 2
+    assert rep["non_verb_token"] == 1
+    assert rep["ongoing_conferred_degree"] == 1
+
+
+def test_lint_bank_corpus_catches_dups_and_dev_overlap(tmp_path):
+    import json
+
+    b1 = tmp_path / "b1.jsonl"
+    b2 = tmp_path / "b2.jsonl"
+    dev = tmp_path / "paragraphs_dev.jsonl"
+    row = {
+        "id": "p1",
+        "focus": "Maya Lin",
+        "text": "Maya Lin designed a memorial in Washington DC after winning a competition.",
+        "review_status": "needs_review",
+        "acts": [
+            {
+                "verb": "designed",
+                "span": "designed a memorial",
+                "actor": "focus",
+                "status": "occurred",
+                "relations": {"form": ["f.architecture"], "content": [], "outcome": [], "setting": []},
+                "confidence": 0.9,
+            }
+        ],
+    }
+    b1.write_text(json.dumps(row) + "\n")
+    b2.write_text(json.dumps(row) + "\n")
+    dev.write_text(json.dumps({"id": "dev1", "text": row["text"]}) + "\n")
+    rep = bb.lint_bank_corpus([b1, b2], {"f.architecture"}, dev_path=dev)
+    assert rep["dup_ids"] == 1
+    assert rep["dup_texts"] == 1
+    assert rep["dev_overlap"] == 2

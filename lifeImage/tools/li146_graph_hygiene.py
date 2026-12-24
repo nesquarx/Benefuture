@@ -1207,7 +1207,16 @@ def hygienize_graph(
         old_label = str(node.get("label") or "").strip()
         if new_label and new_label.lower() != old_label.lower():
             existing_low = {_alias_text(a).lower() for a in node["aliases"] if _alias_text(a)}
-            if old_label and old_label.lower() not in existing_low:
+            # Do not leak renamed survey-jargon labels into aliases.
+            is_survey_jargon_old_label = bool(
+                re.search(
+                    r"\b(?:nonhh|hh)\b|\(as a (?:primary|secondary) activity\)|\(by self\)|\(not done by self\)"
+                    r"|\(other than sports\)|\(except [^)]+\)|\bMaint\.\s*&",
+                    old_label,
+                    re.I,
+                )
+            )
+            if old_label and not is_survey_jargon_old_label and old_label.lower() not in existing_low:
                 node["aliases"].append(old_label)
             node["label"] = new_label
             labels_renamed += 1

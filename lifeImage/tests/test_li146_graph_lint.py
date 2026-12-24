@@ -45,3 +45,19 @@ def test_aliases_shared_between_nodes_are_counted():
     g = graph(node("f.a", "Aerospace engineering", aliases=["aeronautical engineering"]), node("f.b", "Aircraft design", aliases=["Aeronautical engineering"]))
     rep = gl.lint(g)
     assert rep["counts"] == {"shared_alias": 2} and rep["examples"]["shared_alias"] == ["f.a", "f.b"]
+
+
+def test_new_prevention_guardrails():
+    assert "survey_label_jargon" in faults(node("f.a", "Activities Related to Nonhh Children's Health"))
+    assert "survey_label_jargon" in faults(node("f.a", "Vehicle repair and maintenance (by self)"))
+    assert "taxonomy_header" in faults(node("f.a", "Upper secondary study", "Upper secondary general education, level completed with access to tertiary."))
+    assert "taxonomy_header" in faults(node("f.a", "Heritage curation", "Cultural and natural heritage (cultural statistics domain)."))
+    assert "wiki_homonym" in faults(node("f.a", "Cocktail preparation", "Mixology is an American sitcom that aired during the 2013-14 television season."))
+    assert "dangling_cutoff" in faults(node("f.a", "Mammalogy", "Mammalogy studies animals with fur, mammary glands, four-chambered hearts, and."))
+    assert "dangling_cutoff" in faults(node("f.a", "Veterinary medicine", "X" * 160))
+    assert "etym_pron_artifact" in faults(node("f.a", "Anatomy", "Anatomy 'dissection') is the branch of biology studying body structure."))
+    assert "etym_pron_artifact" in faults(node("f.a", "Organology", "Organology (; from Ancient Greek organon) is the study of musical instruments."))
+    assert "repeats_label" in faults(node("f.a", "Andes and South America region", "Andes and South America region"))
+    assert "parent_label_echo" in faults(node("f.a", "Platform work", "Top"))
+    assert "junk_alias" in faults(node("f.a", "Emergency medical services", aliases=["🚑"]))
+    assert "junk_alias" in faults(node("f.a", "Marketing", aliases=["PR"]))

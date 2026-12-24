@@ -40,6 +40,18 @@ _NON_PHONE_PREFIX_RX = re.compile(
     r"(?:\bISBN(?:-1[03])?[:\s#]*|\bNPI\b(?:\s+Number)?(?:\s+is)?[:\s#]*|\bdoi:\S*)$",
     re.I,
 )
+_BANK_BOILERPLATE_RX = re.compile(
+    r"Archie Green.*fellowship program was established|Library of Congress.*Archie Green"
+    r"|^(?:Photo|Screenshot|Image|Caption)\s+(?:of|by|from)\b"
+    r"|^(?:Recorded at|Recorded in|Interview recorded|Interviewer's note:)"
+    r"|\{\{Cite|PMID\s+\d+|Wikidata\s+Q\d+",
+    re.I,
+)
+_BAD_FOCUS_RX = re.compile(
+    r"interview conducted by|,\s*\d{4}-\d{2}-\d{2}\s*$|\s+\([A-Z]{2}\)\s*$|bias_in_bios",
+    re.I,
+)
+_DEGREE_DOM_RX = re.compile(r"degree|doctorate|bachelor|master|phd", re.I)
 
 
 def has_contact_leak(text: str) -> bool:
@@ -103,6 +115,9 @@ def infer_focus_for_paragraph(text: str) -> str | None:
 def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dict[str, Any]:
     """Check bank invariants and aggregate recurring `new_domains` suggestions."""
     empty_text = 0
+    zero_act_para = 0
+    boilerplate_text = 0
+    bad_focus = 0
     invalid_doms = 0
     non_verbatim = 0
     other_with_rels = 0
@@ -110,6 +125,8 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
     dup_act_in_para = 0
     focus_empty_rels = 0
     missing_act_conf = 0
+    non_verb_token = 0
+    ongoing_conferred_deg = 0
     total_acts = 0
     focus_acts = 0
     auto_hc = 0
@@ -119,16 +136,24 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
     for rec in records:
         pid = str(rec.get("id") or "")
         text = str(rec.get("text") or "")
+        focus = str(rec.get("focus") or "").strip()
         if not text.strip():
             empty_text += 1
+        elif _BANK_BOILERPLATE_RX.search(text.strip()):
+            boilerplate_text += 1
+        if not focus or _BAD_FOCUS_RX.search(focus) or ":" in focus or len(focus.split()) >= 7:
+            bad_focus += 1
         if has_contact_leak(text):
             contact_leaks += 1
         if rec.get("review_status") == "auto_high_conf":
             auto_hc += 1
         else:
             needs_rev += 1
+        acts = rec.get("acts") or []
+        if not acts:
+            zero_act_para += 1
         seen_act_keys: set[tuple[str, str, str]] = set()
-        for act in rec.get("acts") or []:
+        for act in acts:
             total_acts += 1
             span = str(act.get("span") or "")
             verb = str(act.get("verb") or "")
@@ -137,12 +162,20 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
             if ak in seen_act_keys:
                 dup_act_in_para += 1
             seen_act_keys.add(ak)
+            if not re.search(r"[a-zA-Z]{2,}", verb) or re.search(r"[:\d]", verb):
+                non_verb_token += 1
             if act.get("confidence") is None:
                 missing_act_conf += 1
             if text and span and span not in text:
                 non_verbatim += 1
             rels = act.get("relations") or {}
             placed = [d for r in ext.RELATIONS for d in (rels.get(r) or [])]
+            if (
+                act.get("status") == "ongoing"
+                and act.get("outcome_strength") == "strong"
+                and any(_DEGREE_DOM_RX.search(str(d)) for d in (rels.get("outcome") or []))
+            ):
+                ongoing_conferred_deg += 1
             if actor == "focus":
                 focus_acts += 1
                 if not placed and not act.get("no_leaf_fits"):
@@ -172,6 +205,9 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         "auto_high_conf": auto_hc,
         "needs_review": needs_rev,
         "empty_text": empty_text,
+        "zero_act_para": zero_act_para,
+        "boilerplate_text": boilerplate_text,
+        "bad_focus": bad_focus,
         "invalid_domain_ids": invalid_doms,
         "non_verbatim_spans": non_verbatim,
         "other_acts_with_relations": other_with_rels,
@@ -179,8 +215,65 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         "dup_act_in_para": dup_act_in_para,
         "focus_empty_rels_without_no_leaf_fits": focus_empty_rels,
         "missing_act_confidence": missing_act_conf,
+        "non_verb_token": non_verb_token,
+        "ongoing_conferred_degree": ongoing_conferred_deg,
         "recurring_new_domains": recurring,
     }
+
+
+def lint_bank_corpus(
+    bank_paths: list[Path],
+    valid_ids: set[str],
+    *,
+    dev_path: Path | None = None,
+) -> dict[str, Any]:
+    """Lint multiple bank files together, enforcing zero cross-file duplicates and zero dev overlap."""
+    all_records: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    seen_texts: set[str] = set()
+    dup_ids = 0
+    dup_texts = 0
+    dev_ids: set[str] = set()
+    dev_texts: set[str] = set()
+    dev_overlap = 0
+
+    if dev_path is not None and dev_path.exists():
+        guard_not_sealed_test(dev_path)
+        for line in dev_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if r.get("id"):
+                dev_ids.add(str(r["id"]))
+            t80 = str(r.get("text") or "").strip()[:80]
+            if t80:
+                dev_texts.add(t80)
+
+    for bp in bank_paths:
+        guard_not_sealed_test(bp)
+        for line in bp.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            pid = str(rec.get("id") or "")
+            t80 = str(rec.get("text") or "").strip()[:80]
+            if pid in seen_ids:
+                dup_ids += 1
+            seen_ids.add(pid)
+            if t80 and t80 in seen_texts:
+                dup_texts += 1
+            if t80:
+                seen_texts.add(t80)
+            if pid in dev_ids or (t80 and t80 in dev_texts):
+                dev_overlap += 1
+            all_records.append(rec)
+
+    rep = lint_bank_records(all_records, valid_ids)
+    rep["files"] = [bp.name for bp in bank_paths]
+    rep["dup_ids"] = dup_ids
+    rep["dup_texts"] = dup_texts
+    rep["dev_overlap"] = dev_overlap
+    return rep
 
 
 def build_bank(
@@ -301,7 +394,38 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--lint", type=Path, default=None, help="Lint an existing bank JSONL file and exit")
+    ap.add_argument("--lint-corpus", nargs="+", type=Path, default=None, help="Lint multiple bank JSONL files together")
+    ap.add_argument("--check-dev", type=Path, default=None, help="Dev JSONL path to verify 0 overlap with --lint-corpus")
     args = ap.parse_args(argv)
+
+    def _fault_total(rep: dict[str, Any]) -> int:
+        keys = (
+            "empty_text",
+            "zero_act_para",
+            "boilerplate_text",
+            "bad_focus",
+            "invalid_domain_ids",
+            "non_verbatim_spans",
+            "other_acts_with_relations",
+            "contact_leaks",
+            "dup_act_in_para",
+            "focus_empty_rels_without_no_leaf_fits",
+            "missing_act_confidence",
+            "non_verb_token",
+            "ongoing_conferred_degree",
+            "dup_ids",
+            "dup_texts",
+            "dev_overlap",
+        )
+        return sum(int(rep.get(k, 0)) for k in keys)
+
+    if args.lint_corpus is not None:
+        gpath = args.graph if args.graph.exists() else ext.DEFAULT_FALLBACK_GRAPH
+        graph = step1.load_domain_graph(gpath)
+        valid_ids = {str(n["id"]) for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
+        rep = lint_bank_corpus(args.lint_corpus, valid_ids, dev_path=args.check_dev)
+        print(json.dumps(rep, indent=2), flush=True)
+        return 1 if _fault_total(rep) else 0
 
     if args.lint is not None:
         guard_not_sealed_test(args.lint)
@@ -311,17 +435,7 @@ def main(argv: list[str] | None = None) -> int:
         records = [json.loads(x) for x in args.lint.read_text(encoding="utf-8").splitlines() if x.strip()]
         rep = lint_bank_records(records, valid_ids)
         print(json.dumps(rep, indent=2), flush=True)
-        bad = (
-            rep["empty_text"]
-            + rep["invalid_domain_ids"]
-            + rep["non_verbatim_spans"]
-            + rep["other_acts_with_relations"]
-            + rep["contact_leaks"]
-            + rep["dup_act_in_para"]
-            + rep["focus_empty_rels_without_no_leaf_fits"]
-            + rep["missing_act_confidence"]
-        )
-        return 1 if bad else 0
+        return 1 if _fault_total(rep) else 0
 
     summary = build_bank(
         input_path=args.input,
