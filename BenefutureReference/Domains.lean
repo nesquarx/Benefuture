@@ -427,6 +427,14 @@ def extraction_multiplier_ref (workers workers0 under under0 eWork eUnder ceilin
     if ceiling > 0 then 1 + d * ceiling / (ceiling + d) else 1
 
 /--
+  The extraction rate is a state of the civilization (8.222): each step it moves towards its target by at most `speed` times
+  itself, up or down, since extraction capacity is built and lost gradually.
+-/
+def extraction_step_ref (rate target speed : Float) : Float :=
+  let most := speed * rate
+  if target - rate > most then rate + most else if rate - target > most then rate - most else target
+
+/--
   Physical units an action draws and is priced for (8.221, 8.222), classed by output: understanding is shared, not moved, so
   it draws once; happiness is rival and draws per head. `uPos` is the sum of positive understanding effects, `hAbs` the sum of
   happiness effects in absolute value; a plan with no positive understanding draws by the head.

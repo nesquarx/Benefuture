@@ -407,6 +407,7 @@ struct M3cParams
     extract_e_work::Float64       # world: elasticity of the extraction rate to the working population
     extract_e_under::Float64      # world: elasticity to mean understanding (8.223, two-point estimate)
     extract_ceiling::Float64      # world: the rate saturates at 1 + ceiling times the founding rate
+    extract_speed::Float64        # world: the most the rate moves in one step (a month), as a share of itself (8.223, sourced pace)
     draw_rule::Symbol             # (8.221) :by_output = shared understanding draws once, happiness per head; :per_head = every covered head
     birth_admit::Symbol           # (8.216, 8.221) :expected = the whole expected draw fits expected extraction; :care_units = care units in stock only
     learned::Union{Nothing,LearnedParams} # world (8.209): recorded traits, recurring techniques, and predictions from records only; nothing = off (default)
@@ -492,6 +493,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    pop_care_meas_σ::Real = 0.05, pop_makeup_σ::Real = 1.0, pop_growth_σ::Real = 0.1, pop_support_z::Real = 2.0,
                    pop_support_min::Integer = 12, pop_care = Float64[], pop_pred_bias::Real = 0.0, pop_mixed_start::Bool = false,
                    extraction::Symbol = :renewable, extract_e_work::Real = 1.0, extract_e_under::Real = 0.5, extract_ceiling::Real = 9.0,
+                   extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, birth_admit::Symbol = :expected,
                    learned::Union{Nothing,LearnedParams} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
@@ -509,7 +511,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
           "pop_support is :escrow or :priced, with non-negative care and makeup parameters")
     check(isfinite(pop_pred_bias), "a finite prediction bias")
     check(extraction in (:renewable, :fixed) && draw_rule in (:by_output, :per_head) && birth_admit in (:expected, :care_units) &&
-          all(x -> isfinite(x) && x >= 0, (extract_e_work, extract_e_under, extract_ceiling)),
+          all(x -> isfinite(x) && x >= 0, (extract_e_work, extract_e_under, extract_ceiling)) && extract_speed >= 0,
           "extraction is :renewable or :fixed with non-negative elasticities and ceiling; draw_rule :by_output or :per_head; birth_admit :expected or :care_units")
     check(!pop_mixed_start || pop_support === :priced, "a mixed-age start needs :priced support (no escrow was posted for founders)")
     check(pop_year >= 1 && isfinite(pop_birth_per_being) && pop_birth_per_being >= 0 &&
@@ -685,7 +687,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               collect(Float64, pop_life_table), Int(pop_year), Float64(pop_birth_per_being), Float64(foresight),
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
-              extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), draw_rule, birth_admit, learned)
+              extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, birth_admit, learned)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -4250,7 +4252,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         if p.extraction === :renewable
             w_now, u_now = workforce()
-            rate_now[] = extraction_multiplier(w_now, work0[1], u_now, work0[2]; e_work = p.extract_e_work, e_under = p.extract_e_under, ceiling = p.extract_ceiling)
+            target = extraction_multiplier(w_now, work0[1], u_now, work0[2]; e_work = p.extract_e_work, e_under = p.extract_e_under, ceiling = p.extract_ceiling)
+            rate_now[] = extraction_step(rate_now[], target, p.extract_speed)
             cap_now[] = p.capacity * max(rate_now[], 1e-9)   # no workers extract nothing; the floor keeps prices finite
         end
         regen_amt = p.regen * cap_now[] * max(0.0, 1 + p.regen_σ * randn(nrng))

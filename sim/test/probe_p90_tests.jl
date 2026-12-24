@@ -12,7 +12,7 @@ p90_world(; steps = 60, kw...) = M3cParams(ToyParams(n = 12, steps = steps, plan
     rs = [run_m3c(p90_world(; pop_support = :priced); seed).pop for seed in 1:3]
     @test all(r.births > 0 && r.refused_money == 0 for r in rs)
     # COUNTEREXAMPLE: the upfront escrow refuses every birth of a causer holding nothing.
-    old = [run_m3c(p90_world(); seed).pop for seed in 1:3]
+    old = [run_m3c(p90_world(; pop_support = :escrow); seed).pop for seed in 1:3]   # the superseded escrow reading, named (default :priced, 8.216)
     @test all(r.births == 0 && r.refused_money > 0 for r in old)
 end
 

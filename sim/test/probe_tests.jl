@@ -4535,7 +4535,7 @@ end
     W_A(; kw...) = M3cParams(ToyParams(n = 60, steps = 120, plans = 8), agA, [1, 1, 2], trues(3);
         λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true, endowment = 20.0,
         pop_coupling = true, pop_p_birth = 0.05, pop_lifespan = 80, pop_p_research = 0.08,
-        pop_lessons = 2, pop_birth_baseline = true, kw...)
+        pop_lessons = 2, pop_birth_baseline = true, pop_support = :escrow, kw...)   # escrow reading: the levy and escrow are what is probed
     resA = [run_m3c(W_A(); seed = s) for s in 1:8]
     for r in resA
         @test r.pop !== nothing

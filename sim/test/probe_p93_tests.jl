@@ -66,3 +66,14 @@ end
         @test born.born > 0 && born.adults == none.adults
     end
 end
+
+# Red on the first build of the rate: in the 120-unit world it reached several times the founding rate within the run, a growth
+# the data it was fitted from never show (world extraction about 2.3% a year, 0.0019 a month).
+@timed_testset "Probe: the extraction rate moves no faster than the sourced pace (8.222, P97)" begin
+    for seed in 1:2
+        tr = run_m3c(p93_world(); seed)
+        @test 1 < tr.extraction_rate <= (1 + 0.0019)^120 + 1e-9
+        # COUNTEREXAMPLE: with no bound on the pace the rate jumps to its target.
+        @test run_m3c(p93_world(; extract_speed = Inf); seed).extraction_rate > (1 + 0.0019)^120
+    end
+end

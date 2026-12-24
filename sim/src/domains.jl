@@ -366,6 +366,9 @@ function extraction_multiplier(workers::Real, workers0::Real, under::Real, under
             workers, workers0, under, under0, e_work, e_under, ceiling)
 end
 
+"The extraction rate one step on: towards `target`, by at most `speed` of itself (Lean `extraction_step_ref`)."
+extraction_step(rate::Real, target::Real, speed::Real) = @lccall(sym(:bf_extraction_step), Float64, (Float64, Float64, Float64), rate, target, speed)
+
 "Physical units an action draws, classed by output (8.221; Lean `draw_units_ref`)."
 draw_units(u_pos::Real, h_abs::Real, heads::Real) = @lccall(sym(:bf_draw_units), Float64, (Float64, Float64, Float64), u_pos, h_abs, heads)
 

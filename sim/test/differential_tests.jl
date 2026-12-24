@@ -567,6 +567,12 @@ end
         @test BenefutureSim.draw_units(up, ha, n) ≈ (up * 1 + ha * n) / (up + ha) rtol = 1e-12
         @test BenefutureSim.birth_room(w, u, 1.0, ew) ≈ w - u - 1.0 - ew atol = 1e-9
     end
+    for _ in 1:50
+        r, g, v = 10rand(rng), 10rand(rng), rand(rng) / 10
+        x = BenefutureSim.extraction_step(r, g, v)
+        @test x ≈ clamp(g, r - v * r, r + v * r) atol = 1e-12
+    end
+    @test BenefutureSim.extraction_step(2.0, 7.0, Inf) == 7.0
     @test BenefutureSim.draw_units(3.0, 0.0, 40.0) == 1.0     # shared output draws once
     @test BenefutureSim.draw_units(0.0, 3.0, 40.0) == 40.0    # rival goods by the head
     @test BenefutureSim.draw_units(0.0, 0.0, 40.0) == 40.0 && BenefutureSim.draw_units(1.0, 1.0, 0.0) == 0.0

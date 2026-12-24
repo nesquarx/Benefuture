@@ -313,6 +313,9 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_extraction_multiplier] def extractionMultiplier (workers workers0 under under0 eWork eUnder ceiling : Float) : Float :=
   extraction_multiplier_ref workers workers0 under under0 eWork eUnder ceiling
 
+@[export bf_extraction_step] def extractionStep (rate target speed : Float) : Float :=
+  extraction_step_ref rate target speed
+
 @[export bf_draw_units] def drawUnits (uPos hAbs heads : Float) : Float :=
   draw_units_ref uPos hAbs heads
 
