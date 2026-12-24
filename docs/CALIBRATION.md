@@ -153,6 +153,15 @@ All judged and **untested**: no back-test exists.
 | `pop_makeup_σ` | 1.0 level | Invariant | innate variation beyond prediction | twin and adoption studies |
 | `pop_care_meas_σ`, `pop_growth_σ` | 0.05, 0.1 | noise | reading care and growth | test-retest reliability of development scales |
 
+### 0.5 Renewable resources and the extraction rate (8.222, 8.223)
+
+| Parameter | Value | Class | What it stands for | Source, confidence, back-test |
+|---|---|---|---|---|
+| `extract_speed` | 0.0019 of the rate per month | Status quo baseline | the fastest the extraction rate moves (2.3% a year) | world material extraction 31.1 to 106.6 Gt, 1970 to 2024 (UN IRP Global Resources Outlook 2024, read through secondary briefs); medium as a 54-year average, low as a bound; not back-tested; it decides the rate in every run |
+| `extract_e_under` | 0.5 | Invariant (mapping assumed) | elasticity of the rate to mean understanding | residual 0.52 from the extraction figures with world population 3.68 to 8.06 billion and GDP per person 4,964 to 11,682 constant 2015 US$ (World Bank), `extract_e_work` = 1 assumed; GDP per person stands in for understanding; low; the first run failed the back-test (6.2 times in 10 years against 1.26) |
+| `extract_e_work` | 1 | Mixed | elasticity to working beings (flow per worker constant) | judged, **untested** |
+| `extract_ceiling` | 9 (rate at most 10 times) | Invariant | physical limit of renewable flow over founding | judged, unsourced, **untested** |
+
 ---
 
 ## 1. Deliberation and persuasion in M5 (priority)
