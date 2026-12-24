@@ -151,8 +151,8 @@ jobs:
 
   merge:
     needs: [setup, shard]
-    # pop_gates (UW1) is read from its shard artifacts and job logs; it records nothing on battery-results.
-    if: needs.setup.outputs.battery_name != 'pop_gates'
+    # pop_gates and pop_gates_long (UW1, UW2) are read from their shard artifacts and job logs; they record nothing on battery-results.
+    if: ${{ !startsWith(needs.setup.outputs.battery_name, 'pop_gates') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

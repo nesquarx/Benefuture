@@ -99,9 +99,9 @@ end
     @test all(r -> r.other_change > -0.5, rg) || mean(r.other_change for r in rg) > mean(r.other_change for r in ra) - 2.0   # the rest is not sacrificed
     # COUNTEREXAMPLE: `:average` keeps harming the holders (the mean +0.24 stays admitted), which is what the group rule exists to stop
     @test mean(r.holder_change for r in ra) < -1.0
-    # RELABELLING: renaming the technique after every 8 executions sheds its records; the holders lose more than when it keeps its name (the cost of a new name, not closed here)
+    # RELABELLING (restated, 8.210: names are not ids): a pure rename every 8 executions changes no id, so the records stay and the run is the run without it
     rl = [p85_run(s; mode = :group, relabel = 8) for s in seeds]
-    @test mean(r.holder_change for r in rl) < mean(r.holder_change for r in rg)
+    @test all(a.holder_change == b.holder_change && a.executed == b.executed for (a, b) in zip(rl, rg))
     @test sum(get(r.L.diag, :relabelled, 0) for r in rl) > 0
     # BOUNDED RECORDS: a small cap keeps the ring, counts stay
     rc = p85_run(2; mode = :average, rec_cap = 25, p_mod = 0.0, delta_sign = 0.0)

@@ -78,7 +78,7 @@ Benefuture society recognizes a clear distinction:
 
 *   '''Rights:''' Correspond to the ''floor'' of Maslow's hierarchy: basic sustenance, shelter, healthcare, education, access to information, safety, and freedom of choice/thought/expression (within the bounds of minimizing harm). Provided for via the baseline [[currency]] generation.
 *   '''Duties:''' Actions all [[Benesophont]]s are expected to perform: participating in the democratic process (especially when expertise/impact is high), respecting others' rights, minimizing harm, contributing to society, and adhering to legal processes.
-*   '''Privileges:''' Advantages not universally guaranteed. Many are due to ''happenstance'' (e.g., ''talents'', ''good health'', ''genetics'', ''supportive upbringing'', ''fortunate circumstances''). These do not justify unequal access to [[Rights]] or opportunities. The system aims to mitigate inequalities arising from these differences by uplifting the disadvantaged, never by suppressing the privileged.
+*   '''[[Law#Privileges|Privileges]]:''' Advantages not universally guaranteed. Many are due to ''happenstance'' (e.g., ''talents'', ''good health'', ''genetics'', ''supportive upbringing'', ''fortunate circumstances''). These do not justify unequal access to [[Rights]] or opportunities. The system aims to mitigate inequalities arising from these differences by uplifting the disadvantaged, never by suppressing the privileged.
 *   '''Responsibilities:''' Actions that are encouraged but not mandatory, contributing to societal well-being.
 
 === Economic Implications of Life, Death, and Birth ===

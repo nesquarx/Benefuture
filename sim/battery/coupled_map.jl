@@ -55,7 +55,7 @@ function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, o
         g_screen = g_screen, g_view_σ = g_view_σ, nonmembers = nonmembers, observe_nonmembers = observe_nm, nonmember_pricing = nonmember_pricing,   # W11/R2/L3 (8.186(2), 8.188, 8.197, 8.201): :bf holds two external actors with a score only, observes transactions, and prices counterparty risk via nonmember_standing; no member routes offshore unless `offshore_chance` is set
         offshore = offshore_chance > 0 ? [i == na - 3 ? Float64(offshore_chance) : 0.0 for i in 1:na] : Float64[],
         admin_view_σ = admin_view_σ,   # W7c (8.50, 8.180, 8.182): the :bf arm screens by G per entity and by the Administration as an entity on its own noisy view (`:both`; both views CALIBRATED.view_σ as M7); the status quo keeps the omniscient pooled screen
-        pop_coupling = pop && bf, pop_p_birth = (pop && bf) ? 0.005 : 0.02, pop_lifespan = (pop && bf) ? 240 : 0, pop_birth_baseline = pop && bf,
+        pop_demography(pop && bf)...,
         over...
     )
     gov(trace) = M5Params(trace, 1:4; decisions = 60, colluders = colluders, stealth = true,

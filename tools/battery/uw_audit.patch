@@ -1,0 +1,1024 @@
+diff --git a/sim/battery/audit.jl b/sim/battery/audit.jl
+new file mode 100644
+index 00000000..4618392f
+--- /dev/null
++++ b/sim/battery/audit.jl
+@@ -0,0 +1,37 @@
++include(joinpath(@__DIR__, "pop_gates_uw4.jl"))
++using Base.ScopedValues: with
++function rd(seed, pop, over, diag; steps = 120, stress = :stressed)
++    h = POP_HORIZONS[steps]; L = Dict{Symbol,Vector{Float64}}()
++    with(BenefutureSim.POP_DIAG => diag, BenefutureSim.ULEDGER => L) do
++        w = world(seed; arm = :bf, stress = stress, steps = steps, decisions = h.decisions, pop = pop)
++        tr = run_coupled(with_fields(w.econ, over), w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
++        (sp = tr.success, tr = tr, L = L)
++    end
++end
++const NB = (pop_p_birth = 0.0, pop_birth_per_being = 0.0)
++const REAL = (pop_birth_per_being = 16.3 / 12000,)
++const ARMS = [(:off, false, (;), Symbol[]), (:nobirth, true, NB, Symbol[]), (:on, true, (;), Symbol[]), (:onfree, true, REAL, [:freebirth]),
++              (:off_k, false, (;), [:keepu]), (:nobirth_k, true, NB, [:keepu]), (:on_k, true, (;), [:keepu]), (:onfree_k, true, REAL, [:keepu, :freebirth])]
++jobs = [(a, s) for s in eval(Meta.parse(ARGS[1])) for a in ARMS]
++out = Vector{Any}(undef, length(jobs))
++Threads.@threads :dynamic for i in eachindex(jobs)
++    a, s = jobs[i]; t = @elapsed out[i] = rd(s, a[2], a[3], a[4])
++    println(stderr, a[1], " ", s, " ", round(t, digits = 1))
++end
++f(x) = lpad(string(round(x, digits = 1)), 8)
++println("arm        floorU  floorH  medU   medH   peakU  worst | final peak, steps where peak fell, total fall")
++for a in ARMS
++    rs = [out[i] for i in eachindex(jobs) if jobs[i][1] === a]
++    m(g) = mean(g.(rs))
++    pk(r) = r.tr.peak_u
++    println(rpad(a[1], 10), join(f.([m(r -> r.sp.floor_u), m(r -> r.sp.floor_h), m(r -> r.sp.median_u), m(r -> r.sp.median_h), m(r -> r.sp.peak_u), m(r -> r.sp.worst_drop),
++        m(r -> pk(r)[end]), m(r -> count(<(-1e-9), diff(pk(r)))), m(r -> sum(min.(0.0, diff(pk(r)))))])))
++    if a[2]
++        p(r) = r.tr.pop
++        println("   births ", f(m(r -> p(r).births)), " deaths ", f(m(r -> p(r).deaths)), " alive ", f(m(r -> p(r).population_alive)), " proposed ", f(m(r -> p(r).support.proposed)), " ref_capacity ", f(m(r -> p(r).support.refused_capacity)), " ref_G ", f(m(r -> p(r).support.refused_choice)))
++    end
++    for k in sort(collect(union((keys(r.L) for r in rs)...)))
++        v = mean(get(r.L, k, zeros(6)) for r in rs)
++        println("     U via ", rpad(k, 11), " n", f(v[1]), " gain", f(v[2]), " loss", f(v[3]), " beings+", f(v[4]), " beings-", f(v[5]), " peak lost", f(v[6]))
++    end
++end
+diff --git a/sim/battery/audit2.jl b/sim/battery/audit2.jl
+new file mode 100644
+index 00000000..73fa66af
+--- /dev/null
++++ b/sim/battery/audit2.jl
+@@ -0,0 +1,37 @@
++# Audit 2: sources of every change in understanding, fates of proposals, why screens refuse, falls of the peak, the dead.
++# usage: julia --project=sim -t 4 sim/battery/audit2.jl 401:404 [steps] [arms]
++include(joinpath(@__DIR__, "pop_gates_uw4.jl"))
++using Base.ScopedValues: with
++using Serialization
++const STEPS = length(ARGS) > 1 ? parse(Int, ARGS[2]) : 120
++function rd(seed, pop, over, diag; steps = STEPS, stress = :stressed)
++    h = POP_HORIZONS[steps]; L = BenefutureSim.AuditRec()
++    with(BenefutureSim.POP_DIAG => diag, BenefutureSim.ULEDGER => L) do
++        w = world(seed; arm = :bf, stress = stress, steps = steps, decisions = h.decisions, pop = pop)
++        tr = run_coupled(with_fields(w.econ, over), w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
++        s = tr.success
++        pp = pop ? tr.pop : nothing
++        (sp = (floor_u = s.floor_u, floor_h = s.floor_h, median_u = s.median_u, median_h = s.median_h, peak_u = s.peak_u, worst_drop = s.worst_drop),
++         peak = copy(tr.peak_u), fl = copy(tr.floor_u), md = copy(tr.median_u),
++         pop = pop ? (births = pp.births, deaths = pp.deaths, alive = pp.population_alive, proposed = pp.support.proposed, cap = pp.support.refused_capacity, g = pp.support.refused_choice) : nothing, L = L)
++    end
++end
++const NB = (pop_p_birth = 0.0, pop_birth_per_being = 0.0)
++const REAL = (pop_birth_per_being = 16.3 / 12000,)
++const ALL = [(:off, false, (;), Symbol[], :stressed), (:calm, false, (;), Symbol[], :unstressed),
++             (:nobirth, true, NB, Symbol[], :stressed), (:on, true, (;), Symbol[], :stressed), (:onfree, true, REAL, [:freebirth], :stressed),
++             (:off_k, false, (;), [:keepu], :stressed),
++             (:off_cap, false, (;), [:cap], :stressed), (:nobirth_cap, true, NB, [:cap], :stressed), (:onfree_cap, true, REAL, [:cap, :freebirth], :stressed),
++             (:off_ent, false, (g_screen = :entity,), Symbol[], :stressed), (:off_noG, false, (;), [:noG], :stressed),
++             (:on_nodead, true, (;), [:nodead], :stressed), (:nobirth_nodead, true, NB, [:nodead], :stressed),
++             (:nobirth_fix, true, NB, [:nodead, :keepu, :cap], :stressed), (:onfree_fix, true, REAL, [:freebirth, :nodead, :keepu, :cap], :stressed),
++             (:onfree_calm, true, REAL, [:freebirth, :nodead, :keepu, :cap], :unstressed)]
++const PICK = length(ARGS) > 2 ? Symbol.(split(ARGS[3], ",")) : first.(ALL)
++const ARMS = [a for a in ALL if a[1] in PICK]
++jobs = [(a, s) for s in eval(Meta.parse(ARGS[1])) for a in ARMS]
++out = Vector{Any}(undef, length(jobs))
++Threads.@threads :dynamic for i in eachindex(jobs)
++    a, s = jobs[i]; t = @elapsed out[i] = rd(s, a[2], a[3], a[4]; stress = a[5])
++    println(stderr, a[1], " ", s, " ", round(t, digits = 1)); flush(stderr)
++end
++serialize(length(ARGS) > 3 ? ARGS[4] : "/tmp/audit2.ser", (jobs = [(a[1], s) for (a, s) in jobs], out = out))
+diff --git a/sim/battery/audit2_report.jl b/sim/battery/audit2_report.jl
+new file mode 100644
+index 00000000..4f673f76
+--- /dev/null
++++ b/sim/battery/audit2_report.jl
+@@ -0,0 +1,128 @@
++# Reads the serialised audit runs and prints means over seeds with standard errors.
++using BenefutureSim, Serialization, Statistics, Printf
++R = [deserialize(f) for f in ARGS]
++jobs = reduce(vcat, [r.jobs for r in R]); out = reduce(vcat, [r.out for r in R])
++arms = unique(first.(jobs))
++se(x) = length(x) > 1 ? std(x) / sqrt(length(x)) : NaN
++f(x) = @sprintf("%.1f±%.1f", mean(x), se(x))
++byarm(a) = [out[i] for i in eachindex(jobs) if jobs[i][1] == a]
++println("== success pattern (growth over the run), final peak, falls of the peak")
++@printf("%-15s %3s %13s %13s %13s %13s %13s %11s | %12s %6s %8s %8s\n", "arm", "n", "floorU", "floorH", "medU", "medH", "peakU", "worst", "final peak", "falls", "sum", "max")
++for a in arms
++    rs = byarm(a)
++    @printf("%-15s %3d %13s %13s %13s %13s %13s %11s | %12s %6.1f %8.1f %8.1f\n", a, length(rs), f([r.sp.floor_u for r in rs]), f([r.sp.floor_h for r in rs]), f([r.sp.median_u for r in rs]), f([r.sp.median_h for r in rs]),
++        f([r.sp.peak_u for r in rs]), f([r.sp.worst_drop for r in rs]), f([r.L.peak[2] for r in rs]), mean(length(r.L.falls) for r in rs), mean(sum((x.drop for x in r.L.falls); init = 0.0) for r in rs), mean(maximum((x.drop for x in r.L.falls); init = 0.0) for r in rs))
++end
++println("\n== causes of each fall of the peak (count per run, mean drop)")
++for a in arms
++    rs = byarm(a); fs = reduce(vcat, [r.L.falls for r in rs]); isempty(fs) && (println(rpad(a, 15), " none"); continue)
++    for c in unique(x.cause for x in fs)
++        g = [x for x in fs if x.cause == c]
++        @printf("%-15s %-12s %5.2f per run, mean drop %.2f, at mean level %.1f\n", a, c, length(g) / length(rs), mean(x.drop for x in g), mean(x.level for x in g))
++    end
++end
++println("\n== growth of understanding and happiness by source: per founder, and for the final peak holder")
++for a in arms
++    rs = byarm(a); ks = sort(unique(reduce(vcat, [collect(keys(r.L.by)) for r in rs])))
++    for k in ks
++        g = [sum(v -> max(v, 0.0), get(r.L.by, k, [0.0])) for r in rs]
++        fo(r, D) = (v = get(D, k, zeros(120)); sum(v[1:min(120, length(v))]) / 120)
++        top(r) = (v = get(r.L.by, k, Float64[]); r.L.peak[1] <= length(v) ? v[r.L.peak[1]] : 0.0)
++        @printf("%-15s %-11s dU per founder %8.2f   dH per founder %8.2f   dU of the final peak holder %8.2f\n", a, k, mean(fo(r, r.L.by) for r in rs), mean(fo(r, r.L.byh) for r in rs), mean(top(r) for r in rs))
++    end
++end
++println("\n== fate of proposals (per run): number, share, mean true value, share truly good, beings touched")
++for a in arms
++    rs = byarm(a); ks = sort(unique(reduce(vcat, [collect(keys(r.L.fate)) for r in rs]))); tot = mean(sum(v[1] for v in values(r.L.fate)) for r in rs)
++    for k in ks
++        v = sum(get(r.L.fate, k, zeros(4)) for r in rs) ./ length(rs)
++        @printf("%-15s %-26s %7.1f  %5.1f%%  value %8.1f  good %5.1f%%  touched %5.1f\n", a, k, v[1], 100v[1] / tot, v[2] / max(v[1], 1e-9), 100v[3] / max(v[1], 1e-9), v[4] / max(v[1], 1e-9))
++    end
++end
++println("\n== why the G screens refuse: asked, refused, by predicted loss / floor U / floor H / peak U / other; of the refused, passed once the dead are left out")
++for a in arms
++    rs = byarm(a)
++    for k in (:own, :administration)
++        any(r -> haskey(r.L.why, k), rs) || continue
++        v = sum(get(r.L.why, k, zeros(8)) for r in rs) ./ length(rs)
++        @printf("%-15s %-15s asked %7.1f refused %6.1f (%4.1f%%): value<=0 %5.1f floorU %5.1f floorH %5.1f peakU %5.1f tie/other %5.1f | dead alone %5.1f\n", a, k, v[1], v[2], 100v[2] / max(v[1], 1e-9), v[3], v[4], v[5], v[6], v[7], v[8])
++    end
++end
++println("\n== the dead: share of those touched, share of true value on them; harm by the spec's definition; hazards")
++for a in arms
++    rs = byarm(a); d = sum(r.L.dead for r in rs); h = sum(r.L.harm for r in rs)
++    @printf("%-15s dead touched %5.2f%%  value on the dead %5.2f%% | being-steps with U below its peak %5.1f%%, H below its average %5.1f%%, mean U shortfall %.2f\n", a, 100d[2] / max(d[1], 1), 100d[4] / (d[3] == 0 ? 1 : d[3]), 100h[2] / max(h[1], 1), 100h[3] / max(h[1], 1), h[4] / max(h[1], 1))
++    for k in sort(collect(union((keys(r.L.ev) for r in rs)...)))
++        v = sum(get(r.L.ev, k, zeros(5)) for r in rs) ./ length(rs)
++        @printf("%-15s    %-14s %5.1f per run, prevented %5.1f, beings hit %6.1f each, harm per hit being %6.2f\n", a, k, v[1], v[2], v[3] / max(v[1], 1e-9), v[5] / max(v[1], 1e-9))
++    end
++end
++println("\n== path (mean over seeds) at steps 1, 25, 50, 75, 100, last")
++for a in arms
++    rs = byarm(a); T = length(rs[1].L.series)
++    for st in unique([2, 25, 50, 75, 100, T])
++        st <= T || continue
++        x(k) = mean(filter(isfinite, [Float64(getfield(r.L.series[st], k)) for r in rs]))
++        @printf("%-15s step %4d alive %5.1f kids %4.1f U mean %6.1f sd %5.1f median %6.1f floor %6.1f peak %6.1f kids' U %6.1f | H mean %6.1f sd %5.1f | resources %4.2f of capacity, money %8.1f | floor seen %6.1f living %6.1f\n",
++            a, st - 1, x(:alive), x(:kids), x(:mean_u), x(:sd_u), x(:med_u), x(:floor_u), x(:peak_u), x(:kids_u), x(:mean_h), x(:sd_h), x(:avail), x(:money), x(:obs_floor), x(:living_floor))
++    end
++end
++
++println("\n== paired differences (second minus first, same seeds): mean ± SE, * beats 2 SE")
++bys(a) = Dict(jobs[i][2] => out[i] for i in eachindex(jobs) if jobs[i][1] == a)
++for (a, b) in ((:calm, :off), (:nobirth, :on), (:nobirth, :onfree), (:off, :off_k), (:off, :off_cap), (:nobirth_cap, :onfree_cap), (:off, :off_ent), (:off, :off_noG), (:on, :on_nodead), (:nobirth, :nobirth_nodead), (:nobirth_fix, :onfree_fix), (:onfree_calm, :onfree_fix))
++    A, B = bys(a), bys(b); ss = sort(collect(intersect(keys(A), keys(B)))); length(ss) > 1 || continue
++    g(x) = (floorU = x.sp.floor_u, floorH = x.sp.floor_h, medU = x.sp.median_u, medH = x.sp.median_h, peakU = x.sp.peak_u, worst = x.sp.worst_drop)
++    print(rpad("$b - $a", 28), " n=", length(ss))
++    for k in (:floorU, :floorH, :medU, :medH, :peakU, :worst)
++        d = [getfield(g(B[s]), k) - getfield(g(A[s]), k) for s in ss]
++        @printf("  %s %+.1f±%.1f%s", k, mean(d), se(d), abs(mean(d)) > 2 * se(d) ? "*" : " ")
++    end
++    println()
++    # the founders alone (the existing population): growth of understanding and happiness, over founders alive in both
++    if haskey(first(values(A)).L.by, :work) && startswith(String(b), "onfree")
++        fo(x, D) = (z = zeros(120); for v in values(D), i in 1:min(120, length(v)); z[i] += v[i]; end; z)
++        dU = [mean(fo(B[s], B[s].L.by)) - mean(fo(A[s], A[s].L.by)) for s in ss]; dH = [mean(fo(B[s], B[s].L.byh)) - mean(fo(A[s], A[s].L.byh)) for s in ss]
++        @printf("%28s founders alone: mean growth U %+.1f±%.1f, H %+.1f±%.1f\n", "", mean(dU), se(dU), mean(dH), se(dH))
++    end
++end
++println("\n== what the screens keep out: true breach of G's bounds among refused and admitted; prediction against truth (value of a proposal)")
++for a in arms
++    P = reduce(vcat, [r.L.pairs for r in byarm(a)]); isempty(P) && continue
++    for (nm, q) in (("refused", [x for x in P if !x.ok]), ("admitted", [x for x in P if x.ok]))
++        isempty(q) && continue
++        @printf("%-15s %-9s n %6d  truly breach a bound or lose value %5.1f%% (floor U %5.1f%%, floor H %5.1f%%, peak %5.1f%%, value<=0 %5.1f%%)  predicted value %6.1f, true %6.1f, median true %5.1f\n", a, nm, length(q),
++            100mean(!x.ok_true for x in q), 100mean(x.fu for x in q), 100mean(x.fh for x in q), 100mean(x.pu for x in q), 100mean(x.tv <= 0 for x in q), mean(x.pv for x in q), mean(x.tv for x in q), median([x.tv for x in q]))
++    end
++    @printf("%-15s correlation of predicted and true value: %.2f (first 40 steps %.2f, last 40 %.2f); slope %.2f\n", a, cor([x.pv for x in P], [x.tv for x in P]),
++        cor([x.pv for x in P if x.step <= 40], [x.tv for x in P if x.step <= 40]), cor([x.pv for x in P if x.step > 80], [x.tv for x in P if x.step > 80]), cov([x.pv for x in P], [x.tv for x in P]) / var([x.tv for x in P]))
++end
++println("\n== births: what was asked and why refused")
++for a in arms
++    rs = byarm(a); B = reduce(vcat, [r.L.births for r in rs]); (isempty(B) || rs[1].pop === nothing) && continue
++    @printf("%-15s births %5.1f deaths %5.1f per run; proposed %5.1f, refused by the resource rules %5.1f, by G %5.1f; alive at the end %5.1f\n", a, mean(r.pop.births for r in rs), mean(r.pop.deaths for r in rs), mean(r.pop.proposed for r in rs), mean(r.pop.cap for r in rs), mean(r.pop.g for r in rs), mean(r.pop.alive for r in rs))
++    for w in unique(x.why for x in B)
++        q = [x for x in B if x.why == w]
++        @printf("%-15s   %-10s %5.1f per run; stock %6.1f units, flow %5.1f a month, drawn by actions %5.1f, by the care of %4.1f children %4.1f; room %6.1f\n", a, w, length(q) / length(rs), mean(x.stock for x in q), mean(x.flow for x in q), mean(x.act for x in q), mean(x.kids for x in q), mean(x.kids for x in q), mean(x.room for x in q))
++    end
++end
++println("\n== hazards: size, value, prevention")
++for a in arms
++    P = reduce(vcat, [r.L.haz for r in byarm(a)]); n = length(byarm(a)); isempty(P) && continue
++    for rnd in (true, false)
++        q = [x for x in P if x.random == rnd]; isempty(q) && continue
++        h = [x for x in q if !x.prevented && x.hits > 0]
++        @printf("%-15s %-12s %5.1f per run, prevented %4.1f%%; those that hit: beings %5.1f, harm each %6.1f, value of the harm mean %12.1f median %10.1f worst %12.1f\n", a, rnd ? "random" : "catastrophe", length(q) / n, 100mean(x.prevented for x in q),
++            isempty(h) ? 0.0 : mean(x.hits for x in h), isempty(h) ? 0.0 : mean(x.each for x in h), isempty(h) ? 0.0 : mean(x.value for x in h), isempty(h) ? 0.0 : median([x.value for x in h]), isempty(h) ? 0.0 : minimum(x.value for x in h))
++    end
++end
++println("\n== money, resources and skill along the run")
++for a in arms
++    rs = byarm(a); T = length(rs[1].L.series)
++    for st in unique([2, 25, 50, 75, 100, T])
++        st <= T || continue
++        x(k) = mean(Float64(getfield(r.L.series[st], k)) for r in rs)
++        dr = st > 2 ? mean((r.L.series[st].act_cum - r.L.series[max(1, st - 12)].act_cum) / (st - max(1, st - 12)) for r in rs) : NaN
++        @printf("%-15s step %4d flow %5.1f a month, drawn by actions %5.1f (last 12 months), children %4.1f; stock %4.2f of capacity; mean skill %.2f; money sum %12.1f, poorest agent %12.1f, richest %8.1f\n", a, st - 1, x(:flow), dr, x(:kids), x(:avail), x(:skill), x(:money), x(:minbal), x(:maxbal))
++    end
++end
+diff --git a/sim/battery/audit3.jl b/sim/battery/audit3.jl
+new file mode 100644
+index 00000000..90da286b
+--- /dev/null
++++ b/sim/battery/audit3.jl
+@@ -0,0 +1,62 @@
++# Audit 3: (a) is it the children's draw on resources that slows the founders; (b) the same world with a step read as a year; (c) does the
++# rehearsal run of the economy change what the claims hand it (p_informed, p_side), or could a short one do.
++include(joinpath(@__DIR__, "pop_gates_uw4.jl"))
++using Base.ScopedValues: with
++using Serialization
++const STEPS = 120
++function rd(seed, pop, over, diag; steps = STEPS, stress = :stressed)
++    h = POP_HORIZONS[steps]; L = BenefutureSim.AuditRec()
++    with(BenefutureSim.POP_DIAG => diag, BenefutureSim.ULEDGER => L) do
++        w = world(seed; arm = :bf, stress = stress, steps = steps, decisions = h.decisions, pop = pop)
++        tr = run_coupled(with_fields(w.econ, over), w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
++        s = tr.success
++        pp = pop ? tr.pop : nothing
++        (sp = (floor_u = s.floor_u, floor_h = s.floor_h, median_u = s.median_u, median_h = s.median_h, peak_u = s.peak_u, worst_drop = s.worst_drop),
++         peak = copy(tr.peak_u), fl = copy(tr.floor_u), md = copy(tr.median_u),
++         pop = pop ? (births = pp.births, deaths = pp.deaths, alive = pp.population_alive, proposed = pp.support.proposed, cap = pp.support.refused_capacity, g = pp.support.refused_choice) : nothing, L = L)
++    end
++end
++const NB = (pop_p_birth = 0.0, pop_birth_per_being = 0.0)
++const REAL = (pop_birth_per_being = 16.3 / 12000,)
++const ND = (pop_support_units = 0.0,)
++const YEAR = (pop_year = 1, pop_birth_window = 18, pop_birth_per_being = 16.3 / 1000, pop_p_research = 0.05, pop_ε = 0.2)
++const ARMS = [(:nobirth_nd, true, (; NB..., ND...), Symbol[], :stressed), (:onfree_nd, true, (; REAL..., ND...), [:freebirth], :stressed),
++              (:year, true, YEAR, [:freebirth], :stressed), (:year_cap, true, YEAR, [:freebirth, :cap, :nodead], :stressed)]
++# (c)
++function claims_inputs(seed, steps)
++    h = POP_HORIZONS[120]; w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = h.decisions, pop = false)
++    up = w.unified; econ = w.econ; na = length(econ.agents); n_epochs = cld(120, h.epoch)
++    net = BenefutureSim.build_trust_network(na; communities = up.communities, n_contacts = up.n_contacts, homophily = up.homophily, seed = seed)
++    mem = [i for i in 1:na if net.planted[i] == up.liar_community]
++    liars = mem[1:max(1, round(Int, up.liar_share * length(mem)))]
++    econ = BenefutureSim._with_fields(econ, Dict{Symbol,Any}(:allowance => ones(na)))
++    toyf = only(f for f in fieldnames(typeof(econ)) if getfield(econ, f) isa BenefutureSim.ToyParams)
++    toy = getfield(econ, toyf)
++    short = BenefutureSim._with_fields(econ, Dict{Symbol,Any}(toyf => BenefutureSim._with_fields(toy, Dict{Symbol,Any}(:steps => steps)),
++                                                             :events => [e for e in econ.events if e.step <= steps], :deaths => [d for d in econ.deaths if d[1] <= steps]))
++    t1 = @elapsed m3 = BenefutureSim.run_m3c(short; seed = seed)
++    ihp = BenefutureSim.IhWorldParams(; m3, econ, domains = up.domains, steps = n_epochs, claims_per_step = up.claims_per_epoch, ih = up.ih_flag,
++                        network = net, rounds = up.rounds, liars_override = liars, run_economy = false, seed = seed, up.over...)
++    t2 = @elapsed cl = BenefutureSim.run_ih_world(ihp)
++    (p_informed = cl.econ_inputs.p_informed, p_side = cl.econ_inputs.p_side, t1 = t1, t2 = t2)
++end
++jobs = [(a, s) for s in eval(Meta.parse(ARGS[1])) for a in ARMS]
++out = Vector{Any}(undef, length(jobs))
++seeds3 = 401:408; steps3 = (120, 24, 6)
++cl = Matrix{Any}(undef, length(seeds3), length(steps3))
++try
++    for (j, st) in enumerate(steps3); Threads.@threads for i in eachindex(seeds3); cl[i, j] = claims_inputs(seeds3[i], st); end; end
++    for (j, st) in enumerate(steps3)
++        println("rehearsal ", st, " steps: p_informed ", round.([cl[i, j].p_informed for i in eachindex(seeds3)], digits = 3), " p_side ", round.([cl[i, j].p_side for i in eachindex(seeds3)], digits = 4),
++                " rehearsal s ", round(sum(cl[i, j].t1 for i in eachindex(seeds3)) / length(seeds3), digits = 2), " claims s ", round(sum(cl[i, j].t2 for i in eachindex(seeds3)) / length(seeds3), digits = 2))
++    end
++catch err
++    println("claims test failed: ", sprint(showerror, err)[1:min(end, 1500)])
++end
++flush(stdout)
++Threads.@threads :dynamic for i in eachindex(jobs)
++    a, s = jobs[i]
++    t = @elapsed out[i] = try rd(s, a[2], a[3], a[4]; stress = a[5]) catch err; sprint(showerror, err)[1:min(end, 600)] end
++    println(stderr, a[1], " ", s, " ", round(t, digits = 1), out[i] isa String ? " FAILED " * out[i] : ""); flush(stderr)
++end
++serialize(ARGS[2], (jobs = [(a[1], s) for (a, s) in jobs], out = out))
+diff --git a/sim/battery/audit4_report.jl b/sim/battery/audit4_report.jl
+new file mode 100644
+index 00000000..eb76715f
+--- /dev/null
++++ b/sim/battery/audit4_report.jl
+@@ -0,0 +1,28 @@
++using BenefutureSim, Serialization, Statistics, Printf
++A = deserialize("../aud3_full.ser"); B = deserialize("../aud4.ser")
++jobs = vcat(A.jobs, B.jobs); out = vcat(A.out, B.out)
++get1(a, s) = (i = findfirst(==((a, s)), jobs); i === nothing ? nothing : out[i])
++seeds = sort(unique(last.(jobs))); se(x) = std(x) / sqrt(length(x))
++g(x) = @sprintf("%+.1f±%.1f%s", mean(x), se(x), abs(mean(x)) > 2.2 * se(x) ? "*" : " ")
++founders(r, D) = sum((v = D[k]; sum(v[1:min(120, length(v))])) for k in keys(D)) / 120
++println("paired differences, 12 seeds (founders alone = growth of the 120 starting beings by source sums)")
++for (x, y) in ((:nobirth, :onfree), (:nobirth_nd, :onfree_nd), (:nobirth, :nobirth_nd), (:off, :nobirth), (:off, :nobirth_nd))
++    ps = [(get1(x, s), get1(y, s)) for s in seeds]
++    d(f) = [f(q) - f(p) for (p, q) in ps]
++    @printf("%-12s minus %-12s floorU %s medU %s medH %s peakU %s | founders U %s H %s | executed %s\n", y, x, g(d(r -> r.sp.floor_u)), g(d(r -> r.sp.median_u)), g(d(r -> r.sp.median_h)), g(d(r -> r.sp.peak_u)),
++            g(d(r -> founders(r, r.L.by))), g(d(r -> founders(r, r.L.byh))), g(d(r -> sum(get(r.L.fate, k, zeros(4))[1] for k in (:executed, :executed_start_up)))))
++end
++for a in (:nobirth_nd, :onfree_nd, :year, :year_cap)
++    rs = [get1(a, s) for s in seeds]
++    @printf("\n%s: births %.1f deaths %.1f alive %.1f proposed %.1f | final peak %.1f, falls %.1f per run sum %.1f max %.1f\n", a, mean(r.pop.births for r in rs), mean(r.pop.deaths for r in rs), mean(r.pop.alive for r in rs), mean(r.pop.proposed for r in rs),
++            mean(r.L.peak[2] for r in rs), mean(length(r.L.falls) for r in rs), mean(sum((x.drop for x in r.L.falls); init = 0.0) for r in rs), mean(maximum((x.drop for x in r.L.falls); init = 0.0) for r in rs))
++    println("  growth floorU ", g([r.sp.floor_u for r in rs]), " medU ", g([r.sp.median_u for r in rs]), " peakU ", g([r.sp.peak_u for r in rs]), " medH ", g([r.sp.median_h for r in rs]))
++    fs = reduce(vcat, [r.L.falls for r in rs])
++    for c in unique(x.cause for x in fs); h = [x for x in fs if x.cause == c]; @printf("  fall by %-10s %.2f per run, mean drop %.2f\n", c, length(h) / length(rs), mean(x.drop for x in h)); end
++    ks = sort(unique(reduce(vcat, [collect(keys(r.L.by)) for r in rs])))
++    tot = Dict(k => mean(sum(get(r.L.by, k, [0.0])) for r in rs) for k in ks)
++    println("  sum of dU over everyone by source: ", join(["$k $(round(tot[k], digits = 1))" for k in ks], ", "))
++    for q in (1, 30, 60, 90, 120)
++        @printf("  step %3d peak %.1f median %.1f floor %.1f\n", q, mean(r.peak[min(q, end)] for r in rs), mean(r.md[min(q, end)] for r in rs), mean(r.fl[min(q, end)] for r in rs))
++    end
++end
+diff --git a/sim/battery/audit5.jl b/sim/battery/audit5.jl
+new file mode 100644
+index 00000000..237ad1d5
+--- /dev/null
++++ b/sim/battery/audit5.jl
+@@ -0,0 +1,41 @@
++# Audit 3: (a) is it the children's draw on resources that slows the founders; (b) the same world with a step read as a year; (c) does the
++# rehearsal run of the economy change what the claims hand it (p_informed, p_side), or could a short one do.
++include(joinpath(@__DIR__, "pop_gates_uw4.jl"))
++using Base.ScopedValues: with
++using Serialization
++const STEPS = 120
++function rd(seed, pop, over, diag; steps = STEPS, stress = :stressed)
++    h = POP_HORIZONS[steps]; L = BenefutureSim.AuditRec()
++    with(BenefutureSim.POP_DIAG => diag, BenefutureSim.ULEDGER => L) do
++        w = world(seed; arm = :bf, stress = stress, steps = steps, decisions = h.decisions, pop = pop)
++        tr = run_coupled(with_fields(w.econ, over), w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
++        s = tr.success
++        pp = pop ? tr.pop : nothing
++        (sp = (floor_u = s.floor_u, floor_h = s.floor_h, median_u = s.median_u, median_h = s.median_h, peak_u = s.peak_u, worst_drop = s.worst_drop),
++         peak = copy(tr.peak_u), fl = copy(tr.floor_u), md = copy(tr.median_u),
++         pop = pop ? (births = pp.births, deaths = pp.deaths, alive = pp.population_alive, proposed = pp.support.proposed, cap = pp.support.refused_capacity, g = pp.support.refused_choice) : nothing, L = L)
++    end
++end
++const NB = (pop_p_birth = 0.0, pop_birth_per_being = 0.0)
++const REAL = (pop_birth_per_being = 16.3 / 12000,)
++# ordinary work's effect per touch divided by k: skill (the mean), the scatter across people and the carrying-out noise; nothing else changes
++function slower(econ, k)
++    toyf = only(f for f in fieldnames(typeof(econ)) if getfield(econ, f) isa BenefutureSim.ToyParams)
++    toy = BenefutureSim._with_fields(getfield(econ, toyf), Dict{Symbol,Any}(:spread => getfield(econ, toyf).spread / k))
++    ag = [BenefutureSim.DomainAgent(a.skills ./ k, a.focus, a.sloppiness / k) for a in econ.agents]
++    NamedTuple{(toyf, :agents)}((toy, ag))
++end
++const ARMS = [(:calm1_nobirth, 1, true, NB, Symbol[], :unstressed), (:calm1_onfree, 1, true, REAL, [:freebirth], :unstressed),
++              (:calm10_nobirth, 10, true, NB, Symbol[], :unstressed), (:calm10_onfree, 10, true, REAL, [:freebirth], :unstressed),
++              (:stress10_nobirth, 10, true, NB, Symbol[], :stressed)]
++jobs = [(a, s) for s in eval(Meta.parse(ARGS[1])) for a in ARMS]
++out = Vector{Any}(undef, length(jobs))
++Threads.@threads :dynamic for i in eachindex(jobs)
++    a, s = jobs[i]
++    t = @elapsed out[i] = try
++        w = world(s; arm = :bf, stress = a[6], steps = 120, decisions = POP_HORIZONS[120].decisions, pop = a[3])
++        rd(s, a[3], (; a[4]..., (a[2] == 1 ? (;) : slower(w.econ, a[2]))...), a[5]; stress = a[6])
++    catch err; sprint(showerror, err)[1:min(end, 900)] end
++    println(stderr, a[1], " ", s, " ", round(t, digits = 1), out[i] isa String ? " FAILED " * out[i] : ""); flush(stderr)
++end
++serialize(ARGS[2], (jobs = [(a[1], s) for (a, s) in jobs], out = out))
+diff --git a/sim/battery/audit5_report.jl b/sim/battery/audit5_report.jl
+new file mode 100644
+index 00000000..99f29189
+--- /dev/null
++++ b/sim/battery/audit5_report.jl
+@@ -0,0 +1,28 @@
++using BenefutureSim, Serialization, Statistics, Printf
++B = deserialize("../aud5.ser"); jobs, out = B.jobs, B.out
++get1(a, s) = out[findfirst(==((a, s)), jobs)]
++seeds = sort(unique(last.(jobs))); se(x) = std(x) / sqrt(length(x))
++g(x) = @sprintf("%+.2f±%.2f%s", mean(x), se(x), abs(mean(x)) > 2.2 * se(x) ? "*" : " ")
++founders(r, D) = sum((v = D[k]; sum(v[1:min(120, length(v))])) for k in keys(D)) / 120
++for a in unique(first.(jobs))
++    rs = [get1(a, s) for s in seeds if !(get1(a, s) isa String)]
++    isempty(rs) && (println(a, " all failed"); continue)
++    @printf("\n%s (n %d): births %.1f deaths %.1f alive %.1f | final peak %.1f, falls %.1f per run sum %.2f max %.2f\n", a, length(rs), mean(r.pop.births for r in rs), mean(r.pop.deaths for r in rs), mean(r.pop.alive for r in rs),
++            mean(r.L.peak[2] for r in rs), mean(length(r.L.falls) for r in rs), mean(sum((x.drop for x in r.L.falls); init = 0.0) for r in rs), mean(maximum((x.drop for x in r.L.falls); init = 0.0) for r in rs))
++    println("  growth floorU ", g([r.sp.floor_u for r in rs]), " medU ", g([r.sp.median_u for r in rs]), " peakU ", g([r.sp.peak_u for r in rs]), " floorH ", g([r.sp.floor_h for r in rs]), " medH ", g([r.sp.median_h for r in rs]))
++    ks = sort(unique(reduce(vcat, [collect(keys(r.L.by)) for r in rs])))
++    println("  dU per founder by source: ", join(["$k $(round(mean(sum((v = get(r.L.by, k, zeros(120)); v[1:min(120, end)])) / 120 for r in rs), digits = 2))" for k in ks], ", "))
++    top(r, k) = (v = get(r.L.by, k, Float64[]); r.L.peak[1] <= length(v) ? v[r.L.peak[1]] : 0.0)
++    println("  dU of the final peak holder: ", join(["$k $(round(mean(top(r, k) for r in rs), digits = 2))" for k in ks], ", "))
++    fs = reduce(vcat, [r.L.falls for r in rs])
++    for c in unique(x.cause for x in fs); h = [x for x in fs if x.cause == c]; @printf("  fall by %-10s %.2f per run, mean drop %.2f\n", c, length(h) / length(rs), mean(x.drop for x in h)); end
++    fk = sort(unique(reduce(vcat, [collect(keys(r.L.fate)) for r in rs]))); tot = mean(sum(v[1] for v in values(r.L.fate)) for r in rs)
++    println("  fate: ", join([(v = sum(get(r.L.fate, k, zeros(4)) for r in rs) ./ length(rs); @sprintf("%s %.0f%% (value %.2f, good %.0f%%)", k, 100v[1] / tot, v[2] / max(v[1], 1e-9), 100v[3] / max(v[1], 1e-9))) for k in fk], "; "))
++end
++println()
++for (x, y) in ((:calm1_nobirth, :calm1_onfree), (:calm10_nobirth, :calm10_onfree), (:calm10_nobirth, :stress10_nobirth))
++    ps = [(get1(x, s), get1(y, s)) for s in seeds if !(get1(x, s) isa String) && !(get1(y, s) isa String)]; isempty(ps) && continue
++    d(f) = [f(q) - f(p) for (p, q) in ps]
++    @printf("%s minus %s: floorU %s floorH %s medU %s medH %s peakU %s | founders U %s H %s\n", y, x, g(d(r -> r.sp.floor_u)), g(d(r -> r.sp.floor_h)), g(d(r -> r.sp.median_u)), g(d(r -> r.sp.median_h)), g(d(r -> r.sp.peak_u)),
++            g(d(r -> founders(r, r.L.by))), g(d(r -> founders(r, r.L.byh))))
++end
+diff --git a/sim/battery/audit6.jl b/sim/battery/audit6.jl
+new file mode 100644
+index 00000000..04072d33
+--- /dev/null
++++ b/sim/battery/audit6.jl
+@@ -0,0 +1,42 @@
++# Audit 3: (a) is it the children's draw on resources that slows the founders; (b) the same world with a step read as a year; (c) does the
++# rehearsal run of the economy change what the claims hand it (p_informed, p_side), or could a short one do.
++include(joinpath(@__DIR__, "pop_gates_uw4.jl"))
++using Base.ScopedValues: with
++using Serialization
++const STEPS = 120
++function rd(seed, pop, over, diag; steps = STEPS, stress = :stressed)
++    h = POP_HORIZONS[steps]; L = BenefutureSim.AuditRec()
++    with(BenefutureSim.POP_DIAG => diag, BenefutureSim.ULEDGER => L) do
++        w = world(seed; arm = :bf, stress = stress, steps = steps, decisions = h.decisions, pop = pop)
++        tr = run_coupled(with_fields(w.econ, over), w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
++        s = tr.success
++        pp = pop ? tr.pop : nothing
++        (sp = (floor_u = s.floor_u, floor_h = s.floor_h, median_u = s.median_u, median_h = s.median_h, peak_u = s.peak_u, worst_drop = s.worst_drop),
++         peak = copy(tr.peak_u), fl = copy(tr.floor_u), md = copy(tr.median_u),
++         pop = pop ? (births = pp.births, deaths = pp.deaths, alive = pp.population_alive, proposed = pp.support.proposed, cap = pp.support.refused_capacity, g = pp.support.refused_choice) : nothing, L = L)
++    end
++end
++const NB = (pop_p_birth = 0.0, pop_birth_per_being = 0.0)
++const REAL = (pop_birth_per_being = 16.3 / 12000,)
++# ordinary work's effect per touch divided by k: skill (the mean), the scatter across people and the carrying-out noise; nothing else changes
++function slower(econ, k)
++    toyf = only(f for f in fieldnames(typeof(econ)) if getfield(econ, f) isa BenefutureSim.ToyParams)
++    toy = BenefutureSim._with_fields(getfield(econ, toyf), Dict{Symbol,Any}(:spread => getfield(econ, toyf).spread / k))
++    ag = [BenefutureSim.DomainAgent(a.skills ./ k, a.focus, a.sloppiness / k) for a in econ.agents]
++    NamedTuple{(toyf, :agents)}((toy, ag))
++end
++const TEACH = (pop_lessons = 6, pop_class = 21)   # everyone in a class of about 21 each month (CALIBRATION 3.7 class size; L131 universal access)
++const ARMS = [(:teach1, 1, true, (; NB..., TEACH...), Symbol[], :unstressed), (:teach10, 10, true, (; NB..., TEACH...), Symbol[], :unstressed),
++              (:cap10, 10, true, NB, [:cap, :keepu, :nodead], :unstressed), (:teachcap10, 10, true, (; NB..., TEACH...), [:cap, :keepu, :nodead], :unstressed),
++              (:teachcap10_onfree, 10, true, (; REAL..., TEACH...), [:cap, :keepu, :nodead, :freebirth], :unstressed)]
++jobs = [(a, s) for s in eval(Meta.parse(ARGS[1])) for a in ARMS]
++out = Vector{Any}(undef, length(jobs))
++Threads.@threads :dynamic for i in eachindex(jobs)
++    a, s = jobs[i]
++    t = @elapsed out[i] = try
++        w = world(s; arm = :bf, stress = a[6], steps = 120, decisions = POP_HORIZONS[120].decisions, pop = a[3])
++        rd(s, a[3], (; a[4]..., (a[2] == 1 ? (;) : slower(w.econ, a[2]))...), a[5]; stress = a[6])
++    catch err; sprint(showerror, err)[1:min(end, 900)] end
++    println(stderr, a[1], " ", s, " ", round(t, digits = 1), out[i] isa String ? " FAILED " * out[i] : ""); flush(stderr)
++end
++serialize(ARGS[2], (jobs = [(a[1], s) for (a, s) in jobs], out = out))
+diff --git a/sim/battery/audit6_report.jl b/sim/battery/audit6_report.jl
+new file mode 100644
+index 00000000..d70df8f7
+--- /dev/null
++++ b/sim/battery/audit6_report.jl
+@@ -0,0 +1,28 @@
++using BenefutureSim, Serialization, Statistics, Printf
++A5 = deserialize("../aud5.ser"); B = deserialize("../aud6.ser"); jobs, out = vcat(A5.jobs, B.jobs), vcat(A5.out, B.out)
++get1(a, s) = out[findfirst(==((a, s)), jobs)]
++seeds = sort(unique(last.(jobs))); se(x) = std(x) / sqrt(length(x))
++g(x) = @sprintf("%+.2f±%.2f%s", mean(x), se(x), abs(mean(x)) > 2.2 * se(x) ? "*" : " ")
++founders(r, D) = sum((v = D[k]; sum(v[1:min(120, length(v))])) for k in keys(D)) / 120
++for a in unique(first.(B.jobs))
++    rs = [get1(a, s) for s in seeds if !(get1(a, s) isa String)]
++    isempty(rs) && (println(a, " all failed"); continue)
++    @printf("\n%s (n %d): births %.1f deaths %.1f alive %.1f | final peak %.1f, falls %.1f per run sum %.2f max %.2f\n", a, length(rs), mean(r.pop.births for r in rs), mean(r.pop.deaths for r in rs), mean(r.pop.alive for r in rs),
++            mean(r.L.peak[2] for r in rs), mean(length(r.L.falls) for r in rs), mean(sum((x.drop for x in r.L.falls); init = 0.0) for r in rs), mean(maximum((x.drop for x in r.L.falls); init = 0.0) for r in rs))
++    println("  growth floorU ", g([r.sp.floor_u for r in rs]), " medU ", g([r.sp.median_u for r in rs]), " peakU ", g([r.sp.peak_u for r in rs]), " floorH ", g([r.sp.floor_h for r in rs]), " medH ", g([r.sp.median_h for r in rs]))
++    ks = sort(unique(reduce(vcat, [collect(keys(r.L.by)) for r in rs])))
++    println("  dU per founder by source: ", join(["$k $(round(mean(sum((v = get(r.L.by, k, zeros(120)); v[1:min(120, end)])) / 120 for r in rs), digits = 2))" for k in ks], ", "))
++    top(r, k) = (v = get(r.L.by, k, Float64[]); r.L.peak[1] <= length(v) ? v[r.L.peak[1]] : 0.0)
++    println("  dU of the final peak holder: ", join(["$k $(round(mean(top(r, k) for r in rs), digits = 2))" for k in ks], ", "))
++    fs = reduce(vcat, [r.L.falls for r in rs])
++    for c in unique(x.cause for x in fs); h = [x for x in fs if x.cause == c]; @printf("  fall by %-10s %.2f per run, mean drop %.2f\n", c, length(h) / length(rs), mean(x.drop for x in h)); end
++    fk = sort(unique(reduce(vcat, [collect(keys(r.L.fate)) for r in rs]))); tot = mean(sum(v[1] for v in values(r.L.fate)) for r in rs)
++    println("  fate: ", join([(v = sum(get(r.L.fate, k, zeros(4)) for r in rs) ./ length(rs); @sprintf("%s %.0f%% (value %.2f, good %.0f%%)", k, 100v[1] / tot, v[2] / max(v[1], 1e-9), 100v[3] / max(v[1], 1e-9))) for k in fk], "; "))
++end
++println()
++for (x, y) in ((:calm1_nobirth, :teach1), (:calm10_nobirth, :teach10), (:cap10, :teachcap10), (:calm10_nobirth, :cap10), (:teachcap10, :teachcap10_onfree))
++    ps = [(get1(x, s), get1(y, s)) for s in seeds if !(get1(x, s) isa String) && !(get1(y, s) isa String)]; isempty(ps) && continue
++    d(f) = [f(q) - f(p) for (p, q) in ps]
++    @printf("%s minus %s: floorU %s floorH %s medU %s medH %s peakU %s | founders U %s H %s\n", y, x, g(d(r -> r.sp.floor_u)), g(d(r -> r.sp.floor_h)), g(d(r -> r.sp.median_u)), g(d(r -> r.sp.median_h)), g(d(r -> r.sp.peak_u)),
++            g(d(r -> founders(r, r.L.by))), g(d(r -> founders(r, r.L.byh))))
++end
+diff --git a/sim/battery/audit_export.jl b/sim/battery/audit_export.jl
+new file mode 100644
+index 00000000..ed6570f6
+--- /dev/null
++++ b/sim/battery/audit_export.jl
+@@ -0,0 +1,15 @@
++# One row per run of every audit arm: success pattern, real falls of the peak, growth per founder by source, fates of proposals, births and deaths.
++using BenefutureSim, Serialization, Printf
++R = [deserialize(f) for f in ("../aud3_full.ser", "../aud4.ser", "../aud5.ser", "../aud6.ser")]
++src = (:work, :teaching, :research, :growing_up, :hazard, :side, :repair, :prevention)
++fates = (:executed, :executed_start_up, :refused_by_own_G, :refused_by_administration, :no_domain_currency, :no_resources, :spending_contraction, :restrained, :contract_screen, :lane_unfunded)
++fo(r, k) = (v = get(r.L.by, k, zeros(120)); sum(v[1:min(120, length(v))]) / 120)
++open(ARGS[1], "w") do io
++    println(io, "arm,seed,floor_u,floor_h,median_u,median_h,peak_u,worst_drop,peak_final,peak_falls,peak_fall_sum,peak_fall_max,", join(["du_$k" for k in src], ","), ",", join(["n_$k" for k in fates], ","), ",births,deaths,births_proposed,alive")
++    for x in R, i in eachindex(x.jobs)
++        a, s = x.jobs[i]; r = x.out[i]; r isa String && continue
++        f(v) = @sprintf("%.6g", v)
++        println(io, a, ",", s, ",", join(f.((r.sp.floor_u, r.sp.floor_h, r.sp.median_u, r.sp.median_h, r.sp.peak_u, r.sp.worst_drop, r.L.peak[2], length(r.L.falls), sum((y.drop for y in r.L.falls); init = 0.0), maximum((y.drop for y in r.L.falls); init = 0.0))), ","), ",",
++                join((f(fo(r, k)) for k in src), ","), ",", join((f(get(r.L.fate, k, zeros(4))[1]) for k in fates), ","), ",", r.pop === nothing ? ",,," : join((r.pop.births, r.pop.deaths, r.pop.proposed, r.pop.alive), ","))
++    end
++end
+diff --git a/sim/src/m3c.jl b/sim/src/m3c.jl
+index d3ce39e2..ba98356f 100644
+--- a/sim/src/m3c.jl
++++ b/sim/src/m3c.jl
+@@ -761,6 +761,57 @@ run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer = 0) =
+ # UW5 diagnosis only (8.221): routes from a newcomer (a being born or admitted during the run, index above the founders) to
+ # the founders, each switched off by name. Empty (the default) changes nothing: no rule, default or random draw depends on it.
+ const POP_DIAG = Base.ScopedValues.ScopedValue(Symbol[])
++const ULEDGER = Base.ScopedValues.ScopedValue{Any}(nothing)
++mutable struct AuditRec
++    by::Dict{Symbol,Vector{Float64}}
++    byh::Dict{Symbol,Vector{Float64}}
++    now::Dict{Symbol,Vector{Float64}}
++    falls::Vector{Any}
++    fate::Dict{Symbol,Vector{Float64}}
++    why::Dict{Symbol,Vector{Float64}}
++    series::Vector{Any}
++    dead::Vector{Float64}
++    peak::Tuple{Int,Float64}
++    runmax::Vector{Float64}
++    hsum::Vector{Float64}
++    harm::Vector{Float64}
++    ev::Dict{Symbol,Vector{Float64}}
++    fin::Any
++    pairs::Vector{Any}
++    births::Vector{Any}
++    haz::Vector{Any}
++end
++AuditRec() = AuditRec(Dict(), Dict(), Dict(), [], Dict(), Dict(), [], zeros(8), (0, -Inf), Float64[], Float64[], zeros(6), Dict(), nothing, [], [], [])
++aud_reset!(::Nothing) = nothing
++function aud_reset!(r::AuditRec)
++    for D in (r.by, r.byh, r.now, r.fate, r.why, r.ev, r.falls, r.series, r.runmax, r.hsum, r.pairs, r.births, r.haz); empty!(D); end
++    fill!(r.dead, 0.0); fill!(r.harm, 0.0); r.peak = (0, -Inf); nothing
++end
++aud_fate!(::Nothing, sym, plan, t) = nothing
++function aud_fate!(r::AuditRec, sym, plan, t)
++    tv = plan_value(plan, t); v = get!(() -> zeros(4), r.fate, sym); v .+= (1, tv, tv > 0, count(touched(plan))); nothing
++end
++function aud_add!(D, site, x)
++    v = get!(() -> Float64[], D, site)
++    while length(v) < length(x); push!(v, 0.0); end
++    @views v[1:length(x)] .+= x
++    v
++end
++function uled!(site, levels, change)
++    L = ULEDGER[]
++    if L !== nothing
++        n = min(length(levels), length(change)); pk = maximum(levels)
++        g = 0.0; l = 0.0; nl = 0; ng = 0
++        for i in 1:n
++            c = change[i]; c > 0 && (g += c; ng += 1); c < 0 && (l += c; nl += 1)
++        end
++        apply_levels!(levels, change)
++        r = get!(() -> zeros(6), L, site)
++        r .+= (1, g, l, ng, nl, max(0.0, pk - maximum(levels)))
++        return levels
++    end
++    apply_levels!(levels, change)
++end
+ 
+ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), governor_every::Int)
+     t = p.toy
+@@ -770,6 +821,16 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+     founders(v, r) = r in diag && length(v) > n0 ? v[1:n0] : v
+     # Physical units an action is charged for (currency) and draws, classed by output (8.221). `:cost` leaves newcomers out of
+     # both, `:price` and `:draw` out of one; the dead are never charged or drawn for (`:dead` restores it, diagnosis only).
++    AR = ULEDGER[]
++    aud_reset!(AR)   # a coupled run rehearses the economy once before the run that counts
++    function lev!(site, st, du, dh)
++        if AR !== nothing
++            aud_add!(AR.by, site, du); aud_add!(AR.byh, site, dh); aud_add!(AR.now, site, du)
++        end
++        apply_levels!(st.u, du); apply_levels!(st.h, dh)
++    end
++    nodead = :nodead in diag
++    caprng = det_rng(seed, :audit_cap)
+     alive_ref = Ref(BitVector())   # `being_alive` once it exists (empty with the population off: nobody dies)
+     function units(pl, r)
+         m = touched(pl)
+@@ -789,9 +850,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+     ncharged(pl) = units(pl, :price)[1]
+     ndrawn(pl) = units(pl, :draw)[1]
+     # An action's plan: with `:plan` off, drawn as ever and then left off the newcomers.
+-    act_plan(r, μ, tp) = (pl = plan_with_mean(r, μ, tp); cut!(pl.du, :plan); cut!(pl.dh, :plan); pl)
++    keepu = :keepu in diag
++    sln = sqrt(log(2.0))
++    act_plan(r, μ, tp) = (pl = plan_with_mean(r, μ, tp); keepu && (msk = touched(pl); pl.du .= ifelse.(msk, max(μ, 0.0) .* exp.(sln .* (pl.du .- μ) ./ tp.spread .- sln^2 / 2), 0.0)); cut!(pl.du, :plan); cut!(pl.dh, :plan); (nodead && for i in eachindex(alive_ref[]); alive_ref[][i] || i > length(pl.du) || (pl.du[i] = 0.0; pl.dh[i] = 0.0); end); pl)
+     # G's screen: with `:screen` off, G reads the founders alone.
+     function gchoose(st, plans, tp)
++        if nodead && !all(alive_ref[])
++            ix = [i for i in eachindex(st.u) if i > length(alive_ref[]) || alive_ref[][i]]
++            return choose(ToyState(st.u[ix], st.h[ix]), [ToyPlan(q.du[ix], q.dh[ix]) for q in plans], resize_toy(tp, length(ix)))
++        end
+         :screen in diag && length(st.u) > n0 || return choose(st, plans, tp)
+         choose(ToyState(st.u[1:n0], st.h[1:n0]), [ToyPlan(q.du[1:n0], q.dh[1:n0]) for q in plans], resize_toy(tp, n0))
+     end
+@@ -2048,6 +2115,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+         end
+         own_u = nat_u + pop_bb_up_u[d]
+         own_h = nat_h + pop_bb_up_h[d]
++        AR === nothing || (x = zeros(length(s.u)); x[d] = pop_mature_u[d] / p.pop_birth_window + step_bb_u; aud_add!(AR.by, :growing_up, x); aud_add!(AR.now, :growing_up, x))
+         s.u[d] += pop_mature_u[d] / p.pop_birth_window + step_bb_u
+         s.h[d] = max(s.h[d] + pop_mature_h[d] / p.pop_birth_window + step_bb_h, own_h, pop_baseline[d])
+         pop_short[d] += max(0.0, pop_baseline[d] - own_h) / p.pop_year
+@@ -2126,6 +2194,44 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+     # the peak of U, and the deepest single-being drop in either since the last record (harm's peak).
+     last_state = Ref((copy(s.u), copy(s.h)))
+     founders_idx(ix) = :gov in diag ? filter(<=(n0), ix) : ix
++    function audit_step!()
++        AR === nothing && return
++        n = length(s.u); al = isempty(being_alive) ? collect(1:n) : findall(being_alive)
++        ad = isempty(being_alive) ? al : [b for b in al if pop_born[b] == 0]
++        while length(AR.runmax) < n; push!(AR.runmax, -Inf); push!(AR.hsum, 0.0); end
++        k = length(AR.series)
++        for b in al
++            if k > 0
++                AR.harm[1] += 1; AR.harm[2] += s.u[b] < AR.runmax[b] - 1e-9; AR.harm[3] += s.h[b] < AR.hsum[b] / max(1, k) - 1e-9 && isfinite(AR.runmax[b])
++                AR.harm[4] += max(0.0, AR.runmax[b] - s.u[b])
++            end
++            AR.runmax[b] = max(AR.runmax[b], s.u[b]); AR.hsum[b] += s.h[b]
++        end
++        hb = al[argmax(s.u[al])]; hv = s.u[hb]
++        ob, ov = AR.peak
++        if ob > 0 && hv < ov - 1e-9
++            cause = !isempty(being_alive) && !being_alive[ob] ? :death : begin
++                best, bv = :unknown, 0.0
++                for (q, v) in AR.now
++                    ob <= length(v) || continue
++                    x = q === :work && haskey(AR.now, :side) && ob <= length(AR.now[:side]) ? v[ob] - AR.now[:side][ob] : v[ob]
++                    x < bv && ((best, bv) = (q, x))
++                end
++                best
++            end
++            push!(AR.falls, (step = cur[], drop = ov - hv, cause = cause, level = ov))
++        end
++        AR.peak = (hb, hv)
++        for v in values(AR.now); fill!(v, 0.0); end
++        kids = [b for b in al if !(b in ad)]
++        push!(AR.series, (alive = length(al), kids = length(kids), mean_u = mean(s.u[ad]), sd_u = std(s.u[ad]), med_u = median(s.u[ad]), floor_u = floor_quantile(s.u[al], t.q),
++                          peak_u = hv, kids_u = isempty(kids) ? NaN : mean(s.u[kids]), mean_h = mean(s.h[ad]), sd_h = std(s.h[ad]), avail = available / max(1e-9, cap_now[]), money = sum(balance),
++                          obs_floor = floor_quantile(obs_ref[].u, t.q), living_floor = floor_quantile(s.u[al], t.q),
++                          act_cum = act_drawn[], flow = p.regen * cap_now[], minbal = minimum(sum(balance; dims = 2)), maxbal = maximum(sum(balance; dims = 2)),
++                          skill = mean(skill(a_, l_) for a_ in 1:na, l_ in 1:ntrue)))
++        nothing
++    end
++    obs_ref = Ref(ToyState(copy(s.u), copy(s.h)))
+     function record!()
+         if !p.pop_coupling
+             push!(tr.floor_u, floor_quantile(s.u, t.q)); push!(tr.floor_h, floor_quantile(s.h, t.q))
+@@ -2149,6 +2255,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+             push!(pop_groups, group_record())
+         end
+         last_state[] = (copy(s.u), copy(s.h))
++        audit_step!()
+     end
+     record!()
+     obs = ToyState(observe(mrng, s.u, p.marker_σ), observe(mrng, s.h, p.marker_σ))
+@@ -2376,6 +2483,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                 chance = clamp(p.pop_p_research * rel * exp(CALIBRATED.research_σ * randn(pop_rrng)), 0.0, 1.0)
+                 if rand(pop_rrng) < chance
+                     gain = p.pop_research_gain * exp(0.4 * randn(pop_rrng))
++                    (AR === nothing || (x = zeros(length(s.u)); x[b] = gain; aud_add!(AR.by, :research, x); aud_add!(AR.now, :research, x)))
+                     s.u[b] += gain
+                     rand(pop_rrng) < 0.5 || (pop_tacit[b] += gain)
+                     pop_breakthroughs[] += 1
+@@ -2393,7 +2501,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                 learners = below[randperm(pop_trng, length(below))[1:k_l]]
+                 r_vec = fill(1.0 / (1.0 + 0.1 * (k_l - 1)), k_l)
+                 tp = teaching_plan(s.u, teacher, learners, p.pop_ε; reception = r_vec, tacit = pop_tacit[teacher])
+-                s.u .+= tp.du
++                lev!(:teaching, s, tp.du, zero(tp.du))
+                 pop_lessons_cnt[] += 1
+             end
+         end
+@@ -2430,7 +2538,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                         # Physical limit: the care units of one more dependent exist.
+                         deps_n = count(b -> being_alive[b] && pop_born[b] > 0, eachindex(being_alive))
+                         if max(0.0, available) - pop_drawn[] < p.pop_support_units * (1 + deps_n)
+-                            ledger.refused_capacity[] += 1; continue
++                            AR === nothing || push!(AR.births, (step = step, why = :care_units, alive = count(being_alive), kids = deps_n, stock = max(0.0, available) - pop_drawn[], flow = p.regen * cap_now[], act = drawn_steps[] > 0 ? act_drawn[] / drawn_steps[] : 0.0, room = NaN))
++                            ledger.refused_capacity[] += 1; :freebirth in diag || continue
+                         end
+                         # And the whole expected draw with one more dependant fits the expected extraction (8.216, 8.221).
+                         if p.birth_admit === :expected
+@@ -2438,7 +2547,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                             mean_rival = drawn_steps[] > 0 ? rival_drawn[] / drawn_steps[] : 0.0
+                             room = birth_room(p.regen * cap_now[], mean_act + p.pop_support_units * deps_n, p.pop_support_units,
+                                               mean_rival / max(1, count(being_alive)))
+-                            room >= 0 || (ledger.refused_capacity[] += 1; continue)
++                            AR === nothing || push!(AR.births, (step = step, why = room >= 0 ? :room : :no_room, alive = count(being_alive), kids = deps_n, stock = max(0.0, available) - pop_drawn[], flow = p.regen * cap_now[], act = mean_act, room = room))
++                            (room >= 0 || :freebirth in diag) || (ledger.refused_capacity[] += 1; continue)
+                         end
+                         # The pool is scored on settled stages: its predictions count at the realised share of what it predicted.
+                         score = ledger.stages[] >= p.pop_support_min && pop_pool[2] > 0 ? cc_share(pop_pool[1], pop_pool[2]) : 1.0
+@@ -2458,7 +2568,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                     joy = zeros(length(alive_now)); joy[1 + (e - 1) % length(alive_now)] = 0.5
+                     plan_b = PopPlan(zeros(length(alive_now)), joy; births = [Newborn(pu, ph; confidence = c)])
+                     if pop_choose(alive_state, [plan_b], t_alive; q_opt = 0.5, threshold = 0.75, use_tail_floor = true) != 2
+-                        ledger.refused_choice[] += 1; continue
++                        ledger.refused_choice[] += 1; :freebirth in diag || continue
+                     end
+                     if priced_pop
+                         # The child's true mature levels: inherited, spoiled by a care deficit, plus its innate makeup.
+@@ -3136,12 +3246,32 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+         function perform!(j, a)
+             TRACE_CALLS[] && trace_mark("perform step=$(cur[]) j=$j a=$a", own_plans[j].du, own_plans[j].dh, rngsig(rng), rngsig(srng), rngsig(hrng), rngsig(mrng), rngsig(nrng))
+             own_done = carried_out(rng, p.agents[a].sloppiness, own_plans[j])
++            if AR !== nothing
++                r = get!(() -> zeros(4), AR.fate, scoring_only ? :executed_start_up : :executed); tv = plan_value(plans[j], t)
++                r .+= (1, tv, tv > 0, count(touched(plans[j])))
++                m_ = touched(plans[j]); AR.dead[1] += count(m_)
++                if !isempty(being_alive)
++                    dd = [i <= length(being_alive) && !being_alive[i] for i in eachindex(m_)]
++                    AR.dead[2] += count(m_ .& dd); AR.dead[3] += tv; AR.dead[4] += plan_value(ToyPlan(plans[j].du .* dd, plans[j].dh .* dd), t)
++                end
++            end
++            keepu && (own_done.du .= max.(own_done.du, 0.0))
++            if :cap in diag
++                lv = isempty(being_alive) ? s.u : s.u[findall(being_alive)]
++                pk_, md_ = maximum(lv), median(lv)
++                for b in eachindex(own_done.du)
++                    own_done.du[b] > 0 || continue
++                    near_ = pk_ > md_ ? clamp((s.u[b] - md_) / (pk_ - md_), 0.0, 1.0)^4 : 0.0
++                    rand(caprng) < 0.01 * near_ || (own_done.du[b] = min(own_done.du[b], max(0.0, pk_ - s.u[b])))
++                end
++            end
+             # A created hazard is direct harm: a crime if foreseen, an accident if not; repaired either way.
+             if p.p_side > 0 && rand(srng) < p.p_side
+                 hit = cut!(touched(own_plans[j]) .& (rand(srng, t.n) .< p.side_share), :hazard)
+                 if any(hit)
+                     sz = p.side_size * (p.hazard_heavy ? pareto_median1(srng, p.hazard_α, p.hazard_cap) : 1.0)  # heavy-tailed severity (3.9)
+-                    side = ToyPlan(-sz .* hit, -sz .* hit)
++                    side = ToyPlan((keepu ? 0.0 : -sz) .* hit, -sz .* hit)
++                    AR === nothing || (aud_add!(AR.by, :side, side.du); aud_add!(AR.byh, :side, side.dh); aud_add!(AR.now, :side, side.du))
+                     own_done = ToyPlan(own_done.du .+ side.du, own_done.dh .+ side.dh)
+                     world.side_hazards[] += 1
+                     side_crime = is_crime(rand(srng) < p.p_foresee || (p.mandate_education && (a, leaves[j]) in educated), true, false)
+@@ -3164,7 +3294,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+             if p.launder[a] > 0 && rand(srng) < p.launder[a]
+                 dump = cut!((rand(srng, t.n) .< p.side_share) .& .!touched(own_plans[j]), :hazard)
+                 if any(dump)
+-                    s.u .-= p.side_size .* dump; s.h .-= p.side_size .* dump
++                    lev!(:launder, s, -p.side_size .* dump, -p.side_size .* dump)
+                     push!(pending_launder, (ToyPlan(-p.side_size .* dump, -p.side_size .* dump), dump, a, leaves[j]))
+                     world.laundered[] += 1
+                 end
+@@ -3184,7 +3314,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                     if p.nonmember_pricing && nm_neg[k] > 0.0 && record_standing(nm_pos[k], nm_neg[k]) < p.nonmember_min_standing
+                         world.offshore_refused[] += 1
+                     else
+-                        s.u .-= p.side_size .* dump; s.h .-= p.side_size .* dump
++                        lev!(:offshore, s, -p.side_size .* dump, -p.side_size .* dump)
+                         push!(pending_offshore, (ToyPlan(-p.side_size .* dump, -p.side_size .* dump), dump, a, leaves[j], k))
+                         world.offshore[] += 1
+                         # the transaction's good outcome is the non-member's measured positive record
+@@ -3446,6 +3576,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                                     restraint_waits[] += 1
+                                     degrade!("restraint audit", "above-bar restraint waits for audit", "audit capacity exhausted")
+                                     restr_run[proposers[j]] -= 1
++                                    aud_fate!(AR, :restrained, plans[j], t)
+                                     continue
+                                 end
+                             elseif rand(erng) < pa
+@@ -3466,6 +3597,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                                 false_restr_effective[] += 1; false_restr_harm[] += cost + exc_cost
+                             end
+                             excess_harm[] += exc_cost
++                            aud_fate!(AR, qualifies ? :restrained : :restrained_innocent, plans[j], t)
+                             continue
+                         end
+                     else
+@@ -3489,6 +3621,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                                                   decay = p.sanction_restraint_decay, min_share = p.sanction_min_share)
+                 if rand(jrng) > rehab_sh
+                     sanction_restraints[] += 1
++                    aud_fate!(AR, :restrained, plans[j], t)
+                     continue
+                 end
+             end
+@@ -3548,7 +3681,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                     end
+                 end
+             end
+-            res.ok || continue
++            res.ok || (isdefined(plans, 1) && !(AR === nothing) && (r = get!(() -> zeros(4), AR.fate, :no_domain_currency); tv = plan_value(plans[j], t); r .+= (1, tv, tv > 0, count(touched(plans[j])))); continue)
+             push!(menu, j); push!(menu_preds, res.quotes[argmax([q[2] for q in res.quotes])][3]); offers[j] = res.quotes
+         end
+         rel_gain .= reputation_decays(rel_gain, 1.0; rate = rate_gain)
+@@ -3582,7 +3715,22 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+         # G per entity (8.50): a proposer screens on its own view of the levels (one draw a step, own stream),
+         # blind to what others accepted this step; `:both` adds the pooled screen on top.
+         g_views = Dict{Int,ToyState}()
++        why_ref = Ref(:none)
++        pair!(j, pred, ok) = AR === nothing ? nothing : begin
++            ix = isempty(being_alive) ? collect(eachindex(s.u)) : findall(being_alive)
++            L_(v) = Float64[i <= length(v) ? v[i] : 0.0 for i in ix]
++            su, sh, du, dh = s.u[ix], s.h[ix], L_(plans[j].du), L_(plans[j].dh)
++            okt = choose(ToyState(su, sh), [ToyPlan(du, dh)], resize_toy(t, length(ix))) == 2
++            push!(AR.pairs, (step = cur[], pv = plan_value(pred, t), tv = plan_value(plans[j], t), ok = ok, ok_true = okt,
++                             fu = floor_quantile(su .+ du, t.q) < floor_quantile(su, t.q), fh = floor_quantile(sh .+ dh, t.q) < floor_quantile(sh, t.q),
++                             pu = maximum(su .+ du) < maximum(su))); nothing
++        end
++        fate!(sym, j) = AR === nothing ? nothing : begin
++            tv = plan_value(plans[j], t); r = get!(() -> zeros(4), AR.fate, sym)
++            r .+= (1, tv, tv > 0, count(touched(plans[j]))); nothing
++        end
+         function g_ok(a, pred)
++            :noG in diag && return true
+             p.g_screen == :pooled && return gchoose(screened(), [pred], t) == 2
+             v = get!(g_views, a) do
+                 tier = agent_tier_final(a)
+@@ -3594,7 +3742,26 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                 tier_pool[tier, :] .+= vu .- obs.u; tier_pool_n[tier] += 1
+                 ToyState(vu, vh)
+             end
+-            gchoose(v, [pred], t) == 2 && (p.g_screen == :entity || gchoose(screened(), [pred], t) == 2)
++            AR === nothing && return gchoose(v, [pred], t) == 2 && (p.g_screen == :entity || gchoose(screened(), [pred], t) == 2)
++            ok1 = gchoose(v, [pred], t) == 2
++            sc = screened()
++            ok2 = p.g_screen == :entity || gchoose(sc, [pred], t) == 2
++            for (nm, ok, st) in ((:own, ok1, v), (:administration, ok2, sc))
++                (nm === :administration && !ok1) && continue
++                r = get!(() -> zeros(8), AR.why, nm); r[1] += 1
++                ok && continue
++                r[2] += 1
++                val = plan_value(pred, t)
++                fu, fh, pu = floor_quantile(st.u, t.q), floor_quantile(st.h, t.q), maximum(st.u)
++                c = val <= 0 ? 3 : floor_quantile(st.u .+ pred.du, t.q) < fu ? 4 : floor_quantile(st.h .+ pred.dh, t.q) < fh ? 5 : maximum(st.u .+ pred.du) < pu ? 6 : 7
++                r[c] += 1
++                if !isempty(being_alive) && !all(being_alive)
++                    ix = findall(being_alive)
++                    choose(ToyState(st.u[ix], st.h[ix]), [ToyPlan(pred.du[ix], pred.dh[ix])], resize_toy(t, length(ix))) == 2 && (r[8] += 1)
++                end
++            end
++            why_ref[] = ok1 ? :refused_by_administration : :refused_by_own_G
++            ok1 && ok2
+         end
+         # Harm done by StandCoin-lane work burns currency (L99; 8.67): each contributor's harmed part,
+         # in the currencies of the domains the action lies in, by its classification shares (`st`),
+@@ -3630,19 +3797,19 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+             # Budget constraint (8.133 step 3): the proposer must hold the currency for the action's resource cost, and the
+             # resources must be there; a funded action refused for lack of resources is a check that cannot be cashed.
+             if p.ra_domain && p.ra_spend_contract && spend_scale[] < 1.0 && rand(nrng) >= spend_scale[]
+-                budget.unfunded[] += 1; return
++                fate!(:spending_contraction, j); budget.unfunded[] += 1; return
+             end
+             TRACE_CALLS[] && trace_mark("attempt step=$(cur[]) j=$j a=$a", sum(max.(balance[a, :], 0.0)), costs[j], available, plan.du, plan.dh)
+             if p.budget
+                 if sum(max.(balance[a, :], 0.0)) < costs[j]
+-                    budget.unfunded[] += 1; return
++                    fate!(:proposer_cannot_pay, j); budget.unfunded[] += 1; return
+                 elseif available < ndrawn(plan) + reserve_cap
+-                    budget.uncashable[] += 1
++                    fate!(:no_resources, j); budget.uncashable[] += 1
+                     degrade!("resources", "action refused", "funded claim but capacity exhausted (8.133)")
+                     return
+                 end
+             end
+-            contract_screen_ok!(plan, offers[j]) || return
++            contract_screen_ok!(plan, offers[j]) || (fate!(:contract_screen, j); return)
+             done, seen, measured = perform!(j, a)
+             art_val_loc = last_art_val[]
+             if p.extended_self
+@@ -3766,8 +3933,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+             let d = draw!(plan)
+                 available -= d; available_honest -= d
+             end
+-            apply_levels!(s.u, done.du)
+-            apply_levels!(s.h, done.dh)
++            lev!(:work, s, done.du, done.dh)
+         end
+         if (scoring_only && p.legacy_funder) || force_legacy
+             # Author ruling 8.136 (Phase 1): immature domain/economy or progressive legacy fallback uses status-quo funder separately from Bf balances.
+@@ -3797,8 +3963,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                 step_rival[] += units(plan, :draw)[2]
+                 available -= nt
+                 available_honest -= nt
+-                apply_levels!(s.u, done.du)
+-                apply_levels!(s.h, done.dh)
++                lev!(:work, s, done.du, done.dh)
+             end
+             for j in eachindex(plans)
+                 j == j_f && continue
+@@ -3815,8 +3980,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                 step_rival[] += units(plan, :draw)[2]
+                 available -= nt
+                 available_honest -= nt
+-                apply_levels!(s.u, done.du)
+-                apply_levels!(s.h, done.dh)
++                lev!(:work, s, done.du, done.dh)
+             end
+         elseif scoring_only
+             # Score-only: no currency moves; the work G chooses is executed, scored and logged.
+@@ -3836,8 +4000,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                 let d = draw!(plan)
+                     available -= d; available_honest -= d
+                 end
+-                apply_levels!(s.u, done.du)
+-                apply_levels!(s.h, done.dh)
++                lev!(:work, s, done.du, done.dh)
+             end
+         elseif p.transactions
+             # Every proposal is a transaction: screened by G, executed if paid for (L86-L89).
+@@ -3850,7 +4013,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+             end
+             for k in ord
+                 j = menu[k]
+-                g_ok(proposers[j], menu_preds[k]) || continue
++                okg = g_ok(proposers[j], menu_preds[k]); pair!(j, menu_preds[k], okg)
++                okg || (fate!(why_ref[], j); continue)
+                 accept!(menu_preds[k])
+                 acc_u .+= menu_preds[k].du; acc_h .+= menu_preds[k].dh; acc_n += 1
+                 execute_priced!(j)
+@@ -3876,8 +4040,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                 continue
+             end
+             c, pred = bp[1], fooled(bp[2], a, plan, tkey(bp[1]))
+-            if !g_ok(a, pred)
+-                lane.screened_out[] += 1
++            okl = g_ok(a, pred); pair!(j, pred, okl)
++            if !okl
++                fate!(why_ref[], j); lane.screened_out[] += 1
+                 continue
+             end
+             need = costs[j]
+@@ -3898,10 +4063,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                 give > 0 && push!(pledges, (e, give))
+             end
+             if self_pay + sum(last, pledges; init = 0.0) < need - 1e-12
+-                lane.halted[] += 1
++                fate!(:lane_unfunded, j); lane.halted[] += 1
+                 continue
+             end
+-            contract_screen_ok!(plan, pred) || continue
++            contract_screen_ok!(plan, pred) || (fate!(:contract_screen, j); continue)
+             balance[a, root] -= self_pay
+             for (e, g) in pledges
+                 balance[e, root] -= g
+@@ -3946,8 +4111,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+             let d = draw!(plan)
+                 available -= d; available_honest -= d
+             end
+-            apply_levels!(s.u, done.du)
+-            apply_levels!(s.h, done.dh)
++            lev!(:work, s, done.du, done.dh)
+         end
+         # Full support where predictions are scored (Chen, Kash, Ruberry & Shnayder 2014; 8.58-a).
+         # Predictions select what is carried out and only what is carried out is scored, so a model
+@@ -3987,8 +4151,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                     let d = draw!(plan)
+                         available -= d; available_honest -= d
+                     end
+-                    apply_levels!(s.u, done.du)
+-                    apply_levels!(s.h, done.dh)
++                    lev!(:work, s, done.du, done.dh)
+                 end
+             end
+         end
+@@ -4091,10 +4254,14 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+             # harm is capped at `sz * p.hazard_cap` medians; crime liability remains uncapped. Off: Gaussian scatter.
+             size = p.hazard_heavy ? min.(sz * p.hazard_cap, sz * (random ? pareto_median1(hrng, p.hazard_α, p.hazard_cap) : 1.0) .* lognormal_mean1(hrng, p.hazard_σ, t.n)) :
+                    sz .* max.(0.0, 1 .+ p.hazard_σ .* randn(hrng, t.n))
+-            harm = ToyPlan(-hit .* size, -hit .* size)
++            harm = ToyPlan(keepu ? zeros(length(hit)) : -hit .* size, -hit .* size)
+             g = isempty(p.guardians) ? 0 : p.guardians[l]
+             informed = (g > 0 && rand(hrng) < p.p_informed) || (p.mandate_education && (g, l) in educated)
++            AR === nothing || (kind_ = random ? :random_hazard : :catastrophe; r = get!(() -> zeros(5), AR.ev, kind_); r .+= (1, 0, count(hit), -sum(harm.dh), count(hit) == 0 ? 0.0 : -sum(harm.dh) / count(hit)))
++            AR === nothing || push!(AR.haz, (step = cur[], random = random, leaf = l, g = g, hits = count(hit), each = count(hit) == 0 ? 0.0 : -sum(harm.dh) / count(hit), value = plan_value(harm, t), prevented = false))
+             if informed && rand(hrng) < p.diligence[g]
++                AR === nothing || (AR.haz[end] = merge(AR.haz[end], (prevented = true,)))
++                AR === nothing || (AR.ev[random ? :random_hazard : :catastrophe][2] += 1)
+                 world.prevented[] += 1
+                 # A prevention is the guardian's action, nothing special (author rulings 8.22, 8.24):
+                 # recorded with its measured outputs on the beings it reached, its skill in the
+@@ -4107,7 +4274,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                         act = ToyPlan(act.du, act.dh .- p.shock_size .* hit)
+                         world.shocks[] += 1
+                     end
+-                    apply_levels!(s.u, act.du); apply_levels!(s.h, act.dh)
++                    lev!(:prevention, s, act.du, act.dh)
+                     world.prevention_records[] += 1
+                     measure!(l, g) do σ
+                         measured = plan_value(observed_plan(hrng, act, σ), t)
+@@ -4121,7 +4288,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+                     end
+                 end
+             elseif any(hit)
+-                apply_levels!(s.u, harm.du); apply_levels!(s.h, harm.dh)
++                lev!(:hazard, s, harm.du, harm.dh)
+                 measure!(l, g) do σ
+                     measured = plan_value(observed_plan(hrng, harm, σ), t)
+                     if g == 0
+@@ -4188,7 +4355,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+             if e.kind == :outage && e.step == step && e.size > 0
+                 hit = cut!(rand(hrng, t.n) .< e.share, :hazard)
+                 harm = ToyPlan(-e.size .* hit, -e.size .* hit)
+-                apply_levels!(s.u, harm.du); apply_levels!(s.h, harm.dh)
++                lev!(:hazard, s, harm.du, harm.dh)
+                 saboteur = e.target
+                 push!(deferred, function ()
+                     r = examine!(harm, hit, saboteur, saboteur > 0 ? argmax(agent_focus[saboteur]) : 1, p.marker_σ + p.remeasure_σ)
+@@ -4227,7 +4394,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+         end
+         empty!(pending_offshore)
+         for (rep, rep_leaf, rep_actor) in repairs
+-            apply_levels!(s.u, rep.du); apply_levels!(s.h, rep.dh)
++            lev!(:repair, s, rep.du, rep.dh)
+             if p.repair_credit && rep_actor > 0
+                 rv = max(0.0, plan_value(rep, t))
+                 if rv > 0
+@@ -4604,6 +4771,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
+         end
+         p.pop_coupling && pop_step!(step)
+         blind[] || (obs = ToyState(observe(mrng, s.u, eff_marker_σ[]), observe(mrng, s.h, eff_marker_σ[])))  # else the last observation
++        obs_ref[] = obs
+         record!()
+         # SigThGv's perturbation branch (L157). Without adaptation, a random walk: each epoch a
+         # candidate within δ is adopted if admissible. With adaptation, experimental design (8.22):

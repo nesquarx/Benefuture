@@ -146,4 +146,17 @@ def tier_view_sigma_ref (sigmas : Array Float) (tier : Nat) : Float :=
     let v := sigmas[(if tier == 0 then 0 else min (tier - 1) (sigmas.size - 1))]!
     if v <= 0.0 then 0.0 else v
 
+/-- Split of a dependency stage's measured residual, realised less predicted growth (8.216 [R],
+    8.217 [P]), with gains and harms never netted across parts (8.215): the causer's conduct is the
+    estimated effect of a unit care deficit (`slope`, non-positive where care matters) times the
+    measured `deficit` (negative where care exceeded the need), counted only when the effect is
+    established (`slopeKnown`); the child's makeup earns a surplus only when its own excess is clear
+    (`excessClear`), never more than what conduct leaves; the rest is unattributed, charged to nobody
+    and minted to nobody. Returns `#[conduct, earned, unattributed]`, summing to `residual`. -/
+def birth_split_ref (residual deficit slope excess : Float) (slopeKnown excessClear : Bool) : Array Float :=
+  let conduct := if slopeKnown then slope * deficit else 0.0
+  let rest := residual - conduct
+  let earned := if excessClear then max 0.0 (min excess rest) else 0.0
+  #[conduct, earned, rest - earned]
+
 end BenefutureReference

@@ -139,6 +139,21 @@ function decay_halflife(rate::Real; ref_rate::Real, ref_halflife::Real, mute::Re
     @lccall(sym(:bf_decay_halflife), Float64, (Float64, Float64, Float64, Float64), rate, ref_rate, ref_halflife, mute)
 end
 
+# Memo of pure Lean results over record histories (SP2). The key is every input, compared with `isequal`
+# (bit-exact for finite floats: -0.0 and 0.0 differ), so a hit returns exactly what the call would have.
+# Per task (no sharing across threads), cleared when full, bypassed under call tracing.
+const MEMO_MAX = 20_000
+memo_table(name::Symbol, ::Type{K}, ::Type{V}) where {K,V} = get!(() -> Dict{K,V}(), task_local_storage(), name)::Dict{K,V}
+function memoised(f, name::Symbol, key::K, ::Type{V}) where {K,V}
+    TRACE_CALLS[] && return f(key)
+    d = memo_table(name, K, V)
+    v = get(d, key, nothing)
+    v === nothing || return v
+    r = f(key)
+    length(d) >= MEMO_MAX && empty!(d)
+    d[key] = r
+end
+
 """
     decayed_accuracy(credences, outcomes, ages, h) -> accuracy
 
@@ -146,8 +161,9 @@ Accuracy as the quality of credences, each record weighted by 2^(−age/h) (Lean
 """
 function decayed_accuracy(credences, outcomes, ages, h::Real)
     check(length(credences) == length(outcomes) == length(ages) && h > 0, "one credence, outcome and age per record; positive half-life")
-    @lccall(sym(:bf_decayed_accuracy), Float64, (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64),
-          floatarray(collect(Float64, credences)), floatarray(collect(Float64, outcomes)), floatarray(collect(Float64, ages)), h)
+    memoised(:bf_memo_accuracy, (collect(Float64, credences), collect(Float64, outcomes), collect(Float64, ages), Float64(h)), Float64) do (c, o, a, hf)
+        @lccall(sym(:bf_decayed_accuracy), Float64, (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64), floatarray(c), floatarray(o), floatarray(a), hf)
+    end
 end
 
 """
@@ -305,9 +321,12 @@ Murphy decomposition of the Brier score with age-weighted records (Lean `decayed
 function decayed_murphy(credences, outcomes, ages, h::Real; bins::Integer = 10)
     check(length(credences) == length(outcomes) == length(ages) && h > 0 && bins >= 1, "one age and outcome per credence; positive half-life; at least one bin")
     check(all(isfinite, credences) && all(isfinite, outcomes) && all(isfinite, ages), "finite records")
-    r = lean_floats(@lccall(sym(:bf_decayed_murphy), Ptr{Cvoid}, (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64, Csize_t),
-                          floatarray(collect(Float64, credences)), floatarray(collect(Float64, outcomes)), floatarray(collect(Float64, ages)), h, bins))
-    (reliability = r[1], resolution = r[2], uncertainty = r[3], base_rate = r[4])
+    key = (collect(Float64, credences), collect(Float64, outcomes), collect(Float64, ages), Float64(h), Int(bins))
+    memoised(:bf_memo_murphy, key, NTuple{4,Float64}) do (c, o, a, hf, b)
+        r = lean_floats(@lccall(sym(:bf_decayed_murphy), Ptr{Cvoid}, (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64, Csize_t),
+                              floatarray(c), floatarray(o), floatarray(a), hf, b))
+        (r[1], r[2], r[3], r[4])
+    end |> t -> (reliability = t[1], resolution = t[2], uncertainty = t[3], base_rate = t[4])
 end
 
 """
@@ -339,6 +358,23 @@ function domain_gate(active, converged)
     ea = @lccall(sym(:bf_economy_open_all), UInt8, (Ptr{Cvoid}, Ptr{Cvoid}), fa, fc) == 1
     (opened, eo, ea)
 end
+
+"Renewable extraction rate relative to the founding state (8.222; Lean `extraction_multiplier_ref`)."
+function extraction_multiplier(workers::Real, workers0::Real, under::Real, under0::Real; e_work::Real, e_under::Real, ceiling::Real)
+    check(all(x -> isfinite(x) && x >= 0, (workers, workers0, under, under0, e_work, e_under, ceiling)), "extraction inputs are finite and non-negative")
+    @lccall(sym(:bf_extraction_multiplier), Float64, (Float64, Float64, Float64, Float64, Float64, Float64, Float64),
+            workers, workers0, under, under0, e_work, e_under, ceiling)
+end
+
+"The extraction rate one step on: towards `target`, by at most `speed` of itself (Lean `extraction_step_ref`)."
+extraction_step(rate::Real, target::Real, speed::Real) = @lccall(sym(:bf_extraction_step), Float64, (Float64, Float64, Float64), rate, target, speed)
+
+"Physical units an action draws, classed by output (8.221; Lean `draw_units_ref`)."
+draw_units(u_pos::Real, h_abs::Real, heads::Real) = @lccall(sym(:bf_draw_units), Float64, (Float64, Float64, Float64), u_pos, h_abs, heads)
+
+"Room for one more dependant in the expected extraction (8.221; Lean `birth_room_ref`)."
+birth_room(extraction::Real, draw::Real, care::Real, per_head::Real) =
+    @lccall(sym(:bf_birth_room), Float64, (Float64, Float64, Float64, Float64), extraction, draw, care, per_head)
 
 "Resource cost per unit by availability: `base` × capacity / available, what remains floored at `floor_share` of capacity (governed): exhaustion dear but finite."
 function scarcity_cost(base::Real, available::Real, capacity::Real; floor_share::Real)

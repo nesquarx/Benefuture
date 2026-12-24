@@ -77,6 +77,24 @@ function plan_value(plan::ToyPlan, p::ToyParams)
 end
 
 """
+    certain_change(u, h, sizes, size, p) -> (du, dh, ev, at_mean)
+
+Lean `certain_change_ref` (8.227): the per-being change whose value equals the mean value over the recorded outcomes, each
+recorded change `u`, `h` taken per unit of its plan's magnitude `sizes` times this plan's `size`.
+"""
+function certain_change(u::AbstractVector{<:Real}, h::AbstractVector{<:Real}, sizes::AbstractVector{<:Real}, size::Real, p::ToyParams)
+    passing = 4  # as `plan_value`
+    gp, bp = p.gp, bootstrap_params()
+    κ, q = bp[10], bp[11]
+    check(length(u) == length(h) == length(sizes) && all(isfinite, u) && all(isfinite, h) && all(isfinite, sizes) && isfinite(size) && size >= 0, "finite records of one length")
+    r = lean_floats(@lccall(sym(:bf_certain_change), Ptr{Cvoid},
+          (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64, Float64, Ptr{Cvoid}, Csize_t, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64),
+          floatarray(u), floatarray(h), floatarray(sizes), Float64(size), Float64(p.th), floatarray(HARM_SCHEDULE), Csize_t(passing - 1),
+          gp.α, gp.β, gp.γ, gp.λ, κ, q, gp.qp, gp.qm))
+    (du = r[1], dh = r[2], ev = r[3], at_mean = r[4])
+end
+
+"""
     assessed_value(du, dh, p)
 
 An outcome on one being: its understanding and happiness changes assessed against not acting

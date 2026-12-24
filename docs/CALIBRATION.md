@@ -92,8 +92,8 @@ roughly realistic frequencies. Conversions below use three mappings, each stated
 choice can be changed in one place:
 
 - **n_y**, steps per year. Annual figures convert as p_step = 1 - (1 - p_year)^(1/n_y). Working
-  values: n_y = 1 (1 step = 1 year) for M7 population, teaching and research, where demography wants
-  it; n_y = 12 (1 step = 1 month) for the economy and AdvAp, so that `window` = 100 steps is about
+  values: n_y = 1 (1 step = 1 year) for the stand-alone M7 population runs; the living population
+  coupled into the economy reads the economy's clock (0.3); n_y = 12 (1 step = 1 month) for the economy and AdvAp, so that `window` = 100 steps is about
   8 years, close to the 7 years credit reports keep negative items; a 10-year economy run is 120
   steps. Governance: 1,200 decisions over 20 years, 60 decisions a year ([P] reading of 8.64). A
   century joint run is 1,200 economy steps, 6,000 decisions and 100 population years.
@@ -112,6 +112,55 @@ share of a plan delivered per action; world-scale hazard counts against hazards 
 annual vigilance against per-step reading (an annual rate of reading a record is not a per-step
 chance of reading one actor's record: the lag to detection is about 1/vigilance steps, which links
 the two).
+
+### 0.3 The living population on the monthly clock (8.213)
+
+The coupled population (`pop = true`, `sim/battery/demography.jl`) reads one step as one month, the
+economy's clock. That mapping is the lead reading **[P]** of the open question above.
+
+**Official tables available** (UN World Population Prospects 2024, https://population.un.org/wpp/):
+Demographic Indicators (life expectancy at birth and 15, crude birth and death rates, total and net
+reproduction rates, mean age at childbearing, median age), Life Tables complete (single year of age)
+and abridged, Population by age group, Fertility by age. The Human Mortality Database (login) and
+WHO life tables were not used; World Bank indicators republish WPP and are not independent. Used:
+the complete life table and the indicators, World, both sexes, 2023.
+
+| Parameter | Value | Source | Class | Check against figures not used to set it | Confidence |
+|---|---|---|---|---|---|
+| `pop_life_table` (lifespan and its spread) | deaths by single year of age; after 18: mean 76.6 years, SD about 15.4 | WPP 2024 complete life table, 2023 | Mixed: the shape is biology, the level institutions (status quo) | A normal with the same mean and SD gives survival to 80 of 0.41 against the table's 0.50, so the table is used and no shape is judged. The table agrees with the indicators' life expectancy at 15 (61.46 years) | High for the table; the level is today's |
+| deaths before 18 | left out (4.7% of births) | | toy assumption: a dead dependant's escrow has no settlement rule | none | |
+| `pop_birth_window` (maturity) | 216 months | UN Convention on the Rights of the Child, art. 1 (https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-child) | governed threshold, institutional analogue | none | High as an analogue |
+| `pop_birth_per_being` (births) | 0.00109 per being per month (13.0 per 1,000 a year): replacement, one birth per adult lifetime | demographic identity of a stationary population; level from the table | Institution-dependent: replacement is the default, today's 16.3 (WPP 2023) a sweep, not run | World net reproduction rate 1.035 (WPP 2023) is close to 1; the crude rate differs because the real population is young | Medium |
+| founders' ages | stationary: lifespan weighted by its length, age even within it | the same table | | Median 38 years against the world's 30.4 (WPP 2023), which is growing; 23% under 18, who start as dependants on the newborn path with a graded vote (8.219; causer by turn, toy assumption) | Medium |
+| `pop_p_research` | 0.0042653 per month | 0.05 a year, `1 - 0.95^(1/12)` | Mixed | Inside the 0.02 to 0.15 per-attempt baseline below; above the 0.002 to 0.02 per researcher-year derived figure. Untested | Low |
+| `pop_ε`, `pop_lessons` | 0.018423, one lesson a month | 0.2 of the lead a year, `1 - 0.8^(1/12)` | Invariant | Inside the 0.1 to 0.2 per course-year proposal below. Untested | Low-medium |
+| birth escrow | shortfall summed in level-years (monthly sum / 12) | unit of the clock | | Summed per month the escrow was 12 times larger and no birth could be paid (`P88` run) | |
+
+Still per step and not converted: the baseline levy's cap (2% of agents' solvency) and the baseline's
+refinement rate (0.5), both governed.
+
+---
+
+### 0.4 Births with no upfront escrow (8.217)
+
+All judged and **untested**: no back-test exists.
+
+| Parameter | Value | Class | What it stands for | Source to look for |
+|---|---|---|---|---|
+| `pop_support_units` | 1 care unit per dependent per month (decides about 10 points of level at 120 steps with a mixed start, 8.219) | Mixed | physical resources a child takes | time-use and child-cost tables (OECD Family Database) |
+| `pop_care_σ` | 0.15 | Institution-dependent (status quo baseline or sweep) | spread of care quality about adequate | parenting-quality and neglect prevalence studies |
+| `pop_care_effect` | 0.5 of natural growth per unit of deficit | Invariant | effect of care on development | early-childhood intervention effect sizes |
+| `pop_makeup_σ` | 1.0 level | Invariant | innate variation beyond prediction | twin and adoption studies |
+| `pop_care_meas_σ`, `pop_growth_σ` | 0.05, 0.1 | noise | reading care and growth | test-retest reliability of development scales |
+
+### 0.5 Renewable resources and the extraction rate (8.222, 8.223)
+
+| Parameter | Value | Class | What it stands for | Source, confidence, back-test |
+|---|---|---|---|---|
+| `extract_speed` | 0.0019 of the rate per month | Status quo baseline | the fastest the extraction rate moves (2.3% a year) | world material extraction 31.1 to 106.6 Gt, 1970 to 2024 (UN IRP Global Resources Outlook 2024, read through secondary briefs); medium as a 54-year average, low as a bound; not back-tested; it decides the rate in every run |
+| `extract_e_under` | 0.5 | Invariant (mapping assumed) | elasticity of the rate to mean understanding | residual 0.52 from the extraction figures with world population 3.68 to 8.06 billion and GDP per person 4,964 to 11,682 constant 2015 US$ (World Bank), `extract_e_work` = 1 assumed; GDP per person stands in for understanding; low; the first run failed the back-test (6.2 times in 10 years against 1.26) |
+| `extract_e_work` | 1 | Mixed | elasticity to working beings (flow per worker constant) | judged, **untested** |
+| `extract_ceiling` | 9 (rate at most 10 times) | Invariant | physical limit of renewable flow over founding | judged, unsourced, **untested** |
 
 ---
 
@@ -366,6 +415,40 @@ collects the disagreements.
 | `p_innovate` (0.01; 0–0.05) | Institution-dependent: SCALE-CHANGING. Firms innovating over three years (new to the firm, includes adoption), not an agent's chance per step | Share of firms per three years. 0.5 over three years is 0.21 per year at firm level, not per person | In-job innovation chance | About half of EU enterprises report product or process innovation over three years (Eurostat CIS) **[unverified]** | Status-quo baseline: 0.05–0.2 per year at firm level; far lower for radical innovation. Benefuture [CONJ]: payment by outcome and open records lower the cost of innovating, but a per-person chance is not recoverable from firm data. Sweep: 0 to 0.05 per agent-step (existing range). Default: swept; not a default. | https://ec.europa.eu/eurostat/web/science-technology-innovation/database (200) | Low-medium |
 | `p_teachable` (0.5; 0–1), `research_cost` | No source | none | Share codifiable; cost | Tacit knowledge share: no source | none |  | Low |
 | decline of research productivity | Mixed: ideas getting harder to find is a feature of the frontier; the 5% a year depends on today's research system | Per year rate; per step factor 0.95 with a year step | (constant `p_research`) | Ideas get harder to find: researchers needed per unit of growth rise steeply | Make the chance fall as the frontier rises (rate about 5% per year in the cases studied **[unverified]**) | [BJVW20] | Medium (validation target) |
+
+#### 3.7.1 One learning rule for school, adult classes, work and records (8.232, 8.235; UW13)
+
+One rule, `gain = share x (the lower of one's own reach and what the source can teach, less one's level)`, never below zero. The unit
+is one SD of adults' understanding (10 simulation units in UW13; 0 is school entry). Teaching and learning default to the best
+polities (8.232). Fitted and tried alone in a scratch model before the build; the build repeats it (`P98`).
+
+| Parameter | Default (range) | Where it comes from | Back-test and confidence |
+|---|---|---|---|
+| `learn_rate`, share of the gap closed by a year of full-time teaching | 0.25 (0.21 to 0.33) | Least-squares fit to the yearly gains of US pupils, grades K-1 to 11-12, reading and maths averaged ([HILL07] Table 1: 1.52, 0.97, 0.60 ... 0.06 and 1.14, 1.03, 0.89 ... 0.01 pupil SDs). Reading alone 0.325, maths alone 0.21; about 5.8 pupil SDs learned in all | Fit error 0.066 SD a grade. Fitted on K to 6 alone it predicts 0.79 SD for grades 6 to 12 against 1.21 observed: too low by a third. Medium |
+| `adult_share`, an adult's teaching as a share of a pupil's | 0.15 (0.07 to 0.17) | Sweden, the highest in Europe: 73.9% of adults aged 25 to 64 took part, 186 hours each, 137.5 hours per adult a year (Norway 115.0, Germany 114.8, EU 67.1; [AES22]), against 804 to 922 hours of class a year ([EAG25]) | Hours sourced; that an adult hour teaches as much as a pupil's is judged. **Untested** |
+| teachers from the top third | 1/3 | Finland, Singapore and South Korea recruit teachers from the top third of graduates ([MCK10], read in summary only) | Low; any teacher at all lowers the median's gain from +0.34 to +0.21 |
+| `work_rate`, share of a random colleague's lead picked up per working contact | 0.010 (0 to 0.02) | Judged, so that adults change by about what they are seen to change in a year | Held-out check: at ages 35 to 45 the rule gives +0.041 SD a year; observed +0.014 (literacy) and +0.006 (numeracy) on average, about +0.05 to +0.065 at 40 with frequent use of skills ([HKWW25]). Passes for a society that uses its skills. Medium-low |
+| `makeup` and `shortfall`, the part of today's spread that is innate, and the part that is missed opportunity | SD 0.75 and mean 0.66 (exponential) | About half of the variance of human traits is heritable ([POL15], 3.8), the rest taken as missed opportunity, which teaching can give back | **The least certain figure and the one that matters most**: the floor's gain in ten years runs from +0.12 SD (all innate) through +0.52 and +0.83 to +1.24 (a quarter innate); the median's from +0.07 to +0.38; the peak's stays at +0.11 to +0.14 |
+| `find_rate`, what research adds to the frontier | 0.02 SD a year in steps of 0.1, half of it teachable | Judged: discovery is rare and its productivity falls by about 5% a year ([BJVW20]) | **Untested**; three times as much gives the peak +0.32 instead of +0.12 in ten years |
+| `read_rate`, how fast the top tenth learn from records | as a pupil from a teacher | Judged | **Untested**; adds 0.03 SD per person in ten years |
+| Happiness: kept each month of a change from the usual level | 0.857 (half gone in 4.5 months) | Changes in wellbeing after life events (bereavement -0.48 SD, unemployment -0.43) fade over months ([LUH12]) | Fade medium; the ceiling on what deliveries add, 0.7 SD above the usual level, is judged and **untested** |
+
+**What the rule gives alone** (120 people of the world's ages, births at 16.3 per 1,000, ten years, 120 seeds, SDs of adults): floor (tenth
+percentile) +0.83 ± 0.02, median +0.34 ± 0.01, ninetieth +0.01, peak of what is known +0.12 ± 0.01. The peak fell 0.01 times a run, only
+when the holder of an unteachable find died, and never otherwise. With no adult classes, no learning at work and no reading, floor
++0.14 and median +0.10.
+
+**Where it misses.** Run for 60 years with 6,000 people, those aged 25 to 34 end 0.28 SD *below* those aged 55 to 65. The best systems show the
+opposite: Finland 309 against 260 points of literacy, Japan 309 and 273, South Korea 290 and 244, about +0.6 to +1 SD ([PIAAC12]). The rule has no
+ageing, no forgetting and no better schooling of later generations; they enter with UW16.
+
+Sources: [HILL07] Hill, Bloom, Black & Lipsey 2007, *Empirical benchmarks for interpreting effect sizes in research*, MDRC working paper, https://files.eric.ed.gov/fulltext/ED500281.pdf ([HBBL08] is the journal version): what pupils gain in a year on national tests, by grade.
+[AES22] Eurostat, Adult Education Survey 2022, tables `trng_aes_101` and `trng_aes_151`, https://ec.europa.eu/eurostat/web/education-and-training/database: share of adults in education and hours each.
+[EAG25] OECD, *Education at a Glance 2025*, https://www.oecd.org/en/publications/education-at-a-glance-2025_1c0d9c79-en/full-report/how-much-time-do-students-spend-in-the-classroom_5ae440db.html: compulsory class hours a year.
+[MCK10] McKinsey, *Closing the talent gap*, https://www.mckinsey.com/industries/education/our-insights/closing-the-teaching-talent-gap: where top systems recruit teachers.
+[HKWW25] Hanushek, Kinne, Witthöft & Woessmann 2025, *Age and cognitive skills: use it or lose it*, *Science Advances* (read as the 2024 working paper): the same German adults tested 3.5 years apart; skills rise into the forties and fall later only for those who use them little.
+[LUH12] Luhmann, Hofmann, Eid & Lucas 2012, *Subjective well-being and adaptation to life events*, https://pmc.ncbi.nlm.nih.gov/articles/PMC3289759: 188 studies; wellbeing moves with events and drifts back at rates that differ by event.
+[PIAAC12] NCES Digest table 604.10, https://nces.ed.gov/programs/digest/d18/tables/dt18_604.10.asp: literacy and numeracy by age and country.
 
 ### 3.8 Population (M7 deaths and births)
 

@@ -109,6 +109,41 @@ function progressive_metrics(tr, intact; event_step::Integer)
      degraded_keys = sort!(collect(keys(tr.degraded))))
 end
 
+# ---- Floors by privilege group (8.218) ----
+
+"""
+The privilege groupings tracked (8.218; provisional [P], change freely): each maps a being's recorded markers
+(age and maturity in years, recorded trait, supporter's holdings quarter, logged care readings) to a label.
+No direction is assumed for any marker; age is one marker among others (lifeImage's reading of privilege).
+"""
+const PRIVILEGE_GROUPINGS = (
+    life_stage = m -> m.age < m.maturity ? :child : m.age < 65 ? :adult : :older,
+    trait = m -> m.trait ? :marked : :unmarked,
+    holdings = m -> Symbol(:q, m.holdings_quarter),
+    care = m -> m.care_n == 0 ? :no_record : m.care_deficit > 0 ? :deficit : :adequate,
+)
+
+"""
+    group_floors(markers, u, h, held_u, held_h, q; groupings) -> Vector{NamedTuple}
+
+Floor (quantile `q`) and median of understanding and happiness per group of each grouping, for the living beings whose
+`markers` are given. `u`, `h` are the readings the gates use; `held_u`, `held_h` the levels held now (a dependant's
+gate reading is at least its predicted mature level). Tracking, not a rule: nothing decides on these.
+"""
+function group_floors(markers, u, h, held_u, held_h, q; groupings = PRIVILEGE_GROUPINGS)
+    out = NamedTuple{(:grouping, :group, :n, :floor_u, :floor_h, :median_u, :median_h, :held_floor_u, :held_floor_h),
+                     Tuple{Symbol,Symbol,Int,Float64,Float64,Float64,Float64,Float64,Float64}}[]
+    for (name, f) in pairs(groupings)
+        labels = Symbol[f(m) for m in markers]
+        for g in sort!(unique(labels))
+            i = findall(==(g), labels)
+            push!(out, (name, g, length(i), floor_quantile(u[i], q), floor_quantile(h[i], q), median(u[i]), median(h[i]),
+                        floor_quantile(held_u[i], q), floor_quantile(held_h[i], q)))
+        end
+    end
+    out
+end
+
 # ---- SimTrace and Conj_* checks (`Benefuture/Systems/Conjectures.lean`) ----
 
 """

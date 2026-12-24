@@ -40,4 +40,4 @@ yarn-error.log*
 lifeImage/data/library/li146/bf_domain_graph_v1_clean.json
 lifeImage/data/library/li146/lora_data/
 lifeImage/data/library/li146/lora_adapters/
-
+sim/precompile_optin/on

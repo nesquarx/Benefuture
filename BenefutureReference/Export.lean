@@ -20,6 +20,7 @@ import BenefutureReference.Sources
 import BenefutureReference.ParamSpace
 import BenefutureReference.Population
 import BenefutureReference.Subgroup
+import BenefutureReference.Privilege
 
 namespace BenefutureReference.Export
 
@@ -64,6 +65,10 @@ private def pairs (a b : FloatArray) : List (Float × Float) := a.data.toList.zi
 @[export bf_plan_value] def planValue (du dh weights : FloatArray) (th : Float) (passing : USize)
     (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : Float :=
   plan_value_ref du.data dh.data th weights.data passing.toNat alpha beta gamma lambda kappa qHarm qPlus qMinus
+
+@[export bf_certain_change] def certainChange (u h sizes : FloatArray) (size th : Float) (weights : FloatArray) (passing : USize)
+    (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : FloatArray :=
+  .mk (certain_change_ref u.data h.data sizes.data size th weights.data passing.toNat alpha beta gamma lambda kappa qHarm qPlus qMinus)
 
 @[export bf_tiered_value] def tieredValue (u h n : FloatArray) (alpha beta gamma haWt lambda qPlus qMinus : Float) : Float :=
   tiered_value_ref u.data.toList h.data.toList n.data.toList alpha beta gamma haWt lambda qPlus qMinus
@@ -310,6 +315,18 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 
 @[export bf_relative_reputation] def relativeReputation (reps : FloatArray) : FloatArray := ⟨relative_reputation_ref reps.data⟩
 
+@[export bf_extraction_multiplier] def extractionMultiplier (workers workers0 under under0 eWork eUnder ceiling : Float) : Float :=
+  extraction_multiplier_ref workers workers0 under under0 eWork eUnder ceiling
+
+@[export bf_extraction_step] def extractionStep (rate target speed : Float) : Float :=
+  extraction_step_ref rate target speed
+
+@[export bf_draw_units] def drawUnits (uPos hAbs heads : Float) : Float :=
+  draw_units_ref uPos hAbs heads
+
+@[export bf_birth_room] def birthRoom (extraction draw care perHead : Float) : Float :=
+  birth_room_ref extraction draw care perHead
+
 @[export bf_scarcity_cost] def scarcityCost (base available capacity floorShare : Float) : Float :=
   scarcity_cost_ref base available capacity floorShare
 
@@ -346,6 +363,9 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 
 @[export bf_pending_escrow_loss] def pendingEscrowLoss (measuredSoFar accruedEscrow : Float) : Float :=
   pending_escrow_loss_ref measuredSoFar accruedEscrow
+
+@[export bf_birth_split] def birthSplit (residual deficit slope excess : Float) (slopeKnown excessClear : UInt8) : FloatArray :=
+  ⟨birth_split_ref residual deficit slope excess (slopeKnown != 0) (excessClear != 0)⟩
 
 @[export bf_personhood] def personhoodExport (capacities : FloatArray) : Float :=
   personhood_ref capacities.data
@@ -658,6 +678,10 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_subgroup_peel] def subgroupPeel (effects traits : FloatArray) (m : USize) (z minGroup : Float) (maxGroups : USize) : FloatArray :=
   ⟨subgroup_peel_ref effects.data traits.data m.toNat z minGroup maxGroups.toNat⟩
 
+@[export bf_privilege] def privilege (events circ cluster : FloatArray) (m groups : USize) (z tries minBeings : Float) : FloatArray :=
+  ⟨privilege_ref events.data circ.data cluster.data m.toNat groups.toNat z tries minBeings⟩
+@[export bf_surprise] def surprise (events circ cluster : FloatArray) (m groups : USize) : FloatArray :=
+  ⟨surprise_ref events.data circ.data cluster.data m.toNat groups.toNat⟩
 @[export bf_group_verdict] def groupVerdict (effects labels : FloatArray) (groups : USize) (hb z minN : Float) : FloatArray :=
   ⟨group_verdict_ref effects.data labels.data groups.toNat hb z minN⟩
 

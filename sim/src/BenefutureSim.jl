@@ -27,7 +27,8 @@ export spearman, Agent, M2Params, run_m2
 export prediction_on_track, resolution_due, issuance_headroom, deliverable_value, ra_value_per_cost, ra_commons_reserve, ra_contraction_factor, withhold_charge, withhold_reward, effective_independent_judges, trust_cascade, profile_valid, attribute, decay_rate_for, classify, accumulation_threshold, overflow
 export projection_membership, classify_network, fallback_network, aggregate_at_parent, subsethood, COMPONENT_FALLBACKS
 export subgroup_find, subgroup_peel, group_verdict, unresolved_harm, clearance
-export LearnedParams, LearnedWorld, lw_make, lw_known, lw_record!, lw_report, lw_trait, lw_spec!, lw_assess!, TechSpec
+export privilege, surprise, privilege_observations, privilege_reading
+export LearnedParams, LearnedWorld, lw_make, lw_known, lw_record!, lw_size, lw_audit!, certain_change, lw_actor, lw_report, lw_trait, lw_spec!, lw_assess!, TechSpec
 export domain_gate, RES_MARGIN_DEFAULTS, decayed_murphy, murphy_eligible, resolution_test, murphy_gate, membership_rolling, accuracy, credence, credence_accuracy, record_credence, decayed_record_credence, decayed_rms, eb_credence, choice_skill, ratchet_bar, decay_halflife, decayed_accuracy, decayed_mean_se, currency_eligible, relative_bar, scarcity_cost, pinball_loss, quantile_score
 export voting_weight, voting_weight_sy, counted_impact, accumulate_capped, relative_reputation, vote_reputation, audited_out, source_weight, heard, heard_weights, contention_map, neg_share, credence_score, M5Params, run_m5
 export count_once, tagged_reading, tags_falsified, undisclosed_echo, echo_influence
@@ -35,7 +36,7 @@ export split_trial, ability_caps, choice_noise, latin_hypercube, normal_quantile
 export CALIBRATED, draw_skills, lognormal_mean1, pareto_median1
 export run_m7, teaching_plan, personhood, base_vote, newborn_base_vote, record_standing, access_tier, tier_view_sigma, run_population_identities, run_population_world
 export FractalParams, fractal_world, fractal_verdict, run_fractal, unified_scope, unified_fractal, unified_fractal_levels, divergence_weight, TrustNetwork, IdentityParams, IdentityLayer, identity_setup, identity_ballots, identity_record!, identity_attention, identity_weighted, identity_advance!, build_trust_network, voter_rumour_defer, cluster_hierarchy, attention_normalise, cluster_levels, levels_nested, adjusted_rand_index, cluster_readings, soft_memberships, UnifiedParams, ih_truth_level, IhClaimsParams, run_ih_claims, IhWorldParams, run_ih_world, extended_self_feedback, harm_coupling_update, posthumous_commons_share, propagated_liability, end_of_horizon_score, end_of_horizon_predicted_score, ihz_access_risk, art_success_score, art_surplus_value, chain_truth_level, M8Params, run_m8, M8IhzParams, run_m8_ihz, M8ArtParams, run_m8_art, M8CultureParams, run_m8_culture, M8TruthParams, run_m8_truth, M8ArtConfoundParams, run_m8_art_confounders, M8EhrParams, run_m8_ehr, M8EnforcementParams, run_m8_enforcement
-export foreclosed, life_value, optimistic_average, birth_level, shortfall, birth_escrow, birth_accrued_escrow, baseline_required, newborn_baseline, baseline_refine, pending_escrow_loss, accession_admissible, Newborn, PopPlan, pop_value, pop_choose, run_births
+export foreclosed, life_value, optimistic_average, birth_level, shortfall, birth_split, birth_escrow, birth_accrued_escrow, baseline_required, newborn_baseline, baseline_refine, pending_escrow_loss, accession_admissible, Newborn, PopPlan, pop_value, pop_choose, run_births
 export DomainAgent, M3Params, run_m3, M3bParams, run_m3b, M3cParams, run_m3c, recount, recount_μ, recount_models, recount_cc, Shock, shock, run_coupled, StatusQuoParams, run_status_quo
 export difference_in_differences, synthetic_control, combine_counterfactuals, AsOfRecord, AsOfStore, append_record!, records_as_of, replay_forecasts, diebold_mariano, load_replay_case, load_case_records, HistoricalCaseRecord, replay_decision, evaluate_replay_suite, replay_baselines, replay_scores, replay_sensitivity, replay_rule_battery, replay_credence, replay_credence_stats, contrast_check, QuantileForecastRecord, QuantileStore, replay_quantile_forecasts, load_archive_store, window_scores, rolling_report
 
@@ -57,6 +58,7 @@ include("m3b.jl")
 include("learned.jl")
 include("m3c.jl")
 include("subgroup.jl")
+include("privilege.jl")
 include("governance.jl")
 include("friction.jl")
 include("battery.jl")
@@ -82,5 +84,7 @@ function __init__()
     load_lean_lib()
     load_harm_schedule!()
 end
+
+include("precompile.jl")
 
 end

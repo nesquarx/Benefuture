@@ -65,6 +65,18 @@ function shortfall(levels, baseline::Real)
 end
 
 """
+    birth_split(residual, deficit, slope, excess; slope_known, excess_clear) -> (conduct, earned, unattributed)
+
+Split of a dependency stage's measured residual (Lean `birth_split_ref`; 8.216, 8.217).
+"""
+function birth_split(residual::Real, deficit::Real, slope::Real, excess::Real; slope_known::Bool, excess_clear::Bool)
+    check(all(isfinite, (residual, deficit, slope, excess)), "finite residual, deficit, slope and excess")
+    v = lean_floats(@lccall(sym(:bf_birth_split), Ptr{Cvoid}, (Float64, Float64, Float64, Float64, UInt8, UInt8),
+                            residual, deficit, slope, excess, UInt8(slope_known), UInt8(excess_clear)))
+    (v[1], v[2], v[3])
+end
+
+"""
     birth_escrow(initial, predicted; window, baseline) -> Float64
 
 The birth escrow (8.52 [P]; Lean `birth_escrow_ref`): the predicted shortfall below the baseline over
@@ -129,13 +141,13 @@ end
 # Causer credence under settled + optional pending-escrow shortfall ledgers (8.54).
 function birth_confidence(base_conf::Real, gain::Real, loss::Real, e::Integer,
                           born, causer, pred_h_b, elapsed_b, baseline_b, short_b;
-                          window::Integer, ratchet::Bool, pending_ledger::Bool)
+                          window::Integer, ratchet::Bool, pending_ledger::Bool, year::Integer = 1)
     ratchet || return Float64(base_conf)
     g, l = Float64(gain), Float64(loss)
     if pending_ledger
         for d in eachindex(born)
             (born[d] > 0 && causer[d] == e) || continue
-            acc = birth_accrued_escrow(0.0, pred_h_b[d]; window, elapsed = elapsed_b[d], baseline = baseline_b[d])
+            acc = birth_accrued_escrow(0.0, pred_h_b[d]; window, elapsed = elapsed_b[d], baseline = baseline_b[d]) / year
             g += min(acc, short_b[d])
             l += pending_escrow_loss(short_b[d], acc)
         end

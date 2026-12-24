@@ -414,6 +414,46 @@ def economy_open_all_ref (active converged : Array Bool) : Bool :=
   active.any id && (Array.range active.size).all fun j => !active[j]! || converged.getD j false
 
 /--
+  Extraction rate of renewable resources relative to the founding state (8.222): the product of a term in the working
+  population and one in mean understanding, each linear at the founding state with its own elasticity and floored at zero,
+  saturating above 1 at `1 + ceiling`. Moves up and down; no workers extract nothing when `eWork = 1`.
+-/
+def extraction_multiplier_ref (workers workers0 under under0 eWork eUnder ceiling : Float) : Float :=
+  let rw := if workers0 > 0 then workers / workers0 else 1
+  let ru := if under0 > 0 then under / under0 else 1
+  let raw := max 0 (1 + eWork * (rw - 1)) * max 0 (1 + eUnder * (ru - 1))
+  if raw ≤ 1 then raw else
+    let d := raw - 1
+    if ceiling > 0 then 1 + d * ceiling / (ceiling + d) else 1
+
+/--
+  The extraction rate is a state of the civilization (8.222): each step it moves towards its target by at most `speed` times
+  itself, up or down, since extraction capacity is built and lost gradually.
+-/
+def extraction_step_ref (rate target speed : Float) : Float :=
+  let most := speed * rate
+  if target - rate > most then rate + most else if rate - target > most then rate - most else target
+
+/--
+  Physical units an action draws and is priced for (8.221, 8.222), classed by output: understanding is shared, not moved, so
+  it draws once; happiness is rival and draws per head. `uPos` is the sum of positive understanding effects, `hAbs` the sum of
+  happiness effects in absolute value; a plan with no positive understanding draws by the head.
+-/
+def draw_units_ref (uPos hAbs heads : Float) : Float :=
+  if heads ≤ 0 then 0 else
+    let t := uPos + hAbs
+    let w := if t > 0 then uPos / t else 0
+    w + (1 - w) * heads
+
+/--
+  Room left for one more dependant (8.216, 8.221): the expected extraction per step less the expected draw (actions and care
+  of the dependants there are), the newcomer's care units, and its per-head share of the rival draw. A birth is admitted
+  only when this is not negative.
+-/
+def birth_room_ref (extraction draw care perHead : Float) : Float :=
+  extraction - draw - care - perHead
+
+/--
   Resource cost by availability (L83, StandCoin: charges resource cost as per availability): the
   base rate scaled by capacity over what remains, with what remains floored at a thousandth of
   capacity so exhaustion is dear but finite.
