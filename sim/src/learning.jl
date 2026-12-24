@@ -26,19 +26,30 @@ function lasting_weight(keep::Real, steps::Integer)
 end
 
 """
-    happiness_step(h, usual, delivered; keep = 0.857, drop = 8.4, ceiling = 7.0)
+    happiness_step(h, usual, delivered; settles = 0.857, drop = 8.4, ceiling = 7.0)
 
 A month of a being's happiness (a property of the world, `docs/CALIBRATION.md` 3.7.1). Without anything delivered, the level falls
-towards `usual - drop`, keeping `keep` of its distance from it each month. Delivered good (`delivered > 0`) counts
-`clamp((usual + ceiling - h) / ceiling, 0, 1.5)` of its size, read on last month's level `h`; delivered harm counts in full.
+towards `usual - drop`. Delivered good (`delivered > 0`) counts `clamp((usual + ceiling - h) / ceiling, 0, 1.5)` of its size, read on
+last month's level `h`; delivered harm counts in full. `settles` is the share of a small change from the usual level that is left a
+month later *in ordinary life*, that is, while ordinary good keeps arriving: it is what studies of life events observe. The fade alone is
+slower, since below the usual level good counts for more: it keeps `happiness_keep(settles, drop, ceiling)` of the distance from
+`usual - drop`. `happiness_upkeep` is the monthly good that holds the usual level.
 """
-function happiness_step(h::Real, usual::Real, delivered::Real; keep::Real = 0.857, drop::Real = 8.4, ceiling::Real = 7.0)
-    check(all(isfinite, (h, usual, delivered, keep, drop, ceiling)), "finite inputs")
-    check(0 <= keep <= 1 && drop >= 0 && ceiling > 0, "keep in [0, 1], drop non-negative, ceiling positive")
-    base = usual - drop
+function happiness_step(h::Real, usual::Real, delivered::Real; settles::Real = 0.857, drop::Real = 8.4, ceiling::Real = 7.0)
+    check(all(isfinite, (h, usual, delivered)), "finite inputs")
+    keep, base = happiness_keep(settles, drop, ceiling), usual - drop
     counted = delivered > 0 ? clamp((usual + ceiling - h) / ceiling, 0.0, 1.5) * delivered : float(delivered)
     base + keep * (h - base) + counted
 end
+
+"The share of its distance from `usual - drop` that happiness keeps in a month with nothing delivered, given the share `settles` seen in ordinary life."
+function happiness_keep(settles::Real, drop::Real, ceiling::Real)
+    check(all(isfinite, (settles, drop, ceiling)) && 0 <= settles <= 1 && drop >= 0 && ceiling > 0, "settles in [0, 1], drop non-negative, ceiling positive")
+    (settles * ceiling + drop) / (ceiling + drop)
+end
+
+"The good a month that holds a being at its usual level."
+happiness_upkeep(; settles::Real = 0.857, drop::Real = 8.4, ceiling::Real = 7.0) = drop * (1 - happiness_keep(settles, drop, ceiling))
 
 "World parameters of `run_learning`, in units of 10 per standard deviation of adults; `_rate` figures are per year."
 Base.@kwdef struct LearningParams

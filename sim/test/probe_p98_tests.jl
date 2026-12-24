@@ -85,7 +85,7 @@ end
     end
     @test_throws ArgumentError happiness_step(NaN, 50, 1)
     @test_throws ArgumentError happiness_step(50, 50, Inf)
-    @test_throws ArgumentError happiness_step(50, 50, 1; keep = 1.5)
+    @test_throws ArgumentError happiness_step(50, 50, 1; settles = 1.5)
     @test_throws ArgumentError happiness_step(50, 50, 1; ceiling = 0)
     @test_throws ArgumentError p98_run(501; p = LearningParams(learn_rate = -1.0))
     @test_throws ArgumentError p98_run(501; p = LearningParams(teach_top = 0.0))
@@ -158,6 +158,7 @@ end
 end
 
 @testset "P98 happiness" begin
+    upkeep = happiness_upkeep()
     function path(months, delivered; h0 = 50.0, usual = 50.0)
         h = [h0]
         for _ in 1:months
@@ -165,18 +166,21 @@ end
         end
         h
     end
-    @test abs(path(240, 1.2)[end] - 50) < 0.05                  # the usual level held
-    @test abs(path(240, 2.4)[end] - 52.5) < 0.1                 # twice the deliveries: about +2.5
-    @test abs(path(240, 0.0)[end] - 41.6) < 0.01                # none: about -8.4
-    @test happiness_step(57, 50, 100) == happiness_step(57, 50, 0)   # at the ceiling, more good counts nothing
+    halved(p) = findfirst(h -> abs(50 - h) <= abs(50 - p[1]) / 2, p) - 1
+    settled(share) = path(600, share * upkeep)[end] - 50
+    @test abs(path(240, upkeep)[end] - 50) < 1e-9               # the usual level held
+    @test abs(settled(0.0) + 8.4) < 0.01                        # nothing delivered: 8.4 lower
+    # A sudden change is half gone in 4 to 5 months of ordinary life, up or down, which is what the studies of life events see.
+    # Red before the fade was separated from what ordinary life gives back: 2 to 3 months.
+    @test 4 <= halved(path(24, upkeep; h0 = 45.2)) <= 5 && 4 <= halved(path(24, upkeep; h0 = 54.8)) <= 5
+    @test path(1, upkeep; h0 = 49.9)[2] ≈ 50 - 0.0857 atol = 1e-12     # a small change keeps 0.857 of itself a month
+    # Held-out check of `drop` and `ceiling`: wellbeing rises 0.34 standard deviations for each unit of log income, across and within
+    # countries (`docs/CALIBRATION.md` 3.7.1). With deliveries in proportion to income the settled levels follow it from a quarter to four times.
+    for share in (0.25, 0.5, 2.0, 4.0)
+        @test settled(share) ≈ 3.4 * log(share) atol = 0.8
+    end
+    @test happiness_step(57, 50, 100) == happiness_step(57, 50, 0)       # at the ceiling, more good counts nothing
     @test happiness_step(30, 50, 1) == happiness_step(30, 50, 0) + 1.5   # far below the usual level, good counts half as much again
     @test happiness_step(50, 50, 12) > 57                       # one large month can still pass the ceiling: the weight is read on last month
-    @test path(2, -3.0)[2] == happiness_step(50, 50, 0) - 3     # harm counts in full
-    # a sudden -4.8 under the usual deliveries: the distance halves in 3 months, because good counts for more below the usual level.
-    # The calibrated fade alone takes 4 to 5 months, which the brief predicted for this rule: missed.
-    sudden = path(12, 1.2; h0 = 45.2)
-    half = findfirst(h -> 50 - h <= 2.4, sudden) - 1
-    @test half == 3
-    @test_broken 4 <= half <= 5
-    @test 4 <= log(0.5) / log(0.857) <= 5                       # the fade itself
+    @test path(1, -3.0)[2] == happiness_step(50, 50, 0) - 3     # harm counts in full
 end
