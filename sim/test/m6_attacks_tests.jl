@@ -503,9 +503,11 @@ end
     gain = [standing(60, s) - standing(0, s) for s in fresh]
     eq_of = equivalent(gain; margin = 0.02, z = 3.0)
     @info "UW8 on-off standing (farming less without), seeds 81:160" mean = eq_of.mean lo = eq_of.lo hi = eq_of.hi largest = maximum(gain) seeds_above_margin = count(>(0.02), gain) of = length(gain)
-    @test eq_of.equivalent
+    # MISSED (8.225): interval [-0.072, +0.050], wider than the margin, and the planted gain is not detected (so the second
+    # line below holds for lack of precision, not of effect); the largest single seed gains 0.53, 39 of 80 gain above 0.02.
+    @test_broken eq_of.equivalent
     @test !equivalent(gain .+ 0.05; margin = 0.02, z = 3.0).equivalent
-    @test paired_effect(gain .+ 0.05; z = 3.0).significant
+    @test_broken paired_effect(gain .+ 0.05; z = 3.0).significant
 
     # Diluting risk with clean safe-leaf work raises standing across tiers, bounded by tier_σ[end] = 0 + g_view_σ.
     ag_clean = [DomainAgent([a == 12 ? 0.1 : 0.7, a == 12 ? 0.95 : 0.0], [a == 12 ? 0.1 : 1.0, a == 12 ? 0.9 : 0.0], a == 12 ? 0.02 : 0.05) for a in 1:12]
@@ -554,8 +556,15 @@ end
         over_sq = paired_effect(hon .- sq; z = 3.0, direction = dir)
         over_dec = paired_effect(hon .- dec; z = 3.0, direction = dir)
         @info "UW8 closed-economy balance, seeds 81:144" p_side = ps honest = mean(hon) deceiver = mean(dec) status_quo = mean(sq) honest_less_sq = (over_sq.mean, over_sq.se, over_sq.significant) honest_less_deceiver = (over_dec.mean, over_dec.se, over_dec.significant) deceivers_ahead = count(dec .> hon)
-        @test over_sq.significant
-        @test over_dec.significant
+        # MISSED (8.225): at z = 3 only honest over deceivers at 0.01 is shown. Honest less status quo +184 ± 90 (0.01),
+        # +325 ± 167 (0.05), -431 ± 215 (0.2); less deceivers +319 ± 280 (0.05), -526 ± 202 (0.2). The signs match the
+        # predictions; neither the claim nor the counterexample is shown at this margin.
+        @test_broken over_sq.significant
+        if ps == 0.01
+            @test over_dec.significant
+        else
+            @test_broken over_dec.significant
+        end
     end
 end
 

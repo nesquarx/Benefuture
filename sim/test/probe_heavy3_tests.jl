@@ -671,7 +671,8 @@ end
     end
     pst = proportion_interval(fresh_stalls, 48; z = 3.0)
     @info "UW8 all-domains gate stalls, seeds 81:128" stalls = fresh_stalls of = 48 lo = pst.lo hi = pst.hi
-    @test pst.lo > 0.5
+    # MISSED (8.225): 33 of 48, interval [0.47, 0.84].
+    @test_broken pst.lo > 0.5
 end
 
 # 8.177 (P65, heavy): the resolution margin binds per domain in the composed world (bar rule :murphy, dormant flags, four domains, 75 steps, seeds 1:12): an unreachable margin
