@@ -34,7 +34,8 @@ def lint(graph: dict) -> dict:
     for n in nodes:
         i, label, desc = n["id"], str(n.get("label") or ""), str(n.get("description") or "").strip()
         for a in n.get("aliases") or []:
-            t = str(a.get("text") if isinstance(a, dict) else a).strip().lower()
+            t = str(a.get("text") if isinstance(a, dict) else a).strip()
+            t = t if re.fullmatch(r"[A-Z0-9&.-]{2,8}s?", t) else t.lower()  # abbreviations keep their case: ACT is not act
             if t:
                 aliases[t].add(i)
         if not i.startswith("f."):
@@ -52,6 +53,8 @@ def lint(graph: dict) -> dict:
             found["cut_off"].append(i)
         if _PERSON.search(label):
             found["person_noun_label"].append(i)
+        if re.fullmatch(r"[A-Z0-9&.-]{2,8}s?", label.strip()):
+            found["abbreviation_label"].append(i)
         if i not in has_parent:
             found["no_parent"].append(i)
     for ids in aliases.values():
