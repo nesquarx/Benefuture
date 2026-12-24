@@ -56,6 +56,10 @@ _BANK_SYSTEM_PROMPT = (
     "- A biography paragraph whose acts are ALL actor='other' (e.g. describing a subject's book reviews, posthumous "
     "exhibition, successor, or later followers) IS valid negative training data; do NOT flag it as wrong_focus.\n"
     "- Eponyms, honours, awards, and namings may have weak outcome_text and empty relations with new_domains.\n"
+    "- Credentials (degrees, diplomas, licences, certificates, test scores) are NOT domains (LI.146(e)): the field studied is the "
+    "content, and the credential goes in `credential` {record, patch, scores, score_source}; flag a credential placed as a domain, "
+    "or a degree/test/licence act without `credential`. A scored credential without a reported score is score_source='assumed_min_pass'.\n"
+    "- Abbreviations are not words: 'ACT' (a test) is not the verb act; 'US' is not 'us'.\n"
     "- Normal domain slugs (e.g. f.drink_food_preparation) should be judged by their resolved `domain_labels`, NOT slug guessing.\n"
     "- Only mark verdict='bad' for a clear, concrete labelling error (wrong focus, boilerplate/citation, wrong domain/slot, "
     "clearly wrong actor/agency/status/life_stage, missed major act, or truncated text).\n"
@@ -74,7 +78,15 @@ _MAP_SYSTEM_PROMPT = (
     "Important calibration rules:\n"
     "- Default to verdict='good' for any clear, accurate plain-English field/activity/phenomenon definition, even if concise.\n"
     "- Judge the node by its `label` and `description`, NOT its legacy `id` slug (an old `_educator` or `_worker` slug with a clean field `label` is valid).\n"
-    "- Geographic setting nodes (`f.region_*`) and accepted orphan queues (`parents: []`) are valid if their description is accurate.\n"
+    "- Geographic setting nodes (`f.region_*`) are valid if their description is accurate; every node needs an existing coarse parent.\n"
+    "- A domain is something a person can gain understanding, skill or experience in, named as what a person does or undergoes. "
+    "Mark 'bad' (category 'object_not_activity') a bare thing (a vehicle, a garment, a building, a substance) that should be reframed "
+    "as the activity, and (category 'credential_not_domain') a degree, licence, test or status, which belongs in the credential bank.\n"
+    "- Mark 'severe' (category 'sense_changed') a label or description whose sense differs from the node's original meaning "
+    "(an occupation 'model' defined as scientific modelling; 'guest' defined as hosting), and 'bad' (category 'implausible_parent') "
+    "a parent that a reader would not expect (phylogenetics under anthropology).\n"
+    "- Mark 'bad' (category 'abbreviation_as_word') a bare abbreviation label that reads as a word (ACT, SAT): expand it and keep the "
+    "abbreviation as an alias.\n"
     "- ATUS/time-use style compound activity labels (e.g. 'Organization & planning for non-household children') are valid.\n"
     "- Only mark verdict='bad' for a clear, concrete flaw: stub/label-echo description, truncated/cut-off sentence, "
     "stray/overbroad alias, minor scope drift, or questionable parent.\n"
@@ -273,7 +285,8 @@ def _precheck_bank_item(
             "confidence": 1.0,
         }
     rep = bb.lint_bank_records([item], valid_ids)
-    for key in ("invalid_domain_ids", "non_verbatim_spans", "contact_leaks", "empty_text", "other_acts_with_relations"):
+    for key in ("invalid_domain_ids", "non_verbatim_spans", "contact_leaks", "empty_text", "other_acts_with_relations",
+                "credential_unknown_record"):
         if rep.get(key, 0) > 0:
             return {
                 "verdict": "severe",
@@ -295,6 +308,9 @@ def _precheck_bank_item(
         "life_stage_mismatch",
         "wiki_citation_needed",
         "duplicated_focus_surname",
+        "credential_as_content",
+        "credential_missing",
+        "credential_bad_score_source",
     ):
         if rep.get(key, 0) > 0:
             return {
@@ -306,7 +322,76 @@ def _precheck_bank_item(
     return None
 
 
-def _precheck_map_item(item: dict[str, Any]) -> dict[str, Any] | None:
+_ABBR = re.compile(r"[A-Z0-9&.+-]{2,8}s?")
+
+
+def _norm_name(t: Any) -> str:
+    """Names compare case-insensitively, except abbreviations, which keep their case (ACT is not act)."""
+    t = str((t.get("text") if isinstance(t, dict) else t) or "").strip()
+    return t if _ABBR.fullmatch(t) else t.lower()
+
+
+def _load_graph(path: Path = DEFAULT_GRAPH_PATH) -> dict[str, Any] | None:
+    if not hasattr(_load_graph, "cache"):
+        _load_graph.cache = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    return _load_graph.cache
+
+
+def _verdict(verdict: str, category: str, reason: str) -> dict[str, Any]:
+    return {"verdict": verdict, "category": category, "reason": reason, "confidence": 1.0 if verdict == "severe" else 0.98}
+
+
+def _graph_checks(item: dict[str, Any], graph: dict[str, Any]) -> dict[str, Any] | None:
+    """Checks a new domain against the whole map: parents exist, and no name or description repeats another node's."""
+    nid = str(item.get("id") or "")
+    others = [n for n in graph.get("nodes") or [] if n.get("id") != nid]
+    coarse = {}
+    for n in others:
+        if str(n.get("id", "")).startswith(("c.", "s.")):
+            coarse[str(n["id"])] = n["id"]
+            coarse[_norm_name(n.get("label"))] = n["id"]
+    parents = list(item.get("parents") or [])
+    if not parents:
+        return _verdict("bad", "no_parent", "A new domain needs at least one existing coarse parent")
+    unknown = [p for p in parents if str(p) not in coarse and _norm_name(p) not in coarse]
+    if unknown:
+        return _verdict("bad", "unknown_parent", f"Parent not in the map: {unknown[0]}")
+    taken = {}
+    for n in others:
+        for t in [n.get("label")] + list(n.get("aliases") or []):
+            if _norm_name(t):
+                taken[_norm_name(t)] = n["id"]
+    for t in [item.get("label")] + list(item.get("aliases") or []):
+        if _norm_name(t) in taken:
+            return _verdict("bad", "duplicate_label", f"'{t}' already names {taken[_norm_name(t)]}: add it as an alias there")
+    desc = " ".join(str(item.get("description") or "").lower().split())
+    for n in others:
+        if desc and desc == " ".join(str(n.get("description") or "").lower().split()):
+            return _verdict("bad", "duplicate_description", f"Same description as {n['id']}: merge or distinguish")
+    return None
+
+
+def _precheck_map_item(item: dict[str, Any], graph: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """Deterministic map pre-check. Faults found in the lead's spot checks (2026-12-23/24) are stopped here."""
+    nid = str(item.get("id") or "")
+    if not nid.startswith("f."):
+        return None
+    label = str(item.get("label") or "")
+    _, cred_bank, cred_caps_rx = bb._credential_context()
+    if bb._CRED_WORD_RX.search(label) or (cred_caps_rx and cred_caps_rx.fullmatch(label.strip())):
+        return _verdict("bad", "credential_not_domain", "A credential is a template in the credential bank (LI.146(e)), not a domain")
+    graph = graph if graph is not None else _load_graph()
+    found = _precheck_map_item_local(item)
+    if found and found["verdict"] == "severe":
+        return found
+    if graph is not None:
+        g = _graph_checks(item, graph)
+        if g:
+            return g
+    return found
+
+
+def _precheck_map_item_local(item: dict[str, Any]) -> dict[str, Any] | None:
     nid = str(item.get("id") or "")
     if not nid.startswith("f."):
         return None
@@ -338,7 +423,7 @@ def _precheck_map_item(item: dict[str, Any]) -> dict[str, Any] | None:
         nodes.append({"id": "c._placeholder", "label": "", "level": "coarse", "description": "", "aliases": []})
     rep = gl.lint({"nodes": nodes, "edges": edges})
     counts = rep.get("counts") or {}
-    for key in ("wiki_homonym", "metadata", "ontology_jargon", "etym_pron_artifact", "higher_ed_contradiction"):
+    for key in ("wiki_homonym", "journal", "metadata", "ontology_jargon", "etym_pron_artifact", "higher_ed_contradiction"):
         if counts.get(key, 0) > 0:
             return {
                 "verdict": "severe",
@@ -348,6 +433,9 @@ def _precheck_map_item(item: dict[str, Any]) -> dict[str, Any] | None:
             }
     for key in (
         "taxonomy_header",
+        "abbreviation_label",
+        "person_noun_label",
+        "classification_text",
         "survey_label_jargon",
         "dangling_cutoff",
         "cut_off",

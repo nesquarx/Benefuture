@@ -21,6 +21,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+from lifeimage import credentials as creds
 from lifeimage import li146_extractor as ext
 from lifeimage import li146_prestep as prestep
 from lifeimage import li146_step1_parse as step1
@@ -115,6 +116,28 @@ def infer_focus_for_paragraph(text: str) -> str | None:
     return None
 
 
+CREDENTIAL_NODE_MAP = Path(__file__).resolve().parents[1] / "data/library/li146/credential_node_map.jsonl"
+_CRED_WORD_RX = re.compile(r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e|certificat\w*|bachelor\S*|master\S*|matric\w*|baccalaur\w*)\b", re.I)
+SCORE_SOURCES = ("reported", "assumed_min_pass")
+
+
+def _credential_context() -> tuple[set[str], dict[str, dict[str, Any]], re.Pattern[str] | None]:
+    """Credential-like graph nodes that must not be placed as domains (LI.146(e)), the credential bank, and its names."""
+    if not hasattr(_credential_context, "cache"):
+        not_domains: set[str] = set()
+        if CREDENTIAL_NODE_MAP.exists():
+            for line in CREDENTIAL_NODE_MAP.read_text(encoding="utf-8").splitlines():
+                row = json.loads(line) if line.strip() else {}
+                if row.get("class") in ("level", "test", "licence", "status"):
+                    not_domains.add(row["id"])
+        bank = creds._shipped()
+        names = {str(n.get("text") if isinstance(n, dict) else n).strip() for r in bank.values() for n in r.get("names") or []}
+        caps = sorted(re.escape(n) for n in names if re.fullmatch(r"[A-Z0-9&.+-]{2,8}", n))
+        rx = re.compile(r"(?<![A-Za-z])(" + "|".join(caps) + r")(?![A-Za-z])") if caps else None
+        _credential_context.cache = (not_domains, bank, rx)
+    return _credential_context.cache
+
+
 def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dict[str, Any]:
     """Check bank invariants and aggregate recurring `new_domains` suggestions."""
     empty_text = 0
@@ -135,6 +158,11 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
     life_stage_mismatch = 0
     wiki_citation_needed = 0
     duplicated_focus_surname = 0
+    cred_as_content = 0
+    cred_missing = 0
+    cred_unknown = 0
+    cred_bad_score_source = 0
+    not_domains, cred_bank, cred_caps_rx = _credential_context()
     total_acts = 0
     focus_acts = 0
     auto_hc = 0
@@ -215,6 +243,20 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
             for d in placed:
                 if d not in valid_ids:
                     invalid_doms += 1
+            cred_as_content += sum(1 for d in placed if d in not_domains)
+            cred = act.get("credential")
+            if isinstance(cred, dict):
+                rec_c = cred_bank.get(str(cred.get("record") or ""))
+                if rec_c is None:
+                    cred_unknown += 1
+                elif rec_c.get("kind") in creds.SCORECARD_KINDS:
+                    src, scores = cred.get("score_source"), cred.get("scores")
+                    if src not in SCORE_SOURCES or (src == "reported") != bool(scores):
+                        cred_bad_score_source += 1
+            elif actor == "focus" and act.get("status") in ("occurred", "claimed"):
+                said = f"{span} {act.get('outcome_text') or ''}"
+                if _CRED_WORD_RX.search(said) or (cred_caps_rx and cred_caps_rx.search(said)):
+                    cred_missing += 1
         for nd in rec.get("new_domains") or []:
             name = str(nd.get("name") or "").strip().lower()
             if name:
@@ -252,6 +294,10 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         "life_stage_mismatch": life_stage_mismatch,
         "wiki_citation_needed": wiki_citation_needed,
         "duplicated_focus_surname": duplicated_focus_surname,
+        "credential_as_content": cred_as_content,
+        "credential_missing": cred_missing,
+        "credential_unknown_record": cred_unknown,
+        "credential_bad_score_source": cred_bad_score_source,
         "recurring_new_domains": recurring,
     }
 
