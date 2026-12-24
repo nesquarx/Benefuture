@@ -5302,3 +5302,25 @@ At 0.2 an action loses as much per head for both (-13.5 honest, -13.3 deceiver p
 **Rule gap to examine, not a proposal to build yet [P].** Predicted value carries no expected side harm, so loss-making work is still chosen (whether any record feeds it back was not traced beyond `p_side`). Candidate: the proposer's or domain's recorded side harm per action enters predictions, as 8.209 learns effects. Check liability and restraint first (parsimony). Gaming: shed the record by renaming (8.210) or splitting, route harm offshore or launder it, decline risky valuable work, pad with harmless actions to lower the rate.
 
 **Unverified.** Why the side-effect replay favoured the honest reading on 1:16 (a lucky seed set fits the block table; no bias is shown: old less fixed honest balance +367 ± 236). Art's diverging seed was not traced.
+
+### 8.225 the 8.224 restatements measured; side harm and predictions traced (UW8, 2026-12-24) [P]
+No rule or default changed. Margins and predictions were written into the tests and COORDINATION UW8 before any run. Seeds 81 on, paired, `z` = 3 (Wilson intervals at `z` = 3). A missed claim is `@test_broken` and unsupported.
+
+| Claim | Result | Status |
+| :--- | :--- | :--- |
+| Noisy Administration's joint breaches: none < noisy < per-entity (81:144) | 0 < 0.36 < 1.67; noisy less none +0.36 ± 0.08, per-entity less noisy +1.31 ± 0.19 | shown |
+| AdvAp repairs the liar blockade, normal credence (81:128) | blocked in 13 of 48 without (0.13 to 0.49), 0 of 48 with (0 to 0.16); paired +0.27 ± 0.06 | shown |
+| Art: the confounder toggle moves non-art balances beyond 2.0 in few seeds (81:128) | 0 of 48, upper bound 0.16 (margin 0.25) | shown |
+| Closed economy: honest above status quo and deceivers in mean balance at `p_side` 0.01 and 0.05 (81:144) | less status quo +184 ± 90 and +325 ± 167; less deceivers +892 ± 163 (shown) and +319 ± 280 | **missed** but for deceivers at 0.01 |
+| Counterexample at 0.2: both orderings reverse | less status quo -431 ± 215, less deceivers -526 ± 202; deceivers ahead in 36 of 64 | signs as predicted, **not shown** |
+| On-off standing equivalent within 0.02, planted gain 0.05 detected (81:160) | -0.011, interval [-0.072, +0.050]; planted gain not detected; largest single seed +0.53, 39 of 80 above 0.02 | **missed** (too little precision either way) |
+| All-domains gate stalls in a majority of seeds (81:128) | 33 of 48, interval [0.47, 0.84] | **missed** |
+
+**Predictions (COORDINATION UW8).** Deceivers and counterexample (0.8): missed. On-off (0.75): missed. Administration ordering (0.85): held. Blockade repair (0.85): held. No existing record feeds side harm into predictions (0.7): missed, see below. Balances are heavy-tailed and the standing difference wide, so 64 and 80 seeds were too few at `z` = 3; adding seeds now would follow the result, so it needs its own registration.
+
+**Side harm and predictions (trace, [`uw8_side.jl`](../sim/battery/uw8_side.jl); deceiver world, seeds 1:16).**
+- Default worlds: the predicted plan is built from the plan alone, and the side effect is drawn at execution (code). A track record changes credence (escrow and price), not the predicted value.
+- Existing restraints, on by default: the actor is charged; a proposer with three or more foreseen, loss-making side harms in a domain has proposals restrained (L117, 8.157). At `p_side` 0.2 it restrains 26 proposals a run, yet honest members carry out 68.6 actions against 69.8 with it off and end at a mean balance of -1312 against -1240: it did not stop the loss-making work. The proposal price must be affordable; why that did not stop it was not traced. The budget rule is off in this world.
+- Learned effects (8.209, opt-in) do feed it back: a technique's records hold the measured change per touched being, side harm included, and predictions are built from them. The mean recorded change is +0.74 at rate 0 and +0.65 at 0.2 (the two worlds also diverge, so the gap is not all side harm).
+
+**No new mechanism [P].** 8.209 already covers it (parsimony), under 8.29 (models price by track record). The smallest step is a registered test of `learned = :average` at `p_side` 0.2 (does the loss-making work fall, and does honest less deceivers turn), before any default change. Gaming: a rename sheds nothing (8.212); a variant is priced from its lineage (8.214), a hidden parent from its fingerprint; harm dumped on beings the plan does not touch never enters the technique's record and rests on tracing and causal distribution; a mean underprices rare large harm under a convex valuation (inference, unmeasured); a high recorded mean may also turn away risky but worthwhile work. No question for the author: 8.29 and 8.209 cover it.
