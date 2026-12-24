@@ -5433,3 +5433,11 @@ No rule or default changed. `learned = :average` (8.209) against plan-only predi
 **Defaults taken, open to correction.** The peak that must not fall is the best living person's or what the society's records and teaching hold (L146, L153), whichever is higher; a death before the knowledge was passed on is reported as its own cause.
 
 **Candidate homes.** Goals (L74), Education (L131), Freedom (L136), Law; `docs/DESIGN_PRINCIPLES.md` (measure against permit), `docs/CALIBRATION.md` 0.2, 0.5, 3.1, 3.7, 3.9, `sim/README.md` (toy assumptions B5, B7, A6).
+
+### 8.232 the higher, the harder: what work can teach, universal teaching, room for births (author, 2026-12-24) [R]
+- Work and understanding: "regular work may be useful to bump understanding at floor to median levels but the higher it goes the harder it gets to bump median to peak understanding - regular work pushing peak understanding is unrealistic and extremely rare in real world - find similar issues".
+- Teaching: "yes teaching and learning are universal - we should take figures from the best polities in the real world."
+- Births: "Resources need to be at a sufficient surplus to absorb births with some buffer, progressive complexity dictates so." Completes 8.229: a birth waits not only when care does not fit, but when it would leave no reserve for a bad stretch (L155, `Cx↓ → Maintain`).
+- Method: "See if we're harboring other such oddities." A second sweep follows 8.230.
+- What it settles in 8.230: A1 and A4 (a gain from work shrinks with the level it starts from, rather than stopping at a cap), A5 (teaching reaches everyone), B2 (surplus plus a buffer). For figures that institutions produce, teaching and learning take the best polities' value as their default instead of a sweep of today's average (completes 8.63 for this area); whether the same holds for other such figures is not said, so they stay as they are.
+- Candidate homes: Understanding, Education (L131), Progressive complexity (L155), Economy; `docs/CALIBRATION.md` 3.7, `docs/DESIGN_PRINCIPLES.md` (returns diminish with level), `sim/README.md`.
