@@ -157,6 +157,56 @@ def plan_value_ref (du dh : Array Float) (th : Float) (weights : Array Float) (p
   return total
 
 /--
+  The knowable change of one being under a plan of planned magnitude `size`, from records that keep each row's measured change
+  `u`, `h` and the planned magnitude `sizes` of the plan it came from (8.227). The outcomes are the records per unit of planned
+  magnitude, times `size`; the value of a plan is the sum over beings (`plan_value_ref`), so its expectation over the recorded
+  outcomes is the mean `being_value_ref` over them, per being touched. Returns `#[du, dh, ev, atMean]`: the recorded mean change
+  plus one shift on both currencies such that `being_value_ref (du, dh) = ev` (found by bisection, 80 fixed halvings, between
+  shifts that put the mean change below every outcome and above every outcome), that expectation, and the value at the mean.
+  Rows of non-positive size are skipped; no usable row gives zeros. Sums run in index order.
+-/
+def certain_change_ref (u h sizes : Array Float) (size th : Float) (weights : Array Float) (passing : Nat)
+    (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : Array Float := Id.run do
+  let value := fun (du dh : Float) =>
+    let a := du / th
+    let b := dh / th
+    if a == czero && b == czero then czero
+    else being_value_ref a b weights passing alpha beta gamma lambda kappa qHarm qPlus qMinus
+  let n := min u.size (min h.size sizes.size)
+  let mut k := czero
+  let mut su := czero
+  let mut sh := czero
+  let mut sv := czero
+  let mut low := czero
+  let mut high := czero
+  for i in [0:n] do
+    if sizes[i]! > czero then
+      let s := size / sizes[i]!
+      let du := u[i]! * s
+      let dh := h[i]! * s
+      let small := if du < dh then du else dh
+      let big := if du < dh then dh else du
+      low := if k == czero || small < low then small else low
+      high := if k == czero || big > high then big else high
+      k := k + 1.0
+      su := su + du
+      sh := sh + dh
+      sv := sv + value du dh
+  if k == czero then return #[czero, czero, czero, czero]
+  let mu := su / k
+  let mh := sh / k
+  let ev := sv / k
+  let atMean := value mu mh
+  if ev == atMean then return #[mu, mh, ev, atMean]
+  let mut lo := low - (if mu < mh then mh else mu)
+  let mut hi := high - (if mu < mh then mu else mh)
+  for _ in [0:80] do
+    let mid := 0.5 * (lo + hi)
+    if value (mu + mid) (mh + mid) < ev then lo := mid else hi := mid
+  let d := 0.5 * (lo + hi)
+  return #[mu + d, mh + d, ev, atMean]
+
+/--
   Reference calculation of Probabilistic Escrow splitting (L84):
   PE := Pay_t0(P(As(V, A, t_0) > 0)), hold(1 − P). Returns (upfrontPayout, ongoingHold).
   No protocol overhead: none is specified in L84. Matches `upfront_payment` / `escrow_hold`.

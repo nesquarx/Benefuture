@@ -65,6 +65,10 @@ private def pairs (a b : FloatArray) : List (Float × Float) := a.data.toList.zi
     (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : Float :=
   plan_value_ref du.data dh.data th weights.data passing.toNat alpha beta gamma lambda kappa qHarm qPlus qMinus
 
+@[export bf_certain_change] def certainChange (u h sizes : FloatArray) (size th : Float) (weights : FloatArray) (passing : USize)
+    (alpha beta gamma lambda kappa qHarm qPlus qMinus : Float) : FloatArray :=
+  .mk (certain_change_ref u.data h.data sizes.data size th weights.data passing.toNat alpha beta gamma lambda kappa qHarm qPlus qMinus)
+
 @[export bf_tiered_value] def tieredValue (u h n : FloatArray) (alpha beta gamma haWt lambda qPlus qMinus : Float) : Float :=
   tiered_value_ref u.data.toList h.data.toList n.data.toList alpha beta gamma haWt lambda qPlus qMinus
 

@@ -4764,6 +4764,9 @@ include(joinpath(@__DIR__, "probe_p87_tests.jl"))
 
 # 8.211 (P86): the founders' noise is the same whoever else exists (UW1); its own file, runnable alone: julia --project=sim sim/test/probe_p86.jl
 include(joinpath(@__DIR__, "probe_p86_tests.jl"))
+# 8.227 (P93): records predict a distribution, not a mean (UW10); its own file, runnable alone: julia --project=sim sim/test/probe_p93.jl
+include(joinpath(@__DIR__, "probe_p93_tests.jl"))
+
 # SP2: the memo over record-history rules returns the very bits of an uncached call, and keys on every input.
 @testset "record-history memo is bit-exact" begin
     B = BenefutureSim

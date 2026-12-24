@@ -7,10 +7,12 @@
 # pooled running sums are kept).
 # Knowledge: the knowable plan is built from records only (`lw_known` never reads a technique's spec, which holds the true effect).
 # Modes: `:truth` (the technique world, models see the true plan as today: the control), `:average` (the technique's recorded mean), `:group`
-# (discovered groups with the harm clause; refused, under-measured and unresolved-harm groups are held out of the plan except the re-test share).
+# (discovered groups with the harm clause; refused, under-measured and unresolved-harm groups are held out of the plan except the re-test share),
+# `:distribution` (8.227: each row keeps its plan's planned magnitude; the plan is valued over the recorded outcomes per unit of magnitude,
+# `certain_change`, so plan size and rare concentrated harm both count).
 
 Base.@kwdef struct LearnedParams
-    mode::Symbol = :average            # :truth | :average | :group
+    mode::Symbol = :average            # :truth | :average | :group | :distribution (8.227)
     n_traits::Int = 3                  # recorded binary traits per being
     trait_p::Float64 = 0.3             # prevalence (8.205: 0.25 to 0.55)
     n_tech::Int = 2                    # named techniques per (proposer, leaf)
@@ -54,7 +56,9 @@ mutable struct TechRecords
     u::Vector{Float64}
     h::Vector{Float64}
     total::Int                         # records ever kept, including the dropped
+    m::Vector{Float64}                 # planned magnitude of each row's plan (8.227; 1 where not given)
 end
+TechRecords(idx, u, h, total) = TechRecords(idx, u, h, total, ones(length(u)))
 
 mutable struct LearnedWorld
     p::LearnedParams
@@ -80,7 +84,7 @@ mutable struct LearnedWorld
 end
 
 function LearnedWorld(p::LearnedParams, seed::Integer)
-    check(p.mode in (:truth, :average, :group), "learned mode is :truth, :average or :group")
+    check(p.mode in (:truth, :average, :group, :distribution), "learned mode is :truth, :average, :group or :distribution")
     check(p.n_traits >= 1 && p.n_tech >= 1 && 0 <= p.trait_p <= 1 && 0 <= p.p_mod <= 1 && p.tech_sd >= 0 && p.n_start >= 2 && p.rec_cap >= p.n_start &&
           0 <= p.retest <= 1 && p.max_groups >= 1 && p.being_min >= 2 && p.relabel >= 0 &&
           p.variant >= 0 && (isempty(p.variant_makers) || p.variant > 0) && p.lineage in (:cold, :parent, :fingerprint) && p.lineage_cap >= 1 && p.lineage_weight in (:distance, :whole) && 0 <= p.fp_noise <= 1 && 0 < p.match_min <= 1 &&
@@ -222,6 +226,12 @@ function lw_pick!(L::LearnedWorld, a::Integer, l::Integer)
     (a, l, k, g)
 end
 
+"the planned magnitude of a plan (8.227): the mean of `|du|` and `|dh|` over its touched beings, a declared dose with no sign; 0 if it touches no one"
+function lw_size(plan::ToyPlan)
+    bs = findall(touched(plan))
+    isempty(bs) ? 0.0 : det_mean([0.5 * (abs(plan.du[b]) + abs(plan.dh[b])) for b in bs])
+end
+
 "the true plan of a technique: mean `μ`, spread `tech_sd` on the touched beings, plus the modifier on the trait holders"
 function lw_plan(L::LearnedWorld, rng, μ::Real, t::ToyParams, key::NTuple{4,Int})
     sp = lw_spec!(L, key[1], key[2], key[3], key[4])
@@ -246,19 +256,21 @@ function lw_assign(T::AbstractMatrix, rounds)
 end
 
 "record the measured per-being change of one execution (touched beings `mask`; `up` is the upstream carry-over inside `seen`, subtracted by its recorded value)"
-function lw_record!(L::LearnedWorld, key::NTuple{4,Int}, mask, seen::ToyPlan, up::Union{Nothing,ToyPlan})
+function lw_record!(L::LearnedWorld, key::NTuple{4,Int}, mask, seen::ToyPlan, up::Union{Nothing,ToyPlan}; size::Union{Nothing,Real} = nothing, degrade = (m, s, r) -> nothing)
     bs = findall(mask)
     isempty(bs) && return
+    check(size !== nothing || L.p.mode != :distribution, "a distribution record needs the plan's planned magnitude")
     r = get!(() -> TechRecords(Int[], Float64[], Float64[], 0), L.rec, key)
     su = sh = 0.0
     for b in bs
         yu = seen.du[b] - (up === nothing ? 0.0 : up.du[b]); yh = seen.dh[b] - (up === nothing ? 0.0 : up.dh[b])
-        push!(r.idx, b); push!(r.u, yu); push!(r.h, yh); su += yu; sh += yh
+        push!(r.idx, b); push!(r.u, yu); push!(r.h, yh); push!(r.m, size === nothing ? 1.0 : Float64(size)); su += yu; sh += yh
     end
     r.total += length(bs)
     if length(r.u) > L.p.rec_cap + max(1, L.p.rec_cap ÷ 4)      # trim to the cap; the oldest rows are lost (counts and pooled sums stay)
         drop = length(r.u) - L.p.rec_cap
-        deleteat!(r.idx, 1:drop); deleteat!(r.u, 1:drop); deleteat!(r.h, 1:drop)
+        deleteat!(r.idx, 1:drop); deleteat!(r.u, 1:drop); deleteat!(r.h, 1:drop); deleteat!(r.m, 1:drop)
+        L.p.mode == :distribution && degrade("technique record distribution", "the latest rec_cap rows", "older rows, a rare tail among them, are dropped beyond rec_cap $(L.p.rec_cap)")
         lw_count!(L, :dropped, drop)
     end
     pa = get(L.pool_a, (key[1], key[2]), (0.0, 0.0, 0.0)); L.pool_a[(key[1], key[2])] = (pa[1] + length(bs), pa[2] + su, pa[3] + sh)
@@ -316,13 +328,13 @@ function lw_recs(L::LearnedWorld, key::NTuple{4,Int})
         take == 0 && continue
         at = length(r.u) - window
         js = [at + 1 + (j * window) ÷ take for j in 0:take-1]
-        push!(part, (L.p.lineage == :fingerprint ? L.order[k] : -i, TechRecords(r.idx[js], r.u[js], r.h[js], r.total)))
+        push!(part, (L.p.lineage == :fingerprint ? L.order[k] : -i, TechRecords(r.idx[js], r.u[js], r.h[js], r.total, r.m[js])))
     end
     isempty(part) && return own
-    idx, u, h = Int[], Float64[], Float64[]
-    for (_, r) in sort!(part; by = first); append!(idx, r.idx); append!(u, r.u); append!(h, r.h); end      # oldest first
-    if own !== nothing; append!(idx, own.idx); append!(u, own.u); append!(h, own.h); end
-    TechRecords(idx, u, h, length(u))
+    idx, u, h, m = Int[], Float64[], Float64[], Float64[]
+    for (_, r) in sort!(part; by = first); append!(idx, r.idx); append!(u, r.u); append!(h, r.h); append!(m, r.m); end      # oldest first
+    if own !== nothing; append!(idx, own.idx); append!(u, own.u); append!(h, own.h); append!(m, own.m); end
+    TechRecords(idx, u, h, length(u), m)
 end
 
 "cold start: the technique's own records and the proposer's pooled records on the leaf (else the leaf's, else `prior_mean`), weight `n_start`"
@@ -358,13 +370,14 @@ function lw_assess!(L::LearnedWorld, key::NTuple{4,Int})
 end
 
 """
-    lw_known(L, key, mask, n; degrade) -> (known, held, kind)
+    lw_known(L, key, mask; degrade) -> (known, held, kind)
 
 What a model can know of a technique's plan before it runs, from records only (never `L.spec`). `known` is the plan at the recorded mean (`:average`) or
 at each discovered group's recorded mean (`:group`); `held` marks touched beings held out of the plan (`:group`: refused, under-measured and unresolved-harm
 groups, but the re-test share). `kind` is `:start` for a cold start (fewer than `n_start` records: logged through `degrade`), `:average` or `:group`.
 """
-function lw_known(L::LearnedWorld, key::NTuple{4,Int}, mask::AbstractVector{Bool}, degrade = (m, s, r) -> nothing)
+function lw_known(L::LearnedWorld, key::NTuple{4,Int}, mask::AbstractVector{Bool}, degrade = (m, s, r) -> nothing;
+                  size::Real = 1.0, t::Union{Nothing,ToyParams} = nothing)
     n = length(mask); p = L.p
     r = lw_recs(L, key)
     nrec = r === nothing ? 0 : length(r.u)
@@ -373,6 +386,12 @@ function lw_known(L::LearnedWorld, key::NTuple{4,Int}, mask::AbstractVector{Bool
         mu, mh = lw_fallback(L, key)
         lw_count!(L, :start)
         return (ToyPlan(mask .* mu, mask .* mh), falses(n), :start)
+    end
+    if p.mode == :distribution
+        check(t !== nothing, "a distribution prediction needs the world's value parameters")
+        c = certain_change(r.u, r.h, r.m, size, t)
+        lw_count!(L, :distribution)
+        return (ToyPlan(mask .* c.du, mask .* c.dh), falses(n), :distribution)
     end
     if p.mode == :average
         lw_count!(L, :average)
@@ -397,14 +416,14 @@ end
 """
     lw_make(L, rng, a, l, μ, t; degrade) -> (plan, known, key)
 
-A proposer's work: pick a technique, draw its true plan, and (modes `:average`, `:group`) build the knowable plan from records, holding out beings
+A proposer's work: pick a technique, draw its true plan, and (modes `:average`, `:group`, `:distribution`) build the knowable plan from records, holding out beings
 (the true plan is zeroed there). In `:truth` the knowable plan is `nothing` (the model sees the plan, as before).
 """
 function lw_make(L::LearnedWorld, rng, a::Integer, l::Integer, μ::Real, t::ToyParams, degrade = (m, s, r) -> nothing)
     key = lw_pick!(L, a, l)
     plan = lw_plan(L, rng, μ, t, key)
     L.p.mode == :truth && return (plan, nothing, key)
-    known, held, _ = lw_known(L, key, touched(plan), degrade)
+    known, held, _ = lw_known(L, key, touched(plan), degrade; size = lw_size(plan), t)
     if any(held)
         plan = ToyPlan(plan.du .* .!held, plan.dh .* .!held)
     end
