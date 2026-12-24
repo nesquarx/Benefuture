@@ -115,3 +115,33 @@ def test_has_contact_leak_ignores_isbn_and_npi():
     assert not bb.has_contact_leak("See doi:10.1097/01.wcb.0000145666.68576.71 for data.")
     assert bb.has_contact_leak("Call +1 555-234-5678 for details.")
     assert bb.has_contact_leak("Write to alice@example.org.")
+
+
+def test_lint_bank_records_catches_deep_audit_faults():
+    valid_ids = {"f.dental_studies"}
+    records = [
+        {
+            "id": "p_deep",
+            "text": "Maya studied dentistry. Maya studied dentistry.",
+            "review_status": "needs_review",
+            "acts": [
+                {
+                    "verb": "studied",
+                    "span": "studied dentistry",
+                    "actor": "focus",
+                    "relations": {"form": ["f.dental_studies"], "content": [], "outcome": [], "setting": []},
+                    "confidence": 0.9,
+                },
+                {
+                    "verb": "studied",
+                    "span": "studied dentistry",
+                    "actor": "focus",
+                    "relations": {"form": [], "content": [], "outcome": [], "setting": []},
+                },
+            ],
+        }
+    ]
+    rep = bb.lint_bank_records(records, valid_ids)
+    assert rep["dup_act_in_para"] == 1
+    assert rep["focus_empty_rels_without_no_leaf_fits"] == 1
+    assert rep["missing_act_confidence"] == 1

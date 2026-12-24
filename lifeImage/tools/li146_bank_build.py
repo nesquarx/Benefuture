@@ -107,6 +107,9 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
     non_verbatim = 0
     other_with_rels = 0
     contact_leaks = 0
+    dup_act_in_para = 0
+    focus_empty_rels = 0
+    missing_act_conf = 0
     total_acts = 0
     focus_acts = 0
     auto_hc = 0
@@ -124,15 +127,26 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
             auto_hc += 1
         else:
             needs_rev += 1
+        seen_act_keys: set[tuple[str, str, str]] = set()
         for act in rec.get("acts") or []:
             total_acts += 1
             span = str(act.get("span") or "")
+            verb = str(act.get("verb") or "")
+            actor = str(act.get("actor") or "")
+            ak = (span.strip().lower(), verb.strip().lower(), actor)
+            if ak in seen_act_keys:
+                dup_act_in_para += 1
+            seen_act_keys.add(ak)
+            if act.get("confidence") is None:
+                missing_act_conf += 1
             if text and span and span not in text:
                 non_verbatim += 1
             rels = act.get("relations") or {}
             placed = [d for r in ext.RELATIONS for d in (rels.get(r) or [])]
-            if act.get("actor") == "focus":
+            if actor == "focus":
                 focus_acts += 1
+                if not placed and not act.get("no_leaf_fits"):
+                    focus_empty_rels += 1
             elif placed:
                 other_with_rels += 1
             for d in placed:
@@ -162,6 +176,9 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         "non_verbatim_spans": non_verbatim,
         "other_acts_with_relations": other_with_rels,
         "contact_leaks": contact_leaks,
+        "dup_act_in_para": dup_act_in_para,
+        "focus_empty_rels_without_no_leaf_fits": focus_empty_rels,
+        "missing_act_confidence": missing_act_conf,
         "recurring_new_domains": recurring,
     }
 
@@ -300,6 +317,9 @@ def main(argv: list[str] | None = None) -> int:
             + rep["non_verbatim_spans"]
             + rep["other_acts_with_relations"]
             + rep["contact_leaks"]
+            + rep["dup_act_in_para"]
+            + rep["focus_empty_rels_without_no_leaf_fits"]
+            + rep["missing_act_confidence"]
         )
         return 1 if bad else 0
 
