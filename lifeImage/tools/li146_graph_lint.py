@@ -41,6 +41,11 @@ _DANGLING_STOPWORD = re.compile(
     re.I,
 )
 _ETYM_PRON_ARTIFACT = re.compile(r"\(\s*[A-Z]{2,}-[a-z]+|\(\s*;\s*from\s")
+_SURVEY_DESC_OR_ALIAS_JARGON = re.compile(
+    r"\b(?:nonhh|hh)\b|\(except [^)]+\)|\(to or from\)"
+    r"|Oxford English Dictionary defines|Merriam-Webster defines|\[\.\.\.\]",
+    re.I,
+)
 _JUNK_ALIAS_EXACT = frozenset({"hw", "bt", "id", "ms", "pr"})
 
 
@@ -80,11 +85,17 @@ def lint(graph: dict) -> dict:
                 aliases[t.lower()].add(i)
             if i.startswith("f.") and _has_junk_alias(t):
                 found["junk_alias"].append(i)
+            if i.startswith("f.") and t and t.lower() == label.strip().lower():
+                found["self_dup_alias"].append(i)
+            if i.startswith("f.") and _SURVEY_DESC_OR_ALIAS_JARGON.search(t):
+                found["survey_desc_or_alias_jargon"].append(i)
         if not i.startswith("f."):
             continue
         for kind, rx in RULES.items():
             if rx.search(desc) and not (kind == "journal" and "journal" in label.lower()):
                 found[kind].append(i)
+        if _SURVEY_DESC_OR_ALIAS_JARGON.search(desc):
+            found["survey_desc_or_alias_jargon"].append(i)
         if desc and desc.lower() == label.lower():
             found["repeats_label"].append(i)
         if desc and desc.lower() in parent_labels.get(i, ()):

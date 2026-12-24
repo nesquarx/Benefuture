@@ -264,6 +264,11 @@ def _precheck_bank_item(
         "missing_act_confidence",
         "non_verb_token",
         "ongoing_conferred_degree",
+        "dup_domain_across_slots",
+        "outcome_text_without_outcome",
+        "life_stage_mismatch",
+        "wiki_citation_needed",
+        "duplicated_focus_surname",
     ):
         if rep.get(key, 0) > 0:
             return {
@@ -322,6 +327,8 @@ def _precheck_map_item(item: dict[str, Any]) -> dict[str, Any] | None:
         "short",
         "junk_alias",
         "wiki_residue",
+        "self_dup_alias",
+        "survey_desc_or_alias_jargon",
     ):
         if counts.get(key, 0) > 0:
             return {

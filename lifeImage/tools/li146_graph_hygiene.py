@@ -1069,6 +1069,7 @@ def load_overrides_jsonl(path: Path) -> dict[str, dict[str, Any]]:
         if row.get("valid", True) and (
             row.get("definition")
             or row.get("new_label")
+            or row.get("replace_parents")
             or row.get("recommended_action") == "merge_to_parent"
         ):
             entry: dict[str, Any] = {
@@ -1078,6 +1079,8 @@ def load_overrides_jsonl(path: Path) -> dict[str, dict[str, Any]]:
             }
             if row.get("new_label"):
                 entry["new_label"] = str(row["new_label"]).strip()
+            if row.get("replace_parents"):
+                entry["replace_parents"] = [str(p).strip() for p in row["replace_parents"] if str(p).strip()]
             if row.get("recommended_action"):
                 entry["recommended_action"] = str(row["recommended_action"]).strip()
             if row.get("merge_target"):
@@ -1233,6 +1236,28 @@ def hygienize_graph(
                 else:
                     kept.append(a)
             node["aliases"] = kept
+        rep_parents = [p for p in (ov.get("replace_parents") or []) if p in by_id and p != nid]
+        if rep_parents:
+            clean_edges = [e for e in clean_edges if not (e.get("rel") == "upstream" and e.get("source") == nid)]
+            w = 1.0 / len(rep_parents)
+            for p in rep_parents:
+                clean_edges.append({"source": nid, "target": p, "rel": "upstream", "weight": w})
+
+    # Re-normalize upstream weights after any replace_parents edits.
+    clean_edges = _renormalize_upstream_weights(clean_edges)
+
+    # Automatically strip case-only self-duplicate aliases (alias.lower() == label.lower()).
+    for node in by_id.values():
+        lbl_low = str(node.get("label") or "").strip().lower()
+        if not lbl_low:
+            continue
+        kept_a = []
+        for a in node.get("aliases") or []:
+            if _alias_text(a).lower() == lbl_low:
+                aliases_dropped += 1
+            else:
+                kept_a.append(a)
+        node["aliases"] = kept_a
 
     # Clean any truncated ISCO occupation descriptions deterministically.
     for node in by_id.values():

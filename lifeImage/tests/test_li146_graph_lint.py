@@ -61,3 +61,7 @@ def test_new_prevention_guardrails():
     assert "parent_label_echo" in faults(node("f.a", "Platform work", "Top"))
     assert "junk_alias" in faults(node("f.a", "Emergency medical services", aliases=["🚑"]))
     assert "junk_alias" in faults(node("f.a", "Marketing", aliases=["PR"]))
+    assert "self_dup_alias" in faults(node("f.a", "Malpractice", aliases=["malpractice"]))
+    assert "survey_desc_or_alias_jargon" in faults(node("f.a", "Household email", "HH & personal e-mail and messages."))
+    assert "survey_desc_or_alias_jargon" in faults(node("f.a", "Telephone calls", aliases=["Telephone calls (except hotline counseling)"]))
+    assert "survey_desc_or_alias_jargon" in faults(node("f.a", "Religiosity", 'The Oxford English Dictionary defines religiosity as "Religiousness [...]".'))

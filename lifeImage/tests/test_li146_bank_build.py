@@ -212,3 +212,40 @@ def test_lint_bank_corpus_catches_dups_and_dev_overlap(tmp_path):
     assert rep["dup_ids"] == 1
     assert rep["dup_texts"] == 1
     assert rep["dev_overlap"] == 2
+
+
+def test_lint_bank_records_catches_r9_guardrails():
+    valid_ids = {"c.higher_education"}
+    records = [
+        {
+            "id": "p_r9",
+            "focus": "Imad Fareeq Al Zangana Al Zangana",
+            "life_stage": "adult",
+            "text": "He studied here [citation needed ].",
+            "review_status": "needs_review",
+            "acts": [
+                {
+                    "verb": "studied",
+                    "span": "studied here",
+                    "actor": "focus",
+                    "status": "occurred",
+                    "life_stage": "youth",
+                    "outcome_text": "accepted a position",
+                    "outcome_strength": "strong",
+                    "relations": {
+                        "form": ["c.higher_education"],
+                        "content": [],
+                        "outcome": [],
+                        "setting": ["c.higher_education"],
+                    },
+                    "confidence": 0.9,
+                }
+            ],
+        }
+    ]
+    rep = bb.lint_bank_records(records, valid_ids)
+    assert rep["dup_domain_across_slots"] == 1
+    assert rep["outcome_text_without_outcome"] == 1
+    assert rep["life_stage_mismatch"] == 1
+    assert rep["wiki_citation_needed"] == 1
+    assert rep["duplicated_focus_surname"] == 1

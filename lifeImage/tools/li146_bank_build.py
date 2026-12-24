@@ -52,6 +52,8 @@ _BAD_FOCUS_RX = re.compile(
     re.I,
 )
 _DEGREE_DOM_RX = re.compile(r"degree|doctorate|bachelor|master|phd", re.I)
+_WIKI_CIT_NEEDED_RX = re.compile(r"\[citation needed\s*\]", re.I)
+_DUP_FOCUS_SURNAME_RX = re.compile(r"\b([A-Z][a-z]+\s+[A-Z][a-z]+)\s+\1\b")
 
 
 def has_contact_leak(text: str) -> bool:
@@ -127,6 +129,11 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
     missing_act_conf = 0
     non_verb_token = 0
     ongoing_conferred_deg = 0
+    dup_domain_across_slots = 0
+    outcome_text_without_outcome = 0
+    life_stage_mismatch = 0
+    wiki_citation_needed = 0
+    duplicated_focus_surname = 0
     total_acts = 0
     focus_acts = 0
     auto_hc = 0
@@ -143,6 +150,10 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
             boilerplate_text += 1
         if not focus or _BAD_FOCUS_RX.search(focus) or ":" in focus or len(focus.split()) >= 7:
             bad_focus += 1
+        if focus and _DUP_FOCUS_SURNAME_RX.search(focus):
+            duplicated_focus_surname += 1
+        if _WIKI_CIT_NEEDED_RX.search(text):
+            wiki_citation_needed += 1
         if has_contact_leak(text):
             contact_leaks += 1
         if rec.get("review_status") == "auto_high_conf":
@@ -152,6 +163,15 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         acts = rec.get("acts") or []
         if not acts:
             zero_act_para += 1
+        top_stage = str(rec.get("life_stage") or "").strip().lower()
+        act_stages = {
+            str(a.get("life_stage") or "").strip().lower()
+            for a in acts
+            if str(a.get("life_stage") or "").strip().lower() not in {"", "unspecified"}
+        }
+        if top_stage and top_stage != "unspecified" and act_stages and top_stage not in act_stages:
+            life_stage_mismatch += 1
+        has_new_domains = bool(rec.get("new_domains"))
         seen_act_keys: set[tuple[str, str, str]] = set()
         for act in acts:
             total_acts += 1
@@ -170,6 +190,15 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
                 non_verbatim += 1
             rels = act.get("relations") or {}
             placed = [d for r in ext.RELATIONS for d in (rels.get(r) or [])]
+            if set(rels.get("form") or []) & set(rels.get("setting") or []):
+                dup_domain_across_slots += 1
+            if (
+                act.get("outcome_text")
+                and act.get("outcome_strength") == "strong"
+                and not (rels.get("outcome") or [])
+                and not has_new_domains
+            ):
+                outcome_text_without_outcome += 1
             if (
                 act.get("status") == "ongoing"
                 and act.get("outcome_strength") == "strong"
@@ -217,6 +246,11 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         "missing_act_confidence": missing_act_conf,
         "non_verb_token": non_verb_token,
         "ongoing_conferred_degree": ongoing_conferred_deg,
+        "dup_domain_across_slots": dup_domain_across_slots,
+        "outcome_text_without_outcome": outcome_text_without_outcome,
+        "life_stage_mismatch": life_stage_mismatch,
+        "wiki_citation_needed": wiki_citation_needed,
+        "duplicated_focus_surname": duplicated_focus_surname,
         "recurring_new_domains": recurring,
     }
 
@@ -413,6 +447,10 @@ def main(argv: list[str] | None = None) -> int:
             "missing_act_confidence",
             "non_verb_token",
             "ongoing_conferred_degree",
+            "dup_domain_across_slots",
+            "life_stage_mismatch",
+            "wiki_citation_needed",
+            "duplicated_focus_surname",
             "dup_ids",
             "dup_texts",
             "dev_overlap",
