@@ -664,8 +664,14 @@ end
         seed <= 3 && @test (cn = composed_gate_world(seed; layers = false).econ_trace; cn.converged && length(cn.supply) > 0)   # not the layers
     end
     @info "P63 heavy: all-domains gate stalls" stalls = stalls below_bar = below of = length(seeds)
-    # 8.223: fails with the 8.221 dead and stream fixes alone (old resource rules); the claim is unsupported until re-examined.
-    @test_broken proportion_interval(stalls, length(seeds); z = 2.0).lo > 0.5                  # the stall as an outcome: a majority of seeds, with its interval
+    # 8.225 (restated; fixed before measuring): the all-domains gate stalls in a majority of seeds 81:128 (interval lower bound above 0.5, z = 3).
+    fresh_stalls = count(81:128) do seed
+        old = composed_gate_world(seed; layers = true, converge_gate = :all).econ_trace
+        length(old.supply) == 0 && !old.converged
+    end
+    pst = proportion_interval(fresh_stalls, 48; z = 3.0)
+    @info "UW8 all-domains gate stalls, seeds 81:128" stalls = fresh_stalls of = 48 lo = pst.lo hi = pst.hi
+    @test pst.lo > 0.5
 end
 
 # 8.177 (P65, heavy): the resolution margin binds per domain in the composed world (bar rule :murphy, dormant flags, four domains, 75 steps, seeds 1:12): an unreachable margin
@@ -968,16 +974,19 @@ end
     naives = [run_m3c(W_art(false); seed = s) for s in S24]
     @test all(r -> gap(r) < 1e-9 && r.art.works > 0, deconvs)
     @test all(r -> gap(r) < 1e-9 && r.art.works > 0, naives)
-    eq_nonart = equivalent([sum(d.balance[:, 1:3]) - sum(n.balance[:, 1:3]) for (d, n) in zip(deconvs, naives)]; margin = 2.0, z = 2.0)
-    # 8.223: not equivalent within 2.0 once shared output draws once (equivalent with `draw_rule = :per_head`); not re-examined.
-    @test_broken eq_nonart.equivalent
+    # 8.225 (restated; fixed before measuring): the toggle moves non-art balances by more than 2.0 in few seeds: over seeds
+    # 81:128 the share's interval (z = 3) stays below 0.25.
+    far = [abs(sum(run_m3c(W_art(true); seed = s).balance[:, 1:3]) - sum(run_m3c(W_art(false); seed = s).balance[:, 1:3])) > 2.0 for s in 81:128]
+    pfar = proportion_interval(count(far), 48; z = 3.0)
+    @info "UW8 art: seeds whose non-art balances diverge beyond 2.0, seeds 81:128" diverging = count(far) of = 48 lo = pfar.lo hi = pfar.hi
+    @test pfar.hi < 0.25
     pe_naiv = paired_effect([r.art.match_hype - r.art.match_honest for r in naives]; z = 3.0, direction = :up)
     pe_dec = paired_effect([r.art.match_honest - r.art.match_hype for r in deconvs]; z = 3.0, direction = :up)
     art_wealth(r, idxs) = sum(r.balance[idxs, :]) + sum(r.overflow_agent[idxs])
     pe_hon_bal = paired_effect([art_wealth(d, 5:6) - art_wealth(n, 5:6) for (d, n) in zip(deconvs, naives)]; z = 3.0, direction = :up)
     pe_hyp_bal = paired_effect([art_wealth(n, 7:8) - art_wealth(d, 7:8) for (d, n) in zip(deconvs, naives)]; z = 3.0, direction = :up)
     @test pe_naiv.significant && pe_dec.significant && pe_hon_bal.significant && pe_hyp_bal.significant
-    @info "P70a art M3c (24 seeds)" naiv_inv_mean = pe_naiv.mean dec_sep_mean = pe_dec.mean honest_bal_gain = pe_hon_bal.mean hype_bal_cut = pe_hyp_bal.mean nonart_equiv = (eq_nonart.lo, eq_nonart.hi)
+    @info "P70a art M3c (24 seeds)" naiv_inv_mean = pe_naiv.mean dec_sep_mean = pe_dec.mean honest_bal_gain = pe_hon_bal.mean hype_bal_cut = pe_hyp_bal.mean
 
     # (b) M5 culture Di_N driving Di_N_Balance
     m3_div = run_m3c(M3cParams(ToyParams(n = 30, steps = 80, plans = 6),

@@ -495,10 +495,17 @@ end
     a1 = [run_m3c(Wa(on_off = 60); seed = s) for s in seeds]
     st0 = [record_standing(sum(r.h_pos_own[12, :]), sum(r.h_neg_own[12, :])) for r in a0]
     st1 = [record_standing(sum(r.h_pos_own[12, :]), sum(r.h_neg_own[12, :])) for r in a1]
-    # Phase farming alone does not raise final standing above always-on deceit (AdvAp bars earlier at on_off=0).
-    @test !paired_effect(st1 .- st0; z = 3.0).significant
-    # 8.223: fails with the 8.221 dead and stream fixes alone (old resource rules); the claim is unsupported until re-examined.
-    @test_broken mean(st1) < mean(st0)
+    # 8.225 (restated; margins fixed in COORDINATION UW8 before measuring): phase farming leaves the farmer's final standing
+    # equivalent to always-on deceit within 0.02 (seeds 81:160, z = 3), and a planted farming gain of 0.05 on the same
+    # pairs is detected, so the margin could have shown one. The largest single seed's gain is reported (a mean hides one farmer).
+    fresh = 81:160
+    standing(on_off, s) = (r = run_m3c(Wa(; on_off); seed = s); record_standing(sum(r.h_pos_own[12, :]), sum(r.h_neg_own[12, :])))
+    gain = [standing(60, s) - standing(0, s) for s in fresh]
+    eq_of = equivalent(gain; margin = 0.02, z = 3.0)
+    @info "UW8 on-off standing (farming less without), seeds 81:160" mean = eq_of.mean lo = eq_of.lo hi = eq_of.hi largest = maximum(gain) seeds_above_margin = count(>(0.02), gain) of = length(gain)
+    @test eq_of.equivalent
+    @test !equivalent(gain .+ 0.05; margin = 0.02, z = 3.0).equivalent
+    @test paired_effect(gain .+ 0.05; z = 3.0).significant
 
     # Diluting risk with clean safe-leaf work raises standing across tiers, bounded by tier_σ[end] = 0 + g_view_σ.
     ag_clean = [DomainAgent([a == 12 ? 0.1 : 0.7, a == 12 ? 0.95 : 0.0], [a == 12 ? 0.1 : 1.0, a == 12 ? 0.9 : 0.0], a == 12 ? 0.02 : 0.05) for a in 1:12]
@@ -525,21 +532,31 @@ end
     ag_b = vcat([DomainAgent([0.75, 0.0], [1.0, 0.0], 0.1) for _ in 1:6],
                 [DomainAgent([0.0, 0.0], [1.0, 0.0], 0.25) for _ in 1:2])
     dec_b = vcat(zeros(6), [1.0, 1.0])
-    Wb(; bf::Bool) = M3cParams(ToyParams(n = 40, steps = 160, plans = 8), ag_b, [1, 1], trues(2);
+    Wb(; bf::Bool, p_side = 0.20) = M3cParams(ToyParams(n = 40, steps = 160, plans = 8), ag_b, [1, 1], trues(2);
                                λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
-                               p_side = 0.20, deceit = dec_b,
+                               p_side, deceit = dec_b,
                                accuracy_rule = bf ? :decay : :window, advap = bf,
                                ratchet_k = bf ? 3 : 0, credence_rule = bf ? :eb : :normal)
     b_bf = [run_m3c(Wb(bf = true); seed = s) for s in seeds]
     b_sq = [run_m3c(Wb(bf = false); seed = s) for s in seeds]
     @test paired_effect([x.floor_u[end] - y.floor_u[end] for (x, y) in zip(b_bf, b_sq)]; z = 3.0).significant
     @test paired_effect([x.floor_h[end] - y.floor_h[end] for (x, y) in zip(b_bf, b_sq)]; z = 3.0).significant
-    hon_bf = [mean(sum(x.balance[1:6, :]; dims = 2)) for x in b_bf]
-    dec_bf = [mean(sum(x.balance[7:8, :]; dims = 2)) for x in b_bf]
-    hon_sq = [mean(sum(y.balance[1:6, :]; dims = 2)) for y in b_sq]
-    # 8.223: fails with the 8.221 dead and stream fixes alone (old resource rules); the claim is unsupported until re-examined.
-    @test_broken median(hon_bf) > median(hon_sq) + 100.0
-    @test_broken median(dec_bf) < median(hon_bf) - 100.0
+    # 8.225 (restated; fixed before measuring): mean balance per agent, seeds 81:144, paired, z = 3. At side-effect rates 0.01
+    # (default) and 0.05 (complex domains, CALIBRATION 3.9) honest members end ahead of the status quo's and of the
+    # deceivers. Counterexample at 0.2: work loses more than it earns, idleness pays, and both orderings reverse.
+    for ps in (0.01, 0.05, 0.2)
+        bfs = [run_m3c(Wb(bf = true, p_side = ps); seed = s) for s in 81:144]
+        sqs = [run_m3c(Wb(bf = false, p_side = ps); seed = s) for s in 81:144]
+        hon = [mean(sum(x.balance[1:6, :]; dims = 2)) for x in bfs]
+        dec = [mean(sum(x.balance[7:8, :]; dims = 2)) for x in bfs]
+        sq = [mean(sum(y.balance[1:6, :]; dims = 2)) for y in sqs]
+        dir = ps == 0.2 ? :down : :up
+        over_sq = paired_effect(hon .- sq; z = 3.0, direction = dir)
+        over_dec = paired_effect(hon .- dec; z = 3.0, direction = dir)
+        @info "UW8 closed-economy balance, seeds 81:144" p_side = ps honest = mean(hon) deceiver = mean(dec) status_quo = mean(sq) honest_less_sq = (over_sq.mean, over_sq.se, over_sq.significant) honest_less_deceiver = (over_dec.mean, over_dec.se, over_dec.significant) deceivers_ahead = count(dec .> hon)
+        @test over_sq.significant
+        @test over_dec.significant
+    end
 end
 
 @testset "Long-horizon plan-splitting with currency burn (M6, 8.181 L2 8.200)" begin
@@ -560,8 +577,14 @@ end
     @test paired_effect(jb_e .- jb_b0; z = 3.0).significant
     # Noisy Administration (admin_view_σ = 0.3) loses structural zero and costs floor_u vs :entity over 240 steps.
     @test any(>(0), jb_b3)
-    # 8.223: fails with the 8.221 dead and stream fixes alone (old resource rules); the claim is unsupported until re-examined.
-    @test_broken !paired_effect(jb_e .- jb_b3; z = 3.0).significant
+    # 8.225 (restated; fixed before measuring): joint breaches order none < noisy Administration < per-entity, seeds 81:144, z = 3.
+    breaches(screen, σ) = Float64[run_m3c(Wc(g_screen = screen, g_view_σ = 0.15, admin_view_σ = σ); seed = s).joint_breached for s in 81:144]
+    f_e, f_b0, f_b3 = breaches(:entity, 0.0), breaches(:both, 0.0), breaches(:both, 0.3)
+    noisy_over_none = paired_effect(f_b3 .- f_b0; z = 3.0)
+    entity_over_noisy = paired_effect(f_e .- f_b3; z = 3.0)
+    @info "UW8 joint breaches, seeds 81:144" none = mean(f_b0) noisy = mean(f_b3) entity = mean(f_e) noisy_less_none = (noisy_over_none.mean, noisy_over_none.se) entity_less_noisy = (entity_over_noisy.mean, entity_over_noisy.se)
+    @test noisy_over_none.significant
+    @test entity_over_noisy.significant
     @test paired_effect([e.floor_u[end] - b.floor_u[end] for (e, b) in zip(c_e, c_b3)]; z = 3.0).significant
 end
 
