@@ -91,7 +91,7 @@ class GrowGuardConfig:
     min_n_for_rate_pause: int = 20
     llm_base_url: str = DEFAULT_LLM_BASE_URL
     llm_model: str = DEFAULT_LLM_MODEL
-    timeout_s: float = 60.0
+    timeout_s: float = 180.0
 
     @property
     def state_path(self) -> Path:
@@ -165,7 +165,7 @@ def call_local_qwen35b(
     *,
     base_url: str = DEFAULT_LLM_BASE_URL,
     model: str = DEFAULT_LLM_MODEL,
-    timeout_s: float = 60.0,
+    timeout_s: float = 180.0,
 ) -> dict[str, Any]:
     """Call local `Qwen3.6-35B-A3B-4bit` OpenAI-compatible chat completions endpoint without proxies."""
     url = f"{base_url.rstrip('/')}/chat/completions"
@@ -173,6 +173,7 @@ def call_local_qwen35b(
         "model": model,
         "temperature": 0.0,
         "max_tokens": 256,
+        "chat_template_kwargs": {"enable_thinking": False},
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
@@ -520,6 +521,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--map-milestone", type=int, default=200)
     ap.add_argument("--llm-url", default=DEFAULT_LLM_BASE_URL)
     ap.add_argument("--llm-model", default=DEFAULT_LLM_MODEL)
+    ap.add_argument("--timeout-s", type=float, default=180.0)
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
@@ -532,6 +534,7 @@ def main(argv: list[str] | None = None) -> int:
         map_milestone=args.map_milestone,
         llm_base_url=args.llm_url,
         llm_model=args.llm_model,
+        timeout_s=args.timeout_s,
     )
 
     if args.status:
