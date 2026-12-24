@@ -168,3 +168,44 @@ def test_deterministic_precheck_catches_dev_overlap_and_homonym_without_llm(tmp_
 def test_sealed_test_guard_blocks_cli(tmp_path):
     with pytest.raises(ValueError, match="sealed"):
         gg.main(["--li146-dir", str(tmp_path), "--kind", "bank", "--input", "lifeImage/data/library/li146/paragraphs_test.jsonl", "--dry-run"])
+
+
+def test_parse_verdict_json_preserves_suggestions():
+    raw = (
+        '<think>hmm</think>'
+        '{"verdict":"bad","category":"wrong_parent","reason":"bad edge","confidence":0.9,'
+        '"suggested_description":"Scientific study of amphibians and reptiles.",'
+        '"suggested_parents":["Biology and life sciences"],'
+        '"suggested_relations":["Ecology and environmental science"]}'
+    )
+    res = gg._parse_verdict_json(raw)
+    assert res["verdict"] == "bad"
+    assert res["suggested_description"] == "Scientific study of amphibians and reptiles."
+    assert res["suggested_parents"] == ["Biology and life sciences"]
+    assert res["suggested_relations"] == ["Ecology and environmental science"]
+
+
+def test_eval_all_resumable_skips_completed_ids(tmp_path):
+    out_all = tmp_path / "eval_all.jsonl"
+    calls = []
+
+    def fake_llm(s, u):
+        calls.append(json.loads(u)["id"])
+        return {
+            "verdict": "bad",
+            "category": "stub",
+            "reason": "needs better definition",
+            "confidence": 0.85,
+            "suggested_description": "Improved plain-English field definition.",
+            "suggested_parents": ["Biology and life sciences"],
+            "suggested_relations": ["Ecology"],
+        }
+
+    items = [_map_item("f.a", "Field A"), _map_item("f.b", "Field B")]
+    r1 = gg.eval_all_resumable("map", items[:1], out_all, cfg=gg.GrowGuardConfig(li146_dir=tmp_path), llm_fn=fake_llm)
+    assert r1["newly_evaluated"] == 1 and r1["with_suggestions"] == 1
+
+    r2 = gg.eval_all_resumable("map", items, out_all, cfg=gg.GrowGuardConfig(li146_dir=tmp_path), llm_fn=fake_llm)
+    assert r2["resumed_from"] == 1 and r2["newly_evaluated"] == 1
+    assert calls == ["f.a", "f.b"]
+    assert len(out_all.read_text().splitlines()) == 2

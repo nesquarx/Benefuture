@@ -53,14 +53,19 @@ _BANK_SYSTEM_PROMPT = (
     "Important calibration rules:\n"
     "- Default to verdict='good' for clean, reasonable labels — minor phrasing/granularity preferences are 'good'.\n"
     "- Genuine first-person texts (focus='I') MAY mention third parties marked actor='other' with empty relations.\n"
+    "- A biography paragraph whose acts are ALL actor='other' (e.g. describing a subject's book reviews, posthumous "
+    "exhibition, successor, or later followers) IS valid negative training data; do NOT flag it as wrong_focus.\n"
     "- Eponyms, honours, awards, and namings may have weak outcome_text and empty relations with new_domains.\n"
     "- Normal domain slugs (e.g. f.drink_food_preparation) should be judged by their resolved `domain_labels`, NOT slug guessing.\n"
     "- Only mark verdict='bad' for a clear, concrete labelling error (wrong focus, boilerplate/citation, wrong domain/slot, "
     "clearly wrong actor/agency/status/life_stage, missed major act, or truncated text).\n"
     "- Reserve verdict='severe' strictly for blatant defects: non-biographical/fictional text, dev leakage, hallucinated "
     "unstated outcomes (e.g. inventing a degree), or completely wrong focus person.\n"
+    "When a better domain or slot relation would help, include optional `suggested_relations` "
+    "(list of {\"act_index\": int, \"slot\": \"form\"|\"content\"|\"outcome\"|\"setting\", \"domain_label\": str, \"note\": str}, or [] if none).\n"
     "Reply with ONE JSON object (no markdown):\n"
-    '{"verdict":"good"|"bad"|"severe","category":"short_snake_case_tag","reason":"<=20 words","confidence":0.0-1.0}'
+    '{"verdict":"good"|"bad"|"severe","category":"short_snake_case_tag","reason":"<=20 words","confidence":0.0-1.0,'
+    '"suggested_relations":[]}'
 )
 
 _MAP_SYSTEM_PROMPT = (
@@ -68,6 +73,7 @@ _MAP_SYSTEM_PROMPT = (
     "Inspect the domain node (id, label, description, aliases, parents).\n"
     "Important calibration rules:\n"
     "- Default to verdict='good' for any clear, accurate plain-English field/activity/phenomenon definition, even if concise.\n"
+    "- Judge the node by its `label` and `description`, NOT its legacy `id` slug (an old `_educator` or `_worker` slug with a clean field `label` is valid).\n"
     "- Geographic setting nodes (`f.region_*`) and accepted orphan queues (`parents: []`) are valid if their description is accurate.\n"
     "- ATUS/time-use style compound activity labels (e.g. 'Organization & planning for non-household children') are valid.\n"
     "- Only mark verdict='bad' for a clear, concrete flaw: stub/label-echo description, truncated/cut-off sentence, "
@@ -75,8 +81,13 @@ _MAP_SYSTEM_PROMPT = (
     "- Reserve verdict='severe' strictly for blatant defects: Wikipedia homonym (TV show/film/book/journal/mythical creature), "
     "completely wrong/opposite sense definition, blatantly wrong parent (e.g. Assyriology under Earth science), "
     "or raw survey/dictionary boilerplate.\n"
+    "Where needed and possible, also suggest:\n"
+    "- `suggested_description`: improved 10-25 word plain-English field definition (or null if current is fine).\n"
+    "- `suggested_parents`: list of better coarse parent labels when current parents are wrong/missing/incomplete (or []).\n"
+    "- `suggested_relations`: list of related cross-cutting domain/skill labels when helpful (or []).\n"
     "Reply with ONE JSON object (no markdown):\n"
-    '{"verdict":"good"|"bad"|"severe","category":"short_snake_case_tag","reason":"<=20 words","confidence":0.0-1.0}'
+    '{"verdict":"good"|"bad"|"severe","category":"short_snake_case_tag","reason":"<=20 words","confidence":0.0-1.0,'
+    '"suggested_description":null,"suggested_parents":[],"suggested_relations":[]}'
 )
 
 
@@ -147,6 +158,9 @@ def _parse_verdict_json(raw: str) -> dict[str, Any]:
             "category": "invalid_guard_json",
             "reason": f"Guard returned unparseable JSON: {text[:120]}",
             "confidence": 0.0,
+            "suggested_description": None,
+            "suggested_parents": [],
+            "suggested_relations": [],
         }
     verdict = str(obj.get("verdict") or "bad").strip().lower()
     if verdict not in {"good", "bad", "severe"}:
@@ -155,11 +169,18 @@ def _parse_verdict_json(raw: str) -> dict[str, Any]:
         conf = max(0.0, min(1.0, float(obj.get("confidence", 0.5))))
     except (TypeError, ValueError):
         conf = 0.5
+    s_desc = obj.get("suggested_description")
+    s_desc = str(s_desc).strip() if isinstance(s_desc, str) and str(s_desc).strip() else None
+    s_parents = [str(p).strip() for p in (obj.get("suggested_parents") or []) if str(p).strip()] if isinstance(obj.get("suggested_parents"), list) else []
+    s_rels = obj.get("suggested_relations") if isinstance(obj.get("suggested_relations"), list) else []
     return {
         "verdict": verdict,
         "category": re.sub(r"[^a-z0-9_]+", "_", str(obj.get("category") or "other").lower()).strip("_") or "other",
         "reason": str(obj.get("reason") or "").strip(),
         "confidence": conf,
+        "suggested_description": s_desc,
+        "suggested_parents": s_parents,
+        "suggested_relations": s_rels,
     }
 
 
@@ -176,7 +197,7 @@ def call_local_qwen35b(
     payload = {
         "model": model,
         "temperature": 0.0,
-        "max_tokens": 256,
+        "max_tokens": 384,
         "chat_template_kwargs": {"enable_thinking": False},
         "messages": [
             {"role": "system", "content": system_prompt},
@@ -535,6 +556,141 @@ def build_guard_summary(cfg: GrowGuardConfig = GrowGuardConfig()) -> dict[str, A
     }
 
 
+def eval_all_resumable(
+    kind: str,
+    items: list[dict[str, Any]],
+    out_all: Path,
+    *,
+    cfg: GrowGuardConfig = GrowGuardConfig(),
+    valid_ids: set[str] | None = None,
+    labels_by_id: dict[str, str] | None = None,
+    dev_ids: set[str] | None = None,
+    dev_texts: set[str] | None = None,
+    llm_fn: LLMCallable | None = None,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Resumably evaluate every item in a corpus, flushing each JSONL row immediately with suggestions."""
+    if kind not in {"bank", "map"}:
+        raise ValueError(f"Unsupported guard kind: {kind!r}")
+    v_ids = valid_ids if valid_ids is not None else set()
+    l_map = labels_by_id if labels_by_id is not None else {}
+    d_ids = dev_ids if dev_ids is not None else set()
+    d_texts = dev_texts if dev_texts is not None else set()
+    sys_prompt = _BANK_SYSTEM_PROMPT if kind == "bank" else _MAP_SYSTEM_PROMPT
+    call_llm = llm_fn or (
+        lambda s, u: call_local_qwen35b(s, u, base_url=cfg.llm_base_url, model=cfg.llm_model, timeout_s=cfg.timeout_s)
+    )
+
+    done_ids: set[str] = set()
+    good = bad = severe = with_sugg = 0
+    cat_counts: collections.Counter[str] = collections.Counter()
+    out_all.parent.mkdir(parents=True, exist_ok=True)
+    if out_all.exists():
+        for line in out_all.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            done_ids.add(str(r.get("id") or ""))
+            v = r.get("verdict")
+            if v == "good":
+                good += 1
+            elif v == "severe":
+                severe += 1
+                cat_counts[str(r.get("category") or "other")] += 1
+            else:
+                bad += 1
+                cat_counts[str(r.get("category") or "other")] += 1
+            if r.get("suggested_description") or r.get("suggested_parents") or r.get("suggested_relations"):
+                with_sugg += 1
+
+    pending = [it for it in items if str(it.get("id") or "") not in done_ids]
+    t_start = time.time()
+    t_hb = t_start
+    newly_done = 0
+    with out_all.open("a", encoding="utf-8") as fh:
+        for idx, item in enumerate(pending, 1):
+            pre = _precheck_bank_item(item, v_ids, d_ids, d_texts) if kind == "bank" else _precheck_map_item(item)
+            if pre is not None:
+                result = {
+                    **pre,
+                    "suggested_description": None,
+                    "suggested_parents": [],
+                    "suggested_relations": [],
+                }
+                source = "deterministic_precheck"
+            elif dry_run:
+                result = {
+                    "verdict": "good",
+                    "category": "dry_run_skip",
+                    "reason": "dry-run skipped LLM call",
+                    "confidence": 1.0,
+                    "suggested_description": None,
+                    "suggested_parents": [],
+                    "suggested_relations": [],
+                }
+                source = "dry_run"
+            else:
+                llm_payload = _format_bank_item_for_llm(item, l_map) if kind == "bank" else item
+                result = call_llm(sys_prompt, json.dumps(llm_payload, ensure_ascii=False))
+                source = cfg.llm_model
+
+            row = {
+                "id": str(item.get("id") or ""),
+                "kind": kind,
+                "verdict": result["verdict"],
+                "category": result["category"],
+                "reason": result["reason"],
+                "confidence": result["confidence"],
+                "suggested_description": result.get("suggested_description"),
+                "suggested_parents": result.get("suggested_parents") or [],
+                "suggested_relations": result.get("suggested_relations") or [],
+                "source": source,
+                "timestamp": _utc_now(),
+            }
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            fh.flush()
+            newly_done += 1
+            if row["verdict"] == "good":
+                good += 1
+            elif row["verdict"] == "severe":
+                severe += 1
+                cat_counts[row["category"]] += 1
+            else:
+                bad += 1
+                cat_counts[row["category"]] += 1
+            if row["suggested_description"] or row["suggested_parents"] or row["suggested_relations"]:
+                with_sugg += 1
+
+            now = time.time()
+            if (now - t_hb) >= 60.0 or idx == len(pending):
+                elapsed = now - t_start
+                rate = idx / max(elapsed, 1e-6)
+                eta = (len(pending) - idx) / max(rate, 1e-6)
+                print(
+                    f"[PROGRESS] eval_all({kind}): {len(done_ids) + idx}/{len(items)} "
+                    f"({100.0 * (len(done_ids) + idx) / max(1, len(items)):.1f}%) "
+                    f"good={good} bad={bad} severe={severe} sugg={with_sugg} "
+                    f"s/item={elapsed / idx:.2f} elapsed={elapsed:.0f}s eta={eta:.0f}s",
+                    flush=True,
+                )
+                t_hb = now
+
+    return {
+        "status": "EVAL_ALL_COMPLETE",
+        "kind": kind,
+        "total": len(items),
+        "resumed_from": len(done_ids),
+        "newly_evaluated": newly_done,
+        "good": good,
+        "bad": bad,
+        "severe": severe,
+        "with_suggestions": with_sugg,
+        "categories": dict(cat_counts.most_common()),
+        "out_all": str(out_all),
+        "timestamp": _utc_now(),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--li146-dir", type=Path, default=DEFAULT_LI146_DIR)
@@ -542,6 +698,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--kind", choices=["bank", "map"], default=None)
     ap.add_argument("--input", type=Path, default=None)
     ap.add_argument("--accepted-out", type=Path, default=None)
+    ap.add_argument("--eval-all", action="store_true", help="Evaluate all items resumably without pausing")
+    ap.add_argument("--out-all", type=Path, default=None, help="Output JSONL for --eval-all")
     ap.add_argument("--check-dev", type=Path, default=None)
     ap.add_argument("--check-every", type=int, default=100)
     ap.add_argument("--bank-milestone", type=int, default=1000)
@@ -615,6 +773,24 @@ def main(argv: list[str] | None = None) -> int:
             t80 = str(r.get("text") or "").strip()[:80]
             if t80:
                 dev_texts.add(t80)
+
+    if args.eval_all:
+        if not args.out_all:
+            ap.error("--out-all is required when --eval-all is passed")
+        guard_not_sealed_test(args.out_all)
+        report = eval_all_resumable(
+            args.kind,
+            items,
+            args.out_all,
+            cfg=cfg,
+            valid_ids=valid_ids,
+            labels_by_id=labels_by_id,
+            dev_ids=dev_ids,
+            dev_texts=dev_texts,
+            dry_run=args.dry_run,
+        )
+        print(json.dumps(report, indent=2), flush=True)
+        return 0
 
     report = process_batch(
         args.kind,
