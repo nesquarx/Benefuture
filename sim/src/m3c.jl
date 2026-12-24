@@ -2116,10 +2116,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             (p.pop_coupling && !(being_alive[b] && pop_born[b] == 0)) && continue   # grown, as the sim reads adults
             n += 1; su += s.u[b]
         end
-        (Float64(n), n == 0 ? 0.0 : su / n)
+        (Float64(n), n == 0 ? 0.0 : max(0.0, su / n))   # levels can sit below zero; the rate reads them floored
     end
     work0 = workforce()
-    work0[1] > 0 || (work0 = (Float64(length(s.u)), sum(s.u) / length(s.u)))
+    work0[1] > 0 || (work0 = (Float64(length(s.u)), max(0.0, sum(s.u) / length(s.u))))
     # The Goal's success pattern (L74): floors of U and H, their medians (the distribution pushed),
     # the peak of U, and the deepest single-being drop in either since the last record (harm's peak).
     last_state = Ref((copy(s.u), copy(s.h)))
@@ -2588,7 +2588,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    h_pos_own = h_pos[:, cols], h_neg_own = h_neg[:, cols], relevance_own = own_rel,
                    relevance_leaf = own_rel[:, 1:L], relevance_resid = own_rel[:, (L + 1):(L + np)],
                    relevance_parent = reduce(vcat, [relevance_parents(a)' for a in 1:na]),
-                   reinvested = reinvested[cols], overflow_agent = overflow_agent, ra_withheld = ra_withheld[], budget_unfunded = budget.unfunded[], budget_uncashable = budget.uncashable[], supplier_income = supplier_income[],
+                   reinvested = reinvested[cols], overflow_agent = overflow_agent, ra_withheld = ra_withheld[], budget_unfunded = budget.unfunded[], budget_uncashable = budget.uncashable[], extraction_rate = rate_now[], supplier_income = supplier_income[],
                    ra_unit_value = copy(ra_unit_value), ra_supply_est = ra_supply_est[], ra_regen_est = ra_regen_est[],
                    ra_alloc = (s_uv = sum(ra_unit_value); s_uv > 0 ? ra_unit_value ./ s_uv : fill(1.0 / ntrue, ntrue)),
                    ra_reserve_target = reserve_target[], ra_reserve_balance = commons_reserve[],
@@ -4251,7 +4251,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         if p.extraction === :renewable
             w_now, u_now = workforce()
             rate_now[] = extraction_multiplier(w_now, work0[1], u_now, work0[2]; e_work = p.extract_e_work, e_under = p.extract_e_under, ceiling = p.extract_ceiling)
-            cap_now[] = p.capacity * rate_now[]
+            cap_now[] = p.capacity * max(rate_now[], 1e-9)   # no workers extract nothing; the floor keeps prices finite
         end
         regen_amt = p.regen * cap_now[] * max(0.0, 1 + p.regen_σ * randn(nrng))
         if priced_pop   # the care units dependents drew (physical capacity, 8.216)

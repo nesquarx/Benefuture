@@ -1099,13 +1099,14 @@ end
     # Desired outcome (to hold once RA is built): claims stay within a governed horizon of capacity (here 50 steps) and do
     # not keep growing with run length. Red on the current code: 27.6 → 107.6 → 220 steps of capacity at 60/120/240 steps.
     ag = [DomainAgent([k == l ? 0.5 : 0.0 for l in 1:2], [k == l ? 1.0 : 0.0 for l in 1:2], 0.0) for k in 1:2 for r in 1:4]
-    P(T) = M3cParams(ToyParams(n = 40, steps = T, plans = 6), ag, [1, 1], trues(2); λpos = 0.05, λneg = 0.02)
+    # The hypothesis is against fixed capacity, so the extraction rate is pinned (8.222 moves it with understanding, 8.223).
+    P(T) = M3cParams(ToyParams(n = 40, steps = T, plans = 6), ag, [1, 1], trues(2); λpos = 0.05, λneg = 0.02, extraction = :fixed)
     claimed(T) = (p = P(T); sum(run_m3c(p; seed = 1).balance) / (p.regen * p.capacity * p.cost_per_touch))
     short, long = claimed(60), claimed(240)
     @test long > short                       # the undesired outcome without resource accounting
     @test long > 50.0
     # With global resource accounting (`ra_horizon` 50): issuance capped at the headroom, claims stay within the horizon.
-    PR(T) = M3cParams(ToyParams(n = 40, steps = T, plans = 6), ag, [1, 1], trues(2); λpos = 0.05, λneg = 0.02, ra_horizon = 50.0)
+    PR(T) = M3cParams(ToyParams(n = 40, steps = T, plans = 6), ag, [1, 1], trues(2); λpos = 0.05, λneg = 0.02, ra_horizon = 50.0, extraction = :fixed)
     bounded(T) = (p = PR(T); sum(run_m3c(p; seed = 1).balance) / (p.regen * p.capacity * p.cost_per_touch))
     @test bounded(240) <= 50.0 + 1e-6
 end
