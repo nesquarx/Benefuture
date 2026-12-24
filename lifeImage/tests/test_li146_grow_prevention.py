@@ -103,3 +103,12 @@ def test_migration_never_invents_a_score():
     a = act(span="sat the SAT", relations={"content": ["f.gardening"], "outcome": ["f.sat"]})
     mig.migrate_act(a, not_domains, bank)
     assert a["credential"]["score_source"] == "assumed_min_pass" and a["credential"]["scores"] is None
+
+
+def test_the_bank_s_own_names_attach_credentials_and_abbreviations_keep_their_case():
+    from lifeimage import li146_credential_attach as attach
+    assert attach.record_named_in("became a registered nurse licence holder") == "cred.us.registered_nurse_licence"
+    assert attach.record_named_in("He scored 1450 on the SAT") == "cred.sat.total"
+    assert attach.record_named_in("they sat in the hall") is None
+    a = act(span="earned her RN licence", outcome_text="RN licence", relations={"content": ["f.gardening"]})
+    assert attach.attach_credential(a) == "matched" and a["credential"]["record"] == "cred.us.registered_nurse_licence"

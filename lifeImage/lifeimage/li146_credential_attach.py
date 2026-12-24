@@ -1,0 +1,136 @@
+"""LI.146(e): credentials leave the domain slots and are attached to the act as `credential` entries from the LI.102 bank.
+
+A credential-like graph node (classified level, test, licence or status in `credential_node_map.jsonl`) is not a domain: in an act it
+is replaced by `credential` {record, patch, scores, score_source, ...}. A degree named in the act's words with no node is matched by
+those words. Scores are never invented: a scorecard with no stated score is `assumed_min_pass` (author: withholding gains nothing).
+Used by the extractor (after selection), the bank lint and the grow guard, and the one-off bank migration."""
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from lifeimage import credentials as creds
+
+CREDENTIAL_NODE_MAP = Path(__file__).resolve().parents[1] / "data/library/li146/credential_node_map.jsonl"
+CRED_WORD_RX = re.compile(
+    r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e|certificat\w*|bachelor\S*|master'?s|matric\w*|baccalaur\w*)\b", re.I
+)
+SCORE_SOURCES = ("reported", "assumed_min_pass")
+NODE_TO_RECORD = {
+    "f.bachelor_s_degree": "cred.isced.6_bachelors",
+    "f.academic_bachelor_s_degree_programmes": "cred.isced.6_bachelors",
+    "f.professional_bachelor_s_degree_programme": "cred.isced.6_bachelors",
+    "f.three_to_four_year_first_degree": "cred.isced.6_bachelors",
+    "f.fine_arts_design_and_performing_arts_deg": "cred.isced.6_bachelors",
+    "f.master_s_degree": "cred.isced.7_masters",
+    "f.academic_master_s_level_study": "cred.isced.7_masters",
+    "f.professional_master_s_level_study": "cred.isced.7_masters",
+    "f.long_first_degree_of_over_four_years": "cred.isced.7_masters",
+    "f.doctorate": "cred.isced.8_doctorate",
+    "f.upper_secondary_general_education_completion": "cred.isced.3_upper_secondary",
+    "f.lower_secondary_general_education_completion": "cred.isced.2_lower_secondary",
+    "f.medical_licence_to_practise": "cred.prof.medical_licence",
+    "f.sat": "cred.sat.total",
+    "f.act": "cred.act.composite_30_plus",
+}
+WORDS_TO_RECORD = [
+    (re.compile(r"\b(ph\.?\s?d|doctorate|doctoral degree|d\.phil)\b", re.I), "cred.isced.8_doctorate"),
+    (re.compile(r"\b(master'?s|m\.?sc|mba|m\.?phil)\b", re.I), "cred.isced.7_masters"),
+    (re.compile(r"\b(bachelor'?s?|b\.?sc|undergraduate degree)\b", re.I), "cred.isced.6_bachelors"),
+    (re.compile(r"\b(high school diploma|secondary school certificate)\b", re.I), "cred.isced.3_upper_secondary"),
+]
+
+
+NAME_KINDS = ("qualification", "licence", "certification", "test_score", "ranking")  # awards and scholarships wait for a ruling
+
+
+@lru_cache(maxsize=1)
+def _name_index() -> list[tuple[re.Pattern[str], str]]:
+    """The bank's own names, longest first: abbreviations match case-sensitively, other names case-insensitively."""
+    _, bank, _ = credential_context()
+    pairs = []
+    for rid, r in bank.items():
+        if r.get("kind") not in NAME_KINDS:
+            continue
+        for n in r.get("names") or []:
+            t = str(n.get("text") if isinstance(n, dict) else n).strip()
+            if len(t) < 3 and not re.fullmatch(r"[A-Z0-9&.+-]{2}", t):
+                continue
+            flags = 0 if re.fullmatch(r"[A-Z0-9&.+-]{2,8}", t) else re.I
+            pairs.append((len(t), re.compile(r"(?<![A-Za-z])" + re.escape(t) + r"(?![A-Za-z])", flags), rid))
+    return [(rx, rid) for _, rx, rid in sorted(pairs, key=lambda x: -x[0])]
+
+
+def record_named_in(text: str) -> str | None:
+    """The credential record the words name: the bank's names first, then generic degree words."""
+    for rx, rid in _name_index():
+        if rx.search(text):
+            return rid
+    return next((r for rx, r in WORDS_TO_RECORD if rx.search(text)), None)
+
+
+@lru_cache(maxsize=1)
+def credential_context() -> tuple[frozenset[str], dict[str, dict[str, Any]], re.Pattern[str] | None]:
+    """Credential-like nodes that are not domains, the credential bank, and a case-sensitive pattern of its abbreviation names."""
+    not_domains: set[str] = set()
+    if CREDENTIAL_NODE_MAP.exists():
+        for line in CREDENTIAL_NODE_MAP.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line) if line.strip() else {}
+            if row.get("class") in ("level", "test", "licence", "status"):
+                not_domains.add(row["id"])
+    bank = creds._shipped()
+    names = {str(n.get("text") if isinstance(n, dict) else n).strip() for r in bank.values() for n in r.get("names") or []}
+    caps = sorted(re.escape(n) for n in names if re.fullmatch(r"[A-Z0-9&.+-]{2,8}", n))
+    rx = re.compile(r"(?<![A-Za-z])(" + "|".join(caps) + r")(?![A-Za-z])") if caps else None
+    assert all(r in bank for r in NODE_TO_RECORD.values()), "a mapped record is missing from the credential bank"
+    return frozenset(not_domains), bank, rx
+
+
+def names_a_credential(text: str) -> bool:
+    _, _, caps_rx = credential_context()
+    return bool(CRED_WORD_RX.search(text) or (caps_rx and caps_rx.search(text)))
+
+
+def attach_credential(act: dict[str, Any]) -> str:
+    """Moves a credential out of the act's domain slots into `credential`. Returns 'moved', 'matched', 'no_record' or ''."""
+    if isinstance(act.get("credential"), dict) or act.get("actor") != "focus":
+        return ""
+    not_domains, bank, _ = credential_context()
+    rels = act.get("relations") or {}
+    found = [d for slot in list(rels) for d in (rels.get(slot) or []) if d in not_domains]
+    mapped = [d for d in found if d in NODE_TO_RECORD]
+    record = NODE_TO_RECORD[mapped[0]] if mapped else None
+    how = "moved"
+    if record is None and found:
+        return "no_record"
+    if record is None:
+        said = f"{act.get('span') or ''} {act.get('outcome_text') or ''}"
+        if act.get("status") not in ("occurred", "claimed") or not names_a_credential(said):
+            return ""
+        record = record_named_in(said)
+        if record is None:
+            return "no_record"
+        how = "matched"
+    for slot in list(rels):
+        rels[slot] = [d for d in (rels.get(slot) or []) if d not in mapped]
+    for key in ("domain_weights", "domain_confidences"):
+        if isinstance(act.get(key), dict):
+            act[key] = {d: v for d, v in act[key].items() if d not in mapped}
+    scored = bank[record].get("kind") in creds.SCORECARD_KINDS
+    act["credential"] = {"record": record, "patch": None, "scores": None,
+                         "score_source": "assumed_min_pass" if scored else None, "migrated_from": mapped or "words"}
+    if not any(rels.get(s) for s in rels):
+        act["no_leaf_fits"] = True
+    return how
+
+
+def migrate_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Deep copies of labelled rows with credentials attached, so references labelled before LI.146(e) score like-for-like."""
+    out = json.loads(json.dumps(rows))
+    for r in out:
+        for a in r.get("acts") or []:
+            attach_credential(a)
+    return out

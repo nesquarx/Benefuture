@@ -57,7 +57,8 @@ _STEP3_SYSTEM_PROMPT = (
     "- Honours/namings (e.g. a street or prize named after someone) confer no skill: leave `form`/`content` empty.\n"
     "- Examples (illustrative format only):\n"
     '  * "taught organic chemistry at a community college" (outcome_text="") -> 1 form (Teaching), 1 content (Organic chemistry), 0 outcome, 0-1 setting.\n'
-    '  * "earned a nursing license" (outcome_text="earned a nursing license") -> 1 form (Nursing studies), 0-1 content, 1 outcome (Nursing licence), outcome_strength="strong".\n'
+    '  * "earned a nursing license" (outcome_text="earned a nursing license") -> 1 form (Nursing studies), 0-1 content, 0 outcome, outcome_strength="strong": '
+    'degrees, licences, certificates and test scores are credentials, attached by code from the credential bank, never chosen as domains.\n'
     '  * "had a fellowship named in her honour" (outcome_text="fellowship named in her honour") -> 0 form, 0 content, 1 outcome (if honours fits), outcome_strength="weak".\n'
     "- Prefer the most specific `f.` fine domain that fits. If only a broad `c.` domain fits, set `no_leaf_fits`: true. Empty is better than a loose guess."
 )
@@ -565,8 +566,15 @@ def extract_paragraph(
     top_k: int = 15,
     reranker: Any | None = None,
     shortlist_k: int = 35,
+    attach_credentials: bool = True,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Run full Pre-step + Step 1 + Step 2 + Step 3 extraction on one paragraph."""
+    """Run full Pre-step + Step 1 + Step 2 + Step 3 extraction on one paragraph.
+
+    Credentials are not domains (LI.146(e)): credential-like nodes never reach the selector's shortlist, and a degree, licence or
+    test the act names is attached as `credential` from the LI.102 bank (`li146_credential_attach`)."""
+    from lifeimage import li146_credential_attach as attach
+
+    not_domains = attach.credential_context()[0] if attach_credentials else frozenset()
     valid_ids = {str(n["id"]) for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
     para_text = str(para_row.get("text") or "")
     t0 = time.perf_counter()
@@ -597,7 +605,9 @@ def extract_paragraph(
         verb = str(act.get("verb") or "")
         sent = enclosing_sentence_for_span(para_text, span)
         fetch_k = max(top_k, shortlist_k) if reranker is not None else top_k
-        cands = shortlister.shortlist(span, verb=verb, top_k=fetch_k)
+        cands = shortlister.shortlist(span, verb=verb, top_k=fetch_k + 8 if not_domains else fetch_k)
+        if not_domains:
+            cands = [c for c in cands if c.get("id") not in not_domains][:fetch_k]
         if reranker is not None and cands:
             cands = reranker.rerank(f"{verb}: {span}" if verb else span, cands, top_k=top_k)
         user_msg = _format_step3_user(act, cands, sentence=sent)
@@ -609,6 +619,8 @@ def extract_paragraph(
         t_s3 += time.perf_counter() - ts
         raw_obj = resolve_index_selection(_extract_json_obj(raw_text), cands)
         norm, st = verify_step3_selection(raw_obj, act, valid_ids=valid_ids, id_map=id_map)
+        if attach_credentials:
+            attach.attach_credential(norm)
         dropped_inv += st["dropped_invalid_domains"]
         kept_doms += st["domains_kept"]
         all_new_domains.extend(norm.pop("new_domains", []))
@@ -656,8 +668,21 @@ def run_extraction_batch(
     reranker_name: str | None = None,
     adapter_path: str | Path | None = None,
     resume: bool = True,
+    backend: str = "auto",
+    gguf_repo: str | None = None,
+    gguf_file: str | None = None,
+    gguf_path: str | Path | None = None,
+    engine_factory: Callable[[], Any] | None = None,
+    shortlister_factory: Callable[[dict[str, Any]], Any] | None = None,
 ) -> dict[str, Any]:
-    """Run resumable end-to-end extraction over a JSONL of paragraphs with 60s heartbeats."""
+    """Run resumable end-to-end extraction over a JSONL of paragraphs with 60s heartbeats.
+
+    `backend`: 'mlx' (Apple silicon), 'llamacpp' (any Linux CPU: GitHub runners, cloud sessions; `li146_cloud_engine`), or 'auto'."""
+    from lifeimage import li146_cloud_engine as cloud
+
+    backend = cloud.resolve_backend(backend)
+    if backend == "llamacpp" and adapter_path:
+        raise ValueError("MLX LoRA adapters run only on the mlx backend")
     guard_not_sealed_test(input_path)
     if eval_gold_path is not None:
         guard_not_sealed_test(eval_gold_path)
@@ -685,9 +710,16 @@ def run_extraction_batch(
     pending = [r for r in rows if str(r.get("id") or "") not in done_by_id]
     metas: list[dict[str, Any]] = []
     if pending:
-        shortlister = GraniteShortlister(graph, model_name=embedder_name)
+        shortlister = shortlister_factory(graph) if shortlister_factory else GraniteShortlister(graph, model_name=embedder_name)
         reranker = CrossEncoderReranker(reranker_name) if reranker_name else None
-        engine = SharedMLXEngine(model_name=model_name, adapter_path=adapter_path)
+        if engine_factory is not None:
+            engine = engine_factory()
+        elif backend == "llamacpp":
+            engine = cloud.LlamaCppEngine(
+                gguf_repo or cloud.DEFAULT_GGUF_REPO, gguf_file or cloud.DEFAULT_GGUF_FILE, model_path=gguf_path
+            )
+        else:
+            engine = SharedMLXEngine(model_name=model_name, adapter_path=adapter_path)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         t_start = time.time()
         t_hb = t_start
@@ -725,20 +757,25 @@ def run_extraction_batch(
     ordered = [done_by_id[str(r.get("id") or "")] for r in rows if str(r.get("id") or "") in done_by_id]
     summary: dict[str, Any] = {
         "out": str(out_path),
+        "backend": backend,
+        "model": (str(gguf_path) if gguf_path else f"{gguf_repo or cloud.DEFAULT_GGUF_REPO}/{gguf_file or cloud.DEFAULT_GGUF_FILE}")
+        if backend == "llamacpp" else model_name,
         "graph": str(graph_path.name),
         "paragraphs": len(ordered),
         "newly_processed": len(metas),
         "avg_s_per_para": round(sum(m["elapsed_s"] for m in metas) / max(1, len(metas)), 2) if metas else None,
         "peak_rss_mb": max((m["rss_mb"] for m in metas), default=None),
-        "peak_mlx_mb": max((m["mlx_peak_mb"] for m in metas if m["mlx_peak_mb"] is not None), default=None),
+        "peak_mlx_mb": max((m["mlx_peak_mb"] for m in metas if m.get("mlx_peak_mb") is not None), default=None),
         "dropped_invalid_domains": sum(m["dropped_invalid_domains"] for m in metas),
         "dropped_non_verbatim": sum(m["dropped_non_verbatim"] for m in metas),
         "auto_high_conf": sum(1 for r in ordered if r.get("review_status") == "auto_high_conf"),
         "needs_review": sum(1 for r in ordered if r.get("review_status") == "needs_review"),
     }
     if eval_gold_path is not None:
+        from lifeimage import li146_credential_attach as attach
+
         gold_rows = [json.loads(x) for x in eval_gold_path.read_text(encoding="utf-8").splitlines() if x.strip()]
-        summary["score"] = li146_score.compare(ordered, gold_rows, graph, id_map=id_map)
+        summary["score"] = li146_score.compare(ordered, attach.migrate_rows(gold_rows), graph, id_map=id_map)
     return summary
 
 
@@ -757,6 +794,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--reranker", default=None, help="Optional CrossEncoder reranker model (e.g. BAAI/bge-reranker-v2-m3)")
     ap.add_argument("--adapter-path", type=Path, default=None, help="Optional MLX LoRA adapter directory")
     ap.add_argument("--no-resume", action="store_true")
+    ap.add_argument("--backend", default="auto", choices=["auto", "mlx", "llamacpp"],
+                    help="mlx on Apple silicon; llamacpp on any Linux CPU (GitHub runners, cloud sessions); auto picks")
+    ap.add_argument("--gguf-repo", default=None, help="Hugging Face repo of the GGUF model (llamacpp backend)")
+    ap.add_argument("--gguf-file", default=None, help="GGUF file in that repo (llamacpp backend)")
+    ap.add_argument("--gguf-path", type=Path, default=None, help="Local GGUF file instead of a download (llamacpp backend)")
     args = ap.parse_args(argv)
 
     reranker_arg = None if (not args.reranker or str(args.reranker).lower() == "none") else args.reranker
@@ -774,6 +816,10 @@ def main(argv: list[str] | None = None) -> int:
         reranker_name=reranker_arg,
         adapter_path=args.adapter_path,
         resume=not args.no_resume,
+        backend=args.backend,
+        gguf_repo=args.gguf_repo,
+        gguf_file=args.gguf_file,
+        gguf_path=args.gguf_path,
     )
     print(json.dumps(summary, indent=2), flush=True)
     return 0

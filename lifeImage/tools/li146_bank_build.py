@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from lifeimage import credentials as creds
+from lifeimage import li146_credential_attach as attach
 from lifeimage import li146_extractor as ext
 from lifeimage import li146_prestep as prestep
 from lifeimage import li146_step1_parse as step1
@@ -116,26 +117,12 @@ def infer_focus_for_paragraph(text: str) -> str | None:
     return None
 
 
-CREDENTIAL_NODE_MAP = Path(__file__).resolve().parents[1] / "data/library/li146/credential_node_map.jsonl"
-_CRED_WORD_RX = re.compile(r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e|certificat\w*|bachelor\S*|master\S*|matric\w*|baccalaur\w*)\b", re.I)
-SCORE_SOURCES = ("reported", "assumed_min_pass")
+_CRED_WORD_RX = attach.CRED_WORD_RX
+SCORE_SOURCES = attach.SCORE_SOURCES
 
 
-def _credential_context() -> tuple[set[str], dict[str, dict[str, Any]], re.Pattern[str] | None]:
-    """Credential-like graph nodes that must not be placed as domains (LI.146(e)), the credential bank, and its names."""
-    if not hasattr(_credential_context, "cache"):
-        not_domains: set[str] = set()
-        if CREDENTIAL_NODE_MAP.exists():
-            for line in CREDENTIAL_NODE_MAP.read_text(encoding="utf-8").splitlines():
-                row = json.loads(line) if line.strip() else {}
-                if row.get("class") in ("level", "test", "licence", "status"):
-                    not_domains.add(row["id"])
-        bank = creds._shipped()
-        names = {str(n.get("text") if isinstance(n, dict) else n).strip() for r in bank.values() for n in r.get("names") or []}
-        caps = sorted(re.escape(n) for n in names if re.fullmatch(r"[A-Z0-9&.+-]{2,8}", n))
-        rx = re.compile(r"(?<![A-Za-z])(" + "|".join(caps) + r")(?![A-Za-z])") if caps else None
-        _credential_context.cache = (not_domains, bank, rx)
-    return _credential_context.cache
+def _credential_context():
+    return attach.credential_context()
 
 
 def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dict[str, Any]:

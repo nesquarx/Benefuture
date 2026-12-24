@@ -155,7 +155,9 @@ def test_extract_paragraph_end_to_end_stubbed():
     assert rec["id"] == "p1"
     assert len(rec["acts"]) == 2
     assert rec["acts"][0]["relations"]["form"] == ["f.dental_studies"]
-    assert rec["acts"][1]["relations"]["outcome"] == ["f.doctorate"]
+    # LI.146(e): the doctorate is a credential, not a domain: it leaves the slots and is attached from the credential bank.
+    assert rec["acts"][1]["relations"]["outcome"] == [] and rec["acts"][1]["relations"]["form"] == []
+    assert rec["acts"][1]["credential"]["record"] == "cred.isced.8_doctorate"
     assert rec["acts"][1]["outcome_strength"] == "strong"
     assert rec["review_status"] == "auto_high_conf"
     assert rec["min_confidence"] >= 0.88
