@@ -161,7 +161,7 @@ def build_step3_sft_example(
 
 
 def build_lora_dataset(
-    bank_path: Path = DEFAULT_BANK,
+    bank_paths: Path | list[Path] = DEFAULT_BANK,
     data_dir: Path = DEFAULT_DATA_DIR,
     *,
     dev_path: Path = DEFAULT_DEV,
@@ -169,9 +169,24 @@ def build_lora_dataset(
     top_k: int = 25,
     valid_share: float = 0.10,
 ) -> dict[str, Any]:
-    step1.guard_not_sealed_test(bank_path)
+    paths = [bank_paths] if isinstance(bank_paths, Path) else list(bank_paths)
+    rows: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for bp in paths:
+        step1.guard_not_sealed_test(bp)
+        if not bp.exists():
+            continue
+        for line in bp.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            rid = str(r.get("id") or "")
+            if rid and rid in seen_ids:
+                continue
+            if rid:
+                seen_ids.add(rid)
+            rows.append(r)
     step1.guard_not_sealed_test(dev_path)
-    rows = [json.loads(x) for x in bank_path.read_text(encoding="utf-8").splitlines() if x.strip()]
     guard_no_dev_or_test_overlap(rows, dev_path)
 
     graph = step1.load_domain_graph(graph_path)
@@ -223,11 +238,11 @@ def run_mlx_lora(
     adapter_dir: Path = DEFAULT_ADAPTER_DIR,
     *,
     model_name: str = DEFAULT_MODEL,
-    iters: int = 300,
-    lr: float = 1e-4,
+    iters: int = 200,
+    lr: float = 2e-5,
     num_layers: int = 16,
     grad_accum: int = 4,
-    max_seq_length: int = 2048,
+    max_seq_length: int = 3072,
 ) -> int:
     adapter_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
@@ -244,7 +259,7 @@ def run_mlx_lora(
         "--max-seq-length", str(max_seq_length),
         "--grad-checkpoint",
         "--steps-per-report", "20",
-        "--steps-per-eval", "60",
+        "--steps-per-eval", "40",
         "--val-batches", "10",
         "--save-every", "100",
         "--adapter-path", str(adapter_dir),
@@ -256,24 +271,33 @@ def run_mlx_lora(
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--bank", type=Path, default=DEFAULT_BANK)
+    ap.add_argument("--bank", type=Path, action="append", default=[], help="One or more verified training bank JSONL files")
     ap.add_argument("--dev", type=Path, default=DEFAULT_DEV)
     ap.add_argument("--graph", type=Path, default=DEFAULT_GRAPH)
     ap.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
     ap.add_argument("--adapter-dir", type=Path, default=DEFAULT_ADAPTER_DIR)
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--top-k", type=int, default=25)
-    ap.add_argument("--iters", type=int, default=300)
-    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--iters", type=int, default=200)
+    ap.add_argument("--lr", type=float, default=2e-5)
+    ap.add_argument("--max-seq-length", type=int, default=3072)
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--train", action="store_true")
     args = ap.parse_args(argv)
 
+    banks = list(args.bank) if args.bank else [DEFAULT_BANK]
     if args.build or not (args.data_dir / "train.jsonl").exists():
-        rep = build_lora_dataset(args.bank, args.data_dir, dev_path=args.dev, graph_path=args.graph, top_k=args.top_k)
+        rep = build_lora_dataset(banks, args.data_dir, dev_path=args.dev, graph_path=args.graph, top_k=args.top_k)
         print(json.dumps(rep, indent=2), flush=True)
     if args.train:
-        rc = run_mlx_lora(args.data_dir, args.adapter_dir, model_name=args.model, iters=args.iters, lr=args.lr)
+        rc = run_mlx_lora(
+            args.data_dir,
+            args.adapter_dir,
+            model_name=args.model,
+            iters=args.iters,
+            lr=args.lr,
+            max_seq_length=args.max_seq_length,
+        )
         return rc
     return 0
 
