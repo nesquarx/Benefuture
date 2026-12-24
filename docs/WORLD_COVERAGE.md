@@ -7,6 +7,23 @@ be composed into one world. Evidence: [`sim/README.md`](../sim/README.md) (Cover
 Parsimony audit, Governed thresholds), [`docs/PLAN.md`](PLAN.md) Part 2, [`docs/CLAIMS.md`](CLAIMS.md), and the
 constructors and defaults in `sim/src/`. Counts are tallied from the table; recount them when a column changes.
 
+## The first unified world
+
+The finish line (author, 2026-12-24, 8.236): the economy, education, justice and governance working together on the
+technology network, with every mechanism so far simulated on its own. Read from the builders on 2026-12-24
+(`world(...; arm = :bf, pop = true)` and its governance and unified parameters); the step that switches a piece on
+is in brackets. This world is done when the middle column is empty; thresholds are tuned after that, and the right
+column is built alongside.
+
+| Part | On today | Built and tested apart, off here | Never simulated |
+|---|---|---|---|
+| **Economy** | competing models and currencies, probabilistic escrow, resource prices and a renewable stock, resource accounting, transaction chains and causal distribution, overflow, minting and burning by outcome, contracts screened for harm | effects learned from records and subgroup findings (UW16); agents entering (UW16); rival accounts of the same outcome (measurement chains, UW17) | basic needs for everyone and a real surplus of stock and extraction (UW14; the reserve built is wrong, 8.234); people with money and wants of their own (UW16) |
+| **Education** | critical thinking and warnings as inputs to accidents and votes | the living population: births, childhood, school, research, ages, deaths (`pop`, off by default; UW12, UW13); understanding by its equation, and the kinds of understanding, happiness and harm by priority (UW17) | records that hold what is known, adult learning, ageing and forgetting (UW13, UW16) |
+| **Justice** | accident against crime, repair paid from penalties, escalating sanctions with rehabilitation, liability along chains of transactions, response to outsiders, posthumous shares | a panel of judges with audits of its verdicts, for the convicted and the acquitted (UW15); freedom's boundary on irreparable harm (UW15) | disputes heard and settled; deaths and injuries from hazards (UW15) |
+| **Governance** | weighted votes, capped and audited delegation, deliberation, threshold changes tried and judged by outcome, decisions made at the smallest scope, nested clusters with their own reserves | ballots of stated confidence (UW16); the debatable escape and shadow candidates (UW17) | votes of the people themselves, laws made and repealed (L104, L106), the Administration as an elected body (UW16 on); oversight by sophonts; phase 2 and the data tiers (no rule in the sources yet, 8.186) |
+| **Technology network** | one trust network for contacts, claims, rumours and votes; truth levels and source tags; identities bound by clusters, with newcomers and sybils; privacy as noise by tier; the immutable log | forks and merges of identities in mid-run (UW17); the social network's art and culture (UW17); admission of whole communities (UW17) | two-way visible queries about a person (L133) |
+| **Under attack** | one steady and one intermittent deceiver, a colluding bloc, a slanderer, two opportunists, two outsiders | colluding models, gamed profiles, suppliers who withhold, identities shed to escape a record, routing harm through outsiders, and the search for the worst mix of them (`sim/battery/attack.jl`), all run as one attack suite on the whole world (UW17) | |
+
 ## Worlds (columns)
 
 | Column | World | Source | What it composes |

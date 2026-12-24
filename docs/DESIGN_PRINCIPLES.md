@@ -159,8 +159,10 @@ before an ad-hoc ruling is needed.
     `8.133`, `8.135`, `L3.2–L3.4`).
   * **Returns diminish with level, and nothing known is lost by ordinary life:** ordinary work lifts
     those below more and those at the peak almost never; teaching and learning are universal and take the
-    best polities' figures; the peak moves by research and rare discovery; a fall of understanding is harm,
-    with a cause to name (`8.49`, `8.229`, `8.232`).
+    best polities' figures, each pupil capped by its teacher; only research goes past what is known; a fall of understanding is harm,
+    with a cause to name (`8.49`, `8.229`, `8.232`). The peak falls only when records and holders of teachable
+    understanding are destroyed, when holders of unteachable understanding die, or when new knowledge
+    falsifies it, which is usually a new peak (`8.235`).
   * **Separate policy knobs from world outcomes:** Behaviour, uptake, personal valuations, sparse
     expertise, and model arrival are noisy world properties measured from outputs, never clean control
     knobs (`8.90`, `8.129`, `8.132`).
