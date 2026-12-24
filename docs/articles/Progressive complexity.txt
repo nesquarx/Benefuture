@@ -11,6 +11,7 @@ Progressive complexity is an approach to system design that embraces the inheren
 * '''Progressive Enhancement:''' Systems should begin with a solid foundation of core functionality that works in even the most basic environments, and then progressively enhance the user experience and add features as more advanced technologies become available. Any enhancement is consumed by researching and implementing means to use it better, keeping room for the [[Diversity|diversity–novelty balance]].
 * '''Progressive Control:''' Systems should offer a range of control mechanisms, from simple, direct manipulation to more complex, automated, or AI-driven interactions, allowing users to choose the level of detail that suits their needs and abilities.
 * '''Progressive Operation:''' Systems should be designed to operate across a spectrum of operational modes, from fully manual to fully autonomous, adapting to different contexts and user preferences.
+* '''Progressive Surplus:''' Systems should keep every resource at a sufficient surplus to absorb new births, emergencies and catastrophes without degrading, neither fat nor lean. [[Benefuture currency#Aspects|Resource accounting]] sizes it at every scale.
 * '''Progressive Change:''' Systems should be designed with feedback loops to evolve and adapt over time, accommodating new technologies, user needs, and environmental changes, without disrupting core functionality.
 
 === Examples ===
