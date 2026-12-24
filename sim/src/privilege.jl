@@ -44,7 +44,7 @@ const PRIVILEGE_CIRCUMSTANCES = (:trait, :rich, :low_u, :low_h, :care_deficit, :
 const PRIVILEGE_LEVELS = (:low_u, :low_h)
 
 """
-    privilege_observations(log; window = 12) -> (events, C, beings, windows)
+    privilege_observations(log; window = 12) -> (events, C, beings, windows, du, dh)
 
 One record per being and window from a `privilege_log` (8.228). Circumstances are read at the window's first step; an event is a change
 of the observed level from the second step to the last in the top (rise) or bottom (fall) third of that window's beings.
@@ -53,7 +53,7 @@ function privilege_observations(log; window::Integer = 12)
     check(window >= 3 && length(log) >= window, "a window of at least three steps, and at least one window")
     events = NamedTuple{PRIVILEGE_EVENTS}(ntuple(_ -> Float64[], 4))
     cols = [Bool[] for _ in PRIVILEGE_CIRCUMSTANCES]
-    beings, windows = Int[], Int[]
+    beings, windows, dus, dhs = Int[], Int[], Float64[], Float64[]
     for w in 1:(length(log) ÷ window)
         a, b, c = log[window * (w - 1) + 1], log[window * (w - 1) + 2], log[window * w]
         ids = [i for i in eachindex(a.u) if a.alive[i] && c.alive[i]]
@@ -67,9 +67,9 @@ function privilege_observations(log; window::Integer = 12)
         for (k, v) in enumerate((a.trait[ids], a.rich[ids], a.u[ids] .< mu, a.h[ids] .< mh, a.care_deficit[ids], a.child[ids], a.older[ids]))
             append!(cols[k], v)
         end
-        append!(beings, ids); append!(windows, fill(w, length(ids)))
+        append!(beings, ids); append!(windows, fill(w, length(ids))); append!(dus, du); append!(dhs, dh)
     end
-    (events = events, C = NamedTuple{PRIVILEGE_CIRCUMSTANCES}(Tuple(cols)), beings = beings, windows = windows)
+    (events = events, C = NamedTuple{PRIVILEGE_CIRCUMSTANCES}(Tuple(cols)), beings = beings, windows = windows, du = dus, dh = dhs)
 end
 
 """
