@@ -111,14 +111,18 @@ before an ad-hoc ruling is needed.
   inheritance to manufacture artificial continuity.
 
 ### 7. Freedom First: Report Constraints, Price Risk, Govern Thresholds, Ratchet Bars Up
-* **Invariant:** Freedom is the default (`8.24.3`). `Fr` is reported rather than used as a hard
-  pre-filter (`2.5`, `8.47`). Freely chosen personal risk is priced across the extended self rather than
-  banned (`7.7`, `8.130`). Duties are minimal, governed, and originate only in contracts, communicated
+* **Invariant:** Freedom is the default (`8.24.3`). Its harm gate (`Fr`, L136) is the only rule that
+  refuses an action, and it is very lenient (`8.238`): it is the first stage of each entity's own G and
+  falls back loudly where every option is tragic (`D3`, L74). No one else holds a veto: not the
+  Administration, not a lottery, not a screen. Freely chosen personal risk is priced across the extended
+  self rather than banned (`7.7`, `8.130`). Duties are minimal, governed, and originate only in contracts, communicated
   laws, or self-created hazards (`8.15`, `8.17.3`, `8.46`). Infohazards gate by recorded education,
   never owner approval (`7.6`). Adoption is voluntary and incentive-shaped (`8.30.3`, `8.42.4`).
   * **Measure before you permit:** most of life can only be measured, then priced, mitigated and uplifted;
-    a mechanism that allows or denies it is a modelling fault (`8.229`). Births are refused only when
-    resources, with their surplus, would fall far enough to harm those who exist (`8.229`, `8.232`).
+    a mechanism that allows or denies it is a modelling fault (`8.229`, `8.238`). What may stop an action:
+    the person's own choice, its price, physical supply, freedom's gate, and a panel's verdict (`8.170`).
+    Births are refused only when resources, with their surplus, would fall far enough to harm those who
+    exist (`8.229`, `8.232`).
   * **Governed thresholds & monotonic quality bars:** Every constant, schedule, window, and horizon is
     a governed threshold (`8.24.5`, `8.129`), adapted via experimental design (`SigThGv`, `8.22.3`).
     Quality bars compare against real domain alternatives (`8.41`), ratchet strictly upward on

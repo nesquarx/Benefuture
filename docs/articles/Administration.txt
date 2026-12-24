@@ -10,6 +10,9 @@ An administration is an [[entity]] in a [[society]] that [[Government|creates, m
 ===Reducing abstraction of goals===
 * As an administration becomes complex, abstractions are used to encompass sub-goals and sub-sub-goals that lead towards the [[benefuture goals]], but the abstractions can often bring in aspects which don't maximize the goals. It is a necessary function of the administration to repeatedly unravel abstractions and check if they still maximize understanding and then happiness better than any competing abstraction or the lack of one.
 
+===Leaving people free===
+* The administration makes and maintains laws and infrastructure. It holds no veto over what people do: only [[Freedom|freedom]]'s harm gate refuses an action, and that gate is lenient by design. Everything else is measured, priced and answered for by its [[outcome]]s.
+
 ===Insuring the unassigned===
 * The administration repairs harm with no assignable contributor through the commons, as insurer against every unassigned hazard, to the extent of its capability. The commons is funded by [[Benefuture currency#Aspects|resource accounting]] and escrows. Insurance is never a business, or it becomes a mechanism of arbitrage.
 ===Preventing Corruption===
