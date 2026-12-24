@@ -153,6 +153,10 @@ def main(argv: list[str] | None = None) -> int:
 
     bank_files = discover_bank_files(args.li146_dir)
     rep = build_status_report(bank_files, min_texts=args.min_texts)
+    guard_state_path = args.li146_dir / "grow_guard_state.json"
+    if guard_state_path.exists():
+        from tools import li146_grow_guard as gg
+        rep["grow_guard"] = gg.build_guard_summary(gg.GrowGuardConfig(li146_dir=args.li146_dir))
 
     if args.apply_proposals:
         recurring = rep["recurring_new_domains"]
