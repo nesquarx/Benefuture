@@ -359,6 +359,20 @@ function domain_gate(active, converged)
     (opened, eo, ea)
 end
 
+"Renewable extraction rate relative to the founding state (8.222; Lean `extraction_multiplier_ref`)."
+function extraction_multiplier(workers::Real, workers0::Real, under::Real, under0::Real; e_work::Real, e_under::Real, ceiling::Real)
+    check(all(x -> isfinite(x) && x >= 0, (workers, workers0, under, under0, e_work, e_under, ceiling)), "extraction inputs are finite and non-negative")
+    @lccall(sym(:bf_extraction_multiplier), Float64, (Float64, Float64, Float64, Float64, Float64, Float64, Float64),
+            workers, workers0, under, under0, e_work, e_under, ceiling)
+end
+
+"Physical units an action draws, classed by output (8.221; Lean `draw_units_ref`)."
+draw_units(u_pos::Real, h_abs::Real, heads::Real) = @lccall(sym(:bf_draw_units), Float64, (Float64, Float64, Float64), u_pos, h_abs, heads)
+
+"Room for one more dependant in the expected extraction (8.221; Lean `birth_room_ref`)."
+birth_room(extraction::Real, draw::Real, care::Real, per_head::Real) =
+    @lccall(sym(:bf_birth_room), Float64, (Float64, Float64, Float64, Float64), extraction, draw, care, per_head)
+
 "Resource cost per unit by availability: `base` × capacity / available, what remains floored at `floor_share` of capacity (governed): exhaustion dear but finite."
 function scarcity_cost(base::Real, available::Real, capacity::Real; floor_share::Real)
     check(isfinite(base) && base >= 0 && isfinite(available) && available >= 0 && isfinite(capacity) && capacity > 0 && 0 < floor_share <= 1,

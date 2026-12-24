@@ -310,6 +310,15 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 
 @[export bf_relative_reputation] def relativeReputation (reps : FloatArray) : FloatArray := ⟨relative_reputation_ref reps.data⟩
 
+@[export bf_extraction_multiplier] def extractionMultiplier (workers workers0 under under0 eWork eUnder ceiling : Float) : Float :=
+  extraction_multiplier_ref workers workers0 under under0 eWork eUnder ceiling
+
+@[export bf_draw_units] def drawUnits (uPos hAbs heads : Float) : Float :=
+  draw_units_ref uPos hAbs heads
+
+@[export bf_birth_room] def birthRoom (extraction draw care perHead : Float) : Float :=
+  birth_room_ref extraction draw care perHead
+
 @[export bf_scarcity_cost] def scarcityCost (base available capacity floorShare : Float) : Float :=
   scarcity_cost_ref base available capacity floorShare
 
