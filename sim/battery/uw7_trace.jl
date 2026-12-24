@@ -1,9 +1,11 @@
 # UW7 (8.224): why the claims 8.223 marked broken stopped holding. Trace only; no rule or default changes.
+# Since 8.231 (UW12) the expected-draw admission is gone and the care check takes a reserve: rerun the arms as published
+# from commit 4a9d0fc9. On later code the old admission is read as the care check with no reserve.
 # julia --project=sim sim/battery/uw7_trace.jl <deceivers|onoff|admin> [out.jls]
 using BenefutureSim, Statistics, Printf, Serialization
 include(joinpath(@__DIR__, "..", "test", "legacy.jl"))
 
-const OLDR = (extraction = :fixed, draw_rule = :per_head, birth_admit = :care_units)
+const OLDR = (extraction = :fixed, draw_rule = :per_head, pop_birth_buffer = 0.0)
 # Arm = (resource rules, diagnostic switches). "old/both" is the pre-UW6 behaviour (8.223: bit-identical).
 const ARMS = ["old/both" => (OLDR, [:dead, :streams]), "old/dead" => (OLDR, [:dead]), "old/streams" => (OLDR, [:streams]),
               "old/fixed" => (OLDR, Symbol[]), "new/both" => (NamedTuple(), [:dead, :streams]), "new/default" => (NamedTuple(), Symbol[])]

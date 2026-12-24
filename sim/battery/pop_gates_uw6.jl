@@ -1,10 +1,12 @@
 # UW6 (8.222, 8.223): renewable resources with a moving extraction rate, and the 8.221 fixes. Measurement design, committed
+# Since 8.231 (UW12) the expected-draw admission is gone and the care check takes a reserve: rerun the arms as published
+# from commit 4a9d0fc9. On later code the old admission is read as the care check with no reserve.
 # before any measuring run (2026-12-24). Seeds 1:64, paired, z = 2 (t-inflated); no seeds added or dropped after reading.
 #   Arms (pop_gates_uw4's `off`, `nobirth`, `on`: no living population; living, mixed start, no births; with priced births):
 #     <arm>          the new rules (renewable rate, draws by output, expected-draw admission, dead undrawn, paired streams)
 #     <arm>_old      every one of them off (the 8.219 build: fixed stock, every covered head drawn, care units admission,
 #                    dead drawn, old streams): checked bit-identical to that build on seeds off 1, nobirth 1, on 1, on 2.
-#     <arm>_<fix>    one fix alone on top of `_old`: `dead`, `streams`, `draw`, `extract`; `on_admit` (admission alone).
+#     <arm>_<fix>    one fix alone on top of `_old`: `dead`, `streams`, `draw`, `extract`.
 #     on_careonly    the new rules with admission on care units only (ablation of admission).
 #   Gates (8.211, on `on - nobirth`): floors and medians of understanding and happiness, adults' cell (maturity to 65) and
 #     everyone's success pattern, and the peak of understanding, non-inferior within 3.0 (lower bound > -3.0); harm's peak
@@ -19,22 +21,22 @@
 include(joinpath(@__DIR__, "pop_gates_uw4.jl"))
 using Base.ScopedValues: with
 
-const UW6_OLD = (extraction = :fixed, draw_rule = :per_head, birth_admit = :care_units)
+const UW6_OLD = (extraction = :fixed, draw_rule = :per_head, pop_birth_buffer = 0.0)
 const UW6_FIX = (dead = ((;), :dead), streams = ((;), :streams), draw = ((draw_rule = :by_output,), nothing),
-                 extract = ((extraction = :renewable,), nothing), admit = ((birth_admit = :expected,), nothing))
+                 extract = ((extraction = :renewable,), nothing))
 # arm name => (base arm, parameter overrides, diagnostic switches)
 function uw6_arm(name::Symbol)
     base, fix = (split(string(name), "_"; limit = 2)..., "")[1:2]
     base, fix = Symbol(base), Symbol(fix)
     fix === Symbol("") && return (base, (;), Symbol[])
     fix === :old && return (base, UW6_OLD, [:dead, :streams])
-    fix === :careonly && return (base, (birth_admit = :care_units,), Symbol[])
+    fix === :careonly && return (base, (pop_birth_buffer = 0.0,), Symbol[])
     over, drop = UW6_FIX[fix]
     (base, merge(UW6_OLD, over), filter(!=(drop), [:dead, :streams]))
 end
 const UW6_ARMS = [:off, :nobirth, :on, :off_old, :nobirth_old, :on_old,
                   :off_dead, :nobirth_dead, :on_dead, :nobirth_streams, :on_streams, :off_streams,
-                  :off_draw, :nobirth_draw, :on_draw, :off_extract, :nobirth_extract, :on_extract, :on_admit, :on_careonly]
+                  :off_draw, :nobirth_draw, :on_draw, :off_extract, :nobirth_extract, :on_extract, :on_careonly]
 
 function uw6_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
     base, over, diag = uw6_arm(arm)
