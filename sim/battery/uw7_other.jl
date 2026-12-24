@@ -32,8 +32,7 @@ for rule in (:per_head, :by_output), (sn, d) in STREAMS, (bn, s) in ("1:24" => 1
     end
 end
 
-println("## all-domains gate stall (old resource rules as in 8.223's attribution, and current)")
-OLDR = (extraction = :fixed, draw_rule = :per_head, birth_admit = :care_units)
+println("## all-domains gate stall (current resource rules)")
 for (sn, d) in STREAMS
     with_diag(d) do
         for (bn, s) in ("1:12" => 1:12, "13:36" => 13:36)

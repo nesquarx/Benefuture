@@ -5253,3 +5253,52 @@ Follow-up to 8.190 (`W12`, `P75`): sweep `tier_thresholds` (`[0.90, 0.97]`, `[0.
 - With the dead and stream fixes alone (old resource rules): the closed-economy deceiver claim (honest members now end 165 balance units below the status quo's where they were claimed 100 above, and deceivers end ahead of them; -18 and ahead under the old resource rules); the on-off standing guard (0.774 against 0.759); noisy Administration's breaches not differing from per-entity screening; the all-domains gate stalling in most seeds (lower bound 0.46).
 - With the draw by output: the marginal-domain blockade by a liar under the normal credence does not arise (so AdvAp's repair of it is untested); the art domain's non-art balances are no longer equivalent within 2.0.
 - 8.134's miss-and-reject probe holds in 31 of 32 seeds (asserted as such).
+
+### 8.224 why the 8.223 claims stopped holding (UW7, trace, 2026-12-24) [P]
+No rule, default or test changed; `sim/src` untouched (switches are 8.221's `POP_DIAG`). Scripts `sim/battery/uw7_{trace,report,mech,other}.jl`. Seeds paired; "old" = `[:dead, :streams]` with the old resource rules (8.223: bit-identical to the old build).
+
+**Which fix (verified).** The stream fix alone. With the population off the dead fix is inert (arms identical to the bit), and the resource rules do not decide the deceiver, on-off or Administration verdicts.
+
+**The old fault (verified).** `credits_for` overwrote the side-effect stream with a Shapley stream keyed on (seed, plan slot, being), with no step: side-effect draws replayed (148 distinct stream states at 452 actions, seed 1; fixed: all distinct), and hazards per seed spread wider (sd 18 against 13).
+
+**Closed-economy deceivers: the old claim held on its 16 seeds only.** Median balance per agent, honest bf less status quo (claimed > 100) and honest less deceivers (claimed > 100):
+
+| arm | 1:16 | 17:32 | 33:48 | 49:64 | 65:80 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| old | 199 / 247 | 61 / 106 | 51 / 75 | 62 / 87 | 17 / 66 |
+| old, stream fixed | -19 / -12 | 22 / 42 | -98 / -105 | 56 / 56 | 19 / 40 |
+| current | -165 / -163 | 77 / 44 | -191 / -225 | -71 / -133 | -44 / -70 |
+
+On 16 seeds resampled from 1:80 both assertions pass in 30% (old), 2% (old, stream fixed), 4% (current). By paired means the margin is never shown (old 1:16 -436 ± 407; 17:80 +107 ± 133; `z` = 2): balances are heavy-tailed. The floor claims (understanding, happiness, `bf` over status quo) hold at `z` = 3 in every arm and seed set.
+
+**Why deceivers end ahead (verified in the sweep; the story is inference).** Side effects are drawn at execution and charged to the actor; no prediction reads `p_side` (grep). The test sets it to 0.2; the default is 0.01, complex domains 0.05 to 0.1 (`docs/CALIBRATION.md` 3.9). Current rules, test agents, seeds 1:64, mean balance:
+
+| `p_side` | honest bf | deceiver bf | honest status quo | seeds deceivers ahead |
+| :--- | :--- | :--- | :--- | :--- |
+| 0 | 898 | -24 | 888 | 0 |
+| 0.01 | 922 | -27 | 660 | 0 |
+| 0.05 | 725 | -65 | 118 | 2 |
+| 0.1 | 112 | -95 | -62 | 13 |
+| 0.2 | -933 | -151 | -508 | 40 |
+
+At 0.2 an action loses as much per head for both (-13.5 honest, -13.3 deceiver per action carried out); honest members carry out 69, deceivers 11. Ordering by balance then measures how little one does, not deceit. Steps with a side effect carry the loss (honest -18 per step against +0.9 without; attribution by step is approximate).
+
+**On-off standing guard: never held beyond 16 seeds.** Standing with phase farming less without: old -0.029 (1:16), then -0.015, -0.004, +0.031, -0.005; all 80 -0.004 ± 0.013. Current: +0.003 ± 0.008, equivalent within 0.02 on 80 seeds (margin chosen after seeing the data). The stream moved the 1:16 sign.
+
+**Noisy Administration's breaches: the "no difference" was never true.** It asserted non-significance. Per-entity less noisy-Administration joint breaches: old 1:16 +0.8 ± 0.3 (not significant at `z` = 3), 17:80 +1.4 ± 0.2; current +1.1 ± 0.3 and +1.0 ± 0.2. The noisy Administration breaches less than per-entity screening, and still more than none (structural zero lost), at a `floor_u` cost.
+
+**Liar blockade, art, all-domains stall: seed counts, not the changes.**
+- Blockade (`peers < 50`, normal credence): the draw rule does not remove it (1/12 and 17/48 on seeds 13:60; per head 4/12, 18/48). AdvAp repairs it (0/12, 2/48; per head 0/12, 9/48). Under the record credence it is rare, not absent (1/48; per head 4/48). The stream is irrelevant (`LEGACY` has no side effects).
+- Art non-art balances: one seed of 24 diverges (by-output with the fixed stream: -30.7 [-95.5, 34.1]); seeds 25:88 are equivalent within 2.0 (+0.00).
+- All-domains gate stall (current resource rules): old stream 10/12, 16/24; fixed 9/12, 18/24. Pooled 26/36 against 27/36: unchanged. The 12-seed lower bound sits on the 0.5 line.
+
+**Predictions (COORDINATION UW7).** Stream fix alone flips honest against status quo (0.65): held. Old code on 17:80 does not clear the margins paired (0.35): held. Deceivers ahead comes from a mechanism in the default world (0.7): held for the mechanism (side effects charged to the actor); the reversal itself is absent at the default rate (0/64), and this used the test's agents, not the composed `:bf` world. On-off and Administration fall to the same stream cause (0.75): held for the flip; neither reading was sound before it.
+
+**Proposed restatements, not built [P].** Fresh seeds (81 on), paired, margin stated first.
+1. Deceivers: claim it for `p_side` 0 to 0.05 (honest over deceivers and over status quo, `z` = 3); keep 0.2 as a counterexample: work that loses more than it earns rewards idleness. Gaming: choosing the rate picks the verdict, so the range comes from 3.9, not from the result.
+2. On-off: equivalence within a margin fixed now, with a planted farming gain shown detectable. Gaming: a mean hides one farmer who profits; report the maximum too.
+3. Administration: assert both orderings (none < noisy Administration < per-entity). Blockade, stall: proportions with intervals over 36 to 60 seeds. Art: report diverging seeds as a proportion.
+
+**Rule gap to examine, not a proposal to build yet [P].** Predicted value carries no expected side harm, so loss-making work is still chosen (whether any record feeds it back was not traced beyond `p_side`). Candidate: the proposer's or domain's recorded side harm per action enters predictions, as 8.209 learns effects. Check liability and restraint first (parsimony). Gaming: shed the record by renaming (8.210) or splitting, route harm offshore or launder it, decline risky valuable work, pad with harmless actions to lower the rate.
+
+**Unverified.** Why the side-effect replay favoured the honest reading on 1:16 (a lucky seed set fits the block table; no bias is shown: old less fixed honest balance +367 ± 236). Art's diverging seed was not traced.
