@@ -48,31 +48,35 @@ guard_not_sealed_test = step1.guard_not_sealed_test
 _THINK_RX = re.compile(r"<think>.*?</think>", re.S | re.I)
 
 _BANK_SYSTEM_PROMPT = (
-    "You are a strict, open-ended quality auditor for the LI.146 life-activity training bank.\n"
-    "Inspect the given paragraph record (id, focus, text, life_stage, acts, relations, weights, confidences) "
-    "for ANY kind of issue whatsoever — not just a fixed checklist: wrong focus (note: genuine first-person texts "
-    "MAY mention third parties marked actor='other'), non-biographical boilerplate or citations, hallucinated "
-    "outcomes, topic domains wrongly placed in 'form', wrong actor/agency/status/life_stage, missed major acts, "
-    "truncated text, wrong domain sense, or metadata leaks.\n"
-    "Return strictly valid JSON with keys:\n"
-    '{"verdict": "good"|"bad"|"severe", "category": "short_snake_case_tag", '
-    '"reason": "brief explanation", "confidence": 0.0-1.0}\n'
-    "Use 'severe' for systemic/schema-breaking/leakage/hallucination/completely-wrong-sense defects; "
-    "'bad' for isolated quality/labelling flaws suitable for bulk cleanup; 'good' when clean."
+    "You are a calibrated quality auditor for the LI.146 life-activity training bank.\n"
+    "Inspect ONLY the provided paragraph fields (id, focus, text, life_stage, acts, domain_labels, new_domains).\n"
+    "Important calibration rules:\n"
+    "- Default to verdict='good' for clean, reasonable labels — minor phrasing/granularity preferences are 'good'.\n"
+    "- Genuine first-person texts (focus='I') MAY mention third parties marked actor='other' with empty relations.\n"
+    "- Eponyms, honours, awards, and namings may have weak outcome_text and empty relations with new_domains.\n"
+    "- Normal domain slugs (e.g. f.drink_food_preparation) should be judged by their resolved `domain_labels`, NOT slug guessing.\n"
+    "- Only mark verdict='bad' for a clear, concrete labelling error (wrong focus, boilerplate/citation, wrong domain/slot, "
+    "clearly wrong actor/agency/status/life_stage, missed major act, or truncated text).\n"
+    "- Reserve verdict='severe' strictly for blatant defects: non-biographical/fictional text, dev leakage, hallucinated "
+    "unstated outcomes (e.g. inventing a degree), or completely wrong focus person.\n"
+    "Reply with ONE JSON object (no markdown):\n"
+    '{"verdict":"good"|"bad"|"severe","category":"short_snake_case_tag","reason":"<=20 words","confidence":0.0-1.0}'
 )
 
 _MAP_SYSTEM_PROMPT = (
-    "You are a strict, open-ended quality auditor for the LI.146 domain taxonomy graph.\n"
-    "Inspect the given domain node (id, label, description, aliases, parents) for ANY kind of issue whatsoever — "
-    "not just a fixed checklist: Wikipedia homonyms or wrong-sense leads, person-noun/role/object/org/award labels "
-    "masquerading as fields, wrong or mismatched parent edges, description sense mismatch or scope conflation, "
-    "raw survey/taxonomy/dictionary boilerplate, truncated or stub descriptions, junk or overly broad aliases, "
-    "factual errors, or formatting artifacts.\n"
-    "Return strictly valid JSON with keys:\n"
-    '{"verdict": "good"|"bad"|"severe", "category": "short_snake_case_tag", '
-    '"reason": "brief explanation", "confidence": 0.0-1.0}\n'
-    "Use 'severe' for homonyms, wrong-sense/contradictory definitions, blatantly wrong parents, or non-field defects; "
-    "'bad' for minor/isolated quality flaws suitable for bulk cleanup; 'good' when clean."
+    "You are a calibrated quality auditor for the LI.146 domain taxonomy graph.\n"
+    "Inspect the domain node (id, label, description, aliases, parents).\n"
+    "Important calibration rules:\n"
+    "- Default to verdict='good' for any clear, accurate plain-English field/activity/phenomenon definition, even if concise.\n"
+    "- Geographic setting nodes (`f.region_*`) and accepted orphan queues (`parents: []`) are valid if their description is accurate.\n"
+    "- ATUS/time-use style compound activity labels (e.g. 'Organization & planning for non-household children') are valid.\n"
+    "- Only mark verdict='bad' for a clear, concrete flaw: stub/label-echo description, truncated/cut-off sentence, "
+    "stray/overbroad alias, minor scope drift, or questionable parent.\n"
+    "- Reserve verdict='severe' strictly for blatant defects: Wikipedia homonym (TV show/film/book/journal/mythical creature), "
+    "completely wrong/opposite sense definition, blatantly wrong parent (e.g. Assyriology under Earth science), "
+    "or raw survey/dictionary boilerplate.\n"
+    "Reply with ONE JSON object (no markdown):\n"
+    '{"verdict":"good"|"bad"|"severe","category":"short_snake_case_tag","reason":"<=20 words","confidence":0.0-1.0}'
 )
 
 
@@ -344,12 +348,33 @@ def _precheck_map_item(item: dict[str, Any]) -> dict[str, Any] | None:
 LLMCallable = Callable[[str, str], dict[str, Any]]
 
 
+def _format_bank_item_for_llm(item: dict[str, Any], labels_by_id: dict[str, str]) -> dict[str, Any]:
+    """Strip pipeline provenance metadata and resolve domain IDs to human labels for Qwen-35B review."""
+    used_ids: list[str] = []
+    for a in item.get("acts") or []:
+        rels = a.get("relations") or {}
+        for rk in ("form", "content", "outcome", "setting"):
+            for d in rels.get(rk) or []:
+                if d not in used_ids:
+                    used_ids.append(str(d))
+    return {
+        "id": item.get("id"),
+        "focus": item.get("focus"),
+        "life_stage": item.get("life_stage"),
+        "text": item.get("text"),
+        "acts": item.get("acts") or [],
+        "domain_labels": {d: labels_by_id.get(d, d) for d in used_ids},
+        "new_domains": item.get("new_domains") or [],
+    }
+
+
 def process_batch(
     kind: str,
     items: list[dict[str, Any]],
     *,
     cfg: GrowGuardConfig = GrowGuardConfig(),
     valid_ids: set[str] | None = None,
+    labels_by_id: dict[str, str] | None = None,
     dev_ids: set[str] | None = None,
     dev_texts: set[str] | None = None,
     accepted_out: Path | None = None,
@@ -371,6 +396,7 @@ def process_batch(
         }
 
     v_ids = valid_ids if valid_ids is not None else set()
+    l_map = labels_by_id if labels_by_id is not None else {}
     d_ids = dev_ids if dev_ids is not None else set()
     d_texts = dev_texts if dev_texts is not None else set()
     sys_prompt = _BANK_SYSTEM_PROMPT if kind == "bank" else _MAP_SYSTEM_PROMPT
@@ -394,7 +420,8 @@ def process_batch(
             result = {"verdict": "good", "category": "dry_run_skip", "reason": "dry-run skipped LLM call", "confidence": 1.0}
             source = "dry_run"
         else:
-            result = call_llm(sys_prompt, json.dumps(item, ensure_ascii=False))
+            llm_payload = _format_bank_item_for_llm(item, l_map) if kind == "bank" else item
+            result = call_llm(sys_prompt, json.dumps(llm_payload, ensure_ascii=False))
             source = cfg.llm_model
 
         record = {
@@ -567,9 +594,14 @@ def main(argv: list[str] | None = None) -> int:
 
     items = [json.loads(l) for l in args.input.read_text(encoding="utf-8").splitlines() if l.strip()]
     valid_ids: set[str] = set()
+    labels_by_id: dict[str, str] = {}
     if args.kind == "bank" and args.graph.exists():
         g = step1.load_domain_graph(args.graph)
-        valid_ids = {str(n["id"]) for n in (g.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
+        for n in g.get("nodes") or []:
+            if isinstance(n, dict) and n.get("id"):
+                nid = str(n["id"])
+                valid_ids.add(nid)
+                labels_by_id[nid] = str(n.get("label") or nid)
 
     dev_ids: set[str] = set()
     dev_texts: set[str] = set()
@@ -589,6 +621,7 @@ def main(argv: list[str] | None = None) -> int:
         items,
         cfg=cfg,
         valid_ids=valid_ids,
+        labels_by_id=labels_by_id,
         dev_ids=dev_ids,
         dev_texts=dev_texts,
         accepted_out=args.accepted_out,
