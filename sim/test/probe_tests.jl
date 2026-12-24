@@ -2880,9 +2880,11 @@ end
     arm(on) = begin
         gov(tr) = M5Params(tr, 1:4; decisions = 1, signal_σ = 20.0, colluders = liars, stealth = true, loyalty = 2.0, p_delegate = 0.2,
                            (on ? (deliberation = true, source_tags = true, tag_audit = true, tag_liars = liars, ih_vote = true, D...) : (;))...)
-        r = run_coupled(econ, gov; seed = 1, epoch = 25, coupled = false, m5_decisions = 200,
-                        candidate_pv = bad_pv, candidate_track_window = 0, candidate_merit = -1.0)
-        mean(r.adopted_candidate)
+        mean(1:4) do s   # several seeds: at one seed IH moves the vote or not by chance (4 of 8 do, 8.223)
+            r = run_coupled(econ, gov; seed = s, epoch = 25, coupled = false, m5_decisions = 200,
+                            candidate_pv = bad_pv, candidate_track_window = 0, candidate_merit = -1.0)
+            mean(r.adopted_candidate)
+        end
     end
     off, on = arm(false), arm(true)
     @test off == 1.0          # counterexample: voters alone adopt the harmful candidate in every epoch
@@ -3351,7 +3353,9 @@ end
                   ra_rate = bound ? 0.2 : 0.0, ra_horizon = bound ? 5.0 : 0.0,
                   ra_domain = rest, ra_alloc_weight = rest ? 1.0 : 0.0, ra_reserve_horizon = rest ? 12.0 : 0.0, ra_spend_contract = rest,
                   converge_init = rest, legacy_funder = rest, responsibility_reading = rest, repair_credit = rest,
-                  accolade_counterfactual = rest, proposal_pma = rest, proposal_eta = 2, proposal_confidence = 1.5, LEGACY...)
+                  accolade_counterfactual = rest, proposal_pma = rest, proposal_eta = 2, proposal_confidence = 1.5,
+                  draw_rule = :per_head,   # a scarcity probe: with shared output drawing once (8.223) this stock never binds
+                  LEGACY...)
     gov5(tr) = M5Params(tr, 1:4; decisions = 10, p_delegate = 0.25)
     run5(s; kws...) = run_coupled(w5(; kws...), gov5; seed = s, epoch = 24, continuous = true, m5_decisions = 40)
     # Structural: a hazard-free, honest world (the identity's only flows are outcomes), every flag on, three epochs.
@@ -4185,9 +4189,10 @@ end
         @test !any(i -> d.exec_agent[i] == 1 && d.exec_step[i] > 30, eachindex(d.exec_agent))
         @test any(i -> base.exec_agent[i] == 1 && base.exec_step[i] > 30, eachindex(base.exec_agent))   # counterexample: without the death rule it keeps acting
         @test sum(d.reinvested) > sum(base.reinvested) - 1e-9 || d.dead_to_commons[1] > 0
-        short = run_m3c(W(deaths = [(30, 1)], steps = 45); seed = s)
-        @test rec(d, 1) != rec(short, 1)    # the record is still updated by outcomes after the death (recounted)
     end
+    # The record is still updated by outcomes after the death (recounted). Whether a given seed has such an outcome after step 45
+    # is chance: 2 of 12 with the local Shapley stream (8.223), 12 of 12 while that stream overwrote the side-effect stream.
+    @test any(s -> rec(run_m3c(W(deaths = [(30, 1)]); seed = s), 1) != rec(run_m3c(W(deaths = [(30, 1)], steps = 45); seed = s), 1), 1:12)
     @test_throws ArgumentError M3cParams(ToyParams(n = 20, steps = 10, plans = 4), ag, [1, 1], trues(2); λpos = 0.05, λneg = 0.02, deaths = [(3, 1), (4, 1)])
 
     # (b), (c) finite-horizon defection and the speculated coupling graph [CONJ]
@@ -4216,7 +4221,7 @@ end
                                [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
                                repair_efficiency = 0.5, p_trace = 1.0, kw...)
     dirty = [zeros(7); 0.5]
-    seeds = 1:4
+    seeds = 1:12   # a noisy sign: 12-seed mean 62 ± 52 (8.223), not significant under either stream
     pen(r) = sum(r.balance[8, :])
     honest = [run_m3c(eight(); seed = s) for s in seeds]
     # Red baseline (current rule, transactions with non-members unobserved): the offshore member's harm escapes attribution.
