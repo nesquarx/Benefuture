@@ -19,6 +19,8 @@
 #   P6  wall time of one run at least 40% lower than with the long rehearsal (timed one at a time after a warm-up run).
 # Run: julia -t 3 --project=sim sim/battery/uw12_population.jl        (rows to sim/battery/results/uw12_population*.csv)
 #      julia --project=sim sim/battery/uw12_population.jl --report    (reads the CSVs)
+# The arms were rerun after 8.239 on GitHub's runners (`pop_gates_uw12.jl`, `pop_gates_uw12_long.jl`); the timing rows are
+# those of the local run.
 using BenefutureSim, Printf, Statistics
 using Base.ScopedValues: with
 
@@ -101,12 +103,14 @@ function uw12_report()
     col(a, k; rs = rows) = Float64[getfield(r, k) for r in of(rs, a)]
     ms(x) = @sprintf("%.3f ± %.3f", mean(x), std(x) / sqrt(length(x)))
     keys_ = [k for k in keys(rows[1]) if k ∉ (:arm, :seed, :steps)]
+    arms = [a for a in UW12_ARMS if any(r -> r.arm === a, rows)]   # the long rehearsal is run locally only
     println("== arm means ± se (n = ", length(of(rows, :births)), ")")
     for k in keys_
-        println(rpad(k, 18), join((rpad("$a " * ms(col(a, k)), 36) for a in UW12_ARMS), " "))
+        println(rpad(k, 18), join((rpad("$a " * ms(col(a, k)), 36) for a in arms), " "))
     end
     println("\n== paired differences (mean ± se, significant at z = 2)")
     for (a, b) in ((:births, :nobirth), (:births, :deadseen), (:births, :buffer0), (:births, :longreh)), k in keys_
+        b in arms || continue
         d = col(a, k) .- col(b, k)
         up, down = paired_effect(d; z = 2, direction = :up), paired_effect(d; z = 2, direction = :down)
         println(rpad("$a-$b", 18), rpad(k, 18), ms(d), up.significant ? " up" : down.significant ? " down" : "",
