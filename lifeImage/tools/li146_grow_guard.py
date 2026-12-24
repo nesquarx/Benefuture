@@ -311,9 +311,13 @@ def _precheck_map_item(item: dict[str, Any]) -> dict[str, Any] | None:
     if not nid.startswith("f."):
         return None
     parents = list(item.get("parents") or [])
+    p_ids = [
+        "c.higher_education" if str(p).strip().lower() == "higher education" else f"c._parent_{idx}"
+        for idx, p in enumerate(parents)
+    ]
     nodes = [
-        {"id": "c._parent_0", "label": str(p), "level": "coarse", "description": "", "aliases": []}
-        for p in parents
+        {"id": p_ids[idx], "label": str(p), "level": "coarse", "description": "", "aliases": []}
+        for idx, p in enumerate(parents)
     ]
     nodes.append(
         {
@@ -325,7 +329,7 @@ def _precheck_map_item(item: dict[str, Any]) -> dict[str, Any] | None:
         }
     )
     edges = [
-        {"source": nid, "target": f"c._parent_{idx}", "rel": "upstream", "weight": 1.0 / max(1, len(parents))}
+        {"source": nid, "target": p_ids[idx], "rel": "upstream", "weight": 1.0 / max(1, len(parents))}
         for idx in range(len(parents))
     ]
     if not parents:
@@ -334,7 +338,7 @@ def _precheck_map_item(item: dict[str, Any]) -> dict[str, Any] | None:
         nodes.append({"id": "c._placeholder", "label": "", "level": "coarse", "description": "", "aliases": []})
     rep = gl.lint({"nodes": nodes, "edges": edges})
     counts = rep.get("counts") or {}
-    for key in ("wiki_homonym", "metadata", "ontology_jargon", "etym_pron_artifact"):
+    for key in ("wiki_homonym", "metadata", "ontology_jargon", "etym_pron_artifact", "higher_ed_contradiction"):
         if counts.get(key, 0) > 0:
             return {
                 "verdict": "severe",
@@ -355,6 +359,7 @@ def _precheck_map_item(item: dict[str, Any]) -> dict[str, Any] | None:
         "wiki_residue",
         "self_dup_alias",
         "survey_desc_or_alias_jargon",
+        "unclosed_paren_desc",
     ):
         if counts.get(key, 0) > 0:
             return {

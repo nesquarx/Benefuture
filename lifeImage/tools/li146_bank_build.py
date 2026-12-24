@@ -44,7 +44,8 @@ _BANK_BOILERPLATE_RX = re.compile(
     r"Archie Green.*fellowship program was established|Library of Congress.*Archie Green"
     r"|^(?:Photo|Screenshot|Image|Caption)\s+(?:of|by|from)\b"
     r"|^(?:Recorded at|Recorded in|Interview recorded|Interviewer's note:)"
-    r"|\{\{Cite|PMID\s+\d+|Wikidata\s+Q\d+",
+    r"|\{\{Cite|PMID\s+\d+|Wikidata\s+Q\d+"
+    r"|NPI\s+Number\s+is\s+#\d+|^My\s+sincere\s+condolences\b",
     re.I,
 )
 _BAD_FOCUS_RX = re.compile(

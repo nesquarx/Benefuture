@@ -65,3 +65,12 @@ def test_new_prevention_guardrails():
     assert "survey_desc_or_alias_jargon" in faults(node("f.a", "Household email", "HH & personal e-mail and messages."))
     assert "survey_desc_or_alias_jargon" in faults(node("f.a", "Telephone calls", aliases=["Telephone calls (except hotline counseling)"]))
     assert "survey_desc_or_alias_jargon" in faults(node("f.a", "Religiosity", 'The Oxford English Dictionary defines religiosity as "Religiousness [...]".'))
+    assert "unclosed_paren_desc" in faults(node("f.a", "Orthopaedic brace use", "Orthopaedic appliances and prosthetics (excluding glasses and"))
+    g_he = {
+        "nodes": [
+            node("c.higher_education", "Higher education"),
+            node("f.voc", "Upper secondary vocational", "Vocational education without direct access to tertiary education."),
+        ],
+        "edges": [{"source": "f.voc", "target": "c.higher_education", "rel": "upstream", "weight": 1.0}],
+    }
+    assert "higher_ed_contradiction" in gl.lint(g_he)["counts"]

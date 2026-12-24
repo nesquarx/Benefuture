@@ -249,3 +249,24 @@ def test_lint_bank_records_catches_r9_guardrails():
     assert rep["life_stage_mismatch"] == 1
     assert rep["wiki_citation_needed"] == 1
     assert rep["duplicated_focus_surname"] == 1
+
+
+def test_lint_bank_records_catches_npi_and_condolence_boilerplate():
+    records = [
+        {
+            "id": "p_npi",
+            "focus": "Suyen Chong",
+            "text": "Ms. Suyen Chong's NPI Number is #1184676843 and has been listed in the NPI registry for 12 years.",
+            "review_status": "needs_review",
+            "acts": [{"verb": "listed", "span": "listed", "actor": "other", "relations": {}, "confidence": 0.9}],
+        },
+        {
+            "id": "p_condolence",
+            "focus": "Moko Jumbies",
+            "text": "My sincere condolences to his family, and all the wonderful Moko Jumbies.",
+            "review_status": "needs_review",
+            "acts": [{"verb": "condolences", "span": "condolences", "actor": "other", "relations": {}, "confidence": 0.9}],
+        },
+    ]
+    rep = bb.lint_bank_records(records, set())
+    assert rep["boilerplate_text"] == 2

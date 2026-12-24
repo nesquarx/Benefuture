@@ -69,9 +69,11 @@ def lint(graph: dict) -> dict:
     nodes = graph["nodes"]
     by_id = {n["id"]: n for n in nodes}
     has_parent = {e["source"] for e in graph["edges"] if e.get("rel") == "upstream"}
+    parent_ids: dict[str, set[str]] = collections.defaultdict(set)
     parent_labels: dict[str, set[str]] = collections.defaultdict(set)
     for e in graph["edges"]:
         if e.get("rel") == "upstream" and e.get("target") in by_id:
+            parent_ids[e["source"]].add(e["target"])
             pl = str(by_id[e["target"]].get("label") or "").strip().lower()
             if pl:
                 parent_labels[e["source"]].add(pl)
@@ -108,6 +110,10 @@ def lint(graph: dict) -> dict:
             found["cut_off"].append(i)
         if (len(desc) >= 150 and not desc.endswith((".", "!", "?"))) or _DANGLING_STOPWORD.search(desc):
             found["dangling_cutoff"].append(i)
+        if desc.count("(") > desc.count(")"):
+            found["unclosed_paren_desc"].append(i)
+        if "without direct access to tertiary" in desc.lower() and "c.higher_education" in parent_ids.get(i, ()):
+            found["higher_ed_contradiction"].append(i)
         if _ETYM_PRON_ARTIFACT.search(desc) or (
             re.search(r"['\"][^'\"]+['\"]\)", desc) and "(" not in desc[: desc.find(")")]
         ):
