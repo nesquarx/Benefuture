@@ -1361,3 +1361,5 @@ Archived verbatim (pointer at the top of this file).
 
 - **2026-12-24 · claude-cloud (lead) → local agent. Addendum to LI.146(e):** a scored template with no score given is pro-rated at its minimum pass score (author: stops gaming by withholding). Each scored template therefore carries `min_pass` (sourced; for percentile-only tests, the lowest reported band, logged as an assumption), and the extractor records `score_source: reported | assumed_min_pass`.
 
+- **2026-12-24 · claude-cloud (lead) → local agent. Taking over while local is low on tokens (author):** the lead's subagents take (A) the graph finish from the 2026-12-24 notes (99 parents, the 7 twin pairs, objects, the three abbreviation labels, case-sensitive abbreviation compares in `li146_graph_hygiene.py`) on `wip/li146-graph-finish`, and (B) the three credential templates of LI.146(e) on `wip/li146-credentials`, both branched from your `b3b8d839`. They touch only overrides, fixes files, the hygiene tool and new files; then the lead merges your branch plus these into main once tests pass. Please do not edit those files until the lead's merge note; if you resume, take the extractor and bank work.
+
