@@ -416,6 +416,40 @@ collects the disagreements.
 | `p_teachable` (0.5; 0–1), `research_cost` | No source | none | Share codifiable; cost | Tacit knowledge share: no source | none |  | Low |
 | decline of research productivity | Mixed: ideas getting harder to find is a feature of the frontier; the 5% a year depends on today's research system | Per year rate; per step factor 0.95 with a year step | (constant `p_research`) | Ideas get harder to find: researchers needed per unit of growth rise steeply | Make the chance fall as the frontier rises (rate about 5% per year in the cases studied **[unverified]**) | [BJVW20] | Medium (validation target) |
 
+#### 3.7.1 One learning rule for school, adult classes, work and records (8.232, 8.235; UW13)
+
+One rule, `gain = share x (the lower of one's own reach and what the source can teach, less one's level)`, never below zero. The unit
+is one SD of adults' understanding (10 simulation units in UW13; 0 is school entry). Teaching and learning default to the best
+polities (8.232). Fitted and tried alone in a scratch model before the build; the build repeats it (`P98`).
+
+| Parameter | Default (range) | Where it comes from | Back-test and confidence |
+|---|---|---|---|
+| `learn_rate`, share of the gap closed by a year of full-time teaching | 0.25 (0.21 to 0.33) | Least-squares fit to the yearly gains of US pupils, grades K-1 to 11-12, reading and maths averaged ([HILL07] Table 1: 1.52, 0.97, 0.60 ... 0.06 and 1.14, 1.03, 0.89 ... 0.01 pupil SDs). Reading alone 0.325, maths alone 0.21; about 5.8 pupil SDs learned in all | Fit error 0.066 SD a grade. Fitted on K to 6 alone it predicts 0.79 SD for grades 6 to 12 against 1.21 observed: too low by a third. Medium |
+| `adult_share`, an adult's teaching as a share of a pupil's | 0.15 (0.07 to 0.17) | Sweden, the highest in Europe: 73.9% of adults aged 25 to 64 took part, 186 hours each, 137.5 hours per adult a year (Norway 115.0, Germany 114.8, EU 67.1; [AES22]), against 804 to 922 hours of class a year ([EAG25]) | Hours sourced; that an adult hour teaches as much as a pupil's is judged. **Untested** |
+| teachers from the top third | 1/3 | Finland, Singapore and South Korea recruit teachers from the top third of graduates ([MCK10], read in summary only) | Low; any teacher at all lowers the median's gain from +0.34 to +0.21 |
+| `work_rate`, share of a random colleague's lead picked up per working contact | 0.010 (0 to 0.02) | Judged, so that adults change by about what they are seen to change in a year | Held-out check: at ages 35 to 45 the rule gives +0.041 SD a year; observed +0.014 (literacy) and +0.006 (numeracy) on average, about +0.05 to +0.065 at 40 with frequent use of skills ([HKWW25]). Passes for a society that uses its skills. Medium-low |
+| `makeup` and `shortfall`, the part of today's spread that is innate, and the part that is missed opportunity | SD 0.75 and mean 0.66 (exponential) | About half of the variance of human traits is heritable ([POL15], 3.8), the rest taken as missed opportunity, which teaching can give back | **The least certain figure and the one that matters most**: the floor's gain in ten years runs from +0.12 SD (all innate) through +0.52 and +0.83 to +1.24 (a quarter innate); the median's from +0.07 to +0.38; the peak's stays at +0.11 to +0.14 |
+| `find_rate`, what research adds to the frontier | 0.02 SD a year in steps of 0.1, half of it teachable | Judged: discovery is rare and its productivity falls by about 5% a year ([BJVW20]) | **Untested**; three times as much gives the peak +0.32 instead of +0.12 in ten years |
+| `read_rate`, how fast the top tenth learn from records | as a pupil from a teacher | Judged | **Untested**; adds 0.03 SD per person in ten years |
+| Happiness: kept each month of a change from the usual level | 0.857 (half gone in 4.5 months) | Changes in wellbeing after life events (bereavement -0.48 SD, unemployment -0.43) fade over months ([LUH12]) | Fade medium; the ceiling on what deliveries add, 0.7 SD above the usual level, is judged and **untested** |
+
+**What the rule gives alone** (120 people of the world's ages, births at 16.3 per 1,000, ten years, 120 seeds, SDs of adults): floor (tenth
+percentile) +0.83 ± 0.02, median +0.34 ± 0.01, ninetieth +0.01, peak of what is known +0.12 ± 0.01. The peak fell 0.01 times a run, only
+when the holder of an unteachable find died, and never otherwise. With no adult classes, no learning at work and no reading, floor
++0.14 and median +0.10.
+
+**Where it misses.** Run for 60 years with 6,000 people, those aged 25 to 34 end 0.28 SD *below* those aged 55 to 65. The best systems show the
+opposite: Finland 309 against 260 points of literacy, Japan 309 and 273, South Korea 290 and 244, about +0.6 to +1 SD ([PIAAC12]). The rule has no
+ageing, no forgetting and no better schooling of later generations; they enter with UW16.
+
+Sources: [HILL07] Hill, Bloom, Black & Lipsey 2007, *Empirical benchmarks for interpreting effect sizes in research*, MDRC working paper, https://files.eric.ed.gov/fulltext/ED500281.pdf ([HBBL08] is the journal version): what pupils gain in a year on national tests, by grade.
+[AES22] Eurostat, Adult Education Survey 2022, tables `trng_aes_101` and `trng_aes_151`, https://ec.europa.eu/eurostat/web/education-and-training/database: share of adults in education and hours each.
+[EAG25] OECD, *Education at a Glance 2025*, https://www.oecd.org/en/publications/education-at-a-glance-2025_1c0d9c79-en/full-report/how-much-time-do-students-spend-in-the-classroom_5ae440db.html: compulsory class hours a year.
+[MCK10] McKinsey, *Closing the talent gap*, https://www.mckinsey.com/industries/education/our-insights/closing-the-teaching-talent-gap: where top systems recruit teachers.
+[HKWW25] Hanushek, Kinne, Witthöft & Woessmann 2025, *Age and cognitive skills: use it or lose it*, *Science Advances* (read as the 2024 working paper): the same German adults tested 3.5 years apart; skills rise into the forties and fall later only for those who use them little.
+[LUH12] Luhmann, Hofmann, Eid & Lucas 2012, *Subjective well-being and adaptation to life events*, https://pmc.ncbi.nlm.nih.gov/articles/PMC3289759: 188 studies; wellbeing moves with events and drifts back at rates that differ by event.
+[PIAAC12] NCES Digest table 604.10, https://nces.ed.gov/programs/digest/d18/tables/dt18_604.10.asp: literacy and numeracy by age and country.
+
 ### 3.8 Population (M7 deaths and births)
 
 | Parameter | Class (transfer to Benefuture) | Unit and conversion to the sim's unit | Now (range) | Represents; target | Proposal | Sources | Confidence; caveats |
