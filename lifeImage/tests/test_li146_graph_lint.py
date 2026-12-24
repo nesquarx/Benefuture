@@ -1,5 +1,7 @@
 """LI.146 domain graph lint: each fault kind found in the spot checks is counted by code, so a fix can be shown to work."""
 import importlib.util
+import json
+import sys
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location("gl", Path(__file__).resolve().parents[1] / "tools/li146_graph_lint.py")
@@ -80,3 +82,17 @@ def test_abbreviations_are_not_words():
     assert faults(node("f.a", "ACT", "Standardized test used for college admissions in the United States.")) == {"abbreviation_label"}
     g = graph(node("f.a", "ACT college admission test", aliases=["ACT"]), node("f.b", "Acting", aliases=["act"]))
     assert "shared_alias" not in gl.lint(g)["counts"]
+
+
+def test_the_built_graph_keeps_only_the_allowed_journal_fault_and_no_twin_descriptions():
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from tools import li146_graph_hygiene as gh
+
+    raw = json.loads(gh.DEFAULT_GRAPH_PATH.read_text(encoding="utf-8"))
+    clean, id_map, _ = gh.hygienize_graph(raw, overrides=gh.load_override_files(gh.DEFAULT_OVERRIDE_FILES))
+    assert gl.lint(clean)["counts"] == {"journal": 1}
+    descs = [n["description"].lower().rstrip(". ") for n in clean["nodes"]]
+    assert len(descs) == len(set(descs))
+    assert set(id_map.values()) <= {n["id"] for n in clean["nodes"]}
+    assert id_map == json.loads(gh.DEFAULT_OUT_MAP.read_text(encoding="utf-8"))
