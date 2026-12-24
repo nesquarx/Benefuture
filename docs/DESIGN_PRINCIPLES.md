@@ -55,6 +55,10 @@ before an ad-hoc ruling is needed.
     (`8.25.1`, `8.96`). All measured harm—including StandCoin-lane work (`8.67`) and chosen-risk
     deaths (`8.130`)—is logged and charged. Global resource accounting (`RA`) is an estimating domain
     that keeps issuance bound to deliverable resources and time (`8.27`, `8.133`).
+  * **Every resource keeps a surplus, sized by `RA`, neither fat nor lean:** stock for what strikes suddenly
+    and spare extraction capacity for what lasts, per domain and cause, at every scale (`8.233`, `8.234`).
+    A surplus is a price that climbs as it thins, not a lock. An expected cost is not a reserve: it has to
+    cover the event itself.
   * **Scoped thresholds, partition per relation type:** Governed thresholds carry a scope; a decision is
     taken at the narrowest scope that bears a governed share of its impact, wider scopes acting only
     beyond the freedom harm boundary (subsidiarity, `8.150`). An action's domain memberships sum to 1
@@ -112,6 +116,9 @@ before an ad-hoc ruling is needed.
   banned (`7.7`, `8.130`). Duties are minimal, governed, and originate only in contracts, communicated
   laws, or self-created hazards (`8.15`, `8.17.3`, `8.46`). Infohazards gate by recorded education,
   never owner approval (`7.6`). Adoption is voluntary and incentive-shaped (`8.30.3`, `8.42.4`).
+  * **Measure before you permit:** most of life can only be measured, then priced, mitigated and uplifted;
+    a mechanism that allows or denies it is a modelling fault (`8.229`). Births are refused only when
+    resources, with their surplus, would fall far enough to harm those who exist (`8.229`, `8.232`).
   * **Governed thresholds & monotonic quality bars:** Every constant, schedule, window, and horizon is
     a governed threshold (`8.24.5`, `8.129`), adapted via experimental design (`SigThGv`, `8.22.3`).
     Quality bars compare against real domain alternatives (`8.41`), ratchet strictly upward on
@@ -150,6 +157,10 @@ before an ad-hoc ruling is needed.
     to missing world dynamics (`happiness kinds`, `budget constraint`, `entry`, `warm-up length`) or an
     unexamined corpus equation (`L82`, `L103`), not a defective ratified rule (`8.73–8.74`, `8.129`,
     `8.133`, `8.135`, `L3.2–L3.4`).
+  * **Returns diminish with level, and nothing known is lost by ordinary life:** ordinary work lifts
+    those below more and those at the peak almost never; teaching and learning are universal and take the
+    best polities' figures; the peak moves by research and rare discovery; a fall of understanding is harm,
+    with a cause to name (`8.49`, `8.229`, `8.232`).
   * **Separate policy knobs from world outcomes:** Behaviour, uptake, personal valuations, sparse
     expertise, and model arrival are noisy world properties measured from outputs, never clean control
     knobs (`8.90`, `8.129`, `8.132`).
@@ -177,7 +188,8 @@ Verify every new rule, domain, Lean theorem, simulation world, or replay before 
    estimators (e.g., `RA`) decoupled from actuators (`pricing`, `contraction`)?
 4. **Governed Parameter vs. World Property:** Is each scalar explicitly classified as a governed
    threshold (`threshold`, `horizon`, `schedule`) or as a noisy world property/outcome (`uptake`,
-   `personal H kinds`, `skill sparsity`, `model arrival`)?
+   `personal H kinds`, `skill sparsity`, `model arrival`)? Does it allow or deny anything that could only
+   be measured (`8.229`)? Does a gain keep the same size at every level (`8.232`)?
 5. **Scope & Firewall Integrity:** Are domain-local (`skill`, `bar`), upward-only (`parent ≥ Σ sub`),
    global (`honesty of claims`), individual vs. policy (`chosen risk` vs. `aggregate net harm`), and
    `money ≠ rep ≠ vote` boundaries enforced?
@@ -189,7 +201,7 @@ Verify every new rule, domain, Lean theorem, simulation world, or replay before 
    zero property inheritance (`7.12`, `B25`)?
 8. **Conservation & Full Harm Accounting:** Is every outcome booked once (`no double debit`), tied to
    real `Rc/t`, inclusive of all measured harm (`lane`, `chosen risk`, `commons`), and conserved across
-   forks/merges (`SoPo`)?
+   forks/merges (`SoPo`)? Does each resource it uses hold a surplus at its scale (`8.234`)?
 9. **Degradation & All-Blocked Fallback:** Is the fallback ladder explicit (`plural models → parent →
    lower credence → StandCoin → RA contraction`; `strong → floors`; `lateral search → trolley least
    harm`), and does every fallback log loudly?
