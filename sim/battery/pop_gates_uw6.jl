@@ -10,7 +10,8 @@
 #     everyone's success pattern, and the peak of understanding, non-inferior within 3.0 (lower bound > -3.0); harm's peak
 #     upper bound < +2.0; governance accuracy equivalent within 0.02. At 1,200 steps also headcount within 0.5 to 2 times 120
 #     in every seed of `on`, and levels of `on` against `off` (the same gates).
-#   Also: refused funded work (count of `capacity exhausted` refusals), births, births refused for capacity, living at the end.
+#   Also: refused funded work (the economy's `budget_uncashable`; the first run read the coupled run's `degraded`, which
+#     does not carry it, and is re-run for this column), the extraction rate at the end, births, births refused for capacity, living at the end.
 #   Predictions: COORDINATION UW6 (not reworded here). "Refused funded work falls by at least half" is read as the mean of
 #     `on` against `on_old` (and `nobirth` against `nobirth_old`). "Stopping the dead's draw alone" is `off_dead - off_old`
 #     (nobody dies with the population off), and `nobirth_dead - nobirth_old`, where deaths happen, is read beside it.
@@ -48,7 +49,7 @@ function uw6_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
          worst_drop = sp.worst_drop, gov_acc = tr.gov_acc,
          adult_floor_u = cell(:floor_u), adult_floor_h = cell(:floor_h), adult_median_u = cell(:median_u), adult_median_h = cell(:median_h),
          alive = pop === nothing ? 120 : pop.population_alive, births = pop === nothing ? 0 : pop.births, deaths = pop === nothing ? 0 : pop.deaths,
-         refused_work = sum(v.count for (k, v) in tr.degraded if occursin("capacity exhausted", k); init = 0),
+         refused_work = tr.econ_trace.budget_uncashable, resource_rate = tr.econ_trace.extraction_rate,
          refused_birth = pop === nothing || pop.support === nothing ? 0 : pop.support.refused_capacity)
     end
 end
