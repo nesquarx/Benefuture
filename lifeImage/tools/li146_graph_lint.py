@@ -30,7 +30,8 @@ RULES = {
         re.I,
     ),
 }
-_PERSON = re.compile(r"\b(workers?|operators?|clerks?|technicians?|assistants?|professionals?|labourers?|supervisors?|officials?)\b", re.I)
+_PERSON = re.compile(r"\b(workers|operators|clerks|technicians|assistants|professionals|labourers|supervisors|officials)\b", re.I)  # plural: a group of people; singular forms qualify activities ("professional photography")
+ABBREVIATION = re.compile(r"[A-Z0-9&.-]{2,8}s?")  # an abbreviation keeps its case: ACT is not act
 _SURVEY_LABEL_JARGON = re.compile(
     r"\b(?:nonhh|hh)\b|\(as a (?:primary|secondary) activity\)|\(by self\)|\(not done by self\)"
     r"|\(other than sports\)|\(except [^)]+\)|\bMaint\.\s*&",
@@ -84,7 +85,7 @@ def lint(graph: dict) -> dict:
         for a in n.get("aliases") or []:
             t = str(a.get("text") if isinstance(a, dict) else a).strip()
             if t:
-                aliases[t.lower()].add(i)
+                aliases[t if ABBREVIATION.fullmatch(t) else t.lower()].add(i)
             if i.startswith("f.") and _has_junk_alias(t):
                 found["junk_alias"].append(i)
             if i.startswith("f.") and t and t.lower() == label.strip().lower():
@@ -122,6 +123,8 @@ def lint(graph: dict) -> dict:
             found["person_noun_label"].append(i)
         if _SURVEY_LABEL_JARGON.search(label):
             found["survey_label_jargon"].append(i)
+        if ABBREVIATION.fullmatch(label.strip()):
+            found["abbreviation_label"].append(i)
         if i not in has_parent:
             found["no_parent"].append(i)
     for ids in aliases.values():

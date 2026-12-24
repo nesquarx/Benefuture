@@ -74,3 +74,9 @@ def test_new_prevention_guardrails():
         "edges": [{"source": "f.voc", "target": "c.higher_education", "rel": "upstream", "weight": 1.0}],
     }
     assert "higher_ed_contradiction" in gl.lint(g_he)["counts"]
+
+
+def test_abbreviations_are_not_words():
+    assert faults(node("f.a", "ACT", "Standardized test used for college admissions in the United States.")) == {"abbreviation_label"}
+    g = graph(node("f.a", "ACT college admission test", aliases=["ACT"]), node("f.b", "Acting", aliases=["act"]))
+    assert "shared_alias" not in gl.lint(g)["counts"]
