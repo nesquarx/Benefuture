@@ -222,7 +222,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
             t_b = econ.toy
             econ_sh = M3cParams((f === :toy ? ToyParams(n = t_b.n, steps = ep * epoch, plans = t_b.plans, q = t_b.q, th = t_b.th,
                                                         touch = t_b.touch, shift = t_b.shift, spread = t_b.spread, gp = t_b.gp) :
-                                 getfield(econ, f) for f in fieldnames(M3cParams))...)
+                                 f === :privilege_log ? nothing : getfield(econ, f) for f in fieldnames(M3cParams))...)
             hist_snap = copy(live_history)
             sh_tr = run_m3c(econ_sh; seed = seed, governor_every = epoch, governor = (st, _) -> begin
                 ke = st ÷ epoch

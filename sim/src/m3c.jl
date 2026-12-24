@@ -2159,8 +2159,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         held = [sum(c -> max(0.0, balance[e, c]), 1:ncol) for e in 1:na]
         rank = invperm(sortperm(held; alg = MergeSort))
         n = length(s.u)
+        causer(b) = p.pop_coupling && b <= length(pop_causer) ? pop_causer[b] : 0
         push!(p.privilege_log, (u = copy(obs.u), h = copy(obs.h), true_u = copy(s.u), true_h = copy(s.h),
-            trait = Bool[being_trait(b) for b in 1:n], rich = Bool[rank[supporter(b)] > na ÷ 2 for b in 1:n],
+            trait = Bool[being_trait(b) for b in 1:n], rich = Bool[rank[causer(b) > 0 ? causer(b) : 1 + (b - 1) % na] > na ÷ 2 for b in 1:n],
             alive = Bool[!p.pop_coupling || being_alive[b] for b in 1:n],
             child = Bool[p.pop_coupling && being_age[b] < p.pop_birth_window for b in 1:n],
             older = Bool[p.pop_coupling && being_age[b] >= 65 * p.pop_year for b in 1:n],

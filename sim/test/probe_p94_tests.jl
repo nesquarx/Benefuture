@@ -56,3 +56,20 @@ end
     z = surprise(ev2, C, id)
     @test z[7].z > 3 && count(x -> abs(x.z) > 3, z) <= 6
 end
+
+# The measurement-only log on a real economy: the run is bit-identical with it, one entry per step, and the reading runs on it.
+@testset "P94 privilege log: measurement only" begin
+    world(; log = nothing, kw...) = M3cParams(ToyParams(n = 30, steps = 36, plans = 4),
+        [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:4], [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02,
+        init_steps = 2, privilege_log = log, kw...)
+    for kw in ((;), (pop_coupling = true, pop_support = :priced, pop_birth_window = 12, pop_lifespan = 60))
+        log = Any[]
+        a, b = run_m3c(world(; kw...); seed = 3), run_m3c(world(; log, kw...); seed = 3)
+        @test all(k -> isequal(getfield(a, k), getfield(b, k)), (:floor_u, :floor_h, :median_u, :median_h, :peak_u, :worst_drop, :balance, :being_u))
+        @test length(log) == 36 && length(log[end].u) >= 30
+        obs = privilege_observations(log; window = 12)
+        @test length(obs.beings) == length(obs.events.u_rise) == length(obs.du) && maximum(obs.windows) == 3
+        r = privilege_reading(obs, log[end].true_u, log[end].true_h; min_beings = 5)
+        @test :trait in r.names && all(x -> 0 <= x.matched <= 1, r.readings)
+    end
+end
