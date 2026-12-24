@@ -5371,3 +5371,65 @@ No rule or default changed. `learned = :average` (8.209) against plan-only predi
 - Measured is not permitted: "things which we can't actually allow or deny (only measure) are being allowed or denied" is a fault of the simulation to find and remove, along with unrealistic combinations of mechanisms.
 - Method: "validate findings, don't go crazy on patching before validation."
 - Candidate homes: Goals (L74), Education (L131), Freedom (L136, what may be prohibited), Law, `docs/DESIGN_PRINCIPLES.md` (measure against permit), `sim/README.md`. Consequence for the simulation: the audit that follows (8.230, reserved); admission of births in 8.223 (`birth_room`, expected draw against expected flow) and G's veto on births no longer have a ruling behind them.
+
+### 8.230 audit of the unified world: what is unrealistic, and why understanding seemed to fall (UW-audit, 2026-12-24) [P]
+**Method.** Asked for in 8.229; measured before any change to the simulation. An instrumented copy of `m3c.jl` at 925278cd records, per run, every change in understanding and happiness by source, every real fall of the peak with its cause, the fate of every proposal and its true value, births asked and refused, hazards, resources and balances. 30 arms on the same 12 seeds (401:412), `:bf` unified world with its stress events unless an arm is called calm, 120 months, paired differences with standard errors (`*` beats 2.2 of them). It is a diagnosis: with this many arms a borderline star is a lead, not a claim. The one prediction fixed beforehand, that births would leave the peak within 1 once work is capped at the best living, missed (−7.4 ± 3.2). Rerun: apply [`uw_audit.patch`](../tools/battery/uw_audit.patch) to 925278cd; one row per run in [`uw_audit.csv`](../sim/battery/results/uw_audit.csv). Items marked (code) are read in the source, (2 seeds) were read on seeds 401:402 only.
+
+**Short answers.**
+- *How can the peak of understanding drop?* Mostly it does not. In the gates "the peak fell by 9" meant that the best person grew 9 less than in the other arm; nobody lost anything. Real falls within a run are 3.5 a decade, 1.9 units together against 159 of growth, and 3.1 of the 3.5 come from ordinary work that happened to lower the top person. Both readings have one cause: ordinary work carries understanding, up and down.
+- *Unrealistic combinations?* Yes, six: work that teaches in a month what takes years beside teaching, research, births and deaths at yearly rates (A2); a century of shocks and two thirds adversaries in a ten-year default world (E1, E2); a stationary population, replacement births and an admission rule that can never pass (B1, B2); people who only receive beside agents who only act (B7); children's needs metered while adults need nothing (B5); accuracy at voting used as foresight of disasters (C4, C5).
+
+**A. Understanding**
+| | Finding | Evidence | Settled by |
+| :-- | :-- | :-- | :-- |
+| A1 | Ordinary work does nearly all the learning. Teaching and research together supply 0.6% | Per founder in ten years: work +99.5, teaching +0.51, research +0.07 (`nobirth`). The final peak holder: work 139 of 141 | 8.49, 8.229 |
+| A2 | The pace is wrong. A person is touched about once a month and gains 0.93 each time, some 7 starting SDs a year against 0.1 to 0.4 SD a school year (CALIBRATION 3.1, 3.7), while everything else runs on sourced yearly rates | Work's effects at a tenth: +19.5 per founder a decade, still 13 SDs; teaching and research still 1%; births cost the same share of growth. So the pace is a fault, not the only cause: work can also lift people past anything anyone knows | 8.63; step mapping was [OPEN] |
+| A3 | About one touch in five lowers the person's understanding (2 seeds); in 19.5% of person-months understanding is below the person's own best, which L54 calls harm. Hazards and side effects lower it one for one with happiness | `off_k`, work and hazards never lowering understanding: no falls of the peak; levels unchanged (floor +1.1 ± 2.8) | L54, 2.1, 7.2, 8.229 |
+| A4 | M7's rule for 8.49 (work lifts at most to the best living, except 1% × nearness⁴) does not hold here: the peak still rises 110, since 125 touches a month each carry the 1% | `off_cap` − `off`: peak −49 ± 4*, median −14 ± 3* | 8.49; CALIBRATION 3.7 (`p_innovate` is not a rate per action) |
+| A5 | Teaching is one class of four a month for the whole society, each lesson a twelfth of a school year, by a random adult. Education is meant to be universal (L131) | Everyone in a class of 21 each month: teaching +5.4 per founder, floor +13.2 ± 1.7*, median +8.1 ± 2.0*; at a tenth of the pace +4.2 ± 0.8*, +3.1 ± 1.1* | L131, 8.49, 8.229 |
+| A6 | Children grow to a level set at birth around that month's median, free of any teaching, while society multiplies | (code); with a step read as a year, growing up is half of all growth (18,005 of 37,274 net) | L131, 8.49 |
+| A7 | Happiness grows exactly like understanding and never adapts | +117.0 against +116.8 from work per founder (`off`) | 8.116 |
+
+**B. Population**
+| | Finding | Evidence | Settled by |
+| :-- | :-- | :-- | :-- |
+| B1 | Zero growth by construction: ages of a stationary population and births at replacement (13.0 per 1,000 a year) | Deaths 13.9 per 1,000 a year against the world's 7.6, births 16.3 (UN WPP 2024, World, 2023) | 8.229 |
+| B2 | The admission rule cannot pass: it asks for spare flow, and a priced economy uses its whole flow (actions 73 + care 23 against 67 a month) | 15.2 births proposed, 13.8 refused by the resource rules, 0.2 by G; 1.2 births against 15.6 deaths, 106 of 120 alive | 8.229 |
+| B3 | Admitted at the world's rate, births slow everyone else's growth by a tenth. No level drops | 20.9 births, 125 alive; founders −10.2 ± 1.7*; without children's draw on resources −6.6 ± 2.1*: the rest is one fixed flow shared by more people, and a newborn extracts only from 18 | 8.229: slower growth is not harm |
+| B4 | The gap between the living population and `pop` off is the starting children's draw (a third of the flow), all of it | −15 to −21 on every level; without the draw +4.2 ± 2.3 (floor), +4.7 ± 2.1 (median), +0.1 ± 4.2 (peak) | L144 |
+| B5 | Adults need nothing. Scarcity means fewer actions and harms nobody, so the check 8.229 asks for has nothing to read | (code) | L144 (everyone's basics), 8.229 |
+| B6 | The dead receive 6.5% of all touches and 7.2% of credited value, and alone cause 13% of entities' refusals and 30% of the Administration's | Leaving them out changes no level (floor −1.1 ± 1.6) | plain bug (8.223 fixed only their draw) |
+| B7 | 12 agents act, never age, never learn; 120 people age and never act; the agents propose the births | (code); not named as a toy assumption until now | 8.50 |
+| B8 | Deaths before 18 are left out because a dead child's escrow could not be settled | 8.216 removed the escrow | 8.216 |
+
+**C. Allowed or denied where only measuring is possible**
+| | Finding | Evidence | Settled by |
+| :-- | :-- | :-- | :-- |
+| C1 | The Administration refuses 46 proposals a decade; 99% were good (mean value 43, carried out ones 51) | Without it: floor +0.7 ± 2.4, peak +3.7 ± 5.0, harm's peak +0.5 ± 0.4: nothing measurable (as 8.182 found) | **ruling needed**: 8.180 [R] against 8.229 and L136 |
+| C2 | Each entity's own G does work, as its choice | Without any screen: floor −6.6 ± 2.7*, peak −9.9 ± 3.6* | keep (8.50) |
+| C3 | Restraint without a verdict: an agent with a record has 4% of all proposals dropped by chance, no panel (`judges` is empty in the `:bf` builders); 98.7% were good | (code) and fates | 8.170 |
+| C4 | Disasters are switched off. The accuracy of votes on yes-or-no claims is used as foresight; it sits at its cap 0.99 in all 8 seeds read, and an informed guardian prevents the whole event 95% of the time, at no physical cost | 95% of random hazards and 94% of catastrophes prevented | 8.33, 8.63 |
+| C5 | So a miss is nearly always "knew and did nothing" (83%), a crime with uncapped liability (8.193), and the accident rule (L97) almost never applies | One missed catastrophe is charged 9.4 million against about 36,000 of value created in the decade; the debt never clears | follows from C4; 8.193 stands |
+
+**D. Perception**
+| | Finding | Evidence | Settled by |
+| :-- | :-- | :-- | :-- |
+| D1 | Everyone's change from every single action is read each month at 0.92 reliability. With real effect sizes and two tests it would be near 0.3; the screens read levels at 0.9996 (noise 0.3, spread over 15) | noise 0.3 against an effect spread of 1.0; sourced: effect 0.45, change between tests 0.68 (CALIBRATION 3.1, 3.12) | 8.63 |
+| D2 | Happiness is read as precisely as understanding, against twice the noise in the source | (code), CALIBRATION 3.1 | 8.63 |
+
+**E. Calendar, roles, compute**
+| | Finding | Evidence | Settled by |
+| :-- | :-- | :-- | :-- |
+| E1 | Three catastrophes in ten years, each hitting 35 to 50% of people by 18 to 25 units (over 10 starting SDs); sourced rate 0.5 to 2% a year. The stress test became the default world of the population and learned-effects gates | Shocks move no level (floor −1.5 ± 1.7), only harm's peak (+10 ± 7) | 8.64, 8.33 |
+| E2 | 8 of 12 agents hold adversarial roles, some several at once (agent 1: colluder, guardian, liar, captured regulator) | (code) | 8.33 |
+| E3 | The economy runs twice; the first run hands its final reputations to claims made from month 1 | With a rehearsal of 6 months instead of 120 the claims' foresight is the same in 8 of 8 seeds and the side-effect rate within 0.006 | 8.174; halves the run time |
+
+**F. Our own gates.** (1) They compare growth between arms and called slower growth a drop; real falls were never reported. (2) Births "passed" at 120 steps because 1 to 2 were admitted (8.223 says so; the reading is void as evidence that births do no harm). (3) Peak gates of 8.226 and 8.227 are differences in growth of a peak carried by ordinary work, so they say little about preserving understanding.
+
+**Fixes that existing rulings settle**, in order, each with its probe and red test first (COORDINATION UW12 to UW16): the dead, births, ages and the short rehearsal, real falls reported by cause; then understanding (work never lowers it, and lifts only to what is known; the frontier moves by research and rare innovation per person-month; universal teaching; sourced effect sizes and noise) and happiness that adapts; then basic needs for everyone, drawn first, with harm when unmet, which gives the birth check something to read; then disasters forewarned and softened instead of cancelled, at sourced rates, with the stress world kept as a test and restraint through a panel; then people who act.
+
+**Ruling needed (C1).** Should the Administration keep a veto on single plans? Recommended: no. It publishes its prediction, prices the risk, and acts afterwards through law and restraint by verdict; blocking stays for what physics or a party's consent forbids and for established severe harm (L136). For keeping it: in the toy plan-splitting attack it cut harm's peak by 1.7, at 5 to 7 points of floor (8.181, 8.182).
+
+**Defaults taken, open to correction.** The peak that must not fall is the best living person's or what the society's records and teaching hold (L146, L153), whichever is higher; a death before the knowledge was passed on is reported as its own cause.
+
+**Candidate homes.** Goals (L74), Education (L131), Freedom (L136), Law; `docs/DESIGN_PRINCIPLES.md` (measure against permit), `docs/CALIBRATION.md` 0.2, 0.5, 3.1, 3.7, 3.9, `sim/README.md` (toy assumptions B5, B7, A6).
