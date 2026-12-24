@@ -411,6 +411,7 @@ struct M3cParams
     draw_rule::Symbol             # (8.221) :by_output = shared understanding draws once, happiness per head; :per_head = every covered head
     birth_admit::Symbol           # (8.216, 8.221) :expected = the whole expected draw fits expected extraction; :care_units = care units in stock only
     learned::Union{Nothing,LearnedParams} # world (8.209): recorded traits, recurring techniques, and predictions from records only; nothing = off (default)
+    privilege_log::Union{Nothing,Vector{Any}} # measurement only (8.228): per step, the observed levels and recorded circumstances; nothing = off; read by no rule
 end
 
 """
@@ -495,7 +496,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extraction::Symbol = :renewable, extract_e_work::Real = 1.0, extract_e_under::Real = 0.5, extract_ceiling::Real = 9.0,
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, birth_admit::Symbol = :expected,
-                   learned::Union{Nothing,LearnedParams} = nothing)
+                   learned::Union{Nothing,LearnedParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -687,7 +688,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               collect(Float64, pop_life_table), Int(pop_year), Float64(pop_birth_per_being), Float64(foresight),
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
-              extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, birth_admit, learned)
+              extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, birth_admit, learned, privilege_log)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -2152,6 +2153,20 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     end
     record!()
     obs = ToyState(observe(mrng, s.u, p.marker_σ), observe(mrng, s.h, p.marker_σ))
+    # 8.228: what the privilege reading sees, copied after each step (no random draw, no state written). `u`, `h` are the observed
+    # levels; `true_u`, `true_h` are kept only to judge the floors of the groups found, never as a circumstance or an event.
+    function privilege_log!()
+        held = [sum(c -> max(0.0, balance[e, c]), 1:ncol) for e in 1:na]
+        rank = invperm(sortperm(held; alg = MergeSort))
+        n = length(s.u)
+        causer(b) = p.pop_coupling && b <= length(pop_causer) ? pop_causer[b] : 0
+        push!(p.privilege_log, (u = copy(obs.u), h = copy(obs.h), true_u = copy(s.u), true_h = copy(s.h),
+            trait = Bool[being_trait(b) for b in 1:n], rich = Bool[rank[causer(b) > 0 ? causer(b) : 1 + (b - 1) % na] > na ÷ 2 for b in 1:n],
+            alive = Bool[!p.pop_coupling || being_alive[b] for b in 1:n],
+            child = Bool[p.pop_coupling && being_age[b] < p.pop_birth_window for b in 1:n],
+            older = Bool[p.pop_coupling && being_age[b] >= 65 * p.pop_year for b in 1:n],
+            care_deficit = Bool[priced_pop && b <= length(pop_care_n) && pop_care_n[b] > 0 && pop_care_sum[b] > 0 for b in 1:n]))
+    end
     best_prediction(st, l, plan) = (c = argmax(st[1:(root - 1)]); st[c] <= 0 ? nothing :
         c <= lmax ? (c, predict(mrng, MetricModel(lb(c), leaf_σ(c, l)), kn(plan); foresight = p.foresight)) :
                     (c, predict(mrng, MetricModel(pb(c - lmax), parent_σ(c - lmax, l)), kn(plan); foresight = p.foresight)))
@@ -4605,6 +4620,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         p.pop_coupling && pop_step!(step)
         blind[] || (obs = ToyState(observe(mrng, s.u, eff_marker_σ[]), observe(mrng, s.h, eff_marker_σ[])))  # else the last observation
         record!()
+        p.privilege_log === nothing || privilege_log!()
         # SigThGv's perturbation branch (L157). Without adaptation, a random walk: each epoch a
         # candidate within δ is adopted if admissible. With adaptation, experimental design (8.22):
         # each round tries the incumbent and perturbed candidates, interleaved, `gov_trials` epochs

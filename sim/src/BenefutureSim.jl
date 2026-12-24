@@ -27,6 +27,7 @@ export spearman, Agent, M2Params, run_m2
 export prediction_on_track, resolution_due, issuance_headroom, deliverable_value, ra_value_per_cost, ra_commons_reserve, ra_contraction_factor, withhold_charge, withhold_reward, effective_independent_judges, trust_cascade, profile_valid, attribute, decay_rate_for, classify, accumulation_threshold, overflow
 export projection_membership, classify_network, fallback_network, aggregate_at_parent, subsethood, COMPONENT_FALLBACKS
 export subgroup_find, subgroup_peel, group_verdict, unresolved_harm, clearance
+export privilege, surprise, privilege_observations, privilege_reading
 export LearnedParams, LearnedWorld, lw_make, lw_known, lw_record!, lw_size, lw_audit!, certain_change, lw_actor, lw_report, lw_trait, lw_spec!, lw_assess!, TechSpec
 export domain_gate, RES_MARGIN_DEFAULTS, decayed_murphy, murphy_eligible, resolution_test, murphy_gate, membership_rolling, accuracy, credence, credence_accuracy, record_credence, decayed_record_credence, decayed_rms, eb_credence, choice_skill, ratchet_bar, decay_halflife, decayed_accuracy, decayed_mean_se, currency_eligible, relative_bar, scarcity_cost, pinball_loss, quantile_score
 export voting_weight, voting_weight_sy, counted_impact, accumulate_capped, relative_reputation, vote_reputation, audited_out, source_weight, heard, heard_weights, contention_map, neg_share, credence_score, M5Params, run_m5
@@ -57,6 +58,7 @@ include("m3b.jl")
 include("learned.jl")
 include("m3c.jl")
 include("subgroup.jl")
+include("privilege.jl")
 include("governance.jl")
 include("friction.jl")
 include("battery.jl")
