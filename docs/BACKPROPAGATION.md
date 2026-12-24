@@ -5324,3 +5324,21 @@ No rule or default changed. Margins and predictions were written into the tests 
 - Learned effects (8.209, opt-in) do feed it back: a technique's records hold the measured change per touched being, side harm included, and predictions are built from them. The mean recorded change is +0.74 at rate 0 and +0.65 at 0.2 (the two worlds also diverge, so the gap is not all side harm).
 
 **No new mechanism [P].** 8.209 already covers it (parsimony), under 8.29 (models price by track record). The smallest step is a registered test of `learned = :average` at `p_side` 0.2 (does the loss-making work fall, and does honest less deceivers turn), before any default change. Gaming: a rename sheds nothing (8.212); a variant is priced from its lineage (8.214), a hidden parent from its fingerprint; harm dumped on beings the plan does not touch never enters the technique's record and rests on tracing and causal distribution; a mean underprices rare large harm under a convex valuation (inference, unmeasured); a high recorded mean may also turn away risky but worthwhile work. No question for the author: 8.29 and 8.209 cover it.
+
+### 8.226 learned effects as the unified world's prediction: the registered readings (UW9, 2026-12-24) [P]
+No rule or default changed. `learned = :average` (8.209) against plan-only prediction (`learned = nothing`, the current default), with `:truth` (the same technique world, true plan predicted) as a control for attribution. Design committed before any run ([`uw9_learned.jl`](../sim/battery/uw9_learned.jl)), seeds 201:264, paired, `z` = 2; predictions in COORDINATION UW9.
+
+| Claim (predicted) | Reading | Verdict |
+| :--- | :--- | :--- |
+| Honest actions carried out (G's selections, as 8.225) fall by at least a quarter at `p_side` 0.2 (0.6) | 508 against 414 per seed: **up** 23% (avg less 0.75 plan +197 ± 33). At 0.05 up 24% | **missed** |
+| Honest less deceivers in mean balance turns positive at 0.2 (0.45) | plan-only -817 ± 410, learned -599 ± 622 (deceivers ahead in 42 and 25 of 64). At 0.05: +865 ± 94 and +593 ± 440 | **missed** |
+| Composed `:bf` `unified` world (`p_side` 0.02, 120 steps): every level gate of 8.211 within 3.0 (0.6) | floor U +9.8 ± 1.6, floor H +10.3 ± 1.6, medians +5.7 and +6.9 pass; **peak U -9.0 [-11.7, -6.3]** fails. Harm's peak -1.3 ± 0.4 and governance accuracy pass | **missed** |
+
+**No default change.** The replication and 1,200-step runs a change would have needed were not run.
+
+**Why the registered arms differ is mostly not the records (post hoc, [`uw9_posthoc.jl`](../sim/battery/uw9_posthoc.jl); no verdict rests on it).** `learned` also draws each plan with spread `tech_sd` 0.3 (CALIBRATION 3.12) against the default world's 1.0. The `:truth` control with spread 1.0 matches plan-only (floor U +0.2 ± 1.5, median U +0.8 ± 1.4, peak +1.6 ± 2.8; deceiver-world actions 410 against 414), so in the registered arms the floor and median gains, and most of the peak's fall (-6.8 of -9.0), come from the narrower spread. At equal spread 1.0, records against true plans (same world, only the prediction differs): composed floor U -2.4 ± 1.8, floor H -3.2 ± 1.9, peak -7.2 ± 3.3 (still failing the gates against plan-only: peak -5.5 ± 3.2), and honest actions fall by 37% at 0.2 (260 against 414) but also by 22% at 0.05, where the work pays: a general loss of selection, not a targeted one; honest less deceivers stays negative (-499 ± 271). The loss of per-plan foresight (8.208) is the reading: a record's average cannot tell a large plan from a small one.
+
+**Why learned effects do not flag the loss-making work (seeds 201:208, 0.2).** No honest selection is ever predicted to lose (share 0 in every arm). The realised value is +13.7 on average in 96% of actions and -365 in the other 4% (learned; -160 plan-only, -443 truth), and the predicted value of those is no lower (13.3 against 13.1). A recorded mean change stays positive while the convex valuation of concentrated side harm makes the mean value near zero or negative: 8.225's "a mean underprices rare large harm under a convex valuation", now read. That a predicted distribution (or a recorded value, not a recorded change) would price it is inference, untested.
+
+**Not covered.** Other spreads; the 1,200-step horizon; `:group`; the honest-balance comparison is noisy (heavy tails).
+
