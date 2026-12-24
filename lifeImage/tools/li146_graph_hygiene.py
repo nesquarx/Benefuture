@@ -32,6 +32,8 @@ DEFAULT_OUT_NON_FIELD_FIXES = ROOT / "data/library/li146/domain_non_field_fixes.
 DEFAULT_OUT_SHORT_DESCS = ROOT / "data/library/li146/domain_short_desc_fixes.jsonl"
 DEFAULT_OUT_WIKI_DESCS = ROOT / "data/library/li146/domain_wiki_descriptions.jsonl"
 DEFAULT_OUT_LINT_FIXES = ROOT / "data/library/li146/domain_lint_fixes.jsonl"
+DEFAULT_OUT_FINISH_FIXES = ROOT / "data/library/li146/domain_finish_fixes.jsonl"
+DEFAULT_OUT_PARENT_DECISIONS = ROOT / "data/library/li146/domain_parent_decisions.jsonl"
 DEFAULT_OUT_PROPOSALS = ROOT / "data/library/li146/domain_parent_and_alias_proposals.json"
 DEFAULT_OVERRIDE_FILES: tuple[Path, ...] = (
     DEFAULT_OUT_WIKI_DESCS,
@@ -40,6 +42,8 @@ DEFAULT_OVERRIDE_FILES: tuple[Path, ...] = (
     DEFAULT_OUT_NON_FIELD_FIXES,
     DEFAULT_OUT_SHORT_DESCS,
     DEFAULT_OUT_LINT_FIXES,
+    DEFAULT_OUT_FINISH_FIXES,
+    DEFAULT_OUT_PARENT_DECISIONS,
 )
 DEFAULT_MODEL = "mlx-community/Qwen3-4B-4bit"
 
@@ -304,6 +308,15 @@ def _alias_text(a: Any) -> str:
     return str(a.get("text") if isinstance(a, dict) else a).strip()
 
 
+_ABBREV_RX = re.compile(r"[A-Z0-9&.-]{2,8}s?")  # same rule as li146_graph_lint.ABBREVIATION
+
+
+def _name_key(text: str) -> str:
+    """Comparison key for a label or alias: case-insensitive, except abbreviations (ACT is not act)."""
+    t = str(text).strip()
+    return t if _ABBREV_RX.fullmatch(t) else t.lower()
+
+
 def _content_stems(text: str) -> set[str]:
     out = set()
     for w in _WORD_RX.findall(text.lower()):
@@ -344,7 +357,7 @@ def is_likely_stray_fragment(text: str, label: str) -> bool:
     if len(words) > 6:
         return False
     low = t.lower()
-    if low == label.strip().lower():
+    if _name_key(t) == _name_key(label):
         return False
     if _METADATA_RX.search(t):
         return True
@@ -681,9 +694,9 @@ def generate_definitions_mlx(
                 llm_drops = [str(x).strip() for x in (parsed.get("drop_aliases") or []) if str(x).strip()]
                 merged_drops = list(dict.fromkeys(auto_drops + llm_drops))
                 # Only keep drop_aliases that actually appear in existing aliases (case-insensitive)
-                alias_low_map = {a.lower(): a for a in aliases}
+                alias_low_map = {_name_key(a): a for a in aliases}
                 drop_for_check = merged_drops
-                clean_drops = [alias_low_map[d.lower()] for d in merged_drops if d.lower() in alias_low_map]
+                clean_drops = [alias_low_map[_name_key(d)] for d in merged_drops if _name_key(d) in alias_low_map]
                 try:
                     conf = max(0.0, min(1.0, float(parsed.get("confidence", 0.75))))
                 except Exception:
@@ -705,8 +718,8 @@ def generate_definitions_mlx(
                         break
                 retry_reason = None if ok else ", ".join(reasons)
 
-            drop_low = {d.lower() for d in best_drops}
-            clean_aliases = [a for a in aliases if a.lower() not in drop_low]
+            drop_low = {_name_key(d) for d in best_drops}
+            clean_aliases = [a for a in aliases if _name_key(a) not in drop_low]
             rec = {
                 "id": nid,
                 "label": label,
@@ -1070,7 +1083,7 @@ def load_overrides_jsonl(path: Path) -> dict[str, dict[str, Any]]:
             row.get("definition")
             or row.get("new_label")
             or row.get("replace_parents")
-            or row.get("recommended_action") == "merge_to_parent"
+            or row.get("recommended_action") in ("merge_to_parent", "remove")
         ):
             entry: dict[str, Any] = {
                 "definition": str(row.get("definition") or "").strip(),
@@ -1085,6 +1098,28 @@ def load_overrides_jsonl(path: Path) -> dict[str, dict[str, Any]]:
                 entry["recommended_action"] = str(row["recommended_action"]).strip()
             if row.get("merge_target"):
                 entry["merge_target"] = str(row["merge_target"]).strip()
+            if row.get("parent_weights"):
+                entry["parent_weights"] = [float(w) for w in row["parent_weights"]]
+            if row.get("patch"):
+                entry["patch"] = True
+            overrides[nid] = entry
+    return overrides
+
+
+def load_override_files(paths: list[Path] | tuple[Path, ...]) -> dict[str, dict[str, Any]]:
+    """Load override files in order; a later row for the same id replaces the earlier one.
+
+    A row marked `patch` only sets the fields it carries, so parents can be decided apart from wording.
+    """
+    overrides: dict[str, dict[str, Any]] = {}
+    for p in paths:
+        if not (p and p.exists()):
+            continue
+        for nid, entry in load_overrides_jsonl(p).items():
+            if entry.get("patch") and nid in overrides:
+                prev = overrides[nid]
+                drops = list(prev.get("drop_aliases") or []) + list(entry.get("drop_aliases") or [])
+                entry = {**prev, **{k: v for k, v in entry.items() if v not in (None, "", [])}, "drop_aliases": drops}
             overrides[nid] = entry
     return overrides
 
@@ -1135,6 +1170,8 @@ def hygienize_graph(
             if nid in present_ids and tgt in present_ids and nid != tgt and nid not in active_map:
                 active_map[nid] = tgt
 
+    removed = {nid for nid, ov in (overrides or {}).items() if ov.get("recommended_action") == "remove"}
+
     # Resolve transitive chains safely (guarded against cycles).
     for old in list(active_map):
         seen = {old}
@@ -1148,7 +1185,7 @@ def hygienize_graph(
     by_id: dict[str, dict[str, Any]] = {}
     for n in raw_nodes:
         nid = str(n["id"])
-        if nid in active_map:
+        if nid in active_map or nid in removed:
             continue
         by_id[nid] = {
             **n,
@@ -1165,13 +1202,13 @@ def hygienize_graph(
         if tgt_id not in by_id:
             continue
         tgt = by_id[tgt_id]
-        existing_lower = {_alias_text(a).lower() for a in tgt["aliases"] if _alias_text(a)}
-        existing_lower.add(str(tgt.get("label") or "").strip().lower())
+        existing_lower = {_name_key(_alias_text(a)) for a in tgt["aliases"] if _alias_text(a)}
+        existing_lower.add(_name_key(tgt.get("label") or ""))
         cand_aliases = [str(n.get("label") or "").strip()] + [_alias_text(a) for a in (n.get("aliases") or [])]
         for al in cand_aliases:
-            if al and al.lower() not in existing_lower:
+            if al and _name_key(al) not in existing_lower:
                 tgt["aliases"].append(al)
-                existing_lower.add(al.lower())
+                existing_lower.add(_name_key(al))
         # Don't overwrite a coarse/sector parent's description with a child's stub description.
         is_parent_merge = str(tgt_id).startswith(("c.", "s.")) and str(old_id).startswith("f.")
         old_desc = str(n.get("description") or "").strip()
@@ -1208,8 +1245,8 @@ def hygienize_graph(
         node = by_id[nid]
         new_label = str(ov.get("new_label") or "").strip()
         old_label = str(node.get("label") or "").strip()
-        if new_label and new_label.lower() != old_label.lower():
-            existing_low = {_alias_text(a).lower() for a in node["aliases"] if _alias_text(a)}
+        if new_label and _name_key(new_label) != _name_key(old_label):
+            existing_low = {_name_key(_alias_text(a)) for a in node["aliases"] if _alias_text(a)}
             # Do not leak renamed survey-jargon labels into aliases.
             is_survey_jargon_old_label = bool(
                 re.search(
@@ -1219,7 +1256,7 @@ def hygienize_graph(
                     re.I,
                 )
             )
-            if old_label and not is_survey_jargon_old_label and old_label.lower() not in existing_low:
+            if old_label and not is_survey_jargon_old_label and _name_key(old_label) not in existing_low:
                 node["aliases"].append(old_label)
             node["label"] = new_label
             labels_renamed += 1
@@ -1227,11 +1264,11 @@ def hygienize_graph(
         if new_def:
             node["description"] = new_def
             defs_applied += 1
-        drop_low = {str(d).strip().lower() for d in (ov.get("drop_aliases") or []) if str(d).strip()}
+        drop_low = {_name_key(d) for d in (ov.get("drop_aliases") or []) if str(d).strip()}
         if drop_low:
             kept = []
             for a in node["aliases"]:
-                if _alias_text(a).lower() in drop_low:
+                if _name_key(_alias_text(a)) in drop_low:
                     aliases_dropped += 1
                 else:
                     kept.append(a)
@@ -1239,8 +1276,9 @@ def hygienize_graph(
         rep_parents = [p for p in (ov.get("replace_parents") or []) if p in by_id and p != nid]
         if rep_parents:
             clean_edges = [e for e in clean_edges if not (e.get("rel") == "upstream" and e.get("source") == nid)]
-            w = 1.0 / len(rep_parents)
-            for p in rep_parents:
+            given = ov.get("parent_weights") or []
+            weights = given if len(given) == len(ov.get("replace_parents") or []) == len(rep_parents) else [1.0 / len(rep_parents)] * len(rep_parents)
+            for p, w in zip(rep_parents, weights):
                 clean_edges.append({"source": nid, "target": p, "rel": "upstream", "weight": w})
 
     # Re-normalize upstream weights after any replace_parents edits.
@@ -1248,12 +1286,12 @@ def hygienize_graph(
 
     # Automatically strip case-only self-duplicate aliases (alias.lower() == label.lower()).
     for node in by_id.values():
-        lbl_low = str(node.get("label") or "").strip().lower()
+        lbl_low = _name_key(node.get("label") or "")
         if not lbl_low:
             continue
         kept_a = []
         for a in node.get("aliases") or []:
-            if _alias_text(a).lower() == lbl_low:
+            if _name_key(_alias_text(a)) == lbl_low:
                 aliases_dropped += 1
             else:
                 kept_a.append(a)
@@ -1389,10 +1427,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.fill_short_descs:
-        existing_overrides: dict[str, dict[str, Any]] = {}
-        for ov_path in DEFAULT_OVERRIDE_FILES:
-            if ov_path != args.out_short_descs and ov_path.exists():
-                existing_overrides.update(load_overrides_jsonl(ov_path))
+        existing_overrides = load_override_files([p for p in DEFAULT_OVERRIDE_FILES if p != args.out_short_descs])
         merged_graph, _, _ = hygienize_graph(graph, overrides=existing_overrides)
         targets = sorted(
             (
@@ -1425,10 +1460,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.propose_parents_and_aliases:
-        existing_overrides: dict[str, dict[str, Any]] = {}
-        for ov_path in DEFAULT_OVERRIDE_FILES:
-            if ov_path.exists():
-                existing_overrides.update(load_overrides_jsonl(ov_path))
+        existing_overrides = load_override_files(DEFAULT_OVERRIDE_FILES)
         merged_graph, _, _ = hygienize_graph(graph, overrides=existing_overrides)
         from tools import li146_graph_lint as gl
         from lifeimage import li146_extractor as ext
@@ -1455,7 +1487,7 @@ def main(argv: list[str] | None = None) -> int:
         alias_map: dict[str, list[str]] = defaultdict(list)
         for n in merged_graph["nodes"]:
             for a in n.get("aliases") or []:
-                t = _alias_text(a).lower()
+                t = _name_key(_alias_text(a))
                 if t:
                     alias_map[t].append(n["id"])
         shared_props = [
@@ -1475,10 +1507,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.fix_lint_faults:
-        existing_overrides: dict[str, dict[str, Any]] = {}
-        for ov_path in DEFAULT_OVERRIDE_FILES:
-            if ov_path != args.out_lint_fixes and ov_path.exists():
-                existing_overrides.update(load_overrides_jsonl(ov_path))
+        existing_overrides = load_override_files([p for p in DEFAULT_OVERRIDE_FILES if p != args.out_lint_fixes])
         merged_graph, _, _ = hygienize_graph(graph, overrides=existing_overrides)
         from tools import li146_graph_lint as gl
 
@@ -1546,10 +1575,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     ov_paths = list(args.overrides) if args.overrides else list(DEFAULT_OVERRIDE_FILES)
-    overrides: dict[str, dict[str, Any]] = {}
-    for ov_path in ov_paths:
-        if ov_path and ov_path.exists():
-            overrides.update(load_overrides_jsonl(ov_path))
+    overrides = load_override_files(ov_paths)
     clean, id_map, stats = hygienize_graph(graph, overrides=overrides or None)
     print(json.dumps({"stats": stats, "id_map": id_map}, indent=2, sort_keys=True))
     if args.apply:

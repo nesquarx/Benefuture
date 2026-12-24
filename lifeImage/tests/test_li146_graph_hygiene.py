@@ -1,6 +1,7 @@
 """Test-first unit tests for LI.146 Task 3 Domain Graph Hygiene."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -491,3 +492,49 @@ def test_clean_cutoff_isco_desc_and_lint_person_rx():
 
     assert gh.is_person_noun_domain({"id": "f.printing_trade_worker", "label": "Printing trades workers", "description": ""})
     assert gh.is_person_noun_domain({"id": "f.associate_midwifery_nursing_professional", "label": "Nursing and midwifery associate professionals", "description": ""})
+
+
+def _n(i, label, desc="A plain definition sentence long enough to be kept as it is.", aliases=()):
+    return {"id": i, "label": label, "level": "fine" if i.startswith("f.") else "coarse", "description": desc, "aliases": list(aliases)}
+
+
+def _write(path, *rows):
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    return path
+
+
+def test_parent_decisions_give_orphans_weighted_parents_and_drop_non_domains(tmp_path):
+    graph = {"nodes": [_n("c.a", "A"), _n("c.b", "B"), _n("f.x", "X"), _n("f.thing", "Thing")], "edges": []}
+    first = _write(tmp_path / "defs.jsonl", {"id": "f.x", "definition": "Doing the x activity with other people every week.", "new_label": "Doing x"})
+    second = _write(
+        tmp_path / "parents.jsonl",
+        {"id": "f.x", "patch": True, "replace_parents": ["c.a", "c.b"], "parent_weights": [0.7, 0.3]},
+        {"id": "f.thing", "patch": True, "recommended_action": "remove"},
+    )
+    clean, _, _ = gh.hygienize_graph(graph, overrides=gh.load_override_files([first, second]))
+    by_id = {n["id"]: n for n in clean["nodes"]}
+    assert "f.thing" not in by_id
+    assert by_id["f.x"]["label"] == "Doing x"  # the parent patch keeps the earlier rewrite
+    assert {(e["target"], e["weight"]) for e in clean["edges"] if e["source"] == "f.x"} == {("c.a", 0.7), ("c.b", 0.3)}
+
+
+def test_merging_override_keeps_loser_label_as_alias_and_maps_its_id():
+    graph = {"nodes": [_n("f.w", "Winner"), _n("f.l", "Loser")], "edges": []}
+    clean, id_map, _ = gh.hygienize_graph(graph, overrides={"f.l": {"recommended_action": "merge_to_parent", "merge_target": "f.w"}})
+    assert id_map == {"f.l": "f.w"} and clean["nodes"][0]["aliases"] == ["Loser"]
+
+
+def test_abbreviation_aliases_never_collide_with_words():
+    graph = {"nodes": [_n("f.act", "ACT"), _n("f.acting", "Acting", aliases=["act"]), _n("f.law", "act", aliases=["ACT"]), _n("f.law2", "Statute", aliases=["ACT"])], "edges": []}
+    overrides = {
+        "f.act": {"new_label": "ACT college admission test"},
+        "f.acting": {"drop_aliases": ["ACT"]},
+        "f.law2": {"new_label": "Act", "definition": ""},
+    }
+    clean, _, _ = gh.hygienize_graph(graph, merge_map={}, overrides=overrides)
+    by_id = {n["id"]: n for n in clean["nodes"]}
+    assert by_id["f.act"]["aliases"] == ["ACT"]
+    assert by_id["f.acting"]["aliases"] == ["act"]  # dropping ACT leaves the word
+    assert by_id["f.law"]["aliases"] == ["ACT"]  # not a case-only duplicate of the label "act"
+    merged, _, _ = gh.hygienize_graph({"nodes": [_n("f.w", "act"), _n("f.l", "ACT")], "edges": []}, merge_map={"f.l": "f.w"})
+    assert merged["nodes"][0]["aliases"] == ["ACT"]
