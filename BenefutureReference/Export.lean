@@ -20,6 +20,7 @@ import BenefutureReference.Sources
 import BenefutureReference.ParamSpace
 import BenefutureReference.Population
 import BenefutureReference.Subgroup
+import BenefutureReference.Privilege
 
 namespace BenefutureReference.Export
 
@@ -677,6 +678,10 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_subgroup_peel] def subgroupPeel (effects traits : FloatArray) (m : USize) (z minGroup : Float) (maxGroups : USize) : FloatArray :=
   ⟨subgroup_peel_ref effects.data traits.data m.toNat z minGroup maxGroups.toNat⟩
 
+@[export bf_privilege] def privilege (events circ cluster : FloatArray) (m groups : USize) (z tries minBeings : Float) : FloatArray :=
+  ⟨privilege_ref events.data circ.data cluster.data m.toNat groups.toNat z tries minBeings⟩
+@[export bf_surprise] def surprise (events circ cluster : FloatArray) (m groups : USize) : FloatArray :=
+  ⟨surprise_ref events.data circ.data cluster.data m.toNat groups.toNat⟩
 @[export bf_group_verdict] def groupVerdict (effects labels : FloatArray) (groups : USize) (hb z minN : Float) : FloatArray :=
   ⟨group_verdict_ref effects.data labels.data groups.toNat hb z minN⟩
 
