@@ -45,3 +45,9 @@ def test_aliases_shared_between_nodes_are_counted():
     g = graph(node("f.a", "Aerospace engineering", aliases=["aeronautical engineering"]), node("f.b", "Aircraft design", aliases=["Aeronautical engineering"]))
     rep = gl.lint(g)
     assert rep["counts"] == {"shared_alias": 2} and rep["examples"]["shared_alias"] == ["f.a", "f.b"]
+
+
+def test_abbreviations_are_not_words():
+    assert faults(node("f.a", "ACT", "Standardized test used for college admissions in the United States.")) == {"abbreviation_label"}
+    g = graph(node("f.a", "ACT college admission test", aliases=["ACT"]), node("f.b", "Acting", aliases=["act"]))
+    assert "shared_alias" not in gl.lint(g)["counts"]
