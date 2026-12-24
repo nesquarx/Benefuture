@@ -69,6 +69,8 @@ Format: **symptom** · cause · fix (commit) · guard · lesson.
 
 - **A local variable in a `run_m3c` closure overwrote a captured world variable.** · `gate_code` assigned `t = resolution_test(...)`, and `t` was already a local of the enclosing `run_m3c`, so the closure rebound it and a later `plan_value(rep, t)` failed with a MethodError in world runs only (the rule probe was green). · Renamed the closure local `rt`; the 64-seed world check exercised it (8.179). · A world-level run of any new gate, not only its rule probe. · In long closures inside `run_m3c`, use fresh names for temporaries.
 
+- **The determinism `verify` job failed after a default changed.** · The committed reference trace (`tools/determinism/results/m1_t1.json`) still held the old rules' output; the script stops at that check, before comparing platforms. · Compare the run's probe artifacts with each other; if identical and the change is intended, replace the reference with the macOS trace (8.223). · `determinism.yml` `verify`. · A change of a default in a traced world updates the reference in the same push.
+
 ## Records
 
 - **Duplicated ruling number (8.161).** · Two agents recorded different rulings under one number. · Renumbered, the collision noted in `COORDINATION.md` (c91a8a8). · Check the head of `docs/BACKPROPAGATION.md` before numbering. · Number at write time, after fetching.
