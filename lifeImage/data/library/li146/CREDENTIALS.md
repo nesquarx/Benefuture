@@ -1,0 +1,60 @@
+# Credential templates (LI.146(e), prototype, [P])
+
+A credential is a statement about a position in domains, not a domain. There is one bank: LI.102
+(`data/library/credentials/credentials_v1.jsonl`, `lifeimage/credentials.py`), extended by LI.146(e). A record is the template.
+Tests: `tests/test_li146_credentials.py`.
+
+## What a record gives
+
+| template part | record field |
+| --- | --- |
+| shape | `domains[{id, channel, weight?, proxy_for?}]` (weight defaults to 1) |
+| depth | LI.100 radius (rarity distance from the centre) of `prevalence`; for content under a patch, of level share x `patches[].field_share.share` (LI.146(e), below) |
+| scored parts | `sections[{name, domains, min, max, min_pass, max_intensity, provenance, min_pass_provenance}]` (new) |
+| total score | `scale {min, max}` |
+| specialisation | `patches {key: {aliases, domains, extends?, provenance}}` (new) |
+| assumption flags | `shape_provenance` and the provenance blocks: `{url, note}` or `{assumed: true, note}` (new) |
+
+`instantiate(record, patch=None, scores=None, issuer=None)`: intensity is `max_intensity x weight x score / section max`
+(1 when unscored); a domain reached twice takes the larger. An unreported section takes `min_pass`. `score_source` is `reported`
+only when every section was, else `assumed_min_pass`; `null` when unscored. It returns `achievement {level, depth, domains}` and
+`domains [{domain, intensity, depth}]`. An unknown patch adds no content and records `degraded`. A `test_score` without `sections` is pro-rated over its whole scale, taking the scale minimum when unreported
+(loudly; not the record's lowest band, which would be generous). Rankings take no scores.
+
+## The three records
+
+| record | shape | depth p (radius) | score |
+| --- | --- | --- | --- |
+| `cred.sat.total` (was `cred.sat.total_1500_plus`) | reading and writing: `c.reading`, `f.writing`; maths: `c.mathematics` | 0.0152 (0.70): takers over one world year-cohort | 200-800 per section; minimum 200 (assumed: no pass mark), so 0.25 |
+| `cred.isced.8_doctorate` | `c.higher_education`, `c.science_research_work`; patch `english_literature` (literary theory, research methods, literary history); thesis patches `victorian_fiction`, `book_history` extend it | 0.0133 (0.74): doctorates, OECD adults 25-64; content deeper (below) | completion |
+| `cred.prof.medical_licence` | the record's four domains, plus `c.medicine_science` 0.8 (assumed) | 0.0029 (0.77): physicians over people 15-64 | threshold |
+
+The SAT record's depth is now that of having sat the test, not of scoring 1500 or above (the old bands stay on `scale`).
+
+## Two paintings: achievement and knowledge (LI.146(e), author ruling 2026-12-24)
+
+A credential paints two things, never collapsed into one depth:
+
+1. `achievement`: the credential at its level's rarity (a doctorate: 1.329% of adults), on the level point. For a qualification the
+   record's own domains (`c.higher_education`, `c.science_research_work`) are that point.
+2. `domains`: each content domain at its own rarity at that level. For a qualification the content comes from patches; for a test or
+   licence it is the record's domains, at the record's depth.
+
+| what | share of adults | radius | source |
+| --- | --- | --- | --- |
+| doctorate (achievement) | 0.013292 | 0.74 | OECD 2025 |
+| English literature at doctoral level | x 1,017 / 58,131 = 0.00023 | 0.80 | [NSF table 3-1](https://ncses.nsf.gov/pubs/nsf25349/assets/data-tables/tables/nsf25349-tab003-001.pdf), US 2024, "English language and literature, letters"; an approximation for the world |
+| Victorian fiction thesis | x 0.1 | 0.83 | assumed |
+| book history thesis | x 0.02 | 0.86 | assumed |
+
+A patch's `field_share` is its share of the patch it extends. A missing share keeps the parent's depth and records `degraded`
+(`credential_field_share`); an assumed one records `credential_assumed_share`.
+
+## Open questions
+
+1. Reference population: world (SAT, licence) against OECD (doctorate).
+2. Depth barely separates them (achievements 0.70 SAT, 0.74 doctorate, 0.77 licence): are LI.100 stage anchors right for credentials? Should a reported score band deepen it?
+3. Proposed domains: Literary history (now proxied by `f.anglistics_and_anglophone_literary_studies`), Victorian literature (now `c.linguistics_literature`).
+4. For the graph agent: `f.poetics_and_literary_theory` and `f.literary_literature_theory` look like near-duplicates (the English
+   literature patch uses the former).
+5. Should a scored credential reported without a score keep outcome strength `strong` (as now)?
