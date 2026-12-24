@@ -726,17 +726,26 @@ def run_extraction_batch(
         mode = "a" if (resume and out_path.exists() and done_by_id) else "w"
         with out_path.open(mode, encoding="utf-8") as fh:
             for idx, para in enumerate(pending, 1):
-                rec, meta = extract_paragraph(
-                    para,
-                    graph=graph,
-                    shortlister=shortlister,
-                    step1_backend=engine.step1_backend,
-                    step3_backend=engine.step3_backend,
-                    id_map=id_map,
-                    use_prestep=True,
-                    top_k=top_k,
-                    reranker=reranker,
-                )
+                try:
+                    rec, meta = extract_paragraph(
+                        para,
+                        graph=graph,
+                        shortlister=shortlister,
+                        step1_backend=engine.step1_backend,
+                        step3_backend=engine.step3_backend,
+                        id_map=id_map,
+                        use_prestep=True,
+                        top_k=top_k,
+                        reranker=reranker,
+                    )
+                except (ValueError, KeyError) as exc:  # unparseable model output: record it loudly and go on
+                    pid = str(para.get("id") or "")
+                    print(f"[DEGRADED] extract: {pid}: {type(exc).__name__}: {exc}; recorded with no acts", flush=True)
+                    rec = {"id": pid, "life_stage": "unspecified", "acts": [], "new_domains": [], "min_confidence": 0.0,
+                           "review_status": "needs_review", "degraded": {"mechanism": "extract_paragraph", "substitute": "no acts",
+                                                                         "reason": f"{type(exc).__name__}: {exc}"[:300]}}
+                    meta = {"id": pid, "elapsed_s": 0.0, "rss_mb": 0.0, "mlx_peak_mb": None, "dropped_invalid_domains": 0,
+                            "dropped_non_verbatim": 0, "degraded": True}
                 fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 fh.flush()
                 done_by_id[rec["id"]] = rec
@@ -768,6 +777,7 @@ def run_extraction_batch(
         "peak_mlx_mb": max((m["mlx_peak_mb"] for m in metas if m.get("mlx_peak_mb") is not None), default=None),
         "dropped_invalid_domains": sum(m["dropped_invalid_domains"] for m in metas),
         "dropped_non_verbatim": sum(m["dropped_non_verbatim"] for m in metas),
+        "degraded": sum(1 for r in ordered if r.get("degraded")),
         "auto_high_conf": sum(1 for r in ordered if r.get("review_status") == "auto_high_conf"),
         "needs_review": sum(1 for r in ordered if r.get("review_status") == "needs_review"),
     }

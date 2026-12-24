@@ -255,10 +255,12 @@ def build_step1_schema() -> dict[str, Any]:
                 "type": "array",
                 "items": {
                     "type": "object",
-                    "required": ["verb", "span", "actor", "status", "agency", "life_stage", "confidence"],
+                    # span before verb: under constrained decoding the model writes keys in this order, and a verb written
+                    # first clipped the spans to "She is" (llama.cpp run, 2026-12-24); with the span first they are whole clauses.
+                    "required": ["span", "verb", "actor", "status", "agency", "life_stage", "confidence"],
                     "properties": {
-                        "verb": {"type": "string"},
                         "span": {"type": "string"},
+                        "verb": {"type": "string"},
                         "actor": {"type": "string", "enum": ["focus", "other"]},
                         "status": {"type": "string", "enum": sorted(VALID_STATUSES)},
                         "agency": {"type": "string", "enum": sorted(VALID_AGENCIES)},

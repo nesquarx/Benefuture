@@ -331,10 +331,16 @@ def _norm_name(t: Any) -> str:
     return t if _ABBR.fullmatch(t) else t.lower()
 
 
-def _load_graph(path: Path = DEFAULT_GRAPH_PATH) -> dict[str, Any] | None:
-    if not hasattr(_load_graph, "cache"):
-        _load_graph.cache = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-    return _load_graph.cache
+_GRAPHS: dict[str, Any] = {}
+
+
+def _load_graph(li146_dir: Path) -> dict[str, Any] | None:
+    """The cleaned map in the guard's own directory, if built there (the whole-map checks need it)."""
+    path = Path(li146_dir) / DEFAULT_GRAPH_PATH.name
+    key = f"{path}:{path.stat().st_mtime if path.exists() else 0}"
+    if key not in _GRAPHS:
+        _GRAPHS[key] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    return _GRAPHS[key]
 
 
 def _verdict(verdict: str, category: str, reason: str) -> dict[str, Any]:
@@ -380,7 +386,6 @@ def _precheck_map_item(item: dict[str, Any], graph: dict[str, Any] | None = None
     _, cred_bank, cred_caps_rx = bb._credential_context()
     if bb._CRED_WORD_RX.search(label) or (cred_caps_rx and cred_caps_rx.fullmatch(label.strip())):
         return _verdict("bad", "credential_not_domain", "A credential is a template in the credential bank (LI.146(e)), not a domain")
-    graph = graph if graph is not None else _load_graph()
     found = _precheck_map_item_local(item)
     if found and found["verdict"] == "severe":
         return found
@@ -526,7 +531,7 @@ def process_batch(
     t_start = time.time()
     t_hb = t_start
     for idx, item in enumerate(items, 1):
-        pre = _precheck_bank_item(item, v_ids, d_ids, d_texts) if kind == "bank" else _precheck_map_item(item)
+        pre = _precheck_bank_item(item, v_ids, d_ids, d_texts) if kind == "bank" else _precheck_map_item(item, _load_graph(cfg.li146_dir))
         if pre is not None:
             result = pre
             source = "deterministic_precheck"
@@ -702,7 +707,7 @@ def eval_all_resumable(
     newly_done = 0
     with out_all.open("a", encoding="utf-8") as fh:
         for idx, item in enumerate(pending, 1):
-            pre = _precheck_bank_item(item, v_ids, d_ids, d_texts) if kind == "bank" else _precheck_map_item(item)
+            pre = _precheck_bank_item(item, v_ids, d_ids, d_texts) if kind == "bank" else _precheck_map_item(item, _load_graph(cfg.li146_dir))
             if pre is not None:
                 result = {
                     **pre,

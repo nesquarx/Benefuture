@@ -95,3 +95,30 @@ def test_score_attaches_credentials_to_old_references_so_today_s_output_is_not_p
     s = cs.score(pred, {"dev": ref}, graph, None)["dev"]
     assert s["paragraphs"] == 1 and s["act_f1"] == 1.0 and s["leaf_exact"] == 1.0
     assert "| dev | 1 |" in cs.markdown({"dev": s})
+
+
+def test_grammar_keeps_the_schema_s_key_order():
+    grammars = []
+    eng, _ = engine(['{"life_stage": "adult", "overall_confidence": 0.9, "acts": []}'], grammars)
+    eng.step1_backend("p", step1.build_step1_schema())
+    assert list(json.loads(grammars[0])["properties"]) == ["life_stage", "overall_confidence", "acts"]
+    item = json.loads(grammars[0])["properties"]["acts"]["items"]["properties"]
+    assert list(item)[:2] == ["span", "verb"]  # span first, or constrained decoding clips spans
+
+
+def test_cut_off_output_is_retried_with_a_larger_budget_then_degrades_without_stopping_the_batch(tmp_path):
+    class CutOff(FakeLlama):
+        def create_completion(self, **kw):
+            self.calls.append(kw)
+            return {"choices": [{"text": '{"life_stage": "adult", "acts": [{"verb": "x"', "finish_reason": "length"}]}
+
+    fake = CutOff([])
+    eng = cloud.LlamaCppEngine(llama_factory=lambda *a: fake, grammar_factory=lambda s: "G")
+    inp = tmp_path / "in.jsonl"
+    inp.write_text(json.dumps({"id": "p1", "focus": "A", "text": "A did x."}) + "\n")
+    graph = tmp_path / "g.json"
+    graph.write_text(json.dumps({"nodes": [{"id": "f.a", "label": "A"}], "edges": []}))
+    summary = ext.run_extraction_batch(inp, tmp_path / "o.jsonl", graph_path=graph, id_map_path=None, backend="llamacpp",
+                                       engine_factory=lambda: eng, shortlister_factory=lambda g: None)
+    assert [c["max_tokens"] for c in fake.calls] == [1200, 2400]
+    assert summary["degraded"] == 1 and json.loads((tmp_path / "o.jsonl").read_text())["degraded"]["substitute"] == "no acts"

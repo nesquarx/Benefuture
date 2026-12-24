@@ -112,3 +112,14 @@ def test_the_bank_s_own_names_attach_credentials_and_abbreviations_keep_their_ca
     assert attach.record_named_in("they sat in the hall") is None
     a = act(span="earned her RN licence", outcome_text="RN licence", relations={"content": ["f.gardening"]})
     assert attach.attach_credential(a) == "matched" and a["credential"]["record"] == "cred.us.registered_nurse_licence"
+
+
+def test_the_guard_runs_the_whole_map_checks_on_the_map_built_in_its_directory(tmp_path):
+    import json
+    (tmp_path / gg.DEFAULT_GRAPH_PATH.name).write_text(json.dumps(GRAPH))
+    cfg = gg.GrowGuardConfig(li146_dir=tmp_path)
+    item = {"id": "f.new_node", "label": "Gardening", "description": "Growing flowers at home for pleasure.", "aliases": [],
+            "parents": ["Horticulture and farming"]}
+    called = []
+    rep = gg.process_batch("map", [item], cfg=cfg, llm_fn=lambda s, u: called.append(1) or {"verdict": "good", "category": "ok", "reason": "", "confidence": 0.9})
+    assert not called and json.dumps(rep).count("duplicate_label") >= 1

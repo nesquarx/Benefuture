@@ -74,12 +74,14 @@ class LlamaCppEngine:
         print(f"[LOAD] llama.cpp model ready in {time.time() - t0:.1f}s", flush=True)
 
     def _grammar(self, schema: dict[str, Any]) -> Any:
+        # The grammar keeps the schema's property order: the model writes keys in that order (span before agency), so the
+        # schema is passed as written; only the cache key is canonical.
         key = json.dumps(schema, sort_keys=True)
         if key not in self._grammars:
-            self._grammars[key] = self._grammar_factory(key)
+            self._grammars[key] = self._grammar_factory(json.dumps(schema))
         return self._grammars[key]
 
-    def complete(self, system: str, user: str, max_tokens: int, schema: dict[str, Any] | None = None) -> str:
+    def complete_full(self, system: str, user: str, max_tokens: int, schema: dict[str, Any] | None = None) -> tuple[str, str]:
         out = self.llm.create_completion(
             prompt=qwen3_prompt(system, user),
             max_tokens=max_tokens,
@@ -88,12 +90,21 @@ class LlamaCppEngine:
             grammar=self._grammar(schema) if schema is not None else None,
             stop=["<|im_end|>"],
         )
-        return str(out["choices"][0]["text"])
+        choice = out["choices"][0]
+        return str(choice["text"]), str(choice.get("finish_reason") or "")
+
+    def complete(self, system: str, user: str, max_tokens: int, schema: dict[str, Any] | None = None) -> str:
+        return self.complete_full(system, user, max_tokens, schema)[0]
 
     def step1_backend(self, user_prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        """Acts as JSON. Output cut off by the token budget is retried once with twice the budget, loudly."""
         from lifeimage import li146_step1_parse as step1
 
-        return step1._extract_json_obj(self.complete(step1.STEP1_SYSTEM_PROMPT, user_prompt, self.step1_max_tokens, schema))
+        text, finish = self.complete_full(step1.STEP1_SYSTEM_PROMPT, user_prompt, self.step1_max_tokens, schema)
+        if finish == "length":
+            print(f"[DEGRADED] step1: output reached {self.step1_max_tokens} tokens; retrying with {2 * self.step1_max_tokens}", flush=True)
+            text, finish = self.complete_full(step1.STEP1_SYSTEM_PROMPT, user_prompt, 2 * self.step1_max_tokens, schema)
+        return step1._extract_json_obj(text)
 
     def step3_backend(self, system: str, user: str, max_tokens: int = 220, *, schema: dict[str, Any] | None = None) -> str:
         return self.complete(system, user, max_tokens, schema)

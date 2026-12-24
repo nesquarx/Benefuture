@@ -109,6 +109,8 @@ jobs:
     needs: extract-plan
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}  # optional: lifts the anonymous download limit; the caches avoid most downloads
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -136,6 +138,8 @@ jobs:
     needs: [extract-plan, extract-prep]
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}  # optional: lifts the anonymous download limit; the caches avoid most downloads
     strategy:
       fail-fast: false
       matrix:
