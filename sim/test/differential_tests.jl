@@ -547,3 +547,33 @@ end
     @test bad == 0
     @test_throws ArgumentError birth_split(NaN, 0, 0, 0; slope_known = true, excess_clear = true)
 end
+
+@testset "Differential: extraction rate, draw units and birth room (8.223)" begin
+    rng = DetRNG(8223)
+    for _ in 1:50
+        w, w0, u, u0 = 200rand(rng), 1 + 100rand(rng), 100rand(rng), 1 + 80rand(rng)
+        ew, eu, c = rand(rng) * 2, rand(rng), 10rand(rng)
+        raw = max(0.0, 1 + ew * (w / w0 - 1)) * max(0.0, 1 + eu * (u / u0 - 1))
+        x = raw <= 1 ? raw : 1 + (raw - 1) * c / (c + raw - 1)
+        @test BenefutureSim.extraction_multiplier(w, w0, u, u0; e_work = ew, e_under = eu, ceiling = c) ≈ x rtol = 1e-12
+        @test 0 <= BenefutureSim.extraction_multiplier(w, w0, u, u0; e_work = ew, e_under = eu, ceiling = c) <= 1 + c
+        # Removing a below-average worker never raises the rate when e_under < 1 and e_work = 1 (8.223, gaming).
+        if w0 > 2 && w > 2
+            lo = u * rand(rng)
+            @test BenefutureSim.extraction_multiplier(w - 1, w0, (w * u - lo) / (w - 1), u0; e_work = 1.0, e_under = eu, ceiling = c) <=
+                  BenefutureSim.extraction_multiplier(w, w0, u, u0; e_work = 1.0, e_under = eu, ceiling = c) + 1e-12
+        end
+        up, ha, n = 10rand(rng), 10rand(rng), Float64(rand(rng, 1:50))
+        @test BenefutureSim.draw_units(up, ha, n) ≈ (up * 1 + ha * n) / (up + ha) rtol = 1e-12
+        @test BenefutureSim.birth_room(w, u, 1.0, ew) ≈ w - u - 1.0 - ew atol = 1e-9
+    end
+    for _ in 1:50
+        r, g, v = 10rand(rng), 10rand(rng), rand(rng) / 10
+        x = BenefutureSim.extraction_step(r, g, v)
+        @test x ≈ clamp(g, r - v * r, r + v * r) atol = 1e-12
+    end
+    @test BenefutureSim.extraction_step(2.0, 7.0, Inf) == 7.0
+    @test BenefutureSim.draw_units(3.0, 0.0, 40.0) == 1.0     # shared output draws once
+    @test BenefutureSim.draw_units(0.0, 3.0, 40.0) == 40.0    # rival goods by the head
+    @test BenefutureSim.draw_units(0.0, 0.0, 40.0) == 40.0 && BenefutureSim.draw_units(1.0, 1.0, 0.0) == 0.0
+end

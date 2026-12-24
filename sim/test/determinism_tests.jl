@@ -81,7 +81,9 @@ _det_digest(xs) = bytes2hex(sha256(join((_det_hexf(x) for x in xs), ",")))
     c_tr = run_coupled(econ, gov; seed = 4, epoch = 15, coupled = false, continuous = true, m5_decisions = 12, unified = up)
     mod_vals = vcat(m3_tr.floor_u, m3_tr.floor_h, Float64.(m5_tr.chosen_share), [m5_tr.correct, m5_tr.welfare],
                     m7_tr.floor_u, m7_tr.median_u, c_tr.floor_u, c_tr.floor_h, [f.ledger_gap for f in c_tr.unified.fractal])
-    @test _det_digest(mod_vals) == "e049651202b674f30c3fb0e0fe2ec928fb1475fbfa4e6f2059c683dd15d01c3f"
+    # Regenerated 2026-12-24 (8.223): the Shapley stream is local, no longer overwriting the side-effect stream (8.221). With the
+    # pre-8.223 rules and `POP_DIAG => [:dead, :streams]` this trace still digests to e0496512…; checked identical on two runs.
+    @test _det_digest(mod_vals) == "a1059a2a5a11363df3ccd30885344cd69df274a1c32823283e0dd2a45ec1e5cf"
 end
 
 @testset "GP surrogate (methods.jl) is invariant to BLAS thread count" begin

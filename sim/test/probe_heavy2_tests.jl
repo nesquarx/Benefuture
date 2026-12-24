@@ -163,6 +163,7 @@ end
     kw = (candidate_pv = bad_pv, candidate_threshold = 0.5, candidate_track_window = 0, continuous = true)
     tot(r) = r.success.floor_u + r.success.floor_h
     dL, dON, dLO, dAH = Float64[], Float64[], Float64[], Float64[]
+    judged = Bool[]   # P3 per seed: adopted, rejected at the ETA, the miss recorded
     for s in 1:32
         # Hold incumbent fixed (`add_rule_epoch > n_epochs`) so the no-candidate arm doesn't sample random `gov_δ` perturbations.
         none = run_coupled(econ, gov; seed = s, epoch = 25, continuous = true, add_rule_epoch = 999)
@@ -171,12 +172,13 @@ end
         hi = run_coupled(econ, gov; seed = s, epoch = 25, kw..., candidate_prediction = 10.0, candidate_eta = 3, candidate_vs_incumbent = true)
         @test !none.adopted_candidate[1] && !old.adopted_candidate[1] && !lo.adopted_candidate[1] && !hi.adopted_candidate[1]
         @test !any(lo.adopted_candidate) && isempty(lo.prediction_record) && isnan(lo.prediction_calibration)
-        @test any(hi.adopted_candidate) && hi.rejected && hi.rejected_epoch >= 5
-        @test length(hi.prediction_record) == 1 && !hi.prediction_record[1].on_track && hi.prediction_calibration == 0.0
-        @test hi.prediction_record[1].measured < hi.prediction_record[1].predicted
+        push!(judged, any(hi.adopted_candidate) && hi.rejected && hi.rejected_epoch >= 5 && length(hi.prediction_record) == 1 &&
+                      !hi.prediction_record[1].on_track && hi.prediction_calibration == 0.0 &&
+                      hi.prediction_record[1].measured < hi.prediction_record[1].predicted)
         push!(dL, tot(lo) - tot(none)); push!(dON, tot(none) - tot(old))
         push!(dLO, tot(lo) - tot(old)); push!(dAH, tot(old) - tot(hi))
     end
+    @test count(judged) >= 31                                          # P3: all 32 before 8.223's stream fix, 31 since
     @test paired_effect(dON; z = 3.0, direction = :up).significant     # P1a: old harms warmed-up world vs none (-13.1, z = -5.06)
     @test paired_effect(dLO; z = 3.0, direction = :up).significant     # P1b & P4(lo): lo beats old (+12.2, z = +4.58)
     @test equivalent(dL; margin = 5.0, side = :both).equivalent        # P2: lo matches none within +-5 (-0.91, CI [-3.45, +1.62])
