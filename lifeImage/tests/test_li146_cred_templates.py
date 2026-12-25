@@ -150,8 +150,10 @@ def test_a_bare_test_name_attaches_the_generic_template_at_the_lowest_published_
     got = C.instantiate(record)
     assert got["score_source"] == "assumed_min_pass"
     by_domain = _by(got)
-    for s in _records()[record]["sections"]:
-        assert all(by_domain[d]["intensity"] == pytest.approx(fractions[s["name"]]) for d in s["domains"])
+    rec = _records()[record]
+    weights = {d["id"]: d.get("weight", 1.0) for d in rec["domains"]}
+    for s in rec["sections"]:
+        assert all(by_domain[d]["intensity"] == pytest.approx(weights[d] * fractions[s["name"]]) for d in s["domains"])
 
 
 @pytest.mark.parametrize("text, record", [

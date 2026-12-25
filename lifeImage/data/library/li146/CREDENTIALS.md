@@ -59,6 +59,13 @@ A patch's `field_share` is its share of the patch it extends. A missing share ke
   `none`, a domain outside the fields): the level's depth with `credential_field_share`. Named patches (the doctorate's) come first.
 - **Shapes.** Education levels keep a coarse achievement point. Every other record has fine domains; each carries
   `shape_provenance`, assumed unless it cites a syllabus or blueprint (USMLE, ACT maths, GMAT, PISA, IELTS, TOEFL).
+- **Generic per-test templates.** A bare "ACT", "TOEFL" or "GMAT" (and the `f.act` node) resolves to `cred.act.composite`,
+  `cred.toefl.ibt` or `cred.gmat.focus`; a stated band keeps its band record. None has a pass mark, so each section takes the floor
+  of the issuer's lowest published band: ACT 1 of 36 (range
+  [1-12](https://www.act.org/content/act/en/college-and-career-readiness/standards/mathematics-standards.html)), TOEFL 0 of 30
+  ([below the lowest named level](https://www.ets.org/content/ets-org/ca/en/toefl/score-users/ibt/interpret-scores.html)), GMAT
+  60 of 90 (GMAC publishes no bands: the scale minimum). Takers over one world year-cohort: ACT 1.05%, GMAT 0.07% (exams),
+  TOEFL 0.19% (assumed).
 - **Sections.** All `test_score` records have them. Band records (ACT 30+, TOEFL 100+, GMAT 705+, PISA level 5+) take the band
   floor; IELTS band 1, GRE and SAT the scale floor, the national entrance examination 25 of 100.
 - **New records.** Medical specialty board, teaching licence, national university entrance examination, apprenticeship
@@ -72,6 +79,6 @@ A patch's `field_share` is its share of the patch it extends. A missing share ke
 4. For the graph agent: `f.poetics_and_literary_theory` and `f.literary_literature_theory` look like near-duplicates (the English
    literature patch uses the former).
 5. Should a scored credential reported without a score keep outcome strength `strong` (as now)?
-6. A bare "ACT", "TOEFL" or "GMAT" resolves to the band record, so a mention without a score takes the band floor (30, 100, 705):
-   generous to the unreported score. A generic record per test, with the bands as patches, would close this.
+6. TOEFL's lowest published level starts at 0, so a bare mention paints its domains at intensity 0; ACT's starts at 1. Should the
+   floor be the lowest level with a descriptor instead (ACT 13; TOEFL 4, 9, 16, 13)?
 7. Should a narrow-field table (Eurostat ISCED-F detailed fields) deepen nursing, medicine or law beyond their broad field?

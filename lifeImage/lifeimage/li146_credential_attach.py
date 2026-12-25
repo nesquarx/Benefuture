@@ -34,7 +34,7 @@ NODE_TO_RECORD = {
     "f.lower_secondary_general_education_completion": "cred.isced.2_lower_secondary",
     "f.medical_licence_to_practise": "cred.prof.medical_licence",
     "f.sat": "cred.sat.total",
-    "f.act": "cred.act.composite_30_plus",
+    "f.act": "cred.act.composite",
     "f.passing_a_specialty_board_examination": "cred.prof.medical_specialty_board",
     "f.teaching_licence": "cred.prof.teaching_licence",
     "f.national_university_entrance_examination": "cred.exam.national_university_entrance",
