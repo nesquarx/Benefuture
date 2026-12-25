@@ -20,7 +20,7 @@
 # Run: julia -t 3 --project=sim sim/battery/uw12_population.jl        (rows to sim/battery/results/uw12_population*.csv)
 #      julia --project=sim sim/battery/uw12_population.jl --report    (reads the CSVs)
 # The arms were rerun after 8.239 on GitHub's runners (`pop_gates_uw12.jl`, `pop_gates_uw12_long.jl`); the timing rows are
-# those of the local run.
+# those of the local run, before 8.239.
 using BenefutureSim, Printf, Statistics
 using Base.ScopedValues: with
 
