@@ -134,3 +134,11 @@ def test_withholding_a_band_score_never_gains_over_reporting_the_band_floor():
     silent = {e["domain"]: e["intensity"] for e in C.instantiate("cred.gmat.focus_705_plus")["domains"]}
     told = {e["domain"]: e["intensity"] for e in C.instantiate("cred.gmat.focus_705_plus", scores={"total": 705})["domains"]}
     assert all(told[d] >= silent[d] for d in silent)
+
+
+def test_a_bare_test_name_never_claims_a_score_band():
+    from lifeimage import li146_credential_attach as attach
+    attach._name_index.cache_clear() if hasattr(attach._name_index, "cache_clear") else None
+    for text in ("She took the ACT.", "He sat the TOEFL.", "They prepared for the GMAT."):
+        assert attach.record_named_in(text) is None, text
+    assert attach.record_named_in("She scored ACT 30 in maths.") == "cred.act.composite_30_plus"
