@@ -4793,3 +4793,6 @@ include(joinpath(@__DIR__, "probe_p93_tests.jl"))
 # 8.231 (P95; UW12): the dead left out, births against care and reserve, ages and rates, falls of the peak; its own file,
 # runnable alone: julia --project=sim sim/test/probe_p95.jl
 include(joinpath(@__DIR__, "probe_p95_tests.jl"))
+# 8.238 (P100; UW12b): one gate, nothing refuses an action but own choice, price, resources and a verdict; its own file,
+# runnable alone: julia --project=sim sim/test/probe_p100.jl
+include(joinpath(@__DIR__, "probe_p100_tests.jl"))

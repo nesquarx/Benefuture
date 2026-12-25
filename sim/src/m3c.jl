@@ -1805,6 +1805,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     responsibility_credits_applied = Ref(0)
     bystander_omissions_exempted = Ref(0)
     budget = (unfunded = Ref(0), uncashable = Ref(0))
+    # Refused proposals by cause (8.238), so every refusal is visible: counting only, no draw and no effect on any result.
+    refused = (own_g = Ref(0), admin = Ref(0), price = Ref(0), resources = Ref(0), lot = Ref(0), spend_cut = Ref(0),
+               harm_bound = Ref(0), verdict = Ref(0), legacy_screen = Ref(0), no_model = Ref(0))
     supplier_income = Ref(0.0)
     joint = (checked = Ref(0), breached = Ref(0))  # steps with two or more accepted transactions, and those whose summed predicted effect G itself would refuse (concurrent double-spend of the floor; measurement only)
     lane = (executed = Ref(0), halted = Ref(0), screened_out = Ref(0), cofunded = Ref(0.0), init_executed = Ref(0), declined = Ref(0), legacy_executed = Ref(0))
@@ -2692,7 +2695,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    h_pos_own = h_pos[:, cols], h_neg_own = h_neg[:, cols], relevance_own = own_rel,
                    relevance_leaf = own_rel[:, 1:L], relevance_resid = own_rel[:, (L + 1):(L + np)],
                    relevance_parent = reduce(vcat, [relevance_parents(a)' for a in 1:na]),
-                   reinvested = reinvested[cols], overflow_agent = overflow_agent, ra_withheld = ra_withheld[], budget_unfunded = budget.unfunded[], budget_uncashable = budget.uncashable[], extraction_rate = rate_now[], supplier_income = supplier_income[],
+                   reinvested = reinvested[cols], overflow_agent = overflow_agent, ra_withheld = ra_withheld[], refusals = map(getindex, refused), budget_unfunded = budget.unfunded[], budget_uncashable = budget.uncashable[], extraction_rate = rate_now[], supplier_income = supplier_income[],
                    ra_unit_value = copy(ra_unit_value), ra_supply_est = ra_supply_est[], ra_regen_est = ra_regen_est[],
                    ra_alloc = (s_uv = sum(ra_unit_value); s_uv > 0 ? ra_unit_value ./ s_uv : fill(1.0 / ntrue, ntrue)),
                    ra_reserve_target = reserve_target[], ra_reserve_balance = commons_reserve[],
@@ -3556,6 +3559,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                     restraint_waits[] += 1
                                     degrade!("restraint audit", "above-bar restraint waits for audit", "audit capacity exhausted")
                                     restr_run[proposers[j]] -= 1
+                                    refused.verdict[] += 1
                                     continue
                                 end
                             elseif rand(erng) < pa
@@ -3576,6 +3580,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                 false_restr_effective[] += 1; false_restr_harm[] += cost + exc_cost
                             end
                             excess_harm[] += exc_cost
+                            refused.verdict[] += 1
                             continue
                         end
                     else
@@ -3599,6 +3604,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                   decay = p.sanction_restraint_decay, min_share = p.sanction_min_share)
                 if rand(jrng) > rehab_sh
                     sanction_restraints[] += 1
+                    refused.lot[] += 1
                     continue
                 end
             end
@@ -3658,7 +3664,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     end
                 end
             end
-            res.ok || continue
+            res.ok || (refused.price[] += 1; continue)
             push!(menu, j); push!(menu_preds, res.quotes[argmax([q[2] for q in res.quotes])][3]); offers[j] = res.quotes
         end
         rel_gain .= reputation_decays(rel_gain, 1.0; rate = rate_gain)
@@ -3693,7 +3699,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # blind to what others accepted this step; `:both` adds the pooled screen on top.
         g_views = Dict{Int,ToyState}()
         function g_ok(a, pred)
-            p.g_screen == :pooled && return gchoose(screened(), [pred], t) == 2
+            p.g_screen == :pooled && return gchoose(screened(), [pred], t) == 2 || (refused.admin[] += 1; false)
             v = get!(g_views, a) do
                 tier = agent_tier_final(a)
                 vu, vh = obs.u .+ p.g_view_σ .* randn(gvrng, length(s.u)), obs.h .+ p.g_view_σ .* randn(gvrng, length(s.h))
@@ -3704,7 +3710,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 tier_pool[tier, :] .+= vu .- obs.u; tier_pool_n[tier] += 1
                 ToyState(vu, vh)
             end
-            gchoose(v, [pred], t) == 2 && (p.g_screen == :entity || gchoose(screened(), [pred], t) == 2)
+            gchoose(v, [pred], t) == 2 || (refused.own_g[] += 1; return false)
+            p.g_screen == :entity || gchoose(screened(), [pred], t) == 2 || (refused.admin[] += 1; false)
         end
         # Harm done by StandCoin-lane work burns currency (L99; 8.67): each contributor's harmed part,
         # in the currencies of the domains the action lies in, by its classification shares (`st`),
@@ -3727,6 +3734,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             proj_harm <= p.contract_harm_bound && return true
             if p.contract_enforce
                 invalid_contracts_blocked[] += 1
+                refused.harm_bound[] += 1
                 return false
             else
                 invalid_contracts_executed[] += 1
@@ -3740,14 +3748,14 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # Budget constraint (8.133 step 3): the proposer must hold the currency for the action's resource cost, and the
             # resources must be there; a funded action refused for lack of resources is a check that cannot be cashed.
             if p.ra_domain && p.ra_spend_contract && spend_scale[] < 1.0 && rand(nrng) >= spend_scale[]
-                budget.unfunded[] += 1; return
+                budget.unfunded[] += 1; refused.spend_cut[] += 1; return
             end
             TRACE_CALLS[] && trace_mark("attempt step=$(cur[]) j=$j a=$a", sum(max.(balance[a, :], 0.0)), costs[j], available, plan.du, plan.dh)
             if p.budget
                 if sum(max.(balance[a, :], 0.0)) < costs[j]
-                    budget.unfunded[] += 1; return
+                    budget.unfunded[] += 1; refused.price[] += 1; return
                 elseif available < ndrawn(plan) + reserve_cap
-                    budget.uncashable[] += 1
+                    budget.uncashable[] += 1; refused.resources[] += 1
                     degrade!("resources", "action refused", "funded claim but capacity exhausted (8.133)")
                     return
                 end
@@ -3911,10 +3919,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 j == j_f && continue
                 a, plan = proposers[j], plans[j]
                 reported_val = deceit_now(a) > 0 ? leg_th[] : plan_value(foresee(kn(plan), p.foresight), t)   # knowable before execution (8.208)
-                reported_val >= leg_th[] || continue
+                reported_val >= leg_th[] || (refused.legacy_screen[] += 1; continue)
                 nt = ndrawn(plan)
                 need = scarcity_cost(p.cost_per_touch, available, cap_now[]; floor_share = p.scarcity_floor) * ncharged(plan)
-                available >= nt && (!p.budget || legacy_bal[a] >= need) || continue
+                available >= nt || (refused.resources[] += 1; continue)
+                !p.budget || legacy_bal[a] >= need || (refused.price[] += 1; continue)
                 p.budget && (legacy_bal[a] -= need)
                 done, _, _ = perform!(j, a)
                 executed_j[j] = true
@@ -3975,7 +3984,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             a, plan, l = proposers[j], plans[j], leaves[j]
             bp = best_prediction(stops[j], l, plan)
             if bp === nothing
-                lane.screened_out[] += 1  # no model of any kind: not expected once domains exist
+                lane.screened_out[] += 1; refused.no_model[] += 1  # no model of any kind: not expected once domains exist
                 degrade!("prediction", "none: proposal held", "no model of any kind")
                 continue
             end
@@ -4002,7 +4011,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 give > 0 && push!(pledges, (e, give))
             end
             if self_pay + sum(last, pledges; init = 0.0) < need - 1e-12
-                lane.halted[] += 1
+                lane.halted[] += 1; refused.price[] += 1
                 continue
             end
             contract_screen_ok!(plan, pred) || continue
