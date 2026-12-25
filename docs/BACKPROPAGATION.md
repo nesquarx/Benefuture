@@ -5641,12 +5641,13 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 | Prediction | Result |
 |---|---|
 | none of the four stops a proposal in any seed | 0, against 145 a run before |
-| 2.5 to 7% more actions carried out | +6.6 ± 0.9% (519 against 487) |
+| 2.5 to 7% more actions carried out | +6.6 ± 0.9% (519 against 487 priced actions; +5.1% with the status quo's funder counted) |
 | no level lower by 3 or more | every level higher: medians of understanding +2.3 ± 0.8 and happiness +2.8 ± 0.8, peak of understanding +5.8 ± 2.0 |
-| floor of understanding +0.5 to +4.5 | +1.8 ± 0.9 |
+| floor of understanding +0.5 to +4.5 | +1.8 ± 0.9, inside the range but not clear of zero (z = 2 interval -0.01 to 3.56) |
 | share of harmful actions equal within 0.5 points | 2.4% against 2.3% |
 | 30 to 70 more funded actions a run that find no resources | +55 ± 5 |
 
 - So the four rules bought no safety: they stopped good work and harmful work alike.
 - Known costs: funded actions that find no resources rise from 10 to 65 a run, until UW14 stage 2 prices scarcity ahead of them; the peak of understanding falls 1.2 ± 0.5 times more a run, because more work is done and today's work can still take understanding away (UW13 stage 2).
+- A fault found, not yet fixed: the status quo's funder path can draw the resource stock below zero, and the run then stops with an error (seen at a capacity of 100, far below the world's). It goes to UW14 stage 2, red test first.
 - One screen remains to be looked at with the payer's own judgement in UW16: in the first months, while models are immature, the status quo's funder turns down about 6 proposals a run (8.136).
