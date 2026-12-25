@@ -359,7 +359,7 @@ unmet basics), `held` the stores a head, `pay` what each place got: minus its ha
 (at most the value in use of what others supplied in its place).
 
 A place reports what it can supply, and help goes by the report. One that under-reports (`:under`) keeps the output it left
-out, fills its own store with it and uses the rest. One that idles its capacity (`:idle`) does not make it.
+out: it uses it, and refills its store with it as an honest place would. One that idles its capacity (`:idle`) does not make it.
 """
 function supply_month!(w::SupplyWorld)
     p, n, b = w.p, w.p.places, w.p.basics
@@ -397,13 +397,7 @@ function supply_month!(w::SupplyWorld)
     spare = share_out!(w, use, reachable, share)
     help = [max(use[i] - before[i], 0.0) for i in 1:n]
     refill!(w, use, extra, spare, wide)
-    # output left out of a report is the place's own: it fills its store first, the rest it uses
-    kept = [w.false_report[i] == :under ? max(out[i] - claim[i], 0.0) : 0.0 for i in 1:n]
-    for i in 1:n
-        put = min(kept[i], max(w.place_target - w.place_store[i], 0.0))
-        w.place_store[i] += put
-        kept[i] -= put
-    end
+    kept = [w.false_report[i] == :under ? keep!(w, i, use[i], out[i] - claim[i]) : 0.0 for i in 1:n]
     for i in 1:n
         push!(w.reports[i], SupplyClaim(claim[i], help[i], due[i], (w.t - 1) ÷ 12))
         audit!(w, i, claim[i], out[i])
@@ -411,7 +405,7 @@ function supply_month!(w::SupplyWorld)
     finish_losses!(w)
     saved = zeros(n)
     for i in 1:n
-        w.false_report[i] == :under && (use[i] = min(1.0, use[i] + kept[i]))
+        w.false_report[i] == :under && (use[i] = kept[i])
         w.false_report[i] == :idle && (saved[i] = max(min(out[i], 1.0) - min(claim[i], 1.0), 0.0))
     end
     pay_back!(w, use)
@@ -454,6 +448,21 @@ function audit!(w::SupplyWorld, i, claim, out)
     end
     w.debt[i] += caught_charge(drawn, 0.0, p.audit_units)
     empty!(w.reports[i])
+end
+
+"""
+A place that left `left_out` of its output out of its report has it for itself, and refills its store as an honest place would:
+from what is beyond normal use, and in a calm month from a share of its ordinary use. Returns what it uses.
+"""
+function keep!(w::SupplyWorld, i, use, left_out)
+    p = w.p
+    have = use + max(left_out, 0.0)
+    need = max(w.place_target - w.place_store[i], 0.0)
+    put = min(need, max(have - 1.0, 0.0))
+    used = min(have - put, 1.0)
+    w.troubled[i] == 0 && (put += min(need - put, p.refill * max(used - p.basics, 0.0)); used = min(have - put, 1.0))
+    w.place_store[i] += put
+    used
 end
 
 "What is owed is paid out of use above basics, never out of basics, to those short of normal use, else into society's store."
