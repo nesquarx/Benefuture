@@ -2265,7 +2265,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             push!(tr.worst_drop, wd)
             push!(pop_groups, group_record())
-            # Measurement only (8.245): the grown beings' levels each month, and who lost understanding since the last one.
+            # Measurement only (8.238): the grown beings' levels each month, and who lost understanding since the last one.
             prev = last_state[][1]
             fallen, fall_max = 0, 0.0
             for b in 1:min(length(prev), length(s.u))
