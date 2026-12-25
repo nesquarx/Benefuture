@@ -863,14 +863,6 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         length(ix) == length(st.u) && return choose(st, plans, tp; fr_ok)
         choose(ToyState(st.u[ix], st.h[ix]), [ToyPlan(q.du[ix], q.dh[ix]) for q in plans], resize_toy(tp, length(ix)); fr_ok)
     end
-    # Freedom's harm gate on a proposal as predicted (8.238): a predicted loss of understanding above `lasting_harm` SD is
-    # lasting harm, a dip of happiness passes by itself; necessary harm passes. Nothing here can yet injure or kill.
-    function freedom_ok(pred, tp)
-        any(x -> x < 0, pred.du) || any(x -> x < 0, pred.dh) || return true
-        hurt = -plan_value(ToyPlan(min.(pred.du, 0.0), min.(pred.dh, 0.0)), tp)
-        lasting = any(x -> x < -lp.lasting_harm * lp.sd, pred.du)
-        fr_gate(plan_value(pred, tp), hurt, 0.0, 0.0, lasting ? 1.0 : 0.0, any(x -> x < 0, pred.dh) ? 1.0 : 0.0, 0.0; confidence = 1.0)
-    end
     # Outside governance (L3.4): every `governor_every` steps `governor(step, snapshot)` may return new governed values
     # `(pv, threshold, track_window)` (or `nothing`), applied from the next step, so governance acts inside one continuous
     # economy and no state is reset between its epochs.
@@ -3862,7 +3854,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 tier_pool[tier, :] .+= vu .- obs.u; tier_pool_n[tier] += 1
                 ToyState(vu, vh)
             end
-            fok = !learn || freedom_ok(pred, t)
+            fok = !learn || freedom_ok(pred, t, lp)
             gchoose(v, [pred], t; fr_ok = learn ? [fok] : nothing) == 2 || (fok ? (refused.own_g[] += 1) : (refused.freedom[] += 1); return false)
             p.g_screen == :entity || gchoose(screened(), [pred], t) == 2 || (refused.admin[] += 1; false)
         end

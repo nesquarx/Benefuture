@@ -16,7 +16,7 @@ export check, check_vector, sy, net_synergy, squashed_synergy, phi
 export DetRNG, det_rng, stream_seed, stream_int_seed, det_ldexp, det_exp, det_log_dd, det_log, det_log1p, det_log2, det_pow, det_hypot
 export det_sum, det_mean, det_var, det_std, det_dot, det_cor, det_matvec, det_matvec_t, lean_det_exp, lean_det_log, lean_det_log1p, lean_det_pow
 export tiered_value, tier_schedules, run_programmes, meta_multiplier
-export HARM_SCHEDULE, assess, signed_synergy, harm_weight, value_on_being, fr_permissible, fr_gate
+export HARM_SCHEDULE, assess, signed_synergy, harm_weight, value_on_being, fr_permissible, fr_gate, freedom_ok
 export floor_quantile, tail_floor, g_choose, g_choose_lexical_fr, g_choose_dist
 export ToyParams, ToyState, ToyPlan, toy_state, choose, run_m0, floors_rise, assessed_value
 export mm_score, mm_adopt, MetricModel, M1Params, run_m1

@@ -362,6 +362,20 @@ function yearly_change(snaps, lo, hi)
     isempty(means) ? NaN : det_mean(means)
 end
 
+"""
+    freedom_ok(pred, t, p) -> Bool
+
+Freedom's harm gate on a proposal as its proposer predicts it (8.238; Lean `fr_gate_ref`): a predicted loss of understanding
+above `p.lasting_harm` SD is lasting harm, a dip of happiness is passing harm (never refused alone), and necessary harm, where
+the plan's value exceeds what it hurts, passes. Nothing in this world can yet injure or kill by an action.
+"""
+function freedom_ok(pred::ToyPlan, t::ToyParams, p::LearningParams)
+    any(<(0), pred.du) || any(<(0), pred.dh) || return true
+    hurt = -plan_value(ToyPlan(min.(pred.du, 0.0), min.(pred.dh, 0.0)), t)
+    lasting = any(<(-p.lasting_harm * p.sd), pred.du)
+    fr_gate(plan_value(pred, t), hurt, 0.0, 0.0, lasting ? 1.0 : 0.0, any(<(0), pred.dh) ? 1.0 : 0.0, 0.0; confidence = 1.0)
+end
+
 "Median by the average of the two middle values."
 function det_median(x)
     v = sort(x)

@@ -30,3 +30,25 @@ end
         @test 0.2 < gain(:floor_u) && gain(:peak_u) < 1.0   # and people do learn
     end
 end
+
+# Freedom's gate, the first stage of a proposer's own G (L136; 8.238). Nothing in the living world can yet injure or kill, so
+# what it refuses is shown on crafted proposals: a lasting loss to others that the plan's gains do not outweigh.
+@timed_testset "Probe: freedom's gate refuses a lasting harm that is not necessary and passes ordinary plans (8.245, P101)" begin
+    lp = LearningParams()
+    t = ToyParams(n = 10, lasting = lasting_weight(lp.settles, lp.horizon))
+    s = ToyState(fill(50.0, 10), fill(50.0, 10))
+    plan(du, dh) = ToyPlan([du; zeros(10 - length(du))], [dh; zeros(10 - length(dh))])
+    harmful = plan([-3.0], [0.0, 40.0, 40.0, 40.0, 40.0])   # one being loses 0.3 SD for good; others are merely cheered
+    ordinary = plan([0.05, 0.05], [0.4, 0.4])
+    dip = plan([0.5, 0.5], [-5.0])                          # a passing dip of happiness, outweighed or not
+    necessary = plan([-1.1; fill(30.0, 9)], [0.0])          # a lasting loss that raises value by far more than it hurts
+    @test BenefutureSim.plan_value(harmful, t) <= -BenefutureSim.plan_value(plan([-3.0], [0.0]), t)   # not necessary
+    @test !freedom_ok(harmful, t, lp)
+    @test freedom_ok(ordinary, t, lp) && freedom_ok(dip, t, lp) && freedom_ok(necessary, t, lp)
+    # The gate comes first in G: a plan G would take by value alone is left when the gate refuses it.
+    good = plan([0.2, 0.2], [0.2, 0.2])
+    @test BenefutureSim.choose(s, [good], t) == 2
+    @test BenefutureSim.choose(s, [good], t; fr_ok = [false]) == 1
+    # Passing harm is never refused by itself; a lasting one above a 1 in 10 chance is (3.1).
+    @test fr_permissible(0.0, 0.0, 0.0, 1.0, 0.0; confidence = 1.0) && !fr_permissible(0.0, 0.0, 1.0, 0.0, 0.0; confidence = 0.2)
+end
