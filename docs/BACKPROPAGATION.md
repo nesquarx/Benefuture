@@ -5651,3 +5651,16 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - Known costs: funded actions that find no resources rise from 10 to 65 a run, until UW14 stage 2 prices scarcity ahead of them; the peak of understanding falls 1.2 ± 0.5 times more a run, because more work is done and today's work can still take understanding away (UW13 stage 2).
 - A fault found, not yet fixed: the status quo's funder path can draw the resource stock below zero, and the run then stops with an error (seen at a capacity of 100, far below the world's). It goes to UW14 stage 2, red test first.
 - One screen remains to be looked at with the payer's own judgement in UW16: in the first months, while models are immature, the status quo's funder turns down about 6 proposals a run (8.136).
+
+### 8.244 false reports of supply are caught by audit; dear spare capacity stays a gap (UW14 stage 1b, 2026-12-25) [P] build of 8.76, 8.82 and 8.242
+- **Built with rules that exist.** A place's report of supply is a claim. The audit that looks for hidden stores also measures supply; a shortfall beyond the noise is replaced by the measurement in society's record, and the help wrongly drawn is charged back with the audit (`caught_charge_ref`). Three small readings were added, no new rule of charge.
+- **Prediction 1 held** (false reporting does not pay on average, honest places wrongly charged in under 1% of audits; 32 paired seeds of 30 years, one place in ten false, value a month):
+
+| | Not audited | Audited |
+|---|---|---|
+| leaves out 30% of its supply | +0.0041 [0.0029, 0.0053] | -0.220 [-0.225, -0.216] |
+| idles its capacity | +0.0072 [-0.0002, 0.0145], not clear | -0.070 [-0.077, -0.062] |
+
+  Honest places: 24 of 19,029 audits (0.13%). The false reporter was made stronger twice after the first red test, since its early versions hurt themselves; the figures are for the last and strongest version.
+- **Prediction 2 missed, so the sizing rule is unchanged** (dear cases better without any cheap case falling). Counting the refill raised the lowest dear case from 47% to 63% and the median from 93% to 99%, but 18 of 27 still reached 90% as before, five fell, the worst by 20 points, and three of the 45 cheap cases fell by up to 0.2 points.
+- **Still open to gaming:** a lie told rarely (charging back what was drawn does not deter what is seldom found); one small finding closes larger earlier lies; a shortfall under about 4% is inside the noise; a place never above its basics never pays its debt; an auditor in league. In the whole world the first and last meet reputation and the audits of judges, which this module lacks: they go to the attack suite (UW17) after wiring.
