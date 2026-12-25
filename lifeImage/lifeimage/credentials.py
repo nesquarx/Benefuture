@@ -6,6 +6,7 @@ reuses `depth.prevalence_radius` (LI.100); nothing here reimplements either.
 LI.146(e): a credential is a statement about a position in domains, not a domain. A record is its template: `domains` (with optional
 weights) is the shape, the radius is the depth, optional `sections` give the maximum intensity and minimum pass per scored part, and
 optional `patches` add specialisations. An unreported score is taken at the minimum pass, so withholding a weak score gains nothing.
+Any field domain patches any qualification: its share of graduates at that level comes from `field_shares.json`.
 """
 import json
 import re
@@ -29,6 +30,8 @@ KEYS = REQUIRED | {"implies_work", "prevalence_by_region", "note", "level",
 REGIONS_FILE = Path(__file__).resolve().parents[1] / "data" / "library" / "credentials" / "regions.json"
 PROVISIONAL_PREFIX = "equivalence:"
 BANK_FILE = Path(__file__).resolve().parents[1] / "data" / "library" / "credentials" / "credentials_v1.jsonl"
+FIELD_FILE = BANK_FILE.parent / "field_shares.json"
+GRAPH_FILE = BANK_FILE.parents[1] / "local_loop" / "bf_domain_graph_v1.json"
 DOMAIN_KEYS = {"id", "channel", "reason", "weight", "proxy_for"}
 SECTION_KEYS = {"name", "domains", "min", "max", "min_pass", "max_intensity", "provenance", "min_pass_provenance"}
 PATCH_KEYS = {"aliases", "domains", "extends", "field_share", "provenance"}
@@ -70,12 +73,51 @@ def known_domain_ids():
 
 
 @lru_cache(maxsize=1)
+def _graph():
+    return json.loads(GRAPH_FILE.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
 def graph_domain_ids():
     """Domain ids of the cleaned graph (LI.146): the committed base graph less the ids hygiene merges away."""
-    data = Path(__file__).resolve().parents[1] / "data" / "library"
-    nodes = json.loads((data / "local_loop" / "bf_domain_graph_v1.json").read_text(encoding="utf-8"))["nodes"]
-    merged = set(json.loads((data / "li146" / "domain_id_map.json").read_text(encoding="utf-8")))
-    return frozenset(n["id"] for n in nodes) - merged
+    merged = set(json.loads((BANK_FILE.parents[1] / "li146" / "domain_id_map.json").read_text(encoding="utf-8")))
+    return frozenset(n["id"] for n in _graph()["nodes"]) - merged
+
+
+@lru_cache(maxsize=1)
+def field_table():
+    """Graduates by ISCED-F broad field and ISCED level, with the graph domain to field map (`field_shares.json`)."""
+    return json.loads(FIELD_FILE.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _graph_upstream():
+    """domain id -> its upstream targets in the graph, strongest first."""
+    up = {}
+    for e in sorted(_graph()["edges"], key=lambda e: (-e.get("weight", 0), e["target"])):
+        if e["rel"] == "upstream":
+            up.setdefault(e["source"], []).append(e["target"])
+    return up
+
+
+def field_of(domain_id):
+    """The ISCED-F broad field of a graph domain: its own mapping, else its strongest mapped upstream parent's; None if neither."""
+    fields = field_table()["domain_field"]
+    return fields.get(domain_id) or next((fields[t] for t in _graph_upstream().get(domain_id, []) if t in fields), None)
+
+
+@lru_cache(maxsize=1)
+def _domain_labels():
+    ids = graph_domain_ids()
+    return {n["label"].casefold(): n["id"] for n in _graph()["nodes"] if n["id"] in ids}
+
+
+def field_domain(patch):
+    """The graph domain a field patch names: a domain id, a field word (`aliases`) or a domain's label; None if none."""
+    word = patch.strip().casefold()
+    if word in graph_domain_ids():
+        return word
+    return field_table()["aliases"].get(word) or _domain_labels().get(word)
 
 
 def _host_keys(url):
@@ -567,6 +609,8 @@ def _upstream_map():
                 up.setdefault(r["id"], max(ups, key=lambda k: k.get("weight", 0))["id"])
             else:
                 up.setdefault(r["id"], None)
+    for d, targets in _graph_upstream().items():
+        up.setdefault(d, targets[0])
     return up
 
 
@@ -656,6 +700,23 @@ def _patch_entries(rec, patch, key, p, stage, events):
     return out
 
 
+def _field_entry(rec, domain, patch, p, stage, events):
+    """[(domain entry, depth)] of a field patch: the level's share of adults x the field's share of graduates at that level."""
+    from .degradation import record_degradation
+    from .depth import prevalence_radius
+    table, fr = field_table(), rec["frame"]
+    code = table["record_level"].get(rec["id"]) or (table["level_of_frame"].get(fr["level"]) if fr["name"] == "ISCED-2011" else None)
+    field = field_of(domain)
+    share = table["percent"][code].get(field, 0) / 100 if code and field else 0
+    if share <= 0:
+        record_degradation(rec["id"], "credential_field_share", "level depth", f"no sourced field share for {patch!r}", events)
+        share = 1.0
+    elif code == "ISCED11_35" and rec["id"] not in table["vocational_records"]:
+        record_degradation(rec["id"], "credential_field_share", "upper secondary vocational distribution",
+                           "no field distribution for general upper secondary programmes", events)
+    return [({"id": domain}, prevalence_radius(stage, p * share))]
+
+
 def instantiate(record, patch=None, scores=None, issuer=None, *, log=None):
     """A credential instance painting two things (LI.146(e)): the achievement and the knowledge shown, each at its own depth.
 
@@ -666,7 +727,8 @@ def instantiate(record, patch=None, scores=None, issuer=None, *, log=None):
     `record` is a bank id or a record; `patch` a patch key or alias; `scores` {section: score} or {"total": score} against `scale`.
     Intensity is max_intensity x weight x score / section max (1 when unscored). An unreported section takes its `min_pass`.
     `score_source` is "reported" only when every section was, else "assumed_min_pass", and None for unscored credentials.
-    A patch the record lacks degrades loudly to no added content.
+    On a qualification any other patch naming a field domain adds that domain at level share x field share (`field_shares.json`).
+    A patch that names neither degrades loudly to no added content.
     """
     from .degradation import record_degradation
     rec = validate_credential(record) if isinstance(record, dict) else _shipped()[record]
@@ -698,8 +760,8 @@ def instantiate(record, patch=None, scores=None, issuer=None, *, log=None):
                 fraction, sources[name] = scores[name] / x["max"], "reported"
             else:
                 fraction, sources[name] = x["min_pass"] / x["max"], "assumed_min_pass"
-                if "sections" not in rec:
-                    record_degradation(rec["id"], "credential_min_pass", "scale minimum", "no sections with a min_pass", events)
+                substitute = ("section min_pass", "score not reported") if "sections" in rec else ("scale minimum", "no sections with a min_pass")
+                record_degradation(rec["id"], "credential_min_pass", *substitute, events)
             for d in x["domains"]:
                 intensities[d] = max(intensities.get(d, 0.0), x["max_intensity"] * weights[d] * fraction)
     level_depth = credential_radius(rec, events)
@@ -708,10 +770,15 @@ def instantiate(record, patch=None, scores=None, issuer=None, *, log=None):
     key = None
     if patch is not None:
         key = _patch_key(rec, patch)
-        if key is None:
+        domain = field_domain(patch) if key is None and point else None
+        if key is None and domain is None:
             record_degradation(rec["id"], "credential_patch", "record domains", f"no patch {patch!r}", events)
         p, stage = _pure_share(rec, events)
-        for d, depth in _patch_entries(rec, patch, key, p, stage, events):
+        if domain:
+            entries, key = _field_entry(rec, domain, patch, p, stage, events), domain
+        else:
+            entries = _patch_entries(rec, patch, key, p, stage, events)
+        for d, depth in entries:
             v, old = content.get(d["id"], (0.0, 0.0))
             content[d["id"]] = (max(v, d.get("weight", 1.0)), max(old, depth))
     source = None if not sources else "reported" if set(sources.values()) == {"reported"} else "assumed_min_pass"

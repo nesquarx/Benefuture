@@ -35,6 +35,10 @@ NODE_TO_RECORD = {
     "f.medical_licence_to_practise": "cred.prof.medical_licence",
     "f.sat": "cred.sat.total",
     "f.act": "cred.act.composite_30_plus",
+    "f.passing_a_specialty_board_examination": "cred.prof.medical_specialty_board",
+    "f.teaching_licence": "cred.prof.teaching_licence",
+    "f.national_university_entrance_examination": "cred.exam.national_university_entrance",
+    "f.apprenticeship_completion_certificate": "cred.voc.apprenticeship_completion",
 }
 WORDS_TO_RECORD = [
     (re.compile(r"\b(ph\.?\s?d|doctorate|doctoral degree|d\.phil)\b", re.I), "cred.isced.8_doctorate"),

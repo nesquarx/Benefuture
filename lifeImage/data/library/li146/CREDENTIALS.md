@@ -2,7 +2,7 @@
 
 A credential is a statement about a position in domains, not a domain. There is one bank: LI.102
 (`data/library/credentials/credentials_v1.jsonl`, `lifeimage/credentials.py`), extended by LI.146(e). A record is the template.
-Tests: `tests/test_li146_credentials.py`.
+Tests: `tests/test_li146_credentials.py`, `tests/test_li146_cred_templates.py`.
 
 ## What a record gives
 
@@ -16,7 +16,7 @@ Tests: `tests/test_li146_credentials.py`.
 | assumption flags | `shape_provenance` and the provenance blocks: `{url, note}` or `{assumed: true, note}` (new) |
 
 `instantiate(record, patch=None, scores=None, issuer=None)`: intensity is `max_intensity x weight x score / section max`
-(1 when unscored); a domain reached twice takes the larger. An unreported section takes `min_pass`. `score_source` is `reported`
+(1 when unscored); a domain reached twice takes the larger. An unreported section takes `min_pass`, recorded as `credential_min_pass`. `score_source` is `reported`
 only when every section was, else `assumed_min_pass`; `null` when unscored. It returns `achievement {level, depth, domains}` and
 `domains [{domain, intensity, depth}]`. An unknown patch adds no content and records `degraded`. A `test_score` without `sections` is pro-rated over its whole scale, taking the scale minimum when unreported
 (loudly; not the record's lowest band, which would be generous). Rankings take no scores.
@@ -50,6 +50,20 @@ A credential paints two things, never collapsed into one depth:
 A patch's `field_share` is its share of the patch it extends. A missing share keeps the parent's depth and records `degraded`
 (`credential_field_share`); an assumed one records `credential_assumed_share`.
 
+## Every record (LI.146(d,e))
+
+- **Field patch.** On any qualification a patch that names a field (a graph domain id, its label, or a field word such as
+  "nursing") adds that domain at level share x field share. Shares: OECD 2024 graduates by ISCED-F broad field and ISCED level
+  (`data/library/credentials/field_shares.json`, covering ISCED 3 vocational, 4, 5, 6, 7, 8). The domain-to-field map is ours.
+  A broad field's share bounds a narrower domain's from above, so the depth is a lower bound. No share (levels 0-2, frame
+  `none`, a domain outside the fields): the level's depth with `credential_field_share`. Named patches (the doctorate's) come first.
+- **Shapes.** Education levels keep a coarse achievement point. Every other record has fine domains; each carries
+  `shape_provenance`, assumed unless it cites a syllabus or blueprint (USMLE, ACT maths, GMAT, PISA, IELTS, TOEFL).
+- **Sections.** All `test_score` records have them. Band records (ACT 30+, TOEFL 100+, GMAT 705+, PISA level 5+) take the band
+  floor; IELTS band 1, GRE and SAT the scale floor, the national entrance examination 25 of 100.
+- **New records.** Medical specialty board, teaching licence, national university entrance examination, apprenticeship
+  completion, first-class honours (an award). Dean's list: no sourced prevalence, so no record.
+
 ## Open questions
 
 1. Reference population: world (SAT, licence) against OECD (doctorate).
@@ -58,3 +72,6 @@ A patch's `field_share` is its share of the patch it extends. A missing share ke
 4. For the graph agent: `f.poetics_and_literary_theory` and `f.literary_literature_theory` look like near-duplicates (the English
    literature patch uses the former).
 5. Should a scored credential reported without a score keep outcome strength `strong` (as now)?
+6. A bare "ACT", "TOEFL" or "GMAT" resolves to the band record, so a mention without a score takes the band floor (30, 100, 705):
+   generous to the unreported score. A generic record per test, with the bands as patches, would close this.
+7. Should a narrow-field table (Eurostat ISCED-F detailed fields) deepen nursing, medicine or law beyond their broad field?

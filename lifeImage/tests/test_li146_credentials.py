@@ -132,11 +132,13 @@ def test_achievement_depth_is_the_bank_radius_and_rarer_credentials_sit_further_
 
 def test_a_scorecard_without_sections_takes_the_scale_floor_loudly():
     degradation.reset_warned()
+    rec = copy.deepcopy(_records()["cred.gmat.focus_705_plus"])
+    del rec["sections"]
     with pytest.warns(RuntimeWarning):
-        silent = C.instantiate("cred.gmat.focus_705_plus")
+        silent = C.instantiate(rec)
     assert silent["score_source"] == "assumed_min_pass" and set(_intensity(silent).values()) == {205 / 805}
     assert silent["degraded"][0]["mechanism"] == "credential_min_pass"
-    told = C.instantiate("cred.gmat.focus_705_plus", scores={"total": 705})
+    told = C.instantiate(rec, scores={"total": 705})
     assert set(_intensity(told).values()) == {705 / 805} and told["score_source"] == "reported"
 
 
