@@ -30,6 +30,7 @@ export subgroup_find, subgroup_peel, group_verdict, unresolved_harm, clearance
 export privilege, surprise, privilege_observations, privilege_reading
 export basics_share, unmet_harm, month_harm, ra_surplus
 export SupplyParams, SupplyWorld, supply_world, supply_month!, supply_year!, run_supply
+export DisasterParams, DisasterEvent, stress_disasters, disaster_events, averted_share, disaster_strike, disaster_bill, disaster_claim, run_disasters
 export LearnedParams, LearnedWorld, lw_make, lw_known, lw_record!, lw_size, lw_audit!, certain_change, lw_actor, lw_report, lw_trait, lw_spec!, lw_assess!, TechSpec
 export domain_gate, RES_MARGIN_DEFAULTS, decayed_murphy, murphy_eligible, resolution_test, murphy_gate, membership_rolling, accuracy, credence, credence_accuracy, record_credence, decayed_record_credence, decayed_rms, eb_credence, choice_skill, ratchet_bar, decay_halflife, decayed_accuracy, decayed_mean_se, currency_eligible, relative_bar, scarcity_cost, pinball_loss, quantile_score
 export voting_weight, voting_weight_sy, counted_impact, accumulate_capped, relative_reputation, vote_reputation, audited_out, source_weight, heard, heard_weights, contention_map, neg_share, credence_score, M5Params, run_m5
@@ -64,6 +65,7 @@ include("m3c.jl")
 include("subgroup.jl")
 include("privilege.jl")
 include("supply.jl")
+include("disasters.jl")
 include("governance.jl")
 include("friction.jl")
 include("battery.jl")
