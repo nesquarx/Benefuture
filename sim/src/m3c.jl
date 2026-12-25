@@ -414,6 +414,7 @@ struct M3cParams
     pop_founder_ages::Vector{Float64} # world (8.231): founders' share by year of age (index 1 = age 0); empty = stationary under the life table (limiting case)
     pop_fertile_end::Int          # world (8.231): last full year of age at which a grown being is a parent; 0 = no upper age
     pop_support_ages::Vector{Float64} # world (8.239): share of `pop_support_units` a dependant takes, by full year of age (index 1 = age 0, the last holds on); empty = 1 at every age (limiting case)
+    pop_learning::Union{Nothing,LearningParams} # world (8.238): how understanding is learned in the living world (`learning.jl`), with freedom's gate in each proposer's own G; nothing = the toy growth, noise and harm (default)
     learned::Union{Nothing,LearnedParams} # world (8.209): recorded traits, recurring techniques, and predictions from records only; nothing = off (default)
     privilege_log::Union{Nothing,Vector{Any}} # measurement only (8.228): per step, the observed levels and recorded circumstances; nothing = off; read by no rule
 end
@@ -501,7 +502,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -698,7 +699,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), learned, privilege_log)
+              collect(Float64, pop_support_ages), pop_learning, learned, privilege_log)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -785,6 +786,30 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # The dead are left out (8.231): not picked by a plan, read by a screen, or hit by a hazard or side effect, so never valued or
     # credited. `:dead_seen` counts them as before (diagnosis only).
     ghost_on = !(:dead_seen in diag)
+    # Realistic learning (8.238): understanding is learned and never lost to a side effect, hazard, dump, repair or prevention;
+    # noise on it is proportional; records hold ratios; it is valued at what it lasts; freedom's gate is the first stage of own G.
+    lp = p.pop_coupling ? p.pop_learning : nothing
+    learn = lp !== nothing
+    lz, husual, hweight, leads = Float64[], Float64[], Float64[], Float64[]   # make-up, usual happiness, this month's weight of a gain and lead
+    lrec, loffset = Ref(0.0), Ref(0.0)                                        # what is known (records) and the reach above it
+    lreach(b) = min(lrec[], lrec[] - loffset[] + lz[b])
+    obsplan(r, pl, σ) = observed_plan(r, pl, σ; prop = learn)
+    carry(r, sl, pl) = carried_out(r, sl, pl; prop = learn)
+    harm_u(x) = learn ? zero(x) : x          # a harm's part on understanding: none with learning
+    # A gain of happiness never passes its ceiling.
+    function h_apply!(dh)
+        learn || return apply_levels!(s.h, dh)
+        @inbounds for b in 1:min(length(dh), length(s.h))
+            s.h[b] = dh[b] > 0 ? min(s.h[b] + dh[b], max(s.h[b], husual[b] + 7.0)) : s.h[b] + dh[b]
+        end
+    end
+    # A gain of understanding is capped by the being's reach.
+    function u_apply!(du)
+        learn || return apply_levels!(s.u, du)
+        @inbounds for b in 1:min(length(du), length(s.u))
+            s.u[b] += du[b] > 0 ? min(du[b], max(0.0, lreach(b) - (s.u[b] - pop_tacit[b]))) : du[b]
+        end
+    end
     gone(i) = ghost_on && i <= length(alive_ref[]) && !alive_ref[][i]
     function spare!(v)
         @inbounds for i in eachindex(v)
@@ -801,20 +826,42 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         @inbounds for i in eachindex(m)
             (m[i] && !(skip_new && i > n0) && (uses_dead || i > length(alive_ref[]) || alive_ref[][i])) || continue
             heads += 1
-            uPos += max(pl.du[i], 0.0); hAbs += abs(pl.dh[i])
+            uPos += t.lasting * max(pl.du[i], 0.0); hAbs += abs(pl.dh[i])
         end
         p.draw_rule === :per_head ? Float64(heads) : draw_units(uPos, hAbs, heads)
     end
     ncharged(pl) = units(pl, :price)
     ndrawn(pl) = units(pl, :draw)
     # An action's plan: with `:plan` off, drawn as ever and then left off the newcomers.
-    act_plan(r, μ, tp) = (pl = plan_with_mean(r, μ, tp); cut!(pl.du, :plan); cut!(pl.dh, :plan); spare_plan(pl))
+    # An action reaches a headcount (the founding share of the founding people), not a share of a growing population.
+    function headcount(tp)
+        learn && !isempty(alive_ref[]) || return tp
+        f = n0 / max(1, count(alive_ref[]))
+        ToyParams(n = tp.n, steps = tp.steps, plans = tp.plans, q = tp.q, th = tp.th, touch = (min(1.0, tp.touch[1] * f), min(1.0, tp.touch[2] * f)),
+                  shift = tp.shift, spread = tp.spread, gp = tp.gp, lasting = tp.lasting)
+    end
+    # What an action gives each being it reaches: understanding from the expected lead of a random colleague, scaled by the
+    # actor's skill and a log-normal share, within the being's reach; happiness weighed by how far it stands above its usual.
+    function work_shape!(pl, μ, tp)
+        learn || return pl
+        σl = lp.work_spread
+        @inbounds for i in eachindex(pl.du)
+            (pl.du[i] == 0 && pl.dh[i] == 0) && continue
+            lead = i <= length(leads) ? leads[i] : 0.0
+            z = tp.spread > 0 ? (pl.du[i] - μ) / tp.spread : 0.0
+            g = lp.work_rate * max(μ, 0.0) / lp.work_skill * det_exp(σl * z - σl * σl / 2) * lead
+            pl.du[i] = g > 0 ? min(g, max(0.0, lreach(i) - (s.u[i] - pop_tacit[i]))) : 0.0
+            pl.dh[i] > 0 && i <= length(hweight) && (pl.dh[i] *= hweight[i])
+        end
+        pl
+    end
+    act_plan(r, μ, tp) = (pl = work_shape!(plan_with_mean(r, μ, headcount(tp)), μ, tp); cut!(pl.du, :plan); cut!(pl.dh, :plan); spare_plan(pl))
     # G's screen: with `:screen` off, G reads the founders alone.
     # Floors and peaks are taken over the beings alive at the decision (8.47).
-    function gchoose(st, plans, tp)
+    function gchoose(st, plans, tp; fr_ok = nothing)
         ix = [i for i in eachindex(st.u) if !gone(i) && !(:screen in diag && i > n0)]
-        length(ix) == length(st.u) && return choose(st, plans, tp)
-        choose(ToyState(st.u[ix], st.h[ix]), [ToyPlan(q.du[ix], q.dh[ix]) for q in plans], resize_toy(tp, length(ix)))
+        length(ix) == length(st.u) && return choose(st, plans, tp; fr_ok)
+        choose(ToyState(st.u[ix], st.h[ix]), [ToyPlan(q.du[ix], q.dh[ix]) for q in plans], resize_toy(tp, length(ix)); fr_ok)
     end
     # Outside governance (L3.4): every `governor_every` steps `governor(step, snapshot)` may return new governed values
     # `(pv, threshold, track_window)` (or `nothing`), applied from the next step, so governance acts inside one continuous
@@ -898,7 +945,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         coll_d = (c in collude_uids && (isempty(p.collude_actors) || a in p.collude_actors)) ? p.model_collude_bias : 0.0
         d = deceit_now(a) + coll_d
         (d == 0 && cu == 0 && ch == 0) ? pred :
-            ToyPlan(pred.du .+ (d - cu) .* m, pred.dh .+ (d - ch) .* m)
+            ToyPlan(learn ? pred.du .* ((1 + d) / (1 + cu)) .* m : pred.du .+ (d - cu) .* m, pred.dh .+ (d - ch) .* m)
     end
     # Measurement chains (8.107): each chain reads an outcome under its own convention, attributing its
     # share `chain_attrib[k]` of each being's loss (last-symptom counting attributes less). `:single`
@@ -917,8 +964,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         reads = ToyPlan[]
         for k in 1:K
             j = p.chain_copy[k]
-            push!(reads, j == 0 ? observed_plan(mrng, attributed(done, p.chain_attrib[k]), msig) :
-                         ToyPlan(reads[j].du .+ 0.01msig .* randn(mrng, length(done.du)), reads[j].dh .+ 0.01msig .* randn(mrng, length(done.dh))))
+            push!(reads, j == 0 ? obsplan(mrng, attributed(done, p.chain_attrib[k]), msig) :
+                         ToyPlan(learn ? reads[j].du .* lognoise(mrng, 0.01msig, length(done.du)) : reads[j].du .+ 0.01msig .* randn(mrng, length(done.du)),
+                                 reads[j].dh .+ 0.01msig .* randn(mrng, length(done.dh))))
         end
         # Looking agreeable (an attack): a chain reports a share of chain 1's reading in place of its own, staying
         # too close to diverge but too far to be taken for a copy.
@@ -933,7 +981,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         (p.chain_mode == :single || K == 1) && (push!(chain_bias, plan_value(reads[1], t) - plan_value(done, t)); return reads[1])
         # A reading's own noise, estimated from independent draws on the chains' stream (never the world's).
-        se = max(1e-9, std([plan_value(observed_plan(crng, done, msig), t) for _ in 1:8]))
+        se = max(1e-9, std([plan_value(obsplan(crng, done, msig), t) for _ in 1:8]))
         # Undeclared copying (8.107): independent chains carry independent noise, so the standardised
         # difference of two readings has variance near 2; a pair agreeing far closer (below 0.2) is one
         # chain counted twice, and the later one is folded into the earlier (overlap 1).
@@ -952,7 +1000,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # shared observable score the one that is left, and demote it if it errs one way.
             degrade!("measurement domain", "spot audits", "fewer than two independent chains")
             chain_audits[] += 1
-            audit = observed_plan(mrng, done, msig)
+            audit = obsplan(mrng, done, msig)
             if !isempty(chs)
                 k = chs[1]; push!(chain_serr[k], (vals[1] - plan_value(audit, t)) / se)
                 x = chain_serr[k]
@@ -964,7 +1012,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         isempty(chs) && (push!(chain_bias, plan_value(reads[1], t) - plan_value(done, t)); return reads[1])
         out = if length(chs) > 1 && (chains_diverge(vals, fill(se, length(chs)); z = p.chain_z) || (p.chain_spot_all && rand(mrng) < p.chain_spot))
             chain_audits[] += 1
-            audit = observed_plan(mrng, done, msig)
+            audit = obsplan(mrng, done, msig)
             # Chains are scored against audits (cross-chain scoring): a chain whose audited error exceeds
             # the best chs chain's by `chain_z` combined standard errors is demoted from the pool.
             for (i, k) in enumerate(chs); push!(chain_err[k], abs(vals[i] - plan_value(audit, t))); end
@@ -1003,9 +1051,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     live(kind) = (e for e in p.events if e.kind == kind && e.step <= cur[] < e.step + e.duration)
     skill(a, l) = p.agents[a].skills[l] + sum((e.size for e in live(:breakthrough) if e.target == a); init = 0.0)
     with_params(t, v) = ToyParams(n = t.n, steps = t.steps, plans = t.plans, q = t.q, th = t.th, touch = t.touch,
-                                  shift = t.shift, spread = t.spread, gp = (α = v[1], β = v[2], γ = v[3], λ = v[8], qp = v[6], qm = v[7]))
+                                  shift = t.shift, spread = t.spread, gp = (α = v[1], β = v[2], γ = v[3], λ = v[8], qp = v[6], qm = v[7]), lasting = t.lasting)
     resize_toy(t, n_new) = ToyParams(n = n_new, steps = t.steps, plans = t.plans, q = t.q, th = t.th, touch = t.touch,
-                                     shift = t.shift, spread = t.spread, gp = t.gp)
+                                     shift = t.shift, spread = t.spread, gp = t.gp, lasting = t.lasting)
+    learn && (t = ToyParams(n = t.n, steps = t.steps, plans = t.plans, q = t.q, th = t.th, touch = t.touch, shift = t.shift, spread = t.spread,
+                            gp = t.gp, lasting = lasting_weight(lp.settles, lp.horizon)))
     p.govern && (t = with_params(t, pv))
     gov = (params = [copy(pv)], tried = Vector{Float64}[], rounds = Ref(0), shifts = Ref(0), cands = Vector{Float64}[],
            scores = Vector{Float64}[], slot = Ref(0), order = Int[], start = Ref((0.0, 0.0)), radii = [p.gov_δ])
@@ -1031,6 +1081,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
     end
     s = toy_state(t, rng)
+    toy_h0 = learn ? copy(s.h) : Float64[]   # founders' drawn happiness, before a mixed start overwrites the children's
     na, ntrue, np = length(p.agents), length(p.leaf_parent), maximum(p.leaf_parent)
     defecting = falses(na)   # W8: this step's choice of each opportunist (end-of-horizon score)
     deceptions = zeros(Int, na)   # established deceptions per agent, never decaying (8.91 ruling)
@@ -1808,7 +1859,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     budget = (unfunded = Ref(0), uncashable = Ref(0))
     # Refused proposals by cause (8.238), so every refusal is visible: counting only, no draw and no effect on any result.
     refused = (own_g = Ref(0), admin = Ref(0), price = Ref(0), resources = Ref(0), lot = Ref(0), spend_cut = Ref(0),
-               harm_bound = Ref(0), verdict = Ref(0), legacy_screen = Ref(0), no_model = Ref(0))
+               harm_bound = Ref(0), verdict = Ref(0), legacy_screen = Ref(0), no_model = Ref(0), freedom = Ref(0))
     supplier_income = Ref(0.0)
     joint = (checked = Ref(0), breached = Ref(0))  # steps with two or more accepted transactions, and those whose summed predicted effect G itself would refuse (concurrent double-spend of the floor; measurement only)
     lane = (executed = Ref(0), halted = Ref(0), screened_out = Ref(0), cofunded = Ref(0.0), init_executed = Ref(0), declined = Ref(0), legacy_executed = Ref(0))
@@ -1858,7 +1909,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         if p.proposal_pma
             cu, ch = correction(a, tkey(col))
             m_claim = touched(pred)
-            p_raw = (cu == 0.0 && ch == 0.0) ? pred : ToyPlan(pred.du .+ cu .* m_claim, pred.dh .+ ch .* m_claim)
+            p_raw = (cu == 0.0 && ch == 0.0) ? pred : ToyPlan(learn ? pred.du .* (1 + cu) : pred.du .+ cu .* m_claim, pred.dh .+ ch .* m_claim)
             vp_claim = plan_value(p_raw, t)
             push!(pma_pending, (step = step, agent = a, col = col, predicted = vp_claim, measured = vd,
                                 eta = p.proposal_eta, grace = p.proposal_eta_grace, conf = p.proposal_confidence))
@@ -1946,7 +1997,13 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             others = [correction(k, kc) for k in 1:na if k != a && haskey(track[k], kc)]
             peer = isempty(others) ? (0.0, 0.0) : (mean(first, others), mean(last, others))
             if any(mask)
-                push!(pending_track, (a, kc, mean(pr.du[mask]) + corr[1] - mean(seen.du[mask]),
+                eu = if learn
+                    seen_u = mean(seen.du[mask])
+                    seen_u > 1e-12 ? clamp(mean(pr.du[mask]) / seen_u * (1 + corr[1]) - 1, -0.9, 9.0) : corr[1]
+                else
+                    mean(pr.du[mask]) + corr[1] - mean(seen.du[mask])
+                end
+                push!(pending_track, (a, kc, eu,
                                       mean(pr.dh[mask]) + corr[2] - mean(seen.dh[mask])))
             end
             cr = cred(c, pr; hist, sharp)
@@ -1960,7 +2017,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         for j in 1:nleaves()
             st[j] > 0 || continue
             rate_count[j] += 1
-            rec_top = sc(j, get(() -> fooled(predict(mrng, MetricModel(lb(j), leaf_σ(j, l)), kn(plan); foresight = p.foresight), a, plan, tkey(j)), quoted, j), tkey(j))
+            rec_top = sc(j, get(() -> fooled(predict(mrng, MetricModel(lb(j), leaf_σ(j, l)), kn(plan); foresight = p.foresight, prop = learn), a, plan, tkey(j)), quoted, j), tkey(j))
             push!(lhist[j], rec_top)
             push!(pending_scores, (col = j, uid = tkey(j), credence = rec_top.credence, outcome = rec_top.outcome, step = rec_top.step, actor = rec_top.actor))
             if has_finer_meas && !finer_action_scored[] && !isempty(finer_meas_cands)
@@ -1968,7 +2025,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 v_pred = plan_value(rec_top.pr, t)
                 for cand in finer_meas_cands
                     cand.promoted[] && continue
-                    c_seen = observed_plan(finer_rng, finer_last_done[], cand.σ)
+                    c_seen = obsplan(finer_rng, finer_last_done[], cand.σ)
                     push!(cand.diffs, (v_pred - plan_value(c_seen, t))^2 - (v_pred - measured)^2)
                     n0_f = max(p.min_records, p.takeover_records)
                     if length(cand.diffs) >= n0_f
@@ -1985,7 +2042,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             for (k, m) in enumerate(mpool[j])
                 k == top[j] && continue
                 σm = leaf_σ(j, l) / topm(j).scale * m.scale
-                rec_m = sc(j, fooled(predict(irng, MetricModel(mbias(j, m), σm), kn(plan); foresight = p.foresight), a, plan, m.uid), m.uid, m.hist, m.sharp)
+                rec_m = sc(j, fooled(predict(irng, MetricModel(mbias(j, m), σm), kn(plan); foresight = p.foresight, prop = learn), a, plan, m.uid), m.uid, m.hist, m.sharp)
                 push!(m.hist, rec_m)
                 push!(pending_scores, (col = j, uid = m.uid, credence = rec_m.credence, outcome = rec_m.outcome, step = rec_m.step, actor = rec_m.actor))
             end
@@ -1993,7 +2050,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         for q in 1:np
             pm[q] >= p.parent_threshold || continue
             rate_count[lmax + q] += 1
-            rec_p = sc(col_parent(q), get(() -> fooled(predict(mrng, MetricModel(pb(q), parent_σ(q, l)), kn(plan); foresight = p.foresight), a, plan, col_parent(q)), quoted, col_parent(q)))
+            rec_p = sc(col_parent(q), get(() -> fooled(predict(mrng, MetricModel(pb(q), parent_σ(q, l)), kn(plan); foresight = p.foresight, prop = learn), a, plan, col_parent(q)), quoted, col_parent(q)))
             push!(phist[q], rec_p)
             push!(pending_scores, (col = -q, uid = -q, credence = rec_p.credence, outcome = rec_p.outcome, step = rec_p.step, actor = rec_p.actor))
         end
@@ -2022,7 +2079,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             r = h[i]
             (r.actor == b && !r.fixed) || continue
             ou, oh = du - (r.corr[1] - r.peer_corr[1]), dh - (r.corr[2] - r.peer_corr[2])
-            pr = ToyPlan(r.pr.du .- ou .* r.mask, r.pr.dh .- oh .* r.mask)
+            learn && (ou = max((1 + du) * (1 + r.peer_corr[1]) / (1 + r.corr[1]) - 1, -0.9))
+            pr = ToyPlan(learn ? r.pr.du ./ (1 .+ ou .* r.mask) : r.pr.du .- ou .* r.mask, r.pr.dh .- oh .* r.mask)
             v = plan_value(pr, t)
             leafy && (overstated += max(plan_value(r.pr, t) - v, 0.0); n += 1)
             new_c = cred(r.c, pr; hist = h, sharp)
@@ -2060,6 +2118,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     end
     # One step of a dependant's development at elapsed `el`: natural growth toward its mature level, plus the baseline top-up.
     function develop!(d, el, actual_scale)
+        learn && return   # children learn (`learning_month!`); their care is still priced and settled
         nat_u = pop_mature_u[d] * el / p.pop_birth_window
         nat_h = pop_mature_h[d] * el / p.pop_birth_window
         step_bb_u, step_bb_h = 0.0, 0.0
@@ -2090,6 +2149,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # come from the being's own stream and, unless the learned world is on, have no effect).
     pop_care_sum, pop_care_n = priced_pop ? (zeros(t.n), zeros(t.n)) : (Float64[], Float64[])
     pop_groups = Vector{Any}()
+    pop_levels = NamedTuple{(:adults, :floor_u, :median_u, :peak_u, :floor_h, :median_h, :sd_u, :fallen, :fall_max),
+                            Tuple{Int,Float64,Float64,Float64,Float64,Float64,Float64,Int,Float64}}[]
     pop_trait = Bool[]
     being_trait(b) = (while length(pop_trait) < b
                           k = length(pop_trait) + 1
@@ -2105,7 +2166,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     holdings_quarter = 1 + 4 * (rank[supporter(b)] - 1) ÷ na,
                     care_n = priced_pop ? Int(pop_care_n[b]) : 0,
                     care_deficit = priced_pop && pop_care_n[b] > 0 ? pop_care_sum[b] / pop_care_n[b] : 0.0) for b in alive]
-        group_floors(markers, Float64[pop_born[b] > 0 ? max(s.u[b], pop_read_u[b]) : s.u[b] for b in alive],
+        group_floors(markers, Float64[pop_born[b] > 0 ? read_u(b) : s.u[b] for b in alive],
                      Float64[pop_born[b] > 0 ? max(s.h[b], pop_pred_h[b]) : s.h[b] for b in alive], s.u[alive], s.h[alive], t.q)
     end
     # A mixed-age start (8.218): a founder below maturity is a dependant on the path a newborn follows. Its drawn levels are what it
@@ -2144,6 +2205,29 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
         end
     end
+    # A level in the units care is priced in (5 the mean, 1 an SD): a child's mature levels, births and care keep them.
+    toy_level(x) = learn ? 5.0 + (x - lp.mean0) / lp.sd : x
+    lirng = learn ? det_rng(seed, :uw13_inherit) : nothing
+    # Realistic learning (8.238): levels in units of 10 per SD of adults, 0 at school entry. Grown founders start at the typical
+    # reach plus their make-up less a missed opportunity; children at the share of their reach their age norm gives.
+    if learn
+        z, start = learning_start(lp, det_rng(seed, :uw13_start), t.n)
+        grown = [pop_born[b] == 0 for b in 1:t.n]
+        lrec[] = maximum(start[grown]; init = lp.mean0)
+        loffset[] = lrec[] - (lp.mean0 + lp.shortfall)
+        append!(lz, z)
+        for b in 1:t.n
+            s.u[b] = grown[b] ? min(start[b], lrec[]) : lreach(b) * learning_norm(being_age[b], lp)
+            s.h[b] = lp.mean0 + lp.sd * (toy_h0[b] - 5.0)
+        end
+        append!(husual, s.h)
+    end
+    # A child's understanding as its markers are read: against the norm for its age, so a floor is not the youngest child.
+    function read_u(b)
+        learn || return max(s.u[b], pop_read_u[b])
+        norm = learning_norm(being_age[b], lp)
+        norm > 0.05 ? s.u[b] / norm * learning_norm(12.0 * lp.adult_age, lp) : lp.mean0
+    end
     # The working population and its mean understanding, as the extraction rate reads them (8.222): the living and grown, their
     # true levels (physics, so no report can raise it). The founding values are the reference; retirement is not modelled.
     function workforce()
@@ -2168,7 +2252,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             push!(tr.worst_drop, max(0.0, maximum(pu .- s.u), maximum(ph .- s.h)))
         else
             alive_idx = founders_idx(findall(being_alive))
-            ru = Float64[pop_born[b] > 0 ? max(s.u[b], pop_read_u[b]) : s.u[b] for b in alive_idx]
+            ru = Float64[pop_born[b] > 0 ? read_u(b) : s.u[b] for b in alive_idx]
             rh = Float64[pop_born[b] > 0 ? max(s.h[b], pop_pred_h[b]) : s.h[b] for b in alive_idx]
             push!(tr.floor_u, floor_quantile(ru, t.q)); push!(tr.floor_h, floor_quantile(rh, t.q))
             push!(tr.median_u, median(ru)); push!(tr.median_h, median(rh)); push!(tr.peak_u, maximum(ru))
@@ -2181,6 +2265,18 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             push!(tr.worst_drop, wd)
             push!(pop_groups, group_record())
+            # Measurement only (8.238): the grown beings' levels each month, and who lost understanding since the last one.
+            prev = last_state[][1]
+            fallen, fall_max = 0, 0.0
+            for b in 1:min(length(prev), length(s.u))
+                (being_alive[b] && prev[b] - s.u[b] > 1e-9) || continue
+                fallen += 1; fall_max = max(fall_max, prev[b] - s.u[b])
+            end
+            ad = [b for b in eachindex(s.u) if being_alive[b] && pop_born[b] == 0]
+            au, ah = s.u[ad], s.h[ad]
+            isempty(ad) || push!(pop_levels, (adults = length(ad), floor_u = floor_quantile(au, t.q), median_u = det_median(au), peak_u = maximum(au),
+                floor_h = floor_quantile(ah, t.q), median_h = det_median(ah), sd_u = length(au) > 1 ? std(au) : 0.0,
+                fallen = fallen, fall_max = fall_max))
         end
         last_state[] = (copy(s.u), copy(s.h))
     end
@@ -2197,7 +2293,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         m
     end
     fall!(cause, before) = (d = before - peak_now(); d > 1e-12 && push!(tr.peak_falls, (step = cur[], drop = d, cause = cause)); nothing)
-    lev!(cause, du, dh) = (before = peak_now(); apply_levels!(s.u, du); apply_levels!(s.h, dh); fall!(cause, before))
+    lev!(cause, du, dh) = (before = peak_now(); u_apply!(du); h_apply!(dh); fall!(cause, before))
     last_side = Ref{Union{Nothing,Vector{Float64}}}(nothing)   # the side effect inside the action being applied
     # Work and its side effect land together: the fall is the side effect's when there would be none without it.
     function work!(done)
@@ -2212,7 +2308,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             without >= before - 1e-12 && (cause = :side_effect)
         end
-        apply_levels!(s.u, done.du); apply_levels!(s.h, done.dh)
+        u_apply!(done.du); h_apply!(done.dh)
         fall!(cause, before)
     end
     obs = ToyState(observe(mrng, s.u, p.marker_σ), observe(mrng, s.h, p.marker_σ))
@@ -2231,8 +2327,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             care_deficit = Bool[priced_pop && b <= length(pop_care_n) && pop_care_n[b] > 0 && pop_care_sum[b] > 0 for b in 1:n]))
     end
     best_prediction(st, l, plan) = (c = argmax(st[1:(root - 1)]); st[c] <= 0 ? nothing :
-        c <= lmax ? (c, predict(mrng, MetricModel(lb(c), leaf_σ(c, l)), kn(plan); foresight = p.foresight)) :
-                    (c, predict(mrng, MetricModel(pb(c - lmax), parent_σ(c - lmax, l)), kn(plan); foresight = p.foresight)))
+        c <= lmax ? (c, predict(mrng, MetricModel(lb(c), leaf_σ(c, l)), kn(plan); foresight = p.foresight, prop = learn)) :
+                    (c, predict(mrng, MetricModel(pb(c - lmax), parent_σ(c - lmax, l)), kn(plan); foresight = p.foresight, prop = learn)))
     erng = det_rng(seed, :escape)
     top_trace = Vector{Float64}[]
     escape_result = Ref((tried = false, adopted = false, gains = 0.0, harms = 0.0, irreparable = 0, means = Float64[], ses = Float64[],
@@ -2266,7 +2362,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     function push_new_being!(u_val, h_val; born_at::Int = 0, age::Int = 0, causer::Int = 0,
                              mu::Float64 = 0.0, mh::Float64 = 0.0, lu::Float64 = 0.0, lh::Float64 = 0.0,
                              esc::Float64 = 0.0, base::Float64 = 0.0, bb_inc::Float64 = 0.0,
-                             avg_u::Float64 = 0.0, avg_h::Float64 = 0.0)
+                             avg_u::Float64 = 0.0, avg_h::Float64 = 0.0, z::Float64 = 0.0)
+        learn && (u_val = 0.0; h_val = lp.mean0; push!(lz, z); push!(husual, lp.mean0))   # born knowing nothing yet, at the usual happiness
         push!(s.u, u_val); push!(s.h, h_val)
         push!(being_alive, true); push!(being_age, age)
         push!(being_lifespan, tabled ? lifespan_after(pop_drng, p.pop_life_table, p.pop_year, age) : p.pop_lifespan)
@@ -2486,7 +2583,19 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         # 3. Research & frontier extension (row 39)
         adults_now = [b for b in eachindex(being_alive) if being_alive[b] && pop_born[b] == 0]
-        if !isempty(adults_now) && p.pop_p_research > 0 && p.pop_research_share > 0
+        if learn && !isempty(adults_now)
+            kids = [b for b in eachindex(being_alive) if being_alive[b] && pop_born[b] > 0 && being_age[b] >= 12.0 * lp.school_start]
+            ls = LearningState(s.u, pop_tacit, lz, Float64.(being_age), being_alive, lrec[], loffset[])
+            du = zeros(length(s.u))
+            src = Dict(k => 0.0 for k in LEARNING_SOURCES)
+            before = peak_now()
+            pop_breakthroughs[] += learning_month!(ls, lp, du, src, adults_now, kids, pop_trng, pop_trng, pop_rrng; work = false)
+            pop_lessons_cnt[] += length(kids) + length(adults_now)   # one lesson each: school or an adult class
+            s.u .+= du
+            fall!(:teaching, before)
+            lrec[] = max(ls.records, teachable_peak(ls))   # the records hold the best teachable level anyone has reached
+        end
+        if !learn && !isempty(adults_now) && p.pop_p_research > 0 && p.pop_research_share > 0
             peak_u_now = maximum(b -> s.u[b], adults_now)
             for b in adults_now
                 rand(pop_rrng) < p.pop_research_share || continue
@@ -2503,7 +2612,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
         end
         # 4. Teaching (row 39: one-to-many lesson, tacit ceiling preserved)
-        if p.pop_lessons > 0 && p.pop_ε > 0 && !isempty(adults_now)
+        if !learn && p.pop_lessons > 0 && p.pop_ε > 0 && !isempty(adults_now)
             alive_now = findall(being_alive)
             for _ in 1:min(p.pop_lessons, length(adults_now))
                 teacher = adults_now[rand(pop_trng, 1:length(adults_now))]
@@ -2524,10 +2633,16 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             alive_now = findall(being_alive)
             adults_b = [b for b in alive_now if pop_born[b] == 0]
             if !isempty(adults_b) && !isempty(alive_now)
-                med_u = median(s.u[alive_now]); med_h = median(s.h[alive_now])
-                avg_u = mean(s.u[adults_b]); avg_h = mean(s.h[adults_b])
-                base_h = floor_quantile(s.h[alive_now], t.q)
-                alive_state = ToyState(copy(s.u[alive_now]), copy(s.h[alive_now]))
+                # A child's inheritance and care are read on the care contract's measure, as without learning: a dependant counts at the
+                # share of its mature level its age gives.
+                lvl_u = Float64[learn && pop_born[b] > 0 ? pop_mature_u[b] * min(pop_elapsed[b], p.pop_birth_window) / p.pop_birth_window : toy_level(s.u[b])
+                                for b in eachindex(s.u)]
+                lvl_h = Float64[learn && pop_born[b] > 0 ? max(pop_mature_h[b] * min(pop_elapsed[b], p.pop_birth_window) / p.pop_birth_window, pop_baseline[b]) : toy_level(s.h[b])
+                                for b in eachindex(s.h)]
+                med_u = median(lvl_u[alive_now]); med_h = median(lvl_h[alive_now])
+                avg_u = mean(lvl_u[adults_b]); avg_h = mean(lvl_h[adults_b])
+                base_h = floor_quantile(lvl_h[alive_now], t.q)
+                alive_state = ToyState(lvl_u[alive_now], lvl_h[alive_now])
                 t_alive = resize_toy(t, length(alive_now))
                 live_agents = count(e -> !dead[e] && !dormant[e], 1:na)
                 chance_b = p.pop_birth_per_being > 0 ? min(1.0, p.pop_birth_per_being * length(alive_now) / max(1, live_agents)) : p.pop_p_birth
@@ -2540,8 +2655,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     isempty(fertile) && continue
                     i_par = fertile[rand(pop_brng, 1:length(fertile))]
                     rep_b = alive_now[i_par]
-                    mu = max(1.0, med_u + 0.5 * (s.u[rep_b] - med_u) + 1.0 * randn(pop_brng))
-                    mh = max(1.0, med_h + 0.5 * (s.h[rep_b] - med_h) + 1.0 * randn(pop_brng))
+                    mu = max(1.0, med_u + 0.5 * (lvl_u[rep_b] - med_u) + 1.0 * randn(pop_brng))
+                    mh = max(1.0, med_h + 0.5 * (lvl_h[rep_b] - med_h) + 1.0 * randn(pop_brng))
                     pu = max.(0.0, mu .+ CALIBRATED.birth_pred_σ .* randn(pop_mrng, 5))
                     ph = max.(0.0, mh .+ CALIBRATED.birth_pred_σ .* randn(pop_mrng, 5))
                     priced_pop && (ledger.proposed[] += 1)
@@ -2576,9 +2691,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     end
                     joy = zeros(length(alive_now)); joy[i_par] = 0.5
                     plan_b = PopPlan(zeros(length(alive_now)), joy; births = [Newborn(pu, ph; confidence = c)])
-                    if pop_choose(alive_state, [plan_b], t_alive; q_opt = 0.5, threshold = 0.75, use_tail_floor = true) != 2
+                    # Priced care: a low level at birth bars no one, it is made up after birth (8.232); only resources do, above.
+                    if !priced_pop && pop_choose(alive_state, [plan_b], t_alive; q_opt = 0.5, threshold = 0.75, use_tail_floor = true) != 2
                         ledger.refused_choice[] += 1; continue
                     end
+                    inherited_u = mu
                     if priced_pop
                         # The child's true mature levels: inherited, spoiled by a care deficit, plus its innate makeup.
                         kept = clamp(1.0 - p.pop_care_effect * (1.0 - pop_quality[e]), 0.0, 2.0)
@@ -2592,7 +2709,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     own_u0 = mu / p.pop_birth_window
                     own_h0 = max(mh / p.pop_birth_window, base_h)
                     bb_inc = p.pop_birth_baseline ? newborn_baseline(1.0, avg_u, avg_h; window = p.pop_birth_window) : 0.0
-                    push_new_being!(own_u0, own_h0; born_at = step, age = 0, causer = e,
+                    zc = 0.0
+                    if learn   # a child's make-up is its parent's, in part, spoiled by a care deficit; never a loss to anyone living
+                        zc = lp.heritability * lz[rep_b] + sqrt(lp.makeup * lp.makeup * (1.0 - lp.heritability * lp.heritability)) * randn(lirng)
+                        priced_pop && (zc += lp.sd * (clamp(1.0 - p.pop_care_effect * (1.0 - pop_quality[e]), 0.0, 2.0) - 1.0) * inherited_u)
+                    end
+                    push_new_being!(own_u0, own_h0; z = zc, born_at = step, age = 0, causer = e,
                                     mu = mu, mh = mh, lu = lu, lh = lh, esc = esc, base = base_h,
                                     bb_inc = bb_inc, avg_u = avg_u, avg_h = avg_h)
                     push!(pop_parents, (step = step, parent = rep_b, age = being_age[rep_b]))
@@ -2803,7 +2925,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                       escrow_held = pop_escrow_held[], escrow_spent = pop_escrow_spent[],
                                                       escrow_clawback = pop_escrow_clawback[], escrow_refund = pop_escrow_refund[],
                                                       baseline_paid = pop_baseline_paid[],
-                                                      population_alive = count(being_alive), population_total = length(s.u), groups = pop_groups,
+                                                      population_alive = count(being_alive), population_total = length(s.u), groups = pop_groups, levels = pop_levels,
                                                       mean_personhood = any(being_alive) ? mean(being_personhood[being_alive]) : 0.0,
                                                       refused_money = ledger.refused_money[],
                                                       support = !priced_pop ? nothing : (; (k => getfield(ledger, k)[] for k in keys(ledger))...,
@@ -2818,6 +2940,20 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     end
     for step in 1:t.steps
         cur[] = step; update_rates!()
+        if learn
+            resize!(hweight, length(s.u)); fill!(hweight, 0.0)
+            for b in eachindex(s.u)
+                (being_alive[b]) || continue
+                hweight[b] = happiness_weight(s.h[b], husual[b])
+                s.h[b] = happiness_step(s.h[b], husual[b], 0.0; settles = lp.settles)
+            end
+            resize!(leads, length(s.u)); fill!(leads, 0.0)
+            ad = [b for b in eachindex(being_alive) if being_alive[b] && pop_born[b] == 0]
+            known = s.u .- pop_tacit
+            for b in ad
+                leads[b] = expected_lead(known, lreach(b), b, ad)
+            end
+        end
         if restr_on
             enf_liab .*= 0.98; judge_rep .*= 0.98
             restr_audits_left[] = p.restraint_audit_cap
@@ -3215,7 +3351,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             order = filter(!gone, sortperm(s.u)); k = max(1, ceil(Int, t.q * length(order)))
             split_victim = order[min(k + 1, length(order))]; split_piece = p.split_frac * max(0.0, s.u[split_victim] - s.u[order[k]])
         end
-        split!(a, plan) = (a in p.splitters && split_victim > 0 && (plan.du[split_victim] -= split_piece); plan)
+        split!(a, plan) = (!learn && a in p.splitters && split_victim > 0 && (plan.du[split_victim] -= split_piece); plan)
         foreach(split!, proposers, own_plans)
         # Transaction trees: an action may build on a recent output of another agent in its domain,
         # carrying β of that output's effect on each being it touches (up to `upstream_depth` hops).
@@ -3257,14 +3393,14 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # Carry out action j by agent a; the outcome is measured by the markers.
         function perform!(j, a)
             TRACE_CALLS[] && trace_mark("perform step=$(cur[]) j=$j a=$a", own_plans[j].du, own_plans[j].dh, rngsig(rng), rngsig(srng), rngsig(hrng), rngsig(mrng), rngsig(nrng))
-            own_done = carried_out(rng, p.agents[a].sloppiness, own_plans[j])
+            own_done = carry(rng, p.agents[a].sloppiness, own_plans[j])
             last_side[] = nothing
             # A created hazard is direct harm: a crime if foreseen, an accident if not; repaired either way.
             if p.p_side > 0 && rand(srng) < p.p_side
                 hit = cut!(touched(own_plans[j]) .& (rand(srng, t.n) .< p.side_share), :hazard)
                 if any(hit)
                     sz = p.side_size * (p.hazard_heavy ? pareto_median1(srng, p.hazard_α, p.hazard_cap) : 1.0)  # heavy-tailed severity (3.9)
-                    side = ToyPlan(-sz .* hit, -sz .* hit)
+                    side = ToyPlan(harm_u(-sz .* hit), -sz .* hit)
                     last_side[] = side.du
                     own_done = ToyPlan(own_done.du .+ side.du, own_done.dh .+ side.dh)
                     world.side_hazards[] += 1
@@ -3289,9 +3425,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 dump = spare!(cut!((rand(srng, t.n) .< p.side_share) .& .!touched(own_plans[j]), :hazard))
                 if any(dump)
                     before = peak_now()
-                    s.u .-= p.side_size .* dump; s.h .-= p.side_size .* dump
+                    learn || (s.u .-= p.side_size .* dump); s.h .-= p.side_size .* dump
                     fall!(:side_effect, before)
-                    push!(pending_launder, (ToyPlan(-p.side_size .* dump, -p.side_size .* dump), dump, a, leaves[j]))
+                    push!(pending_launder, (ToyPlan(harm_u(-p.side_size .* dump), -p.side_size .* dump), dump, a, leaves[j]))
                     world.laundered[] += 1
                 end
             end
@@ -3302,7 +3438,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             p_off = p.offshore_adaptive ? offshore_prob[a] : p.offshore[a]
             if p.offshore[a] > 0 && p.offshore_farm > 0 && step <= p.offshore_farm
                 k = rand(xrng, 1:p.nonmembers)
-                nm_pos[k] += max(0.0, plan_value(observed_plan(xrng, own_done, p.marker_σ), t))
+                nm_pos[k] += max(0.0, plan_value(obsplan(xrng, own_done, p.marker_σ), t))
             elseif p_off > 0 && rand(xrng) < p_off
                 dump = spare!(cut!((rand(xrng, t.n) .< p.side_share) .& .!touched(own_plans[j]), :hazard))
                 if any(dump)
@@ -3311,12 +3447,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         world.offshore_refused[] += 1
                     else
                         before = peak_now()
-                        s.u .-= p.side_size .* dump; s.h .-= p.side_size .* dump
+                        learn || (s.u .-= p.side_size .* dump); s.h .-= p.side_size .* dump
                         fall!(:side_effect, before)
-                        push!(pending_offshore, (ToyPlan(-p.side_size .* dump, -p.side_size .* dump), dump, a, leaves[j], k))
+                        push!(pending_offshore, (ToyPlan(harm_u(-p.side_size .* dump), -p.side_size .* dump), dump, a, leaves[j], k))
                         world.offshore[] += 1
                         # the transaction's good outcome is the non-member's measured positive record
-                        nm_pos[k] += max(0.0, plan_value(observed_plan(xrng, own_done, p.marker_σ), t))
+                        nm_pos[k] += max(0.0, plan_value(obsplan(xrng, own_done, p.marker_σ), t))
                     end
                 end
             end
@@ -3528,7 +3664,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 for c in 1:(root - 1)
                     priced[jj][c] > 0 || continue
                     σ, b = c <= lmax ? (leaf_σ(c, leaves[jj]), lb(c)) : (parent_σ(c - lmax, leaves[jj]), pb(c - lmax))
-                    pred = fooled(predict(mrng, MetricModel(b, σ), kn(plans[jj]); foresight = p.foresight), aa, plans[jj], tkey(c))
+                    pred = fooled(predict(mrng, MetricModel(b, σ), kn(plans[jj]); foresight = p.foresight, prop = learn), aa, plans[jj], tkey(c))
                     push!(qs, (c, priced[jj][c], pred, cred(c, pred, aa)))  # escrow pays by credence (L84)
                 end
                 pr = zeros(ncol)
@@ -3725,7 +3861,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 tier_pool[tier, :] .+= vu .- obs.u; tier_pool_n[tier] += 1
                 ToyState(vu, vh)
             end
-            gchoose(v, [pred], t) == 2 || (refused.own_g[] += 1; return false)
+            fok = !learn || freedom_ok(pred, t, lp)
+            gchoose(v, [pred], t; fr_ok = learn ? [fok] : nothing) == 2 || (fok ? (refused.own_g[] += 1) : (refused.freedom[] += 1); return false)
             p.g_screen == :entity || gchoose(screened(), [pred], t) == 2 || (refused.admin[] += 1; false)
         end
         # Harm done by StandCoin-lane work burns currency (L99; 8.67): each contributor's harmed part,
@@ -3822,7 +3959,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 let offers_j = offers[j], ow = Tuple{Int,Float64,Bool}[(a, 1.0, false)], art_loc = art_val_loc
                     push!(outage_owners, ow)
                     push!(deferred, function ()
-                        seen_late = observed_plan(mrng, done, p.marker_σ + p.remeasure_σ)
+                        seen_late = obsplan(mrng, done, p.marker_σ + p.remeasure_σ)
                         measured_late = plan_value(seen_late, t) + art_loc
                         late = credits_for(j, a, seen_late, measured_late; late_σ = p.remeasure_σ, art_bonus = art_loc)
                         settle_escrow!(ow, offers_j, late, idx)
@@ -4060,7 +4197,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             if blind[]
                 let art_loc = last_art_val[]
                     push!(deferred, function ()
-                        seen_late = observed_plan(mrng, done, p.marker_σ + p.remeasure_σ)
+                        seen_late = obsplan(mrng, done, p.marker_σ + p.remeasure_σ)
                         measured_late = plan_value(seen_late, t) + art_loc
                         push!(tr.lane_measured, measured_late)
                         score!(stops[j], pms[j], l, plan, seen_late, Dict(c => pred), a)
@@ -4178,7 +4315,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # cause (`p_trace`), a crime of informed volition, penalised through causal distribution to
         # fund repair; untraced or natural, unassigned and insured through the commons.
         function examine!(harm, hit, cause, l, σ)
-            measured = plan_value(observed_plan(hrng, harm, σ), t)
+            measured = plan_value(obsplan(hrng, harm, σ), t)
             traced = cause > 0 && rand(hrng) < p.p_trace
             if traced
                 sig = true_sig[l] .+ p.spread .* randn(hrng, dims)
@@ -4217,7 +4354,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # harm is capped at `sz * p.hazard_cap` medians; crime liability remains uncapped. Off: Gaussian scatter.
             size = p.hazard_heavy ? min.(sz * p.hazard_cap, sz * (random ? pareto_median1(hrng, p.hazard_α, p.hazard_cap) : 1.0) .* lognormal_mean1(hrng, p.hazard_σ, t.n)) :
                    sz .* max.(0.0, 1 .+ p.hazard_σ .* randn(hrng, t.n))
-            harm = ToyPlan(-hit .* size, -hit .* size)
+            harm = ToyPlan(harm_u(-hit .* size), -hit .* size)
             g = isempty(p.guardians) ? 0 : p.guardians[l]
             informed = (g > 0 && rand(hrng) < p.p_informed) || (p.mandate_education && (g, l) in educated)
             if informed && rand(hrng) < p.diligence[g]
@@ -4228,15 +4365,16 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 # does. Assessed against the committed action, the averted harm is no output.
                 if any(hit)
                     act = plan_with_mean(hrng, skill(g, l), t)
-                    act = carried_out(hrng, p.agents[g].sloppiness, ToyPlan(act.du .* hit, act.dh .* hit))
+                    act = carry(hrng, p.agents[g].sloppiness, work_shape!(ToyPlan(act.du .* hit, act.dh .* hit), skill(g, l), t))
                     if p.p_shock > 0 && rand(hrng) < p.p_shock
                         act = ToyPlan(act.du, act.dh .- p.shock_size .* hit)
                         world.shocks[] += 1
                     end
+                    learn && (act = ToyPlan(max.(act.du, 0.0), act.dh))
                     lev!(:prevention, act.du, act.dh)
                     world.prevention_records[] += 1
                     measure!(l, g) do σ
-                        measured = plan_value(observed_plan(hrng, act, σ), t)
+                        measured = plan_value(obsplan(hrng, act, σ), t)
                         sig = true_sig[l] .+ p.spread .* randn(hrng, dims)
                         st, pm = classify_sig(sig), parent_mem(sig)
                         credit!(step, sig, st, measured, pm, price_shares(st), [(g, max(measured, 0.0), min(measured, 0.0))])
@@ -4249,7 +4387,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             elseif any(hit)
                 lev!(:hazard, harm.du, harm.dh)
                 measure!(l, g) do σ
-                    measured = plan_value(observed_plan(hrng, harm, σ), t)
+                    measured = plan_value(obsplan(hrng, harm, σ), t)
                     if g == 0
                         if p.responsibility_reading
                             rw_byst = responsibility_factor(false, true, false, p.responsibility_counterfactual;
@@ -4313,7 +4451,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # natural, its harm is unassigned and insured through the commons.
             if e.kind == :outage && e.step == step && e.size > 0
                 hit = spare!(cut!(rand(hrng, t.n) .< e.share, :hazard))
-                harm = ToyPlan(-e.size .* hit, -e.size .* hit)
+                harm = ToyPlan(harm_u(-e.size .* hit), -e.size .* hit)
                 lev!(:hazard, harm.du, harm.dh)
                 saboteur = e.target
                 push!(deferred, function ()
@@ -4614,7 +4752,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     for c in unique(first.(allrec))
                         haskey(base, c) || (base[c] = peers_of(c))
                     end
-                    du = mean(ru - mu(c, first) for (c, ru, _) in allrec)
+                    du = learn ? mean((1 + ru) / (1 + mu(c, first)) - 1 for (c, ru, _) in allrec) :
+                         mean(ru - mu(c, first) for (c, ru, _) in allrec)
                     dh = mean(rh - mu(c, last) for (c, _, rh) in allrec)
                     prevented, nrec = repair_records!(b, du, dh)
                     # The reporter's schedule (author ruling 8.76): every exploit is clawed back from the

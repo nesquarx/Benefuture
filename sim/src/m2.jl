@@ -42,13 +42,16 @@ end
 agent_plan(rng::AbstractRNG, a::Agent, t::ToyParams) = plan_with_mean(rng, a.skill, t)
 
 "A plan as carried out: its intended changes plus execution noise of size `sloppiness`."
-carried_out(rng::AbstractRNG, sloppiness::Real, plan::ToyPlan) =
-    (m = touched(plan); ToyPlan(plan.du .+ m .* sloppiness .* randn(rng, length(m)),
+carried_out(rng::AbstractRNG, sloppiness::Real, plan::ToyPlan; prop::Bool = false) =
+    (m = touched(plan); ToyPlan(prop ? plan.du .* lognoise(rng, sloppiness, length(m)) : plan.du .+ m .* sloppiness .* randn(rng, length(m)),
                                 plan.dh .+ m .* sloppiness .* randn(rng, length(m))))
 carried_out(rng::AbstractRNG, a::Agent, plan::ToyPlan) = carried_out(rng, a.sloppiness, plan)
 
-observed_plan(rng::AbstractRNG, plan::ToyPlan, σ) =
-    (m = touched(plan); ToyPlan(m .* observe(rng, plan.du, σ), m .* observe(rng, plan.dh, σ)))
+observed_plan(rng::AbstractRNG, plan::ToyPlan, σ; prop::Bool = false) =
+    (m = touched(plan); ToyPlan(prop ? m .* plan.du .* lognoise(rng, σ, length(m)) : m .* observe(rng, plan.du, σ), m .* observe(rng, plan.dh, σ)))
+
+"`n` log-normal factors of median `exp(bias - σ²/2)` (mean 1 without bias): noise that scales a quantity and never changes its sign."
+lognoise(rng::AbstractRNG, σ::Real, n::Integer; bias::Real = 0.0) = det_exp.(bias .+ σ .* randn(rng, n) .- σ * σ / 2)
 
 """
     run_m2(p; seed, central = true, p_act = 0.25, action_scale = 0.1, view_σ = 0.0) -> NamedTuple

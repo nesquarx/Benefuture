@@ -4805,3 +4805,6 @@ include(joinpath(@__DIR__, "probe_p100_tests.jl"))
 
 # 8.230 C4, C5, E1 (P102): disasters as they are (UW15); its own file, runnable alone: julia --project=sim sim/test/probe_p102.jl
 include(joinpath(@__DIR__, "probe_p102_tests.jl"))
+
+# 8.238 (P101): realistic learning in the living world (UW13 stage 2); its own file, runnable alone: julia --project=sim sim/test/probe_p101.jl
+include(joinpath(@__DIR__, "probe_p101_tests.jl"))
