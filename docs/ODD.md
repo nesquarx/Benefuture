@@ -477,7 +477,7 @@ and kinds, breakthroughs, innovations, research spent.
 ## 12. Composed economy–governance–conjectures (`sim/src/coupled.jl`, `sim/src/analysis.jl`)
 
 - **Continuous-coupled M3c + M5 + M4 (`run_coupled(..., continuous = true)`):** Runs persistent `M3c` economic state (`econ_trace` passed across epochs via `state`) alongside `M5` reputation-weighted governance decisions (`gov_trace`) and `M4` threshold governance (`thresholds`), with optional `8.134` shadow/ETA candidate resolution (`candidate_eta`, `eta_grace`, `candidate_confidence`, `shadow`), `8.136` domain-convergence gating (`converge_init`, `legacy_funder`), and progressive-complexity shocks (`progressive_metrics`).
-- **Conjecture verification (`SimTrace`, `build_sim_trace`):** `build_sim_trace(rc)` extracts a composed `SimTrace` directly from a continuous `run_coupled` trajectory and evaluates all 9 `Conj_*` checks (`conj_mm_competition_converges` .. `conj_delegation_dispersed`, `P33`).
+- **Conjecture verification (`SimTrace`, `build_sim_trace`):** `build_sim_trace(rc)` extracts a composed `SimTrace` directly from a continuous `run_coupled` trajectory and evaluates the `Conj_*` checks (`P33`). Three read the run (floors rise, parameter stability, no repugnant drift); the other six judge quantities the function writes itself and show nothing yet (8.240).
 
 ---
 

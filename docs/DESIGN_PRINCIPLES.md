@@ -84,7 +84,7 @@ before an ad-hoc ruling is needed.
   * **No status-quo privilege:** Inaction (`¬A`) is screened, blocked, and compared identically to any
     active option (`4.4`, `8.118`, `8.124`, `8.127`).
   * **Universal strong reading & uplift:** Forced additions and births are taken as given and uplifted
-    (births via optimistic trajectory + causer escrow, `8.52`). No existing being is left worse off
+    (births with no upfront escrow: support priced at or below zero against the expected outcome, `8.216`). No existing being is left worse off
     over `Ha_lt`, with compensated reforms priced as standard options (`8.100`) and loud fallback to
     combined floors when infeasible (`8.86`).
   * **Trolley & fail-loud:** Policy-level irreparable harm compares aggregate net expected harm across

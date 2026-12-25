@@ -43,7 +43,7 @@ The proposed delegation constraints attempt to alleviate the issues with liquid 
 
 3.  '''Impact Distance Calculation:''' The [[Technology Network]] calculates the impact distance between each individual and the proposed decision, considering factors like geographic proximity, economic dependence, social connections, and potential consequences (including environmental, ideological, health and relationship impacts, each mapped through the same [[Benefuture goals#Tradeoff priorities|priorities]], so cultural offence contributes near zero).
 
-4.  '''Weighted Voting:''' Citizens deliberate and vote, with weights determined by expertise and impact: VoteWeight = BaseWeight + (ExpertiseWeight  ExpertiseScore) + (ImpactWeight  ImpactScore). Voting and deliberating is generally optional (part of expected [[Benesophont]] activity), but ''mandatory'' for individuals with high expertise and/or low impact distance, above a [[Threshold of significance]].
+4.  '''Weighted Voting:''' Citizens deliberate and vote, with weights determined by expertise and impact: VoteWeight = BaseWeight + (ExpertiseWeight × ExpertiseScore) + (ImpactWeight × ImpactScore). Voting and deliberating is generally optional (part of expected [[Benesophont]] activity), but ''mandatory'' for individuals with high expertise and/or low impact distance, above a [[Threshold of significance]].
 
 5.  '''Implementation:''' The [[Administration]] implements decisions reached through the weighted vote.
 
@@ -84,8 +84,8 @@ Benefuture society recognizes a clear distinction:
 === Economic Implications of Life, Death, and Birth ===
 
 *   '''Living Persons:''' Baseline needs are priced at or below zero in every transaction that meets them ([[Benesophont#Aspects|sophont baseline]]), guaranteed by [[Benefuture currency#Aspects|resource accounting]].
-*   '''Death:''' Accumulated un-redistributed currency is depleted; the losses of understanding and happiness the death causes to those close to the deceased are mapped like any [[harm]], through [[Benefuture currency#Causal Distribution|causal distribution]] and escrow settlement; there is no levy. No property inheritance; causal and ideological inheritance continue through causal distribution and the [[Benefuture goals#Vision|Unbroken Memory]].
-*   '''Birth:''' A newborn's needs are baseline: transactions that meet them, made by caregivers on the newborn's behalf, are priced at or below zero. Above baseline, [[Benefuture currency|probabilistic escrow]] on predicted contributions and the satisfaction of caregivers funds upkeep until the new person matures and contributes measurable understanding and happiness.
+*   '''Death:''' The dead person's remaining currency goes to the commons, and so does their own share of what their past work earns later; everyone else's share of it continues; the losses of understanding and happiness the death causes to those close to the deceased are mapped like any [[harm]], through [[Benefuture currency#Causal Distribution|causal distribution]] and escrow settlement; there is no levy. No property inheritance; causal and ideological inheritance continue through causal distribution and the [[Benefuture goals#Vision|Unbroken Memory]].
+*   '''Birth:''' A newborn's needs are baseline: transactions that meet them, made by caregivers on the newborn's behalf, are priced at or below zero. Nothing is paid upfront: the support draws on the outcome expected of the new person. If they later fall short, those whose conduct contributed are charged, and a shortfall with no known cause is recorded as a gap to study. A surplus clearly due to the new person's own makeup is theirs.
 
 === Key Performance Indicators (KPIs) ===
 
