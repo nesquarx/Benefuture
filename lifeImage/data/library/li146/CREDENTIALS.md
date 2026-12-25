@@ -57,6 +57,9 @@ A patch's `field_share` is its share of the patch it extends. A missing share ke
   (`data/library/credentials/field_shares.json`, covering ISCED 3 vocational, 4, 5, 6, 7, 8). The domain-to-field map is ours.
   A broad field's share bounds a narrower domain's from above, so the depth is a lower bound. No share (levels 0-2, frame
   `none`, a domain outside the fields): the level's depth with `credential_field_share`. Named patches (the doctorate's) come first.
+- **The field studied.** Attaching a credential sets `patch` to the act's first content (then form) domain that has a sourced
+  graduate share at the qualification's level; the domain stays in its slot (`field_patch`, `li146_credential_attach.py`).
+  An already attached credential gains a missing patch the same way (64 of 91 in the bank files).
 - **Shapes.** Education levels keep a coarse achievement point. Every other record has fine domains; each carries
   `shape_provenance`, assumed unless it cites a syllabus or blueprint (USMLE, ACT maths, GMAT, PISA, IELTS, TOEFL).
 - **Generic per-test templates.** A bare "ACT", "TOEFL" or "GMAT" (and the `f.act` node) resolves to `cred.act.composite`,
