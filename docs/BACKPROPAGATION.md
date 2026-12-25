@@ -5664,3 +5664,19 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
   Honest places: 24 of 19,029 audits (0.13%). The false reporter was made stronger twice after the first red test, since its early versions hurt themselves; the figures are for the last and strongest version.
 - **Prediction 2 missed, so the sizing rule is unchanged** (dear cases better without any cheap case falling). Counting the refill raised the lowest dear case from 47% to 63% and the median from 93% to 99%, but 18 of 27 still reached 90% as before, five fell, the worst by 20 points, and three of the 45 cheap cases fell by up to 0.2 points.
 - **Still open to gaming:** a lie told rarely (charging back what was drawn does not deter what is seldom found); one small finding closes larger earlier lies; a shortfall under about 4% is inside the noise; a place never above its basics never pays its debt; an auditor in league. In the whole world the first and last meet reputation and the audits of judges, which this module lacks: they go to the attack suite (UW17) after wiring.
+
+### 8.245 disasters as they are, on their own (UW15 stage 1, 2026-12-25) [P] build of 8.152, 8.193, 8.230 (C4, C5, E1) and 8.237 (S9, S14)
+- **Built** as a module on its own (`sim/src/disasters.jl`, probe `P102`), no new rule. Events are drawn first, at sourced rates; they can kill, injure and take supply, never understanding. A warning acted on softens them, never cancels or moves them, and costs effort, as false warnings do. Repair takes months and draws supply.
+- **Red on today's engine:** with every warning received a catastrophe leaves 9 to 11 of happiness lost, against 1,756 to 3,362 with none, and nobody can die of one.
+- **Predictions** (fixed in COORDINATION first; 4,096 seeds of ten years):
+
+| Prediction | Result | |
+|---|---|---|
+| at least 80% of decades pass without a catastrophe | 91% [90, 92]; 57 of the first 64 | held |
+| a warning acted on cuts deaths and injuries by at least half, supply lost by 10 to 35%, and moves no event | 55% [50, 61], fresh seeds 61% [55, 66]; 20%; none moved | held, but the cuts are the module's own inputs read back; 64 seeds do not decide it (46% [17, 75]) |
+| a warned guardian who does nothing is billed 15 to 60% of the harm, one without warning or duty nothing | median 28%; 99.85% of 19,733 events inside, the highest 63%; nothing | held |
+| happiness lost at sourced rates under a tenth of the stress world's | 0.46% [0.44, 0.48] | held, by far |
+
+- The last line says how far today's default world is from the sourced one: about two hundred times the loss.
+- **Three questions the build raised, settled by existing rulings.** (1) A guardian never warned owes nothing without any exception: without a warning on record nothing could have been averted, so the counterfactual factor of 8.152 is 0. One that arranges not to be reachable should have known (L116) and is billed; the contract has to say so, in stage 2. (2) Averted harm earns nothing (8.24 item 4: it would pay for near misses); the reason to act is the duty's measured outputs, the bill and the record, which only bite once debts and reputation do (UW16). (3) A very large loss of happiness can outweigh one death at the scale set in 8.47; a death is also charged the happiness its victim lost, so that nobody's death counts for less than their survival.
+- **Weak figures:** how far a warning cuts deaths and injuries (0.6, judged between 0.4 and 0.85) and the yearly rate of local hazards (one derivation missed the other source by 2.8 times) are untested.
