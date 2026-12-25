@@ -90,7 +90,8 @@ World:
 - `value_use` 0.36, the value of a unit in use (from the scratch models; its derivation is not recorded).
 - `idle_cost` 0.03 of a unit of capacity's output a month (1 to 5%; range to explore 0.2 to 0.35).
 - `lag` 1 month before help arrives between places (judged).
-- `measure_sigma` 0.01, the relative error of a measured loss (judged).
+- `measure_sigma` 0.01, the relative error of a measured loss, a place's report and an audit's measurement (judged).
+- `false_share` 0.3, the share of its output a place that under-reports leaves out (world; judged, a sweep).
 
 Governed:
 - `horizon` 120 months over which a first filling is paid.
@@ -116,6 +117,7 @@ Base.@kwdef struct SupplyParams
     lag::Int = 1
     refill::Float64 = 0.5
     measure_sigma::Float64 = 0.01
+    false_share::Float64 = 0.3
     audit_rate::Float64 = 0.1
     founding_months::Int = 756
     place_max::Float64 = 6.0
@@ -177,6 +179,7 @@ mutable struct SupplyWorld
     hidden::Vector{Bool}             # places that report no store so as to draw more from others
     found::Vector{Int}               # the month each hidden store was found, 0 if not
     claims::Vector{Tuple{Float64,Float64}}   # risks claimed, never read by the sizing
+    false_report::Vector{Symbol}     # :none, :under (leaves output out of its report) or :idle (does not run its capacity)
 end
 
 "Sizes at the middle of `n` equal slices: the sourced distribution without its luck."
@@ -250,7 +253,7 @@ function supply_world(p::SupplyParams = SupplyParams(); seed::Integer, rule::Sym
     blank(tag) = SupplyWorld(p, rule, 0, det_rng(seed, tag), det_rng(seed, :supply_measure), det_rng(seed, :supply_audit),
                              zeros(p.places), 0.0, 0.0, 0.0, 0.0, 0.0, SupplyLoss[], [SupplyLoss[] for _ in 1:p.places],
                              zeros(Int, p.places), LossRecord(), LossRecord(), 0.0, falses(p.places), zeros(Int, p.places),
-                             Tuple{Float64,Float64}[])
+                             Tuple{Float64,Float64}[], fill(:none, p.places))
     w = blank(:supply_loss)
     if rule == :fixed
         w.place_target, w.society_target, w.place_capacity, w.society_capacity = fixed
@@ -306,12 +309,16 @@ longest(losses) = maximum(l -> l.left, losses; init = 0)
 measured(w::SupplyWorld, x) = clamp(x * (1.0 + w.p.measure_sigma * randn(w.measure_rng)), 0.0, 1.0)
 
 """
-    supply_month!(w) -> (use, reachable, felt, unmet, held)
+    supply_month!(w) -> (use, reachable, felt, unmet, held, pay)
 
 One month: losses, upkeep, each place's own capacity and store, then society's capacity, help between places and society's
 store, then refills. Basics come first: among places that help can reach, no one lacks basics while anyone has ordinary use,
 and a shortage is shared equally. `use` is each place's use a head, `felt` and `unmet` the harm a head (all of it, and from
-unmet basics), `held` the stores a head.
+unmet basics), `held` the stores a head, `pay` what each place got: minus its harm, plus the work a place with idle capacity saved
+(at most the value in use of what it did not make).
+
+A place reports what it can supply, and help goes by the report. One that under-reports (`:under`) keeps the output it left
+out and uses it. One that idles its capacity (`:idle`) does not make it.
 """
 function supply_month!(w::SupplyWorld)
     p, n, b = w.p, w.p.places, w.p.basics
@@ -325,19 +332,22 @@ function supply_month!(w::SupplyWorld)
     wide = worst_share(w.society_losses)
     share = [1.0 - (1.0 - wide) * (1.0 - worst_share(w.place_losses[i])) for i in 1:n]
     reachable = [w.troubled[i] == 0 || w.troubled[i] > p.lag for i in 1:n]
-    use, extra = zeros(n), zeros(n)
+    use, extra, out, claim, due = zeros(n), zeros(n), zeros(n), zeros(n), falses(n)
     for i in 1:n
         on = share[i] > 0 ? w.troubled[i] > 1 : w.place_store[i] < w.place_target - 1e-9
-        f = (1.0 - share[i]) * (1.0 + (on ? w.place_capacity : 0.0))
-        use[i] = min(f, 1.0)
-        extra[i] = max(f - 1.0, 0.0)
+        out[i] = (1.0 - share[i]) * (1.0 + (on ? w.place_capacity : 0.0))      # what it can supply
+        due[i] = w.false_report[i] == :under || (on && w.false_report[i] == :idle)
+        claim[i] = w.false_report[i] == :under ? (1.0 - p.false_share) * out[i] :
+                   w.false_report[i] == :idle ? 1.0 - share[i] : out[i]
+        use[i] = min(claim[i], 1.0)
+        extra[i] = max(claim[i] - 1.0, 0.0)
     end
     # each place's store: all that is needed until help arrives, then spread over the months the loss still runs
     for i in 1:n
         gap = 1.0 - use[i]
         gap > 0 || continue
         months = reachable[i] ? max(longest(w.place_losses[i]), longest(w.society_losses), 1) : 1
-        g = w.hidden[i] ? 0.0 : min(gap, w.place_store[i] / months)
+        g = w.hidden[i] ? 0.0 : min(gap, max(1.0 - out[i], 0.0), w.place_store[i] / months)   # its store meets its true gap
         w.place_store[i] -= g
         use[i] += g
     end
@@ -351,9 +361,15 @@ function supply_month!(w::SupplyWorld)
         end
     end
     finish_losses!(w)
+    saved = zeros(n)
+    for i in 1:n
+        w.false_report[i] == :under && (use[i] = min(1.0, use[i] + out[i] - claim[i]))
+        w.false_report[i] == :idle && (saved[i] = out[i] - claim[i])
+    end
     felt = det_sum([month_harm(c; basics = b, value_use = p.value_use) for c in use]) / n
     unmet = det_sum([month_harm(c; basics = b, value_use = 0.0) for c in use]) / n
-    (use = use, reachable = reachable, felt = felt, unmet = unmet, held = det_sum(w.place_store) / n + w.society_store)
+    pay = [p.value_use * saved[i] - month_harm(use[i]; basics = b, value_use = p.value_use) for i in 1:n]
+    (use = use, reachable = reachable, felt = felt, unmet = unmet, held = det_sum(w.place_store) / n + w.society_store, pay = pay)
 end
 
 """
