@@ -1,6 +1,4 @@
 """LI.146(d,e): every record of the credential bank is a template; any field can patch a qualification."""
-import copy
-
 import pytest
 
 from lifeimage import credentials as C
@@ -13,7 +11,8 @@ NEW = ("cred.prof.medical_specialty_board", "cred.prof.teaching_licence", "cred.
        "cred.voc.apprenticeship_completion")
 # Education levels: the record's domains are the coarse achievement point, and content comes from the field patch.
 LEVELS = ("cred.isced.", "cred.au.non_school", "cred.in.cbse", "cred.za.nsc", "cred.ke.kcse", "cred.uk.a_level", "cred.fr.baccalaureat",
-          "cred.de.fachhochschulreife", "cred.cn.gaokao_yiben", "cred.cn.gaokao_double", "cred.cn.gaokao_project")
+          "cred.de.fachhochschulreife", "cred.cn.gaokao_yiben", "cred.cn.gaokao_double", "cred.cn.gaokao_project",
+          "cred.voc.", "cred.award.first_class")
 
 
 def _records():
@@ -74,6 +73,7 @@ def test_an_ielts_without_a_score_takes_the_minimum_per_section_loudly():
 
 @pytest.mark.parametrize("record, floor, top", [
     ("cred.act.composite_30_plus", 30, 36), ("cred.toefl.ibt_100_plus", 25, 30), ("cred.pisa.maths_level_5_plus", 607, 1000),
+    ("cred.gmat.focus_705_plus", 78, 90),
 ])
 def test_a_band_record_without_a_score_takes_its_band_floor(record, floor, top):
     got = C.instantiate(record)
@@ -129,8 +129,8 @@ def test_an_apprenticeship_takes_its_trade_from_the_vocational_field_shares():
     assert got["domains"][-1]["depth"] > got["achievement"]["depth"] and got["degraded"] == []
 
 
-def test_a_sectionless_scorecard_still_takes_the_scale_floor_loudly():
-    rec = copy.deepcopy(_records()["cred.gmat.focus_705_plus"])
-    rec.pop("sections", None)
-    got = C.instantiate(rec)
-    assert {e["intensity"] for e in got["domains"]} == {205 / 805} and got["degraded"][0]["mechanism"] == "credential_min_pass"
+
+def test_withholding_a_band_score_never_gains_over_reporting_the_band_floor():
+    silent = {e["domain"]: e["intensity"] for e in C.instantiate("cred.gmat.focus_705_plus")["domains"]}
+    told = {e["domain"]: e["intensity"] for e in C.instantiate("cred.gmat.focus_705_plus", scores={"total": 705})["domains"]}
+    assert all(told[d] >= silent[d] for d in silent)
