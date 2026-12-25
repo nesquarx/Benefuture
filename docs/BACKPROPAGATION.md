@@ -5456,6 +5456,23 @@ No rule or default changed. `learned = :average` (8.209) against plan-only predi
 
 **Candidate homes.** Goals (L74), Education (L131), Freedom (L136), Law; `docs/DESIGN_PRINCIPLES.md` (measure against permit), `docs/CALIBRATION.md` 0.2, 0.5, 3.1, 3.7, 3.9, `sim/README.md` (toy assumptions B5, B7, A6).
 
+### 8.231 births, ages and the dead at the world's rates (UW12, 2026-12-25) [P] build of 8.229, 8.230 and 8.232
+- **Built.** Births at the world's 16.3 per 1,000 a year; founders' ages from the world's 2023 age structure; deaths at every age by the 2023 life table; parents aged 18 to 49. The dead are left out of plans, screens, value and credit. The only check on a birth is whether everyone's care fits the month's flow with a reserve of 2.1 months behind it (`birth_admit_ref`). The rehearsal run is 6 months long. Every fall of the peak of understanding is recorded with its cause (probe `P95`).
+- **Measured** (`:bf` unified, paired, mean ± one standard error; 32 seeds of 10 years, 24 of 100; predictions fixed in COORDINATION first):
+
+| Prediction | Result | |
+|---|---|---|
+| 18 to 23 births and 7 to 12 deaths in 10 years | 20.2 ± 0.8 and 10.6 ± 0.6; single seeds vary far more (14 and 20 of 32 inside) | held on the means |
+| 125 to 140 people alive after 10 years, from 120 | 129.6 ± 1.0 | held |
+| more people than at the start after 100 years, in at least 80% of seeds | 23 of 24 [0.79, 0.99]; 175.7 ± 6.4 alive | held |
+| births slow the founders' growth of understanding by 5 to 12%, and no level falls | 5.4 ± 0.9%, inside the 3 to 9% fixed for the child's new draw (8.239); no level ends below its start | held |
+| leaving the dead out moves no level by 3 or more | shown for the floors and the median of understanding; the median of happiness (1.3 [-0.5, 3.1]) and the peak (-0.1 [-3.9, 3.7]) are too noisy to tell | not settled |
+| a run is at least 40% faster | 34.7 ± 10.1% | missed |
+
+- The reserve refused no birth in either horizon, with it or without it: resources are not what limits births here. What it is worth is UW14's question.
+- The peak falls when its holder dies more often with births than without (+0.125 ± 0.059 a run). By 8.235 such a fall is real; the falls caused by work are not, and UW13 stage 2 removes them.
+- The levels rest on today's toy learning, so only the comparisons are read.
+
 ### 8.232 the higher, the harder: what work can teach, universal teaching, room for births (author, 2026-12-24) [R]
 - Work and understanding: "regular work may be useful to bump understanding at floor to median levels but the higher it goes the harder it gets to bump median to peak understanding - regular work pushing peak understanding is unrealistic and extremely rare in real world - find similar issues".
 - Teaching: "yes teaching and learning are universal - we should take figures from the best polities in the real world."
@@ -5577,7 +5594,7 @@ Known and already ruled or measured, so not counted as new: models see each plan
 - "Set realistic params for child resource draw, also are we now starting with a mixed age population?"
 - **Before.** A child drew one unit a month at every age, twice what an average person has (0.5), so the children took 57% of the month's flow of resources, and births looked far costlier than they are.
 - **Now** [P]. A child draws its age's share of an adult's normal month: 0.4 up to age 4, rising evenly to 1 at 20. This is the scale of the National Transfer Accounts, used alike for 23 countries ([Lee, Lee and Mason 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC4551437/); [Lee and Mason 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3143474/)). An adult's normal month is 0.568 units, so that everyone together uses the 0.5 a head there is; children take about a fifth of it.
-- **Back-test** on figures the scale was not made from: families in the United States spend 26, 39 and 49% of a couple's budget on one, two and three children ([USDA 2015](https://fns-prod.azureedge.us/sites/default/files/crc2015_March2017.pdf), table 9); the scale gives 23, 38 and 48%.
+- **Back-test** on figures the scale was not made from: families in the United States spend 26, 39 and 49% of a couple's budget on one, two and three children ([USDA 2015](https://fns-prod.azureedge.us/sites/default/files/crc2015_March2017.pdf), table 9); the scale gives 23, 37 and 47%.
 - **Measured** (`:bf` unified, 120 steps, seeds 501 to 532, paired, ± one standard error; predictions fixed in COORDINATION first):
   - Births cost the founders' growth of understanding 5.4 ± 0.9%, against 23.4 ± 1.3% with the old draw. Predicted 3 to 9%: held.
   - 56 ± 2% more actions are carried out than with the old draw. Predicted 15 to 45%: **missed**, the old draw had been starving the economy more than thought.
@@ -5585,7 +5602,7 @@ Known and already ruled or measured, so not counted as new: models see each plan
 - **Consequence.** Results of the living population measured with the old draw (UW3 to UW12's first battery) understate the economy and overstate the cost of births; the size of the gains also rests on today's toy learning, which UW13 replaces.
 - **The start is of mixed ages**, drawn from the world's 2023 age structure: of 120 founders about 36 are under 18 and 12 are 65 or over; people die at every age by the 2023 life table.
 - **Left out so far.** Lessons, health care and carers' time are not in the child's share; adults have no basic draw of their own until UW14.
-- Built on `wip/uw12-population` (b8c68569); merges with UW12.
+- Built with UW12 (8.231).
 
 ### 8.240 document sweep: two claims withdrawn, stale lines corrected (2026-12-25)
 The author asked for a fresh-eyes check of the whole framework (2026-12-24) and ended it part way (2026-12-25: "No need to continue the parallel sanity check"). What it had already found was checked against the code or the rulings; what holds is corrected here, and nothing further was searched for.
