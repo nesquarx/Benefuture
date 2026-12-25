@@ -4496,14 +4496,15 @@ end
     @test paired_effect(Float64[a.floor_u[end] - b.floor_u[end] for (a, b) in zip(resB_on, resB_off)]; z = 3.0).significant
     @test paired_effect(Float64[a.floor_h[end] - b.floor_h[end] for (a, b) in zip(resB_on, resB_off)]; z = 3.0).significant
 
-    # (c) Composed :bf world exercises Step 4 (upstream_depth = 2, tree_liability = true, p_contracted = 0.25, contract_harm_bound = 5.0)
+    # (c) Composed :bf world exercises Step 4 (upstream_depth = 2, tree_liability = true, p_contracted = 0.25). The builder's harm bound was 5.0 until
+    # 8.238 (one gate): a drawn bound on a random quarter of actions is not Benefuture's refusal, so the composed world now has none (part (b) keeps the mechanism).
     lh = Module()
     withenv("BF_WORLD_ONLY" => "1") do
         Base.include(lh, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
     end
     wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
     rs = [let w = wfn(s; arm = :bf, stress = :stressed, steps = 120, decisions = 60);
-              @test w.econ.upstream_depth == 2 && w.econ.tree_liability && w.econ.p_contracted == 0.25 && w.econ.contract_harm_bound == 5.0;
+              @test w.econ.upstream_depth == 2 && w.econ.tree_liability && w.econ.p_contracted == 0.25 && w.econ.contract_harm_bound == Inf;
               run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified) end for s in 1:3]
     for tr in rs
         et = tr.econ_trace
@@ -4511,7 +4512,7 @@ end
         @test tr.success.floor_u > 0 && tr.success.floor_h > 0 && tr.gov_acc > 0.85 && all(isfinite, et.balance)
     end
     @test sum(r -> r.econ_trace.propagated_liability_total, rs) > 0.0
-    @test sum(r -> r.econ_trace.invalid_contracts_blocked, rs) > 0
+    @test sum(r -> r.econ_trace.invalid_contracts_blocked, rs) == 0   # 8.238: was > 0 under the builder's old bound of 5.0
 
     # (d) Default-off bit-identical parity and parameter validation
     @test isequal(run_m3c(W_B(; enforce = true, bound = Inf); seed = 1),
@@ -4798,3 +4799,6 @@ include(joinpath(@__DIR__, "probe_p93_tests.jl"))
 # 8.231 (P95; UW12): the dead left out, births against care and reserve, ages and rates, falls of the peak; its own file,
 # runnable alone: julia --project=sim sim/test/probe_p95.jl
 include(joinpath(@__DIR__, "probe_p95_tests.jl"))
+# 8.238 (P100; UW12b): one gate, nothing refuses an action but own choice, price, resources and a verdict; its own file,
+# runnable alone: julia --project=sim sim/test/probe_p100.jl
+include(joinpath(@__DIR__, "probe_p100_tests.jl"))

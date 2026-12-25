@@ -5633,3 +5633,20 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - Where idle capacity costs what capital costs today (20 to 35%) the rule reaches 90% in 18 of the 27 cases with anything to gain and as little as 47%: it does not count that spare capacity refills a store sooner (named in 8.234).
 - The figures of 8.234 used a harm curve 4 to 12 times steeper than the reference's own value of lost happiness; its sizes should not be quoted.
 - **To settle in stage 2**, by existing rulings: the value of a unit in ordinary use (0.36, judged, no recorded derivation) is read from the living world instead; a place that under-reports its supply or idles its capacity is caught as any false claim is, by audit and record (8.82), with a probe before it is wired in.
+
+### 8.243 one gate: the four refusals that were not Benefuture's are out of the unified world (UW12b, 2026-12-25) [P] build of 8.238
+- **Built.** In the unified world nothing refuses an action but its proposer's own judgement, its price, what physically exists, and a verdict where a panel exists. The Administration's veto, restraint by lot, spending cut by lot and the harm bound on a random quarter of actions are off; their settings stay for the tests of the old rules and for the status quo. Every refusal is counted by its cause (`econ_trace.refusals`, probe `P100`). Freedom's gate comes with UW13 stage 2.
+- **Measured** against UW12's build (`:bf` unified, 10 years, 32 fresh seeds 601 to 632, paired, ± one standard error; predictions fixed in COORDINATION first): all six held.
+
+| Prediction | Result |
+|---|---|
+| none of the four stops a proposal in any seed | 0, against 145 a run before |
+| 2.5 to 7% more actions carried out | +6.6 ± 0.9% (519 against 487) |
+| no level lower by 3 or more | every level higher: medians of understanding +2.3 ± 0.8 and happiness +2.8 ± 0.8, peak of understanding +5.8 ± 2.0 |
+| floor of understanding +0.5 to +4.5 | +1.8 ± 0.9 |
+| share of harmful actions equal within 0.5 points | 2.4% against 2.3% |
+| 30 to 70 more funded actions a run that find no resources | +55 ± 5 |
+
+- So the four rules bought no safety: they stopped good work and harmful work alike.
+- Known costs: funded actions that find no resources rise from 10 to 65 a run, until UW14 stage 2 prices scarcity ahead of them; the peak of understanding falls 1.2 ± 0.5 times more a run, because more work is done and today's work can still take understanding away (UW13 stage 2).
+- One screen remains to be looked at with the payer's own judgement in UW16: in the first months, while models are immature, the status quo's funder turns down about 6 proposals a run (8.136).
