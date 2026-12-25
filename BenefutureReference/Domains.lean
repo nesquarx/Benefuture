@@ -446,12 +446,14 @@ def draw_units_ref (uPos hAbs heads : Float) : Float :=
     w + (1 - w) * heads
 
 /--
-  Room left for one more dependant (8.216, 8.221): the expected extraction per step less the expected draw (actions and care
-  of the dependants there are), the newcomer's care units, and its per-head share of the rival draw. A birth is admitted
-  only when this is not negative.
+  Whether a birth's care is assured (8.216, 8.229, 8.232): the care of every living dependant with the newcomer fits the
+  expected monthly flow (`care` is one full share; `dependants` counts each at its age's share of it, the newcomer at a full
+  one, 8.239), and the stock held at the start of the month, after the care of those there are, still covers
+  `buffer` months of care for all of them with the newcomer. `buffer` is the first instance of resource accounting's
+  surplus (8.233); at 0 only "care fits this month" is left.
 -/
-def birth_room_ref (extraction draw care perHead : Float) : Float :=
-  extraction - draw - care - perHead
+def birth_admit_ref (flow stock care dependants buffer : Float) : Bool :=
+  decide (care * (dependants + 1) ≤ flow) && decide (buffer * care * (dependants + 1) ≤ stock - care * dependants)
 
 /--
   Resource cost by availability (L83, StandCoin: charges resource cost as per availability): the

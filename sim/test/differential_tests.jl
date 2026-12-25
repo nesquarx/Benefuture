@@ -548,7 +548,7 @@ end
     @test_throws ArgumentError birth_split(NaN, 0, 0, 0; slope_known = true, excess_clear = true)
 end
 
-@testset "Differential: extraction rate, draw units and birth room (8.223)" begin
+@testset "Differential: extraction rate, draw units and birth admission (8.223, 8.232)" begin
     rng = DetRNG(8223)
     for _ in 1:50
         w, w0, u, u0 = 200rand(rng), 1 + 100rand(rng), 100rand(rng), 1 + 80rand(rng)
@@ -565,7 +565,8 @@ end
         end
         up, ha, n = 10rand(rng), 10rand(rng), Float64(rand(rng, 1:50))
         @test BenefutureSim.draw_units(up, ha, n) ≈ (up * 1 + ha * n) / (up + ha) rtol = 1e-12
-        @test BenefutureSim.birth_room(w, u, 1.0, ew) ≈ w - u - 1.0 - ew atol = 1e-9
+        d, b = Float64(rand(rng, 0:80)), 4rand(rng)
+        @test BenefutureSim.birth_admit(w, u0, 1.0, d, b) == (d + 1 <= w && b * (d + 1) <= u0 - d)
     end
     for _ in 1:50
         r, g, v = 10rand(rng), 10rand(rng), rand(rng) / 10

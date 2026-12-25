@@ -11,7 +11,7 @@ p92_world(; births, capacity = 120.0) = M3cParams(ToyParams(n = 12, steps = 120,
     [DomainAgent([0.6, 0, 0, 0], [1.0, 0, 0, 0], 0.1) for _ in 1:4], [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02, init_steps = 10,
     budget = true, transactions = true, endowment = 20.0, capacity = capacity, regen = 0.05, cost_per_touch = 0.05,
     pop_coupling = true, pop_support = :priced, pop_birth_window = 200, pop_p_birth = births ? 0.2 : 0.0, pop_p_research = 0.0,
-    pop_lessons = 0, pop_max_beings = 36, extraction = :fixed, draw_rule = :per_head, birth_admit = :care_units)
+    pop_lessons = 0, pop_max_beings = 36, extraction = :fixed, draw_rule = :per_head, pop_birth_buffer = 0.0)
 function p92_run(seed; births, off = Symbol[], capacity = 120.0)
     tr = with(() -> run_m3c(p92_world(; births, capacity); seed), BenefutureSim.POP_DIAG => off)
     (adults = tr.being_u[1:12], u = mean(tr.being_u[1:12]), born = tr.pop.births,
