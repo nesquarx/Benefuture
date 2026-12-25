@@ -167,3 +167,34 @@ def test_a_stated_band_still_attaches_the_band_record(text, record):
 def test_the_bare_act_node_attaches_the_generic_template():
     act = {"actor": "focus", "status": "occurred", "span": "", "relations": {"content": ["f.act"]}}
     assert A.attach_credential(act) == "moved" and act["credential"]["record"] == "cred.act.composite"
+
+
+def _degree_act(slot, field, **extra):
+    return {"actor": "focus", "status": "occurred", "span": "", "relations": {slot: [field], "outcome": ["f.bachelor_s_degree"]}, **extra}
+
+
+@pytest.mark.parametrize("slot", ["content", "form"])
+def test_the_field_studied_becomes_the_credential_patch_and_stays_in_its_slot(slot):
+    act = _degree_act(slot, NURSING)
+    assert A.attach_credential(act) == "moved"
+    cred = act["credential"]
+    assert cred["patch"] == NURSING and act["relations"][slot] == [NURSING]
+    got = C.instantiate(cred["record"], patch=cred["patch"])
+    assert _by(got)[NURSING]["depth"] > got["achievement"]["depth"]
+
+
+def test_an_already_attached_credential_gains_its_missing_patch():
+    act = _degree_act("content", NURSING, credential={"record": BACHELOR, "patch": None})
+    assert A.attach_credential(act) == "patched" and act["credential"]["patch"] == NURSING
+    assert A.attach_credential(act) == ""
+
+
+@pytest.mark.parametrize("record, field", [
+    (BACHELOR, "c.loneliness_isolation"),       # no sourced field
+    (BACHELOR, "c.higher_education"),           # the achievement point itself, not a field studied
+    ("cred.act.composite", NURSING),            # not a qualification
+    ("cred.isced.1_primary", NURSING),          # no field distribution at this level
+])
+def test_no_patch_without_a_field_the_qualification_takes(record, field):
+    act = {"actor": "focus", "status": "occurred", "relations": {"content": [field]}, "credential": {"record": record, "patch": None}}
+    assert A.attach_credential(act) == "" and act["credential"]["patch"] is None
