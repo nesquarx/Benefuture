@@ -1536,6 +1536,55 @@ false reports (`false_supply_ref`, `supply_correction_ref`, `wrongly_drawn_ref`)
 `caught_charge_ref` and the audit is the one for stores. The harm is valued by
 the existing value function. `ra_commons_reserve_ref` stays in the whole world until stage 2 replaces it.
 
+## Disasters (UW15 stage 1; `sim/src/disasters.jl`, probe `P102`)
+
+A community of 120 by the month, on its own, not yet wired into the whole world. Local hazards and rare catastrophes are
+drawn first, each with every draw of chance it will need, so warnings and actions never change which events happen, when or
+how big. An event can kill, injure (a happiness loss that halves every 4.5 months; a fifth of injuries keep most of it) and
+take a share of supply for some months, in the shape `supply.jl` reads. It never touches understanding. A warning comes in
+time or not; acting on it removes a sourced share of deaths, injuries and loss; false warnings cost the same effort. A guardian
+under contract whose warning is on record and who did nothing owes, uncapped, the measured harm times the share acting would
+have averted: `responsibility_factor_ref` with that share as its counterfactual factor. Without a warning on record that factor
+is 0, and without a duty the rule gives nothing. No new rule. Everything not billed is the commons', and repair draws the lost supply back over the
+months of the loss. `stress_disasters()` is today's world of three catastrophes a decade, kept for tests. The old `hazard!` in
+`m3c.jl` is unchanged until the module is wired in.
+
+Results (`sim/battery/disasters.jl`; predictions fixed before the code; 4,096 seeds of ten years, `z` 2; 64-seed rows in
+`sim/battery/results/uw15_disasters*.csv`):
+
+1. At sourced rates 91% of decades (90 to 92%) pass without a catastrophe.
+2. A warning acted on cuts deaths and injuries together by 55% (50 to 61%) on seeds 1 to 4,096 and 61% (55 to 66%) on seeds
+   100,001 on, and supply lost by 20%; no event moves. **These cuts are the inputs `cut_death`, `cut_injury` and `cut_loss`
+   read back**, not a finding: with cuts of 0.4, the lowest sourced figure, deaths and injuries fall 41% and the prediction of
+   half fails. At 64 seeds the sourced world has too few deaths to decide (46%, 17 to 75%, on seeds 1 to 64).
+3. A warned guardian who does nothing is billed a median 28% of the measured harm, within 15 to 60% in 99.9% of events (15 to
+   63% across 19,733); nothing is billed without a record or a duty.
+4. Happiness-months lost at sourced rates are 0.46% of the stress world's.
+
+**Governed thresholds** (defaults judged): who is bound by contract (`guardians`, one a domain); `life_scale` 20 and `window`
+100 as in `pop_value`; `repair_ratio` 1. The bill is uncapped (8.193).
+
+**Noise** (each its own stream, all from `docs/CALIBRATION.md` section 12): which events occur and whom they touch
+(`:disaster_event`); who dies, is injured, stays injured (`:disaster_fate`); whether a warning is timely and recorded, whether
+anyone acts (`:disaster_warning`; `p_timely` 0.7, range 0 to 1; `record_miss` 0.02, range 0 to 0.2; `diligence` 0.95; `p_act`
+0.5, range 0.3 to 0.8); false warnings (`:disaster_false_warning`; `false_share` 0.6, range 0.3 to 0.8); the measured harm
+(`:disaster_measure`; `measure_σ` 0.1, range 0 to 0.3).
+
+**Gaming** (probe `P102`):
+- A guardian hides that it was warned: the bill reads the warning system's record (8.159), never the guardian.
+- A guardian claims a warning that never came, to draw the cost of acting from the commons: paid only against a record.
+- A guardian invents harm it averted: averted harm is no output, so it earns nothing.
+- Not answered: a guardian that arranges not to receive warnings (no record, so an accident: the contract should require
+  being reachable); acting in name only (the module reads whether it acted, not how well); false warnings lowering how many
+  people act next time (not modelled); and, as averted harm earns nothing, the only reason to act is the bill, so a guardian
+  whose debts stop nothing has none (S11, UW16).
+
+**Toy assumptions**: one community; the dead are not replaced; a domain is drawn evenly; the warning, its cuts and its false
+share are the same for every hazard; injuries draw no care; repair draws the same whether or not the commons can pay; harm is
+valued at the moment of the event, not by happiness-months; the bill is recorded and not collected; the supply loss is not yet
+joined to `supply.jl`'s stores. A dead person's harm is the life's value plus the happiness they lost, so that no death counts
+for less than surviving it.
+
 ## Governed thresholds
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.

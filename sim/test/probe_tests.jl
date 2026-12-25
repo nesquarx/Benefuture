@@ -4802,3 +4802,6 @@ include(joinpath(@__DIR__, "probe_p95_tests.jl"))
 # 8.238 (P100; UW12b): one gate, nothing refuses an action but own choice, price, resources and a verdict; its own file,
 # runnable alone: julia --project=sim sim/test/probe_p100.jl
 include(joinpath(@__DIR__, "probe_p100_tests.jl"))
+
+# 8.230 C4, C5, E1 (P102): disasters as they are (UW15); its own file, runnable alone: julia --project=sim sim/test/probe_p102.jl
+include(joinpath(@__DIR__, "probe_p102_tests.jl"))
