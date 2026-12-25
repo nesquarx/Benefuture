@@ -31,19 +31,22 @@ def _pairs(x: list[dict], y: list[dict]) -> list[tuple[dict, dict]]:
     return out
 
 
-def _placed(a: dict) -> dict[str, set[str]]:
+def _placed(a: dict, id_map: dict[str, str] | None = None) -> dict[str, set[str]]:
     out: dict[str, set[str]] = {}
     for r in RELATIONS:
         for d in a["relations"].get(r, []):
-            out.setdefault(d, set()).add(r)
+            canon = id_map.get(d, d) if id_map else d
+            out.setdefault(canon, set()).add(r)
     return out
 
 
-def compare(a: list[dict], b: list[dict], graph: dict) -> dict:
+def compare(a: list[dict], b: list[dict], graph: dict, *, id_map: dict[str, str] | None = None) -> dict:
     parents: dict[str, set[str]] = {}
     for e in graph["edges"]:
         if e["rel"] == "upstream":
-            parents.setdefault(e["source"], set()).add(e["target"])
+            src = id_map.get(e["source"], e["source"]) if id_map else e["source"]
+            dst = id_map.get(e["target"], e["target"]) if id_map else e["target"]
+            parents.setdefault(src, set()).add(dst)
 
     def family(d: str, others: set[str]) -> bool:
         mine = parents.get(d, set()) | {d}
@@ -67,7 +70,7 @@ def compare(a: list[dict], b: list[dict], graph: dict) -> dict:
                 continue
             count("agency", p["agency"] == q["agency"])
             count("status", p["status"] == q["status"])
-            u, v = _placed(p), _placed(q)
+            u, v = _placed(p, id_map), _placed(q, id_map)
             for d in u:
                 count("leaf_exact", d in v)
                 count("leaf_family", family(d, set(v)))

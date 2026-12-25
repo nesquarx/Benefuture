@@ -4770,6 +4770,7 @@ include(joinpath(@__DIR__, "probe_p93_tests.jl"))
 include(joinpath(@__DIR__, "probe_p94_tests.jl"))
 # 8.234 (P99): basics first, and reserves sized by resource accounting (UW14); its own file, runnable alone: julia --project=sim sim/test/probe_p99.jl
 include(joinpath(@__DIR__, "probe_p99_tests.jl"))
+include(joinpath(@__DIR__, "probe_p98_tests.jl"))
 
 # SP2: the memo over record-history rules returns the very bits of an uncached call, and keys on every input.
 @testset "record-history memo is bit-exact" begin
@@ -4794,3 +4795,6 @@ include(joinpath(@__DIR__, "probe_p90_tests.jl"))
 include(joinpath(@__DIR__, "probe_p91_tests.jl"))
 include(joinpath(@__DIR__, "probe_p92_tests.jl"))
 include(joinpath(@__DIR__, "probe_p93_tests.jl"))
+# 8.231 (P95; UW12): the dead left out, births against care and reserve, ages and rates, falls of the peak; its own file,
+# runnable alone: julia --project=sim sim/test/probe_p95.jl
+include(joinpath(@__DIR__, "probe_p95_tests.jl"))

@@ -372,9 +372,9 @@ extraction_step(rate::Real, target::Real, speed::Real) = @lccall(sym(:bf_extract
 "Physical units an action draws, classed by output (8.221; Lean `draw_units_ref`)."
 draw_units(u_pos::Real, h_abs::Real, heads::Real) = @lccall(sym(:bf_draw_units), Float64, (Float64, Float64, Float64), u_pos, h_abs, heads)
 
-"Room for one more dependant in the expected extraction (8.221; Lean `birth_room_ref`)."
-birth_room(extraction::Real, draw::Real, care::Real, per_head::Real) =
-    @lccall(sym(:bf_birth_room), Float64, (Float64, Float64, Float64, Float64), extraction, draw, care, per_head)
+"Whether a birth's care is assured, with `buffer` months of care held in reserve (8.232; Lean `birth_admit_ref`)."
+birth_admit(flow::Real, stock::Real, care::Real, dependants::Real, buffer::Real) =
+    @lccall(sym(:bf_birth_admit), UInt8, (Float64, Float64, Float64, Float64, Float64), flow, stock, care, dependants, buffer) != 0
 
 "Resource cost per unit by availability: `base` × capacity / available, what remains floored at `floor_share` of capacity (governed): exhaustion dear but finite."
 function scarcity_cost(base::Real, available::Real, capacity::Real; floor_share::Real)

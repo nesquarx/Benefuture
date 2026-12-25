@@ -1,0 +1,22 @@
+{
+  "input": "untargeted_paragraphs.jsonl",
+  "out": "bank_li146.jsonl",
+  "graph": "bf_domain_graph_v1_clean.json",
+  "input_rows": 48,
+  "skipped_no_focus": 8,
+  "newly_processed": 10,
+  "avg_s_per_para": 40.75,
+  "peak_rss_mb": 1838.7,
+  "lint": {
+    "paragraphs": 10,
+    "total_acts": 60,
+    "focus_acts": 39,
+    "auto_high_conf": 1,
+    "needs_review": 9,
+    "invalid_domain_ids": 0,
+    "non_verbatim_spans": 0,
+    "other_acts_with_relations": 0,
+    "contact_leaks": 0,
+    "recurring_new_domains": []
+  }
+}

@@ -128,10 +128,10 @@ the complete life table and the indicators, World, both sexes, 2023.
 | Parameter | Value | Source | Class | Check against figures not used to set it | Confidence |
 |---|---|---|---|---|---|
 | `pop_life_table` (lifespan and its spread) | deaths by single year of age; after 18: mean 76.6 years, SD about 15.4 | WPP 2024 complete life table, 2023 | Mixed: the shape is biology, the level institutions (status quo) | A normal with the same mean and SD gives survival to 80 of 0.41 against the table's 0.50, so the table is used and no shape is judged. The table agrees with the indicators' life expectancy at 15 (61.46 years) | High for the table; the level is today's |
-| deaths before 18 | left out (4.7% of births) | | toy assumption: a dead dependant's escrow has no settlement rule | none | |
+| deaths before 18 | at every age, from the same table (8.231); a child's death ends its support | WPP 2024 complete life table, 2023 | Mixed (status quo level) | none | High for the table |
 | `pop_birth_window` (maturity) | 216 months | UN Convention on the Rights of the Child, art. 1 (https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-child) | governed threshold, institutional analogue | none | High as an analogue |
-| `pop_birth_per_being` (births) | 0.00109 per being per month (13.0 per 1,000 a year): replacement, one birth per adult lifetime | demographic identity of a stationary population; level from the table | Institution-dependent: replacement is the default, today's 16.3 (WPP 2023) a sweep, not run | World net reproduction rate 1.035 (WPP 2023) is close to 1; the crude rate differs because the real population is young | Medium |
-| founders' ages | stationary: lifespan weighted by its length, age even within it | the same table | | Median 38 years against the world's 30.4 (WPP 2023), which is growing; 23% under 18, who start as dependants on the newborn path with a graded vote (8.219; causer by turn, toy assumption) | Medium |
+| `pop_birth_per_being` (births) | 16.327 per 1,000 people a year, 0.00136 per being per month (8.231). Limiting case `start = :stationary`: replacement, one birth per mean lifespan | WPP 2024 demographic indicators, World 2023 | Institution-dependent (today's level) | none: the crude rate is used as given. Parents are 18 to 49 (UN reproductive ages 15 to 49, cut at maturity), drawn uniformly: **untested** | Medium |
+| founders' ages | the world's 2023 population by single year of age, 0 to 100 (`pop_founder_ages`); age at death drawn from the life table given survival to that age (8.231). Limiting case `:stationary` | WPP 2024, population by single age, World, 1 July 2023 | Status quo | 25.0% aged 0 to 14 and 29.85% under 18. Median by interpolation 31.36 against WPP's indicator 30.36 (difference not explained). Deaths a year from these ages and the table: 7.72 per 1,000 against the indicator's 7.62 | Medium |
 | `pop_p_research` | 0.0042653 per month | 0.05 a year, `1 - 0.95^(1/12)` | Mixed | Inside the 0.02 to 0.15 per-attempt baseline below; above the 0.002 to 0.02 per researcher-year derived figure. Untested | Low |
 | `pop_ε`, `pop_lessons` | 0.018423, one lesson a month | 0.2 of the lead a year, `1 - 0.8^(1/12)` | Invariant | Inside the 0.1 to 0.2 per course-year proposal below. Untested | Low-medium |
 | birth escrow | shortfall summed in level-years (monthly sum / 12) | unit of the clock | | Summed per month the escrow was 12 times larger and no birth could be paid (`P88` run) | |
@@ -143,15 +143,22 @@ refinement rate (0.5), both governed.
 
 ### 0.4 Births with no upfront escrow (8.217)
 
-All judged and **untested**: no back-test exists.
+Judged and **untested** except `pop_support_units` and the child's share by age (8.239), whose back-test is below.
 
 | Parameter | Value | Class | What it stands for | Source to look for |
 |---|---|---|---|---|
-| `pop_support_units` | 1 care unit per dependent per month (decides about 10 points of level at 120 steps with a mixed start, 8.219) | Mixed | physical resources a child takes | time-use and child-cost tables (OECD Family Database) |
+| `pop_support_units`, `pop_support_ages` | an adult's normal month, 0.568 care units (flow of 0.5 a person a month spread over the 2023 ages as equivalent adults); a child takes 0.4 of it to age 4, rising evenly towards 1 at 20 (8.239) | Mixed: the shares are mostly biology, the level of use is today's | physical resources a child takes | scale of the National Transfer Accounts (Lee, Lee and Mason 2008, https://pmc.ncbi.nlm.nih.gov/articles/PMC4551437/, after Deaton 1997); confidence low to medium; back-test below |
 | `pop_care_σ` | 0.15 | Institution-dependent (status quo baseline or sweep) | spread of care quality about adequate | parenting-quality and neglect prevalence studies |
 | `pop_care_effect` | 0.5 of natural growth per unit of deficit | Invariant | effect of care on development | early-childhood intervention effect sizes |
 | `pop_makeup_σ` | 1.0 level | Invariant | innate variation beyond prediction | twin and adoption studies |
 | `pop_care_meas_σ`, `pop_growth_σ` | 0.05, 0.1 | noise | reading care and growth | test-retest reliability of development scales |
+
+**Back-test of the child's share (8.239).** The scale gives a child of 0 to 17, ages weighted evenly, 0.590 of an adult. In a
+household of two adults, one, two and three children then take 23, 37 and 47% of spending. USDA, *Expenditures on Children by
+Families, 2015*, table 9 (married couples, USA; https://fns-prod.azureedge.us/sites/default/files/resource-files/crc2015-march2017.pdf),
+which the scale was not taken from, gives 26, 39 and 49%. The scale is 2 to 3 points low on all three. One country, spending rather
+than physical resources. It leaves out lessons (teaching here), health care and carers' time. The 0.5 units a person a month that
+sets the level (capacity times regeneration over founders in the composed world) is judged and **untested**.
 
 ### 0.5 Renewable resources and the extraction rate (8.222, 8.223)
 
@@ -431,7 +438,8 @@ polities (8.232). Fitted and tried alone in a scratch model before the build; th
 | `makeup` and `shortfall`, the part of today's spread that is innate, and the part that is missed opportunity | SD 0.75 and mean 0.66 (exponential) | About half of the variance of human traits is heritable ([POL15], 3.8), the rest taken as missed opportunity, which teaching can give back | **The least certain figure and the one that matters most**: the floor's gain in ten years runs from +0.12 SD (all innate) through +0.52 and +0.83 to +1.24 (a quarter innate); the median's from +0.07 to +0.38; the peak's stays at +0.11 to +0.14 |
 | `find_rate`, what research adds to the frontier | 0.02 SD a year in steps of 0.1, half of it teachable | Judged: discovery is rare and its productivity falls by about 5% a year ([BJVW20]) | **Untested**; three times as much gives the peak +0.32 instead of +0.12 in ten years |
 | `read_rate`, how fast the top tenth learn from records | as a pupil from a teacher | Judged | **Untested**; adds 0.03 SD per person in ten years |
-| Happiness: kept each month of a change from the usual level | 0.857 (half gone in 4.5 months) | Changes in wellbeing after life events (bereavement -0.48 SD, unemployment -0.43) fade over months ([LUH12]) | Fade medium; the ceiling on what deliveries add, 0.7 SD above the usual level, is judged and **untested** |
+| Happiness: share of a change from the usual level that is left a month later, in ordinary life | 0.857 (half gone in 4.5 months; range 3.5 to 5) | Wellbeing after a bereavement starts 0.48 SD down and recovers 0.16 per log month, after losing a job 0.43 down and 0.12: half gone after 3.5 and 5.0 months ([LUH12]). People in those studies go on living ordinary lives, so the figure already includes the good that keeps arriving; the fade alone, with nothing delivered, is slower (0.935 a month, `happiness_keep`). The first version took 0.857 for the fade alone and a change was half gone in 2 to 3 months | Medium |
+| Happiness: how far it falls if nothing good is delivered, and how far steady good can lift it | 8.4 below and 7 above the usual level (0.84 and 0.7 SD) | Judged | Held-out check: wellbeing rises 0.34 SD for each unit of log income, across 122 countries and within the 25 largest ([SSW12]). With deliveries in proportion to income the rule settles at -0.53, -0.26, +0.25 and +0.43 SD for a quarter, half, twice and four times the usual, against -0.47, -0.24, +0.24 and +0.47; at a tenth and ten times it gives -0.71 and +0.58 against -0.78 and +0.78, since it has a floor and a ceiling and a logarithm has none. Medium-low: income stands in for everything that is delivered |
 
 **What the rule gives alone** (120 people of the world's ages, births at 16.3 per 1,000, ten years, 120 seeds, SDs of adults): floor (tenth
 percentile) +0.83 ± 0.02, median +0.34 ± 0.01, ninetieth +0.01, peak of what is known +0.12 ± 0.01. The peak fell 0.01 times a run, only
@@ -448,6 +456,7 @@ Sources: [HILL07] Hill, Bloom, Black & Lipsey 2007, *Empirical benchmarks for in
 [MCK10] McKinsey, *Closing the talent gap*, https://www.mckinsey.com/industries/education/our-insights/closing-the-teaching-talent-gap: where top systems recruit teachers.
 [HKWW25] Hanushek, Kinne, Witthöft & Woessmann 2025, *Age and cognitive skills: use it or lose it*, *Science Advances* (read as the 2024 working paper): the same German adults tested 3.5 years apart; skills rise into the forties and fall later only for those who use them little.
 [LUH12] Luhmann, Hofmann, Eid & Lucas 2012, *Subjective well-being and adaptation to life events*, https://pmc.ncbi.nlm.nih.gov/articles/PMC3289759: 188 studies; wellbeing moves with events and drifts back at rates that differ by event.
+[SSW12] Sacks, Stevenson & Wolfers 2012, *The new stylized facts about income and subjective well-being*, IZA discussion paper 7105, https://docs.iza.org/dp7105.pdf: wellbeing rises with log income by the same amount between countries, within them and over time, with no satiation.
 [PIAAC12] NCES Digest table 604.10, https://nces.ed.gov/programs/digest/d18/tables/dt18_604.10.asp: literacy and numeracy by age and country.
 
 ### 3.8 Population (M7 deaths and births)

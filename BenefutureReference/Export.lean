@@ -22,6 +22,7 @@ import BenefutureReference.Population
 import BenefutureReference.Subgroup
 import BenefutureReference.Privilege
 import BenefutureReference.Supply
+import BenefutureReference.Learning
 
 namespace BenefutureReference.Export
 
@@ -325,8 +326,8 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_draw_units] def drawUnits (uPos hAbs heads : Float) : Float :=
   draw_units_ref uPos hAbs heads
 
-@[export bf_birth_room] def birthRoom (extraction draw care perHead : Float) : Float :=
-  birth_room_ref extraction draw care perHead
+@[export bf_birth_admit] def birthAdmit (flow stock care dependants buffer : Float) : UInt8 :=
+  if birth_admit_ref flow stock care dependants buffer then 1 else 0
 
 @[export bf_scarcity_cost] def scarcityCost (base available capacity floorShare : Float) : Float :=
   scarcity_cost_ref base available capacity floorShare
@@ -707,5 +708,10 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
   FloatArray.mk (ra_surplus_ref lossShare.data lossMonths.data
     (w.get! 0) (w.get! 1) (w.get! 2) (w.get! 3) (w.get! 4) (w.get! 5) (w.get! 6) (w.get! 7) (w.get! 8) (w.get! 9) (w.get! 10)
     weights.data passing.toNat (v.get! 0) (v.get! 1) (v.get! 2) (v.get! 3) (v.get! 4) (v.get! 5) (v.get! 6) (v.get! 7))
+-- Learning (8.232, 8.235; UW13): one rule for every kind of learning.
+@[export bf_learning_gain] def learningGain (level reach source share : Float) : Float :=
+  learning_gain_ref level reach source share
+@[export bf_lasting_weight] def lastingWeight (keep : Float) (steps : USize) : Float :=
+  lasting_weight_ref keep steps.toNat
 
 end BenefutureReference.Export
