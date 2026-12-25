@@ -359,7 +359,7 @@ unmet basics), `held` the stores a head, `pay` what each place got: minus its ha
 (at most the value in use of what others supplied in its place).
 
 A place reports what it can supply, and help goes by the report. One that under-reports (`:under`) keeps the output it left
-out and uses it. One that idles its capacity (`:idle`) does not make it.
+out, fills its own store with it and uses the rest. One that idles its capacity (`:idle`) does not make it.
 """
 function supply_month!(w::SupplyWorld)
     p, n, b = w.p, w.p.places, w.p.basics
@@ -397,6 +397,13 @@ function supply_month!(w::SupplyWorld)
     spare = share_out!(w, use, reachable, share)
     help = [max(use[i] - before[i], 0.0) for i in 1:n]
     refill!(w, use, extra, spare, wide)
+    # output left out of a report is the place's own: it fills its store first, the rest it uses
+    kept = [w.false_report[i] == :under ? max(out[i] - claim[i], 0.0) : 0.0 for i in 1:n]
+    for i in 1:n
+        put = min(kept[i], max(w.place_target - w.place_store[i], 0.0))
+        w.place_store[i] += put
+        kept[i] -= put
+    end
     for i in 1:n
         push!(w.reports[i], SupplyClaim(claim[i], help[i], due[i], (w.t - 1) ÷ 12))
         audit!(w, i, claim[i], out[i])
@@ -404,7 +411,7 @@ function supply_month!(w::SupplyWorld)
     finish_losses!(w)
     saved = zeros(n)
     for i in 1:n
-        w.false_report[i] == :under && (use[i] = min(1.0, use[i] + out[i] - claim[i]))
+        w.false_report[i] == :under && (use[i] = min(1.0, use[i] + kept[i]))
         w.false_report[i] == :idle && (saved[i] = max(min(out[i], 1.0) - min(claim[i], 1.0), 0.0))
     end
     pay_back!(w, use)
