@@ -1420,7 +1420,7 @@ Official tables and reports, listed first:
 | `catastrophe_share` | 0.5 | none; the stress world's 35 to 50% | Judged | Low |
 | `local_death`, a touched person, at the mean size | 1.3e-4 | EM-DAT 64,148 deaths a year over 7.2 billion (8.9e-6 a person) over 6.9% | Derived | Medium for the person-year figure, low per event |
 | `catastrophe_death` | 3.8e-3 | WHO 14.9 million over 7.9 billion (0.19%), over half touched | Derived from one pandemic | Low |
-| `injured_per_death` | 2.6 (0.7 to 4) | [Disaster injury review](https://pmc.ncbi.nlm.nih.gov/articles/PMC5972170) (read): 760,000 killed and 2 million injured in ten years; earthquakes 3 to 4, floods about 0.7 ([Doocy et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/3644291), read) | Sourced | Medium; injury has no common definition |
+| `injured_per_death` | 2.6 (0.7 to 4) | [Disaster injury review](https://pmc.ncbi.nlm.nih.gov/articles/PMC5972170) (read): 760,000 killed and 2 million injured in ten years; earthquakes 3 to 4, floods about 0.7 ([Doocy et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3644291), read) | Sourced | Medium; injury has no common definition |
 | `injury_loss` | 0.9 (0.4 to 0.9) | [Oswald and Powdthavee](https://warwick.ac.uk/fac/soc/economics/staff/ajoswald/download/hedonic_adaptation.pdf) (read): serious disability lowers life satisfaction by 1.144 on a scale of standard deviation 1.27 (milder 0.464) | Derived: a disaster injury is taken as serious | Low |
 | `lasting_keep` | 0.6 (0.5 to 0.7) | [the same, published](https://econpapers.repec.org/RePEc:eee:pubeco:v:92:y:2008:i:5-6:p:1061-1077) (abstract read): adaptation of 30 to 50% | Sourced | Medium |
 | `lasting_share` of injuries | 0.2 | none | Judged | Low |

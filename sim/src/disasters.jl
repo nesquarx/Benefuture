@@ -249,13 +249,14 @@ end
     disaster_bill(recorded, duty, acted, share, measured) -> value owed
 
 A guardian who had a duty, whose warning is on record and who did nothing owes `share` of the `measured` harm, without cap
-(8.193): `responsibility_factor_ref` for an omission with `share` as the counterfactual factor. No record of a warning, or no
-duty: nothing. Acted: nothing.
+(8.193): `responsibility_factor_ref` for an omission with `share` as the counterfactual factor. Without a warning on record
+nothing could be shown to be averted, so that factor is 0 and so is the bill; without a duty the rule gives nothing. Acted:
+nothing.
 """
 function disaster_bill(recorded::Bool, duty::Bool, acted::Bool, share::Real, measured::Real)
     check(isfinite(measured) && measured >= 0, "measured harm non-negative")
     acted && return 0.0
-    measured * responsibility_factor(false, recorded, duty, share; accident_factor = 0.0)
+    measured * responsibility_factor(false, recorded, duty, recorded ? share : 0.0)
 end
 
 """
@@ -322,7 +323,7 @@ function run_disasters(p::DisasterParams = DisasterParams(); seed::Integer, warn
                 repair[m] += p.repair_ratio * lost / e.supply_months
             end
             deaths += count(o.dead); injuries += count(o.injured); lasting += count(o.lasting)
-            happiness_at_once += sum(o.loss); supply_lost += lost; harm += o.harm; billed += bill; acting_cost += cost
+            happiness_at_once += det_sum(o.loss); supply_lost += lost; harm += o.harm; billed += bill; acting_cost += cost
             push!(records, (month = t, catastrophe = e.catastrophe, domain = e.domain, guardian = g, warned = warned,
                             recorded = recorded, acted = acted, deaths = count(o.dead), injured = count(o.injured),
                             harm = o.harm, measured = measured, share = share, bill = bill, cost = cost,
@@ -332,7 +333,7 @@ function run_disasters(p::DisasterParams = DisasterParams(); seed::Integer, warn
             false_warnings += 1
             rand(false_rng) < p.diligence && acting != :never && (acting_cost += p.act_cost * p.local_share * count(alive))
         end
-        happiness_months += sum(passing) + sum(permanent)
+        happiness_months += det_sum(passing) + det_sum(permanent)
     end
     (events = length(records), catastrophes = count(r -> r.catastrophe, records), deaths = deaths, injuries = injuries,
      lasting = lasting, happiness_months = happiness_months, happiness_at_once = happiness_at_once, supply_lost = supply_lost,

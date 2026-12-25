@@ -1499,8 +1499,8 @@ how big. An event can kill, injure (a happiness loss that halves every 4.5 month
 take a share of supply for some months, in the shape `supply.jl` reads. It never touches understanding. A warning comes in
 time or not; acting on it removes a sourced share of deaths, injuries and loss; false warnings cost the same effort. A guardian
 under contract whose warning is on record and who did nothing owes, uncapped, the measured harm times the share acting would
-have averted: `responsibility_factor_ref` with that share as its counterfactual factor and `accident_factor` 0, so no record
-or no duty owes nothing. No new rule. Everything not billed is the commons', and repair draws the lost supply back over the
+have averted: `responsibility_factor_ref` with that share as its counterfactual factor. Without a warning on record that factor
+is 0, and without a duty the rule gives nothing. No new rule. Everything not billed is the commons', and repair draws the lost supply back over the
 months of the loss. `stress_disasters()` is today's world of three catastrophes a decade, kept for tests. The old `hazard!` in
 `m3c.jl` is unchanged until the module is wired in.
 
