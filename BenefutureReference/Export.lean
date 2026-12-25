@@ -21,6 +21,7 @@ import BenefutureReference.ParamSpace
 import BenefutureReference.Population
 import BenefutureReference.Subgroup
 import BenefutureReference.Privilege
+import BenefutureReference.Supply
 import BenefutureReference.Learning
 
 namespace BenefutureReference.Export
@@ -692,6 +693,21 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_clearance] def clearance (verdicts unres : FloatArray) (groups : USize) : FloatArray :=
   ⟨clearance_ref verdicts.data unres.data groups.toNat⟩
 
+/- Supply (L83, L144; 8.234). `v` is `#[α, β, γ, λ, κ, qHarm, q₊, q₋]`, `w` the world's figures in the order named. -/
+@[export bf_basics_share] def basicsShare (available need : Float) : Float := basics_share_ref available need
+
+@[export bf_unmet_harm] def unmetHarm (share quad lin : Float) : Float := unmet_harm_ref share quad lin
+
+/-- `w = #[basics, valueUse, quad, lin]`. -/
+@[export bf_month_harm] def monthHarm (c : Float) (w weights : FloatArray) (passing : USize) (v : FloatArray) : Float :=
+  month_harm_ref c (w.get! 0) (w.get! 1) (w.get! 2) (w.get! 3) weights.data passing.toNat
+    (v.get! 0) (v.get! 1) (v.get! 2) (v.get! 3) (v.get! 4) (v.get! 5) (v.get! 6) (v.get! 7)
+
+/-- `w = #[recordMonths, basics, valueUse, upkeep, idleCost, horizon, maxStock, stockStep, spareStep, quad, lin]`. -/
+@[export bf_ra_surplus] def raSurplus (lossShare lossMonths w weights : FloatArray) (passing : USize) (v : FloatArray) : FloatArray :=
+  FloatArray.mk (ra_surplus_ref lossShare.data lossMonths.data
+    (w.get! 0) (w.get! 1) (w.get! 2) (w.get! 3) (w.get! 4) (w.get! 5) (w.get! 6) (w.get! 7) (w.get! 8) (w.get! 9) (w.get! 10)
+    weights.data passing.toNat (v.get! 0) (v.get! 1) (v.get! 2) (v.get! 3) (v.get! 4) (v.get! 5) (v.get! 6) (v.get! 7))
 -- Learning (8.232, 8.235; UW13): one rule for every kind of learning.
 @[export bf_learning_gain] def learningGain (level reach source share : Float) : Float :=
   learning_gain_ref level reach source share

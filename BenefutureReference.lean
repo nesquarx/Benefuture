@@ -18,5 +18,6 @@ import BenefutureReference.ParamSpace
 import BenefutureReference.Population
 import BenefutureReference.Subgroup
 import BenefutureReference.Privilege
+import BenefutureReference.Supply
 import BenefutureReference.Learning
 import BenefutureReference.Export

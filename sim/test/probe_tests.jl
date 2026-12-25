@@ -4768,6 +4768,8 @@ include(joinpath(@__DIR__, "probe_p86_tests.jl"))
 include(joinpath(@__DIR__, "probe_p93_tests.jl"))
 # 8.228 (P94): privilege by measured prevalence (UW11); its own file, runnable alone: julia --project=sim sim/test/probe_p94.jl
 include(joinpath(@__DIR__, "probe_p94_tests.jl"))
+# 8.234 (P99): basics first, and reserves sized by resource accounting (UW14); its own file, runnable alone: julia --project=sim sim/test/probe_p99.jl
+include(joinpath(@__DIR__, "probe_p99_tests.jl"))
 include(joinpath(@__DIR__, "probe_p98_tests.jl"))
 
 # SP2: the memo over record-history rules returns the very bits of an uncached call, and keys on every input.

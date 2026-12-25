@@ -1,0 +1,493 @@
+# Everyone's basics first, and the surplus of stock and extraction capacity that resource accounting sizes (L83, L144;
+# BACKPROPAGATION 8.233, 8.234; probe P99). The rules are the Lean reference's (`BenefutureReference/Supply.lean`).
+# Unit: one adult's normal month of use of the resource is 1. A module on its own; not yet wired into the whole world.
+
+# Happiness lost in a month with a share `m` of basics unmet is `quad m² + lin m` (judged, no source).
+const UNMET_QUAD = 11.0
+const UNMET_LIN = 0.5
+
+"The value function's figures, as `plan_value` passes them: `(weights, passing, [α, β, γ, λ, κ, qHarm, q₊, q₋])`."
+function supply_value_args()
+    gp, bp = ToyParams().gp, bootstrap_params()
+    (floatarray(HARM_SCHEDULE), Csize_t(3), floatarray(Float64[gp.α, gp.β, gp.γ, gp.λ, bp[10], bp[11], gp.qp, gp.qm]))
+end
+
+"""
+    basics_share(available, need)
+
+Share of basic needs met (Lean `basics_share_ref`): 1 when nothing is needed, else `min(1, available / need)`.
+"""
+function basics_share(available::Real, need::Real)
+    check(all(isfinite, (available, need)) && available >= 0, "finite need and non-negative supply")
+    @lccall(sym(:bf_basics_share), Float64, (Float64, Float64), available, need)
+end
+
+"""
+    unmet_harm(share; quad = 11, lin = 0.5)
+
+Happiness lost in a month with `share` of basics unmet (Lean `unmet_harm_ref`), `share` clamped to [0, 1].
+"""
+function unmet_harm(share::Real; quad::Real = UNMET_QUAD, lin::Real = UNMET_LIN)
+    check(all(isfinite, (share, quad, lin)) && quad >= 0 && lin >= 0, "finite share and non-negative coefficients")
+    @lccall(sym(:bf_unmet_harm), Float64, (Float64, Float64, Float64), share, quad, lin)
+end
+
+"""
+    month_harm(c; basics, value_use = 0.36, quad = 11, lin = 0.5)
+
+Value lost in a month with `c` of normal use (Lean `month_harm_ref`): unmet basics as a person's loss of happiness, plus
+lost ordinary use.
+"""
+function month_harm(c::Real; basics::Real, value_use::Real = 0.36, quad::Real = UNMET_QUAD, lin::Real = UNMET_LIN)
+    check(all(isfinite, (c, basics, value_use, quad, lin)) && c >= 0 && 0 < basics <= 1 && value_use >= 0 && quad >= 0 && lin >= 0,
+          "non-negative use, basics in (0, 1], non-negative values")
+    weights, passing, v = supply_value_args()
+    w = floatarray(Float64[basics, value_use, quad, lin])
+    @lccall(sym(:bf_month_harm), Float64, (Float64, Ptr{Cvoid}, Ptr{Cvoid}, Csize_t, Ptr{Cvoid}), c, w, weights, passing, v)
+end
+
+"""
+    ra_surplus(loss_share, loss_months; record_months, basics, value_use = 0.36, upkeep = 0.018, idle_cost = 0.03,
+               horizon = 120, max_stock = 12, stock_step = 0.1, spare_step = 0.05) -> (store, capacity, cost, cost_nothing)
+
+Resource accounting's surplus (L83; Lean `ra_surplus_ref`): the store and spare capacity on the grid that cost least over the
+recorded losses (share of supply lost, months it lasted) seen in `record_months` months.
+"""
+function ra_surplus(loss_share::AbstractVector, loss_months::AbstractVector; record_months::Real, basics::Real,
+                    value_use::Real = 0.36, upkeep::Real = 0.018, idle_cost::Real = 0.03, horizon::Real = 120.0,
+                    max_stock::Real = 12.0, stock_step::Real = 0.1, spare_step::Real = 0.05,
+                    quad::Real = UNMET_QUAD, lin::Real = UNMET_LIN)
+    check(length(loss_share) == length(loss_months), "one length in months per loss")
+    check(all(x -> isfinite(x) && 0 <= x <= 1, loss_share) && all(w -> isfinite(w) && w > 0, loss_months), "shares in [0, 1], positive months")
+    check(all(isfinite, (record_months, basics, value_use, upkeep, idle_cost, horizon, max_stock, stock_step, spare_step, quad, lin)),
+          "finite figures")
+    check(record_months >= 0 && 0 < basics <= 1 && value_use >= 0 && upkeep >= 0 && idle_cost >= 0 && horizon >= 0 && quad >= 0 && lin >= 0,
+          "non-negative figures, basics in (0, 1]")
+    check(max_stock >= 0 && stock_step > 0 && spare_step > 0 && max_stock / stock_step <= 10_000 && spare_step >= 1e-3, "a grid of sane size")
+    weights, passing, v = supply_value_args()
+    w = floatarray(Float64[record_months, basics, value_use, upkeep, idle_cost, horizon, max_stock, stock_step, spare_step, quad, lin])
+    r = lean_floats(@lccall(sym(:bf_ra_surplus), Ptr{Cvoid}, (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Csize_t, Ptr{Cvoid}),
+                            floatarray(collect(Float64, loss_share)), floatarray(collect(Float64, loss_months)), w, weights, passing, v))
+    (store = r[1], capacity = r[2], cost = r[3], cost_nothing = r[4])
+end
+
+# --- The world side -------------------------------------------------------------------------------------------------------
+# Places (communities) of equal size share one society. Every figure is per head, in months of normal use.
+
+"""
+    SupplyParams(; basics = 0.81, places = 10, ...)
+
+The world and the governed figures of one resource.
+
+World:
+- `basics` 0.81, the share of normal use that is basic need (food-like; 0.3 and 0.6 stand for others; judged).
+- Society-wide losses: `P(loss > x) = 0.23 exp(-(x - 0.05) / 0.086)` a year (`society_rate`, `society_scale`, `loss_floor`),
+  capped at `loss_cap` 0.95, `loss_months` 12. The rate is derived from Jehn et al. 2025 (2,800 country crop losses above 5%
+  in 1961 to 2023, about 197 countries: 0.23 a country-year). The scale 0.086 is a fit, not a printed figure.
+- Community losses: 0.30 a year, size above 5% with mean 0.2 (`place_rate`, `place_scale`; judged).
+- `upkeep` 1.8% of a store a month: grain storage costs about a fifth of the grain's worth a year (derived from the tonne
+  costs in World Bank, FAO and WFP 2025 against US\$250 a tonne).
+- `value_use` 0.36, the value of a unit in use (from the scratch models; its derivation is not recorded).
+- `idle_cost` 0.03 of a unit of capacity's output a month (1 to 5%; range to explore 0.2 to 0.35).
+- `lag` 1 month before help arrives between places (judged).
+- `measure_sigma` 0.01, the relative error of a measured loss (judged).
+
+Governed:
+- `horizon` 120 months over which a first filling is paid.
+- `refill` 0.5: the share of ordinary use that may go to refilling a store in calm months (judged).
+- `audit_rate` 0.1: the chance a month that a store is audited (judged).
+- `founding_months` 756: the length of the founding record (the 63 years of the crop record).
+- `place_max`, `society_max`, `stock_step`, `spare_step`: the grid resource accounting searches.
+"""
+Base.@kwdef struct SupplyParams
+    basics::Float64 = 0.81
+    places::Int = 10
+    society_rate::Float64 = 0.23
+    society_scale::Float64 = 0.086
+    place_rate::Float64 = 0.30
+    place_scale::Float64 = 0.2
+    loss_floor::Float64 = 0.05
+    loss_cap::Float64 = 0.95
+    loss_months::Int = 12
+    upkeep::Float64 = 0.018
+    value_use::Float64 = 0.36
+    idle_cost::Float64 = 0.03
+    horizon::Float64 = 120.0
+    lag::Int = 1
+    refill::Float64 = 0.5
+    measure_sigma::Float64 = 0.01
+    audit_rate::Float64 = 0.1
+    founding_months::Int = 756
+    place_max::Float64 = 6.0
+    society_max::Float64 = 8.0
+    stock_step::Float64 = 0.1
+    spare_step::Float64 = 0.05
+end
+
+"""
+How reserves are sized:
+- `:ra` resource accounting at both scales, each with the other in place;
+- `:each` both scales stock their whole need;
+- `:today` the rule in use before (`ra_commons_reserve`: mean need x loss rate x horizon), one store at society;
+- `:none` nothing is held;
+- `:fixed` the given stores and capacities, never sized again.
+"""
+const SUPPLY_RULES = (:ra, :each, :today, :none, :fixed)
+
+"One loss under way: the share lost, the months it still has to run, and its age."
+mutable struct SupplyLoss
+    share::Float64
+    left::Int
+    age::Int
+end
+
+"Losses recorded at one scale: share of supply lost, the months it lasted, and the months the record covers."
+mutable struct LossRecord
+    share::Vector{Float64}
+    months::Vector{Float64}
+    covered::Float64
+end
+
+LossRecord() = LossRecord(Float64[], Float64[], 0.0)
+
+function add_loss!(r::LossRecord, share, months)
+    share > 0 && months > 0 && (push!(r.share, share); push!(r.months, months))
+    r
+end
+
+mutable struct SupplyWorld
+    p::SupplyParams
+    rule::Symbol
+    t::Int
+    loss_rng::DetRNG
+    measure_rng::DetRNG
+    audit_rng::DetRNG
+    place_store::Vector{Float64}
+    society_store::Float64
+    place_target::Float64
+    society_target::Float64
+    place_capacity::Float64          # each place's own, run when that place is short
+    society_capacity::Float64        # in every place, run when anyone is short
+    society_losses::Vector{SupplyLoss}
+    place_losses::Vector{Vector{SupplyLoss}}
+    troubled::Vector{Int}            # months in a row each place has been under a loss
+    place_record::LossRecord
+    society_record::LossRecord
+    year_lack::Float64               # this year's lack a head left after the places' own means
+    hidden::Vector{Bool}             # places that report no store so as to draw more from others
+    found::Vector{Int}               # the month each hidden store was found, 0 if not
+    claims::Vector{Tuple{Float64,Float64}}   # risks claimed, never read by the sizing
+end
+
+"Sizes at the middle of `n` equal slices: the sourced distribution without its luck."
+founding_losses(n::Int, scale, p::SupplyParams) =
+    [min(p.loss_floor - scale * det_log((i - 0.5) / n), p.loss_cap) for i in 1:n]
+
+"Ordinary use a place still lacks after a loss of share `x`, with spare capacity `e`: help covers basics, not this."
+supply_ordinary_gap(x, e, basics) = min(1.0 - min((1.0 - x) * (1.0 + e), 1.0), 1.0 - basics)
+
+"""
+What a loss at one place leaves the place to hold: all of it until help arrives, then the ordinary use help does not cover.
+Under `:each` the place stocks all of it for its whole length.
+"""
+function record_place_loss!(w::SupplyWorld, x)
+    p = w.p
+    if w.rule == :each
+        add_loss!(w.place_record, x, p.loss_months)
+    else
+        add_loss!(w.place_record, x, min(p.lag, p.loss_months))
+        add_loss!(w.place_record, supply_ordinary_gap(x, w.society_capacity, p.basics), p.loss_months - p.lag)
+    end
+    w.rule == :today && add_loss!(w.society_record, x / p.places, p.loss_months)
+end
+
+"A society-wide loss: every place holds it until help arrives. What is left after that shows in society's yearly lack."
+function record_society_loss!(w::SupplyWorld, x)
+    p = w.p
+    for _ in 1:p.places
+        add_loss!(w.place_record, x, w.rule == :each ? p.loss_months : min(p.lag, p.loss_months))
+    end
+    w.rule == :today && add_loss!(w.society_record, x, p.loss_months)
+end
+
+function size_scale(w::SupplyWorld, r::LossRecord, max_stock)
+    p = w.p
+    ra_surplus(r.share, r.months; record_months = r.covered, basics = p.basics, value_use = p.value_use, upkeep = p.upkeep,
+               idle_cost = p.idle_cost, horizon = p.horizon, max_stock = max_stock, stock_step = p.stock_step, spare_step = p.spare_step)
+end
+
+"""
+    supply_year!(w)
+
+Resource accounting sizes the reserves again from the record. Only measured losses are read.
+"""
+function supply_year!(w::SupplyWorld)
+    p = w.p
+    if w.rule == :ra || w.rule == :each
+        place = size_scale(w, w.place_record, p.place_max)
+        society = size_scale(w, w.society_record, p.society_max)
+        w.place_target, w.place_capacity = place.store, place.capacity
+        w.society_target, w.society_capacity = society.store, society.capacity
+    elseif w.rule == :today
+        r = w.society_record
+        need = r.covered > 0 ? det_sum([m * max(0.0, x - (1 - p.basics)) for (x, m) in zip(r.share, r.months)]) / r.covered : 0.0
+        rate = r.covered > 0 ? length(r.share) / r.covered : 0.0
+        w.society_target = ra_commons_reserve(need, rate; horizon = p.horizon)
+    end
+    w
+end
+
+"""
+    supply_world(p = SupplyParams(); seed, rule = :ra, fixed = (0, 0, 0, 0))
+
+A world with its founding record, reserves sized from it and stores full. The places' founding record is the sourced
+distribution. Society's is a rehearsal of the founding years with the places' reserves in place and nothing held by society.
+`fixed = (place store, society store, place capacity, society capacity)`.
+"""
+function supply_world(p::SupplyParams = SupplyParams(); seed::Integer, rule::Symbol = :ra, fixed = (0.0, 0.0, 0.0, 0.0))
+    check(rule in SUPPLY_RULES, "rule is one of $(SUPPLY_RULES)")
+    check(p.places >= 1 && p.loss_months >= 1 && 0 <= p.lag < p.loss_months && 0 < p.basics <= 1 && p.founding_months >= 0, "a sane world")
+    blank(tag) = SupplyWorld(p, rule, 0, det_rng(seed, tag), det_rng(seed, :supply_measure), det_rng(seed, :supply_audit),
+                             zeros(p.places), 0.0, 0.0, 0.0, 0.0, 0.0, SupplyLoss[], [SupplyLoss[] for _ in 1:p.places],
+                             zeros(Int, p.places), LossRecord(), LossRecord(), 0.0, falses(p.places), zeros(Int, p.places),
+                             Tuple{Float64,Float64}[])
+    w = blank(:supply_loss)
+    if rule == :fixed
+        w.place_target, w.society_target, w.place_capacity, w.society_capacity = fixed
+    else
+        years = p.founding_months / 12
+        w.place_record.covered = p.founding_months
+        for x in founding_losses(round(Int, p.place_rate * years), p.place_scale, p)
+            record_place_loss!(w, x)
+        end
+        for x in founding_losses(round(Int, p.society_rate * years), p.society_scale, p)
+            add_loss!(w.place_record, x, rule == :each ? p.loss_months : min(p.lag, p.loss_months))
+            rule == :today && add_loss!(w.society_record, x, p.loss_months)
+        end
+        if rule == :today
+            # the old rule's founding need, read over one place and the society
+            w.society_record.covered = p.founding_months
+        elseif rule != :none
+            found = blank(:supply_founding)
+            if rule == :ra
+                S = size_scale(w, w.place_record, p.place_max)
+                found.place_target, found.place_capacity = S.store, S.capacity
+                found.place_store .= S.store
+            end
+            for _ in 1:p.founding_months
+                supply_month!(found)
+            end
+            w.society_record = found.society_record
+        end
+        supply_year!(w)
+    end
+    w.place_store .= w.place_target
+    w.society_store = w.society_target
+    w
+end
+
+"""
+Draw this month's losses. Two numbers are drawn for the society and for every place whether or not a loss comes, so that arms
+on one seed meet the same losses.
+"""
+function draw_losses!(w::SupplyWorld)
+    p = w.p
+    for (losses, rate, scale) in Iterators.flatten((((w.society_losses, p.society_rate, p.society_scale),),
+                                                    ((l, p.place_rate, p.place_scale) for l in w.place_losses)))
+        u, v = rand(w.loss_rng), rand(w.loss_rng)
+        u < rate / 12 && push!(losses, SupplyLoss(min(p.loss_floor - scale * det_log(1.0 - v), p.loss_cap), p.loss_months, 0))
+    end
+    w
+end
+
+worst_share(losses) = maximum(l -> l.share, losses; init = 0.0)
+longest(losses) = maximum(l -> l.left, losses; init = 0)
+
+measured(w::SupplyWorld, x) = clamp(x * (1.0 + w.p.measure_sigma * randn(w.measure_rng)), 0.0, 1.0)
+
+"""
+    supply_month!(w) -> (use, reachable, felt, unmet, held)
+
+One month: losses, upkeep, each place's own capacity and store, then society's capacity, help between places and society's
+store, then refills. Basics come first: among places that help can reach, no one lacks basics while anyone has ordinary use,
+and a shortage is shared equally. `use` is each place's use a head, `felt` and `unmet` the harm a head (all of it, and from
+unmet basics), `held` the stores a head.
+"""
+function supply_month!(w::SupplyWorld)
+    p, n, b = w.p, w.p.places, w.p.basics
+    w.t += 1
+    draw_losses!(w)
+    for i in 1:n
+        w.troubled[i] = isempty(w.place_losses[i]) && isempty(w.society_losses) ? 0 : w.troubled[i] + 1
+    end
+    w.place_store .*= 1.0 - p.upkeep
+    w.society_store *= 1.0 - p.upkeep
+    wide = worst_share(w.society_losses)
+    share = [1.0 - (1.0 - wide) * (1.0 - worst_share(w.place_losses[i])) for i in 1:n]
+    reachable = [w.troubled[i] == 0 || w.troubled[i] > p.lag for i in 1:n]
+    use, extra = zeros(n), zeros(n)
+    for i in 1:n
+        on = share[i] > 0 ? w.troubled[i] > 1 : w.place_store[i] < w.place_target - 1e-9
+        f = (1.0 - share[i]) * (1.0 + (on ? w.place_capacity : 0.0))
+        use[i] = min(f, 1.0)
+        extra[i] = max(f - 1.0, 0.0)
+    end
+    # each place's store: all that is needed until help arrives, then spread over the months the loss still runs
+    for i in 1:n
+        gap = 1.0 - use[i]
+        gap > 0 || continue
+        months = reachable[i] ? max(longest(w.place_losses[i]), longest(w.society_losses), 1) : 1
+        g = w.hidden[i] ? 0.0 : min(gap, w.place_store[i] / months)
+        w.place_store[i] -= g
+        use[i] += g
+    end
+    w.year_lack += det_sum([w.rule == :each ? share[i] : 1.0 - use[i] for i in 1:n]) / n
+    spare = share_out!(w, use, reachable, share)
+    refill!(w, use, extra, spare, wide)
+    for i in 1:n
+        if w.hidden[i] && w.found[i] == 0 && rand(w.audit_rng) < p.audit_rate
+            w.found[i] = w.t
+            w.hidden[i] = false
+        end
+    end
+    finish_losses!(w)
+    felt = det_sum([month_harm(c; basics = b, value_use = p.value_use) for c in use]) / n
+    unmet = det_sum([month_harm(c; basics = b, value_use = 0.0) for c in use]) / n
+    (use = use, reachable = reachable, felt = felt, unmet = unmet, held = det_sum(w.place_store) / n + w.society_store)
+end
+
+"""
+Among the places help can reach: society's spare capacity fills their gaps; ordinary use then goes to those short of basics,
+then society's store; what is still short of basics is shared equally; what is left of the store gives ordinary use back,
+spread over the months the losses still run. Returns the spare capacity's output not used, a head.
+"""
+function share_out!(w::SupplyWorld, use, reachable, share)
+    p, n, b = w.p, w.p.places, w.p.basics
+    R = [i for i in 1:n if reachable[i]]
+    isempty(R) && return 0.0
+    m = length(R)
+    months = max(longest(w.society_losses), maximum(longest, w.place_losses), 1)
+    can = det_sum([(1.0 - share[i]) * w.society_capacity for i in R]) / n
+    gap = det_sum([1.0 - use[i] for i in R]) / n
+    fill = min(gap, can)
+    if fill > 0
+        for i in R
+            use[i] += (1.0 - use[i]) * (fill / gap)
+        end
+    end
+    pool = det_sum(use[R])
+    if pool < m * b
+        g = min((m * b - pool) / n, w.society_store)
+        w.society_store -= g
+        level = min((pool + g * n) / m, b)
+        use[R] .= level
+    else
+        lack = det_sum([max(b - use[i], 0.0) for i in R])
+        over = det_sum([max(use[i] - b, 0.0) for i in R])
+        if lack > 0
+            for i in R
+                use[i] = use[i] < b ? b : use[i] - (use[i] - b) * (lack / over)
+            end
+        end
+    end
+    gap = det_sum([1.0 - use[i] for i in R]) / n
+    g = min(gap, w.society_store / months)
+    if g > 0
+        w.society_store -= g
+        for i in R
+            use[i] += (1.0 - use[i]) * (g / gap)
+        end
+    end
+    can - fill
+end
+
+"""
+Spare output refills a place's own store (its own capacity) and society's (society's capacity). In months without a loss, a
+share of ordinary use refills them too. No one gives up basics for a store.
+"""
+function refill!(w::SupplyWorld, use, extra, spare, wide)
+    p, n, b = w.p, w.p.places, w.p.basics
+    calm = [w.troubled[i] == 0 for i in 1:n]
+    lacking = any(c -> c < b - 1e-12, use)
+    for i in 1:n
+        need = max(w.place_target - w.place_store[i], 0.0)
+        own = min(need, extra[i])
+        w.place_store[i] += own
+        if calm[i] && !lacking
+            take = min(need - own, p.refill * max(use[i] - b, 0.0))
+            w.place_store[i] += take
+            use[i] -= take
+        end
+    end
+    need = max(w.society_target - w.society_store, 0.0)
+    give = min(need, spare)
+    w.society_store += give
+    need -= give
+    if need > 0 && wide == 0 && !lacking
+        over = [calm[i] ? max(use[i] - b, 0.0) : 0.0 for i in 1:n]
+        total = det_sum(over) / n
+        take = min(need, p.refill * total)
+        if take > 0
+            w.society_store += take
+            for i in 1:n
+                use[i] -= over[i] * (take / total)
+            end
+        end
+    end
+end
+
+"""
+Age the losses; one that ends is measured and written into the places' record. Each year society's record gains what was still
+lacking a head after the places' own means: its mean share over the year, for twelve months.
+"""
+function finish_losses!(w::SupplyWorld)
+    p = w.p
+    w.place_record.covered += p.places
+    w.society_record.covered += 1
+    for i in 1:p.places
+        for l in w.place_losses[i]
+            l.left -= 1
+            l.age += 1
+            l.left == 0 && record_place_loss!(w, measured(w, l.share))
+        end
+        filter!(l -> l.left > 0, w.place_losses[i])
+    end
+    for l in w.society_losses
+        l.left -= 1
+        l.age += 1
+        l.left == 0 && record_society_loss!(w, measured(w, l.share))
+    end
+    filter!(l -> l.left > 0, w.society_losses)
+    if w.t % 12 == 0
+        w.rule == :today || add_loss!(w.society_record, measured(w, w.year_lack / 12), 12)
+        w.year_lack = 0.0
+    end
+end
+
+"""
+    run_supply(p = SupplyParams(); seed, rule = :ra, months = 1200, fixed = (0, 0, 0, 0), hidden = ())
+
+Run the world, sizing the reserves again every twelve months. Returns the means a month and a head: `felt` harm, `unmet`
+harm, `held` stores (at their targets), `capacity`, and `net` (minus felt harm, minus idle capacity, minus the first filling
+spread over the horizon), with the world.
+"""
+function run_supply(p::SupplyParams = SupplyParams(); seed::Integer, rule::Symbol = :ra, months::Integer = 1200,
+                    fixed = (0.0, 0.0, 0.0, 0.0), hidden = ())
+    w = supply_world(p; seed, rule, fixed)
+    for i in hidden
+        w.hidden[i] = true
+    end
+    felt, unmet, held, capacity, net = 0.0, 0.0, 0.0, 0.0, 0.0
+    for t in 1:months
+        r = supply_month!(w)
+        stores = w.place_target + w.society_target
+        e = w.place_capacity + w.society_capacity
+        felt += r.felt
+        unmet += r.unmet
+        held += stores
+        capacity += e
+        net -= r.felt + p.value_use * (p.idle_cost * e + (p.horizon > 0 ? stores / p.horizon : 0.0))
+        t % 12 == 0 && supply_year!(w)
+    end
+    (felt = felt / months, unmet = unmet / months, held = held / months, capacity = capacity / months, net = net / months, world = w)
+end

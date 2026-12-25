@@ -37,6 +37,7 @@ import Mathlib.Data.Rat.Cast.Lemmas
 import Mathlib.Algebra.Order.Field.Rat
 import Benefuture.Economy.Pricing
 import Benefuture.Economy.Currency
+import Benefuture.Economy.Supply
 import Benefuture.Governance.Incentives
 import Benefuture.Governance.ExternalHarm
 import Benefuture.Governance.Adversarial
@@ -240,6 +241,25 @@ theorem raCommonsReserveQ_spec (expectedNeed fallbackRate horizon : ℚ) :
     (raCommonsReserveQ expectedNeed fallbackRate horizon : ℝ) =
       Benefuture.Economy.ra_commons_reserve expectedNeed fallbackRate horizon := by
   simp [raCommonsReserveQ, Benefuture.Economy.ra_commons_reserve, Rat.cast_mul, Rat.cast_max]
+
+def basicsShareQ (available need : ℚ) : ℚ :=
+  if need ≤ 0 then 1 else min 1 (available / need)
+
+theorem basicsShareQ_spec (available need : ℚ) :
+    (basicsShareQ available need : ℝ) = Benefuture.Economy.basics_share available need := by
+  unfold basicsShareQ Benefuture.Economy.basics_share
+  by_cases h : need ≤ 0
+  · have hr : (need : ℝ) ≤ 0 := by exact_mod_cast h
+    simp [h, hr]
+  · have hr : ¬ (need : ℝ) ≤ 0 := by exact_mod_cast h
+    simp [h, hr, Rat.cast_min, Rat.cast_div]
+
+def unmetHarmQ (share quad lin : ℚ) : ℚ :=
+  quad * (max 0 (min 1 share)) ^ 2 + lin * max 0 (min 1 share)
+
+theorem unmetHarmQ_spec (share quad lin : ℚ) :
+    (unmetHarmQ share quad lin : ℝ) = Benefuture.Economy.unmet_harm share quad lin := by
+  simp [unmetHarmQ, Benefuture.Economy.unmet_harm, Rat.cast_add, Rat.cast_mul, Rat.cast_pow, Rat.cast_max, Rat.cast_min]
 
 def raContractionFactorQ (claims deliverableCap rate minScale : ℚ) : ℚ :=
   if claims ≤ deliverableCap ∨ deliverableCap ≤ 0 then 1
@@ -1122,6 +1142,20 @@ def runAll : IO Unit := do
     let f := ra_commons_reserve_ref (ratToFloat need) (ratToFloat fRate) (ratToFloat hor)
     let q := raCommonsReserveQ need fRate hor
     (close f q, g)
+  checkAll "basics_share" 400 151 fun g =>
+    let (a0, g) := g.below 129
+    let (n0, g) := g.below 65
+    let a : ℚ := (a0 : ℚ) / 32
+    let need : ℚ := ((n0 : ℚ) - 4) / 32
+    (close (basics_share_ref (ratToFloat a) (ratToFloat need)) (basicsShareQ a need), g)
+  checkAll "unmet_harm" 400 152 fun g =>
+    let (s0, g) := g.below 81
+    let (q0, g) := g.below 65
+    let (l0, g) := g.below 33
+    let share : ℚ := ((s0 : ℚ) - 8) / 64
+    let quad : ℚ := (q0 : ℚ) / 4
+    let lin : ℚ := (l0 : ℚ) / 16
+    (close (unmet_harm_ref (ratToFloat share) (ratToFloat quad) (ratToFloat lin)) (unmetHarmQ share quad lin), g)
   checkAll "ra_contraction_factor" 400 24 fun g =>
     let (c0, g) := g.below 129
     let (d0, g) := g.below 65
