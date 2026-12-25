@@ -80,7 +80,7 @@ While the central notions of happiness are subjective, localized, culture specif
 ** PISA - Educational Assessment. <ref name="PISA">Organisation for Economic Co-operation and Development. (Various years). ''PISA Results''. <nowiki>https://www.oecd.org/pisa/</nowiki></ref>
 ** Social Progress Index. <ref name="SPI">Porter, M. E., Stern, S., & Green, M. (2016). ''Social Progress Index 2016''. Social Progress Imperative.</ref>
 ** Human Development Index. <ref name="HDI">United Nations Development Programme. (Various years). ''Human Development Report''. <nowiki>http://hdr.undp.org/</nowiki></ref>
-** World Governance Indicators. <ref name="WGI">World Bank. (Various years). ''Worldwide Governance Indicators''. <nowiki>http://www.govindicators.org/</nowiki></ref>
+** Worldwide Governance Indicators. <ref name="WGI">World Bank. (Various years). ''Worldwide Governance Indicators''. <nowiki>http://www.govindicators.org/</nowiki></ref>
 
 
 === In simulation ===
