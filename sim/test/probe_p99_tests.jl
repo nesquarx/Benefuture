@@ -133,3 +133,17 @@ end
         @test equivalent(more; margin = 0.1 * mean(r.society for r in honest)).equivalent  # society holds the honest size
     end
 end
+
+@testset "P99 an honest place with measurement noise is rarely charged" begin
+    audits = charged = 0
+    for s in 1:8
+        w = p99_false_run(:none; seed = s, months = 360).world
+        audits += sum(w.audits); charged += sum(w.charged)
+    end
+    ci = proportion_interval(charged, audits; z = 2)
+    @info "P99 honest audits" audits charged ci
+    @test ci.hi < 0.01
+    # the bar is what keeps it rare: at one standard error many honest reports would be charged
+    w = p99_false_run(:none; seed = 1, months = 360, p = SupplyParams(audit_z = 1.0)).world
+    @test sum(w.charged) > 0.05 * sum(w.audits)
+end

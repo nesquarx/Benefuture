@@ -15,5 +15,5 @@ function p99_false_run(kind; seed, months = 600, p = SupplyParams())
         society += w.society_target + w.society_capacity
         t % 12 == 0 && supply_year!(w)
     end
-    (pay = pay / months, others = others / months, society = society / months, world = w)
+    (pay = (pay - w.p.value_use * w.debt[1]) / months, others = others / months, society = society / months, world = w)
 end

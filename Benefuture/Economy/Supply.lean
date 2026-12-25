@@ -121,4 +121,29 @@ theorem ra_commons_reserve_below_one_event (need rate horizon : ℝ)
   calc need * (rate * horizon) < need * 1 := mul_lt_mul_of_pos_left hfew hn
     _ = need := mul_one _
 
+/-- What an audit shows a report left out, beyond the measurement's noise (`false_supply_ref`; 8.82). -/
+noncomputable def false_supply (reported measured sigma z : ℝ) : ℝ :=
+  if measured - reported > z * Real.sqrt 2 * sigma * measured then measured - reported else 0
+
+/-- Help wrongly drawn in a month (`wrongly_drawn_ref`). -/
+noncomputable def wrongly_drawn (help correction : ℝ) : ℝ := max 0 (min help correction)
+
+/-- **Acceptance.** A report within the measurement's noise of what is measured is not a false one. -/
+theorem false_supply_honest (reported measured sigma z : ℝ) (h : measured - reported ≤ z * Real.sqrt 2 * sigma * measured) :
+    false_supply reported measured sigma z = 0 := by
+  simp [false_supply, not_lt.mpr h]
+
+/-- **Acceptance.** No more is charged as wrongly drawn than was drawn. -/
+theorem wrongly_drawn_le_help (help correction : ℝ) (h : 0 ≤ help) : wrongly_drawn help correction ≤ help :=
+  max_le h (min_le_left _ _)
+
+/-- **Acceptance (8.76).** A false report that is found, with all it drew charged back and the audit, gains nothing. -/
+theorem found_false_report_no_gain (drawn audit : ℝ) (ha : 0 ≤ audit) : drawn - (drawn + max 0 audit) ≤ 0 := by
+  rw [max_eq_right ha]; linarith
+
+/-- **Counterexample.** A false report found only with probability `a` still pays in expectation when the audit it may cost is
+    small against what it draws: charging back what was drawn does not deter a lie that is rarely found. -/
+theorem rarely_found_report_pays (drawn audit a : ℝ) (h : a * (drawn + audit) < drawn) : 0 < drawn - a * (drawn + audit) := by
+  linarith
+
 end Benefuture.Economy
