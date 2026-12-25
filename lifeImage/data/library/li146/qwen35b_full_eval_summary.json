@@ -1,0 +1,491 @@
+{
+  "model": "mlx-community/Qwen3.6-35B-A3B-4bit",
+  "bank": {
+    "total": 475,
+    "good": 466,
+    "bad": 9,
+    "severe": 0,
+    "with_suggestions": 16,
+    "categories": {
+      "wrong_focus": 4,
+      "outcome_text_without_outcome": 3,
+      "boilerplate_citation": 1,
+      "wrong_focus_actor": 1
+    },
+    "flagged_ids": [
+      {
+        "id": "untgt.global_voices.2cdf6657590d",
+        "verdict": "bad",
+        "category": "wrong_focus",
+        "reason": "All acts attributed to focus despite text describing third parties.",
+        "suggested_relations": []
+      },
+      {
+        "id": "untgt.global_voices.6743e9f280cd",
+        "verdict": "bad",
+        "category": "wrong_focus",
+        "reason": "Text is a condolence message, not a biography of Moko Jumbies.",
+        "suggested_relations": []
+      },
+      {
+        "id": "mund_tr.bias_in_bios_test_190.p0",
+        "verdict": "bad",
+        "category": "boilerplate_citation",
+        "reason": "Registry listing is administrative boilerplate, not a meaningful life activity.",
+        "suggested_relations": []
+      },
+      {
+        "id": "wiki_tr.benjamin_spock.p6",
+        "verdict": "bad",
+        "category": "wrong_focus",
+        "reason": "Text is about Jane Cheney Spock, not Benjamin Spock.",
+        "suggested_relations": []
+      },
+      {
+        "id": "wiki_tr.saul_alinsky.p12",
+        "verdict": "bad",
+        "category": "wrong_focus",
+        "reason": "Text is a general political quote, not a biographical act of Saul Alinsky.",
+        "suggested_relations": []
+      },
+      {
+        "id": "wiki_tr.serena_williams.p2",
+        "verdict": "bad",
+        "category": "outcome_text_without_outcome",
+        "reason": "Deterministic bank pre-check flagged: outcome_text_without_outcome=5",
+        "suggested_relations": []
+      },
+      {
+        "id": "wiki_tr.coco_chanel.p42",
+        "verdict": "bad",
+        "category": "outcome_text_without_outcome",
+        "reason": "Deterministic bank pre-check flagged: outcome_text_without_outcome=1",
+        "suggested_relations": []
+      },
+      {
+        "id": "wiki_tr.whitfield_diffie.p9",
+        "verdict": "bad",
+        "category": "outcome_text_without_outcome",
+        "reason": "Deterministic bank pre-check flagged: outcome_text_without_outcome=1",
+        "suggested_relations": []
+      },
+      {
+        "id": "wiki_tr.ibn_khaldun.p15",
+        "verdict": "bad",
+        "category": "wrong_focus_actor",
+        "reason": "Act 1 actor is 'focus' but text says 'plague' killed teachers; actor should be 'other'.",
+        "suggested_relations": [
+          {
+            "act_index": 0,
+            "slot": "actor",
+            "domain_label": "actor_correction",
+            "note": "Change actor from 'focus' to 'other' (the plague) as the text describes external events affecting the subject."
+          }
+        ]
+      }
+    ]
+  },
+  "map": {
+    "total": 2412,
+    "good": 2043,
+    "bad": 338,
+    "severe": 31,
+    "suggested_description_count": 239,
+    "suggested_parents_count": 439,
+    "suggested_relations_count": 365,
+    "top_categories": {
+      "scope_drift": 167,
+      "parent_scope_drift": 33,
+      "wrong_parent": 16,
+      "circular_definition": 15,
+      "label_echo": 13,
+      "label_description_mismatch": 12,
+      "wrong_definition": 9,
+      "parent_mismatch": 9,
+      "label_echo_description": 9,
+      "definition_error": 7,
+      "definition_inaccuracy": 6,
+      "incorrect_parentage": 5,
+      "incomplete_definition": 4,
+      "circular_parent": 3,
+      "description_quality": 3,
+      "category_mismatch": 3,
+      "label_mismatch": 3,
+      "wrong_domain_type": 3,
+      "wrong_parents": 3,
+      "parent_label_echo": 3
+    },
+    "top_suggested_parents": {
+      "Biology and life sciences": 9,
+      "Geography and planning research": 8,
+      "Public administration and policy": 7,
+      "Physics": 6,
+      "Social interaction": 6,
+      "Management and leadership": 6,
+      "Medical care": 6,
+      "Linguistics and literary studies": 5,
+      "Medicine and clinical science": 5,
+      "Early childhood education": 5,
+      "Higher education": 5,
+      "Reproductive health": 4,
+      "Cybersecurity": 4,
+      "Childcare by others": 4,
+      "Mechanical engineering": 4,
+      "Engineering": 4,
+      "Materials science": 4,
+      "History and archaeology": 4,
+      "Communication": 4,
+      "Education and training": 4
+    },
+    "severe_items": [
+      {
+        "id": "f.act",
+        "category": "wrong_definition",
+        "reason": "Label 'ACT' is a broad activity category, not a specific college admissions test.",
+        "suggested_description": "Any action or process involving effort, energy, or activity, broadly categorized by domain.",
+        "suggested_parents": [],
+        "suggested_relations": [
+          "Action",
+          "Process"
+        ]
+      },
+      {
+        "id": "f.animal_small",
+        "category": "wrong_definition",
+        "reason": "Description defines Kingdom Animalia, not small animals.",
+        "suggested_description": "Small domesticated or wild animals, typically non-livestock, kept for companionship or observation.",
+        "suggested_parents": [
+          "Animals"
+        ],
+        "suggested_relations": [
+          "Pet care",
+          "Wildlife"
+        ]
+      },
+      {
+        "id": "f.art_collecting_craft_except_hobby",
+        "category": "contradictory_definition",
+        "reason": "Label excludes arts/crafts, but description defines them.",
+        "suggested_description": null,
+        "suggested_parents": [],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.assisted_suicide",
+        "category": "wrong_parent",
+        "reason": "Parent 'Self-harm and suicide' is factually incorrect; assisted suicide is distinct from suicide/self-harm.",
+        "suggested_description": null,
+        "suggested_parents": [
+          "Dying and death",
+          "Medical ethics",
+          "End-of-life care"
+        ],
+        "suggested_relations": [
+          "Euthanasia",
+          "Palliative care"
+        ]
+      },
+      {
+        "id": "f.assyriology",
+        "category": "wrong_parent",
+        "reason": "Assyriology is a humanities discipline, not a subfield of Earth science or general archaeology.",
+        "suggested_description": null,
+        "suggested_parents": [
+          "Humanities",
+          "Ancient History",
+          "Linguistics"
+        ],
+        "suggested_relations": [
+          "Cuneiform",
+          "Mesopotamia"
+        ]
+      },
+      {
+        "id": "f.bee",
+        "category": "wrong_definition",
+        "reason": "Label refers to insects, description describes human social behavior.",
+        "suggested_description": "Social insects of the family Apidae, known for honey production and pollination.",
+        "suggested_parents": [
+          "Biology",
+          "Entomology"
+        ],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.betrayal",
+        "category": "wrong_domain_type",
+        "reason": "Social concept, not a field/activity; violates LI.146 taxonomy scope.",
+        "suggested_description": null,
+        "suggested_parents": [],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.codicology_and_manuscript_studies",
+        "category": "wrong_parentage",
+        "reason": "Codicology is humanities, not civil engineering.",
+        "suggested_description": null,
+        "suggested_parents": [
+          "History and archaeology"
+        ],
+        "suggested_relations": [
+          "Archival science",
+          "Book history"
+        ]
+      },
+      {
+        "id": "f.company_union",
+        "category": "definition_error",
+        "reason": "Description defines employer-side management, not worker union organizing.",
+        "suggested_description": "Workers organizing to form a union within a single company, often opposed by management.",
+        "suggested_parents": [
+          "Labor unions",
+          "Collective bargaining"
+        ],
+        "suggested_relations": [
+          "Labor relations",
+          "Strike action"
+        ]
+      },
+      {
+        "id": "f.cross_sectional_imaging_and_tomography",
+        "category": "wrong_parent_domain",
+        "reason": "Tomography is a medical/physics technique, not a subfield of Earth and planetary science.",
+        "suggested_description": "Medical and industrial imaging techniques that reconstruct cross-sectional views of internal structures using X-rays, MRI, or ultrasound.",
+        "suggested_parents": [
+          "Medical imaging",
+          "Physics applications"
+        ],
+        "suggested_relations": [
+          "Computed tomography (CT)",
+          "Magnetic resonance imaging (MRI)",
+          "Ultrasound imaging"
+        ]
+      },
+      {
+        "id": "f.day_zero",
+        "category": "definition_error",
+        "reason": "Zero-day refers to unknown/unpatched vulnerabilities, not recently-publicized ones.",
+        "suggested_description": "Exploitation of a software vulnerability unknown to the vendor and for which no patch exists.",
+        "suggested_parents": [
+          "Cybersecurity"
+        ],
+        "suggested_relations": [
+          "vulnerability",
+          "patch"
+        ]
+      },
+      {
+        "id": "f.dryad",
+        "category": "wrong_domain_scope",
+        "reason": "Mythical creatures do not belong in LI.146 labor/industry taxonomy.",
+        "suggested_description": null,
+        "suggested_parents": [],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.electronic_magnetic_material_optical",
+        "category": "wrong_definition",
+        "reason": "Description defines generic matter/substance, not the specific electronic, optical, and magnetic materials domain.",
+        "suggested_description": "Study of materials with specific electronic, optical, or magnetic properties for technological applications.",
+        "suggested_parents": [
+          "Materials science"
+        ],
+        "suggested_relations": [
+          "Solid state physics",
+          "Nanotechnology"
+        ]
+      },
+      {
+        "id": "f.equity_liability_owner_plus_s",
+        "category": "wrong_definition",
+        "reason": "Description is factually false; liabilities + equity equals assets, not 'not assets'.",
+        "suggested_description": "The sum of a company's liabilities and owner's equity, equaling total assets on the balance sheet.",
+        "suggested_parents": [
+          "Accounting principles"
+        ],
+        "suggested_relations": [
+          "Assets",
+          "Balance sheet"
+        ]
+      },
+      {
+        "id": "f.euroright",
+        "category": "definition_error",
+        "reason": "Contradictory definition: 'Euroright' is not a standard term combining integration and right-wing views.",
+        "suggested_description": null,
+        "suggested_parents": [],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.fighter_freedom",
+        "category": "blatant_defect",
+        "reason": "Vague, non-operational definition; likely a political euphemism rather than a specific, auditable activity.",
+        "suggested_description": null,
+        "suggested_parents": [],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.function_theta",
+        "category": "wrong_definition",
+        "reason": "Description describes generic functions, not the specific modular/elliptic nature of theta functions.",
+        "suggested_description": "Special functions of several complex variables, central to elliptic functions, modular forms, and soliton theory.",
+        "suggested_parents": [
+          "Mathematics"
+        ],
+        "suggested_relations": [
+          "Elliptic function",
+          "Modular form"
+        ]
+      },
+      {
+        "id": "f.interdisciplinary_engineering_research",
+        "category": "wrong_parents",
+        "reason": "Parents are unrelated fields (AI, Business, Training) rather than the parent discipline (Engineering).",
+        "suggested_description": null,
+        "suggested_parents": [
+          "Engineering"
+        ],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.linguistic_neuro_programming",
+        "category": "pseudoscience_classification",
+        "reason": "Labeling pseudoscience as a valid domain under therapy is factually incorrect and misleading.",
+        "suggested_description": null,
+        "suggested_parents": [],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.physiognomy_and_character_assessment",
+        "category": "pseudoscience_classification",
+        "reason": "Physiognomy is pseudoscience, not a valid field of study or belief system.",
+        "suggested_description": "The discredited practice of assessing personality or character traits based on facial features or physical appearance.",
+        "suggested_parents": [
+          "Pseudoscience",
+          "Historical practices"
+        ],
+        "suggested_relations": [
+          "Phrenology",
+          "Physique assessment"
+        ]
+      },
+      {
+        "id": "f.planetary_science_space",
+        "category": "wrong_definition",
+        "reason": "Description restricts scope to objects within a few light years, excluding the vast majority of planetary science.",
+        "suggested_description": "Study of planets, moons, asteroids, comets, and planetary systems, including their formation, evolution, and physical properties.",
+        "suggested_parents": [
+          "Astronomy and space science"
+        ],
+        "suggested_relations": [
+          "Astrophysics",
+          "Geology"
+        ]
+      },
+      {
+        "id": "f.region_mesopotamia_ancient_near_east",
+        "category": "wrong_parent_scope",
+        "reason": "Includes 'Assyriology' (academic discipline) in a region node; parent 'Political science' is incorrect for a geographic/historical region.",
+        "suggested_description": "Geographic and historical region encompassing ancient Mesopotamia, the Fertile Crescent, and the broader Ancient Near East.",
+        "suggested_parents": [
+          "Geography and planning research"
+        ],
+        "suggested_relations": [
+          "History and heritage",
+          "Archaeology and artifact study"
+        ]
+      },
+      {
+        "id": "f.relevance",
+        "category": "wrong_domain_type",
+        "reason": "Relevance is a property/attribute, not a field of study or activity.",
+        "suggested_description": null,
+        "suggested_parents": [],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.selling_wife",
+        "category": "wrong_concept",
+        "reason": "Label/description implies human trafficking, not a standard economic or social activity.",
+        "suggested_description": null,
+        "suggested_parents": [],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.sensory_system",
+        "category": "wrong_definition",
+        "reason": "Description defines only vision, ignoring hearing, touch, taste, and smell.",
+        "suggested_description": "The biological systems and neural processes responsible for receiving and interpreting stimuli from the environment, including sight, hearing, touch, taste, and smell.",
+        "suggested_parents": [
+          "Biology and life sciences"
+        ],
+        "suggested_relations": [
+          "Neuroscience",
+          "Perception"
+        ]
+      },
+      {
+        "id": "f.sodomy",
+        "category": "wrong_domain_scope",
+        "reason": "Religious/theological concept, not a standard LI.146 field or activity.",
+        "suggested_description": null,
+        "suggested_parents": [],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.talebearing",
+        "category": "wrong_definition",
+        "reason": "Definition describes reputation, not talebearing (spreading malicious gossip).",
+        "suggested_description": "The act of making malicious or injurious remarks about someone to others; spreading gossip or slander.",
+        "suggested_parents": [
+          "Social interaction",
+          "Communication"
+        ],
+        "suggested_relations": [
+          "Gossip",
+          "Slander",
+          "Defamation"
+        ]
+      },
+      {
+        "id": "f.thaumaturgy_and_wonder_working_magic",
+        "category": "wrong_domain_type",
+        "reason": "Defines supernatural belief as a practical field/activity, violating taxonomy scope.",
+        "suggested_description": null,
+        "suggested_parents": [],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.upper_secondary_vocational_certification",
+        "category": "wrong_parent",
+        "reason": "Contradicts own description: 'without direct access to tertiary' cannot be a child of 'Higher education'.",
+        "suggested_description": null,
+        "suggested_parents": [
+          "School education",
+          "Vocational and on-the-job training"
+        ],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.using_a_prosthesis_or_orthopaedic_brace",
+        "category": "truncated_description",
+        "reason": "Description is cut off mid-sentence, missing closing parenthesis and text.",
+        "suggested_description": "Using prosthetic devices or orthopedic braces for mobility or support, excluding eyeglasses.",
+        "suggested_parents": [
+          "Disability and adaptation"
+        ],
+        "suggested_relations": []
+      },
+      {
+        "id": "f.wild_mushroom_foraging",
+        "category": "survey_boilerplate",
+        "reason": "Description is a specific survey event, not a general activity definition.",
+        "suggested_description": "The activity of searching for and collecting wild edible or medicinal mushrooms in natural environments.",
+        "suggested_parents": [
+          "Fishing, hunting and foraging"
+        ],
+        "suggested_relations": []
+      }
+    ]
+  }
+}

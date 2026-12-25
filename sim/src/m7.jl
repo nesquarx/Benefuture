@@ -373,8 +373,8 @@ function teaching_plan(u::AbstractVector, teacher::Integer, learners, ε::Real; 
     du = zeros(length(u))
     for (l, r) in zip(learners, reception)
         l == teacher && continue
-        gap = max(0.0, u[teacher] - tacit - u[l])  # only the teacher's teachable understanding passes on
-        du[l] = min(gap, ε * r * gap)
+        # the one learning rule (8.232, UW13): only the teacher's teachable understanding passes on, never past it
+        du[l] = learning_gain(u[l], Inf, u[teacher] - tacit, min(1.0, ε * r))
     end
     ToyPlan(du, zeros(length(u)))
 end

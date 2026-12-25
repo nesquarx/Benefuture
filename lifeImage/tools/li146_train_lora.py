@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""LI.146 joint Step 1 + Step 3 MLX LoRA SFT dataset builder & trainer.
+
+Trains `mlx-community/Qwen3-4B-4bit` ONLY on `neon_bank_li146_v1.jsonl` (strictly disjoint
+from `paragraphs_dev.jsonl` and sealed `paragraphs_test.jsonl`). Produces chat JSONL files
+(`train.jsonl`, `valid.jsonl`) under gitignored `data/library/li146/lora_data/` and runs
+`python -m mlx_lm lora --mask-prompt` writing adapters to gitignored `lora_adapters/li146_v1/`.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from lifeimage import li146_extractor as ext
+from lifeimage import li146_prestep as prestep
+from lifeimage import li146_step1_parse as step1
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_BANK = ROOT / "data/library/li146/neon_bank_li146_v1.jsonl"
+DEFAULT_DEV = ROOT / "data/library/li146/paragraphs_dev.jsonl"
+DEFAULT_GRAPH = ext.DEFAULT_GRAPH_PATH
+DEFAULT_DATA_DIR = ROOT / "data/library/li146/lora_data"
+DEFAULT_ADAPTER_DIR = ROOT / "data/library/li146/lora_adapters/li146_v1"
+DEFAULT_MODEL = ext.DEFAULT_MODEL
+
+
+def guard_no_dev_or_test_overlap(rows: list[dict[str, Any]], dev_path: Path = DEFAULT_DEV) -> None:
+    step1.guard_not_sealed_test(dev_path)
+    if not dev_path.exists():
+        return
+    dev_ids = {
+        str(json.loads(x)["id"])
+        for x in dev_path.read_text(encoding="utf-8").splitlines()
+        if x.strip()
+    }
+    overlap = sorted({str(r.get("id") or "") for r in rows} & dev_ids)
+    if overlap:
+        raise ValueError(f"Training bank overlap with dev set forbidden: {overlap[:5]}")
+
+
+def build_step1_sft_example(row: dict[str, Any]) -> dict[str, Any]:
+    focus = str(row.get("focus") or "the focus person").strip()
+    text = str(row.get("text") or "").strip()
+    ann = prestep.annotate_paragraph(text, focus)
+    user_content = f"Focus person: {focus}\n{prestep.format_prestep_context(ann)}\n\nParagraph:\n{text}"
+
+    acts_out = []
+    for a in row.get("acts") or []:
+        acts_out.append({
+            "verb": str(a.get("verb") or ""),
+            "span": str(a.get("span") or ""),
+            "actor": str(a.get("actor") or "focus"),
+            "status": str(a.get("status") or "occurred"),
+            "agency": str(a.get("agency") or "participant"),
+            "outcome_text": str(a.get("outcome_text") or ""),
+            "life_stage": str(a.get("life_stage") or "unspecified"),
+            "confidence": round(float(a.get("confidence", 0.85) or 0.85), 3),
+        })
+    target = {
+        "life_stage": str(row.get("life_stage") or "unspecified"),
+        "acts": acts_out,
+    }
+    return {
+        "task": "step1",
+        "id": str(row.get("id") or ""),
+        "messages": [
+            {"role": "system", "content": step1.STEP1_SYSTEM_PROMPT},
+            {"role": "user", "content": user_content},
+            {"role": "assistant", "content": json.dumps(target, ensure_ascii=False)},
+        ],
+    }
+
+
+def build_step3_sft_example(
+    act: dict[str, Any],
+    para_text: str,
+    candidates: list[dict[str, Any]],
+    nodes_by_id: dict[str, dict[str, Any]],
+    *,
+    parents_by_id: dict[str, list[str]] | None = None,
+    top_k: int = 25,
+) -> dict[str, Any]:
+    rels = act.get("relations") or {}
+    cands = [dict(c) for c in candidates[:top_k]]
+    present = {str(c["id"]) for c in cands}
+
+    # Ensure every gold domain ID for this act appears inside `cands` (keeping len <= top_k).
+    gold_ids = list(dict.fromkeys(d for r in ext.RELATIONS for d in (rels.get(r) or []) if d in nodes_by_id))
+    for gid in gold_ids:
+        if gid in present:
+            continue
+        n = nodes_by_id[gid]
+        entry = {
+            "id": gid,
+            "label": str(n.get("label") or gid).strip(),
+            "level": str(n.get("level") or ("coarse" if gid.startswith("c.") else "fine")),
+            "description": str(n.get("description") or "")[:180].strip(),
+            "parents": (parents_by_id or {}).get(gid, [])[:3],
+        }
+        if len(cands) < top_k:
+            cands.append(entry)
+            present.add(gid)
+        else:
+            # Replace the lowest-ranked non-gold candidate
+            for i in range(len(cands) - 1, -1, -1):
+                if cands[i]["id"] not in gold_ids:
+                    present.discard(cands[i]["id"])
+                    cands[i] = entry
+                    present.add(gid)
+                    break
+
+    id_to_idx = {str(c["id"]): i for i, c in enumerate(cands)}
+    target_rels: dict[str, list[int]] = {}
+    weights: list[float] = []
+    confs: list[float] = []
+    dw = act.get("domain_weights") or {}
+    dc = act.get("domain_confidences") or {}
+    for r in ext.RELATIONS:
+        cap = ext._REL_CAPS[r]
+        idxs = [id_to_idx[d] for d in (rels.get(r) or []) if d in id_to_idx][:cap]
+        target_rels[r] = idxs
+        for d in (rels.get(r) or [])[:cap]:
+            if d in dw:
+                weights.append(float(dw[d]))
+            if d in dc:
+                confs.append(float(dc[d]))
+
+    out_text = str(act.get("outcome_text") or "").strip()
+    out_strength = act.get("outcome_strength")
+    if not out_text or not target_rels["outcome"]:
+        target_rels["outcome"] = []
+        out_strength = None
+    elif out_strength not in ("strong", "weak"):
+        out_strength = "weak"
+
+    target = {
+        "form": target_rels["form"],
+        "content": target_rels["content"],
+        "outcome": target_rels["outcome"],
+        "setting": target_rels["setting"],
+        "weight": round(sum(weights) / len(weights), 2) if weights else 0.8,
+        "confidence": round(sum(confs) / len(confs), 2) if confs else 0.85,
+        "outcome_strength": out_strength,
+        "no_leaf_fits": bool(act.get("no_leaf_fits", False)),
+    }
+    sent = ext.enclosing_sentence_for_span(para_text, str(act.get("span") or ""))
+    user_msg = ext._format_step3_user(act, cands, sentence=sent)
+    return {
+        "task": "step3",
+        "messages": [
+            {"role": "system", "content": ext._STEP3_SYSTEM_PROMPT},
+            {"role": "user", "content": user_msg},
+            {"role": "assistant", "content": json.dumps(target, ensure_ascii=False)},
+        ],
+    }
+
+
+def build_lora_dataset(
+    bank_paths: Path | list[Path] = DEFAULT_BANK,
+    data_dir: Path = DEFAULT_DATA_DIR,
+    *,
+    dev_path: Path = DEFAULT_DEV,
+    graph_path: Path = DEFAULT_GRAPH,
+    top_k: int = 25,
+    valid_share: float = 0.10,
+) -> dict[str, Any]:
+    paths = [bank_paths] if isinstance(bank_paths, Path) else list(bank_paths)
+    rows: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for bp in paths:
+        step1.guard_not_sealed_test(bp)
+        if not bp.exists():
+            continue
+        for line in bp.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            rid = str(r.get("id") or "")
+            if rid and rid in seen_ids:
+                continue
+            if rid:
+                seen_ids.add(rid)
+            rows.append(r)
+    step1.guard_not_sealed_test(dev_path)
+    guard_no_dev_or_test_overlap(rows, dev_path)
+
+    graph = step1.load_domain_graph(graph_path)
+    sl = ext.GraniteShortlister(graph)
+    train_ex: list[dict[str, Any]] = []
+    valid_ex: list[dict[str, Any]] = []
+    n_s1 = n_s3 = 0
+
+    for row in rows:
+        pid = str(row["id"])
+        bucket = int(hashlib.sha256(pid.encode("utf-8")).hexdigest()[:8], 16) / float(0xFFFFFFFF)
+        target_list = valid_ex if bucket < valid_share else train_ex
+
+        ex1 = build_step1_sft_example(row)
+        target_list.append({"messages": ex1["messages"]})
+        n_s1 += 1
+
+        para_text = str(row.get("text") or "")
+        for act in row.get("acts") or []:
+            if act.get("actor") != "focus":
+                continue
+            cands = sl.shortlist(str(act.get("span") or ""), verb=str(act.get("verb") or ""), top_k=top_k)
+            ex3 = build_step3_sft_example(
+                act,
+                para_text,
+                cands,
+                sl.nodes_by_id,
+                parents_by_id=sl.parents_by_id,
+                top_k=top_k,
+            )
+            target_list.append({"messages": ex3["messages"]})
+            n_s3 += 1
+
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "train.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in train_ex) + "\n", encoding="utf-8")
+    (data_dir / "valid.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in valid_ex) + "\n", encoding="utf-8")
+    return {
+        "data_dir": str(data_dir),
+        "bank_rows": len(rows),
+        "step1_examples": n_s1,
+        "step3_examples": n_s3,
+        "train_examples": len(train_ex),
+        "valid_examples": len(valid_ex),
+    }
+
+
+def run_mlx_lora(
+    data_dir: Path = DEFAULT_DATA_DIR,
+    adapter_dir: Path = DEFAULT_ADAPTER_DIR,
+    *,
+    model_name: str = DEFAULT_MODEL,
+    iters: int = 200,
+    lr: float = 2e-5,
+    num_layers: int = 16,
+    grad_accum: int = 4,
+    max_seq_length: int = 3072,
+) -> int:
+    adapter_dir.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        sys.executable, "-m", "mlx_lm", "lora",
+        "--model", model_name,
+        "--train",
+        "--data", str(data_dir),
+        "--mask-prompt",
+        "--batch-size", "1",
+        "--grad-accumulation-steps", str(grad_accum),
+        "--iters", str(iters),
+        "--learning-rate", str(lr),
+        "--num-layers", str(num_layers),
+        "--max-seq-length", str(max_seq_length),
+        "--grad-checkpoint",
+        "--steps-per-report", "20",
+        "--steps-per-eval", "40",
+        "--val-batches", "10",
+        "--save-every", "100",
+        "--adapter-path", str(adapter_dir),
+    ]
+    print("[LORA] Running:", " ".join(cmd), flush=True)
+    res = subprocess.run(cmd, check=False)
+    return int(res.returncode)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--bank", type=Path, action="append", default=[], help="One or more verified training bank JSONL files")
+    ap.add_argument("--dev", type=Path, default=DEFAULT_DEV)
+    ap.add_argument("--graph", type=Path, default=DEFAULT_GRAPH)
+    ap.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
+    ap.add_argument("--adapter-dir", type=Path, default=DEFAULT_ADAPTER_DIR)
+    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--top-k", type=int, default=25)
+    ap.add_argument("--iters", type=int, default=200)
+    ap.add_argument("--lr", type=float, default=2e-5)
+    ap.add_argument("--max-seq-length", type=int, default=3072)
+    ap.add_argument("--build", action="store_true")
+    ap.add_argument("--train", action="store_true")
+    args = ap.parse_args(argv)
+
+    banks = list(args.bank) if args.bank else [DEFAULT_BANK]
+    if args.build or not (args.data_dir / "train.jsonl").exists():
+        rep = build_lora_dataset(banks, args.data_dir, dev_path=args.dev, graph_path=args.graph, top_k=args.top_k)
+        print(json.dumps(rep, indent=2), flush=True)
+    if args.train:
+        rc = run_mlx_lora(
+            args.data_dir,
+            args.adapter_dir,
+            model_name=args.model,
+            iters=args.iters,
+            lr=args.lr,
+            max_seq_length=args.max_seq_length,
+        )
+        return rc
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

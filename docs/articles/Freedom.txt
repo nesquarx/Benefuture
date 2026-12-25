@@ -6,6 +6,7 @@
 * Power is part of freedom, bounded by the harm gate: concentrations whose expected harm is too high fall outside it, harmless ones do not.
 * Influence either happens or it does not. Freedom asks for no power to block every source of influence.
 * Only established or too-probable harm excludes an output. A fair chance of passing harm or time loss does not; a small chance of irreparable harm does.
+* This gate is the only rule that refuses an output, and it is lenient by design. What it lets through is still measured, priced and answered for by its [[outcome]]s.
 * Harm through the self counts like any harm. A being may recognise anything as its [[Being#Self|self]], and harm tiers apply as usual. Freedom marks; chosen risks are priced, not forbidden.
 * Taking offence at others' harmless choices is no ground to restrict them; educating the observer is the solution that maximises freedom.
 * Freedom includes the freedom to know the [[truth]]: nothing is censored, and gating dangerous information is legitimate only with an educational path to it.

@@ -195,7 +195,8 @@ function unified_setup(econ::M3cParams, up::UnifiedParams, n_epochs::Integer; se
         check(k_id < na && k_id > 0, "unified: newcomers + sybils are the economy's trailing agents, fewer than the agents")
         econ = _with_fields(econ, Dict{Symbol,Any}(:allowance => allow))   # the live vector the economy reads; updated at each epoch end
     end
-    m3 = run_m3c(rehearsal_economy(econ, up.rehearsal_steps); seed = seed)   # the society the claims circulate in (reputations)
+    # The society the claims circulate in (reputations); the privilege log (8.228) records the main run only.
+    m3 = run_m3c(rehearsal_economy(econ.privilege_log === nothing ? econ : _with_fields(econ, Dict{Symbol,Any}(:privilege_log => nothing)), up.rehearsal_steps); seed = seed)
     ihp = IhWorldParams(; m3, econ, domains = up.domains, steps = n_epochs, claims_per_step = up.claims_per_epoch, ih = up.ih_flag,
                         network = net, rounds = up.rounds, liars_override = liars, run_economy = false, seed = seed, up.over...)
     cl = run_ih_world(ihp)

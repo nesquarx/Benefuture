@@ -37,6 +37,9 @@ jobs:
           - { os: macos-latest, julia: "1.13.4", threads: "1", cpu_flag: "" }
           - { os: ubuntu-latest, julia: "1.13.4", threads: "1", cpu_flag: "-C generic" }
     runs-on: ${{ matrix.os }}
+    # GitHub often has no macOS runner free and cancels the job after 15 minutes. That must not read as a difference:
+    # `verify` still needs one macOS trace, names every variant it did not get, and fails if a probe itself failed.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -69,7 +72,12 @@ jobs:
         run: lake build BenefutureReference:shared
 
       - name: Instantiate
-        run: julia --project=sim -e 'using Pkg; Pkg.instantiate()'
+        run: |   # the package server is sometimes unreachable for a moment from a macOS runner (DNS)
+          for attempt in 1 2 3 4; do
+            julia --project=sim -e 'using Pkg; Pkg.instantiate()' && exit 0
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - name: Probe
         env:
@@ -92,9 +100,18 @@ jobs:
 
   verify:
     needs: probe
-    if: ${{ !cancelled() }}   # a probe job that never got a runner must not hide the comparison of the others (the run stays red)
+    if: ${{ !cancelled() }}   # a probe job that never got a runner must not hide the comparison of the others
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
+      - name: No probe may have failed by itself (a job without a runner is cancelled, not failed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?per_page=50" --jq '.jobs[] | select(.name | startswith("probe")) | [.name, .conclusion] | @tsv' | tee probes.txt
+          ! grep -P '\tfailure$' probes.txt
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
@@ -106,6 +123,10 @@ jobs:
           echo "Found ${#FILES[@]} probe JSON files"
           [ "${#FILES[@]}" -ge 2 ]
           compgen -G 'artifacts/*ubuntu*/*.json' > /dev/null && compgen -G 'artifacts/*macos*/*.json' > /dev/null || { echo "need at least one Ubuntu and one macOS trace"; exit 1; }
+          for t in ubuntu-latest-j1.13.3-t1 ubuntu-latest-j1.13.3-t4 ubuntu-latest-j1.11.9-t1 ubuntu-latest-j1.13.4-t1 ubuntu-latest-j1.13.4-t1-gen \
+                   macos-latest-j1.13.3-t1 macos-latest-j1.13.3-t4 macos-latest-j1.13.4-t1; do
+            compgen -G "artifacts/*/${t}.json" > /dev/null || echo "::warning::no trace from ${t}: not compared"
+          done
           BASE="${FILES[0]}"
           if [ "${SEEDS}" = "4" ] && [ -f "tools/determinism/results/m1_t1.json" ]; then
             python3 tools/determinism/compare.py --check tools/determinism/results/m1_t1.json "${BASE}"

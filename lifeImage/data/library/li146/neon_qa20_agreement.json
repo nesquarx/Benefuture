@@ -1,0 +1,16 @@
+{
+  "sample_size": 20,
+  "seed": 20261223,
+  "source": "neon_bank_li146_v1.jsonl",
+  "independent_pass": "blinded Gemini Neon (Medium)",
+  "acts": {"a": 83, "b": 84, "matched": 78},
+  "act_f1": 0.934,
+  "actor": 0.962,
+  "agency": 0.914,
+  "status": 0.966,
+  "leaf_exact": 0.549,
+  "leaf_family": 0.796,
+  "relation": 0.691,
+  "n": {"actor": 78, "agency": 58, "status": 58, "leaf_exact": 284, "leaf_family": 284, "relation": 97},
+  "gate_passed": true
+}

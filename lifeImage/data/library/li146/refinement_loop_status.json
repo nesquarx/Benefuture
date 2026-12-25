@@ -1,0 +1,265 @@
+{
+  "bank_files": [
+    "neon_bank_li146_v1.jsonl",
+    "bank_li146.jsonl",
+    "samples_claude-cloud_fpcv1.jsonl",
+    "samples_local_diverse_cv_fp.jsonl",
+    "samples_local_neon_batch2.jsonl",
+    "samples_local_neon_batch3.jsonl",
+    "samples_local_neon_batch4.jsonl"
+  ],
+  "paragraphs": 587,
+  "total_acts": 2269,
+  "focus_acts": 1583,
+  "verified_trainable": 147,
+  "needs_review": 440,
+  "recurring_new_domains": [
+    {
+      "name": "honours and awards",
+      "display_name": "Honours and awards",
+      "count": 8,
+      "paragraphs": [
+        "mund_tr.bias_in_bios_test_192.p0",
+        "mund_tr.orcid_0000_0001_9610_846X.p5",
+        "wiki_tr.ada_lovelace.p97",
+        "wiki_tr.lee_kuan_yew.p180",
+        "wiki_tr.pel.p70",
+        "wiki_tr.rachel_carson.p71",
+        "wiki_tr.rosalynn_carter.p14",
+        "wiki_tr.shigeru_miyamoto.p68"
+      ],
+      "descriptions": [
+        "Receiving public awards, titles, honours, or formal recognition for achievement.",
+        "Receiving academic, professional, or civic honours, prizes, and elected fellowships.",
+        "Receiving formal public honours, fellowships, or prestigious awards for achievement."
+      ],
+      "spans": [
+        "She was voted “America’s Next Fitness Phenom” in 2008.",
+        "In 2022, he was elected as a Fellow of The World Academy of Sciences (TWAS, class 2023), a Fellow of The International Association for Pattern Recognition (IAPR)",
+        "He was made a Fellow of BAFTA at the British Academy Video Games Awards on March 19, 2010"
+      ],
+      "parents": [
+        "c.celebrations",
+        "c.reputation_gossip",
+        "s.public"
+      ]
+    },
+    {
+      "name": "public honours and awards",
+      "display_name": "Public honours and awards",
+      "count": 5,
+      "paragraphs": [
+        "mund_tr.bias_in_bios_test_15.p0",
+        "wiki_tr.coco_chanel.p0",
+        "wiki_tr.dag_hammarskj_ld.p2",
+        "wiki_tr.nelson_mandela.p110",
+        "wiki_tr.ruth_bader_ginsburg.p77"
+      ],
+      "descriptions": [
+        "Receiving civic, humanitarian, professional, or public honours, prizes, medals, or commemorative namings."
+      ],
+      "spans": [
+        "she received the World Peace & Liberty Award from the World Jurist Association and the World Law Foundation, their highest honor",
+        "him being the only posthumous recipient of the Nobel Peace Prize",
+        "Johannesburg granted Mandela the Freedom of the City"
+      ],
+      "parents": [
+        "s.public"
+      ]
+    },
+    {
+      "name": "honours and naming",
+      "display_name": "honours and naming",
+      "count": 4,
+      "paragraphs": [
+        "wiki_tr.desmond_tutu.p113",
+        "wiki_tr.katalin_karik.p34",
+        "wiki_tr.marie_curie.p63",
+        "wiki_tr.rumi.p63"
+      ],
+      "descriptions": [
+        "Receiving an honour, award, or having a unit, landmark, or institution named after oneself."
+      ],
+      "spans": [
+        "The curie (symbol Ci), a unit of radioactivity, is named in honour of her and Pierre Curie",
+        "There is a famous landmark in Northern India, known as Rumi Gate, situated in Lucknow (the capital of Uttar Pradesh) named for Rumi",
+        "She was also named to Forbes Hungary's \"50 Most Influential Hungarian Women, 2026\" list"
+      ],
+      "parents": [
+        "s.public"
+      ]
+    },
+    {
+      "name": "public honours and recognition",
+      "display_name": "public honours and recognition",
+      "count": 4,
+      "paragraphs": [
+        "wiki_tr.atul_gawande.p20",
+        "wiki_tr.mother_teresa.p46",
+        "wiki_tr.nelson_mandela.p60",
+        "wiki_tr.rachel_carson.p62"
+      ],
+      "descriptions": [
+        "Public accolades, rankings, awards, or civic recognition conferred on an individual.",
+        "Public accolades, medals, and civic or peace awards conferred on an individual.",
+        "Civic, national, or commemorative honours such as medals, hall of fame inductions, and commemorative stamps."
+      ],
+      "spans": [
+        "headed Gallup's List of Most Widely Admired People of the 20th Century",
+        "each receiving the Liberty Medal",
+        "was awarded the Presidential Medal of Freedom"
+      ],
+      "parents": [
+        "s.public"
+      ]
+    },
+    {
+      "name": "civic and public honours",
+      "display_name": "civic and public honours",
+      "count": 3,
+      "paragraphs": [
+        "wiki_tr.mackenzie_scott.p1",
+        "wiki_tr.marie_curie.p5",
+        "wiki_tr.ratan_tata.p47"
+      ],
+      "descriptions": [
+        "Public honours, rankings, state awards, and commemorative recognitions conferred on a person",
+        "Public honours, state awards, memorials, and commemorative namings conferred on a person",
+        "Public honours, state awards, and civilian decorations conferred on a person"
+      ],
+      "spans": [
+        "Scott was named one of Time's 100 most influential people in 2020 and one of the world's 100 most powerful women by Forbes in 2021, 2023 and 2025",
+        "The synthetic element curium is named in her honour",
+        "Ratan Tata received the Padma Bhushan in 2000 and Padma Vibhushan in 2008, the third and second highest civilian honours awarded by the Government of India"
+      ],
+      "parents": [
+        "s.public"
+      ]
+    },
+    {
+      "name": "honours and naming tributes",
+      "display_name": "honours and naming tributes",
+      "count": 3,
+      "paragraphs": [
+        "wiki_tr.fred_rogers.p29",
+        "wiki_tr.harriet_tubman.p74",
+        "wiki_tr.ingvar_kamprad.p7"
+      ],
+      "descriptions": [
+        "Civic, institutional, or public honours such as naming a building, park, or award after a person.",
+        "Civic, institutional, or public honours such as naming a park, garden, museum, or building after a person.",
+        "Civic, institutional, or corporate naming of an organisation, building, or foundation after a person."
+      ],
+      "spans": [
+        "a children's media center named after him at Saint Vincent College in Latrobe",
+        "the Harriet Tubman Underground Railroad State Park and the Harriet Tubman Memorial Garden in Maryland, and the Harriet Tubman Museum is in New Jersey",
+        "The Dutch-registered Stichting INGKA Foundation is named after Ingvar Kamprad (i.e., ING + KA)"
+      ],
+      "parents": [
+        "s.public"
+      ]
+    },
+    {
+      "name": "honours and public recognition",
+      "display_name": "Honours and public recognition",
+      "count": 3,
+      "paragraphs": [
+        "wiki_tr.jocelyn_bell_burnell.p44",
+        "wiki_tr.ratan_tata.p49",
+        "wiki_tr.tenzing_norgay.p46"
+      ],
+      "descriptions": [
+        "Receiving public honours, namings, commemorations, or distinctions conferred in recognition of a person."
+      ],
+      "spans": [
+        "The aircraft was assigned the registration VT-RNT in the honor of Ratan Tata.",
+        "In February 2013, she was assessed as one of the 100 most powerful women in the United Kingdom by Woman's Hour on BBC Radio 4.",
+        "In September 2013, the Government of Nepal proposed naming a 7,916-metre (25,971 ft) mountain in Nepal Tenzing Peak in Norgay's honour."
+      ],
+      "parents": [
+        "s.social"
+      ]
+    },
+    {
+      "name": "founding a club or group",
+      "display_name": "Founding a club or group",
+      "count": 2,
+      "paragraphs": [
+        "fpcv.10",
+        "fpcv.6"
+      ],
+      "descriptions": [
+        "Setting up a new club, society or community group"
+      ],
+      "spans": [
+        "I set up a homework club",
+        "Founded the allotment society's seed swap"
+      ],
+      "parents": [
+        "c.community_groups"
+      ]
+    },
+    {
+      "name": "media interview",
+      "display_name": "media interview",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.katalin_karik.p18",
+        "wiki_tr.shigeru_miyamoto.p68"
+      ],
+      "descriptions": [
+        "Being interviewed by journalists or broadcasters for television, radio, or print media."
+      ],
+      "spans": [
+        "Miyamoto has been interviewed by companies and organizations such as CNN's Talk Asia",
+        "During Nobel Week 2023, Karikó remarked in an interview, \"I dreamt about doing research, not getting an award,\""
+      ],
+      "parents": [
+        "c.news_media"
+      ]
+    },
+    {
+      "name": "professional or vocational certificate",
+      "display_name": "Professional or vocational certificate",
+      "count": 2,
+      "paragraphs": [
+        "fpcv.12",
+        "fpcv.4"
+      ],
+      "descriptions": [
+        "Gaining a certificate from a course or examination outside a degree"
+      ],
+      "spans": [
+        "passed an online certificate",
+        "Level 3 electrical installation, gained 2012"
+      ],
+      "parents": [
+        "c.exams_assessment",
+        "c.vocational_training"
+      ]
+    },
+    {
+      "name": "public speaking",
+      "display_name": "Public speaking",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.linus_torvalds.p17",
+        "wiki_tr.rosalynn_carter.p111"
+      ],
+      "descriptions": [
+        "Delivering speeches, talks, or formal addresses to an audience."
+      ],
+      "spans": [
+        "Rosalynn made speeches",
+        "giving a talk at Aalto University"
+      ],
+      "parents": [
+        "c.everyday_conversation",
+        "c.higher_education",
+        "c.political_participation"
+      ]
+    }
+  ],
+  "singleton_new_domains": 40,
+  "graph_refresh_recommended": true
+}
