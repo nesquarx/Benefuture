@@ -725,7 +725,7 @@ def instantiate(record, patch=None, scores=None, issuer=None, *, log=None):
     achievement point and its content comes from patches; any other record's domains are its content.
 
     `record` is a bank id or a record; `patch` a patch key or alias; `scores` {section: score} or {"total": score} against `scale`.
-    Intensity is max_intensity x weight x score / section max (1 when unscored). An unreported section takes its `min_pass`.
+    Intensity is max_intensity x weight x the score's position in its range, (score - min) / (max - min) (1 when unscored). An unreported section takes its `min_pass`.
     `score_source` is "reported" only when every section was, else "assumed_min_pass", and None for unscored credentials.
     On a qualification any other patch naming a field domain adds that domain at level share x field share (`field_shares.json`).
     A patch that names neither degrades loudly to no added content.
@@ -754,12 +754,12 @@ def instantiate(record, patch=None, scores=None, issuer=None, *, log=None):
         for x in sections:
             name = x["name"]
             if total is not None:
-                fraction, sources[name] = total / rec["scale"]["max"], "reported"
+                fraction, sources[name] = (total - rec["scale"]["min"]) / (rec["scale"]["max"] - rec["scale"]["min"]), "reported"
             elif scores.get(name) is not None:
                 _check_score(scores[name], x["min"], x["max"], name)
-                fraction, sources[name] = scores[name] / x["max"], "reported"
+                fraction, sources[name] = (scores[name] - x["min"]) / (x["max"] - x["min"]), "reported"
             else:
-                fraction, sources[name] = x["min_pass"] / x["max"], "assumed_min_pass"
+                fraction, sources[name] = (x["min_pass"] - x["min"]) / (x["max"] - x["min"]), "assumed_min_pass"
                 substitute = ("section min_pass", "score not reported") if "sections" in rec else ("scale minimum", "no sections with a min_pass")
                 record_degradation(rec["id"], "credential_min_pass", *substitute, events)
             for d in x["domains"]:

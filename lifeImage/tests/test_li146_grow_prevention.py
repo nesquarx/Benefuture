@@ -19,7 +19,7 @@ def para(acts, text="She earned a PhD in English at Leeds in 1990."):
 
 
 def act(**kw):
-    base = {"verb": "earned", "span": "earned a PhD in English", "actor": "focus", "status": "occurred", "agency": "producer",
+    base = {"verb": "earned", "span": "earned a PhD in English", "actor": "focus", "status": "occurred", "agency": "beneficiary",
             "relations": {"content": ["f.gardening"]}, "confidence": 0.9}
     base.update(kw)
     return base

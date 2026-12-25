@@ -136,7 +136,8 @@ def attach_credential(act: dict[str, Any]) -> str:
         return "no_record"
     if record is None:
         said = f"{act.get('span') or ''} {act.get('outcome_text') or ''}"
-        if act.get("status") not in ("occurred", "claimed") or not names_a_credential(said):
+        # by words only for acts the focus undergoes: a producer naming a degree confers it on others (advised 76 Ph.D. graduates)
+        if act.get("status") not in ("occurred", "claimed") or act.get("agency") == "producer" or not names_a_credential(said):
             return ""
         record = record_named_in(said)
         if record is None:

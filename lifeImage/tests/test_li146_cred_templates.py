@@ -77,7 +77,8 @@ def test_an_ielts_without_a_score_takes_the_minimum_per_section_loudly():
 ])
 def test_a_band_record_without_a_score_takes_its_band_floor(record, floor, top):
     got = C.instantiate(record)
-    assert max(e["intensity"] for e in got["domains"]) == floor / top
+    low = min(x["min"] for x in _records()[record].get("sections") or [_records()[record]["scale"]])
+    assert max(e["intensity"] for e in got["domains"]) == pytest.approx((floor - low) / (top - low))
 
 
 def test_every_scorecard_test_has_sourced_sections():
@@ -136,10 +137,10 @@ def test_withholding_a_band_score_never_gains_over_reporting_the_band_floor():
     assert all(told[d] >= silent[d] for d in silent)
 
 
-GENERIC = [("She took the ACT.", "cred.act.composite", {"english": 1 / 36, "math": 1 / 36, "reading": 1 / 36}),
-           ("He sat the TOEFL.", "cred.toefl.ibt", {"reading": 0.0, "listening": 0.0, "speaking": 0.0, "writing": 0.0}),
+GENERIC = [("She took the ACT.", "cred.act.composite", {"english": 12 / 35, "math": 12 / 35, "reading": 12 / 35}),
+           ("He sat the TOEFL.", "cred.toefl.ibt", {"reading": 4 / 30, "listening": 9 / 30, "speaking": 16 / 30, "writing": 13 / 30}),
            ("They prepared for the GMAT.", "cred.gmat.focus",
-            {"quantitative": 60 / 90, "verbal": 60 / 90, "data_insights": 60 / 90})]
+            {"quantitative": 0.0, "verbal": 0.0, "data_insights": 0.0})]
 
 
 @pytest.mark.parametrize("text, record, fractions", GENERIC)
@@ -152,8 +153,11 @@ def test_a_bare_test_name_attaches_the_generic_template_at_the_lowest_published_
     by_domain = _by(got)
     rec = _records()[record]
     weights = {d["id"]: d.get("weight", 1.0) for d in rec["domains"]}
+    expect = {}  # a domain several sections test (TOEFL listening and speaking) takes the highest of them
     for s in rec["sections"]:
-        assert all(by_domain[d]["intensity"] == pytest.approx(weights[d] * fractions[s["name"]]) for d in s["domains"])
+        for d in s["domains"]:
+            expect[d] = max(expect.get(d, 0.0), weights[d] * fractions[s["name"]])
+    assert all(by_domain[d]["intensity"] == pytest.approx(v) for d, v in expect.items())
 
 
 @pytest.mark.parametrize("text, record", [
@@ -198,3 +202,20 @@ def test_an_already_attached_credential_gains_its_missing_patch():
 def test_no_patch_without_a_field_the_qualification_takes(record, field):
     act = {"actor": "focus", "status": "occurred", "relations": {"content": [field]}, "credential": {"record": record, "patch": None}}
     assert A.attach_credential(act) == "" and act["credential"]["patch"] is None
+
+
+def test_a_score_at_the_bottom_of_its_range_paints_nothing_and_the_band_floor_paints_its_position():
+    from lifeimage import credentials as cr
+    gm = cr.instantiate("cred.gmat.focus", scores={"total": 205})
+    assert all(d["intensity"] == 0 for d in gm["domains"])
+    act = cr.instantiate("cred.act.composite")
+    assert act["score_source"] == "assumed_min_pass"
+    assert max(d["intensity"] for d in act["domains"]) <= (13 - 1) / (36 - 1) + 1e-9
+    assert max(d["intensity"] for d in act["domains"]) > 0
+
+
+def test_advising_doctoral_students_confers_no_credential_on_the_advisor():
+    from lifeimage import li146_credential_attach as attach
+    a = {"actor": "focus", "agency": "producer", "status": "occurred", "span": "has advised 76 Ph.D. graduates",
+         "outcome_text": "", "relations": {"form": [], "content": [], "outcome": [], "setting": []}}
+    assert attach.attach_credential(a) == "" and "credential" not in a

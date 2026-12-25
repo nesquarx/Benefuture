@@ -15,7 +15,7 @@ Tests: `tests/test_li146_credentials.py`, `tests/test_li146_cred_templates.py`.
 | specialisation | `patches {key: {aliases, domains, extends?, provenance}}` (new) |
 | assumption flags | `shape_provenance` and the provenance blocks: `{url, note}` or `{assumed: true, note}` (new) |
 
-`instantiate(record, patch=None, scores=None, issuer=None)`: intensity is `max_intensity x weight x score / section max`
+`instantiate(record, patch=None, scores=None, issuer=None)`: intensity is `max_intensity x weight x (score - min) / (max - min)`, the score's position in its range (a score at the bottom of a 60-90 scale paints nothing)
 (1 when unscored); a domain reached twice takes the larger. An unreported section takes `min_pass`, recorded as `credential_min_pass`. `score_source` is `reported`
 only when every section was, else `assumed_min_pass`; `null` when unscored. It returns `achievement {level, depth, domains}` and
 `domains [{domain, intensity, depth}]`. An unknown patch adds no content and records `degraded`. A `test_score` without `sections` is pro-rated over its whole scale, taking the scale minimum when unreported
@@ -82,6 +82,5 @@ A patch's `field_share` is its share of the patch it extends. A missing share ke
 4. For the graph agent: `f.poetics_and_literary_theory` and `f.literary_literature_theory` look like near-duplicates (the English
    literature patch uses the former).
 5. Should a scored credential reported without a score keep outcome strength `strong` (as now)?
-6. TOEFL's lowest published level starts at 0, so a bare mention paints its domains at intensity 0; ACT's starts at 1. Should the
-   floor be the lowest level with a descriptor instead (ACT 13; TOEFL 4, 9, 16, 13)?
+6. Resolved (author, 2026-12-25): a bare test name takes the lowest reported band, read as the lowest band the issuer describes above the bottom of the scale: ACT 13 per section, TOEFL reading 4, listening 9, speaking 16, writing 13. GMAT publishes no bands, so its scale minimum (paints nothing). A capitalised "ACT" meaning the Australian Capital Territory would still attach the test (open).
 7. Should a narrow-field table (Eurostat ISCED-F detailed fields) deepen nursing, medicine or law beyond their broad field?

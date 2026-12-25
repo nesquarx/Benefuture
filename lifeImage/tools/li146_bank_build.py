@@ -240,7 +240,7 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
                     src, scores = cred.get("score_source"), cred.get("scores")
                     if src not in SCORE_SOURCES or (src == "reported") != bool(scores):
                         cred_bad_score_source += 1
-            elif actor == "focus" and act.get("status") in ("occurred", "claimed"):
+            elif actor == "focus" and act.get("status") in ("occurred", "claimed") and act.get("agency") != "producer":
                 said = f"{span} {act.get('outcome_text') or ''}"
                 if _CRED_WORD_RX.search(said) or (cred_caps_rx and cred_caps_rx.search(said)):
                     cred_missing += 1

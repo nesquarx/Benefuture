@@ -33,13 +33,13 @@ def _depth(got):
 
 def test_sat_without_a_score_is_the_minimum_pass_per_section():
     got = C.instantiate(SAT)
-    assert _intensity(got) == {RW: 200 / 800, "f.writing": 200 / 800, MATH: 200 / 800}
+    assert _intensity(got) == {RW: 0.0, "f.writing": 0.0, MATH: 0.0}  # the SAT floor is the bottom of each range
     assert got["score_source"] == "assumed_min_pass"
 
 
 def test_sat_reported_scores_are_pro_rated_per_section():
     got = C.instantiate(SAT, scores={"reading_and_writing": 700, "math": 600})
-    assert _intensity(got)[RW] == 700 / 800 and _intensity(got)[MATH] == 600 / 800
+    assert _intensity(got)[RW] == (700 - 200) / 600 and _intensity(got)[MATH] == (600 - 200) / 600
     assert got["score_source"] == "reported"
 
 
@@ -52,14 +52,14 @@ def test_withholding_a_score_never_gains():
 
 def test_one_withheld_section_takes_the_minimum_and_is_recorded():
     got = C.instantiate(SAT, scores={"math": 800})
-    assert _intensity(got)[MATH] == 1.0 and _intensity(got)[RW] == 0.25
+    assert _intensity(got)[MATH] == 1.0 and _intensity(got)[RW] == 0.0
     assert got["score_source"] == "assumed_min_pass"
     assert got["section_score_source"] == {"reading_and_writing": "assumed_min_pass", "math": "reported"}
 
 
 def test_a_total_score_is_pro_rated_against_the_total():
     got = C.instantiate(SAT, scores={"total": 1200})
-    assert _intensity(got)[RW] == _intensity(got)[MATH] == 1200 / 1600
+    assert _intensity(got)[RW] == _intensity(got)[MATH] == (1200 - 400) / 1200
     assert got["score_source"] == "reported"
 
 
@@ -136,10 +136,10 @@ def test_a_scorecard_without_sections_takes_the_scale_floor_loudly():
     del rec["sections"]
     with pytest.warns(RuntimeWarning):
         silent = C.instantiate(rec)
-    assert silent["score_source"] == "assumed_min_pass" and set(_intensity(silent).values()) == {205 / 805}
+    assert silent["score_source"] == "assumed_min_pass" and set(_intensity(silent).values()) == {0.0}
     assert silent["degraded"][0]["mechanism"] == "credential_min_pass"
     told = C.instantiate(rec, scores={"total": 705})
-    assert set(_intensity(told).values()) == {705 / 805} and told["score_source"] == "reported"
+    assert set(_intensity(told).values()) == {(705 - 205) / 600} and told["score_source"] == "reported"
 
 
 def test_every_record_in_the_bank_instantiates():
