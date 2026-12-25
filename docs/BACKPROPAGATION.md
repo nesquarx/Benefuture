@@ -5572,3 +5572,17 @@ Known and already ruled or measured, so not counted as new: models see each plan
 - **To build.** The four leave the unified world right after UW12 (COORDINATION UW12b). Freedom's gate becomes the first stage of each entity's own G together with realistic learning (UW13 stage 2), through the rule that already exists for it (`g_choose_lexical_fr_ref`, D3): put into today's world it would stop two proposals in three for a fault of the simulation. Restraint returns with its panel in UW15, scarcity through prices in UW14, the status quo's own judgement in place of the planner in UW16.
 - **Gaming.** Splitting a harmful plan into parts that each pass gets easier, by 1.7 of harm's peak in the toy attack (8.182). What answers it comes after: the harm is measured, burns its authors' currency and is charged along the chain, and informed splitting is a crime for the panel. That defence is to be shown on the whole world (UW17's attack suite), not assumed.
 - Candidate homes: Freedom (L136) and Goal (L74), which already say it; Administration (an aspect: it holds no veto over what people do), Law; `docs/DESIGN_PRINCIPLES.md` §7.
+
+### 8.239 what a child takes from the common resources (author, 2026-12-24) [R] the request, [P] the figures
+- "Set realistic params for child resource draw, also are we now starting with a mixed age population?"
+- **Before.** A child drew one unit a month at every age, twice what an average person has (0.5), so the children took 57% of the month's flow of resources, and births looked far costlier than they are.
+- **Now** [P]. A child draws its age's share of an adult's normal month: 0.4 up to age 4, rising evenly to 1 at 20. This is the scale of the National Transfer Accounts, used alike for 23 countries ([Lee, Lee and Mason 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC4551437/); [Lee and Mason 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3143474/)). An adult's normal month is 0.568 units, so that everyone together uses the 0.5 a head there is; children take about a fifth of it.
+- **Back-test** on figures the scale was not made from: families in the United States spend 26, 39 and 49% of a couple's budget on one, two and three children ([USDA 2015](https://fns-prod.azureedge.us/sites/default/files/crc2015_March2017.pdf), table 9); the scale gives 23, 38 and 48%.
+- **Measured** (`:bf` unified, 120 steps, seeds 501 to 532, paired, ± one standard error; predictions fixed in COORDINATION first):
+  - Births cost the founders' growth of understanding 5.4 ± 0.9%, against 23.4 ± 1.3% with the old draw. Predicted 3 to 9%: held.
+  - 56 ± 2% more actions are carried out than with the old draw. Predicted 15 to 45%: **missed**, the old draw had been starving the economy more than thought.
+  - No level is lower; every one is higher by 45 to 62%. Predicted no fall of 3 or more: held.
+- **Consequence.** Results of the living population measured with the old draw (UW3 to UW12's first battery) understate the economy and overstate the cost of births; the size of the gains also rests on today's toy learning, which UW13 replaces.
+- **The start is of mixed ages**, drawn from the world's 2023 age structure: of 120 founders about 36 are under 18 and 12 are 65 or over; people die at every age by the 2023 life table.
+- **Left out so far.** Lessons, health care and carers' time are not in the child's share; adults have no basic draw of their own until UW14.
+- Built on `wip/uw12-population` (b8c68569); merges with UW12.
