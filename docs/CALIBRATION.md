@@ -1363,3 +1363,25 @@ Sources dropped after a DOI check failed to match (wrong DOI guessed, not used):
 Lau, Andersen & Redlawsk 2008, Johnson et al. 2013 (Penn World Table), Scherer 1998, Arthur et al.
 1998 (a DOI exists, `10.1207/s15327043hup1101_3`, not used), and the Han, Fishkin & Luskin review of 22
 Deliberative Polls (no DOI found; named only as **[unverified]** in 1.2).
+
+## 11. Basic needs, losses of supply and reserves (UW14 stage 1, 8.234)
+
+The figures of `sim/src/supply.jl` (probe `P99`). Unit: one adult's normal month of use of the resource. Figures for food are
+used for one food-like resource; none has been back-tested, so each is **untested** (author, 2026-12-22).
+
+| Figure | Default | Source | Sourced, derived or judged | Confidence |
+| :-- | :-- | :-- | :-- | :-- |
+| Society-wide losses a year | 0.23 | Jehn et al. 2025, The Largest Crop Production Shocks: FAO crop calories 1961 to 2023, 197 countries, 2,800 country shocks above 5% | Derived: 2,800 over about 197 x 63 country-years. The paper's country count changes over the period, so it is rounded | Medium for a country's crops; a country is one society only by analogy |
+| Size of a society-wide loss | above 5% by an exponential of scale 0.086, capped at 0.95 | the same paper | Fit, not a printed figure. Checked: over 63 years it gives a median largest loss of about 31% and a mean of 33%; the paper reports 27% and 29%, so the tail is somewhat heavy | Low to medium |
+| How long a loss lasts | 12 months | the paper's data are yearly | Judged | Low |
+| Losses at one community | 0.30 a year, above 5% by an exponential of mean 0.2 | none | Judged | Low |
+| Upkeep of a store | 1.8% a month | World Bank, FAO and WFP 2025, Strengthening Strategic Grain Reserves: storage US$44 to 95 a tonne a year | Derived against about US$250 a tonne (the report's maize example): 18 to 38% a year; 1.8% a month is 22% | Medium for grain, none for other resources |
+| Value of a unit in use | 0.36 | the scratch models of 8.234 | Its derivation is not recorded | Low |
+| Cost of idle capacity | 3% of its output's worth a month (1 to 5%); 20 to 35% to explore | 8.234 | Judged; the higher range is capital's share of output today, a status-quo figure | Low |
+| Help between places arrives | after 1 month | none | Judged | Low |
+| Basics' share of normal use | 0.81 (food-like); 0.3 and 0.6 as other resources | UW14 brief | Judged | Low |
+| Happiness lost with share m of basics unmet | 11 m² + 0.5 m thresholds of significance a month | UW14 brief | Judged | Low |
+| Error of a measured loss | 1% of its size | none | Judged, the mildly imperfect default (8.33) | Low |
+
+The value of a month's harm is the reference's own value of a person's loss of happiness (`plan_value_ref`). The scratch
+models used a fitted curve that stands 4 to 12 times higher; their reserve sizes should not be quoted.

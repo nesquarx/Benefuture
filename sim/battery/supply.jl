@@ -8,7 +8,7 @@ include(joinpath(@__DIR__, "..", "test", "supply_exact.jl"))
 
 const RESULTS = joinpath(@__DIR__, "results")
 # chosen by `select`: (place store, society store, place capacity, society capacity)
-const BEST_FIXED = (0.5, 0.0, 0.3, 0.2)
+const BEST_FIXED = (0.5, 0.0, 0.25, 0.2)
 
 function cases(ks = (0.01, 0.03, 0.05), name = "uw14_cases.csv")
     open(joinpath(RESULTS, name), "w") do io
@@ -42,13 +42,26 @@ interval(x) = (m = mean(x); h = 2.04 * std(x) / sqrt(length(x)); (m, m - h, m + 
 function study(seeds = 1:32)
     arms = (:none, :today, :ra, :each, :fixed)
     R = Dict(a => [] for a in arms)
-    open(joinpath(RESULTS, "uw14_study.csv"), "w") do io
-        println(io, "arm,seed,felt,unmet,held,capacity,net")
+    path = joinpath(RESULTS, "uw14_study.csv")
+    # rows already written are kept, so a stopped study resumes; delete the file after any change to the rules or the world
+    done = Dict{Tuple{Symbol,Int},NamedTuple}()
+    if isfile(path)
+        for line in readlines(path)[2:end]
+            f = split(line, ",")
+            length(f) == 7 || continue
+            done[(Symbol(f[1]), parse(Int, f[2]))] = NamedTuple{(:felt, :unmet, :held, :capacity, :net)}(Tuple(parse.(Float64, f[3:7])))
+        end
+    end
+    isfile(path) || write(path, "arm,seed,felt,unmet,held,capacity,net\n")
+    open(path, "a") do io
         for s in seeds, a in arms
-            r = run_supply(; seed = s, rule = a, fixed = BEST_FIXED)
-            push!(R[a], (felt = r.felt, unmet = r.unmet, held = r.held, capacity = r.capacity, net = r.net))
-            println(io, join((a, s, r.felt, r.unmet, r.held, r.capacity, r.net), ","))
-            flush(io)
+            if !haskey(done, (a, s))
+                r = run_supply(; seed = s, rule = a, fixed = BEST_FIXED)
+                done[(a, s)] = (felt = r.felt, unmet = r.unmet, held = r.held, capacity = r.capacity, net = r.net)
+                println(io, join((a, s, values(done[(a, s)])...), ","))
+                flush(io)
+            end
+            push!(R[a], done[(a, s)])
         end
     end
     col(a, f) = [getfield(r, f) for r in R[a]]

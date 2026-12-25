@@ -1413,6 +1413,48 @@ for removal.
 | Privacy as access tiers on measurements in M3c (`tier_thresholds`, `tier_σ`; W12, 8.190, `P75`) | Record `h_pos`/`h_neg` and the entity-view noise (`g_view_σ`) native; **introduced**: three small Lean functions (`record_standing_ref`, `access_tier_ref`, `tier_view_sigma_ref`), the per-tier shared release (stream `:privacy`); candidate for removal if the entity's own view noise already carries the privacy trade-off | A tier reads only the levels G screens (never pending effects), so there is nothing to front-run; the tier is a function of the record, not currency (no purchase); one shared release per tier per step (pooling readers or repeating queries cannot average the noise away, `P75` (c)). Open: farming standing with small safe positive outcomes (M6), private data of a being read at a high tier (`InfoHazardGatedPII`, `2wayVisibleSpecificQuery`: not modelled) |
 | Newborn base vote by graded personhood in M3c (`newborn_vote`, `newborn_min`, `newborn_maturity`; W6n, 8.191, `P76`) | Graded personhood and `base_vote_ref` native; **introduced**: the age ramp (Lean `newborn_personhood_ref`, `newborn_base_vote_ref`) | Births to buy votes gain the minimum per birth for the maturity window, priced by the birth escrow and baseline income and bounded by binding as a distinct identity; age-only, no capacity claim to inflate. Open (M6): timing births to land a full-vote cohort before a decision |
 
+## Basics first and reserves (UW14 stage 1, 8.234; `sim/src/supply.jl`, probe `P99`)
+
+A module on its own, not yet wired into the whole world. Ten places share one society and one resource. Each month losses
+of supply arrive at single places and across the society. Basic needs are met before ordinary use. Once a shortage is a month
+old, others help; what is still short of basics is shared equally. A month's harm is the value of the happiness lost from
+unmet basics plus the ordinary use lost (Lean `month_harm_ref`). No one is blamed for it.
+
+Resource accounting sizes a store and spare extraction capacity at two scales with one rule (`ra_surplus_ref`): the pair
+that costs least over the record of losses. A place holds what strikes it until help arrives, and then the ordinary use help
+does not cover. Society holds what is still lacking each year after places have used their own reserves. Its spare capacity
+sits in every place and runs for whoever is short. Both are sized again every twelve months. The places' founding record is
+the sourced distribution; society's is a rehearsal of 63 years with the places' reserves in place.
+
+Results (`sim/battery/supply.jl`; predictions fixed before the code; rows in `sim/battery/results/uw14_*.csv`):
+
+1. One place, 45 cases with idle capacity costing 1 to 5%: the rule reaches 90% of the best gain in 44, the lowest 89.1%
+   (median 99.8%). **The prediction of all 45 missed.** At 20 to 35%: 18 of the 27 cases with anything to gain, lowest 47%.
+2. Against today's rule, 32 seeds of 1,200 months, basics 0.81: harm from unmet basics falls 96% (95% interval 94 to 98%).
+3. Net gain is 99.2% (99.0 to 99.4%) of that of the best fixed reserves found (chosen on four other seeds).
+4. In all 32 seeds the two scales hold less than each stocking its whole need (0.49 against 4.94 months), and gain more.
+
+The world was changed once after a first look at a few seeds: spare capacity had run only in the struck place, so the use
+that helpers gave up was recorded by neither scale, and the rule fell to 90% of the best fixed reserves.
+
+**Governed thresholds** (defaults judged unless said): `horizon` 120 months over which a first filling is paid; `refill` 0.5
+of ordinary use may refill a store in calm months; `audit_rate` 0.1 a month; `founding_months` 756 (the length of the crop
+record); the searched grid (`place_max` 6, `society_max` 8, `stock_step` 0.1, `spare_step` 0.05, capacity 0 to 1); resizing
+every 12 months. World figures and their sources: `docs/CALIBRATION.md` section 11.
+
+**Noise**: losses (their own stream, the same for every arm on a seed); the measured size of each loss and of society's
+yearly lack (`measure_sigma` 0.01, its own stream); audits (`audit_rate`, its own stream).
+
+**Gaming**: a claimed risk changes nothing, since only measured losses are read. A place that hides its store keeps it while
+others give up ordinary use; audits find it at their rate, and until then the harm stands. Not yet answered: a place that
+under-reports its supply, or lets its own capacity idle so that society's record grows.
+
+**Toy assumptions**: equal places; one resource; losses of twelve months; help moves freely once it arrives; running spare
+capacity costs no more than leaving it idle; the refill from spare capacity is not counted when sizing.
+
+**Parsimony**: new rules `basics_share_ref`, `unmet_harm_ref`, `month_harm_ref` and `ra_surplus_ref`. The harm is valued by
+the existing value function. `ra_commons_reserve_ref` stays in the whole world until stage 2 replaces it.
+
 ## Governed thresholds
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.
