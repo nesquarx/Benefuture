@@ -33,18 +33,9 @@ const P100_OLD = (g_screen = :both, admin_view_σ = 0.3, sanction_min_share = 0.
         e = p100_run(w, w.econ, seed)
         @info "P100 refusals" seed refusals = e.refusals executed = length(e.valued_measured)
         @test p100_four(e) == (0, 0, 0, 0)        # no action is stopped by a rule its proposer did not choose
-        @test e.refusals.own_g > 0                # counterexample: own choice still stops proposals
+        # Counterexample: own choice, price and what physically exists still stop proposals.
+        @test e.refusals.own_g > 0 && e.refusals.price > 0 && e.refusals.resources > 0
     end
-end
-
-# Counterexample: price and what physically exists still stop proposals.
-@timed_testset "Probe: price and resources still refuse (8.238, P100)" begin
-    w = p100_world(1)
-    scarce = p100_run(w, p100_econ(w.econ; capacity = 100.0, endowment = 1.0), 1)
-    @info "P100 scarce" refusals = scarce.refusals
-    @test scarce.refusals.price > 0
-    @test scarce.refusals.resources > 0
-    @test p100_four(scarce) == (0, 0, 0, 0)
 end
 
 # The old mechanisms stay available when set: each of the four is counted under its own cause.
