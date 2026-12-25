@@ -136,9 +136,32 @@ def test_withholding_a_band_score_never_gains_over_reporting_the_band_floor():
     assert all(told[d] >= silent[d] for d in silent)
 
 
-def test_a_bare_test_name_never_claims_a_score_band():
-    from lifeimage import li146_credential_attach as attach
-    attach._name_index.cache_clear() if hasattr(attach._name_index, "cache_clear") else None
-    for text in ("She took the ACT.", "He sat the TOEFL.", "They prepared for the GMAT."):
-        assert attach.record_named_in(text) is None, text
-    assert attach.record_named_in("She scored ACT 30 in maths.") == "cred.act.composite_30_plus"
+GENERIC = [("She took the ACT.", "cred.act.composite", {"english": 1 / 36, "math": 1 / 36, "reading": 1 / 36}),
+           ("He sat the TOEFL.", "cred.toefl.ibt", {"reading": 0.0, "listening": 0.0, "speaking": 0.0, "writing": 0.0}),
+           ("They prepared for the GMAT.", "cred.gmat.focus",
+            {"quantitative": 60 / 90, "verbal": 60 / 90, "data_insights": 60 / 90})]
+
+
+@pytest.mark.parametrize("text, record, fractions", GENERIC)
+def test_a_bare_test_name_attaches_the_generic_template_at_the_lowest_published_band(text, record, fractions):
+    """LI.146(e): no pass mark, so the floor of the issuer's lowest published band; never a higher band record."""
+    act = {"actor": "focus", "status": "occurred", "span": text, "relations": {"content": ["f.gardening"]}}
+    assert A.attach_credential(act) == "matched" and act["credential"]["record"] == record
+    got = C.instantiate(record)
+    assert got["score_source"] == "assumed_min_pass"
+    by_domain = _by(got)
+    for s in _records()[record]["sections"]:
+        assert all(by_domain[d]["intensity"] == pytest.approx(fractions[s["name"]]) for d in s["domains"])
+
+
+@pytest.mark.parametrize("text, record", [
+    ("She scored ACT 30 in maths.", "cred.act.composite_30_plus"), ("TOEFL iBT 100", "cred.toefl.ibt_100_plus"),
+    ("a GMAT 705", "cred.gmat.focus_705_plus"),
+])
+def test_a_stated_band_still_attaches_the_band_record(text, record):
+    assert A.record_named_in(text) == record
+
+
+def test_the_bare_act_node_attaches_the_generic_template():
+    act = {"actor": "focus", "status": "occurred", "span": "", "relations": {"content": ["f.act"]}}
+    assert A.attach_credential(act) == "moved" and act["credential"]["record"] == "cred.act.composite"
