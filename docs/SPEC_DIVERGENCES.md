@@ -371,7 +371,7 @@ Per the Ground Rules:
 
 ### 8.14 Rulings 8.212 to 8.220: where the sources, Lean and simulation differ (sweep 2026-12-23)
 - **Births (8.216, [R])**: no upfront escrow. `birth_escrow_ref`, the birth-escrow theorems, the M7 rungs and the opt-in `pop_support = :escrow` still model the 8.52 escrow reading; the `M3cParams` default is `:priced` (8.223; the living population is itself off), with `birth_split_ref` (8.217, [P]).
-- **Privilege (8.220, [R])**: in the Law article only; no pseudocode line and no Lean definition. Floors by privilege group (8.218, 8.219) are evaluation output with provisional groups [P]; no rule reads them.
+- **Privilege (8.220, [R])**: in the Law article and in Lean (`privilege_ref`, 8.228); no pseudocode line. Floors by privilege group (8.218, 8.219) are evaluation output with provisional groups [P]; no rule reads them.
 - **Ids as fingerprints (8.212, [R])**: the simulation follows it only in the opt-in learned-effects world (8.210, 8.214); there the inherited weight is a share of records, which loses a found group below its discovery floor (8.214, open).
 - **Subgroup harm clause (8.205)**: rules in the reference with integer-verdict theorems, opt-in; the harm boundary (0.1 in effect units) is a placeholder with no source.
 
