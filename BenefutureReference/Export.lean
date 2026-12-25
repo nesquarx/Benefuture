@@ -21,6 +21,7 @@ import BenefutureReference.ParamSpace
 import BenefutureReference.Population
 import BenefutureReference.Subgroup
 import BenefutureReference.Privilege
+import BenefutureReference.Learning
 
 namespace BenefutureReference.Export
 
@@ -690,5 +691,11 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 
 @[export bf_clearance] def clearance (verdicts unres : FloatArray) (groups : USize) : FloatArray :=
   ⟨clearance_ref verdicts.data unres.data groups.toNat⟩
+
+-- Learning (8.232, 8.235; UW13): one rule for every kind of learning.
+@[export bf_learning_gain] def learningGain (level reach source share : Float) : Float :=
+  learning_gain_ref level reach source share
+@[export bf_lasting_weight] def lastingWeight (keep : Float) (steps : USize) : Float :=
+  lasting_weight_ref keep steps.toNat
 
 end BenefutureReference.Export
