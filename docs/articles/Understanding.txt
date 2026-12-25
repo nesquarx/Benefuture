@@ -58,7 +58,7 @@ This allows the following:
 
 U(T) in both models ranges from 0 (no understanding) to 1(perfect understanding, practically unattainable).
 
-Sine the focus is on communicable understanding, that can be replicated and understood itself. The models still suffer from inability to express the value of intuitive understanding where predictive accuracy is high but descriptive quality is low. Intuitive understanding can be considered with the same formulae only without the M(T,D) factor, but it's only of secondary importance in benefuture. 
+Since the focus is on communicable understanding, that can be replicated and understood itself. The models still suffer from inability to express the value of intuitive understanding where predictive accuracy is high but descriptive quality is low. Intuitive understanding can be considered with the same formulae only without the M(T,D) factor, but it's only of secondary importance in benefuture. 
 
 ==Causal explanation==
 A causal explanation relates things in a way that explains how recorded [[reality]] came to be as it is. A new explanation is either complementary to the established ones, reaching what they don't without contradicting any of them, or it subsumes them. Complementing is how understanding tends to grow at its edges. Refuting an established explanation is only possible by subsuming it: explaining the same ground more accurately, or unifying several explanations while remaining at least as testable. An explanation that is merely equivalent to an established one refutes nothing, and one that contradicts the record without explaining it better does not displace it. This is what the causal explanation quality term (Q) above is meant to reward, and it is also how [[Measurement|metric models]] might be held to account for the causal explanations they offer.
@@ -126,7 +126,7 @@ Some existing [[Reality|real]] world markers and methods for [[measurement]] are
 ** Global Innovation Index. <ref>Cornell University, INSEAD, & World Intellectual Property Organization. (Various years). ''The Global Innovation Index''. https://www.globalinnovationindex.org/</ref>
 ** PISA - Educational Assessment. <ref>Organisation for Economic Co-operation and Development. (Various years). ''PISA Results''. https://www.oecd.org/pisa/</ref>
 ** Human Development Index. <ref>United Nations Development Programme. (Various years). ''Human Development Report''. http://hdr.undp.org/</ref>
-** World Governance Indicators. <ref>World Bank. (Various years). ''Worldwide Governance Indicators''. http://www.govindicators.org/</ref>
+** Worldwide Governance Indicators. <ref>World Bank. (Various years). ''Worldwide Governance Indicators''. http://www.govindicators.org/</ref>
 Ultimately, we have to start with measuring proxies of understanding, but with constant tuning via data from [[Social networks|social]] and [[Technology Network|currency networks]], it can approach a comprehensive and accurate measurement of understanding.
 
 === In simulation ===

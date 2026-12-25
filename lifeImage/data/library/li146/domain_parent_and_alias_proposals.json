@@ -1,0 +1,1872 @@
+{
+ "no_parent_count": 99,
+ "no_parent_proposals": [
+  {
+   "id": "f.abortion",
+   "label": "Abortion",
+   "proposed_parents": [
+    {
+     "id": "c.reproduction_fertility",
+     "label": "Reproduction and fertility",
+     "score": 0.892
+    },
+    {
+     "id": "c.birth_of_child",
+     "label": "Childbirth and having a baby",
+     "score": 0.8785
+    }
+   ]
+  },
+  {
+   "id": "f.accessibility",
+   "label": "accessibility",
+   "proposed_parents": [
+    {
+     "id": "c.disability_adaptation",
+     "label": "Disability and adaptation",
+     "score": 0.9267
+    },
+    {
+     "id": "c.inclusion_discrimination",
+     "label": "Inclusion and exclusion",
+     "score": 0.86
+    }
+   ]
+  },
+  {
+   "id": "f.activity_children_education_nonhh_related_s",
+   "label": "Activities Related to Nonhh Children's Education",
+   "proposed_parents": [
+    {
+     "id": "c.children_play",
+     "label": "Children's play",
+     "score": 0.9075
+    },
+    {
+     "id": "c.childcare_other",
+     "label": "Childcare by others",
+     "score": 0.8678
+    }
+   ]
+  },
+  {
+   "id": "f.admission_fee",
+   "label": "Admission fee collection",
+   "proposed_parents": [
+    {
+     "id": "c.festivals_events",
+     "label": "Events, concerts and festivals",
+     "score": 0.8057
+    },
+    {
+     "id": "c.taxation_compliance",
+     "label": "Tax and regulatory compliance",
+     "score": 0.8046
+    }
+   ]
+  },
+  {
+   "id": "f.adultery",
+   "label": "adultery",
+   "proposed_parents": [
+    {
+     "id": "c.marriage_wedding",
+     "label": "Wedding and partnership formation",
+     "score": 0.8533
+    },
+    {
+     "id": "c.sexual_violence",
+     "label": "Sexual violence and abuse",
+     "score": 0.8254
+    }
+   ]
+  },
+  {
+   "id": "f.agreement_contract_negotiate",
+   "label": "Negotiate contracts or agreements",
+   "proposed_parents": [
+    {
+     "id": "c.mediation_dispute_resolution",
+     "label": "Mediation and dispute resolution",
+     "score": 0.9076
+    },
+    {
+     "id": "c.legal_system",
+     "label": "Law and courts",
+     "score": 0.8523
+    }
+   ]
+  },
+  {
+   "id": "f.anarchism_green",
+   "label": "green anarchism",
+   "proposed_parents": [
+    {
+     "id": "c.ecology_science",
+     "label": "Ecology and environmental science",
+     "score": 0.8631
+    },
+    {
+     "id": "c.environmental_harm",
+     "label": "Environmental harm and pollution",
+     "score": 0.8584
+    }
+   ]
+  },
+  {
+   "id": "f.animal_cruelty",
+   "label": "cruelty to animals",
+   "proposed_parents": [
+    {
+     "id": "c.animal_care_husbandry",
+     "label": "Animal care and husbandry",
+     "score": 0.8536
+    },
+    {
+     "id": "c.child_abuse_neglect",
+     "label": "Child abuse and neglect",
+     "score": 0.8466
+    }
+   ]
+  },
+  {
+   "id": "f.appliance_tool_toy",
+   "label": "Appliances, Tools, and Toys",
+   "proposed_parents": [
+    {
+     "id": "c.household_planning",
+     "label": "Household management",
+     "score": 0.8737
+    },
+    {
+     "id": "c.digital_tool_use",
+     "label": "Everyday digital tool use",
+     "score": 0.8594
+    }
+   ]
+  },
+  {
+   "id": "f.artistic_associate_culinary_cultural_professional",
+   "label": "Artistic and cultural culinary practices",
+   "proposed_parents": [
+    {
+     "id": "c.visual_arts",
+     "label": "Visual arts and design",
+     "score": 0.9042
+    },
+    {
+     "id": "c.cooking",
+     "label": "Cooking and food preparation",
+     "score": 0.8771
+    }
+   ]
+  },
+  {
+   "id": "f.as_exercise_job_part_sport",
+   "label": "Sports and exercise as part of job",
+   "proposed_parents": [
+    {
+     "id": "c.exercise_fitness",
+     "label": "Exercise and fitness",
+     "score": 0.9364
+    },
+    {
+     "id": "c.sport_participation",
+     "label": "Playing sport",
+     "score": 0.8934
+    }
+   ]
+  },
+  {
+   "id": "f.as_job_leisure_part_relaxing_socializing",
+   "label": "Socializing, relaxing, and leisure as part of job",
+   "proposed_parents": [
+    {
+     "id": "c.tourism_travel",
+     "label": "Tourism and leisure travel",
+     "score": 0.8766
+    },
+    {
+     "id": "c.outdoor_recreation",
+     "label": "Outdoor recreation",
+     "score": 0.8644
+    }
+   ]
+  },
+  {
+   "id": "f.associate_legal_professional_religious_social",
+   "label": "Legal, social and religious support services",
+   "proposed_parents": [
+    {
+     "id": "c.religion_worship",
+     "label": "Religious worship and practice",
+     "score": 0.9005
+    },
+    {
+     "id": "c.legal_system",
+     "label": "Law and courts",
+     "score": 0.8957
+    }
+   ]
+  },
+  {
+   "id": "f.attending_conference_meeting_training",
+   "label": "Attending Meetings, Conferences, & Training",
+   "proposed_parents": [
+    {
+     "id": "c.vocational_training",
+     "label": "Vocational and on-the-job training",
+     "score": 0.8764
+    },
+    {
+     "id": "c.socialising",
+     "label": "Socialising and visiting",
+     "score": 0.8512
+    }
+   ]
+  },
+  {
+   "id": "f.baby_shaken_syndrome",
+   "label": "shaken baby syndrome",
+   "proposed_parents": [
+    {
+     "id": "c.child_abuse_neglect",
+     "label": "Child abuse and neglect",
+     "score": 0.8343
+    },
+    {
+     "id": "c.parenting_young_children",
+     "label": "Parenting young children",
+     "score": 0.817
+    }
+   ]
+  },
+  {
+   "id": "f.betrayal",
+   "label": "Betrayal",
+   "proposed_parents": [
+    {
+     "id": "c.gifts_exchange",
+     "label": "Gift-giving and exchange",
+     "score": 0.8416
+    },
+    {
+     "id": "c.corruption",
+     "label": "Corruption and bribery",
+     "score": 0.8328
+    }
+   ]
+  },
+  {
+   "id": "f.bioethics",
+   "label": "bioethics",
+   "proposed_parents": [
+    {
+     "id": "c.philosophical_inquiry",
+     "label": "Philosophical inquiry",
+     "score": 0.869
+    },
+    {
+     "id": "c.animal_care_husbandry",
+     "label": "Animal care and husbandry",
+     "score": 0.8474
+    }
+   ]
+  },
+  {
+   "id": "f.call_care_from_personal_professional_provider_service_telephone",
+   "label": "Telephone calls to/from professional or personal care services providers",
+   "proposed_parents": [
+    {
+     "id": "c.personal_services_work",
+     "label": "Personal and domestic services work",
+     "score": 0.911
+    },
+    {
+     "id": "c.care_of_ill_disabled",
+     "label": "Care of the ill or disabled",
+     "score": 0.8732
+    }
+   ]
+  },
+  {
+   "id": "f.care_personal_professional_service",
+   "label": "Professional & Personal Care Services",
+   "proposed_parents": [
+    {
+     "id": "c.personal_services_work",
+     "label": "Personal and domestic services work",
+     "score": 0.9075
+    },
+    {
+     "id": "c.healthcare_work",
+     "label": "Healthcare professions",
+     "score": 0.8707
+    }
+   ]
+  },
+  {
+   "id": "f.child_marriage",
+   "label": "child marriage",
+   "proposed_parents": [
+    {
+     "id": "c.marriage_cohabitation",
+     "label": "Marriage and cohabitation",
+     "score": 0.8978
+    },
+    {
+     "id": "c.marriage_wedding",
+     "label": "Wedding and partnership formation",
+     "score": 0.8845
+    }
+   ]
+  },
+  {
+   "id": "f.climate_finance",
+   "label": "climate finance",
+   "proposed_parents": [
+    {
+     "id": "c.economics",
+     "label": "Economics and finance research",
+     "score": 0.8397
+    },
+    {
+     "id": "c.finance_accounting",
+     "label": "Finance and accounting work",
+     "score": 0.8317
+    }
+   ]
+  },
+  {
+   "id": "f.club_sex",
+   "label": "sex club",
+   "proposed_parents": [
+    {
+     "id": "c.community_groups",
+     "label": "Clubs and community groups",
+     "score": 0.8604
+    },
+    {
+     "id": "c.sexuality",
+     "label": "Sexuality and sex",
+     "score": 0.8545
+    }
+   ]
+  },
+  {
+   "id": "f.collaboration_communication_creativity",
+   "label": "communication, collaboration and creativity",
+   "proposed_parents": [
+    {
+     "id": "c.everyday_conversation",
+     "label": "Everyday conversation and messaging",
+     "score": 0.8789
+    },
+    {
+     "id": "c.workplace_relations",
+     "label": "Workplace relations and teamwork",
+     "score": 0.8743
+    }
+   ]
+  },
+  {
+   "id": "f.composing_writing",
+   "label": "writing and composing",
+   "proposed_parents": [
+    {
+     "id": "c.creative_writing",
+     "label": "Creative writing",
+     "score": 0.9121
+    },
+    {
+     "id": "c.music_making",
+     "label": "Making music",
+     "score": 0.9033
+    }
+   ]
+  },
+  {
+   "id": "f.condo_hotel",
+   "label": "Condo hotel operation",
+   "proposed_parents": [
+    {
+     "id": "c.restaurants_dining",
+     "label": "Dining out and accommodation services",
+     "score": 0.8558
+    },
+    {
+     "id": "c.construction_trades",
+     "label": "Construction and building trades",
+     "score": 0.8206
+    }
+   ]
+  },
+  {
+   "id": "f.conference_meeting_school",
+   "label": "School and household child conferences",
+   "proposed_parents": [
+    {
+     "id": "c.school_education",
+     "label": "School education",
+     "score": 0.9393
+    },
+    {
+     "id": "c.household_planning",
+     "label": "Household management",
+     "score": 0.8904
+    }
+   ]
+  },
+  {
+   "id": "f.conspiracy_theory",
+   "label": "conspiracy theory",
+   "proposed_parents": [
+    {
+     "id": "c.political_discourse",
+     "label": "Political discussion and ideology",
+     "score": 0.8095
+    },
+    {
+     "id": "c.misinformation_defamation",
+     "label": "Misinformation and defamation",
+     "score": 0.8082
+    }
+   ]
+  },
+  {
+   "id": "f.consumer_direct",
+   "label": "direct-to-consumer",
+   "proposed_parents": [
+    {
+     "id": "c.online_commerce",
+     "label": "Online shopping and platforms",
+     "score": 0.8344
+    },
+    {
+     "id": "c.customer_service",
+     "label": "Customer service",
+     "score": 0.8275
+    }
+   ]
+  },
+  {
+   "id": "f.controversy",
+   "label": "controversy",
+   "proposed_parents": [
+    {
+     "id": "c.conflict_interpersonal",
+     "label": "Interpersonal conflict",
+     "score": 0.8872
+    },
+    {
+     "id": "c.political_discourse",
+     "label": "Political discussion and ideology",
+     "score": 0.8712
+    }
+   ]
+  },
+  {
+   "id": "f.cop_suicide",
+   "label": "suicide by cop",
+   "proposed_parents": [
+    {
+     "id": "c.self_harm_suicide",
+     "label": "Self-harm and suicide",
+     "score": 0.8514
+    },
+    {
+     "id": "c.policing_enforcement",
+     "label": "Policing and law enforcement",
+     "score": 0.8237
+    }
+   ]
+  },
+  {
+   "id": "f.corporal_home_punishment",
+   "label": "corporal punishment in the home",
+   "proposed_parents": [
+    {
+     "id": "c.domestic_abuse",
+     "label": "Domestic and partner abuse",
+     "score": 0.8569
+    },
+    {
+     "id": "c.child_abuse_neglect",
+     "label": "Child abuse and neglect",
+     "score": 0.8487
+    }
+   ]
+  },
+  {
+   "id": "f.craft_food_generating_hobby_income",
+   "label": "Income-generating hobbies, crafts, and food",
+   "proposed_parents": [
+    {
+     "id": "c.crafts_hobbies",
+     "label": "Crafts and hobbies",
+     "score": 0.8964
+    },
+    {
+     "id": "c.self_provisioning",
+     "label": "Subsistence and own-use production",
+     "score": 0.853
+    }
+   ]
+  },
+  {
+   "id": "f.crime_immigration",
+   "label": "immigration and crime",
+   "proposed_parents": [
+    {
+     "id": "c.theft_property_crime",
+     "label": "Theft and property crime",
+     "score": 0.878
+    },
+    {
+     "id": "c.incarceration",
+     "label": "Imprisonment and reentry",
+     "score": 0.8315
+    }
+   ]
+  },
+  {
+   "id": "f.dating_interfaith",
+   "label": "Interfaith dating",
+   "proposed_parents": [
+    {
+     "id": "c.partnership_romance",
+     "label": "Dating and romantic partnership",
+     "score": 0.8671
+    },
+    {
+     "id": "c.identity_change",
+     "label": "Identity and life change",
+     "score": 0.8366
+    }
+   ]
+  },
+  {
+   "id": "f.dating_online_service",
+   "label": "online dating service",
+   "proposed_parents": [
+    {
+     "id": "c.partnership_romance",
+     "label": "Dating and romantic partnership",
+     "score": 0.9049
+    },
+    {
+     "id": "c.social_media",
+     "label": "Social media and online communities",
+     "score": 0.8526
+    }
+   ]
+  },
+  {
+   "id": "f.dating_sugar",
+   "label": "sugar dating",
+   "proposed_parents": [
+    {
+     "id": "c.partnership_romance",
+     "label": "Dating and romantic partnership",
+     "score": 0.8829
+    },
+    {
+     "id": "c.friendship",
+     "label": "Friendship",
+     "score": 0.8801
+    }
+   ]
+  },
+  {
+   "id": "f.decision_making",
+   "label": "making decisions",
+   "proposed_parents": [
+    {
+     "id": "c.ethical_choice",
+     "label": "Ethics and moral decisions",
+     "score": 0.9012
+    },
+    {
+     "id": "c.personal_finance",
+     "label": "Personal financial decisions",
+     "score": 0.9008
+    }
+   ]
+  },
+  {
+   "id": "f.electoral_fraud",
+   "label": "electoral fraud",
+   "proposed_parents": [
+    {
+     "id": "c.fraud_deception",
+     "label": "Fraud, scams and deception",
+     "score": 0.9087
+    },
+    {
+     "id": "c.voting_elections",
+     "label": "Voting and elections",
+     "score": 0.8514
+    }
+   ]
+  },
+  {
+   "id": "f.engagement_ring",
+   "label": "engagement ring",
+   "proposed_parents": [
+    {
+     "id": "c.marriage_wedding",
+     "label": "Wedding and partnership formation",
+     "score": 0.8538
+    },
+    {
+     "id": "c.partnership_romance",
+     "label": "Dating and romantic partnership",
+     "score": 0.8221
+    }
+   ]
+  },
+  {
+   "id": "f.ergonomics_factor_human",
+   "label": "Human Factors and Ergonomics",
+   "proposed_parents": [
+    {
+     "id": "c.psychology",
+     "label": "Psychology",
+     "score": 0.8654
+    },
+    {
+     "id": "c.biotechnology",
+     "label": "Biotechnology and biomedical engineering",
+     "score": 0.848
+    }
+   ]
+  },
+  {
+   "id": "f.false_flag",
+   "label": "false flag",
+   "proposed_parents": [
+    {
+     "id": "c.misinformation_defamation",
+     "label": "Misinformation and defamation",
+     "score": 0.8703
+    },
+    {
+     "id": "c.fraud_deception",
+     "label": "Fraud, scams and deception",
+     "score": 0.8497
+    }
+   ]
+  },
+  {
+   "id": "f.feminist_spirituality",
+   "label": "Feminist spirituality",
+   "proposed_parents": [
+    {
+     "id": "c.spirituality",
+     "label": "Spirituality and meditation",
+     "score": 0.8954
+    },
+    {
+     "id": "c.life_purpose",
+     "label": "Meaning, values and purpose",
+     "score": 0.8783
+    }
+   ]
+  },
+  {
+   "id": "f.fighter_freedom",
+   "label": "Freedom fighting",
+   "proposed_parents": [
+    {
+     "id": "c.civil_society_advocacy",
+     "label": "Advocacy and civil society",
+     "score": 0.8654
+    },
+    {
+     "id": "c.political_participation",
+     "label": "Political participation",
+     "score": 0.8485
+    }
+   ]
+  },
+  {
+   "id": "f.fishing_illegal_unregulated_unreported",
+   "label": "illegal, unreported and unregulated fishing",
+   "proposed_parents": [
+    {
+     "id": "c.fishing_hunting_foraging",
+     "label": "Fishing, hunting and foraging",
+     "score": 0.8629
+    },
+    {
+     "id": "c.environmental_harm",
+     "label": "Environmental harm and pollution",
+     "score": 0.8578
+    }
+   ]
+  },
+  {
+   "id": "f.friendship_people",
+   "label": "friendship of peoples",
+   "proposed_parents": [
+    {
+     "id": "c.friendship",
+     "label": "Friendship",
+     "score": 0.9711
+    },
+    {
+     "id": "c.neighbours_community",
+     "label": "Neighbours and local community",
+     "score": 0.8531
+    }
+   ]
+  },
+  {
+   "id": "f.gender_identity",
+   "label": "Gender identity",
+   "proposed_parents": [
+    {
+     "id": "c.sexuality",
+     "label": "Sexuality and sex",
+     "score": 0.8588
+    },
+    {
+     "id": "c.identity_change",
+     "label": "Identity and life change",
+     "score": 0.855
+    }
+   ]
+  },
+  {
+   "id": "f.get",
+   "label": "get",
+   "proposed_parents": [
+    {
+     "id": "c.divorce",
+     "label": "Separation and divorce",
+     "score": 0.8784
+    },
+    {
+     "id": "c.marriage_wedding",
+     "label": "Wedding and partnership formation",
+     "score": 0.8314
+    }
+   ]
+  },
+  {
+   "id": "f.grant_repatriation",
+   "label": "repatriation grant",
+   "proposed_parents": [
+    {
+     "id": "c.income_earning",
+     "label": "Receiving income and transfers",
+     "score": 0.8524
+    },
+    {
+     "id": "c.migration",
+     "label": "Migration and displacement",
+     "score": 0.8519
+    }
+   ]
+  },
+  {
+   "id": "f.greenwashing",
+   "label": "greenwashing",
+   "proposed_parents": [
+    {
+     "id": "c.environmental_harm",
+     "label": "Environmental harm and pollution",
+     "score": 0.8209
+    },
+    {
+     "id": "c.environmental_stewardship",
+     "label": "Environmental stewardship",
+     "score": 0.8187
+    }
+   ]
+  },
+  {
+   "id": "f.health_informatics",
+   "label": "Health Informatics",
+   "proposed_parents": [
+    {
+     "id": "c.computer_science",
+     "label": "Computer science",
+     "score": 0.9156
+    },
+    {
+     "id": "c.medicine_science",
+     "label": "Medicine and clinical science",
+     "score": 0.8875
+    }
+   ]
+  },
+  {
+   "id": "f.health_information_management",
+   "label": "Health Information Management",
+   "proposed_parents": [
+    {
+     "id": "c.management_executive",
+     "label": "Management and leadership",
+     "score": 0.8633
+    },
+    {
+     "id": "c.physical_health",
+     "label": "Physical health and illness",
+     "score": 0.8551
+    }
+   ]
+  },
+  {
+   "id": "f.health_literacy",
+   "label": "Health literacy",
+   "proposed_parents": [
+    {
+     "id": "c.personal_finance",
+     "label": "Personal financial decisions",
+     "score": 0.8809
+    },
+    {
+     "id": "c.mental_health",
+     "label": "Mental health and wellbeing",
+     "score": 0.8604
+    }
+   ]
+  },
+  {
+   "id": "f.hh_mail_message_personal",
+   "label": "HH & personal mail & messages (except e-mail)",
+   "proposed_parents": [
+    {
+     "id": "c.household_planning",
+     "label": "Household management",
+     "score": 0.8947
+    },
+    {
+     "id": "c.personal_services_work",
+     "label": "Personal and domestic services work",
+     "score": 0.8346
+    }
+   ]
+  },
+  {
+   "id": "f.homelessness",
+   "label": "Homelessness",
+   "proposed_parents": [
+    {
+     "id": "c.housing_search",
+     "label": "Finding and securing housing",
+     "score": 0.8769
+    },
+    {
+     "id": "c.poverty_scarcity",
+     "label": "Poverty and scarcity",
+     "score": 0.8737
+    }
+   ]
+  },
+  {
+   "id": "f.hospitality_service",
+   "label": "hospitality service",
+   "proposed_parents": [
+    {
+     "id": "c.hospitality_hosting",
+     "label": "Hosting and hospitality",
+     "score": 0.9249
+    },
+    {
+     "id": "c.restaurants_dining",
+     "label": "Dining out and accommodation services",
+     "score": 0.8634
+    }
+   ]
+  },
+  {
+   "id": "f.identity_mistaken",
+   "label": "Mistaken identity",
+   "proposed_parents": [
+    {
+     "id": "c.identity_change",
+     "label": "Identity and life change",
+     "score": 0.8713
+    },
+    {
+     "id": "c.misinformation_defamation",
+     "label": "Misinformation and defamation",
+     "score": 0.8316
+    }
+   ]
+  },
+  {
+   "id": "f.impact_investing",
+   "label": "impact investing",
+   "proposed_parents": [
+    {
+     "id": "c.saving_investing",
+     "label": "Saving and investing",
+     "score": 0.8954
+    },
+    {
+     "id": "c.environmental_stewardship",
+     "label": "Environmental stewardship",
+     "score": 0.8445
+    }
+   ]
+  },
+  {
+   "id": "f.incest",
+   "label": "incest",
+   "proposed_parents": [
+    {
+     "id": "c.sexual_violence",
+     "label": "Sexual violence and abuse",
+     "score": 0.8468
+    },
+    {
+     "id": "c.family_ties",
+     "label": "Family relations",
+     "score": 0.8367
+    }
+   ]
+  },
+  {
+   "id": "f.information_presenting",
+   "label": "presenting information",
+   "proposed_parents": [
+    {
+     "id": "c.tutoring_teaching",
+     "label": "Teaching and tutoring",
+     "score": 0.8858
+    },
+    {
+     "id": "c.misinformation_defamation",
+     "label": "Misinformation and defamation",
+     "score": 0.8407
+    }
+   ]
+  },
+  {
+   "id": "f.information_skill",
+   "label": "information skills",
+   "proposed_parents": [
+    {
+     "id": "c.statistics_data",
+     "label": "Statistics and data analysis",
+     "score": 0.8749
+    },
+    {
+     "id": "c.exams_assessment",
+     "label": "Exams and assessment",
+     "score": 0.8676
+    }
+   ]
+  },
+  {
+   "id": "f.inspecting_monitoring_testing",
+   "label": "monitoring, inspecting and testing",
+   "proposed_parents": [
+    {
+     "id": "c.taxation_compliance",
+     "label": "Tax and regulatory compliance",
+     "score": 0.8873
+    },
+    {
+     "id": "c.exams_assessment",
+     "label": "Exams and assessment",
+     "score": 0.8645
+    }
+   ]
+  },
+  {
+   "id": "f.investing_responsible_socially",
+   "label": "socially responsible investing",
+   "proposed_parents": [
+    {
+     "id": "c.saving_investing",
+     "label": "Saving and investing",
+     "score": 0.8933
+    },
+    {
+     "id": "c.environmental_stewardship",
+     "label": "Environmental stewardship",
+     "score": 0.8466
+    }
+   ]
+  },
+  {
+   "id": "f.joke_practical",
+   "label": "practical joke",
+   "proposed_parents": [
+    {
+     "id": "c.online_harassment",
+     "label": "Online harassment and bullying",
+     "score": 0.8241
+    },
+    {
+     "id": "c.etiquette_norms",
+     "label": "Etiquette and social norms",
+     "score": 0.806
+    }
+   ]
+  },
+  {
+   "id": "f.kitchen_soup",
+   "label": "soup kitchen",
+   "proposed_parents": [
+    {
+     "id": "c.cooking",
+     "label": "Cooking and food preparation",
+     "score": 0.8391
+    },
+    {
+     "id": "c.food_purchasing",
+     "label": "Buying food and groceries",
+     "score": 0.8335
+    }
+   ]
+  },
+  {
+   "id": "f.lease_operating",
+   "label": "operating lease",
+   "proposed_parents": [
+    {
+     "id": "c.it_operations",
+     "label": "IT operations and networks",
+     "score": 0.8101
+    },
+    {
+     "id": "c.rent_mortgage",
+     "label": "Housing costs",
+     "score": 0.7958
+    }
+   ]
+  },
+  {
+   "id": "f.lecture_series",
+   "label": "Academic lecture series",
+   "proposed_parents": [
+    {
+     "id": "c.tutoring_teaching",
+     "label": "Teaching and tutoring",
+     "score": 0.8301
+    },
+    {
+     "id": "c.self_directed_learning",
+     "label": "Self-directed learning",
+     "score": 0.8275
+    }
+   ]
+  },
+  {
+   "id": "f.lifting_moving",
+   "label": "moving and lifting",
+   "proposed_parents": [
+    {
+     "id": "c.walking_cycling",
+     "label": "Walking and cycling",
+     "score": 0.893
+    },
+    {
+     "id": "c.moving_relocation",
+     "label": "Moving house and relocation",
+     "score": 0.879
+    }
+   ]
+  },
+  {
+   "id": "f.locust_plague",
+   "label": "locust plague",
+   "proposed_parents": [
+    {
+     "id": "c.environmental_harm",
+     "label": "Environmental harm and pollution",
+     "score": 0.7948
+    },
+    {
+     "id": "c.ecology_science",
+     "label": "Ecology and environmental science",
+     "score": 0.7775
+    }
+   ]
+  },
+  {
+   "id": "f.maint_repair_service_vehicle",
+   "label": "Vehicle Maint. & Repair Services (not done by self)",
+   "proposed_parents": [
+    {
+     "id": "c.home_repair_diy",
+     "label": "Home repair and DIY",
+     "score": 0.875
+    },
+    {
+     "id": "c.personal_services_work",
+     "label": "Personal and domestic services work",
+     "score": 0.8694
+    }
+   ]
+  },
+  {
+   "id": "f.maintenance_repair_service_using_vehicle",
+   "label": "Using vehicle maintenance or repair services",
+   "proposed_parents": [
+    {
+     "id": "c.home_repair_diy",
+     "label": "Home repair and DIY",
+     "score": 0.8544
+    },
+    {
+     "id": "c.personal_services_work",
+     "label": "Personal and domestic services work",
+     "score": 0.8396
+    }
+   ]
+  },
+  {
+   "id": "f.management_online_reputation",
+   "label": "Online reputation management",
+   "proposed_parents": [
+    {
+     "id": "c.reputation_gossip",
+     "label": "Reputation and gossip",
+     "score": 0.937
+    },
+    {
+     "id": "c.social_media",
+     "label": "Social media and online communities",
+     "score": 0.8882
+    }
+   ]
+  },
+  {
+   "id": "f.model",
+   "label": "Fashion and commercial modeling",
+   "proposed_parents": [
+    {
+     "id": "c.sales_marketing",
+     "label": "Sales, marketing and advertising",
+     "score": 0.8734
+    },
+    {
+     "id": "c.visual_arts",
+     "label": "Visual arts and design",
+     "score": 0.8521
+    }
+   ]
+  },
+  {
+   "id": "f.murdersuicide",
+   "label": "murder–suicide",
+   "proposed_parents": [
+    {
+     "id": "c.self_harm_suicide",
+     "label": "Self-harm and suicide",
+     "score": 0.8644
+    },
+    {
+     "id": "c.violence_assault",
+     "label": "Violence and assault",
+     "score": 0.8182
+    }
+   ]
+  },
+  {
+   "id": "f.neet",
+   "label": "NEET",
+   "proposed_parents": [
+    {
+     "id": "c.vocational_training",
+     "label": "Vocational and on-the-job training",
+     "score": 0.8559
+    },
+    {
+     "id": "c.coming_of_age",
+     "label": "Coming of age and graduation",
+     "score": 0.8508
+    }
+   ]
+  },
+  {
+   "id": "f.organizing_preparing",
+   "label": "Organizing and preparing",
+   "proposed_parents": [
+    {
+     "id": "c.business_administration",
+     "label": "Office and administrative work",
+     "score": 0.9066
+    },
+    {
+     "id": "c.it_operations",
+     "label": "IT operations and networks",
+     "score": 0.8536
+    }
+   ]
+  },
+  {
+   "id": "f.phreaking",
+   "label": "phreaking",
+   "proposed_parents": [
+    {
+     "id": "c.youth_culture",
+     "label": "Youth and peer culture",
+     "score": 0.854
+    },
+    {
+     "id": "c.everyday_conversation",
+     "label": "Everyday conversation and messaging",
+     "score": 0.8235
+    }
+   ]
+  },
+  {
+   "id": "f.problem_solving",
+   "label": "solving problems",
+   "proposed_parents": [
+    {
+     "id": "c.mediation_dispute_resolution",
+     "label": "Mediation and dispute resolution",
+     "score": 0.8552
+    },
+    {
+     "id": "c.transport_logistics",
+     "label": "Transport and logistics work",
+     "score": 0.8488
+    }
+   ]
+  },
+  {
+   "id": "f.propaganda",
+   "label": "propaganda",
+   "proposed_parents": [
+    {
+     "id": "c.misinformation_defamation",
+     "label": "Misinformation and defamation",
+     "score": 0.8805
+    },
+    {
+     "id": "c.sales_marketing",
+     "label": "Sales, marketing and advertising",
+     "score": 0.8378
+    }
+   ]
+  },
+  {
+   "id": "f.prostitution",
+   "label": "prostitution",
+   "proposed_parents": [
+    {
+     "id": "c.exploitation_trafficking",
+     "label": "Exploitation and trafficking",
+     "score": 0.8627
+    },
+    {
+     "id": "c.drug_crime",
+     "label": "Illicit drugs trade",
+     "score": 0.8605
+    }
+   ]
+  },
+  {
+   "id": "f.pseudoscience",
+   "label": "pseudoscience",
+   "proposed_parents": [
+    {
+     "id": "c.science_research_work",
+     "label": "Research and scientific work",
+     "score": 0.8375
+    },
+    {
+     "id": "c.misinformation_defamation",
+     "label": "Misinformation and defamation",
+     "score": 0.8258
+    }
+   ]
+  },
+  {
+   "id": "f.pyramid_scheme",
+   "label": "pyramid scheme",
+   "proposed_parents": [
+    {
+     "id": "c.fraud_deception",
+     "label": "Fraud, scams and deception",
+     "score": 0.8571
+    },
+    {
+     "id": "c.business_science",
+     "label": "Business and management research",
+     "score": 0.7974
+    }
+   ]
+  },
+  {
+   "id": "f.quackery",
+   "label": "quackery",
+   "proposed_parents": [
+    {
+     "id": "c.fraud_deception",
+     "label": "Fraud, scams and deception",
+     "score": 0.8778
+    },
+    {
+     "id": "c.misinformation_defamation",
+     "label": "Misinformation and defamation",
+     "score": 0.8434
+    }
+   ]
+  },
+  {
+   "id": "f.rent_seeking",
+   "label": "rent-seeking",
+   "proposed_parents": [
+    {
+     "id": "c.corruption",
+     "label": "Corruption and bribery",
+     "score": 0.8488
+    },
+    {
+     "id": "c.economics",
+     "label": "Economics and finance research",
+     "score": 0.8206
+    }
+   ]
+  },
+  {
+   "id": "f.repair",
+   "label": "repair",
+   "proposed_parents": [
+    {
+     "id": "c.home_repair_diy",
+     "label": "Home repair and DIY",
+     "score": 0.8915
+    },
+    {
+     "id": "c.reuse_repair",
+     "label": "Second-hand, repair and reuse",
+     "score": 0.8467
+    }
+   ]
+  },
+  {
+   "id": "f.research_safety",
+   "label": "Safety Research",
+   "proposed_parents": [
+    {
+     "id": "c.occupational_safety",
+     "label": "Workplace safety",
+     "score": 0.8932
+    },
+    {
+     "id": "c.business_science",
+     "label": "Business and management research",
+     "score": 0.8794
+    }
+   ]
+  },
+  {
+   "id": "f.restoration",
+   "label": "restoration",
+   "proposed_parents": [
+    {
+     "id": "c.cultural_visits",
+     "label": "Museums, heritage and cultural visits",
+     "score": 0.8698
+    },
+    {
+     "id": "c.home_organisation",
+     "label": "Home organisation and decor",
+     "score": 0.863
+    }
+   ]
+  },
+  {
+   "id": "f.riot",
+   "label": "riot",
+   "proposed_parents": [
+    {
+     "id": "c.violence_assault",
+     "label": "Violence and assault",
+     "score": 0.9206
+    },
+    {
+     "id": "c.sexual_violence",
+     "label": "Sexual violence and abuse",
+     "score": 0.8404
+    }
+   ]
+  },
+  {
+   "id": "f.selling_wife",
+   "label": "wife selling",
+   "proposed_parents": [
+    {
+     "id": "c.gifts_exchange",
+     "label": "Gift-giving and exchange",
+     "score": 0.8379
+    },
+    {
+     "id": "c.marriage_wedding",
+     "label": "Wedding and partnership formation",
+     "score": 0.8316
+    }
+   ]
+  },
+  {
+   "id": "f.sex_strike",
+   "label": "sex strike",
+   "proposed_parents": [
+    {
+     "id": "c.sexuality",
+     "label": "Sexuality and sex",
+     "score": 0.8256
+    },
+    {
+     "id": "c.sexual_violence",
+     "label": "Sexual violence and abuse",
+     "score": 0.8119
+    }
+   ]
+  },
+  {
+   "id": "f.slum",
+   "label": "Slums",
+   "proposed_parents": [
+    {
+     "id": "c.poverty_scarcity",
+     "label": "Poverty and scarcity",
+     "score": 0.8614
+    },
+    {
+     "id": "c.housing_search",
+     "label": "Finding and securing housing",
+     "score": 0.8322
+    }
+   ]
+  },
+  {
+   "id": "f.sodomy",
+   "label": "sodomy",
+   "proposed_parents": [
+    {
+     "id": "c.sexuality",
+     "label": "Sexuality and sex",
+     "score": 0.8813
+    },
+    {
+     "id": "c.sexual_violence",
+     "label": "Sexual violence and abuse",
+     "score": 0.8152
+    }
+   ]
+  },
+  {
+   "id": "f.solarpunk",
+   "label": "solarpunk",
+   "proposed_parents": [
+    {
+     "id": "c.environmental_stewardship",
+     "label": "Environmental stewardship",
+     "score": 0.8346
+    },
+    {
+     "id": "c.environmental_harm",
+     "label": "Environmental harm and pollution",
+     "score": 0.8273
+    }
+   ]
+  },
+  {
+   "id": "f.squatting",
+   "label": "squatting",
+   "proposed_parents": [
+    {
+     "id": "c.housing_search",
+     "label": "Finding and securing housing",
+     "score": 0.8535
+    },
+    {
+     "id": "c.moving_relocation",
+     "label": "Moving house and relocation",
+     "score": 0.8275
+    }
+   ]
+  },
+  {
+   "id": "f.stilt",
+   "label": "stilts",
+   "proposed_parents": [
+    {
+     "id": "c.skilled_trades",
+     "label": "Craft and skilled trades",
+     "score": 0.8205
+    },
+    {
+     "id": "c.performing_arts",
+     "label": "Theatre, dance and performance",
+     "score": 0.8154
+    }
+   ]
+  },
+  {
+   "id": "f.sunscreen",
+   "label": "sunscreen",
+   "proposed_parents": [
+    {
+     "id": "c.preventive_health",
+     "label": "Preventive health",
+     "score": 0.7936
+    },
+    {
+     "id": "c.alternative_medicine",
+     "label": "Traditional and alternative healing",
+     "score": 0.7907
+    }
+   ]
+  },
+  {
+   "id": "f.tipping",
+   "label": "tipping",
+   "proposed_parents": [
+    {
+     "id": "c.hospitality_work",
+     "label": "Hospitality and food service work",
+     "score": 0.8707
+    },
+    {
+     "id": "c.personal_services_work",
+     "label": "Personal and domestic services work",
+     "score": 0.8637
+    }
+   ]
+  },
+  {
+   "id": "f.urbanization",
+   "label": "urbanization",
+   "proposed_parents": [
+    {
+     "id": "c.urban_planning",
+     "label": "Urban planning and infrastructure",
+     "score": 0.8439
+    },
+    {
+     "id": "c.geography_science",
+     "label": "Geography and planning research",
+     "score": 0.833
+    }
+   ]
+  },
+  {
+   "id": "f.writing",
+   "label": "Writing",
+   "proposed_parents": [
+    {
+     "id": "c.creative_writing",
+     "label": "Creative writing",
+     "score": 0.8693
+    },
+    {
+     "id": "c.linguistics_literature",
+     "label": "Linguistics and literary studies",
+     "score": 0.8411
+    }
+   ]
+  },
+  {
+   "id": "f.zud",
+   "label": "zud",
+   "proposed_parents": [
+    {
+     "id": "c.disaster_experience",
+     "label": "Disasters and emergencies",
+     "score": 0.8266
+    },
+    {
+     "id": "c.poverty_scarcity",
+     "label": "Poverty and scarcity",
+     "score": 0.7804
+    }
+   ]
+  }
+ ],
+ "shared_alias_groups": 35,
+ "shared_alias_proposals": [
+  {
+   "alias": "administration",
+   "nodes": [
+    "f.activity_administrative_performing",
+    "f.administration_public"
+   ],
+   "suggested_keep": "f.activity_administrative_performing"
+  },
+  {
+   "alias": "aeronautical engineering",
+   "nodes": [
+    "f.aerospace_engineering",
+    "f.aircraft_design_and_engineering"
+   ],
+   "suggested_keep": "f.aerospace_engineering"
+  },
+  {
+   "alias": "allergy and immunology",
+   "nodes": [
+    "f.allergy_immunology",
+    "f.immunology"
+   ],
+   "suggested_keep": "f.allergy_immunology"
+  },
+  {
+   "alias": "artificial intelligence (ai)",
+   "nodes": [
+    "f.artificial_intelligence",
+    "f.artificial_intelligence"
+   ],
+   "suggested_keep": "f.artificial_intelligence"
+  },
+  {
+   "alias": "bibliometrics",
+   "nodes": [
+    "f.bibliometrics_and_citation_analysis",
+    "f.scientometrics_and_research_evaluation"
+   ],
+   "suggested_keep": "f.bibliometrics_and_citation_analysis"
+  },
+  {
+   "alias": "biological chemistry",
+   "nodes": [
+    "f.biochemistry",
+    "f.biochemistry_clinical"
+   ],
+   "suggested_keep": "f.biochemistry"
+  },
+  {
+   "alias": "biological engineering",
+   "nodes": [
+    "f.bioengineering",
+    "f.bioengineering"
+   ],
+   "suggested_keep": "f.bioengineering"
+  },
+  {
+   "alias": "body of law",
+   "nodes": [
+    "f.law",
+    "f.law_management_monitoring_policy"
+   ],
+   "suggested_keep": "f.law"
+  },
+  {
+   "alias": "celtology",
+   "nodes": [
+    "f.celtic_language_and_cultural_studies",
+    "f.region_celtic_atlantic"
+   ],
+   "suggested_keep": "f.celtic_language_and_cultural_studies"
+  },
+  {
+   "alias": "chemical data science",
+   "nodes": [
+    "f.cheminformatics",
+    "f.chemometrics"
+   ],
+   "suggested_keep": "f.cheminformatics"
+  },
+  {
+   "alias": "computation",
+   "nodes": [
+    "f.computational_mathematics",
+    "f.computational_mathematics_theory"
+   ],
+   "suggested_keep": "f.computational_mathematics"
+  },
+  {
+   "alias": "computational biology",
+   "nodes": [
+    "f.bioinformatics",
+    "f.systems_biology"
+   ],
+   "suggested_keep": "f.bioinformatics"
+  },
+  {
+   "alias": "dental medicine",
+   "nodes": [
+    "f.dentistry_general",
+    "f.dentistry_general"
+   ],
+   "suggested_keep": "f.dentistry_general"
+  },
+  {
+   "alias": "early childhood education",
+   "nodes": [
+    "c.early_childhood_education",
+    "f.pre_primary_structured_learning"
+   ],
+   "suggested_keep": "c.early_childhood_education"
+  },
+  {
+   "alias": "earth sciences",
+   "nodes": [
+    "c.earth_sciences",
+    "f.earth_and_environmental_science_research"
+   ],
+   "suggested_keep": "c.earth_sciences"
+  },
+  {
+   "alias": "earth surface processes",
+   "nodes": [
+    "f.geomorphology",
+    "f.physical_geography_and_landform_study"
+   ],
+   "suggested_keep": "f.geomorphology"
+  },
+  {
+   "alias": "ecological science",
+   "nodes": [
+    "f.behavior_ecology_evolution_systematics",
+    "f.ecology"
+   ],
+   "suggested_keep": "f.behavior_ecology_evolution_systematics"
+  },
+  {
+   "alias": "economics as a science",
+   "nodes": [
+    "f.econometrics_economics",
+    "f.econometrics_economics_finance_general"
+   ],
+   "suggested_keep": "f.econometrics_economics"
+  },
+  {
+   "alias": "humanities research",
+   "nodes": [
+    "f.language_and_literature_research",
+    "f.philosophy_history_and_political_science_research"
+   ],
+   "suggested_keep": "f.language_and_literature_research"
+  },
+  {
+   "alias": "iranology",
+   "nodes": [
+    "f.iranology_and_persianate_studies",
+    "f.region_iran_persia"
+   ],
+   "suggested_keep": "f.iranology_and_persianate_studies"
+  },
+  {
+   "alias": "japanology",
+   "nodes": [
+    "f.japanese_area_studies",
+    "f.region_japan"
+   ],
+   "suggested_keep": "f.japanese_area_studies"
+  },
+  {
+   "alias": "legal regime",
+   "nodes": [
+    "f.law",
+    "f.law_management_monitoring_policy"
+   ],
+   "suggested_keep": "f.law"
+  },
+  {
+   "alias": "legal system",
+   "nodes": [
+    "f.law",
+    "f.law_management_monitoring_policy"
+   ],
+   "suggested_keep": "f.law"
+  },
+  {
+   "alias": "motion geometry",
+   "nodes": [
+    "f.classical_kinematics_and_projectile_motion",
+    "f.kinematics"
+   ],
+   "suggested_keep": "f.classical_kinematics_and_projectile_motion"
+  },
+  {
+   "alias": "neuro",
+   "nodes": [
+    "f.clinical_neurology",
+    "f.neurology"
+   ],
+   "suggested_keep": "f.clinical_neurology"
+  },
+  {
+   "alias": "neuromedicine",
+   "nodes": [
+    "f.clinical_neurology",
+    "f.neurology"
+   ],
+   "suggested_keep": "f.clinical_neurology"
+  },
+  {
+   "alias": "political sciences",
+   "nodes": [
+    "f.general_science_social",
+    "f.political_science_sociology"
+   ],
+   "suggested_keep": "f.general_science_social"
+  },
+  {
+   "alias": "projectile dynamics",
+   "nodes": [
+    "f.ballistics_and_forensic_firearms_analysis",
+    "f.classical_kinematics_and_projectile_motion"
+   ],
+   "suggested_keep": "f.ballistics_and_forensic_firearms_analysis"
+  },
+  {
+   "alias": "scrying",
+   "nodes": [
+    "f.crystallomancy",
+    "f.hydromancy"
+   ],
+   "suggested_keep": "f.crystallomancy"
+  },
+  {
+   "alias": "slavistics",
+   "nodes": [
+    "f.region_eastern_europe_slavic",
+    "f.slavic_language_and_cultural_studies"
+   ],
+   "suggested_keep": "f.region_eastern_europe_slavic"
+  },
+  {
+   "alias": "social sciences",
+   "nodes": [
+    "f.general_science_social",
+    "f.political_science_sociology"
+   ],
+   "suggested_keep": "f.general_science_social"
+  },
+  {
+   "alias": "social sciences (general)",
+   "nodes": [
+    "f.general_science_social",
+    "f.political_science_sociology"
+   ],
+   "suggested_keep": "f.general_science_social"
+  },
+  {
+   "alias": "statistical sciences",
+   "nodes": [
+    "f.probability_statistics",
+    "f.probability_statistics_uncertainty"
+   ],
+   "suggested_keep": "f.probability_statistics"
+  },
+  {
+   "alias": "stats",
+   "nodes": [
+    "f.probability_statistics",
+    "f.probability_statistics_uncertainty"
+   ],
+   "suggested_keep": "f.probability_statistics"
+  },
+  {
+   "alias": "tibetology",
+   "nodes": [
+    "f.region_tibet",
+    "f.tibetology_and_himalayan_cultural_studies"
+   ],
+   "suggested_keep": "f.region_tibet"
+  }
+ ]
+}

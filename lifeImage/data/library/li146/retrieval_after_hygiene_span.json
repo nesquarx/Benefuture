@@ -1,0 +1,101 @@
+{
+ "files": [
+  "dev10.opus_a",
+  "dev11_20.opus_a"
+ ],
+ "domains": 2697,
+ "graph": "bf_domain_graph_v1_clean.json",
+ "query_mode": "span",
+ "models": {
+  "ibm-granite/granite-embedding-english-r2": {
+   "all": {
+    "n": 149,
+    "recall@1": 0.181,
+    "recall@5": 0.389,
+    "recall@30": 0.685,
+    "family@1": 0.423,
+    "family@5": 0.705,
+    "family@30": 0.879
+   },
+   "seconds": 285,
+   "f.": {
+    "n": 119,
+    "recall@1": 0.193,
+    "recall@5": 0.429,
+    "recall@30": 0.706,
+    "family@1": 0.412,
+    "family@5": 0.672,
+    "family@30": 0.866
+   },
+   "c.": {
+    "n": 30,
+    "recall@1": 0.133,
+    "recall@5": 0.233,
+    "recall@30": 0.6,
+    "family@1": 0.467,
+    "family@5": 0.833,
+    "family@30": 0.933
+   }
+  },
+  "Qwen/Qwen3-Embedding-0.6B": {
+   "all": {
+    "n": 149,
+    "recall@1": 0.087,
+    "recall@5": 0.329,
+    "recall@30": 0.523,
+    "family@1": 0.356,
+    "family@5": 0.651,
+    "family@30": 0.826
+   },
+   "seconds": 714,
+   "f.": {
+    "n": 119,
+    "recall@1": 0.076,
+    "recall@5": 0.345,
+    "recall@30": 0.546,
+    "family@1": 0.345,
+    "family@5": 0.655,
+    "family@30": 0.815
+   },
+   "c.": {
+    "n": 30,
+    "recall@1": 0.133,
+    "recall@5": 0.267,
+    "recall@30": 0.433,
+    "family@1": 0.4,
+    "family@5": 0.633,
+    "family@30": 0.867
+   }
+  },
+  "BAAI/bge-m3": {
+   "all": {
+    "n": 149,
+    "recall@1": 0.081,
+    "recall@5": 0.201,
+    "recall@30": 0.403,
+    "family@1": 0.282,
+    "family@5": 0.577,
+    "family@30": 0.819
+   },
+   "seconds": 86,
+   "f.": {
+    "n": 119,
+    "recall@1": 0.076,
+    "recall@5": 0.227,
+    "recall@30": 0.445,
+    "family@1": 0.294,
+    "family@5": 0.555,
+    "family@30": 0.807
+   },
+   "c.": {
+    "n": 30,
+    "recall@1": 0.1,
+    "recall@5": 0.1,
+    "recall@30": 0.233,
+    "family@1": 0.233,
+    "family@5": 0.667,
+    "family@30": 0.867
+   }
+  }
+ }
+}

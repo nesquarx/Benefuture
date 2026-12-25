@@ -371,7 +371,9 @@ def test_the_default_probe_runs_in_seconds_and_exercises_every_mechanism_once():
         warnings.simplefilter("ignore")
         out = run(verbose=False)
     spent = time.process_time() - t0
-    assert spent < 10, spent
+    # 15 s, not 10: the probe's own CPU is flat at about 8 s across 2026-12-14..25 on a 4-core container; CI runners, with
+    # test files in parallel, measure 10.4-11.7 s for the same code (runner speed, not a regression), so 10 s failed intermittently.
+    assert spent < 15, spent
     assert out["rows"] and out["events"] and out["coverage"]["reached"] > 100
     assert out["sequence"]["hard_failing_seeds"] == 0 and out["shuffled"]["hard_failing_seeds"] > 0
     assert out["career_blind"]["hard_codes"].get("work_day_outside_employment", 0) > 0

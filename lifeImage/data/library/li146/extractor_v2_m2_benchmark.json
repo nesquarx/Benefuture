@@ -1,0 +1,25 @@
+{
+  "milestone": "M2.1_lint_cleaned_graph_v2_base",
+  "graph": "bf_domain_graph_v1_clean.json",
+  "granite_cache": "li146_docs_ibm_granite_granite_embedding_english_r2_fae9863f784af91f.npz",
+  "dev10": {
+    "pre_m2": {"act_f1": 0.850, "actor": 0.979, "agency": 0.667, "status": 0.857, "leaf_exact": 0.225, "leaf_family": 0.647, "relation": 0.447},
+    "m2_1": {"act_f1": 0.850, "actor": 0.979, "agency": 0.667, "status": 0.857, "leaf_exact": 0.251, "leaf_family": 0.628, "relation": 0.400},
+    "delta": {"leaf_exact": 0.026, "leaf_family": -0.019, "relation": -0.047},
+    "n": {"actor": 48, "agency": 42, "status": 42, "leaf_exact": 183, "leaf_family": 183, "relation": 40},
+    "avg_s_per_para": 48.91,
+    "peak_rss_mb": 3270.3,
+    "dropped_invalid_domains": 0,
+    "dropped_non_verbatim": 0
+  },
+  "dev11_20": {
+    "pre_m2": {"act_f1": 0.791, "actor": 0.833, "agency": 0.542, "status": 0.833, "leaf_exact": 0.145, "leaf_family": 0.395, "relation": 0.538},
+    "m2_1": {"act_f1": 0.791, "actor": 0.833, "agency": 0.542, "status": 0.833, "leaf_exact": 0.180, "leaf_family": 0.459, "relation": 0.389},
+    "delta": {"leaf_exact": 0.035, "leaf_family": 0.064, "relation": -0.149},
+    "n": {"actor": 36, "agency": 24, "status": 24, "leaf_exact": 122, "leaf_family": 122, "relation": 18},
+    "avg_s_per_para": 32.32,
+    "peak_rss_mb": 3164.5,
+    "dropped_invalid_domains": 0,
+    "dropped_non_verbatim": 0
+  }
+}

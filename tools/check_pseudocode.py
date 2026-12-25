@@ -66,7 +66,7 @@ SHORT_WORDS = {
     "Bind", "Mono", "Auto", "Log", "Logs", "Tree", "Duty", "Once", "Per", "Base", "Vote", "Tie", "For", "Due", "Fork", "New",
     "Core", "Data", "Path", "Fact", "Deep", "Only", "Risk", "Fail", "Need", "Gain", "Fair", "Act", "Rule",
     "Out", "Tit", "Tat", "Min", "Max", "Fix", "Set", "Get", "Add", "Use", "Run", "Key", "Pool", "Test", "Goal",
-    "Rate", "Rank", "Time", "Task", "Role", "Plan", "Mode", "Loss", "Gap", "Law", "Pact", "Name", "List",
+    "Rate", "Rank", "Time", "Task", "Role", "Plan", "Mode", "Loss", "Gap", "Law", "Pact", "Name", "List", "Held", "Used",
 }
 CAMEL = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+")
 GREEK = re.compile(r"^[Α-Ωα-ω]")

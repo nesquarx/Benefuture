@@ -37,4 +37,9 @@ yarn-error.log*
 /sim/battery/state/
 *.joblib
 *.partial.jsonl
+lifeImage/data/library/li146/bf_domain_graph_v1_clean.json
+lifeImage/data/library/li146/lora_data/
+lifeImage/data/library/li146/lora_adapters/
 sim/precompile_optin/on
+lifeImage/.venv-extract/
+lifeImage/preds/
