@@ -1467,6 +1467,9 @@ Results (`sim/battery/supply.jl`; predictions fixed before the code; rows in `si
 3. Net gain is 99.2% (99.0 to 99.4%) of that of the best fixed reserves found (chosen on four other seeds).
 4. In all 32 seeds the two scales hold less than each stocking its whole need (0.49 against 4.94 months), and gain more.
 
+On 32 fresh seeds (1001 to 1032, `uw14_study_fresh.csv`) results 2 to 4 hold: 97% (96 to 98), 99.0% (98.7 to 99.3), 0.47 against 4.45
+months in 32 of 32.
+
 The world was changed once after a first look at a few seeds: spare capacity had run only in the struck place, so the use
 that helpers gave up was recorded by neither scale, and the rule fell to 90% of the best fixed reserves.
 

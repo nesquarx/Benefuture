@@ -5617,3 +5617,19 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - Missing: ageing and forgetting, better schooling of later generations. One large month can still lift happiness past its ceiling. Both to settle in stage 2.
 - **Wiring it into the living world, tried in a study** (seeds 401 to 412, 10 years, births off, one gate): nobody's understanding falls in any month; adults' floor +0.82 ± 0.06, median +0.36 ± 0.02 and peak +0.13 ± 0.04 of their starting standard deviations, against +52, +61 and +82 in today's world; happiness stays level. Predictions for the build are fixed in COORDINATION.
 - **Seen on the way.** An agent can end a million in debt where a usual balance is about 300: the one catastrophe in three that gets past its guardian is billed whole to that guardian, at the steep value of deep harm. No new ruling is needed: it goes to UW15 with disasters that are softened and harm shared by causal contribution (8.152, 8.230).
+
+### 8.242 everyone's basics first, and reserves sized by resource accounting, on their own (UW14 stage 1, 2026-12-25) [P] build of 8.233 and 8.234
+- **Built** as a module on its own (`Supply.lean` in both libraries, `sim/src/supply.jl`, probe `P99`). Each month basics are met before ordinary use; a shortage is shared equally and hurts by its depth, with nobody to blame. Resource accounting sizes a store and spare extraction capacity at two scales with one rule, from measured losses alone.
+- **Red on the rule in use:** against a loss of two fifths of supply once in ten years it holds 0.02 months and leaves 99% of the unmet basics; the new rule leaves 7%.
+- **Predictions** (fixed in COORDINATION first; 32 seeds of 100 years, then 32 fresh ones, because the world was changed once after a first look at some of the first set):
+
+| Prediction | First seeds | Fresh seeds 1001 to 1032 | |
+|---|---|---|---|
+| harm from unmet basics at least 75% lower than with the rule in use | 96% [94, 98] | 97% [96, 98] | held |
+| at least 95% of the gain of the best fixed reserves | 99.2% [99.0, 99.4] | 99.0% [98.7, 99.3] | held |
+| two scales hold less than each stocking its whole need | 32 of 32; 0.49 against 4.94 months | 32 of 32; 0.47 against 4.45 | held |
+| at least 90% of the best attainable gain in all 45 cases with cheap idle capacity | 44 of 45, the lowest 89.1% | (no seeds: exact) | **missed** |
+
+- Where idle capacity costs what capital costs today (20 to 35%) the rule reaches 90% in 18 of the 27 cases with anything to gain and as little as 47%: it does not count that spare capacity refills a store sooner (named in 8.234).
+- The figures of 8.234 used a harm curve 4 to 12 times steeper than the reference's own value of lost happiness; its sizes should not be quoted.
+- **To settle in stage 2**, by existing rulings: the value of a unit in ordinary use (0.36, judged, no recorded derivation) is read from the living world instead; a place that under-reports its supply or idles its capacity is caught as any false claim is, by audit and record (8.82), with a probe before it is wired in.

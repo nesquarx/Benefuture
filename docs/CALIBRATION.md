@@ -1385,7 +1385,7 @@ used for one food-like resource; none has been back-tested, so each is **unteste
 | How long a loss lasts | 12 months | the paper's data are yearly | Judged | Low |
 | Losses at one community | 0.30 a year, above 5% by an exponential of mean 0.2 | none | Judged | Low |
 | Upkeep of a store | 1.8% a month | World Bank, FAO and WFP 2025, Strengthening Strategic Grain Reserves: storage US$44 to 95 a tonne a year | Derived against about US$250 a tonne (the report's maize example): 18 to 38% a year; 1.8% a month is 22% | Medium for grain, none for other resources |
-| Value of a unit in use | 0.36 | the scratch models of 8.234 | Its derivation is not recorded | Low |
+| Value of a unit in use | 0.36 | the scratch models of 8.234 | Judged: its derivation is not recorded; stage 2 reads it from the living world | Low |
 | Cost of idle capacity | 3% of its output's worth a month (1 to 5%); 20 to 35% to explore | 8.234 | Judged; the higher range is capital's share of output today, a status-quo figure | Low |
 | Help between places arrives | after 1 month | none | Judged | Low |
 | Basics' share of normal use | 0.81 (food-like); 0.3 and 0.6 as other resources | UW14 brief | Judged | Low |
