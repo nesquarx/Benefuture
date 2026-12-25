@@ -696,6 +696,12 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 /- Supply (L83, L144; 8.234). `v` is `#[α, β, γ, λ, κ, qHarm, q₊, q₋]`, `w` the world's figures in the order named. -/
 @[export bf_basics_share] def basicsShare (available need : Float) : Float := basics_share_ref available need
 
+@[export bf_false_supply] def falseSupply (reported measured sigma z : Float) : Float := false_supply_ref reported measured sigma z
+
+@[export bf_supply_correction] def supplyCorrection (reported ratio : Float) : Float := supply_correction_ref reported ratio
+
+@[export bf_wrongly_drawn] def wronglyDrawn (help correction : Float) : Float := wrongly_drawn_ref help correction
+
 @[export bf_unmet_harm] def unmetHarm (share quad lin : Float) : Float := unmet_harm_ref share quad lin
 
 /-- `w = #[basics, valueUse, quad, lin]`. -/

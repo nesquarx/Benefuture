@@ -71,6 +71,29 @@ function ra_surplus(loss_share::AbstractVector, loss_months::AbstractVector; rec
     (store = r[1], capacity = r[2], cost = r[3], cost_nothing = r[4])
 end
 
+"""
+    false_supply(reported, measured; sigma, z)
+
+What an audit's measurement shows a report of supply left out (Lean `false_supply_ref`; 8.82): the difference where it is
+beyond `z` standard errors of two readings with relative error `sigma` each, else nothing.
+"""
+function false_supply(reported::Real, measured::Real; sigma::Real, z::Real)
+    check(all(x -> isfinite(x) && x >= 0, (reported, measured, sigma, z)), "non-negative supply, error and bar")
+    @lccall(sym(:bf_false_supply), Float64, (Float64, Float64, Float64, Float64), reported, measured, sigma, z)
+end
+
+"What measured supply adds to a month's recorded supply, `ratio` times the report (Lean `supply_correction_ref`)."
+function supply_correction(reported::Real, ratio::Real)
+    check(all(x -> isfinite(x) && x >= 0, (reported, ratio)), "non-negative report and ratio")
+    @lccall(sym(:bf_supply_correction), Float64, (Float64, Float64), reported, ratio)
+end
+
+"Help wrongly drawn in a month (Lean `wrongly_drawn_ref`)."
+function wrongly_drawn(help::Real, correction::Real)
+    check(all(x -> isfinite(x) && x >= 0, (help, correction)), "non-negative help and correction")
+    @lccall(sym(:bf_wrongly_drawn), Float64, (Float64, Float64), help, correction)
+end
+
 # --- The world side -------------------------------------------------------------------------------------------------------
 # Places (communities) of equal size share one society. Every figure is per head, in months of normal use.
 
@@ -90,12 +113,15 @@ World:
 - `value_use` 0.36, the value of a unit in use (from the scratch models; its derivation is not recorded).
 - `idle_cost` 0.03 of a unit of capacity's output a month (1 to 5%; range to explore 0.2 to 0.35).
 - `lag` 1 month before help arrives between places (judged).
-- `measure_sigma` 0.01, the relative error of a measured loss (judged).
+- `measure_sigma` 0.01, the relative error of a measured loss, a place's report and an audit's measurement (judged).
+- `false_share` 0.3, the share of its output a place that under-reports leaves out (world; judged, a sweep).
 
 Governed:
 - `horizon` 120 months over which a first filling is paid.
 - `refill` 0.5: the share of ordinary use that may go to refilling a store in calm months (judged).
-- `audit_rate` 0.1: the chance a month that a store is audited (judged).
+- `audit_rate` 0.1: the chance a month that a place is audited, its store and its supply (judged).
+- `audit_z` 3: how many standard errors a report must fall short of the measurement to count as false (judged).
+- `audit_units` 0.05: what an audit costs, in months of use, charged to a place found to have reported falsely (judged).
 - `founding_months` 756: the length of the founding record (the 63 years of the crop record).
 - `place_max`, `society_max`, `stock_step`, `spare_step`: the grid resource accounting searches.
 """
@@ -116,7 +142,10 @@ Base.@kwdef struct SupplyParams
     lag::Int = 1
     refill::Float64 = 0.5
     measure_sigma::Float64 = 0.01
+    false_share::Float64 = 0.3
     audit_rate::Float64 = 0.1
+    audit_z::Float64 = 3.0
+    audit_units::Float64 = 0.05
     founding_months::Int = 756
     place_max::Float64 = 6.0
     society_max::Float64 = 8.0
@@ -155,6 +184,14 @@ function add_loss!(r::LossRecord, share, months)
     r
 end
 
+"What a place reported one month, the help it then received, and the year it falls in: a record an audit can go back over."
+struct SupplyClaim
+    supply::Float64
+    help::Float64
+    due::Bool                        # whether output it may have left out was due
+    year::Int
+end
+
 mutable struct SupplyWorld
     p::SupplyParams
     rule::Symbol
@@ -177,6 +214,12 @@ mutable struct SupplyWorld
     hidden::Vector{Bool}             # places that report no store so as to draw more from others
     found::Vector{Int}               # the month each hidden store was found, 0 if not
     claims::Vector{Tuple{Float64,Float64}}   # risks claimed, never read by the sizing
+    false_report::Vector{Symbol}     # :none, :under (leaves output out of its report) or :idle (does not run its capacity)
+    reports::Vector{Vector{SupplyClaim}}  # since each place was last found to have reported falsely
+    year_entry::Dict{Int,Int}        # which entry of society's record each year wrote
+    debt::Vector{Float64}            # charges still to be paid back, in months of use
+    audits::Vector{Int}
+    charged::Vector{Int}             # audits that found a false report
 end
 
 "Sizes at the middle of `n` equal slices: the sourced distribution without its luck."
@@ -250,7 +293,8 @@ function supply_world(p::SupplyParams = SupplyParams(); seed::Integer, rule::Sym
     blank(tag) = SupplyWorld(p, rule, 0, det_rng(seed, tag), det_rng(seed, :supply_measure), det_rng(seed, :supply_audit),
                              zeros(p.places), 0.0, 0.0, 0.0, 0.0, 0.0, SupplyLoss[], [SupplyLoss[] for _ in 1:p.places],
                              zeros(Int, p.places), LossRecord(), LossRecord(), 0.0, falses(p.places), zeros(Int, p.places),
-                             Tuple{Float64,Float64}[])
+                             Tuple{Float64,Float64}[], fill(:none, p.places), [SupplyClaim[] for _ in 1:p.places], Dict{Int,Int}(),
+                             zeros(p.places), zeros(Int, p.places), zeros(Int, p.places))
     w = blank(:supply_loss)
     if rule == :fixed
         w.place_target, w.society_target, w.place_capacity, w.society_capacity = fixed
@@ -306,12 +350,16 @@ longest(losses) = maximum(l -> l.left, losses; init = 0)
 measured(w::SupplyWorld, x) = clamp(x * (1.0 + w.p.measure_sigma * randn(w.measure_rng)), 0.0, 1.0)
 
 """
-    supply_month!(w) -> (use, reachable, felt, unmet, held)
+    supply_month!(w) -> (use, reachable, felt, unmet, held, pay)
 
 One month: losses, upkeep, each place's own capacity and store, then society's capacity, help between places and society's
 store, then refills. Basics come first: among places that help can reach, no one lacks basics while anyone has ordinary use,
 and a shortage is shared equally. `use` is each place's use a head, `felt` and `unmet` the harm a head (all of it, and from
-unmet basics), `held` the stores a head.
+unmet basics), `held` the stores a head, `pay` what each place got: minus its harm, plus the work a place with idle capacity saved
+(at most the value in use of what others supplied in its place).
+
+A place reports what it can supply, and help goes by the report. One that under-reports (`:under`) keeps the output it left
+out: it uses it, and refills its store with it as an honest place would. One that idles its capacity (`:idle`) does not make it.
 """
 function supply_month!(w::SupplyWorld)
     p, n, b = w.p, w.p.places, w.p.basics
@@ -325,35 +373,115 @@ function supply_month!(w::SupplyWorld)
     wide = worst_share(w.society_losses)
     share = [1.0 - (1.0 - wide) * (1.0 - worst_share(w.place_losses[i])) for i in 1:n]
     reachable = [w.troubled[i] == 0 || w.troubled[i] > p.lag for i in 1:n]
-    use, extra = zeros(n), zeros(n)
+    use, extra, out, claim, due = zeros(n), zeros(n), zeros(n), zeros(n), falses(n)
     for i in 1:n
         on = share[i] > 0 ? w.troubled[i] > 1 : w.place_store[i] < w.place_target - 1e-9
-        f = (1.0 - share[i]) * (1.0 + (on ? w.place_capacity : 0.0))
-        use[i] = min(f, 1.0)
-        extra[i] = max(f - 1.0, 0.0)
+        out[i] = (1.0 - share[i]) * (1.0 + (on ? w.place_capacity : 0.0))      # what it can supply
+        due[i] = w.false_report[i] == :under || (on && w.false_report[i] == :idle)
+        claim[i] = w.false_report[i] == :under ? (1.0 - p.false_share) * out[i] :
+                   w.false_report[i] == :idle ? 1.0 - share[i] : out[i]
+        use[i] = min(claim[i], 1.0)
+        extra[i] = max(claim[i] - 1.0, 0.0)
     end
     # each place's store: all that is needed until help arrives, then spread over the months the loss still runs
     for i in 1:n
         gap = 1.0 - use[i]
         gap > 0 || continue
         months = reachable[i] ? max(longest(w.place_losses[i]), longest(w.society_losses), 1) : 1
-        g = w.hidden[i] ? 0.0 : min(gap, w.place_store[i] / months)
+        g = w.hidden[i] ? 0.0 : min(gap, max(1.0 - out[i], 0.0), w.place_store[i] / months)   # its store meets its true gap
         w.place_store[i] -= g
         use[i] += g
     end
     w.year_lack += det_sum([w.rule == :each ? share[i] : 1.0 - use[i] for i in 1:n]) / n
+    before = copy(use)
     spare = share_out!(w, use, reachable, share)
+    help = [max(use[i] - before[i], 0.0) for i in 1:n]
     refill!(w, use, extra, spare, wide)
+    kept = [w.false_report[i] == :under ? keep!(w, i, use[i], out[i] - claim[i]) : 0.0 for i in 1:n]
     for i in 1:n
-        if w.hidden[i] && w.found[i] == 0 && rand(w.audit_rng) < p.audit_rate
-            w.found[i] = w.t
-            w.hidden[i] = false
-        end
+        push!(w.reports[i], SupplyClaim(claim[i], help[i], due[i], (w.t - 1) ÷ 12))
+        audit!(w, i, claim[i], out[i])
     end
     finish_losses!(w)
+    saved = zeros(n)
+    for i in 1:n
+        w.false_report[i] == :under && (use[i] = kept[i])
+        w.false_report[i] == :idle && (saved[i] = max(min(out[i], 1.0) - min(claim[i], 1.0), 0.0))
+    end
+    pay_back!(w, use)
     felt = det_sum([month_harm(c; basics = b, value_use = p.value_use) for c in use]) / n
     unmet = det_sum([month_harm(c; basics = b, value_use = 0.0) for c in use]) / n
-    (use = use, reachable = reachable, felt = felt, unmet = unmet, held = det_sum(w.place_store) / n + w.society_store)
+    pay = [p.value_use * saved[i] - month_harm(use[i]; basics = b, value_use = p.value_use) for i in 1:n]
+    (use = use, reachable = reachable, felt = felt, unmet = unmet, held = det_sum(w.place_store) / n + w.society_store, pay = pay)
+end
+
+"""
+An audit of a place, at the audit rate: a hidden store is found, and its report of supply is checked against a measurement.
+Where the report falls short beyond the noise, measured supply replaces what it reported since it was last found out: society's
+record drops the lack that was not there, and all help wrongly drawn is charged back with the audit (8.76, 8.82). Three numbers
+are drawn for every place every month, so that arms on one seed meet the same audits.
+"""
+function audit!(w::SupplyWorld, i, claim, out)
+    p = w.p
+    u, a, b = rand(w.audit_rng), randn(w.audit_rng), randn(w.audit_rng)
+    u < p.audit_rate || return
+    w.audits[i] += 1
+    if w.hidden[i]
+        w.found[i] == 0 && (w.found[i] = w.t)
+        w.hidden[i] = false
+    end
+    reported = max(claim * (1.0 + p.measure_sigma * a), 0.0)
+    seen = max(out * (1.0 + p.measure_sigma * b), 0.0)
+    false_supply(reported, seen; sigma = p.measure_sigma, z = p.audit_z) > 0 && reported > 0 || return
+    w.charged[i] += 1
+    ratio, drawn = seen / reported, 0.0
+    for c in w.reports[i]
+        c.due || continue
+        fix = supply_correction(c.supply, ratio)
+        drawn += wrongly_drawn(c.help, fix)
+        if haskey(w.year_entry, c.year)
+            k = w.year_entry[c.year]
+            w.society_record.share[k] = max(w.society_record.share[k] - fix / (12 * p.places), 0.0)
+        elseif c.year == (w.t - 1) ÷ 12
+            w.year_lack = max(w.year_lack - fix / p.places, 0.0)
+        end
+    end
+    w.debt[i] += caught_charge(drawn, 0.0, p.audit_units)
+    empty!(w.reports[i])
+end
+
+"""
+A place that left `left_out` of its output out of its report has it for itself, and refills its store as an honest place would:
+from what is beyond normal use, and in a calm month from a share of its ordinary use. Returns what it uses.
+"""
+function keep!(w::SupplyWorld, i, use, left_out)
+    p = w.p
+    have = use + max(left_out, 0.0)
+    need = max(w.place_target - w.place_store[i], 0.0)
+    put = min(need, max(have - 1.0, 0.0))
+    used = min(have - put, 1.0)
+    w.troubled[i] == 0 && (put += min(need - put, p.refill * max(used - p.basics, 0.0)); used = min(have - put, 1.0))
+    w.place_store[i] += put
+    used
+end
+
+"What is owed is paid out of use above basics, never out of basics, to those short of normal use, else into society's store."
+function pay_back!(w::SupplyWorld, use)
+    b = w.p.basics
+    for i in eachindex(use)
+        paid = min(w.debt[i], max(use[i] - b, 0.0))
+        paid > 0 || continue
+        use[i] -= paid
+        w.debt[i] -= paid
+        gap = det_sum([j == i ? 0.0 : 1.0 - use[j] for j in eachindex(use)])
+        back = min(paid, gap)
+        if back > 0
+            for j in eachindex(use)
+                j == i || (use[j] += (1.0 - use[j]) * (back / gap))
+            end
+        end
+        w.society_store += (paid - back) / w.p.places
+    end
 end
 
 """
@@ -459,7 +587,11 @@ function finish_losses!(w::SupplyWorld)
     end
     filter!(l -> l.left > 0, w.society_losses)
     if w.t % 12 == 0
-        w.rule == :today || add_loss!(w.society_record, measured(w, w.year_lack / 12), 12)
+        if w.rule != :today
+            before = length(w.society_record.share)
+            add_loss!(w.society_record, measured(w, w.year_lack / 12), 12)
+            length(w.society_record.share) > before && (w.year_entry[(w.t - 1) ÷ 12] = before + 1)
+        end
         w.year_lack = 0.0
     end
 end

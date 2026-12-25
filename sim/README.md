@@ -1473,22 +1473,67 @@ months in 32 of 32.
 The world was changed once after a first look at a few seeds: spare capacity had run only in the struck place, so the use
 that helpers gave up was recorded by neither scale, and the rule fell to 90% of the best fixed reserves.
 
-**Governed thresholds** (defaults judged unless said): `horizon` 120 months over which a first filling is paid; `refill` 0.5
+### False reports of supply (stage 1b)
+
+A place reports what it can supply each month, and help goes by the report. One that under-reports keeps what it left out. One
+that idles its capacity does not make it. The report is a claim (8.82). The audit that looks for hidden stores also measures
+supply. Where the report falls short of the measurement beyond the noise (`false_supply_ref`), measured supply replaces it in
+society's record since the place was last found out, and the help wrongly drawn is charged back with the audit
+(`caught_charge_ref`, 8.76), paid out of use above basics.
+
+32 paired seeds of 30 years, one place in ten, against the same place honest, value a month (95% intervals;
+`sim/battery/supply.jl false`, `sim/battery/results/uw14_false.csv`):
+
+| Place 1 | Its pay | Society's reserve (honest: 0.171) |
+| :-- | :-- | :-- |
+| under-reports 30%, not audited | +0.0041 (0.0029 to 0.0053) | +0.0081 (0.0043 to 0.0120) |
+| under-reports 30%, audited | -0.220 (-0.225 to -0.216) | no clear change |
+| idles its capacity, not audited | +0.0072 (-0.0002 to 0.0145) | +0.0042 (0.0019 to 0.0065) |
+| idles its capacity, audited | -0.070 (-0.077 to -0.062) | no clear change |
+| under-reports 3%, audited | -0.0072 (-0.0083 to -0.0062) | no clear change |
+
+Honest places with 1% reading errors were charged in 24 of 19,029 audits (0.13%). An idle place's pay counts the work others
+did in its place at the most it could be worth, the value in use.
+
+**How it can still be gamed.**
+- A lie is found only in a month that is audited, one in ten. Charging back what was drawn does not deter a lie told once or
+  rarely (`rarely_found_report_pays`).
+- One finding applies its measured ratio to all earlier reports and closes them. A place that lies a little most months and
+  much in some can be found on a small lie and keep the large ones.
+- A shortfall inside the noise bar (about 4% at these settings) is not flagged except by chance.
+- A debt is paid only from use above basics, so a place that is never above basics never pays.
+- A place that idles capacity which would only have filled its own store claims nothing from anyone, and is left alone.
+- An auditor in league with a place, or a biased measurement, is not modelled.
+
+### Dear spare capacity: tried, not kept (stage 1b)
+
+Where idle capacity is dear the best pair mostly holds more store than the rule, since a second loss can arrive before the
+store is refilled. Tried in a scratch copy of the rule: each recorded loss meets the store half drawn down with chance
+`min(1, losses a month x (its months + refill time))`, the refill time being the store used over the refill from ordinary use
+plus spare capacity. Predicted before: 22 of 27 dear cases at 90% of the best gain, lowest about 60%, kept with probability
+0.3. Found: 18 of 27 still (lowest 47% to 63%, median 93% to 99%, five fall, the worst by 20 points); of the 45 cheap cases
+44 still, three fall by up to 0.2 points. The keep test (dear clearly better, no cheap case lower) is not met, so the rule is
+unchanged. Three other forms of the term (whole drawdown, or refill time alone) did no better.
+
+**Governed thresholds** (defaults judged unless said): `audit_z` 3 standard errors before a report counts as false;
+`audit_units` 0.05 months of use charged for the audit on a finding; `horizon` 120 months over which a first filling is paid; `refill` 0.5
 of ordinary use may refill a store in calm months; `audit_rate` 0.1 a month; `founding_months` 756 (the length of the crop
 record); the searched grid (`place_max` 6, `society_max` 8, `stock_step` 0.1, `spare_step` 0.05, capacity 0 to 1); resizing
 every 12 months. World figures and their sources: `docs/CALIBRATION.md` section 11.
 
 **Noise**: losses (their own stream, the same for every arm on a seed); the measured size of each loss and of society's
-yearly lack (`measure_sigma` 0.01, its own stream); audits (`audit_rate`, its own stream).
+yearly lack (`measure_sigma` 0.01, its own stream); audits (`audit_rate`), and the errors of each place's report and of the
+audit's measurement (`measure_sigma`), on the audits' stream. World: `false_share` 0.3 (a sweep).
 
 **Gaming**: a claimed risk changes nothing, since only measured losses are read. A place that hides its store keeps it while
-others give up ordinary use; audits find it at their rate, and until then the harm stands. Not yet answered: a place that
-under-reports its supply, or lets its own capacity idle so that society's record grows.
+others give up ordinary use; audits find it at their rate, and until then the harm stands. False supply: above.
 
 **Toy assumptions**: equal places; one resource; losses of twelve months; help moves freely once it arrives; running spare
 capacity costs no more than leaving it idle; the refill from spare capacity is not counted when sizing.
 
-**Parsimony**: new rules `basics_share_ref`, `unmet_harm_ref`, `month_harm_ref` and `ra_surplus_ref`. The harm is valued by
+**Parsimony**: new rules `basics_share_ref`, `unmet_harm_ref`, `month_harm_ref` and `ra_surplus_ref`, and three readings for
+false reports (`false_supply_ref`, `supply_correction_ref`, `wrongly_drawn_ref`); the charge is the existing
+`caught_charge_ref` and the audit is the one for stores. The harm is valued by
 the existing value function. `ra_commons_reserve_ref` stays in the whole world until stage 2 replaces it.
 
 ## Governed thresholds

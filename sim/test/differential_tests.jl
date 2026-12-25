@@ -262,6 +262,22 @@ end
                                                                    idle_cost = k, horizon = h, max_stock = 3.0, stock_step = 0.5,
                                                                    spare_step = 0.25); [s.store, s.capacity, s.cost, s.cost_nothing]),
                        (x, w, T, b, v, u, k, h) -> supply_surplus_oracle(x, w, T, b, v, u, k, h); trials = 200) == (guard = 0, value = 0)
+    @test differential(:false_supply,
+                       r -> (rand(r) < 0.1 ? hostile(r) : rand(r), rand(r) < 0.1 ? hostile(r) : rand(r),
+                             rand(r) < 0.1 ? hostile(r) : 0.1 * rand(r), rand(r) < 0.1 ? hostile(r) : 4 * rand(r)),
+                       (a, b, s, z) -> fin(a, b, s, z) && a >= 0 && b >= 0 && s >= 0 && z >= 0,
+                       (a, b, s, z) -> false_supply(a, b; sigma = s, z = z),
+                       (a, b, s, z) -> b - a > z * sqrt(2.0) * s * b ? b - a : 0.0) == (guard = 0, value = 0)
+    @test differential(:supply_correction,
+                       r -> (rand(r) < 0.1 ? hostile(r) : 1.4 * rand(r), rand(r) < 0.1 ? hostile(r) : 2 * rand(r)),
+                       (c, q) -> fin(c, q) && c >= 0 && q >= 0,
+                       (c, q) -> supply_correction(c, q),
+                       (c, q) -> max(min(c * max(q, 1.0), 1.0) - min(c, 1.0), 0.0)) == (guard = 0, value = 0)
+    @test differential(:wrongly_drawn,
+                       r -> (rand(r) < 0.1 ? hostile(r) : rand(r), rand(r) < 0.1 ? hostile(r) : rand(r)),
+                       (h, c) -> fin(h, c) && h >= 0 && c >= 0,
+                       (h, c) -> wrongly_drawn(h, c),
+                       (h, c) -> max(min(h, c), 0.0)) == (guard = 0, value = 0)
     @test differential(:ra_contraction_factor,
                        r -> (rand(r) < 0.1 ? hostile(r) : 10 * rand(r), rand(r) < 0.1 ? hostile(r) : 6 * rand(r) - 0.5,
                              rand(r) < 0.1 ? hostile(r) : rand(r), rand(r) < 0.1 ? hostile(r) : rand(r)),

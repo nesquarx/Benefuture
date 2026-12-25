@@ -42,6 +42,26 @@ def month_harm_ref (c basics valueUse quad lin : Float) (weights : Array Float) 
       hurt + valueUse * o0 * det_log (o0 / o)
 
 /--
+  A place's report of what it can supply is a claim (8.82). What an audit's measurement shows it left out: the difference,
+  where it is beyond `z` standard errors of two readings with relative error `sigma` each, and nothing otherwise.
+-/
+def false_supply_ref (reported measured sigma z : Float) : Float :=
+  let gap := measured - reported
+  if gap > z * Float.sqrt 2.0 * sigma * measured then gap else 0.0
+
+/-- What the record was short of a month's supply, when the audit found supply `ratio` times the report: use is at most 1. -/
+def supply_correction_ref (reported ratio : Float) : Float :=
+  let truly := reported * (if ratio > 1.0 then ratio else 1.0)
+  let a := if truly < 1.0 then truly else 1.0
+  let b := if reported < 1.0 then reported else 1.0
+  if a > b then a - b else 0.0
+
+/-- Help wrongly drawn in a month: the help received, up to what the correction shows was not needed. -/
+def wrongly_drawn_ref (help correction : Float) : Float :=
+  let d := if help < correction then help else correction
+  if d > 0.0 then d else 0.0
+
+/--
   What one recorded loss (share `x` of supply lost for `w` months) leaves, with a store `S` and spare extraction capacity `e`:
   (harm left, store used). The first month runs at `1 - x`, later months at `min ((1 - x)(1 + e)) 1`; the store covers the
   same share of every month's gap.

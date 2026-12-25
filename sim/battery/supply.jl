@@ -3,8 +3,10 @@
 #   julia --project=sim sim/battery/supply.jl select   # the best fixed reserves, chosen on seeds 101:104
 #   julia --project=sim sim/battery/supply.jl study    # 2 to 4: 32 seeds of 1,200 months, paired
 #   julia --project=sim sim/battery/supply.jl range    # other basics shares and costs of idle capacity, 8 seeds of 600 months
+#   julia --project=sim sim/battery/supply.jl false    # 1b: false reports of supply, 32 seeds of 360 months, paired with honesty
 using BenefutureSim, Statistics
 include(joinpath(@__DIR__, "..", "test", "supply_exact.jl"))
+include(joinpath(@__DIR__, "..", "test", "p99_false.jl"))
 
 const RESULTS = joinpath(@__DIR__, "results")
 # chosen by `select`: (place store, society store, place capacity, society capacity)
@@ -92,8 +94,42 @@ function range_()
     end
 end
 
+function false_reports(seeds = 1:32)
+    path = joinpath(RESULTS, "uw14_false.csv")
+    # rows already written are kept, so a stopped run resumes; delete the file after any change to the rules or the world
+    done = Dict{Tuple{String,Int},NTuple{5,Float64}}()
+    if isfile(path)
+        for line in readlines(path)[2:end]
+            f = split(line, ",")
+            length(f) == 7 && (done[(String(f[1]), parse(Int, f[2]))] = Tuple(parse.(Float64, f[3:7])))
+        end
+    end
+    isfile(path) || write(path, "arm,seed,pay,others,society,audits,charged\n")
+    arms = (("honest", :none, SupplyParams()), ("under", :under, SupplyParams()), ("idle", :idle, SupplyParams()),
+            ("under_unaudited", :under, SupplyParams(audit_rate = 0.0)), ("idle_unaudited", :idle, SupplyParams(audit_rate = 0.0)),
+            ("under_small", :under, SupplyParams(false_share = 0.03)))
+    open(path, "a") do io
+        for (name, kind, p) in arms
+            for s in seeds
+                haskey(done, (name, s)) && continue
+                x = p99_false_run(kind; seed = s, p)
+                done[(name, s)] = (x.pay, x.others, x.society, sum(x.world.audits), sum(x.world.charged))
+                println(io, join((name, s, done[(name, s)]...), ","))
+                flush(io)
+            end
+            r = [done[(name, s)] for s in seeds]
+            h = [done[("honest", s)] for s in seeds]
+            d(k) = [r[i][k] - h[i][k] for i in eachindex(r)]
+            println(name, ": pay ", interval(d(1)), "; others' harm ", interval(d(2)), "; society's reserve ", interval(d(3)),
+                    " on ", mean(x[3] for x in h), "; charged ", Int(sum(x[4+1] for x in r)), " of ", Int(sum(x[4] for x in r)), " audits")
+            flush(stdout)
+        end
+    end
+end
+
 mode = isempty(ARGS) ? "study" : ARGS[1]
 mode == "cases" && (cases(); cases((0.2, 0.3, 0.35), "uw14_cases_dear.csv"))
 mode == "select" && select()
 mode == "study" && study()
 mode == "range" && range_()
+mode == "false" && false_reports()

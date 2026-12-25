@@ -1390,7 +1390,11 @@ used for one food-like resource; none has been back-tested, so each is **unteste
 | Help between places arrives | after 1 month | none | Judged | Low |
 | Basics' share of normal use | 0.81 (food-like); 0.3 and 0.6 as other resources | UW14 brief | Judged | Low |
 | Happiness lost with share m of basics unmet | 11 m² + 0.5 m thresholds of significance a month | UW14 brief | Judged | Low |
-| Error of a measured loss | 1% of its size | none | Judged, the mildly imperfect default (8.33) | Low |
+| Error of a measured loss, a supply report and an audit | 1% | none | Judged, the mildly imperfect default (8.33) | Low |
+| Share of its output a false reporter leaves out | 30% (3% also run) | none; a property of the case studied | Judged, a sweep | Low |
+| Chance a place is audited in a month (governed) | 0.1 | none | Judged | Low |
+| Bar for a false report (governed) | 3 standard errors | the project's replication bar | Judged | Medium |
+| Cost of an audit charged on a finding (governed) | 0.05 months of use | none | Judged | Low |
 
 The value of a month's harm is the reference's own value of a person's loss of happiness (`plan_value_ref`). The scratch
 models used a fitted curve that stands 4 to 12 times higher; their reserve sizes should not be quoted.

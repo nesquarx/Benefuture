@@ -3,6 +3,7 @@
 # module's world of ten places and one society, over tens of years.
 
 include(joinpath(@__DIR__, "supply_exact.jl"))
+include(joinpath(@__DIR__, "p99_false.jl"))
 
 """
 Unmet basics, summed over the loss, with a store of `S` months of use spread evenly over the months the loss still runs, and
@@ -118,4 +119,31 @@ end
     @test reinterpret.(UInt64, (a.felt, a.unmet, a.held, a.capacity, a.net)) === reinterpret.(UInt64, (b.felt, b.unmet, b.held, b.capacity, b.net))
     c = run_supply(; seed = 10, months = 120)
     @test c.felt != a.felt
+end
+
+@testset "P99 a false report does not pay, and leaves society's reserve as it was" begin
+    for kind in (:under, :idle)
+        honest = [p99_false_run(:none; seed = s, months = 360) for s in 1:8]
+        liar = [p99_false_run(kind; seed = s, months = 360) for s in 1:8]
+        gain = [liar[i].pay - honest[i].pay for i in 1:8]
+        hurt = [liar[i].others - honest[i].others for i in 1:8]
+        more = [liar[i].society - honest[i].society for i in 1:8]
+        @info "P99 false report" kind gain = paired_effect(gain; direction = :down) hurt = paired_effect(hurt) more = paired_effect(more) society = mean(r.society for r in honest)
+        @test paired_effect(gain; direction = :down).significant                       # lying does not pay
+        @test equivalent(more; margin = 0.1 * mean(r.society for r in honest)).equivalent  # society holds the honest size
+    end
+end
+
+@testset "P99 an honest place with measurement noise is rarely charged" begin
+    audits = charged = 0
+    for s in 1:8
+        w = p99_false_run(:none; seed = s, months = 360).world
+        audits += sum(w.audits); charged += sum(w.charged)
+    end
+    ci = proportion_interval(charged, audits; z = 2)
+    @info "P99 honest audits" audits charged ci
+    @test ci.hi < 0.01
+    # the bar is what keeps it rare: at one standard error many honest reports would be charged
+    w = p99_false_run(:none; seed = 1, months = 360, p = SupplyParams(audit_z = 1.0)).world
+    @test sum(w.charged) > 0.05 * sum(w.audits)
 end
