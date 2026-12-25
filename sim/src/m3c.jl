@@ -2590,6 +2590,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             src = Dict(k => 0.0 for k in LEARNING_SOURCES)
             before = peak_now()
             pop_breakthroughs[] += learning_month!(ls, lp, du, src, adults_now, kids, pop_trng, pop_trng, pop_rrng; work = false)
+            pop_lessons_cnt[] += length(kids) + length(adults_now)   # one lesson each: school or an adult class
             s.u .+= du
             fall!(:teaching, before)
             lrec[] = max(ls.records, teachable_peak(ls))   # the records hold the best teachable level anyone has reached
@@ -2632,7 +2633,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             alive_now = findall(being_alive)
             adults_b = [b for b in alive_now if pop_born[b] == 0]
             if !isempty(adults_b) && !isempty(alive_now)
-                lvl_u, lvl_h = toy_level.(s.u), toy_level.(s.h)
+                # A birth is weighed on the care contract's measure, as without learning: a dependant counts at the share of its mature
+                # level its age gives (read against the age norm instead, a newborn would lower the floor and many births be refused).
+                lvl_u = Float64[learn && pop_born[b] > 0 ? pop_mature_u[b] * min(pop_elapsed[b], p.pop_birth_window) / p.pop_birth_window : toy_level(s.u[b])
+                                for b in eachindex(s.u)]
+                lvl_h = Float64[learn && pop_born[b] > 0 ? max(pop_mature_h[b] * min(pop_elapsed[b], p.pop_birth_window) / p.pop_birth_window, pop_baseline[b]) : toy_level(s.h[b])
+                                for b in eachindex(s.h)]
                 med_u = median(lvl_u[alive_now]); med_h = median(lvl_h[alive_now])
                 avg_u = mean(lvl_u[adults_b]); avg_h = mean(lvl_h[adults_b])
                 base_h = floor_quantile(lvl_h[alive_now], t.q)

@@ -81,7 +81,7 @@ end
     @test !occursin("L.spec", body) && !occursin("lw_spec!", body) && !occursin("lw_plan", body)
     # every pre-execution prediction in the coupled world reads the knowable plan
     m3 = read(joinpath(@__DIR__, "..", "src", "m3c.jl"), String)
-    preds = [mm.match for mm in eachmatch(r"predict\((?:mrng|irng), MetricModel\([^;]*?\), [^;]*?; foresight = p\.foresight\)", m3)]
+    preds = [mm.match for mm in eachmatch(r"predict\((?:mrng|irng), MetricModel\([^;]*?\), [^;]*?; foresight = p\.foresight(?:, prop = learn)?\)", m3)]
     @test length(preds) == 6 && all(x -> occursin(", kn(", x), preds)
     # ACCEPTANCE 1: no modifier in the world, nothing found, nobody held out (many seeds, structural)
     r0 = [p85_run(s; p_mod = 0.0, delta = 0.3, delta_sign = 0.0) for s in 1:6]

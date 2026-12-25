@@ -181,6 +181,6 @@ end
     end
     @test happiness_step(57, 50, 100) == happiness_step(57, 50, 0)       # at the ceiling, more good counts nothing
     @test happiness_step(30, 50, 1) == happiness_step(30, 50, 0) + 1.5   # far below the usual level, good counts half as much again
-    @test happiness_step(50, 50, 12) > 57                       # one large month can still pass the ceiling: the weight is read on last month
+    @test happiness_step(50, 50, 12) == 57                      # no gain passes the ceiling, however large the month
     @test path(1, -3.0)[2] == happiness_step(50, 50, 0) - 3     # harm counts in full
 end
