@@ -1394,3 +1394,54 @@ used for one food-like resource; none has been back-tested, so each is **unteste
 
 The value of a month's harm is the reference's own value of a person's loss of happiness (`plan_value_ref`). The scratch
 models used a fitted curve that stands 4 to 12 times higher; their reserve sizes should not be quoted.
+
+## 12. Disasters (UW15 stage 1)
+
+The figures of `sim/src/disasters.jl` (probe `P102`). Happiness is in starting standard deviations, supply in person-months of
+normal use. "Read" means the document was opened and the figure seen in it.
+
+Official tables and reports, listed first:
+
+| Source | Read? | What it gives |
+| :-- | :-- | :-- |
+| CRED, EM-DAT: [2023](https://files.emdat.be/reports/2023_EMDAT_report.pdf) and [2024](https://files.emdat.be/reports/2024_EMDAT_report.pdf) annual reports | yes | 2003 to 2022 a year: 64,148 deaths, 175.5 million affected, US$196.3 billion damage, recorded for a third of events. Natural hazards only; small events left out |
+| UNDRR and WMO, [Global status of multi-hazard early warning systems 2023](https://www.undrr.org/publication/global-status-multi-hazard-early-warning-systems-2023) | **no** (refused) | 4.05 against 0.71 deaths per 100,000 by warning coverage: **unverified**, from a search summary |
+| UN News, [2022 on the UNDRR and WMO report](https://news.un.org/en/story/2022/10/1129502) | yes | Deaths eight times higher with limited warning coverage |
+| Global Commission on Adaptation 2019, [Adapt Now](https://gca.org/wp-content/uploads/2019/09/GlobalCommission_Report_FINAL.pdf) | yes | 24 hours' warning of a storm or heat wave can cut damage by 30% |
+| WHO 2022, [excess deaths of COVID-19](https://www.who.int/news/item/05-05-2022-14.9-million-excess-deaths-were-associated-with-the-COVID-19-pandemic-in-2020-and-2021) | yes | 14.9 million in 2020 and 2021 (13.3 to 16.6) |
+| World Bank indicators `SP.POP.TOTL`, `NY.GDP.MKTP.CD`, world | yes | 7.2 billion people (7.9 in 2021) and US$72.1 trillion a year, means of 2003 to 2022 |
+| Gallup on the Lloyd's Register Foundation [World Risk Poll 2024](https://news.gallup.com/poll/645824/early-warnings-disasters-world-improving.aspx) | yes | 30% met a natural-hazard disaster in five years; 70% of them had at least one warning |
+
+| Figure | Default (range) | Source | Sourced, derived or judged | Confidence |
+| :-- | :-- | :-- | :-- | :-- |
+| `local_rate` a month | 0.0575 (0.02 to 0.1) | World Risk Poll 30% in five years: 6.9% a year, over `local_share` | Derived from the poll. The EM-DAT derivation missed it (below): **untested** | Low to medium |
+| `local_share` | 0.1 (0.05 to 0.2) | none; the simulation's `hazard_share` | Judged | Low |
+| `catastrophe_rate` a month | 0.01/12 (0.005 to 0.02 a year) | [Marani et al. 2021](https://doi.org/10.1073/pnas.2105482118): a COVID-scale pandemic returns in 129 years on average (read); section 3.9's 0.5 to 2% | Derived, rounded up for other catastrophes | Low to medium |
+| `catastrophe_share` | 0.5 | none; the stress world's 35 to 50% | Judged | Low |
+| `local_death`, a touched person, at the mean size | 1.3e-4 | EM-DAT 64,148 deaths a year over 7.2 billion (8.9e-6 a person) over 6.9% | Derived | Medium for the person-year figure, low per event |
+| `catastrophe_death` | 3.8e-3 | WHO 14.9 million over 7.9 billion (0.19%), over half touched | Derived from one pandemic | Low |
+| `injured_per_death` | 2.6 (0.7 to 4) | [Disaster injury review](https://pmc.ncbi.nlm.nih.gov/articles/PMC5972170) (read): 760,000 killed and 2 million injured in ten years; earthquakes 3 to 4, floods about 0.7 ([Doocy et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/3644291), read) | Sourced | Medium; injury has no common definition |
+| `injury_loss` | 0.9 (0.4 to 0.9) | [Oswald and Powdthavee](https://warwick.ac.uk/fac/soc/economics/staff/ajoswald/download/hedonic_adaptation.pdf) (read): serious disability lowers life satisfaction by 1.144 on a scale of standard deviation 1.27 (milder 0.464) | Derived: a disaster injury is taken as serious | Low |
+| `lasting_keep` | 0.6 (0.5 to 0.7) | [the same, published](https://econpapers.repec.org/RePEc:eee:pubeco:v:92:y:2008:i:5-6:p:1061-1077) (abstract read): adaptation of 30 to 50% | Sourced | Medium |
+| `lasting_share` of injuries | 0.2 | none | Judged | Low |
+| `keep` a month | halves in 4.5 months | BACKPROPAGATION 8.116 | As there | As there |
+| Size of an event and its spread | Pareto 2, median 1; log-normal CV 1; both capped at 20 medians | section 3.9, 8.193 | As there | As there |
+| `local_loss`, `catastrophe_loss`, median | 0.1, 0.5 | none | Judged | Low |
+| `local_supply`, `catastrophe_supply`, median; months | 0.2, 0.4; 3, 12 | none; section 11's community losses | Judged | Low |
+| `p_timely` | 0.7 (0 to 1) | World Risk Poll 70%; [Brotzge et al. 2013](https://training.weather.gov/wdtd/courses/rac/severe/qlcs-tornado/story_content/external_files/Brotzge_2013.pdf) (read): 75% of US tornadoes warned in advance | Sourced, today's institutions: a baseline to sweep | Medium |
+| `false_share` of warnings | 0.6 (0.3 to 0.8) | [NWS Birmingham](https://www.weather.gov/bmx/research_falsealarms) (read): 83% then 58% of tornado warnings false | Sourced, one office, a hard hazard | Low |
+| `p_act`, people with no guardian | 0.5 (0.3 to 0.8) | [Hurricane Sandy survey](https://pmc.ncbi.nlm.nih.gov/articles/PMC4745975/) (read): 49% evacuated, 31% in the highest zone | Sourced, one event | Low |
+| `cut_loss` | 0.2 (0.1 to 0.35) | [Kreibich et al. 2021](https://eprints.whiterose.ac.uk/178221/) (read): flood loss ratios down 4 of 21 and 2 of 11 points when people know what to do; Adapt Now 30% | Sourced | Medium for floods, none for others |
+| `cut_death`, `cut_injury` | 0.6 (0.4 to 0.85) | [Sutter and Simmons 2006](https://studio.m-anage.com/ams/Annual2006/techprogram/paper_104493.htm) (abstract read): tornado injuries down over 40% with a warning, whether heeded or not; deaths mixed. UN News: eight times (88%), a comparison of countries that differ in much else | Judged between the two: **untested** | Low |
+| `diligence` | 0.95 | the simulation's `diligence_default` | As there | Low |
+| `record_miss`, `act_cost`, `measure_σ` | 0.02; 0.05 person-months a person; 0.1 | none | Judged | Low |
+
+**Back-tests.**
+1. The share of people touched in a year, derived from EM-DAT (175.5 million over 7.2 billion: 2.4%), against the World Risk
+   Poll, which it did not use (6.9%): **missed by 2.8 times**. EM-DAT leaves out small events. The default then took the
+   poll's figure, so the rate is untested.
+2. Supply lost a year, from the judged shares and months: 0.6% of supply, against EM-DAT's recorded damage, not used, of
+   0.27% of world product. Within 2.2 times, with damage recorded for only a third of events and damage to assets not being
+   lost supply. A weak check of the order of size.
+3. Deaths a year in the model, 1.6 per 100,000, lie between 0.71 and 4.05; the two are unverified and the model's inputs
+   share their database, so this is not counted as a test.
