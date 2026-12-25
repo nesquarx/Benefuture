@@ -2090,6 +2090,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # come from the being's own stream and, unless the learned world is on, have no effect).
     pop_care_sum, pop_care_n = priced_pop ? (zeros(t.n), zeros(t.n)) : (Float64[], Float64[])
     pop_groups = Vector{Any}()
+    pop_levels = NamedTuple{(:adults, :floor_u, :median_u, :peak_u, :floor_h, :median_h, :sd_u, :fallen, :fall_max),
+                            Tuple{Int,Float64,Float64,Float64,Float64,Float64,Float64,Int,Float64}}[]
     pop_trait = Bool[]
     being_trait(b) = (while length(pop_trait) < b
                           k = length(pop_trait) + 1
@@ -2181,6 +2183,18 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             push!(tr.worst_drop, wd)
             push!(pop_groups, group_record())
+            # Measurement only (8.245): the grown beings' levels each month, and who lost understanding since the last one.
+            prev = last_state[][1]
+            fallen, fall_max = 0, 0.0
+            for b in 1:min(length(prev), length(s.u))
+                (being_alive[b] && prev[b] - s.u[b] > 1e-9) || continue
+                fallen += 1; fall_max = max(fall_max, prev[b] - s.u[b])
+            end
+            ad = [b for b in eachindex(s.u) if being_alive[b] && pop_born[b] == 0]
+            au, ah = s.u[ad], s.h[ad]
+            isempty(ad) || push!(pop_levels, (adults = length(ad), floor_u = floor_quantile(au, t.q), median_u = det_median(au), peak_u = maximum(au),
+                floor_h = floor_quantile(ah, t.q), median_h = det_median(ah), sd_u = length(au) > 1 ? std(au) : 0.0,
+                fallen = fallen, fall_max = fall_max))
         end
         last_state[] = (copy(s.u), copy(s.h))
     end
@@ -2803,7 +2817,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                       escrow_held = pop_escrow_held[], escrow_spent = pop_escrow_spent[],
                                                       escrow_clawback = pop_escrow_clawback[], escrow_refund = pop_escrow_refund[],
                                                       baseline_paid = pop_baseline_paid[],
-                                                      population_alive = count(being_alive), population_total = length(s.u), groups = pop_groups,
+                                                      population_alive = count(being_alive), population_total = length(s.u), groups = pop_groups, levels = pop_levels,
                                                       mean_personhood = any(being_alive) ? mean(being_personhood[being_alive]) : 0.0,
                                                       refused_money = ledger.refused_money[],
                                                       support = !priced_pop ? nothing : (; (k => getfield(ledger, k)[] for k in keys(ledger))...,
