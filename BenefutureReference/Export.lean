@@ -261,6 +261,9 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_fr_permissible] def frPermissible (irreparable irreversible longterm passing timeLoss confidence : Float) : UInt8 :=
   if fr_permissible_ref irreparable irreversible longterm passing timeLoss confidence then 1 else 0
 
+@[export bf_fr_gate] def frGate (value hurt irreparable irreversible longterm passing timeLoss confidence : Float) : UInt8 :=
+  if fr_gate_ref value hurt irreparable irreversible longterm passing timeLoss confidence then 1 else 0
+
 @[export bf_vote_reputation] def voteReputation (right : UInt8) (value scale voters held total : Float) : Float :=
   vote_reputation_ref (right != 0) value scale voters held total
 

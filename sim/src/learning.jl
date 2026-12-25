@@ -38,9 +38,13 @@ slower, since below the usual level good counts for more: it keeps `happiness_ke
 function happiness_step(h::Real, usual::Real, delivered::Real; settles::Real = 0.857, drop::Real = 8.4, ceiling::Real = 7.0)
     check(all(isfinite, (h, usual, delivered)), "finite inputs")
     keep, base = happiness_keep(settles, drop, ceiling), usual - drop
-    counted = delivered > 0 ? clamp((usual + ceiling - h) / ceiling, 0.0, 1.5) * delivered : float(delivered)
-    base + keep * (h - base) + counted
+    faded = base + keep * (h - base)
+    delivered > 0 || return faded + float(delivered)
+    min(faded + happiness_weight(h, usual; ceiling) * delivered, max(faded, usual + ceiling))   # no gain passes the ceiling
 end
+
+"How much of a delivered good counts, read on last month's level: in full at the usual level, none at its ceiling, at most half as much again."
+happiness_weight(h::Real, usual::Real; ceiling::Real = 7.0) = clamp((usual + ceiling - h) / ceiling, 0.0, 1.5)
 
 "The share of its distance from `usual - drop` that happiness keeps in a month with nothing delivered, given the share `settles` seen in ordinary life."
 function happiness_keep(settles::Real, drop::Real, ceiling::Real)
@@ -70,6 +74,13 @@ Base.@kwdef struct LearningParams
     adult_age::Float64 = 18.0       # years; school ends and work starts
     teach_top::Float64 = 1 / 3      # teachers are the top share of adults
     read_top::Float64 = 0.1         # readers and researchers are the top share of adults
+    # Read by the living world (`M3cParams.pop_learning`), where actions are the work (8.238):
+    sd::Float64 = 10.0              # levels per standard deviation of adults
+    work_skill::Float64 = 0.6       # the skill that passes on `work_rate` of a lead
+    work_spread::Float64 = 0.8325546111576977  # log standard deviation of one action's gain per being (sqrt(log 2))
+    settles::Float64 = 0.857        # share of a change of happiness left a month later
+    horizon::Int = 120              # months over which a lasting change is valued (8.64: ten years)
+    lasting_harm::Float64 = 0.1     # a predicted loss of understanding above this many SD is lasting harm (8.238)
 end
 
 function check(p::LearningParams)
@@ -78,6 +89,7 @@ function check(p::LearningParams)
     check(p.learn_rate <= 12 && p.adult_share <= 1 && p.read_rate <= 1 && p.work_rate <= 1 && p.teachable <= 1 && p.heritability <= 1,
           "shares in [0, 1], learn_rate at most 12 a year")
     check(p.find_step > 0 && p.school_start < p.adult_age && 0 < p.teach_top <= 1 && 0 < p.read_top <= 1, "positive find step and shares of adults")
+    check(p.sd > 0 && p.work_skill > 0 && p.settles < 1 && p.horizon >= 1, "positive scale of levels, skill and horizon, happiness that settles")
 end
 
 "Deterministic Poisson draw by inversion (small means)."
@@ -154,16 +166,14 @@ function run_learning(p::LearningParams = LearningParams(); n::Integer = 120, st
         end
         (k + rand(grng)) * month
     end
-    z = [p.makeup * randn(srng) for _ in 1:n]
-    shortfall = [-p.shortfall * det_log(1.0 - rand(srng)) for _ in 1:n]
+    z, start = learning_start(p, srng, n)
     base = p.mean0 + p.shortfall
-    start = base .+ z .- shortfall
     grown = age .>= grown_at
     check(any(grown), "at least one adult at the start")
     R = maximum(start[grown])
     s = LearningState(zeros(n), zeros(n), z, age, trues(n), R, R - base)
     for b in 1:n
-        s.u[b] = grown[b] ? min(start[b], R) : reach_of(s, b) * (1.0 - det_exp(-p.learn_rate * max(s.age[b] / month - p.school_start, 0.0)))
+        s.u[b] = grown[b] ? min(start[b], R) : reach_of(s, b) * learning_norm(s.age[b], p)
     end
     founders = count(grown)
     series = (floor = Float64[], median = Float64[], ninetieth = Float64[], best = Float64[], records = Float64[], peak = Float64[],
@@ -234,47 +244,8 @@ function run_learning(p::LearningParams = LearningParams(); n::Integer = 120, st
         ad = [b for b in living if s.age[b] >= grown_at]
         kids = [b for b in living if s.age[b] < grown_at && s.age[b] >= school_at]
         if !isempty(ad)
-            order = sort(ad; by = b -> (-s.u[b], b))
-            teachers = order[1:max(1, floor(Int, length(ad) * p.teach_top))]
-            readers = order[1:max(1, floor(Int, length(ad) * p.read_top))]
-            N = length(s.u)
-            du = zeros(N)
-            known = s.u .- s.tacit
-            reach = [reach_of(s, b) for b in 1:N]
-            lesson(b) = known[teachers[rand(trng, 1:length(teachers))]]
-            for b in kids
-                d = learning_gain(known[b], reach[b], lesson(b), p.learn_rate / month)
-                du[b] += d; src[:school] += d
-            end
-            for b in ad
-                d = learning_gain(known[b], reach[b], lesson(b), p.learn_rate / month * p.adult_share)
-                du[b] += d; src[:adult] += d
-            end
-            for b in ad
-                k = learning_poisson(wrng, p.contacts)
-                k == 0 && continue
-                lead = 0.0
-                for c in ad
-                    lead += learning_gain(known[b], reach[b], known[c], 1.0)
-                end
-                d = p.work_rate * k * (lead / length(ad))
-                du[b] += d; src[:work] += d
-            end
-            for b in readers
-                d = learning_gain(known[b] + du[b], reach[b], s.records, p.learn_rate / month * p.read_rate)
-                du[b] += d; src[:reading] += d
-            end
-            for _ in 1:learning_poisson(frng, p.find_rate / month / p.find_step)
-                b = readers[rand(frng, 1:length(readers))]
-                if rand(frng) < p.teachable
-                    s.records += p.find_step
-                    d = min(p.find_step, learning_gain(known[b] + du[b], Inf, s.records, 1.0))
-                else
-                    d = p.find_step
-                    s.tacit[b] += d
-                end
-                du[b] += d; src[:research] += d
-            end
+            du = zeros(length(s.u))
+            learning_month!(s, p, du, src, ad, kids, trng, wrng, frng)
             for b in living
                 du[b] < 0 && fell!(b, -du[b], :unexplained)
                 s.u[b] += du[b]
@@ -309,6 +280,74 @@ function run_learning(p::LearningParams = LearningParams(); n::Integer = 120, st
     (series..., peak_falls = peak_falls, level_falls = level_falls,
      sources = NamedTuple{LEARNING_SOURCES}(Tuple(src[k] / founders for k in LEARNING_SOURCES)),
      yearly_35_45 = yearly_change(snaps, 35.0, 45.0), state = s)
+end
+
+"A founder's make-up and starting level: the typical reach plus its make-up, less a missed opportunity (exponential)."
+function learning_start(p::LearningParams, srng, n::Integer)
+    z = [p.makeup * randn(srng) for _ in 1:n]
+    shortfall = [-p.shortfall * det_log(1.0 - rand(srng)) for _ in 1:n]
+    z, p.mean0 + p.shortfall .+ z .- shortfall
+end
+
+"The share of its reach a child of `age` months holds after its schooling so far: the age norm a child's level is read against."
+learning_norm(age::Real, p::LearningParams) = 1.0 - det_exp(-p.learn_rate * max(age / 12.0 - p.school_start, 0.0))
+
+"The mean lead a being has over itself to gain from a random grown colleague, capped by its reach."
+function expected_lead(known::Vector{Float64}, reach::Float64, b::Integer, ad)
+    lead = 0.0
+    for c in ad
+        lead += learning_gain(known[b], reach, known[c], 1.0)
+    end
+    lead / length(ad)
+end
+
+"""
+    learning_month!(s, p, du, src, ad, kids, trng, wrng, frng; work = true) -> finds
+
+A month of learning for the grown `ad` and the children of school age `kids`, added to `du` and to the totals `src`: school,
+adult classes, work (`work = false` where actions are the work), the top tenth reading the records, and finds by research.
+"""
+function learning_month!(s::LearningState, p::LearningParams, du, src, ad, kids, trng, wrng, frng; work::Bool = true)
+    month = 12.0
+    order = sort(ad; by = b -> (-s.u[b], b))
+    teachers = order[1:max(1, floor(Int, length(ad) * p.teach_top))]
+    readers = order[1:max(1, floor(Int, length(ad) * p.read_top))]
+    known = s.u .- s.tacit
+    reach = [reach_of(s, b) for b in 1:length(s.u)]
+    lesson(b) = known[teachers[rand(trng, 1:length(teachers))]]
+    for b in kids
+        d = learning_gain(known[b], reach[b], lesson(b), p.learn_rate / month)
+        du[b] += d; src[:school] += d
+    end
+    for b in ad
+        d = learning_gain(known[b], reach[b], lesson(b), p.learn_rate / month * p.adult_share)
+        du[b] += d; src[:adult] += d
+    end
+    if work
+        for b in ad
+            k = learning_poisson(wrng, p.contacts)
+            k == 0 && continue
+            d = p.work_rate * k * expected_lead(known, reach[b], b, ad)
+            du[b] += d; src[:work] += d
+        end
+    end
+    for b in readers
+        d = learning_gain(known[b] + du[b], reach[b], s.records, p.learn_rate / month * p.read_rate)
+        du[b] += d; src[:reading] += d
+    end
+    finds = learning_poisson(frng, p.find_rate / month / p.find_step)
+    for _ in 1:finds
+        b = readers[rand(frng, 1:length(readers))]
+        if rand(frng) < p.teachable
+            s.records += p.find_step
+            d = min(p.find_step, learning_gain(known[b] + du[b], Inf, s.records, 1.0))
+        else
+            d = p.find_step
+            s.tacit[b] += d
+        end
+        du[b] += d; src[:research] += d
+    end
+    finds
 end
 
 "Mean yearly change of those aged `lo` to `hi` at the first of two yearly snapshots three years apart, averaged over the pairs."

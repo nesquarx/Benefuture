@@ -348,6 +348,13 @@ def fr_permissible_ref (irreparable irreversible longterm passing timeLoss confi
   let expected := confidence * severity_score_ref irreparable irreversible longterm passing timeLoss
   !established && expected ≤ 1.0
 
+/--
+  Freedom's gate on a proposal (L136, L74; 8.238): harm imposed on others passes when it is necessary (L55 `NHa`: the plan
+  raises value by more than it hurts), and otherwise when `fr_permissible_ref` allows it by kind.
+-/
+def fr_gate_ref (value hurt irreparable irreversible longterm passing timeLoss confidence : Float) : Bool :=
+  (hurt > 0.0 && value > hurt) || fr_permissible_ref irreparable irreversible longterm passing timeLoss confidence
+
 def fr_permissible_params_ref (irreparable irreversible longterm passing timeLoss confidence thConf thHigh sIrr sIrv sLt sPass sTime : Float) : Bool :=
   let established := confidence ≥ thConf && (irreparable > 0.0 || irreversible > 0.0 || longterm > 0.0)
   let expected := confidence * (sIrr * irreparable + sIrv * irreversible + sLt * longterm + sPass * passing + sTime * timeLoss)
