@@ -72,6 +72,7 @@ function pop_demography(on::Bool; start::Symbol = :world, per_head::Real = 0.5)
      pop_support_units = adult_month(per_head, WPP2024_WORLD_2023_AGES), pop_support_ages = NTA_CHILD_SHARE,
      pop_life_table = WPP2024_WORLD_2023_DEATHS, pop_founder_ages = world ? WPP2024_WORLD_2023_AGES : Float64[],
      pop_birth_per_being = world ? WPP2024_WORLD_2023_BIRTH_RATE / 1000 / 12 : replacement_births(WPP2024_WORLD_2023_DEATHS, 12),
-     pop_p_research = 0.0042653, pop_ε = 0.018423, pop_max_beings = 480,
-     pop_learning = LearningParams())   # 8.238: understanding is learned, never lost to an action, hazard or repair (UW13)   # cap: four times the founders, so headcount is read uncensored
+     pop_p_research = 0.0042653, pop_ε = 0.018423,
+     pop_max_beings = 480,              # cap: four times the founders, so headcount is read uncensored
+     pop_learning = LearningParams())   # 8.238: understanding is learned, never lost to an action, hazard or repair (UW13)
 end

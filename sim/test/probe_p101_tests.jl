@@ -28,6 +28,8 @@ end
         @test all(==(:death), causes)                       # the peak falls only with its holder
         @test maximum(gain(f) for f in (:floor_u, :median_u, :peak_u)) < 10      # no adult gains 10 SD in ten years
         @test 0.2 < gain(:floor_u) && gain(:peak_u) < 1.0   # and people do learn
+        b = e.pop.support                                   # only resources may bar a birth (8.232)
+        @test e.pop.births == b.proposed - b.refused_capacity
     end
 end
 

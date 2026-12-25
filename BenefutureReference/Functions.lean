@@ -351,6 +351,7 @@ def fr_permissible_ref (irreparable irreversible longterm passing timeLoss confi
 /--
   Freedom's gate on a proposal (L136, L74; 8.238): harm imposed on others passes when it is necessary (L55 `NHa`: the plan
   raises value by more than it hurts), and otherwise when `fr_permissible_ref` allows it by kind.
+  Specification and theorems: `fr_guard_permissible` (`Proposed/PopulationDirection.lean`); necessity is read off the prediction.
 -/
 def fr_gate_ref (value hurt irreparable irreversible longterm passing timeLoss confidence : Float) : Bool :=
   (hurt > 0.0 && value > hurt) || fr_permissible_ref irreparable irreversible longterm passing timeLoss confidence

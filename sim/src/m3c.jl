@@ -2633,8 +2633,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             alive_now = findall(being_alive)
             adults_b = [b for b in alive_now if pop_born[b] == 0]
             if !isempty(adults_b) && !isempty(alive_now)
-                # A birth is weighed on the care contract's measure, as without learning: a dependant counts at the share of its mature
-                # level its age gives (read against the age norm instead, a newborn would lower the floor and many births be refused).
+                # A child's inheritance and care are read on the care contract's measure, as without learning: a dependant counts at the
+                # share of its mature level its age gives.
                 lvl_u = Float64[learn && pop_born[b] > 0 ? pop_mature_u[b] * min(pop_elapsed[b], p.pop_birth_window) / p.pop_birth_window : toy_level(s.u[b])
                                 for b in eachindex(s.u)]
                 lvl_h = Float64[learn && pop_born[b] > 0 ? max(pop_mature_h[b] * min(pop_elapsed[b], p.pop_birth_window) / p.pop_birth_window, pop_baseline[b]) : toy_level(s.h[b])
@@ -2691,7 +2691,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     end
                     joy = zeros(length(alive_now)); joy[i_par] = 0.5
                     plan_b = PopPlan(zeros(length(alive_now)), joy; births = [Newborn(pu, ph; confidence = c)])
-                    if pop_choose(alive_state, [plan_b], t_alive; q_opt = 0.5, threshold = 0.75, use_tail_floor = true) != 2
+                    # Priced care: a low level at birth bars no one, it is made up after birth (8.232); only resources do, above.
+                    if !priced_pop && pop_choose(alive_state, [plan_b], t_alive; q_opt = 0.5, threshold = 0.75, use_tail_floor = true) != 2
                         ledger.refused_choice[] += 1; continue
                     end
                     inherited_u = mu
