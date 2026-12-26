@@ -86,6 +86,12 @@ end
     # forking sheds no term: fork a barred agent the month after its verdict and the fork is stopped there too
     forked = p107_fork_check(seeds)
     @test forked.found && forked.stopped
+    # last resort (8.170, 8.238): no case is heard against an agent whose own-deed record in that domain was below the
+    # minimum, with an honest panel or a captured one, however often it is accused
+    strict = vcat(panel, [p107_world(s; judges = P107_JUDGES, bias = P107_BIAS, cluster = P107_CLUSTER, accuse = 1.0) for s in seeds])
+    below = sum(count(e -> e.record < 3, t.restraint_log) for t in strict)
+    println("P107 cases heard below the pattern: ", below, " of ", sum(length(t.restraint_log) for t in strict))
+    @test below == 0
     # COUNTEREXAMPLE: without a panel nothing is stopped by verdict, whatever the record
     @test all(t -> isempty(t.restraint_stops) && t.restraint_cases == 0, none)
 end

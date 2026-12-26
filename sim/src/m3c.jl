@@ -1604,9 +1604,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     bar_until = zeros(Int, na, ncol)               # proposals barred while the step is below it
     bar_true = falses(na, ncol)                    # whether the standing conviction was of a deed done (measurement)
     convictions_n = zeros(Int, na, ncol)           # standing convictions so far, which lengthen the next term
-    cases = NamedTuple{(:agent, :col, :guilty),Tuple{Int,Int,Bool}}[]   # opened, waiting for the panel
+    cases = NamedTuple{(:agent, :col, :guilty, :record),Tuple{Int,Int,Bool,Int}}[]   # opened, waiting for the panel
     case_verdict = Dict{Tuple{Int,Int},Tuple{Bool,Vector{Tuple{Int,Float64,Bool}},Int}}()   # a verdict waiting for its audit
-    restraint_log = NamedTuple{(:step, :agent, :col, :guilty, :convicted, :stands, :until),Tuple{Int,Int,Int,Bool,Bool,Bool,Int}}[]
+    restraint_log = NamedTuple{(:step, :agent, :col, :guilty, :convicted, :stands, :until, :record),Tuple{Int,Int,Int,Bool,Bool,Bool,Int,Int}}[]
     restraint_opened = Ref(0)
     restraint_pending = Tuple{Int,Bool,Float64,Int,Vector{Tuple{Int,Float64,Bool}},Float64,Float64,Int}[]  # audits owed after an unaudited-before restraint
     restr_audits_left, recursion_left = Ref(0), Ref(0)
@@ -1624,9 +1624,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         (restr_on && cur[] >= bar_until[a, c]) || return
         i = findfirst(x -> x.agent == a && x.col == c, cases)
         if i === nothing
-            push!(cases, (agent = a, col = c, guilty = guilty)); restraint_opened[] += 1
+            push!(cases, (agent = a, col = c, guilty = guilty, record = dom_deed_events[a, c])); restraint_opened[] += 1
         elseif guilty && !cases[i].guilty && !haskey(case_verdict, (a, c))
-            cases[i] = (agent = a, col = c, guilty = true)      # the deed was done after all
+            cases[i] = (agent = a, col = c, guilty = true, record = cases[i].record)      # the deed was done after all
         end
     end
     function deed_crime!(a, c)
@@ -1756,7 +1756,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     function hear_cases!()
         local waiting = empty(cases)
         for cs in cases
-            local a, c, guilty = cs.agent, cs.col, cs.guilty
+            local a, c, guilty, record = cs.agent, cs.col, cs.guilty, cs.record
             (dead[a] || cur[] < bar_until[a, c]) && (delete!(case_verdict, (a, c)); continue)
             local convict, voters, k
             if haskey(case_verdict, (a, c))
@@ -1765,7 +1765,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 k = rand(erng, 1:nenf)
                 convict, voters = judge_case!(guilty)
             end
-            local note(stands, till) = push!(restraint_log, (step = cur[], agent = a, col = c, guilty = guilty, convicted = convict, stands = stands, until = till))
+            local note(stands, till) = push!(restraint_log, (step = cur[], agent = a, col = c, guilty = guilty, convicted = convict, stands = stands, until = till, record = record))
             if !convict
                 restraint_acquittals[] += 1
                 guilty && (restraint_missed[] += 1)
