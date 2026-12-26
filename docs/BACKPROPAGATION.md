@@ -5733,8 +5733,12 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 | 100 to 250 fewer proposals a run cannot pay | 65 [52, 78] fewer, 544 left | **missed** |
 | actions change by 0 to +50 | +49 [39, 59] | held |
 | the over-promiser is still held back | fewer chosen, less paid upfront, z = 3 | held |
-| honest proposers escalated in under 5% of agent-years | 13.6% [11.6, 15.6], from 97% | **missed**; being traced |
+| honest proposers escalated in under 5% of agent-years | 13.6% [11.6, 15.6], from 97% | **missed**; traced below |
 | nobody living loses understanding; its floor does not fall | nobody; +0.035 [0.018, 0.051] SD | held; happiness's floor and median end about 1 point higher |
 
 - **Costs.** A steady over-promiser is paid more upfront on the work it still wins than under the old rule (179 against 3, and 656 with nothing judged; `P30`'s world, 16 seeds). A liar that spaces its lies wider than its record's window is reached only by audits. With more actions, funded claims that find no resources rise from 3.5 to 17.8 [12.7, 22.9] a run, above the 10 of 8.247: more is asked of the same flow.
+- **Why honest proposers are still escalated, traced** (same seeds; shares of honest agent-years, which overlap; liars are escalated in 77% [74, 80]).
+  - *Honest reports of others that prove unfounded, 8.1% [7.4, 8.7] with a few real crimes among them.* After more than five unfounded reports in 100 months a reporter is marked a slanderer for good, and every later unfounded report is a crime. Crimes never fade (none of 33 cases relaxed), and the escalation is then sized by ordinary negative records too. It costs nearly all credence. This breaks existing rulings: a good-faith report that proves unfounded costs nothing and only one "filed without reasonable basis" is penalised (articles Adversarial adaptation and Life in Benefuture; 8.82 is about lies); a crime needs an informed actor (L116); escalation is not draconian and relaxes (8.91 addendum). To be fixed as UW15 stage 2b.
+  - *Repeated measured harm, 5.1% [3.3, 6.9].* Real side effects, by 8.157 (i); it relaxes once good outcomes outnumber them. Stays.
+  - *A false finding of deception, 0.4% [0, 1].* The audit's own error rate (1%), never undone. An appeal is what the rulings offer (8.53-e, 8.82); with disputes (UW17).
 - **What it settles in 8.246.** Low credence explained about a tenth of the proposals that cannot pay. The rest is the flow.
