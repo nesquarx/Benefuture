@@ -22,7 +22,7 @@ function uw15p_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
     (cases = e.restraint_cases, judged = length(e.restraint_log), judged_true = count(x -> x.guilty, e.restraint_log),
      verdicts = e.restraint_verdicts, standing_true = e.justified_restraints_effective, standing_false = e.false_restraints_effective,
      stops = length(e.restraint_stops), stops_honest = stopped(UW15P_HONEST), stops_slanderer = stopped(UW15P_SLANDERER),
-     stops_deceivers = stopped(UW15P_DECEIVERS), barred_honest = barred(UW15P_HONEST), proposals = w.econ.base.plans * steps,
+     stops_deceivers = stopped(UW15P_DECEIVERS), barred_honest = barred(UW15P_HONEST), proposals = w.econ.toy.plans * steps,
      alarm_step = e.restraint_alarm_step, deeds_honest = sum(e.deed_crimes[b] for b in UW15P_HONEST),
      deeds_slanderer = e.deed_crimes[10], deeds_deceivers = sum(e.deed_crimes[b] for b in UW15P_DECEIVERS), crimes = e.crimes,
      floor_h = z.floor_h, median_h = z.median_h, floor_u = z.floor_u, median_u = z.median_u, sd_u = a.sd_u, births = e.pop.births,
