@@ -7,17 +7,19 @@
     "samples_local_neon_batch2.jsonl",
     "samples_local_neon_batch3.jsonl",
     "samples_local_neon_batch4.jsonl",
+    "samples_local_qwen35b_batch10.jsonl",
+    "samples_local_qwen35b_batch11.jsonl",
     "samples_local_qwen35b_batch5.jsonl",
     "samples_local_qwen35b_batch6.jsonl",
     "samples_local_qwen35b_batch7.jsonl",
     "samples_local_qwen35b_batch8.jsonl",
     "samples_local_qwen35b_batch9.jsonl"
   ],
-  "paragraphs": 1046,
-  "total_acts": 4031,
-  "focus_acts": 3125,
+  "paragraphs": 1277,
+  "total_acts": 5040,
+  "focus_acts": 3982,
   "verified_trainable": 123,
-  "needs_review": 923,
+  "needs_review": 1154,
   "recurring_new_domains": [
     {
       "name": "honours and awards",
@@ -325,6 +327,6 @@
       ]
     }
   ],
-  "singleton_new_domains": 134,
+  "singleton_new_domains": 166,
   "graph_refresh_recommended": true
 }
