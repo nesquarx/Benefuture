@@ -5758,5 +5758,22 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 | three catastrophes: basics unmet in under 10% of runs | 3 of 32, 9.4% [3.2, 24.6] | point estimate held; too few to say. The same number of runs had it without catastrophes |
 
 - **The control.** The two rules differ even without catastrophes (8.247), so the fifth could pass without testing them. The same catastrophes with their loss of supply switched off (seeds 901 to 916, `sim/battery/results/uw15_control.csv`): that loss costs 4.6 [3.9, 5.3] months of ordinary use a decade under the earlier rule and none [-0.07, 0.06] under resource accounting.
-- **How.** By spare extraction capacity of 1.09 times output, against 0.42 in the module of ten places that help each other. It is not held twice: a place no one can help did worse with each of seven smaller fixed reserves, idle capacity charged (32 seeds of a century; the closest, 0.6 of output with a larger store, not clearly so). But the living world charges nobody for idle capacity, about 3% of output a month. To be charged as UW15 stage 2c.
+- **How.** By spare extraction capacity of 1.09 times output, against 0.42 in the module of ten places that help each other. It is not held twice: a place no one can help did worse with each of seven smaller fixed reserves, idle capacity charged (32 seeds of a century; the closest, 0.6 of output with a larger store, not clearly so). But the living world charges nobody for idle capacity, about 3% of output a month. Charged since 8.250.
 - **Odd, kept.** In 2 of 32 runs with three catastrophes a guardian owes 30 to 81 million against a usual balance of about 110. The bill is uncapped as ruled and harm is valued steeply; a debt nobody can pay deters nobody. Debts bind, with rehabilitation, in UW16.
+
+### 8.250 spare capacity is paid for in the living world (UW15 stage 2c, 2026-12-26) [P] build of 8.234
+- **Before.** The living world held spare extraction capacity of about its whole output and charged nobody (8.249).
+- **Built.** All of it, run or not, costs 3% of the output it stands for a month: paid from ordinary output nobody used, then from ordinary use, never from basics (`P106`).
+- **A first build was not merged.** It exempted capacity being run, as the lead had specified. Stores lose 1.8% a month to upkeep, so they are always a little short and spare capacity runs almost every month to top them up; the exemption hid about 40% of the bill in the run measured whole, and the unused output of that running paid most of the rest. It passed its predictions (seeds 1001 to 1032, `uw15_idle.csv`); only the bill's size against what was held showed it.
+- **Predictions** (revised before code; seeds 1033 to 1064, ten years, births on, paired; 95% intervals; `sim/battery/results/uw15_idle_held.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| ordinary use lost rises by 2 to 4.5 months a decade | 3.7 [3.2, 4.1] | held |
+| and stays at least 4 below the earlier rule's | 5.6 [3.9, 7.4] below | held on the mean; the interval reaches just under 4 |
+| harm from unmet basics no higher than under the earlier rule | 1.5 against 4.1; -2.6 [-5.5, 0.4] | held on the mean, not a clear difference |
+| happiness within 1.5 points of the unbilled world, understanding within 0.1 SD | floor -1.5 [-3.7, 0.7]; median -1.8 [-4.1, 0.4]; understanding's floor -0.02 SD | median **missed**, floor at the edge; understanding held |
+| births within 3 of the unbilled world | -0.03 [-0.14, 0.08] | held |
+
+- **The miss, traced.** It is two seeds, 1034 and 1049; without them the median differs by -0.4. In both, long losses of supply had already emptied or nearly emptied the reserves, and the bill took nothing from basics: basics from supply match in the two arms. The actions' stock, which covers basics last, ran out one month sooner in one and at least three in the other. Two seeds cannot say whether paying for capacity tends to leave that stock lower or it is chance.
+- **Found on the way, open: hunger kills nobody.** In seed 1049 people get about 40% of their basics for ten months; happiness falls by some 200 points and no one dies of it. What hunger does to a body is a human figure that holds in any society, so it is to be sourced and built with ageing (UW16).
