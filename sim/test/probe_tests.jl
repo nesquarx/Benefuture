@@ -4813,3 +4813,6 @@ include(joinpath(@__DIR__, "probe_p101_tests.jl"))
 
 # 8.234 (P103): everyone's basics and the reserve in the living world (UW14 stage 2); its own file, runnable alone: julia --project=sim sim/test/probe_p103.jl
 include(joinpath(@__DIR__, "probe_p103_tests.jl"))
+
+# 8.91 addendum (P104; UW14 stage 3): an honest miss escalates nobody.
+include(joinpath(@__DIR__, "probe_p104_tests.jl"))

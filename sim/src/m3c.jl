@@ -301,6 +301,7 @@ struct M3cParams
     proposal_eta::Int             # 8.134: steps from execution until a proposal's predicted trajectory is resolved (default 3)
     proposal_eta_grace::Int       # 8.134: grace steps added to `proposal_eta` before `resolution_due` fires
     proposal_confidence::Float64  # 8.134: confidence band on a proposal's predicted outcome (`prediction_on_track`)
+    pma_escalates::Bool           # the rule before the 8.91 addendum was applied: each miss counts as a deception and a harmful outcome
     repair_credit::Bool           # 8.26.1: credit physical repairs as a repairer's recorded action (without clearing offender debit)
     accolade_counterfactual::Bool # 8.26.2: award outside-contract carrying accolades only when carrier's counterfactual eff > 0
     judges::Vector{Float64}       # world (8.170): judicial experts of the restraint panel, each with an evidence-reading noise (skill varies); empty = no panel, restraint off
@@ -474,7 +475,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    sanction_escalate::Bool = true, sanction_pattern_min::Integer = 3, sanction_restraint_decay::Real = 0.7, sanction_min_share::Real = 0.1,
                    ra_domain::Bool = false, ra_alloc_weight::Real = 0.0, ra_reserve_horizon::Real = 0.0, ra_spend_contract::Bool = false, ra_audit_per_step = Float64[],
                    responsibility_reading::Bool = false, responsibility_counterfactual::Real = 1.0, responsibility_severity::Real = 1.0, responsibility_accident_factor::Real = 0.5,
-                   proposal_pma::Bool = false, proposal_eta::Integer = 3, proposal_eta_grace::Integer = 0, proposal_confidence::Real = 0.25,
+                   proposal_pma::Bool = false, proposal_eta::Integer = 3, proposal_eta_grace::Integer = 0, proposal_confidence::Real = 0.25, pma_escalates::Bool = false,
                    repair_credit::Bool = false, accolade_counterfactual::Bool = false,
                    judges = Float64[], judge_bias = Float64[], judge_cluster = Int[], panel_size::Integer = 5, panel_minority_weight::Real = 1.5,
                    evidence_sep::Real = 1.5, evidence_noise::Real = 1.0, false_accusation_rate::Real = 0.03,
@@ -674,7 +675,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               sanction_escalate, Int(sanction_pattern_min), Float64(sanction_restraint_decay), Float64(sanction_min_share),
               ra_domain, Float64(ra_alloc_weight), Float64(ra_reserve_horizon), ra_spend_contract, collect(Float64, ra_audit_per_step),
               responsibility_reading, Float64(responsibility_counterfactual), Float64(responsibility_severity), Float64(responsibility_accident_factor),
-              proposal_pma, Int(proposal_eta), Int(proposal_eta_grace), Float64(proposal_confidence),
+              proposal_pma, Int(proposal_eta), Int(proposal_eta_grace), Float64(proposal_confidence), pma_escalates,
               repair_credit, accolade_counterfactual,
               collect(Float64, judges), collect(Float64, judge_bias), collect(Int, judge_cluster), Int(panel_size), Float64(panel_minority_weight),
               Float64(evidence_sep), Float64(evidence_noise), Float64(false_accusation_rate), collect(Float64, enforcer_excess), Float64(excess_tol),
@@ -774,6 +775,12 @@ run_m3c(p::M3cParams; seed, governor = nothing, governor_every::Integer = 0) =
 # UW5 diagnosis only (8.221): routes from a newcomer (a being born or admitted during the run, index above the founders) to
 # the founders, each switched off by name. Empty (the default) changes nothing: no rule, default or random draw depends on it.
 const POP_DIAG = Base.ScopedValues.ScopedValue(Symbol[])
+
+"""
+A reading of the credence quoted to proposers: set to a vector within a run, each quote is pushed with its step, proposer and
+whether its escrow was escalated. Reading only: nothing in the run depends on it.
+"""
+const QUOTE_LOG = Base.ScopedValues.ScopedValue{Union{Nothing,Vector{Any}}}(nothing)
 
 function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), governor_every::Int)
     t = p.toy
@@ -1386,9 +1393,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                      dom_neg_events[a, c] >= dom_pos_events[a, c] && h_neg[a, c] > h_pos[a, c]))) ?
                   max(dom_crime_events[a, c], dom_neg_events[a, c]) : 0
         dom_neg >= p.sanction_pattern_min && (sanction_escalations[] += 1)
-        pma_miss = p.proposal_pma ? pma_misses[a] : 0
-        sanction_escrow_credence(cr, ledger_neg_share(a), deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
-                                 growth = p.ratchet_growth, floor = 1 - p.max_credence)
+        # An honest miss is no deception (8.91 addendum: never raw error). The record of predicted against measured that the
+        # credence already reads holds it; only established deception and repeated harm raise the escrow.
+        pma_miss = p.pma_escalates && p.proposal_pma ? pma_misses[a] : 0
+        quoted = sanction_escrow_credence(cr, ledger_neg_share(a), deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
+                                          growth = p.ratchet_growth, floor = 1 - p.max_credence)
+        log = QUOTE_LOG[]
+        log === nothing || push!(log, (step = cur[], agent = a, credence = quoted,
+                                       escalated = deceptions[a] + pma_miss > 0 || dom_neg >= p.sanction_pattern_min))
+        quoted
     end
     # The reputation ledgers (L101) carry patterns of mistakes and uncovered deception as well as
     # of success: an actor's negative share of its ledgers, whose entries never decay (only the
@@ -3034,7 +3047,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         pma_on_track[pm_item.agent] += 1
                     else
                         pma_misses[pm_item.agent] += 1
-                        1 <= pm_item.col <= ncol && (dom_neg_events[pm_item.agent, pm_item.col] += 1)
+                        p.pma_escalates && 1 <= pm_item.col <= ncol && (dom_neg_events[pm_item.agent, pm_item.col] += 1)
                         propose_w[pm_item.agent] = max(0.05, propose_w[pm_item.agent] * 0.8)
                     end
                 else
