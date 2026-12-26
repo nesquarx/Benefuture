@@ -1837,7 +1837,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     wrng = det_rng(seed, :withhold_advap)
     # UW14 (8.234): the living world's supply. `month_ord` is the share of ordinary use reached this month.
     supply_on = learn && priced_pop && p.pop_supply !== nothing
-    month_ord = Ref(1.0); month_unmet = Ref(0.0)
+    month_ord = Ref(1.0); month_unmet = Ref(0.0); month_in = Ref(0.0)
     age_share(b) = isempty(p.pop_support_ages) ? 1.0 : p.pop_support_ages[min(being_age[b] ÷ p.pop_year + 1, length(p.pop_support_ages))]
     function alive_worth()
         local worth = 0.0
@@ -2720,7 +2720,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         # With the living supply, only everyone's basics, the newcomer's with them, bar a birth (8.232, 8.234).
                         admitted = if supply_on
                             LS.proposed += 1
-                            living_birth_admits(LS, available, alive_worth()) || (LS.barred += 1; false)
+                            living_birth_admits(LS, available - max(0.0, month_in[]), alive_worth(); buffer = p.pop_birth_buffer) ||
+                                (LS.barred += 1; false)
                         else
                             birth_admit(p.regen * cap_now[], max(0.0, available), p.pop_support_units, dependants_worth(), p.pop_birth_buffer)
                         end
@@ -4606,7 +4607,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         if priced_pop   # the reserve goes back into the stock: next month's care may use it
             available = max(0.0, available) + care_held[]; available_honest = max(0.0, available_honest) + care_held[]; care_held[] = 0.0
         end
+        stock_before = max(0.0, available)
         available = min(cap_now[], max(0.0, available) + regen_amt)
+        supply_on && (month_in[] = available - stock_before)   # this month's flow, already counted in what the place made
         available_honest = min(cap_now[], max(0.0, available_honest) + regen_amt)
         (!isempty(suppliers) && !withhold_stopped[]) &&
             (available = min(available, cap_now[] * (1 - p.withhold * p.supply_share)))   # hidden supply

@@ -684,7 +684,7 @@ mutable struct LivingWorld
     min_stock::Float64               # the least the actions' stock or the reserve ever held
     spare_sum::Float64               # spare capacity, summed over months
     normal::Float64                  # last month's normal use of all, in units (the reserve is kept in months of it)
-    made::Float64                    # units produced last month
+    made::Float64                    # units the place produced last month and goes on producing (no spare capacity)
     held::Float64                    # units in the reserve after last month
     per_head_first::Float64          # supply produced per person, weighed by age, in adult months: first and last month
     per_head_last::Float64
@@ -730,13 +730,20 @@ function living_month!(l::LivingWorld, flow::Real, alive::Real)
     l.w.p = with_supply(l.w.p; basics = total > 0 ? need / total : 1.0, value_use = l.value_use)
     r = supply_month!(l.w)
     l.w.t % 12 == 0 && supply_year!(l.w)
-    l.made, l.held = r.made * total, r.held * total
+    # sustained production only: spare capacity running for a while carries no one for life
+    l.made, l.held = min(r.made * total, made), r.held * total
     alive > 0 && l.unit > 0 && (l.per_head_last = made / alive / l.unit; l.w.t == 1 && (l.per_head_first = l.per_head_last))
     (got = r.use[1] * total, need = need, total = total)
 end
 
-"Whether everyone's basics, a newcomer's with them, fit what is made and held (8.229, 8.232). The newcomer brings nothing."
-function living_birth_admits(l::LivingWorld, available::Real, alive::Real)
-    x = l.made + l.held + max(0.0, available)
-    birth_admit(x, x, l.cfg.basics * l.unit, alive, 0.0)
+"""
+    living_birth_admits(l, stock, alive; buffer = 2.1)
+
+Whether a newcomer can be borne (8.229, 8.232; Lean `birth_admit_ref`). What the place produced this month, and goes on
+producing, must cover everyone's basics with the newcomer's: a newcomer eats every month, so no store makes up for that. What
+is held (the month's production, the reserve, and `stock`, the actions' stock without this month's flow into it) must still
+give `buffer` months of them. The newcomer brings nothing.
+"""
+function living_birth_admits(l::LivingWorld, stock::Real, alive::Real; buffer::Real = 2.1)
+    birth_admit(l.made, l.made + l.held + max(0.0, stock), l.cfg.basics * l.unit, alive, buffer)
 end

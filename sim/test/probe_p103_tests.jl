@@ -72,11 +72,20 @@ p103_place(; flow = 60.0, alive = 100.0, basics = 0.447) =
     @test living_month!(l, 90.0, 100.0).got > before.got        # more extracted by grown workers is more supply
 end
 
-# Births: basics for all, the newcomer with them, against what is made and held. A third of the flow still covers the
-# founders' basics (0.33 of normal against 0.28), so the bar falls once there are more of them.
-@timed_testset "Probe: only resources bar a birth, and a flow cut to a third does (8.229, P103)" begin
-    admits(flow, alive) = (l = p103_place(); living_month!(l, flow, alive); living_birth_admits(l, 0.0, alive))
-    @test admits(60.0, 100.0) && admits(60.0, 130.0)
-    @test !admits(20.0, 130.0)
-    @test admits(20.0, 100.0)
+# Births: what is made each month must cover everyone's basics, the newcomer's with them, and what is held must still give the
+# governed buffer of months (8.229, 8.232; `birth_admit`). A store is used once; a newcomer eats every month. Red on the first
+# 2b build, which added the stores to the month's production: a full reserve admitted births a place could not feed.
+@timed_testset "Probe: only resources bar a birth: production carries the newcomer and the reserve gives the buffer (8.229, P103)" begin
+    function admits(flow; held = 0.0, stock = 0.0, alive = 100.0)
+        l = p103_place()
+        living_month!(l, flow, alive)
+        l.held = held
+        living_birth_admits(l, stock, alive; buffer = 2.1)
+    end
+    @test !admits(15.0; held = 1000.0, stock = 1000.0)   # production below everyone's basics: no store makes up for it
+    @test admits(60.0; held = 200.0)                     # production covers basics, an ordinary reserve
+    @test !admits(18.0)                                  # production just covers basics, nothing held: the buffer bars it
+    @test !admits(20.0)                                  # a flow cut to a third, nothing held
+    @test admits(20.0; held = 200.0)                     # the same, with months in store
+    @test !admits(60.0; alive = 130.0)                   # more mouths on the same flow and nothing held
 end
