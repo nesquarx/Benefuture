@@ -1594,7 +1594,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # Restraint by the Administration's enforcing entities (8.169): own stream, per-enforcer ledger.
     erng = det_rng(seed, :enforcers)
     krng = det_rng(seed, :judges)          # evidence and panel draws (8.170), own stream
-    arng = det_rng(seed, :accusations)     # false accusations, own stream
+    accuse_rng = det_rng(seed, :accusations)   # false accusations, own stream (`arng` is the attribution noise: never reuse a name here)
     njudge = length(p.judges)
     restr_on = njudge > 0
     nenf = max(1, length(p.enforcer_excess))
@@ -1626,7 +1626,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     function open_case!(a, c, guilty)
         (restr_on && cur[] >= bar_until[a, c]) || return
         (p.sanction_escalate && dom_deed_events[a, c] >= p.sanction_pattern_min) || (p.accuse_unrecorded && !guilty) || return
-        i = findfirst(x -> x.agent == a && x.col == c, cases)
+        local i = findfirst(x -> x.agent == a && x.col == c, cases)   # local: a closure must not write an outer `i`
         if i === nothing
             push!(cases, (agent = a, col = c, guilty = guilty, record = dom_deed_events[a, c])); restraint_opened[] += 1
         elseif guilty && !cases[i].guilty && !haskey(case_verdict, (a, c))
@@ -3918,7 +3918,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             qualifies = p.sanction_escalate && dom_crime_events[proposers[j], c_prop] >= p.sanction_pattern_min
             if restr_on
                 # Only a standing verdict stops a proposal; a false accusation (world noise) may open a case.
-                rand(arng) < p.false_accusation_rate && open_case!(proposers[j], c_prop, false)
+                rand(accuse_rng) < p.false_accusation_rate && open_case!(proposers[j], c_prop, false)
                 if step < bar_until[proposers[j], c_prop]
                     bar_true[proposers[j], c_prop] && (sanction_restraints[] += 1)
                     refused.verdict[] += 1

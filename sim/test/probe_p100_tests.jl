@@ -24,8 +24,8 @@ p100_run(w, econ, seed) = run_coupled(econ, w.gov; seed = seed, epoch = 24, coup
 # The four refusals that are not Benefuture's, in the order of the list above.
 p100_four(e) = (e.refusals.admin, e.refusals.lot, e.refusals.spend_cut, e.refusals.harm_bound)
 
-# The settings the builder had before 8.238, all set explicitly.
-const P100_OLD = (g_screen = :both, admin_view_σ = 0.3, sanction_min_share = 0.1, ra_spend_contract = true, contract_harm_bound = 5.0)
+# The settings the builder had before 8.238, all set explicitly (with no panel: restraint by lot is what a panel replaces, P107).
+const P100_OLD = (judges = Float64[], g_screen = :both, admin_view_σ = 0.3, sanction_min_share = 0.1, ra_spend_contract = true, contract_harm_bound = 5.0)
 
 @timed_testset "Probe: in the unified world only own choice, price, resources and a verdict refuse (8.238, P100)" begin
     for seed in 1:2
