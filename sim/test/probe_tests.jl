@@ -4835,3 +4835,6 @@ include(joinpath(@__DIR__, "probe_p106_tests.jl"))
 
 # 8.238 (P107; UW15 stage 2b): restraint by a panel only as a last resort; alone: julia --project=sim sim/test/probe_p107.jl
 include(joinpath(@__DIR__, "probe_p107_tests.jl"))
+
+# 8.63, 8.235, 8.250 (P108; UW16 stage 1): the body, on its own; alone: julia --project=sim sim/test/probe_p108.jl
+include(joinpath(@__DIR__, "probe_p108_tests.jl"))

@@ -5777,3 +5777,42 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 
 - **The miss, traced.** It is two seeds, 1034 and 1049; without them the median differs by -0.4. In both, long losses of supply had already emptied or nearly emptied the reserves, and the bill took nothing from basics: basics from supply match in the two arms. The actions' stock, which covers basics last, ran out one month sooner in one and at least three in the other. Two seeds cannot say whether paying for capacity tends to leave that stock lower or it is chance.
 - **Found on the way, open: hunger kills nobody.** In seed 1049 people get about 40% of their basics for ten months; happiness falls by some 200 points and no one dies of it. What hunger does to a body is a human figure that holds in any society, so it is to be sourced and built with ageing (UW16).
+
+### 8.251 harm averted, paid by whoever would have answered for it (author's proposal, 2026-12-26) [P] investigated, not built; amends 8.24 item 4 if ratified
+- **The author's words:** "investigate if harm averted can be rewarded by clawing back from the responsible if it hadn't been averted, in that ways gaming will only self pay."
+- **Finding: it works, and better than self-payment alone.** The payment moves currency from the responsible to the averter and mints nothing. A driver who brakes is both, so nets nothing, less the cost: 8.22.2 and 8.24 item 4 come out as special cases. Two who conspire also net nothing, less costs, however wrong the estimate of the harm averted is (arithmetic: the transfer cancels; also 100,000 random cases). So staging needs no detection for currency's sake.
+- **It half exists.** Adversarial adaptation already pays whoever reports a flaw "via clawbacks down the causal liability chain of the flaw" (L160's article). This extends it from flaws to hazards. A guardian warned who did nothing is the responsible (8.152), so a stranger who does its duty is paid by it; a guardian who does its own duty earns nothing extra.
+- **Conditions, without each of which it can be gamed:**
+  1. *Pay only what is collected.* If the commons tops up what the responsible cannot pay, a throwaway identity stages the hazard, goes bust, and its partner collects. The Adversarial adaptation article has this hole today: the Administration pays when clawbacks are insufficient.
+  2. *Averted costs the responsible less than harm would have,* or it prefers the harm. The payment is a share, below 1, of the liability expected (its chance times its harm).
+  3. *The risk is counted as when the averter first had it on record,* not as when it acted. Otherwise watching a hazard grow pays (toy: 10.5 against 2.5; with the condition 1.8 against 2.5).
+  4. *The harm expected comes from models on records made before the act,* scored like any prediction (8.134), and the responsible can dispute it. An unfounded claim is priced as slander (8.82). A share of the hazard the averter itself caused is its own to pay.
+  5. *Standing harm debts are paid first,* or a debtor stages a near miss to move its balance to a friend before the harm it owes for is collected.
+  6. *Only above the threshold of significance, and only for what the responsible would be liable for* (informed, or under a duty): ordinary risk is nobody's bill (8.24 item 3).
+- **Not closed.** (a) Currency is not traded (L93), and a staged near miss is a way to hand it over; it costs the payer reputation each time, so a throwaway identity is again the weak point, and identity binding the defence. (b) Reputation does not cancel as currency does: the averter gains while the throwaway loses. Recommended: the averter's reputation gains only its accuracy as a predictor. Both go to the attack suite (UW17).
+- **Nobody responsible** (a storm, an unwarned guardian): no one to claw back from, so the cost of acting is all that is paid, as now.
+- **Cost if left out:** acting on another's hazard earns nothing today, and nobody but its guardian has a reason to.
+- **Candidate line, L96:** `Averted(Ha) → Rw(Averter) = Penalize(Responsible) = share · E[Lia | Mem(first known)] ≤ collected`. Articles: Benefuture currency (Causal Distribution), Accolade, Adversarial adaptation (condition 1).
+- **When:** with debts that bind (UW16 stage 2), since a clawback means nothing before them.
+
+### 8.253 the body: hunger, ageing and forgetting (UW16 stage 1, 2026-12-26) [P] build of 8.63, 8.235 and 8.250's open point; not yet in the living world
+(8.252 is kept for the restraint panel.)
+- **Built,** as a module on its own (`sim/src/body.jl`, probe `P108`, eight theorems in `Benefuture/Subgoals/Body.lean`). A shortfall of food thins the body and, past a point, adds to the chance of death. Age takes understanding from about 55. What was learned and is not used fades. None of it touches a record, so what was teachable can be learned again.
+- **Predictions** (fixed in COORDINATION before code or sources; nothing refitted after):
+
+| Prediction | Result | |
+|---|---|---|
+| fed, deaths are the life table's exactly; risk rises with depth and length; one short month adds under 0.1% | as said | held |
+| a famine kept out of the fit, within a factor of 2 | Dutch Hunger Winter: 53% die against 0.47% | **missed, 114 times** |
+| ten months at 40% of basics, food first, kills under 5%; on food itself, over 10% | 0; 38% | held, the first only because food is 30% of basics |
+| a cohort kept out of the fit, 60 to 80, within 0.2 SD | 0.31 SD against 0.59 to 0.84 | **missed** |
+| floor and median still rise over ten years; the median by 0.05 to 0.15 SD less | both rise; 0.21 less | the first held, the size **missed** |
+
+- **The famine miss, looked into.** The rule is a cliff: six months at 40% of food need kills 16%, at 45% 1.6%, at 50% 0.02%. The official ration was about a third of need; people eating some 300 kcal a day beyond it would bring the rule near the record. That is a reading of the miss, not evidence for the rule: what people really ate is unknown here, and Leningrad's ration, on which the rule was fitted, has the same fault. So its death counts are not to be relied on, and no claim may rest on them.
+- **Settled by the lead** (figures of the world, not rules of Benefuture; the author may overrule):
+  1. Understanding ages as the mean of memory, language and executive function.
+  2. Learning is in use where the being recently acted, taught or was taught, read from its outputs. Until people work (UW16 stage 3) the share in use is swept, since the third miss hangs on it: the median loses about 0.02 SD at full use, 0.26 at none.
+  3. Age takes the teachable and unteachable parts in proportion.
+  4. Hunger in the first year lowers a child's reach for good; older children's harm is a stated gap.
+  5. Shortfalls of housing and health still kill nobody: a stated gap until a figure is sourced.
+  6. The body goes into the living world after the panel, with the food people get and the hazard both swept.
