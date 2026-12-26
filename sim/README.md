@@ -1650,6 +1650,24 @@ valued at the moment of the event, not by happiness-months; the bill is recorded
 joined to `supply.jl`'s stores. A dead person's harm is the life's value plus the happiness they lost, so that no death counts
 for less than surviving it.
 
+## An honest miss is not a deception (UW14 stage 3, `P104`)
+
+The 8.91 addendum: escalation must not reject the unlucky or the honestly mistaken, and never counts raw error. The
+predict-measure-adapt judging of proposals (8.134) broke it: every proposal that missed a fixed band of 1.5 was counted for
+good as a deception and as a harmful outcome of its domain, so proposers came to the lowest credence and predicted value
+took nothing off the price. Now a miss adds neither. The error stays in the proposer's record of predicted against measured,
+which the credence already reads, and the miss still takes a fifth off the proposer's weight, which recovers when it acts.
+Established deception (8.91) and repeated harm still raise the escrow. `pma_escalates = true` is the old rule.
+
+No new escalation on significant overstatement was added: `P30`'s over-promiser stays held back at z = 3 without the raw
+count. The 0.8 on the weight is what holds it: without it the over-promiser was chosen as often as when nothing is judged.
+
+**Gaming.** A steady over-promiser is now paid more upfront on the actions it still wins than under the old rule (`P30`
+world, 16 seeds: 179 against 3; 656 with nothing judged), because its credence comes from its windowed record alone. An
+on-and-off liar recovers its credence once the lying records leave the window, so each lie costs one window, not for good.
+Spacing lies further apart than the window goes unpunished by this route; only audits that establish deception reach it.
+No proposer is ever shut out.
+
 ## Governed thresholds
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.
