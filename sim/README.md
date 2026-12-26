@@ -1668,6 +1668,33 @@ on-and-off liar recovers its credence once the lying records leave the window, s
 Spacing lies further apart than the window goes unpunished by this route; only audits that establish deception reach it.
 No proposer is ever shut out.
 
+## Disasters in the living world (UW15 stage 2a, `P105`)
+
+In the living world (`pop_disasters`, set by `pop_demography`) the engine's events replace `hazard!`'s random hazards and
+dated catastrophes. Toy worlds and the side hazards of actions are unchanged. Events are drawn before the first step, over 960
+slots for beings, so no birth, warning or action moves one. A warning acted on softens an event and never cancels it (the
+accuracy of votes is no longer foresight here). People are injured and can die; a death is the same death as any other
+(support ends, the record stays), counted by cause. A happiness loss fades by the world's own monthly rule; a lasting injury
+lowers the level the person returns to. Understanding is not touched. No repair gives happiness back within the month.
+
+A guardian that was warned and did nothing is billed the share acting would have averted, through causal distribution, with a
+crime against its domain. One unreachable by its own arrangement (`unreachable`, a world property) is billed the same: it
+should have known (L116). Without a timely warning on record nothing is billed (L97). The rest is the commons'. The measured
+harm is valued by the world's value function; lives and lost supply at the same rate per standard deviation of happiness.
+
+**Counted once** (`docs/CALIBRATION.md` 12.1): at sourced rates disasters take no supply. `supply.jl`'s sourced losses
+already hold the production disasters destroy, and the sources cannot separate them. Only the stress arm's three scripted
+catastrophes take supply, as a loss resource accounting records. Effort on a warning, true or false, and repair of that
+supply draw on the stock left after basics.
+
+**Gaming** (probe `P105`): arranging not to be warned is billed; acting earns nothing and averted harm is no output, so there
+is nothing to inflate. Not answered: acting in name only (read as acting or not); a guardian whose debts stop nothing has no
+reason to pay a bill (S11); the dead guardian's duty lapses with no successor; `unreachable` is a given of the world, so the
+simulation does not test whether an arrangement can be shown.
+
+**Not covered**: a being holds no currency of its own, so a death sweeps nothing to the commons; the bereaved lose no
+happiness of their own; injuries draw no care.
+
 ## Governed thresholds
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.

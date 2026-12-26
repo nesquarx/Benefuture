@@ -1519,3 +1519,12 @@ Official tables and reports, listed first:
    lost supply. A weak check of the order of size.
 3. Deaths a year in the model, 1.6 per 100,000, lie between 0.71 and 4.05; the two are unverified and the model's inputs
    share their database, so this is not counted as a test.
+
+### 12.1 Disasters in the living world (UW15 stage 2a): supply counted once
+
+Section 11's society-wide losses come from FAO country crop production from 1961 to 2023 (Jehn et al. 2025), which holds every
+cause, droughts and floods among them. Its community losses are judged and name no cause. Neither can be split, so at sourced
+rates the living world keeps them and its disasters take no supply (`local_supply` and `catastrophe_supply` 0). What this
+leaves out, unmeasured here: damage to buildings and infrastructure, and labour lost to a pandemic. The stress arm's three
+scripted catastrophes are no part of the record and take 0.4 of the supply of those touched for 12 months (judged, as in the
+table above).
