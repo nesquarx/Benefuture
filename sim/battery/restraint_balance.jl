@@ -4,6 +4,8 @@
 # the false/true ratio of effective restraints, the justified share standing, audit spend, harms and the alarm.
 # Prediction (lead, confidence 0.65): chilling largely disappears (justified share >= 0.9 of no liability), false/true << 1
 # nominally, the alarm fires under capture. Runs in about a minute (0.25 s per run), so no progress snapshot is needed.
+# The worlds here set `accuse_unrecorded` (through `restraint_world`): accusations are heard though the accused has no
+# own-deed pattern, so innocents reach the dock and the panel's reading can be measured. The world keeps it false (P107).
 # julia --project=sim sim/battery/restraint_balance.jl
 using BenefutureSim, Random, Statistics
 include(joinpath(@__DIR__, "..", "test", "legacy.jl"))

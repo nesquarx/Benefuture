@@ -1718,6 +1718,8 @@ end
 # z = 2), a captured panel raises the alarm, execution excess is audited and charged to the enforcer, and recursive
 # audits stop at their budget, loudly. Seeds 1:8 (paired); heavy z = 2 checks in probe_heavy3_tests.jl.
 isdefined(@__MODULE__, :restraint_world) || include(joinpath(@__DIR__, "test_helpers.jl"))
+# These probes read how well a panel tells guilty from innocent, so `restraint_world` sets `accuse_unrecorded`: an
+# accusation is heard though the record shows no pattern. The world keeps it false (P107).
 # P107: the claims marked broken in the restraint probes held when a referral was drawn at every proposal. With one
 # verdict per case, and every term heavy enough to be audited before it starts, they do not.
 

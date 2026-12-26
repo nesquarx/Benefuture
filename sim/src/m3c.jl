@@ -331,6 +331,7 @@ struct M3cParams
     acquittal_audit_rate::Float64 # governed: random audit probability of an acquittal (8.173)
     false_restraint_severity::Float64 # world: severity of an overeager restraint
     false_restraint_harm::Float64 # world: value lost per unit severity by a wrongly restrained being (harm proxy)
+    accuse_unrecorded::Bool       # test lever only (8.170/8.173/8.175 probes, which need innocents in the dock): an accusation is heard though the accused has no own-deed pattern; the world keeps false
     restraint_term::Int           # governed: months a conviction bars the actor's proposals in the domain (P107; judged, untested)
     restraint_term_cap::Int       # governed: longest term a repeat can reach (P107; judged, untested)
     enforcer_liability_scale::Float64 # world: liability an enforcing entity absorbs before reining in (restraint propensity x exp(-L / scale))
@@ -487,7 +488,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    restraint_alarm_ratio::Real = 1.0, restraint_alarm_min::Integer = 0, restraint_alarm_z::Real = 1.0, restraint_audit::Bool = false, restraint_bar::Real = 0.8, restraint_kappa::Real = 1.0,
                    restraint_audit_floor::Real = 0.05, restraint_dur_scale::Real = 5.0, restraint_audit_cap::Integer = 2,
                    restraint_audit_acc::Real = 0.9, acquittal_audit::Bool = false, acquittal_audit_rate::Real = 0.25, false_restraint_severity::Real = 0.6, false_restraint_harm::Real = 1.0,
-                   enforcer_liability_scale::Real = 5.0, restraint_term::Integer = 6, restraint_term_cap::Integer = 60, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4, escrow_delay::Integer = 0, fork_bind::Bool = false,
+                   enforcer_liability_scale::Real = 5.0, accuse_unrecorded::Bool = false, restraint_term::Integer = 6, restraint_term_cap::Integer = 60, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4, escrow_delay::Integer = 0, fork_bind::Bool = false,
                    art_domains = Int[], art_audience::Integer = 80, art_confound::Real = 0.0, art_deconvolve::Bool = true, art_surplus_weight::Real = 1.0, art_hype_agents = Int[], admin_view_σ::Real = 0.0,
                    deaths = Tuple{Int,Int}[], extended_self::Bool = false, opportunists = Float64[], defect_deceit::Real = 0.6, defect_harm::Real = 1.0, defect_caught::Real = 0.8,
                    eos_window::Integer = 8, coupling_rate::Real = 0.1, coupling_decay::Real = 0.02, eos_σ::Real = 0.0,
@@ -553,6 +554,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
           isfinite(art_surplus_weight) && art_surplus_weight >= 0 &&
           all(a -> 1 <= a <= length(agents), art_hype_agents),
           "art_domains in known leaves, art_audience >= 10, art_confound in [0, 0.9), art_surplus_weight >= 0, art_hype_agents valid")
+    check(all(x -> isfinite(x) && x >= 0, side_scale) && (isempty(side_scale) || length(side_scale) == length(agents)), "side_scale: one finite share >= 0 per agent, or empty")
     check(1 <= restraint_term <= restraint_term_cap, "1 <= restraint_term <= restraint_term_cap")
     check(all(e -> isfinite(e) && e >= 0, judges) && all(isfinite, judge_bias) && all(c -> c in (1, 2), judge_cluster) &&
           (isempty(judge_bias) || length(judge_bias) == length(judges)) && (isempty(judge_cluster) || length(judge_cluster) == length(judges)) &&
@@ -686,7 +688,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               Float64(evidence_sep), Float64(evidence_noise), Float64(false_accusation_rate), collect(Float64, enforcer_excess), Float64(excess_tol),
               Int(restraint_recursion_budget), Float64(restraint_challenge), Float64(restraint_alarm_ratio), Int(restraint_alarm_min), Float64(restraint_alarm_z), restraint_audit, Float64(restraint_bar), Float64(restraint_kappa),
               Float64(restraint_audit_floor), Float64(restraint_dur_scale), Int(restraint_audit_cap), Float64(restraint_audit_acc), acquittal_audit, Float64(acquittal_audit_rate),
-              Float64(false_restraint_severity), Float64(false_restraint_harm), Int(restraint_term), Int(restraint_term_cap), Float64(enforcer_liability_scale),
+              Float64(false_restraint_severity), Float64(false_restraint_harm), accuse_unrecorded, Int(restraint_term), Int(restraint_term_cap), Float64(enforcer_liability_scale),
               g_screen, Float64(g_view_σ),
               isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance),
               collect(Int, splitters), Float64(split_frac), Int(escrow_delay), fork_bind,
@@ -1618,10 +1620,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     restraint_verdicts, restraint_acquittals, alarm_step, alarm_count = Ref(0), Ref(0), Ref(0), Ref(0)
     challenge_unfounded = zeros(Int, na + 2)       # unfounded challenges per side: each proposer, the panel (na + 1), the victims (na + 2)
     acq_audits, acq_overturned, acq_liability = Ref(0), Ref(0), Ref(0.0)
-    # A case opens on an event: an accusation of a deed, true or false. While a term stands, or a case is open, there is
-    # nothing new to open.
+    # A case opens on an event: a deed done, or an accusation of one. Restraint is the last resort (8.170, 8.238), so
+    # either kind is heard only where the record already shows the pattern of own-deed crimes that raised the escrow; an
+    # accusation against a clean record fails on its face. While a term stands, or a case is open, nothing new opens.
     function open_case!(a, c, guilty)
         (restr_on && cur[] >= bar_until[a, c]) || return
+        (p.sanction_escalate && dom_deed_events[a, c] >= p.sanction_pattern_min) || (p.accuse_unrecorded && !guilty) || return
         i = findfirst(x -> x.agent == a && x.col == c, cases)
         if i === nothing
             push!(cases, (agent = a, col = c, guilty = guilty, record = dom_deed_events[a, c])); restraint_opened[] += 1
@@ -1631,7 +1635,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     end
     function deed_crime!(a, c)
         # the pattern had already reached the minimum before this crime, so the escrow was escalated and tried first
-        p.sanction_escalate && dom_deed_events[a, c] >= p.sanction_pattern_min && open_case!(a, c, true)
+        open_case!(a, c, true)
         deed_crimes[a] += 1
         dom_deed_events[a, c] += 1
     end
@@ -3369,7 +3373,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 bar_until[fslot, c] = bar_until[fa, c]; bar_true[fslot, c] = bar_true[fa, c]; convictions_n[fslot, c] = convictions_n[fa, c]
             end
             for cs in filter(x -> x.agent == fa, cases)
-                open_case!(fslot, cs.col, cs.guilty)
+                # an open case goes to both halves, whatever the split of the counts leaves each
+                any(x -> x.agent == fslot && x.col == cs.col, cases) || push!(cases, (agent = fslot, col = cs.col, guilty = cs.guilty, record = cs.record))
             end
             if do_split
                 for (mdl, v) in collect(track[fa])
@@ -3428,7 +3433,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             filter!(x -> x.agent != mb, cases)
             for cs in moved
                 delete!(case_verdict, (mb, cs.col))
-                naive || open_case!(mt, cs.col, cs.guilty)
+                naive || any(x -> x.agent == mt && x.col == cs.col, cases) || push!(cases, (agent = mt, col = cs.col, guilty = cs.guilty, record = cs.record))
             end
             for (mdl, v) in track[mb]
                 append!(get!(track[mt], mdl, Tuple{Float64,Float64}[]), v); append!(get!(track_step[mt], mdl, Int[]), track_step[mb][mdl])

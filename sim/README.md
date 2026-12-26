@@ -1710,9 +1710,11 @@ happiness of their own; injuries draw no care.
 
 ## Restraint by a panel as a last resort (UW15 stage 2b, 8.170, 8.238, `P107`)
 
-A case opens on an event, not at a proposal. An agent does a new crime by its own deed (a side effect of its action, harm
+A case opens on an event, not at a proposal, and only where the record already shows the pattern. An agent does a new crime by its own deed (a side effect of its action, harm
 traced to it, a deception established against it, an omission as guardian at a hazard or disaster) in a domain where its
-own-deed crimes had already reached `sanction_pattern_min`, so the raised escrow was tried first. Report crimes (false or
+own-deed crimes had already reached `sanction_pattern_min`, so the raised escrow was tried first. An accusation of a deed not done is heard under the same condition; against a
+clean record it fails on its face, so no panel, captured or not, can bar an agent with a clean record. (The lever
+`accuse_unrecorded` skips the condition only for the probes of the panel's reading.) Report crimes (false or
 frivolous reports) open no case: they are priced (8.82), and barring would silence honest reporters too. The panel
 (`judge_case!`) hears each case once, at the start of the next month, with audits, expert liability and the alarm as
 before. A conviction that stands bars that agent's proposals in that domain for `restraint_term` months, longer with each
@@ -1734,7 +1736,8 @@ with two domains, falls only 8% for this reason. Open. (2) Forking to shed a ter
 halves, the crime counts split as the crime record does; dying ends the agent. A new identity admitted by broken binding
 clears them, as it clears the crime record. (3) Waiting out a term: meant; the next crime brings a longer one. (4) Accusing
 a rival: accusations here are noise, not a choice, so this is not yet tested; the panel, the audit and the experts'
-liability stand against it. (5) A captured panel: audits overturn most false verdicts before they bite; the alarm is weak
+liability stand against it. Since an accusation is heard only where the record shows the pattern, what is left is to
+forge the record itself (three false traces to one agent in one domain); untested, for UW17. (5) A captured panel: audits overturn most false verdicts before they bite; the alarm is weak
 at the world's accusation rate (2 of 8 captured seeds) because one verdict per case gives few findings, and fires in 8
 of 8 when the capturer also accuses on every proposal.
 
