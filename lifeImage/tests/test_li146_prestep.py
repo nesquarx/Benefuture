@@ -67,3 +67,12 @@ def test_prestep_prompt_context_formatting():
     assert "Ada Lovelace" in ctx
     assert "Royal Society" in ctx
     assert "She -> Ada Lovelace" in ctx
+
+
+def test_org_coreference_resolves_it_and_they():
+    text = "Doctors Without Borders opened a clinic in Syria. It trained local nurses and they published reports."
+    ann = pre.annotate_paragraph(text, focus="Doctors Without Borders", entity_kind="organisation")
+    assert ann["entity_kind"] == "organisation"
+    resolved = {(c["mention"].lower(), c["resolved_to"], c["is_focus"]) for c in ann["coref"]}
+    assert ("it", "Doctors Without Borders", True) in resolved
+    assert ("they", "Doctors Without Borders", True) in resolved

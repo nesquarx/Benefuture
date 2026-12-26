@@ -22,6 +22,8 @@ _ORG_KEYWORDS = frozenset({
     "church", "museum", "center", "centre", "lab", "laboratory", "organization",
     "organisation", "society", "union", "federation", "board", "commission",
     "bureau", "office", "library", "clinic", "inc", "ltd", "llc",
+    "borders", "group", "team", "alliance", "collective", "network",
+    "project", "coalition", "studio", "ventures", "partners",
 })
 
 _SENT_STOP_WORDS = frozenset({
@@ -48,7 +50,7 @@ _MALE_HINTS = frozenset({
     "father", "son", "brother", "husband", "man", "boy", "he", "him", "his",
 })
 
-_PRONOUN_RX = re.compile(r"\b(I|me|my|myself|he|him|his|himself|she|her|hers|herself|they|them|their|themselves)\b", re.I)
+_PRONOUN_RX = re.compile(r"\b(I|me|my|myself|he|him|his|himself|she|her|hers|herself|they|them|their|themselves|it|its|itself)\b", re.I)
 _CAP_SPAN_RX = re.compile(
     r"\b(?:(?:Dr|Mr|Mrs|Ms|Prof|Sir|Lady|Lord|King|Queen|President|Senator)\.\s+)?"
     r"[A-Z][a-zA-Z'’\-]*(?:\s+(?:of|the|for|and|&|de|van|von|al|la|el)?\s*[A-Z][a-zA-Z'’\-]*)*"
@@ -196,10 +198,13 @@ def resolve_focus_coreference(
     sentences: list[dict[str, Any]],
     spans: list[dict[str, Any]],
     focus: str,
+    *,
+    entity_kind: str = "person",
 ) -> list[dict[str, Any]]:
     """Resolve pronouns per sentence against salient focus and recent non-focus PERSON mentions."""
     focus_name = (focus or "").strip() or "the focus person"
-    focus_gender = _infer_gender(focus_name, " ".join(s["text"] for s in sentences[:2]))
+    is_org = str(entity_kind or "person").lower() == "organisation"
+    focus_gender = None if is_org else _infer_gender(focus_name, " ".join(s["text"] for s in sentences[:2]))
     person_spans = [e for e in spans if e["type"] == "PERSON"]
 
     last_female: tuple[str, bool] | None = (focus_name, True) if focus_gender == "F" else None
@@ -263,21 +268,30 @@ def resolve_focus_coreference(
                     coref.append({
                         "sentence_index": s_idx,
                         "mention": pron,
-                        "resolved_to": "group",
-                        "is_focus": False,
-                        "confidence": 0.6,
+                        "resolved_to": focus_name if is_org else "group",
+                        "is_focus": is_org,
+                        "confidence": 0.72 if is_org else 0.6,
+                    })
+                elif pl in ("it", "its", "itself") and is_org:
+                    coref.append({
+                        "sentence_index": s_idx,
+                        "mention": pron,
+                        "resolved_to": focus_name,
+                        "is_focus": True,
+                        "confidence": 0.85,
                     })
     return coref
 
 
-def annotate_paragraph(text: str, focus: str) -> dict[str, Any]:
+def annotate_paragraph(text: str, focus: str, *, entity_kind: str = "person") -> dict[str, Any]:
     """Run full deterministic pre-step on one paragraph."""
     t0 = time.perf_counter()
     sents = split_sentences(text or "")
     ents = extract_person_org_spans(text or "", focus or "")
-    coref = resolve_focus_coreference(sents, ents, focus or "")
+    coref = resolve_focus_coreference(sents, ents, focus or "", entity_kind=entity_kind)
     return {
         "focus": focus,
+        "entity_kind": entity_kind,
         "sentences": sents,
         "entities": ents,
         "coref": coref,

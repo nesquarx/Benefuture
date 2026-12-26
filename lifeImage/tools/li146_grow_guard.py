@@ -49,9 +49,11 @@ _THINK_RX = re.compile(r"<think>.*?</think>", re.S | re.I)
 
 _BANK_SYSTEM_PROMPT = (
     "You are a calibrated quality auditor for the LI.146 life-activity training bank.\n"
-    "Inspect ONLY the provided paragraph fields (id, focus, text, life_stage, acts, domain_labels, new_domains).\n"
+    "Inspect ONLY the provided paragraph fields (id, focus, entity_kind, text, life_stage, acts, domain_labels, new_domains).\n"
     "Important calibration rules:\n"
     "- Default to verdict='good' for clean, reasonable labels — minor phrasing/granularity preferences are 'good'.\n"
+    "- When entity_kind='organisation', `focus` is a team, company, institution, or organisation: evaluate organisational activities cleanly "
+    "(do NOT flag as wrong_focus for not being a person; life_stage='unspecified' is expected).\n"
     "- Genuine first-person texts (focus='I') MAY mention third parties marked actor='other' with empty relations.\n"
     "- A biography paragraph whose acts are ALL actor='other' (e.g. describing a subject's book reviews, posthumous "
     "exhibition, successor, or later followers) IS valid negative training data; do NOT flag it as wrong_focus.\n"
@@ -479,6 +481,7 @@ def _format_bank_item_for_llm(item: dict[str, Any], labels_by_id: dict[str, str]
     return {
         "id": item.get("id"),
         "focus": item.get("focus"),
+        "entity_kind": item.get("entity_kind") or "person",
         "life_stage": item.get("life_stage"),
         "text": item.get("text"),
         "acts": item.get("acts") or [],

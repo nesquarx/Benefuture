@@ -668,6 +668,7 @@ class PlaygroundState:
         text,
         subject,
         doc_type="biography",
+        entity_kind="person",
         use_llm=False,
         url=None,
         lang="en",
@@ -707,14 +708,17 @@ class PlaygroundState:
             ev_row = _bts_record_to_row(b_rec, entity=doc_res["slug"])
             if ev_row is None:
                 continue
+            ev_row["entity_kind"] = "organisation" if entity_kind == "organisation" else "person"
             normed = self._normalize_extracted_row(ev_row, rec, ver)
             if normed is not None:
+                normed["entity_kind"] = ev_row["entity_kind"]
                 valid_rows.append(normed)
         return {
             "title": subject,
             "url": url,
             "lang": lang,
             "subject": subject,
+            "entity_kind": "organisation" if entity_kind == "organisation" else "person",
             "text_chars": len(text),
             "splitter": doc_res["splitter"],
             "filter_stats": doc_res["filter_stats"],
@@ -776,16 +780,76 @@ class PlaygroundState:
         if doc_type not in ("biography", "resume", "prospectus"):
             doc_type = "biography"
         use_llm = bool(payload.get("use_llm", False))
+        entity_kind = "organisation" if str(payload.get("entity_kind") or "person").strip().lower() == "organisation" else "person"
         return self._ingest_text_to_result(
             text=text,
             subject=subject,
             doc_type=doc_type,
+            entity_kind=entity_kind,
             use_llm=use_llm,
             url=None,
             lang="en",
             require_citations_for_attested=False,
             on_progress=on_progress,
         )
+
+    def parse_text_multi_subject(self, payload, *, on_progress=None):
+        """Parse pasted text for multiple comma-separated subjects (or auto-detected PERSON/ORG spans) and return per-subject results."""
+        if not isinstance(payload, dict):
+            raise ValueError("payload must be a JSON object")
+        text = str(payload.get("text") or "").strip()
+        if not text:
+            raise ValueError("Paste text to parse.")
+        raw_subjects = payload.get("subjects")
+        subjects: list[str] = []
+        if isinstance(raw_subjects, str):
+            subjects = [s.strip() for s in raw_subjects.split(",") if s.strip()]
+        elif isinstance(raw_subjects, list):
+            subjects = [str(s).strip() for s in raw_subjects if str(s).strip()]
+        if not subjects:
+            subject_hint = str(payload.get("subject") or "").strip()
+            if subject_hint and "," in subject_hint:
+                subjects = [s.strip() for s in subject_hint.split(",") if s.strip()]
+            elif subject_hint:
+                subjects = [subject_hint]
+            else:
+                from lifeimage import li146_prestep as prestep
+                seen: set[str] = set()
+                for sp in prestep.extract_person_org_spans(text, ""):
+                    nm = str(sp.get("text") or "").strip()
+                    if nm and nm.lower() not in seen:
+                        seen.add(nm.lower())
+                        subjects.append(nm)
+                subjects = subjects[:6]
+        if not subjects:
+            raise ValueError("Enter one or more comma-separated subject names.")
+        doc_type = str(payload.get("doc_type") or "biography").strip()
+        if doc_type not in ("biography", "resume", "prospectus"):
+            doc_type = "biography"
+        entity_kind = "organisation" if str(payload.get("entity_kind") or "person").strip().lower() == "organisation" else "person"
+        use_llm = bool(payload.get("use_llm", False))
+
+        by_subject = {}
+        for idx, subj in enumerate(subjects):
+            if on_progress is not None:
+                on_progress("extracting", idx, len(subjects), f"Extracting for {subj} ({idx+1}/{len(subjects)})...")
+            by_subject[subj] = self._ingest_text_to_result(
+                text=text,
+                subject=subj,
+                doc_type=doc_type,
+                entity_kind=entity_kind,
+                use_llm=use_llm,
+                url=None,
+                lang="en",
+                require_citations_for_attested=False,
+                on_progress=None,
+            )
+        active = subjects[0]
+        base = dict(by_subject[active])
+        base["subjects"] = subjects
+        base["active_subject"] = active
+        base["by_subject"] = by_subject
+        return base
 
     def start_parse_job(self, kind, payload, *, fetcher=None):
         """Start an async parse job (`wikipedia` or `text`) and return its job metadata."""
@@ -1387,7 +1451,7 @@ def make_handler(state):
 
         def do_POST(self):
             parsed = urlparse(self.path)
-            if parsed.path not in ("/api/compose", "/api/wikipedia", "/api/parse_text", "/api/parse_start"):
+            if parsed.path not in ("/api/compose", "/api/wikipedia", "/api/parse_text", "/api/parse_multi_subject", "/api/parse_start"):
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": f"unknown route {parsed.path}"})
                 return
             try:
@@ -1398,6 +1462,8 @@ def make_handler(state):
                     res = state.parse_wikipedia(payload)
                 elif parsed.path == "/api/parse_text":
                     res = state.parse_text(payload)
+                elif parsed.path == "/api/parse_multi_subject":
+                    res = state.parse_text_multi_subject(payload)
                 elif parsed.path == "/api/parse_start":
                     kind = str(payload.get("kind") or "")
                     res = state.start_parse_job(kind, payload)
@@ -3027,17 +3093,86 @@ _PLAYGROUND_JS = r"""
     if (e.key === 'Enter') { e.preventDefault(); runWikipediaParser(); }
   });
 
-  function runOpenTextParser() {
-    const subject = (document.getElementById('text-subject').value || '').trim();
+  function renderMultiSubjectPills(data) {
+    const bar = document.getElementById('text-subject-pills');
+    if (!bar) return;
+    bar.innerHTML = '';
+    if (!data || !data.by_subject || !data.subjects || data.subjects.length < 2) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'flex';
+    data.subjects.forEach(subj => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = (subj === data.active_subject) ? 'primary' : '';
+      const subRes = data.by_subject[subj] || {};
+      b.textContent = subj + ' (' + (subRes.bts_count || 0) + ')';
+      b.addEventListener('click', async () => {
+        const chosen = data.by_subject[subj];
+        if (!chosen || !chosen.rows) return;
+        data.active_subject = subj;
+        const lst = activeList().filter(it => !String(it.label || '').startsWith('Text: '));
+        lst.push({ type: 'rows', label: 'Text: ' + subj, rows: chosen.rows });
+        setActiveList(lst);
+        await recompose();
+        renderMultiSubjectPills(data);
+        document.getElementById('text-status').textContent = 'Switched to ' + subj + ': ' + (chosen.bts_count || 0) + ' events.';
+      });
+      bar.appendChild(b);
+    });
+  }
+
+  async function runOpenTextParser() {
+    const rawSubject = (document.getElementById('text-subject').value || '').trim();
     const text = (document.getElementById('text-body').value || '').trim();
-    if (!subject) { errEl.textContent = 'Enter a subject name.'; return; }
+    const entityKind = document.getElementById('text-entity-kind').value || 'person';
+    if (!rawSubject) { errEl.textContent = 'Enter one or more comma-separated subject names.'; return; }
     if (!text) { errEl.textContent = 'Paste text to parse.'; return; }
+    const subjects = rawSubject.split(',').map(s => s.trim()).filter(Boolean);
+    if (subjects.length > 1) {
+      const statusEl = document.getElementById('text-status');
+      const btn = document.getElementById('text-run');
+      btn.disabled = true;
+      statusEl.textContent = 'Parsing ' + subjects.length + ' subjects...';
+      try {
+        const res = await fetch('/api/parse_multi_subject', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subjects: subjects,
+            text: text,
+            doc_type: document.getElementById('text-type').value,
+            entity_kind: entityKind,
+            use_llm: !!document.getElementById('text-llm').checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        const lst = activeList().slice();
+        if (data.rows && data.rows.length) {
+          lst.push({ type: 'rows', label: 'Text: ' + data.active_subject, rows: data.rows });
+          setActiveList(lst);
+          await recompose();
+        }
+        renderMultiSubjectPills(data);
+        statusEl.textContent = 'Parsed ' + subjects.length + ' subjects; showing ' + data.active_subject + ' (' + (data.bts_count || 0) + ' events).';
+      } catch (e) {
+        statusEl.textContent = '';
+        errEl.textContent = 'Parser error: ' + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
+    renderMultiSubjectPills(null);
     return runParseJob(
       'text',
       {
-        subject: subject,
+        subject: subjects[0],
         text: text,
         doc_type: document.getElementById('text-type').value,
+        entity_kind: entityKind,
         use_llm: !!document.getElementById('text-llm').checked,
       },
       {
@@ -3209,11 +3344,11 @@ def render_html():
     <details class="drawer" open>
       <summary>Open Text Parser (Paste + Subject)</summary>
       <div class="field-grid">
-        <label>Subject Name
-          <input id="text-subject" type="text" placeholder="e.g. Ian Fleming">
+        <label>Subject Name(s) (comma-separated for multi-subject)
+          <input id="text-subject" type="text" placeholder="e.g. Marie Curie, Pierre Curie or Doctors Without Borders">
         </label>
         <label>Text to Split &amp; Extract
-          <textarea id="text-body" rows="4" placeholder="Paste biography, resume, or article text..."></textarea>
+          <textarea id="text-body" rows="4" placeholder="Paste biography, resume, prospectus, team, or org text..."></textarea>
         </label>
         <div class="group">
           <select id="text-type" aria-label="Open text document type">
@@ -3221,8 +3356,13 @@ def render_html():
             <option value="resume">Resume / CV</option>
             <option value="prospectus">Article / Prospectus</option>
           </select>
+          <select id="text-entity-kind" aria-label="Entity kind">
+            <option value="person" selected>Person</option>
+            <option value="organisation">Org / Team</option>
+          </select>
           <button type="button" class="primary" id="text-run">Parse Text &amp; Render</button>
         </div>
+        <div id="text-subject-pills" style="display:none;flex-wrap:wrap;gap:.3rem"></div>
         <label style="display:flex;align-items:center;gap:.35rem;flex-direction:row">
           <input type="checkbox" id="text-llm"> Escalate ambiguous lines to local Qwen (127.0.0.1:8080)
         </label>

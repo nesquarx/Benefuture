@@ -6,13 +6,18 @@
     "samples_local_diverse_cv_fp.jsonl",
     "samples_local_neon_batch2.jsonl",
     "samples_local_neon_batch3.jsonl",
-    "samples_local_neon_batch4.jsonl"
+    "samples_local_neon_batch4.jsonl",
+    "samples_local_qwen35b_batch5.jsonl",
+    "samples_local_qwen35b_batch6.jsonl",
+    "samples_local_qwen35b_batch7.jsonl",
+    "samples_local_qwen35b_batch8.jsonl",
+    "samples_local_qwen35b_batch9.jsonl"
   ],
-  "paragraphs": 587,
-  "total_acts": 2269,
-  "focus_acts": 1583,
-  "verified_trainable": 147,
-  "needs_review": 440,
+  "paragraphs": 1046,
+  "total_acts": 4031,
+  "focus_acts": 3125,
+  "verified_trainable": 123,
+  "needs_review": 923,
   "recurring_new_domains": [
     {
       "name": "honours and awards",
@@ -181,6 +186,21 @@
       ]
     },
     {
+      "name": "academic conference attendance",
+      "display_name": "academic conference attendance",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.mircea_eliade.p56",
+        "wiki_tr.mircea_eliade.p58"
+      ],
+      "descriptions": [
+        "Attending professional academic conferences or congresses to present research, network with peers, and engage in scholarly discourse within a specific field.",
+        "Participating in specialized scholarly gatherings to exchange ideas, network with peers, and engage with intellectual communities."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
       "name": "founding a club or group",
       "display_name": "Founding a club or group",
       "count": 2,
@@ -200,6 +220,21 @@
       ]
     },
     {
+      "name": "hall of fame induction",
+      "display_name": "hall of fame induction",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.jesse_owens.p52",
+        "wiki_tr.norman_borlaug.p3"
+      ],
+      "descriptions": [
+        "Formal recognition and induction into a specialized hall of fame, honoring an individual's significant contributions to a specific field or community.",
+        "The formal process of being admitted into a hall of fame, recognizing significant contributions to a specific field or community."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
       "name": "media interview",
       "display_name": "media interview",
       "count": 2,
@@ -217,6 +252,36 @@
       "parents": [
         "c.news_media"
       ]
+    },
+    {
+      "name": "political commentary",
+      "display_name": "political commentary",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.desmond_tutu.p16",
+        "wiki_tr.rosalynn_carter.p94"
+      ],
+      "descriptions": [
+        "The act of expressing or recording personal observations, opinions, or assessments regarding political situations, groups, or historical events.",
+        "Publicly expressing opinions or statements regarding political figures, policies, or electoral processes, often to influence public opinion or support a candidate."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
+      "name": "political fasting",
+      "display_name": "political fasting",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.c_sar_ch_vez.p61",
+        "wiki_tr.c_sar_ch_vez.p91"
+      ],
+      "descriptions": [
+        "Engaging in voluntary food refusal as a form of nonviolent protest or political statement to draw attention to a cause.",
+        "A deliberate refusal to eat as a form of protest or spiritual discipline to draw attention to a cause."
+      ],
+      "spans": [],
+      "parents": []
     },
     {
       "name": "professional or vocational certificate",
@@ -260,6 +325,6 @@
       ]
     }
   ],
-  "singleton_new_domains": 40,
+  "singleton_new_domains": 134,
   "graph_refresh_recommended": true
 }
