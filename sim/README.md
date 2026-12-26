@@ -1651,6 +1651,10 @@ Living population (8.203, 8.211, 8.213; `pop = true`): one step is one month. Go
 
 Births with no upfront escrow (8.217; `pop_support = :priced`). Governed: `pop_support_z` 2.0 (a care effect, a causer's deficit or a child's excess counts only when clear), `pop_support_min` 12 (stages of records before a care effect or the pool's score counts). World (`CALIBRATION.md` 0.4): `pop_support_units`, an adult's normal month, 0.568 care units in the composed world (1 in bare `M3cParams`), and `pop_support_ages`, a child's share of it by age, 0.4 to 0.89 by 17 (National Transfer Accounts scale, back-tested; empty = 1 at every age, the limiting case; 8.239). Judged and **untested**: `pop_care_σ` 0.15, `pop_care_effect` 0.5, `pop_makeup_σ` 1.0, `pop_pred_bias` 0. Noise: `pop_care_meas_σ`, `pop_growth_σ` (Noise, below).
 
+Living supply (UW14 stage 2; `pop_supply`): no new governed threshold. The reserve's are stage 1's (`horizon`, `refill`, the
+grids). `household` 0.636 and `basics` 0.447 are the world's (`CALIBRATION.md` 11.1). Where it is on, `pop_birth_buffer` and the
+commons' money reserve are not used.
+
 Care reserve (8.232, 8.233; `pop_support = :priced`): the first instance of resource accounting's surplus of stock and spare
 capacity. Governed: `pop_birth_buffer` 2.1 months of the dependants' care, range 2.1 to 3.8, 0 as the limiting case (care fits this
 month). Care is drawn first, the reserve is held back from actions, and a birth is admitted when the care of every dependant with
