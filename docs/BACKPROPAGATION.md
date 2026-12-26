@@ -5718,6 +5718,6 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 | happiness, floor and median, within 1.5 points | +0.2 [-0.3, 0.7], +0.4 [0.0, 0.8] | held |
 
 - **What the reserve buys, against the reserve rule in use before** (same seeds): ordinary use lost to shortages falls by three quarters (3.6 against 14.5), happiness's floor ends 1.6 [0.5, 2.7] higher, 27 [16, 39] more actions are carried out, and fewer births are barred (0.3 against 1.8 a run).
-- **Not judged: that harm from unmet basics falls by three quarters.** Basics went unmet in 1 seed with the reserve and 2 with the old rule, too few to say. It is read again where disasters strike (UW15).
+- **Not judged: that harm from unmet basics falls by three quarters.** Basics went unmet in 1 seed with the reserve and 2 with the old rule, too few to say. Disasters will not settle it here either: basics are 0.28 of all supply, and a catastrophe of the stress world takes about 0.2 of it. The claim rests on the module on its own (8.242) and is not made for this world.
 - **Limits.** The store that actions draw on is still a fixed size. Idle spare capacity costs nobody anything. The share of basics is a share of spending, not of need.
 - **Numerics.** The first run differed in the last bit between processors: a matrix product in the overlapping clusters used the platform's maths library. It is a fixed-order sum now, and eight builds on two systems agree bit for bit.
