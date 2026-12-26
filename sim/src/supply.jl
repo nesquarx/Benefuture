@@ -220,6 +220,7 @@ mutable struct SupplyWorld
     debt::Vector{Float64}            # charges still to be paid back, in months of use
     audits::Vector{Int}
     charged::Vector{Int}             # audits that found a false report
+    output::Float64                  # a loss-free month's production over its normal use: 1 unless supply runs short or over
 end
 
 "Sizes at the middle of `n` equal slices: the sourced distribution without its luck."
@@ -294,7 +295,7 @@ function supply_world(p::SupplyParams = SupplyParams(); seed::Integer, rule::Sym
                              zeros(p.places), 0.0, 0.0, 0.0, 0.0, 0.0, SupplyLoss[], [SupplyLoss[] for _ in 1:p.places],
                              zeros(Int, p.places), LossRecord(), LossRecord(), 0.0, falses(p.places), zeros(Int, p.places),
                              Tuple{Float64,Float64}[], fill(:none, p.places), [SupplyClaim[] for _ in 1:p.places], Dict{Int,Int}(),
-                             zeros(p.places), zeros(Int, p.places), zeros(Int, p.places))
+                             zeros(p.places), zeros(Int, p.places), zeros(Int, p.places), 1.0)
     w = blank(:supply_loss)
     if rule == :fixed
         w.place_target, w.society_target, w.place_capacity, w.society_capacity = fixed
@@ -374,12 +375,14 @@ function supply_month!(w::SupplyWorld)
     share = [1.0 - (1.0 - wide) * (1.0 - worst_share(w.place_losses[i])) for i in 1:n]
     reachable = [w.troubled[i] == 0 || w.troubled[i] > p.lag for i in 1:n]
     use, extra, out, claim, due = zeros(n), zeros(n), zeros(n), zeros(n), falses(n)
+    q = w.output
     for i in 1:n
-        on = share[i] > 0 ? w.troubled[i] > 1 : w.place_store[i] < w.place_target - 1e-9
-        out[i] = (1.0 - share[i]) * (1.0 + (on ? w.place_capacity : 0.0))      # what it can supply
+        # spare capacity is kept for losses (and for basics): a lasting shortfall of ordinary use does not run it
+        on = share[i] > 0 ? w.troubled[i] > 1 : q >= 1 ? w.place_store[i] < w.place_target - 1e-9 : q < b
+        out[i] = q * (1.0 - share[i]) * (1.0 + (on ? w.place_capacity : 0.0))  # what it can supply
         due[i] = w.false_report[i] == :under || (on && w.false_report[i] == :idle)
         claim[i] = w.false_report[i] == :under ? (1.0 - p.false_share) * out[i] :
-                   w.false_report[i] == :idle ? 1.0 - share[i] : out[i]
+                   w.false_report[i] == :idle ? q * (1.0 - share[i]) : out[i]
         use[i] = min(claim[i], 1.0)
         extra[i] = max(claim[i] - 1.0, 0.0)
     end
@@ -388,11 +391,14 @@ function supply_month!(w::SupplyWorld)
         gap = 1.0 - use[i]
         gap > 0 || continue
         months = reachable[i] ? max(longest(w.place_losses[i]), longest(w.society_losses), 1) : 1
-        g = w.hidden[i] ? 0.0 : min(gap, max(1.0 - out[i], 0.0), w.place_store[i] / months)   # its store meets its true gap
+        true_gap = q >= 1 ? max(1.0 - out[i], 0.0) : supply_owed(w, out[i])
+        g = w.hidden[i] ? 0.0 : min(gap, true_gap, w.place_store[i] / months)   # its store meets its true gap
         w.place_store[i] -= g
         use[i] += g
     end
-    w.year_lack += det_sum([w.rule == :each ? share[i] : 1.0 - use[i] for i in 1:n]) / n
+    # A lasting shortfall is no disaster: the record that sizes the reserve gains only what is lacking beyond it.
+    chronic = max(1.0 - q, 0.0)
+    w.year_lack += det_sum([max((w.rule == :each ? share[i] : 1.0 - use[i]) - (w.rule == :each ? 0.0 : chronic), 0.0) for i in 1:n]) / n
     before = copy(use)
     spare = share_out!(w, use, reachable, share)
     help = [max(use[i] - before[i], 0.0) for i in 1:n]
@@ -412,7 +418,8 @@ function supply_month!(w::SupplyWorld)
     felt = det_sum([month_harm(c; basics = b, value_use = p.value_use) for c in use]) / n
     unmet = det_sum([month_harm(c; basics = b, value_use = 0.0) for c in use]) / n
     pay = [p.value_use * saved[i] - month_harm(use[i]; basics = b, value_use = p.value_use) for i in 1:n]
-    (use = use, reachable = reachable, felt = felt, unmet = unmet, held = det_sum(w.place_store) / n + w.society_store, pay = pay)
+    (use = use, reachable = reachable, felt = felt, unmet = unmet, held = det_sum(w.place_store) / n + w.society_store, pay = pay,
+     made = det_sum(out) / n)
 end
 
 """
@@ -485,6 +492,12 @@ function pay_back!(w::SupplyWorld, use)
 end
 
 """
+What a store or spare capacity owes a place that can supply `have` when supply runs short of normal use for good: the basics it
+lacks, and what a loss took from the little there is. Never the lasting shortfall of ordinary use.
+"""
+supply_owed(w::SupplyWorld, have) = max(w.output - have, 0.0) + max(w.p.basics - have, 0.0)
+
+"""
 Among the places help can reach: society's spare capacity fills their gaps; ordinary use then goes to those short of basics,
 then society's store; what is still short of basics is shared equally; what is left of the store gives ordinary use back,
 spread over the months the losses still run. Returns the spare capacity's output not used, a head.
@@ -495,12 +508,15 @@ function share_out!(w::SupplyWorld, use, reachable, share)
     isempty(R) && return 0.0
     m = length(R)
     months = max(longest(w.society_losses), maximum(longest, w.place_losses), 1)
-    can = det_sum([(1.0 - share[i]) * w.society_capacity for i in R]) / n
-    gap = det_sum([1.0 - use[i] for i in R]) / n
+    q = w.output
+    owed() = [q >= 1 ? 1.0 - use[i] : min(1.0 - use[i], supply_owed(w, use[i])) for i in R]
+    can = det_sum([q * (1.0 - share[i]) * w.society_capacity for i in R]) / n
+    want = owed()
+    gap = det_sum(want) / n
     fill = min(gap, can)
     if fill > 0
-        for i in R
-            use[i] += (1.0 - use[i]) * (fill / gap)
+        for (k, i) in enumerate(R)
+            use[i] += want[k] * (fill / gap)
         end
     end
     pool = det_sum(use[R])
@@ -518,12 +534,13 @@ function share_out!(w::SupplyWorld, use, reachable, share)
             end
         end
     end
-    gap = det_sum([1.0 - use[i] for i in R]) / n
+    want = owed()
+    gap = det_sum(want) / n
     g = min(gap, w.society_store / months)
     if g > 0
         w.society_store -= g
-        for i in R
-            use[i] += (1.0 - use[i]) * (g / gap)
+        for (k, i) in enumerate(R)
+            use[i] += want[k] * (g / gap)
         end
     end
     can - fill
@@ -631,7 +648,7 @@ end
 """
     LivingSupply(; household = 0.636, basics = 0.447, rule = :ra, params = SupplyParams(places = 1, audit_rate = 0.0))
 
-The supply of the living world (`docs/CALIBRATION.md` 0.9). World: `household`, the share of output that individuals use
+The supply of the living world (`docs/CALIBRATION.md` 11.1). World: `household`, the share of output that individuals use
 (actual individual consumption over GDP, World Bank ICP 2021); `basics`, the share of that which is food, housing and health.
 `rule` sizes the reserve: `:ra` resource accounting, `:today` the rule in use before (`ra_commons_reserve`), `:none` nothing.
 `params` holds the sourced losses and the governed figures of the reserve. One place: nobody to report supply to, so no audit.
@@ -666,6 +683,13 @@ mutable struct LivingWorld
     stock_sum::Float64               # reserve held, in units, summed over months
     min_stock::Float64               # the least the actions' stock or the reserve ever held
     spare_sum::Float64               # spare capacity, summed over months
+    normal::Float64                  # last month's normal use of all, in units (the reserve is kept in months of it)
+    made::Float64                    # units produced last month
+    held::Float64                    # units in the reserve after last month
+    per_head_first::Float64          # supply produced per person, weighed by age, in adult months: first and last month
+    per_head_last::Float64
+    proposed::Int                    # births proposed, and barred for want of resources
+    barred::Int
 end
 
 function living_supply_world(cfg::LivingSupply, flow::Real, alive::Real; seed::Integer, point_value::Real = 1.0)
@@ -674,23 +698,45 @@ function living_supply_world(cfg::LivingSupply, flow::Real, alive::Real; seed::I
     unit = flow * cfg.household / (1 - cfg.household) / alive
     share = cfg.basics * unit * alive / (unit * alive + flow)
     w = supply_world(with_supply(cfg.params; basics = share, value_use = 0.0); seed, rule = cfg.rule)
-    LivingWorld(cfg, w, unit, 0.0, 0.0, 0.0, Float64(point_value), 0, 0, 0.0, 0.0, 0, 0.0, Inf, 0.0)
+    LivingWorld(cfg, w, unit, 0.0, 0.0, 0.0, Float64(point_value), 0, 0, 0.0, 0.0, 0, 0.0, Inf, 0.0,
+                unit * alive + flow, 0.0, det_sum(w.place_store) * (unit * alive + flow) / w.p.places, 0.0, 0.0, 0, 0)
 end
 
 """
     living_month!(l, flow, alive) -> (got, need, total)
 
-One month of the place: losses, the reserve, and what reaches people and actions together (`got`, in units), against the basic
-need of everyone alive (`need`) and the normal use of all (`total`). Each year resource accounting sizes the reserve again.
+One month of the place. All supply is extracted (8.222): the place produces `flow / (1 - household)`, `flow` being what the
+extraction rate gives actions, and people bring none of it. The `alive`, weighed by age, set only what is needed: basics, and a
+normal use of `unit` each beside the actions' `flow`. Production over normal use goes to the reserve by its rules; short of it,
+basics come first and ordinary use shrinks for all alike. `got` is what reaches people and actions, against the basic need
+(`need`) and normal use (`total`), all in units. Each year resource accounting sizes the reserve again, from losses alone.
 """
 function living_month!(l::LivingWorld, flow::Real, alive::Real)
-    own = l.unit * alive
-    total = own + flow
-    need = l.cfg.basics * own
+    total = l.unit * alive + flow
+    need = l.cfg.basics * l.unit * alive
+    made = flow / (1 - l.cfg.household)
+    q = total > 0 ? made / total : 1.0
+    abs(q - 1.0) < 1e-9 && (q = 1.0)
+    # The reserve is kept in months of normal use: when normal use changes, the units held do not.
+    if total > 0 && total != l.normal
+        f = l.normal / total
+        l.w.place_store .*= f
+        l.w.society_store *= f
+    end
+    l.normal = total
+    l.w.output = q
     # The value of a unit in ordinary use is what the world's own record shows a unit used has given (no judged figure).
     l.units_sum > 0 && l.point_value > 0 && (l.value_use = l.value_sum / l.units_sum * l.unit / l.point_value)
-    l.w.p = with_supply(l.w.p; basics = need / total, value_use = l.value_use)
+    l.w.p = with_supply(l.w.p; basics = total > 0 ? need / total : 1.0, value_use = l.value_use)
     r = supply_month!(l.w)
     l.w.t % 12 == 0 && supply_year!(l.w)
+    l.made, l.held = r.made * total, r.held * total
+    alive > 0 && l.unit > 0 && (l.per_head_last = made / alive / l.unit; l.w.t == 1 && (l.per_head_first = l.per_head_last))
     (got = r.use[1] * total, need = need, total = total)
+end
+
+"Whether everyone's basics, a newcomer's with them, fit what is made and held (8.229, 8.232). The newcomer brings nothing."
+function living_birth_admits(l::LivingWorld, available::Real, alive::Real)
+    x = l.made + l.held + max(0.0, available)
+    birth_admit(x, x, l.cfg.basics * l.unit, alive, 0.0)
 end

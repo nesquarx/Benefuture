@@ -27,6 +27,8 @@ function uw14_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
      floor_gain = gain(:floor_u), median_gain = gain(:median_u), months_lost = count(x -> x.fallen > 0, lv),
      floor_h = z.floor_h, median_h = z.median_h, resources = r.resources, price = r.price, own_g = r.own_g,
      proposals = length(e.valued_measured) + sum(values(r)), executed = length(e.valued_measured),
+     per_head_first = have(:per_head_first, 0.0), per_head_last = have(:per_head_last, 0.0),
+     proposed = have(:proposed, 0.0), barred = have(:barred, 0.0),
      alive = e.pop.population_alive, births = e.pop.births, degraded = length(tr.degraded))
 end
 

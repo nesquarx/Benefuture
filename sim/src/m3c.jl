@@ -1837,7 +1837,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     wrng = det_rng(seed, :withhold_advap)
     # UW14 (8.234): the living world's supply. `month_ord` is the share of ordinary use reached this month.
     supply_on = learn && priced_pop && p.pop_supply !== nothing
-    month_ord = Ref(1.0); month_unmet = Ref(0.0); month_got = Ref(0.0)
+    month_ord = Ref(1.0); month_unmet = Ref(0.0)
     age_share(b) = isempty(p.pop_support_ages) ? 1.0 : p.pop_support_ages[min(being_age[b] ÷ p.pop_year + 1, length(p.pop_support_ages))]
     function alive_worth()
         local worth = 0.0
@@ -2495,7 +2495,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         unmet < 1e-12 && (unmet = 0.0)
         ord = unmet > 0 || r.total <= r.need ? (unmet > 0 ? 0.0 : 1.0) : clamp((r.got - r.need) / (r.total - r.need), 0.0, 1.0)
         unmet > 0 && ord > 0 && (LS.ordinary_while_unmet += 1)
-        month_ord[] = ord; month_unmet[] = unmet; month_got[] = got
+        month_ord[] = ord; month_unmet[] = unmet
         harm = unmet_harm(unmet)
         lost = harm + LS.value_use * (1.0 - p.pop_supply.basics) * (1.0 - ord)
         if lost > 0
@@ -2719,8 +2719,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         # The newcomer counts at a full share, what it takes once nearly grown (8.239).
                         # With the living supply, only everyone's basics, the newcomer's with them, bar a birth (8.232, 8.234).
                         admitted = if supply_on
-                            flow = month_got[] + max(0.0, available) + p.pop_supply.basics * LS.unit
-                            birth_admit(flow, flow, p.pop_supply.basics * LS.unit, alive_worth(), 0.0)
+                            LS.proposed += 1
+                            living_birth_admits(LS, available, alive_worth()) || (LS.barred += 1; false)
                         else
                             birth_admit(p.regen * cap_now[], max(0.0, available), p.pop_support_units, dependants_worth(), p.pop_birth_buffer)
                         end
@@ -2887,7 +2887,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    relevance_parent = reduce(vcat, [relevance_parents(a)' for a in 1:na]),
                    living_supply = LS === nothing ? nothing : (months = LS.months, unmet_months = LS.unmet_months, unmet_harm = LS.unmet_harm,
                        ordinary_lost = LS.ordinary_lost, ordinary_while_unmet = LS.ordinary_while_unmet, stock = LS.stock_sum / max(LS.months, 1),
-                       min_stock = LS.min_stock, spare = LS.spare_sum / max(LS.months, 1), value_use = LS.value_use, unit = LS.unit),
+                       min_stock = LS.min_stock, spare = LS.spare_sum / max(LS.months, 1), value_use = LS.value_use, unit = LS.unit,
+                       per_head_first = LS.per_head_first, per_head_last = LS.per_head_last, proposed = LS.proposed, barred = LS.barred),
                    reinvested = reinvested[cols], overflow_agent = overflow_agent, ra_withheld = ra_withheld[], refusals = map(getindex, refused), budget_unfunded = budget.unfunded[], budget_uncashable = budget.uncashable[], extraction_rate = rate_now[], supplier_income = supplier_income[],
                    ra_unit_value = copy(ra_unit_value), ra_supply_est = ra_supply_est[], ra_regen_est = ra_regen_est[],
                    ra_alloc = (s_uv = sum(ra_unit_value); s_uv > 0 ? ra_unit_value ./ s_uv : fill(1.0 / ntrue, ntrue)),

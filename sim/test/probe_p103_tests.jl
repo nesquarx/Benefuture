@@ -46,7 +46,7 @@ end
         @test hard.pop.levels[end].median_h < calm.pop.levels[end].median_h   # ... and lowers happiness
         @test s.ordinary_while_unmet == 0                         # nobody lacks basics while anyone has ordinary use
         @test s.min_stock >= 0 && calm.living_supply.min_stock >= 0
-        @test calm.living_supply.ordinary_lost == 0                      # the flow that actions had stays theirs in an ordinary month
+        @test calm.living_supply.ordinary_lost < 0.01 * 60              # without losses, only growth in mouths takes ordinary use
     end
 end
 
@@ -55,4 +55,28 @@ end
     after = [p103_run(seed; steps = 120).refusals.resources for seed in 801:804]
     @info "P103 funded claims finding no resources" now after
     @test sum(after) < sum(now) / 2
+end
+
+# 8.222, 8.229 (UW14 stage 2b): all supply is extracted, so people set what is needed and bring nothing. Red on the first
+# build: twice the children left the supply per head where it was, because each brought its own.
+p103_place(; flow = 60.0, alive = 100.0, basics = 0.447) =
+    living_supply_world(LivingSupply(rule = :none, basics = basics, params = SupplyParams(places = 1, audit_rate = 0.0,
+                        society_rate = 0.0, place_rate = 0.0)), flow, alive; seed = 1)
+
+@timed_testset "Probe: newcomers bring no supply with them; extraction does (8.222, P103)" begin
+    l = p103_place()
+    before = living_month!(l, 60.0, 100.0)
+    crowded = living_month!(l, 60.0, 130.0)                     # thirty children, say
+    @test crowded.got <= before.got * (1 + 1e-9)                # the place makes no more for them
+    @test crowded.got / 130.0 < before.got / 100.0              # so there is less a head
+    @test living_month!(l, 90.0, 100.0).got > before.got        # more extracted by grown workers is more supply
+end
+
+# Births: basics for all, the newcomer with them, against what is made and held. A third of the flow still covers the
+# founders' basics (0.33 of normal against 0.28), so the bar falls once there are more of them.
+@timed_testset "Probe: only resources bar a birth, and a flow cut to a third does (8.229, P103)" begin
+    admits(flow, alive) = (l = p103_place(); living_month!(l, flow, alive); living_birth_admits(l, 0.0, alive))
+    @test admits(60.0, 100.0) && admits(60.0, 130.0)
+    @test !admits(20.0, 130.0)
+    @test admits(20.0, 100.0)
 end
