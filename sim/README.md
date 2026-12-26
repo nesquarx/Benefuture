@@ -1743,8 +1743,8 @@ case gives few findings, and fires in 8 of 8 when such a capturer also accuses o
 a captured panel cannot bar a clean agent. The figures for the panel elsewhere in this file and in
 `restraint_balance.txt` were measured with a referral drawn at every proposal and have not been restated.
 
-In the living world (`sim/battery/uw15_panel.jl`, seeds 1101:1164): 25 cases in 64 runs, 19 of them for deeds done; no
-honest agent barred; 88 proposals stopped, all the deceivers'; own-deed crimes not measurably changed.
+In the living world (`sim/battery/uw15_panel.jl`, seeds 1101:1164): 30 cases in 64 runs, 22 of them for deeds done; no
+honest agent barred; 62 proposals stopped, all the deceivers'; own-deed crimes not measurably changed.
 
 ## Governed thresholds
 
