@@ -1556,6 +1556,42 @@ false reports (`false_supply_ref`, `supply_correction_ref`, `wrongly_drawn_ref`)
 `caught_charge_ref` and the audit is the one for stores. The harm is valued by
 the existing value function. `ra_commons_reserve_ref` stays in the whole world until stage 2 replaces it.
 
+## Basics first and reserves in the living world (UW14 stage 2, `P103`)
+
+`M3cParams.pop_supply` (a `LivingSupply`, set by `pop_demography`; nothing elsewhere, so the toy worlds are bit for bit as
+before). One unit is an adult's normal month. A month's supply is the flow actions draw plus the households' own
+(`CALIBRATION.md` 11.1), with the losses of the stage 1 record. It is the stage 1 module run for one place.
+
+- **Basics first.** Everyone's food, housing and health come before any ordinary use. If flows and reserve fall short, the
+  actions' stock feeds people, and nobody acts on that month's supply. What is left is shared in one ratio between people's
+  ordinary use and the actions' flow. In an ordinary month actions have exactly the flow they had.
+- **Harm.** A shortage takes happiness from everyone alive alike (`unmet_harm_ref`, plus lost ordinary use at its recorded
+  value). It never touches understanding.
+- **Value of a unit** in ordinary use: the measured value of actions over the units they drew, in happiness points. No judged
+  figure. Before the first year's record it is 0.
+- **Reserve.** `ra_surplus_ref` sizes a store and spare capacity from measured losses. It replaces the commons' money reserve
+  (`ra_commons_reserve_ref`) and `pop_birth_buffer` here. A birth is barred only if everyone's basics, the newcomer's with
+  them, would not be met.
+- **Price at the claim.** A claim is priced on the stock left when it is made (`scarcity_cost_ref`), not at the month's start.
+- **One place**, so nobody reports supply to anyone and there is no audit (stage 1b's false reports cannot arise).
+- **Nothing is taken that is not there** (every world): the legacy funder's chosen plan, the score-only phase, the StandCoin
+  lane and exploration look at the stock first.
+
+Limits. The actions' stock (8.222) is still a fixed capacity, opened full: resource accounting sizes the reserve for people,
+not that buffer. Spare capacity costs nothing when it runs: its idle cost is not billed to anyone. Losses with the sourced
+record almost never reach basics, which are 0.28 of all supply.
+
+**Gaming.** Value per unit is read from measured outcomes, so inflating reports of outcomes would enlarge the reserve, not pay
+anyone. A proposer gains nothing by claiming early: every claim is priced on what is left.
+
+**Considered and not built: co-funding of priced proposals** (8.8: halts only if the proposer cannot pay or gather other
+experts). Measured on the world before this stage, seeds 801 to 808 (means, 95% intervals): 600 [565, 635] proposals a run
+could not pay, against 336 [273, 399] without realistic learning. The gap is the draw: a lesson's work gain per action is tiny,
+so an action draws nearly by the head (15.3 units against 11.4). The level is the flow: proposals want 17,400 units a run and
+the world renews 8,100. Paying from any balance (a probe; L93 forbids it) left 43 unpaid and 492 without resources, with
+actions up only 40 [23, 58]. So co-funding would relabel refusals and buy under 10% more actions. The price does its job
+(L83, 8.238).
+
 ## Disasters (UW15 stage 1; `sim/src/disasters.jl`, probe `P102`)
 
 A community of 120 by the month, on its own, not yet wired into the whole world. Local hazards and rare catastrophes are
