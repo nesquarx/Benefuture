@@ -9,17 +9,20 @@
     "samples_local_neon_batch4.jsonl",
     "samples_local_qwen35b_batch10.jsonl",
     "samples_local_qwen35b_batch11.jsonl",
+    "samples_local_qwen35b_batch12.jsonl",
+    "samples_local_qwen35b_batch13.jsonl",
     "samples_local_qwen35b_batch5.jsonl",
     "samples_local_qwen35b_batch6.jsonl",
     "samples_local_qwen35b_batch7.jsonl",
     "samples_local_qwen35b_batch8.jsonl",
-    "samples_local_qwen35b_batch9.jsonl"
+    "samples_local_qwen35b_batch9.jsonl",
+    "samples_local_qwen35b_multisubject.jsonl"
   ],
-  "paragraphs": 1277,
-  "total_acts": 5040,
-  "focus_acts": 3982,
+  "paragraphs": 1587,
+  "total_acts": 6391,
+  "focus_acts": 4968,
   "verified_trainable": 123,
-  "needs_review": 1154,
+  "needs_review": 1464,
   "recurring_new_domains": [
     {
       "name": "honours and awards",
@@ -256,6 +259,21 @@
       ]
     },
     {
+      "name": "political advocacy",
+      "display_name": "political advocacy",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.andrew_carnegie.p72",
+        "wiki_tr.c_sar_ch_vez.p76"
+      ],
+      "descriptions": [
+        "Publicly criticizing officials, launching campaigns, and exerting pressure to influence government decisions or personnel changes.",
+        "Publicly supporting or opposing political ideologies, policies, or international actions through speech or writing."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
       "name": "political commentary",
       "display_name": "political commentary",
       "count": 2,
@@ -325,8 +343,23 @@
         "c.higher_education",
         "c.political_participation"
       ]
+    },
+    {
+      "name": "sports ranking",
+      "display_name": "sports ranking",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.serena_williams.p14",
+        "wiki_tr.serena_williams.p46"
+      ],
+      "descriptions": [
+        "The official position or standing of an athlete within a competitive sport hierarchy.",
+        "Achieving or maintaining a specific position or rank in a competitive sports league or tour."
+      ],
+      "spans": [],
+      "parents": []
     }
   ],
-  "singleton_new_domains": 166,
+  "singleton_new_domains": 216,
   "graph_refresh_recommended": true
 }
