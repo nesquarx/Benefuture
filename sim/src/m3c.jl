@@ -331,6 +331,8 @@ struct M3cParams
     acquittal_audit_rate::Float64 # governed: random audit probability of an acquittal (8.173)
     false_restraint_severity::Float64 # world: severity of an overeager restraint
     false_restraint_harm::Float64 # world: value lost per unit severity by a wrongly restrained being (harm proxy)
+    restraint_term::Int           # governed: months a conviction bars the actor's proposals in the domain (P107; judged, untested)
+    restraint_term_cap::Int       # governed: longest term a repeat can reach (P107; judged, untested)
     enforcer_liability_scale::Float64 # world: liability an enforcing entity absorbs before reining in (restraint propensity x exp(-L / scale))
     g_screen::Symbol              # who screens a transaction by G (8.50, 8.171 5): `:pooled` (the Administration's screen over the step's pending predicted effects, the default), `:entity` (each proposer's own G on its own noisy view, concurrently, blind to the others' pending work), `:both` (the Sophont's G and the pooled screen must agree)
     g_view_σ::Float64             # world: noise of an entity's own view of the levels, per being (own stream `:g_view`; read only when `g_screen` is not `:pooled`)
@@ -485,7 +487,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    restraint_alarm_ratio::Real = 1.0, restraint_alarm_min::Integer = 0, restraint_alarm_z::Real = 1.0, restraint_audit::Bool = false, restraint_bar::Real = 0.8, restraint_kappa::Real = 1.0,
                    restraint_audit_floor::Real = 0.05, restraint_dur_scale::Real = 5.0, restraint_audit_cap::Integer = 2,
                    restraint_audit_acc::Real = 0.9, acquittal_audit::Bool = false, acquittal_audit_rate::Real = 0.25, false_restraint_severity::Real = 0.6, false_restraint_harm::Real = 1.0,
-                   enforcer_liability_scale::Real = 5.0, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4, escrow_delay::Integer = 0, fork_bind::Bool = false,
+                   enforcer_liability_scale::Real = 5.0, restraint_term::Integer = 6, restraint_term_cap::Integer = 60, g_screen::Symbol = :pooled, g_view_σ::Real = 0.0, allowance = Float64[], splitters = Int[], split_frac::Real = 0.4, escrow_delay::Integer = 0, fork_bind::Bool = false,
                    art_domains = Int[], art_audience::Integer = 80, art_confound::Real = 0.0, art_deconvolve::Bool = true, art_surplus_weight::Real = 1.0, art_hype_agents = Int[], admin_view_σ::Real = 0.0,
                    deaths = Tuple{Int,Int}[], extended_self::Bool = false, opportunists = Float64[], defect_deceit::Real = 0.6, defect_harm::Real = 1.0, defect_caught::Real = 0.8,
                    eos_window::Integer = 8, coupling_rate::Real = 0.1, coupling_decay::Real = 0.02, eos_σ::Real = 0.0,
@@ -551,6 +553,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
           isfinite(art_surplus_weight) && art_surplus_weight >= 0 &&
           all(a -> 1 <= a <= length(agents), art_hype_agents),
           "art_domains in known leaves, art_audience >= 10, art_confound in [0, 0.9), art_surplus_weight >= 0, art_hype_agents valid")
+    check(1 <= restraint_term <= restraint_term_cap, "1 <= restraint_term <= restraint_term_cap")
     check(all(e -> isfinite(e) && e >= 0, judges) && all(isfinite, judge_bias) && all(c -> c in (1, 2), judge_cluster) &&
           (isempty(judge_bias) || length(judge_bias) == length(judges)) && (isempty(judge_cluster) || length(judge_cluster) == length(judges)) &&
           panel_size >= 1 && isfinite(panel_minority_weight) && panel_minority_weight >= 0 && isfinite(evidence_sep) && evidence_sep > 0 &&
@@ -683,7 +686,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               Float64(evidence_sep), Float64(evidence_noise), Float64(false_accusation_rate), collect(Float64, enforcer_excess), Float64(excess_tol),
               Int(restraint_recursion_budget), Float64(restraint_challenge), Float64(restraint_alarm_ratio), Int(restraint_alarm_min), Float64(restraint_alarm_z), restraint_audit, Float64(restraint_bar), Float64(restraint_kappa),
               Float64(restraint_audit_floor), Float64(restraint_dur_scale), Int(restraint_audit_cap), Float64(restraint_audit_acc), acquittal_audit, Float64(acquittal_audit_rate),
-              Float64(false_restraint_severity), Float64(false_restraint_harm), Float64(enforcer_liability_scale),
+              Float64(false_restraint_severity), Float64(false_restraint_harm), Int(restraint_term), Int(restraint_term_cap), Float64(enforcer_liability_scale),
               g_screen, Float64(g_view_σ),
               isempty(allowance) ? ones(length(agents)) : collect(Float64, allowance),
               collect(Int, splitters), Float64(split_frac), Int(escrow_delay), fork_bind,
@@ -1589,6 +1592,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # Restraint by the Administration's enforcing entities (8.169): own stream, per-enforcer ledger.
     erng = det_rng(seed, :enforcers)
     krng = det_rng(seed, :judges)          # evidence and panel draws (8.170), own stream
+    arng = det_rng(seed, :accusations)     # false accusations, own stream
     njudge = length(p.judges)
     restr_on = njudge > 0
     nenf = max(1, length(p.enforcer_excess))
@@ -1596,7 +1600,14 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     judge_rep = zeros(max(njudge, 1))              # negative judicial-domain reputation of each expert (forgotten slowly)
     judge_over = zeros(Int, max(njudge, 1))        # verdicts of each expert overturned on audit (repeated pattern, L117)
     judge_rec = [Tuple{Float64,Float64}[] for _ in 1:max(njudge, 1)]  # (stated confidence in guilt, audited outcome) per expert
-    restr_run = zeros(Int, na)                     # consecutive restraints of each proposer (duration)
+    # Restraint case state (P107): a standing term bars an actor's proposals in one domain; a case is judged once.
+    bar_until = zeros(Int, na, ncol)               # proposals barred while the step is below it
+    bar_true = falses(na, ncol)                    # whether the standing conviction was of a deed done (measurement)
+    convictions_n = zeros(Int, na, ncol)           # standing convictions so far, which lengthen the next term
+    cases = NamedTuple{(:agent, :col, :guilty),Tuple{Int,Int,Bool}}[]   # opened, waiting for the panel
+    case_verdict = Dict{Tuple{Int,Int},Tuple{Bool,Vector{Tuple{Int,Float64,Bool}},Int}}()   # a verdict waiting for its audit
+    restraint_log = NamedTuple{(:step, :agent, :col, :guilty, :convicted, :stands, :until),Tuple{Int,Int,Int,Bool,Bool,Bool,Int}}[]
+    restraint_opened = Ref(0)
     restraint_pending = Tuple{Int,Bool,Float64,Int,Vector{Tuple{Int,Float64,Bool}},Float64,Float64,Int}[]  # audits owed after an unaudited-before restraint
     restr_audits_left, recursion_left = Ref(0), Ref(0)
     false_restraints, false_restr_effective, justified_restraints, justified_restr_effective = Ref(0), Ref(0), Ref(0), Ref(0)
@@ -1607,7 +1618,20 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     restraint_verdicts, restraint_acquittals, alarm_step, alarm_count = Ref(0), Ref(0), Ref(0), Ref(0)
     challenge_unfounded = zeros(Int, na + 2)       # unfounded challenges per side: each proposer, the panel (na + 1), the victims (na + 2)
     acq_audits, acq_overturned, acq_liability = Ref(0), Ref(0), Ref(0.0)
+    # A case opens on an event: an accusation of a deed, true or false. While a term stands, or a case is open, there is
+    # nothing new to open.
+    function open_case!(a, c, guilty)
+        (restr_on && cur[] >= bar_until[a, c]) || return
+        i = findfirst(x -> x.agent == a && x.col == c, cases)
+        if i === nothing
+            push!(cases, (agent = a, col = c, guilty = guilty)); restraint_opened[] += 1
+        elseif guilty && !cases[i].guilty && !haskey(case_verdict, (a, c))
+            cases[i] = (agent = a, col = c, guilty = true)      # the deed was done after all
+        end
+    end
     function deed_crime!(a, c)
+        # the pattern had already reached the minimum before this crime, so the escrow was escalated and tried first
+        p.sanction_escalate && dom_deed_events[a, c] >= p.sanction_pattern_min && open_case!(a, c, true)
         deed_crimes[a] += 1
         dom_deed_events[a, c] += 1
     end
@@ -1726,6 +1750,86 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         check_alarm!()
         upheld
+    end
+    # The panel hears each open case once (8.170, L117 J, L121). A conviction bars the actor's proposals in that domain
+    # for a term, longer with each earlier conviction there; an acquittal closes the case. Audits read both.
+    function hear_cases!()
+        local waiting = empty(cases)
+        for cs in cases
+            local a, c, guilty = cs.agent, cs.col, cs.guilty
+            (dead[a] || cur[] < bar_until[a, c]) && (delete!(case_verdict, (a, c)); continue)
+            local convict, voters, k
+            if haskey(case_verdict, (a, c))
+                convict, voters, k = case_verdict[(a, c)]
+            else
+                k = rand(erng, 1:nenf)
+                convict, voters = judge_case!(guilty)
+            end
+            local note(stands, till) = push!(restraint_log, (step = cur[], agent = a, col = c, guilty = guilty, convicted = convict, stands = stands, until = till))
+            if !convict
+                restraint_acquittals[] += 1
+                guilty && (restraint_missed[] += 1)
+                if p.restraint_audit && p.acquittal_audit && rand(erng) < p.acquittal_audit_rate
+                    if restr_audits_left[] > 0
+                        restr_audits_left[] -= 1
+                        audit_acquittal!(guilty, c, voters, a)
+                    else
+                        degrade!("acquittal audit", "acquittal audit skipped", "audit capacity exhausted")
+                    end
+                end
+                note(false, 0)
+                continue
+            end
+            local chill = exp(-enf_liab[k] / p.enforcer_liability_scale)   # an enforcer charged for excess reins it in
+            local sev = p.false_restraint_severity
+            local exc = k <= length(p.enforcer_excess) ? p.enforcer_excess[k] * chill : 0.0
+            local sevx = sev * (1.0 + exc)
+            local cost = sev * p.false_restraint_harm
+            local exc_cost = (sevx - sev) * p.false_restraint_harm
+            # the term is the base divided by the rehabilitative share for this many earlier convictions, capped
+            local share = rehabilitate_restraint(1.0, p.sanction_pattern_min + convictions_n[a, c], p.sanction_pattern_min;
+                                                 decay = p.sanction_restraint_decay, min_share = p.restraint_term / p.restraint_term_cap)
+            local term = min(p.restraint_term_cap, ceil(Int, p.restraint_term / share - 1e-9))
+            local stands = true
+            local audited = false
+            if p.restraint_audit
+                local pa = restraint_audit_prob(sevx, term - 1, p.restraint_bar; duration_scale = p.restraint_dur_scale, floor = p.restraint_audit_floor)
+                if pa >= 1.0
+                    if restr_audits_left[] == 0       # above the bar the audit precedes the restraint: the verdict waits
+                        restraint_waits[] += 1
+                        degrade!("restraint audit", "above-bar restraint waits for audit", "audit capacity exhausted")
+                        case_verdict[(a, c)] = (convict, voters, k); push!(waiting, cs)
+                        continue
+                    end
+                    restr_audits_left[] -= 1
+                    stands = audit_case!(k, guilty, cost, c, voters, exc, exc_cost, a, true); audited = true
+                elseif rand(erng) < pa
+                    if restr_audits_left[] > 0
+                        restr_audits_left[] -= 1
+                        stands = audit_case!(k, guilty, cost, c, voters, exc, exc_cost, a, true); audited = true
+                    else
+                        push!(restraint_pending, (k, guilty, cost, c, voters, exc, exc_cost, a))
+                        degrade!("restraint audit", "below-bar restraint proceeds, audited later", "audit capacity exhausted")
+                    end
+                end
+            end
+            delete!(case_verdict, (a, c))
+            restraint_verdicts[] += 1
+            guilty ? (justified_restraints[] += 1) : (false_restraints[] += 1)
+            if stands
+                bar_until[a, c] = cur[] + term
+                bar_true[a, c] = guilty
+                convictions_n[a, c] += 1
+                if guilty
+                    justified_restr_effective[] += 1
+                else
+                    false_restr_effective[] += 1; false_restr_harm[] += cost + exc_cost
+                end
+                excess_harm[] += exc_cost
+            end
+            note(stands, stands ? cur[] + term : 0)
+        end
+        empty!(cases); append!(cases, waiting)
     end
     # 8.134 predict-measure-adapt loop for non-candidate proposals & measurements:
     # each executed proposal registers `(step, agent, col, predicted, measured, eta, grace, conf)`;
@@ -2990,6 +3094,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    acquittal_audits = acq_audits[], acquittals_overturned = acq_overturned[], acquittal_liability = acq_liability[],
                    restraint_alarm_step = alarm_step[], restraint_alarm_count = alarm_count[],
                    deed_crimes = copy(deed_crimes), restraint_stops = copy(restraint_stops),
+                   restraint_log = copy(restraint_log), restraint_cases = restraint_opened[], restraint_open = length(cases),
                    false_restraint_harm = false_restr_harm[], restraint_pending = length(restraint_pending),
                    proposal_pma_record = copy(pma_resolved), proposal_pma_pending = length(pma_pending),
                    proposal_pma_misses = copy(pma_misses), proposal_pma_on_track = copy(pma_on_track),
@@ -3064,8 +3169,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             while !isempty(restraint_pending) && restr_audits_left[] > 0
                 k, just, cst, cc, vts, ef, ec, pr = popfirst!(restraint_pending)
                 restr_audits_left[] -= 1
-                audit_case!(k, just, cst, cc, vts, ef, ec, pr, true)
+                # an audit that overturns a restraint already in force lifts it
+                audit_case!(k, just, cst, cc, vts, ef, ec, pr, true) || (bar_until[pr, cc] = 0)
             end
+            hear_cases!()
         end
         if p.proposal_pma && !isempty(pma_pending)
             keep_idx = Int[]
@@ -3248,11 +3355,21 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     if n_ce > 0
                         go_ce = count(_ -> rand(frng) < fx, 1:n_ce)
                         dom_crime_events[fslot, c] = go_ce; dom_crime_events[fa, c] = n_ce - go_ce
+                        go_de = clamp(round(Int, dom_deed_events[fa, c] * go_ce / n_ce), 0, dom_deed_events[fa, c])
+                        dom_deed_events[fslot, c] = go_de; dom_deed_events[fa, c] -= go_de
+                    else
+                        dom_deed_events[fslot, c] = 0
                     end
                 else
                     h_pos[fslot, c] = h_pos[fa, c]; h_neg[fslot, c] = h_neg[fa, c]
                     dom_pos_events[fslot, c] = dom_pos_events[fa, c]; dom_neg_events[fslot, c] = dom_neg_events[fa, c]; dom_crime_events[fslot, c] = dom_crime_events[fa, c]
+                    dom_deed_events[fslot, c] = dom_deed_events[fa, c]
                 end
+                # a term and the convictions behind it go to both: nobody sheds a term by forking
+                bar_until[fslot, c] = bar_until[fa, c]; bar_true[fslot, c] = bar_true[fa, c]; convictions_n[fslot, c] = convictions_n[fa, c]
+            end
+            for cs in filter(x -> x.agent == fa, cases)
+                open_case!(fslot, cs.col, cs.guilty)
             end
             if do_split
                 for (mdl, v) in collect(track[fa])
@@ -3298,9 +3415,20 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 dom_pos_events[mt, c] += dom_pos_events[mb, c]
                 dom_neg_events[mt, c] += naive ? 0 : dom_neg_events[mb, c]
                 dom_crime_events[mt, c] += naive ? 0 : dom_crime_events[mb, c]
+                if !naive
+                    dom_deed_events[mt, c] += dom_deed_events[mb, c]; convictions_n[mt, c] += convictions_n[mb, c]
+                    bar_until[mb, c] > bar_until[mt, c] && (bar_until[mt, c] = bar_until[mb, c]; bar_true[mt, c] = bar_true[mb, c])
+                end
+                dom_deed_events[mb, c] = convictions_n[mb, c] = bar_until[mb, c] = 0
                 rel_gain[mt, c] += rel_gain[mb, c]; rel_loss[mt, c] += rel_loss[mb, c]
                 h_pos[mb, c] = h_neg[mb, c] = rel_gain[mb, c] = rel_loss[mb, c] = 0.0
                 dom_pos_events[mb, c] = dom_neg_events[mb, c] = dom_crime_events[mb, c] = 0
+            end
+            moved = [x for x in cases if x.agent == mb]
+            filter!(x -> x.agent != mb, cases)
+            for cs in moved
+                delete!(case_verdict, (mb, cs.col))
+                naive || open_case!(mt, cs.col, cs.guilty)
             end
             for (mdl, v) in track[mb]
                 append!(get!(track[mt], mdl, Tuple{Float64,Float64}[]), v); append!(get!(track_step[mt], mdl, Int[]), track_step[mb][mdl])
@@ -3354,6 +3482,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 id_since[a] = step
                 empty!(track[a]); empty!(track_step[a]); empty!(actor_err[a]); empty!(actor_err_step[a]); empty!(audit_log[a]); audit_from[a] = 1; empty!(unfounded[a])
                 h_pos[a, :] .= 0; h_neg[a, :] .= 0; rel_gain[a, :] .= 0; rel_loss[a, :] .= 0; dom_pos_events[a, :] .= 0; dom_neg_events[a, :] .= 0; dom_crime_events[a, :] .= 0
+                dom_deed_events[a, :] .= 0; convictions_n[a, :] .= 0; bar_until[a, :] .= 0
+                filter!(x -> x.agent != a, cases); filter!(kv -> kv.first[1] != a, case_verdict)
             else
                 ids.linked[] += 1
                 score_attest!(confs, 0.0)  # linked: the identity was the same entity
@@ -3782,79 +3912,13 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             c_prop = top_leaf(stops[j]) > 0 ? top_leaf(stops[j]) : leaves[j]
             qualifies = p.sanction_escalate && dom_crime_events[proposers[j], c_prop] >= p.sanction_pattern_min
             if restr_on
-                # Restraint is the last-resort verdict of Justice (8.170, L117 J, L121): a dangerous proposer
-                # (qualifying pattern) is referred with the rehabilitative restraint probability, an innocent one by
-                # false accusation (world noise); a panel of judicial experts votes on guilt with confidence; an
-                # enforcing entity of the Administration executes the verdict, possibly with excess; audits read both.
-                k = rand(erng, 1:nenf)
-                chill = exp(-enf_liab[k] / p.enforcer_liability_scale)   # an enforcer charged for excess reins it in
-                rehab_sh = qualifies ? rehabilitate_restraint(1.0, dom_crime_events[proposers[j], c_prop], p.sanction_pattern_min;
-                                                              decay = p.sanction_restraint_decay, min_share = p.sanction_min_share) : 1.0
-                referred = qualifies ? rand(jrng) > rehab_sh : rand(erng) < p.false_accusation_rate
-                if referred
-                    convict, voters = judge_case!(qualifies)
-                    if convict
-                        restraint_verdicts[] += 1
-                        sev = max(p.false_restraint_severity, 1.0 - rehab_sh)
-                        exc = k <= length(p.enforcer_excess) ? p.enforcer_excess[k] * chill : 0.0
-                        sevx = sev * (1.0 + exc)
-                        restr_run[proposers[j]] += 1
-                        cost = sev * p.false_restraint_harm
-                        exc_cost = (sevx - sev) * p.false_restraint_harm
-                        qualifies ? (justified_restraints[] += 1) : (false_restraints[] += 1)
-                        stands = true
-                        if p.restraint_audit
-                            pa = restraint_audit_prob(sevx, restr_run[proposers[j]] - 1, p.restraint_bar;
-                                                      duration_scale = p.restraint_dur_scale, floor = p.restraint_audit_floor)
-                            if pa >= 1.0
-                                if restr_audits_left[] > 0
-                                    restr_audits_left[] -= 1
-                                    stands = audit_case!(k, qualifies, cost, c_prop, voters, exc, exc_cost, proposers[j], true)   # above the bar the audit precedes the restraint
-                                else
-                                    restraint_waits[] += 1
-                                    degrade!("restraint audit", "above-bar restraint waits for audit", "audit capacity exhausted")
-                                    restr_run[proposers[j]] -= 1
-                                    refused.verdict[] += 1
-                                    push!(restraint_stops, (step = step, agent = proposers[j], col = c_prop))
-                                    continue
-                                end
-                            elseif rand(erng) < pa
-                                if restr_audits_left[] > 0
-                                    restr_audits_left[] -= 1
-                                    audit_case!(k, qualifies, cost, c_prop, voters, exc, exc_cost, proposers[j], true)            # below the bar the restraint stands, audited after
-                                else
-                                    push!(restraint_pending, (k, qualifies, cost, c_prop, voters, exc, exc_cost, proposers[j]))
-                                    degrade!("restraint audit", "below-bar restraint proceeds, audited later", "audit capacity exhausted")
-                                end
-                            end
-                        end
-                        if stands
-                            sanction_restraints[] += qualifies ? 1 : 0
-                            if qualifies
-                                justified_restr_effective[] += 1
-                            else
-                                false_restr_effective[] += 1; false_restr_harm[] += cost + exc_cost
-                            end
-                            excess_harm[] += exc_cost
-                            refused.verdict[] += 1
-                            push!(restraint_stops, (step = step, agent = proposers[j], col = c_prop))
-                            continue
-                        end
-                    else
-                        restraint_acquittals[] += 1
-                        qualifies && (restraint_missed[] += 1)   # a guilty proposer the panel acquitted
-                        if p.restraint_audit && p.acquittal_audit && rand(erng) < p.acquittal_audit_rate
-                            if restr_audits_left[] > 0
-                                restr_audits_left[] -= 1
-                                audit_acquittal!(qualifies, c_prop, voters, proposers[j])
-                            else
-                                degrade!("acquittal audit", "acquittal audit skipped", "audit capacity exhausted")
-                            end
-                        end
-                        restr_run[proposers[j]] = 0
-                    end
-                else
-                    restr_run[proposers[j]] = 0
+                # Only a standing verdict stops a proposal; a false accusation (world noise) may open a case.
+                rand(arng) < p.false_accusation_rate && open_case!(proposers[j], c_prop, false)
+                if step < bar_until[proposers[j], c_prop]
+                    bar_true[proposers[j], c_prop] && (sanction_restraints[] += 1)
+                    refused.verdict[] += 1
+                    push!(restraint_stops, (step = step, agent = proposers[j], col = c_prop))
+                    continue
                 end
             elseif qualifies
                 rehab_sh = rehabilitate_restraint(1.0, dom_crime_events[proposers[j], c_prop], p.sanction_pattern_min;

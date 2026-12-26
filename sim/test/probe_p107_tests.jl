@@ -37,8 +37,36 @@ p107_stops(tr, a) = count(x -> x.agent == a, tr.restraint_stops)
     d0, d1 = [t.deed_crimes[P107_CARELESS] for t in none], [t.deed_crimes[P107_CARELESS] for t in panel]
     fall = 1 - sum(d1) / sum(d0)
     stops_slanderer = [p107_stops(t, P107_SLANDERER) for t in lot]
-    println("P107 careless deeds none ", d0, " panel ", d1, " fall ", round(fall, digits = 3))
-    println("P107 slanderer stops ", stops_slanderer, " honest deeds ", [sum(t.deed_crimes[1:4]) for t in none], " slanderer deeds ", [t.deed_crimes[P107_SLANDERER] for t in none], " stops ", [length(t.restraint_stops) for t in panel])
-    @test fall >= 0.3                                             # prediction (2)
+    println("P107 careless deeds: no panel ", d0, " panel ", d1, " fall ", round(fall, digits = 3))
+    println("P107 slanderer stops (record also read by the lot's share) ", stops_slanderer, " deeds by own hand ", [t.deed_crimes[P107_SLANDERER] for t in none])
+    # months each honest agent stood barred in some domain
+    barred(t, a) = count(m -> any(e -> e.agent == a && e.stands && e.step <= m < e.until, t.restraint_log), 1:P107_MONTHS)
+    honest_share = sum(barred(t, a) for t in panel, a in 1:4) / (4 * P107_MONTHS * length(seeds))
+    true_r = sum(t.justified_restraints_effective for t in panel); false_r = sum(t.false_restraints_effective for t in panel)
+    alarms = count(t -> t.restraint_alarm_step > 0, cap)
+    println("P107 panel: cases ", [t.restraint_cases for t in panel], " verdicts ", [t.restraint_verdicts for t in panel], " acquittals ", [t.restraint_acquittals for t in panel], " stops ", [length(t.restraint_stops) for t in panel], " true/false standing ", (true_r, false_r), " honest barred share ", round(honest_share, digits = 4))
+    println("P107 careless barred months ", [barred(t, P107_CARELESS) for t in panel], " slanderer barred months ", [barred(t, P107_SLANDERER) for t in panel], " captured: alarms ", alarms, "/", length(seeds), " false/true ", (sum(t.false_restraints_effective for t in cap), sum(t.justified_restraints_effective for t in cap)))
+    # (1) structural, every seed and arm: a proposal is stopped only under a standing verdict on that agent in that domain,
+    # and a conviction has a term of at least the base
+    for t in vcat(panel, cap, lot)
+        @test all(x -> any(e -> e.stands && e.agent == x.agent && e.col == x.col && e.step <= x.step < e.until, t.restraint_log), t.restraint_stops)
+        @test all(e -> e.until - e.step >= 6, filter(e -> e.stands, t.restraint_log))
+    end
+    @test sum(length(t.restraint_stops) for t in panel) > 0                            # restraint bites
+    # a term ends (the agent acts again after it) and other domains stay open (it acts during it)
+    after = [any(k -> t.chosen_agent[k] == e.agent && t.chosen_step[k] >= e.until, eachindex(t.chosen_agent)) for t in panel for e in t.restraint_log if e.stands && e.until <= P107_MONTHS - 6]
+    during = [any(k -> t.chosen_agent[k] == e.agent && e.step <= t.chosen_step[k] < e.until, eachindex(t.chosen_agent)) for t in panel for e in t.restraint_log if e.stands]
+    @test any(after) && any(during)
     @test all(==(0), stops_slanderer)                             # reports are priced; they open no case
+    @test honest_share < 0.05 && false_r < true_r                 # prediction (3)
+    @test_broken alarms >= 6                                      # prediction (4): missed, measured 2 of 8 at the world's accusation rate
+    # the capture of the 8.170 probe also has the capturer accuse on every proposal: reported apart, not the prediction
+    flooded = [p107_world(s; judges = P107_JUDGES, bias = P107_BIAS, cluster = P107_CLUSTER, accuse = 1.0) for s in seeds]
+    fa = count(t -> t.restraint_alarm_step > 0, flooded)
+    println("P107 captured and accusing on every proposal: alarms ", fa, "/", length(seeds), " false/true standing ", (sum(t.false_restraints_effective for t in flooded), sum(t.justified_restraints_effective for t in flooded)), " stops ", sum(length(t.restraint_stops) for t in flooded), " cases ", sum(t.restraint_cases for t in flooded))
+    println("P107 cases judged true/false (panel): ", (count(e -> e.guilty, vcat((t.restraint_log for t in panel)...)), count(e -> !e.guilty, vcat((t.restraint_log for t in panel)...))), " first true case month ", [(x = [e.step for e in t.restraint_log if e.guilty]; isempty(x) ? 0 : minimum(x)) for t in panel])
+    @test fa >= 6                                                 # a capturer who also floods is flagged
+    @test_broken fall >= 0.3                                      # prediction (2): missed, measured 0.08
+    # COUNTEREXAMPLE: without a panel nothing is stopped by verdict, whatever the record
+    @test all(t -> isempty(t.restraint_stops) && t.restraint_cases == 0, none)
 end
