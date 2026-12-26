@@ -11,6 +11,7 @@
     "samples_local_qwen35b_batch11.jsonl",
     "samples_local_qwen35b_batch12.jsonl",
     "samples_local_qwen35b_batch13.jsonl",
+    "samples_local_qwen35b_batch14.jsonl",
     "samples_local_qwen35b_batch5.jsonl",
     "samples_local_qwen35b_batch6.jsonl",
     "samples_local_qwen35b_batch7.jsonl",
@@ -18,11 +19,11 @@
     "samples_local_qwen35b_batch9.jsonl",
     "samples_local_qwen35b_multisubject.jsonl"
   ],
-  "paragraphs": 1587,
-  "total_acts": 6391,
-  "focus_acts": 4968,
+  "paragraphs": 1741,
+  "total_acts": 7030,
+  "focus_acts": 5479,
   "verified_trainable": 123,
-  "needs_review": 1464,
+  "needs_review": 1618,
   "recurring_new_domains": [
     {
       "name": "honours and awards",
@@ -147,6 +148,23 @@
       ]
     },
     {
+      "name": "hall of fame induction",
+      "display_name": "hall of fame induction",
+      "count": 3,
+      "paragraphs": [
+        "wiki_tr.jesse_owens.p52",
+        "wiki_tr.norman_borlaug.p3",
+        "wiki_tr.temple_grandin.p48"
+      ],
+      "descriptions": [
+        "Being selected and inducted into a hall of fame recognizing achievements in a specific field or community.",
+        "Formal recognition and induction into a specialized hall of fame, honoring an individual's significant contributions to a specific field or community.",
+        "The formal process of being admitted into a hall of fame, recognizing significant contributions to a specific field or community."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
       "name": "honours and naming tributes",
       "display_name": "honours and naming tributes",
       "count": 3,
@@ -223,21 +241,6 @@
       "parents": [
         "c.community_groups"
       ]
-    },
-    {
-      "name": "hall of fame induction",
-      "display_name": "hall of fame induction",
-      "count": 2,
-      "paragraphs": [
-        "wiki_tr.jesse_owens.p52",
-        "wiki_tr.norman_borlaug.p3"
-      ],
-      "descriptions": [
-        "Formal recognition and induction into a specialized hall of fame, honoring an individual's significant contributions to a specific field or community.",
-        "The formal process of being admitted into a hall of fame, recognizing significant contributions to a specific field or community."
-      ],
-      "spans": [],
-      "parents": []
     },
     {
       "name": "media interview",
@@ -345,6 +348,56 @@
       ]
     },
     {
+      "name": "romantic relationship",
+      "display_name": "romantic relationship",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.cicely_saunders.p5",
+        "wiki_tr.hedy_lamarr.p13"
+      ],
+      "descriptions": [
+        "Engaging in romantic love, dating, or intimate partnerships with another person.",
+        "Engaging in romantic courtship, dating, or falling in love with another person."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
+      "name": "sports coaching",
+      "display_name": "Sports coaching",
+      "count": 2,
+      "paragraphs": [
+        "fpcv.10",
+        "wiki_tr.serena_williams.p7"
+      ],
+      "descriptions": [
+        "Coaching and training a sports team or athletes",
+        "Receiving professional instruction or training in a specific sport or physical activity."
+      ],
+      "spans": [
+        "Coach, under-11 squad, local junior football club"
+      ],
+      "parents": [
+        "c.sport_participation",
+        "c.tutoring_teaching"
+      ]
+    },
+    {
+      "name": "sports injury",
+      "display_name": "sports injury",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.serena_williams.p35",
+        "wiki_tr.serena_williams.p46"
+      ],
+      "descriptions": [
+        "Sustaining a physical injury during sports participation that affects performance or requires withdrawal.",
+        "Physical injury sustained during athletic activity or training, affecting performance or participation."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
       "name": "sports ranking",
       "display_name": "sports ranking",
       "count": 2,
@@ -360,6 +413,6 @@
       "parents": []
     }
   ],
-  "singleton_new_domains": 216,
+  "singleton_new_domains": 248,
   "graph_refresh_recommended": true
 }
