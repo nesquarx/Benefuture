@@ -146,7 +146,7 @@ the records and from everyone who held it; `replacement` is then added to the re
 
 Returns, per step from the start: `floor` (tenth percentile), `median`, `ninetieth` (adults), `best` (living), `records`, `peak`
 (the higher of the last two); `peak_falls` as `(step, drop, cause)` with cause `:records_and_holders`, `:holder_died`,
-`:falsified` or `:unexplained`; `level_falls` (count and total by cause); `sources` (totals learned, per adult at the start);
+`:falsified`, `:ageing` or `:unexplained`; `level_falls` (count and total by cause); `sources` (totals learned, per adult at the start);
 `yearly_35_45` (mean yearly change of those aged 35 to 45, over three-year pairs); and the final `state`.
 """
 function run_learning(p::LearningParams = LearningParams(); n::Integer = 120, steps::Integer = 120, seed, ages, deaths, events = [],

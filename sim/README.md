@@ -1708,6 +1708,49 @@ simulation does not test whether an arrangement can be shown.
 **Not covered**: a being holds no currency of its own, so a death sweeps nothing to the commons; the bereaved lose no
 happiness of their own; injuries draw no care.
 
+## The body (UW16 stage 1; `sim/src/body.jl`, probe `P108`)
+
+Hunger, ageing and forgetting by the month, on their own, not yet wired into the whole world. Four things, all in
+`BenefutureReference/Body.lean` (theorems in `Benefuture/Subgoals/Body.lean`):
+
+- **Hunger.** A body's weight closes on half the distance to where its food leaves it, each month, so it holds both the depth and
+  the length of a shortfall. Above 28% of weight lost there is an extra chance of death, growing with the square of the excess,
+  higher for the young and old; it is added to the life table's, and with no excess the table's chance is unchanged bit for bit.
+  Within basics food is met first (30% of them), so only a shortfall below that reaches the body. Hunger in the first year takes
+  one SD of a child's reach, once.
+- **Ageing** takes understanding from about 55 on, the unteachable part in proportion. The peak falls by it only where a holder's
+  unteachable part goes (8.235's second cause, coming gradually).
+- **Forgetting** takes, from what was learned in the run and is not in use, up to two thirds over some years.
+- **No rule touches a record,** so what was teachable can be taught again.
+
+`run_learning` takes a `monthly` hook for this; without it nothing changes. Results (predictions fixed in COORDINATION first):
+
+| Prediction | Result | |
+|---|---|---|
+| fed: the life table's deaths exactly; risk rises with depth and length; one short month adds under 0.1% | as said; a month with no food adds 0 | held |
+| a held-out famine within a factor of 2 | Dutch Hunger Winter: 53% die against 0.47% | **missed, by 114 times** (`docs/CALIBRATION.md` 13.1) |
+| 40% of basics for ten months, food first: under 5% die; on food itself: over 10% | 0, and 38% | held; the first only because food is 30% of basics, and housing and health shortfalls kill nobody here |
+| held-out ageing from 60 to 80 within 0.2 SD | 0.31 against 0.59 to 0.84 in Seattle | **missed** |
+| ten years of learning: floor and median still rise; median 0.05 to 0.15 SD less | both rise; 0.21 less | the first held, the size **missed** |
+
+**Governed thresholds:** none. Every figure is a property of the world (`docs/CALIBRATION.md` section 13).
+
+**Noise** (each its own stream; ranges to explore): a person's shortfall in a month, `intake_σ` 0.1 (0 to 0.3, `:body_intake`);
+spread of hunger hazard between people, `frail_σ` 0.3 (0 to 1, `:body_frail`); spread of ageing rates, `age_σ` 0.3 (0 to 0.6,
+`:body_age`). All three are judged and untested. Also to sweep: `use` 0 to 1.
+
+**Toy assumptions:** everyone starts at usual weight; no sex, body size, disease, cold or care; food in one aggregate; the body's
+weight is read exactly; learning in use is one share a person; what people start with never fades; the young under 5 age
+multiple comes from one famine.
+
+**Gaming** (once shortfalls and use are measured in the world):
+- A carer under-reports a shortfall to avoid its bill: deaths and weight are outputs; read those, not the report.
+- Feeding just above the onset: nobody dies, people stay thin and harmed in happiness. Deaths alone must not be the measure.
+- Food delivered in pulses, so that no month crosses the onset: weight carries over months, so pulses that average short still
+  show.
+- A teacher or holder counted as "using" knowledge to stop it fading on the books: use must be read from outputs.
+- Letting old holders of unteachable understanding go unreplaced raises nobody's bill; nothing here pays for passing it on.
+
 ## Governed thresholds
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.
@@ -1914,7 +1957,7 @@ panels exist, `verdict`; freedom's harm gate comes with UW13 stage 2.
 ## Noise
 
 Every step that can go wrong in reality has a noise parameter, drawn from its own random stream
-so that turning one off changes nothing else. Learning (`run_learning`, `P98`): the draw of each lesson's teacher (`:uw13_teacher`), working contacts (`:uw13_work`, Poisson), finds, who makes them and whether they can be taught (`:uw13_find`), deaths, births and the child's make-up (`:uw13_death`, `:uw13_birth`, `:uw13_inherit`), and the starting ages and levels (`:uw13_age`, `:uw13_start`); levels are read exactly, which is a toy assumption to be removed in stage 2. Births with no upfront escrow (8.217): the logged care reading (`pop_care_meas_σ` 0.05) and the measured growth of a stage (`pop_growth_σ` 0.1), stream `:pop_stage`, both untested, range 0 to 0.3. Missed observation of a transaction with a non-member (`nonmember_miss`, stream `:nonmember`, W11 8.188; default 0.05 in `:bf`, range 0 to 0.5; drawn only when a member routes offshore). The Administration's own view of the levels (`admin_view_σ`, stream `:admin_view`, W7c 8.182; default `CALIBRATED.view_σ` 0.3 in `:bf`, 0 in the status quo, range 0 to 0.5) is one such. Nothing is perfect (author ruling 8.33): defaults are Learned effects (8.209): the technique's unexplained individual spread `tech_sd` (stream `:lw_spec` for the spec, the world's plan stream for the draw, 0.3 σ_y, range 0 to 0.4), the technique drawn per proposal (`:lw_pick`), the traits (`:lw_trait`, per being) and the re-test draw (`:lw_retest`); the records carry the markers' own noise (`marker_σ` 0.3), whose range is the sensitivity check on how fast groups are found.
+so that turning one off changes nothing else. The body (`P108`): `:body_intake`, `:body_frail`, `:body_age` (section above). Learning (`run_learning`, `P98`): the draw of each lesson's teacher (`:uw13_teacher`), working contacts (`:uw13_work`, Poisson), finds, who makes them and whether they can be taught (`:uw13_find`), deaths, births and the child's make-up (`:uw13_death`, `:uw13_birth`, `:uw13_inherit`), and the starting ages and levels (`:uw13_age`, `:uw13_start`); levels are read exactly, which is a toy assumption to be removed in stage 2. Births with no upfront escrow (8.217): the logged care reading (`pop_care_meas_σ` 0.05) and the measured growth of a stage (`pop_growth_σ` 0.1), stream `:pop_stage`, both untested, range 0 to 0.3. Missed observation of a transaction with a non-member (`nonmember_miss`, stream `:nonmember`, W11 8.188; default 0.05 in `:bf`, range 0 to 0.5; drawn only when a member routes offshore). The Administration's own view of the levels (`admin_view_σ`, stream `:admin_view`, W7c 8.182; default `CALIBRATED.view_σ` 0.3 in `:bf`, 0 in the status quo, range 0 to 0.5) is one such. Nothing is perfect (author ruling 8.33): defaults are Learned effects (8.209): the technique's unexplained individual spread `tech_sd` (stream `:lw_spec` for the spec, the world's plan stream for the draw, 0.3 σ_y, range 0 to 0.4), the technique drawn per proposal (`:lw_pick`), the traits (`:lw_trait`, per being) and the re-test draw (`:lw_retest`); the records carry the markers' own noise (`marker_σ` 0.3), whose range is the sensitivity check on how fast groups are found.
 mildly imperfect, and exact worlds appear only as limiting cases in tests (`LEGACY` in
 `sim/test/legacy.jl`: the pre-calibration values, passed by tests that isolate a mechanism or pin a
 designed scenario). Model error is relative to the domain's natural spread of outcomes. The
