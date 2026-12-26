@@ -1687,6 +1687,11 @@ already hold the production disasters destroy, and the sources cannot separate t
 catastrophes take supply, as a loss resource accounting records. Effort on a warning, true or false, and repair of that
 supply draw on the stock left after basics.
 
+**What the catastrophes cost.** A control run by the lead (seeds 901:916) repeats the same stress with `catastrophe_supply = 0`
+under both rules. The supply lost costs 4.60 [3.93, 5.27] months of ordinary use a decade under the earlier rule and
+-0.01 [-0.07, 0.06] under resource accounting, which holds spare capacity of 1.09 of output on average. Idle capacity is not
+billed in the living world, so that protection is not yet paid for.
+
 **Gaming** (probe `P105`): arranging not to be warned is billed; acting earns nothing and averted harm is no output, so there
 is nothing to inflate. Not answered: acting in name only (read as acting or not); a guardian whose debts stop nothing has no
 reason to pay a bill (S11); the dead guardian's duty lapses with no successor; `unreachable` is a given of the world, so the
