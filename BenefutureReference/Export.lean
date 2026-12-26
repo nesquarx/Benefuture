@@ -23,6 +23,7 @@ import BenefutureReference.Subgroup
 import BenefutureReference.Privilege
 import BenefutureReference.Supply
 import BenefutureReference.Learning
+import BenefutureReference.Body
 
 namespace BenefutureReference.Export
 
@@ -722,5 +723,17 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
   learning_gain_ref level reach source share
 @[export bf_lasting_weight] def lastingWeight (keep : Float) (steps : USize) : Float :=
   lasting_weight_ref keep steps.toNat
+
+-- The body (UW16 stage 1): weight under hunger, the deaths it brings, ageing and forgetting.
+@[export bf_body_weight] def bodyWeight (weight intake sens keep : Float) : Float := body_weight_ref weight intake sens keep
+@[export bf_hunger_age] def hungerAge (years young youngUntil old frm to : Float) : Float :=
+  hunger_age_ref years young youngUntil old frm to
+@[export bf_hunger_risk] def hungerRisk (loss onset scale mult : Float) : Float := hunger_risk_ref loss onset scale mult
+@[export bf_death_chance] def deathChance (q extra : Float) : Float := death_chance_ref q extra
+@[export bf_ageing_loss] def ageingLoss (years rate accel ref : Float) : Float := ageing_loss_ref years rate accel ref
+@[export bf_fade] def fade (fragile keep use : Float) : Float := fade_ref fragile keep use
+@[export bf_part] def part (loss part whole : Float) : Float := part_ref loss part whole
+@[export bf_infant_harm] def infantHarm (years loss before onset size : Float) : Float :=
+  infant_harm_ref years loss before onset size
 
 end BenefutureReference.Export

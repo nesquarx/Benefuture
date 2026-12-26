@@ -1528,3 +1528,103 @@ rates the living world keeps them and its disasters take no supply (`local_suppl
 leaves out, unmeasured here: damage to buildings and infrastructure, and labour lost to a pandemic. The stress arm's three
 scripted catastrophes are no part of the record and take 0.4 of the supply of those touched for 12 months (judged, as in the
 table above).
+
+## 14. The body: hunger, ageing and forgetting (UW16 stage 1)
+
+The figures of `sim/src/body.jl` (probe `P108`). Levels are in SD of adults' understanding, weight as a share of a being's usual
+weight, time in months. "Read" means the document or its abstract was opened.
+
+**Held out before any fitting** (first commit of `wip/uw16a-body`, before any source was opened for this stage). The builder
+knows of both studies from training, so the hold-out keeps them out of the fit, not out of the builder's memory.
+- Famine: the Dutch Hunger Winter (western Netherlands, 1944 to 1945). Its mortality is not used to set any hunger figure.
+- Ageing cohort: the Seattle Longitudinal Study (Schaie). Its age changes are not used to set any ageing figure.
+
+**Conventions fixed before fitting.** A famine's intake is the midpoint of its reported official ration over 2,100 kcal (the
+Sphere planning figure; search summaries of the standard only, handbook refused). The Minnesota men are read against their own
+3,200 kcal.
+
+### 14.1 Hunger
+
+Official tables and datasets, listed first: UN WPP 2024 life tables (used, section 0.3: deaths with no hunger); EM-DAT (famine
+death totals, no intake or ages: not used); IPC famine classification thresholds (deaths a day by phase, no dose and response:
+not opened); Sphere standards (the 2,100 figure); WHO causes of death by nutritional deficiency (today's institutions, no depth
+of shortfall: not opened). No official table gives deaths against depth and length of shortfall, so the figures come from
+studies of single episodes.
+
+| Source | Read | What it says | Confidence |
+| :-- | :-- | :-- | :-- |
+| [Kalm and Semba 2005](https://doi.org/10.1093/jn/135.6.1347) on Keys's Minnesota experiment | abstract | 36 healthy young men, 24 weeks of semi-starvation; most lost over 25% of their weight | High for the weight loss |
+| [Minnesota experiment](https://en.wikipedia.org/wiki/Minnesota_Starvation_Experiment) (encyclopedia) | yes | about 1,570 against 3,200 kcal; ages 22 to 33; about 25% lost; standard tests showed no lasting loss of intellectual capacity | Medium. That nobody died is taken from no death being reported; **not confirmed by a document read** |
+| 1981 hunger strikes: [Irish Times timeline](https://www.irishtimes.com/culture/books/timeline-of-1981-hunger-strike-1.2555682), [Sands](https://www.history.com/this-day-in-history/May-5/ira-militant-bobby-sands-dies) | yes | ten men on water and salt died after 46 to 73 days (median 61.5); one went from 155 to 95 lb (39%) by day 66 | Medium: young men, newspaper accounts |
+| Leningrad 1941 to 1942: [rations](https://eajc.org/en/posts/%D1%82%D1%80%D0%B0%D0%B3%D0%B5%D0%B4%D0%B8%D1%8F-%D0%BB%D0%B5%D0%BD%D0%B8%D0%BD%D0%B3%D1%80%D0%B0%D0%B4%D1%81%D0%BA%D0%BE%D0%B9-%D0%B1%D0%BB%D0%BE%D0%BA%D0%B0%D0%B4%D1%8B-%D0%B2-%D1%86%D0%B8%D1%84%D1%80%D0%B0%D1%85), [deaths](https://www.history.com/topics/world-war-ii/siege-of-leningrad) | yes | 403 to 1,009 kcal a day, December to March; about 800,000 civilians of over 3 million died. Other estimates from 630,000 to 1.4 million | **Low**: one in four taken, over the first four months; cold and bombing are in it |
+| Ukraine 1933: [Rudnytskyi et al. 2015](https://www.dse.org.ua/arhcive/25/3.pdf), *Demography and Social Economy* 3(25) (Ukrainian) | yes | excess deaths per 1,000 by age, rural: 175 at 0 to 4, 64 at 20 to 24, 591 at 65 and over; urban: 122, about 10, 178 | Medium for one famine; a single country |
+| [Speakman 2013](https://doi.org/10.1017/s0021932012000818) | abstract | a model of energy use alone says the old should outlast the young in total starvation; famines show the opposite | Medium: why age is taken from a famine and not from energy use |
+| [Lower limit of body mass](https://ennonline.net/fex/15/limits) (after Henry 2001); [Collins 1995](https://doi.org/10.1038/nm0895-810) | yes; abstract | death in men near a body-mass index of 13, women near 11; with care, survival below 10 | A check, not used to fit: the onset here, 28% of weight lost (index about 16 from 22), is where severe thinness begins |
+| [Waber et al. 2014](https://doi.org/10.1179/1476830513y.0000000061), Barbados | yes | malnutrition in the first year: IQ 83 against 99 forty years on (adjusted difference 15 points, 1 SD), rehabilitation notwithstanding | Medium: 77 and 59 adults, confounding possible |
+| [Systematic review 2022](https://doi.org/10.1136/bmjgh-2022-009330) | abstract | childhood malnutrition harms later cognition (moderate evidence); no size for older ages | Medium |
+
+| Figure | Default | Sourced, derived or judged | Confidence |
+| :-- | :-- | :-- | :-- |
+| `sens` (spending falls with weight), `weight_keep` a month | 2.0, 0.5 | Derived: solved on the Minnesota loss and the strikers' 39% at day 66 (1.99 and 0.500) | Medium. Reproduces Minnesota at 25.1% |
+| `onset` of weight lost, `scale` of the hazard | 0.28, 75 | Derived: monthly hazard `scale (loss - onset)^2`, solved on the strikers (half dead by month 2) and Leningrad (one in four over four months, world ages) | **Low**: two episodes, two figures. Spreading people's hazard, the rule gives Leningrad 23% and the strikers 38% |
+| age multiples: under 5, 5 to 39, rising from 40 to 65 and over | 2.9, 1, 13.5 | Derived from the rural Ukraine rates as `-ln(1 - share)`; the shape between 40 and 65 is judged (log-linear) | Low to medium. The urban rates give far higher multiples |
+| `infant_harm` 1 SD of reach for `infant_onset` 0.2 lost before `infant_before` 1 year | as stated | Size sourced (Waber); the onset (about moderate malnutrition) judged | Low to medium |
+| `food_share` of basics | 0.30 | Derived from section 11.1: 8,230 of 27,333 billion (market rates) | As there; spending, not need |
+
+Invariant (the body) except as noted; the episodes are of war and forced famine, so disease, cold and care are in the figures.
+**Gap: shortfalls of housing and health kill nobody here.** They surely can (cold, untreated illness); no figure was sourced.
+Older children's lasting harm, and sex, are not modelled.
+
+**Back-test (held out): missed.** Dutch Hunger Winter: [rations mostly 500 to 900 kcal, about 20,000 deaths of 4.3
+million](https://en.wikipedia.org/wiki/Dutch_famine_of_1944%E2%80%931945) (encyclopedia; estimates 15,000 to 25,000). On those
+rations over six months the rule kills **53%** against 0.47%: 114 times. The input is at fault at least in part: an official
+ration is not what people ate, and Leningrad, on nearly the same ration, was far worse. The rule is also knife-edged: 40% of
+food need kills 16% in six months, 45% kills 1.6%, 50% 0.02%. So **its deaths are trusted only in order of magnitude near the
+onset, if that**, and the intake it is given matters more than any of its figures. Nothing was refitted.
+
+### 14.2 Ageing
+
+Datasets: HRS, ELSA, SHARE (panels, not opened: they need analysis of microdata); COSMIC, a pooling of 14 longitudinal cohorts
+(used). Cross-sections were not used (they mix in schooling of different generations).
+
+| Source | Read | What it says | Confidence |
+| :-- | :-- | :-- | :-- |
+| [Lipnicki et al. 2017](https://doi.org/10.1371/journal.pmed.1002261), COSMIC, 42,170 people aged 54 and over in 12 countries | yes, with tables S7 and S8 | at 75, a decade costs 0.233 SD of memory, 0.163 of language, 0.228 of executive function, 0.255 of speed, each growing with age (squared terms 0.040, 0.045, 0.070, 0.060) | Medium: heterogeneity very high; practice on repeated tests understates decline |
+| [Rönnlund et al. 2005](https://doi.org/10.1037/0882-7974.20.1.3), Betula | abstract | followed five years, no loss of episodic memory before 60; meaning memory still rises to 55 | Medium to high for the onset |
+| [Salthouse 2019](https://doi.org/10.1037/pag0000288) | abstract | retest practice distorts longitudinal curves up to about 65; vocabulary rises into the 60s | Medium |
+
+| Figure | Default | Sourced, derived or judged | Confidence |
+| :-- | :-- | :-- | :-- |
+| `rate` a decade at `ref` 75 years, `accel` | 0.208, 0.103 SD | Derived: the mean of COSMIC's memory, language and executive terms; `accel` is twice the mean squared term. Speed is left out as no part of what is understood: **judged** | Medium. Zero before 54.8, which agrees with Betula |
+
+Invariant in part: health and use shift it. Beyond 90 the curve is extrapolated.
+
+**Back-test (held out): missed.** Schaie, *Intellectual Development in Adulthood: The Seattle Longitudinal Study* (1996),
+[Table 5.1](https://gwern.net/doc/iq/1996-schaie-intellectualdevelopmentinadulthood.pdf) (read from the scanned page), seven-year
+longitudinal changes from 60, interpolated to 80, in T points over 10: educational aptitude 0.59 SD, intellectual ability 0.84,
+verbal meaning about 0.62. The curve gives 0.31: short by 0.28 to 0.53, against a bar of 0.2. Not refitted.
+
+**Line against double counting.** The life table already holds deaths of old age; ageing here takes understanding only. The
+learning rule's work rate was checked against the observed net change at 35 to 45 (section 3.7.1), where this curve is zero.
+
+### 14.3 Forgetting
+
+No official table. Read: [Custers 2010](https://doi.org/10.1007/s10459-008-9101-y) (review: without use two thirds to three
+quarters are kept after a year, slightly below half after two; abstract and paper); [Conway, Cohen and Stanhope
+1991](https://doi.org/10.1037/0096-3445.120.4.395) (373 former students: decline for about three years, then level; reports
+Bahrick's 1984 Spanish as falling for about six years, then level for decades); Hanushek et al. 2025 (section 3.7.1: skills fall
+later only for those who use them little).
+
+| Figure | Default | Sourced, derived or judged | Confidence |
+| :-- | :-- | :-- | :-- |
+| `held`, the share of new learning kept for good | 1/3 | Derived with the next from Custers's two figures (2/3 at one year, 1/2 at two); agrees in shape with Conway and Bahrick | Low to medium: recall of school matter, not all understanding. Untested |
+| `fade_keep` a month | 0.5^(1/12) | the same | Low to medium |
+| `use`, the share of an adult's learning in use (a property of the world) | 0.5 in the probe | **Judged**; Hanushek et al. split at the median of use | **Low, and results hang on it** (below) |
+
+**Line against double counting.** Gains fitted on a school year (3.7.1) are already net of fading within it, so only what is
+*learned in the run* and then *not used* fades; what people start with is taken as already settled. A child in school uses all of
+it. The work rate's observed net change at 35 to 45 falls from +0.043 to +0.025 SD a year with forgetting at `use` 0.5, still
+inside the observed 0.006 to 0.065.
+
+**What it does alone** (120 people, ten years, 64 seeds, `P108`): with `use` 0.5 the median gains 0.14 SD instead of 0.35 and the
+floor 0.54 instead of 0.86. Ageing alone costs the median 0.02; forgetting at `use` 1 nothing, at 0 the median ends at 0.09.

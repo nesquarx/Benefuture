@@ -5794,3 +5794,25 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - **Cost if left out:** acting on another's hazard earns nothing today, and nobody but its guardian has a reason to.
 - **Candidate line, L96:** `Averted(Ha) → Rw(Averter) = Penalize(Responsible) = share · E[Lia | Mem(first known)] ≤ collected`. Articles: Benefuture currency (Causal Distribution), Accolade, Adversarial adaptation (condition 1).
 - **When:** with debts that bind (UW16 stage 2), since a clawback means nothing before them.
+
+### 8.253 the body: hunger, ageing and forgetting (UW16 stage 1, 2026-12-26) [P] build of 8.63, 8.235 and 8.250's open point; not yet in the living world
+(8.252 is kept for the restraint panel.)
+- **Built,** as a module on its own (`sim/src/body.jl`, probe `P108`, eight theorems in `Benefuture/Subgoals/Body.lean`). A shortfall of food thins the body and, past a point, adds to the chance of death. Age takes understanding from about 55. What was learned and is not used fades. None of it touches a record, so what was teachable can be learned again.
+- **Predictions** (fixed in COORDINATION before code or sources; nothing refitted after):
+
+| Prediction | Result | |
+|---|---|---|
+| fed, deaths are the life table's exactly; risk rises with depth and length; one short month adds under 0.1% | as said | held |
+| a famine kept out of the fit, within a factor of 2 | Dutch Hunger Winter: 53% die against 0.47% | **missed, 114 times** |
+| ten months at 40% of basics, food first, kills under 5%; on food itself, over 10% | 0; 38% | held, the first only because food is 30% of basics |
+| a cohort kept out of the fit, 60 to 80, within 0.2 SD | 0.31 SD against 0.59 to 0.84 | **missed** |
+| floor and median still rise over ten years; the median by 0.05 to 0.15 SD less | both rise; 0.21 less | the first held, the size **missed** |
+
+- **The famine miss, looked into.** The rule is a cliff: six months at 40% of food need kills 16%, at 45% 1.6%, at 50% 0.02%. The official ration was about a third of need; people eating some 300 kcal a day beyond it would bring the rule near the record. That is a reading of the miss, not evidence for the rule: what people really ate is unknown here, and Leningrad's ration, on which the rule was fitted, has the same fault. So its death counts are not to be relied on, and no claim may rest on them.
+- **Settled by the lead** (figures of the world, not rules of Benefuture; the author may overrule):
+  1. Understanding ages as the mean of memory, language and executive function.
+  2. Learning is in use where the being recently acted, taught or was taught, read from its outputs. Until people work (UW16 stage 3) the share in use is swept, since the third miss hangs on it: the median loses about 0.02 SD at full use, 0.26 at none.
+  3. Age takes the teachable and unteachable parts in proportion.
+  4. Hunger in the first year lowers a child's reach for good; older children's harm is a stated gap.
+  5. Shortfalls of housing and health still kill nobody: a stated gap until a figure is sourced.
+  6. The body goes into the living world after the panel, with the food people get and the hazard both swept.
