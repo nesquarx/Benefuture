@@ -1528,3 +1528,11 @@ rates the living world keeps them and its disasters take no supply (`local_suppl
 leaves out, unmeasured here: damage to buildings and infrastructure, and labour lost to a pandemic. The stress arm's three
 scripted catastrophes are no part of the record and take 0.4 of the supply of those touched for 12 months (judged, as in the
 table above).
+
+## 13. The restraint panel in the living world (UW15 stage 2b, `P107`)
+
+| Parameter | Value in `:bf` | Range | Basis |
+|---|---|---|---|
+| `judges` (evidence-reading noise per expert) | 0.3 to 0.8, eight experts | | as `sim/battery/restraint_balance.jl`; no source, untested |
+| `false_accusation_rate` (an innocent accused, per proposal) | 0.01 | 0.01 to 0.1 | judged, by analogy with `p_false_trace`; untested. In the battery (seeds 1101:1132) it is 334 of 343 cases heard |
+| `restraint_term`, `restraint_term_cap` (governed) | 6, 60 months | | judged, untested |
