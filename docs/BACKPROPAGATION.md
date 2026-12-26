@@ -5457,7 +5457,7 @@ No rule or default changed. `learned = :average` (8.209) against plan-only predi
 **Candidate homes.** Goals (L74), Education (L131), Freedom (L136), Law; `docs/DESIGN_PRINCIPLES.md` (measure against permit), `docs/CALIBRATION.md` 0.2, 0.5, 3.1, 3.7, 3.9, `sim/README.md` (toy assumptions B5, B7, A6).
 
 ### 8.231 births, ages and the dead at the world's rates (UW12, 2026-12-25) [P] build of 8.229, 8.230 and 8.232
-- **Built.** Births at the world's 16.3 per 1,000 a year; founders' ages from the world's 2023 age structure; deaths at every age by the 2023 life table; parents aged 18 to 49. The dead are left out of plans, screens, value and credit. The only check on a birth is whether everyone's care fits the month's flow with a reserve of 2.1 months behind it (`birth_admit_ref`). The rehearsal run is 6 months long. Every fall of the peak of understanding is recorded with its cause (probe `P95`).
+- **Built.** Births at the world's 16.3 per 1,000 a year; founders' ages from the world's 2023 age structure; deaths at every age by the 2023 life table; parents aged 18 to 49. The dead are left out of plans, screens, value and credit. The only check on a birth is whether everyone's care fits the month's flow with a reserve of 2.1 months behind it (`birth_admit_ref`). (Corrected by 8.246: the causer's own G also refused 28 of 675.) The rehearsal run is 6 months long. Every fall of the peak of understanding is recorded with its cause (probe `P95`).
 - **Measured** (`:bf` unified, paired, mean ± one standard error; 32 seeds of 10 years, 24 of 100; predictions fixed in COORDINATION first):
 
 | Prediction | Result | |
@@ -5680,3 +5680,21 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - The last line says how far today's default world is from the sourced one: about two hundred times the loss.
 - **Three questions the build raised, settled by existing rulings.** (1) A guardian never warned owes nothing without any exception: without a warning on record nothing could have been averted, so the counterfactual factor of 8.152 is 0. One that arranges not to be reachable should have known (L116) and is billed; the contract has to say so, in stage 2. (2) Averted harm earns nothing (8.24 item 4: it would pay for near misses); the reason to act is the duty's measured outputs, the bill and the record, which only bite once debts and reputation do (UW16). (3) A very large loss of happiness can outweigh one death at the scale set in 8.47; a death is also charged the happiness its victim lost, so that nobody's death counts for less than their survival.
 - **Weak figures:** how far a warning cuts deaths and injuries (0.6, judged between 0.4 and 0.85) and the yearly rate of local hazards (one derivation missed the other source by 2.8 times) are untested.
+
+### 8.246 realistic learning in the whole world, and nothing but resources bars a birth (UW13 stage 2, 2026-12-26) [P] build of 8.229, 8.232, 8.235, 8.237 and 8.238
+- **Built.** The people of the composed world learn by the one rule of 8.241. No action, hazard or repair lowers anyone's understanding; noise on it is in proportion; it is valued at what it lasts, in value and in the resource draw. Happiness fades and is bounded: no gain passes the ceiling (the first gap 8.241 left). Freedom's gate is the first stage of each proposer's own G. Probe `P101`. Red before: adults gained 94 and 97 standard deviations in ten years, and somebody lost understanding in 120 months of 120.
+- **Predictions** (fixed in COORDINATION first; 32 fresh seeds 701 to 732, ten years, births on and off; 95% intervals, adults' standard deviations at the start; `sim/battery/results/uw13_learning_world.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| nobody living loses understanding in any month; the peak falls only when its holder dies | 0 of 64 runs; all falls at a death | held |
+| floor +0.5 to +1.1, median +0.25 to +0.5, peak 0 to +0.3 | +0.83 [0.75, 0.91], +0.36 [0.33, 0.39], +0.09 [0.05, 0.13] | held on the means; 26, 28 and 31 of 32 seeds inside |
+| happiness ends within 1.5 points of its start | floor +0.1 [-0.5, 0.8], median 0.0 [-0.5, 0.5] | held on the means; 16 of 32 seeds keep both |
+| births move the floor and median by under 0.1 | -0.04 [-0.05, -0.02], -0.02 [-0.03, -0.01] | held |
+| freedom's gate refuses under 2% | 0 | held, but nothing in this world can trip it yet |
+| governance right at least 90% of the time | 96% [95, 98] | held |
+| without a catastrophe no agent owes more than 20 times the median balance | 3 of 28 seeds do, two of them because the median balance is below zero | **missed** |
+
+- **A veto on births found in review and removed.** 8.231 said that care fitting the flow is the only check on a birth. It was not: the causer's own G also refused a birth whose newborn stood below the floor, 28 of 675 in UW12 and 14 of 78 (seeds 701 to 704) once learning was realistic. By 8.229 only resources may bar one. Births are back at 20.3 [18.6, 22.1] a decade. A poor carer's record now prices the care and bars nothing; `P90` still asserted the bar and was corrected.
+- **Open, measured next (UW14 stage 2):** 578 [553, 602] of 1,079 proposals a run cannot pay their price, against about 230 without realistic learning (4 seeds), and half the agents can end near or below zero. Fewer actions are done (362 against about 540). Also 81 [66, 96] funded claims a run find no resources.
+- Still missing: ageing, forgetting and better schooling of later generations (UW16).
