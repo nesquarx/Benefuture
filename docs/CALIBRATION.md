@@ -1534,5 +1534,5 @@ table above).
 | Parameter | Value in `:bf` | Range | Basis |
 |---|---|---|---|
 | `judges` (evidence-reading noise per expert) | 0.3 to 0.8, eight experts | | as `sim/battery/restraint_balance.jl`; no source, untested |
-| `false_accusation_rate` (an innocent accused, per proposal) | 0.01 | 0.01 to 0.1 | judged, by analogy with `p_false_trace`; untested. In the battery (seeds 1101:1132) it is 334 of 343 cases heard |
+| `false_accusation_rate` (an innocent accused, per proposal) | 0.01 | 0.01 to 0.1 | judged, by analogy with `p_false_trace`; untested. Heard only where the record shows the pattern: in the battery (seeds 1101:1164) 6 of 25 cases heard are false |
 | `restraint_term`, `restraint_term_cap` (governed) | 6, 60 months | | judged, untested |

@@ -1738,8 +1738,13 @@ clears them, as it clears the crime record. (3) Waiting out a term: meant; the n
 a rival: accusations here are noise, not a choice, so this is not yet tested; the panel, the audit and the experts'
 liability stand against it. Since an accusation is heard only where the record shows the pattern, what is left is to
 forge the record itself (three false traces to one agent in one domain); untested, for UW17. (5) A captured panel: audits overturn most false verdicts before they bite; the alarm is weak
-at the world's accusation rate (2 of 8 captured seeds) because one verdict per case gives few findings, and fires in 8
-of 8 when the capturer also accuses on every proposal.
+(2 of 8 captured seeds with accusations heard without a record, at the world's accusation rate) because one verdict per
+case gives few findings, and fires in 8 of 8 when such a capturer also accuses on every proposal; with the record required
+a captured panel cannot bar a clean agent. The figures for the panel elsewhere in this file and in
+`restraint_balance.txt` were measured with a referral drawn at every proposal and have not been restated.
+
+In the living world (`sim/battery/uw15_panel.jl`, seeds 1101:1164): 25 cases in 64 runs, 19 of them for deeds done; no
+honest agent barred; 88 proposals stopped, all the deceivers'; own-deed crimes not measurably changed.
 
 ## Governed thresholds
 
