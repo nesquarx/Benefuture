@@ -2885,7 +2885,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    h_pos_own = h_pos[:, cols], h_neg_own = h_neg[:, cols], relevance_own = own_rel,
                    relevance_leaf = own_rel[:, 1:L], relevance_resid = own_rel[:, (L + 1):(L + np)],
                    relevance_parent = reduce(vcat, [relevance_parents(a)' for a in 1:na]),
-                   supply = LS === nothing ? nothing : (months = LS.months, unmet_months = LS.unmet_months, unmet_harm = LS.unmet_harm,
+                   living_supply = LS === nothing ? nothing : (months = LS.months, unmet_months = LS.unmet_months, unmet_harm = LS.unmet_harm,
                        ordinary_lost = LS.ordinary_lost, ordinary_while_unmet = LS.ordinary_while_unmet, stock = LS.stock_sum / max(LS.months, 1),
                        min_stock = LS.min_stock, spare = LS.spare_sum / max(LS.months, 1), value_use = LS.value_use, unit = LS.unit),
                    reinvested = reinvested[cols], overflow_agent = overflow_agent, ra_withheld = ra_withheld[], refusals = map(getindex, refused), budget_unfunded = budget.unfunded[], budget_uncashable = budget.uncashable[], extraction_rate = rate_now[], supplier_income = supplier_income[],
@@ -4225,7 +4225,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             claim_price!(j)
             if p.budget && available < ndrawn(plan)
-                refused.resources[] += 1; continue
+                refused.resources[] += 1
+                degrade!("resources", "action refused", "funded claim but capacity exhausted (8.133)")
+                continue
             end
             need = costs[j]
             self_pay = min(need, max(balance[a, root], 0.0))

@@ -34,7 +34,9 @@ const P100_OLD = (g_screen = :both, admin_view_σ = 0.3, sanction_min_share = 0.
         @info "P100 refusals" seed refusals = e.refusals executed = length(e.valued_measured)
         @test p100_four(e) == (0, 0, 0, 0)        # no action is stopped by a rule its proposer did not choose
         # Counterexample: own choice, price and what physically exists still stop proposals.
-        @test e.refusals.own_g > 0 && e.refusals.price > 0 && e.refusals.resources > 0
+        @test e.refusals.own_g > 0 && e.refusals.price > 0
+        # Where a reserve covers basics (UW14) few claims find nothing, so what physically exists is shown without it.
+        @test p100_run(w, p100_econ(w.econ; pop_supply = nothing), seed).refusals.resources > 0
     end
 end
 

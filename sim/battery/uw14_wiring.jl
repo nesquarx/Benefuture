@@ -19,7 +19,7 @@ function uw14_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
     a, z = lv[1], lv[end]
     gain(f) = (getfield(z, f) - getfield(a, f)) / a.sd_u
     r = e.refusals
-    s = e.supply
+    s = e.living_supply
     have(f, d) = s === nothing ? d : Float64(getfield(s, f))
     (unmet_months = have(:unmet_months, 0.0), unmet_harm = have(:unmet_harm, 0.0), ordinary_lost = have(:ordinary_lost, 0.0),
      ordinary_while_unmet = have(:ordinary_while_unmet, 0.0), min_stock = have(:min_stock, 0.0), stock = have(:stock, 0.0),

@@ -31,7 +31,7 @@ const P103_HARD = LivingSupply(basics = 1.0, params = SupplyParams(places = 1, a
                       converge_init = true, legacy_funder = true, budget = true, capacity = cap, regen = 0.05, endowment = 100.0)
         t = run_m3c(p; seed)                                      # stopped with an error before the fix
         @test t.legacy_executed > 0 && t.refusals.resources > 0   # the stock binds and the claims it cannot fill are refused
-        @test t.supply === nothing                                # a world without living people has no living supply
+        @test t.living_supply === nothing                                # a world without living people has no living supply
     end
 end
 
@@ -39,14 +39,14 @@ end
     for seed in 1:2
         calm, hard = p103_run(seed; supply = LivingSupply(params = SupplyParams(places = 1, audit_rate = 0.0, society_rate = 0.0,
                                                                                  place_rate = 0.0))), p103_run(seed; supply = P103_HARD)
-        s = hard.supply
-        @info "P103" seed s calm = calm.supply
+        s = hard.living_supply
+        @info "P103" seed s calm = calm.living_supply
         @test s.unmet_months > 0 && s.unmet_harm > 0              # shortage reaches people ...
-        @test calm.supply.unmet_harm == 0
+        @test calm.living_supply.unmet_harm == 0
         @test hard.pop.levels[end].median_h < calm.pop.levels[end].median_h   # ... and lowers happiness
         @test s.ordinary_while_unmet == 0                         # nobody lacks basics while anyone has ordinary use
-        @test s.min_stock >= 0 && calm.supply.min_stock >= 0
-        @test calm.supply.ordinary_lost == 0                      # the flow that actions had stays theirs in an ordinary month
+        @test s.min_stock >= 0 && calm.living_supply.min_stock >= 0
+        @test calm.living_supply.ordinary_lost == 0                      # the flow that actions had stays theirs in an ordinary month
     end
 end
 
