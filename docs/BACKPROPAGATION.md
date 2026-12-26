@@ -5702,3 +5702,22 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
   - Learning adds to it because an action now gives little understanding, a shared good that draws once, and so draws almost by the head (15.3 units against 11.4).
   - Settled by existing rulings: the flow stays, and grows only with the extraction rate (8.222); no co-funding is built for a gain of under a tenth. Still being traced: predictions carry almost no credence on 57 to 75% of quotes, so what they promise takes nothing off the price.
 - Still missing: ageing, forgetting and better schooling of later generations (UW16).
+
+### 8.247 everyone's basics and reserves in the living world (UW14 stages 2 and 2b, 2026-12-26) [P] build of 8.222, 8.229, 8.232, 8.234 and 8.242
+- **Built.** In the composed world people now need food, housing and health, and these come before any other use. All supply is extracted: it follows the extraction rate, and people set only what is needed. Resource accounting sizes a store and spare capacity from recorded losses. A claim is priced on what is left when it is made, and nothing is taken that is not there. Probe `P103`.
+- **Two faults found in review before merging.** As first built, each newborn brought its own supply, so no birth could strain resources (against 8.222). Then the birth check counted what is in store as if it were produced every month, so a place that no longer made enough would admit births until its store ran out (against 8.229, 8.232). Both were shown red, fixed, and all 32 seeds rerun.
+- **Predictions** (fixed in COORDINATION first; seeds 801 to 832, ten years, births on, paired with the world without this; 95% intervals; `sim/battery/results/uw14_wiring.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| no one lacks basics while anyone has ordinary use; stock never below zero | 0 months in 32 seeds | held |
+| funded claims that find no resources at 10 a run or fewer on average | 3.5 [-0.4, 7.4], against 66.7 [53.5, 79.9] without | held; one seed has 58 and one 23 |
+| supply per person ends 0 to 10% below its start | 4.8% [3.1, 6.4] **above** | **missed**: extraction grows faster than the people do |
+| under 5% of proposed births barred by resources; barred in a small world whose flow is cut to a third | 10 of 671, 1.5%; barred | held |
+| understanding, floor and median, within 0.1 SD of the world without; nobody loses any | +0.016 [0.003, 0.029], +0.009 [0.003, 0.016]; nobody | held |
+| happiness, floor and median, within 1.5 points | +0.2 [-0.3, 0.7], +0.4 [0.0, 0.8] | held |
+
+- **What the reserve buys, against the reserve rule in use before** (same seeds): ordinary use lost to shortages falls by three quarters (3.6 against 14.5), happiness's floor ends 1.6 [0.5, 2.7] higher, 27 [16, 39] more actions are carried out, and fewer births are barred (0.3 against 1.8 a run).
+- **Not judged: that harm from unmet basics falls by three quarters.** Basics went unmet in 1 seed with the reserve and 2 with the old rule, too few to say. It is read again where disasters strike (UW15).
+- **Limits.** The store that actions draw on is still a fixed size. Idle spare capacity costs nobody anything. The share of basics is a share of spending, not of need.
+- **Numerics.** The first run differed in the last bit between processors: a matrix product in the overlapping clusters used the platform's maths library. It is a fixed-order sum now, and eight builds on two systems agree bit for bit.

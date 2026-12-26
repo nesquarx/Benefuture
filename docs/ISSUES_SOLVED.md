@@ -71,6 +71,8 @@ Format: **symptom** · cause · fix (commit) · guard · lesson.
 
 - **The determinism `verify` job failed after a default changed.** · The committed reference trace (`tools/determinism/results/m1_t1.json`) still held the old rules' output; the script stops at that check, before comparing platforms. · Compare the run's probe artifacts with each other; if identical and the change is intended, replace the reference with the macOS trace (8.223). · `determinism.yml` `verify`. · A change of a default in a traced world updates the reference in the same push.
 
+- **Traces differed in the last bit between processors (znver3 against Apple M1).** · A matrix-vector product in `run_fractal`'s overlapping clusters went to BLAS, whose kernels differ by processor; only a world that reaches that path shows it. · Replaced by a fixed-order sum (db299a95); eight builds on two systems then agreed bit for bit (run 51913881868). · `determinism.yml` now traces the living world as well. · No `*` on matrices in rules or world models; every new world path needs a trace.
+
 ## Records
 
 - **Duplicated ruling number (8.161).** · Two agents recorded different rulings under one number. · Renumbered, the collision noted in `COORDINATION.md` (c91a8a8). · Check the head of `docs/BACKPROPAGATION.md` before numbering. · Number at write time, after fetching.
