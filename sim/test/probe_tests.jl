@@ -4816,3 +4816,6 @@ include(joinpath(@__DIR__, "probe_p103_tests.jl"))
 
 # 8.91 addendum (P104; UW14 stage 3): an honest miss escalates nobody.
 include(joinpath(@__DIR__, "probe_p104_tests.jl"))
+
+# 8.245 (P105; UW15 stage 2a): disasters in the living world; alone: julia --project=sim sim/test/probe_p105.jl
+include(joinpath(@__DIR__, "probe_p105_tests.jl"))
