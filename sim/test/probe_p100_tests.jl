@@ -45,7 +45,7 @@ end
     total = zeros(Int, 4)
     for seed in 1:3
         w = p100_world(seed)
-        total .+= collect(p100_four(p100_run(w, p100_econ(w.econ; P100_OLD...), seed)))
+        total .+= collect(p100_four(p100_run(w, p100_econ(w.econ; P100_OLD..., pop_supply = nothing), seed)))   # without the living supply, which changes which work there is
     end
     @info "P100 old settings" admin = total[1] lot = total[2] spend_cut = total[3] harm_bound = total[4]
     @test all(>(0), total)

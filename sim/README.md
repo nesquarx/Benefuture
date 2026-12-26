@@ -1559,19 +1559,27 @@ the existing value function. `ra_commons_reserve_ref` stays in the whole world u
 ## Basics first and reserves in the living world (UW14 stage 2, `P103`)
 
 `M3cParams.pop_supply` (a `LivingSupply`, set by `pop_demography`; nothing elsewhere, so the toy worlds are bit for bit as
-before). One unit is an adult's normal month. A month's supply is the flow actions draw plus the households' own
-(`CALIBRATION.md` 11.1), with the losses of the stage 1 record. It is the stage 1 module run for one place.
+before). One unit is an adult's normal month. All supply is extracted (8.222): a month's production is the flow the
+extraction rate gives actions over (1 - `household`) (`CALIBRATION.md` 11.1), so the founding month is normal. People alive,
+weighed by age, set only what is needed: basics, and a unit each of normal use beside the actions' flow. Newcomers bring no
+supply. Production over normal use goes to the reserve; short of it, basics come first and ordinary use shrinks for all
+alike. Losses are those of the stage 1 record. It is the stage 1 module run for one place.
+- **A lasting shortfall is not a disaster.** It is no entry in the loss record, the year's record of lack subtracts it, and
+  neither store nor spare capacity is drawn for its ordinary part, only for basics and for what a loss took. So the reserve is
+  sized for losses alone. The reserve is kept in units: a change in normal use does not rescale what is held.
 
 - **Basics first.** Everyone's food, housing and health come before any ordinary use. If flows and reserve fall short, the
   actions' stock feeds people, and nobody acts on that month's supply. What is left is shared in one ratio between people's
-  ordinary use and the actions' flow. In an ordinary month actions have exactly the flow they had.
+  ordinary use and the actions' flow. In a normal month actions have the flow of the extraction rate.
 - **Harm.** A shortage takes happiness from everyone alive alike (`unmet_harm_ref`, plus lost ordinary use at its recorded
   value). It never touches understanding.
 - **Value of a unit** in ordinary use: the measured value of actions over the units they drew, in happiness points. No judged
   figure. Before the first year's record it is 0.
 - **Reserve.** `ra_surplus_ref` sizes a store and spare capacity from measured losses. It replaces the commons' money reserve
-  (`ra_commons_reserve_ref`) and `pop_birth_buffer` here. A birth is barred only if everyone's basics, the newcomer's with
-  them, would not be met.
+  (`ra_commons_reserve_ref`) here. A birth is barred only for want of resources
+  (`birth_admit_ref`): what the place makes each month, without spare capacity, must cover everyone's basics with the
+  newcomer's, and what is held (the month's production, the reserve, the actions' stock) must still give
+  `pop_birth_buffer` months of them. A store is never counted as a monthly flow.
 - **Price at the claim.** A claim is priced on the stock left when it is made (`scarcity_cost_ref`), not at the month's start.
 - **One place**, so nobody reports supply to anyone and there is no audit (stage 1b's false reports cannot arise).
 - **Nothing is taken that is not there** (every world): the legacy funder's chosen plan, the score-only phase, the StandCoin
@@ -1579,7 +1587,8 @@ before). One unit is an adult's normal month. A month's supply is the flow actio
 
 Limits. The actions' stock (8.222) is still a fixed capacity, opened full: resource accounting sizes the reserve for people,
 not that buffer. Spare capacity costs nothing when it runs: its idle cost is not billed to anyone. Losses with the sourced
-record almost never reach basics, which are 0.28 of all supply.
+record almost never reach basics, which are 0.28 of all supply at
+the founding.
 
 **Gaming.** Value per unit is read from measured outcomes, so inflating reports of outcomes would enlarge the reserve, not pay
 anyone. A proposer gains nothing by claiming early: every claim is priced on what is left.
@@ -1652,8 +1661,8 @@ Living population (8.203, 8.211, 8.213; `pop = true`): one step is one month. Go
 Births with no upfront escrow (8.217; `pop_support = :priced`). Governed: `pop_support_z` 2.0 (a care effect, a causer's deficit or a child's excess counts only when clear), `pop_support_min` 12 (stages of records before a care effect or the pool's score counts). World (`CALIBRATION.md` 0.4): `pop_support_units`, an adult's normal month, 0.568 care units in the composed world (1 in bare `M3cParams`), and `pop_support_ages`, a child's share of it by age, 0.4 to 0.89 by 17 (National Transfer Accounts scale, back-tested; empty = 1 at every age, the limiting case; 8.239). Judged and **untested**: `pop_care_σ` 0.15, `pop_care_effect` 0.5, `pop_makeup_σ` 1.0, `pop_pred_bias` 0. Noise: `pop_care_meas_σ`, `pop_growth_σ` (Noise, below).
 
 Living supply (UW14 stage 2; `pop_supply`): no new governed threshold. The reserve's are stage 1's (`horizon`, `refill`, the
-grids). `household` 0.636 and `basics` 0.447 are the world's (`CALIBRATION.md` 11.1). Where it is on, `pop_birth_buffer` and the
-commons' money reserve are not used.
+grids). `household` 0.636 and `basics` 0.447 are the world's (`CALIBRATION.md` 11.1). Where it is on, `pop_birth_buffer`
+(2.1 months, 8.232) is the buffer of basics a birth needs held, and the commons' money reserve is not used.
 
 Care reserve (8.232, 8.233; `pop_support = :priced`): the first instance of resource accounting's surplus of stock and spare
 capacity. Governed: `pop_birth_buffer` 2.1 months of the dependants' care, range 2.1 to 3.8, 0 as the limiting case (care fits this
@@ -1787,7 +1796,7 @@ ratified.
 | Shared-error copy detection for ballots: share of shared errors among outcomes where either erred (floor; margin over the median pair; minimum outcomes) | 0.9; 0.3; 10 | 8.121; Lean `coerror_copy_ref` |
 | Meta-level compounding (bell curve over levels): amplitude; peak level; width in levels | 1; 2; 1 | 8.131 (author: governed, discovery needed); Lean `meta_multiplier_ref` |
 
-Learned effects (8.209, 8.210; `LearnedParams` in `sim/src/learned.jl`; P85, P87): `lineage_cap` 400 ancestor records a variant is priced from under `lineage = :parent` (placeholder, about twice the records a group needs; 100 failed in P87), `variant` 8 executions before a maker's variant (a property of the makers, not yet swept), `variant_shift` 0 or 0.3 σ_y (a property of the world), `relabel` a pure rename that touches no id; `n_start` 20 records before a technique is assessed (and `group_verdict`'s `min_records`, `subgroup_peel`'s `min_group`; placeholder, no source), `rec_cap` 2,000 records kept per technique (placeholder, bounds memory; the oldest rows are lost, counts and pooled sums stay), `retest` 0.1 share of held-out beings kept in the plan so a refused group stays measured (8.206 placeholder), `hb` 0.1 harm boundary (8.205 placeholder), `z` 2, `being_min` 10 records per being for `unresolved_harm`, `max_groups` 4, `prior_mean` 0.2 (what a model expects of a technique with no record anywhere: the typical mean effect of real programmes, 0.1 to 0.3 σ_y, `docs/CALIBRATION.md` 3.12; a prior of 0 admits nothing and stalls the coupled world). Properties of the world, not thresholds: `n_traits` 3, `trait_p` 0.3, `n_tech` 2 per (proposer, leaf), `tech_sd` 0.3 σ_y, `p_mod` (swept 0, 0.2, 0.4; no default source), `delta` 0.3 σ_y (swept to 1.2 for the sign-reversing arm), with σ_y = 1 (the level SD of the toy).
+Learned effects (8.209, 8.210; `LearnedParams` in `sim/src/learned.jl`; P85, P87): `lineage_cap` 400 ancestor records a variant is priced from under `lineage = :parent` (placeholder, about twice the records a group needs; 100 failed in P87), `variant` 8 executions before a maker's variant (a property of the makers, not yet swept), `variant_shift` 0 or 0.3 σ_y (a property of the world), `relabel` a pure rename that touches no id; `n_start` 20 records before a technique is assessed (and `group_verdict`'s `min_records`, `subgroup_peel`'s `min_group`; placeholder, no source), `rec_cap` 2,000 records kept per technique (placeholder, bounds memory; the oldest rows are lost, counts and pooled sums stay), `retest` 0.1 share of held-out beings kept in the plan so a refused group stays measured (8.206 placeholder), `hb` 0.1 harm boundary (8.205 placeholder), `z` 2, `being_min` 10 records per being for `unresolved_harm`, `max_groups` 4, `prior_mean` 0.2 (what a model expects of a technique with no record anywhere: an optimistic starting guess, not the typical effect: the back-test on seven held-out registries gives 0.075 σ_y, `docs/CALIBRATION.md` 3.12a; a lower value is to be tried in threshold tuning; a prior of 0 admits nothing and stalls the coupled world). Properties of the world, not thresholds: `n_traits` 3, `trait_p` 0.3, `n_tech` 2 per (proposer, leaf), `tech_sd` 0.3 σ_y, `p_mod` (swept 0, 0.2, 0.4; no default source), `delta` 0.3 σ_y (swept to 1.2 for the sign-reversing arm), with σ_y = 1 (the level SD of the toy).
 Lineage by fingerprint (8.214): `match_min` 0.25, the resemblance from which an earlier id is an ancestor (placeholder, above chance overlap; not swept), `lineage_weight` `:distance` (8.212; `:whole` is the control). Toy and noise, not thresholds: `fp_noise` 0.05 (each part of a composition misread when first observed, its own stream; range 0 to 0.3, not swept).
 
 ### Ghost audit
