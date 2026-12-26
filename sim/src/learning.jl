@@ -142,12 +142,15 @@ the living hold), `:destroy_records_and_holders` (and every being within `size` 
 best living being dies), `:unteachable_find` (the best adult gains `size` that cannot be taught), `:falsify` (`size` is removed from
 the records and from everyone who held it; `replacement` is then added to the records).
 
+`monthly(state, gained, step, fell!)`, when given, may take understanding from the living after the month's learning.
+
 Returns, per step from the start: `floor` (tenth percentile), `median`, `ninetieth` (adults), `best` (living), `records`, `peak`
 (the higher of the last two); `peak_falls` as `(step, drop, cause)` with cause `:records_and_holders`, `:holder_died`,
 `:falsified` or `:unexplained`; `level_falls` (count and total by cause); `sources` (totals learned, per adult at the start);
 `yearly_35_45` (mean yearly change of those aged 35 to 45, over three-year pairs); and the final `state`.
 """
-function run_learning(p::LearningParams = LearningParams(); n::Integer = 120, steps::Integer = 120, seed, ages, deaths, events = [])
+function run_learning(p::LearningParams = LearningParams(); n::Integer = 120, steps::Integer = 120, seed, ages, deaths, events = [],
+                      monthly = nothing)
     check(p)
     check(n >= 3 && steps >= 0, "at least three beings and a non-negative number of steps")
     check(length(ages) >= 1 && all(x -> isfinite(x) && x >= 0, ages) && det_sum(ages) > 0, "an age table")
@@ -243,8 +246,8 @@ function run_learning(p::LearningParams = LearningParams(); n::Integer = 120, st
         living = findall(s.alive)
         ad = [b for b in living if s.age[b] >= grown_at]
         kids = [b for b in living if s.age[b] < grown_at && s.age[b] >= school_at]
+        du = zeros(length(s.u))
         if !isempty(ad)
-            du = zeros(length(s.u))
             learning_month!(s, p, du, src, ad, kids, trng, wrng, frng)
             for b in living
                 du[b] < 0 && fell!(b, -du[b], :unexplained)
@@ -253,6 +256,10 @@ function run_learning(p::LearningParams = LearningParams(); n::Integer = 120, st
         end
         rewrite!()
         watch!(t, :unexplained)
+        if monthly !== nothing      # what takes understanding outside learning (`body.jl`): after the records, which it never lowers
+            monthly(s, du, t, fell!)
+            watch!(t, :ageing)
+        end
         for b in living
             s.age[b] += 1.0
         end
