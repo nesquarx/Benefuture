@@ -107,7 +107,7 @@ end
 """
     body_step!(s, p; years, u, tacit, shortfall, gained, use, alive, sd = 10.0) -> NamedTuple
 
-One month. For every being `b` alive: `years[b]` its age, `u[b]` its understanding and `tacit[b]` the unteachable part of it,
+One month. For every being `b` alive: `years[b]` its age, `u[b]` its understanding (this month's learning included) and `tacit[b]` the unteachable part of it,
 `shortfall[b]` the share of its food unmet, `gained[b]` what it learned this month, `use[b]` the share of its learning in use
 (1: taught or practised). Returns, per being: `risk`, the extra chance of death this month (combine with the life table by
 `death_chance`); `ageing` and `forgetting`, understanding lost by cause, to be taken from `u`; `tacit_ageing`, the part of
@@ -139,7 +139,7 @@ function body_step!(s::BodyState, p::BodyParams; years, u, tacit, shortfall, gai
             taught = max(u[b] - tacit[b] - (ageing[b] - tacit_ageing[b]), 0.0)
             forgetting[b] = min(fade(s.fragile[b], use[b], p), taught)
             left = s.fragile[b] - part_of(ageing[b], s.fragile[b], u[b]) - forgetting[b] + (1.0 - p.held) * max(gained[b], 0.0)
-            s.fragile[b] = clamp(left, 0.0, taught - forgetting[b] + max(gained[b], 0.0))
+            s.fragile[b] = clamp(left, 0.0, taught - forgetting[b])
         end
     end
     (risk = risk, ageing = ageing, forgetting = forgetting, tacit_ageing = tacit_ageing, lasting = lasting)

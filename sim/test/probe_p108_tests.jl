@@ -141,9 +141,9 @@ end
         s = BenefutureSim.BodyState(1, p; seed = 1)
         u = [60.0]
         for m in 1:240
+            m == 1 && (u[1] += 6.0)     # this month's learning is in `u` when the body is stepped
             r = BenefutureSim.body_step!(s, p; years = [30.0], u, tacit = [0.0], shortfall = [0.0], gained = [m == 1 ? 6.0 : 0.0], use = [use])
             u .-= r.forgetting
-            m == 1 && (u[1] += 6.0)
         end
         u[1]
     end
