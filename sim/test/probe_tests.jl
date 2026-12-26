@@ -4819,3 +4819,6 @@ include(joinpath(@__DIR__, "probe_p104_tests.jl"))
 
 # 8.245 (P105; UW15 stage 2a): disasters in the living world; alone: julia --project=sim sim/test/probe_p105.jl
 include(joinpath(@__DIR__, "probe_p105_tests.jl"))
+
+# 8.234 (P106; UW15 stage 2c): idle spare capacity is paid for; alone: julia --project=sim sim/test/probe_p106.jl
+include(joinpath(@__DIR__, "probe_p106_tests.jl"))
