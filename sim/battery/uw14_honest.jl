@@ -21,7 +21,8 @@ function uw14d_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
     lv = e.pop.levels
     a, z = lv[1], lv[end]
     gain(f) = (getfield(z, f) - getfield(a, f)) / a.sd_u
-    honest(x) = econ.deceit[x.agent] == 0
+    # neither a liar nor the planted slanderer; the stored results were read without the second condition (corrected in 8.248)
+    honest(x) = econ.deceit[x.agent] == 0 && econ.frivolous[x.agent] == 0
     hq = filter(honest, quotes)
     years = Dict{Tuple{Int,Int},Bool}()                     # (proposer, year) of every honest quote: was any escalated
     for x in hq

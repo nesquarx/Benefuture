@@ -5733,12 +5733,30 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 | 100 to 250 fewer proposals a run cannot pay | 65 [52, 78] fewer, 544 left | **missed** |
 | actions change by 0 to +50 | +49 [39, 59] | held |
 | the over-promiser is still held back | fewer chosen, less paid upfront, z = 3 | held |
-| honest proposers escalated in under 5% of agent-years | 13.6% [11.6, 15.6], from 97% | **missed**; traced below |
+| honest proposers escalated in under 5% of agent-years | 13.6% [11.6, 15.6] as first read, which counted the planted slanderer as honest; 6.1% [4.1, 8.2] without it | **missed**; corrected below |
 | nobody living loses understanding; its floor does not fall | nobody; +0.035 [0.018, 0.051] SD | held; happiness's floor and median end about 1 point higher |
 
 - **Costs.** A steady over-promiser is paid more upfront on the work it still wins than under the old rule (179 against 3, and 656 with nothing judged; `P30`'s world, 16 seeds). A liar that spaces its lies wider than its record's window is reached only by audits. With more actions, funded claims that find no resources rise from 3.5 to 17.8 [12.7, 22.9] a run, above the 10 of 8.247: more is asked of the same flow.
-- **Why honest proposers are still escalated, traced** (same seeds; shares of honest agent-years, which overlap; liars are escalated in 77% [74, 80]).
-  - *Honest reports of others that prove unfounded, 8.1% [7.4, 8.7] with a few real crimes among them.* After more than five unfounded reports in 100 months a reporter is marked a slanderer for good, and every later unfounded report is a crime. Crimes never fade (none of 33 cases relaxed), and the escalation is then sized by ordinary negative records too. It costs nearly all credence. This breaks existing rulings: a good-faith report that proves unfounded costs nothing and only one "filed without reasonable basis" is penalised (articles Adversarial adaptation and Life in Benefuture; 8.82 is about lies); a crime needs an informed actor (L116); escalation is not draconian and relaxes (8.91 addendum). To be fixed as UW15 stage 2b.
-  - *Repeated measured harm, 5.1% [3.3, 6.9].* Real side effects, by 8.157 (i); it relaxes once good outcomes outnumber them. Stays.
-  - *A false finding of deception, 0.4% [0, 1].* The audit's own error rate (1%), never undone. An appeal is what the rulings offer (8.53-e, 8.82); with disputes (UW17).
+- **Why honest proposers are still escalated, traced, and a first reading withdrawn.** The battery called every agent that tells no lies about its proposals honest. That took in agent 10, which the world plants to report others at random, whatever the record. The first trace blamed good-faith reports that prove unfounded and planned a fix; that was wrong (corrected 2026-12-26, seeds 801 to 832):
+  - *The slanderer* is escalated in 73.8% [67.9, 79.8] of its agent-years. It holds 1,039 of the 1,040 quotes that crimes escalate, and all 1,263 penalties for reports. That is 8.82 at work, not an error.
+  - *Honest proposers* are escalated in 6.1% [4.1, 8.2], all for repeated measured harm (8.157 i), which relaxes once good outcomes outnumber it. None for a report: in the four seeds looked at (901 to 904) their 105 reports were all founded.
+  - *Left open:* the slanderer's crimes never fade. That costs nothing while it never changes, and matters once people improve; it goes to UW16 with rehabilitation. Whether a good-faith report that proves unfounded is spared is untested, since none occurs here (UW17's attack suite).
 - **What it settles in 8.246.** Low credence explained about a tenth of the proposals that cannot pay. The rest is the flow.
+
+### 8.249 disasters in the living world (UW15 stage 2a, 2026-12-26) [P] build of 8.152, 8.193, 8.230 (C4, C5, E1) and 8.245
+- **Before.** A correct warning cancelled a disaster whole (45 of 54), nobody could die of one, and a guardian could owe 1.07 million against a usual balance of 209. A century's shocks came in ten years.
+- **Built.** Disasters come at sourced rates, on dates and at sizes nothing anyone does can move. A warning acted on softens one. People are injured and die, by the same death as any other. A guardian warned who did nothing owes, uncapped, the share acting would have averted; so does one that arranged not to be reached (L116). The decade of three catastrophes is now a test. At sourced rates disasters take no supply of their own: the sourced losses of supply already hold it (`docs/CALIBRATION.md` 12.1). Probe `P105`.
+- **Predictions** (fixed in COORDINATION first; seeds 901 to 932, ten years, births on, paired; 95% intervals; `sim/battery/results/uw15_wiring.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| nobody living loses understanding; no act moves an event | none in 128 runs; dates the same whatever was done | held |
+| under 0.2 disaster deaths a decade; 80% of decades without a catastrophe | 0 deaths; 30 of 32 | held |
+| happiness within 1.5 points of the world before, understanding within 0.1 SD | floor +0.4 [-0.1, 0.8], median +0.2 [-0.2, 0.5]; understanding within 0.01 SD | held |
+| at most 1 run in 32 ends with a guardian owing over 20 times the usual balance for a disaster | 0 of 32 | held |
+| three catastrophes: resource accounting's reserves lose at most half the ordinary use the earlier rule loses | 3.4 months a decade against 19.2 | held, with the control below |
+| three catastrophes: basics unmet in under 10% of runs | 3 of 32, 9.4% [3.2, 24.6] | point estimate held; too few to say. The same number of runs had it without catastrophes |
+
+- **The control.** The two rules differ even without catastrophes (8.247), so the fifth could pass without testing them. The same catastrophes with their loss of supply switched off (seeds 901 to 916, `sim/battery/results/uw15_control.csv`): that loss costs 4.6 [3.9, 5.3] months of ordinary use a decade under the earlier rule and none [-0.07, 0.06] under resource accounting.
+- **How.** By spare extraction capacity of 1.09 times output, against 0.42 in the module of ten places that help each other. It is not held twice: a place no one can help did worse with each of seven smaller fixed reserves, idle capacity charged (32 seeds of a century; the closest, 0.6 of output with a larger store, not clearly so). But the living world charges nobody for idle capacity, about 3% of output a month. To be charged as UW15 stage 2c.
+- **Odd, kept.** In 2 of 32 runs with three catastrophes a guardian owes 30 to 81 million against a usual balance of about 110. The bill is uncapped as ruled and harm is valued steeply; a debt nobody can pay deters nobody. Debts bind, with rehabilitation, in UW16.

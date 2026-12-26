@@ -77,6 +77,7 @@ Format: **symptom** · cause · fix (commit) · guard · lesson.
 
 - **Duplicated ruling number (8.161).** · Two agents recorded different rulings under one number. · Renumbered, the collision noted in `COORDINATION.md` (c91a8a8). · Check the head of `docs/BACKPROPAGATION.md` before numbering. · Number at write time, after fetching.
 - **Claims left standing after they failed.** · Several claims did not replicate (unbound whitewashing cost, takeover no-effect, collusion-free AdvAp residual, six threshold candidates). · Marked unsupported, not tuned, in `docs/CLAIMS.md` (c91a8a8). · `tools/check_readme_claims.py`. · A claim that no longer holds is restated or marked unsupported, never left standing.
+- **A planted slanderer counted as honest (8.248).** · The battery took honest to mean tells no lies about its proposals, so 13.6% of honest agent-years looked escalated, a trace blamed good-faith reports, and a fix was planned for something that never happens here. · Recounted without the slanderer: 6.1%, none for a report; the fix was withdrawn before any code. · `sim/battery/uw14_honest.jl` leaves out both kinds. · Before a figure about honest agents is explained, list which planted adversaries are in the group.
 
 ## Life Image data pipeline
 
