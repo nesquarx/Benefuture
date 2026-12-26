@@ -10,10 +10,12 @@ withenv("BF_WORLD_ONLY" => "1") do
     Base.include(P103_LH, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
 end
 
+p103_with(p::M3cParams, kw) = M3cParams((haskey(kw, f) ? kw[f] : getfield(p, f) for f in fieldnames(M3cParams))...)
+
 function p103_run(seed; supply = :default, steps = 60)
     w = Base.invokelatest((args...; k...) -> Base.invokelatest(P103_LH.world, args...; k...), seed;
                           arm = :bf, steps = steps, decisions = 30, pop = true)
-    econ = supply === :default ? w.econ : with_fields(w.econ, (pop_supply = supply,))
+    econ = supply === :default ? w.econ : p103_with(w.econ, (pop_supply = supply,))
     run_coupled(econ, w.gov; seed = seed, epoch = 24, coupled = true, m5_decisions = 30, continuous = true, unified = w.unified).econ_trace
 end
 
