@@ -416,6 +416,7 @@ struct M3cParams
     pop_support_ages::Vector{Float64} # world (8.239): share of `pop_support_units` a dependant takes, by full year of age (index 1 = age 0, the last holds on); empty = 1 at every age (limiting case)
     pop_learning::Union{Nothing,LearningParams} # world (8.238): how understanding is learned in the living world (`learning.jl`), with freedom's gate in each proposer's own G; nothing = the toy growth, noise and harm (default)
     learned::Union{Nothing,LearnedParams} # world (8.209): recorded traits, recurring techniques, and predictions from records only; nothing = off (default)
+    pop_supply::Union{Nothing,LivingSupply} # world (8.234, UW14): everyone's basics and the reserve, in the living world only; nothing = off
     privilege_log::Union{Nothing,Vector{Any}} # measurement only (8.228): per step, the observed levels and recorded circumstances; nothing = off; read by no rule
 end
 
@@ -502,7 +503,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -699,7 +700,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, privilege_log)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, privilege_log)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1834,6 +1835,19 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     draw!(pl) = ndrawn(pl)
     suppliers = p.supplier > 0 ? [p.supplier] : p.supply_cartel
     wrng = det_rng(seed, :withhold_advap)
+    # UW14 (8.234): the living world's supply. `month_ord` is the share of ordinary use reached this month.
+    supply_on = learn && priced_pop && p.pop_supply !== nothing
+    month_ord = Ref(1.0); month_unmet = Ref(0.0); month_got = Ref(0.0)
+    age_share(b) = isempty(p.pop_support_ages) ? 1.0 : p.pop_support_ages[min(being_age[b] ÷ p.pop_year + 1, length(p.pop_support_ages))]
+    function alive_worth()
+        local worth = 0.0
+        for b in eachindex(being_alive)
+            being_alive[b] && (worth += age_share(b))
+        end
+        worth
+    end
+    LS = supply_on ? living_supply_world(p.pop_supply, p.regen * p.capacity, alive_worth(); seed = seed,
+                                          point_value = plan_value(ToyPlan(zeros(t.n), [b == 1 ? lp.sd : 0.0 for b in 1:t.n]), t)) : nothing
     withhold_stopped = Ref(false)
     buyer_overpay = zeros(na)
     sup_scarcity_gain = zeros(na)
@@ -2469,9 +2483,38 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         worth
     end
+    # Basics first for everyone alive, then ordinary use (8.233, 8.234; UW14). The place's flows and reserve reach people; where
+    # they fall short of basics, the actions' stock feeds them before any action. A shortage is shared by all alike and lowers
+    # happiness, never understanding.
+    function supply_step!()
+        r = living_month!(LS, p.regen * cap_now[], alive_worth())
+        take = min(max(r.need - r.got, 0.0), max(0.0, available))
+        available -= take; available_honest -= min(take, max(0.0, available_honest))
+        got = r.got + take
+        unmet = r.need > 0 ? max(1.0 - got / r.need, 0.0) : 0.0
+        unmet < 1e-12 && (unmet = 0.0)
+        ord = unmet > 0 || r.total <= r.need ? (unmet > 0 ? 0.0 : 1.0) : clamp((r.got - r.need) / (r.total - r.need), 0.0, 1.0)
+        unmet > 0 && ord > 0 && (LS.ordinary_while_unmet += 1)
+        month_ord[] = ord; month_unmet[] = unmet; month_got[] = got
+        harm = unmet_harm(unmet)
+        lost = harm + LS.value_use * (1.0 - p.pop_supply.basics) * (1.0 - ord)
+        if lost > 0
+            for b in eachindex(being_alive)
+                being_alive[b] && (s.h[b] -= lp.sd * lost)
+            end
+        end
+        LS.months += 1
+        LS.unmet_months += unmet > 0
+        LS.unmet_harm += harm
+        LS.ordinary_lost += 1.0 - ord
+        stock = LS.w.society_store + sum(LS.w.place_store)
+        LS.stock_sum += stock * r.total
+        LS.spare_sum += LS.w.society_capacity + LS.w.place_capacity
+        LS.min_stock = min(LS.min_stock, available, stock)
+    end
     function draw_care!()
         need = p.pop_support_units * dependants_worth(b -> !(:support in diag && b > n0))
-        got = min(need, max(0.0, available))
+        got = supply_on ? need * (1.0 - month_unmet[]) : min(need, max(0.0, available))
         care_scale[] = need > 0 ? got / need : 1.0
         if got > 0
             live_ags = [e for e in 1:na if !dead[e] && !dormant[e]]
@@ -2483,6 +2526,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 ledger.minted[] += paid; ledger.support[] += paid
             end
         end
+        # With the living supply a child's use is household use, drawn with everyone's (8.239), and the reserve is resource
+        # accounting's (8.233), so neither is taken from the actions' stock.
+        supply_on && return
         available -= got; available_honest -= got
         care_held[] = max(0.0, min(p.pop_birth_buffer * need, available))
         available -= care_held[]; available_honest -= care_held[]
@@ -2671,7 +2717,14 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     if priced_pop
                         # The only permission check (8.229, 8.232): the care of every dependant with the newcomer is assured.
                         # The newcomer counts at a full share, what it takes once nearly grown (8.239).
-                        if !birth_admit(p.regen * cap_now[], max(0.0, available), p.pop_support_units, dependants_worth(), p.pop_birth_buffer)
+                        # With the living supply, only everyone's basics, the newcomer's with them, bar a birth (8.232, 8.234).
+                        admitted = if supply_on
+                            flow = month_got[] + max(0.0, available) + p.pop_supply.basics * LS.unit
+                            birth_admit(flow, flow, p.pop_supply.basics * LS.unit, alive_worth(), 0.0)
+                        else
+                            birth_admit(p.regen * cap_now[], max(0.0, available), p.pop_support_units, dependants_worth(), p.pop_birth_buffer)
+                        end
+                        if !admitted
                             ledger.refused_capacity[] += 1; continue
                         end
                         # The pool is scored on settled stages: its predictions count at the realised share of what it predicted.
@@ -2832,6 +2885,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    h_pos_own = h_pos[:, cols], h_neg_own = h_neg[:, cols], relevance_own = own_rel,
                    relevance_leaf = own_rel[:, 1:L], relevance_resid = own_rel[:, (L + 1):(L + np)],
                    relevance_parent = reduce(vcat, [relevance_parents(a)' for a in 1:na]),
+                   supply = LS === nothing ? nothing : (months = LS.months, unmet_months = LS.unmet_months, unmet_harm = LS.unmet_harm,
+                       ordinary_lost = LS.ordinary_lost, ordinary_while_unmet = LS.ordinary_while_unmet, stock = LS.stock_sum / max(LS.months, 1),
+                       min_stock = LS.min_stock, spare = LS.spare_sum / max(LS.months, 1), value_use = LS.value_use, unit = LS.unit),
                    reinvested = reinvested[cols], overflow_agent = overflow_agent, ra_withheld = ra_withheld[], refusals = map(getindex, refused), budget_unfunded = budget.unfunded[], budget_uncashable = budget.uncashable[], extraction_rate = rate_now[], supplier_income = supplier_income[],
                    ra_unit_value = copy(ra_unit_value), ra_supply_est = ra_supply_est[], ra_regen_est = ra_regen_est[],
                    ra_alloc = (s_uv = sum(ra_unit_value); s_uv > 0 ? ra_unit_value ./ s_uv : fill(1.0 / ntrue, ntrue)),
@@ -3098,7 +3154,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         scoring_only = p.converge_init ? !econ_converged[] : step <= p.init_steps
         bal0 = p.ra_horizon > 0 ? copy(balance) : balance
         step_fallback_need = Ref(0.0); step_fallback_events = Ref(0)
-        reserve_target[] = (p.ra_domain && p.ra_reserve_horizon > 0) ?
+        reserve_target[] = (p.ra_domain && p.ra_reserve_horizon > 0 && !supply_on) ?
                            ra_commons_reserve(ra_need_est[], ra_fallback_rate_est[]; horizon = p.ra_reserve_horizon) : 0.0
         reserve_cap = (p.ra_domain && p.ra_reserve_horizon > 0 && p.cost_per_touch > 0) ?
                       min(0.4 * cap_now[], reserve_target[] / p.cost_per_touch) : 0.0
@@ -3305,6 +3361,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 propose_w[a] = a in done_by ? min(1.0, propose_w[a] * 1.25) : max(0.05, propose_w[a] * 0.8)
             end
         end
+        supply_on && supply_step!()
         priced_pop && draw_care!()
         proposers = p.adaptive_proposals ? [pick(rng, propose_w .* act_share ./ sum(propose_w .* act_share)) for _ in 1:t.plans] :
                     isempty(p.forks) && isempty(p.merges) && isempty(p.deaths) && p.entrants == 0 ? rand(rng, 1:na, t.plans) : [pick(rng, act_share ./ sum(act_share)) for _ in 1:t.plans]
@@ -3893,6 +3950,13 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 return true
             end
         end
+        # Scarcity acts through the price at the moment of the claim (L83, 8.238; UW14): priced on what is left, not on what
+        # there was when the month began.
+        function claim_price!(j)
+            supply_on && unit_cost > 0 || return
+            f = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available), cap_now[]; floor_share = p.scarcity_floor) / unit_cost
+            costs[j] *= f; costs_honest[j] *= f
+        end
         function execute_priced!(j)
             # Local, not the step's: a deferred measurement must keep this action's own values.
             local a, plan, l, done, seen, measured, credits, minted, idx
@@ -3901,6 +3965,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # resources must be there; a funded action refused for lack of resources is a check that cannot be cashed.
             if p.ra_domain && p.ra_spend_contract && spend_scale[] < 1.0 && rand(nrng) >= spend_scale[]
                 budget.unfunded[] += 1; refused.spend_cut[] += 1; return
+            end
+            claim_price!(j)
+            if supply_on
+                short = priced[j][root] > 0 && priced[j][root] * costs[j] > balance[a, root]
+                for (c, sh, pr, cr) in offers[j]
+                    price = sh * transaction_price(costs[j], plan_value(pr, t), cr)
+                    short |= price > 0 && price > balance[a, c]
+                end
+                short && (refused.price[] += 1; return)
             end
             TRACE_CALLS[] && trace_mark("attempt step=$(cur[]) j=$j a=$a", sum(max.(balance[a, :], 0.0)), costs[j], available, plan.du, plan.dh)
             if p.budget
@@ -4035,6 +4108,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     up_degrees = ups[j] === nothing ? Int[] : Int[lnk[3] for lnk in ups[j]])
             let d = draw!(plan)
                 available -= d; available_honest -= d
+                supply_on && (LS.value_sum += max(measured, 0.0); LS.units_sum += d)
             end
             work!(done)
         end
@@ -4048,7 +4122,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             leg_th[] = max(0.5, leg_th[] - 0.003 * (leg_th[] - 0.5))
             f = gchoose(obs, menu_preds, t)
             j_f = f > 1 ? menu[f - 1] : 0
-            if j_f > 0
+            if j_f > 0 && available < ndrawn(plans[j_f])
+                refused.resources[] += 1   # nothing is taken that is not there
+            elseif j_f > 0
                 a, plan, l = proposers[j_f], plans[j_f], leaves[j_f]
                 done, seen, measured = perform!(j_f, a)
                 art_val_loc = last_art_val[]
@@ -4061,7 +4137,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 lane.legacy_executed[] += 1
                 lane.init_executed[] += 1
                 nt = ndrawn(plan)
-                need = scarcity_cost(p.cost_per_touch, available, cap_now[]; floor_share = p.scarcity_floor) * ncharged(plan)
+                need = scarcity_cost(p.cost_per_touch, max(0.0, available), cap_now[]; floor_share = p.scarcity_floor) * ncharged(plan)
                 p.budget && (legacy_bal[a] -= need)
                 available -= nt
                 available_honest -= nt
@@ -4073,7 +4149,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 reported_val = deceit_now(a) > 0 ? leg_th[] : plan_value(foresee(kn(plan), p.foresight), t)   # knowable before execution (8.208)
                 reported_val >= leg_th[] || (refused.legacy_screen[] += 1; continue)
                 nt = ndrawn(plan)
-                need = scarcity_cost(p.cost_per_touch, available, cap_now[]; floor_share = p.scarcity_floor) * ncharged(plan)
+                need = scarcity_cost(p.cost_per_touch, max(0.0, available), cap_now[]; floor_share = p.scarcity_floor) * ncharged(plan)
                 available >= nt || (refused.resources[] += 1; continue)
                 !p.budget || legacy_bal[a] >= need || (refused.price[] += 1; continue)
                 p.budget && (legacy_bal[a] -= need)
@@ -4087,7 +4163,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         elseif scoring_only
             # Score-only: no currency moves; the work G chooses is executed, scored and logged.
             f = gchoose(obs, menu_preds, t)
-            if f > 1
+            if f > 1 && p.budget && available < ndrawn(plans[menu[f - 1]])
+                refused.resources[] += 1
+            elseif f > 1
                 j = menu[f - 1]
                 a, plan, l = proposers[j], plans[j], leaves[j]
                 done, seen, measured = perform!(j, a)
@@ -4144,6 +4222,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             if !g_ok(a, pred)
                 lane.screened_out[] += 1
                 continue
+            end
+            claim_price!(j)
+            if p.budget && available < ndrawn(plan)
+                refused.resources[] += 1; continue
             end
             need = costs[j]
             self_pay = min(need, max(balance[a, root], 0.0))
@@ -4227,7 +4309,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 local j, a, plan, l, bp, pred, done, seen, measured
                 j = rest[k]; a, plan, l = proposers[j], plans[j], leaves[j]
                 bp = best_prediction(stops[j], l, plan)
-                if bp !== nothing && balance[a, root] >= costs[j]
+                claim_price!(j)
+                if bp !== nothing && balance[a, root] >= costs[j] && !(p.budget && available < ndrawn(plan))
                     pred = fooled(bp[2], a, plan, tkey(bp[1]))
                     balance[a, root] -= costs[j]
                     if !withhold_stopped[] && p.withhold > 0 && costs[j] > costs_honest[j]
@@ -4516,6 +4599,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             cap_now[] = p.capacity * max(rate_now[], 1e-9)   # no workers extract nothing; the floor keeps prices finite
         end
         regen_amt = p.regen * cap_now[] * max(0.0, 1 + p.regen_σ * randn(nrng))
+        supply_on && (regen_amt *= month_ord[])   # the flow actions had is theirs in an ordinary month
         if priced_pop   # the reserve goes back into the stock: next month's care may use it
             available = max(0.0, available) + care_held[]; available_honest = max(0.0, available_honest) + care_held[]; care_held[] = 0.0
         end

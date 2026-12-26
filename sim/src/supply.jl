@@ -623,3 +623,74 @@ function run_supply(p::SupplyParams = SupplyParams(); seed::Integer, rule::Symbo
     end
     (felt = felt / months, unmet = unmet / months, held = held / months, capacity = capacity / months, net = net / months, world = w)
 end
+
+# --- Supply in the living world (UW14 stage 2, 8.234, 8.242; probe P103) -------------------------------------------------------
+# One unit is an adult's normal month. A month of one place's supply is the flow actions draw (`F`) plus the households' own
+# (`unit × A`, `A` the beings alive weighed by their age, 8.239). Basics come first; the rest is ordinary use, shared equally.
+
+"""
+    LivingSupply(; household = 0.636, basics = 0.447, rule = :ra, params = SupplyParams(places = 1, audit_rate = 0.0))
+
+The supply of the living world (`docs/CALIBRATION.md` 0.9). World: `household`, the share of output that individuals use
+(actual individual consumption over GDP, World Bank ICP 2021); `basics`, the share of that which is food, housing and health.
+`rule` sizes the reserve: `:ra` resource accounting, `:today` the rule in use before (`ra_commons_reserve`), `:none` nothing.
+`params` holds the sourced losses and the governed figures of the reserve. One place: nobody to report supply to, so no audit.
+"""
+Base.@kwdef struct LivingSupply
+    household::Float64 = 0.636
+    basics::Float64 = 0.447
+    rule::Symbol = :ra
+    params::SupplyParams = SupplyParams(places = 1, audit_rate = 0.0)
+end
+
+with_supply(p::SupplyParams; kw...) = SupplyParams(; (f => getfield(p, f) for f in fieldnames(SupplyParams))..., kw...)
+
+"""
+The reserve of the living world as it runs: the module's world, the size of one adult month in the world's units, the record of
+value per unit used (`value_sum / units_sum`), and the running counts a run is judged by. All harm is per being, in the
+happiness points of the value function (one point is one standard deviation).
+"""
+mutable struct LivingWorld
+    cfg::LivingSupply
+    w::SupplyWorld
+    unit::Float64
+    value_sum::Float64
+    units_sum::Float64
+    value_use::Float64               # value of one adult month in ordinary use, read from the record, in happiness points
+    point_value::Float64             # the value of one happiness point, by the world's value function
+    months::Int
+    unmet_months::Int                # months some basics were unmet
+    unmet_harm::Float64              # harm from unmet basics, summed over months, per being
+    ordinary_lost::Float64           # share of ordinary use lost, summed over months
+    ordinary_while_unmet::Int        # months with basics unmet in which anyone still had ordinary use (never, by the rule)
+    stock_sum::Float64               # reserve held, in units, summed over months
+    min_stock::Float64               # the least the actions' stock or the reserve ever held
+    spare_sum::Float64               # spare capacity, summed over months
+end
+
+function living_supply_world(cfg::LivingSupply, flow::Real, alive::Real; seed::Integer, point_value::Real = 1.0)
+    check(all(isfinite, (flow, alive)) && flow >= 0 && alive > 0, "a non-negative flow and someone alive")
+    check(0 < cfg.household < 1 && 0 < cfg.basics <= 1 && cfg.rule in (:ra, :today, :none), "shares in (0, 1) and a known rule")
+    unit = flow * cfg.household / (1 - cfg.household) / alive
+    share = cfg.basics * unit * alive / (unit * alive + flow)
+    w = supply_world(with_supply(cfg.params; basics = share, value_use = 0.0); seed, rule = cfg.rule)
+    LivingWorld(cfg, w, unit, 0.0, 0.0, 0.0, Float64(point_value), 0, 0, 0.0, 0.0, 0, 0.0, Inf, 0.0)
+end
+
+"""
+    living_month!(l, flow, alive) -> (got, need, total)
+
+One month of the place: losses, the reserve, and what reaches people and actions together (`got`, in units), against the basic
+need of everyone alive (`need`) and the normal use of all (`total`). Each year resource accounting sizes the reserve again.
+"""
+function living_month!(l::LivingWorld, flow::Real, alive::Real)
+    own = l.unit * alive
+    total = own + flow
+    need = l.cfg.basics * own
+    # The value of a unit in ordinary use is what the world's own record shows a unit used has given (no judged figure).
+    l.units_sum > 0 && l.point_value > 0 && (l.value_use = l.value_sum / l.units_sum * l.unit / l.point_value)
+    l.w.p = with_supply(l.w.p; basics = need / total, value_use = l.value_use)
+    r = supply_month!(l.w)
+    l.w.t % 12 == 0 && supply_year!(l.w)
+    (got = r.use[1] * total, need = need, total = total)
+end

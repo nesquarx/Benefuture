@@ -1,0 +1,56 @@
+# 8.233, 8.234, 8.242 (P103; UW14 stage 2): everyone's basics first and the reserve of resource accounting, in the living world.
+# The outcomes this probe was red on, measured before the change: a world with the legacy funder and a stock of 100 or 30
+# stopped with an error (the stock went below zero); a shortage of supply harmed nobody in the living world; 58 [38, 78]
+# funded claims a run found no resources (seeds 801:808).
+using BenefutureSim, Test
+isdefined(@__MODULE__, Symbol("@timed_testset")) || include(joinpath(@__DIR__, "probe_timing.jl"))
+
+const P103_LH = Module()
+withenv("BF_WORLD_ONLY" => "1") do
+    Base.include(P103_LH, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
+end
+
+function p103_run(seed; supply = :default, steps = 60)
+    w = Base.invokelatest((args...; k...) -> Base.invokelatest(P103_LH.world, args...; k...), seed;
+                          arm = :bf, steps = steps, decisions = 30, pop = true)
+    econ = supply === :default ? w.econ : with_fields(w.econ, (pop_supply = supply,))
+    run_coupled(econ, w.gov; seed = seed, epoch = 24, coupled = true, m5_decisions = 30, continuous = true, unified = w.unified).econ_trace
+end
+
+# Losses far above the sourced record, so that basics are short in some months.
+const P103_HARD = LivingSupply(basics = 1.0, params = SupplyParams(places = 1, audit_rate = 0.0, society_rate = 6.0,
+                                                                   society_scale = 2.0, place_rate = 6.0, place_scale = 2.0))
+
+@timed_testset "Probe: nothing is taken from the stock that is not there (8.222, P103)" begin
+    ag = [DomainAgent([k == l ? 0.5 : 0.0 for l in 1:2], [k == l ? 1.0 : 0.0 for l in 1:2], 0.0) for k in 1:2 for r in 1:4]
+    for cap in (100.0, 30.0), seed in 1:2
+        p = M3cParams(ToyParams(n = 40, steps = 80, plans = 6), ag, [1, 1], trues(2); λpos = 0.05, λneg = 0.02,
+                      transactions = true, init_steps = 5, min_records = 15, threshold = 0.85, model_z = 3.0, cost_per_touch = 0.25,
+                      converge_init = true, legacy_funder = true, budget = true, capacity = cap, regen = 0.05, endowment = 100.0)
+        t = run_m3c(p; seed)                                      # stopped with an error before the fix
+        @test t.legacy_executed > 0 && t.refusals.resources > 0   # the stock binds and the claims it cannot fill are refused
+        @test t.supply === nothing                                # a world without living people has no living supply
+    end
+end
+
+@timed_testset "Probe: a shortage is met by basics first, shared alike, and lowers happiness, not the stock below zero (8.234, P103)" begin
+    for seed in 1:2
+        calm, hard = p103_run(seed; supply = LivingSupply(params = SupplyParams(places = 1, audit_rate = 0.0, society_rate = 0.0,
+                                                                                 place_rate = 0.0))), p103_run(seed; supply = P103_HARD)
+        s = hard.supply
+        @info "P103" seed s calm = calm.supply
+        @test s.unmet_months > 0 && s.unmet_harm > 0              # shortage reaches people ...
+        @test calm.supply.unmet_harm == 0
+        @test hard.pop.levels[end].median_h < calm.pop.levels[end].median_h   # ... and lowers happiness
+        @test s.ordinary_while_unmet == 0                         # nobody lacks basics while anyone has ordinary use
+        @test s.min_stock >= 0 && calm.supply.min_stock >= 0
+        @test calm.supply.ordinary_lost == 0                      # the flow that actions had stays theirs in an ordinary month
+    end
+end
+
+@timed_testset "Probe: scarcity acts through the price before a claim, so fewer funded claims find nothing (8.238, P103)" begin
+    now = [p103_run(seed; supply = nothing, steps = 120).refusals.resources for seed in 801:804]
+    after = [p103_run(seed; steps = 120).refusals.resources for seed in 801:804]
+    @info "P103 funded claims finding no resources" now after
+    @test sum(after) < sum(now) / 2
+end
