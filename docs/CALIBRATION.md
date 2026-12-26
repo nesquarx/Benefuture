@@ -1528,3 +1528,12 @@ rates the living world keeps them and its disasters take no supply (`local_suppl
 leaves out, unmeasured here: damage to buildings and infrastructure, and labour lost to a pandemic. The stress arm's three
 scripted catastrophes are no part of the record and take 0.4 of the supply of those touched for 12 months (judged, as in the
 table above).
+
+## 13. The body: hunger, ageing and forgetting (UW16 stage 1)
+
+The figures of `sim/src/body.jl` (probe `P108`).
+
+**Held out before any fitting** (first commit of `wip/uw16a-body`, before any source was opened for this stage). The builder
+knows of both studies from training, so the hold-out keeps them out of the fit, not out of the builder's memory.
+- Famine: the Dutch Hunger Winter (western Netherlands, 1944 to 1945). Its mortality is not used to set any hunger figure.
+- Ageing cohort: the Seattle Longitudinal Study (Schaie). Its age changes are not used to set any ageing figure.
