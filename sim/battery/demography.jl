@@ -1,4 +1,4 @@
-using BenefutureSim: LearningParams, LivingSupply
+using BenefutureSim: LearningParams, LivingSupply, DisasterParams
 
 # Demography of the living population on the monthly clock (8.213, 8.231; `docs/CALIBRATION.md`, Demography): one step is one month.
 # Source: UN World Population Prospects 2024, complete life table, World, both sexes, 2023: deaths by single year of age
