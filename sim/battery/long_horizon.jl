@@ -87,7 +87,13 @@ newborn_flags(on::Bool) = on ? (newborn_vote = true, newborn_min = 0.1, newborn_
 bf_unified() = UnifiedParams(liar_community = 1, identity = IdentityParams(newcomers = 2, sybils = 2, binding = true), economy = true,
                                scoped = true, settle = true, fractal = FractalParams(overlapping = true, ballots = true))
 
-function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, steps::Integer = 1200,
+# Restraint by a judicial panel (8.170, 8.238; P107): eight experts of varying evidence-reading skill (as
+# `restraint_balance.jl`), verdicts and acquittals audited; an innocent is accused at the low end of the range
+# (0.01 per proposal). `panel = false` is the paired arm with no judges.
+const BF_JUDGES = [0.3, 0.5, 0.8, 0.5, 0.4, 0.6, 0.7, 0.5]
+panel_flags(on) = on ? (judges = BF_JUDGES, restraint_audit = true, acquittal_audit = true, false_accusation_rate = 0.01) : (;)
+
+function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stress::Symbol = :stressed, steps::Integer = 1200,
                n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :entity : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf && g_screen != :entity ? CALIBRATED.view_σ : 0.0,
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0, nonmember_pricing::Bool = arm == :bf,
                        tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0, pop::Bool = false)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203); see 8.213
@@ -119,6 +125,7 @@ function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, ste
         dormant_flags(dormant && bf)...,
         morality_flags(morality && bf, n_agents, steps; total = na_all)...,
         privacy_flags(tiers && bf)..., newborn_flags(newborn && bf)...,
+        panel_flags(panel && bf)...,
         open_entry = entrants > 0, entrants = entrants, adaptive_proposals = adaptive_proposals,
         g_screen = g_screen, g_view_σ = g_view_σ, nonmembers = nonmembers, observe_nonmembers = observe_nm, nonmember_pricing = nonmember_pricing,   # W11/R2/L3 (8.186(2), 8.188, 8.197, 8.201): :bf holds two external actors with a score only, observes transactions, and prices counterparty risk via nonmember_standing; no member routes offshore unless `offshore_chance` is set
         offshore = offshore_chance > 0 ? [i == n_agents - 3 ? Float64(offshore_chance) : 0.0 for i in 1:na_all] : Float64[],

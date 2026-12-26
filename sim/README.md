@@ -1708,6 +1708,36 @@ simulation does not test whether an arrangement can be shown.
 **Not covered**: a being holds no currency of its own, so a death sweeps nothing to the commons; the bereaved lose no
 happiness of their own; injuries draw no care.
 
+## Restraint by a panel as a last resort (UW15 stage 2b, 8.170, 8.238, `P107`)
+
+A case opens on an event, not at a proposal. An agent does a new crime by its own deed (a side effect of its action, harm
+traced to it, a deception established against it, an omission as guardian at a hazard or disaster) in a domain where its
+own-deed crimes had already reached `sanction_pattern_min`, so the raised escrow was tried first. Report crimes (false or
+frivolous reports) open no case: they are priced (8.82), and barring would silence honest reporters too. The panel
+(`judge_case!`) hears each case once, at the start of the next month, with audits, expert liability and the alarm as
+before. A conviction that stands bars that agent's proposals in that domain for `restraint_term` months, longer with each
+repeat; other domains stay open. Then the agent is free, and only a new crime opens another case. An acquittal closes the
+case. A verdict an audit overturns does not restrain. Every stop is counted in `refused.verdict`. With no judges the run
+is bit-identical to before. In the `:bf` world: eight experts of varying skill, verdicts and acquittals audited, and an
+innocent accused with chance 0.01 per proposal on its own stream (`:accusations`; the low end, untested).
+
+What the panel's evidence stands for, and what is toy. The evidence is one signal, "did it" or "did not", plus noise shared
+by the panel, read by each expert with its own noise. It stands for the record traced to the deed (the outcome, the trace
+to its cause, the testimony). Toy: it has no content; the world knows the truth; the accused gives no defence; there is no
+appeal beyond the audit and its challenge; accusations arrive at random, not from someone who wants something; the term is
+judged, not calibrated; the term, not the months served, sets the audit burden, so at these figures every verdict is
+audited before it starts.
+
+Gaming. (1) Spreading crimes across domains: each domain needs three own-deed crimes before the next opens a case, so an
+agent over `d` domains has `3d` before any verdict; the escrow still rises by domain, and the probe's careless agent,
+with two domains, falls only 8% for this reason. Open. (2) Forking to shed a term: the term and the convictions go to both
+halves, the crime counts split as the crime record does; dying ends the agent. A new identity admitted by broken binding
+clears them, as it clears the crime record. (3) Waiting out a term: meant; the next crime brings a longer one. (4) Accusing
+a rival: accusations here are noise, not a choice, so this is not yet tested; the panel, the audit and the experts'
+liability stand against it. (5) A captured panel: audits overturn most false verdicts before they bite; the alarm is weak
+at the world's accusation rate (2 of 8 captured seeds) because one verdict per case gives few findings, and fires in 8
+of 8 when the capturer also accuses on every proposal.
+
 ## Governed thresholds
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.
@@ -1893,6 +1923,7 @@ Parameters of the status-quo institutional baseline (`StatusQuoParams` in `sim/s
 | `credit_window`, `credit_elasticity`, `bust_contraction`, `bust_threshold` | 60, 0.20, 0.25, 0.10 | 5-year rolling output window ($n_y = 12$, 60 monthly steps), credit multiplier elasticity on recent growth ($\eta = 0.20$), bust contraction ($c_{\text{bust}} = 0.25$), and credit gap trigger (+10 pp) | Schularick & Taylor 2012 [ST12]; Jordà, Schularick & Taylor 2013 [JST13]; Borio & Lowe 2002 [BL02]; Drehmann et al. 2011 [DBT11] (high) |
 | `reg_drift`, `leniency_factor` | 0.003, 0.50 | Regulatory capture drift rate toward incumbent preferences ($\delta_{\text{step}} = 0.003$ per monthly step) and audit scrutiny discount on captured firms | Stigler 1971 [STI71]; Dal Bó 2006 [DAL06]; Lucca, Seru & Trebbi 2014 [LST14]; Blanes i Vidal et al. 2012 [BVF12] (high) |
 | `delegation_cap`, `base_weight`, `expertise_weight` | 1.0, 1.0, 0.0 | One-person-one-vote equal weight with uncapped delegation ($N_{\text{eff}} \approx 2.5$–$5.5$) without expertise weighting | Laakso & Taagepera 1979 [LT79]; Taagepera & Shugart 1989 [TS89]; Kling et al. 2015 [KLI15]; Fritsch et al. 2024 [FMW24] (very high) |
+| `restraint_term`, `restraint_term_cap` | 6, 60 months | P107. A conviction bars the actor's proposals in one domain for the term; each earlier conviction there lengthens it (`term / 0.7^k`, `sanction_restraint_decay`, the rehabilitative share of `rehabilitate_restraint_ref`), up to the cap. **Judged, untested**: no source; to be calibrated against disqualification and suspension terms. |
 | `p_detect_step`, `enforcement_lag` | 0.015, 24 | Misconduct detection probability per monthly step ($p_{\text{detect, step}} \approx 0.015$) and legal/enforcement delay before clawbacks or penalties take effect (18–36 steps, median 24 steps) | Dyck, Morse & Zingales 2010, 2023 [DMZ10, DMZ23]; Bryant & Eckard 1991 [BE91]; Karpoff, Lee & Martin 2008 [KLM08] (high) |
 | `memory_window`, `accuracy_rule`, `escrow`, `single_currency` | 100, `:window`, 0.50, true | Flat rectangular sliding window dropping records older than 100 monthly steps (~8.3 years), fixed escrow without credence pricing, and single fiat currency | 15 U.S.C. § 1681c; Musto 2004 [MUS04]; Dobbie, Goldsmith-Pinkham, Mahoney & Song 2020 [DGMS20] (very high) |
 | `cap_unprovable` | 0.35 | Cap on the truth level of a claim not meaningfully and practically falsifiable now (hypothesis or opinion), whatever the experts' consensus (`ih_truth_level_ref`, `L134` Categorize, 8.168). Placeholder, no institutional analogue; probe `P52` uses it, the full world has not swept it |
