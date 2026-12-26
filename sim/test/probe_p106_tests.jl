@@ -43,6 +43,33 @@ end
     @test l.idle_unpaid > 0 && l.w.place_store[1] >= 0 && l.w.society_store >= 0
 end
 
+# A calm place holding capacity `0.6 + 0.4` whose store is a sliver under its target, so the capacity is run to top it up; with
+# `loss`, a share of the place's supply lost for a year, past its first month, so the capacity is run against the loss.
+function p106_running(; loss = 0.0, kw...)
+    calm = SupplyParams(places = 1, audit_rate = 0.0, society_rate = 0.0, place_rate = 0.0)
+    l = living_supply_world(LivingSupply(; params = calm, kw...), 60.0, 120.0; seed = 1)
+    l.w.place_capacity, l.w.society_capacity = 0.6, 0.4
+    l.w.place_target = 2.0
+    l.w.place_store[1] = 2.0
+    if loss > 0
+        push!(l.w.place_losses[1], BenefutureSim.SupplyLoss(loss, 12, 1))
+        l.w.troubled[1] = 1
+    end
+    (l, living_month!(l, 60.0, 120.0))
+end
+
+@timed_testset "Probe: capacity held is paid for whether or not it is run, never out of what only it made (P106)" begin
+    for loss in (0.0, 0.3)
+        l, billed = p106_running(; loss)
+        _, free = p106_running(; loss, bill_idle = false)
+        due = 0.03 * (60.0 / (1 - 0.636) / billed.total) * (0.6 + 0.4) * billed.total
+        @info "P106 running" loss due paid = l.idle_paid unpaid = l.idle_unpaid use_lower = free.got - billed.got
+        @test l.idle_paid + l.idle_unpaid ≈ due atol = 1e-9        # the whole of what is held
+        @test free.got - billed.got ≈ l.idle_paid atol = 1e-9      # no ordinary output beyond normal use here: use pays
+        @test billed.got >= min(billed.need, free.got) - 1e-9      # never out of basics
+    end
+end
+
 p106_world(cfg) = let w = Base.invokelatest((a...; k...) -> Base.invokelatest(P106_LH.world, a...; k...), 1001; arm = :bf, steps = 60, decisions = 30, pop = true)
     econ = M3cParams((f == :pop_supply ? cfg : getfield(w.econ, f) for f in fieldnames(M3cParams))...)
     run_coupled(econ, w.gov; seed = 1001, epoch = 24, coupled = true, m5_decisions = 30, continuous = true, unified = w.unified).econ_trace

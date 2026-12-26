@@ -2,7 +2,9 @@
 # in COORDINATION (UW15 stage 2c row) before any code. `:bf` unified with the living population, 120 steps, births on, seeds
 # 1001:1032, paired. Arms: `billed` (the living world as it is), `unbilled` (`bill_idle = false`), `today` (the earlier
 # reserve rule, which holds no spare capacity). One row per seed and arm.
-# Usage: julia --project=sim -t 4 sim/battery/uw15_idle.jl --seeds 1001:1032 --shard 1 --out results
+# The first build (seeds 1001:1032, `uw15_idle.csv`) left capacity run unbilled; the second bills all capacity held and runs
+# seeds 1033:1064 (`uw15_idle_held.csv`).
+# Usage: julia --project=sim -t 4 sim/battery/uw15_idle.jl --seeds 1033:1064 --shard 1 --out results
 include(joinpath(@__DIR__, "pop_gates.jl"))
 
 const UW15D_ARMS = (billed = LivingSupply(), unbilled = LivingSupply(bill_idle = false), today = LivingSupply(rule = :today))

@@ -221,7 +221,7 @@ mutable struct SupplyWorld
     audits::Vector{Int}
     charged::Vector{Int}             # audits that found a false report
     output::Float64                  # a loss-free month's production over its normal use: 1 unless supply runs short or over
-    bill_idle::Bool                  # spare capacity held and not run is paid for out of the month's use (the living world)
+    bill_idle::Bool                  # spare capacity held is paid for out of the month's output and use (the living world)
     idle_paid::Float64               # this month's bill for idle capacity, paid and unpaid, a head
     idle_unpaid::Float64
 end
@@ -378,13 +378,11 @@ function supply_month!(w::SupplyWorld)
     share = [1.0 - (1.0 - wide) * (1.0 - worst_share(w.place_losses[i])) for i in 1:n]
     reachable = [w.troubled[i] == 0 || w.troubled[i] > p.lag for i in 1:n]
     use, extra, out, claim, due = zeros(n), zeros(n), zeros(n), zeros(n), falses(n)
-    run = falses(n)                                                          # places that ran their spare capacity
     q = w.output
     for i in 1:n
         # spare capacity is kept for losses (and for basics): a lasting shortfall of ordinary use does not run it
         on = share[i] > 0 ? w.troubled[i] > 1 : q >= 1 ? w.place_store[i] < w.place_target - 1e-9 : q < b
         out[i] = q * (1.0 - share[i]) * (1.0 + (on ? w.place_capacity : 0.0))  # what it can supply
-        run[i] = on
         due[i] = w.false_report[i] == :under || (on && w.false_report[i] == :idle)
         claim[i] = w.false_report[i] == :under ? (1.0 - p.false_share) * out[i] :
                    w.false_report[i] == :idle ? q * (1.0 - share[i]) : out[i]
@@ -407,8 +405,7 @@ function supply_month!(w::SupplyWorld)
     before = copy(use)
     spare = share_out!(w, use, reachable, share)
     help = [max(use[i] - before[i], 0.0) for i in 1:n]
-    can = det_sum([reachable[i] ? q * (1.0 - share[i]) * w.society_capacity : 0.0 for i in 1:n]) / n
-    given, left = refill!(w, use, extra, spare, wide)
+    left = refill!(w, use, extra, spare, wide)
     kept = [w.false_report[i] == :under ? keep!(w, i, use[i], out[i] - claim[i]) : 0.0 for i in 1:n]
     for i in 1:n
         push!(w.reports[i], SupplyClaim(claim[i], help[i], due[i], (w.t - 1) ÷ 12))
@@ -421,7 +418,7 @@ function supply_month!(w::SupplyWorld)
         w.false_report[i] == :idle && (saved[i] = max(min(out[i], 1.0) - min(claim[i], 1.0), 0.0))
     end
     pay_back!(w, use)
-    bill_idle!(w, use, left, run, can > 0 ? clamp((spare - given) / can, 0.0, 1.0) : 1.0)
+    bill_idle!(w, use, left, share)
     felt = det_sum([month_harm(c; basics = b, value_use = p.value_use) for c in use]) / n
     unmet = det_sum([month_harm(c; basics = b, value_use = 0.0) for c in use]) / n
     pay = [p.value_use * saved[i] - month_harm(use[i]; basics = b, value_use = p.value_use) for i in 1:n]
@@ -588,21 +585,22 @@ function refill!(w::SupplyWorld, use, extra, spare, wide)
             end
         end
     end
-    (give, left)
+    left
 end
 
 """
-Spare capacity held and not run costs `idle_cost` of the month's output of each unit of it (`ra_surplus` sizes it at that
-cost; `run_supply`'s `net` counts it). Where `bill_idle`, it is paid out of the output no one used, then out of ordinary use,
-never out of basics; what is left unpaid is recorded. `idle` is the share of society's capacity not run.
+A unit of spare capacity held costs `idle_cost` of the month's output, run or not (`ra_surplus` sizes it at that cost;
+`run_supply`'s `net` counts it). Where `bill_idle`, it is paid first from ordinary output beyond normal use that no store took
+(`left`, never more than what was made without spare capacity), then from ordinary use, never out of basics; what is left
+unpaid is recorded. What spare capacity makes and nobody uses pays nothing: it would not have been made.
 """
-function bill_idle!(w::SupplyWorld, use, left, run, idle)
+function bill_idle!(w::SupplyWorld, use, left, share)
     p, n, b = w.p, w.p.places, w.p.basics
     paid, unpaid = 0.0, 0.0
     if w.bill_idle
         for i in 1:n
-            due = p.idle_cost * w.output * ((run[i] ? 0.0 : w.place_capacity) + idle * w.society_capacity)
-            from_left = min(due, left[i])
+            due = p.idle_cost * w.output * (w.place_capacity + w.society_capacity)
+            from_left = min(due, left[i], max(w.output * (1.0 - share[i]) - 1.0, 0.0))
             from_use = min(due - from_left, max(use[i] - b, 0.0))
             use[i] -= from_use
             paid += from_left + from_use
@@ -682,7 +680,7 @@ end
 The supply of the living world (`docs/CALIBRATION.md` 11.1). World: `household`, the share of output that individuals use
 (actual individual consumption over GDP, World Bank ICP 2021); `basics`, the share of that which is food, housing and health.
 `rule` sizes the reserve: `:ra` resource accounting, `:today` the rule in use before (`ra_commons_reserve`), `:none` nothing.
-`bill_idle` charges the spare capacity not run (`false`: the unbilled world, the paired arm).
+`bill_idle` charges the spare capacity held (`false`: the unbilled world, the paired arm).
 `params` holds the sourced losses and the governed figures of the reserve. One place: nobody to report supply to, so no audit.
 """
 Base.@kwdef struct LivingSupply
@@ -723,7 +721,7 @@ mutable struct LivingWorld
     per_head_last::Float64
     proposed::Int                    # births proposed, and barred for want of resources
     barred::Int
-    idle_paid::Float64               # the bill for idle capacity, in units, summed over months: paid and left unpaid
+    idle_paid::Float64               # the bill for spare capacity held, in units, summed over months: paid and left unpaid
     idle_unpaid::Float64
     idle_short::Bool                 # this month's bill was not paid whole
 end
