@@ -1446,6 +1446,29 @@ used for one food-like resource; none has been back-tested, so each is **unteste
 The value of a month's harm is the reference's own value of a person's loss of happiness (`plan_value_ref`). The scratch
 models used a fitted curve that stands 4 to 12 times higher; their reserve sizes should not be quoted.
 
+### 11.1 What a month's supply stands for in the living world (UW14 stage 2)
+
+World Bank, International Comparison Program 2021, world totals in US$ billions at market exchange rates (World Bank API, source
+90; <https://www.worldbank.org/en/programs/icp>):
+
+| Component | 2021 | Share |
+|---|---|---|
+| Gross domestic product | 96,187 | 1 |
+| Actual individual consumption (households' own and government's for individuals) | 61,182 | 0.636 of GDP |
+| of which food and non-alcoholic beverages | 8,230 | 0.135 of consumption |
+| of which housing, water, electricity, gas and fuels (actual) | 10,504 | 0.172 |
+| of which health (actual) | 8,599 | 0.141 |
+| Household final consumption alone (cross-check: World Bank `NE.CON.PRVT.ZS` 0.550) | 52,762 | 0.549 of GDP |
+
+- `household` 0.636: what individuals use. The rest (collective government, capital formation, net exports) is what the flow
+  actions draw stands for: 60 units a month for 120 people. Households add their own, about 1.06 units an adult month.
+- `basics` 0.447: food, housing and health over actual individual consumption. At purchasing power parities it is 0.513
+  (the range to explore). It is a share of spending, not of physical need: **untested** as a measure of need. No back-test: the
+  two shares are read directly, not derived.
+- A child uses its age's share of an adult's month (National Transfer Accounts, 0.4 to 1, 8.239).
+- Adaptation: shares of a whole economy, applied to a world of 120 people with one resource. They are figures of today's
+  institutions, so a status-quo baseline, not an invariant.
+
 ## 12. Disasters (UW15 stage 1)
 
 The figures of `sim/src/disasters.jl` (probe `P102`). Happiness is in starting standard deviations, supply in person-months of

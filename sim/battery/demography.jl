@@ -1,4 +1,4 @@
-using BenefutureSim: LearningParams
+using BenefutureSim: LearningParams, LivingSupply
 
 # Demography of the living population on the monthly clock (8.213, 8.231; `docs/CALIBRATION.md`, Demography): one step is one month.
 # Source: UN World Population Prospects 2024, complete life table, World, both sexes, 2023: deaths by single year of age
@@ -74,5 +74,6 @@ function pop_demography(on::Bool; start::Symbol = :world, per_head::Real = 0.5)
      pop_birth_per_being = world ? WPP2024_WORLD_2023_BIRTH_RATE / 1000 / 12 : replacement_births(WPP2024_WORLD_2023_DEATHS, 12),
      pop_p_research = 0.0042653, pop_ε = 0.018423,
      pop_max_beings = 480,              # cap: four times the founders, so headcount is read uncensored
-     pop_learning = LearningParams())   # 8.238: understanding is learned, never lost to an action, hazard or repair (UW13)
+     pop_learning = LearningParams(),   # 8.238: understanding is learned, never lost to an action, hazard or repair (UW13)
+     pop_supply = LivingSupply())       # 8.234: basics first and a reserve sized by resource accounting (UW14 stage 2)
 end
