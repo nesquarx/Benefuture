@@ -30,6 +30,7 @@ const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rul
     :upstream_depth, :tree_liability, :p_contracted, :contract_harm_bound, :sanction_min_share,                                 # AW1/Step 4 (8.202, P79): multi-hop transaction-tree liability & CvCnt contract harm-bound screening (:bf-only)
     :pop_coupling, :pop_birth_baseline, :pop_year, :pop_birth_window, :pop_life_table, :pop_birth_per_being, :pop_support,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling (`pop::Bool = false`)
     :pop_p_research, :pop_ε, :pop_max_beings,
+    :judges, :restraint_audit, :acquittal_audit,   # P107: the restraint panel (:bf-only; the accusation rate is the world's)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
 const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote)
 const WORLD_ARMS = (:bf, :status_quo)
@@ -91,7 +92,7 @@ bf_unified() = UnifiedParams(liar_community = 1, identity = IdentityParams(newco
 # `restraint_balance.jl`), verdicts and acquittals audited; an innocent is accused at the low end of the range
 # (0.01 per proposal). `panel = false` is the paired arm with no judges.
 const BF_JUDGES = [0.3, 0.5, 0.8, 0.5, 0.4, 0.6, 0.7, 0.5]
-panel_flags(on) = on ? (judges = BF_JUDGES, restraint_audit = true, acquittal_audit = true, false_accusation_rate = 0.01) : (;)
+panel_flags(on) = on ? (judges = BF_JUDGES, restraint_audit = true, acquittal_audit = true) : (;)
 
 function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stress::Symbol = :stressed, steps::Integer = 1200,
                n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :entity : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf && g_screen != :entity ? CALIBRATED.view_σ : 0.0,
@@ -114,6 +115,7 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
         p_upstream = 0.4, upstream_depth = bf ? 2 : 1, tree_liability = bf, p_contracted = bf ? 0.25 : 0.0, sanction_min_share = bf ? 1.0 : 0.1,   # one gate (8.238): no harm bound on a drawn contract, no restraint by lot
         guardians = [1, 2, 3, 4],
         p_hazard = 0.10, p_side = 0.02, repair_efficiency = 0.5,
+        false_accusation_rate = 0.01,   # an innocent accused, per proposal: a property of the world, both arms; read only by a panel
         deceit = deceit, on_off = 25, frivolous = frivolous, slander = zeros(Int, na_all),
         p_new_model = 0.01, events = world_events(stress; steps = steps),
         accuracy_rule = bf ? :decay : :window,
