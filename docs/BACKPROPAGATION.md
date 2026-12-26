@@ -5700,7 +5700,7 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - **Why proposals cannot pay, measured** (UW14 stage 2, step A; seeds 801 to 808, one thing changed at a time): with realistic learning 600 [565, 635] a run cannot pay and 356 [337, 375] are carried out; without it 336 [273, 399] and 479 [431, 526].
   - Proposals ask for about 17,400 units a run and the world renews 8,100. With twice the flow 283 cannot pay and 286 [245, 326] more are carried out. With ten times the opening money 83 cannot pay, but only 25 [9, 41] more are carried out and 479 find no resources. So the limit is the flow, and the price shows it, as L83 means it to.
   - Learning adds to it because an action now gives little understanding, a shared good that draws once, and so draws almost by the head (15.3 units against 11.4).
-  - Settled by existing rulings: the flow stays, and grows only with the extraction rate (8.222); no co-funding is built for a gain of under a tenth. Still being traced: predictions carry almost no credence on 57 to 75% of quotes, so what they promise takes nothing off the price.
+  - Settled by existing rulings: the flow stays, and grows only with the extraction rate (8.222); no co-funding is built for a gain of under a tenth. Traced and fixed in 8.248: predictions carried almost no credence on 57 to 75% of quotes, so what they promised took nothing off the price.
 - Still missing: ageing, forgetting and better schooling of later generations (UW16).
 
 ### 8.247 everyone's basics and reserves in the living world (UW14 stages 2 and 2b, 2026-12-26) [P] build of 8.222, 8.229, 8.232, 8.234 and 8.242
@@ -5721,3 +5721,20 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - **Not judged: that harm from unmet basics falls by three quarters.** Basics went unmet in 1 seed with the reserve and 2 with the old rule, too few to say. Disasters will not settle it here either: basics are 0.28 of all supply, and a catastrophe of the stress world takes about 0.2 of it. The claim rests on the module on its own (8.242) and is not made for this world.
 - **Limits.** The store that actions draw on is still a fixed size. Idle spare capacity costs nobody anything. The share of basics is a share of spending, not of need.
 - **Numerics.** The first run differed in the last bit between processors: a matrix product in the overlapping clusters used the platform's maths library. It is a fixed-order sum now, and eight builds on two systems agree bit for bit.
+
+### 8.248 an honest miss is not a deception (UW14 stage 3, 2026-12-26) [P] the 8.91 addendum applied to judged predictions (8.134)
+- **Found.** Every proposal that missed a fixed band was counted for good as a deception and as a harmful outcome. So 59% of quotes carried the lowest credence, and what a proposal promised took nothing off its price. The 8.91 addendum forbids it: escalation "must not reject the unlucky or the honestly mistaken", never on raw error.
+- **Fixed by removal.** A miss adds neither count. The error stays in the record of predicted against measured that credence already reads, and the miss still takes a fifth off the proposer's weight until it does well again. No new escalation was needed: `P30`'s over-promiser stays held back at z = 3. Probe `P104`.
+- **Predictions** (fixed in COORDINATION first; seeds 801 to 832, ten years, births on, paired with the old rule; 95% intervals; `sim/battery/results/uw14_honest.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| quotes at the lowest credence from about 65% to under 10% | 59% to 3.9% [3.2, 4.5] | held |
+| 100 to 250 fewer proposals a run cannot pay | 65 [52, 78] fewer, 544 left | **missed** |
+| actions change by 0 to +50 | +49 [39, 59] | held |
+| the over-promiser is still held back | fewer chosen, less paid upfront, z = 3 | held |
+| honest proposers escalated in under 5% of agent-years | 13.6% [11.6, 15.6], from 97% | **missed**; being traced |
+| nobody living loses understanding; its floor does not fall | nobody; +0.035 [0.018, 0.051] SD | held; happiness's floor and median end about 1 point higher |
+
+- **Costs.** A steady over-promiser is paid more upfront on the work it still wins than under the old rule (179 against 3, and 656 with nothing judged; `P30`'s world, 16 seeds). A liar that spaces its lies wider than its record's window is reached only by audits. With more actions, funded claims that find no resources rise from 3.5 to 17.8 [12.7, 22.9] a run, above the 10 of 8.247: more is asked of the same flow.
+- **What it settles in 8.246.** Low credence explained about a tenth of the proposals that cannot pay. The rest is the flow.
