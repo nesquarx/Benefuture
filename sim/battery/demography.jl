@@ -1,4 +1,4 @@
-using BenefutureSim: LearningParams, LivingSupply
+using BenefutureSim: LearningParams, LivingSupply, DisasterParams
 
 # Demography of the living population on the monthly clock (8.213, 8.231; `docs/CALIBRATION.md`, Demography): one step is one month.
 # Source: UN World Population Prospects 2024, complete life table, World, both sexes, 2023: deaths by single year of age
@@ -75,5 +75,8 @@ function pop_demography(on::Bool; start::Symbol = :world, per_head::Real = 0.5)
      pop_p_research = 0.0042653, pop_ε = 0.018423,
      pop_max_beings = 480,              # cap: four times the founders, so headcount is read uncensored
      pop_learning = LearningParams(),   # 8.238: understanding is learned, never lost to an action, hazard or repair (UW13)
-     pop_supply = LivingSupply())       # 8.234: basics first and a reserve sized by resource accounting (UW14 stage 2)
+     pop_supply = LivingSupply(),       # 8.234: basics first and a reserve sized by resource accounting (UW14 stage 2)
+     # 8.245 (UW15 stage 2a): disasters at sourced rates. They take no supply of their own here: supply.jl's sourced losses
+     # already hold the production they destroy, and the sources cannot separate them.
+     pop_disasters = DisasterParams(local_supply = 0.0, catastrophe_supply = 0.0))
 end

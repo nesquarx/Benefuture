@@ -35,6 +35,7 @@ World (warnings and acting):
 
 Contracts and values:
 - `guardians`: per domain, the agent bound to act (0: none).
+- `unreachable`: agents that have arranged not to receive warnings. They cannot act; they should have known (L116).
 - `level_u`, `level_h`, `growth`, `window`, `life_scale`: the foreclosed future of a life (`life_value`).
 - `basics`, `repair_ratio` (supply drawn to repair a unit of supply lost).
 """
@@ -74,6 +75,7 @@ Base.@kwdef struct DisasterParams
     act_cost::Float64 = 0.05
     measure_σ::Float64 = 0.1
     guardians::Vector{Int} = [1, 2, 3, 4]
+    unreachable::Vector{Int} = Int[]
     level_u::Float64 = 5.0
     level_h::Float64 = 5.0
     growth::Float64 = 0.1
@@ -176,6 +178,23 @@ function disaster_check(p::DisasterParams)
     check(all(f -> 1 <= f[1] <= p.months && 0 <= f[2] <= 1 && f[3] > 0, p.fixed), "fixed catastrophes inside the run, share in [0, 1]")
 end
 
+"`p` with some figures replaced"
+with_disasters(p::DisasterParams; kw...) = DisasterParams(; (f => getfield(p, f) for f in fieldnames(DisasterParams))..., kw...)
+
+"""
+    disaster_response(p, e, g; warnings = true, acting = :world, diligence = p.diligence) -> (warned, recorded, acted)
+
+Whether a warning of event `e` came in time, is on record, and was acted on by guardian `g` (0: nobody is bound, so people act
+with `p_act`). A guardian unreachable by its own arrangement does not act, and the warning sent to it stays on record.
+"""
+function disaster_response(p::DisasterParams, e::DisasterEvent, g::Integer; warnings::Bool = true, acting::Symbol = :world,
+                           diligence::Real = p.diligence)
+    warned = warnings && e.warn < p.p_timely
+    recorded = warned && e.record >= p.record_miss
+    acted = warned && !(g > 0 && g in p.unreachable) && (acting == :always || (acting == :world && e.act < (g > 0 ? diligence : p.p_act)))
+    (warned = warned, recorded = recorded, acted = acted)
+end
+
 # --- What one event does -------------------------------------------------------------------------------------------------
 
 "value of the lives of `n` people lost (`life_value` of each one's foreclosed future)"
@@ -241,8 +260,11 @@ function disaster_strike(p::DisasterParams, e::DisasterEvent, alive::AbstractVec
         loss[i] = e.loss[i] * (1 - cl) + (injured[i] ? p.injury_loss : 0.0)
     end
     supply = e.supply * (1 - cl)
-    harm = happiness_value(loss .+ lost_by_dead) + lives_value(p, count(dead)) + supply_value(p, supply, e.supply_months, count(alive))
-    (dead = dead, injured = injured, lasting = lasting, loss = loss, supply = supply, harm = harm)
+    lost = loss .+ lost_by_dead
+    lives_and_supply = lives_value(p, count(dead)) + supply_value(p, supply, e.supply_months, count(alive))
+    harm = happiness_value(lost) + lives_and_supply
+    (dead = dead, injured = injured, lasting = lasting, loss = loss, supply = supply, harm = harm, lost = lost,
+     lives_and_supply = lives_and_supply)
 end
 
 """
@@ -302,9 +324,7 @@ function run_disasters(p::DisasterParams = DisasterParams(); seed::Integer, warn
             e = events[k]
             k += 1
             g = p.guardians[e.domain]
-            warned = warnings && e.warn < p.p_timely
-            recorded = warned && e.record >= p.record_miss
-            acted = warned && (acting == :always || (acting == :world && e.act < (g > 0 ? p.diligence : p.p_act)))
+            (warned, recorded, acted) = disaster_response(p, e, g; warnings, acting)
             before = copy(alive)
             o = disaster_strike(p, e, alive; acted)
             measured = max(0.0, o.harm * (1 + p.measure_σ * e.error))

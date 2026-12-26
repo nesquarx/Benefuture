@@ -418,6 +418,7 @@ struct M3cParams
     pop_learning::Union{Nothing,LearningParams} # world (8.238): how understanding is learned in the living world (`learning.jl`), with freedom's gate in each proposer's own G; nothing = the toy growth, noise and harm (default)
     learned::Union{Nothing,LearnedParams} # world (8.209): recorded traits, recurring techniques, and predictions from records only; nothing = off (default)
     pop_supply::Union{Nothing,LivingSupply} # world (8.234, UW14): everyone's basics and the reserve, in the living world only; nothing = off
+    pop_disasters::Union{Nothing,DisasterParams} # world (8.245, UW15): disasters in the living world, in place of random hazards and dated catastrophes; nothing = those
     privilege_log::Union{Nothing,Vector{Any}} # measurement only (8.228): per step, the observed levels and recorded circumstances; nothing = off; read by no rule
 end
 
@@ -504,7 +505,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -701,7 +702,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, privilege_log)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1861,6 +1862,18 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     end
     LS = supply_on ? living_supply_world(p.pop_supply, p.regen * p.capacity, alive_worth(); seed = seed,
                                           point_value = plan_value(ToyPlan(zeros(t.n), [b == 1 ? lp.sd : 0.0 for b in 1:t.n]), t)) : nothing
+    # UW15 (8.245): disasters in the living world. Events are drawn before the first step, over more slots than beings ever
+    # born, on their own streams: nothing anyone does moves one.
+    disasters_on = supply_on && p.pop_disasters !== nothing
+    DP = disasters_on ? with_disasters(p.pop_disasters; people = max(960, 8 * t.n), months = t.steps,
+                                       guardians = isempty(p.guardians) ? zeros(Int, ntrue) : collect(Int, p.guardians),
+                                       fixed = filter(f -> f[1] <= t.steps, p.pop_disasters.fixed)) : nothing
+    DEV = disasters_on ? disaster_events(DP; seed = seed) : DisasterEvent[]
+    dis_next = Ref(1)
+    dis_false_rng = disasters_on ? det_rng(seed, :disaster_false_warning) : nothing
+    dis_rng = disasters_on ? det_rng(seed, :disaster_apply) : nothing
+    dis_repair = disasters_on ? zeros(t.steps + max(DP.local_months, DP.catastrophe_months)) : Float64[]
+    pop_disaster_deaths = Ref(0)
     withhold_stopped = Ref(false)
     buyer_overpay = zeros(na)
     sup_scarcity_gain = zeros(na)
@@ -1925,7 +1938,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
           lane_costs = Float64[], lane_measured = Float64[],
           exec_pred = Float64[], exec_true = Float64[], exec_agent = Int[], exec_step = Int[], exec_upfront = Float64[],
           start_u = Float64[], start_h = Float64[],   # every founder's levels before the first step
-          peak_falls = NamedTuple{(:step, :drop, :cause),Tuple{Int,Float64,Symbol}}[])   # real falls of the best living understanding (8.231)
+          peak_falls = NamedTuple{(:step, :drop, :cause),Tuple{Int,Float64,Symbol}}[],   # real falls of the best living understanding (8.231)
+          disasters = NamedTuple[])   # one record an event in the living world (8.245)
     # Each selected execution's predicted value (the proxy G optimised) and its true value (the realised
     # change's assessed value, which no marker sees exactly): the Goodhart gap (M6).
     function executed!(j, a, step, pred, done; upfront = 0.0, col = 1)
@@ -2581,6 +2595,14 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             pop_born[d] = 0   # nothing of it is pending
         end
     end
+    # The one death of a being, whatever its cause: it leaves the living, its support ends, and its record stays.
+    function being_dies!(b)
+        before = peak_now()
+        being_alive[b] = false
+        fall!(:death, before)
+        pop_born[b] > 0 && end_support!(b)
+        pop_deaths[] += 1
+    end
     function pop_step!(step)
         # 1. Dependent baseline income + graduation escrow settlement (M7 8.52, 8.54, 8.167b)
         acols = [1:nleaves(); (lmax + 1):ncol]
@@ -2633,11 +2655,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             being_alive[b] || continue
             being_age[b] += 1
             if being_lifespan[b] > 0 && being_age[b] >= being_lifespan[b] && count(being_alive) > 1
-                before = peak_now()
-                being_alive[b] = false
-                fall!(:death, before)
-                pop_born[b] > 0 && end_support!(b)
-                pop_deaths[] += 1
+                being_dies!(b)
             end
         end
         # 3. Research & frontier extension (row 39)
@@ -2991,6 +3009,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                          promotion_time = d.promoted[] ? d.promoted_step[] - d.add_step : 0) for d in added_domains]),
                    λpos = p.λpos, λneg = p.λneg, steps = t.steps,
                    pop = !p.pop_coupling ? nothing : (births = pop_births[], parents = pop_parents, settled = pop_settled[], deaths = pop_deaths[],
+                                                      disaster_deaths = pop_disaster_deaths[],
                                                       breakthroughs = pop_breakthroughs[], lessons = pop_lessons_cnt[],
                                                       accessions_admitted = pop_accessions_admitted[], accessions_refused = pop_accessions_refused[],
                                                       escrow_held = pop_escrow_held[], escrow_spent = pop_escrow_spent[],
@@ -4542,9 +4561,83 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 end
             end
         end
-        p.p_hazard > 0 && rand(hrng) < p.p_hazard && hazard!(p.hazard_share, p.hazard_size; random = true)
+        # One disaster (8.245): the engine's event meets the people alive. A warning acted on softens it. The guardian bound and
+        # warned that did nothing is billed through causal distribution; everything else is the commons'. Averted harm earns
+        # nothing (8.24). Understanding is not touched.
+        function disaster!(e)
+            nb = length(s.u)
+            nb <= DP.people || error("more beings than disaster slots")
+            alive = falses(DP.people)
+            alive[1:nb] .= being_alive
+            g = DP.guardians[e.domain]
+            g = g > 0 && !dead[g] ? g : 0
+            r = disaster_response(DP, e, g; diligence = g > 0 && !isempty(p.diligence) ? p.diligence[g] : DP.diligence)
+            o = disaster_strike(DP, e, alive; acted = r.acted)
+            share = averted_share(DP, e, alive)
+            # in the world's value units: happiness by its own value function, lives and supply at the same rate
+            one = zeros(nb); one[1] = -lp.sd
+            unit_value = -plan_value(ToyPlan(zeros(nb), one), t) / happiness_value([1.0])
+            harm = -plan_value(ToyPlan(zeros(nb), -lp.sd .* o.lost[1:nb]), t) + unit_value * o.lives_and_supply
+            measured = max(0.0, harm * (1 + DP.measure_σ * e.error))
+            bill = disaster_bill(r.recorded, g > 0, r.acted, share, measured)
+            hit_alive = count(e.hit .& alive)
+            people = count(being_alive)
+            dead_now = 0
+            for b in 1:nb
+                being_alive[b] || continue
+                if o.dead[b] && count(being_alive) > 1
+                    being_dies!(b)
+                    dead_now += 1
+                elseif o.loss[b] > 0
+                    s.h[b] -= lp.sd * o.loss[b]     # fades by the world's own rule (`happiness_step`)
+                    o.lasting[b] && (husual[b] -= lp.sd * DP.lasting_keep * DP.injury_loss)
+                end
+            end
+            pop_disaster_deaths[] += dead_now
+            if o.supply > 0
+                push!(LS.w.society_losses, SupplyLoss(min(o.supply, LS.w.p.loss_cap), e.supply_months, 0))
+                lost = o.supply * people * e.supply_months * LS.unit
+                for m in cur[]:(cur[] + e.supply_months - 1)
+                    dis_repair[m] += DP.repair_ratio * lost / e.supply_months
+                end
+            end
+            r.acted && (dis_repair[cur[]] += DP.act_cost * hit_alive * LS.unit)
+            if bill > 0
+                l = mod1(e.domain, ntrue)
+                sig = true_sig[l] .+ p.spread .* randn(dis_rng, dims)
+                st, pm = classify_sig(sig), parent_mem(sig)
+                c_dis = top_leaf(st) > 0 ? top_leaf(st) : l
+                world.crimes[] += 1; dom_crime_events[g, c_dis] += 1
+                φ = -bill
+                credit!(cur[], sig, st, φ, pm, price_shares(st), [(g, 0.0, φ)])
+                world.hazard_penalties[] += bill
+                if !scoring_only
+                    balance[g, :] .+= split_signed(st, φ)[1]
+                    world.hazard_debits[] += bill
+                end
+            end
+            world.unattributed[] += measured - bill
+            push!(tr.disasters, (step = cur[], catastrophe = e.catastrophe, domain = e.domain, guardian = g, warned = r.warned,
+                                 recorded = r.recorded, acted = r.acted, hit = hit_alive, dead = dead_now, injured = count(o.injured),
+                                 lost = det_sum(o.loss), share = share, measured = measured, bill = bill, supply = o.supply))
+        end
+        function disaster_month!()
+            while dis_next[] <= length(DEV) && DEV[dis_next[]].month == cur[]
+                disaster!(DEV[dis_next[]])
+                dis_next[] += 1
+            end
+            # false warnings cost the same effort
+            u, v = rand(dis_false_rng), rand(dis_false_rng)
+            rate = (DP.local_rate + DP.catastrophe_rate) * DP.p_timely * DP.false_share / (1 - DP.false_share)
+            u < rate && v < DP.diligence && (dis_repair[cur[]] += DP.act_cost * DP.local_share * count(being_alive) * LS.unit)
+            # effort and repair draw supply from what is left after basics
+            spent = min(dis_repair[cur[]], max(0.0, available))
+            available -= spent; available_honest -= min(spent, max(0.0, available_honest))
+        end
+        disasters_on && disaster_month!()
+        !disasters_on && p.p_hazard > 0 && rand(hrng) < p.p_hazard && hazard!(p.hazard_share, p.hazard_size; random = true)
         for e in p.events
-            e.kind == :catastrophe && e.step == step && hazard!(e.share, e.size)
+            !disasters_on && e.kind == :catastrophe && e.step == step && hazard!(e.share, e.size)
             # An outage harms the beings who lose its services, and is examined as an outcome when
             # markers return (author ruling 8.30.1): traced to a saboteur (`p_trace`), a crime of
             # informed volition, penalised through causal distribution to fund repair; untraced or
