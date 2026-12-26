@@ -4822,3 +4822,6 @@ include(joinpath(@__DIR__, "probe_p105_tests.jl"))
 
 # 8.234 (P106; UW15 stage 2c): idle spare capacity is paid for; alone: julia --project=sim sim/test/probe_p106.jl
 include(joinpath(@__DIR__, "probe_p106_tests.jl"))
+
+# 8.63, 8.235, 8.250 (P108; UW16 stage 1): the body, on its own; alone: julia --project=sim sim/test/probe_p108.jl
+include(joinpath(@__DIR__, "probe_p108_tests.jl"))
