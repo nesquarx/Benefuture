@@ -304,6 +304,7 @@ struct M3cParams
     pma_escalates::Bool           # the rule before the 8.91 addendum was applied: each miss counts as a deception and a harmful outcome
     repair_credit::Bool           # 8.26.1: credit physical repairs as a repairer's recorded action (without clearing offender debit)
     accolade_counterfactual::Bool # 8.26.2: award outside-contract carrying accolades only when carrier's counterfactual eff > 0
+    side_scale::Vector{Float64}   # world: each actor's multiplier on the size of the side effects of its own actions (carelessness); empty = all 1
     judges::Vector{Float64}       # world (8.170): judicial experts of the restraint panel, each with an evidence-reading noise (skill varies); empty = no panel, restraint off
     judge_bias::Vector{Float64}   # world: capture of each expert, a log-odds shift towards guilt (0 = honest; empty = all honest); the counterexample lever
     judge_cluster::Vector{Int}    # world: cluster of each expert (1 = majority, 2 = minority; empty = all majority)
@@ -478,7 +479,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    responsibility_reading::Bool = false, responsibility_counterfactual::Real = 1.0, responsibility_severity::Real = 1.0, responsibility_accident_factor::Real = 0.5,
                    proposal_pma::Bool = false, proposal_eta::Integer = 3, proposal_eta_grace::Integer = 0, proposal_confidence::Real = 0.25, pma_escalates::Bool = false,
                    repair_credit::Bool = false, accolade_counterfactual::Bool = false,
-                   judges = Float64[], judge_bias = Float64[], judge_cluster = Int[], panel_size::Integer = 5, panel_minority_weight::Real = 1.5,
+                   side_scale = Float64[], judges = Float64[], judge_bias = Float64[], judge_cluster = Int[], panel_size::Integer = 5, panel_minority_weight::Real = 1.5,
                    evidence_sep::Real = 1.5, evidence_noise::Real = 1.0, false_accusation_rate::Real = 0.03,
                    enforcer_excess = Float64[], excess_tol::Real = 0.1, restraint_recursion_budget::Integer = 1, restraint_challenge::Real = 0.0,
                    restraint_alarm_ratio::Real = 1.0, restraint_alarm_min::Integer = 0, restraint_alarm_z::Real = 1.0, restraint_audit::Bool = false, restraint_bar::Real = 0.8, restraint_kappa::Real = 1.0,
@@ -678,7 +679,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               responsibility_reading, Float64(responsibility_counterfactual), Float64(responsibility_severity), Float64(responsibility_accident_factor),
               proposal_pma, Int(proposal_eta), Int(proposal_eta_grace), Float64(proposal_confidence), pma_escalates,
               repair_credit, accolade_counterfactual,
-              collect(Float64, judges), collect(Float64, judge_bias), collect(Int, judge_cluster), Int(panel_size), Float64(panel_minority_weight),
+              collect(Float64, side_scale), collect(Float64, judges), collect(Float64, judge_bias), collect(Int, judge_cluster), Int(panel_size), Float64(panel_minority_weight),
               Float64(evidence_sep), Float64(evidence_noise), Float64(false_accusation_rate), collect(Float64, enforcer_excess), Float64(excess_tol),
               Int(restraint_recursion_budget), Float64(restraint_challenge), Float64(restraint_alarm_ratio), Int(restraint_alarm_min), Float64(restraint_alarm_z), restraint_audit, Float64(restraint_bar), Float64(restraint_kappa),
               Float64(restraint_audit_floor), Float64(restraint_dur_scale), Int(restraint_audit_cap), Float64(restraint_audit_acc), acquittal_audit, Float64(acquittal_audit_rate),
@@ -1579,6 +1580,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     h_pos, h_neg, rel_gain, rel_loss = zeros(na, ncol), zeros(na, ncol), zeros(na, ncol), zeros(na, ncol)
     dom_pos_events, dom_neg_events, dom_crime_events = zeros(Int, na, ncol), zeros(Int, na, ncol), zeros(Int, na, ncol)
     sanction_escalations, sanction_restraints = Ref(0), Ref(0)
+    # Crimes by the actor's own deed (side effect, executed proposal, hazard or disaster duty), counted apart from report
+    # crimes (8.82): only these can open a case before a panel (8.170, 8.238). `dom_crime_events` and the escrow are unchanged.
+    dom_deed_events = zeros(Int, na, ncol)
+    deed_crimes = zeros(Int, na)                   # run total per actor (measurement)
+    restraint_stops = NamedTuple{(:step, :agent, :col),Tuple{Int,Int,Int}}[]   # every proposal stopped by a verdict (measurement)
     jrng = det_rng(seed, :justice)
     # Restraint by the Administration's enforcing entities (8.169): own stream, per-enforcer ledger.
     erng = det_rng(seed, :enforcers)
@@ -1601,6 +1607,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     restraint_verdicts, restraint_acquittals, alarm_step, alarm_count = Ref(0), Ref(0), Ref(0), Ref(0)
     challenge_unfounded = zeros(Int, na + 2)       # unfounded challenges per side: each proposer, the panel (na + 1), the victims (na + 2)
     acq_audits, acq_overturned, acq_liability = Ref(0), Ref(0), Ref(0.0)
+    function deed_crime!(a, c)
+        deed_crimes[a] += 1
+        dom_deed_events[a, c] += 1
+    end
     function judge_case!(guilty)
         # Restraint is the last-resort verdict of Justice (8.170): a panel of judicial experts votes on guilt with
         # stated confidence, each reading the shared noisy case evidence with its own skill and capture; ballots
@@ -2979,6 +2989,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    findings_false = findings_false[], findings_true = findings_true[],
                    acquittal_audits = acq_audits[], acquittals_overturned = acq_overturned[], acquittal_liability = acq_liability[],
                    restraint_alarm_step = alarm_step[], restraint_alarm_count = alarm_count[],
+                   deed_crimes = copy(deed_crimes), restraint_stops = copy(restraint_stops),
                    false_restraint_harm = false_restr_harm[], restraint_pending = length(restraint_pending),
                    proposal_pma_record = copy(pma_resolved), proposal_pma_pending = length(pma_pending),
                    proposal_pma_misses = copy(pma_misses), proposal_pma_on_track = copy(pma_on_track),
@@ -3492,14 +3503,14 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             if p.p_side > 0 && rand(srng) < p.p_side
                 hit = cut!(touched(own_plans[j]) .& (rand(srng, t.n) .< p.side_share), :hazard)
                 if any(hit)
-                    sz = p.side_size * (p.hazard_heavy ? pareto_median1(srng, p.hazard_α, p.hazard_cap) : 1.0)  # heavy-tailed severity (3.9)
+                    sz = p.side_size * (isempty(p.side_scale) ? 1.0 : p.side_scale[a]) * (p.hazard_heavy ? pareto_median1(srng, p.hazard_α, p.hazard_cap) : 1.0)  # heavy-tailed severity (3.9)
                     side = ToyPlan(harm_u(-sz .* hit), -sz .* hit)
                     last_side[] = side.du
                     own_done = ToyPlan(own_done.du .+ side.du, own_done.dh .+ side.dh)
                     world.side_hazards[] += 1
                     side_crime = is_crime(rand(srng) < p.p_foresee || (p.mandate_education && (a, leaves[j]) in educated), true, false)
                     c_side = top_leaf(stops[j]) > 0 ? top_leaf(stops[j]) : leaves[j]
-                    side_crime ? (world.crimes[] += 1; plan_value(own_done, t) < 0 && (dom_crime_events[a, c_side] += 1)) : (world.accidents[] += 1)
+                    side_crime ? (world.crimes[] += 1; plan_value(own_done, t) < 0 && (deed_crime!(a, c_side); dom_crime_events[a, c_side] += 1)) : (world.accidents[] += 1)
                     if !side_crime && p.mandate_education && !((a, leaves[j]) in educated)
                         push!(educated, (a, leaves[j]))
                         world.educations[] += 1
@@ -3804,6 +3815,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                     degrade!("restraint audit", "above-bar restraint waits for audit", "audit capacity exhausted")
                                     restr_run[proposers[j]] -= 1
                                     refused.verdict[] += 1
+                                    push!(restraint_stops, (step = step, agent = proposers[j], col = c_prop))
                                     continue
                                 end
                             elseif rand(erng) < pa
@@ -3825,6 +3837,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                             end
                             excess_harm[] += exc_cost
                             refused.verdict[] += 1
+                            push!(restraint_stops, (step = step, agent = proposers[j], col = c_prop))
                             continue
                         end
                     else
@@ -4442,7 +4455,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 sig = true_sig[l] .+ p.spread .* randn(hrng, dims)
                 st, pm = classify_sig(sig), parent_mem(sig)
                 c_ex = top_leaf(st) > 0 ? top_leaf(st) : l
-                is_crime(true, true, false) ? (world.crimes[] += 1; dom_crime_events[cause, c_ex] += 1) : (world.accidents[] += 1)
+                is_crime(true, true, false) ? (world.crimes[] += 1; deed_crime!(cause, c_ex); dom_crime_events[cause, c_ex] += 1) : (world.accidents[] += 1)
                 rw = p.responsibility_reading ?
                      responsibility_factor(true, true, true, p.responsibility_counterfactual;
                                            severity_scale = p.responsibility_severity,
@@ -4522,7 +4535,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         sig = true_sig[l] .+ p.spread .* randn(hrng, dims)
                         st, pm = classify_sig(sig), parent_mem(sig)
                         c_haz = top_leaf(st) > 0 ? top_leaf(st) : l
-                        crime ? (world.crimes[] += 1; dom_crime_events[g, c_haz] += 1) : (world.accidents[] += 1)
+                        crime ? (world.crimes[] += 1; deed_crime!(g, c_haz); dom_crime_events[g, c_haz] += 1) : (world.accidents[] += 1)
                         rw = p.responsibility_reading ?
                              responsibility_factor(false, informed, true, p.responsibility_counterfactual;
                                                    severity_scale = p.responsibility_severity,
@@ -4609,7 +4622,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 sig = true_sig[l] .+ p.spread .* randn(dis_rng, dims)
                 st, pm = classify_sig(sig), parent_mem(sig)
                 c_dis = top_leaf(st) > 0 ? top_leaf(st) : l
-                world.crimes[] += 1; dom_crime_events[g, c_dis] += 1
+                world.crimes[] += 1; deed_crime!(g, c_dis); dom_crime_events[g, c_dis] += 1
                 φ = -bill
                 credit!(cur[], sig, st, φ, pm, price_shares(st), [(g, 0.0, φ)])
                 world.hazard_penalties[] += bill
@@ -4943,7 +4956,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     deceptions[b] += 1   # the actor's permanent deception record (8.91 ruling)
                     push!(discount_spans[b], (last_audit[b], cur[])); last_audit[b] = cur[]
                     eb_ver[] += 1
-                    is_crime(true, true, false) ? (world.crimes[] += 1; top_leaf(st) > 0 && (dom_crime_events[b, top_leaf(st)] += 1)) : (world.accidents[] += 1)
+                    is_crime(true, true, false) ? (world.crimes[] += 1; top_leaf(st) > 0 && (deed_crime!(b, top_leaf(st)); dom_crime_events[b, top_leaf(st)] += 1)) : (world.accidents[] += 1)
                     # The overstatement repaired is estimated from all the actor's records, so each
                     # further audit sharpens it rather than repairing by a few records' noise.
                     allrec = audit_log[b]
