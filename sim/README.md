@@ -1586,9 +1586,17 @@ alike. Losses are those of the stage 1 record. It is the stage 1 module run for 
   lane and exploration look at the stock first.
 
 Limits. The actions' stock (8.222) is still a fixed capacity, opened full: resource accounting sizes the reserve for people,
-not that buffer. Spare capacity costs nothing when it runs: its idle cost is not billed to anyone. Losses with the sourced
+not that buffer. Losses with the sourced
 record almost never reach basics, which are 0.28 of all supply at
 the founding.
+
+**Spare capacity is paid for** (stage 2c, `P106`; `LivingSupply(bill_idle = false)` is the unbilled world). Each month all
+spare capacity held, the place's and the society's, run or not, times the month's output times `idle_cost` is billed, as the
+sizing (`ra_cost_ref`) and `run_supply`'s `net` count it. It is paid first from ordinary output beyond normal use that no store
+took, then from ordinary use, never from basics. What spare capacity makes and nobody uses pays nothing: it would not have been
+made. What only basics could pay is left unpaid and recorded (a `degraded` entry). The earlier rule and no reserve hold no
+capacity, so they pay nothing. Gaming: the sizing reads measured losses only, and the bill goes to no one, so over-sizing
+gains nobody and costs all.
 
 **Gaming.** Value per unit is read from measured outcomes, so inflating reports of outcomes would enlarge the reserve, not pay
 anyone. A proposer gains nothing by claiming early: every claim is priced on what is left.
@@ -1689,8 +1697,8 @@ supply draw on the stock left after basics.
 
 **What the catastrophes cost.** A control run by the lead (seeds 901:916) repeats the same stress with `catastrophe_supply = 0`
 under both rules. The supply lost costs 4.60 [3.93, 5.27] months of ordinary use a decade under the earlier rule and
--0.01 [-0.07, 0.06] under resource accounting, which holds spare capacity of 1.09 of output on average. Idle capacity is not
-billed in the living world, so that protection is not yet paid for.
+-0.01 [-0.07, 0.06] under resource accounting, which holds spare capacity of 1.09 of output on average. The control was run
+before idle capacity was billed (stage 2c, `P106`).
 
 **Gaming** (probe `P105`): arranging not to be warned is billed; acting earns nothing and averted harm is no output, so there
 is nothing to inflate. Not answered: acting in name only (read as acting or not); a guardian whose debts stop nothing has no
@@ -1710,7 +1718,8 @@ Living population (8.203, 8.211, 8.213; `pop = true`): one step is one month. Go
 
 Births with no upfront escrow (8.217; `pop_support = :priced`). Governed: `pop_support_z` 2.0 (a care effect, a causer's deficit or a child's excess counts only when clear), `pop_support_min` 12 (stages of records before a care effect or the pool's score counts). World (`CALIBRATION.md` 0.4): `pop_support_units`, an adult's normal month, 0.568 care units in the composed world (1 in bare `M3cParams`), and `pop_support_ages`, a child's share of it by age, 0.4 to 0.89 by 17 (National Transfer Accounts scale, back-tested; empty = 1 at every age, the limiting case; 8.239). Judged and **untested**: `pop_care_σ` 0.15, `pop_care_effect` 0.5, `pop_makeup_σ` 1.0, `pop_pred_bias` 0. Noise: `pop_care_meas_σ`, `pop_growth_σ` (Noise, below).
 
-Living supply (UW14 stage 2; `pop_supply`): no new governed threshold. The reserve's are stage 1's (`horizon`, `refill`, the
+Living supply (UW14 stage 2; `pop_supply`): no new governed threshold. `idle_cost` 0.03 (the world's, `CALIBRATION.md` 11)
+is what stage 2c bills, on all capacity held. The reserve's are stage 1's (`horizon`, `refill`, the
 grids). `household` 0.636 and `basics` 0.447 are the world's (`CALIBRATION.md` 11.1). Where it is on, `pop_birth_buffer`
 (2.1 months, 8.232) is the buffer of basics a birth needs held, and the commons' money reserve is not used.
 

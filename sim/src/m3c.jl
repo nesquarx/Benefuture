@@ -2515,6 +2515,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # happiness, never understanding.
     function supply_step!()
         r = living_month!(LS, p.regen * cap_now[], alive_worth())
+        LS.idle_short && degrade!("idle capacity bill", "part unpaid", "only basics left to pay it from")
         take = min(max(r.need - r.got, 0.0), max(0.0, available))
         available -= take; available_honest -= min(take, max(0.0, available_honest))
         got = r.got + take
@@ -2920,7 +2921,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    living_supply = LS === nothing ? nothing : (months = LS.months, unmet_months = LS.unmet_months, unmet_harm = LS.unmet_harm,
                        ordinary_lost = LS.ordinary_lost, ordinary_while_unmet = LS.ordinary_while_unmet, stock = LS.stock_sum / max(LS.months, 1),
                        min_stock = LS.min_stock, spare = LS.spare_sum / max(LS.months, 1), value_use = LS.value_use, unit = LS.unit,
-                       per_head_first = LS.per_head_first, per_head_last = LS.per_head_last, proposed = LS.proposed, barred = LS.barred),
+                       per_head_first = LS.per_head_first, per_head_last = LS.per_head_last, proposed = LS.proposed, barred = LS.barred,
+                       idle_paid = LS.idle_paid, idle_unpaid = LS.idle_unpaid),
                    reinvested = reinvested[cols], overflow_agent = overflow_agent, ra_withheld = ra_withheld[], refusals = map(getindex, refused), budget_unfunded = budget.unfunded[], budget_uncashable = budget.uncashable[], extraction_rate = rate_now[], supplier_income = supplier_income[],
                    ra_unit_value = copy(ra_unit_value), ra_supply_est = ra_supply_est[], ra_regen_est = ra_regen_est[],
                    ra_alloc = (s_uv = sum(ra_unit_value); s_uv > 0 ? ra_unit_value ./ s_uv : fill(1.0 / ntrue, ntrue)),
