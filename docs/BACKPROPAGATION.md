@@ -5542,7 +5542,7 @@ No rule or default changed. `learned = :average` (8.209) against plan-only predi
 | S12 | People hold no money, so what they want moves no price | (code) | L82, L93; UW16 (people who act) |
 | S13 | No agent enters; two leave at months 48 and 84 | (code) | 8.72 (entry), 8.133; UW16 |
 | S14 | Nobody dies of anything but age: a catastrophe that takes 20 of happiness from half of society kills no one | (code) | 8.63; UW15 |
-| S15 | Two of the four domains have hazards and no work | (code): the 12 agents work in domains 1 and 2 only; all four have guardians | UW15 |
+| S15 | Two of the four domains have hazards and no work | (code): the 12 agents work in domains 1 and 3 only; all four have guardians | UW15 |
 | S16 | The value weights drift by votes on random steps of 0.02 that carry no prediction to judge them by, and colluders always vote yes | Seed 402: no weight moved in ten years. Seed 403: all six weights open to votes moved, the largest by 7% of itself | 8.134 (predict, measure, adapt); UW16 |
 | S17 | Twelve agents vote on the economy's thresholds; the 120 people do not | (code) | L113, 8.46; UW16 |
 | S18 | Breakthroughs are three jumps in one agent's skill at fixed months | (code) | 8.232 (research moves the peak); UW13, then out of the default calendar |
@@ -5943,4 +5943,13 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - **Not bounded by restraint:** a ring that brings in new broke partners each time. It needs a supply of real people willing to be convicted; not simulated.
 - **What stays open by nature:** a ring of a broke stager, a broke averter and a solvent accomplice who reveals them draws on the commons, because the reward is always paid and revealing pays best. Currency cannot close it. Justice bounds it: a pattern restrains the stager and the averter, and an accomplice who is traced answers for a crime. How much such a ring can draw in the whole world goes to the attack suite (UW17).
 - **Noted, no change:** a first restraint lasts 9 months, not the 6 of `restraint_term`, because the pattern that opens the case already counts as one repeat.
+
+### 8.261 those who act become some of the people: design of UW16 stage 3 (2026-12-27) [P]
+- **From** 8.50 (many act at once, each on its own view), B7, S6, S13 and S15. Study: `docs/studies/uw16_stage3_people.md` on `wip/uw16p-people` (three seeds a reading: sizes, not claims).
+- **Today:** twelve agents with fixed skill carry out about four acts a month between them, however many agents there are, since ten proposals are drawn; nobody learns by acting; an act costs resources and no time, and nobody chooses how much to work.
+- **Design:** every actor is one grown person, on a roster large enough for all who act. Skill reads the person's own understanding times an aptitude drawn per domain; the actor learns from its act by the existing learning rule; what it uses comes from its work; it dies as a person does. No new rule of Benefuture is needed; the machinery for entry, dormancy and death exists.
+- **In steps, each with its probe:** (0) speed; (1) work in all four domains; (2) actor to person, with death; (3) skill follows understanding; (4) own work teaches and sets use; (5) entry on growing up; (6) time has a price, and people choose how much to work; (7) enter, fail, improve.
+- **What pays a newcomer's first act: settled by 8.257 and 8.258.** Escrow is the only borrowing, so there is no advance to be repaid. A newcomer may do any act whose own upfront covers its price, join another's act and share by contribution, or be in a trial the commons funds.
+- **Watch:** more actors must not mean more learning a person by itself; how far acts reach is re-fitted when work follows time (step 6).
+- **Toy assumptions kept:** only grown people act; aptitude is drawn, not explained; the actor's understanding does not change what its act does for happiness.
 
