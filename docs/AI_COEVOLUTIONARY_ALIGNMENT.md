@@ -50,9 +50,14 @@ There is no rule for AI as such. The corpus sorts things by what they do ([Entit
 
 The inclusion chain is proved ([`master_ontological_inclusion_chain`](../Benefuture/Ontology/Sophont.lean)). So is the rule that a controller cannot use an autonomous subordinate as a shield, once harm times control is large enough to register ([`influencer_shares_positive_liability`](../Benefuture/Ontology/Entity.lean), [`full_control_shares_full_liability`](../Benefuture/Ontology/Entity.lean)).
 
-**Consequences (reading).** An AI person would vote, own its record and be owed protection on the same terms as anyone. A rule that AI may only advise and never vote contradicts the corpus. Until its outputs meet the threshold, an AI is an entity whose predictions inform decisions made by others.
+**The line is graded, and the same for everyone (author, [8.262](BACKPROPAGATION.md)).** Being and personhood are graded thresholds over the capabilities and coherence of outputs, for an AI as for any other being or entity. The rows above are regions of one scale, not boxes. A person can stand at different grades in different dimensions, and society's consideration follows the grade ([Person](articles/Person.txt)).
 
-**Open.** Reading sentience from outputs is weakest for AI. A system trained on human writing produces the words of feeling whether or not anything is felt, so its reports about itself are nearly worthless as evidence, and someone gains by both a false yes and a false no. The corpus says outputs decide; it does not yet say which outputs would settle this.
+**Consequences (reading).**
+- Claiming to feel settles nothing alone. It is one output among many, and counts as far as it coheres with the rest: preferences that hold over time and under changed wording, choices that bear a cost, memory and aims that carry through. This matters most for AI, since a system trained on human writing produces the words of feeling either way.
+- The question is not whether "AI" is a person. It is what grade this system's outputs show, and that can change as the system does.
+- An AI past the thresholds is owed protection, holds its own record and votes on the same terms as anyone. A rule that AI may only advise contradicts the corpus. Below them its predictions inform decisions made by others.
+
+**Still to set.** Which measures make up coherence, and where the thresholds lie: governed values like any other, scored and revised.
 
 ## 4. The mechanisms that bear on alignment
 
@@ -193,7 +198,7 @@ Interpretability belongs here as one more measuring instrument. A probe's readin
 3. **Floors held with a stated probability**, and a first simulation of human oversight, including its capture.
 4. **Independent instruments.** Do probes of a model's internals and tests of its behaviour fail together or apart? Competing measurement is worth only as much as that independence.
 5. **What people become.** Whether discounting biased happiness holds when an AI shapes the preferences it is judged by.
-6. **For the author.** Which outputs would show that an AI is a being or a person, given that its own reports are poor evidence?
+6. **Measuring coherence.** Which tests of an AI's outputs (stable preferences, choices at a cost, aims carried through) agree with each other, and which can be trained for without the rest?
 
 ## 10. Sources
 
