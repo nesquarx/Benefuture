@@ -542,6 +542,10 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
   rehabilitate_restraint_ref baseShare crimeEvents.toUInt64.toNat
     patternMin.toUInt64.toNat stepDecay minShare
 
+-- 8.157 i (UW16 stage 2b): the relevant part of a permanent count
+@[export bf_relevant_count] def relevantCount (count relevant total : Float) : Float :=
+  relevant_count_ref count relevant total
+
 -- 8.169 / L120, L121: audit probability of forcible restraint; liability of the enforcing entity
 @[export bf_restraint_audit_prob] def restraintAuditProb (sev dur durScale bar floorP : Float) : Float :=
   restraint_audit_prob_ref sev dur durScale bar floorP

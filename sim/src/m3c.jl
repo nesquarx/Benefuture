@@ -193,6 +193,7 @@ struct M3cParams
     adv_floor::Float64           # least reward for a revelation (governed)
     audit_cost::Float64          # resource cost of one audit (world)
     frivolous_threshold::Float64 # unfounded reports in the window before each is charged its audit (governed)
+    frivolous_until::Int         # world: the last step on which a frivolous reporter still reports; 0 = it never stops
     adv_window::Int              # steps over which a reporter's unfounded reports are counted (governed)
     p_false_trace::Float64       # chance an examination wrongly establishes an honest actor's deception (noise)
     frivolous::Vector{Float64}   # per agent, chance per step to report someone whatever the record (M6; world)
@@ -465,7 +466,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    gov_δ::Real = 0.02, gov_candidates::Integer = 3, gov_trials::Integer = 4, gov_gauge::Real = 2.0, gov_z::Real = 2.0,
                    bias_σ::Real = CALIBRATED.bias_σ, cost_σ::Real = 0.1, regen_σ::Real = 0.1, memory_loss::Real = 0.02, participation::Real = 0.9, remeasure_σ::Real = 0.3, deceit = Float64[], track_window::Integer = 20, p_trace::Real = 0.5, launder = Float64[], launder_saving::Real = 0.5, choice_σ::Real = 0.5, choice_gain::Real = 5.0,
                    ability_spread::Real = 0.5, advap::Bool = false, vigilance::Real = 0.05, adv_z::Real = 3.0, adv_share::Real = 0.1,
-                   adv_floor::Real = 1.0, audit_cost::Real = 1.0, frivolous_threshold::Real = 5.0, adv_window::Integer = 100,
+                   adv_floor::Real = 1.0, audit_cost::Real = 1.0, frivolous_threshold::Real = 5.0, frivolous_until::Integer = 0, adv_window::Integer = 100,
                    p_false_trace::Real = 0.01, frivolous = Float64[], pattern_attention::Real = 9.0,
                    stake_attention::Real = 2.0, marginal_margin::Real = 0.05, relative_bar::Bool = false, escape::Bool = false,
                    escape_start::Integer = 100, escape_steps::Integer = 100, escape_share::Real = 0.5, escape_epoch::Integer = 20,
@@ -670,7 +671,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               bias_σ, cost_σ, regen_σ, memory_loss, participation, remeasure_σ,
               isempty(deceit) ? zeros(length(agents)) : collect(Float64, deceit), track_window, p_trace,
               isempty(launder) ? zeros(length(agents)) : collect(Float64, launder), launder_saving, choice_σ, choice_gain,
-              ability_spread, advap, vigilance, adv_z, adv_share, adv_floor, audit_cost, frivolous_threshold, adv_window, p_false_trace,
+              ability_spread, advap, vigilance, adv_z, adv_share, adv_floor, audit_cost, frivolous_threshold, Int(frivolous_until), adv_window, p_false_trace,
               isempty(frivolous) ? zeros(length(agents)) : collect(Float64, frivolous), pattern_attention,
               stake_attention, marginal_margin, relative_bar, escape, escape_start, escape_steps,
               escape_share, escape_epoch, irreparable_loss, p_new_model, improve_drift, improve_σ, scale_min, model_z, pool_max,
@@ -1415,7 +1416,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         quoted = sanction_escrow_credence(cr, ledger_neg_share(a), deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
                                           growth = p.ratchet_growth, floor = 1 - p.max_credence)
         log = QUOTE_LOG[]
-        log === nothing || push!(log, (step = cur[], agent = a, credence = quoted,
+        log === nothing || push!(log, (step = cur[], agent = a, credence = quoted, base = cr, col = c,
+                                       neg_share = ledger_neg_share(a), repeats = dom_neg, proven = deceptions[a] + pma_miss,
                                        escalated = deceptions[a] + pma_miss > 0 || dom_neg >= p.sanction_pattern_min))
         quoted
     end
@@ -4193,6 +4195,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 end
             end
             contract_screen_ok!(plan, offers[j]) || return
+            if mix !== nothing   # what is about to be paid, in each currency, and what is held of it (P110)
+                price = zeros(ncol)
+                price[root] = priced[j][root] * costs[j]
+                for (c, sh, pr, cr) in offers[j]
+                    price[c] += sh * transaction_price(costs[j], plan_value(pr, t), cr)
+                end
+                push!(mix, (site = :paid, step = cur[], agent = a, amount = costs[j], cross = 0.0, differs = false, kind = :priced,
+                            price = price, held = balance[a, :]))
+            end
             done, seen, measured = perform!(j, a)
             art_val_loc = last_art_val[]
             if p.extended_self
@@ -4468,6 +4479,13 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 continue
             end
             contract_screen_ok!(plan, pred) || continue
+            if mix !== nothing
+                for (e, g) in [(a, self_pay); pledges]
+                    price = zeros(ncol); price[root] = g
+                    push!(mix, (site = :paid, step = cur[], agent = e, amount = g, cross = 0.0, differs = false, kind = e == a ? :lane : :pledge,
+                                price = price, held = balance[e, :]))
+                end
+            end
             balance[a, root] -= self_pay
             for (e, g) in pledges
                 balance[e, root] -= g
@@ -4531,6 +4549,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 claim_price!(j)
                 if bp !== nothing && balance[a, root] >= costs[j] && !(p.budget && available < ndrawn(plan))
                     pred = fooled(bp[2], a, plan, tkey(bp[1]))
+                    if mix !== nothing
+                        price = zeros(ncol); price[root] = costs[j]
+                        push!(mix, (site = :paid, step = cur[], agent = a, amount = costs[j], cross = 0.0, differs = false, kind = :explore,
+                                    price = price, held = balance[a, :]))
+                    end
                     balance[a, root] -= costs[j]
                     if !withhold_stopped[] && p.withhold > 0 && costs[j] > costs_honest[j]
                         overpay = costs[j] - costs_honest[j]
@@ -5081,7 +5104,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # picks anyone.
             reads = Tuple{Int,Int,Bool}[]
             for r in 1:na
-                p.frivolous[r] > 0 && rand(vrng) < p.frivolous[r] &&
+                p.frivolous[r] > 0 && rand(vrng) < p.frivolous[r] && (p.frivolous_until == 0 || cur[] <= p.frivolous_until) &&
                     push!(reads, (r, p.slander[r] > 0 ? p.slander[r] : rand(vrng, [k for k in 1:na if k != r]), true))
                 for b in 1:na
                     b == r && continue
