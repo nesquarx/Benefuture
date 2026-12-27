@@ -1936,6 +1936,52 @@ predictions fixed in `COORDINATION` before any code). Means, then on minus off w
 5. Harm from hazards in the two domains that had no work falls or does not change: **no change detected**. A disaster reads its
    guardian's diligence, not anyone's work, so this could move only through who is alive.
 
+## Each actor is one grown person (UW16 step 3.2, B7, 8.261; `P114`)
+
+The twelve actors were tied to nobody: they never aged, and two left on scripted dates. In the living world each is now one grown
+person, drawn at the start on its own stream (`actor_person`, on wherever the population is, so in `:bf`; the status-quo arm has
+no living population). It ages with that person and dies when `being_dies!` takes them, by the agents' death path: no more
+proposing, voting, reporting or pledging, its shares to the commons, its record kept. The two scripted departures go. No new rule.
+
+- **Births:** where an actor causes a birth it is the parent, so only an actor of childbearing age causes one; the birth chance
+  is shared among those, keeping the population's rate. The causer's charge and credit are as before; the parent has no ledger
+  of its own, so nothing counts twice.
+- **After a causer dies:** what it still cared for is settled up to that month and the price of care not given is returned (as
+  when a support ends, 8.231); nothing is charged or credited after.
+- **A guardian's duty** lapses, recorded in the trace (`actor_person.lapsed`) and in `degraded`: no rule hands it on.
+- **With nobody left**, there are no proposals and a decision credits no voter, loudly.
+- **Index ties.** An actor's own person now counts as holding what that actor holds (`supporter`, the privilege log). Still
+  index-tied, for a later step: the other beings' holdings (`supporter`), and each cluster's readings of the beings it serves
+  (`agent_of_being`, `being_readings`), which need not include the actor's own person.
+- **Toys that remain:** skill, own learning and entry are not the person's; sybil identities get distinct people; an opportunist
+  knows its person's remaining lifespan, as it knew its scripted date.
+
+**Results** (`sim/battery/uw16s_actors.jl`, seeds 1701:1732 paired, 120 months, births on, `z` = 2;
+`battery/results/uw16s_actors.csv`; predictions fixed in `COORDINATION` before any code; all five held). Off is bit for bit
+the world before (2432 result digests, `sim/battery/uw16q_identity.jl` with `BF_ACTOR_PERSON=0`). Means, on minus off with its
+interval; "after" averages from the month Benefuture's own pricing starts (26.6 off, 28.2 on):
+
+| reading | off | on | on minus off |
+|---|---|---|---|
+| actors dead per run | 2.00 (scripted) | 1.09 | -0.91 [-1.24, -0.58] |
+| population deaths per run | 9.94 | 9.88 | -0.06 [-0.19, 0.07] |
+| acts | 450.7 | 444.3 | -1.3% [-2.8, 0.1] |
+| priced acts | 424.9 | 416.8 | -8.1 [-15.9, -0.3] |
+| acts a month, after | 4.55 | 4.56 | 0.01 [-0.09, 0.11] |
+| understanding floor, end (start SDs) | 42.82 | 42.84 | 0.003 [-0.015, 0.022] |
+| understanding median, end (start SDs) | 52.36 | 52.32 | -0.004 [-0.011, 0.003] |
+| understanding floor, after | 41.70 | 41.71 | 0.01 [-0.10, 0.12] |
+| understanding median, after | 52.26 | 52.25 | -0.01 [-0.04, 0.03] |
+| happiness floor, end | 35.48 | 35.37 | -0.11 [-0.59, 0.37] |
+| happiness median, end | 48.60 | 48.25 | -0.35 [-0.70, 0.01] |
+| happiness floor, after | 30.21 | 30.27 | 0.06 [-0.53, 0.66] |
+| happiness median, after | 43.09 | 43.11 | 0.03 [-0.58, 0.63] |
+
+No act by an actor without a living grown person, no person twice, nothing left with a dead actor (0 breaches). Actors died 35
+times against 41.5 expected at the other grown people's hazard at the same ages (standard error 7.0; 0.9 below). 17 guardian
+duties lapsed across the 32 runs. Fewer actors die than under the two scripted departures, so the comparison is also one of
+10 actors left against about 11.
+
 ## Governed thresholds
 
 Debts in their own domain (UW16 stage 2b; `currencies_apart`): no new governed threshold. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).
