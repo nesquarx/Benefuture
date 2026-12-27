@@ -123,3 +123,14 @@ def test_the_guard_runs_the_whole_map_checks_on_the_map_built_in_its_directory(t
     called = []
     rep = gg.process_batch("map", [item], cfg=cfg, llm_fn=lambda s, u: called.append(1) or {"verdict": "good", "category": "ok", "reason": "", "confidence": 0.9})
     assert not called and json.dumps(rep).count("duplicate_label") >= 1
+
+
+def test_degrees_written_as_graduations_licences_or_spaced_abbreviations_are_not_missed():
+    """Local's 2026-12-26 batches: these four acts reached the bank without a credential and the lint passed them."""
+    from lifeimage import li146_credential_attach as attach
+    for said in ("He is a graduate of the University of Queensland (B Sc (Hons)), Macquarie University (M Sc)",
+                 "graduated from the University of the State of Santa Catarina",
+                 "Licensed dentist registered with the Regional Dental Council"):
+        assert attach.names_a_credential(said), said
+    assert attach.record_named_in("a graduate of Macquarie University (M Sc)") == "cred.isced.7_masters"
+    assert attach.record_named_in("University of Queensland (B Sc (Hons))") == "cred.isced.6_bachelors"
