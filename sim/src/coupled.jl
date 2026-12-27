@@ -184,6 +184,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
     function govern_epoch!(ep, tr_ep, sp, win_change = nothing)
         push!(epoch_outcomes, sp)
         outcome_val = sp.floor_u + sp.floor_h
+        roster = hasproperty(tr_ep, :actor_person) && tr_ep.actor_person.roster
         hasproperty(tr_ep, :base_share) && (cur_base_share .= tr_ep.base_share)
         hasproperty(tr_ep, :fork_family) && (cur_fork_family .= tr_ep.fork_family)
         hasproperty(tr_ep, :art) && (last_ep_art = tr_ep.art)
@@ -297,6 +298,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
             scale_k = max(sum(max.(reputation[:, pending_vote.k], 0.0)) / na, 1e-6)
             for i in 1:na
                 pending_vote.delegated[i] && continue
+                roster && pending_vote.held[i] == 0 && continue   # no vote cast, none recorded (a slot not yet filled, 8.261)
                 right_i = pending_vote.votes[i] == right_side
                 reputation[i, pending_vote.k] += vote_reputation(right_i, gp.vote_value, scale_k, na, pending_vote.held[i], pending_vote.total)
                 push!(record[i, pending_vote.k], right_i)
