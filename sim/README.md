@@ -1818,7 +1818,14 @@ hunger is independent of the life table's.
   nothing unattributed is minted, as for any death.
 - Teaching the same person again what they forgot, paid each time: each restoring is a real gain, but an act is valued at what it
   lasts, and what will fade unused is paid in full when it is taught. Open: nothing yet reads whether a lesson stayed.
-- Other beings dying raises the supply a head: a shortage is shared alike, so no act can aim it.
+- Other beings dying raises the supply a head: a shortage is shared alike, so no act can aim it. The measures over the living
+  also improve when the hungry die (below): an actor judged on floors after a famine would be credited for it.
+
+**In the world** (`sim/battery/results/uw16_body.md`; seeds 1301:1332, ten years, against the same runs without the body):
+nobody starves in the default world; understanding's floor and median still rise, the median by 0.21 SD less at `use` 0.5
+(0.27 at 0, 0.02 at 1), most of it forgetting; the best living being ends below its start in 8 of 32 runs (2 without);
+happiness's floor and median differ by under 0.1 level. All six predictions held. The food and hazard sweeps do nothing in a
+fed world; where basics are short for years most people die, and the death counts are not to be relied on.
 
 ## Governed thresholds
 
