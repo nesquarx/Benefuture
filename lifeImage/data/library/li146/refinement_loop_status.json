@@ -6,13 +6,24 @@
     "samples_local_diverse_cv_fp.jsonl",
     "samples_local_neon_batch2.jsonl",
     "samples_local_neon_batch3.jsonl",
-    "samples_local_neon_batch4.jsonl"
+    "samples_local_neon_batch4.jsonl",
+    "samples_local_qwen35b_batch10.jsonl",
+    "samples_local_qwen35b_batch11.jsonl",
+    "samples_local_qwen35b_batch12.jsonl",
+    "samples_local_qwen35b_batch13.jsonl",
+    "samples_local_qwen35b_batch14.jsonl",
+    "samples_local_qwen35b_batch5.jsonl",
+    "samples_local_qwen35b_batch6.jsonl",
+    "samples_local_qwen35b_batch7.jsonl",
+    "samples_local_qwen35b_batch8.jsonl",
+    "samples_local_qwen35b_batch9.jsonl",
+    "samples_local_qwen35b_multisubject.jsonl"
   ],
-  "paragraphs": 587,
-  "total_acts": 2269,
-  "focus_acts": 1583,
-  "verified_trainable": 147,
-  "needs_review": 440,
+  "paragraphs": 1741,
+  "total_acts": 7030,
+  "focus_acts": 5479,
+  "verified_trainable": 123,
+  "needs_review": 1618,
   "recurring_new_domains": [
     {
       "name": "honours and awards",
@@ -137,6 +148,23 @@
       ]
     },
     {
+      "name": "hall of fame induction",
+      "display_name": "hall of fame induction",
+      "count": 3,
+      "paragraphs": [
+        "wiki_tr.jesse_owens.p52",
+        "wiki_tr.norman_borlaug.p3",
+        "wiki_tr.temple_grandin.p48"
+      ],
+      "descriptions": [
+        "Being selected and inducted into a hall of fame recognizing achievements in a specific field or community.",
+        "Formal recognition and induction into a specialized hall of fame, honoring an individual's significant contributions to a specific field or community.",
+        "The formal process of being admitted into a hall of fame, recognizing significant contributions to a specific field or community."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
       "name": "honours and naming tributes",
       "display_name": "honours and naming tributes",
       "count": 3,
@@ -181,6 +209,21 @@
       ]
     },
     {
+      "name": "academic conference attendance",
+      "display_name": "academic conference attendance",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.mircea_eliade.p56",
+        "wiki_tr.mircea_eliade.p58"
+      ],
+      "descriptions": [
+        "Attending professional academic conferences or congresses to present research, network with peers, and engage in scholarly discourse within a specific field.",
+        "Participating in specialized scholarly gatherings to exchange ideas, network with peers, and engage with intellectual communities."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
       "name": "founding a club or group",
       "display_name": "Founding a club or group",
       "count": 2,
@@ -217,6 +260,51 @@
       "parents": [
         "c.news_media"
       ]
+    },
+    {
+      "name": "political advocacy",
+      "display_name": "political advocacy",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.andrew_carnegie.p72",
+        "wiki_tr.c_sar_ch_vez.p76"
+      ],
+      "descriptions": [
+        "Publicly criticizing officials, launching campaigns, and exerting pressure to influence government decisions or personnel changes.",
+        "Publicly supporting or opposing political ideologies, policies, or international actions through speech or writing."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
+      "name": "political commentary",
+      "display_name": "political commentary",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.desmond_tutu.p16",
+        "wiki_tr.rosalynn_carter.p94"
+      ],
+      "descriptions": [
+        "The act of expressing or recording personal observations, opinions, or assessments regarding political situations, groups, or historical events.",
+        "Publicly expressing opinions or statements regarding political figures, policies, or electoral processes, often to influence public opinion or support a candidate."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
+      "name": "political fasting",
+      "display_name": "political fasting",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.c_sar_ch_vez.p61",
+        "wiki_tr.c_sar_ch_vez.p91"
+      ],
+      "descriptions": [
+        "Engaging in voluntary food refusal as a form of nonviolent protest or political statement to draw attention to a cause.",
+        "A deliberate refusal to eat as a form of protest or spiritual discipline to draw attention to a cause."
+      ],
+      "spans": [],
+      "parents": []
     },
     {
       "name": "professional or vocational certificate",
@@ -258,8 +346,73 @@
         "c.higher_education",
         "c.political_participation"
       ]
+    },
+    {
+      "name": "romantic relationship",
+      "display_name": "romantic relationship",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.cicely_saunders.p5",
+        "wiki_tr.hedy_lamarr.p13"
+      ],
+      "descriptions": [
+        "Engaging in romantic love, dating, or intimate partnerships with another person.",
+        "Engaging in romantic courtship, dating, or falling in love with another person."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
+      "name": "sports coaching",
+      "display_name": "Sports coaching",
+      "count": 2,
+      "paragraphs": [
+        "fpcv.10",
+        "wiki_tr.serena_williams.p7"
+      ],
+      "descriptions": [
+        "Coaching and training a sports team or athletes",
+        "Receiving professional instruction or training in a specific sport or physical activity."
+      ],
+      "spans": [
+        "Coach, under-11 squad, local junior football club"
+      ],
+      "parents": [
+        "c.sport_participation",
+        "c.tutoring_teaching"
+      ]
+    },
+    {
+      "name": "sports injury",
+      "display_name": "sports injury",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.serena_williams.p35",
+        "wiki_tr.serena_williams.p46"
+      ],
+      "descriptions": [
+        "Sustaining a physical injury during sports participation that affects performance or requires withdrawal.",
+        "Physical injury sustained during athletic activity or training, affecting performance or participation."
+      ],
+      "spans": [],
+      "parents": []
+    },
+    {
+      "name": "sports ranking",
+      "display_name": "sports ranking",
+      "count": 2,
+      "paragraphs": [
+        "wiki_tr.serena_williams.p14",
+        "wiki_tr.serena_williams.p46"
+      ],
+      "descriptions": [
+        "The official position or standing of an athlete within a competitive sport hierarchy.",
+        "Achieving or maintaining a specific position or rank in a competitive sports league or tour."
+      ],
+      "spans": [],
+      "parents": []
     }
   ],
-  "singleton_new_domains": 40,
+  "singleton_new_domains": 248,
   "graph_refresh_recommended": true
 }

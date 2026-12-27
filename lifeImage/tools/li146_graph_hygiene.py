@@ -35,6 +35,7 @@ DEFAULT_OUT_LINT_FIXES = ROOT / "data/library/li146/domain_lint_fixes.jsonl"
 DEFAULT_OUT_FINISH_FIXES = ROOT / "data/library/li146/domain_finish_fixes.jsonl"
 DEFAULT_OUT_PARENT_DECISIONS = ROOT / "data/library/li146/domain_parent_decisions.jsonl"
 DEFAULT_OUT_PROPOSALS = ROOT / "data/library/li146/domain_parent_and_alias_proposals.json"
+DEFAULT_PROMOTED_PATH = ROOT / "data/library/li146/domain_proposals_promoted.jsonl"
 DEFAULT_OVERRIDE_FILES: tuple[Path, ...] = (
     DEFAULT_OUT_WIKI_DESCS,
     DEFAULT_OUT_PILOT,
@@ -1149,6 +1150,27 @@ def _renormalize_upstream_weights(edges: list[dict[str, Any]]) -> list[dict[str,
     return edges
 
 
+def add_promoted_domains(graph: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The map plus the promoted domains (LI.146(b)) as fine nodes, upstream of their parents in equal shares."""
+    nodes = list(graph.get("nodes") or [])
+    edges = list(graph.get("edges") or [])
+    present = {str(n["id"]) for n in nodes}
+    for row in rows:
+        nid = str(row["id"])
+        if nid in present:
+            continue
+        parents = [p for p in row.get("parents") or [] if p in present]
+        if len(parents) != len(row.get("parents") or []) or not parents:
+            print(f"[DEGRADED] promoted domain {nid}: a parent is not in the map; kept under {parents or 'no parent'}", flush=True)
+        nodes.append({
+            "id": nid, "label": row["label"], "description": row["description"], "aliases": list(row.get("aliases") or []),
+            "level": "fine", "status": "promoted", **({"confidence": row["confidence"]} if "confidence" in row else {}),
+        })
+        edges += [{"source": nid, "target": p, "rel": "upstream", "weight": 1.0 / len(parents)} for p in parents]
+        present.add(nid)
+    return {**graph, "nodes": nodes, "edges": edges}
+
+
 def hygienize_graph(
     graph: dict[str, Any],
     *,
@@ -1327,6 +1349,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-graph", type=Path, default=DEFAULT_OUT_GRAPH)
     ap.add_argument("--out-map", type=Path, default=DEFAULT_OUT_MAP)
     ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--promoted", type=Path, default=DEFAULT_PROMOTED_PATH, help="Promoted domains (JSONL) added to the map")
     ap.add_argument("--pilot-50", action="store_true", help="Generate 50 definitional descriptions chosen evenly across sorted fragments")
     ap.add_argument("--out-pilot", type=Path, default=DEFAULT_OUT_PILOT)
     ap.add_argument("--fix-person-nouns", action="store_true", help="Rewrite person-noun fine domains into field/practice/phenomenon labels & definitions")
@@ -1348,6 +1371,9 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     graph = json.loads(args.graph.read_text(encoding="utf-8"))
+    if args.promoted.exists():
+        rows = [json.loads(x) for x in args.promoted.read_text(encoding="utf-8").splitlines() if x.strip()]
+        graph = add_promoted_domains(graph, rows)
 
     if args.pilot_50:
         frags = select_pilot_fragments(graph, n=50)

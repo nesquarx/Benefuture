@@ -209,3 +209,10 @@ def test_eval_all_resumable_skips_completed_ids(tmp_path):
     assert r2["resumed_from"] == 1 and r2["newly_evaluated"] == 1
     assert calls == ["f.a", "f.b"]
     assert len(out_all.read_text().splitlines()) == 2
+
+
+def test_format_bank_item_preserves_entity_kind():
+    f_org = gg._format_bank_item_for_llm({"id": "o1", "focus": "CERN", "entity_kind": "organisation", "acts": []}, {})
+    f_def = gg._format_bank_item_for_llm({"id": "p1", "focus": "Ada", "acts": []}, {})
+    assert f_org["entity_kind"] == "organisation"
+    assert f_def["entity_kind"] == "person"
