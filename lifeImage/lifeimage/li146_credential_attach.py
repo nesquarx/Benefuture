@@ -16,7 +16,8 @@ from lifeimage import credentials as creds
 
 CREDENTIAL_NODE_MAP = Path(__file__).resolve().parents[1] / "data/library/li146/credential_node_map.jsonl"
 CRED_WORD_RX = re.compile(
-    r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e|certificat\w*|bachelor\S*|master'?s|matric\w*|baccalaur\w*)\b", re.I
+    r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e[ds]?|certificat\w*|bachelor\S*|master'?s|matric\w*|baccalaur\w*"
+    r"|graduat(?:e|ed|es|ing)|b\.?\s?sc|m\.?\s?sc|mba)\b", re.I
 )
 SCORE_SOURCES = ("reported", "assumed_min_pass")
 NODE_TO_RECORD = {
@@ -42,8 +43,8 @@ NODE_TO_RECORD = {
 }
 WORDS_TO_RECORD = [
     (re.compile(r"\b(ph\.?\s?d|doctorate|doctoral degree|d\.phil)\b", re.I), "cred.isced.8_doctorate"),
-    (re.compile(r"\b(master'?s|m\.?sc|mba|m\.?phil)\b", re.I), "cred.isced.7_masters"),
-    (re.compile(r"\b(bachelor'?s?|b\.?sc|undergraduate degree)\b", re.I), "cred.isced.6_bachelors"),
+    (re.compile(r"\b(master'?s|m\.?\s?sc|mba|m\.?\s?phil)\b", re.I), "cred.isced.7_masters"),
+    (re.compile(r"\b(bachelor'?s?|b\.?\s?sc|undergraduate degree)\b", re.I), "cred.isced.6_bachelors"),
     (re.compile(r"\b(high school diploma|secondary school certificate)\b", re.I), "cred.isced.3_upper_secondary"),
 ]
 
