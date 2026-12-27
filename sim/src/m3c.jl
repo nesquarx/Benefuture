@@ -5060,6 +5060,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
         end
         isempty(p.deaths) || sweep_dead!()
+        mix === nothing || push!(mix, (site = :month, step = cur[], amount = 0.0, cross = 0.0, differs = false, held = copy(balance)))
         for a in 1:na
             totals = rel_gain[a, :] .+ rel_loss[a, :]
             totals[col_parent.(1:np)] .= relevance_parents(a)
