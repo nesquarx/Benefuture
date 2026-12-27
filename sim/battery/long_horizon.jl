@@ -30,6 +30,7 @@ const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rul
     :upstream_depth, :tree_liability, :p_contracted, :contract_harm_bound, :sanction_min_share,                                 # AW1/Step 4 (8.202, P79): multi-hop transaction-tree liability & CvCnt contract harm-bound screening (:bf-only)
     :pop_coupling, :pop_birth_baseline, :pop_year, :pop_birth_window, :pop_life_table, :pop_birth_per_being, :pop_support,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling (`pop::Bool = false`)
     :pop_p_research, :pop_ε, :pop_max_beings,
+    :debts,   # UW16 stage 2 (P110): debts bind (:bf-only, in the living world)
     :judges, :restraint_audit, :acquittal_audit,   # P107: the restraint panel (:bf-only; the accusation rate is the world's)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
 const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote)

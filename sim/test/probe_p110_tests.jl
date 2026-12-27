@@ -7,33 +7,41 @@
 using BenefutureSim, Test, Statistics
 isdefined(@__MODULE__, Symbol("@timed_testset")) || include(joinpath(@__DIR__, "probe_timing.jl"))
 
-p110_switch(on) = hasfield(M3cParams, :debts) ? (debts = on ? getfield(BenefutureSim, :DebtParams)() : nothing,) : (;)
+p110_switch(on; kw...) = hasfield(M3cParams, :debts) ? (debts = on ? getfield(BenefutureSim, :DebtParams)(; kw...) : nothing,) : (;)
 
 # Six agents, one of them (1) the guardian of a domain that does nothing when warned of a catastrophe at month 40: it is billed
 # the whole harm, far beyond anything it can earn. Acts are dear (`cost_per_touch`), so many cost more than their own upfront.
-function p110_debtor(seed; on = true, steps = 120, n = 6, kw...)
+function p110_debtor(seed; on = true, share = 0.25, steps = 120, n = 6, kw...)
     agents = [DomainAgent([0.6, 0.0, 0.6, 0.0], [0.5, 0.0, 0.5, 0.0], 0.0) for _ in 1:n]
     p = M3cParams(ToyParams(n = 40, steps = steps, plans = 10), agents, [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02,
                   transactions = true, causal_distribution = true, init_steps = 20, budget = true, endowment = 20.0, capacity = 1000.0,
-                  regen = 0.05, cost_per_touch = 1.0, guardians = [1, 0, 0, 0], diligence = fill(0.0, n), p_informed = 1.0,
-                  events = [BenefutureSim.shock(:catastrophe; step = 40, size = 20.0, share = 1.0)], p110_switch(on)..., kw...)
+                  regen = 0.05, cost_per_touch = 1.0, repair_efficiency = 0.5, guardians = [1, 0, 0, 0], diligence = fill(0.0, n), p_informed = 1.0,
+                  events = [BenefutureSim.shock(:catastrophe; step = 40, size = 20.0, share = 1.0)], p110_switch(on; share = share)..., kw...)
     run_m3c(p; seed = seed)
 end
 p110_acts(tr, a; from = 41) = filter(x -> x.agent == a && x.step >= from, tr.debt.acts)
 p110_overspent(acts) = count(x -> x.price > max(x.net, 0.0) + 1e-9, acts)   # paid by neither the net balance nor its own upfront
 
+# A payment made with money that was not there: beyond the act's own upfront and beyond the payer's balance over all its
+# currencies (strict), or beyond what a debtor holds of its own (the share of its earnings it keeps).
+p110_overspent(acts) = count(x -> x.price > max(x.net, 0.0) + 1e-9, acts)
+p110_beyond_own(acts) = count(x -> x.price > max(x.held, 0.0) + 1e-9, acts)
+
 @timed_testset "Probe: an agent in net debt cannot go on spending, and can still work (8.133, L117, P110)" begin
-    tr = p110_debtor(1)
-    @test tr.debt.net[41][1] < -1e5
-    acts = p110_acts(tr, 1)
-    @test p110_overspent(tr.debt.acts) == 0                              # red before: 36
-    @test count(x -> x.step >= 53, acts) > 0                             # not retired: self-paying work stays open
-    @test tr.debt.paid[1] > 0                                            # and it pays from what it earns
+    all_owed = p110_debtor(1; share = 1.0)                               # everything it earns goes to the debt
+    @test all_owed.debt.net[41][1] < -1e5
+    @test p110_overspent(all_owed.debt.acts) == 0                        # red before: 36, from whichever currency was positive
+    @test count(x -> x.step >= 53, p110_acts(all_owed, 1)) > 0           # not retired: self-paying work stays open
+    tr = p110_debtor(1)                                                  # the governed share, 0.25
+    @test p110_beyond_own(tr.debt.acts) == 0
+    paid_out = sum(x -> max(x.price, 0.0), p110_acts(tr, 1); init = 0.0)
+    @test tr.debt.paid[1] > 0 && paid_out <= 3 * tr.debt.paid[1] + 1e-9  # it spends only the three quarters it keeps
     @test tr.debt.still_owed[1] > 0.9 * -tr.debt.net[41][1]              # never written off
     @test sum(tr.debt.charged) ≈ sum(tr.debt.paid) + sum(tr.debt.still_owed) rtol = 1e-12   # every unit is paid or owed
     off = p110_debtor(1; on = false)                                     # counterexample: the build before
     @test p110_overspent(p110_acts(off, 1)) > 10
-    @test tr.repaired == off.repaired > 0                                # victims are repaired at once, whatever the debtor can pay
+    # Victims are repaired at once, whatever the debtor can pay: the catastrophe is the last month here.
+    @test p110_debtor(1; steps = 40).repaired == p110_debtor(1; steps = 40, on = false).repaired > 0
 end
 
 @timed_testset "Probe: at death what is owed is recorded unpaid, and nothing goes to the commons first (8.193, P110)" begin

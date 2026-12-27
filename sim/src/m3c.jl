@@ -1537,16 +1537,17 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # its record and the credit it generates for others continue (the long-term self). The extended-self coupling graph
     # `ext_c[i, j]` is a speculated structure [CONJ] built from observed harm (domain-level `harm_leaf`).
     dead = falses(na); death_at = zeros(Int, na); dead_to_commons = zeros(na)
-    # Measurement only (UW16 stage 2): every act that pays, with what it pays beyond its own upfront and the payer's balance over
-    # all its currencies just before; each month's end, that balance by agent.
-    act_log = NamedTuple{(:step, :agent, :price, :net, :upfront),Tuple{Int,Int,Float64,Float64,Float64}}[]
+    # Measurement only (UW16 stage 2): every payment for an act (`:priced`, `:lane`, `:pledge`, `:explore`), with what it pays
+    # beyond the act's own upfront, the payer's balance over all its currencies just before and what it could spend; each
+    # month's end, that balance by agent.
+    act_log = NamedTuple{(:step, :agent, :price, :net, :upfront, :held, :kind),Tuple{Int,Int,Float64,Float64,Float64,Float64,Symbol}}[]
     net_log = Vector{Float64}[]
     # Debts bind (8.133, L117): what each account owes, what it has paid towards it and been charged, its balance over all
     # currencies at the last month's end and what it has spent on acts since. A debtor's own holding is that balance plus what it
     # owes (`debt_month_ref`); a dead account's `owed` is what is recorded as unpaid (8.193: never written off).
     DB = p.debts
     owed, debt_paid_by, debt_charged_by, debt_base, debt_spent = zeros(na), zeros(na), zeros(na), zeros(na), zeros(na)
-    owed_log = Vector{Float64}[]
+    owed_log, paid_log = Vector{Float64}[], Vector{Float64}[]
     for (ds_, da_) in p.deaths; death_at[da_] = ds_; end
     ext_c = zeros(na, na); harm_leaf = zeros(ntrue); ext_feedback = zeros(na)
     inc_prev = zeros(na); inc_ema = zeros(na); eos_rng = det_rng(seed, :eos)
@@ -3090,8 +3091,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # they are and its balance over all of them; for a debtor, what it holds of its own, whichever currency bears the charge.
     can_pay(a, price, in_currency::Bool = true) =
         DB === nothing ? in_currency : (debtor(a) || in_currency) && may_spend(price, 0.0, spendable(a))
-    function book_act!(a, price, upfront)
-        push!(act_log, (step = cur[], agent = a, price = price, net = netbal(a), upfront = upfront))
+    function book_act!(a, price, upfront, kind)
+        held = DB === nothing ? sum(c -> max(balance[a, c], 0.0), 1:ncol) : spendable(a)
+        push!(act_log, (step = cur[], agent = a, price = price, net = netbal(a), upfront = upfront, held = held, kind = kind))
         DB === nothing || (debt_spent[a] += max(price, 0.0))
     end
     function settle_debt!(a)
@@ -3179,7 +3181,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    explored = explored[], deceptions = copy(deceptions), bar_trace = bar_trace, acc_trace = acc_trace, rate_trace = rate_trace, leaf_bars = [leaf_bar(j) for j in 1:nleaves()], convictions = convictions, slanderers = findall(slanderers), reports_by = reports_by, founded_on = founded_on, chain_bias = chain_bias, chain_audits = chain_audits[], chain_demoted = copy(chain_demoted), chain_copied = copy(chain_copied), identities_admitted = ids.admitted[], identities_linked = ids.linked[], identities_revealed = ids.revealed[], newcomers = ids.newcomers[], newcomers_refused = ids.newcomers_refused[], entries = entries_admitted[],
                    attestation_skill = [attest_skill(c) for c in 1:p.bind_clusters], id_since = id_since,
                    base_share = copy(base_share), act_share = copy(act_share), fork_family = copy(fork_family), dormant = copy(dormant),
-                   debt = (acts = act_log, net = net_log, owed = owed_log, paid = copy(debt_paid_by), charged = copy(debt_charged_by), still_owed = copy(owed)),
+                   debt = (acts = act_log, net = net_log, owed = owed_log, paid_log = paid_log, paid = copy(debt_paid_by), charged = copy(debt_charged_by), still_owed = copy(owed)),
                    dead = copy(dead), dead_to_commons = copy(dead_to_commons), coupling_graph = copy(ext_c), coupling_graph_status = "[CONJ] speculated structure built from observed harm (8.186 (1))", ext_feedback = copy(ext_feedback), eos_trials = copy(eos_n), coupling_links = coupling_links[],
                    open_escrow_splits = open_escrow_splits[], open_escrow_merges = open_escrow_merges[],
                    fork_whitewash_linked = fork_whitewash_linked[], fork_whitewash_admitted = fork_whitewash_admitted[],
@@ -4255,7 +4257,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     end
                 end
             end
-            book_act!(a, act_price(j)...)
+            book_act!(a, act_price(j)..., :priced)
             balance[a, root] -= priced[j][root] * costs[j]
             if !isempty(suppliers)
                 per_sup_inc = p.supply_share * costs[j] / length(suppliers)
@@ -4504,9 +4506,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 continue
             end
             contract_screen_ok!(plan, pred) || continue
-            book_act!(a, self_pay, 0.0)
+            book_act!(a, self_pay, 0.0, :lane)
             for (e, g) in pledges
-                book_act!(e, g, 0.0)
+                book_act!(e, g, 0.0, :pledge)
             end
             balance[a, root] -= self_pay
             for (e, g) in pledges
@@ -4571,7 +4573,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 claim_price!(j)
                 if bp !== nothing && can_pay(a, costs[j], balance[a, root] >= costs[j]) && !(p.budget && available < ndrawn(plan))
                     pred = fooled(bp[2], a, plan, tkey(bp[1]))
-                    book_act!(a, costs[j], 0.0)
+                    book_act!(a, costs[j], 0.0, :explore)
                     balance[a, root] -= costs[j]
                     if !withhold_stopped[] && p.withhold > 0 && costs[j] > costs_honest[j]
                         overpay = costs[j] - costs_honest[j]
@@ -5050,7 +5052,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
         end
         DB === nothing || (for a in 1:na; dormant[a] || (debt_base[a] = netbal(a)); end)
-        push!(net_log, Float64[netbal(a) for a in 1:na]); push!(owed_log, copy(owed))
+        push!(net_log, Float64[netbal(a) for a in 1:na]); push!(owed_log, copy(owed)); push!(paid_log, copy(debt_paid_by))
         for (a, c, ru, rh) in pending_track
             push!(get!(track[a], c, Tuple{Float64,Float64}[]), (ru, rh))
             push!(get!(track_step[a], c, Int[]), step)

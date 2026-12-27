@@ -77,6 +77,7 @@ function pop_demography(on::Bool; start::Symbol = :world, per_head::Real = 0.5)
      pop_learning = LearningParams(),   # 8.238: understanding is learned, never lost to an action, hazard or repair (UW13)
      pop_supply = LivingSupply(),       # 8.234: basics first and a reserve sized by resource accounting (UW14 stage 2)
      pop_body = BodyParams(),           # 8.253: hunger, ageing and forgetting; a property of bodies, the same in every arm
+     debts = DebtParams(),              # 8.133, 8.193, L117 (UW16 stage 2, P110): debts bind, with rehabilitation
      # 8.245 (UW15 stage 2a): disasters at sourced rates. They take no supply of their own here: supply.jl's sourced losses
      # already hold the production they destroy, and the sources cannot separate them.
      pop_disasters = DisasterParams(local_supply = 0.0, catastrophe_supply = 0.0))
