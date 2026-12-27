@@ -24,6 +24,35 @@ def accident_contributor_ref (harm cap : Float) : Float :=
 def accident_admin_ref (harm cap : Float) : Float :=
   if harm <= cap then 0.0 else harm - cap
 
+/-- Debts bind (8.133; pseudocode L117): an act runs when what it costs beyond its own upfront is no more
+    than what its payer can spend, its balance over all its currencies with debts counted, never below 0.
+    An act whose upfront pays its price is therefore open to a debtor. -/
+def may_spend_ref (cost upfront spendable : Float) : Bool :=
+  cost - upfront <= (if spendable > 0.0 then spendable else 0.0)
+
+/-- One month of an account that owes (L117, rehabilitation). `owed` is the debt, `kept` what the debtor
+    holds of its own, `earned` the month's net earnings (negative: a net charge), `share` the governed
+    share of earnings that goes to the debt. A charge falls on `kept` first and what is left becomes debt.
+    Returns `[owed', kept', paid, charged]`, with `owed' = owed - paid + charged` and
+    `kept' - owed' = kept + earned - owed`. A death is a month with `share` 1 and nothing held back. -/
+def debt_month_ref (owed kept earned share : Float) : FloatArray :=
+  let s := if share < 0.0 then 0.0 else if share > 1.0 then 1.0 else share
+  let due := if earned > 0.0 then s * earned else 0.0
+  let paid := if due < owed then due else owed
+  let k := kept + earned - paid
+  if k < 0.0 then FloatArray.mk #[owed - paid - k, 0.0, paid, -k]
+  else FloatArray.mk #[owed - paid, k, paid, 0.0]
+
+/-- The part of a permanent count still relevant for pricing (8.157 i): the count times the share of the
+    record's value still relevant (`relevant` of `total`, both magnitudes), to the nearest whole. The
+    count itself is never lowered. -/
+def relevant_count_ref (count relevant total : Float) : Float :=
+  if total > 0.0 then
+    let r := relevant / total
+    let c := if r < 0.0 then 0.0 else if r > 1.0 then 1.0 else r
+    (count * c + 0.5).floor
+  else count
+
 /-- Repeated-pattern escalation count from negative domain reputation events (`pattern(Re_-ve(Dn))`,
     L117; author ruling 8.157 i). Returns `0` while `domNegEvents < patternMin`. -/
 def pattern_escalation_repeats_ref (domNegEvents patternMin : Nat) : Nat :=

@@ -721,6 +721,120 @@ theorem restraint_alarm_interval_mono (minAudits f1 f2 trueN : ℕ) (ratio z : �
   rw [e1, e2]
   nlinarith [mul_nonneg hδ0 hδ0, mul_nonneg hδ0 hd1pos.le, mul_le_mul_of_nonneg_left hdk.le hδ0]
 
+/- ### Debts bind, with rehabilitation (8.133, 8.193; L117) -/
+
+/-- What an act costs beyond its own upfront is paid from what its payer can spend (never below 0). -/
+def may_spend (cost upfront spendable : ℝ) : Prop := cost - upfront ≤ max spendable 0
+
+/-- An act whose own upfront pays its price is open to any debtor, however deep the debt. -/
+theorem self_paying_act_always_open (cost upfront spendable : ℝ) (h : cost ≤ upfront) :
+    may_spend cost upfront spendable := by
+  unfold may_spend; exact le_trans (by linarith) (le_max_right _ _)
+
+/-- Counterexample: holding 10 in one currency buys nothing when the balance over all is -5. -/
+theorem a_positive_currency_does_not_pay_in_net_debt :
+    (1 : ℝ) ≤ 10 ∧ ¬ may_spend 1 0 (-5) := by
+  unfold may_spend; norm_num
+
+/-- Scarcity and debt show as price and ability to pay: more to spend never closes an act. -/
+theorem may_spend_mono (cost upfront a b : ℝ) (hab : a ≤ b) (h : may_spend cost upfront a) :
+    may_spend cost upfront b := le_trans h (max_le_max hab le_rfl)
+
+/-- What goes to the debt out of a month's net earnings. -/
+noncomputable def debt_paid (owed earned share : ℝ) : ℝ := min (share * max earned 0) owed
+
+/-- What a month's charge leaves uncovered by the debtor's own holding, which becomes debt. -/
+noncomputable def debt_charged (owed kept earned share : ℝ) : ℝ := max (-(kept + earned - debt_paid owed earned share)) 0
+
+noncomputable def debt_after (owed kept earned share : ℝ) : ℝ :=
+  owed - debt_paid owed earned share + debt_charged owed kept earned share
+
+noncomputable def kept_after (owed kept earned share : ℝ) : ℝ :=
+  max (kept + earned - debt_paid owed earned share) 0
+
+/-- Conservation of what is owed: paid plus still owed is what was owed plus what was charged. -/
+theorem debt_conservation (owed kept earned share : ℝ) :
+    debt_paid owed earned share + debt_after owed kept earned share
+      = owed + debt_charged owed kept earned share := by
+  unfold debt_after; ring
+
+/-- Rehabilitation moves no balance: what is held less what is owed changes by what was earned. -/
+theorem debt_month_balance (owed kept earned share : ℝ) :
+    kept_after owed kept earned share - debt_after owed kept earned share = kept + earned - owed := by
+  unfold kept_after debt_after debt_charged
+  have h : ∀ x : ℝ, max x 0 - max (-x) 0 = x := by
+    intro x
+    rcases le_total 0 x with hx | hx
+    · rw [max_eq_left hx, max_eq_right (by linarith)]; ring
+    · rw [max_eq_right hx, max_eq_left (by linarith)]; ring
+  have := h (kept + earned - debt_paid owed earned share)
+  linarith
+
+/-- A debt is never written off: a month with no earnings leaves at least what was owed. -/
+theorem debt_never_written_off (owed kept earned share : ℝ) (ho : 0 ≤ owed) (hs : 0 ≤ share) (he : earned ≤ 0) :
+    owed ≤ debt_after owed kept earned share := by
+  have hp : debt_paid owed earned share = 0 := by
+    unfold debt_paid; rw [max_eq_right he, mul_zero]; exact min_eq_left ho
+  unfold debt_after debt_charged; rw [hp]
+  have := le_max_right (-(kept + earned - 0)) 0
+  linarith
+
+/-- The debtor keeps at least `1 - share` of what it earns, so it still has a reason to work. -/
+theorem debtor_keeps_its_share (owed kept earned share : ℝ) (hk : 0 ≤ kept) (he : 0 ≤ earned) :
+    kept + (1 - share) * earned ≤ kept_after owed kept earned share := by
+  have hp : debt_paid owed earned share ≤ share * earned := by
+    unfold debt_paid; rw [max_eq_left he]; exact min_le_left _ _
+  unfold kept_after
+  exact le_trans (by linarith) (le_max_left _ _)
+
+/-- Staying in debt never pays: a debtor keeps no more than one who owes nothing. -/
+theorem owing_never_pays (owed kept earned share : ℝ) (ho : 0 ≤ owed) (hs : 0 ≤ share) (hk : 0 ≤ kept + earned) :
+    kept_after owed kept earned share ≤ kept + earned := by
+  have : 0 ≤ debt_paid owed earned share := le_min (mul_nonneg hs (le_max_right _ _)) ho
+  unfold kept_after; exact max_le (by linarith) hk
+
+/-- Counterexample: if all of it went to the debt, a deep debtor would gain nothing by working. -/
+theorem full_garnishment_leaves_nothing (owed earned : ℝ) (he : 0 ≤ earned) (h : earned ≤ owed) :
+    kept_after owed 0 earned 1 = 0 := by
+  unfold kept_after debt_paid
+  rw [max_eq_left he, one_mul, min_eq_left h]
+  simp
+
+/-- One account over many months, each `(earned, share)`: the debt and holding after them, and the sums paid
+    and charged. -/
+noncomputable def debt_run : ℝ × ℝ → List (ℝ × ℝ) → (ℝ × ℝ) × (ℝ × ℝ)
+  | s, [] => (s, (0, 0))
+  | (owed, kept), (earned, share) :: rest =>
+    let r := debt_run (debt_after owed kept earned share, kept_after owed kept earned share) rest
+    (r.1, (debt_paid owed earned share + r.2.1, debt_charged owed kept earned share + r.2.2))
+
+/-- Over any history, every unit owed is paid or still owed (at death, the part still owed is what is
+    recorded as unpaid): paid + owed = owed at the start + charged. -/
+theorem debt_run_conservation (months : List (ℝ × ℝ)) : ∀ owed kept : ℝ,
+    (debt_run (owed, kept) months).2.1 + (debt_run (owed, kept) months).1.1
+      = owed + (debt_run (owed, kept) months).2.2 := by
+  induction months with
+  | nil => intro owed kept; simp [debt_run]
+  | cons m rest ih =>
+    intro owed kept
+    obtain ⟨earned, share⟩ := m
+    have h := ih (debt_after owed kept earned share) (kept_after owed kept earned share)
+    have h1 := debt_conservation owed kept earned share
+    simp only [debt_run]
+    linarith
+
+/-- The part of a permanent count still relevant for pricing, before rounding. -/
+noncomputable def relevant_part (count relevant total : ℝ) : ℝ := count * min 1 (max 0 (relevant / total))
+
+/-- Fading only fades: the relevant part never exceeds the record. -/
+theorem relevant_part_le_count (count relevant total : ℝ) (h : 0 ≤ count) :
+    relevant_part count relevant total ≤ count :=
+  mul_le_of_le_one_right h (min_le_left _ _)
+
+/-- A record with nothing faded is read whole. -/
+theorem relevant_part_unfaded (count total : ℝ) (h : 0 < total) : relevant_part count total total = count := by
+  unfold relevant_part; rw [div_self h.ne']; norm_num
+
 /-- Voice of a panel expert (`L115` `LqCfdBfDm`, minority clusters get `VW↑`): a minority-cluster
     expert's vote weight is raised by `uplift` (never lowered), a majority expert's is unchanged. -/
 noncomputable def panel_voice (vw uplift : ℝ) (minority : Bool) : ℝ :=

@@ -1,0 +1,93 @@
+# 8.133, 8.193, 8.157, L117 (P110; UW16 stage 2): debts bind, with rehabilitation. What an agent can spend is its balance over
+# all its currencies; a debtor may still take any act whose own upfront pays its price, keeps what the governed share of its
+# earnings leaves, and owes until it has paid; what it owes at death is recorded as unpaid. Red on the code before: an agent
+# millions in net debt went on paying for acts from whichever currency was still positive (36 of them in this world), its
+# gross positive balance went to the commons at death, and a slanderer that had stopped was priced below 90% of an honest
+# agent five years later.
+using BenefutureSim, Test, Statistics
+isdefined(@__MODULE__, Symbol("@timed_testset")) || include(joinpath(@__DIR__, "probe_timing.jl"))
+
+p110_switch(on) = hasfield(M3cParams, :debts) ? (debts = on ? getfield(BenefutureSim, :DebtParams)() : nothing,) : (;)
+
+# Six agents, one of them (1) the guardian of a domain that does nothing when warned of a catastrophe at month 40: it is billed
+# the whole harm, far beyond anything it can earn. Acts are dear (`cost_per_touch`), so many cost more than their own upfront.
+function p110_debtor(seed; on = true, steps = 120, n = 6, kw...)
+    agents = [DomainAgent([0.6, 0.0, 0.6, 0.0], [0.5, 0.0, 0.5, 0.0], 0.0) for _ in 1:n]
+    p = M3cParams(ToyParams(n = 40, steps = steps, plans = 10), agents, [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02,
+                  transactions = true, causal_distribution = true, init_steps = 20, budget = true, endowment = 20.0, capacity = 1000.0,
+                  regen = 0.05, cost_per_touch = 1.0, guardians = [1, 0, 0, 0], diligence = fill(0.0, n), p_informed = 1.0,
+                  events = [BenefutureSim.shock(:catastrophe; step = 40, size = 20.0, share = 1.0)], p110_switch(on)..., kw...)
+    run_m3c(p; seed = seed)
+end
+p110_acts(tr, a; from = 41) = filter(x -> x.agent == a && x.step >= from, tr.debt.acts)
+p110_overspent(acts) = count(x -> x.price > max(x.net, 0.0) + 1e-9, acts)   # paid by neither the net balance nor its own upfront
+
+@timed_testset "Probe: an agent in net debt cannot go on spending, and can still work (8.133, L117, P110)" begin
+    tr = p110_debtor(1)
+    @test tr.debt.net[41][1] < -1e5
+    acts = p110_acts(tr, 1)
+    @test p110_overspent(tr.debt.acts) == 0                              # red before: 36
+    @test count(x -> x.step >= 53, acts) > 0                             # not retired: self-paying work stays open
+    @test tr.debt.paid[1] > 0                                            # and it pays from what it earns
+    @test tr.debt.still_owed[1] > 0.9 * -tr.debt.net[41][1]              # never written off
+    @test sum(tr.debt.charged) ≈ sum(tr.debt.paid) + sum(tr.debt.still_owed) rtol = 1e-12   # every unit is paid or owed
+    off = p110_debtor(1; on = false)                                     # counterexample: the build before
+    @test p110_overspent(p110_acts(off, 1)) > 10
+    @test tr.repaired == off.repaired > 0                                # victims are repaired at once, whatever the debtor can pay
+end
+
+@timed_testset "Probe: at death what is owed is recorded unpaid, and nothing goes to the commons first (8.193, P110)" begin
+    tr = p110_debtor(1; deaths = [(80, 1)])
+    @test tr.dead[1] && tr.debt.still_owed[1] > 1e5 && tr.dead_to_commons[1] == 0
+    @test sum(tr.debt.charged) ≈ sum(tr.debt.paid) + sum(tr.debt.still_owed) rtol = 1e-12
+    off = p110_debtor(1; on = false, deaths = [(80, 1)])
+    @test off.dead_to_commons[1] > 0                                     # before: the positive part was swept, the debt left standing
+end
+
+@timed_testset "Probe: a fork after the bill carries the debt; a fork before it shields what it moved (P110, open)" begin
+    after = p110_debtor(1; n = 7, forks = [(60, 1, 7, 0.9)])
+    @test after.debt.still_owed[7] > after.debt.still_owed[1] > 0        # the debt moves with the balance
+    @test sum(after.debt.charged) ≈ sum(after.debt.paid) + sum(after.debt.still_owed) rtol = 1e-12
+    before = p110_debtor(1; n = 7, forks = [(39, 1, 7, 0.9)])
+    @test before.debt.still_owed[7] == 0 && before.debt.net[41][7] > 0   # the route stays open: a fork ahead of the bill escapes it
+end
+
+@timed_testset "Probe: the rules of a debtor's account (Lean `may_spend_ref`, `debt_month_ref`)" begin
+    @test may_spend(5.0, 5.0, -100.0) && !may_spend(1.0, 0.0, -5.0) && may_spend(1.0, 0.0, 1.0)
+    r = debt_month(100.0, 0.0, 40.0, 0.25)
+    @test (r.owed, r.kept, r.paid, r.charged) == (90.0, 30.0, 10.0, 0.0)
+    r = debt_month(0.0, 10.0, -25.0, 0.25)                               # a charge takes what is held, the rest is owed
+    @test (r.owed, r.kept, r.charged) == (15.0, 0.0, 15.0)
+    # Staying in debt on purpose: whatever it earns, a debtor keeps less than one that owes nothing.
+    @test debt_month(1.0, 0.0, 40.0, 0.25).kept < debt_month(0.0, 0.0, 40.0, 0.25).kept
+    # Small easy work does not look like rehabilitation: a record is weighed by value, not by count.
+    lost, won = 10.0, 10.0
+    @test neg_share(won + 100 * 0.001, lost) > 0.99 * neg_share(won, lost)
+    @test relevant_count(8, 1.0, 1.0) == 8 && relevant_count(8, 0.5, 1.0) == 4 && relevant_count(8, 0.0, 1.0) == 0
+end
+
+# Six agents; the sixth reports at random (a slanderer), to month `until` (0: all along).
+function p110_slander(seed; until, on = true, steps = 120)
+    agents = [DomainAgent([0.6, 0.6], [0.5, 0.5], 0.0) for _ in 1:6]
+    p = M3cParams(ToyParams(n = 30, steps = steps, plans = 8), agents, [1, 1], trues(2); λpos = 0.05, λneg = 0.02, transactions = true,
+                  causal_distribution = true, endowment = 500.0, init_steps = 10, frivolous = [0.0, 0.0, 0.0, 0.0, 0.0, 0.8],
+                  slander = [0, 0, 0, 0, 0, 1], advap = true, frivolous_until = until, p110_switch(on)...)
+    log = Any[]
+    Base.ScopedValues.with(BenefutureSim.QUOTE_LOG => log) do
+        run_m3c(p; seed = seed)
+    end
+    log
+end
+# What the record does to the credence an agent is quoted, months 97 to 120: the sixth against agents 2 to 5.
+function p110_price(seeds; kw...)
+    logs = [p110_slander(s; kw...) for s in seeds]
+    f(a) = mean(l.credence / l.base for log in logs for l in log if l.agent == a && 97 <= l.step <= 120)
+    f(6) / mean(f(a) for a in 2:5)
+end
+
+@timed_testset "Probe: a slanderer that stops is priced as honest again, one that goes on is not (8.157 i, P110)" begin
+    stopped, going = p110_price(1:2; until = 60), p110_price(1:2; until = 0)
+    println("  slanderer priced at ", round(stopped; digits = 3), " of honest (stopped), ", round(going; digits = 3), " (going on)")
+    @test stopped >= 0.9
+    @test going < 0.9
+end

@@ -916,3 +916,43 @@ function trust_cascade(shared_floor::Real, unmitigated::Real, eff_clusters::Real
     @lccall(sym(:bf_trust_cascade), Float64, (Float64, Float64, Float64),
           Float64(shared_floor), Float64(unmitigated), Float64(eff_clusters))
 end
+
+"""
+    may_spend(cost, upfront, spendable) -> Bool
+
+Lean `may_spend_ref` (8.133, L117): what an act costs beyond its own upfront is no more than what its payer can spend.
+"""
+may_spend(cost::Real, upfront::Real, spendable::Real) =
+    @lccall(sym(:bf_may_spend), UInt8, (Float64, Float64, Float64), cost, upfront, spendable) != 0
+
+"""
+    debt_month(owed, kept, earned, share) -> (owed, kept, paid, charged)
+
+Lean `debt_month_ref` (L117): one month of an account that owes; a death is a month with `share = 1`.
+"""
+function debt_month(owed::Real, kept::Real, earned::Real, share::Real)
+    check(all(isfinite, (owed, kept, earned, share)) && owed >= 0 && 0 <= share <= 1, "finite amounts, owed >= 0, share in [0, 1]")
+    r = lean_floats(@lccall(sym(:bf_debt_month), Ptr{Cvoid}, (Float64, Float64, Float64, Float64), owed, kept, earned, share))
+    (owed = r[1], kept = r[2], paid = r[3], charged = r[4])
+end
+
+"""
+    relevant_count(count, relevant, total) -> Int
+
+Lean `relevant_count_ref` (8.157 i): the part of a permanent count still relevant for pricing.
+"""
+relevant_count(count::Integer, relevant::Real, total::Real) =
+    Int(@lccall(sym(:bf_relevant_count), Float64, (Float64, Float64, Float64), count, relevant, total))
+
+"""
+    DebtParams(; share = 0.25, fade = true)
+
+Debts bind, with rehabilitation (8.133, 8.193; L117; UW16 stage 2; probe P110). `share` of a debtor's net monthly earnings goes
+to its debt (governed; default the ceiling on garnishment of disposable earnings, 15 U.S.C. §1673). With `fade` the record of
+crimes and harm is read for pricing by its relevance, which fades (`λneg`, slower than `λpos` for wins); the record itself is
+permanent, and the count of proven deceptions is read whole.
+"""
+Base.@kwdef struct DebtParams
+    share::Float64 = 0.25
+    fade::Bool = true
+end

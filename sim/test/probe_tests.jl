@@ -4841,3 +4841,6 @@ include(joinpath(@__DIR__, "probe_p108_tests.jl"))
 
 # 8.253 (P109; UW16 stage 1b): the body in the living world; alone: julia --project=sim sim/test/probe_p109.jl
 include(joinpath(@__DIR__, "probe_p109_tests.jl"))
+
+# 8.133, L117 (P110; UW16 stage 2): debts bind, with rehabilitation; alone: julia --project=sim sim/test/probe_p110.jl
+include(joinpath(@__DIR__, "probe_p110_tests.jl"))

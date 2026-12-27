@@ -193,6 +193,7 @@ struct M3cParams
     adv_floor::Float64           # least reward for a revelation (governed)
     audit_cost::Float64          # resource cost of one audit (world)
     frivolous_threshold::Float64 # unfounded reports in the window before each is charged its audit (governed)
+    frivolous_until::Int         # world: the last step on which a frivolous reporter still reports; 0 = it never stops
     adv_window::Int              # steps over which a reporter's unfounded reports are counted (governed)
     p_false_trace::Float64       # chance an examination wrongly establishes an honest actor's deception (noise)
     frivolous::Vector{Float64}   # per agent, chance per step to report someone whatever the record (M6; world)
@@ -425,6 +426,7 @@ struct M3cParams
     pop_disasters::Union{Nothing,DisasterParams} # world (8.245, UW15): disasters in the living world, in place of random hazards and dated catastrophes; nothing = those
     privilege_log::Union{Nothing,Vector{Any}} # measurement only (8.228): per step, the observed levels and recorded circumstances; nothing = off; read by no rule
     pop_body::Union{Nothing,BodyParams} # world (8.253; probe P109): the body in the living world, hunger, ageing and forgetting; needs learned understanding; nothing = off
+    debts::Union{Nothing,DebtParams} # 8.133, 8.193, L117 (UW16 stage 2; probe P110): debts bind, with rehabilitation; nothing = any one positive currency lets an agent act
 end
 
 """
@@ -465,7 +467,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    gov_δ::Real = 0.02, gov_candidates::Integer = 3, gov_trials::Integer = 4, gov_gauge::Real = 2.0, gov_z::Real = 2.0,
                    bias_σ::Real = CALIBRATED.bias_σ, cost_σ::Real = 0.1, regen_σ::Real = 0.1, memory_loss::Real = 0.02, participation::Real = 0.9, remeasure_σ::Real = 0.3, deceit = Float64[], track_window::Integer = 20, p_trace::Real = 0.5, launder = Float64[], launder_saving::Real = 0.5, choice_σ::Real = 0.5, choice_gain::Real = 5.0,
                    ability_spread::Real = 0.5, advap::Bool = false, vigilance::Real = 0.05, adv_z::Real = 3.0, adv_share::Real = 0.1,
-                   adv_floor::Real = 1.0, audit_cost::Real = 1.0, frivolous_threshold::Real = 5.0, adv_window::Integer = 100,
+                   adv_floor::Real = 1.0, audit_cost::Real = 1.0, frivolous_threshold::Real = 5.0, frivolous_until::Integer = 0, adv_window::Integer = 100,
                    p_false_trace::Real = 0.01, frivolous = Float64[], pattern_attention::Real = 9.0,
                    stake_attention::Real = 2.0, marginal_margin::Real = 0.05, relative_bar::Bool = false, escape::Bool = false,
                    escape_start::Integer = 100, escape_steps::Integer = 100, escape_share::Real = 0.5, escape_epoch::Integer = 20,
@@ -510,7 +512,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, debts::Union{Nothing,DebtParams} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -670,7 +672,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               bias_σ, cost_σ, regen_σ, memory_loss, participation, remeasure_σ,
               isempty(deceit) ? zeros(length(agents)) : collect(Float64, deceit), track_window, p_trace,
               isempty(launder) ? zeros(length(agents)) : collect(Float64, launder), launder_saving, choice_σ, choice_gain,
-              ability_spread, advap, vigilance, adv_z, adv_share, adv_floor, audit_cost, frivolous_threshold, adv_window, p_false_trace,
+              ability_spread, advap, vigilance, adv_z, adv_share, adv_floor, audit_cost, frivolous_threshold, Int(frivolous_until), adv_window, p_false_trace,
               isempty(frivolous) ? zeros(length(agents)) : collect(Float64, frivolous), pattern_attention,
               stake_attention, marginal_margin, relative_bar, escape, escape_start, escape_steps,
               escape_share, escape_epoch, irreparable_loss, p_new_model, improve_drift, improve_σ, scale_min, model_z, pool_max,
@@ -709,7 +711,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, debts)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1395,19 +1397,33 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # each permanent deception and repeated negative-record pattern in domain `c` raises escrow
         # exponentially via `sanction_escrow_credence`, while isolated lapses (`< sanction_pattern_min`)
         # add zero escalation and direct reputation penalties stay proportional (`8.157 iii`).
+        # With debts binding and fading on (8.157 i; L117), pricing reads the record by its relevance, which fades, losses
+        # slower than wins; the record stays whole, and so does the count of proven deceptions (8.91).
+        local fade, share, crimes_c, neg_c, pos_c, lost_c, won_c
+        fade = DB !== nothing && DB.fade
+        crimes_c, neg_c, pos_c, lost_c, won_c = 0, 0, 0, 0.0, 0.0
+        if 1 <= c <= ncol
+            crimes_c, neg_c, pos_c, lost_c, won_c = dom_crime_events[a, c], dom_neg_events[a, c], dom_pos_events[a, c], h_neg[a, c], h_pos[a, c]
+            if fade
+                crimes_c = relevant_count(crimes_c, -rel_loss[a, c], h_neg[a, c])
+                neg_c = relevant_count(neg_c, -rel_loss[a, c], h_neg[a, c])
+                pos_c = relevant_count(pos_c, rel_gain[a, c], h_pos[a, c])
+                lost_c, won_c = -rel_loss[a, c], rel_gain[a, c]
+            end
+        end
         dom_neg = (p.sanction_escalate && 1 <= c <= ncol &&
-                   (dom_crime_events[a, c] >= p.sanction_pattern_min ||
-                    (dom_neg_events[a, c] >= p.sanction_pattern_min &&
-                     dom_neg_events[a, c] >= dom_pos_events[a, c] && h_neg[a, c] > h_pos[a, c]))) ?
-                  max(dom_crime_events[a, c], dom_neg_events[a, c]) : 0
+                   (crimes_c >= p.sanction_pattern_min ||
+                    (neg_c >= p.sanction_pattern_min && neg_c >= pos_c && lost_c > won_c))) ?
+                  max(crimes_c, neg_c) : 0
         dom_neg >= p.sanction_pattern_min && (sanction_escalations[] += 1)
         # An honest miss is no deception (8.91 addendum: never raw error). The record of predicted against measured that the
         # credence already reads holds it; only established deception and repeated harm raise the escrow.
         pma_miss = p.pma_escalates && p.proposal_pma ? pma_misses[a] : 0
-        quoted = sanction_escrow_credence(cr, ledger_neg_share(a), deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
+        share = fade ? neg_share(sum(@view rel_gain[a, :]), -sum(@view rel_loss[a, :])) : ledger_neg_share(a)
+        quoted = sanction_escrow_credence(cr, share, deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
                                           growth = p.ratchet_growth, floor = 1 - p.max_credence)
         log = QUOTE_LOG[]
-        log === nothing || push!(log, (step = cur[], agent = a, credence = quoted,
+        log === nothing || push!(log, (step = cur[], agent = a, credence = quoted, base = cr, col = c,
                                        escalated = deceptions[a] + pma_miss > 0 || dom_neg >= p.sanction_pattern_min))
         quoted
     end
@@ -1521,6 +1537,16 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # its record and the credit it generates for others continue (the long-term self). The extended-self coupling graph
     # `ext_c[i, j]` is a speculated structure [CONJ] built from observed harm (domain-level `harm_leaf`).
     dead = falses(na); death_at = zeros(Int, na); dead_to_commons = zeros(na)
+    # Measurement only (UW16 stage 2): every act that pays, with what it pays beyond its own upfront and the payer's balance over
+    # all its currencies just before; each month's end, that balance by agent.
+    act_log = NamedTuple{(:step, :agent, :price, :net, :upfront),Tuple{Int,Int,Float64,Float64,Float64}}[]
+    net_log = Vector{Float64}[]
+    # Debts bind (8.133, L117): what each account owes, what it has paid towards it and been charged, its balance over all
+    # currencies at the last month's end and what it has spent on acts since. A debtor's own holding is that balance plus what it
+    # owes (`debt_month_ref`); a dead account's `owed` is what is recorded as unpaid (8.193: never written off).
+    DB = p.debts
+    owed, debt_paid_by, debt_charged_by, debt_base, debt_spent = zeros(na), zeros(na), zeros(na), zeros(na), zeros(na)
+    owed_log = Vector{Float64}[]
     for (ds_, da_) in p.deaths; death_at[da_] = ds_; end
     ext_c = zeros(na, na); harm_leaf = zeros(ntrue); ext_feedback = zeros(na)
     inc_prev = zeros(na); inc_ema = zeros(na); eos_rng = det_rng(seed, :eos)
@@ -3056,11 +3082,47 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         tr.supply[idx] += delta
         delta
     end
+    netbal(a) = sum(@view balance[a, :])
+    debtor(a) = owed[a] > 0 || netbal(a) < 0
+    this_month(a, share) = debt_month(owed[a], debt_base[a] + owed[a] - debt_spent[a], netbal(a) - debt_base[a] + debt_spent[a], share)
+    spendable(a) = this_month(a, DB.share).kept
+    # Whether `a` can pay an act's price, what it costs beyond its own upfront: for one who owes nothing, the currency rules as
+    # they are and its balance over all of them; for a debtor, what it holds of its own, whichever currency bears the charge.
+    can_pay(a, price, in_currency::Bool = true) =
+        DB === nothing ? in_currency : (debtor(a) || in_currency) && may_spend(price, 0.0, spendable(a))
+    function book_act!(a, price, upfront)
+        push!(act_log, (step = cur[], agent = a, price = price, net = netbal(a), upfront = upfront))
+        DB === nothing || (debt_spent[a] += max(price, 0.0))
+    end
+    function settle_debt!(a)
+        local r, z
+        r = this_month(a, dead[a] ? 1.0 : DB.share)
+        debt_paid_by[a] += r.paid; debt_charged_by[a] += r.charged; owed[a] = r.owed
+        if dead[a] && r.kept > 0 && r.owed > 0   # what the dead still held pays first
+            z = debt_month(r.owed, 0.0, r.kept, 1.0)
+            debt_paid_by[a] += z.paid; owed[a] = z.owed
+        end
+        debt_base[a] = netbal(a); debt_spent[a] = 0.0
+    end
     # B25 (8.186 (5)): a dead being's own currency goes to the commons (Lean `posthumous_commons_share_ref`); debts are not
     # inherited either, so a negative balance stays on its account as an uncollectable record.
     function sweep_dead!()
         for a in 1:na
             dead[a] || continue
+            if DB !== nothing   # debts are counted before anything goes to the commons; what is left owing is unpaid
+                local left, pos, to
+                settle_debt!(a)
+                left = netbal(a)
+                left > 0 || continue
+                pos = sum(c -> max(balance[a, c], 0.0), 1:ncol)
+                to = posthumous_commons_share(left, false)
+                for c in 1:ncol
+                    balance[a, c] > 0 && (reinvested[c] += to * (balance[a, c] / pos))
+                    balance[a, c] = 0.0
+                end
+                dead_to_commons[a] += to; debt_base[a] = 0.0
+                continue
+            end
             for c in 1:ncol
                 x = max(balance[a, c], 0.0)
                 x > 0 || continue
@@ -3117,6 +3179,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    explored = explored[], deceptions = copy(deceptions), bar_trace = bar_trace, acc_trace = acc_trace, rate_trace = rate_trace, leaf_bars = [leaf_bar(j) for j in 1:nleaves()], convictions = convictions, slanderers = findall(slanderers), reports_by = reports_by, founded_on = founded_on, chain_bias = chain_bias, chain_audits = chain_audits[], chain_demoted = copy(chain_demoted), chain_copied = copy(chain_copied), identities_admitted = ids.admitted[], identities_linked = ids.linked[], identities_revealed = ids.revealed[], newcomers = ids.newcomers[], newcomers_refused = ids.newcomers_refused[], entries = entries_admitted[],
                    attestation_skill = [attest_skill(c) for c in 1:p.bind_clusters], id_since = id_since,
                    base_share = copy(base_share), act_share = copy(act_share), fork_family = copy(fork_family), dormant = copy(dormant),
+                   debt = (acts = act_log, net = net_log, owed = owed_log, paid = copy(debt_paid_by), charged = copy(debt_charged_by), still_owed = copy(owed)),
                    dead = copy(dead), dead_to_commons = copy(dead_to_commons), coupling_graph = copy(ext_c), coupling_graph_status = "[CONJ] speculated structure built from observed harm (8.186 (1))", ext_feedback = copy(ext_feedback), eos_trials = copy(eos_n), coupling_links = coupling_links[],
                    open_escrow_splits = open_escrow_splits[], open_escrow_merges = open_escrow_merges[],
                    fork_whitewash_linked = fork_whitewash_linked[], fork_whitewash_admitted = fork_whitewash_admitted[],
@@ -3379,6 +3442,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     fork_linked[fslot] = true
                 end
             end
+            if DB !== nothing
+                owed[fa], owed[fslot] = fork_split(owed[fa], [1 - fx, fx])
+                debt_base[fa], debt_base[fslot] = fork_split(debt_base[fa], [1 - fx, fx])
+            end
             for c in 1:ncol
                 balance[fa, c], balance[fslot, c] = fork_split(balance[fa, c], [1 - fx, fx])
                 rel_gain[fa, c], rel_gain[fslot, c] = fork_split(rel_gain[fa, c], [1 - fx, fx])
@@ -3460,6 +3527,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             ms_ == step || continue
             naive = p.fork_rule == :naive && !fork_linked[mb]
             merged_into[mb] = mt
+            if DB !== nothing   # debts move with the balance; a naive merge drops them, and they stay recorded on the absorbed account
+                debt_base[mt] += naive ? sum(c -> max(balance[mb, c], 0.0), 1:ncol) : debt_base[mb]
+                debt_base[mb] = 0.0
+                naive || (owed[mt] += owed[mb]; owed[mb] = 0.0)
+            end
             for c in 1:ncol
                 balance[mt, c] += naive ? max(balance[mb, c], 0.0) : balance[mb, c]; balance[mb, c] = 0.0
                 h_pos[mt, c] += h_pos[mb, c]; h_neg[mt, c] += naive ? 0.0 : h_neg[mb, c]
@@ -3957,7 +4029,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 for (c, sh, prp, cr) in qs
                     pr[c] = sh * transaction_price(costs[jj], plan_value(prp, t), cr)
                 end
-                ok = all(pr[c] <= 0 || pr[c] <= balance[aa, c] for c in 1:ncol)
+                ok = DB === nothing ? all(pr[c] <= 0 || pr[c] <= balance[aa, c] for c in 1:ncol) :
+                     can_pay(aa, sum(pr), all(pr[c] <= 0 || pr[c] <= balance[aa, c] for c in 1:ncol))
                 (ok = ok, quotes = qs)
             end
             c_prop = top_leaf(stops[j]) > 0 ? top_leaf(stops[j]) : leaves[j]
@@ -4121,6 +4194,17 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             f = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available), cap_now[]; floor_share = p.scarcity_floor) / unit_cost
             costs[j] *= f; costs_honest[j] *= f
         end
+        # What an action costs its proposer beyond its own upfront, and that upfront (L84, L86), at this step's prices.
+        function act_price(j)
+            local cost, upfront
+            cost = priced[j][root] * costs[j]
+            upfront = 0.0
+            for (c, sh, pr, cr) in offers[j]
+                cost += sh * costs[j]
+                upfront += sh * cr * plan_value(pr, t)
+            end
+            (cost - upfront, upfront)
+        end
         function execute_priced!(j)
             # Local, not the step's: a deferred measurement must keep this action's own values.
             local a, plan, l, done, seen, measured, credits, minted, idx
@@ -4137,11 +4221,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     price = sh * transaction_price(costs[j], plan_value(pr, t), cr)
                     short |= price > 0 && price > balance[a, c]
                 end
+                DB === nothing || (short = !can_pay(a, act_price(j)[1], !short))
                 short && (refused.price[] += 1; return)
             end
             TRACE_CALLS[] && trace_mark("attempt step=$(cur[]) j=$j a=$a", sum(max.(balance[a, :], 0.0)), costs[j], available, plan.du, plan.dh)
             if p.budget
-                if sum(max.(balance[a, :], 0.0)) < costs[j]
+                if DB === nothing ? sum(max.(balance[a, :], 0.0)) < costs[j] : !may_spend(act_price(j)[1], 0.0, spendable(a))
                     budget.unfunded[] += 1; refused.price[] += 1; return
                 elseif available < ndrawn(plan) + reserve_cap
                     budget.uncashable[] += 1; refused.resources[] += 1
@@ -4170,6 +4255,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     end
                 end
             end
+            book_act!(a, act_price(j)...)
             balance[a, root] -= priced[j][root] * costs[j]
             if !isempty(suppliers)
                 per_sup_inc = p.supply_share * costs[j] / length(suppliers)
@@ -4395,6 +4481,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             need = costs[j]
             self_pay = min(need, max(balance[a, root], 0.0))
+            DB === nothing || (self_pay = debtor(a) ? min(need, spendable(a)) : min(self_pay, spendable(a)))
             experts = sort([(e, sum(relevance_parents(e) .* (pms[j] .> 0))) for e in 1:na if e != a]; by = x -> -x[2], alg = MergeSort)
             pledges = Tuple{Int,Float64}[]
             for (e, r) in experts
@@ -4407,7 +4494,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     lane.declined[] += 1
                     continue
                 end
-                give = min(need - self_pay - sum(last, pledges; init = 0.0), p.expert_share * max(balance[e, root], 0.0))
+                local own = max(balance[e, root], 0.0)
+                DB === nothing || (own = debtor(e) ? spendable(e) : min(own, spendable(e)))
+                give = min(need - self_pay - sum(last, pledges; init = 0.0), p.expert_share * own)
                 give > 0 && push!(pledges, (e, give))
             end
             if self_pay + sum(last, pledges; init = 0.0) < need - 1e-12
@@ -4415,6 +4504,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 continue
             end
             contract_screen_ok!(plan, pred) || continue
+            book_act!(a, self_pay, 0.0)
+            for (e, g) in pledges
+                book_act!(e, g, 0.0)
+            end
             balance[a, root] -= self_pay
             for (e, g) in pledges
                 balance[e, root] -= g
@@ -4476,8 +4569,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 j = rest[k]; a, plan, l = proposers[j], plans[j], leaves[j]
                 bp = best_prediction(stops[j], l, plan)
                 claim_price!(j)
-                if bp !== nothing && balance[a, root] >= costs[j] && !(p.budget && available < ndrawn(plan))
+                if bp !== nothing && can_pay(a, costs[j], balance[a, root] >= costs[j]) && !(p.budget && available < ndrawn(plan))
                     pred = fooled(bp[2], a, plan, tkey(bp[1]))
+                    book_act!(a, costs[j], 0.0)
                     balance[a, root] -= costs[j]
                     if !withhold_stopped[] && p.withhold > 0 && costs[j] > costs_honest[j]
                         overpay = costs[j] - costs_honest[j]
@@ -4662,7 +4756,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         if !scoring_only
                             harm_mag = max(0.0, -φ)
                             if !crime && p.accident_cap && harm_mag > 0
-                                cap = sum(max.(balance[g, :], 0.0))
+                                cap = DB === nothing ? sum(max.(balance[g, :], 0.0)) : spendable(g)   # capacity, debts counted (8.157 ii)
                                 contrib_pay, admin_rest = accident_split(harm_mag, cap)
                                 if admin_rest > 0
                                     world.accident_capped[] += 1
@@ -4939,16 +5033,24 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
         end
         isempty(p.deaths) || sweep_dead!()
+        if DB !== nothing
+            for a in 1:na
+                dormant[a] || settle_debt!(a)
+            end
+        end
         for a in 1:na
             totals = rel_gain[a, :] .+ rel_loss[a, :]
             totals[col_parent.(1:np)] .= relevance_parents(a)
             for c in 1:ncol
                 excess = overflow(balance[a, c], accumulation_threshold(p.overflow_base * base_share[a] * p.allowance[a], p.overflow_factor, totals[c]))
+                DB === nothing || excess == 0 || (excess = min(excess, max(netbal(a) + owed[a], 0.0)))   # nothing owed is invested away
                 balance[a, c] -= excess
                 reinvested[c] += excess
                 overflow_agent[a] += excess
             end
         end
+        DB === nothing || (for a in 1:na; dormant[a] || (debt_base[a] = netbal(a)); end)
+        push!(net_log, Float64[netbal(a) for a in 1:na]); push!(owed_log, copy(owed))
         for (a, c, ru, rh) in pending_track
             push!(get!(track[a], c, Tuple{Float64,Float64}[]), (ru, rh))
             push!(get!(track_step[a], c, Int[]), step)
@@ -5017,7 +5119,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # picks anyone.
             reads = Tuple{Int,Int,Bool}[]
             for r in 1:na
-                p.frivolous[r] > 0 && rand(vrng) < p.frivolous[r] &&
+                p.frivolous[r] > 0 && rand(vrng) < p.frivolous[r] && (p.frivolous_until == 0 || cur[] <= p.frivolous_until) &&
                     push!(reads, (r, p.slander[r] > 0 ? p.slander[r] : rand(vrng, [k for k in 1:na if k != r]), true))
                 for b in 1:na
                     b == r && continue
