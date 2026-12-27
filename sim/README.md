@@ -1829,6 +1829,43 @@ bodies against 0.68 ± 0.30 without (2 standard errors): with bodies, a rise of 
 0.5. The floor loses more than the median (2.83 levels against 2.13). All six predictions held. The food and hazard sweeps do nothing in a
 fed world; where basics are short for years most people die, and the death counts are not to be relied on.
 
+## Harm averted, on its own (UW16 stage 2h, 8.251, 8.255; `sim/src/averted.jl`, probe `P112`)
+
+Whoever averts a hazard is paid a share of the liability expected (chance times harm), read from the averter's first record of
+it, by whoever would have answered for the harm (informed, or under a duty). The responsible's obligations for harm already done
+are met first; what it cannot pay the commons advances and it owes. The advance is paid partly at once (by credence) and the
+rest when the hazard's causes are examined. Staging shown: the held part is not paid, the averter returns what it received and is
+charged the revealer's reward and the audit, and its record lowers its credence and, after a pattern, a panel bars it
+(`averted_justice`). Every amount is in the one currency of the hazard's domain. Wired into nothing. Rules:
+`BenefutureReference/Averted.lean`; theorems: `Benefuture/Subgoals/Averted.lean`.
+
+**Parsimony.** New: `averted_reward_ref` (no rule pays for a hazard before harm: AdvAp pays for a flaw revealed, causal
+distribution for an outcome measured); `averted_available_ref`, `averted_balance_ref`, `averted_owed_ref` (a balance with
+obligations in one domain: no rule held one); `averted_release_ref`, `averted_charge_ref`, `averted_commons_back_ref`,
+`averted_responsible_back_ref`, `averted_cancel_ref` (the settlement of found staging). Reused: `accident_contributor_ref` and
+`accident_admin_ref` (the commons carries the shortfall), `escrow_upfront_ref`, `advap_reward_ref`, `caught_charge_ref`,
+`is_crime_ref`, `sanction_escrow_credence_ref`, `rehabilitate_restraint_ref`. Candidates for removal: the three balance rules,
+once debts are settled by currency in the whole world (UW16 stage 2).
+
+**Noise** (the study's, not the module's): the chance an examination traces a staging (swept 0.1 to 0.9) and of one wrongly shown
+(0.01, `p_false_trace`); who acts with and without the reward (0.5, 0.1). The module reads the recorded chance and harm as they
+are: the models' error on them is not modelled.
+
+**Gaming.**
+- Waiting for a hazard to grow: the first record sets the reward. Open: an averter that sees and does not record until it grows.
+- Averting one's own hazard or one's own duty: no reward. Open: a hazard whose cause is not traced to the averter.
+- A stager with a partner: a solvent pair loses whenever found out; with a broke stager the commons pays, and staging pays below
+  a chance of tracing of about 0.39 at share 0.5.
+- A broke pair with an accomplice who reveals them: the revealer is paid in full by the commons and nothing comes back (probe
+  counterexample). Open.
+- A broke averter keeps what it was paid upfront and, unfound, the reward, although it owes for harm done. Open.
+- Inflating the recorded chance or harm: paid by the commons when the stager is broke. The dispute and the slander charge of
+  8.251 condition 4 are not built here.
+- Splitting one hazard into many under the threshold earns nothing; many above it each earn their share.
+
+**Results** (`battery/results/uw16h_averted.md`, `battery/uw16h_averted.jl`): of the six predictions fixed before the code, (1),
+(2) and (4) held; (3) and (5) missed; (6) reported.
+
 ## Governed thresholds
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.
@@ -1875,6 +1912,7 @@ ratified.
 
 | Gate | Parameter | Default | Source |
 |---|---|---|---|
+| Harm averted (`P112`): the averter's share of the liability expected, and the expected harm above which a hazard is significant; the revealer's reward and audit are AdvAp's (`adv_share`, `adv_floor`, `audit_cost`), restraint the whole world's (`sanction_pattern_min` 3, `restraint_term` 6 to 60, decay 0.7) | `AvertedParams.share`, `.sig` | 0.5, 0.1 | judgment; share below 1 (8.251), `sig` in the harm's units (L34, L25); share swept 0.1 to 0.9 |
 | Floor quantile and significance | `ToyParams.q`, `ToyParams.th` | 0.1, 1.0 | L74, L48 |
 | Credence-ballot calibration prior and minimum record (M5, 8.121) | (prior slope 0.5, 5 records, log-odds cap 10) | 0.5, 5, 10 | judgment |
 | Long-term offset (E4 replay, 8.116): happiness retention, understanding compounding, offset premium scale, soft bar | `h_retention`, `u_compounding`, `offset_scale`, `soft_bar` | 0.3, 1.5, 0.05, 0.05 | judgment; hedonic adaptation is partial and event-dependent (to be swept) |

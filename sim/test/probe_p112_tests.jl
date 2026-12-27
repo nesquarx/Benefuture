@@ -100,3 +100,20 @@ end
     @test r.resp.owed[1] <= 1.0e6 + P112.share * 40.0
     @test r.commons[1] >= 0
 end
+
+@testset "P112 justice beyond currency: the record lowers credence, restraint only after a pattern" begin
+    j(found) = BenefutureSim.averted_justice(found, 10)
+    @test j(0) == (credence = 0.5, months = 0)
+    @test j(1).credence < 0.5 && j(1).months == 0 && j(2).months == 0
+    @test j(3).months > 0
+    @test j(5).months > j(4).months > j(3).months
+    @test j(10).months <= 60
+end
+
+@testset "P112 counterexample: a broke pair gains by having an accomplice reveal it" begin
+    r = p112_one(; resp = p112_broke(), avr = BenefutureSim.Account(1; balance = 0.0, owed = 1.0e6), staged = true)
+    R = P112.share * 40.0
+    @test r.out.revealer ≈ R + P112.adv_floor     # paid in full by the commons
+    @test r.avr.balance[1] == 0.0                  # nothing comes back to the commons
+    @test r.commons[1] > r.out.revealer            # and the accomplice's reward comes out of it
+end
