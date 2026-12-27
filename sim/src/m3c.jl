@@ -1571,6 +1571,18 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     act_rows = NamedTuple{(:step, :actor, :known, :gain, :reached, :above),Tuple{Int,Int,Float64,Float64,Int,Int}}[]
     credit_rows = NamedTuple{(:step, :actor, :credit),Tuple{Int,Int,Float64}}[]
     band_gain, to_children = zeros(25), Ref(0.0)
+    # Who the records show in use this month (UW16 step 3.4): acted, taught, or taught by an act or a lesson. `acted_or_reached`
+    # also takes those an act reached to no gain. By being: months grown, months reached or acting, months in use, and start and end.
+    used_now, busy_now = Set{Int}(), Set{Int}()
+    use_open, use_forgot, use_months = zeros(2), zeros(2), zeros(Int, 2)   # [idle, in use]
+    band_use, band_grown = zeros(25), zeros(Int, 25)
+    person_months, person_busy, person_used = Int[], Int[], Int[]
+    person_start = Float64[]
+    function grow_counts!(n)
+        while length(person_months) < n
+            push!(person_months, 0); push!(person_busy, 0); push!(person_used, 0); push!(person_start, NaN)
+        end
+    end
     actor_gone(a) = actor_on && a > 0 && dead[a]
     # What the actor knows is its person's (8.261, S6; UW16 step 3.3). Understanding stands on the aptitude's scale as a factor
     # relative to the median actor's at the start (`known_mid`; levels have their zero at school entry), so that actor starts
@@ -2567,13 +2579,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         u_apply!(done.du)
         a = acting[]
         a > 0 && person[a] > 0 || return
+        push!(used_now, person[a]); push!(busy_now, person[a])
         mine = before_u[person[a]] - pop_tacit[person[a]]
         gain, reached, above = 0.0, 0, 0
         for b in eachindex(before_u)
             (b <= length(done.du) && living_being(b)) || continue
             g = s.u[b] - before_u[b]
-            (done.du[b] != 0 || done.dh[b] != 0) && (reached += 1)
+            (done.du[b] != 0 || done.dh[b] != 0) && (reached += 1; push!(busy_now, b))
             g > 0 || continue
+            push!(used_now, b)
             gain += g
             s.u[b] - pop_tacit[b] > max(before_u[b] - pop_tacit[b], mine) + 1e-9 && (above += 1)
             if pop_born[b] == 0
@@ -2876,8 +2890,22 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         gained = Float64[max(s.u[b] - body_u[b], 0.0) for b in 1:n]
         # A being not yet grown is being brought up, so what it has learned is in use (assumption); a grown being's share is the world's.
         use = Float64[pop_born[b] > 0 ? 1.0 : BP.use for b in 1:n]
+        open_before = work_log ? Float64[b <= length(body.fragile) ? body.fragile[b] : 0.0 for b in 1:n] : Float64[]
         r = body_step!(body, BP; years = being_age ./ p.pop_year, u = s.u, tacit = pop_tacit, shortfall = short, gained = gained,
                        use = use, alive = being_alive, sd = lp.sd)
+        if work_log
+            grow_counts!(n)
+            for b in 1:n
+                being_alive[b] && pop_born[b] == 0 || continue
+                k = b in used_now ? 2 : 1
+                use_open[k] += open_before[b]; use_forgot[k] += r.forgetting[b]; use_months[k] += 1
+                band = min(being_age[b] ÷ (5 * p.pop_year) + 1, 25)
+                band_use[band] += use[b]; band_grown[band] += 1
+                isnan(person_start[b]) && (person_start[b] = s.u[b])
+                person_months[b] += 1; person_busy[b] += b in busy_now; person_used[b] += b in used_now
+            end
+            empty!(used_now); empty!(busy_now)
+        end
         before = peak_now()
         for b in 1:n
             s.u[b] -= r.ageing[b]; pop_tacit[b] -= r.tacit_ageing[b]; body_aged[] += r.ageing[b]
@@ -2967,7 +2995,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             du = zeros(length(s.u))
             src = Dict(k => 0.0 for k in LEARNING_SOURCES)
             before = peak_now()
-            pop_breakthroughs[] += learning_month!(ls, lp, du, src, adults_now, kids, pop_trng, pop_trng, pop_rrng; work = false)
+            taught_now = work_log ? falses(length(s.u)) : nothing
+            pop_breakthroughs[] += learning_month!(ls, lp, du, src, adults_now, kids, pop_trng, pop_trng, pop_rrng; work = false, used = taught_now)
+            taught_now === nothing || union!(used_now, findall(taught_now))
             pop_lessons_cnt[] += length(kids) + length(adults_now)   # one lesson each: school or an adult class
             s.u .+= du
             fall!(:teaching, before)
@@ -3350,7 +3380,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                actor_months = copy(actor_months), actor_deaths = copy(actor_deaths),
                                                acts_unpersoned = acts_unpersoned[]),)))
         skill_on && (out = merge(out, (actor_scale = [person_scale(a) for a in 1:na],)))
-        work_log && (out = merge(out, (work_log = (acts = copy(act_rows), credits = copy(credit_rows), band_gain = copy(band_gain), to_children = to_children[]),)))
+        work_log && (out = merge(out, (work_log = (acts = copy(act_rows), credits = copy(credit_rows), band_gain = copy(band_gain), to_children = to_children[],
+                                              use = (open = copy(use_open), forgot = copy(use_forgot), months = copy(use_months),
+                                                     band_use = copy(band_use), band_grown = copy(band_grown),
+                                                     person = [(months = person_months[b], busy = person_busy[b], used = person_used[b],
+                                                                start = person_start[b], last = s.u[b], alive = being_alive[b])
+                                                               for b in eachindex(person_months) if person_months[b] > 0])),)))
         out
     end
     if skill_on

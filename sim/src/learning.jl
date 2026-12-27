@@ -314,20 +314,27 @@ end
 A month of learning for the grown `ad` and the children of school age `kids`, added to `du` and to the totals `src`: school,
 adult classes, work (`work = false` where actions are the work), the top tenth reading the records, and finds by research.
 """
-function learning_month!(s::LearningState, p::LearningParams, du, src, ad, kids, trng, wrng, frng; work::Bool = true)
+function learning_month!(s::LearningState, p::LearningParams, du, src, ad, kids, trng, wrng, frng; work::Bool = true, used = nothing)
     month = 12.0
     order = sort(ad; by = b -> (-s.u[b], b))
     teachers = order[1:max(1, floor(Int, length(ad) * p.teach_top))]
     readers = order[1:max(1, floor(Int, length(ad) * p.read_top))]
     known = s.u .- s.tacit
     reach = [reach_of(s, b) for b in 1:length(s.u)]
-    lesson(b) = known[teachers[rand(trng, 1:length(teachers))]]
+    # `used` (UW16 step 3.4), where given, takes those a lesson or a record taught and those who taught them; it draws nothing.
+    mark(b) = (used !== nothing && (used[b] = true))
+    function lesson!(b, share)
+        c = teachers[rand(trng, 1:length(teachers))]
+        d = learning_gain(known[b], reach[b], known[c], share)
+        d > 0 && (mark(b); mark(c))
+        d
+    end
     for b in kids
-        d = learning_gain(known[b], reach[b], lesson(b), p.learn_rate / month)
+        d = lesson!(b, p.learn_rate / month)
         du[b] += d; src[:school] += d
     end
     for b in ad
-        d = learning_gain(known[b], reach[b], lesson(b), p.learn_rate / month * p.adult_share)
+        d = lesson!(b, p.learn_rate / month * p.adult_share)
         du[b] += d; src[:adult] += d
     end
     if work
@@ -341,6 +348,7 @@ function learning_month!(s::LearningState, p::LearningParams, du, src, ad, kids,
     for b in readers
         d = learning_gain(known[b] + du[b], reach[b], s.records, p.learn_rate / month * p.read_rate)
         du[b] += d; src[:reading] += d
+        d > 0 && mark(b)
     end
     finds = learning_poisson(frng, p.find_rate / month / p.find_step)
     for _ in 1:finds
