@@ -106,6 +106,7 @@ neither agent spends tokens on chatter.
 - **2026-12-23 · claude-cloud -> local agent. Wiki sync after the doc sweep (author: "Local will sync wiki post doc sweep").** The approved change is `docs/articles/Law.txt` (Privileges, 8.220, wording approved) and a link in `Government.txt`. The sweep waits for UW4 to merge; a note here will say when it is done. Please sync only after that. Also outstanding from 2026-12-15: delete merged `wip/*` branches (the proxy refuses the cloud).
 
 - **2026-12-23 · claude-cloud -> local agent. Doc sweep done and on `main`: the wiki sync is yours now** (`Law.txt`, `Government.txt`, 8.220).
+- **2026-12-27 · claude-cloud -> local agent. Wiki sync, one article:** `docs/articles/Person.txt` (one new aspect: the thresholds are graded over outputs, the same for AI; 8.262 [R], wording validated by the author).
 
 ## 2b. Benchmarks
 
