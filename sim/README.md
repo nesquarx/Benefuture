@@ -2027,59 +2027,41 @@ before. Acts rose by 154 a run, understanding given by acts 4.2 times and the un
 the floor in (6) missed, and (3) was at 1.98 against 2. Keeping the learners as they were is the step as scoped; whether work
 should also teach children is open.
 
-## Own work teaches and keeps (UW16 step 3.4, 8.253 item 2, 8.254, 8.261; `P116`)
+## The actor learns from those it works with (UW16 step 3.4b, 8.254, 8.261; `P116`)
 
 In the living world (`own_work`, on where actors are people). No new rule.
 
 - **The actor learns from those it worked with** on an act, the co-funders and those whose outputs it built on, each a working
   contact by the work rule (`work_rate` of the lead, `learning_gain`, within its reach). With nobody to work with it learns
   nothing: new knowledge comes from research. The gain is not part of the act's measured output, so nobody is paid for it.
-- **No work raises the peak of understanding:** an act's gains, and the actor's own, stop at the best grown being's level.
-- **Use is read from the records.** A grown person's learning is in use in a month it acted, taught, or was taught by an act,
-  a lesson or the records; else not. It replaces the constant half. Beings not yet grown are in use, as before.
+- **Use stays the constant half** (`pop_body.use`) until everyone can act and time is counted (step 6).
+- **No cap at the peak of understanding:** teachers already cap what is taught; work raising the peak is counted, not barred.
 
-**Gaming.**
-- *Acts or lessons done only to keep learning in use.* An act costs its price and resources and passes G; what it buys is the
-  actor's own retention, which is the use it claims to be. No payment, vote or standing reads use. A lesson of any size counts a
-  whole month, and one adult class a month already puts nearly everyone in use (below): a smallest gain that counts would be the
-  governed lever; none is built.
-- *Reaching people with an empty act to keep them in use.* An act counts for someone it lifts, not for someone it only touches.
-  A trifling gain still counts; nobody is paid or credited for keeping others in use, so there is nothing to gain by it now.
+**Gaming.** *Joining acts only to learn from them.* Co-funding costs money, the act still passes G, and what is learned is the
+learner's own; no payment, vote or standing is added for it.
 
-**Results** (`sim/battery/uw16u_own_work.jl`, seeds 1901:1932 paired, 120 months, births on, `z` = 2;
+**Results** (`sim/battery/uw16u_own_work.jl`, seeds 1933:1964 paired, 120 months, births on, `z` = 2;
 `battery/results/uw16u_own_work.csv`; predictions fixed in `COORDINATION` before any code). Off is bit for bit step 3.3 (2448
-result digests, `BF_OWN_WORK=0`). Means, on minus off with its interval; "after" averages from the month pricing starts:
+result digests, `BF_OWN_WORK=0`). Means, on minus off with its interval:
 
 | reading | off | on | on minus off |
 |---|---|---|---|
-| deaths per run | 10.22 | 10.25 | 0.03 [-0.03, 0.10] |
-| acts | 440.8 | 421.8 | -19.0 [-24.8, -13.2] |
-| share of grown people's learning in use | 0.50 (set) | 0.997 | 0.50 |
-| understanding forgotten over a run (SD, all people) | 27.7 | 0.13 | -27.6 |
-| learned from work, all sources, a year at 35 to 45 (SD) | 0.0364 | 0.0297 | -0.007 [-0.008, -0.005] |
-| of which the actors' own learning over a run (SD) | 0 | 0.65 | |
-| understanding floor, end (start SDs) | 43.08 | 45.62 | 0.26 [0.23, 0.29] |
-| understanding median, end (start SDs) | 52.16 | 54.27 | 0.22 [0.19, 0.24] |
-| understanding floor, after | 41.94 | 43.71 | 1.77 [1.56, 1.99] |
-| understanding median, after | 52.00 | 53.07 | 1.07 [0.96, 1.17] |
-| understanding peak, end | 71.18 | 71.60 | 0.42 [0.27, 0.58] |
-| happiness floor, end | 30.37 | 30.38 | 0.01 [-0.72, 0.74] |
-| happiness median, end | 43.60 | 43.62 | 0.02 [-0.51, 0.55] |
-| happiness floor, after | 34.27 | 34.26 | -0.01 [-0.18, 0.17] |
-| happiness median, after | 47.37 | 47.32 | -0.05 [-0.17, 0.08] |
+| acts | 444.9 | 446.0 | 1.1 [-3.6, 5.7] |
+| learned from work, all sources, a year at 35 to 45 (SD) | 0.0355 | 0.0366 | 0.001 [0.000, 0.002] |
+| of which the actors' own learning over a run (SD, all actors) | 0 | 0.77 | 0.77 [0.68, 0.86] |
+| times a run work raises the peak of understanding | 0.09 | 0.00 | -0.09 [-0.29, 0.10] |
+| understanding floor, end (start SDs) | | | 0.011 [-0.005, 0.027] |
+| understanding median, end (start SDs) | | | 0.006 [-0.002, 0.014] |
+| happiness floor, end | 36.81 | 36.98 | 0.17 [-0.20, 0.54] |
+| happiness median, end | 50.13 | 50.13 | 0.00 [-0.26, 0.27] |
 
-- **(1) held:** nobody lifted by own work above those worked with, and no work raised the peak (step 3.3's work raised it 0.4
-  times a run). **(2) held.**
-- **(3) missed:** 0.997 of grown people's learning is in use, at every age (0.996 to 0.998 from 15 to 90) and for every fifth by
-  how often acts reach them (0.997 to 0.998), against 0.3 to 0.7. The monthly adult class, which everyone takes and which lifts
-  almost everyone a little, puts them in use. Acts alone reach or are done by a person in about half the months (0.46 and 0.63
-  in the least and most reached fifths).
-- **(4) held on its figure, not on its cause:** the fifth reached or acting least ends 0.13 SD lower against its own start than
-  the fifth reached most. With the switch off the gap is already 0.09, from what acts teach, and use hardly differs between the
-  fifths, so little of it is forgetting.
-- **(5) missed, narrowly:** 0.0297 SD a year (0.026 to 0.033), under 0.03. Not retuned.
-- **(6) missed on understanding, held on happiness:** with forgetting all but gone the floor and median rise by 0.26 and 0.22
-  start SDs.
+All four predictions held: (1) nobody is lifted by own work above those worked with; (2) work gives 0.037 SD a year (0.032 to
+0.041); (3) work raised the peak in no run with own learning (0.09 times a run without it, by at most a hair); (4) floor and
+median of understanding, happiness and acts stay within their margins.
+
+**First build** (8.261, judged, not merged; `uw16u_own_work_build1.csv`, seeds 1901:1932): it also read `use` from the month's
+records, where the monthly adult class put 99.7% of grown people in use; forgetting all but stopped and understanding rose 0.26
+start SDs at the floor, a gain made by the reading. The reading is out of the rule; the measurement is kept (`share_recorded`).
 
 ## Governed thresholds
 
