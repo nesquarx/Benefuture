@@ -1749,7 +1749,7 @@ honest agent barred; 62 proposals stopped, all the deceivers'; own-deed crimes n
 
 ## The body (UW16 stage 1; `sim/src/body.jl`, probe `P108`)
 
-Hunger, ageing and forgetting by the month, on their own, not yet wired into the whole world. Four things, all in
+Hunger, ageing and forgetting by the month, on their own (wired into the living world below). Four things, all in
 `BenefutureReference/Body.lean` (theorems in `Benefuture/Subgoals/Body.lean`):
 
 - **Hunger.** A body's weight closes on half the distance to where its food leaves it, each month, so it holds both the depth and
@@ -1789,6 +1789,36 @@ multiple comes from one famine.
   show.
 - A teacher or holder counted as "using" knowledge to stop it fading on the books: use must be read from outputs.
 - Letting old holders of unteachable understanding go unreplaced raises nobody's bill; nothing here pays for passing it on.
+
+## The body in the living world (UW16 stage 1b, 8.253, `P109`)
+
+`pop_body` (`M3cParams`; nothing = off) puts the body in the living world; `pop_demography`, and so `:bf`, sets it. It needs
+learned understanding (`pop_learning`); the status quo arm has no living population, so it has no body either. Each month, after
+the month's learning: the food shortfall of everyone alive is the food unmet once food is met first within basics (from the
+supply step; 0 without the living supply); age and disuse take understanding (`:ageing` and `:forgetting` in the record of the
+peak's falls); hunger in infancy lowers a child's reach; hunger deaths are drawn on their own stream (`:body_death`) and go
+through the one death of a being. A month's learning is what a being holds beyond what it held after the last. No record is
+lowered. Nothing of it is measured, paid or charged for: acts are read from their own predicted and observed effects, never from
+a difference of levels across a month, and the body writes no balance or reputation (a hunger death ends the child's support as
+any death does).
+
+**Switches:** `hunger`, `ageing`, `forgetting` (`BodyParams`). With `pop_body = nothing` a run is bit-identical to the build
+before. **World parameters:** `use` 0.5 for grown beings (swept 0 to 1), until people work (UW16 stage 3).
+
+**Assumptions added:** a being not yet grown has all of its learning in use (no source says a young child forgets as an adult
+does); what founders hold at the start is not open to forgetting; everyone shares one food shortfall; the chance of death by
+hunger is independent of the life table's.
+
+**Gaming** (measured by output, nothing new is paid):
+- Starving people to be paid for feeding them: nobody is paid for food given. Care is priced by the units drawn, which fall when
+  basics are short, and a shortage is shared by all alike, so no one can be picked out.
+- Hiding supply to raise a price: that lever (8.133) acts on the actions' stock; where it leaves basics short it now kills as
+  well as hurts. Its counter is unchanged (discovery and clawback), and the harm is not yet traced to the hider.
+- A causer whose child would score poorly gains from its death: the support ends, the price of care not given is returned and
+  nothing unattributed is minted, as for any death.
+- Teaching the same person again what they forgot, paid each time: each restoring is a real gain, but an act is valued at what it
+  lasts, and what will fade unused is paid in full when it is taught. Open: nothing yet reads whether a lesson stayed.
+- Other beings dying raises the supply a head: a shortage is shared alike, so no act can aim it.
 
 ## Governed thresholds
 
@@ -1997,7 +2027,7 @@ panels exist, `verdict`; freedom's harm gate comes with UW13 stage 2.
 ## Noise
 
 Every step that can go wrong in reality has a noise parameter, drawn from its own random stream
-so that turning one off changes nothing else. The body (`P108`): `:body_intake`, `:body_frail`, `:body_age` (section above). Learning (`run_learning`, `P98`): the draw of each lesson's teacher (`:uw13_teacher`), working contacts (`:uw13_work`, Poisson), finds, who makes them and whether they can be taught (`:uw13_find`), deaths, births and the child's make-up (`:uw13_death`, `:uw13_birth`, `:uw13_inherit`), and the starting ages and levels (`:uw13_age`, `:uw13_start`); levels are read exactly, which is a toy assumption to be removed in stage 2. Births with no upfront escrow (8.217): the logged care reading (`pop_care_meas_σ` 0.05) and the measured growth of a stage (`pop_growth_σ` 0.1), stream `:pop_stage`, both untested, range 0 to 0.3. Missed observation of a transaction with a non-member (`nonmember_miss`, stream `:nonmember`, W11 8.188; default 0.05 in `:bf`, range 0 to 0.5; drawn only when a member routes offshore). The Administration's own view of the levels (`admin_view_σ`, stream `:admin_view`, W7c 8.182; default `CALIBRATED.view_σ` 0.3 in `:bf`, 0 in the status quo, range 0 to 0.5) is one such. Nothing is perfect (author ruling 8.33): defaults are Learned effects (8.209): the technique's unexplained individual spread `tech_sd` (stream `:lw_spec` for the spec, the world's plan stream for the draw, 0.3 σ_y, range 0 to 0.4), the technique drawn per proposal (`:lw_pick`), the traits (`:lw_trait`, per being) and the re-test draw (`:lw_retest`); the records carry the markers' own noise (`marker_σ` 0.3), whose range is the sensitivity check on how fast groups are found.
+so that turning one off changes nothing else. The body (`P108`, `P109`): `:body_intake`, `:body_frail`, `:body_age`, and the draw of a hunger death, `:body_death` (sections above). Learning (`run_learning`, `P98`): the draw of each lesson's teacher (`:uw13_teacher`), working contacts (`:uw13_work`, Poisson), finds, who makes them and whether they can be taught (`:uw13_find`), deaths, births and the child's make-up (`:uw13_death`, `:uw13_birth`, `:uw13_inherit`), and the starting ages and levels (`:uw13_age`, `:uw13_start`); levels are read exactly, which is a toy assumption to be removed in stage 2. Births with no upfront escrow (8.217): the logged care reading (`pop_care_meas_σ` 0.05) and the measured growth of a stage (`pop_growth_σ` 0.1), stream `:pop_stage`, both untested, range 0 to 0.3. Missed observation of a transaction with a non-member (`nonmember_miss`, stream `:nonmember`, W11 8.188; default 0.05 in `:bf`, range 0 to 0.5; drawn only when a member routes offshore). The Administration's own view of the levels (`admin_view_σ`, stream `:admin_view`, W7c 8.182; default `CALIBRATED.view_σ` 0.3 in `:bf`, 0 in the status quo, range 0 to 0.5) is one such. Nothing is perfect (author ruling 8.33): defaults are Learned effects (8.209): the technique's unexplained individual spread `tech_sd` (stream `:lw_spec` for the spec, the world's plan stream for the draw, 0.3 σ_y, range 0 to 0.4), the technique drawn per proposal (`:lw_pick`), the traits (`:lw_trait`, per being) and the re-test draw (`:lw_retest`); the records carry the markers' own noise (`marker_σ` 0.3), whose range is the sensitivity check on how fast groups are found.
 mildly imperfect, and exact worlds appear only as limiting cases in tests (`LEGACY` in
 `sim/test/legacy.jl`: the pre-calibration values, passed by tests that isolate a mechanism or pin a
 designed scenario). Model error is relative to the domain's natural spread of outcomes. The
