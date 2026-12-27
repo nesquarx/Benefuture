@@ -2742,8 +2742,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         short = fill(BP.hunger && supply_on ? food_shortfall(1.0 - month_unmet[], BP) : 0.0, n)
         short[1] > 0 && (body_hungry[] += 1)
         gained = Float64[max(s.u[b] - body_u[b], 0.0) for b in 1:n]
-        # A child at school is being taught, so its learning is in use; a grown being's share in use is the world's.
-        use = Float64[pop_born[b] > 0 && being_age[b] >= 12.0 * lp.school_start ? 1.0 : BP.use for b in 1:n]
+        # A being not yet grown is being brought up, so what it has learned is in use (assumption); a grown being's share is the world's.
+        use = Float64[pop_born[b] > 0 ? 1.0 : BP.use for b in 1:n]
         r = body_step!(body, BP; years = being_age ./ p.pop_year, u = s.u, tacit = pop_tacit, shortfall = short, gained = gained,
                        use = use, alive = being_alive, sd = lp.sd)
         before = peak_now()

@@ -22,7 +22,8 @@ Forgetting: a share `held` 1/3 of what is learned stays for good; the rest, unus
 gone in a year).
 
 In the living world (`m3c.jl`, `pop_body`; probe P109): `use` is the share of a grown being's learning in use (a parameter until
-people work, `docs/CALIBRATION.md` 14.3; children at school are being taught, so theirs is 1), and `hunger` switches hunger off.
+people work, `docs/CALIBRATION.md` 14.3; a being not yet grown has all of it in use, an assumption), and `hunger` switches hunger
+off.
 
 Noise (each on its own stream): `intake_σ` relative error of a person's shortfall in a month, `frail_σ` log spread of hunger
 hazard between people (mean one), `age_σ` log spread of ageing rates (mean one). `ageing`, `forgetting` switch those off.

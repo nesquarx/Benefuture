@@ -33,7 +33,8 @@ end
 @timed_testset "Probe: in the living world understanding ages and fades, and records do not (8.253, P109)" begin
     on = p109_run(1301)
     @test p109_falls(on.log; only = (l, b) -> l.older[b]) > 0          # age takes understanding
-    @test p109_falls(on.log; only = (l, b) -> !l.older[b]) > 0         # unused learning fades
+    @test p109_falls(on.log; only = (l, b) -> !l.older[b] && !l.child[b]) > 0   # unused learning fades
+    @test p109_falls(on.log; only = (l, b) -> l.child[b]) == 0         # a child's learning is all in use, and it does not age
     b = on.econ.pop.body
     @test issorted(b.records) && b.faded > 0 && b.aged > 0             # no record is ever lowered
     @test all(f -> f.cause in (:death, :teaching, :research, :work, :side_effect, :ageing, :forgetting), on.econ.peak_falls)
