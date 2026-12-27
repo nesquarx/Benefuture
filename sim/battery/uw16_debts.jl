@@ -87,7 +87,7 @@ function uw16d_reading(seed::Integer, over::NamedTuple; steps::Integer = 120)
     dead = [b for b in eachindex(D.still_owed) if e.dead[b]]
     (floor_u = z.floor_u, median_u = z.median_u, peak_u0 = a.peak_u, peak_u = z.peak_u, sd_u0 = a.sd_u, floor_h = z.floor_h,
      median_h = z.median_h, adults = z.adults, alive = e.pop.population_alive, births = e.pop.births, deaths = e.pop.deaths,
-     actions = length(mine), lane = e.lane_executed, crimes = e.crimes,
+     actions = length(mine), debt_acts_paying = count(x -> x.net < 0 && x.price > 0, mine), debt_pledges = count(x -> x.kind == :pledge && x.net < 0, acts), lane = e.lane_executed, crimes = e.crimes,
      debt_months = count(<(0), reduce(vcat, D.net)) / (months * length(D.net[1])), debt_acts = count(x -> x.net < 0, mine),
      overspent = count(x -> x.price > max(x.net, 0.0) + 1e-9, acts), beyond_own = count(x -> x.price > max(x.held, 0.0) + 1e-9, acts),
      debtors12 = n12, debtors12_active = ok12, big_bills = big, big_acted = big_acted, big_rising = rising, big_rising_of = rising_of,
@@ -153,7 +153,7 @@ function uw16d_report(dir)
     fmt(x) = @sprintf("%.2f [%.2f, %.2f]", ci(x)...)
     arms = unique(first.(keys(rows)))
     ref(a) = startswith(a, "stress") ? "stress_off" : "off"
-    keys_ = ("floor_h", "median_h", "floor_u", "median_u", "peak_change", "deaths", "actions", "debt_months", "debt_acts", "overspent", "beyond_own", "unmet_harm")
+    keys_ = ("floor_h", "median_h", "floor_u", "median_u", "peak_change", "deaths", "actions", "debt_months", "debt_acts", "debt_acts_paying", "debt_pledges", "overspent", "beyond_own", "unmet_harm")
     for s in seeds("off"), a in arms
         haskey(rows, (a, s)) && (rows[(a, s)]["peak_change"] = rows[(a, s)]["peak_u"] - rows[(a, s)]["peak_u0"])
     end
@@ -165,7 +165,7 @@ function uw16d_report(dir)
                 join((@sprintf("%.3g", mean(col(a, k))) for k in ("charged", "paid", "owed", "unpaid")), " | "), " |")
     end
     println("\n## Paired differences from the build before (mean [z = 2, t-inflated])\n")
-    dk = ("floor_h", "median_h", "floor_u", "median_u", "peak_change", "deaths", "actions", "debt_months", "debt_acts", "unmet_harm", "repaired")
+    dk = ("floor_h", "median_h", "floor_u", "median_u", "peak_change", "deaths", "actions", "debt_months", "debt_acts", "debt_acts_paying", "unmet_harm", "repaired")
     println("| arm | ", join(dk, " | "), " |")
     println("|", "---|"^(length(dk) + 1))
     for a in sort(arms)
