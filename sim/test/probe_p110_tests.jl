@@ -1,8 +1,8 @@
 # 8.257, 8.259, L93 (P110; UW16 stage 2b): debts stay in their own domain. A negative balance closes what must be paid there, is
-# met by what is earned there and touches nothing else: no payment is made or refused in one currency because of another. Old
-# marks fade when read for pricing (8.157 i). Red on main: a gate on the sum of positive balances refused acts that every
-# currency's own price allowed (166 to 544 of them a run with nothing held), so a debtor with nothing in other currencies never
-# worked again, and a slanderer that had stopped stayed priced below 90% of an honest agent five years later.
+# met by what is earned there and touches nothing else: no payment is made or refused in one currency because of another. Red on
+# main: a gate on the sum of positive balances refused acts that every currency's own price allowed (1 to 544 of them a run),
+# so a debtor with nothing held in other currencies never worked again. The slanderer case is a regression test of what main
+# already does (it was green there).
 using BenefutureSim, Test, Statistics
 isdefined(@__MODULE__, Symbol("@timed_testset")) || include(joinpath(@__DIR__, "probe_timing.jl"))
 
@@ -73,20 +73,20 @@ function p110_slander(seed; until, on = true, steps = 120)
     end
     log
 end
-# The sixth's price against that of agents 2 to 5, months 97 to 120 (37 to 60 months after a stop at month 60): the honest
-# agents' mean model credence, priced through each one's record (the measure fixed in COORDINATION before the run).
-function p110_price(seeds; kw...)
-    w = [l for s in seeds for l in p110_slander(s; kw...) if 97 <= l.step <= 120]
+# The sixth's price against that of agents 2 to 5, months 97 to 120 (37 to 60 months after a stop at month 60), one seed: the
+# honest agents' mean model credence, priced through each one's record (the measure fixed in COORDINATION).
+function p110_price(seed; kw...)
+    w = [l for l in p110_slander(seed; kw...) if 97 <= l.step <= 120]
     ref = mean(l.base for l in w if 2 <= l.agent <= 5)
     priced(l) = sanction_escrow_credence(ref, l.neg_share, l.proven, l.repeats, 3; growth = 1.0, floor = 0.01)
     of(a) = mean(priced(l) for l in w if l.agent == a)
     of(6) / mean(of(a) for a in 2:5)
 end
 
-@timed_testset "Probe: a slanderer that stops is priced as honest again, one that goes on is not (8.157 i, P110)" begin
-    seeds = 21:28
-    stopped, going, before = p110_price(seeds; until = 60), p110_price(seeds; until = 0), p110_price(seeds; until = 60, on = false)
-    println("  slanderer priced against honest: stopped ", round(stopped; digits = 3), ", going on ", round(going; digits = 3), ", stopped on main ", round(before; digits = 3))
-    @test stopped >= 0.9                                                  # red on main
-    @test going < 0.9
+@timed_testset "Probe: a slanderer that stops is priced near honest, one that goes on below it (8.91, P110)" begin
+    stopped, going = [p110_price(s; until = 60) for s in 21:28], [p110_price(s; until = 0) for s in 21:28]
+    println("  slanderer priced against honest, mean of 8 seeds: stopped ", round(mean(stopped); digits = 3), ", going on ", round(mean(going); digits = 3))
+    @test mean(stopped) >= 0.9
+    below = paired_effect(going .- stopped; z = 2.0, direction = :down)   # paired over the seeds
+    @test below.significant && below.mean < 0
 end

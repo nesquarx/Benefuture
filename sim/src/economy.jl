@@ -916,11 +916,3 @@ function trust_cascade(shared_floor::Real, unmitigated::Real, eff_clusters::Real
     @lccall(sym(:bf_trust_cascade), Float64, (Float64, Float64, Float64),
           Float64(shared_floor), Float64(unmitigated), Float64(eff_clusters))
 end
-
-"""
-    relevant_count(count, relevant, total) -> Int
-
-Lean `relevant_count_ref` (8.157 i): the part of a permanent count still relevant for pricing.
-"""
-relevant_count(count::Integer, relevant::Real, total::Real) =
-    Int(@lccall(sym(:bf_relevant_count), Float64, (Float64, Float64, Float64), count, relevant, total))

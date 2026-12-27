@@ -426,7 +426,7 @@ struct M3cParams
     pop_disasters::Union{Nothing,DisasterParams} # world (8.245, UW15): disasters in the living world, in place of random hazards and dated catastrophes; nothing = those
     privilege_log::Union{Nothing,Vector{Any}} # measurement only (8.228): per step, the observed levels and recorded circumstances; nothing = off; read by no rule
     pop_body::Union{Nothing,BodyParams} # world (8.253; probe P109): the body in the living world, hunger, ageing and forgetting; needs learned understanding; nothing = off
-    currencies_apart::Bool       # (8.257, 8.259, L93; UW16 stage 2b) no payment is made or refused in one currency because of another: no gate on summed balances, the accident cap read per harmed currency, old marks faded when read for pricing; false = the earlier build
+    currencies_apart::Bool       # (8.257, 8.259, L93; UW16 stage 2b) no payment is made or refused in one currency because of another: no gate on summed balances, the accident cap read per harmed currency; false = the earlier build
 end
 
 """
@@ -1405,34 +1405,20 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # each permanent deception and repeated negative-record pattern in domain `c` raises escrow
         # exponentially via `sanction_escrow_credence`, while isolated lapses (`< sanction_pattern_min`)
         # add zero escalation and direct reputation penalties stay proportional (`8.157 iii`).
-        # Old marks fade when read for pricing (8.157 i; switch `currencies_apart`): a harm weighs by its remaining relevance,
-        # losses slower than wins (L101). The record stays whole, and proven deceptions are read whole (8.91).
-        local fade, share, crimes_c, neg_c, pos_c, lost_c, won_c
-        fade = p.currencies_apart
-        crimes_c, neg_c, pos_c, lost_c, won_c = 0, 0, 0, 0.0, 0.0
-        if 1 <= c <= ncol
-            crimes_c, neg_c, pos_c, lost_c, won_c = dom_crime_events[a, c], dom_neg_events[a, c], dom_pos_events[a, c], h_neg[a, c], h_pos[a, c]
-            if fade
-                crimes_c = relevant_count(crimes_c, -rel_loss[a, c], h_neg[a, c])
-                neg_c = relevant_count(neg_c, -rel_loss[a, c], h_neg[a, c])
-                pos_c = relevant_count(pos_c, rel_gain[a, c], h_pos[a, c])
-                lost_c, won_c = -rel_loss[a, c], rel_gain[a, c]
-            end
-        end
         dom_neg = (p.sanction_escalate && 1 <= c <= ncol &&
-                   (crimes_c >= p.sanction_pattern_min ||
-                    (neg_c >= p.sanction_pattern_min && neg_c >= pos_c && lost_c > won_c))) ?
-                  max(crimes_c, neg_c) : 0
+                   (dom_crime_events[a, c] >= p.sanction_pattern_min ||
+                    (dom_neg_events[a, c] >= p.sanction_pattern_min &&
+                     dom_neg_events[a, c] >= dom_pos_events[a, c] && h_neg[a, c] > h_pos[a, c]))) ?
+                  max(dom_crime_events[a, c], dom_neg_events[a, c]) : 0
         dom_neg >= p.sanction_pattern_min && (sanction_escalations[] += 1)
         # An honest miss is no deception (8.91 addendum: never raw error). The record of predicted against measured that the
         # credence already reads holds it; only established deception and repeated harm raise the escrow.
         pma_miss = p.pma_escalates && p.proposal_pma ? pma_misses[a] : 0
-        share = fade ? neg_share(sum(@view rel_gain[a, :]), -sum(@view rel_loss[a, :])) : ledger_neg_share(a)
-        quoted = sanction_escrow_credence(cr, share, deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
+        quoted = sanction_escrow_credence(cr, ledger_neg_share(a), deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
                                           growth = p.ratchet_growth, floor = 1 - p.max_credence)
         log = QUOTE_LOG[]
         log === nothing || push!(log, (step = cur[], agent = a, credence = quoted, base = cr, col = c,
-                                       neg_share = share, repeats = dom_neg, proven = deceptions[a] + pma_miss,
+                                       neg_share = ledger_neg_share(a), repeats = dom_neg, proven = deceptions[a] + pma_miss,
                                        escalated = deceptions[a] + pma_miss > 0 || dom_neg >= p.sanction_pattern_min))
         quoted
     end

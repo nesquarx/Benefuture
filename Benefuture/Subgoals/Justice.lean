@@ -721,20 +721,6 @@ theorem restraint_alarm_interval_mono (minAudits f1 f2 trueN : ℕ) (ratio z : �
   rw [e1, e2]
   nlinarith [mul_nonneg hδ0 hδ0, mul_nonneg hδ0 hd1pos.le, mul_le_mul_of_nonneg_left hdk.le hδ0]
 
-/- ### Old marks fade when read for pricing (8.157 i) -/
-
-/-- The part of a permanent count still relevant for pricing, before rounding. -/
-noncomputable def relevant_part (count relevant total : ℝ) : ℝ := count * min 1 (max 0 (relevant / total))
-
-/-- Fading only fades: the relevant part never exceeds the record. -/
-theorem relevant_part_le_count (count relevant total : ℝ) (h : 0 ≤ count) :
-    relevant_part count relevant total ≤ count :=
-  mul_le_of_le_one_right h (min_le_left _ _)
-
-/-- A record with nothing faded is read whole. -/
-theorem relevant_part_unfaded (count total : ℝ) (h : 0 < total) : relevant_part count total total = count := by
-  unfold relevant_part; rw [div_self h.ne']; norm_num
-
 /-- Voice of a panel expert (`L115` `LqCfdBfDm`, minority clusters get `VW↑`): a minority-cluster
     expert's vote weight is raised by `uplift` (never lowered), a majority expert's is unchanged. -/
 noncomputable def panel_voice (vw uplift : ℝ) (minority : Bool) : ℝ :=

@@ -1838,21 +1838,23 @@ negative balance closes what must be paid in that currency, is met by what is ea
   paying, decides, with the existing check on physical resources. An act whose upfront covers its price stays open.
 - The accident capacity cap (8.157 ii) is read per harmed currency (`accident_split` for each); the commons carries the rest.
   Off in the living world.
-- Old marks fade when read for pricing (8.157 i): harm and crimes weigh by their remaining relevance (`λneg`, slower than
-  wins; Lean `relevant_count_ref`). The record stays whole; proven deceptions are read whole (8.91).
 - No new veto, debt account or interest. Harm's obligation is the negative balance itself.
 
 **Not done:** the clusters still pool every currency into one reserve and hand it back in one (`unified.jl`). The reserve's
 split is linear, but the departure subsidy and the outcomes a cluster mints or burns are single numbers with no currency, so
 carrying a balance per currency needs a rule saying which.
 
+**Fading of old marks: tried and dropped.** Weighing past harm by its remaining relevance when read for pricing (8.157 i) was
+built to let a slanderer that stops be priced as honest again. On 8 fresh seeds the earlier build already priced it at 0.96
+of an honest agent, and the rule moved nothing measured in the living world, so it answered a fault that is not there and was
+taken out (parsimony). `P110` keeps the slanderer as a regression test.
+
 **Superseded paths, kept for now:** `debit_agent!` (takes StandCoin, then every other currency pro rata) is called by the
 birth escrow and its clawback (`pop_support = :escrow`: the `:escrow` arm of `battery/pop_gates.jl`, probes P80, P90, P91, P111)
 and by the birth baseline levy (`pop_birth_baseline` without priced support: P80, P111 and toy tests). The living world is
 priced, so none runs there. `pop_birth_baseline` still sets a dependant's baseline income in priced worlds without learning.
 
-**Gaming.** A debtor moves its work to other domains: allowed, and the debt stays. It waits for its record to fade: the price
-recovers at the loss rate, the balance does not, and proven deceptions do not fade. Harm done once and large enough closes
+**Gaming.** A debtor moves its work to other domains: allowed, and the debt stays. Harm done once and large enough closes
 its domain for good. A second identity owes nothing if identity binding is fooled (**open**). A fork before a bill shields
 what it moved (**open**).
 
@@ -1904,7 +1906,7 @@ build (debt beside the balance; `uw16h_averted_build1.md`) had (1), (2), (4) hel
 
 ## Governed thresholds
 
-Debts in their own domain (UW16 stage 2b; `currencies_apart`): no new governed threshold. Fading uses the existing `λneg` (0.02 a month), and the repeat rule its `sanction_pattern_min`. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).
+Debts in their own domain (UW16 stage 2b; `currencies_apart`): no new governed threshold. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.
 

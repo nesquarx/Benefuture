@@ -24,16 +24,6 @@ def accident_contributor_ref (harm cap : Float) : Float :=
 def accident_admin_ref (harm cap : Float) : Float :=
   if harm <= cap then 0.0 else harm - cap
 
-/-- The part of a permanent count still relevant for pricing (8.157 i): the count times the share of the
-    record's value still relevant (`relevant` of `total`, both magnitudes), to the nearest whole. The
-    count itself is never lowered. -/
-def relevant_count_ref (count relevant total : Float) : Float :=
-  if total > 0.0 then
-    let r := relevant / total
-    let c := if r < 0.0 then 0.0 else if r > 1.0 then 1.0 else r
-    (count * c + 0.5).floor
-  else count
-
 /-- Repeated-pattern escalation count from negative domain reputation events (`pattern(Re_-ve(Dn))`,
     L117; author ruling 8.157 i). Returns `0` while `domNegEvents < patternMin`. -/
 def pattern_escalation_repeats_ref (domNegEvents patternMin : Nat) : Nat :=
