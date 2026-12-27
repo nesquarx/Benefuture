@@ -5124,13 +5124,18 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # marginal, near or below its status bar (`stake_attention`). A frivolous reporter
             # picks anyone.
             reads = Tuple{Int,Int,Bool}[]
+            # Each actor's marginality and ledger share do not depend on who reads, and nothing they rest on changes while
+            # attention is drawn: taken once, marginality once per leaf (it reads the leaf's whole history).
+            marg_leaf = Dict{Int,Bool}()
+            marg = [get!(() -> marginal(b), marg_leaf, argmax(agent_focus[b])) for b in 1:na]
+            neg = [ledger_neg_share(b) for b in 1:na]
             for r in 1:na
                 p.frivolous[r] > 0 && rand(vrng) < p.frivolous[r] && (p.frivolous_until == 0 || cur[] <= p.frivolous_until) &&
                     push!(reads, (r, p.slander[r] > 0 ? p.slander[r] : rand(vrng, [k for k in 1:na if k != r]), true))
                 for b in 1:na
                     b == r && continue
-                    stake = marginal(b) ? agent_focus[r][argmax(agent_focus[b])] : 0.0
-                    chance = p.vigilance / (na - 1) * (1 + p.pattern_attention * ledger_neg_share(b)) * (1 + p.stake_attention * stake)
+                    stake = marg[b] ? agent_focus[r][argmax(agent_focus[b])] : 0.0
+                    chance = p.vigilance / (na - 1) * (1 + p.pattern_attention * neg[b]) * (1 + p.stake_attention * stake)
                     rand(vrng) < chance && push!(reads, (r, b, false))
                 end
             end

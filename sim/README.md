@@ -135,6 +135,11 @@ Acceptance for speed work: `julia --project=sim tools/perf/identity.jl` prints t
 `tools/determinism/trace_probe.jl` matches `tools/determinism/results/m1_t1.json`. Both lack coverage of other
 platforms; the determinism workflow covers those.
 
+The economy step at 120 agents (UW16 step 3.0, 8.261; 120 months, `-t 2`, after compiling; `sim/battery/uw16q_identity.jl`): 92% of
+profile samples were one line of the AdvAp attention draw, which read each actor's marginality, and so a leaf's whole record, once for
+every reader and actor pair. Taken once a step per leaf, every traced result is bit for bit the same and a run at seeds 1501, 1502
+takes 2.5, 2.6 s at 12 agents (before 3.0, 2.7), 3.1, 3.4 s at 24 (4.0, 4.0), 3.1, 3.0 s at 48 (13.1, 7.9) and 4.1, 4.1 s at 120 (72.5, 39.0).
+
 Next candidates, not built: rules over `FloatArray` instead of boxed `Array Float` (allocation inside Lean), the Julia
 allocation of about 3.5 GB per run (GC 12 to 16% of samples), seeds in parallel processes, batteries on GitHub runners.
 
