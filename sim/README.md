@@ -1851,8 +1851,12 @@ commons. New state: what each account owes. There is no commons account: a debto
 dilute a large harm, since records weigh by value. A fork after the bill carries the debt. **Open**: a fork before the bill
 shields what it moved; a second identity owes nothing if identity binding is fooled.
 
-**Measured**: see `sim/battery/results/uw16_debts.md`. The first build (share 0.25, `uw16_debts_share25/`) left a second
-purse: debtors paid from the kept share more often than before the switch.
+**Measured** (`sim/battery/uw16_debts.jl`, seeds 1233 to 1264, `sim/battery/results/uw16_debts.md`): no act is paid from a
+net debtor's balance, acts by agents in net debt fall by about 40%, and most long-term debtors go on acting. The first
+build (share 0.25, `uw16_debts_share25/`) left a second purse: debtors paid from the kept share more often than before.
+**Not claimed**: that a guardian under a very large bill goes on acting and paying (3 bills in the first build, 1 in the
+second). The slanderer probe (two seeds) holds with a measure changed after its first run (the same base credence priced
+through each record, in place of quoted over base).
 
 **Toy assumptions**: no interest; one share for every debt and earner; earnings are netted by month; whether keeping
 nothing discourages work is not testable while accounts do not choose how much to work; under a share below 1 the kept
