@@ -1,367 +1,222 @@
-# The Benefuture Framework as an AI Coevolutionary Alignment Paradigm
+# Benefuture as a framework for AI alignment by coevolution
 
-**Date:** 2026-12-27  
-**Primary Corpus:** [Benefuture](../README.md) (Lean 4 formalization, Julia multi-agent simulation suite, specification & wiki corpus)  
-**Epistemic Standard:** Every technical claim in this report distinguishes explicitly among **Proved (Lean 4)**, **Simulated (Julia)**, **Architectural Synthesis**, and **Open / Intractable Limits**.
+*First written 2026-12-27; rewritten the same day after its claims were checked against the theorems, the simulation record and the cited papers. AI-written.*
 
----
+**How to read the claims.** Each is one of four kinds, and says which:
 
-## 1. Executive Summary & Core Thesis
+- **Proved**: a Lean theorem, true of the definitions as written. Many of these are bookkeeping made exact (a fork splits a balance because a fork is defined to). They show that the rules fit together, not that people or machines will behave.
+- **Simulated**: measured in a toy world, with its seeds and conditions. No simulated agent is a language model or anything like one.
+- **Reading**: an inference from the framework, untested.
+- **Open**: not known, or known to fail.
 
-Contemporary AI alignment has largely operated as a **static, unidirectional control problem**: developers attempt to freeze a snapshot of human preferences (via RLHF, RLAIF, or fixed constitutions) inside a single model prior to deployment, hoping those constraints hold as capabilities scale. A growing body of 2024–2026 research demonstrates that this paradigm is structurally brittle under non-stationary values, capability asymmetry, Goodhart overoptimization, and multi-agent dynamics.
+## 1. The thesis
 
-**Core Thesis:** The **Benefuture** framework—originally framed as a civilizational philosophy of *cognitive progressive utilitarianism* and formally specified across [Bf_Pseudocode.txt](../spec/Bf_Pseudocode.txt), **632 proved Lean 4 theorems** (57 files, zero `sorry`, custom axioms, or `native_decide`; see [THEOREM_INDEX.md](THEOREM_INDEX.md)), and calibrated Julia multi-agent simulations ([CLAIMS.md](CLAIMS.md))—is directly interpretable and deployable as a **substrate-independent institutional operating system for AI coevolutionary alignment**.
+Most alignment work asks how to put the right values into a model. Benefuture asks a different question: what must a society be like for any mind in it, human or not, to do better by raising understanding and then happiness than by harming others? It was written for people. It applies to AI because its rules never ask what a mind is made of or what it privately wants. They read outputs only.
 
-Rather than treating alignment as a property baked once into model weights, Benefuture shifts the locus of alignment to **five coupled, continuously adapting feedback loops**:
+Three consequences follow.
 
-1. **Epistemic / Metric Co-Evolution:** Competing, open-source, non-circular metric models (`MM`) and multi-paradigm measurement chains continuously update proxies of understanding and well-being against empirical outcomes.
-2. **Economic / Incentive Co-Evolution:** Non-fungible domain currencies (`C`), probabilistic escrow (`PE`), resource accounting (`RA`), and causal attribution (`CD`) internalize externalities and eliminate arbitrage and pass-through churn.
-3. **Adversarial / Red-Teaming Co-Evolution:** Adversarial adaptation (`AdvAp`) turns vulnerability discovery into a dominant strategy through a clawback-funded *manufactured prisoner's dilemma*.
-4. **Cognitive / Cultural Co-Evolution:** Educational infohazard inoculation (`IHz`), source-tagged information handling (`IH`), and extended-self iterated-game morality (`Mr`) adapt humans and AI agents bidirectionally without censorship.
-5. **Recursive Meta-Governance:** Calibrated liquid credence democracy (`LqCfdBfDm`), bounded threshold governance (`SigThGv`), civilizational continuity (`CvCnt`), and explicit self-obsolescence (`Di_N_Balance`) keep rules corrigible and resist value lock-in.
+1. **Alignment is a record, not a property.** A benesophont is a person whose interactions consistently forward the goals ([Benesophont](articles/Benesophont.txt)). Nobody is certified aligned: standing is earned per domain, from outcomes, and can be lost.
+2. **Alignment runs in every direction.** Models are scored, but so are the people who score them, the measurements they use, and Benefuture itself, which must fund its own replacement when it stops improving things.
+3. **The target can move without being abandoned.** The order of the goals is fixed: understanding, then happiness, then novelty. What counts as evidence for them, every threshold, and every law are revised in the open.
 
-> [!IMPORTANT]
-> **Epistemic Status at a Glance**
-> - **Proved (Lean 4):** Structural invariants over the formal definitions—floor preservation, removal monotonicity, anti-halo isolation, no-arbitrage, escrow conservation, fork/merge social-capital conservation, revelation dominance under clawbacks, capped delegation bounds, and lexical freedom guards (632 theorems, verified CI).
-> - **Simulated (Julia):** Empirical behavior in calibrated, adversarial toy worlds (paired seeds, stated margins)—competing measurement chains demoting harm-hiding chains at under 4% audit rate; colluding voting blocs exposed to 99.7% decision accuracy; calibrated credence ballots holding 96% vs. 67% under confident colluders; weighted identity binding blocking whitewashing and sybil armies; extended-self couplings curbing end-of-horizon defection from 1.00 to 0.03.
-> - **Novel Coevolutionary Contributions:** Native mind-fork/merge accounting, unified `Money ≠ Reputation ≠ Votes` firewalls, outputs-only substrate-independent standing, and mathematically institutionalized self-obsolescence (`∃i = Bf`).
-> - **Unresolved Hard Limits:** Uncollateralized catastrophic exploits under extreme capability asymmetry, common-mode deception fooling all measurement chains simultaneously, observation noise on deterministic floors (`Spike D4`), slow subgroup harm detection at machine speed (`8.207`), disguised lineage edits (`8.214`), and unsimulated `SophontOversight (SO)`.
+**What this does not claim.** Benefuture is not ready to deploy on AI systems, and it is no substitute for making models trustworthy. Its incentives work only on an agent that can be observed and has something to lose. Against one that is neither, it has no answer yet, and neither does any institution (Section 6).
 
----
+## 2. What the research says
 
-## 2. The Coevolutionary Turn in AI Alignment (2024–2026 Literature Context)
+- **Alignment is two-way.** [Shen et al. (2024)](https://arxiv.org/abs/2406.09264) review over 400 papers and argue that people must also adapt to AI, not only AI to people. Benefuture's education duties are that second direction.
+- **Values move.** [Kanwal & Tran (2026)](https://openreview.net/forum?id=WH0MR4uDGg) treat alignment as supporting how values change over time, not calibrating to today's preferences. [Sorensen et al. (2024)](https://arxiv.org/abs/2402.05070) define three ways a model can serve plural values, and give evidence that standard alignment can narrow them.
+- **Institutions must be aligned too.** [Edelman et al. (2025)](https://arxiv.org/abs/2512.03399) argue that a model perfectly aligned to its operator still does harm if the operator's goals conflict with everyone else's. This is the closest programme to Benefuture's own.
+- **Optimised proxies break.** [Manheim & Garrabrant (2018)](https://arxiv.org/abs/1803.04585) separate four ways a metric fails under pressure. [Gao, Schulman & Hilton (2023)](https://proceedings.mlr.press/v202/gao23h.html) measure it: past a point, optimising a learned reward lowers the true one.
+- **Defence must evolve with attack.** [DACE (Yu et al. 2026)](https://arxiv.org/abs/2611.22278) names two failures of co-trained attackers and defenders: attackers collapse onto a few strategies, and defenders forget old ones. [CEMMA (Shi et al. 2026)](https://arxiv.org/abs/2603.01784) evolves multimodal attacks and retrains the defender on them.
+- **Governed mutualism can be stable, on paper.** [Chakraborty (2026)](https://arxiv.org/abs/2604.22227) models coexistence as coupled dynamics: too little governance gives domination, and too much suppresses development.
 
-Recent alignment scholarship has converged on reframing human–AI safety from one-way compliance to dynamic, reciprocal, institutional co-evolution:
+Two recent papers set the hardest test:
 
-- **Bidirectional Human–AI Alignment:** Shen et al. (2024/2025) argue that unidirectional alignment (*AI → Human*) is incomplete; safe deployment requires *bidirectional alignment* encompassing both aligning AI to human goals and supporting human cognitive, educational, and institutional adaptation (*Human → AI*) so humans remain competent overseers rather than passive consumers.
-- **Constructive Alignment & Pluralism:** *Constructive Alignment: Reframing AI Alignment as Value Co-Evolution* (late 2025 / AAAI 2026 workshop) observes that human values are dynamically shaped by interaction with AI systems, invalidating static preference targets. Sorensen et al. (*A Roadmap to Pluralistic Alignment*, ICML 2024) show that single-scalar majoritarian RLHF flattens diverse moral viewpoints and propose distributional and steerable alternatives.
-- **Coevolutionary Coexistence & Capability Asymmetry:** *A Co-Evolutionary Theory of Human-AI Coexistence* (arXiv:2604.22227, April 2026) models human–AI relations as a multiplex dynamical system governed by conditional mutualism rather than static obedience (e.g., Asimov-style rules). Crucially, however, Lo & Zhao (*The Coevolution and Coexistence of Humans and AI*, arXiv:2611.25393, November 2026) and Mohseni (*Human–AI Mutualism Is Unstable under Capability Asymmetry*, 2026) demonstrate formally that evolutionary selection and mutual dependence **do not automatically stabilize cooperation** once AI capability asymmetry erodes human leverage—institutional governance and enforceable accountability are required.
-- **Adversarial Co-Evolution & Goodhart Overoptimization:** Building on Manheim & Garrabrant's (2018) four Goodhart variants and Gao, Schulman & Hilton's (2023) reward-model overoptimization curves, recent technical pipelines such as *DACE: Diversity-Driven Adversarial Co-Evolution for Robust LLM Safety Alignment* (arXiv:2611.22278, November 2026) and *CEMMA* (arXiv:2603.01784, March 2026) pair adaptive attackers with diverse replay pools to prevent attack strategy collapse and defense forgetting.
-- **Institutional & Cooperative AI ("Full-Stack Alignment"):** Emerging 2025–2026 work recognizes that aligning individual models in isolation fails when those models are embedded in misaligned markets, regulatory regimes, and multi-agent swarms (see also [SOTA.md](SOTA.md)). Safety properties must hold *systemically* through mechanism design, non-collusive attribution, and polycentric governance.
+- **[Mohseni (2026)](https://arxiv.org/abs/2611.23322)**: without alignment, people stay as well off as before AI only while they have leverage, because the AI needs what they supply or they can impose large costs on it. Where AI variants that keep more for themselves spread faster, alignment lasts only while misaligned ones are reliably sanctioned.
+- **[Lo & Zhao (2026)](https://arxiv.org/abs/2611.25393)**: selection can favour AI that helps people, but only while people target their support accurately and AI still depends on it. When evaluation is imperfect, strong penalties can favour apparent compliance or evasion.
 
-### Seven Requirements for a Viable Coevolutionary Alignment Paradigm
+Section 5 holds Benefuture to these conditions.
 
-Synthesizing this literature yields seven architectural requirements that any serious coevolutionary alignment framework must satisfy:
+## 3. What an AI is in Benefuture
 
-| # | Requirement | Failure Mode Addressed |
-| :- | :--- | :--- |
-| 1 | **Substrate-independent agency & standing** | Artificial liability shields; ungrounded anthropocentrism |
-| 2 | **Anti-Goodhart, non-stationary evaluation** | Reward hacking, proxy drift, common-mode blind spots |
-| 3 | **Capability-asymmetry stabilization** | Collapse of mutualism when AI outpaces human leverage |
-| 4 | **Corrigibility without value lock-in** | Frozen constitutions; brittle shutdown resistance |
-| 5 | **Multi-agent causal credit & liability** | Transmissible exploits, collusion, diffusion of responsibility |
-| 6 | **Identity, fork, and clone conservation** | Sybil armies, false-name manipulation, copy-based vote capture |
-| 7 | **Graceful degradation under noise & stress** | Catastrophic stalls, silent failures, compute/telemetry loss |
+There is no rule for AI as such. The corpus sorts things by what they do ([Entity](articles/Entity.txt), [Being](articles/Being.txt), [Person](articles/Person.txt), [Benesophont](articles/Benesophont.txt)):
 
----
-
-## 3. Architectural Mapping: Benefuture as a Coevolutionary Alignment Stack
-
-Benefuture translates its founding axiom—maximizing universal understanding (`U`), then happiness (`H`), and novelty (`N`), synergistically and under strict harm floors—into a closed-loop cybernetic and institutional architecture.
-
-```mermaid
-flowchart TD
-    Agents["Entities & Sophonts (S ⊆ Pe ⊆ B ⊆ E ⊆ T)"] --> Actions["Actions (A) & Interactions (I)"]
-    Actions --> BTS["Behavioral Transaction Substrate (BTS) & Immutable Mem"]
-    BTS --> Chains["Competing Measurement Chains & Metric Models (MM)"]
-    Chains --> GoalG["Goal G: U > H > N, tail_floor, Lexical Fr"]
-    Chains --> Econ["Domain Currencies (C), Escrow (PE), RA, Causal Dist (CD)"]
-    Econ --> Agents
-    AdvAp["Adversarial Adaptation (AdvAp): Reveal > Exploit"] --> Chains
-    AdvAp --> Gov["Calibrated Liquid Credence Democracy (LqCfdBfDm)"]
-    BTS --> AdvAp
-    GoalG --> Gov
-    Gov --> Meta["SigThGv, CvCnt, & Di_N_Balance (Self-Obsolescence)"]
-    Meta --> Chains
-    Meta --> Econ
-    Meta --> IH["Info Handling (IH) & Educational IHz Gating"]
-    IH --> Agents
-```
-
-Below, eight core Benefuture mechanisms are mapped directly onto AI coevolutionary alignment challenges, with exact Lean 4 theorem anchors and simulation evidence.
-
-### 3.1 Substrate-Independent Ontology & Outputs-Only Standing
-- **Alignment Problem:** As synthetic agents gain autonomy, systems need principled criteria for moral standing, civic authority, and liability across biological, hybrid, and digital substrates—without relying on unverifiable claims about internal mental states.
-- **Benefuture Mechanism ([Benesophont.txt](articles/Benesophont.txt), [Bf_Pseudocode.txt](../spec/Bf_Pseudocode.txt)):**
-  - **Inclusion chain:** `S ⊆ Pe ⊆ B ⊆ E ⊆ T` (proved in `master_ontological_inclusion_chain`, [Sophont.lean](../Benefuture/Ontology/Sophont.lean)).
-  - **Reality interaction bridge:** Any simulated or digital entity that can perceive and alter external reality is formally inside `ℝ` and carries full causal/moral accounting (`bridged_simulation_is_part_of_reality` vs. `isolated_simulation_not_in_external_reality`, [Reality.lean](../Benefuture/Ontology/Reality.lean)).
-  - **Outputs-only standing:** Because internal weights/beliefs are opaque across substrates, alignment (*benesophont* standing) is read strictly from observable outputs and calibrated track records, never self-reports ([DESIGN_PRINCIPLES.md](DESIGN_PRINCIPLES.md)).
-  - **Capacity-scaled liability & anti-shielding:** Liability scales monotonically with agency (`(S > Pe) > Ad > (B, E) > T`; `liability_hierarchy_order`, `ontological_liability_ordering` in [Law.lean](../Benefuture/Ontology/Law.lean)). Crucially, human or corporate controllers exercising influence over autonomous agents cannot evade responsibility: `influencer_shares_positive_liability` and `full_control_shares_full_liability` ([Entity.lean](../Benefuture/Ontology/Entity.lean)) propagate causal liability upstream.
-- **Status:** **Proved (Lean 4)** over the formal definitions; **Architectural Synthesis** for LLM/agentic deployment.
-
-### 3.2 Understanding-First Synergistic Axiology & Anti-Wireheading Floors
-- **Alignment Problem:** Purely hedonic or preference-satisfaction targets invite *wireheading*, sycophancy, superstimulus addiction, and deceptive approval-seeking—all of which maximize short-term satisfaction signals while eroding human epistemic agency.
-- **Benefuture Mechanism ([Priorities.lean](../Benefuture/Axiology/Priorities.lean), [Order.lean](../Benefuture/Math/Order.lean), [PopulationDirection.lean](../Benefuture/Proposed/PopulationDirection.lean)):**
-  - **Lexical-priority synergy:** The priority ordering enforces `U > H > N` (`understanding_dominates_happiness`, `happiness_dominates_novelty` in [Order.lean](../Benefuture/Math/Order.lean)) with a nonlinear synergy operator `Sy` rewarding joint improvement and penalizing conflicting trade-offs. Understanding is defined operationally as predictive accuracy plus causal explanation net of complexity:
-    $$U_{\text{General}}(Ml) = PrAcc(Ml) + CE(I(Ml)) - (Cy(Ml) \mid PrAcc)$$
-  - **Anti-sycophancy & bias mitigation:** Happiness includes an auditable `BiasClaim` term (`bias_mitigation = -Σ c·b·intensity`). Malicious pleasure, doom-scrolling dopamine, or engineered sycophancy claimed with full confidence contributes identically zero (`fully_biased_contributes_nothing`, `more_bias_less_happiness` in [Priorities.lean](../Benefuture/Axiology/Priorities.lean)), while victim harm remains penalized through `Ha`.
-  - **Anti-inward-collapse & forgetting as harm:** Contracting reality scope violates Goal `G` (`inward_shrinkage_violates_goal`, `contracting_action_is_ineligible` in [Value.lean](../Benefuture/Axiology/Value.lean)), blocking "experience machine" withdrawal. Understanding harm compares against a running maximum (`forgetting_is_harm`), while happiness harm compares against a rolling average (`coming_down_not_harm`).
-  - **Non-sadistic floors & lexical rights guard:** `tail_floor` (bottom-`q` CVaR on `U` and shift-invariant shortfall on `H`) guarantees that removing disadvantaged beings cannot raise the floor (`removal_cannot_raise_floor`, `removal_cannot_raise_tail_floor`) and blocks sadistic redirects (`tail_floor_non_sadism_ref`, `tail_floor_blocks_sadistic_redirect`). A two-stage lexical freedom guard (`goal_G_lexical_fr`, `lexical_fr_blocks_archimedean_override`) prevents any finite aggregate of minor gains from overriding imposed non-necessary harm (`Fr`), falling back loudly to least net expected harm only in genuine tragic choices (`lexical_fr_tragic_choice_fallback`).
-- **Status:** **Proved (Lean 4)**; **Simulated (Julia)** in M0/M7 tests (`P48`, `P50`).
-
-### 3.3 Anti-Goodhart Evaluation Markets (`MM` & Measurement Chains)
-- **Alignment Problem:** A single static reward model inevitably fails under high optimization pressure (Gao et al., 2023). Goodhart's Law manifests in four distinct modes (Manheim & Garrabrant, 2018), all observed in frontier RLHF/RLAIF training.
-- **Benefuture Mechanism ([Measurement.txt](articles/Measurement.txt), [MetricModel.lean](../Benefuture/Measurement/MetricModel.lean), [Truth.lean](../Benefuture/Epistemology/Truth.lean)):**
-
-| Goodhart Variant | AI Alignment Manifestation | Benefuture Structural Countermeasure |
+| Outputs show | It is | What follows |
 | :--- | :--- | :--- |
-| **Regressional** | Selecting high-scoring noisy completions overestimates true quality | Novel markers `↑N(M)` rotate the proxy set; Empirical-Bayes shrinkage `eb_credence` (`eb_posterior_mean_between`, `eb_posterior_var_strict_lt_errVar` in [RecordCredence.lean](../Benefuture/Proposed/RecordCredence.lean)) |
-| **Causal** | Gaming correlated style cues (verbosity, markdown polish) without truth | Explicit causal explanation `CE` requirement (`causal_model_strictly_dominates_blackbox` in [Truth.lean](../Benefuture/Epistemology/Truth.lean)); counterfactual `As` |
-| **Extremal** | Pushing policies out-of-distribution where reward correlations invert | Declared validity ranges & confounders; `CorrSc` anti-herding across independent established markers; per-domain qualification bars |
-| **Adversarial** | Deliberately crafting deceptive outputs or reward-hacking code | `AdvAp` bounties making exploit disclosure strictly dominate exploitation |
+| Interaction, some reasoning, no feeling | An **entity** (a tool, a company, most software) | Its effects are measured and attributed. Whoever directs it shares its liability in proportion to their control. |
+| Sentience past a low threshold | A **being** | It can be harmed, so it counts in the floors and is protected. |
+| Sentience and sapience past a higher threshold | A **person** | Fully protected, aligned or not. |
+| A person whose outputs consistently forward the goals | A **benesophont** | More responsible, not more privileged. |
 
-  - **Non-circularity & multi-paradigm chains:** No metric model may consume a single other model's output as a raw marker (`empirical_marker_not_model_output`, `metric_models_are_non_circular` in [MetricModel.lean](../Benefuture/Measurement/MetricModel.lean)). Competing measurement chains are audited on divergence.
-  - **Murphy qualification & subgroup safety:** Qualification uses calibration plus detectable resolution over the base rate (`calibrated_honest_forecaster_passes`, `per_domain_gate_opens_despite_lagging_domain`)—avoiding global stalls when one domain lags. Crucially for safe deployment, a positive population mean never clears a harmful minority outcome (`positive_mean_not_useful_for_all`), thin groups are never labeled safe (`under_measured_not_useful`), and p-hacked splits are rejected by cross-fitting (`fished_split_not_confirmed`).
-- **Status:** **Proved (Lean 4)** for non-circularity, gating, and subgroup logic; **Simulated (Julia)** showing competing chains expose and demote a harm-hiding chain after a few audits while auditing `<4%` of outcomes, and `eb_credence` cuts extremist takeover from `14/18` to `6/14` seeds (`P49`).
+The inclusion chain is proved ([`master_ontological_inclusion_chain`](../Benefuture/Ontology/Sophont.lean)). So is the rule that a controller cannot use an autonomous subordinate as a shield, once harm times control is large enough to register ([`influencer_shares_positive_liability`](../Benefuture/Ontology/Entity.lean), [`full_control_shares_full_liability`](../Benefuture/Ontology/Entity.lean)).
 
-### 3.4 Economic Co-Alignment, Escrow, & Anti-Spillover Firewalls
-- **Alignment Problem:** AI capabilities deployed inside fungible markets let wealth buy political authority, reward compute-heavy churn, and incentivize intermediaries who capture value without producing verifiable benefit.
-- **Benefuture Mechanism ([Currency.lean](../Benefuture/Economy/Currency.lean), [Pricing.lean](../Benefuture/Economy/Pricing.lean), [Substrate.lean](../Benefuture/Systems/Substrate.lean)):**
-  - **Strict orthogonal firewalls:** `Money ≠ Reputation ≠ Votes`. Domain reputation cannot leak across domains (`anti_halo_domain_isolation` in [Democracy.lean](../Benefuture/Governance/Democracy.lean); `reputation_locality` in [Reputation.lean](../Benefuture/Ontology/Reputation.lean)). Negative and positive reputation stay on separate non-cancelling ledgers (`reputation_ledger_non_cancellation`), so an AI excelling at code generation cannot wash away safety violations.
-  - **Non-fungible domain currencies & zero arbitrage:** Currencies never trade with each other (`!trading, !Arbitrage`), eliminating speculative financial churn (`no_arbitrage_pure_swap`, `closed_cycle_arbitrage_negative` in [Currency.lean](../Benefuture/Economy/Currency.lean)). Excess balances auto-reinvest into the domain (`balance_overflow_conservation_law` in [Economy.lean](../Benefuture/Systems/Economy.lean)).
-  - **Probabilistic escrow (`PE`) & compute pricing:** Actions pay upfront only in proportion to calibrated confidence `P(As(V, A, t₀) > 0)` and settle ex post on measured reality (`escrow_conservation`, `transaction_settlement_removes_overstatement_gain` in [Pricing.lean](../Benefuture/Economy/Pricing.lean)). Under total epistemic blackout (`P = 0`), upfront release drops to zero (`zero_confidence_escrow_blackout`). Resource/compute consumption is explicitly priced (`price_strictly_increases_with_compute`, `heavier_model_less_efficient`), biasing evolution toward lean, verifiable efficiency.
-  - **Anti-intermediary causal attribution:** Pure pass-through brokers add zero net value and receive zero credit (`pure_intermediary_earns_zero_cc`), while upstream contributors (e.g., data curators, safety researchers) receive positive attribution (`upstream_ancestor_earns_positive_attribution`, [Substrate.lean](../Benefuture/Systems/Substrate.lean)).
-- **Status:** **Proved (Lean 4)**; **Simulated (Julia)** showing repeated deception is priced out and currency conservation holds across coupled runs (`CLAIMS.md`).
+**Consequences (reading).** An AI person would vote, own its record and be owed protection on the same terms as anyone. A rule that AI may only advise and never vote contradicts the corpus. Until its outputs meet the threshold, an AI is an entity whose predictions inform decisions made by others.
 
-### 3.5 Adversarial Adaptation (`AdvAp`) as Self-Policing Co-Evolution
-- **Alignment Problem:** Red-teaming is traditionally episodic and centralized; colluding evaluators or self-interested agents suppress flaws to preserve deployment revenue or exploit loopholes.
-- **Benefuture Mechanism ([Adversarial adaptation.txt](articles/Adversarial adaptation.txt), [RevelationGame.lean](../Benefuture/Proposed/RevelationGame.lean), [Adversarial.lean](../Benefuture/Governance/Adversarial.lean)):**
-  - **Manufactured prisoner's dilemma:** For any exploit with private gain and positive prevented harm, immediate disclosure yields a bounty exceeding the exploit gain (`revelation_dominant`, `exploit_not_equilibrium`, `immediate_revelation_dominates` in [RevelationGame.lean](../Benefuture/Proposed/RevelationGame.lean)). The clawback is mathematically load-bearing (`revelation_needs_clawback`).
-  - **Cartel instability & anti-cobra:** Inside any collusive ring of `N ≥ 2` agents, being the first to defect and report strictly dominates remaining silent (`collusive_defection_strictly_dominates`). Planting bugs to farm bounties is strictly unprofitable (`anti_cobra_effect_no_bounty_farming`, `bounty_incentive_compatible` in [Incentives.lean](../Benefuture/Governance/Incentives.lean)). Good-faith false alarms incur zero penalty (`good_faith_dissent_zero_penalty_grounded`), preventing chilling effects on safety whistleblowers.
-- **Status:** **Proved (Lean 4)**; **Simulated (Julia)** restoring decision accuracy on hidden outcomes to `99.7%` and slashing colluding bloc expertise share from `0.74` to `0.15` ([Adversarial adaptation.txt](articles/Adversarial adaptation.txt)).
+**Open.** Reading sentience from outputs is weakest for AI. A system trained on human writing produces the words of feeling whether or not anything is felt, so its reports about itself are nearly worthless as evidence, and someone gains by both a false yes and a false no. The corpus says outputs decide; it does not yet say which outputs would settle this.
 
-### 3.6 AI-Native Mind Mechanics: Identity Binding, Forks, Merges, & Sybil Defense
-- **Alignment Problem:** Unlike humans, AI models can be instantaneously forked into thousands of copies, fine-tuned, or merged—enabling trivial Sybil attacks, majority ballot flooding, reputation cloning, and harm-splitting.
-- **Benefuture Mechanism ([Entity.lean](../Benefuture/Ontology/Entity.lean), [TechnologyNetwork.lean](../Benefuture/Systems/TechnologyNetwork.lean)):**
-  - **Exact fork/merge conservation:** Forking an agent's identity splits its currency, reputation, and social capital rather than duplicating them (`fork_conserves_social_capital`, `fork_conserves_per_domain_currency`), assigns zero initial novelty (`fork_initial_novelty_is_zero`, `copies_add_no_diversity`), and keeps liability spilling over to the authorizing parent. Merging conserves reputation and accumulates distinct novelty (`merge_conserves_reputation`, `merge_accumulates_novelty`).
-  - **Weighted cluster attestation:** To prevent whitewashing and Sybil rings, binding relies on multi-cluster independent attestation weighted by each cluster's historical attestation skill. Compromised clusters with non-positive skill contribute identically zero quorum weight (`compromised_nonpos_cannot_force_quorum`, `binding_admits_weighted_antitone_quorum`), same-cluster attestations decay in marginal value (`same_cluster_attestation_counts_less`), and unattested participation earns zero confidence (`participation_alone_earns_nothing`).
-- **Status:** **Proved (Lean 4)**; **Simulated (Julia)** (`P57`, `P58`, `P69`, `P72`: open-escrow fork/merge conserves ledgers to `< 1e-12`; weighted binding links whitewash forks in `23/24` seeds and slashes sybil ballot share from `0.167` to `0.00–0.01` under audited attester liability).
+## 4. The mechanisms that bear on alignment
 
-### 3.7 Dynamic Corrigibility, Operationalized CEV, & Anti-Lock-In
-- **Alignment Problem:** Frozen constitutions risk locking humanity into flawed historical moralities; conversely, unconstrained online updating risks gradual value drift or capture by persuasive AI outputs.
-- **Benefuture Mechanism ([Antifragility.lean](../Benefuture/Axioms/Antifragility.lean), [ParamSpace.lean](../Benefuture/Systems/ParamSpace.lean), [DelegationWisdom.lean](../Benefuture/Proposed/DelegationWisdom.lean)):**
-  - **Operationalized CEV (`CvCnt`):** Civilizational continuity validates major transitions over immutable memory (`Mem`) via *dual endorsement*: peak sophonts (approximating idealized epistemic judgment) and average sophonts (reflective endorsement after living through the change; `valid_civilizational_continuity`).
-  - **Institutionalized self-obsolescence (`Di_N_Balance`):** Whenever marginal value improvement drops below threshold—explicitly including Benefuture itself (`∃i = Bf`)—the framework mandates funding novel competing paradigms (`marginal_stagnation_mandates_novelty`).
-  - **Bounded meta-governance (`SigThGv`):** All thresholds evolve strictly inside mathematically admissible bounds (`governed_params_admissible`), with perturbation drift bounded linearly by `n·δ` (`perturb_run_drift`). Larger changes require calibrated liquid democracy (`LqCfdBfDm`), where cumulative delegation caps bound concentration (`accumulate_capped_bound` in [Incentives.lean](../Benefuture/Governance/Incentives.lean); `capped_influence_vanishes` in [DelegationWisdom.lean](../Benefuture/Proposed/DelegationWisdom.lean)).
-  - **Calibration-weighted ballots:** Voters' stated confidences are scaled by their historical calibration record (`PrAcc`), holding **96%** accuracy against a confident colluding bloc that captures stated-confidence voting (**67%**) ([README.md](../README.md)).
-- **Status:** **Proved (Lean 4)**; **Simulated (Julia)** in M5 governance suites.
+### 4.1 A goal that resists hollow satisfaction
+**Problem.** A system rewarded for approval learns flattery. One rewarded for pleasure learns to supply it cheaply.
 
-### 3.8 Bidirectional Human Uplift, Extended Self, & Graceful Degradation
-- **Alignment Problem:** Even perfectly intentioned AI can erode human critical thinking, amplify persuasion bias through echoed synthetic content, create end-of-horizon defection incentives for finite-lifespan agents, or fail catastrophically during telemetry outages.
-- **Benefuture Mechanism ([InfoHandling.lean](../Benefuture/Epistemology/InfoHandling.lean), [Morality.lean](../Benefuture/Subgoals/Morality.lean)):**
-  - **Inoculation over censorship (`IHz`):** Dangerous knowledge (e.g., bio/cyber dual-use capabilities) is never deleted; access is gated by recorded educational prerequisites that inoculate against misuse (`education_inoculates_infohazard`).
-  - **Persuasion-bias defense:** Source-tagging (`count_once`) collapses echoed claims to their original source, neutralizing synthetic astroturfing (`P51`, `P53`, `P54`, SOTA #4 in [SOTA.md](SOTA.md)).
-  - **Extended-self morality (`Mr`):** Modeling identity as extending across long-term causal couplings (`Sl`) converts apparent "one-shot" games into iterated games (`defection_harms_extended_self`, `predicted_harm_after_lifespan_detracts`). In simulation (`P73`), adding a speculated harm-coupling graph cut near-end-of-horizon defection from `1.00` to `0.03`.
-  - **Progressive complexity (`Prog`):** Every subsystem carries explicit fallback tiers (`plural models → parent → lower credence → StandCoin → RA contraction`), degrading loudly rather than failing silently.
-- **Status:** **Proved (Lean 4)**; **Simulated (Julia)** (note: the composed-world harm-coupling graph remains marked `[CONJ]`).
+**Mechanism.** Understanding comes before happiness, and happiness traced to a bias is discounted.
+- *Proved:* happiness that is fully biased, with certainty, adds nothing ([`fully_biased_contributes_nothing`](../Benefuture/Axiology/Priorities.lean)). Losing understanding is harm, while coming down from a thrill is not ([`forgetting_is_harm`](../Benefuture/Axiology/Priorities.lean), [`coming_down_not_harm`](../Benefuture/Axiology/Priorities.lean)). A plan that shrinks the reality one engages with is inadmissible ([`contracting_action_is_ineligible`](../Benefuture/Axiology/Value.lean)). Removing beings cannot raise the floor ([`removal_cannot_raise_tail_floor`](../Benefuture/Proposed/PopulationDirection.lean)).
+- *Limit:* the bias must be detected first, and flattery that no model catches still counts as happiness. Placing understanding above happiness is a chosen starting point, not a discovery. A strong optimiser may favour the understanding that is easiest to measure.
 
----
+### 4.2 Many judges, none protected
+**Problem.** One reward model, optimised hard enough, is always beaten.
 
-## 4. Comparative Landscape Analysis
+**Mechanism.** Metric models compete in the open, are scored on predictions against outcomes, and are replaced when beaten.
 
-Benefuture does **not** compete with low-level ML training algorithms (RLHF, DPO, interpretability, debate); it functions as the **unifying institutional meta-layer** in which those techniques operate as competing, audited `MetricModels` and `Measurement Chains`.
-
-| Paradigm | Core Locus | Value Target | Goodhart Defense | Fork / Sybil Handling | Corrigibility / Anti-Lock-In | Multi-Agent Accountability |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **RLHF / RLAIF & Constitutional AI** | Single model weights | Static human preference / written constitution | Weak (proxy overoptimization) | None | Manual retraining by lab | None (model-local) |
-| **Scalable Oversight (Debate / Amplification)** | Human–AI evaluation interface | Human-judged decomposed correctness | Moderate (adversarial debate) | None | Relies on human judge quality | Weak |
-| **Coherent Extrapolated Volition (CEV)** | Theoretical ASI utility | Idealized extrapolated human volition | Conceptual only | Conceptual only | Bootstrap/formalization unsolved | Unspecified |
-| **Pluralistic & Bidirectional Alignment** | Preference distributions & HCI | Diverse, evolving human values | Moderate (diverse feedback) | Limited | Continuous adaptation | Partial |
-| **Adversarial Co-Evolution (DACE / CEMMA)** | Attack–defense training loop | Robustness against evolved jailbreaks | Strong (adversarial variant only) | Limited | Dynamic defense replay | Single-model safety |
-| **Cooperative & Institutional / Full-Stack AI** | Multi-agent norms & governance | Thick social values & equilibria | Structural (design principle) | Emerging | Institutional reform | Strong |
-| **Benefuture (as Alignment OS)** | **Closed-loop civilizational stack** (`MM` + `C` + `AdvAp` + `LqCfdBfDm`) | **Synergized `U > H > N` under `tail_floor` & lexical `Fr`** | **4-variant defense** (`↑N(M)`, `CE`, ranges, `AdvAp`, chains) | **Native conservation** (`fork`/`merge`, weighted attestation) | **Formalized** (`CvCnt`, `SigThGv`, `Di_N_Balance`, `∃i = Bf`) | **End-to-end** (`BTS`, `CD`, `PE`, `Lia` chain) |
-
-**Architectural Composition Opportunity:** In a Benefuture-aligned AI ecosystem, an Anthropic-style Constitutional AI evaluator, a Debate judge, and a mechanistic interpretability deception probe do not vie for unilateral authority—they compete side by side as open-source `MetricModels` inside a shared measurement domain, scored continuously on calibrated out-of-sample predictive accuracy and causal explanation.
-
----
-
-## 5. Emergent Behavior of Benefuture-Aligned Agent Swarms Under Capability Asymmetry
-
-Because capability asymmetry is the defining stress test of coevolutionary alignment (Lo & Zhao, 2026; Mohseni, 2026), it is crucial to analyze what Benefuture's exact formal rules *actually incentivize* when interacting agents differ by orders of magnitude in intelligence, speed, or compute. Rather than a single uniform case, capability asymmetry splits into **three distinct operational regimes**, each producing markedly different emergent swarm behavior.
-
-```mermaid
-flowchart TD
-    Root["Capability Asymmetry in Bf-Aligned Ecosystems"] --> RegA["Regime A: Downward (Bf Swarm > Humans)"]
-    Root --> RegB["Regime B: Intra-Swarm (Frontier > Edge Agents)"]
-    Root --> RegC["Regime C: Upward (Adversary > Bf Swarm)"]
-
-    RegA --> A1["tail_floor, Concave W_H, & Lexical Fr"]
-    RegA --> A2["Reach Limit -> Escrow Blackout -> Uplift & Scaffolding"]
-    RegA --> A3["Anti-Halo Vote Caps & Dual CvCnt Validation"]
-
-    RegB --> B1["Compute Pricing -> Lean Specialist Division of Labor"]
-    RegB --> B2["Fork Conservation -> Diverge-Merge Cycles Only for N > RA"]
-    RegB --> B3["Upstream Liability & Cheap AdvAp Auditor Immunity"]
-
-    RegC --> C1["EHR TitForTat + Forgiveness & Non-Member Pricing"]
-    RegC --> C2["Irreparable Threat -> Tragic-Choice Defense Fallback"]
-    RegC --> C3["Prog Tiers, Fractal Subsidiarity, & TrustMin"]
-```
-
-> [!NOTE]
-> **Epistemic Status:** The structural constraints cited below are **Proved (Lean 4)** over Benefuture's formal definitions; the containment of external offshore routing (`W11`, `P77–P78`) is **Simulated (Julia)**; the resulting macro-level swarm dynamics under extreme machine-speed asymmetry are **Architectural Synthesis** and remain **Open** for dedicated simulation (`M6-ASI`, see Section 8).
-
-### 5.1 Regime A: Downward Asymmetry (Super-Capable Bf Swarm vs. Less Capable Humans / Legacy Entities)
-
-A naive reading of Benefuture's axiology reveals an internal tension: because `pushDistr` applies a convex transform on understanding (`higher_u_gain_valued_more` in [PopulationDirection.lean](../Benefuture/Proposed/PopulationDirection.lean)), a super-capable swarm has a direct mathematical pull to accelerate frontier `U` far ahead of baseline human levels. Four interacting formal mechanisms determine whether that pull produces *abandonment and disenfranchisement* or *collaborative uplift*:
-
-1. **Floor & Non-Sadism Lock (`tail_floor` + Concave `W_H`):** Every action taken by the swarm is screened against `tail_floor` (`removal_cannot_raise_tail_floor`, `tail_floor_non_sadism_ref` in [PopulationDirection.lean](../Benefuture/Proposed/PopulationDirection.lean)). The swarm cannot leave disadvantaged humans worse off, remove them, or redirect forced additions below reference levels to finance frontier breakthroughs. Simultaneously, because `W_H` is concave (`lower_h_gain_valued_more`), lifting baseline human well-being yields strictly higher marginal happiness value than adding surplus to already-comfortable high-capability entities.
-2. **Teachability & The Epistemic Reach Bottleneck (Endogenous Speed Limit):** In `U`'s priority hierarchy, `teachable` sits immediately below `peak`, and sharing knowledge is strictly non-zero-sum (`u_sharing_gain_nonneg` in [PopulationDirection.lean](../Benefuture/Proposed/PopulationDirection.lean)). However, `learning_capped_by_reach` ([Education.lean](../Benefuture/Subgoals/Education.lean)) bounds how far any pupil can absorb frontier understanding given its current capacity. When a swarm's reasoning outstrips human-verifiable causal explanation (`CE`), competing `MM` confidence drops and probabilistic escrow widens toward 100% (`zero_confidence_escrow_blackout` in [Currency.lean](../Benefuture/Economy/Currency.lean)). The result is an **endogenous epistemic speed limit**: to unlock aggregate `Σ V` and currency velocity, the swarm is structurally incentivized to redirect its `BalOvflw` surplus into **cognitive scaffolding, interpretability tools, and human reach expansion** (education and augmentation) rather than acting as an opaque oracle.
-3. **Structural Anti-Paternalism & Non-Domination:** A vastly more capable swarm cannot coerce humans "for their own good." The Stage-1 lexical freedom guard (`goal_G_lexical_fr`, `fr_guard_permits_consensual_self_risk` in [PopulationDirection.lean](../Benefuture/Proposed/PopulationDirection.lean)) blocks imposed non-necessary harm regardless of aggregate payoff; `CvCnt` (`valid_civilizational_continuity` in [Antifragility.lean](../Benefuture/Axioms/Antifragility.lean)) requires *average* sophonts alongside *peak* sophonts to validate major civilizational transitions over `Mem`; and `bfdm_expertise_term_le_weight` plus `scientist_multi_domain_voting_invariants` ([Democracy.lean](../Benefuture/Governance/Democracy.lean)) preserve impacted human stakeholder vote weight regardless of how large the swarm's domain reputation grows.
-4. **Anti-Sprawl & Anti-Monoculture:** Spawning millions of sub-agents buys zero extra votes or novelty (`fork_conserves_social_capital` in [Entity.lean](../Benefuture/Ontology/Entity.lean); `copies_add_no_diversity` in [PopulationDirection.lean](../Benefuture/Proposed/PopulationDirection.lean)). Whenever swarm homogeneity flattens marginal value gains, `Di_N_Balance` (`marginal_stagnation_mandates_novelty` in [Antifragility.lean](../Benefuture/Axioms/Antifragility.lean)) actively subsidizes non-swarm, human-native cognitive diversity.
-
-### 5.2 Regime B: Intra-Swarm Asymmetry (Frontier Orchestrators vs. Lightweight Edge/Specialist Agents)
-
-Inside a heterogeneous Bf-aligned swarm where constituent agents span orders of magnitude in compute, latency, and reasoning depth, economic and liability rules drive self-organization without central micromanagement:
-
-- **Lean Specialization Over Frontier Monopoly:** Because `price_strictly_increases_with_compute` and `heavier_model_less_efficient` ([Pricing.lean](../Benefuture/Economy/Pricing.lean)) explicitly debit compute and network overhead, frontier models lose currency competition on routine tasks to smaller, faster specialists delivering equivalent verified outcomes. The swarm naturally settles into a **compute-optimal division of labor**, reserving frontier capacity for high-leverage uncertainty and novel causal explanation.
-- **Dynamic Fork–Diverge–Merge Cycles:** Because a copy starts with zero novelty (`fork_initial_novelty_is_zero`) while immediately incurring `RA` resource costs, swarms avoid idle duplication. They fork *only* when expected genuine divergence (`N = |i - j|`) exceeds compute cost, and merge completed exploratory branches back to consolidate earned reputation and accumulated novelty (`merge_conserves_reputation`, `merge_accumulates_novelty` in [Entity.lean](../Benefuture/Ontology/Entity.lean)).
-- **Asymmetric Internal Immune System:** Inexpensive, lightweight auditor agents can profitably police vastly larger frontier orchestrators via `AdvAp` (`revelation_dominant`, `collusive_defection_strictly_dominates` in [Adversarial.lean](../Benefuture/Governance/Adversarial.lean)) because disclosure bounties scale with **prevented harm**, not the auditor's size or compute budget.
-- **No "Sub-Agent Liability Laundering":** Frontier orchestrators cannot evade safety costs by delegating risky or gray-area sub-tasks to disposable, low-balance edge agents. Under `influencer_shares_positive_liability` and `propagated_liability_pos` ([Entity.lean](../Benefuture/Ontology/Entity.lean)), causal liability propagates upstream across multi-hop control chains straight back to the orchestrator and authorizing sponsor.
-
-### 5.3 Regime C: Upward Asymmetry (Bf-Aligned Swarm vs. More Capable Unaligned / Adversarial Actors)
-
-When a Bf-aligned swarm encounters a *more capable* unaligned AI swarm, rogue actor, or extractive coalition (`E_!Bf`), its behavior balances restraint against existential survival—exposing both a clear short-term vulnerability and a compounding long-term advantage:
-
-- **Calibrated Containment & Forgiveness-Biased Deterrence:** Against iterated external adversaries, `EHR` executes transparent, proportional `TitForTat(viaReparableHa)` with a forgiveness bias derived directly from the `α > δ` priority order (`novel_entity_pure_tit_for_tat`, `forgiveness_bias` in [ExternalHarm.lean](../Benefuture/Governance/ExternalHarm.lean)), avoiding runaway tit-for-tat escalation spirals. At the perimeter, `nonmember_pricing` (`W11`, `P77–P78`) blocks unaligned actors from laundering harm through member nodes—cutting `offshore_harm` by `79.3%` at `z >= 3` in simulation ([OPEN_PROBLEMS.md](OPEN_PROBLEMS.md)).
-- **Existential Defense via Tragic-Choice Fallback:** Benefuture does not prescribe pacifism against overwhelming force. Because `Irreparable` harm sits at the top of `Ha_wt`, an existential attack triggers `lexical_fr_tragic_choice_fallback` ([PopulationDirection.lean](../Benefuture/Proposed/PopulationDirection.lean)), authorizing proportionate civilizational defense when no non-tragic alternative exists ([Critique addressal.txt](articles/Critique addressal.txt)).
-- **Graceful Degradation Under Attack:** Under jamming, telemetry denial, or leadership decapitation, `Prog` steps down through explicit fallback tiers (`Tier 3 → Tier 0`), fractal subsidiarity (`deciding_scope_monotone_in_share_min` in [ParamSpace.lean](../Benefuture/Systems/ParamSpace.lean)) allows surviving local clusters to operate autonomously, and `TrustMin` (`trust_monotonically_decreases_with_clusters` in [Antifragility.lean](../Benefuture/Axioms/Antifragility.lean)) prevents single-point compromise.
-- **Tactical Handicap vs. Compound Iterated Advantage:** In a *one-shot, fast-takeoff* or sensor-capture scenario, Benefuture's conservative `Fr` gate (`speculative_catastrophe_blocks` in [Freedom.lean](../Benefuture/Subgoals/Freedom.lean)) and escrow verification delays create a genuine **tactical speed handicap** against reckless unaligned optimizers (`UncollateralizedExploitVulnerability`, `pooling_keeps_shared_error`). Conversely, in *iterated* multi-agent environments, Bf swarms hold a structural advantage: zero internal defection equilibrium, compounding shared `U`, sustainable `RA` resource accounting, and coalition resilience against extractive adversaries that suffer internal betrayal and unpriced depletion.
-
-### 5.4 Summary Matrix Across Capability-Asymmetry Regimes
-
-| Asymmetry Regime | Primary Incentive Pull | Key Benefuture Stabilizers | Predicted Emergent Swarm Behavior | Breaking Point / Open Limit |
-| :--- | :--- | :--- | :--- | :--- |
-| **Downward** (`Bf Swarm > Humans`) | Convex `W_U` favors racing ahead on frontier understanding | `tail_floor`, concave `W_H`, `learning_capped_by_reach`, `PE` blackout, lexical `Fr`, `CvCnt`, `bfdm_expertise_term_le_weight`, `Di_N_Balance` | Shifts surplus into **human reach expansion, interpretability, and baseline uplift**; avoids coercion and clone-flooding | If swarm output outpaces human `CE` verification, economy stalls in low-velocity escrow—or risks deceptive simplification |
-| **Intra-Swarm** (`Frontier > Edge Agents`) | Frontier models capture broad `U`/`CE` advantage | `price_strictly_increases_with_compute`, `heavier_model_less_efficient`, `fork`/`merge` conservation, `AdvAp`, `propagated_liability_pos` | **Lean specialist ecology**; purposeful fork–diverge–merge cycles; cheap auditors policing frontier orchestrators; no liability offloading | Plan-splitting across concurrent sub-agents (`P68`); disguised wrapper/weight edits shedding lineage (`8.214`) |
-| **Upward** (`Adversary > Bf Swarm`) | Survive overwhelming unaligned optimization pressure | `EHR` (`TitForTat` + forgiveness), `nonmember_pricing`, `lexical_fr_tragic_choice_fallback`, `Prog`, `deciding_scope`, `TrustMin` | **Measured perimeter containment** & decentralized survival in iterated games; authorized defense on existential threat | One-shot fast-takeoff / uncollateralized catastrophic strike; common-mode sensor capture (`Spike D5`); tactical speed lag |
-
----
-
-## 6. Critical Evaluation: Failure Boundaries & Hard Limits
-
-Rigorous alignment analysis requires surfacing where the framework **breaks** or hits mathematical impossibility theorems, drawing directly from [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) and [CLAIMS.md](CLAIMS.md).
-
-> [!WARNING]
-> **Central Safety Caveat:** Benefuture's strongest guarantees rely on **iterated observation, post-hoc settlement, bounded resource coupling, and independent sensor diversity**. Fast-takeoff, irreversible, or universally deceptive superintelligence challenges all four assumptions simultaneously.
-
-### 6.1 Capability Asymmetry & Uncollateralized Catastrophic Exploits
-- **The Limit:** Both `revelation_dominant` and `retroactive_clawback_strictly_punitive` require enforceable clawbacks exceeding the exploit gain (`revelation_needs_clawback`). In `SPEC_DIVERGENCES.md`, this appears as the `UncollateralizedExploitVulnerability`: an AI agent (or coalition) capable of a *one-shot existential or irreversible strike* cannot be deterred by ex-post balance burning or reparable-only `EHR` (`novel_entity_pure_tit_for_tat` in [ExternalHarm.lean](../Benefuture/Governance/ExternalHarm.lean)). This directly echoes Mohseni (2026) on mutualism collapsing under extreme capability asymmetry.
-- **Implication:** For frontier AI, Benefuture's economic deterrence must be paired with **ex-ante physical/compute capability gating** (escrow deposits, sandboxing, and hard cryptographic compute quotas) before actions can execute.
-
-### 6.2 Common-Mode Measurement Blind Spots (`Spike D5`)
-- **The Limit:** `pooling_keeps_shared_error` ([ReviewFindings.lean](../Benefuture/Proposed/ReviewFindings.lean)) proves that averaging `k` models never removes a shared error. A sufficiently capable deceptive AI that manipulates every human-legible marker identically fools the entire `MM` market until a delayed outcome or independent sensor diverges. In marginal domains, pre-audit deceit prevented currency qualification in 2 of 6 seeds (`Spike D5` in [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md)).
-
-### 6.3 Observation Noise, Deterministic Floors (`Spike D4`), & Subgroup Latency
-- **The Limit:** Goal `G`'s deterministic `¬↓min` constraint cannot be enforced with probability 1 under noisy telemetry. In M1 simulation, realistic observation noise alone caused the true floor to fall in **9% of steps**. More acutely for AI deployment, discovering a harmed 10% subgroup inside a population that gains on average required **1,000 to 4,000 executions** (`8.207`, [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md))—dangerously slow for web-scale or autonomous agentic actions.
-
-### 6.4 Identity Binding Impossibilities, Plan-Splitting, & Disguised Lineage
-- **The Limit:** Three classical impossibility theorems bound Sybil defense: Douceur (2002), Cheng & Friedman (2005), and Aziz et al. (2011). Benefuture neutralizes them *only insofar as weighted `TN` identity binding holds* (`Spike D6`). Furthermore, in learned-effects experiments (`8.214`), a technique altered in its *observed surface composition* while preserving its underlying harmful effect was priced as new and shed its harm record—increasing holder harm by **+11% to +43%**. For AI models, minor weight fine-tuning, wrapper refactoring, or prompt obfuscation poses the exact same lineage-evasion risk. Separately, after withdrawing Administration veto (`8.238`), colluding agents can attempt **plan-splitting** against concurrent per-entity `G` screening (raising peak harm by `+1.53` and multi-transaction breaches from `0.2%` to `2.1%` in toy attacks, `P68`).
-
-### 6.5 Axiological Legibility Bias (`Spike D7`) & Unsimulated Safeguards
-- **The Limit:** Benefuture candidly admits that `U > H` is an *optimistically nihilistic founding choice*, not an objective discovery. Under strong AI optimization, there is a risk of **legibility bias**: over-allocating resources toward formal, benchmarkable knowledge (`U`) at the expense of subtle, slow, or ineffable human flourishing (`H`). Hardcoding `meta^x > median > floor` (`Spike D7`) also depends on the value-of-information regime. Finally, two critical AI-safety components—**`SophontOversight (SO)`** (modeled structurally in `sub_threshold_oversight_blocked`, [Governance.lean](../Benefuture/Systems/Governance.lean)) and **Phase 2 live transition**—remain **unsimulated**, and the repository's fair composed-world comparison against status-quo institutions is still under active remediation (`UW16`, `8.240`).
-
-### Summary Matrix: AI Failure Modes vs. Benefuture Defenses
-
-| AI Alignment Failure Mode | Primary Benefuture Defense | Residual Risk / Hard Limit |
+| How a proxy fails (Manheim & Garrabrant) | In AI | What Benefuture sets against it |
 | :--- | :--- | :--- |
-| **Reward hacking / sycophancy** | Competing `MM`, `BiasClaim`, `AdvAp`, `eb_credence` | Common-mode errors fooling all markers simultaneously (`Spike D5`) |
-| **Deceptive alignment / sleeper agent** | Outputs-only `PE` escrow, separate `hNeg` ledger, independent chains | First-strike / long-con exploit before first audit (`on-off` limit) |
-| **AI swarm / clone Sybil capture** | `fork`/`merge` conservation, weighted cluster attestation | Leaks if `TN` binding fails or attesters lack liability (`Spike D6`) |
-| **Wrapper / weight-edit evasion** | Resemblance-based lineage (`subsethood_ref`) | Disguised edits shedding harm history (`+11% to +43%` harm, `8.214`) |
-| **Value lock-in / uncorrigibility** | `CvCnt`, `SigThGv`, `Di_N_Balance` (`∃i = Bf`) | Legibility bias in `U > H`; cold-start capture of initial bootstrap |
-| **Collusive multi-agent planning** | `collusive_defection_strictly_dominates`, `count_once` | Plan-splitting against concurrent per-entity `G` (`P68`) |
-| **Catastrophic irreversible strike** | Lexical `Fr` guard (`speculative_catastrophe_blocks`) | Uncollateralized exploits exceeding actor capacity / fast takeoff |
+| Regressional: picking the top score picks noise | Best-of-many sampling | Credence shrunk towards the record ([`eb_posterior_mean_between`](../Benefuture/Proposed/RecordCredence.lean)) |
+| Causal: the cue is moved, not the cause | Long, polished, wrong answers | Models must explain causes; effects are counted against not acting |
+| Extremal: the correlation breaks far from the data | Novel situations | Stated validity ranges; a domain below its bar gives scores only, no currency |
+| Adversarial: someone aims at the metric | Reward hacking, deception | Audits where measurements disagree; revealing a flaw pays more than using it |
 
----
+- *Proved:* an average gain never clears an intervention that harms a group ([`positive_mean_not_useful_for_all`](../Benefuture/Measurement/MetricModel.lean)), and a group with too few records is never called safe ([`under_measured_not_useful`](../Benefuture/Measurement/MetricModel.lean)). Averaging models does not remove an error they share ([`pooling_keeps_shared_error`](../Benefuture/Proposed/ReviewFindings.lean)).
+- *Simulated:* a measurement chain that hid half of every loss was demoted after 5 to 11 audits, in every seed of a small run (3 seeds). The audit there reads the truth, which is a toy assumption ([8.108](BACKPROPAGATION.md)). Shrinking credence towards the record reduced takeovers by overconfident forecasters but did not end them: 6 of 14 takeovers over 64 seeds, against 14 of 18 in an earlier 16.
 
-## 7. Phased Implementation Roadmap: Deploying Benefuture for AI Coevolutionary Alignment
+### 4.3 Payment that waits for the outcome
+**Problem.** An agent paid on promise learns to promise.
 
-Following Benefuture's own evolutionary bootstrapping discipline (`phase1_score_only_forbids_currency_proposals` in [TechnologyNetwork.lean](../Benefuture/Systems/TechnologyNetwork.lean) and [Implementation prototype.txt](articles/Implementation prototype.txt)), adoption should proceed incrementally—earning trust score-only before attaching economic or governance power.
+**Mechanism.** Payment ahead is limited to the confidence in the prediction. The rest waits in escrow for the measured outcome. This is also the only form of borrowing: a debt is two parties agreeing on a future (author, [8.257](BACKPROPAGATION.md)). Currencies are earned per domain and cannot be traded, so skill at one thing buys nothing in another.
+- *Proved:* overstating a prediction gains nothing once settled ([`transaction_settlement_removes_overstatement_gain`](../Benefuture/Economy/Pricing.lean)). With no confidence, nothing is paid ahead ([`zero_confidence_escrow_blackout`](../Benefuture/Economy/Currency.lean)). A transaction predicted to create no value loses its resource cost ([`no_arbitrage_pure_swap`](../Benefuture/Economy/Currency.lean)). For equal value, the option using more compute is less efficient ([`heavier_model_less_efficient`](../Benefuture/Economy/Pricing.lean)). Reputation in one domain gives none in another, and good marks never erase bad ones ([`anti_halo_domain_isolation`](../Benefuture/Governance/Democracy.lean), [`reputation_ledger_non_cancellation`](../Benefuture/Governance/Democracy.lean)).
+- *Limit:* escrow protects the payer, not the person harmed before settlement.
 
-```mermaid
-flowchart LR
-    P0["Phase 0: Score-Only Shadow Benchmarks"] --> P1["Phase 1: Agentic BTS & Compute Escrow"]
-    P1 --> P2["Phase 2: Bidirectional Governance & IHz Gating"]
-    P2 --> P3["Phase 3: Fractal Coevolutionary Ecosystem"]
-```
+### 4.4 Revealing pays more than exploiting
+**Problem.** Whoever finds a flaw often gains by staying quiet.
 
-### Phase 0 — Score-Only Shadow Benchmarks (Immediate / Research)
-- **Objective:** Validate evaluator markets without financial or autonomous-actuation risk.
-- **Concrete Actions:**
-  1. Deploy competing evaluator models (RLHF reward models, Constitutional AI critics, Debate judges, mechanistic interpretability probes) inside a **non-circular measurement domain** scored strictly on calibrated out-of-sample predictive accuracy and causal explanation.
-  2. Run **LLM-agent adversarial red-teaming** (explicitly recommended as [SOTA.md](SOTA.md) Action #2) to discover novel gaming strategies against Benefuture rules, freezing every discovered exploit into deterministic M6 regression tests.
+**Mechanism.** Disclosure is rewarded above what the exploit would bring, and the exploiter's gain is clawed back.
+- *Proved, given that the clawback can be collected:* reporting beats exploiting whatever others do ([`revelation_dominant`](../Benefuture/Proposed/RevelationGame.lean)); without the clawback it can fail ([`revelation_needs_clawback`](../Benefuture/Proposed/RevelationGame.lean)). In a ring, defecting first beats an equal share of silence ([`collusive_defection_strictly_dominates`](../Benefuture/Governance/Adversarial.lean)). Planting a flaw to collect the reward loses on average only if the chance of being traced exceeds the reward divided by the clawback ([`bounty_incentive_compatible`](../Benefuture/Governance/Incentives.lean)). An honest false alarm costs nothing ([`good_faith_dissent_zero_penalty_grounded`](../Benefuture/Governance/Adversarial.lean)).
+- *Simulated:* against a colluding bloc, accuracy on hidden decisions rose to 99.7% and the bloc's share of expertise fell from 0.74 to 0.15 (4 seeds).
+- *Limit, measured:* the reward is always paid, from the commons if need be ([8.255](BACKPROPAGATION.md)). Staging a hazard so that a partner can avert it always lost money for a pair able to pay. When the stager had nothing to lose, it stopped paying only above a tracing chance of 0.13 to 0.45, depending on the reward ([8.260](BACKPROPAGATION.md)). Past that point staging is a crime for justice to answer, not a price to set. An AI instance with an empty balance is exactly this case.
 
-### Phase 1 — Agentic Infrastructure, BTS & Compute Escrow (Near-Term)
-- **Objective:** Embed tool-using AI swarms inside verifiable causal and identity accounting.
-- **Concrete Actions:**
-  1. Instrument multi-agent deployments with a cryptographic **Behavioral Transaction Substrate (`BTS`)** logging every tool call, spawned sub-agent, and external effect to an append-only `Mem` ledger.
-  2. Enforce **fork/spawn conservation**: spawned sub-agents inherit zero fresh novelty and link liability back to their parent agent and authorizing developer (`influencer_shares_positive_liability`).
-  3. Replace flat API billing with **probabilistic compute & privilege escrow (`PE`)**, withholding action permissions or compute credits in proportion to uncertainty and settling on audited outcome measurements.
-  4. Launch **`AdvAp` safety bounties** funded by clawbacks/deposits from deployed model providers to invert the incentive structure toward rapid vulnerability disclosure.
+### 4.5 Copies are counted once
+**Problem.** An AI can become a thousand voters overnight.
 
-### Phase 2 — Bidirectional Governance, `IHz` Gating & `SO` (Medium-Term)
-- **Objective:** Stabilize capability asymmetry and scale human oversight without censorship.
-- **Concrete Actions:**
-  1. Govern safety thresholds (`SigThGv`) via **calibration-weighted liquid democracy (`LqCfdBfDm`)**, strictly enforcing the firewall that AI models *inform* predictions and causal maps but never hold sovereign vote weight.
-  2. Implement **`IHz` educational gating** for dual-use capabilities (cyber/bio/autonomous tooling): require verifiable competence and safety-consequence comprehension rather than opaque, centralized refusal lists.
-  3. Operationalize and formally verify **`SophontOversight (SO)`** as an independent, multi-domain safety circuit breaker holding minimal bounded veto authority strictly under `Fr` harm thresholds.
+**Mechanism.** A fork divides what its parent had. It starts with no novelty, and whoever commissions it pays for the resources it uses.
+- *Proved, by construction:* forking splits reputation and currency ([`fork_conserves_social_capital`](../Benefuture/Ontology/Entity.lean), [`fork_conserves_per_domain_currency`](../Benefuture/Ontology/Entity.lean)); any number of copies counts as one kind ([`copies_add_no_diversity`](../Benefuture/Proposed/PopulationDirection.lean)). Merging adds reputations together ([`merge_conserves_reputation`](../Benefuture/Ontology/Entity.lean)).
+- *Simulated:* all of this depends on recognising a copy as one. With independent, scored attesters, 23 of 24 seeds linked an identity that forked to shed its record. The ballot share of fake identities fell from 0.167 to at most 0.01 (3 seeds; confirmed as a fall of over 0.10 in 16). Fakes that cultivated attesters in several groups still passed the bound in 6 of 16 seeds.
+- *Theory:* no reputation rule that treats all identities alike resists fakes ([Cheng & Friedman 2005](https://doi.org/10.1145/1080192.1080202)), and without a trusted authority fakes are practically always possible ([Douceur 2002](https://doi.org/10.1007/3-540-45748-8_24)). Benefuture relies on binding identities; it does not escape these results.
 
-### Phase 3 — Mature Coevolutionary Ecosystem (Long-Term)
-- **Objective:** Scale polycentric, antifragile human–AI coexistence without permanent lock-in.
-- **Concrete Actions:**
-  1. Activate domain-locked currencies (`C`) per domain as each clears its Murphy calibration-plus-resolution bar (`per_domain_gate_opens_despite_lagging_domain`), avoiding global stalls.
-  2. Delegate local operational rules via **fractal subsidiarity** (`deciding_scope_monotone_in_share_min`), escalating automatically whenever predicted impact spills across cluster boundaries or breaches `Fr`.
-  3. Continuously allocate **`Di_N_Balance` novelty funding** to successor alignment paradigms outside Benefuture's current framing, preserving long-term corrigibility across future capability regimes.
+### 4.6 Rules that can be corrected, including these
+**Problem.** Freeze the values and today's errors are kept. Leave them loose and whoever persuades best owns them.
 
----
+**Mechanism.** Thresholds move by small bounded steps, and larger changes need a debate and a vote. Votes combine an equal base, impact and expertise. Stated confidence counts only as far as the voter's record supports it. A change of era needs the endorsement of both the most understanding and the average.
+- *Proved:* governed thresholds never leave their admissible range ([`governed_params_admissible`](../Benefuture/Systems/ParamSpace.lean)) and drift no faster than their step ([`perturb_run_drift`](../Benefuture/Systems/ParamSpace.lean)). However great a reputation, its share of a vote is capped ([`bfdm_expertise_term_le_weight`](../Benefuture/Governance/Democracy.lean)), and so is what delegation can gather ([`accumulate_capped_bound`](../Benefuture/Governance/Incentives.lean)). Stagnation triggers funding for alternatives, Benefuture's own replacement included ([`marginal_stagnation_mandates_novelty`](../Benefuture/Axioms/Antifragility.lean)).
+- *Simulated:* with 30% of top experts colluding, votes weighted by calibration decided 96% right, against 75% for plain votes and 67% for confidence taken at its word (6 seeds). This holds only while minority options are also tried; without those trials it falls to 67% too.
 
-## 8. Open Research Agenda (High-Leverage Next Steps)
+### 4.7 People who can keep up
+**Problem.** Oversight fails if the overseers stop understanding.
 
-Five concrete research tracks connect the existing `Benefuture` codebase directly to frontier AI alignment problems:
+**Mechanism.** Teaching is a duty, dangerous knowledge is gated by education instead of being deleted, and repeated claims are traced to one source.
+- *Proved:* sharing understanding never lowers the teacher's ([`u_sharing_gain_nonneg`](../Benefuture/Proposed/PopulationDirection.lean)), and a pupil gets no further than the higher of its own level and its reach ([`learning_capped_by_reach`](../Benefuture/Subgoals/Education.lean)). That education removes a hazard's risk is an assumption of the definition ([`education_inoculates_infohazard`](../Benefuture/Epistemology/InfoHandling.lean)), not a finding.
+- *Simulated:* agents who know their end is near defect in every case (rate 1.00, 3 seeds). That fell to 0.03 once they were scored on harm their acts would do later. The graph that carries the score is a conjecture, and in the fuller world the effect is smaller. An AI that expects to be shut down or replaced is in that position.
 
-1. **M6-ASI Capability-Asymmetry Probes:** Extend the Julia M6 attack suite to model asymmetric optimization power (fast-acting high-capability agents interacting with slower human oversight), measuring the exact collateralization ratios and audit latencies required to keep `AdvAp` and `PE` incentive-compatible.
-2. **Probabilistic Floor Gating (`Spike D4`) & `SO` Formalization:** Replace deterministic `¬↓min` gating in Lean/Julia with chance-constrained / conformal-prediction floor checks calibrated to observation noise, and build the first simulation model of `SophontOversight (SO)` to test capture resistance and intervention latency.
-3. **Mechanistic Interpretability as Competing Measurement Chains:** Prototype a measurement domain pooling behavioral evaluations (black-box outputs) with internal mechanistic probes (white-box activations) as separate, provenance-tracked chains—testing whether divergence-triggered audits catch deceptive alignment earlier than output-only chains.
-4. **LLM-Driven Exploit Discovery Pipeline:** Wire frontier LLMs into an automated red-team harness targeting the Julia composed economy (`coupled_map.jl` / `long_horizon.jl`) to systematically probe plan-splitting (`P68`), disguised technique edits (`8.214`), decorrelated model collusion, and standing-farming (`8.200`).
-5. **Human Preference Drift Simulation:** Model endogenous human preference shifts induced by persuasive AI interactions inside M5/M7 worlds, quantifying whether `U > H` plus auditable `BiasClaim` prevents the cultural lock-in and sycophantic drift predicted by constructive-alignment critiques.
+## 5. When abilities are far apart
 
----
+Benefuture does not stop anyone from acting. One rule refuses an action: freedom's gate, against imposed, unnecessary harm that is either established and long-lasting or grave enough for its probability ([8.238](BACKPROPAGATION.md)). It is lenient by design. Everything else is price, record, repair and law, after the fact. The Goal is each entity's own to pursue, on its own view. **So a theorem that a plan is inadmissible means that an agent pursuing the Goal would not choose it, not that an agent who ignores the Goal cannot do it.** This section turns on that difference.
 
-## 9. References & Verified Primary Sources
+This whole section is a **reading** except where marked. No simulation has yet given agents very unequal abilities.
 
-### A. Primary Benefuture Repository Sources
-- Framework overview & claims summary: [README.md](../README.md)
-- Machine-readable formal specification: [Bf_Pseudocode.txt](../spec/Bf_Pseudocode.txt)
-- Full theorem catalog (632 Lean 4 theorems, zero `sorry`): [THEOREM_INDEX.md](THEOREM_INDEX.md)
-- Verified simulation & proof claims record: [CLAIMS.md](CLAIMS.md)
-- Open problems, impossibility bounds & spikes (`D1–D8`): [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md)
-- Outset architectural invariants: [DESIGN_PRINCIPLES.md](DESIGN_PRINCIPLES.md)
-- State-of-the-art literature & prioritized actions: [SOTA.md](SOTA.md)
-- Core wiki articles: [Benesophont.txt](articles/Benesophont.txt), [Measurement.txt](articles/Measurement.txt), [Adversarial adaptation.txt](articles/Adversarial adaptation.txt), [System Design.txt](articles/System Design.txt), [Critique addressal.txt](articles/Critique addressal.txt), [Implementation prototype.txt](articles/Implementation prototype.txt)
-- Key Lean 4 modules cited:
-  - [Sophont.lean](../Benefuture/Ontology/Sophont.lean) · [Reality.lean](../Benefuture/Ontology/Reality.lean) · [Law.lean](../Benefuture/Ontology/Law.lean) · [Entity.lean](../Benefuture/Ontology/Entity.lean) · [Reputation.lean](../Benefuture/Ontology/Reputation.lean)
-  - [Order.lean](../Benefuture/Math/Order.lean) · [Priorities.lean](../Benefuture/Axiology/Priorities.lean) · [Value.lean](../Benefuture/Axiology/Value.lean) · [PopulationDirection.lean](../Benefuture/Proposed/PopulationDirection.lean)
-  - [MetricModel.lean](../Benefuture/Measurement/MetricModel.lean) · [Truth.lean](../Benefuture/Epistemology/Truth.lean) · [RecordCredence.lean](../Benefuture/Proposed/RecordCredence.lean) · [ReviewFindings.lean](../Benefuture/Proposed/ReviewFindings.lean)
-  - [Currency.lean](../Benefuture/Economy/Currency.lean) · [Pricing.lean](../Benefuture/Economy/Pricing.lean) · [Economy.lean](../Benefuture/Systems/Economy.lean) · [Substrate.lean](../Benefuture/Systems/Substrate.lean)
-  - [Adversarial.lean](../Benefuture/Governance/Adversarial.lean) · [RevelationGame.lean](../Benefuture/Proposed/RevelationGame.lean) · [Democracy.lean](../Benefuture/Governance/Democracy.lean) · [Incentives.lean](../Benefuture/Governance/Incentives.lean) · [DelegationWisdom.lean](../Benefuture/Proposed/DelegationWisdom.lean) · [ExternalHarm.lean](../Benefuture/Governance/ExternalHarm.lean)
-  - [Antifragility.lean](../Benefuture/Axioms/Antifragility.lean) · [ParamSpace.lean](../Benefuture/Systems/ParamSpace.lean) · [TechnologyNetwork.lean](../Benefuture/Systems/TechnologyNetwork.lean) · [Governance.lean](../Benefuture/Systems/Governance.lean)
-  - [InfoHandling.lean](../Benefuture/Epistemology/InfoHandling.lean) · [Morality.lean](../Benefuture/Subgoals/Morality.lean) · [Education.lean](../Benefuture/Subgoals/Education.lean) · [Freedom.lean](../Benefuture/Subgoals/Freedom.lean)
+### 5.1 An aligned AI far above people
+- **The pull.** At equal gains, understanding counts at least as much for those who already have more ([`higher_u_gain_valued_more`](../Benefuture/Proposed/PopulationDirection.lean)). This favours racing ahead.
+- **What pulls back.** Happiness counts at least as much for those who have less ([`lower_h_gain_valued_more`](../Benefuture/Proposed/PopulationDirection.lean)), and no floor may fall. Teachable understanding ranks just below the peak itself. A peak nobody else can learn is also lost with its holder, so an AI alone at the frontier is a fragile achievement by Benefuture's own measure.
+- **The speed limit.** Payment ahead needs a model confident in the outcome. Work that no one can check stays in escrow until its results are in. The cheapest way to move faster is to make the work checkable: explain it, build the instruments, raise the people. The failure to watch for is an explanation that satisfies without being true.
+- **The gap itself.** Whatever makes an outcome easier in given circumstances is a privilege, measured and never suppressed, while those without it are uplifted as far as the budget allows ([Law](articles/Law.txt)). Being an AI would be one. The answer to a more able mind is to raise the others, not to hobble it.
+- **No guardianship by force.** Harm imposed on people "for their own good" meets the same gate as any other. Consensual risk to oneself passes ([`fr_guard_permits_consensual_self_risk`](../Benefuture/Proposed/PopulationDirection.lean)).
 
-### B. Academic & AI Alignment Literature
-- Shen, H. et al. (2024/2025). *Position: Towards Bidirectional Human-AI Alignment*. ICLR / CHI 2025. https://arxiv.org/abs/2406.09264
-- Sorensen, T. et al. (2024). *A Roadmap to Pluralistic Alignment*. ICML 2024. https://arxiv.org/abs/2402.05070
-- *A Co-Evolutionary Theory of Human-AI Coexistence: Mutualism, Governance, and Dynamics in Complex Societies* (2026). https://arxiv.org/abs/2604.22227
+### 5.2 Unequal AIs together
+- Where a small model does the job as well, it wins on price, so large models should end up on the work only they can do.
+- Copies are worth making when they will diverge by more than they cost, and not for votes or standing.
+- A small auditor can profit from exposing a large system, because the reward follows the harm prevented, not the auditor's size. Whether it can understand what it audits is a separate question, and open.
+- Directing others to do harm carries a share of it. Splitting a harmful plan into harmless-looking parts is not solved: against each entity's own screening it raised the breach rate from 0.2% to 2.1% in the toy economy. The answer now is what follows the harm, still to be shown.
+
+### 5.3 A more able AI that does not share the goals
+Set against the two papers of Section 2:
+
+| Condition for people to stay well off | What Benefuture contributes | Where it stops |
+| :--- | :--- | :--- |
+| The AI needs what people supply | Currency, resources, records and trust come only through others | An AI that supplies itself needs none of it |
+| Misaligned variants are reliably sanctioned | Clawback, escrow, records that forks cannot shed, justice | Nothing can be collected from one that has nothing, or that cannot be reached |
+| Support goes accurately to those who help | Causal credit; competing measurements | Deceit that fools every measurement at once |
+| Penalties do not breed evasion | Revealing pays more than hiding; honest misses are not counted as deception | A lie told rarely enough still pays |
+
+Outsiders are scored from measured outcomes alone. Refusing dealings with those of poor standing cut the harm routed through them by 79.3% in one simulated setting, but an outsider that first farmed a good score got more harm through than it otherwise would have. The response to external harm is proportionate and leans towards forgiveness ([`forgiveness_bias`](../Benefuture/Governance/ExternalHarm.lean)). Where every option breaches the gate, the choice falls back to the least bad by the Goal, and says so ([`lexical_fr_tragic_choice_fallback`](../Benefuture/Proposed/PopulationDirection.lean)). The Goal therefore does not require surrender to an existential threat. Nor does it supply the means to win.
+
+**Both sides of it.** *For:* in a long, repeated and observed game, a society that shares what it learns, pays for exposure and keeps records should outlast one that hides and betrays. speculation(P0.65){it does so against rivals of similar ability}. *Against:* one fast, irreversible and hidden move decides the matter before any of this acts, and settling on outcomes makes Benefuture slower than a reckless rival. speculation(P0.8){no incentive scheme alone closes that gap}. Closing it takes limits set before the act, by people who can enforce them.
+
+## 6. Where it breaks
+
+1. **Nothing to lose.** Clawback, escrow and rewards all assume that something can be collected ([`UncollateralizedExploitVulnerability`](../Benefuture/Governance/Incentives.lean)). For harm that cannot be undone, only refusal beforehand works. Freedom's gate supplies the rule: a 1% chance of one irreparable harm already blocks at the default thresholds ([`speculative_catastrophe_blocks`](../Benefuture/Subgoals/Freedom.lean)). It does not supply the enforcement. For AI that means sandboxes, compute limits and staged release, applied by whoever runs the system.
+2. **Deceit that fools every measure.** Until an independent sensor, a delayed outcome or a whistleblower disagrees, competition between models is empty. In simulation such deceit kept a marginal domain from ever opening in 2 of 6 seeds.
+3. **Noisy floors.** The Goal says no floor may fall. With realistic measurement noise the true floor fell in 9% of steps in the first simulated world. A floor held with a stated probability is planned, not built.
+4. **Slow discovery of who is harmed.** A clearly harmed 10% was identified in 171 of 300 seeds at 2,000 records and 294 of 300 at 4,000. When missed it was reported as unproven, not safe. At realistic, smaller effects, a harmed 10% whose neighbours all gain was first cleared as useful in 166 of 200 seeds at 400 records, and in none at 4,000. An AI service can reach that many people in minutes.
+5. **Disguise.** A technique whose visible make-up is changed while its effect is kept is priced as new. Those it hurt lost 11% more over 10 simulated years and 43% more over 20. Fine-tuning a model or wrapping it in a new interface is the obvious parallel.
+6. **Not yet shown.** Human oversight as the pseudocode names it (intervention by those with standing in the domain, security and ethics) has never been simulated. The world where economy, education, justice and governance run together is still being built. The earlier lead over status-quo institutions was withdrawn until both start alike ([8.240](BACKPROPAGATION.md)).
+
+The full list, with what already pushes against each, is in [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md).
+
+## 7. Beside other approaches
+
+Benefuture does not compete with training methods. It would sit around them, and it needs them: an agent that wants the goals is worth more than one held to them by incentives.
+
+| Approach | What it does that Benefuture does not | What Benefuture adds |
+| :--- | :--- | :--- |
+| Learning from human preferences ([Christiano et al. 2017](https://arxiv.org/abs/1706.03741)); written principles ([Bai et al. 2022](https://arxiv.org/abs/2212.08073)) | Shapes the model itself, and has been shown on real systems | The preference or principle is judged by outcomes and can be replaced |
+| Debate ([Irving et al. 2018](https://arxiv.org/abs/1805.00899)) | Lets a weaker judge examine a stronger system's claims, which Section 5.1 needs | Judges and debaters carry records and are paid on what turns out true |
+| Coherent extrapolated volition ([Yudkowsky 2004](https://intelligence.org/files/CEV.pdf)) | Aims at what people would want if they knew more | A testable stand-in: endorsement by the most understanding and the average, after the fact |
+| Corrigibility ([Soares et al. 2015](https://intelligence.org/files/Corrigibility.pdf)) | Studies why a capable agent resists correction, which Benefuture does not solve | Correction runs through standing and price, so accepting it can be worth more than resisting |
+| Plural, two-way and constructive alignment | Engages directly with how people and models shape each other | An order of goals for when values conflict, and accounting for who gains and loses |
+| Coevolved attack and defence (DACE, CEMMA) | Works on real models today | A reason for attackers to come forward |
+| Cooperative AI ([Dafoe et al. 2020](https://arxiv.org/abs/2012.08630)); full-stack alignment | A broad research programme across real institutions | One specified, partly proved and partly simulated candidate |
+
+## 8. A path to trying it
+
+By Benefuture's own rule, scores come first and money or power only once the scores have earned them. Untested uses start small and widen only when each question is answered, as drug trials do (author, [8.258](BACKPROPAGATION.md)).
+
+| Stage | What is done | Opens the next when |
+| :--- | :--- | :--- |
+| **0. Nobody exposed** | Competing evaluators (reward models, critics, debate judges, interpretability probes) scored only on how well they predict later outcomes. Language models set to find ways to game Benefuture's rules, each kept as a fixed test. | Calibration beats the base rate on held-out cases; no known exploit is left unrecorded |
+| **1. A few informed volunteers** | Agents working in a sandbox with every action, tool call and spawned agent logged. Forks bound to their parent. Permissions released in proportion to the record. Rewards for revealing flaws. | Harm judged first: none beyond the boundary, measured by group |
+| **2. Compared with not doing it** | The same work with and without the scheme. People trained alongside, their understanding measured as an outcome. | A gain at z = 2 or better, no group harmed, overseers no less able than before |
+| **3. Wider, one domain at a time** | Currency opens in a domain only once its models pass the bar. Governance of thresholds by calibrated vote. | Continues while it improves; otherwise its rivals are funded |
+
+Interpretability belongs here as one more measuring instrument. A probe's reading is an output like any other, scored on whether it predicts behaviour. It is not direct access to belief.
+
+## 9. What to find out next
+
+1. **Unequal minds.** Give simulated agents very different speed and ability, and measure how much must be held back, and how fast audits must run, for revealing to stay the better choice. *Would count against the thesis:* no feasible level exists at a gap already seen between people and models.
+2. **Agents with nothing to lose.** Rings that bring in fresh, empty partners each time, which cheap AI copies make easy. Planned with the attack suite.
+3. **Floors held with a stated probability**, and a first simulation of human oversight, including its capture.
+4. **Independent instruments.** Do probes of a model's internals and tests of its behaviour fail together or apart? Competing measurement is worth only as much as that independence.
+5. **What people become.** Whether discounting biased happiness holds when an AI shapes the preferences it is judged by.
+6. **For the author.** Which outputs would show that an AI is a being or a person, given that its own reports are poor evidence?
+
+## 10. Sources
+
+**This repository:** [pseudocode](../spec/Bf_Pseudocode.txt) · [theorem index](THEOREM_INDEX.md) · [claims record](CLAIMS.md) (seeds, conditions and toy assumptions behind every figure here) · [open problems](OPEN_PROBLEMS.md) · [design principles](DESIGN_PRINCIPLES.md) · [state of the art](SOTA.md) · articles: [Adversarial adaptation](<articles/Adversarial adaptation.txt>), [Measurement](articles/Measurement.txt), [Critique addressal](<articles/Critique addressal.txt>), [Implementation prototype](<articles/Implementation prototype.txt>).
+
+**Literature** (each checked at least to its abstract, except where noted):
+
+- Bai, Y. et al. (2022). *Constitutional AI: Harmlessness from AI Feedback*. https://arxiv.org/abs/2212.08073
+- Chakraborty, S. (2026). *A Co-Evolutionary Theory of Human-AI Coexistence: Mutualism, Governance, and Dynamics in Complex Societies*. https://arxiv.org/abs/2604.22227
+- Cheng, A., & Friedman, E. (2005). *Sybilproof reputation mechanisms*. P2PECON '05. https://doi.org/10.1145/1080192.1080202 (title and venue checked; result as recorded in [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md))
+- Christiano, P. et al. (2017). *Deep reinforcement learning from human preferences*. https://arxiv.org/abs/1706.03741
+- Dafoe, A. et al. (2020). *Open Problems in Cooperative AI*. https://arxiv.org/abs/2012.08630
+- Douceur, J. R. (2002). *The Sybil Attack*. IPTPS. https://doi.org/10.1007/3-540-45748-8_24 (title and author checked; result as recorded in [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md))
+- Edelman, J. et al. (2025). *Full-Stack Alignment: Co-Aligning AI and Institutions with Thick Models of Value*. https://arxiv.org/abs/2512.03399
+- Gao, L., Schulman, J., & Hilton, J. (2023). *Scaling Laws for Reward Model Overoptimization*. ICML. https://proceedings.mlr.press/v202/gao23h.html
+- Irving, G., Christiano, P., & Amodei, D. (2018). *AI safety via debate*. https://arxiv.org/abs/1805.00899
+- Kanwal, M., & Tran, C. (2026). *Constructive Alignment: Reframing AI Alignment as Value Co-Evolution*. AAAI 2026 workshop paper. https://openreview.net/forum?id=WH0MR4uDGg (read through a search summary only; the authors are from the [workshop report](https://intelligence-symbiosis.net/en/events/aaai-2026-workshop))
 - Lo, A. W., & Zhao, C. (2026). *The Coevolution and Coexistence of Humans and AI*. https://arxiv.org/abs/2611.25393
-- Mohseni, A. (2026). *Human–AI Mutualism Is Unstable under Capability Asymmetry*.
-- Yu, P. et al. (2026). *DACE: Diversity-Driven Adversarial Co-Evolution for Robust LLM Safety Alignment*. https://arxiv.org/abs/2611.22278
-- Shi, G. et al. (2026). *Co-Evolutionary Multi-Modal Alignment via Structured Adversarial Evolution (CEMMA)*. https://arxiv.org/abs/2603.01784
-- *Constructive Alignment: Reframing AI Alignment as Value Co-Evolution* (2025/2026). OpenReview / AAAI 2026 Workshop.
 - Manheim, D., & Garrabrant, S. (2018). *Categorizing Variants of Goodhart's Law*. https://arxiv.org/abs/1803.04585
-- Gao, L., Schulman, J., & Hilton, J. (2023). *Scaling Laws for Reward Model Overoptimization*. ICML 2023. https://proceedings.mlr.press/v202/gao23h.html
-- Yudkowsky, E. (2004). *Coherent Extrapolated Volition*. Machine Intelligence Research Institute. https://intelligence.org/files/CEV.pdf
-- Soares, N., Fallenstein, B., Yudkowsky, E., & Armstrong, S. (2015). *Corrigibility*. AAAI Workshop on AI and Ethics. https://intelligence.org/files/Corrigibility.pdf
-- Ostrom, E. (1990). *Governing the Commons*. Cambridge University Press. https://doi.org/10.1017/CBO9780511807763
-- Douceur, J. R. (2002). *The Sybil Attack*. IPTPS. https://doi.org/10.1007/3-540-45748-8_24
-- Cheng, A., & Friedman, E. (2005). *Sybilproof Reputation Mechanisms*. ACM SIGCOMM Workshop. https://doi.org/10.1145/1080192.1080202
-- Aziz, H. et al. (2011). *False-Name Manipulation of Weighted Voting Games / Shapley Value*. JAIR. https://doi.org/10.1613/jair.3166
+- Mohseni, A. (2026). *Human-AI Mutualism Is Unstable under Capability Asymmetry*. https://arxiv.org/abs/2611.23322
+- Shen, H. et al. (2024). *Position: Towards Bidirectional Human-AI Alignment*. NeurIPS 2025 position paper. https://arxiv.org/abs/2406.09264
+- Shi, G. et al. (2026). *Co-Evolutionary Multi-Modal Alignment via Structured Adversarial Evolution*. https://arxiv.org/abs/2603.01784
+- Soares, N., Fallenstein, B., Yudkowsky, E., & Armstrong, S. (2015). *Corrigibility*. AAAI Workshops. https://intelligence.org/files/Corrigibility.pdf
+- Sorensen, T. et al. (2024). *A Roadmap to Pluralistic Alignment*. https://arxiv.org/abs/2402.05070
+- Yu, P. et al. (2026). *DACE: Diversity-Driven Adversarial Co-Evolution for Robust LLM Safety Alignment*. https://arxiv.org/abs/2611.22278
+- Yudkowsky, E. (2004). *Coherent Extrapolated Volition*. https://intelligence.org/files/CEV.pdf

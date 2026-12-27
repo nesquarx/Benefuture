@@ -74,6 +74,7 @@ repository applies the same discipline to itself.
 
 [Wiki](https://benefuture.miraheze.org/) for the full framework · [pseudocode](spec/Bf_Pseudocode.txt) ·
 [claims record](docs/CLAIMS.md) (every claim with its theorem, test, hypotheses and toy assumptions) ·
+[Benefuture as AI alignment](docs/AI_COEVOLUTIONARY_ALIGNMENT.md) (a reading, with its limits) ·
 [open problems](docs/OPEN_PROBLEMS.md) · [build, structure and reading order](docs/BUILD.md) ·
 [findings log](docs/BACKPROPAGATION.md) · [CLAUDE.md](CLAUDE.md) for agents
 
