@@ -1909,6 +1909,33 @@ them is not modelled.
 **Results** (`battery/results/uw16h_averted.md`, seeds 1401:1432): predictions (a) to (d), fixed before the run, held. The first
 build (debt beside the balance; `uw16h_averted_build1.md`) had (1), (2), (4) held and (3), (5) missed.
 
+## Work in all four domains (UW16 step 3.1, S15, 8.261; `P113`)
+
+Every domain had a guardian and hazards, and the twelve agents worked in domains 1 and 3 only. World data, no rule: the living
+world (`sim/battery/long_horizon.jl`) now draws skill and puts attention in all four (`four_domains`, on in both arms). Domains 2
+and 4 draw from their own streams, so `four_domains = false` is the world before, bit for bit (2432 result digests at 12, 24, 48
+and 120 agents, `sim/battery/uw16q_identity.jl` with `BF_FOUR_DOMAINS=0`). With records split over four domains the score-only
+start lasts longer: paid work starts at month 28 on average, against 19, and the probe reads ten years.
+
+**Results** (`sim/battery/uw16r_domains.jl`, seeds 1601:1632 paired, 120 months, births on, `z` = 2; `battery/results/uw16r_domains.csv`;
+predictions fixed in `COORDINATION` before any code). Means, then on minus off with its interval:
+
+| reading | off | on | on minus off |
+|---|---|---|---|
+| understanding floor / median | 43.09 / 52.60 | 42.80 / 52.55 | in start SDs -0.028 [-0.043, -0.014] / -0.006 [-0.013, 0.001] |
+| happiness floor / median | 38.25 / 50.88 | 38.11 / 50.87 | -0.14 [-0.58, 0.30] / -0.01 [-0.30, 0.28] |
+| deaths / living at the end | 10.25 / 130.69 | 10.25 / 130.91 | 0 (every seed) / 0.22 [0.02, 0.42] |
+| acts | 465.5 | 456.5 | -2.0% [-3.4, -0.5] |
+| disaster harm in domains 2 and 4 | 5557 | 5561 | 3.6 [-4.3, 11.5] |
+
+1. Each domain at least 15% of acts: **held on the means** (20.6, 28.1, 26.8, 24.5%), not in every seed (21 of 32; the least
+   share in any seed 8.8%).
+2. Acts change by -10 to 0%: **held**.
+3. Understanding, floor and median, within 0.1 SD: **held**; the floor falls a little, significantly.
+4. Happiness, floor and median, within 1 point: **held**.
+5. Harm from hazards in the two domains that had no work falls or does not change: **no change detected**. A disaster reads its
+   guardian's diligence, not anyone's work, so this could move only through who is alive.
+
 ## Governed thresholds
 
 Debts in their own domain (UW16 stage 2b; `currencies_apart`): no new governed threshold. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).
