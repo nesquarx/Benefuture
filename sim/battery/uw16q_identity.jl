@@ -19,7 +19,8 @@ digest(x) = (c = SHA.SHA2_256_CTX(); feed!(c, x); bytes2hex(SHA.digest!(c))[1:16
 
 function identity_run(seed, na)
     h = POP_HORIZONS[120]
-    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = h.decisions, pop = true, n_agents = na)
+    four = get(ENV, "BF_FOUR_DOMAINS", "1") == "1" ? (;) : (; four_domains = false)
+    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = h.decisions, pop = true, n_agents = na, four...)
     t = @elapsed tr = run_coupled(w.econ, w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions,
                                   continuous = true, unified = w.unified)
     tr, t

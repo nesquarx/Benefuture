@@ -97,13 +97,22 @@ panel_flags(on) = on ? (judges = BF_JUDGES, restraint_audit = true, acquittal_au
 function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stress::Symbol = :stressed, steps::Integer = 1200,
                n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :entity : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf && g_screen != :entity ? CALIBRATED.view_σ : 0.0,
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0, nonmember_pricing::Bool = arm == :bf,
-                       tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0, pop::Bool = false)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203); see 8.213
+                       tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0, pop::Bool = false,
+               four_domains::Bool = true)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203); see 8.213
     arm in WORLD_ARMS || error("arm must be one of $WORLD_ARMS")
     bf = arm == :bf
     skills0 = draw_skills(DetRNG(20261102 + seed), n_agents, 4, [1, 3]; median = 0.6)
     skills = entrants > 0 ? vcat(skills0, draw_skills(DetRNG(20261115 + seed), entrants, 4, [1, 3]; median = 0.6)) : skills0
     na_all = n_agents + entrants
-    agents = [DomainAgent(skills[a, :], [0.5, 0.0, 0.5, 0.0], CALIBRATED.sloppiness) for a in 1:na_all]
+    # S15 (8.261, P113): skill and attention in all four domains, world data and no rule. Domains 2 and 4 draw from their own
+    # streams, so the draws for 1 and 3 are those of the world before (`four_domains = false`, bit for bit).
+    if four_domains
+        more = draw_skills(DetRNG(stream_seed(:uw16r_domains, seed)), n_agents, 4, [2, 4]; median = 0.6)
+        entrants > 0 && (more = vcat(more, draw_skills(DetRNG(stream_seed(:uw16r_entrants, seed)), entrants, 4, [2, 4]; median = 0.6)))
+        skills = skills .+ more
+    end
+    focus = four_domains ? [0.25, 0.25, 0.25, 0.25] : [0.5, 0.0, 0.5, 0.0]
+    agents = [DomainAgent(skills[a, :], copy(focus), CALIBRATED.sloppiness) for a in 1:na_all]
     deceit = zeros(na_all); deceit[n_agents - 1] = 1.0; deceit[n_agents] = 1.0   # steady, and the on-off one
     frivolous = zeros(na_all); frivolous[n_agents - 2] = 0.5                      # the slanderer
     colluders = [1, 2, 3]
