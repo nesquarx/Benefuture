@@ -21,8 +21,8 @@ if str(ROOT) not in sys.path:
 from lifeimage import li146_credential_attach as attach  # noqa: E402
 from tools import li146_bank_build as bb  # noqa: E402
 
-def migrate_act(act: dict, not_domains=None, bank=None) -> str:
-    return attach.attach_credential(act)
+def migrate_act(act: dict, not_domains=None, bank=None, entity_kind=None) -> str:
+    return attach.attach_credential(act, entity_kind)
 
 
 def run(paths: list[Path], apply: bool) -> dict:
@@ -33,7 +33,7 @@ def run(paths: list[Path], apply: bool) -> dict:
         rows = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
         for r in rows:
             for a in r.get("acts") or []:
-                how = migrate_act(a, not_domains, bank)
+                how = migrate_act(a, not_domains, bank, r.get("entity_kind"))
                 if how:
                     tally[how] += 1
                 if how == "no_record":

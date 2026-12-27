@@ -137,3 +137,14 @@ def test_promoted_domains_and_chess_reach_the_built_map(tmp_path):
     assert all(set(r["parents"]) <= parents[r["id"]] for r in promoted)
     assert parents["f.chess"] == {"c.games_play"}
     assert {"f.honours_and_public_recognition", "f.philanthropic_founding_and_giving"} <= ids
+
+
+def test_an_organisation_never_holds_a_degree_and_graduate_programmes_are_not_degrees():
+    from lifeimage import li146_credential_attach as attach
+    said = "Mayo Clinic Graduate School of Biomedical Sciences is for graduate students (master's degree, M.D.-Ph.D.)"
+    act = {"actor": "focus", "agency": "producer", "status": "occurred", "span": said, "outcome_text": "",
+           "relations": {"form": [], "content": [], "outcome": [], "setting": []},
+           "credential": {"record": "cred.isced.7_masters", "patch": None, "scores": None, "score_source": None, "migrated_from": "words"}}
+    assert attach.attach_credential(act, "organisation") == "removed" and "credential" not in act
+    assert not attach.CRED_WORD_RX.search("offers graduate programs and graduate students")
+    assert attach.CRED_WORD_RX.search("He is a graduate of Macquarie University")

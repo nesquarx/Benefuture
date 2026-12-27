@@ -478,7 +478,7 @@ def _with_credentials(item: dict[str, Any]) -> dict[str, Any]:
     for act in item.get("acts") or []:
         if bb.is_graduate_as_producer(act):
             act["agency"] = "beneficiary"
-        attach.attach_credential(act)
+        attach.attach_credential(act, item.get("entity_kind"))
     return item
 
 

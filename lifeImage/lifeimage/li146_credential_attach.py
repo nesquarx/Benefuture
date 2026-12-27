@@ -17,7 +17,7 @@ from lifeimage import credentials as creds
 CREDENTIAL_NODE_MAP = Path(__file__).resolve().parents[1] / "data/library/li146/credential_node_map.jsonl"
 CRED_WORD_RX = re.compile(
     r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e[ds]?|certificat\w*|bachelor\S*|master'?s|matric\w*|baccalaur\w*"
-    r"|graduat(?:e|ed|es|ing)|b\.?\s?sc|m\.?\s?sc|mba)\b", re.I
+    r"|graduat(?:ed|es|ing)|graduate(?!\s+(?:students?|schools?|programs?|programmes?|courses?|level|studies|education|medical))|b\.?\s?sc|m\.?\s?sc|mba)\b", re.I
 )
 SCORE_SOURCES = ("reported", "assumed_min_pass")
 NODE_TO_RECORD = {
@@ -125,10 +125,15 @@ def field_patch(record: str, rels: dict[str, Any]) -> str | None:
     return None
 
 
-def attach_credential(act: dict[str, Any]) -> str:
+def attach_credential(act: dict[str, Any], entity_kind: str | None = None) -> str:
     """Moves a credential out of the act's domain slots into `credential`, with the field studied as its `patch`.
     Returns 'moved', 'matched', 'patched' (an attached credential gained its patch), 'no_record' or ''."""
     if act.get("actor") != "focus":
+        return ""
+    if entity_kind == "organisation":  # an organisation awards or teaches degrees, never holds one
+        if isinstance(act.get("credential"), dict) and act["credential"].get("migrated_from") == "words":
+            del act["credential"]
+            return "removed"
         return ""
     not_domains, bank, _ = credential_context()
     rels = act.get("relations") or {}
@@ -172,5 +177,5 @@ def migrate_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out = json.loads(json.dumps(rows))
     for r in out:
         for a in r.get("acts") or []:
-            attach_credential(a)
+            attach_credential(a, r.get("entity_kind"))
     return out

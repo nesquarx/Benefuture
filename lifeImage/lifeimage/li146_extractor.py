@@ -622,7 +622,7 @@ def extract_paragraph(
         if attach_credentials:
             if attach.is_graduate_as_producer(norm):
                 norm["agency"] = "beneficiary"
-            attach.attach_credential(norm)
+            attach.attach_credential(norm, para_row.get("entity_kind"))
         dropped_inv += st["dropped_invalid_domains"]
         kept_doms += st["domains_kept"]
         all_new_domains.extend(norm.pop("new_domains", []))
