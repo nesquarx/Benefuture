@@ -945,14 +945,16 @@ relevant_count(count::Integer, relevant::Real, total::Real) =
     Int(@lccall(sym(:bf_relevant_count), Float64, (Float64, Float64, Float64), count, relevant, total))
 
 """
-    DebtParams(; share = 0.25, fade = true)
+    DebtParams(; share = 1.0, fade = true)
 
 Debts bind, with rehabilitation (8.133, 8.193; L117; UW16 stage 2; probe P110). `share` of a debtor's net monthly earnings goes
-to its debt (governed; default the ceiling on garnishment of disposable earnings, 15 U.S.C. §1673). With `fade` the record of
+to its debt (governed; default 1: reparation "as much as possible" (Justice), basics being covered whatever is owed and work that
+pays its own price staying open; the status-quo baseline, the ceiling on garnishment of disposable earnings in 15 U.S.C. §1673,
+is 0.25 and is swept). With `fade` the record of
 crimes and harm is read for pricing by its relevance, which fades (`λneg`, slower than `λpos` for wins); the record itself is
 permanent, and the count of proven deceptions is read whole.
 """
 Base.@kwdef struct DebtParams
-    share::Float64 = 0.25
+    share::Float64 = 1.0
     fade::Bool = true
 end

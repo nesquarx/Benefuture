@@ -7,11 +7,13 @@
 using BenefutureSim, Test, Statistics
 isdefined(@__MODULE__, Symbol("@timed_testset")) || include(joinpath(@__DIR__, "probe_timing.jl"))
 
-p110_switch(on; kw...) = hasfield(M3cParams, :debts) ? (debts = on ? getfield(BenefutureSim, :DebtParams)(; kw...) : nothing,) : (;)
+# `share = nothing`: the world's default.
+p110_switch(on; share = nothing) = hasfield(M3cParams, :debts) ?
+    (debts = on ? getfield(BenefutureSim, :DebtParams)(; (share === nothing ? (;) : (share = share,))...) : nothing,) : (;)
 
 # Six agents, one of them (1) the guardian of a domain that does nothing when warned of a catastrophe at month 40: it is billed
 # the whole harm, far beyond anything it can earn. Acts are dear (`cost_per_touch`), so many cost more than their own upfront.
-function p110_debtor(seed; on = true, share = 0.25, steps = 120, n = 6, kw...)
+function p110_debtor(seed; on = true, share = nothing, steps = 120, n = 6, kw...)
     agents = [DomainAgent([0.6, 0.0, 0.6, 0.0], [0.5, 0.0, 0.5, 0.0], 0.0) for _ in 1:n]
     p = M3cParams(ToyParams(n = 40, steps = steps, plans = 10), agents, [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02,
                   transactions = true, causal_distribution = true, init_steps = 20, budget = true, endowment = 20.0, capacity = 1000.0,
@@ -20,19 +22,21 @@ function p110_debtor(seed; on = true, share = 0.25, steps = 120, n = 6, kw...)
     run_m3c(p; seed = seed)
 end
 p110_acts(tr, a; from = 41) = filter(x -> x.agent == a && x.step >= from, tr.debt.acts)
-p110_overspent(acts) = count(x -> x.price > max(x.net, 0.0) + 1e-9, acts)   # paid by neither the net balance nor its own upfront
-
 # A payment made with money that was not there: beyond the act's own upfront and beyond the payer's balance over all its
 # currencies (strict), or beyond what a debtor holds of its own (the share of its earnings it keeps).
 p110_overspent(acts) = count(x -> x.price > max(x.net, 0.0) + 1e-9, acts)
 p110_beyond_own(acts) = count(x -> x.price > max(x.held, 0.0) + 1e-9, acts)
 
 @timed_testset "Probe: an agent in net debt cannot go on spending, and can still work (8.133, L117, P110)" begin
-    all_owed = p110_debtor(1; share = 1.0)                               # everything it earns goes to the debt
+    all_owed = p110_debtor(1)                                            # the default: everything it earns goes to the debt
     @test all_owed.debt.net[41][1] < -1e5
     @test p110_overspent(all_owed.debt.acts) == 0                        # red before: 36, from whichever currency was positive
     @test count(x -> x.step >= 53, p110_acts(all_owed, 1)) > 0           # not retired: self-paying work stays open
-    tr = p110_debtor(1)                                                  # the governed share, 0.25
+    @test DebtParams().share == 1.0 && all_owed.debt.paid[1] > 0 && all_owed.debt.still_owed[1] > 0.9 * -all_owed.debt.net[41][1]
+    for s in 2:3                                                         # by default no act is paid from a net debtor's balance
+        @test p110_overspent(p110_debtor(s).debt.acts) == 0
+    end
+    tr = p110_debtor(1; share = 0.25)                                    # a debtor that keeps three quarters
     @test p110_beyond_own(tr.debt.acts) == 0
     paid_out = sum(x -> max(x.price, 0.0), p110_acts(tr, 1); init = 0.0)
     @test tr.debt.paid[1] > 0 && paid_out <= 3 * tr.debt.paid[1] + 1e-9  # it spends only the three quarters it keeps

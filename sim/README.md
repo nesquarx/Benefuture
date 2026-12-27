@@ -1834,8 +1834,8 @@ fed world; where basics are short for years most people die, and the death count
 Switch `debts` (`DebtParams`; `nothing` = the build before, bit for bit), on in the living world. Before it, an account in
 net debt went on paying from whichever currency was still positive (S11). Now:
 
-- What an account can spend is its balance over all its currencies. A debtor keeps what a governed share of its earnings
-  leaves and can pay from that; any act whose own upfront covers its price stays open. No new veto (Lean `may_spend_ref`).
+- What an account can spend is its balance over all its currencies. A debtor keeps what the governed share of its
+  earnings leaves (by default nothing, until the debt is paid) and can pay from that; any act whose own upfront covers its price stays open. No new veto (Lean `may_spend_ref`).
 - A charge takes what is held, the rest is owed. A governed share of earnings goes to what is owed, never more than is owed
   (Lean `debt_month_ref`; `debt_conservation`: charged = paid + still owed). Debts are uncapped and never written off; what a
   dead account owes is recorded as unpaid, and only a net surplus goes to the commons. A fork or merge moves the debt.
@@ -1851,16 +1851,17 @@ commons. New state: what each account owes. There is no commons account: a debto
 dilute a large harm, since records weigh by value. A fork after the bill carries the debt. **Open**: a fork before the bill
 shields what it moved; a second identity owes nothing if identity binding is fooled.
 
-**Measured** (`sim/battery/uw16_debts.jl`, seeds 1201 to 1232, `sim/battery/results/uw16_debts.md`): debts are small and
-rare in this world, and acts by agents in net debt do not fall, because most are self-paying or paid from the kept share.
+**Measured**: see `sim/battery/results/uw16_debts.md`. The first build (share 0.25, `uw16_debts_share25/`) left a second
+purse: debtors paid from the kept share more often than before the switch.
 
-**Toy assumptions**: no interest; one share for every debt and earner; earnings are netted by month; the debtor's kept
-holding is spendable while its net balance is negative (share 1 is the strict limiting case); a disaster bill is the G value
+**Toy assumptions**: no interest; one share for every debt and earner; earnings are netted by month; whether keeping
+nothing discourages work is not testable while accounts do not choose how much to work; under a share below 1 the kept
+holding is spendable while the net balance is negative; a disaster bill is the G value
 of the loss taken as a currency sum.
 
 ## Governed thresholds
 
-Debts (UW16 stage 2; `DebtParams`): `share` 0.25, the part of earnings that goes to a debt (analogue: the ceiling on wage garnishment, 25% of disposable earnings, 15 U.S.C. §1673); swept 0, 0.1, 0.5, 1. Fading uses the existing `λneg` 0.02 a month (swept 0.01, 0.04); `fade = false` keeps the whole record. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).
+Debts (UW16 stage 2; `DebtParams`): `share` 1, the part of earnings that goes to a debt (source: the Justice article, reparation "as much as possible"; basics are covered whatever is owed). Status-quo baseline, swept: 0.25, today's ceiling on wage garnishment (15 U.S.C. §1673); also swept 0, 0.1, 0.5. Fading uses the existing `λneg` 0.02 a month (swept 0.01, 0.04); `fade = false` keeps the whole record. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.
 

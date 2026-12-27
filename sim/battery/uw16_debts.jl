@@ -13,7 +13,7 @@ uw16d(; kw...) = (debts = DebtParams(; kw...),)
 
 const UW16D_ARMS = (
     main = (on = (;), off = (debts = nothing,)),
-    sweep = (share0 = uw16d(share = 0.0), share10 = uw16d(share = 0.1), share50 = uw16d(share = 0.5), share100 = uw16d(share = 1.0),
+    sweep = (share0 = uw16d(share = 0.0), share10 = uw16d(share = 0.1), share25 = uw16d(share = 0.25), share50 = uw16d(share = 0.5),
              nofade = uw16d(fade = false), lneg01 = (λneg = 0.01,), lneg04 = (λneg = 0.04,)),
     stress = (stress_on = UW16D_STRESS, stress_off = (; UW16D_STRESS..., debts = nothing)),
 )
@@ -85,6 +85,22 @@ function uw16d_reading(seed::Integer, over::NamedTuple; steps::Integer = 120)
     n12, ok12 = uw16d_retired(D.net, acts, died, months)
     big, big_acted, rising, rising_of = uw16d_billed(e, died, months)
     dead = [b for b in eachindex(D.still_owed) if e.dead[b]]
+    # Accounts whose bill can never be paid (a million or more in net debt): their acts before and after, and those after
+    # that cost anything beyond their own upfront.
+    huge, huge_months, huge_acts, huge_priced, before_months, before_acts = 0, 0, 0, 0, 0, 0
+    for a in 1:length(D.net[1])
+        from = findfirst(m -> D.net[m][a] < -1e6, 1:months)
+        from === nothing && continue
+        last = min(months, get(died, a, months + 1) - 1)
+        huge += 1
+        huge_months += max(0, last - from)
+        before_months += from - 1
+        for x in mine
+            x.agent == a || continue
+            x.step < from && (before_acts += 1)
+            from < x.step <= last && (huge_acts += 1; huge_priced += x.price > 1e-9)
+        end
+    end
     (floor_u = z.floor_u, median_u = z.median_u, peak_u0 = a.peak_u, peak_u = z.peak_u, sd_u0 = a.sd_u, floor_h = z.floor_h,
      median_h = z.median_h, adults = z.adults, alive = e.pop.population_alive, births = e.pop.births, deaths = e.pop.deaths,
      actions = length(mine), debt_acts_paying = count(x -> x.net < 0 && x.price > 0, mine), debt_pledges = count(x -> x.kind == :pledge && x.net < 0, acts), lane = e.lane_executed, crimes = e.crimes,
@@ -93,7 +109,8 @@ function uw16d_reading(seed::Integer, over::NamedTuple; steps::Integer = 120)
      debtors12 = n12, debtors12_active = ok12, big_bills = big, big_acted = big_acted, big_rising = rising, big_rising_of = rising_of,
      charged = sum(D.charged), paid = sum(D.paid), owed = sum(D.still_owed[b] for b in eachindex(D.still_owed) if !e.dead[b]; init = 0.0),
      unpaid = sum(D.still_owed[b] for b in dead; init = 0.0), repaired = e.repaired,
-     unmet_months = e.living_supply.unmet_months, unmet_harm = e.living_supply.unmet_harm, degraded = length(tr.degraded))
+     huge = huge, huge_months = huge_months, huge_acts = huge_acts, huge_priced = huge_priced, before_months = before_months,
+     before_acts = before_acts, unmet_months = e.living_supply.unmet_months, unmet_harm = e.living_supply.unmet_harm, degraded = length(tr.degraded))
 end
 
 function uw16d_main(args)

@@ -1,4 +1,4 @@
-# UW16 stage 2: debts bind (seeds 1201 to 1232, 120 months, births on, paired, z = 2)
+# UW16 stage 2, first build, share 0.25: debts bind (seeds 1201 to 1232, 120 months, births on, paired, z = 2)
 
 Ran on the stage 2 sources as of commit 226faa84. Predictions were fixed in COORDINATION before any code.
 
