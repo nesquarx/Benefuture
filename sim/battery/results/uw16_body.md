@@ -17,6 +17,13 @@ the determinism traces of the three worlds (seed 4).
 | 5 | happiness floor and median within 1 point (level) | off minus body: floor 0.09 [-0.34, 0.52], median -0.08 [-0.42, 0.27]; single runs differ by up to 3.6 | held, on the mean |
 | 6 | 3 and 5 keep their sign at every `use` | yes at 0, 0.25, 0.5, 0.75, 1 (table below); the size in 3 is 0.02 SD at `use` 1, outside the range given for 0.5 | held |
 
+## The living peak
+
+The best living being's understanding, end less start over ten years (mean ± 2 standard errors, levels): body 0.17 ± 0.34,
+off 0.68 ± 0.30. By `use`: 0 gives 0.07 ± 0.35, 0.25 gives 0.11 ± 0.35, 0.5 gives 0.17 ± 0.34, 0.75 gives 0.30 ± 0.30, 1 gives
+0.60 ± 0.28. **With bodies, a rise of the living peak is no longer shown at `use` 0 to 0.5.** The floor also loses more than the
+median does: 2.83 levels lower than without the body, against 2.13.
+
 ## `use`
 
 | `use` | floor change | median change | median lower than without | floor lower than without |

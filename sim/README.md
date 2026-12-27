@@ -1824,7 +1824,9 @@ hunger is independent of the life table's.
 **In the world** (`sim/battery/results/uw16_body.md`; seeds 1301:1332, ten years, against the same runs without the body):
 nobody starves in the default world; understanding's floor and median still rise, the median by 0.21 SD less at `use` 0.5
 (0.27 at 0, 0.02 at 1), most of it forgetting; the best living being ends below its start in 8 of 32 runs (2 without);
-happiness's floor and median differ by under 0.1 level. All six predictions held. The food and hazard sweeps do nothing in a
+happiness's floor and median differ by under 0.1 level. The living peak's change over ten years is 0.17 ± 0.34 levels with
+bodies against 0.68 ± 0.30 without (2 standard errors): with bodies, a rise of the living peak is no longer shown at `use` 0 to
+0.5. The floor loses more than the median (2.83 levels against 2.13). All six predictions held. The food and hazard sweeps do nothing in a
 fed world; where basics are short for years most people die, and the death counts are not to be relied on.
 
 ## Governed thresholds
