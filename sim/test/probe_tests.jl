@@ -4845,3 +4845,6 @@ include(joinpath(@__DIR__, "probe_p109_tests.jl"))
 
 # L93, 8.256 (P111; UW16 stage 2x): the reading of mixed currencies; alone: julia --project=sim sim/test/probe_p111.jl
 include(joinpath(@__DIR__, "probe_p111_tests.jl"))
+
+# 8.257, 8.259 (P110; UW16 stage 2b): debts stay in their own domain; alone: julia --project=sim sim/test/probe_p110.jl
+include(joinpath(@__DIR__, "probe_p110_tests.jl"))

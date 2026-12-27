@@ -426,6 +426,7 @@ struct M3cParams
     pop_disasters::Union{Nothing,DisasterParams} # world (8.245, UW15): disasters in the living world, in place of random hazards and dated catastrophes; nothing = those
     privilege_log::Union{Nothing,Vector{Any}} # measurement only (8.228): per step, the observed levels and recorded circumstances; nothing = off; read by no rule
     pop_body::Union{Nothing,BodyParams} # world (8.253; probe P109): the body in the living world, hunger, ageing and forgetting; needs learned understanding; nothing = off
+    currencies_apart::Bool       # (8.257, 8.259, L93; UW16 stage 2b) no payment is made or refused in one currency because of another: no gate on summed balances, the accident cap read per harmed currency, old marks faded when read for pricing; false = the earlier build
 end
 
 """
@@ -511,7 +512,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -710,7 +711,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1404,20 +1405,34 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # each permanent deception and repeated negative-record pattern in domain `c` raises escrow
         # exponentially via `sanction_escrow_credence`, while isolated lapses (`< sanction_pattern_min`)
         # add zero escalation and direct reputation penalties stay proportional (`8.157 iii`).
+        # Old marks fade when read for pricing (8.157 i; switch `currencies_apart`): a harm weighs by its remaining relevance,
+        # losses slower than wins (L101). The record stays whole, and proven deceptions are read whole (8.91).
+        local fade, share, crimes_c, neg_c, pos_c, lost_c, won_c
+        fade = p.currencies_apart
+        crimes_c, neg_c, pos_c, lost_c, won_c = 0, 0, 0, 0.0, 0.0
+        if 1 <= c <= ncol
+            crimes_c, neg_c, pos_c, lost_c, won_c = dom_crime_events[a, c], dom_neg_events[a, c], dom_pos_events[a, c], h_neg[a, c], h_pos[a, c]
+            if fade
+                crimes_c = relevant_count(crimes_c, -rel_loss[a, c], h_neg[a, c])
+                neg_c = relevant_count(neg_c, -rel_loss[a, c], h_neg[a, c])
+                pos_c = relevant_count(pos_c, rel_gain[a, c], h_pos[a, c])
+                lost_c, won_c = -rel_loss[a, c], rel_gain[a, c]
+            end
+        end
         dom_neg = (p.sanction_escalate && 1 <= c <= ncol &&
-                   (dom_crime_events[a, c] >= p.sanction_pattern_min ||
-                    (dom_neg_events[a, c] >= p.sanction_pattern_min &&
-                     dom_neg_events[a, c] >= dom_pos_events[a, c] && h_neg[a, c] > h_pos[a, c]))) ?
-                  max(dom_crime_events[a, c], dom_neg_events[a, c]) : 0
+                   (crimes_c >= p.sanction_pattern_min ||
+                    (neg_c >= p.sanction_pattern_min && neg_c >= pos_c && lost_c > won_c))) ?
+                  max(crimes_c, neg_c) : 0
         dom_neg >= p.sanction_pattern_min && (sanction_escalations[] += 1)
         # An honest miss is no deception (8.91 addendum: never raw error). The record of predicted against measured that the
         # credence already reads holds it; only established deception and repeated harm raise the escrow.
         pma_miss = p.pma_escalates && p.proposal_pma ? pma_misses[a] : 0
-        quoted = sanction_escrow_credence(cr, ledger_neg_share(a), deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
+        share = fade ? neg_share(sum(@view rel_gain[a, :]), -sum(@view rel_loss[a, :])) : ledger_neg_share(a)
+        quoted = sanction_escrow_credence(cr, share, deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
                                           growth = p.ratchet_growth, floor = 1 - p.max_credence)
         log = QUOTE_LOG[]
         log === nothing || push!(log, (step = cur[], agent = a, credence = quoted, base = cr, col = c,
-                                       neg_share = ledger_neg_share(a), repeats = dom_neg, proven = deceptions[a] + pma_miss,
+                                       neg_share = share, repeats = dom_neg, proven = deceptions[a] + pma_miss,
                                        escalated = deceptions[a] + pma_miss > 0 || dom_neg >= p.sanction_pattern_min))
         quoted
     end
@@ -4149,6 +4164,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         # Scarcity acts through the price at the moment of the claim (L83, 8.238; UW14): priced on what is left, not on what
         # there was when the month began.
+        # Whether every currency an act is priced in holds its own price (the price check, at this moment's balances).
+        function currencies_cover(j, a)
+            priced[j][root] > 0 && priced[j][root] * costs[j] > balance[a, root] && return false
+            for (c, sh, pr, cr) in offers[j]
+                price = sh * transaction_price(costs[j], plan_value(pr, t), cr)
+                price > 0 && price > balance[a, c] && return false
+            end
+            true
+        end
         function claim_price!(j)
             supply_on && unit_cost > 0 || return
             f = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available), cap_now[]; floor_share = p.scarcity_floor) / unit_cost
@@ -4175,18 +4199,19 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             TRACE_CALLS[] && trace_mark("attempt step=$(cur[]) j=$j a=$a", sum(max.(balance[a, :], 0.0)), costs[j], available, plan.du, plan.dh)
             if p.budget && mix !== nothing
                 # Apart: every currency's own price held in that currency (the price check), nothing summed.
-                apart = !(priced[j][root] > 0 && priced[j][root] * costs[j] > balance[a, root])
-                for (c, sh, pr, cr) in offers[j]
-                    price = sh * transaction_price(costs[j], plan_value(pr, t), cr)
-                    apart &= !(price > 0 && price > balance[a, c])
-                end
+                apart = currencies_cover(j, a)
                 held = sum(max.(balance[a, :], 0.0))
                 push!(mix, (site = :gate, step = cur[], agent = a, amount = costs[j], held = held, held_apart = max(0.0, balance[a, root]),
-                            cross = max(0.0, min(costs[j], held) - max(0.0, balance[a, root])), refused = held < costs[j], apart_ok = apart,
-                            differs = (held >= costs[j]) != apart))
+                            cross = max(0.0, min(costs[j], held) - max(0.0, balance[a, root])), refused = p.currencies_apart ? !apart : held < costs[j],
+                            apart_ok = apart, differs = !p.currencies_apart && (held >= costs[j]) != apart))
+            end
+            # Currencies apart (L93, 8.259): the price held in each currency it is quoted in, at the moment of paying, decides;
+            # nothing is summed. A balance below zero holds nothing and so closes only what must be paid in that currency.
+            if p.currencies_apart && !p.budget && !currencies_cover(j, a)
+                refused.price[] += 1; return
             end
             if p.budget
-                if sum(max.(balance[a, :], 0.0)) < costs[j]
+                if p.currencies_apart ? !currencies_cover(j, a) : sum(max.(balance[a, :], 0.0)) < costs[j]
                     budget.unfunded[] += 1; refused.price[] += 1; return
                 elseif available < ndrawn(plan) + reserve_cap
                     budget.uncashable[] += 1; refused.resources[] += 1
@@ -4738,8 +4763,17 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         if !scoring_only
                             harm_mag = max(0.0, -φ)
                             if !crime && p.accident_cap && harm_mag > 0
-                                cap = sum(max.(balance[g, :], 0.0))
-                                contrib_pay, admin_rest = accident_split(harm_mag, cap)
+                                # Apart (L93, L97, 8.157 ii): each harmed currency's part is capped by what is held of it; no other is read.
+                                pays = nothing
+                                if p.currencies_apart
+                                    part = split_signed(st, -harm_mag)[1]
+                                    splits = [part[c] < 0 ? accident_split(-part[c], max(0.0, balance[g, c])) : (0.0, 0.0) for c in eachindex(part)]
+                                    pays = Float64[x[1] for x in splits]
+                                    rest = det_sum(Float64[x[2] for x in splits])
+                                    contrib_pay, admin_rest = harm_mag - rest, rest
+                                else
+                                    contrib_pay, admin_rest = accident_split(harm_mag, sum(max.(balance[g, :], 0.0)))
+                                end
                                 if mix !== nothing
                                     # Apart: each currency's part of the harm, capped by what is held of it.
                                     part = split_signed(st, -harm_mag)[1]
@@ -4755,7 +4789,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                     world.commons_spent[] += paid
                                     world.accident_admin_paid[] += paid
                                 end
-                                balance[g, :] .+= split_signed(st, -contrib_pay)[1]
+                                pays === nothing ? (balance[g, :] .+= split_signed(st, -contrib_pay)[1]) : (balance[g, :] .-= pays)
                                 world.hazard_debits[] += contrib_pay
                             else
                                 balance[g, :] .+= split_signed(st, φ)[1]

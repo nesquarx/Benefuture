@@ -31,16 +31,33 @@ p110_refused_for_another(log) = count(x -> x.site == :gate && x.refused && x.apa
     end
 end
 
-@timed_testset "Probe: a debtor with nothing in other currencies works off its debt in its own domain (8.257, P110)" begin
-    for seed in (1, 3)
-        _, log = p110_run(seed)
-        mine = filter(x -> x.agent == 1 && x.step > 40 && x.kind != :pledge, p110_paid(log))
+# A catastrophe small enough (size 0.5) leaves a debt its guardian can pay; one of size 20 leaves millions.
+p110_small = [BenefutureSim.shock(:catastrophe; step = 40, size = 0.5, share = 1.0)]
+p110_guardian(log) = filter(x -> x.agent == 1 && x.step > 40 && x.kind != :pledge, p110_paid(log))
+
+@timed_testset "Probe: a debtor works off its debt in its own domain, with nothing held elsewhere (8.257, P110)" begin
+    for seed in (1, 3, 4)                                                 # the seeds of 1 to 6 that leave a debt
+        _, log = p110_run(seed; events = p110_small)
+        mine = p110_guardian(log)
         @test !isempty(mine)                                              # red on main: none
-        if !isempty(mine)
-            c = argmin(mine[1].held)
-            @test mine[1].held[c] < -1e5
-            @test count(x -> x.price[c] != 0, mine) > 0 && mine[end].held[c] > mine[1].held[c]
-        end
+        isempty(mine) && continue
+        c = argmin(mine[1].held)
+        @test mine[1].held[c] < -10 && mine[end].held[c] >= 0             # worked off
+        @test count(x -> x.price[c] != 0, mine) > 0                       # by work in that very domain
+        @test isempty(p110_guardian(p110_run(seed; events = p110_small, on = false)[2]))
+    end
+end
+
+@timed_testset "Probe: a debt of millions closes its own domain at most, and is never written off (8.193, P110)" begin
+    for seed in (1, 3)
+        tr, log = p110_run(seed)
+        mine = p110_guardian(log)
+        @test !isempty(mine)                                              # red on main: none
+        isempty(mine) && continue
+        c = argmin(mine[1].held)
+        @test mine[1].held[c] < -1e5 && tr.balance[1, c] < -1e5
+        @test count(x -> any(d -> d != c && x.price[d] != 0, eachindex(x.price)), mine) > 0
+        println("  seed ", seed, ": acts after a bill of millions ", length(mine), ", quoted in the billed domain ", count(x -> x.price[c] != 0, mine))
     end
 end
 
