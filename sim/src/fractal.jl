@@ -165,7 +165,7 @@ function run_fractal(levels, p::FractalParams; seed::Integer = 1, world = nothin
             length(home) == n && (a .= 1 / n)
             shares = [sum(a[members(l, labs[l][o])]) for l in 1:L]
         else
-            home_w = vec(M[1] * M[1][o, :])
+            home_w = [det_dot(@view(M[1][i, :]), @view(M[1][o, :])) for i in 1:n]   # no BLAS: its kernels differ by processor
             away_w = max.(0.0, 1.0 .- home_w)
             shw = sum(home_w); saw = sum(away_w)
             if saw > 1e-12 && shw > 0

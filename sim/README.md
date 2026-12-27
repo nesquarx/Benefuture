@@ -71,7 +71,7 @@ some of its rules or a simplified stand-in; not yet: no simulated counterpart):
 | `Epistemology.InfoHandling` | partial | InfoHazard educational gate (`ihz_access_risk_ref`) paired with `responsibility_factor` (`Informed = true`) & `Truth_lvl` access without censorship (`run_m8_ihz`, `P25`, `B21`, `L127`) |
 | `Subgoals.Art` | partial | reception spread match (`art_success_score_ref`), surplus value (`art_surplus_value_ref`), paired-context confounder deconvolution, and `Di_N` cultural monoculture escape (`run_m8_art`, `run_m8_art_confounders`, `run_m8_culture`, `P26–P27`, `P29`) |
 | `Epistemology.Truth` | partial | multi-hop `chain_truth_level_ref` + `count_once` rumor deduplication (`run_m8_truth`, `P28`) |
-| `Subgoals.Continuity`, `Ontology.Law`, `Systems.Enforcement` | simulated | contract harm-bound screening (`is_valid_contract` via `contract_harm_bound` / `contract_enforce` active in `M3c` / `:bf` across priced and StandCoin lanes, `8.202` `P79`), three-tier enforcement (`DesignAutomated` restorative debits, `Persuasive`, audited-only `ForcibleRestraint`), and `CvCnt` / `Harm_Intv` continuity (`run_m8_enforcement`, `P32`) |
+| `Subgoals.Continuity`, `Ontology.Law`, `Systems.Enforcement` | simulated | contract harm-bound screening (`is_valid_contract` via `contract_harm_bound` / `contract_enforce` in `M3c` across priced and StandCoin lanes, off in the `:bf` builders since 8.238, `8.202` `P79`), three-tier enforcement (`DesignAutomated` restorative debits, `Persuasive`, audited-only `ForcibleRestraint`), and `CvCnt` / `Harm_Intv` continuity (`run_m8_enforcement`, `P32`) |
 | `Systems.Conjectures` | simulated | `SimTrace`, `build_sim_trace(rc)` over composed continuous-coupled runs (`run_coupled(..., continuous = true)`), and the 9 `Conj_*` checks, of which only `conj_floors_rise`, `conj_no_repugnant_drift` and `conj_param_stability` read the run; the other six judge quantities `build_sim_trace` writes itself and are not evidence (8.240) (`conj_mm_competition_converges`, `conj_goodhart_reduction`, `conj_gaming_resistance`, `conj_adversarial_robustness`, `conj_min_tracks_prediction`, `conj_floors_rise`, `conj_no_repugnant_drift`, `conj_param_stability`, `conj_delegation_dispersed` in `analysis.jl` and `P33` in `probe_tests.jl`) |
 | `Systems.FixedPoint` | not applicable | the simulation uses Float, not the Int fixed point |
 
@@ -390,7 +390,7 @@ hazard's size (tested), and nothing rewards courting near misses.
 
 ## Learning (8.232, 8.235; UW13 stage 1, probe P98)
 
-One rule for every kind of learning (`sim/src/learning.jl`, Lean `learning_gain_ref`, theorems in `Benefuture/Subgoals/Education.lean`): a being gains a share of `min(own reach, what the source can teach) - own teachable level`, never below zero, and the source loses nothing. `teaching_plan` (M7 and later) is the same rule. `run_learning` is people alone, with no economy: it is not yet wired into the living world (stage 2). Levels are in units of 10 per standard deviation of adults; 0 is school entry.
+One rule for every kind of learning (`sim/src/learning.jl`, Lean `learning_gain_ref`, theorems in `Benefuture/Subgoals/Education.lean`): a being gains a share of `min(own reach, what the source can teach) - own teachable level`, never below zero, and the source loses nothing. `teaching_plan` (M7 and later) is the same rule. `run_learning` is people alone, with no economy; the living world runs the same month (`learning_month!`), with its actions as the work (below). Levels are in units of 10 per standard deviation of adults; 0 is school entry.
 
 One month: (1) pupils (5.5 to 18 years) are each taught by a teacher drawn from the top third of adults, closing `learn_rate / 12` of the gap; (2) every adult takes classes at `adult_share` of that pace; (3) each adult has a Poisson number of working contacts and picks up `work_rate` of a random colleague's expected lead per contact; (4) the top tenth of adults read the records; (5) rare finds by research raise what is known: a teachable find raises the records and the finder, an unteachable one stays with the finder; (6) deaths and births from tables of the world's ages and deaths. A being's reach is `min(records, records - fixed offset + its make-up)`. Records hold the highest teachable level ever reached unless destroyed. The peak is the higher of the best living holder and the records, and every fall of it carries its cause.
 
@@ -410,9 +410,29 @@ World parameters (`LearningParams`; sources, ranges and back-tests in `docs/CALI
 
 Measured (`P98`, 120 people, 120 months, 102 seeds from 501, in standard deviations of adults): floor (tenth percentile) +0.83, median +0.34, peak +0.09, ages 35 to 45 +0.041 a year; no living being's level falls, and with research off the peak never rises. With nothing destroyed the peak falls only when the holder of an unteachable find dies. Missing from the rule, and visible over 60 years: ageing, forgetting and better schooling of later generations.
 
-Happiness (`happiness_step`, a property of the world, not a rule; not yet read by any run): without anything delivered it falls towards 8.4 below the usual level; good counts for less the nearer a being is to 7 above the usual level, and for up to 1.5 times its size below it; harm counts in full. A small change is 0.857 left a month later in ordinary life (half gone in 4.5 months), which makes the fade alone 0.935 a month (`happiness_keep`); 0.546 units of good a month hold the usual level (`happiness_upkeep`). The drop and the ceiling are judged, with a held-out check against wellbeing's gradient on log income (`docs/CALIBRATION.md` 3.7.1). One large month can still pass the ceiling, since the weight is read on last month's level.
+Happiness (`happiness_step`, a property of the world, not a rule; read by the living world): without anything delivered it falls towards 8.4 below the usual level; good counts for less the nearer a being is to 7 above the usual level, and for up to 1.5 times its size below it; harm counts in full. A small change is 0.857 left a month later in ordinary life (half gone in 4.5 months), which makes the fade alone 0.935 a month (`happiness_keep`); 0.546 units of good a month hold the usual level (`happiness_upkeep`). The drop and the ceiling are judged, with a held-out check against wellbeing's gradient on log income (`docs/CALIBRATION.md` 3.7.1). No gain passes the ceiling, however large the month.
 
-`lasting_weight` (Lean `lasting_weight_ref`: how much more a lasting change counts than one that fades) is exported for stage 2 and read by nothing yet.
+`lasting_weight` (Lean `lasting_weight_ref`: how much more a lasting change counts than one that fades) is read by the living world.
+
+### In the living world (UW13 stage 2, 8.238, probe P101)
+
+`M3cParams.pop_learning` (a `LearningParams`; set by `pop_demography`, nothing elsewhere, so the toy worlds are unchanged):
+
+- **Levels** are in units of 10 per standard deviation of adults. Founders and children start as in `run_learning`. A newborn knows nothing; its make-up is its parent's in part, spoiled by a care deficit. Care and births are still priced on a mature level in standard deviations (`toy_level`: 5 the mean, 1 an SD).
+- **Work** is what actions do: each being reached gains `work_rate × skill / work_skill × log-normal(work_spread) ×` the expected lead of a random grown colleague over it (`learning_gain_ref`), within its reach. An action reaches the founding share of the founding headcount, however the population grows.
+- **The month**: school, adult classes, reading, research and records are `learning_month!`, shared with `run_learning`.
+- **No loss**: side effects, hazards, dumps, outages, repairs and preventions change no one's understanding. The peak falls only with its holder.
+- **Noise on understanding is proportional** (execution, markers, model error, deceit, collusion): a prediction is `du × (1 + d) / (1 + c)`, a model's record of an actor is the ratio less 1, and audits and repairs read it as a ratio. No noise turns a gain into a loss.
+- **Happiness**: it fades each month (`happiness_step`); a gain is weighed by last month's level when the plan is drawn and never passes the ceiling.
+- **Value**: understanding counts `lasting_weight_ref(settles, horizon)` (17.2) times in `plan_value`, in causal credit and in the resource draw.
+- **Freedom's gate** (`freedom_ok`, Lean `fr_gate_ref`) is the first stage of each proposer's own G, counted as `refusals.freedom`. A predicted loss above `lasting_harm` SD is lasting harm; a dip of happiness passes. Nothing here can injure or kill, and no plan lowers understanding, so it refuses nothing in this world until UW15; the probe shows what it refuses.
+- **Children's levels** are read against the norm for their age (floors and medians of the run).
+- **A birth** is barred by resources alone (8.232). Until this stage the causer's own G also refused one whose newborn would stand below the floor: with realistic learning 14 of 78 proposed births (seeds 701 to 704), against 1 of 78 without. What a child lacks is made up after birth.
+- **Record**: `tr.econ_trace.pop.levels` holds each month the grown beings' floor, median and peak and who lost understanding.
+
+Measured (`sim/battery/pop_gates_uw13.jl`, `:bf` unified, births on, 120 months, seeds 701 to 732; `sim/battery/results/uw13_learning_world.csv`): the table of 8.246. In 4 seeds a catastrophe leaves its guardian owing 400 to 4,600 times the median balance; in 3 of the other 28 a debt also passes 20 times the median, in two because the median is below zero. 578 of 1,079 proposals cannot pay their price (about 230 without learning, 4 seeds) and 362 actions are carried out (about 540 without).
+
+Governed thresholds added (defaults judged): `horizon` 120 months (the horizon of 8.64), `lasting_harm` 0.1 SD (the gate, 8.238); the gate takes a predicted harm at confidence 1. World parameters added: `sd` 10, `work_skill` 0.6 (the median skill), `work_spread` `sqrt(log 2)`, `settles` 0.857. Noise: the month draws on the living world's `:pop_teach` and `:pop_research` streams; `:uw13_start` (founders) and `:uw13_inherit` (make-up). Parsimony: one rule added, `fr_gate_ref` (necessary harm, L55, before `fr_permissible_ref`); the retired growth schedule, research draw and lesson plan are read only with `pop_learning` off and are candidates for removal. Gaming: (1) a plan that never predicts a loss is never refused, so a harm the proposer does not foresee is caught only by measurement afterwards; (2) splitting a lasting harm below 0.1 SD a being passes the gate (the splitting attack of 8.182, not yet tested here); (3) overstating understanding is now a ratio on small numbers, bounded at 10 times in a record (`-0.9` to `9`); (4) actions aimed at those furthest behind their colleagues teach the most, which favours the floor, while skill still counts. Toy assumptions still made: every touched being is someone else; a child's care changes its make-up only at birth; `learned` (8.209) is not combined with learning.
 
 ## Black swans (8.22.4, 8.23)
 
@@ -1396,14 +1416,14 @@ for removal.
 | Newborns in G's floors at the optimistic average when the pool is confident; outside ΣV | Ruled, reading [P] | 8.52; L74 (B(t)), `dist_score_ignores_absent`; Lean `optimistic_average_ref`, `birth_level_ref`. Gaming: over-optimistic models raise the level and cut the escrow; met by settlement, ratchet (`8.52`), and the pending-shortfall ledger (`8.54`, Lean `birth_accrued_escrow_ref`, `pending_escrow_loss_ref`, `pending_ledger = true`) before first settlement |
 | Birth escrow over the dependency window, settled against the measured shortfall | Ruled, reading [P] | 8.52; L84 escrow; Lean `birth_escrow_ref`, `birth_accrued_escrow_ref`, `pending_escrow_loss_ref`, `shortfall_ref`, `settlement_ref`; ledger and ratchet native (`neg_share_ref`, `ratchet_credence_ref`). Gaming: under-escrow is clawed back; pending deficit depresses credence inside the first window; what a causer cannot pay falls to the commons (tallied as uncovered) |
 | Births with no upfront escrow (8.216, 8.217 [P]; `pop_support = :priced`): support per dependent at its scarcity cost, minted to the live agents in equal shares; a positive price on a causer whose record predicts poor care, settled by stage; the residual split into conduct, the child's makeup and unattributed | Native: `scarcity_cost_ref`, `transaction_price_ref`, `ratchet_credence_ref`, `neg_share_ref`, `sequential_significant_ref`, `cc_share_ref` (the pool's realised over predicted share), causal distribution and reputation apart (8.215); **introduced**: `birth_split_ref`, the care-effect regression and the gap ledger | Gaming recorded in 8.217; `P90`. Toy assumptions: innate makeup is an additive unobservable offset, care quality a fixed per-causer trait, suppliers are the live agents, one care unit per dependent per step |
-| Renewable resources (8.222, 8.223 [P]; `extraction = :renewable`, default): a flow per step set by an extraction rate that follows working beings and mean understanding, bounded in speed; an output's draw and price by class (`draw_rule = :by_output`); birth admission against the expected draw (`birth_admit = :expected`); no draw or charge for the dead | Native: the stock, scarcity cost and RA estimate already there; **introduced**: `extraction_multiplier_ref`, `extraction_step_ref`, `draw_units_ref`, `birth_room_ref` (no existing rule makes supply a state) | The rate reads true levels and head count, not reports, so inflated outputs raise nothing; a token understanding effect buys a token discount. Toy assumptions: no retirement, one physical resource, no non-renewables, rate blind to technology other than through understanding. Legacy: `extraction = :fixed`, `draw_rule = :per_head`, `birth_admit = :care_units` |
+| Renewable resources (8.222, 8.223 [P]; `extraction = :renewable`, default): a flow per step set by an extraction rate that follows working beings and mean understanding, bounded in speed; an output's draw and price by class (`draw_rule = :by_output`); a birth admitted only against care and its reserve (`birth_admit_ref`, 8.232; it replaces the expected-draw admission of 8.223); no draw or charge for the dead | Native: the stock, scarcity cost and RA estimate already there; **introduced**: `extraction_multiplier_ref`, `extraction_step_ref`, `draw_units_ref`, `birth_admit_ref` (no existing rule makes supply a state) | The rate reads true levels and head count, not reports, so inflated outputs raise nothing; a token understanding effect buys a token discount. Toy assumptions: no retirement, one physical resource, no non-renewables, rate blind to technology other than through understanding. Legacy: `extraction = :fixed`, `draw_rule = :per_head`, `pop_birth_buffer = 0` |
 | Birth baseline income: cost per unit of level to reach the adult average by the window, refined by the child's measured trajectory (Lean `baseline_required_ref`, `newborn_baseline_ref`, `baseline_refine_ref`), levied pro rata on adults' per-step income | Ruled (8.167b), reading [P]; the unit cost `bb_cost` (income per level) and the levy are Introduced | Gaming: depressing a child's measured trajectory raises its income only up to `bb_cap` times the birth baseline and the refinement is smoothed (`bb_rate`); measurement noise `bb_meas_σ` (0.05 of target) is on its own stream. Currency: the levy is a transfer among adults and children's spending, not minted. Default off (`birth_baseline = false`) so earlier results stand |
 | Baseline = the happiness floor at birth | Introduced | a reading of "what the baseline cannot cover"; a governed level could replace it |
 | Dependents untouched by ordinary plans; linear growth to mature levels; one currency balance per being with a fixed income | Introduced (toy) | composed with teaching and research in `run_population_world`; to replace with the economy's full currencies (M3c) |
 | Anti-corruption by design | Native | L160; Lean `good_strictly_easier_than_bad` (restorative friction and audit burden on bad actions): carried by causal-distribution penalties, AdvAp liability, the delegation cap and overflow; no mechanism of its own |
 | Better models arriving over time | World (assumption) | 8.42.2: stated, not derived; competition and adoption native (L82, L49, `select_candidate_ref`) |
 | Model pool bound (`pool_max`) | Introduced | array bound only |
-| Pending predicted effects within a step | Introduced (pooled screen, `g_screen = :pooled`, the default and the status-quo arm; **to be removed**: the author rules that only freedom's harm gate refuses an action, 8.238; UW12b takes it out of the unified world, UW16 out of the status quo) | G screening concurrent work together (M3c, M3d); a reading of L74 over the state, to confirm. Diverges from M7, where entities act concurrently on their own views, unscreened together (8.50). Per-entity G (`g_screen = :entity`, no new rule: `choose` on each proposer's own noisy view) is on in the composed `:bf` builders (W7, 8.180, `P67`); the Administration's screen under `:both` is now an entity on its own noisy view (`admin_view_σ`, W7c, 8.182, `P71`; no omniscient pooled check in `:bf`), the omniscient pooled screen (σ 0) remaining only as the status-quo arm and a limiting case |
+| Pending predicted effects within a step | Introduced (pooled screen, `g_screen = :pooled`, the default and the status-quo arm; **to be removed**: the author rules that only freedom's harm gate refuses an action, 8.238; UW12b has taken it out of the unified world, UW16 takes it out of the status quo) | G screening concurrent work together (M3c, M3d); a reading of L74 over the state, to confirm. Diverges from M7, where entities act concurrently on their own views, unscreened together (8.50). Per-entity G (`g_screen = :entity`, no new rule: `choose` on each proposer's own noisy view) is the only screen in the composed `:bf` builders (W7, 8.180, `P67`; 8.238, `P100`); the Administration's screen under `:both` (an entity on its own noisy view, `admin_view_σ`, W7c, 8.182, `P71`) is kept for tests of the old mechanism; the omniscient pooled screen (σ 0) remains as the status-quo arm and a limiting case |
 | Cap on novel leaves (`max_new`) | Introduced | array bound only; no rule should depend on it |
 | G per entity (each entity's own G on its own noisy view, many acting concurrently) | Ruled | 8.50; L74; M7 (the menu rungs keep one central chooser, a limiting case) |
 | Lesson gains capped at the best teacher a learner met | Introduced | concurrent lessons summed past their teachers (8.50 status); a bound on concurrency |
@@ -1442,6 +1462,415 @@ for removal.
 | Deaths with own share to the commons, speculated harm-coupling graph and end-of-horizon choice in M3c (`deaths`, `extended_self`, `opportunists`; W8, 8.187, `P73`) | Death rule native (commons `reinvested`, causal distribution, record machinery; Lean `posthumous_commons_share_ref`); graph **introduced** [CONJ] (Lean `harm_coupling_update_ref`), candidate for removal if measured builds already deter; choice native (Lean `end_of_horizon_predicted_score_ref`) | Deaths are a world schedule, not hazards; dead agents keep other roles; debts stay on the dead account. Gaming: deathbed defection is the measured effect; sheltering currency needs a transfer mechanism (none, M6 candidate); avoiding builds costs downstream credit; forged harm needs a measured loss |
 | Privacy as access tiers on measurements in M3c (`tier_thresholds`, `tier_σ`; W12, 8.190, `P75`) | Record `h_pos`/`h_neg` and the entity-view noise (`g_view_σ`) native; **introduced**: three small Lean functions (`record_standing_ref`, `access_tier_ref`, `tier_view_sigma_ref`), the per-tier shared release (stream `:privacy`); candidate for removal if the entity's own view noise already carries the privacy trade-off | A tier reads only the levels G screens (never pending effects), so there is nothing to front-run; the tier is a function of the record, not currency (no purchase); one shared release per tier per step (pooling readers or repeating queries cannot average the noise away, `P75` (c)). Open: farming standing with small safe positive outcomes (M6), private data of a being read at a high tier (`InfoHazardGatedPII`, `2wayVisibleSpecificQuery`: not modelled) |
 | Newborn base vote by graded personhood in M3c (`newborn_vote`, `newborn_min`, `newborn_maturity`; W6n, 8.191, `P76`) | Graded personhood and `base_vote_ref` native; **introduced**: the age ramp (Lean `newborn_personhood_ref`, `newborn_base_vote_ref`) | Births to buy votes gain the minimum per birth for the maturity window, priced by the birth escrow and baseline income and bounded by binding as a distinct identity; age-only, no capacity claim to inflate. Open (M6): timing births to land a full-vote cohort before a decision |
+| Care reserve and birth check (8.232; `pop_birth_buffer`, `birth_admit_ref`, probe P95) | Ruled (8.229, 8.232), reading [P] | One Lean rule; resource accounting's surplus (8.233), not a births rule. **Introduced**: `stock0`. Gaming: a forecast flow that is overstated admits births the care cannot meet (caught by the care actually drawn, `support` scale below 1, and the causer's record); hiding or understating stock only refuses births; actions cannot draw the reserve |
+| Child's share of an adult's use (8.239; `pop_support_ages`) and founders' ages, parents' ages (`pop_founder_ages`, `pop_fertile_end`) | World | Sourced properties, not governed. A kinder scale would admit more births, so it is sourced and back-tested rather than set |
+| `tr.peak_falls` (8.231) | Evaluation tooling, not a rule | Nothing decides on it |
+
+## Basics first and reserves (UW14 stage 1, 8.234; `sim/src/supply.jl`, probe `P99`)
+
+A module on its own, not yet wired into the whole world. Ten places share one society and one resource. Each month losses
+of supply arrive at single places and across the society. Basic needs are met before ordinary use. Once a shortage is a month
+old, others help; what is still short of basics is shared equally. A month's harm is the value of the happiness lost from
+unmet basics plus the ordinary use lost (Lean `month_harm_ref`). No one is blamed for it.
+
+Resource accounting sizes a store and spare extraction capacity at two scales with one rule (`ra_surplus_ref`): the pair
+that costs least over the record of losses. A place holds what strikes it until help arrives, and then the ordinary use help
+does not cover. Society holds what is still lacking each year after places have used their own reserves. Its spare capacity
+sits in every place and runs for whoever is short. Both are sized again every twelve months. The places' founding record is
+the sourced distribution; society's is a rehearsal of 63 years with the places' reserves in place.
+
+Results (`sim/battery/supply.jl`; predictions fixed before the code; rows in `sim/battery/results/uw14_*.csv`):
+
+1. One place, 45 cases with idle capacity costing 1 to 5%: the rule reaches 90% of the best gain in 44, the lowest 89.1%
+   (median 99.8%). **The prediction of all 45 missed.** At 20 to 35%: 18 of the 27 cases with anything to gain, lowest 47%.
+2. Against today's rule, 32 seeds of 1,200 months, basics 0.81: harm from unmet basics falls 96% (95% interval 94 to 98%).
+3. Net gain is 99.2% (99.0 to 99.4%) of that of the best fixed reserves found (chosen on four other seeds).
+4. In all 32 seeds the two scales hold less than each stocking its whole need (0.49 against 4.94 months), and gain more.
+
+On 32 fresh seeds (1001 to 1032, `uw14_study_fresh.csv`) results 2 to 4 hold: 97% (96 to 98), 99.0% (98.7 to 99.3), 0.47 against 4.45
+months in 32 of 32.
+
+The world was changed once after a first look at a few seeds: spare capacity had run only in the struck place, so the use
+that helpers gave up was recorded by neither scale, and the rule fell to 90% of the best fixed reserves.
+
+### False reports of supply (stage 1b)
+
+A place reports what it can supply each month, and help goes by the report. One that under-reports keeps what it left out. One
+that idles its capacity does not make it. The report is a claim (8.82). The audit that looks for hidden stores also measures
+supply. Where the report falls short of the measurement beyond the noise (`false_supply_ref`), measured supply replaces it in
+society's record since the place was last found out, and the help wrongly drawn is charged back with the audit
+(`caught_charge_ref`, 8.76), paid out of use above basics.
+
+32 paired seeds of 30 years, one place in ten, against the same place honest, value a month (95% intervals;
+`sim/battery/supply.jl false`, `sim/battery/results/uw14_false.csv`):
+
+| Place 1 | Its pay | Society's reserve (honest: 0.171) |
+| :-- | :-- | :-- |
+| under-reports 30%, not audited | +0.0041 (0.0029 to 0.0053) | +0.0081 (0.0043 to 0.0120) |
+| under-reports 30%, audited | -0.220 (-0.225 to -0.216) | no clear change |
+| idles its capacity, not audited | +0.0072 (-0.0002 to 0.0145) | +0.0042 (0.0019 to 0.0065) |
+| idles its capacity, audited | -0.070 (-0.077 to -0.062) | no clear change |
+| under-reports 3%, audited | -0.0072 (-0.0083 to -0.0062) | no clear change |
+
+Honest places with 1% reading errors were charged in 24 of 19,029 audits (0.13%). An idle place's pay counts the work others
+did in its place at the most it could be worth, the value in use.
+
+**How it can still be gamed.**
+- A lie is found only in a month that is audited, one in ten. Charging back what was drawn does not deter a lie told once or
+  rarely (`rarely_found_report_pays`).
+- One finding applies its measured ratio to all earlier reports and closes them. A place that lies a little most months and
+  much in some can be found on a small lie and keep the large ones.
+- A shortfall inside the noise bar (about 4% at these settings) is not flagged except by chance.
+- A debt is paid only from use above basics, so a place that is never above basics never pays.
+- A place that idles capacity which would only have filled its own store claims nothing from anyone, and is left alone.
+- An auditor in league with a place, or a biased measurement, is not modelled.
+
+### Dear spare capacity: tried, not kept (stage 1b)
+
+Where idle capacity is dear the best pair mostly holds more store than the rule, since a second loss can arrive before the
+store is refilled. Tried in a scratch copy of the rule: each recorded loss meets the store half drawn down with chance
+`min(1, losses a month x (its months + refill time))`, the refill time being the store used over the refill from ordinary use
+plus spare capacity. Predicted before: 22 of 27 dear cases at 90% of the best gain, lowest about 60%, kept with probability
+0.3. Found: 18 of 27 still (lowest 47% to 63%, median 93% to 99%, five fall, the worst by 20 points); of the 45 cheap cases
+44 still, three fall by up to 0.2 points. The keep test (dear clearly better, no cheap case lower) is not met, so the rule is
+unchanged. Three other forms of the term (whole drawdown, or refill time alone) did no better.
+
+**Governed thresholds** (defaults judged unless said): `audit_z` 3 standard errors before a report counts as false;
+`audit_units` 0.05 months of use charged for the audit on a finding; `horizon` 120 months over which a first filling is paid; `refill` 0.5
+of ordinary use may refill a store in calm months; `audit_rate` 0.1 a month; `founding_months` 756 (the length of the crop
+record); the searched grid (`place_max` 6, `society_max` 8, `stock_step` 0.1, `spare_step` 0.05, capacity 0 to 1); resizing
+every 12 months. World figures and their sources: `docs/CALIBRATION.md` section 11.
+
+**Noise**: losses (their own stream, the same for every arm on a seed); the measured size of each loss and of society's
+yearly lack (`measure_sigma` 0.01, its own stream); audits (`audit_rate`), and the errors of each place's report and of the
+audit's measurement (`measure_sigma`), on the audits' stream. World: `false_share` 0.3 (a sweep).
+
+**Gaming**: a claimed risk changes nothing, since only measured losses are read. A place that hides its store keeps it while
+others give up ordinary use; audits find it at their rate, and until then the harm stands. False supply: above.
+
+**Toy assumptions**: equal places; one resource; losses of twelve months; help moves freely once it arrives; running spare
+capacity costs no more than leaving it idle; the refill from spare capacity is not counted when sizing.
+
+**Parsimony**: new rules `basics_share_ref`, `unmet_harm_ref`, `month_harm_ref` and `ra_surplus_ref`, and three readings for
+false reports (`false_supply_ref`, `supply_correction_ref`, `wrongly_drawn_ref`); the charge is the existing
+`caught_charge_ref` and the audit is the one for stores. The harm is valued by
+the existing value function. `ra_commons_reserve_ref` stays in the whole world until stage 2 replaces it.
+
+## Basics first and reserves in the living world (UW14 stage 2, `P103`)
+
+`M3cParams.pop_supply` (a `LivingSupply`, set by `pop_demography`; nothing elsewhere, so the toy worlds are bit for bit as
+before). One unit is an adult's normal month. All supply is extracted (8.222): a month's production is the flow the
+extraction rate gives actions over (1 - `household`) (`CALIBRATION.md` 11.1), so the founding month is normal. People alive,
+weighed by age, set only what is needed: basics, and a unit each of normal use beside the actions' flow. Newcomers bring no
+supply. Production over normal use goes to the reserve; short of it, basics come first and ordinary use shrinks for all
+alike. Losses are those of the stage 1 record. It is the stage 1 module run for one place.
+- **A lasting shortfall is not a disaster.** It is no entry in the loss record, the year's record of lack subtracts it, and
+  neither store nor spare capacity is drawn for its ordinary part, only for basics and for what a loss took. So the reserve is
+  sized for losses alone. The reserve is kept in units: a change in normal use does not rescale what is held.
+
+- **Basics first.** Everyone's food, housing and health come before any ordinary use. If flows and reserve fall short, the
+  actions' stock feeds people, and nobody acts on that month's supply. What is left is shared in one ratio between people's
+  ordinary use and the actions' flow. In a normal month actions have the flow of the extraction rate.
+- **Harm.** A shortage takes happiness from everyone alive alike (`unmet_harm_ref`, plus lost ordinary use at its recorded
+  value). It never touches understanding.
+- **Value of a unit** in ordinary use: the measured value of actions over the units they drew, in happiness points. No judged
+  figure. Before the first year's record it is 0.
+- **Reserve.** `ra_surplus_ref` sizes a store and spare capacity from measured losses. It replaces the commons' money reserve
+  (`ra_commons_reserve_ref`) here. A birth is barred only for want of resources
+  (`birth_admit_ref`): what the place makes each month, without spare capacity, must cover everyone's basics with the
+  newcomer's, and what is held (the month's production, the reserve, the actions' stock) must still give
+  `pop_birth_buffer` months of them. A store is never counted as a monthly flow.
+- **Price at the claim.** A claim is priced on the stock left when it is made (`scarcity_cost_ref`), not at the month's start.
+- **One place**, so nobody reports supply to anyone and there is no audit (stage 1b's false reports cannot arise).
+- **Nothing is taken that is not there** (every world): the legacy funder's chosen plan, the score-only phase, the StandCoin
+  lane and exploration look at the stock first.
+
+Limits. The actions' stock (8.222) is still a fixed capacity, opened full: resource accounting sizes the reserve for people,
+not that buffer. Losses with the sourced
+record almost never reach basics, which are 0.28 of all supply at
+the founding.
+
+**Spare capacity is paid for** (stage 2c, `P106`; `LivingSupply(bill_idle = false)` is the unbilled world). Each month all
+spare capacity held, the place's and the society's, run or not, times the month's output times `idle_cost` is billed, as the
+sizing (`ra_cost_ref`) and `run_supply`'s `net` count it. It is paid first from ordinary output beyond normal use that no store
+took, then from ordinary use, never from basics. What spare capacity makes and nobody uses pays nothing: it would not have been
+made. What only basics could pay is left unpaid and recorded (a `degraded` entry). The earlier rule and no reserve hold no
+capacity, so they pay nothing. Gaming: the sizing reads measured losses only, and the bill goes to no one, so over-sizing
+gains nobody and costs all.
+
+**Gaming.** Value per unit is read from measured outcomes, so inflating reports of outcomes would enlarge the reserve, not pay
+anyone. A proposer gains nothing by claiming early: every claim is priced on what is left.
+
+**Considered and not built: co-funding of priced proposals** (8.8: halts only if the proposer cannot pay or gather other
+experts). Measured on the world before this stage, seeds 801 to 808 (means, 95% intervals): 600 [565, 635] proposals a run
+could not pay, against 336 [273, 399] without realistic learning. The gap is the draw: a lesson's work gain per action is tiny,
+so an action draws nearly by the head (15.3 units against 11.4). The level is the flow: proposals want 17,400 units a run and
+the world renews 8,100. Paying from any balance (a probe; L93 forbids it) left 43 unpaid and 492 without resources, with
+actions up only 40 [23, 58]. So co-funding would relabel refusals and buy under 10% more actions. The price does its job
+(L83, 8.238).
+
+## Disasters (UW15 stage 1; `sim/src/disasters.jl`, probe `P102`)
+
+A community of 120 by the month, on its own, not yet wired into the whole world. Local hazards and rare catastrophes are
+drawn first, each with every draw of chance it will need, so warnings and actions never change which events happen, when or
+how big. An event can kill, injure (a happiness loss that halves every 4.5 months; a fifth of injuries keep most of it) and
+take a share of supply for some months, in the shape `supply.jl` reads. It never touches understanding. A warning comes in
+time or not; acting on it removes a sourced share of deaths, injuries and loss; false warnings cost the same effort. A guardian
+under contract whose warning is on record and who did nothing owes, uncapped, the measured harm times the share acting would
+have averted: `responsibility_factor_ref` with that share as its counterfactual factor. Without a warning on record that factor
+is 0, and without a duty the rule gives nothing. No new rule. Everything not billed is the commons', and repair draws the lost supply back over the
+months of the loss. `stress_disasters()` is today's world of three catastrophes a decade, kept for tests. The old `hazard!` in
+`m3c.jl` is unchanged until the module is wired in.
+
+Results (`sim/battery/disasters.jl`; predictions fixed before the code; 4,096 seeds of ten years, `z` 2; 64-seed rows in
+`sim/battery/results/uw15_disasters*.csv`):
+
+1. At sourced rates 91% of decades (90 to 92%) pass without a catastrophe.
+2. A warning acted on cuts deaths and injuries together by 55% (50 to 61%) on seeds 1 to 4,096 and 61% (55 to 66%) on seeds
+   100,001 on, and supply lost by 20%; no event moves. **These cuts are the inputs `cut_death`, `cut_injury` and `cut_loss`
+   read back**, not a finding: with cuts of 0.4, the lowest sourced figure, deaths and injuries fall 41% and the prediction of
+   half fails. At 64 seeds the sourced world has too few deaths to decide (46%, 17 to 75%, on seeds 1 to 64).
+3. A warned guardian who does nothing is billed a median 28% of the measured harm, within 15 to 60% in 99.9% of events (15 to
+   63% across 19,733); nothing is billed without a record or a duty.
+4. Happiness-months lost at sourced rates are 0.46% of the stress world's.
+
+**Governed thresholds** (defaults judged): who is bound by contract (`guardians`, one a domain); `life_scale` 20 and `window`
+100 as in `pop_value`; `repair_ratio` 1. The bill is uncapped (8.193).
+
+**Noise** (each its own stream, all from `docs/CALIBRATION.md` section 12): which events occur and whom they touch
+(`:disaster_event`); who dies, is injured, stays injured (`:disaster_fate`); whether a warning is timely and recorded, whether
+anyone acts (`:disaster_warning`; `p_timely` 0.7, range 0 to 1; `record_miss` 0.02, range 0 to 0.2; `diligence` 0.95; `p_act`
+0.5, range 0.3 to 0.8); false warnings (`:disaster_false_warning`; `false_share` 0.6, range 0.3 to 0.8); the measured harm
+(`:disaster_measure`; `measure_σ` 0.1, range 0 to 0.3).
+
+**Gaming** (probe `P102`):
+- A guardian hides that it was warned: the bill reads the warning system's record (8.159), never the guardian.
+- A guardian claims a warning that never came, to draw the cost of acting from the commons: paid only against a record.
+- A guardian invents harm it averted: averted harm is no output, so it earns nothing.
+- Not answered: a guardian that arranges not to receive warnings (no record, so an accident: the contract should require
+  being reachable); acting in name only (the module reads whether it acted, not how well); false warnings lowering how many
+  people act next time (not modelled); and, as averted harm earns nothing, the only reason to act is the bill, so a guardian
+  whose debts stop nothing has none (S11, UW16).
+
+**Toy assumptions**: one community; the dead are not replaced; a domain is drawn evenly; the warning, its cuts and its false
+share are the same for every hazard; injuries draw no care; repair draws the same whether or not the commons can pay; harm is
+valued at the moment of the event, not by happiness-months; the bill is recorded and not collected; the supply loss is not yet
+joined to `supply.jl`'s stores. A dead person's harm is the life's value plus the happiness they lost, so that no death counts
+for less than surviving it.
+
+## An honest miss is not a deception (UW14 stage 3, `P104`)
+
+The 8.91 addendum: escalation must not reject the unlucky or the honestly mistaken, and never counts raw error. The
+predict-measure-adapt judging of proposals (8.134) broke it: every proposal that missed a fixed band of 1.5 was counted for
+good as a deception and as a harmful outcome of its domain, so proposers came to the lowest credence and predicted value
+took nothing off the price. Now a miss adds neither. The error stays in the proposer's record of predicted against measured,
+which the credence already reads, and the miss still takes a fifth off the proposer's weight, which recovers when it acts.
+Established deception (8.91) and repeated harm still raise the escrow. `pma_escalates = true` is the old rule.
+
+No new escalation on significant overstatement was added: `P30`'s over-promiser stays held back at z = 3 without the raw
+count. The 0.8 on the weight is what holds it: without it the over-promiser was chosen as often as when nothing is judged.
+
+**Gaming.** A steady over-promiser is now paid more upfront on the actions it still wins than under the old rule (`P30`
+world, 16 seeds: 179 against 3; 656 with nothing judged), because its credence comes from its windowed record alone. An
+on-and-off liar recovers its credence once the lying records leave the window, so each lie costs one window, not for good.
+Spacing lies further apart than the window goes unpunished by this route; only audits that establish deception reach it.
+No proposer is ever shut out.
+
+## Disasters in the living world (UW15 stage 2a, `P105`)
+
+In the living world (`pop_disasters`, set by `pop_demography`) the engine's events replace `hazard!`'s random hazards and
+dated catastrophes. Toy worlds and the side hazards of actions are unchanged. Events are drawn before the first step, over 960
+slots for beings, so no birth, warning or action moves one. A warning acted on softens an event and never cancels it (the
+accuracy of votes is no longer foresight here). People are injured and can die; a death is the same death as any other
+(support ends, the record stays), counted by cause. A happiness loss fades by the world's own monthly rule; a lasting injury
+lowers the level the person returns to. Understanding is not touched. No repair gives happiness back within the month.
+
+A guardian that was warned and did nothing is billed the share acting would have averted, through causal distribution, with a
+crime against its domain. One unreachable by its own arrangement (`unreachable`, a world property) is billed the same: it
+should have known (L116). Without a timely warning on record nothing is billed (L97). The rest is the commons'. The measured
+harm is valued by the world's value function; lives and lost supply at the same rate per standard deviation of happiness.
+
+**Counted once** (`docs/CALIBRATION.md` 12.1): at sourced rates disasters take no supply. `supply.jl`'s sourced losses
+already hold the production disasters destroy, and the sources cannot separate them. Only the stress arm's three scripted
+catastrophes take supply, as a loss resource accounting records. Effort on a warning, true or false, and repair of that
+supply draw on the stock left after basics.
+
+**What the catastrophes cost.** A control run by the lead (seeds 901:916) repeats the same stress with `catastrophe_supply = 0`
+under both rules. The supply lost costs 4.60 [3.93, 5.27] months of ordinary use a decade under the earlier rule and
+-0.01 [-0.07, 0.06] under resource accounting, which holds spare capacity of 1.09 of output on average. The control was run
+before idle capacity was billed (stage 2c, `P106`).
+
+**Gaming** (probe `P105`): arranging not to be warned is billed; acting earns nothing and averted harm is no output, so there
+is nothing to inflate. Not answered: acting in name only (read as acting or not); a guardian whose debts stop nothing has no
+reason to pay a bill (S11); the dead guardian's duty lapses with no successor; `unreachable` is a given of the world, so the
+simulation does not test whether an arrangement can be shown.
+
+**Not covered**: a being holds no currency of its own, so a death sweeps nothing to the commons; the bereaved lose no
+happiness of their own; injuries draw no care.
+
+## Restraint by a panel as a last resort (UW15 stage 2b, 8.170, 8.238, `P107`)
+
+A case opens on an event, not at a proposal, and only where the record already shows the pattern. An agent does a new crime by its own deed (a side effect of its action, harm
+traced to it, a deception established against it, an omission as guardian at a hazard or disaster) in a domain where its
+own-deed crimes had already reached `sanction_pattern_min`, so the raised escrow was tried first. An accusation of a deed not done is heard under the same condition; against a
+clean record it fails on its face, so no panel, captured or not, can bar an agent with a clean record. (The lever
+`accuse_unrecorded` skips the condition only for the probes of the panel's reading.) Report crimes (false or
+frivolous reports) open no case: they are priced (8.82), and barring would silence honest reporters too. The panel
+(`judge_case!`) hears each case once, at the start of the next month, with audits, expert liability and the alarm as
+before. A conviction that stands bars that agent's proposals in that domain for `restraint_term` months, longer with each
+repeat; other domains stay open. Then the agent is free, and only a new crime opens another case. An acquittal closes the
+case. A verdict an audit overturns does not restrain. Every stop is counted in `refused.verdict`. With no judges the run
+is bit-identical to before. In the `:bf` world: eight experts of varying skill, verdicts and acquittals audited, and an
+innocent accused with chance 0.01 per proposal on its own stream (`:accusations`; the low end, untested).
+
+What the panel's evidence stands for, and what is toy. The evidence is one signal, "did it" or "did not", plus noise shared
+by the panel, read by each expert with its own noise. It stands for the record traced to the deed (the outcome, the trace
+to its cause, the testimony). Toy: it has no content; the world knows the truth; the accused gives no defence; there is no
+appeal beyond the audit and its challenge; accusations arrive at random, not from someone who wants something; the term is
+judged, not calibrated; the term, not the months served, sets the audit burden, so at these figures every verdict is
+audited before it starts.
+
+Gaming. (1) Spreading crimes across domains: each domain needs three own-deed crimes before the next opens a case, so an
+agent over `d` domains has `3d` before any verdict; the escrow still rises by domain, and the probe's careless agent,
+with two domains, falls only 8% for this reason. Open. (2) Forking to shed a term: the term and the convictions go to both
+halves, the crime counts split as the crime record does; dying ends the agent. A new identity admitted by broken binding
+clears them, as it clears the crime record. (3) Waiting out a term: meant; the next crime brings a longer one. (4) Accusing
+a rival: accusations here are noise, not a choice, so this is not yet tested; the panel, the audit and the experts'
+liability stand against it. Since an accusation is heard only where the record shows the pattern, what is left is to
+forge the record itself (three false traces to one agent in one domain); untested, for UW17. (5) A captured panel: audits overturn most false verdicts before they bite; the alarm is weak
+(2 of 8 captured seeds with accusations heard without a record, at the world's accusation rate) because one verdict per
+case gives few findings, and fires in 8 of 8 when such a capturer also accuses on every proposal; with the record required
+a captured panel cannot bar a clean agent. Older figures for the panel in this file and in
+`restraint_balance.txt` come from a referral drawn at every proposal and are superseded: the restated ones are in
+`docs/CLAIMS.md` (8.252).
+
+In the living world (`sim/battery/uw15_panel.jl`, seeds 1101:1164): 30 cases in 64 runs, 22 of them for deeds done; no
+honest agent barred; 62 proposals stopped, all the deceivers'; own-deed crimes not measurably changed.
+
+## The body (UW16 stage 1; `sim/src/body.jl`, probe `P108`)
+
+Hunger, ageing and forgetting by the month, on their own (wired into the living world below). Four things, all in
+`BenefutureReference/Body.lean` (theorems in `Benefuture/Subgoals/Body.lean`):
+
+- **Hunger.** A body's weight closes on half the distance to where its food leaves it, each month, so it holds both the depth and
+  the length of a shortfall. Above 28% of weight lost there is an extra chance of death, growing with the square of the excess,
+  higher for the young and old; it is added to the life table's, and with no excess the table's chance is unchanged bit for bit.
+  Within basics food is met first (30% of them), so only a shortfall below that reaches the body. Hunger in the first year takes
+  one SD of a child's reach, once.
+- **Ageing** takes understanding from about 55 on, the unteachable part in proportion. The peak falls by it only where a holder's
+  unteachable part goes (8.235's second cause, coming gradually).
+- **Forgetting** takes, from what was learned in the run and is not in use, up to two thirds over some years.
+- **No rule touches a record,** so what was teachable can be taught again.
+
+`run_learning` takes a `monthly` hook for this; without it nothing changes. Results (predictions fixed in COORDINATION first):
+
+| Prediction | Result | |
+|---|---|---|
+| fed: the life table's deaths exactly; risk rises with depth and length; one short month adds under 0.1% | as said; a month with no food adds 0 | held |
+| a held-out famine within a factor of 2 | Dutch Hunger Winter: 53% die against 0.47% | **missed, by 114 times** (`docs/CALIBRATION.md` 14.1) |
+| 40% of basics for ten months, food first: under 5% die; on food itself: over 10% | 0, and 38% | held; the first only because food is 30% of basics, and housing and health shortfalls kill nobody here |
+| held-out ageing from 60 to 80 within 0.2 SD | 0.31 against 0.59 to 0.84 in Seattle | **missed** |
+| ten years of learning: floor and median still rise; median 0.05 to 0.15 SD less | both rise; 0.21 less | the first held, the size **missed** |
+
+**Governed thresholds:** none. Every figure is a property of the world (`docs/CALIBRATION.md` section 14).
+
+**Noise** (each its own stream; ranges to explore): a person's shortfall in a month, `intake_σ` 0.1 (0 to 0.3, `:body_intake`);
+spread of hunger hazard between people, `frail_σ` 0.3 (0 to 1, `:body_frail`); spread of ageing rates, `age_σ` 0.3 (0 to 0.6,
+`:body_age`). All three are judged and untested. Also to sweep: `use` 0 to 1.
+
+**Toy assumptions:** everyone starts at usual weight; no sex, body size, disease, cold or care; food in one aggregate; the body's
+weight is read exactly; learning in use is one share a person; what people start with never fades; the young under 5 age
+multiple comes from one famine.
+
+**Gaming** (once shortfalls and use are measured in the world):
+- A carer under-reports a shortfall to avoid its bill: deaths and weight are outputs; read those, not the report.
+- Feeding just above the onset: nobody dies, people stay thin and harmed in happiness. Deaths alone must not be the measure.
+- Food delivered in pulses, so that no month crosses the onset: weight carries over months, so pulses that average short still
+  show.
+- A teacher or holder counted as "using" knowledge to stop it fading on the books: use must be read from outputs.
+- Letting old holders of unteachable understanding go unreplaced raises nobody's bill; nothing here pays for passing it on.
+
+## The body in the living world (UW16 stage 1b, 8.253, `P109`)
+
+`pop_body` (`M3cParams`; nothing = off) puts the body in the living world; `pop_demography`, and so `:bf`, sets it. It needs
+learned understanding (`pop_learning`); the status quo arm has no living population, so it has no body either. Each month, after
+the month's learning: the food shortfall of everyone alive is the food unmet once food is met first within basics (from the
+supply step; 0 without the living supply); age and disuse take understanding (`:ageing` and `:forgetting` in the record of the
+peak's falls); hunger in infancy lowers a child's reach; hunger deaths are drawn on their own stream (`:body_death`) and go
+through the one death of a being. A month's learning is what a being holds beyond what it held after the last. No record is
+lowered. Nothing of it is measured, paid or charged for: acts are read from their own predicted and observed effects, never from
+a difference of levels across a month, and the body writes no balance or reputation (a hunger death ends the child's support as
+any death does).
+
+**Switches:** `hunger`, `ageing`, `forgetting` (`BodyParams`). With `pop_body = nothing` a run is bit-identical to the build
+before. **World parameters:** `use` 0.5 for grown beings (swept 0 to 1), until people work (UW16 stage 3).
+
+**Assumptions added:** a being not yet grown has all of its learning in use (no source says a young child forgets as an adult
+does); what founders hold at the start is not open to forgetting; everyone shares one food shortfall; the chance of death by
+hunger is independent of the life table's.
+
+**Gaming** (measured by output, nothing new is paid):
+- Starving people to be paid for feeding them: nobody is paid for food given. Care is priced by the units drawn, which fall when
+  basics are short, and a shortage is shared by all alike, so no one can be picked out.
+- Hiding supply to raise a price: that lever (8.133) acts on the actions' stock; where it leaves basics short it now kills as
+  well as hurts. Its counter is unchanged (discovery and clawback), and the harm is not yet traced to the hider.
+- A causer whose child would score poorly gains from its death: the support ends, the price of care not given is returned and
+  nothing unattributed is minted, as for any death.
+- Teaching the same person again what they forgot, paid each time: each restoring is a real gain, but an act is valued at what it
+  lasts, and what will fade unused is paid in full when it is taught. Open: nothing yet reads whether a lesson stayed.
+- Other beings dying raises the supply a head: a shortage is shared alike, so no act can aim it. The measures over the living
+  also improve when the hungry die (below): an actor judged on floors after a famine would be credited for it.
+
+**In the world** (`sim/battery/results/uw16_body.md`; seeds 1301:1332, ten years, against the same runs without the body):
+nobody starves in the default world; understanding's floor and median still rise, the median by 0.21 SD less at `use` 0.5
+(0.27 at 0, 0.02 at 1), most of it forgetting; the best living being ends below its start in 8 of 32 runs (2 without);
+happiness's floor and median differ by under 0.1 level. The living peak's change over ten years is 0.17 ± 0.34 levels with
+bodies against 0.68 ± 0.30 without (2 standard errors): with bodies, a rise of the living peak is no longer shown at `use` 0 to
+0.5. The floor loses more than the median (2.83 levels against 2.13). All six predictions held. The food and hazard sweeps do nothing in a
+fed world; where basics are short for years most people die, and the death counts are not to be relied on.
+
+## Harm averted, on its own (UW16 stage 2h, 8.251, 8.255, 8.260; `sim/src/averted.jl`, probe `P112`)
+
+Whoever averts a hazard is paid a share of the liability expected (chance times harm), read from the averter's first record of
+it, by whoever would have answered for the harm (informed, or under a duty). Each being holds one signed balance a domain, so a
+reward first lowers what the averter owes there, a charge may take a balance below zero, and a responsible that already owes
+pays nothing now. The commons advances what the responsible's positive balance does not cover, part at once (by credence) and
+the rest when the hazard's causes are examined. Staging shown: the escrow settles at nothing, the averter is charged what it was
+paid, the revealer's reward and the audit, and its record lowers its credence and, after a pattern, a panel bars it
+(`averted_justice`). A revealer that took part pays its own share of the hazard when its part is traced; untraced it is paid
+like any other. Wired into nothing. Theorems and counterexamples: `Benefuture/Subgoals/Averted.lean`.
+
+**Parsimony.** One new rule, `averted_reward_ref` (no rule pays for a hazard before harm: AdvAp pays for a flaw revealed,
+causal distribution for an outcome measured). Everything else is addition on the balance or an existing rule:
+`accident_contributor_ref` and `accident_admin_ref` (the commons carries the shortfall), `Escrow_split_ref`, `settlement_ref`,
+`advap_reward_ref`, `caught_charge_ref`, `cause_settlement_ref` (the revealer's own part), `is_crime_ref`,
+`sanction_escrow_credence_ref`, `rehabilitate_restraint_ref`.
+
+**World figures of the study** (`battery/uw16h_averted.jl`): the hazard sizes (lognormal, median 20, log-SD 1, the audit
+costing 1), their chances (uniform), the costs of averting and staging (uniform 0 to 1), the rates of averting with and without
+the reward (0.5, 0.1) and the accomplice's part (one third) are **judged and unsourced**; none is back-tested
+(`docs/CALIBRATION.md` rules). The break-even, ring and commons figures depend on them.
+
+**Noise** (the study's, not the module's): the chance an examination traces a staging or an accomplice's part (swept) and of a
+staging wrongly shown (0.01, `p_false_trace`). The module reads the recorded chance and harm as they are: the models' error on
+them is not modelled.
+
+**Gaming.**
+- Waiting for a hazard to grow: the first record sets the reward. Open: an averter that sees and does not record until it grows.
+- Averting one's own hazard or one's own duty: no reward. Open: a hazard whose cause is not traced to the averter.
+- A stager with a partner: a solvent pair loses whenever found out; with a broke stager the commons pays, and staging pays below
+  a chance of tracing of 0.13 to 0.45, rising with the share.
+- A broke averter: the reward only lowers what it owes, so it has nothing to spend for it.
+- A ring of a broke stager, a broke averter and a solvent accomplice who reveals them draws on the commons; untraced, or traced
+  with less than the whole cause, the accomplice gains. Restraint cuts the five-year draw by about nine tenths where the
+  revelation establishes the staging, and by less where it does not and examinations trace little. Open: restraint is on a
+  being, so a ring that takes a new broke stager and averter each time is not bounded by it.
+- Inflating the recorded chance or harm: paid by the commons when the stager is broke. The dispute and the slander charge of
+  8.251 condition 4 are not built here.
+- Splitting one hazard into many under the threshold earns nothing; many above it each earn their share.
+
+**Results** (`battery/results/uw16h_averted.md`, seeds 1401:1432): predictions (a) to (d), fixed before the run, held. The first
+build (debt beside the balance; `uw16h_averted_build1.md`) had (1), (2), (4) held and (3), (5) missed.
 
 ## Governed thresholds
 
@@ -1449,9 +1878,24 @@ Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege
 
 Learning (8.232; `P98`): `teach_top` 1/3 (who may teach: the top third of adults; analogue: Finland, Singapore and South Korea recruit teachers from the top third of graduates) and `read_top` 0.1 (who reads the records and researches; placeholder, no source). The learning rule itself has no coefficient: its share is a property of the world (`CALIBRATION.md` 3.7.1).
 
-Living population (8.203, 8.211, 8.213; `pop = true`): one step is one month. Governed: `pop_birth_window` 216 (18 years, UN Convention on the Rights of the Child art. 1), `pop_research_share` 0.1, `pop_birth_baseline` on. World: `pop_life_table` (UN WPP 2024 world life table), `pop_year` 12, `pop_birth_per_being` 0.00109 (replacement), `pop_p_research` 0.0042653 and `pop_ε` 0.018423 (annual 0.05 and 0.2 by the month), `pop_lessons` 1, `pop_max_beings` 480 (`CALIBRATION.md` 0.3). Parsimony: the three new fields replace the fixed lifespan and the per-agent birth chance in the composed world only; no new rule (the escrow is divided by `pop_year`). Gaming: a life table could be swapped for a kinder one to shrink escrows, so it is a sourced world property, not governed; dividing the escrow by the clock lowers what a causer posts and settles alike. Toy assumptions: nobody dies before 18; founders under 18 are dependants on the newborn path (8.219; before UW4 they carried adult levels). Common random numbers across population sizes: under `pop_coupling` every per-being stream draws founders from itself and newcomers from an auxiliary stream (`BeingRNG`), so who else exists does not re-roll the founders' noise (probe `P86`).
+Living population (8.203, 8.211, 8.213; `pop = true`): one step is one month. Governed: `pop_birth_window` 216 (18 years, UN Convention on the Rights of the Child art. 1), `pop_research_share` 0.1, `pop_birth_baseline` on. World: `pop_life_table` (UN WPP 2024 world life table), `pop_year` 12, `pop_birth_per_being` 0.00136 (the world, 2023; 0.00109, replacement, as the stationary limiting case), `pop_p_research` 0.0042653 and `pop_ε` 0.018423 (annual 0.05 and 0.2 by the month), `pop_lessons` 1, `pop_max_beings` 480 (`CALIBRATION.md` 0.3). Parsimony: the three new fields replace the fixed lifespan and the per-agent birth chance in the composed world only; no new rule (the escrow is divided by `pop_year`). Gaming: a life table could be swapped for a kinder one to shrink escrows, so it is a sourced world property, not governed; dividing the escrow by the clock lowers what a causer posts and settles alike. Since 8.231 (probe `P95`; `sim/battery/demography.jl`): `pop_birth_per_being` is 16.327 per 1,000 a year (WPP 2023), `pop_founder_ages` the world's 2023 ages, `pop_fertile_end` 49 (parents are 18 to 49, uniform), deaths fall at every age, and the replacement start is the limiting case `start = :stationary` (`CALIBRATION.md` 0.3). The dead are in no plan, screen, hazard or repair. Toy assumptions: founders under 18 are dependants on the newborn path (8.219; before UW4 they carried adult levels); only dependants have metered needs; a parent is any grown being of childbearing age (no couples, no spacing); a natural death leaves the unmeasured rest of a support neither minted nor charged. Common random numbers across population sizes: under `pop_coupling` every per-being stream draws founders from itself and newcomers from an auxiliary stream (`BeingRNG`), so who else exists does not re-roll the founders' noise (probe `P86`).
 
-Births with no upfront escrow (8.217; `pop_support = :priced`). Governed: `pop_support_z` 2.0 (a care effect, a causer's deficit or a child's excess counts only when clear), `pop_support_min` 12 (stages of records before a care effect or the pool's score counts). World, judged and **untested** (`CALIBRATION.md` 0.4): `pop_support_units` 1, `pop_care_σ` 0.15, `pop_care_effect` 0.5, `pop_makeup_σ` 1.0, `pop_pred_bias` 0. Noise: `pop_care_meas_σ`, `pop_growth_σ` (Noise, below).
+Births with no upfront escrow (8.217; `pop_support = :priced`). Governed: `pop_support_z` 2.0 (a care effect, a causer's deficit or a child's excess counts only when clear), `pop_support_min` 12 (stages of records before a care effect or the pool's score counts). World (`CALIBRATION.md` 0.4): `pop_support_units`, an adult's normal month, 0.568 care units in the composed world (1 in bare `M3cParams`), and `pop_support_ages`, a child's share of it by age, 0.4 to 0.89 by 17 (National Transfer Accounts scale, back-tested; empty = 1 at every age, the limiting case; 8.239). Judged and **untested**: `pop_care_σ` 0.15, `pop_care_effect` 0.5, `pop_makeup_σ` 1.0, `pop_pred_bias` 0. Noise: `pop_care_meas_σ`, `pop_growth_σ` (Noise, below).
+
+Living supply (UW14 stage 2; `pop_supply`): no new governed threshold. `idle_cost` 0.03 (the world's, `CALIBRATION.md` 11)
+is what stage 2c bills, on all capacity held. The reserve's are stage 1's (`horizon`, `refill`, the
+grids). `household` 0.636 and `basics` 0.447 are the world's (`CALIBRATION.md` 11.1). Where it is on, `pop_birth_buffer`
+(2.1 months, 8.232) is the buffer of basics a birth needs held, and the commons' money reserve is not used.
+
+Care reserve (8.232, 8.233; `pop_support = :priced`): the first instance of resource accounting's surplus of stock and spare
+capacity. Governed: `pop_birth_buffer` 2.1 months of the dependants' care, range 2.1 to 3.8, 0 as the limiting case (care fits this
+month). Care is drawn first, the reserve is held back from actions, and a birth is admitted when the care of every dependant with
+the newcomer fits the month's flow and the reserve for them is in stock (Lean `birth_admit_ref`). It is the only permission check
+on a birth (8.229). Source for 2.1: FAO's floor for world cereal stocks, 17 to 18% of a year's use (Food Outlook 1998,
+https://www.fao.org/4/w6284e/w6284e05.htm). An institutional analogue, not a measurement of the same thing; no source was found for
+the upper end of the range. World: `stock0` 1 (share of the capacity held at the start; introduced). `rehearsal_steps` 6
+(`UnifiedParams`): months of the rehearsal that hands reputations to the claims. `tr.peak_falls` records every fall of the best
+living person's understanding with its cause (measurement only).
 
 Renewable resources (8.223; `CALIBRATION.md` 0.5). No governed threshold. World: `extract_speed` 0.0019, `extract_e_under` 0.5, `extract_e_work` 1, `extract_ceiling` 9, `capacity`, `regen`. Noise: `regen_σ`.
 
@@ -1474,12 +1918,17 @@ ratified.
 
 | Gate | Parameter | Default | Source |
 |---|---|---|---|
+| Harm averted (`P112`): the averter's share of the liability expected, and the expected harm above which a hazard is significant; the revealer's reward and audit are AdvAp's (`adv_share`, `adv_floor`, `audit_cost`), restraint the whole world's (`sanction_pattern_min` 3, `restraint_term` 6 to 60, decay 0.7) | `AvertedParams.share`, `.sig` | 0.5, 0.1 | judgment; share below 1 (8.251), `sig` in the harm's units (L34, L25); share swept 0.1 to 0.9 |
 | Floor quantile and significance | `ToyParams.q`, `ToyParams.th` | 0.1, 1.0 | L74, L48 |
 | Credence-ballot calibration prior and minimum record (M5, 8.121) | (prior slope 0.5, 5 records, log-odds cap 10) | 0.5, 5, 10 | judgment |
 | Long-term offset (E4 replay, 8.116): happiness retention, understanding compounding, offset premium scale, soft bar | `h_retention`, `u_compounding`, `offset_scale`, `soft_bar` | 0.3, 1.5, 0.05, 0.05 | judgment; hedonic adaptation is partial and event-dependent (to be swept) |
 | Environmental health block tolerance (8.118) | (relative 1e-6) | — | definitional |
 | Meta-research share of research and policy-estimate sharpening per outcome (traits world, 8.131–8.132) | `meta_share`, (halving) | 0 (off), 0.5 | judgment; swept, interior optimum ≈0.05 under shared misjudgement only ([CONJ], one regime; lift +0.036 to +0.048 depending on seeds, 8.132) |
 | Issuance horizon & RA estimating domain (`ra_horizon`, `ra_domain`, `ra_alloc_weight`, `ra_reserve_horizon`, `ra_spend_contract`; 8.133, 8.153, 8.155, L83; `issuance_headroom_ref`, `ra_value_per_cost_ref`, `ra_commons_reserve_ref`, `ra_contraction_factor_ref`) | `ra_horizon`, `ra_domain`, `ra_alloc_weight`, `ra_reserve_horizon`, `ra_spend_contract` (`M3cParams`; opt-in off/`0` by default) | 50 (the value of the 64-seed floor-lift reading, `budget = true`); `1.0` / `12.0` in `8.133` probes | judgment; to be governed |
+| Who screens a proposal by G (8.50, 8.238) | `g_screen` (`M3cParams`); `admin_view_σ` is read under `:both` only | `:pooled`; unified `:bf`: `:entity` (the proposer's own G, no veto; until 8.238 `:both` with `admin_view_σ` 0.3) | author 8.238 (L136, L74) |
+| Share of participation a repeat offender keeps: below 1 an agent with a record loses proposals by lot, without a verdict | `sanction_min_share` (with `sanction_restraint_decay` 0.7, `sanction_pattern_min` 3) | 0.1; unified `:bf`: 1 (no restraint by lot; the currency penalties stay) | 8.238; status quo and tests keep 0.1 |
+| Discretionary spending cut by lot when claims exceed estimated capacity | `ra_spend_contract` (with `ra_rate`) | off (`false`); unified `:bf`: off since 8.238 (baseline prices still contract) | 8.133; 8.238 |
+| Harm bound on a drawn contract (a random `p_contracted` share of actions) | `contract_harm_bound`, `contract_enforce` | `Inf` (off), also in unified `:bf` since 8.238 (was 5.0) | 8.202; 8.238 |
 | Four-factor responsibility reading (`responsibility_factor_ref`; `L96`, 8.152, 8.159) | `responsibility_reading`, `responsibility_counterfactual`, `responsibility_severity`, `responsibility_accident_factor` (`M3cParams`; opt-in `false` by default) | `false`, `1.0`, `1.0`, `0.5` | judgment; uninformed accident attenuation & baseline off until governed (`P12`/`P13`) |
 | M5 TN weighted identity binding (`binding_admits_weighted_ref`, `class_balanced_skill_ref`; `L18`, `8.70`, `8.149`, `8.185`) | `bind_weighted`, `bind_clusters`, `bind_threshold`, `bind_quorum`, `bind_quorum_weight`, `attest_min_records`, `attest_pooled` (`M5Params`; opt-in off by default) | `false`, `3`, `0.75`, `0`, `nothing` (`1.2`), `5`, `false` | judgment & L18; `bind_quorum = 0 && !bind_weighted` preserves legacy `:per_identity` baselines until governed (`P14`/`P15`); `nothing` resolves to `bind_quorum - 0.8` when `>= 2` (`1.2` when `0`) so 1 compromised cluster (`skill = 1.0`) cannot bind alone (`P72`) |
 | Governance candidate's resolution (predict - measure - adapt, 8.134; `prediction_on_track_ref`, `resolution_due_ref`): ETA in epochs, ETA grace in epochs, confidence band on the predicted change in floor_u + floor_h | `candidate_eta`, `eta_grace`, `candidate_confidence` (`run_coupled`, continuous mode; prediction `candidate_prediction`, none = old one-epoch rule) | 1, 0, 0 (reproduce the one-epoch rule; a candidate states its own) | judgment; defaults are placeholders to be governed |
@@ -1571,7 +2020,7 @@ ratified.
 | Shared-error copy detection for ballots: share of shared errors among outcomes where either erred (floor; margin over the median pair; minimum outcomes) | 0.9; 0.3; 10 | 8.121; Lean `coerror_copy_ref` |
 | Meta-level compounding (bell curve over levels): amplitude; peak level; width in levels | 1; 2; 1 | 8.131 (author: governed, discovery needed); Lean `meta_multiplier_ref` |
 
-Learned effects (8.209, 8.210; `LearnedParams` in `sim/src/learned.jl`; P85, P87): `lineage_cap` 400 ancestor records a variant is priced from under `lineage = :parent` (placeholder, about twice the records a group needs; 100 failed in P87), `variant` 8 executions before a maker's variant (a property of the makers, not yet swept), `variant_shift` 0 or 0.3 σ_y (a property of the world), `relabel` a pure rename that touches no id; `n_start` 20 records before a technique is assessed (and `group_verdict`'s `min_records`, `subgroup_peel`'s `min_group`; placeholder, no source), `rec_cap` 2,000 records kept per technique (placeholder, bounds memory; the oldest rows are lost, counts and pooled sums stay), `retest` 0.1 share of held-out beings kept in the plan so a refused group stays measured (8.206 placeholder), `hb` 0.1 harm boundary (8.205 placeholder), `z` 2, `being_min` 10 records per being for `unresolved_harm`, `max_groups` 4, `prior_mean` 0.2 (what a model expects of a technique with no record anywhere: the typical mean effect of real programmes, 0.1 to 0.3 σ_y, `docs/CALIBRATION.md` 3.12; a prior of 0 admits nothing and stalls the coupled world). Properties of the world, not thresholds: `n_traits` 3, `trait_p` 0.3, `n_tech` 2 per (proposer, leaf), `tech_sd` 0.3 σ_y, `p_mod` (swept 0, 0.2, 0.4; no default source), `delta` 0.3 σ_y (swept to 1.2 for the sign-reversing arm), with σ_y = 1 (the level SD of the toy).
+Learned effects (8.209, 8.210; `LearnedParams` in `sim/src/learned.jl`; P85, P87): `lineage_cap` 400 ancestor records a variant is priced from under `lineage = :parent` (placeholder, about twice the records a group needs; 100 failed in P87), `variant` 8 executions before a maker's variant (a property of the makers, not yet swept), `variant_shift` 0 or 0.3 σ_y (a property of the world), `relabel` a pure rename that touches no id; `n_start` 20 records before a technique is assessed (and `group_verdict`'s `min_records`, `subgroup_peel`'s `min_group`; placeholder, no source), `rec_cap` 2,000 records kept per technique (placeholder, bounds memory; the oldest rows are lost, counts and pooled sums stay), `retest` 0.1 share of held-out beings kept in the plan so a refused group stays measured (8.206 placeholder), `hb` 0.1 harm boundary (8.205 placeholder), `z` 2, `being_min` 10 records per being for `unresolved_harm`, `max_groups` 4, `prior_mean` 0.2 (what a model expects of a technique with no record anywhere: an optimistic starting guess, not the typical effect: the back-test on seven held-out registries gives 0.075 σ_y, `docs/CALIBRATION.md` 3.12a; a lower value is to be tried in threshold tuning; a prior of 0 admits nothing and stalls the coupled world). Properties of the world, not thresholds: `n_traits` 3, `trait_p` 0.3, `n_tech` 2 per (proposer, leaf), `tech_sd` 0.3 σ_y, `p_mod` (swept 0, 0.2, 0.4; no default source), `delta` 0.3 σ_y (swept to 1.2 for the sign-reversing arm), with σ_y = 1 (the level SD of the toy).
 Lineage by fingerprint (8.214): `match_min` 0.25, the resemblance from which an earlier id is an ancestor (placeholder, above chance overlap; not swept), `lineage_weight` `:distance` (8.212; `:whole` is the control). Toy and noise, not thresholds: `fp_noise` 0.05 (each part of a composition misread when first observed, its own stream; range 0 to 0.3, not swept).
 
 ### Ghost audit
@@ -1609,6 +2058,7 @@ Parameters of the status-quo institutional baseline (`StatusQuoParams` in `sim/s
 | `credit_window`, `credit_elasticity`, `bust_contraction`, `bust_threshold` | 60, 0.20, 0.25, 0.10 | 5-year rolling output window ($n_y = 12$, 60 monthly steps), credit multiplier elasticity on recent growth ($\eta = 0.20$), bust contraction ($c_{\text{bust}} = 0.25$), and credit gap trigger (+10 pp) | Schularick & Taylor 2012 [ST12]; Jordà, Schularick & Taylor 2013 [JST13]; Borio & Lowe 2002 [BL02]; Drehmann et al. 2011 [DBT11] (high) |
 | `reg_drift`, `leniency_factor` | 0.003, 0.50 | Regulatory capture drift rate toward incumbent preferences ($\delta_{\text{step}} = 0.003$ per monthly step) and audit scrutiny discount on captured firms | Stigler 1971 [STI71]; Dal Bó 2006 [DAL06]; Lucca, Seru & Trebbi 2014 [LST14]; Blanes i Vidal et al. 2012 [BVF12] (high) |
 | `delegation_cap`, `base_weight`, `expertise_weight` | 1.0, 1.0, 0.0 | One-person-one-vote equal weight with uncapped delegation ($N_{\text{eff}} \approx 2.5$–$5.5$) without expertise weighting | Laakso & Taagepera 1979 [LT79]; Taagepera & Shugart 1989 [TS89]; Kling et al. 2015 [KLI15]; Fritsch et al. 2024 [FMW24] (very high) |
+| `restraint_term`, `restraint_term_cap` | 6, 60 months | P107. A conviction bars the actor's proposals in one domain for the term; each earlier conviction there lengthens it (`term / 0.7^k`, `sanction_restraint_decay`, the rehabilitative share of `rehabilitate_restraint_ref`), up to the cap. **Judged, untested**: no source; to be calibrated against disqualification and suspension terms. |
 | `p_detect_step`, `enforcement_lag` | 0.015, 24 | Misconduct detection probability per monthly step ($p_{\text{detect, step}} \approx 0.015$) and legal/enforcement delay before clawbacks or penalties take effect (18–36 steps, median 24 steps) | Dyck, Morse & Zingales 2010, 2023 [DMZ10, DMZ23]; Bryant & Eckard 1991 [BE91]; Karpoff, Lee & Martin 2008 [KLM08] (high) |
 | `memory_window`, `accuracy_rule`, `escrow`, `single_currency` | 100, `:window`, 0.50, true | Flat rectangular sliding window dropping records older than 100 monthly steps (~8.3 years), fixed escrow without credence pricing, and single fiat currency | 15 U.S.C. § 1681c; Musto 2004 [MUS04]; Dobbie, Goldsmith-Pinkham, Mahoney & Song 2020 [DGMS20] (very high) |
 | `cap_unprovable` | 0.35 | Cap on the truth level of a claim not meaningfully and practically falsifiable now (hypothesis or opinion), whatever the experts' consensus (`ih_truth_level_ref`, `L134` Categorize, 8.168). Placeholder, no institutional analogue; probe `P52` uses it, the full world has not swept it |
@@ -1621,10 +2071,16 @@ Non-members and external harm response (W11/R2, 8.186(2), 8.188, 8.197; Lean `eh
 Privacy tiers (W12/R3, 8.186 (3), 8.190, 8.192, 8.195; Lean `access_tier_ref`, `tier_view_sigma_ref`; `P75`): `:bf` builders (`long_horizon.jl`, `coupled_map.jl`) use governed thresholds `tier_thresholds` `[0.75, 0.90]` (calibrated from `[0.9, 0.97]` placeholder after `8.192` sweep and `8.195` `n = 48` precision check clearing all 5 equivalence margins and keeping `96.9%` of deceitful slots in tier 1) and `tier_σ` `[0.3, 0.15, 0]` (noise of a tier's view of the levels, tier 1 first; tier 1 as noisy as the entity's own view `CALIBRATED.view_σ`, top tier exact: institutional analogue, tiered statistical-disclosure access). Off by default in bare `M3cParams` (`tier_σ` empty). Noise: stream `:privacy`, one release per tier per step (none drawn at `σ = 0` or with tiers off), range 0 to 0.5; read only when `g_screen` is not `:pooled`.
 Newborn base vote (W6n, 8.186 (4), 8.191; Lean `newborn_base_vote_ref`; `P76`): governed thresholds `newborn_min` 0.1 (minimum graded personhood of a newborn; lead [P], 8.186 (4) says only "the minimum") and `newborn_maturity` 40 steps (steps from entry to full personhood; the toy's step is not a human year, to be scaled to the population's unit). Off by default (`newborn_vote = false`: an entrant carries a full vote). No noise parameter (the rule is deterministic in age).
 
+Refused proposals are counted by cause in the trace (`econ_trace.refusals`; 8.238, probe `P100`): `own_g` (the proposer's own G),
+`price`, `resources`, `admin` (a pooled screen), `lot`, `spend_cut`, `harm_bound`, `verdict` (a restraint a judicial panel decided),
+`legacy_screen` (the status-quo funder's threshold, used by the `:bf` world while its models are immature, 8.136) and `no_model`.
+Counting draws no random number. The unified `:bf` world refuses by `own_g`, `price`, `resources`, `legacy_screen` and, where
+panels exist, `verdict`; freedom's harm gate comes with UW13 stage 2.
+
 ## Noise
 
 Every step that can go wrong in reality has a noise parameter, drawn from its own random stream
-so that turning one off changes nothing else. Learning (`run_learning`, `P98`): the draw of each lesson's teacher (`:uw13_teacher`), working contacts (`:uw13_work`, Poisson), finds, who makes them and whether they can be taught (`:uw13_find`), deaths, births and the child's make-up (`:uw13_death`, `:uw13_birth`, `:uw13_inherit`), and the starting ages and levels (`:uw13_age`, `:uw13_start`); levels are read exactly, which is a toy assumption to be removed in stage 2. Births with no upfront escrow (8.217): the logged care reading (`pop_care_meas_σ` 0.05) and the measured growth of a stage (`pop_growth_σ` 0.1), stream `:pop_stage`, both untested, range 0 to 0.3. Missed observation of a transaction with a non-member (`nonmember_miss`, stream `:nonmember`, W11 8.188; default 0.05 in `:bf`, range 0 to 0.5; drawn only when a member routes offshore). The Administration's own view of the levels (`admin_view_σ`, stream `:admin_view`, W7c 8.182; default `CALIBRATED.view_σ` 0.3 in `:bf`, 0 in the status quo, range 0 to 0.5) is one such. Nothing is perfect (author ruling 8.33): defaults are Learned effects (8.209): the technique's unexplained individual spread `tech_sd` (stream `:lw_spec` for the spec, the world's plan stream for the draw, 0.3 σ_y, range 0 to 0.4), the technique drawn per proposal (`:lw_pick`), the traits (`:lw_trait`, per being) and the re-test draw (`:lw_retest`); the records carry the markers' own noise (`marker_σ` 0.3), whose range is the sensitivity check on how fast groups are found.
+so that turning one off changes nothing else. The body (`P108`, `P109`): `:body_intake`, `:body_frail`, `:body_age`, and the draw of a hunger death, `:body_death` (sections above). Learning (`run_learning`, `P98`): the draw of each lesson's teacher (`:uw13_teacher`), working contacts (`:uw13_work`, Poisson), finds, who makes them and whether they can be taught (`:uw13_find`), deaths, births and the child's make-up (`:uw13_death`, `:uw13_birth`, `:uw13_inherit`), and the starting ages and levels (`:uw13_age`, `:uw13_start`); levels are read exactly, which is a toy assumption to be removed in stage 2. Births with no upfront escrow (8.217): the logged care reading (`pop_care_meas_σ` 0.05) and the measured growth of a stage (`pop_growth_σ` 0.1), stream `:pop_stage`, both untested, range 0 to 0.3. Missed observation of a transaction with a non-member (`nonmember_miss`, stream `:nonmember`, W11 8.188; default 0.05 in `:bf`, range 0 to 0.5; drawn only when a member routes offshore). The Administration's own view of the levels (`admin_view_σ`, stream `:admin_view`, W7c 8.182; default `CALIBRATED.view_σ` 0.3 in `:bf`, 0 in the status quo, range 0 to 0.5) is one such. Nothing is perfect (author ruling 8.33): defaults are Learned effects (8.209): the technique's unexplained individual spread `tech_sd` (stream `:lw_spec` for the spec, the world's plan stream for the draw, 0.3 σ_y, range 0 to 0.4), the technique drawn per proposal (`:lw_pick`), the traits (`:lw_trait`, per being) and the re-test draw (`:lw_retest`); the records carry the markers' own noise (`marker_σ` 0.3), whose range is the sensitivity check on how fast groups are found.
 mildly imperfect, and exact worlds appear only as limiting cases in tests (`LEGACY` in
 `sim/test/legacy.jl`: the pre-calibration values, passed by tests that isolate a mechanism or pin a
 designed scenario). Model error is relative to the domain's natural spread of outcomes. The

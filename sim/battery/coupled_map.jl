@@ -19,7 +19,7 @@ const Z_CM = 3.0
 
 function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, open_entry::Bool = false,
                        entrants::Integer = 0, adaptive_proposals::Bool = false, p_new_model::Real = 0.01,
-                       over::Dict{Symbol,Any} = Dict{Symbol,Any}(), ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :both : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0,
+                       over::Dict{Symbol,Any} = Dict{Symbol,Any}(), ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :entity : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf && g_screen != :entity ? CALIBRATED.view_σ : 0.0,
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0, nonmember_pricing::Bool = arm == :bf,
                        tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, pop::Bool = false)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; pop = opt-in M7 population coupling (8.203)
     bf = arm == :bf
@@ -35,7 +35,7 @@ function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, o
         agents, [1, 1, 2, 2], trues(4);
         init_steps = 50, λpos = 0.05, λneg = 0.02,
         transactions = true, causal_distribution = true,
-        p_upstream = 0.4, upstream_depth = bf ? 2 : 1, tree_liability = bf, p_contracted = bf ? 0.25 : 0.0, contract_harm_bound = bf ? 5.0 : Inf,
+        p_upstream = 0.4, upstream_depth = bf ? 2 : 1, tree_liability = bf, p_contracted = bf ? 0.25 : 0.0, sanction_min_share = bf ? 1.0 : 0.1,   # one gate (8.238): no harm bound on a drawn contract, no restraint by lot
         guardians = [1, 2, 3, 4],
         p_hazard = 0.10, p_side = 0.02, repair_efficiency = 0.5,
         deceit = deceit, on_off = 25, frivolous = frivolous, slander = zeros(Int, na),
@@ -54,7 +54,7 @@ function coupled_world(seed::Integer; arm::Symbol = :bf, steps::Integer = 120, o
         privacy_flags(tiers && bf)..., newborn_flags(newborn && bf)...,
         g_screen = g_screen, g_view_σ = g_view_σ, nonmembers = nonmembers, observe_nonmembers = observe_nm, nonmember_pricing = nonmember_pricing,   # W11/R2/L3 (8.186(2), 8.188, 8.197, 8.201): :bf holds two external actors with a score only, observes transactions, and prices counterparty risk via nonmember_standing; no member routes offshore unless `offshore_chance` is set
         offshore = offshore_chance > 0 ? [i == na - 3 ? Float64(offshore_chance) : 0.0 for i in 1:na] : Float64[],
-        admin_view_σ = admin_view_σ,   # W7c (8.50, 8.180, 8.182): the :bf arm screens by G per entity and by the Administration as an entity on its own noisy view (`:both`; both views CALIBRATED.view_σ as M7); the status quo keeps the omniscient pooled screen
+        admin_view_σ = admin_view_σ,   # 8.238: in :bf only the proposer's own G screens (`:entity`; no veto by the Administration); read under `:both`; the status quo keeps the omniscient pooled screen
         pop_demography(pop && bf)...,
         over...
     )

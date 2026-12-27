@@ -16,7 +16,8 @@ from lifeimage import credentials as creds
 
 CREDENTIAL_NODE_MAP = Path(__file__).resolve().parents[1] / "data/library/li146/credential_node_map.jsonl"
 CRED_WORD_RX = re.compile(
-    r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e|certificat\w*|bachelor\S*|master'?s|matric\w*|baccalaur\w*)\b", re.I
+    r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e[ds]?|certificat\w*|bachelor\S*|master'?s|matric\w*|baccalaur\w*"
+    r"|graduat(?:e|ed|es|ing)|b\.?\s?sc|m\.?\s?sc|mba)\b", re.I
 )
 SCORE_SOURCES = ("reported", "assumed_min_pass")
 NODE_TO_RECORD = {
@@ -34,7 +35,7 @@ NODE_TO_RECORD = {
     "f.lower_secondary_general_education_completion": "cred.isced.2_lower_secondary",
     "f.medical_licence_to_practise": "cred.prof.medical_licence",
     "f.sat": "cred.sat.total",
-    "f.act": "cred.act.composite_30_plus",
+    "f.act": "cred.act.composite",
     "f.passing_a_specialty_board_examination": "cred.prof.medical_specialty_board",
     "f.teaching_licence": "cred.prof.teaching_licence",
     "f.national_university_entrance_examination": "cred.exam.national_university_entrance",
@@ -42,8 +43,8 @@ NODE_TO_RECORD = {
 }
 WORDS_TO_RECORD = [
     (re.compile(r"\b(ph\.?\s?d|doctorate|doctoral degree|d\.phil)\b", re.I), "cred.isced.8_doctorate"),
-    (re.compile(r"\b(master'?s|m\.?sc|mba|m\.?phil)\b", re.I), "cred.isced.7_masters"),
-    (re.compile(r"\b(bachelor'?s?|b\.?sc|undergraduate degree)\b", re.I), "cred.isced.6_bachelors"),
+    (re.compile(r"\b(master'?s|m\.?\s?sc|mba|m\.?\s?phil)\b", re.I), "cred.isced.7_masters"),
+    (re.compile(r"\b(bachelor'?s?|b\.?\s?sc|undergraduate degree)\b", re.I), "cred.isced.6_bachelors"),
     (re.compile(r"\b(high school diploma|secondary school certificate)\b", re.I), "cred.isced.3_upper_secondary"),
 ]
 
@@ -98,12 +99,36 @@ def names_a_credential(text: str) -> bool:
     return bool(CRED_WORD_RX.search(text) or (caps_rx and caps_rx.search(text)))
 
 
+def field_patch(record: str, rels: dict[str, Any]) -> str | None:
+    """The field studied: the first content, then form, domain that `instantiate` paints as this qualification's field patch with a
+    sourced share of graduates at its level. The record's own domains are the achievement, not a field."""
+    rec = credential_context()[1].get(record) or {}
+    table = creds.field_table()
+    if rec.get("kind") != "qualification":
+        return None
+    code = table["record_level"].get(record) or (
+        table["level_of_frame"].get(rec["frame"]["level"]) if rec["frame"]["name"] == "ISCED-2011" else None)
+    own = {d["id"] for d in rec["domains"]}
+    for d in [*(rels.get("content") or []), *(rels.get("form") or [])]:
+        if code and d not in own and d in creds.graph_domain_ids() and table["percent"][code].get(creds.field_of(d), 0) > 0:
+            return d
+    return None
+
+
 def attach_credential(act: dict[str, Any]) -> str:
-    """Moves a credential out of the act's domain slots into `credential`. Returns 'moved', 'matched', 'no_record' or ''."""
-    if isinstance(act.get("credential"), dict) or act.get("actor") != "focus":
+    """Moves a credential out of the act's domain slots into `credential`, with the field studied as its `patch`.
+    Returns 'moved', 'matched', 'patched' (an attached credential gained its patch), 'no_record' or ''."""
+    if act.get("actor") != "focus":
         return ""
     not_domains, bank, _ = credential_context()
     rels = act.get("relations") or {}
+    had = act.get("credential")
+    if isinstance(had, dict):
+        patch = None if had.get("patch") else field_patch(had.get("record"), rels)
+        if patch is None:
+            return ""
+        had["patch"] = patch
+        return "patched"
     found = [d for slot in list(rels) for d in (rels.get(slot) or []) if d in not_domains]
     mapped = [d for d in found if d in NODE_TO_RECORD]
     record = NODE_TO_RECORD[mapped[0]] if mapped else None
@@ -112,7 +137,8 @@ def attach_credential(act: dict[str, Any]) -> str:
         return "no_record"
     if record is None:
         said = f"{act.get('span') or ''} {act.get('outcome_text') or ''}"
-        if act.get("status") not in ("occurred", "claimed") or not names_a_credential(said):
+        # by words only for acts the focus undergoes: a producer naming a degree confers it on others (advised 76 Ph.D. graduates)
+        if act.get("status") not in ("occurred", "claimed") or act.get("agency") == "producer" or not names_a_credential(said):
             return ""
         record = record_named_in(said)
         if record is None:
@@ -124,7 +150,7 @@ def attach_credential(act: dict[str, Any]) -> str:
         if isinstance(act.get(key), dict):
             act[key] = {d: v for d, v in act[key].items() if d not in mapped}
     scored = bank[record].get("kind") in creds.SCORECARD_KINDS
-    act["credential"] = {"record": record, "patch": None, "scores": None,
+    act["credential"] = {"record": record, "patch": field_patch(record, rels), "scores": None,
                          "score_source": "assumed_min_pass" if scored else None, "migrated_from": mapped or "words"}
     if not any(rels.get(s) for s in rels):
         act["no_leaf_fits"] = True

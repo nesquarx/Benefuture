@@ -19,18 +19,24 @@ struct ToyParams
     shift::Float64
     spread::Float64
     gp::NamedTuple{(:α, :β, :γ, :λ, :qp, :qm),NTuple{6,Float64}}
+    lasting::Float64    # how much more a lasting change of understanding counts than a passing one (8.116); 1 in the toy worlds
 end
 
+ToyParams(n, steps, plans, q, th, touch, shift, spread, gp) = ToyParams(n, steps, plans, q, th, touch, shift, spread, gp, 1.0)
+
 function ToyParams(; n = 200, steps = 100, plans = 20, q = 0.1, th = 1.0, touch = (0.05, 0.3),
-                   shift = 0.5, spread = 1.0, gp = (α = 0.8, β = 0.6, γ = 0.4, λ = 0.5, qp = 1.1, qm = 1.5))
+                   shift = 0.5, spread = 1.0, gp = (α = 0.8, β = 0.6, γ = 0.4, λ = 0.5, qp = 1.1, qm = 1.5), lasting = 1.0)
     check(n >= 1, "n must be at least 1")
     check(steps >= 0 && plans >= 0, "steps and plans must be non-negative")
     check(0 <= q <= 1, "q must lie in [0, 1]")
     check(th > 0, "threshold must be positive")
     check(0 <= touch[1] <= touch[2] <= 1, "touch must be an interval within [0, 1]")
     check(shift >= 0 && spread >= 0, "shift and spread must be non-negative")
-    ToyParams(n, steps, plans, q, th, touch, shift, spread, NamedTuple{(:α, :β, :γ, :λ, :qp, :qm)}(Float64.(values(gp))))
+    ToyParams(n, steps, plans, q, th, touch, shift, spread, NamedTuple{(:α, :β, :γ, :λ, :qp, :qm)}(Float64.(values(gp))), Float64(lasting))
 end
+
+"`du` at its lasting value (unchanged at `lasting = 1`)."
+lasting_du(du, p::ToyParams) = p.lasting == 1 ? du : p.lasting .* du
 
 mutable struct ToyState
     u::Vector{Float64}
@@ -72,7 +78,7 @@ function plan_value(plan::ToyPlan, p::ToyParams)
     check(gp.λ >= 0 && gp.qp > 0 && gp.qm > 0, "λ non-negative and exponents positive")
     @lccall(sym(:bf_plan_value), Float64,
           (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64, Csize_t, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64),
-          floatarray(plan.du), floatarray(plan.dh), floatarray(HARM_SCHEDULE), Float64(p.th), Csize_t(passing - 1),
+          floatarray(lasting_du(plan.du, p)), floatarray(plan.dh), floatarray(HARM_SCHEDULE), Float64(p.th), Csize_t(passing - 1),
           gp.α, gp.β, gp.γ, gp.λ, κ, q, gp.qp, gp.qm)
 end
 
@@ -103,7 +109,7 @@ together with V, so their synergy stays in the outcome.
 """
 function assessed_value(du::Real, dh::Real, p::ToyParams)
     du == 0 && dh == 0 && return 0.0
-    being_value(assess(0.0, 0.0, du; t = 1.0, t0 = 0.0, th = p.th), assess(0.0, 0.0, dh; t = 1.0, t0 = 0.0, th = p.th), p)
+    being_value(assess(0.0, 0.0, p.lasting * du; t = 1.0, t0 = 0.0, th = p.th), assess(0.0, 0.0, dh; t = 1.0, t0 = 0.0, th = p.th), p)
 end
 
 """
@@ -111,7 +117,7 @@ end
 
 G over inaction and `plans`: 1 for inaction, k + 1 for `plans[k]`.
 """
-function choose(s::ToyState, plans, p::ToyParams; tiers::Bool = false, kinds = nothing, hprof = nothing)
+function choose(s::ToyState, plans, p::ToyParams; tiers::Bool = false, kinds = nothing, hprof = nothing, fr_ok = nothing)
     for plan in plans
         check(length(plan.du) == length(s.u) && length(plan.dh) == length(s.h), "plan must cover every being")
     end
@@ -120,7 +126,8 @@ function choose(s::ToyState, plans, p::ToyParams; tiers::Bool = false, kinds = n
     d_min_u = [0.0; [floor_quantile(s.u .+ plan.du, p.q) - fu for plan in plans]]
     d_min_h = [0.0; [floor_quantile(s.h .+ plan.dh, p.q) - fh for plan in plans]]
     d_max_u = [0.0; [maximum(s.u .+ plan.du) - pu for plan in plans]]
-    i = g_choose(values, zeros(length(values)), d_min_u, d_min_h, d_max_u)
+    i = fr_ok === nothing ? g_choose(values, zeros(length(values)), d_min_u, d_min_h, d_max_u) :
+        first(g_choose_lexical_fr(values, zeros(length(values)), d_min_u, d_min_h, d_max_u, [true; fr_ok]))   # freedom's gate first (8.238); inaction passes
     i === nothing && error("inaction must always be admissible")
     i
 end

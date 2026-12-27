@@ -33,12 +33,15 @@ p90_balance(tr) = sum(tr.balance) + sum(tr.reinvested) - tr.endowed - sum(tr.sup
     @test all(abs(p90_balance(tr)) < 1e-6 for tr in vcat(adequate, poor, extra))
     # No profit from births as such: with no conduct, neither the good outcomes nor the unattributed shortfalls reach the causer.
     @test all(tr.pop.births > 100 && tr.pop.support.gap > 0 && tr.pop.support.surplus_unattributed > 0 for tr in adequate)
-    # ACCEPTANCE: a poor-care causer's effect is established, it alone is charged, its harm is booked negative, and its record limits its births.
+    # ACCEPTANCE: a poor-care causer's effect is established, it alone is charged and its harm is booked negative.
+    # Its record prices its care and bars no birth (8.229, which narrows the limit of 8.216).
     for tr in poor
         x = tr.pop.support
         @test x.care_known && x.care_slope < 0 && x.causer_paid > 0 && x.conduct_loss > 0
-        @test x.agent_net[1] == 0 && x.agent_net[2] < 0 && x.care_loss[1] == 0 && x.care_loss[2] > 0
-        @test x.agent_births[2] < 0.25 * x.agent_births[1]
+        # The good carer is charged next to nothing: at z = 2 one good child in many is read as poorly cared for by chance (1 seed of 20,
+        # 0.2 against the poor carer's 41).
+        @test x.agent_net[2] < 0 && x.care_loss[2] > 0 && x.care_loss[1] <= 0.02 * x.care_loss[2] && x.agent_net[1] >= 0.02 * x.agent_net[2]
+        @test x.refused_choice == 0 && x.agent_births[2] > 0.5 * x.agent_births[1]
     end
     # ACCEPTANCE: care beyond need earns, positive, tallied apart from any harm.
     @test all(tr.pop.support.conduct_gain > 0 && tr.pop.support.agent_net[2] > 0 && tr.pop.support.conduct_loss == 0 for tr in extra)
@@ -48,8 +51,10 @@ p90_balance(tr) = sum(tr.balance) + sum(tr.reinvested) - tr.endowed - sum(tr.sup
     # PHYSICAL LIMIT: with few care units a birth waits for them, whatever anyone holds.
     @test all(tr.pop.support.refused_capacity > 0 && tr.pop.births < adequate[1].pop.births / 2 for tr in p90_runs(; capacity = 8.0, regen = 0.2))
     # COUNTEREXAMPLE (optimism): an overstating pool is scored down on settled stages, and nobody is paid for the overstatement.
-    for tr in p90_runs(; pop_care = [1.0, 1.0], pop_care_meas_σ = 0.0, pop_pred_bias = 5.0)
+    # Read against the unbiased pool on the same seed (20 seeds: 0.046 to 0.059 below it).
+    share(x) = x.pool[1] / x.pool[2]
+    for (tr, honest) in zip(p90_runs(; pop_care = [1.0, 1.0], pop_care_meas_σ = 0.0, pop_pred_bias = 5.0), adequate)
         x = tr.pop.support
-        @test x.pool[1] / x.pool[2] < 0.95 && all(==(0), x.agent_net) && x.causer_paid == 0
+        @test share(x) < share(honest.pop.support) - 0.03 && all(==(0), x.agent_net) && x.causer_paid == 0
     end
 end

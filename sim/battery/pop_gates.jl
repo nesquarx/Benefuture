@@ -88,7 +88,8 @@ function pop_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
     tr = run_coupled(with_fields(w.econ, over), w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
     sp = tr.success
     pop = tr.pop
-    (floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, peak_u = sp.peak_u,
+    (floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, growth_peak_u = sp.peak_u,
+     peak_falls = length(tr.econ_trace.peak_falls), peak_fall_sum = sum((f.drop for f in tr.econ_trace.peak_falls); init = 0.0),
      worst_drop = sp.worst_drop, gov_acc = tr.gov_acc,
      alive = pop === nothing ? 120 : pop.population_alive, births = pop === nothing ? 0 : pop.births,
      uw3_reading(pop)...,  admitted = pop === nothing ? 0 : pop.accessions_admitted, deaths = pop === nothing ? 0 : pop.deaths, degraded = length(tr.degraded))

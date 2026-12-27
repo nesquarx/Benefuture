@@ -77,7 +77,8 @@ def test_an_ielts_without_a_score_takes_the_minimum_per_section_loudly():
 ])
 def test_a_band_record_without_a_score_takes_its_band_floor(record, floor, top):
     got = C.instantiate(record)
-    assert max(e["intensity"] for e in got["domains"]) == floor / top
+    low = min(x["min"] for x in _records()[record].get("sections") or [_records()[record]["scale"]])
+    assert max(e["intensity"] for e in got["domains"]) == pytest.approx((floor - low) / (top - low))
 
 
 def test_every_scorecard_test_has_sourced_sections():
@@ -136,9 +137,85 @@ def test_withholding_a_band_score_never_gains_over_reporting_the_band_floor():
     assert all(told[d] >= silent[d] for d in silent)
 
 
-def test_a_bare_test_name_never_claims_a_score_band():
+GENERIC = [("She took the ACT.", "cred.act.composite", {"english": 12 / 35, "math": 12 / 35, "reading": 12 / 35}),
+           ("He sat the TOEFL.", "cred.toefl.ibt", {"reading": 4 / 30, "listening": 9 / 30, "speaking": 16 / 30, "writing": 13 / 30}),
+           ("They prepared for the GMAT.", "cred.gmat.focus",
+            {"quantitative": 0.0, "verbal": 0.0, "data_insights": 0.0})]
+
+
+@pytest.mark.parametrize("text, record, fractions", GENERIC)
+def test_a_bare_test_name_attaches_the_generic_template_at_the_lowest_published_band(text, record, fractions):
+    """LI.146(e): no pass mark, so the floor of the issuer's lowest published band; never a higher band record."""
+    act = {"actor": "focus", "status": "occurred", "span": text, "relations": {"content": ["f.gardening"]}}
+    assert A.attach_credential(act) == "matched" and act["credential"]["record"] == record
+    got = C.instantiate(record)
+    assert got["score_source"] == "assumed_min_pass"
+    by_domain = _by(got)
+    rec = _records()[record]
+    weights = {d["id"]: d.get("weight", 1.0) for d in rec["domains"]}
+    expect = {}  # a domain several sections test (TOEFL listening and speaking) takes the highest of them
+    for s in rec["sections"]:
+        for d in s["domains"]:
+            expect[d] = max(expect.get(d, 0.0), weights[d] * fractions[s["name"]])
+    assert all(by_domain[d]["intensity"] == pytest.approx(v) for d, v in expect.items())
+
+
+@pytest.mark.parametrize("text, record", [
+    ("She scored ACT 30 in maths.", "cred.act.composite_30_plus"), ("TOEFL iBT 100", "cred.toefl.ibt_100_plus"),
+    ("a GMAT 705", "cred.gmat.focus_705_plus"),
+])
+def test_a_stated_band_still_attaches_the_band_record(text, record):
+    assert A.record_named_in(text) == record
+
+
+def test_the_bare_act_node_attaches_the_generic_template():
+    act = {"actor": "focus", "status": "occurred", "span": "", "relations": {"content": ["f.act"]}}
+    assert A.attach_credential(act) == "moved" and act["credential"]["record"] == "cred.act.composite"
+
+
+def _degree_act(slot, field, **extra):
+    return {"actor": "focus", "status": "occurred", "span": "", "relations": {slot: [field], "outcome": ["f.bachelor_s_degree"]}, **extra}
+
+
+@pytest.mark.parametrize("slot", ["content", "form"])
+def test_the_field_studied_becomes_the_credential_patch_and_stays_in_its_slot(slot):
+    act = _degree_act(slot, NURSING)
+    assert A.attach_credential(act) == "moved"
+    cred = act["credential"]
+    assert cred["patch"] == NURSING and act["relations"][slot] == [NURSING]
+    got = C.instantiate(cred["record"], patch=cred["patch"])
+    assert _by(got)[NURSING]["depth"] > got["achievement"]["depth"]
+
+
+def test_an_already_attached_credential_gains_its_missing_patch():
+    act = _degree_act("content", NURSING, credential={"record": BACHELOR, "patch": None})
+    assert A.attach_credential(act) == "patched" and act["credential"]["patch"] == NURSING
+    assert A.attach_credential(act) == ""
+
+
+@pytest.mark.parametrize("record, field", [
+    (BACHELOR, "c.loneliness_isolation"),       # no sourced field
+    (BACHELOR, "c.higher_education"),           # the achievement point itself, not a field studied
+    ("cred.act.composite", NURSING),            # not a qualification
+    ("cred.isced.1_primary", NURSING),          # no field distribution at this level
+])
+def test_no_patch_without_a_field_the_qualification_takes(record, field):
+    act = {"actor": "focus", "status": "occurred", "relations": {"content": [field]}, "credential": {"record": record, "patch": None}}
+    assert A.attach_credential(act) == "" and act["credential"]["patch"] is None
+
+
+def test_a_score_at_the_bottom_of_its_range_paints_nothing_and_the_band_floor_paints_its_position():
+    from lifeimage import credentials as cr
+    gm = cr.instantiate("cred.gmat.focus", scores={"total": 205})
+    assert all(d["intensity"] == 0 for d in gm["domains"])
+    act = cr.instantiate("cred.act.composite")
+    assert act["score_source"] == "assumed_min_pass"
+    assert max(d["intensity"] for d in act["domains"]) <= (13 - 1) / (36 - 1) + 1e-9
+    assert max(d["intensity"] for d in act["domains"]) > 0
+
+
+def test_advising_doctoral_students_confers_no_credential_on_the_advisor():
     from lifeimage import li146_credential_attach as attach
-    attach._name_index.cache_clear() if hasattr(attach._name_index, "cache_clear") else None
-    for text in ("She took the ACT.", "He sat the TOEFL.", "They prepared for the GMAT."):
-        assert attach.record_named_in(text) is None, text
-    assert attach.record_named_in("She scored ACT 30 in maths.") == "cred.act.composite_30_plus"
+    a = {"actor": "focus", "agency": "producer", "status": "occurred", "span": "has advised 76 Ph.D. graduates",
+         "outcome_text": "", "relations": {"form": [], "content": [], "outcome": [], "setting": []}}
+    assert attach.attach_credential(a) == "" and "credential" not in a

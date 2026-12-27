@@ -21,7 +21,10 @@ import BenefutureReference.ParamSpace
 import BenefutureReference.Population
 import BenefutureReference.Subgroup
 import BenefutureReference.Privilege
+import BenefutureReference.Supply
 import BenefutureReference.Learning
+import BenefutureReference.Body
+import BenefutureReference.Averted
 
 namespace BenefutureReference.Export
 
@@ -260,6 +263,9 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_fr_permissible] def frPermissible (irreparable irreversible longterm passing timeLoss confidence : Float) : UInt8 :=
   if fr_permissible_ref irreparable irreversible longterm passing timeLoss confidence then 1 else 0
 
+@[export bf_fr_gate] def frGate (value hurt irreparable irreversible longterm passing timeLoss confidence : Float) : UInt8 :=
+  if fr_gate_ref value hurt irreparable irreversible longterm passing timeLoss confidence then 1 else 0
+
 @[export bf_vote_reputation] def voteReputation (right : UInt8) (value scale voters held total : Float) : Float :=
   vote_reputation_ref (right != 0) value scale voters held total
 
@@ -325,8 +331,8 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_draw_units] def drawUnits (uPos hAbs heads : Float) : Float :=
   draw_units_ref uPos hAbs heads
 
-@[export bf_birth_room] def birthRoom (extraction draw care perHead : Float) : Float :=
-  birth_room_ref extraction draw care perHead
+@[export bf_birth_admit] def birthAdmit (flow stock care dependants buffer : Float) : UInt8 :=
+  if birth_admit_ref flow stock care dependants buffer then 1 else 0
 
 @[export bf_scarcity_cost] def scarcityCost (base available capacity floorShare : Float) : Float :=
   scarcity_cost_ref base available capacity floorShare
@@ -692,10 +698,48 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_clearance] def clearance (verdicts unres : FloatArray) (groups : USize) : FloatArray :=
   ⟨clearance_ref verdicts.data unres.data groups.toNat⟩
 
+/- Supply (L83, L144; 8.234). `v` is `#[α, β, γ, λ, κ, qHarm, q₊, q₋]`, `w` the world's figures in the order named. -/
+@[export bf_basics_share] def basicsShare (available need : Float) : Float := basics_share_ref available need
+
+@[export bf_false_supply] def falseSupply (reported measured sigma z : Float) : Float := false_supply_ref reported measured sigma z
+
+@[export bf_supply_correction] def supplyCorrection (reported ratio : Float) : Float := supply_correction_ref reported ratio
+
+@[export bf_wrongly_drawn] def wronglyDrawn (help correction : Float) : Float := wrongly_drawn_ref help correction
+
+@[export bf_unmet_harm] def unmetHarm (share quad lin : Float) : Float := unmet_harm_ref share quad lin
+
+/-- `w = #[basics, valueUse, quad, lin]`. -/
+@[export bf_month_harm] def monthHarm (c : Float) (w weights : FloatArray) (passing : USize) (v : FloatArray) : Float :=
+  month_harm_ref c (w.get! 0) (w.get! 1) (w.get! 2) (w.get! 3) weights.data passing.toNat
+    (v.get! 0) (v.get! 1) (v.get! 2) (v.get! 3) (v.get! 4) (v.get! 5) (v.get! 6) (v.get! 7)
+
+/-- `w = #[recordMonths, basics, valueUse, upkeep, idleCost, horizon, maxStock, stockStep, spareStep, quad, lin]`. -/
+@[export bf_ra_surplus] def raSurplus (lossShare lossMonths w weights : FloatArray) (passing : USize) (v : FloatArray) : FloatArray :=
+  FloatArray.mk (ra_surplus_ref lossShare.data lossMonths.data
+    (w.get! 0) (w.get! 1) (w.get! 2) (w.get! 3) (w.get! 4) (w.get! 5) (w.get! 6) (w.get! 7) (w.get! 8) (w.get! 9) (w.get! 10)
+    weights.data passing.toNat (v.get! 0) (v.get! 1) (v.get! 2) (v.get! 3) (v.get! 4) (v.get! 5) (v.get! 6) (v.get! 7))
 -- Learning (8.232, 8.235; UW13): one rule for every kind of learning.
 @[export bf_learning_gain] def learningGain (level reach source share : Float) : Float :=
   learning_gain_ref level reach source share
 @[export bf_lasting_weight] def lastingWeight (keep : Float) (steps : USize) : Float :=
   lasting_weight_ref keep steps.toNat
+
+-- The body (UW16 stage 1): weight under hunger, the deaths it brings, ageing and forgetting.
+@[export bf_body_weight] def bodyWeight (weight intake sens keep : Float) : Float := body_weight_ref weight intake sens keep
+@[export bf_hunger_age] def hungerAge (years young youngUntil old frm to : Float) : Float :=
+  hunger_age_ref years young youngUntil old frm to
+@[export bf_hunger_risk] def hungerRisk (loss onset scale mult : Float) : Float := hunger_risk_ref loss onset scale mult
+@[export bf_death_chance] def deathChance (q extra : Float) : Float := death_chance_ref q extra
+@[export bf_ageing_loss] def ageingLoss (years rate accel ref : Float) : Float := ageing_loss_ref years rate accel ref
+@[export bf_fade] def fade (fragile keep use : Float) : Float := fade_ref fragile keep use
+@[export bf_part] def part (loss part whole : Float) : Float := part_ref loss part whole
+@[export bf_infant_harm] def infantHarm (years loss before onset size : Float) : Float :=
+  infant_harm_ref years loss before onset size
+
+-- Harm averted (UW16 stage 2h; 8.251, 8.255, 8.260).
+@[export bf_averted_reward] def avertedReward (chances harms : FloatArray) (known : USize) (share own sig : Float)
+    (informed underDuty averterDuty : UInt8) : Float :=
+  averted_reward_ref chances.data harms.data known.toNat share own sig (informed != 0) (underDuty != 0) (averterDuty != 0)
 
 end BenefutureReference.Export

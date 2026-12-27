@@ -12,7 +12,8 @@ end
 # Needs BenefutureSim, `legacy.jl` (LEGACY) loaded. Returns the trace and the outcome measures.
 const RESTRAINT_JUDGES = [0.3, 0.5, 0.8, 0.5, 0.4, 0.6, 0.7, 0.5]   # evidence-reading noise per expert (skills vary)
 function restraint_world(seed::Int; audit = true, kappa = 1.0, acc = 0.9, bias = Float64[], cluster = Int[], accuse = 0.03,
-                         excess = Float64[], challenge = 0.0, budget = 1, cap = 2, panel = 5, judges = RESTRAINT_JUDGES, acq = false, acq_rate = 0.25, alarm_z = 1.0, alarm_min = 0)
+                         excess = Float64[], challenge = 0.0, budget = 1, cap = 2, panel = 5, judges = RESTRAINT_JUDGES, acq = false, acq_rate = 0.25, alarm_z = 1.0, alarm_min = 0,
+                         unrecorded = true)
     agr = vcat([DomainAgent([0.7, 0.6], [0.7, 0.3], 0.0)], [DomainAgent([0.6, 0.6], [0.5, 0.5], 0.0) for _ in 1:3])
     p = M3cParams(ToyParams(n = 30, steps = 80, plans = 6), agr, [1, 1], trues(2);
                   λpos = 0.05, λneg = 0.02, transactions = true, causal_distribution = true,
@@ -21,6 +22,7 @@ function restraint_world(seed::Int; audit = true, kappa = 1.0, acc = 0.9, bias =
                   endowment = 50.0, sanction_escalate = true, sanction_pattern_min = 3,
                   sanction_restraint_decay = 0.6, sanction_min_share = 0.1, LEGACY...,
                   judges = judges, judge_bias = bias, judge_cluster = cluster, panel_size = panel, false_accusation_rate = accuse,
+                  accuse_unrecorded = unrecorded,   # these probes read how well the panel tells guilty from innocent, so innocents reach the dock
                   enforcer_excess = excess, restraint_challenge = challenge, restraint_recursion_budget = budget,
                   restraint_audit = audit, restraint_kappa = kappa, restraint_audit_acc = acc, restraint_audit_cap = cap,
                   acquittal_audit = acq, acquittal_audit_rate = acq_rate, restraint_alarm_z = alarm_z, restraint_alarm_min = alarm_min)
