@@ -1,10 +1,10 @@
 /-
   Benefuture.Subgoals.Averted
-  Harm averted (UW16 stage 2h; 8.251, 8.255; `BenefutureReference/Averted.lean`, over the reals): the averter of a real
-  hazard is paid in full, the responsible pays less than the harm would have cost, obligations for harm already done
-  come first, found staging loses, and the reward read when the averter first knew pays no more for waiting. The
-  counterexamples mark the limits: paying by the size at the act, a broke stager found less than half the time, a broke
-  pair that reveals itself, and hazards that would be averted without the reward.
+  Harm averted (UW16 stage 2h; 8.251, 8.255, 8.260; `BenefutureReference/Averted.lean` and the rules it names, over the
+  reals): the averter of a real hazard is paid in full, the responsible pays less than the harm would have cost, one
+  signed balance a domain meets what is owed first, found staging loses, and the reward read when the averter first knew
+  pays no more for waiting. The counterexamples mark the limits: paying by the size at the act, a broke stager found
+  less than half the time, a ring with an accomplice, and hazards that would be averted without the reward.
 -/
 
 import Mathlib
@@ -20,21 +20,24 @@ def avertedReward (share chance harm own : ℝ) : ℝ := share * (chance * harm)
 def avertedFromRecords (chances harms : ℕ → ℝ) (known : ℕ) (share own : ℝ) : ℝ :=
   avertedReward share (chances known) (harms known) own
 
-/-- What a being has for a new claim once standing obligations are met (`averted_available_ref`). -/
-def avertedAvailable (balance owed : ℝ) : ℝ := max (max balance 0 - max owed 0) 0
+/-- What a being can spend of its one signed balance in a domain. -/
+def avertedSpendable (balance : ℝ) : ℝ := max balance 0
 
-/-- The part the responsible pays now, and the part the commons advances (`accident_contributor_ref`, `accident_admin_ref`). -/
-def avertedCollected (reward available : ℝ) : ℝ := min reward available
-def avertedAdvance (reward available : ℝ) : ℝ := reward - min reward available
+/-- The part the responsible's positive balance covers, and the part the commons advances
+    (`accident_contributor_ref`, `accident_admin_ref` against `avertedSpendable`). -/
+def avertedCollected (reward balance : ℝ) : ℝ := min reward (avertedSpendable balance)
+def avertedAdvance (reward balance : ℝ) : ℝ := reward - avertedCollected reward balance
 
-/-- The revealer's reward (`advap_reward_ref` with no further harm prevented) and the averter's charge on found staging. -/
+/-- The revealer's reward (`advap_reward_ref` with no further harm prevented), less its own part of the hazard when that is
+    traced (`cause_settlement_ref`), and the averter's charge on found staging (`caught_charge_ref`). -/
 def stagingRevealer (reward floor : ℝ) : ℝ := reward + floor
+def stagingTracedRevealer (reward floor part : ℝ) : ℝ := (1 - part) * stagingRevealer reward floor
 def stagingCharge (received reward floor audit : ℝ) : ℝ := received + stagingRevealer reward floor + audit
 
 /-- THEOREM: the averter of a real hazard is owed the whole reward, whatever the responsible can pay. -/
-theorem averted_paid_in_full (reward available : ℝ) :
-    avertedCollected reward available + avertedAdvance reward available = reward := by
-  unfold avertedCollected avertedAdvance; ring
+theorem averted_paid_in_full (reward balance : ℝ) :
+    avertedCollected reward balance + avertedAdvance reward balance = reward := by
+  unfold avertedAdvance; ring
 
 /-- THEOREM: with a share below 1 the responsible pays less than the harm would have cost it. -/
 theorem averted_costs_less_than_harm {share chance harm own : ℝ} (hs0 : 0 ≤ share) (hs : share < 1) (hc0 : 0 ≤ chance)
@@ -64,14 +67,25 @@ theorem averted_size_at_act_rewards_waiting :
   refine ⟨fun _ => 1 / 2, fun n => (n : ℝ) + 1, 0, 3, by norm_num, ?_⟩
   norm_num [avertedFromRecords, avertedReward]
 
-/-- THEOREM: obligations for harm already done are met first: the new claim takes no more than is left after them. -/
-theorem averted_obligations_first {reward balance owed : ℝ} (ho : 0 ≤ owed) (hbo : owed ≤ balance) :
-    avertedCollected reward (avertedAvailable balance owed) ≤ balance - owed := by
-  have hb : 0 ≤ balance := ho.trans hbo
-  have : avertedAvailable balance owed = balance - owed := by
-    unfold avertedAvailable
-    rw [max_eq_left hb, max_eq_left ho, max_eq_left (by linarith)]
-  rw [this]; exact min_le_right _ _
+/-- THEOREM: a responsible that owes pays nothing now: what it owes already comes first. -/
+theorem averted_owing_responsible_collects_nothing {reward balance : ℝ} (hr : 0 ≤ reward) (hb : balance ≤ 0) :
+    avertedCollected reward balance = 0 := by
+  unfold avertedCollected avertedSpendable
+  rw [max_eq_right hb, min_eq_right hr]
+
+/-- THEOREM: an averter that owes at least the reward has nothing to spend for it, whatever it is then charged. -/
+theorem averted_owing_averter_cannot_spend {balance reward charge : ℝ} (h : balance + reward ≤ 0) (hc : 0 ≤ charge) :
+    avertedSpendable (balance + reward - charge) = 0 := by
+  unfold avertedSpendable
+  exact max_eq_right (by linarith)
+
+/-- THEOREM: a reward adds to what can be spent no more than itself: what is owed is met first. -/
+theorem averted_reward_met_debt_first {balance reward : ℝ} (hr : 0 ≤ reward) :
+    avertedSpendable (balance + reward) - avertedSpendable balance ≤ reward := by
+  unfold avertedSpendable
+  have : max (balance + reward) 0 ≤ max balance 0 + reward :=
+    max_le (by linarith [le_max_left balance 0]) (by linarith [le_max_right balance (0 : ℝ)])
+  linarith
 
 /-- THEOREM: a pair that stages, both solvent, nets when found the loss of the revealer's reward and the audit (the
     reward is a transfer within it). -/
@@ -95,28 +109,43 @@ theorem averted_staging_stops_below_half {reward floor audit : ℝ} (hr : 0 < re
   have hd : 0 < 2 * reward + floor + audit := by linarith
   rw [div_lt_iff₀ hd]; linarith
 
-/-- COUNTEREXAMPLE: a broke averter and a broke stager who have an accomplice reveal them gain from being found: the
-    averter cannot return what it received and the revealer is paid in full. -/
-theorem averted_broke_pair_self_reveal_gains {received reward floor : ℝ} (h0 : 0 ≤ received) (hr : 0 < reward)
-    (hf : 0 ≤ floor) : reward < received + stagingRevealer reward floor + reward ∧ 0 < received + stagingRevealer reward floor := by
-  unfold stagingRevealer; constructor <;> linarith
+/-- THEOREM: a traced part lowers the revealer's reward, and the whole part leaves nothing. -/
+theorem averted_traced_revealer_paid_less {reward floor part : ℝ} (h : 0 ≤ reward + floor) (hp : 0 ≤ part) :
+    stagingTracedRevealer reward floor part ≤ stagingRevealer reward floor ∧ stagingTracedRevealer reward floor 1 = 0 := by
+  unfold stagingTracedRevealer stagingRevealer
+  constructor
+  · nlinarith [mul_nonneg hp h]
+  · ring
+
+/-- COUNTEREXAMPLE: a ring still gains from the commons: with a broke pair that returns nothing, an accomplice untraced, or
+    traced but less than the whole cause, is paid something to spend. -/
+theorem averted_ring_accomplice_gains {reward floor part balance : ℝ} (hr : 0 < reward) (hf : 0 ≤ floor) (hp : part < 1)
+    (hb : 0 ≤ balance) : avertedSpendable balance < avertedSpendable (balance + stagingRevealer reward floor) ∧
+      avertedSpendable balance < avertedSpendable (balance + stagingTracedRevealer reward floor part) := by
+  have h1 : 0 < stagingRevealer reward floor := by unfold stagingRevealer; linarith
+  have h2 : 0 < stagingTracedRevealer reward floor part := by
+    unfold stagingTracedRevealer; exact mul_pos (by linarith) h1
+  unfold avertedSpendable
+  rw [max_eq_left hb, max_eq_left (by linarith), max_eq_left (by linarith)]
+  constructor <;> linarith
 
 /-- THEOREM: a hazard averted only because of the reward costs the commons no more than repairing it would have: the
     advance is at most the expected shortfall of the repair. -/
-theorem averted_advance_le_repair {share chance harm available : ℝ} (hs : share ≤ 1) (hc0 : 0 ≤ chance)
-    (hc : chance ≤ 1) (hh : 0 ≤ harm) (ha : 0 ≤ available) :
-    avertedAdvance (avertedReward share chance harm 0) available ≤ chance * max (harm - available) 0 := by
+theorem averted_advance_le_repair {share chance harm balance : ℝ} (hs : share ≤ 1) (hc0 : 0 ≤ chance) (hc : chance ≤ 1)
+    (hh : 0 ≤ harm) : avertedAdvance (avertedReward share chance harm 0) balance ≤
+      chance * max (harm - avertedSpendable balance) 0 := by
   have hr : avertedReward share chance harm 0 = share * (chance * harm) := by simp [avertedReward]
-  have hrhs : 0 ≤ chance * max (harm - available) 0 := mul_nonneg hc0 (le_max_right _ _)
-  unfold avertedAdvance
+  have ha : 0 ≤ avertedSpendable balance := le_max_right _ _
+  have hrhs : 0 ≤ chance * max (harm - avertedSpendable balance) 0 := mul_nonneg hc0 (le_max_right _ _)
+  unfold avertedAdvance avertedCollected
   rw [hr]
-  by_cases h : share * (chance * harm) ≤ available
+  by_cases h : share * (chance * harm) ≤ avertedSpendable balance
   · rw [min_eq_left h]; linarith
   · rw [min_eq_right (le_of_not_ge h)]
     have h1 : share * (chance * harm) ≤ chance * harm := mul_le_of_le_one_left (mul_nonneg hc0 hh) hs
-    have h2 : chance * (harm - available) ≤ chance * max (harm - available) 0 :=
+    have h2 : chance * (harm - avertedSpendable balance) ≤ chance * max (harm - avertedSpendable balance) 0 :=
       mul_le_mul_of_nonneg_left (le_max_left _ _) hc0
-    have h3 : chance * available ≤ available := mul_le_of_le_one_left ha hc
+    have h3 : chance * avertedSpendable balance ≤ avertedSpendable balance := mul_le_of_le_one_left ha hc
     nlinarith
 
 /-- COUNTEREXAMPLE: where the hazard would be averted anyway as often, the reward costs the commons more than it saves. -/
@@ -124,6 +153,6 @@ theorem averted_commons_pays_more_if_averted_anyway :
     ∃ q₀ q₁ share chance harm : ℝ, q₀ = q₁ ∧ (1 - q₀) * (chance * harm) <
       q₁ * avertedAdvance (avertedReward share chance harm 0) 0 + (1 - q₁) * (chance * harm) := by
   refine ⟨1 / 2, 1 / 2, 1 / 2, 1 / 2, 100, rfl, ?_⟩
-  norm_num [avertedAdvance, avertedReward]
+  norm_num [avertedAdvance, avertedCollected, avertedSpendable, avertedReward]
 
 end Benefuture.Subgoals

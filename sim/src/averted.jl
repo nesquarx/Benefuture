@@ -1,6 +1,7 @@
 # Harm averted (UW16 stage 2h; BACKPROPAGATION 8.251, 8.255, 8.256, 8.257; probe P112): whoever averts a hazard is paid by
 # whoever would have answered for it. A module on its own, not wired into the whole world. The rules are Lean's
-# (`BenefutureReference/Averted.lean`); this file holds only the accounts they act on. Every amount is in the one currency of
+# (`averted_reward_ref` and the existing ones it names in `BenefutureReference/Averted.lean`); this file holds only the accounts they
+# act on. Every amount is in the one currency of
 # the hazard's domain: nothing is read or written in another, nothing grows with time and no obligation moves between beings.
 
 """
@@ -23,18 +24,27 @@ function check(p::AvertedParams)
     check(p.share < 1, "the averter's share is below 1")
 end
 
-"A being's accounts, one entry a domain: `balance` in that domain's currency, `owed` for harm already done there."
+"""
+A being's accounts: one signed balance a domain, in that domain's currency. Below zero it is what the being owes for harm
+done there (8.259): whatever it is paid there lowers that first, by addition.
+"""
 mutable struct Account
     balance::Vector{Float64}
-    owed::Vector{Float64}
 end
-Account(domains::Integer; balance::Real = 0.0, owed::Real = 0.0) = Account(fill(Float64(balance), domains), fill(Float64(owed), domains))
+Account(domains::Integer; balance::Real = 0.0) = Account(fill(Float64(balance), domains))
 
-"A reward in domain `domain`: `collected` from the responsible, `upfront` and `held` of what the commons advances."
+"What the being can spend in domain `d`: its balance above zero."
+spendable(a::Account, d::Integer = 1) = max(a.balance[d], 0.0)
+
+"""
+A reward in domain `domain`: `collected` from the responsible's positive balance, and the `advance` of the commons, paid
+`upfront` and `held`.
+"""
 struct AvertClaim
     domain::Int
     reward::Float64
     collected::Float64
+    advance::Float64
     upfront::Float64
     held::Float64
 end
@@ -53,66 +63,62 @@ function averted_reward(chances, harms, known::Integer, p::AvertedParams; inform
             c, h, known - 1, p.share, own, p.sig, informed, under_duty, averter_duty)
 end
 
-averted_available(balance::Real, owed::Real) = @lccall(sym(:bf_averted_available), Float64, (Float64, Float64), balance, owed)
-averted_release(held::Real, staged::Bool) = @lccall(sym(:bf_averted_release), Float64, (Float64, UInt8), held, staged)
-averted_charge(received::Real, reward::Real, p::AvertedParams) =
-    @lccall(sym(:bf_averted_charge), Float64, (Float64, Float64, Float64, Float64, Float64), received, reward, p.adv_share, p.adv_floor, p.audit_cost)
-
-"Take `due` from account `a` in domain `d`: standing obligations first, the rest of `due` owed; returns what `due` yielded."
-function averted_take!(a::Account, d::Integer, due::Real)
-    bal, owed = a.balance[d], a.owed[d]
-    paid = accident_split(due, averted_available(bal, owed))[1]
-    a.balance[d] = @lccall(sym(:bf_averted_balance), Float64, (Float64, Float64, Float64), bal, owed, due)
-    a.owed[d] = @lccall(sym(:bf_averted_owed), Float64, (Float64, Float64, Float64), bal, owed, due)
-    paid
-end
-
 """
     avert!(averter, responsible, commons; domain, chances, harms, known, p, informed, under_duty, averter_duty, own, credence) -> AvertClaim
 
-Pay for a hazard averted. The responsible pays what it has beyond its standing obligations and owes the rest; the commons
-advances that rest (`commons[domain]` is what it has spent), `credence` of it now and the rest held until the hazard's causes
-are examined (`escrow_split`).
+Pay for a hazard averted. The whole reward is taken from the responsible's balance, which may go below zero; what its
+positive balance does not cover the commons advances (`commons[domain]` is what it has spent), `credence` of it now and the
+rest held until the hazard's causes are examined (`escrow_split`).
 """
 function avert!(averter::Account, responsible::Account, commons::Vector{Float64}; domain::Integer, chances, harms, known::Integer,
                 p::AvertedParams = AvertedParams(), credence::Real = 0.5, kw...)
     check(p)
     reward = averted_reward(chances, harms, known, p; kw...)
-    reward > 0 || return AvertClaim(domain, 0.0, 0.0, 0.0, 0.0)
-    collected = averted_take!(responsible, domain, reward)
-    upfront, held = escrow_split(accident_split(reward, collected)[2], credence)
+    reward > 0 || return AvertClaim(domain, 0.0, 0.0, 0.0, 0.0, 0.0)
+    collected, advance = accident_split(reward, spendable(responsible, domain))
+    responsible.balance[domain] -= reward
+    upfront, held = escrow_split(advance, credence)
     averter.balance[domain] += collected + upfront
     commons[domain] += upfront
-    AvertClaim(domain, reward, collected, upfront, held)
+    AvertClaim(domain, reward, collected, advance, upfront, held)
 end
 
 """
-    examine!(claim, averter, responsible, commons; staged, p) -> (released, charge, revealer)
+    examine!(claim, averter, responsible, commons; staged, p, revealer, revealer_part, part_traced) -> (charge, revealer)
 
-The hazard's causes examined (`staged`: a staging was established). Not staged, the held part is paid. Staged, it is not, the
-averter returns what it received and is charged the revealer's reward and the audit (`averted_charge`), which the commons pays
-at once and recovers from the charge: first what it advanced, then the revealer and the audit, then what the responsible paid,
-which goes back to it. What the averter cannot pay it owes; the responsible's obligation for the advance falls only by what
-was held and what came back.
+The hazard's causes examined (`staged`: a staging was established). The escrow settles at the advance, or at nothing when
+staged (`settlement`: the upfront is clawed back). Staged, the averter is also charged what it was paid by the responsible,
+the revealer's reward and the audit (`caught_charge`), all taken from its balance. The commons pays the revealer
+(`advap_reward`) and the audit at once. A revealer that took part in the staging and is traced (`part_traced`) pays its own
+share `revealer_part` of the hazard itself (`cause_settlement`); untraced it is paid like any other.
+
+What the averter's positive balance covers goes back: first to the commons (the upfront, the revealer, the audit), then to the
+responsible (what it paid). The responsible is also credited what was held and never paid; what the commons advanced and did
+not get back stays below zero on its own balance. Nothing moves to another being.
 """
-function examine!(c::AvertClaim, averter::Account, responsible::Account, commons::Vector{Float64}; staged::Bool, p::AvertedParams = AvertedParams())
+function examine!(c::AvertClaim, averter::Account, responsible::Account, commons::Vector{Float64}; staged::Bool,
+                  p::AvertedParams = AvertedParams(), revealer::Union{Nothing,Account} = nothing, revealer_part::Real = 0.0,
+                  part_traced::Bool = false)
     d = c.domain
-    released = averted_release(c.held, staged)
-    averter.balance[d] += released
-    commons[d] += released
-    examined = staged || c.held + c.upfront > 0
-    examined && (commons[d] += p.audit_cost)
-    staged || return (released = released, charge = 0.0, revealer = 0.0)
-    revealer = advap_reward(c.reward, 0.0; share = p.adv_share, floor = p.adv_floor)
-    commons[d] += revealer
-    charge = averted_charge(c.collected + c.upfront, c.reward, p)
-    paid = averted_take!(averter, d, charge)
-    back = @lccall(sym(:bf_averted_commons_back), Float64, (Float64, Float64, Float64, Float64), paid, c.upfront, revealer, p.audit_cost)
+    check(0 <= revealer_part <= 1, "the revealer's part is a share")
+    (staged || c.advance > 0) && (commons[d] += p.audit_cost)
+    settled = settlement(staged ? 0.0 : c.advance, c.upfront)     # the held part, or the upfront clawed back
+    if !staged
+        averter.balance[d] += settled
+        commons[d] += settled
+        return (charge = 0.0, revealer = 0.0)
+    end
+    reveal = advap_reward(c.reward, 0.0; share = p.adv_share, floor = p.adv_floor)
+    part_traced && (reveal = cause_settlement(1.0 - revealer_part, reveal, 0.0))
+    revealer === nothing || (revealer.balance[d] += reveal)
+    commons[d] += reveal
+    charge = -settled + caught_charge(c.collected, reveal, p.audit_cost)
+    paid = accident_split(charge, spendable(averter, d))[1]
+    averter.balance[d] -= charge
+    back = accident_split(paid, c.upfront + reveal + p.audit_cost)[1]
     commons[d] -= back
-    responsible.balance[d] += @lccall(sym(:bf_averted_responsible_back), Float64, (Float64, Float64, Float64, Float64, Float64),
-                                      paid, c.upfront, revealer, p.audit_cost, c.collected)
-    responsible.owed[d] = @lccall(sym(:bf_averted_cancel), Float64, (Float64, Float64, Float64, Float64), responsible.owed[d], c.held, paid, c.upfront)
-    (released = released, charge = charge, revealer = revealer)
+    responsible.balance[d] += c.held + accident_split(back, c.upfront)[1] + accident_split(paid - back, c.collected)[1]
+    (charge = charge, revealer = reveal)
 end
 
 """

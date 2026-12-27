@@ -737,20 +737,9 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_infant_harm] def infantHarm (years loss before onset size : Float) : Float :=
   infant_harm_ref years loss before onset size
 
--- Harm averted (UW16 stage 2h; 8.251, 8.255).
+-- Harm averted (UW16 stage 2h; 8.251, 8.255, 8.260).
 @[export bf_averted_reward] def avertedReward (chances harms : FloatArray) (known : USize) (share own sig : Float)
     (informed underDuty averterDuty : UInt8) : Float :=
   averted_reward_ref chances.data harms.data known.toNat share own sig (informed != 0) (underDuty != 0) (averterDuty != 0)
-@[export bf_averted_available] def avertedAvailable (balance owed : Float) : Float := averted_available_ref balance owed
-@[export bf_averted_balance] def avertedBalance (balance owed due : Float) : Float := averted_balance_ref balance owed due
-@[export bf_averted_owed] def avertedOwed (balance owed due : Float) : Float := averted_owed_ref balance owed due
-@[export bf_averted_release] def avertedRelease (held : Float) (staged : UInt8) : Float := averted_release_ref held (staged != 0)
-@[export bf_averted_charge] def avertedCharge (received reward advShare advFloor auditCost : Float) : Float :=
-  averted_charge_ref received reward advShare advFloor auditCost
-@[export bf_averted_commons_back] def avertedCommonsBack (paid upfront revealer auditCost : Float) : Float :=
-  averted_commons_back_ref paid upfront revealer auditCost
-@[export bf_averted_responsible_back] def avertedResponsibleBack (paid upfront revealer auditCost collected : Float) : Float :=
-  averted_responsible_back_ref paid upfront revealer auditCost collected
-@[export bf_averted_cancel] def avertedCancel (owed held paid upfront : Float) : Float := averted_cancel_ref owed held paid upfront
 
 end BenefutureReference.Export
