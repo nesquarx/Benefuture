@@ -28,3 +28,11 @@ end
     @test r.idle_months > 0 && r.busy_months > 0
     @test r.idle > 0 && r.busy < r.idle / 2      # what is used is held: the idle lose, those at work or taught do not
 end
+
+@timed_testset "Probe: the actor learns from those it works with, and no work raises the peak (8.261, P116)" begin
+    log = p116_run(1301).work_log
+    @test log.own_gain > 0 && log.own_above == 0 && log.peak_raised == 0
+    @test sum(x.above for x in log.acts) == 0
+    off = p116_run(1301; own_work = false).work_log         # counterexample: half of everyone's learning in use, no own learning
+    @test off.own_gain == 0 && off.use.forgot[2] / off.use.open[2] > 0.5 * off.use.forgot[1] / off.use.open[1]
+end
