@@ -25,3 +25,21 @@ const P114_DEADLY = (pop_life_table = [zeros(18); 1.0],)
     e = p114_run(1301; change = P114_DEADLY)
     @test count(>(24), e.chosen_step) == 0
 end
+
+@timed_testset "Probe: actors are people, who age and die (8.261, P114)" begin
+    e = p114_run(1301)
+    a = e.actor_person
+    @test allunique(a.person) && all(>(0), a.person) && a.acts_unpersoned == 0
+    @test sum(a.actor_months) == sum(d -> d == 0 ? 120 : d, a.died)        # every actor month is a living person's
+    @test sum(a.actor_months) <= sum(a.band_months) && sum(a.actor_deaths) == count(>(0), a.died)
+    off = p114_run(1301; actor_person = false)                              # counterexample: the world before
+    @test !hasproperty(off, :actor_person) && off.dead[[7, 8]] == [true, true]   # the two scripted departures
+end
+
+@timed_testset "Probe: an actor's death takes it out, and its duty lapses loudly (8.261, P114)" begin
+    e = p114_run(1301; change = P114_DEADLY)
+    a = e.actor_person
+    @test all(e.dead) && all(0 .< a.died .<= 24) && a.acts_unpersoned == 0
+    @test all(==(0.0), e.act_share) && all(==(0.0), e.base_share) && all(<=(1e-9), e.balance)
+    @test length(a.lapsed) == 4 && any(k -> occursin("guardian duty", k), keys(e.degraded))
+end

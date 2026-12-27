@@ -289,6 +289,10 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing, culture_
     right_now, hidden_flag = Bool[], Bool[]
     adv = (established = Ref(0), rewards = Ref(0.0), liability = Ref(0.0), gain_forgone = Ref(0.0), recounted = Ref(0))
     function record_vote!(i, k, right, held_i, total)
+        if total <= 0   # nobody with a voting weight (8.261: every actor's person has died): a decision with no votes credits nobody
+            @warn "Degraded: a decision with no voter left to credit" maxlog = 1
+            return
+        end
         delta = vote_reputation(right, p.vote_value, scale[k], na, held_i, total)  # Lean `vote_reputation_ref`
         delta != 0.0 && (reputation[i, k] += delta; rep_dirty[k] = true)
         push!(record[i, k], right)
