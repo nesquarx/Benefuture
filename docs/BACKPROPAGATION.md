@@ -5816,7 +5816,7 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - **Older claims restated** in `docs/CLAIMS.md`: the alarm under capture (24 of 24 seeds to 19), under capture towards acquittal (21 to 9); that liability curbs excess and that acquittal audits do not chill are no longer shown.
 - **Judged, not sourced:** the terms (6 to 60 months) and the rate of false accusations (0.01 a proposal).
 
-### 8.253 the body: hunger, ageing and forgetting (UW16 stage 1, 2026-12-26) [P] build of 8.63, 8.235 and 8.250's open point; not yet in the living world
+### 8.253 the body: hunger, ageing and forgetting (UW16 stage 1, 2026-12-26) [P] build of 8.63, 8.235 and 8.250's open point; in the living world since 8.254
 - **Built,** as a module on its own (`sim/src/body.jl`, probe `P108`, eight theorems in `Benefuture/Subgoals/Body.lean`). A shortfall of food thins the body and, past a point, adds to the chance of death. Age takes understanding from about 55. What was learned and is not used fades. None of it touches a record, so what was teachable can be learned again.
 - **Predictions** (fixed in COORDINATION before code or sources; nothing refitted after):
 
@@ -5836,3 +5836,23 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
   4. Hunger in the first year lowers a child's reach for good; older children's harm is a stated gap.
   5. Shortfalls of housing and health still kill nobody: a stated gap until a figure is sourced.
   6. The body goes into the living world after the panel, with the food people get and the hazard both swept.
+
+### 8.254 the body in the living world (UW16 stage 1b, 2026-12-27) [P] build of 8.253, 8.63 and 8.235
+- **Built.** Each month, after its learning, the living world's people go hungry by the food left unmet once food is met first, age, and forget what they do not use. No record is lowered, and no act is measured, paid or charged for any of it. Probe `P109`; switched off, runs are bit-identical to the build before.
+- **Predictions** (fixed first; fresh seeds 1301 to 1332, ten years, births on, paired; 95% intervals; ten levels are one SD of adults; `sim/battery/results/uw16_body.md`). All six held:
+
+| Prediction | Result |
+|---|---|
+| off, bit-identical; no record lowered; every fall has a cause; no balance or reputation moves from it | as said |
+| hunger kills anyone in at most 1 run of 32 | none in 32 |
+| understanding's floor and median still rise; the median by 0.05 to 0.3 SD less | floor +0.55 SD [0.50, 0.60], median +0.16 [0.14, 0.19]; the median 0.21 less, the floor 0.28 less |
+| the best living being ends below its start by ageing in under half the runs | 8 of 32 [11%, 39%] end below, 7 of them with falls by ageing; 2 of 32 without the body |
+| happiness's floor and median within 1 point | 0.09 [-0.34, 0.52] and -0.08 [-0.42, 0.27] |
+| the third and fifth keep their sign whatever share of learning is in use | at 0, 0.25, 0.5, 0.75 and 1 |
+
+- **What no prediction asked, and matters more.** The best living being's understanding no longer measurably rises in ten years: +0.02 SD [-0.02, 0.05], against +0.07 [0.04, 0.10] without the body. What the records hold never falls, so by 8.235 this is its second cause (a holder's unteachable part goes) coming gradually. The records keep a society's peak; whether anyone alive still reaches it depends on use.
+- **Use is what matters.** Forgetting takes about eight times what age does. With all learning in use the median loses 0.02 SD, with none 0.27. Until people work (stage 3) the half used here is a guess, so the size of the loss is not a claim; its direction is.
+- **A trap for whoever judges by floors.** In a world made to run short of basics for nine years in ten, most people starve, and the survivors' floors then read *better* than if all had lived hungry (`survivor_floor_rises_on_removal`, now seen in a simulation). A floor over the living must never be read without the deaths beside it. The Goal already refuses removing anyone (G) and counts harm's peak (L74); the batteries should print deaths next to every floor.
+- **An assumption:** those not yet grown have all their learning in use, since no source says a young child forgets as an adult does.
+- **Restated:** 8.246's "nothing lowers anyone's understanding" is now "no act does; age and disuse do".
+- **Found, open:** nothing reads whether a lesson stayed, so teaching the same thing again to someone who does not use it is paid each time (for the attack suite, UW17). In long shortages happiness falls without a bottom, which no person's does.
