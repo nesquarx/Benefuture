@@ -4579,13 +4579,14 @@ end
     wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
     rs = [let w = wfn(s; arm = :bf, stress = :stressed, steps = 120, decisions = 60, pop = true);
               @test w.econ.pop_coupling && w.econ.pop_birth_window == 216 && !isempty(w.econ.pop_life_table) && w.econ.pop_birth_baseline;
-              run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified) end for s in 1:2]
+              run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified) end for s in 1:4]
     for tr in rs
         @test tr.pop !== nothing && tr.pop.breakthroughs > 0 && tr.pop.lessons > 0
         @test tr.success.floor_u > 0 && tr.gov_acc > 0.85 && all(isfinite, tr.econ_trace.balance)
     end
-    # The happiness floor's sign is luck in one seed (a shortage lowers happiness, UW14), so it is asked of the seeds together.
-    @test sum(r -> r.success.floor_h, rs) > 0
+    # One seed's happiness floor is luck (a shortage lowers it, UW14, by as much as 70 levels), so the usual decade is asked:
+    # over seeds 1:24 it rises in 21 with the body and 22 without (8.254).
+    @test median([r.success.floor_h for r in rs]) > 0
     @test sum(r -> r.pop.births, rs) > 0
 
     # (d) Default-off bit-identical parity and parameter validation
@@ -4838,3 +4839,6 @@ include(joinpath(@__DIR__, "probe_p107_tests.jl"))
 
 # 8.63, 8.235, 8.250 (P108; UW16 stage 1): the body, on its own; alone: julia --project=sim sim/test/probe_p108.jl
 include(joinpath(@__DIR__, "probe_p108_tests.jl"))
+
+# 8.253 (P109; UW16 stage 1b): the body in the living world; alone: julia --project=sim sim/test/probe_p109.jl
+include(joinpath(@__DIR__, "probe_p109_tests.jl"))

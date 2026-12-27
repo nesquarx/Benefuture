@@ -424,6 +424,7 @@ struct M3cParams
     pop_supply::Union{Nothing,LivingSupply} # world (8.234, UW14): everyone's basics and the reserve, in the living world only; nothing = off
     pop_disasters::Union{Nothing,DisasterParams} # world (8.245, UW15): disasters in the living world, in place of random hazards and dated catastrophes; nothing = those
     privilege_log::Union{Nothing,Vector{Any}} # measurement only (8.228): per step, the observed levels and recorded circumstances; nothing = off; read by no rule
+    pop_body::Union{Nothing,BodyParams} # world (8.253; probe P109): the body in the living world, hunger, ageing and forgetting; needs learned understanding; nothing = off
 end
 
 """
@@ -509,7 +510,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -708,7 +709,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -2381,6 +2382,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         append!(husual, s.h)
     end
+    # The body (8.253, P109): state by being, on its own streams. Founders' understanding is long held, so none of it is open to
+    # forgetting; `body_u` is what each held at the end of the last month, so a month's learning is read from the levels.
+    body_on = learn && p.pop_body !== nothing
+    BP = body_on ? p.pop_body : nothing
+    body = body_on ? BodyState(length(s.u), BP; seed = seed) : nothing
+    body_death_rng = body_on ? det_rng(seed, :body_death) : nothing
+    body_u = body_on ? copy(s.u) : Float64[]
+    body_records = Float64[]
+    body_deaths, body_aged, body_faded, body_hungry = Ref(0), Ref(0.0), Ref(0.0), Ref(0)
     # A child's understanding as its markers are read: against the norm for its age, so a floor is not the youngest child.
     function read_u(b)
         learn || return max(s.u[b], pop_read_u[b])
@@ -2424,6 +2434,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             push!(tr.worst_drop, wd)
             push!(pop_groups, group_record())
+            body_on && push!(body_records, lrec[])
             # Measurement only (8.238): the grown beings' levels each month, and who lost understanding since the last one.
             prev = last_state[][1]
             fallen, fall_max = 0, 0.0
@@ -2531,6 +2542,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         push!(pop_mature_u, mu); push!(pop_mature_h, mh); push!(pop_read_u, lu); push!(pop_pred_h, lh)
         push!(pop_posted, esc); push!(pop_baseline, base); push!(pop_short, max(0.0, base - h_val) / p.pop_year)
         push!(pop_tacit, 0.0)
+        body_on && push!(body_u, u_val)
         push!(pop_bb_income, bb_inc); push!(pop_bb_init, bb_inc)
         push!(pop_bb_up_u, 0.0); push!(pop_bb_up_h, 0.0)
         push!(pop_bb_tu, avg_u); push!(pop_bb_th, avg_h)
@@ -2722,6 +2734,37 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         pop_born[b] > 0 && end_support!(b)
         pop_deaths[] += 1
     end
+    # One month of the body (8.253): hunger thins it and may kill, age takes understanding, unused learning fades. The shortfall
+    # is the food unmet once food is met first within basics. Nothing here is measured, paid or charged for by any act: no
+    # record is lowered, and no balance or reputation is written.
+    function body_month!()
+        n = length(s.u)
+        short = fill(BP.hunger && supply_on ? food_shortfall(1.0 - month_unmet[], BP) : 0.0, n)
+        short[1] > 0 && (body_hungry[] += 1)
+        gained = Float64[max(s.u[b] - body_u[b], 0.0) for b in 1:n]
+        # A being not yet grown is being brought up, so what it has learned is in use (assumption); a grown being's share is the world's.
+        use = Float64[pop_born[b] > 0 ? 1.0 : BP.use for b in 1:n]
+        r = body_step!(body, BP; years = being_age ./ p.pop_year, u = s.u, tacit = pop_tacit, shortfall = short, gained = gained,
+                       use = use, alive = being_alive, sd = lp.sd)
+        before = peak_now()
+        for b in 1:n
+            s.u[b] -= r.ageing[b]; pop_tacit[b] -= r.tacit_ageing[b]; body_aged[] += r.ageing[b]
+        end
+        fall!(:ageing, before)
+        before = peak_now()
+        for b in 1:n
+            s.u[b] -= r.forgetting[b]; body_faded[] += r.forgetting[b]
+        end
+        fall!(:forgetting, before)
+        for b in 1:n
+            lz[b] -= r.lasting[b] * lp.sd   # hunger in infancy lowers the reach, never a record
+            x = rand(body_death_rng)        # drawn for every being, so no one's risk moves another's draw
+            if being_alive[b] && x < r.risk[b] && count(being_alive) > 1
+                being_dies!(b); body_deaths[] += 1
+            end
+        end
+        resize!(body_u, n); copyto!(body_u, s.u)
+    end
     function pop_step!(step)
         # 1. Dependent baseline income + graduation escrow settlement (M7 8.52, 8.54, 8.167b)
         acols = [1:nleaves(); (lmax + 1):ncol]
@@ -2824,6 +2867,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 pop_lessons_cnt[] += 1
             end
         end
+        body_on && body_month!()
         # 5. Living births with escrow, pending shortfall ratchet, and pop_choose (row 42)
         if (p.pop_p_birth > 0 || p.pop_birth_per_being > 0) && count(being_alive) < p.pop_max_beings
             alive_now = findall(being_alive)
@@ -3139,6 +3183,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                       baseline_paid = pop_baseline_paid[],
                                                       population_alive = count(being_alive), population_total = length(s.u), groups = pop_groups, levels = pop_levels,
                                                       mean_personhood = any(being_alive) ? mean(being_personhood[being_alive]) : 0.0,
+                                                      body = !body_on ? nothing : (hunger_deaths = body_deaths[], hungry_months = body_hungry[],
+                                                          aged = body_aged[], faded = body_faded[], records = copy(body_records)),
                                                       refused_money = ledger.refused_money[],
                                                       support = !priced_pop ? nothing : (; (k => getfield(ledger, k)[] for k in keys(ledger))...,
                                                           care_slope = care_effect()[2], care_known = care_effect()[3], quality = copy(pop_quality),
