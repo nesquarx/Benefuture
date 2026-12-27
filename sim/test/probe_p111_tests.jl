@@ -43,3 +43,33 @@ end
         @test !isempty(log) && repr(on) == repr(off)
     end
 end
+
+# The places the living world does not reach, each in the smallest world found that does: the superseded birth escrow, a
+# supplier that withholds, and accidents under the capacity cap.
+p111_log(p; seed = 1) = (log = Any[]; tr = Base.ScopedValues.with(() -> run_m3c(p; seed = seed), BenefutureSim.MIX_LOG => log); (tr, log))
+
+@timed_testset "Probe: the places the living world does not reach are read too, and change nothing (P111)" begin
+    agents = [DomainAgent([0.6, 0.4, 0.5], [0.4, 0.3, 0.3], 0.1) for _ in 1:6]
+    escrow = M3cParams(ToyParams(n = 30, steps = 60, plans = 8), agents, [1, 1, 2], trues(3); λpos = 0.05, λneg = 0.02,
+        transactions = true, causal_distribution = true, endowment = 20.0, pop_coupling = true, pop_p_birth = 0.05,
+        pop_lifespan = 80, pop_p_research = 0.08, pop_lessons = 2, pop_birth_baseline = true, pop_support = :escrow)
+    pair = [DomainAgent([k == l ? 0.6 : 0.0 for l in 1:2], [k == l ? 1.0 : 0.0 for l in 1:2], 0.0) for k in repeat(1:2, 3)]
+    withheld = M3cParams(ToyParams(n = 30, steps = 60, plans = 6), pair, [1, 1], trues(2); λpos = 0.05, λneg = 0.02, capacity = 300.0,
+        regen = 0.2, budget = true, transactions = true, supplier = 1, supply_share = 0.5, withhold = 0.6, advap = true,
+        vigilance = 1.0, adv_share = 0.1, adv_floor = 1.0, audit_cost = 1.0)
+    four = [DomainAgent([0.6, 0.0, 0.6, 0.0], [0.5, 0.0, 0.5, 0.0], 0.0) for _ in 1:6]
+    accidents = M3cParams(ToyParams(n = 30, steps = 60, plans = 8), four, [1, 1, 2, 2], trues(4); λpos = 0.05, λneg = 0.02,
+        transactions = true, causal_distribution = true, init_steps = 0, guardians = [1, 1, 1, 1], p_informed = 0.0,
+        diligence = zeros(6), p_hazard = 0.6, hazard_share = 0.6, hazard_size = 2.0, endowment = 0.5, accident_cap = true)
+    seen = Set{Symbol}()
+    for (p, sites) in ((escrow, (:debit, :baseline, :birth_escrow)), (withheld, (:supplier, :overpay)), (accidents, (:accident,)))
+        on, log = p111_log(p)
+        for site in sites
+            x = p111_at(log, site)
+            println("  ", site, ": visits ", length(x), ", differs ", count(y -> y.differs, x), ", crossing ", round(sum(y -> y.cross, x; init = 0.0); digits = 3))
+            isempty(x) || push!(seen, site)
+        end
+        @test repr(on) == repr(run_m3c(p; seed = 1))
+    end
+    @test seen == Set([:debit, :baseline, :birth_escrow, :supplier, :overpay, :accident])
+end
