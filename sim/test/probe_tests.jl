@@ -4848,3 +4848,6 @@ include(joinpath(@__DIR__, "probe_p111_tests.jl"))
 
 # 8.257, 8.259 (P110; UW16 stage 2b): debts stay in their own domain; alone: julia --project=sim sim/test/probe_p110.jl
 include(joinpath(@__DIR__, "probe_p110_tests.jl"))
+
+# 8.251, 8.255 (P112; UW16 stage 2h): harm averted, on its own; alone: julia --project=sim sim/test/probe_p112.jl
+include(joinpath(@__DIR__, "probe_p112_tests.jl"))

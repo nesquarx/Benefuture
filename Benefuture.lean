@@ -58,6 +58,7 @@ import Benefuture.Subgoals.Art
 import Benefuture.Subgoals.Continuity
 import Benefuture.Subgoals.Education
 import Benefuture.Subgoals.Body
+import Benefuture.Subgoals.Averted
 import Benefuture.Systems.Memory
 import Benefuture.Systems.Substrate
 import Benefuture.Systems.Economy

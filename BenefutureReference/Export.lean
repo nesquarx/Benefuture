@@ -24,6 +24,7 @@ import BenefutureReference.Privilege
 import BenefutureReference.Supply
 import BenefutureReference.Learning
 import BenefutureReference.Body
+import BenefutureReference.Averted
 
 namespace BenefutureReference.Export
 
@@ -739,5 +740,10 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_part] def part (loss part whole : Float) : Float := part_ref loss part whole
 @[export bf_infant_harm] def infantHarm (years loss before onset size : Float) : Float :=
   infant_harm_ref years loss before onset size
+
+-- Harm averted (UW16 stage 2h; 8.251, 8.255, 8.260).
+@[export bf_averted_reward] def avertedReward (chances harms : FloatArray) (known : USize) (share own sig : Float)
+    (informed underDuty averterDuty : UInt8) : Float :=
+  averted_reward_ref chances.data harms.data known.toNat share own sig (informed != 0) (underDuty != 0) (averterDuty != 0)
 
 end BenefutureReference.Export
