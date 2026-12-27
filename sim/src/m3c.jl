@@ -1543,6 +1543,13 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     band_months, band_deaths, actor_months, actor_deaths = zeros(Int, 25), zeros(Int, 25), zeros(Int, 25), zeros(Int, 25)
     lapsed_duties = NamedTuple{(:step, :domain, :guardian),Tuple{Int,Int,Int}}[]
     acts_unpersoned = Ref(0)
+    # Measurement only (diagnosis `:work_log`, UW16 step 3.3; no random draw, no state written): each act's actor, what its person
+    # then knows, the understanding it gave, those it lifted above that, and its actor's own credit.
+    work_log = actor_on && :work_log in diag
+    acting = Ref(0)
+    act_rows = NamedTuple{(:step, :actor, :known, :gain, :reached, :above),Tuple{Int,Int,Float64,Float64,Int,Int}}[]
+    credit_rows = NamedTuple{(:step, :actor, :credit),Tuple{Int,Int,Float64}}[]
+    band_gain = zeros(25)
     actor_gone(a) = actor_on && a > 0 && dead[a]
     for (ds_, da_) in p.deaths; death_at[da_] = ds_; end
     ext_c = zeros(na, na); harm_leaf = zeros(ntrue); ext_feedback = zeros(na)
@@ -2520,8 +2527,28 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             without >= before - 1e-12 && (cause = :side_effect)
         end
-        u_apply!(done.du); h_apply!(done.dh)
+        work_log && log_work!(done)
+        work_log || u_apply!(done.du)
+        h_apply!(done.dh)
         fall!(cause, before)
+    end
+    function log_work!(done)
+        before_u = copy(s.u)
+        u_apply!(done.du)
+        a = acting[]
+        a > 0 && person[a] > 0 || return
+        mine = before_u[person[a]] - pop_tacit[person[a]]
+        gain, reached, above = 0.0, 0, 0
+        for b in eachindex(before_u)
+            (b <= length(done.du) && living_being(b)) || continue
+            g = s.u[b] - before_u[b]
+            (done.du[b] != 0 || done.dh[b] != 0) && (reached += 1)
+            g > 0 || continue
+            gain += g
+            s.u[b] - pop_tacit[b] > max(before_u[b] - pop_tacit[b], mine) + 1e-9 && (above += 1)
+            pop_born[b] == 0 && (band_gain[min(being_age[b] ÷ (5 * p.pop_year) + 1, 25)] += g)
+        end
+        push!(act_rows, (step = cur[], actor = a, known = mine, gain = gain, reached = reached, above = above))
     end
     obs = ToyState(observe(mrng, s.u, p.marker_σ), observe(mrng, s.h, p.marker_σ))
     # 8.228: what the privilege reading sees, copied after each step (no random draw, no state written). `u`, `h` are the observed
@@ -3284,10 +3311,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                               match_naive_honest = isempty(art_honest_naive) ? 0.0 : det_mean(art_honest_naive),
                                               match_naive_hype = isempty(art_hype_naive) ? 0.0 : det_mean(art_hype_naive))))
         # Only where actors are people, so that the trace of the world before is unchanged.
-        actor_on ? merge(out, (actor_person = (person = copy(person), died = copy(actor_died), lapsed = copy(lapsed_duties),
+        actor_on && (out = merge(out, (actor_person = (person = copy(person), died = copy(actor_died), lapsed = copy(lapsed_duties),
                                                band_months = copy(band_months), band_deaths = copy(band_deaths),
                                                actor_months = copy(actor_months), actor_deaths = copy(actor_deaths),
-                                               acts_unpersoned = acts_unpersoned[]),)) : out
+                                               acts_unpersoned = acts_unpersoned[]),)))
+        work_log && (out = merge(out, (work_log = (acts = copy(act_rows), credits = copy(credit_rows), band_gain = copy(band_gain)),)))
+        out
     end
     for step in 1:t.steps
         cur[] = step; update_rates!()
@@ -3783,6 +3812,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         LW === nothing || foreach(register_known!, eachindex(own_plans))
         # Carry out action j by agent a; the outcome is measured by the markers.
         function perform!(j, a)
+            acting[] = a
             actor_on && (dead[a] || person[a] == 0 || !being_alive[person[a]] || pop_born[person[a]] != 0) && (acts_unpersoned[] += 1)
             TRACE_CALLS[] && trace_mark("perform step=$(cur[]) j=$j a=$a", own_plans[j].du, own_plans[j].dh, rngsig(rng), rngsig(srng), rngsig(hrng), rngsig(mrng), rngsig(nrng))
             own_done = carry(rng, p.agents[a].sloppiness, own_plans[j])
@@ -3928,6 +3958,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             credits = [(who[k], P == 0 ? 0.0 : cause_settlement(cc_share(pos[k], P), P, 0.0),
                                 N == 0 ? 0.0 : cause_settlement(cc_share(neg[k], N), N, 0.0)) for k in 1:n]
             art_bonus > 0.0 && (credits[1] = (credits[1][1], credits[1][2] + art_bonus, credits[1][3]))
+            work_log && push!(credit_rows, (step = cur[], actor = a, credit = sum((c[2] + c[3] for c in credits if c[1] == a); init = 0.0)))
             if p.tree_liability && nu > 0 && plan_measured < 0.0
                 total_neg = sum(c -> c[3], credits)
                 H_neg = -total_neg
