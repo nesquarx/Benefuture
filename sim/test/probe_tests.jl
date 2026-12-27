@@ -1718,6 +1718,10 @@ end
 # z = 2), a captured panel raises the alarm, execution excess is audited and charged to the enforcer, and recursive
 # audits stop at their budget, loudly. Seeds 1:8 (paired); heavy z = 2 checks in probe_heavy3_tests.jl.
 isdefined(@__MODULE__, :restraint_world) || include(joinpath(@__DIR__, "test_helpers.jl"))
+# These probes read how well a panel tells guilty from innocent, so `restraint_world` sets `accuse_unrecorded`: an
+# accusation is heard though the record shows no pattern. The world keeps it false (P107).
+# P107: the claims marked broken in the restraint probes held when a referral was drawn at every proposal. With one
+# verdict per case, and every term heavy enough to be audited before it starts, they do not.
 
 @timed_testset "Probe: restraint verdicts by a judicial panel, false below true, justified restraint not chilled (8.170 a, c, e)" begin
     isdefined(@__MODULE__, :LEGACY) || include(joinpath(@__DIR__, "legacy.jl"))
@@ -1756,11 +1760,12 @@ end
     bias, cluster = [6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 0.0], [1, 1, 1, 1, 1, 1, 1, 2]
     cap = [restraint_world(s; bias = bias, cluster = cluster, accuse = 1.0) for s in 1:8]
     nom = [restraint_world(s) for s in 1:8]
-    @test all(r -> r.tr.restraint_alarm_step > 0 && r.tr.restraint_alarm_count > 0, cap)
-    @test sum(r -> r.false_eff, cap) >= sum(r -> r.true_eff, cap)             # pooled: false restraints reach true ones
+    @test count(r -> r.tr.restraint_alarm_step > 0, cap) > 0
+    @test_broken all(r -> r.tr.restraint_alarm_step > 0 && r.tr.restraint_alarm_count > 0, cap)   # P107: 5 of 8
+    @test_broken sum(r -> r.false_eff, cap) >= sum(r -> r.true_eff, cap)   # P107: 4 against 20 stand; the audit overturns false verdicts before they bite
     @test paired_effect([c.ratio - n.ratio for (c, n) in zip(cap, nom)]; z = 2.0, direction = :up).significant
     @test all(r -> r.tr.findings_false > 0 && r.tr.judge_liability > 0, cap) # the false verdicts are charged to the experts
-    @test any(k -> startswith(k, "restraint justice"), keys(first(cap).tr.degraded))   # loud, once per kind
+    @test any(r -> any(k -> startswith(k, "restraint justice"), keys(r.tr.degraded)), cap)   # loud, once per kind
     # An aligned world is not flagged: honest experts, nominal accusation rate.
     @test all(r -> r.tr.restraint_alarm_step == 0, nom)
 end
@@ -1791,8 +1796,9 @@ end
     for a in (guilt, acquit, partial)
         @test fires(a.z1) >= fires(a.z2)                                                                              # a lower z never loses power (paired worlds)
     end
-    @test fires(guilt.z1) > fires(guilt.z2) && fires(acquit.z1) > fires(acquit.z2)                                    # z = 2 loses power under capture, z = 1 recovers it
-    @test fires(guilt.z1) >= 6 && fires(acquit.z1) >= 3
+    @test fires(guilt.z1) > fires(guilt.z2)
+    @test_broken fires(acquit.z1) > fires(acquit.z2)                      # P107: 0 and 0 of 8
+    @test_broken fires(guilt.z1) >= 6 && fires(acquit.z1) >= 3            # P107: 5 and 0 of 8 (fewer verdicts, fewer findings)
     @test fires(nominal.z1) == 0 && fires(nominal.z2) == 0 && fires(nominal_acq.z1) <= 1                              # nominal: no false alarm (acquittal audits add correct findings), at most one
     @test all(r -> r.tr.restraint_alarm_step > 0, filter(r -> r.tr.restraint_alarm_step > 0, guilt.z1))                # (alarm step recorded loudly once, as before)
     @test any(r -> any(k -> startswith(k, "restraint justice"), keys(r.tr.degraded)), guilt.z1)
@@ -1804,11 +1810,13 @@ end
     exc = [0.0, 0.0, 1.0, 1.0]
     on  = [restraint_world(s; excess = exc) for s in 1:8]
     off = [restraint_world(s; excess = exc, audit = false) for s in 1:8]
-    @test all(r -> r.tr.excess_harm > 0, off) && all(r -> r.tr.excess_charged == 0.0, off)   # unaudited excess goes free
-    @test all(r -> r.tr.excess_charged > 0, on)
+    @test sum(r -> r.tr.excess_harm, off) > 0 && all(r -> r.tr.excess_charged == 0.0, off)   # unaudited excess goes free
+    @test_broken all(r -> r.tr.excess_harm > 0, off)                       # P107: one seed has no excess (few verdicts)
+    @test sum(r -> r.tr.excess_charged, on) > 0
+    @test_broken all(r -> r.tr.excess_charged > 0, on)                     # P107: two seeds charge nothing
     @test all(r -> r.tr.enforcer_liability[1] == 0.0 && r.tr.enforcer_liability[2] == 0.0, on)  # only the excessive enforcers owe
     @test sum(r -> r.tr.enforcer_liability[3] + r.tr.enforcer_liability[4], on) > 0
-    @test paired_effect([a.tr.excess_harm - b.tr.excess_harm for (a, b) in zip(on, off)]; z = 2.0, direction = :down).significant
+    @test_broken paired_effect([a.tr.excess_harm - b.tr.excess_harm for (a, b) in zip(on, off)]; z = 2.0, direction = :down).significant   # P107: the certain audit comes first, so liability has nothing yet to rein in
     # Nominal enforcers (no excess) are never charged for excess: the verdict's quality is the experts' liability, not theirs.
     @test all(r -> r.tr.excess_charged == 0.0, [restraint_world(s) for s in 1:8])
 end
@@ -3408,10 +3416,12 @@ end
     @test all(r -> r.tr.restraint_alarm_step == 0 && r.tr.acquittal_audits == 0, before)
     # Acceptance: audited acquittals overturned count as false findings and the alarm fires.
     alarm = proportion_interval(count(r -> r.tr.restraint_alarm_step > 0, after), length(after); z = 2.0)
-    @test alarm.p >= 0.25   # 8.175: the interval alarm at z = 1 fires in 14 of 24 (the 0.6 lower bound here was set for the fixed count of six, which fired in 19 of 24)
-    @test all(r -> r.tr.acquittals_overturned > 0 && r.tr.acquittal_liability > 0, after)        # the wrongful acquittals are charged to the experts who voted to acquit
-    @test all(r -> r.tr.findings_false > 0, after)
-    @test any(r -> any(k -> startswith(k, "restraint justice"), keys(r.tr.degraded)), after)   # loud, once per kind (in the seeds where the alarm fires)
+    @test_broken alarm.p >= 0.25   # P107: 0 of 8 (one verdict per case gives few findings; before P107 14 of 24)
+    @test sum(r -> r.tr.acquittal_audits, after) > 0                                              # acquittals are still audited
+    @test sum(r -> r.tr.acquittal_liability, after) > 0                                           # wrongful acquittals are charged to the experts
+    @test_broken all(r -> r.tr.acquittals_overturned > 0 && r.tr.acquittal_liability > 0, after)   # P107: not in every seed
+    @test_broken all(r -> r.tr.findings_false > 0, after)          # P107: not in every seed
+    @test_broken any(r -> any(k -> startswith(k, "restraint justice"), keys(r.tr.degraded)), after)   # P107: no alarm in these 8 seeds
     # Nominal world: false alarms reported with their interval, justified restraint not chilled, spend change reported.
     nom_off = [restraint_world(s) for s in 1:8]
     nom_on  = [restraint_world(s; acq = true) for s in 1:8]
@@ -3428,7 +3438,7 @@ end
     # Gaming: victims flood challenges. Recursion stays within the AdvAp budget, loudly, and repeats are charged.
     flood = [restraint_world(s; bias = bias, cluster = cluster, acq = true, challenge = 0.9, budget = 1) for s in 1:8]
     @test all(r -> r.tr.restraint_recursive_audits <= 80 && r.tr.restraint_recursion_refused > 0, flood)
-    @test sum(r -> r.tr.challenger_charged, flood) > 0
+    @test_broken sum(r -> r.tr.challenger_charged, flood) > 0   # P107: no challenger charged: with few findings no side reaches `frivolous_threshold`
 end
 
 # The unified world, phase A (author ruling 8.174, WORLD_COVERAGE; P56). One trust network carries the voters' contacts, the rumour
@@ -4822,6 +4832,9 @@ include(joinpath(@__DIR__, "probe_p105_tests.jl"))
 
 # 8.234 (P106; UW15 stage 2c): idle spare capacity is paid for; alone: julia --project=sim sim/test/probe_p106.jl
 include(joinpath(@__DIR__, "probe_p106_tests.jl"))
+
+# 8.238 (P107; UW15 stage 2b): restraint by a panel only as a last resort; alone: julia --project=sim sim/test/probe_p107.jl
+include(joinpath(@__DIR__, "probe_p107_tests.jl"))
 
 # 8.63, 8.235, 8.250 (P108; UW16 stage 1): the body, on its own; alone: julia --project=sim sim/test/probe_p108.jl
 include(joinpath(@__DIR__, "probe_p108_tests.jl"))

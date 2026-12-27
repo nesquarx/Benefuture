@@ -5795,8 +5795,28 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - **Candidate line, L96:** `Averted(Ha) → Rw(Averter) = Penalize(Responsible) = share · E[Lia | Mem(first known)] ≤ collected`. Articles: Benefuture currency (Causal Distribution), Accolade, Adversarial adaptation (condition 1).
 - **When:** with debts that bind (UW16 stage 2), since a clawback means nothing before them.
 
+### 8.252 restraint by a panel, as a last resort, in the living world (UW15 stage 2b, 2026-12-27) [P] build of 8.169, 8.170, 8.173 and 8.238
+- **Before.** The living world restrained by lot: a record cost an agent proposals at random, with no verdict (taken out by 8.243). The panel existed only where a referral was drawn at every proposal.
+- **Built.** A new crime by an agent's own deed, in a domain where its record already shows a pattern, opens one case, heard once by a panel. A conviction that stands bars it from that domain for six months, longer with each repeat, and then it is free. Every verdict can be audited; experts answer for what they voted. Probe `P107`.
+- **A first build was sent back.** It heard false accusations against anyone: 334 of its 343 cases were against agents with no pattern on record, which is not a last resort (8.238). The record is now asked of every case, true or false. So **no panel, captured or not, can bar an agent with a clean record.**
+- **A mistake found by an older probe and fixed:** a new random stream had the name of one in use, which moved runs with no panel at all. Results below are from after the fix.
+- **Predictions** (fixed first; the living world re-run on fresh seeds 1101 to 1164, ten years, births on, paired; 95% intervals; `sim/battery/results/uw15_panel.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| no agent is barred without a verdict; off, the run is unchanged | none; identical | held |
+| under one case a run | 0.47 [0.28, 0.66] | held |
+| no honest agent barred | none; no false conviction stood; all 62 stops were deceivers' | held |
+| happiness and understanding not harmed | floor -0.1 [-0.3, 0.1], median 0.04 [-0.08, 0.16]; understanding within 0.01 SD | held |
+| probe: a careless agent's crimes fall by 30% | 8% | **missed** |
+| probe: the alarm fires under capture in 6 of 8 seeds | 2 of 8 | **missed** |
+
+- **Why the misses, left as they are.** Each domain asks for its own pattern, so crimes spread over domains reach a panel late. One hearing a case gives the alarm few findings to read.
+- **What it does not do:** measurably lower crime. Crimes by an agent's own deed, the only kind it hears, are 7.6 a run with it and without; the rest, nine in ten, are unfounded or frivolous reports, which are priced instead (8.82). Safe and seldom needed; what it is worth against agents that adapt is for the attack suite (UW17), with forging the record by three false traces.
+- **Older claims restated** in `docs/CLAIMS.md`: the alarm under capture (24 of 24 seeds to 19), under capture towards acquittal (21 to 9); that liability curbs excess and that acquittal audits do not chill are no longer shown.
+- **Judged, not sourced:** the terms (6 to 60 months) and the rate of false accusations (0.01 a proposal).
+
 ### 8.253 the body: hunger, ageing and forgetting (UW16 stage 1, 2026-12-26) [P] build of 8.63, 8.235 and 8.250's open point; not yet in the living world
-(8.252 is kept for the restraint panel.)
 - **Built,** as a module on its own (`sim/src/body.jl`, probe `P108`, eight theorems in `Benefuture/Subgoals/Body.lean`). A shortfall of food thins the body and, past a point, adds to the chance of death. Age takes understanding from about 55. What was learned and is not used fades. None of it touches a record, so what was teachable can be learned again.
 - **Predictions** (fixed in COORDINATION before code or sources; nothing refitted after):
 

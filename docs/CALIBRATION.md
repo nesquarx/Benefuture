@@ -1529,6 +1529,14 @@ leaves out, unmeasured here: damage to buildings and infrastructure, and labour 
 scripted catastrophes are no part of the record and take 0.4 of the supply of those touched for 12 months (judged, as in the
 table above).
 
+## 13. The restraint panel in the living world (UW15 stage 2b, `P107`)
+
+| Parameter | Value in `:bf` | Range | Basis |
+|---|---|---|---|
+| `judges` (evidence-reading noise per expert) | 0.3 to 0.8, eight experts | | as `sim/battery/restraint_balance.jl`; no source, untested |
+| `false_accusation_rate` (an innocent accused, per proposal) | 0.01 | 0.01 to 0.1 | judged, by analogy with `p_false_trace`; untested. Heard only where the record shows the pattern: in the battery (seeds 1101:1164) 8 of 30 cases heard are false |
+| `restraint_term`, `restraint_term_cap` (governed) | 6, 60 months | | judged, untested |
+
 ## 14. The body: hunger, ageing and forgetting (UW16 stage 1)
 
 The figures of `sim/src/body.jl` (probe `P108`). Levels are in SD of adults' understanding, weight as a share of a being's usual
