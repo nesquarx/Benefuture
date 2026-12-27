@@ -5901,5 +5901,24 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - **Nobody loses to anybody.** A wrong bet costs the speculator the resources used; a right one costs the model its standing, and is paid by good that did not exist before.
 - **Refines 8.256 item 4:** predicting well earns no currency for the outcome, but showing that a leading model is wrong is `dissent(Fact)` (L161) and is rewarded for what the correction improves.
 - **Gaming to answer:** many opposite predictions, one of them right: the whole record is scored, and beating the model needs significance. Causing what one predicted: read as contribution, and a crime where it is harm. Speculating at others' risk: freedom's harm gate, on the pessimistic reading when no model covers it. Overstating a rival model: the ratchet on serial false challengers (Measurement).
-- **Gap:** a speculator who is right, poor and alone cannot pay for a first trial. Existing partial answers: a smaller trial, co-funders, a registered record. Open for the author: whether the commons funds some trials where models disagree or are silent, chosen by how much would be learned.
+- **Gap:** a speculator who is right, poor and alone cannot pay for a first trial. Existing partial answers: a smaller trial, co-funders, a registered record. **Closed by 8.258:** the commons may, at a limited scale and in stages.
+
+### 8.258 the commons may fund trials outside a proven model, at a limited scale and in stages (author, 2026-12-27) [R]; the stages [P]
+- **Ruling, verbatim:** "Commons may fund but only at a limited scale. Drug development has a good model of starting small."
+- **Settles** the gap left open in 8.257.
+- **Stages [P], each asking one question and opening the next only if it is answered:**
+  1. *Nobody exposed:* records, simulation, materials. Is it plausible, and what could go wrong?
+  2. *A few informed volunteers:* does it harm? Harm is judged before benefit.
+  3. *More people, compared with not doing it:* does it work, for whom, how much?
+  4. *Against the best that exists:* is it better?
+  5. *Ordinary use, still watched* for harm too rare or slow for a trial to show.
+- **The scale limits itself:** each stage gives a model evidence. Once one covers the act, escrow pays by credence and the commons withdraws. The commons funds stages 1 and 2, and 3 where no backer comes; how far is governed. Two caps, both governed: the size of one trial, and the share of the commons in all of them. A stage is as large as its question needs (precision), never by habit.
+- **What is paid:** the trial's resource cost, never a reward to the proposer. An honest failure owes nothing back, since what was bought is the answer; its result is recorded like a success. This differs from escrow, where payment is for the good and a shortfall is met (8.257).
+- **Order of funding:** what would be learned per resource, over cases where models disagree or are silent, not who asks.
+- **Expect most to fail.** Baseline from drugs, 2011 to 2020: 52.0% pass phase I, 28.9% phase II, 57.8% phase III, 90.6% review, 7.9% overall (BIO, Informa and QLS, 2021; read in secondary summaries, not in the report itself). A figure of today's institutions, so a comparison and not a default.
+- **Not to copy from drug development:** failures left unpublished, and promising work dropped between stages because no one can profit from it.
+- **Gaming:** manufactured disagreement (rival models are scored, and only their record counts); living from trial to trial (only resources are paid, and the record of predictions falls); splitting one large trial into many small ones (the cap reads the hypothesis, by its fingerprint, not the proposal); passing a stage by repetition (the correction for the number tried); hiding harm in stage 2 (crime).
+- **Limits:** some things cannot start small (a dam, a law with network effects); there the first stage carries more, and divergent trials by region are the nearest thing. Small trials miss rare harm.
+- **Reused:** candidate trials in governance, exploration of proposals not carried out (`explore_share`, off by default, 8.58), the subgroup and significance rules, freedom's harm gate, consent. New: the stage a hypothesis has reached, and the two caps.
+- **Candidate homes:** Benefuture currency (StandCoin, Commons), Measurement, Progressive complexity; L84 or L161.
 
