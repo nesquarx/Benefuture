@@ -21,6 +21,9 @@ Ageing: `rate` 0.208 SD a decade at `ref` 75 years, growing by `accel` 0.103 a d
 Forgetting: a share `held` 1/3 of what is learned stays for good; the rest, unused, keeps `fade_keep` of itself a month (half
 gone in a year).
 
+In the living world (`m3c.jl`, `pop_body`; probe P109): `use` is the share of a grown being's learning in use (a parameter until
+people work, `docs/CALIBRATION.md` 14.3; children at school are being taught, so theirs is 1), and `hunger` switches hunger off.
+
 Noise (each on its own stream): `intake_σ` relative error of a person's shortfall in a month, `frail_σ` log spread of hunger
 hazard between people (mean one), `age_σ` log spread of ageing rates (mean one). `ageing`, `forgetting` switch those off.
 """
@@ -48,12 +51,14 @@ Base.@kwdef struct BodyParams
     age_σ::Float64 = 0.3
     ageing::Bool = true
     forgetting::Bool = true
+    use::Float64 = 0.5
+    hunger::Bool = true
 end
 
 function check(p::BodyParams)
     vals = [getfield(p, f) for f in fieldnames(BodyParams) if !(getfield(p, f) isa Bool)]
     check(all(x -> isfinite(x) && x >= 0, vals), "body figures finite and non-negative")
-    check(p.sens > 0 && p.weight_keep <= 1 && p.held <= 1 && p.fade_keep <= 1 && 0 < p.food_share <= 1, "shares in range")
+    check(p.sens > 0 && p.weight_keep <= 1 && p.held <= 1 && p.fade_keep <= 1 && 0 < p.food_share <= 1 && p.use <= 1, "shares in range")
     check(p.old >= 1 && p.old_from < p.old_to, "old-age hazard at least the adult one, rising over a span")
 end
 
