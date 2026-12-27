@@ -1982,6 +1982,51 @@ times against 41.5 expected at the other grown people's hazard at the same ages 
 duties lapsed across the 32 runs. Fewer actors die than under the two scripted departures, so the comparison is also one of
 10 actors left against about 11.
 
+## An act teaches what its actor knows (UW16 step 3.3, S6, 8.261; `P115`)
+
+What an act taught was a random colleague's lead over each person reached, whoever acted. In the living world (`actor_skill`, on
+wherever actors are people) each grown person reached now learns from the actor's own person, by the rule any teaching follows
+(`learning_gain`: a share of the lower of the actor's knowledge and the learner's reach, above what the learner knows). The share
+is the old one, aptitude and draw, at most 1. No new rule.
+
+- **Who learns is unchanged:** the grown, who had a colleague's lead. A child gets no new lead of its own from work.
+- **What an act builds on** (earlier outputs) passes through its actor: together with its own, nothing beyond the actor's lead.
+- **Happiness** keeps the aptitude alone.
+- **Choosing, voting and reporting** follow the person's understanding by the unchanged ability rule. One scale: the aptitude
+  times the person's understanding over that of the median actor at the start (levels have their zero at school entry), so the
+  median actor starts where it did. At the end of a run the factor spans 0.79 to 1.31 (means of each run's lowest and highest).
+- **Toys that remain:** own learning and entry (steps 3.4, 3.5); the governance rehearsal at setup reads aptitude alone.
+
+**Results** (`sim/battery/uw16t_skill.jl`, seeds 1801:1832 paired, 120 months, births on, `z` = 2;
+`battery/results/uw16t_skill.csv`; predictions fixed in `COORDINATION` before any code). Off is bit for bit step 3.2 (2440
+result digests, `BF_ACTOR_SKILL=0`). Means, on minus off with its interval; "after" averages from the month pricing starts:
+
+| reading | off | on | on minus off |
+|---|---|---|---|
+| deaths per run | 10.75 | 10.75 | 0 |
+| acts | 436.8 | 433.9 | -2.9 [-15.3, 9.5] |
+| understanding given an act, the third that knows most | 0.60 | 0.86 | 0.27 [0.22, 0.32] |
+| the third that knows least | 0.58 | 0.21 | -0.37 [-0.41, -0.33] |
+| understanding given by acts over a run (SD) | 33.3 | 33.6 | +0.8% [-7.9, 10.0] |
+| rank correlation, an actor's understanding and its credit an act | 0.08 | 0.70 | 0.62 [0.51, 0.72] |
+| understanding floor, end (start SDs) | 42.68 | 42.99 | 0.031 [0.009, 0.052] |
+| understanding median, end (start SDs) | 52.17 | 52.13 | -0.005 [-0.026, 0.016] |
+| understanding floor, after | 41.59 | 41.74 | 0.16 [0.02, 0.30] |
+| understanding median, after | 51.96 | 51.91 | -0.05 [-0.18, 0.09] |
+| happiness floor, end | 37.40 | 37.64 | 0.23 [-0.30, 0.76] |
+| happiness median, end | 50.49 | 50.66 | 0.18 [-0.21, 0.56] |
+| happiness floor, after | 31.34 | 32.74 | 1.40 [-2.06, 4.86] |
+| happiness median, after | 44.38 | 45.85 | 1.47 [-1.95, 4.90] |
+
+All six predictions held: no one lifted above the actor (0 against 4319 a run); off bit for bit; the third that knows most
+teaches 4.1 times the third that knows least (1.02 before); the total changes by under 25%; the rank correlation rises; floors
+and medians stay within 0.1 SD and 1 point at the end.
+
+**First build** (`battery/results/uw16t_skill_build1.csv`): the actor's lead also reached children, who had none from work
+before. Acts rose by 154 a run, understanding given by acts 4.2 times and the understanding floor by 0.13 SD; predictions (4) and
+the floor in (6) missed, and (3) was at 1.98 against 2. Keeping the learners as they were is the step as scoped; whether work
+should also teach children is open.
+
 ## Governed thresholds
 
 Debts in their own domain (UW16 stage 2b; `currencies_apart`): no new governed threshold. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).

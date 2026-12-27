@@ -4857,3 +4857,6 @@ include(joinpath(@__DIR__, "probe_p113_tests.jl"))
 
 # 8.261 (P114; UW16 step 3.2): each actor is one grown person; alone: julia --project=sim sim/test/probe_p114.jl
 include(joinpath(@__DIR__, "probe_p114_tests.jl"))
+
+# 8.261 (P115; UW16 step 3.3): an act teaches what its actor knows; alone: julia --project=sim sim/test/probe_p115.jl
+include(joinpath(@__DIR__, "probe_p115_tests.jl"))
