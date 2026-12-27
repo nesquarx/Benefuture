@@ -44,8 +44,8 @@ end
 @timed_testset "Probe: the four old refusals are still there when set, and counted (8.238, P100)" begin
     total = zeros(Int, 4)
     for seed in 1:3
-        w = p100_world(seed)
-        total .+= collect(p100_four(p100_run(w, p100_econ(w.econ; P100_OLD..., pop_supply = nothing, pop_body = nothing, currencies_apart = false), seed)))   # without the living supply, the body and currencies kept apart, which change which work there is
+        w = p100_world(seed; four_domains = false)
+        total .+= collect(p100_four(p100_run(w, p100_econ(w.econ; P100_OLD..., pop_supply = nothing, pop_body = nothing, currencies_apart = false), seed)))   # without the living supply, the body, currencies kept apart and work in four domains (8.261), which change which work there is
     end
     @info "P100 old settings" admin = total[1] lot = total[2] spend_cut = total[3] harm_bound = total[4]
     @test all(>(0), total)
