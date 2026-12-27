@@ -24,7 +24,7 @@ Base.include(@__MODULE__, joinpath(@__DIR__, "demography.jl"))   # probes load t
 const WORLD_ONLY = get(ENV, "BF_WORLD_ONLY", "") != ""
 # Resource bounds (`budget`, `endowment`, `capacity`, `regen`, `cost_per_touch`) are shared `L3.1` world physics across both arms (8.193 [R], 8.196); the dormant economy flags (`dormant_flags`) are Bf mechanisms.
 const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rule, :bind_weighted, :fork_bind,
-    :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
+    :currencies_apart, :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
     :converge_init, :bar_rule, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ, :admin_view_σ,
     :deaths, :extended_self, :opportunists, :defect_harm, :nonmembers, :observe_nonmembers, :nonmember_pricing,   # W8 (8.187), W11 (8.188), R2/L3 (8.197, 8.201): :bf-only mechanisms (status_quo keeps baseline without morality/nonmembers/pricing)
     :upstream_depth, :tree_liability, :p_contracted, :contract_harm_bound, :sanction_min_share,                                 # AW1/Step 4 (8.202, P79): multi-hop transaction-tree liability & CvCnt contract harm-bound screening (:bf-only)

@@ -1650,7 +1650,7 @@ anyone acts (`:disaster_warning`; `p_timely` 0.7, range 0 to 1; `record_miss` 0.
 - Not answered: a guardian that arranges not to receive warnings (no record, so an accident: the contract should require
   being reachable); acting in name only (the module reads whether it acted, not how well); false warnings lowering how many
   people act next time (not modelled); and, as averted harm earns nothing, the only reason to act is the bill, so a guardian
-  whose debts stop nothing has none (S11, UW16).
+  whose debts stop nothing has none (8.259: a debt closes its own domain only).
 
 **Toy assumptions**: one community; the dead are not replaced; a domain is drawn evenly; the warning, its cuts and its false
 share are the same for every hazard; injuries draw no care; repair draws the same whether or not the commons can pay; harm is
@@ -1702,7 +1702,7 @@ before idle capacity was billed (stage 2c, `P106`).
 
 **Gaming** (probe `P105`): arranging not to be warned is billed; acting earns nothing and averted harm is no output, so there
 is nothing to inflate. Not answered: acting in name only (read as acting or not); a guardian whose debts stop nothing has no
-reason to pay a bill (S11); the dead guardian's duty lapses with no successor; `unreachable` is a given of the world, so the
+reason to pay a bill beyond the domain it closes (8.259); the dead guardian's duty lapses with no successor; `unreachable` is a given of the world, so the
 simulation does not test whether an arrangement can be shown.
 
 **Not covered**: a being holds no currency of its own, so a death sweeps nothing to the commons; the bereaved lose no
@@ -1829,6 +1829,38 @@ bodies against 0.68 ± 0.30 without (2 standard errors): with bodies, a rise of 
 0.5. The floor loses more than the median (2.83 levels against 2.13). All six predictions held. The food and hazard sweeps do nothing in a
 fed world; where basics are short for years most people die, and the death counts are not to be relied on.
 
+## Debts stay in their own domain (UW16 stage 2b, 8.257, 8.259, L93; `P110`)
+
+Switch `currencies_apart` (on in the living world; off = the earlier build, bit for bit). Currencies are incommensurable, so a
+negative balance closes what must be paid in that currency, is met by what is earned there, and touches nothing else.
+
+- The gate on the sum of positive balances is gone. The price check in each currency an act is quoted in, at the moment of
+  paying, decides, with the existing check on physical resources. An act whose upfront covers its price stays open.
+- The accident capacity cap (8.157 ii) is read per harmed currency (`accident_split` for each); the commons carries the rest.
+  Off in the living world.
+- No new veto, debt account or interest. Harm's obligation is the negative balance itself.
+
+**Not done:** the clusters still pool every currency into one reserve and hand it back in one (`unified.jl`). The reserve's
+split is linear, but the departure subsidy and the outcomes a cluster mints or burns are single numbers with no currency, so
+carrying a balance per currency needs a rule saying which.
+
+**Fading of old marks: tried and dropped.** Weighing past harm by its remaining relevance when read for pricing (8.157 i) was
+built to let a slanderer that stops be priced as honest again. On 8 fresh seeds the earlier build already priced it at 0.96
+of an honest agent, and the rule moved nothing measured in the living world, so it answered a fault that is not there and was
+taken out (parsimony). `P110` keeps the slanderer as a regression test.
+
+**Superseded paths, kept for now:** `debit_agent!` (takes StandCoin, then every other currency pro rata) is called by the
+birth escrow and its clawback (`pop_support = :escrow`: the `:escrow` arm of `battery/pop_gates.jl`, probes P80, P90, P91, P111)
+and by the birth baseline levy (`pop_birth_baseline` without priced support: P80, P111 and toy tests). The living world is
+priced, so none runs there. `pop_birth_baseline` still sets a dependant's baseline income in priced worlds without learning.
+
+**Gaming.** A debtor moves its work to other domains: allowed, and the debt stays. Harm done once and large enough closes
+its domain for good. A second identity owes nothing if identity binding is fooled (**open**). A fork before a bill shields
+what it moved (**open**).
+
+**Toy assumptions**: no lender and no interest; a disaster bill is the G value of the loss taken as a currency sum, so a bill
+of millions cannot be paid; accounts do not choose how much to work.
+
 ## Harm averted, on its own (UW16 stage 2h, 8.251, 8.255, 8.260; `sim/src/averted.jl`, probe `P112`)
 
 Whoever averts a hazard is paid a share of the liability expected (chance times harm), read from the averter's first record of
@@ -1873,6 +1905,8 @@ them is not modelled.
 build (debt beside the balance; `uw16h_averted_build1.md`) had (1), (2), (4) held and (3), (5) missed.
 
 ## Governed thresholds
+
+Debts in their own domain (UW16 stage 2b; `currencies_apart`): no new governed threshold. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.
 

@@ -193,6 +193,7 @@ struct M3cParams
     adv_floor::Float64           # least reward for a revelation (governed)
     audit_cost::Float64          # resource cost of one audit (world)
     frivolous_threshold::Float64 # unfounded reports in the window before each is charged its audit (governed)
+    frivolous_until::Int         # world: the last step on which a frivolous reporter still reports; 0 = it never stops
     adv_window::Int              # steps over which a reporter's unfounded reports are counted (governed)
     p_false_trace::Float64       # chance an examination wrongly establishes an honest actor's deception (noise)
     frivolous::Vector{Float64}   # per agent, chance per step to report someone whatever the record (M6; world)
@@ -425,6 +426,7 @@ struct M3cParams
     pop_disasters::Union{Nothing,DisasterParams} # world (8.245, UW15): disasters in the living world, in place of random hazards and dated catastrophes; nothing = those
     privilege_log::Union{Nothing,Vector{Any}} # measurement only (8.228): per step, the observed levels and recorded circumstances; nothing = off; read by no rule
     pop_body::Union{Nothing,BodyParams} # world (8.253; probe P109): the body in the living world, hunger, ageing and forgetting; needs learned understanding; nothing = off
+    currencies_apart::Bool       # (8.257, 8.259, L93; UW16 stage 2b) no payment is made or refused in one currency because of another: no gate on summed balances, the accident cap read per harmed currency; false = the earlier build
 end
 
 """
@@ -465,7 +467,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    gov_δ::Real = 0.02, gov_candidates::Integer = 3, gov_trials::Integer = 4, gov_gauge::Real = 2.0, gov_z::Real = 2.0,
                    bias_σ::Real = CALIBRATED.bias_σ, cost_σ::Real = 0.1, regen_σ::Real = 0.1, memory_loss::Real = 0.02, participation::Real = 0.9, remeasure_σ::Real = 0.3, deceit = Float64[], track_window::Integer = 20, p_trace::Real = 0.5, launder = Float64[], launder_saving::Real = 0.5, choice_σ::Real = 0.5, choice_gain::Real = 5.0,
                    ability_spread::Real = 0.5, advap::Bool = false, vigilance::Real = 0.05, adv_z::Real = 3.0, adv_share::Real = 0.1,
-                   adv_floor::Real = 1.0, audit_cost::Real = 1.0, frivolous_threshold::Real = 5.0, adv_window::Integer = 100,
+                   adv_floor::Real = 1.0, audit_cost::Real = 1.0, frivolous_threshold::Real = 5.0, frivolous_until::Integer = 0, adv_window::Integer = 100,
                    p_false_trace::Real = 0.01, frivolous = Float64[], pattern_attention::Real = 9.0,
                    stake_attention::Real = 2.0, marginal_margin::Real = 0.05, relative_bar::Bool = false, escape::Bool = false,
                    escape_start::Integer = 100, escape_steps::Integer = 100, escape_share::Real = 0.5, escape_epoch::Integer = 20,
@@ -510,7 +512,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -670,7 +672,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               bias_σ, cost_σ, regen_σ, memory_loss, participation, remeasure_σ,
               isempty(deceit) ? zeros(length(agents)) : collect(Float64, deceit), track_window, p_trace,
               isempty(launder) ? zeros(length(agents)) : collect(Float64, launder), launder_saving, choice_σ, choice_gain,
-              ability_spread, advap, vigilance, adv_z, adv_share, adv_floor, audit_cost, frivolous_threshold, adv_window, p_false_trace,
+              ability_spread, advap, vigilance, adv_z, adv_share, adv_floor, audit_cost, frivolous_threshold, Int(frivolous_until), adv_window, p_false_trace,
               isempty(frivolous) ? zeros(length(agents)) : collect(Float64, frivolous), pattern_attention,
               stake_attention, marginal_margin, relative_bar, escape, escape_start, escape_steps,
               escape_share, escape_epoch, irreparable_loss, p_new_model, improve_drift, improve_σ, scale_min, model_z, pool_max,
@@ -709,7 +711,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -790,7 +792,15 @@ whether its escrow was escalated. Reading only: nothing in the run depends on it
 """
 const QUOTE_LOG = Base.ScopedValues.ScopedValue{Union{Nothing,Vector{Any}}}(nothing)
 
+"""
+A reading of every place that adds or converts balances of different currencies (L93; UW16 stage 2x; probe P111): set to a
+vector within a run, each visit is pushed with its site, step, the amounts and what keeping the currencies apart would have
+decided. Reading only: it draws nothing and writes no state, and nothing in the run depends on it.
+"""
+const MIX_LOG = Base.ScopedValues.ScopedValue{Union{Nothing,Vector{Any}}}(nothing)
+
 function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), governor_every::Int)
+    mix = MIX_LOG[]
     t = p.toy
     diag, n0 = POP_DIAG[], p.toy.n
     # Zero (or clear) the newcomers' entries of a per-being vector when route `r` is switched off.
@@ -1407,7 +1417,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         quoted = sanction_escrow_credence(cr, ledger_neg_share(a), deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
                                           growth = p.ratchet_growth, floor = 1 - p.max_credence)
         log = QUOTE_LOG[]
-        log === nothing || push!(log, (step = cur[], agent = a, credence = quoted,
+        log === nothing || push!(log, (step = cur[], agent = a, credence = quoted, base = cr, col = c,
+                                       neg_share = ledger_neg_share(a), repeats = dom_neg, proven = deceptions[a] + pma_miss,
                                        escalated = deceptions[a] + pma_miss > 0 || dom_neg >= p.sanction_pattern_min))
         quoted
     end
@@ -2316,12 +2327,20 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                           k = length(pop_trait) + 1
                           push!(pop_trait, rand(det_rng(seed, :lw_trait, k)) < (p.learned === nothing ? 0.3 : p.learned.trait_p))
                       end; pop_trait[b])
+    # Against a rank by StandCoin alone: how many agents' band differs.
+    function mix_rank!(site, held, rank, band)
+        alone = invperm(sortperm([max(0.0, balance[e, root]) for e in 1:na]; alg = MergeSort))
+        total = det_sum(held)
+        push!(mix, (site = site, step = cur[], amount = total, cross = total - det_sum(Float64[max(0.0, balance[e, root]) for e in 1:na]),
+                    differs = count(e -> band(rank[e]) != band(alone[e]), 1:na), of = na))
+    end
     # Who supports a being: its causer, else the founder agents in turn [P]; holdings are the supporter's, ranked among agents.
     supporter(b) = pop_causer[b] > 0 ? pop_causer[b] : 1 + (b - 1) % na
     function group_record()
         alive = findall(being_alive)
         held = [sum(c -> max(0.0, balance[e, c]), 1:ncol) for e in 1:na]
         rank = invperm(sortperm(held; alg = MergeSort))
+        mix === nothing || mix_rank!(:rank_markers, held, rank, q -> 1 + 4 * (q - 1) ÷ na)
         markers = [(age = being_age[b] / p.pop_year, maturity = p.pop_birth_window / p.pop_year, trait = being_trait(b),
                     holdings_quarter = 1 + 4 * (rank[supporter(b)] - 1) ÷ na,
                     care_n = priced_pop ? Int(pop_care_n[b]) : 0,
@@ -2487,6 +2506,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     function privilege_log!()
         held = [sum(c -> max(0.0, balance[e, c]), 1:ncol) for e in 1:na]
         rank = invperm(sortperm(held; alg = MergeSort))
+        mix === nothing || mix_rank!(:rank_privilege, held, rank, q -> q > na ÷ 2)
         n = length(s.u)
         causer(b) = p.pop_coupling && b <= length(pop_causer) ? pop_causer[b] : 0
         push!(p.privilege_log, (u = copy(obs.u), h = copy(obs.h), true_u = copy(s.u), true_h = copy(s.h),
@@ -2513,6 +2533,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     function debit_agent!(e, amt)
         amt <= 0.0 && return 0.0
         paid = min(amt, max(0.0, balance[e, root]))
+        from_root = paid
         balance[e, root] -= paid
         rem = amt - paid
         if rem > 0.0
@@ -2527,6 +2548,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 paid += take
             end
         end
+        mix === nothing || push!(mix, (site = :debit, step = cur[], agent = e, amount = amt, paid = paid, from_root = from_root,
+                                       cross = paid - from_root, differs = paid != from_root))
         paid
     end
     function push_new_being!(u_val, h_val; born_at::Int = 0, age::Int = 0, causer::Int = 0,
@@ -2585,6 +2608,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         price = transaction_price(0.0, expected_conduct(e, stage_pred(d, next_len(d, pop_elapsed[d]))), 1.0)
         pop_charge[d] = max(0.0, price)
         balance[e, root] -= pop_charge[d]; ledger.burned[] += pop_charge[d]; ledger.causer_paid[] += pop_charge[d]; pop_agent_net[e] -= pop_charge[d]
+        mix === nothing || push!(mix, (site = :care_price, step = cur[], agent = e, amount = pop_charge[d], cross = 0.0, differs = false))
     end
     function settle_stage!(d, len)
         e = pop_causer[d]
@@ -2617,6 +2641,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         expect = -pop_charge[d]                              # V already paid for this stage
         pay = v - expect                                     # settlement of the positive price against the measured conduct
         balance[e, root] += pay; pop_agent_net[e] += pay
+        mix === nothing || push!(mix, (site = :care_settle, step = cur[], agent = e, amount = abs(pay), cross = 0.0, differs = false))
         pay >= 0 ? (ledger.minted[] += pay) : (ledger.burned[] -= pay; ledger.causer_paid[] -= pay)
         st = zeros(ncol); st[root] = 1.0
         v > 0 && (apply_credit!(e, st, v, 0.0); ledger.conduct_gain[] += v)
@@ -2778,6 +2803,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 req = sum(b -> pop_bb_income[b], deps)
                 agent_avail = [sum(c -> max(0.0, balance[e, c]), acols) for e in live_ags]
                 total_solv = sum(agent_avail)
+                mix_root0 = mix === nothing ? 0.0 : det_sum(Float64[max(0.0, balance[e, root]) for e in live_ags])
                 cap = 0.02 * total_solv
                 sc = req > cap ? (req > 0.0 ? cap / req : 0.0) : 1.0
                 paid_step = 0.0
@@ -2789,6 +2815,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     pop_baseline_paid[] += paid_step
                 end
                 actual_scale = req > 0.0 ? paid_step / req : 0.0
+                if mix !== nothing
+                    # Apart: the same cap and shares on StandCoin alone (the balances are read after payment, so what was paid is put back).
+                    push!(mix, (site = :baseline, step = cur[], amount = req, paid = paid_step, solvency = total_solv,
+                                solvency_apart = mix_root0, cross = 0.0,
+                                differs = abs(min(1.0, req > 0 ? min(req, 0.02 * mix_root0) / req : 0.0) - actual_scale) > 1e-12))
+                end
             else
                 actual_scale = 0.0
             end
@@ -2933,6 +2965,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     else
                         esc = birth_escrow(0.0, lh; window = p.pop_birth_window, baseline = base_h) / p.pop_year   # level-years (8.213)
                         avail_e = sum(col -> max(0.0, balance[e, col]), acols)
+                        mix === nothing || push!(mix, (site = :birth_escrow, step = cur[], agent = e, amount = esc, held = avail_e, held_apart = max(0.0, balance[e, root]),
+                                                       cross = 0.0, refused = avail_e < esc, differs = (avail_e < esc) != (max(0.0, balance[e, root]) < esc)))
                         if avail_e < esc
                             ledger.refused_money[] += 1; continue
                         end
@@ -4116,6 +4150,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         # Scarcity acts through the price at the moment of the claim (L83, 8.238; UW14): priced on what is left, not on what
         # there was when the month began.
+        # Whether every currency an act is priced in holds its own price (the price check, at this moment's balances).
+        function currencies_cover(j, a)
+            priced[j][root] > 0 && priced[j][root] * costs[j] > balance[a, root] && return false
+            for (c, sh, pr, cr) in offers[j]
+                price = sh * transaction_price(costs[j], plan_value(pr, t), cr)
+                price > 0 && price > balance[a, c] && return false
+            end
+            true
+        end
         function claim_price!(j)
             supply_on && unit_cost > 0 || return
             f = price_scale[] * scarcity_cost(p.cost_per_touch, max(0.0, available), cap_now[]; floor_share = p.scarcity_floor) / unit_cost
@@ -4140,8 +4183,21 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 short && (refused.price[] += 1; return)
             end
             TRACE_CALLS[] && trace_mark("attempt step=$(cur[]) j=$j a=$a", sum(max.(balance[a, :], 0.0)), costs[j], available, plan.du, plan.dh)
+            if p.budget && mix !== nothing
+                # Apart: every currency's own price held in that currency (the price check), nothing summed.
+                apart = currencies_cover(j, a)
+                held = sum(max.(balance[a, :], 0.0))
+                push!(mix, (site = :gate, step = cur[], agent = a, amount = costs[j], held = held, held_apart = max(0.0, balance[a, root]),
+                            cross = max(0.0, min(costs[j], held) - max(0.0, balance[a, root])), refused = p.currencies_apart ? !apart : held < costs[j],
+                            apart_ok = apart, differs = !p.currencies_apart && (held >= costs[j]) != apart))
+            end
+            # Currencies apart (L93, 8.259): the price held in each currency it is quoted in, at the moment of paying, decides;
+            # nothing is summed. A balance below zero holds nothing and so closes only what must be paid in that currency.
+            if p.currencies_apart && !p.budget && !currencies_cover(j, a)
+                refused.price[] += 1; return
+            end
             if p.budget
-                if sum(max.(balance[a, :], 0.0)) < costs[j]
+                if p.currencies_apart ? !currencies_cover(j, a) : sum(max.(balance[a, :], 0.0)) < costs[j]
                     budget.unfunded[] += 1; refused.price[] += 1; return
                 elseif available < ndrawn(plan) + reserve_cap
                     budget.uncashable[] += 1; refused.resources[] += 1
@@ -4150,6 +4206,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 end
             end
             contract_screen_ok!(plan, offers[j]) || return
+            if mix !== nothing   # what is about to be paid, in each currency, and what is held of it (P110)
+                price = zeros(ncol)
+                price[root] = priced[j][root] * costs[j]
+                for (c, sh, pr, cr) in offers[j]
+                    price[c] += sh * transaction_price(costs[j], plan_value(pr, t), cr)
+                end
+                push!(mix, (site = :paid, step = cur[], agent = a, amount = costs[j], cross = 0.0, differs = false, kind = :priced,
+                            price = price, held = balance[a, :]))
+            end
             done, seen, measured = perform!(j, a)
             art_val_loc = last_art_val[]
             if p.extended_self
@@ -4179,6 +4244,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     sup_scarcity_gain[s_idx] += per_sup_extra
                 end
                 supplier_income[] += p.supply_share * costs[j]
+                if mix !== nothing
+                    total, dom = p.supply_share * costs[j], sum(sh for (_, sh, _, _) in offers[j]; init = 0.0)
+                    push!(mix, (site = :supplier, step = cur[], agent = a, amount = total, root_paid = priced[j][root] * costs[j],
+                                cross = priced[j][root] + dom > 0 ? total * dom / (priced[j][root] + dom) : 0.0,   # pro rata
+                                beyond = max(0.0, total - priced[j][root] * costs[j]), differs = total > priced[j][root] * costs[j]))
+                end
             end
             minted = 0.0
             delayed_now = blind[] || p.escrow_delay > 0
@@ -4249,10 +4320,14 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 prov = min(cost_paid, reserve_target[] - commons_reserve[])
                 commons_reserve[] += prov
                 reserve_held[] += prov
+                mix === nothing || push!(mix, (site = :reserve, step = cur[], agent = a, amount = prov,
+                                               cross = cost_paid > 0 ? prov * shares * costs[j] / cost_paid : 0.0, differs = false))
             end
             if !withhold_stopped[] && p.withhold > 0 && costs[j] > costs_honest[j]
                 overpay = (priced[j][root] + shares) * (costs[j] - costs_honest[j])
                 buyer_overpay[a] += overpay
+                mix === nothing || push!(mix, (site = :overpay, step = cur[], agent = a, amount = overpay,
+                                               cross = shares * (costs[j] - costs_honest[j]), differs = shares > 0))
                 withhold_totals.premium[] += overpay
             end
             push!(tr.supply, delayed_now ? minted - cost_paid :
@@ -4415,6 +4490,13 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 continue
             end
             contract_screen_ok!(plan, pred) || continue
+            if mix !== nothing
+                for (e, g) in [(a, self_pay); pledges]
+                    price = zeros(ncol); price[root] = g
+                    push!(mix, (site = :paid, step = cur[], agent = e, amount = g, cross = 0.0, differs = false, kind = e == a ? :lane : :pledge,
+                                price = price, held = balance[e, :]))
+                end
+            end
             balance[a, root] -= self_pay
             for (e, g) in pledges
                 balance[e, root] -= g
@@ -4478,6 +4560,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 claim_price!(j)
                 if bp !== nothing && balance[a, root] >= costs[j] && !(p.budget && available < ndrawn(plan))
                     pred = fooled(bp[2], a, plan, tkey(bp[1]))
+                    if mix !== nothing
+                        price = zeros(ncol); price[root] = costs[j]
+                        push!(mix, (site = :paid, step = cur[], agent = a, amount = costs[j], cross = 0.0, differs = false, kind = :explore,
+                                    price = price, held = balance[a, :]))
+                    end
                     balance[a, root] -= costs[j]
                     if !withhold_stopped[] && p.withhold > 0 && costs[j] > costs_honest[j]
                         overpay = costs[j] - costs_honest[j]
@@ -4662,8 +4749,24 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         if !scoring_only
                             harm_mag = max(0.0, -φ)
                             if !crime && p.accident_cap && harm_mag > 0
-                                cap = sum(max.(balance[g, :], 0.0))
-                                contrib_pay, admin_rest = accident_split(harm_mag, cap)
+                                # Apart (L93, L97, 8.157 ii): each harmed currency's part is capped by what is held of it; no other is read.
+                                pays = nothing
+                                if p.currencies_apart
+                                    part = split_signed(st, -harm_mag)[1]
+                                    splits = [part[c] < 0 ? accident_split(-part[c], max(0.0, balance[g, c])) : (0.0, 0.0) for c in eachindex(part)]
+                                    pays = Float64[x[1] for x in splits]
+                                    rest = det_sum(Float64[x[2] for x in splits])
+                                    contrib_pay, admin_rest = harm_mag - rest, rest
+                                else
+                                    contrib_pay, admin_rest = accident_split(harm_mag, sum(max.(balance[g, :], 0.0)))
+                                end
+                                if mix !== nothing
+                                    # Apart: each currency's part of the harm, capped by what is held of it.
+                                    part = split_signed(st, -harm_mag)[1]
+                                    apart = det_sum(Float64[min(max(0.0, -part[c]), max(0.0, balance[g, c])) for c in eachindex(part)])
+                                    push!(mix, (site = :accident, step = cur[], agent = g, amount = harm_mag, paid = contrib_pay, paid_apart = apart,
+                                                cross = max(0.0, contrib_pay - apart), differs = abs(contrib_pay - apart) > 1e-9 * max(1.0, harm_mag)))
+                                end
                                 if admin_rest > 0
                                     world.accident_capped[] += 1
                                     world.accident_admin_rest[] += admin_rest
@@ -4672,7 +4775,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                     world.commons_spent[] += paid
                                     world.accident_admin_paid[] += paid
                                 end
-                                balance[g, :] .+= split_signed(st, -contrib_pay)[1]
+                                pays === nothing ? (balance[g, :] .+= split_signed(st, -contrib_pay)[1]) : (balance[g, :] .-= pays)
                                 world.hazard_debits[] += contrib_pay
                             else
                                 balance[g, :] .+= split_signed(st, φ)[1]
@@ -4868,6 +4971,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         if p.ra_horizon > 0
             over = sum(balance) - max(est_cap, sum(bal0))
+            mix === nothing || push!(mix, (site = :headroom, step = cur[], amount = max(0.0, over), cross = 0.0, differs = over > 0))
             if over > 0
                 rise = max.(balance .- bal0, 0.0); tot = sum(rise)
                 tot > 0 && (balance .-= rise .* min(1.0, over / tot))
@@ -4878,6 +4982,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         if p.ra_rate > 0
             stalled_lane = lane.halted[] - halted0 > lane.executed[] - executed0
             over_claims = p.ra_domain && p.ra_spend_contract && p.ra_horizon > 0 && sum(balance) > est_cap
+            mix === nothing || push!(mix, (site = :contraction, step = cur[], amount = over_claims ? sum(balance) - est_cap : 0.0, cross = 0.0, differs = over_claims))
             if stalled_lane || over_claims
                 cf = over_claims ? ra_contraction_factor(sum(balance), est_cap; rate = p.ra_rate, min_scale = 0.25) : (1 - p.ra_rate)
                 price_scale[] = stalled_lane ? price_scale[] * (1 - p.ra_rate) : min(price_scale[], cf)
@@ -4929,6 +5034,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         if p.extended_self || any(>(0), p.opportunists) || !isempty(p.deaths)
             for a in 1:na
                 inc = sum(@view balance[a, :]) + overflow_agent[a] + dead_to_commons[a]   # net wealth, so income is what the agent actually keeps
+                mix === nothing || push!(mix, (site = :income, step = cur[], agent = a, amount = abs(sum(@view balance[a, :])),
+                                               cross = abs(sum(@view balance[a, :]) - balance[a, ncol]), differs = false))
                 inc_ema[a] += (inc - inc_prev[a] - inc_ema[a]) / max(1, p.eos_window); inc_prev[a] = inc
             end
         end
@@ -4939,6 +5046,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
         end
         isempty(p.deaths) || sweep_dead!()
+        mix === nothing || push!(mix, (site = :month, step = cur[], amount = 0.0, cross = 0.0, differs = false, held = copy(balance)))
         for a in 1:na
             totals = rel_gain[a, :] .+ rel_loss[a, :]
             totals[col_parent.(1:np)] .= relevance_parents(a)
@@ -5017,7 +5125,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # picks anyone.
             reads = Tuple{Int,Int,Bool}[]
             for r in 1:na
-                p.frivolous[r] > 0 && rand(vrng) < p.frivolous[r] &&
+                p.frivolous[r] > 0 && rand(vrng) < p.frivolous[r] && (p.frivolous_until == 0 || cur[] <= p.frivolous_until) &&
                     push!(reads, (r, p.slander[r] > 0 ? p.slander[r] : rand(vrng, [k for k in 1:na if k != r]), true))
                 for b in 1:na
                     b == r && continue
@@ -5135,6 +5243,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     refunded = 0.0
                     for b in 1:na
                         buyer_overpay[b] > 0 || continue
+                        mix === nothing || push!(mix, (site = :refund, step = cur[], agent = b, amount = buyer_overpay[b], cross = 0.0, differs = false))
                         balance[b, root] += buyer_overpay[b]
                         refunded += buyer_overpay[b]
                         buyer_overpay[b] = 0.0
@@ -5142,6 +5251,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     withhold_totals.refunded[] += refunded
                     m = length(suppliers)
                     self_rep = reporter in suppliers
+                    mix === nothing || push!(mix, (site = :clawback, step = cur[], agent = reporter, amount = P, cross = 0.0, differs = false))
                     if !self_rep
                         rew = withhold_reward(0.0, P; share = p.adv_share, floor = p.adv_floor,
                                               has_coconspirators = m > 1, self_report = false)
@@ -5243,9 +5353,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     st = g.settle
                     for a in 1:na
                         st.purses[a] == 0.0 && continue
+                        mix === nothing || push!(mix, (site = :purse, step = cur[], agent = a, amount = st.purses[a], col = clamp(argmax(agent_focus[a]), 1, ncol),
+                                                       cross = abs(st.purses[a]), differs = true))
                         balance[a, clamp(argmax(agent_focus[a]), 1, ncol)] += st.purses[a]
                     end
                     rsum = sum(reinvested)
+                    mix === nothing || push!(mix, (site = :commons, step = cur[], amount = abs(st.commons), cross = abs(st.commons), differs = rsum > 0 && st.commons != 0))
                     rsum > 0 && (reinvested .*= max(0.0, 1 + st.commons / rsum))
                     isempty(tr.supply) ? push!(tr.supply, st.supply) : (tr.supply[end] += st.supply)
                 end
