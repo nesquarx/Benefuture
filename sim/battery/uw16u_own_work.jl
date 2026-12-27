@@ -1,9 +1,9 @@
-# UW16 step 3.4 (8.253 item 2, 8.254, 8.261; P116): own work teaches and keeps, judged against the six predictions fixed in
+# UW16 step 3.4b (8.254, 8.261; P116): the actor learns from those it works with, judged against the four predictions fixed in
 # COORDINATION before any code. `:bf` unified, `:stressed`, the living population, 120 months, births on, paired on seeds. `on` is
 # the world as it is; `off` is `own_work = false`, the build of step 3.3 bit for bit. Both arms are read with the measurement
 # diagnosis `:work_log` (no random draw, no state written). Readings over the whole run and from the month Benefuture's own pricing
-# starts (each arm's own).
-# Usage: julia --project=sim -t 4 sim/battery/uw16u_own_work.jl --seeds 1901:1932 --out sim/battery/results
+# starts (each arm's own). The first build (which also read `use` from the records) is in `uw16u_own_work_build1.csv`.
+# Usage: julia --project=sim -t 4 sim/battery/uw16u_own_work.jl --seeds 1933:1964 --out sim/battery/results
 #        julia --project=sim sim/battery/uw16u_own_work.jl --report sim/battery/results
 include(joinpath(@__DIR__, "pop_gates.jl"))
 using Statistics, Printf
@@ -57,8 +57,9 @@ function uw16u_reading(seed::Integer, on::Bool; steps::Integer = 120)
                  stayed = length(stayed), busy_least = busy(order[1:k]), busy_most = busy(order[(end - k + 1):end]),
                  change_least = change(order[1:k]), change_most = change(order[(end - k + 1):end]),
                  per_year_35_45 = 12 * sum(log.band_gain[8:9]) / months(8:9) / sd, per_year_grown = 12 * sum(log.band_gain) / months(1:25) / sd,
-                 gain_work = (sum(x.gain for x in log.acts) + log.own_gain) / sd, gain_own = log.own_gain / sd,
-                 forgot = e.pop.body.faded / sd, breach = sum(x.above for x in log.acts) + log.own_above, peak_raised = log.peak_raised,
+                 gain_work = (sum(x.gain for x in log.acts) + log.worked.learned) / sd, gain_own = log.worked.learned / sd,
+                 worked_acts = log.worked.acts,
+                 forgot = e.pop.body.faded / sd, breach = sum(x.above for x in log.acts) + log.worked.above, peak_raises = log.peak_raises, peak_rise = log.peak_rise / sd,
                  peak_u = z.peak_u))
 end
 
@@ -115,15 +116,18 @@ function uw16u_report(dir)
               "median_u_all", "floor_h_all", "median_h_all", "floor_u_after", "median_u_after", "floor_h_after", "median_h_after", "deaths",
               "births", "alive", "actors_dead", "share_in_use", "share_recorded", "use_15_19", "use_20_29", "use_30_39", "use_40_49",
               "use_50_64", "use_65_up", "used_fifth1", "used_fifth2", "used_fifth3", "used_fifth4", "used_fifth5", "stayed", "busy_least",
-              "busy_most", "change_least", "change_most", "per_year_35_45", "per_year_grown", "gain_work", "gain_own", "forgot", "breach",
-              "peak_raised")
+              "busy_most", "change_least", "change_most", "per_year_35_45", "per_year_grown", "gain_work", "gain_own", "worked_acts", "forgot",
+              "breach", "peak_raises", "peak_rise")
         println("| ", k, " | ", @sprintf("%.4f", mean(col("off", k))), " | ", @sprintf("%.4f", mean(col("on", k))), " | ", ci(col("on", k) .- col("off", k)), " |")
     end
     for k in ("floor_u", "median_u", "floor_u_all", "median_u_all", "floor_u_after", "median_u_after")
         println("| ", k, " in start SDs | | | ", ci((col("on", k) .- col("off", k)) ./ col("off", "sd_u0")), " |")
     end
+    for k in ("acts",)
+        println(k, ", relative %: ", ci(100 .* (col("on", k) .- col("off", k)) ./ col("off", k)))
+    end
     for a in ("off", "on")
-        println(a, ": change of the fifth reached or acting least minus that of the most (SD): ", ci(col(a, "change_least") .- col(a, "change_most")))
+        println(a, ": work at 35 to 45, SD a year ", ci(col(a, "per_year_35_45")), "; work raises the peak, times a run ", ci(col(a, "peak_raises")))
     end
 end
 

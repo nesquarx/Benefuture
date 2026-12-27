@@ -147,7 +147,7 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
         (actor_person && pop && bf ? (actor_person = true, deaths = Tuple{Int,Int}[]) : (;))...,
         # 8.261 (UW16 step 3.3, P115): an act teaches what its actor's person knows; `actor_skill = false` is a random colleague's lead.
         (actor_skill && actor_person && pop && bf ? (actor_skill = true,) : (;))...,
-        # 8.253 item 2, 8.261 (UW16 step 3.4, P116): own work teaches and keeps; `own_work = false` is the world before.
+        # 8.261 (UW16 step 3.4b, P116): the actor learns from those it works with; `own_work = false` is the world before.
         (own_work && actor_skill && actor_person && pop && bf ? (own_work = true,) : (;))...,
     )
     gov(trace) = M5Params(trace, 1:4; decisions = decisions, colluders = colluders, stealth = true,
