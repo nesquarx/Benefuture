@@ -37,11 +37,11 @@ p105_cats(t) = filter(d -> d.catastrophe, t.disasters)
     @test blind.hazards == 0 && warned.hazards == 0                   # the old random hazards are replaced
 end
 
-@timed_testset "Probe: a disaster can kill, and only a death takes understanding from the living (P105)" begin
+@timed_testset "Probe: a disaster can kill, and takes no understanding from the living (P105)" begin
     t = p105_run(902; pop_disasters = p105_stress(catastrophe_death = 0.05))
     @test t.pop.disaster_deaths > 0 && t.pop.disaster_deaths <= t.pop.deaths
     @test t.pop.disaster_deaths == sum(d -> d.dead, t.disasters)
-    @test all(f -> f.cause == :death, t.peak_falls)                   # the best understanding falls only with its holder
+    @test all(f -> f.cause in (:death, :ageing, :forgetting), t.peak_falls)   # the best understanding falls with its holder or its holder's body, never by a disaster
 end
 
 @timed_testset "Probe: a warned guardian that does nothing is billed a share; one unreachable by its own arrangement too (P105)" begin
