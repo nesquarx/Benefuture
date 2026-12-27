@@ -620,6 +620,8 @@ def extract_paragraph(
         raw_obj = resolve_index_selection(_extract_json_obj(raw_text), cands)
         norm, st = verify_step3_selection(raw_obj, act, valid_ids=valid_ids, id_map=id_map)
         if attach_credentials:
+            if attach.is_graduate_as_producer(norm):
+                norm["agency"] = "beneficiary"
             attach.attach_credential(norm)
         dropped_inv += st["dropped_invalid_domains"]
         kept_doms += st["domains_kept"]

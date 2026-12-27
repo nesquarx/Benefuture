@@ -105,14 +105,7 @@ def same_focus_row(a: dict[str, Any], b: dict[str, Any]) -> bool:
     return same_being(fa, fb)
 
 
-_GRADUATE_VERB_RX = re.compile(r"^\W*(?:graduat|earn|receiv|obtain|complet)(?:e|ed|es|ing|s)?\b", re.I)
-
-
-def is_graduate_as_producer(act: dict[str, Any]) -> bool:
-    """A focus act of taking a credential (graduated, earned, received) labelled as making it."""
-    return (act.get("actor") == "focus" and act.get("agency") == "producer"
-            and bool(_GRADUATE_VERB_RX.match(str(act.get("verb") or "")))
-            and attach.names_a_credential(str(act.get("span") or "")))
+is_graduate_as_producer = attach.is_graduate_as_producer
 
 
 def has_contact_leak(text: str) -> bool:

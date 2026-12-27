@@ -99,6 +99,16 @@ def names_a_credential(text: str) -> bool:
     return bool(CRED_WORD_RX.search(text) or (caps_rx and caps_rx.search(text)))
 
 
+_GRADUATE_VERB_RX = re.compile(r"^\W*(?:graduat|earn|receiv|obtain|complet)(?:e|ed|es|ing|s)?\b", re.I)
+
+
+def is_graduate_as_producer(act: dict[str, Any]) -> bool:
+    """A focus act of taking a credential (graduated, earned, received) labelled as making it."""
+    return (act.get("actor") == "focus" and act.get("agency") == "producer"
+            and bool(_GRADUATE_VERB_RX.match(str(act.get("verb") or "")))
+            and names_a_credential(str(act.get("span") or "")))
+
+
 def field_patch(record: str, rels: dict[str, Any]) -> str | None:
     """The field studied: the first content, then form, domain that `instantiate` paints as this qualification's field patch with a
     sourced share of graduates at its level. The record's own domains are the achievement, not a field."""
