@@ -51,6 +51,12 @@ function _with_m5_vote(gp::M5Params, rep::AbstractMatrix{<:Real}, k::Int; base_s
     M5Params((get(over, f, getfield(gp, f)) for f in fieldnames(M5Params))...)
 end
 
+"Each voter's skill with its person's understanding at that month as a factor (8.261, `actor_scale`)."
+function _with_skills(gp::M5Params, scale::Vector{Float64})
+    check(length(scale) == size(gp.skills, 1), "one scale a voter")
+    M5Params((f === :skills ? gp.skills .* scale : getfield(gp, f) for f in fieldnames(M5Params))...)
+end
+
 function _with_m5_rep_dec(gp::M5Params, rep::AbstractMatrix{<:Real}, dec::Int; base_shares = gp.base_shares)
     over = Dict{Symbol,Any}(:reputation => Float64.(rep), :decisions => dec, :base_shares => base_shares)
     M5Params((get(over, f, getfield(gp, f)) for f in fieldnames(M5Params))...)
@@ -195,6 +201,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
 
         # Build M5 parameters for this epoch using the accumulated economy reputation.
         gp = gov isa M5Params ? gov : gov(tr_ep)
+        hasproperty(tr_ep, :actor_scale) && (gp = _with_skills(gp, tr_ep.actor_scale))   # voting skill follows the person (8.261)
         U === nothing || (gp = unified_gp(U, gp); unified_record!(U, ep, reputation, tr_ep);
                               U.epochs[end].interaction > 0 || degrade!("emergent clusters", "one cluster", "no interaction measured yet (no source had a record to be heard)", ep))
 

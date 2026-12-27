@@ -30,7 +30,13 @@ function p115_thirds(e)
 end
 
 @timed_testset "Probe: an act teaches what its actor knows (8.261, P115)" begin
-    r = p115_thirds(p115_run(1301))
+    e = p115_run(1301)
+    r = p115_thirds(e)
     @test r.breaches == 0                 # no act lifts anyone above what its actor knows
     @test r.least_over_most < 0.5         # an actor who knows least teaches far less than one who knows most
+    # what an actor sees when it chooses, votes or reports follows its person, the median actor starting at 1
+    @test length(e.actor_scale) == 12 && all(>(0), e.actor_scale) && !allequal(e.actor_scale)
+    off = p115_run(1301; actor_skill = false)                    # counterexample: a random colleague's lead
+    was = p115_thirds(off)
+    @test !hasproperty(off, :actor_scale) && was.breaches > 0 && was.least_over_most > 0.5
 end
