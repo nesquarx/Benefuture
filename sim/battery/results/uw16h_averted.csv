@@ -1,4 +1,4 @@
-# commit 3e0b737a, seeds 1401:1432, 1000 hazards a seed
+# commit 4edfc72f, seeds 1401:1432, 1000 hazards a seed
 table,case,share,trace,extra,seed,metric,value
 staging,both_solvent,0.1,0.1,,1401,pair,-1.390905321029436
 staging,both_solvent,0.1,0.1,,1402,pair,-1.4028347871508233

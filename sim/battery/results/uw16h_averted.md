@@ -1,6 +1,6 @@
 # Harm averted, the rule on its own (UW16 stage 2h, P112), second build
 
-Commit 3e0b737a; seeds 1401 to 1432 (32), 1000 hazards a seed; mean [interval at z = 2, t-inflated] over seeds; money a hazard in the domain's currency. Gains are what can be spent; the first build's results are in `uw16h_averted_build1.md`.
+Commit 4edfc72f; seeds 1401 to 1432 (32), 1000 hazards a seed; mean [interval at z = 2, t-inflated] over seeds; money a hazard in the domain's currency. Gains are what can be spent; the first build's results are in `uw16h_averted_build1.md`.
 
 ## Verdicts
 
