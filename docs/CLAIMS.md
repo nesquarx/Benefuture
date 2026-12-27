@@ -457,40 +457,48 @@ Governance and incentives
   [`panel_voice_minority_ge`](../Benefuture/Subgoals/Justice.lean),
   [`panel_voice_majority_unchanged`](../Benefuture/Subgoals/Justice.lean)).
   In simulation (M3c, a panel of five drawn from eight experts of varying skill voting on noisy shared evidence, four
-  enforcing entities, 24 paired seeds, [`restraint_balance.txt`](../sim/battery/results/restraint_balance.txt)): nominally
-  false restraints stay below true restraints in every seed (0.42 against 21.8 per run); liability on the experts does not
-  chill justified restraint (standing 0.76 with and without liability, equivalent within 0.05 at z = 2, the margin
-  detectable since audits reading at chance cut it to 0.20), the remaining loss against no audit (0.93) being audit
-  noise; execution excess is audited and charged to the excessive enforcers only (unaudited excess harm 11.2, audited
-  7.5); recursive audits stop at their budget, logged loudly. Under a captured panel (counterexample, seven of eight
-  experts shifted towards guilt, every innocent referred) false restraints reach true ones (11.5 against 7.3), the alarm
-  fires in 24 of 24 seeds and audits cut false-restraint harm from 65.2 to 6.9. The alarm raises one false alarm in 24
-  nominal seeds (audit noise), so it is a flag for review, not a verdict. Toy assumptions: eight experts with fixed
-  skills, one shared evidence signal per case, false accusation a fixed world rate, capture a fixed log-odds shift, audits
-  with fixed accuracy 0.9, a fixed audit capacity, a record-calibration weight estimated on audited convictions only,
-  the alarm not yet a governance candidate, no currency balance for experts.
+  enforcing entities, 24 paired seeds, `sim/test/probe_heavy3_tests.jl`). *Restated 2026-12-27 (8.252): a case is now one
+  event, heard once, where earlier figures came from a referral drawn at every proposal
+  ([`restraint_balance.txt`](../sim/battery/results/restraint_balance.txt), superseded).* Nominally no false restraint
+  stands against 2.75 true ones per run, and the alarm is quiet in 24 of 24 seeds; justified restraint stands 0.86 of the
+  time with and without liability on the experts, against 0.47 with audits reading at chance and 0.94 with no audit.
+  Under a captured panel (counterexample, seven of eight experts shifted towards guilt, every innocent accused, accusations
+  heard without a record) audits cut false-restraint harm from 8.95 to 0.35, so false restraints no longer reach true ones
+  (0.58 against 2.38), and the alarm fires in 19 of 24 seeds. **No longer shown:** that charging enforcers for excess
+  reduces it (0.82 unaudited, 0.84 audited): with these terms every verdict is audited before it starts, and liability has
+  little left to rein in. Toy assumptions: eight experts with fixed skills, one shared evidence signal per case, false
+  accusation a fixed world rate, capture a fixed log-odds shift, audits with fixed accuracy 0.9, a fixed audit capacity, a
+  record-calibration weight estimated on audited convictions only, the alarm not yet a governance candidate, no currency
+  balance for experts.
+- **In the living world the panel wrongs nobody, and is seldom needed (8.252; `P107`,
+  [`uw15_panel.csv`](../sim/battery/results/uw15_panel.csv), 64 paired seeds of ten years).** Only someone whose record already
+  shows a pattern of crimes in a domain can be accused there, so not even a captured panel can bar an agent with a clean
+  record. 30 cases were heard in the 64 runs; no honest agent was barred and no false conviction stood; all 62 proposals
+  stopped were the planted deceivers'. The floor of happiness moves by -0.1 [-0.3, 0.1] and its median by 0.04 [-0.08, 0.16]
+  points; understanding is unchanged. Not shown: that it lowers crime: crimes by an agent's own deed, the only kind it hears, are 7.6 a run with it and without. Toy
+  assumptions: accusations are noise and not anyone's choice, the accused gives no defence, terms are judged and not
+  sourced.
 - Every judgement is audited, acquittals included (ruling 8.173, simulated in the toy, `sim/test/probe_tests.jl` and
   `sim/test/probe_heavy3_tests.jl`): random audits of acquittals at a governed rate (0.25), challengeable by victims
   within the AdvAp budget, charge wrongful acquittals to the experts who voted to acquit by their stated confidence in
   innocence, and feed the same alarm, which now reads false restraints and false acquittals against upheld verdicts (the
   Lean predicate `restraint_balance_flawed` is generic over its counts, so no new theorem). Before: a fully captured
   panel that acquits everything raises the alarm in 0 of 24 seeds (silent failure, about 23 dangerous proposers
-  acquitted per run). After: the alarm fires in 21 of 24 seeds (interval 0.69 to 0.96, z = 2; the lead's prediction of a
-  lower bound above 0.8 is missed: about 7 audited acquittals per run barely reach the minimum of 6 findings). Nominal
-  world: quiet in 24 of 24 seeds (interval lower bound 0.86; the one nominal false alarm of 8.170 vanishes since audited
-  acquittals add correct findings). Justified restraint is not lowered (paired mean +0.024, interval -0.010 to +0.058:
-  non-inferiority above -0.05 holds, two-sided equivalence within 0.05 is not shown). Audit spend under capture rises
-  from 4.7 to 10.0 per run; nominal spend does not move detectably (24.8 to 24.6). Toy assumptions: the audit reads an
+  acquitted per run). *Restated 2026-12-27 (8.252, one hearing a case, 24 seeds):* with audits of acquittals the alarm fires
+  in 9 of 24 seeds (21 of 24 before), since about 7 acquittals a run leave few to audit; so capture towards acquittal is
+  mostly missed within ten years. Nominal world: quiet in 24 of 24 seeds. **No longer shown:** that these audits leave
+  justified restraint unharmed (mean +0.006, but the interval reaches -0.060, past the margin of 0.05). Audit spend rises
+  from 1.4 to 4.4 per run under capture and from 3.2 to 4.1 nominally. Toy assumptions: the audit reads an
   acquittal with the same fixed accuracy 0.9, the cost of a wrongful acquittal is a proxy (severity times harm), a
-  capture-to-acquit panel with one honest minority expert still convicts and the alarm then fires in only 3 of 8 seeds
-  (exploratory), acquittal audits skipped when capacity is exhausted (logged loudly).
+  capture-to-acquit panel with one honest minority expert still convicts and the alarm then fires in only 3 of 24 seeds, acquittal audits skipped when capacity is exhausted (logged loudly).
 - The justice alarm is an interval at a governed confidence (8.175 (1)): it fires when the Wilson lower bound of the audited false share, at `z`, exceeds the bar
   `ratio / (1 + ratio)`, replacing the fixed count of six findings. Proved in Lean ([`restraint_alarm_interval_implies_point`](../Benefuture/Subgoals/Justice.lean),
   [`restraint_alarm_interval_quiet_when_nominal`](../Benefuture/Subgoals/Justice.lean), [`restraint_alarm_interval_below_min_audits`](../Benefuture/Subgoals/Justice.lean),
   [`restraint_alarm_interval_zero_z`](../Benefuture/Subgoals/Justice.lean), [`restraint_alarm_interval_antitone_z`](../Benefuture/Subgoals/Justice.lean),
   [`restraint_alarm_interval_mono`](../Benefuture/Subgoals/Justice.lean)); the reference function matches it (differential test). Simulated over 24 paired seeds
-  (z = 2 / z = 1): captured to guilt 11 / 21 of 24, captured to acquit 2 / 14, partial capture 0 / 5, nominal 0 / 0, nominal with acquittal audits 0 / 1. Default
-  z = 1 (power is recovered; the cost is at most one nominal false alarm in 24). Captured-to-acquit lower bound above 0.6 is missed (14 of 24). Toy: capture is a
+  (z = 2 / z = 1; restated 2026-12-27, 8.252): captured to guilt 2 / 19 of 24, captured to acquit 0 / 9, partial capture 0 / 11,
+  nominal 0 / 0, nominal with acquittal audits 0 / 0. Default z = 1. With one hearing a case the interval seldom gathers enough
+  findings at z = 2. Toy: capture is a
   fixed log-odds shift; z is a governed threshold (`sim/README.md`).
 - The modelled transitions (`Step`) keep memory append-only, identities injective and escrow sound
   ([`step_preserves_mem`](../Benefuture/Systems/State.lean), [`step_preserves_id`](../Benefuture/Systems/State.lean),

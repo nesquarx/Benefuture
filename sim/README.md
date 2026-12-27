@@ -1740,8 +1740,9 @@ liability stand against it. Since an accusation is heard only where the record s
 forge the record itself (three false traces to one agent in one domain); untested, for UW17. (5) A captured panel: audits overturn most false verdicts before they bite; the alarm is weak
 (2 of 8 captured seeds with accusations heard without a record, at the world's accusation rate) because one verdict per
 case gives few findings, and fires in 8 of 8 when such a capturer also accuses on every proposal; with the record required
-a captured panel cannot bar a clean agent. The figures for the panel elsewhere in this file and in
-`restraint_balance.txt` were measured with a referral drawn at every proposal and have not been restated.
+a captured panel cannot bar a clean agent. Older figures for the panel in this file and in
+`restraint_balance.txt` come from a referral drawn at every proposal and are superseded: the restated ones are in
+`docs/CLAIMS.md` (8.252).
 
 In the living world (`sim/battery/uw15_panel.jl`, seeds 1101:1164): 30 cases in 64 runs, 22 of them for deeds done; no
 honest agent barred; 62 proposals stopped, all the deceivers'; own-deed crimes not measurably changed.
