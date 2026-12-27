@@ -1423,7 +1423,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         quoted = sanction_escrow_credence(cr, share, deceptions[a] + pma_miss, dom_neg, p.sanction_pattern_min;
                                           growth = p.ratchet_growth, floor = 1 - p.max_credence)
         log = QUOTE_LOG[]
-        log === nothing || push!(log, (step = cur[], agent = a, credence = quoted, base = cr, col = c,
+        log === nothing || push!(log, (step = cur[], agent = a, credence = quoted, base = cr, col = c, neg_share = share, repeats = dom_neg, proven = deceptions[a] + pma_miss,
                                        escalated = deceptions[a] + pma_miss > 0 || dom_neg >= p.sanction_pattern_min))
         quoted
     end

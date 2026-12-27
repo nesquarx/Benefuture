@@ -86,16 +86,22 @@ function p110_slander(seed; until, on = true, steps = 120)
     end
     log
 end
-# What the record does to the credence an agent is quoted, months 97 to 120: the sixth against agents 2 to 5.
+# The credence the sixth is quoted against that of agents 2 to 5, months 97 to 120 (37 to 60 months after a stop at month 60):
+# `raw`, as quoted; `like`, the same model credence (the honest agents' mean) priced through each one's record.
 function p110_price(seeds; kw...)
     logs = [p110_slander(s; kw...) for s in seeds]
-    f(a) = mean(l.credence / l.base for log in logs for l in log if l.agent == a && 97 <= l.step <= 120)
-    f(6) / mean(f(a) for a in 2:5)
+    w = [l for log in logs for l in log if 97 <= l.step <= 120]
+    ref = mean(l.base for l in w if 2 <= l.agent <= 5)
+    of(f, a) = mean(f(l) for l in w if l.agent == a)
+    priced(l) = sanction_escrow_credence(ref, l.neg_share, l.proven, l.repeats, 3; growth = 1.0, floor = 0.01)
+    ratio(f) = of(f, 6) / mean(of(f, a) for a in 2:5)
+    (like = ratio(priced), raw = ratio(l -> l.credence))
 end
 
 @timed_testset "Probe: a slanderer that stops is priced as honest again, one that goes on is not (8.157 i, P110)" begin
     stopped, going = p110_price(1:2; until = 60), p110_price(1:2; until = 0)
-    println("  slanderer priced at ", round(stopped; digits = 3), " of honest (stopped), ", round(going; digits = 3), " (going on)")
-    @test stopped >= 0.9
-    @test going < 0.9
+    println("  slanderer priced against honest: stopped ", round.(Tuple(stopped); digits = 3), ", going on ", round.(Tuple(going); digits = 3), " (like, raw)")
+    @test stopped.like >= 0.9 && stopped.raw >= 0.9
+    @test going.like < 0.9 && going.raw < 0.9
+    @test p110_price(1:2; until = 60, on = false).like < 0.9             # before: the whole record priced it for good
 end
