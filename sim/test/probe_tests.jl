@@ -4854,3 +4854,6 @@ include(joinpath(@__DIR__, "probe_p112_tests.jl"))
 
 # S15, 8.261 (P113; UW16 step 3.1): work in all four domains; alone: julia --project=sim sim/test/probe_p113.jl
 include(joinpath(@__DIR__, "probe_p113_tests.jl"))
+
+# 8.261 (P114; UW16 step 3.2): each actor is one grown person; alone: julia --project=sim sim/test/probe_p114.jl
+include(joinpath(@__DIR__, "probe_p114_tests.jl"))
