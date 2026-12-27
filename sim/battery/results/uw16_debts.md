@@ -1,3 +1,20 @@
+# UW16 stage 2: debts bind (seeds 1201 to 1232, 120 months, births on, paired, z = 2)
+
+Ran on the stage 2 sources as of commit 226faa84. Predictions were fixed in COORDINATION before any code.
+
+| Prediction | Result |
+|---|---|
+| 1. No act runs that neither net balance nor own upfront pays; basics not touched; every unit accounted | **Missed as worded**: 24.2 acts a seed (on) were paid from a debtor's kept share while its net balance was negative (0 at share 1). Held: 0 acts beyond the payer's own holding; conservation gap 4.9e-16; unmet basics unchanged |
+| 2. Acts by agents in net debt fall by at least half | **Missed**: 43.2 to 47.3 a seed (difference 4.1 [-7.9, 16.1]); agent-months in debt 0.222 to 0.181. At share 1, 27.2 (-37%) |
+| 3. At least 80% of long-term debtors (liars aside) still act at a quarter of their earlier rate | Held: 55 of 58 (95%); before 59 of 61 |
+| 4. Under stress a guardian billed over 20 times the usual balance acts within a year and pays more every year | Held on only 3 bills in 32 seeds: 3 of 3 acted, 3 of 3 paid more each year (before: 0 of 2 paid more) |
+| 5. Happiness floor and median within 1 point, understanding within 0.1 SD (population SD 9.9) | Held: floor_h -0.07 [-0.58, 0.45], median_h -0.03 [-0.39, 0.33], floor_u -0.13 [-0.27, 0.02], median_u -0.05 [-0.13, 0.03] |
+| 6. A slanderer that stops is priced within 10% of an honest agent within five years, one that goes on is not | Held in the probe (two seeds): stopped 0.935 like for like, 0.976 as quoted; going on 0.819, 0.852. **The measure was changed after the first run**: quoted over base credence read 0.742 stopped, 0.652 going on |
+
+Deaths 10.2 both arms; peak change 0.296 to 0.305; actions 448 to 449; per seed charged 1080, paid 140, owed 838, unpaid at
+death 98. Under three catastrophes a decade, charged and owed average 5.1e7: two seeds carry disaster bills of 4.5e8 and
+1.2e9, the G value of a large loss taken as currency.
+
 ## Means by arm (32 seeds)
 
 | arm | floor_h | median_h | floor_u | median_u | peak_change | deaths | actions | debt_months | debt_acts | debt_acts_paying | debt_pledges | overspent | beyond_own | unmet_harm | charged | paid | owed | unpaid |

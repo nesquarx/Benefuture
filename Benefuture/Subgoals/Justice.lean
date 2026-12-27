@@ -771,7 +771,7 @@ theorem debt_month_balance (owed kept earned share : ℝ) :
   linarith
 
 /-- A debt is never written off: a month with no earnings leaves at least what was owed. -/
-theorem debt_never_written_off (owed kept earned share : ℝ) (ho : 0 ≤ owed) (hs : 0 ≤ share) (he : earned ≤ 0) :
+theorem debt_never_written_off (owed kept earned share : ℝ) (ho : 0 ≤ owed) (he : earned ≤ 0) :
     owed ≤ debt_after owed kept earned share := by
   have hp : debt_paid owed earned share = 0 := by
     unfold debt_paid; rw [max_eq_right he, mul_zero]; exact min_eq_left ho
@@ -780,7 +780,7 @@ theorem debt_never_written_off (owed kept earned share : ℝ) (ho : 0 ≤ owed) 
   linarith
 
 /-- The debtor keeps at least `1 - share` of what it earns, so it still has a reason to work. -/
-theorem debtor_keeps_its_share (owed kept earned share : ℝ) (hk : 0 ≤ kept) (he : 0 ≤ earned) :
+theorem debtor_keeps_its_share (owed kept earned share : ℝ) (he : 0 ≤ earned) :
     kept + (1 - share) * earned ≤ kept_after owed kept earned share := by
   have hp : debt_paid owed earned share ≤ share * earned := by
     unfold debt_paid; rw [max_eq_left he]; exact min_le_left _ _

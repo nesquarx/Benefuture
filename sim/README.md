@@ -1650,7 +1650,7 @@ anyone acts (`:disaster_warning`; `p_timely` 0.7, range 0 to 1; `record_miss` 0.
 - Not answered: a guardian that arranges not to receive warnings (no record, so an accident: the contract should require
   being reachable); acting in name only (the module reads whether it acted, not how well); false warnings lowering how many
   people act next time (not modelled); and, as averted harm earns nothing, the only reason to act is the bill, so a guardian
-  whose debts stop nothing has none (S11, UW16).
+  whose debts stop nothing has none (S11; since UW16 stage 2, debts bind, `P110`).
 
 **Toy assumptions**: one community; the dead are not replaced; a domain is drawn evenly; the warning, its cuts and its false
 share are the same for every hazard; injuries draw no care; repair draws the same whether or not the commons can pay; harm is
@@ -1702,7 +1702,7 @@ before idle capacity was billed (stage 2c, `P106`).
 
 **Gaming** (probe `P105`): arranging not to be warned is billed; acting earns nothing and averted harm is no output, so there
 is nothing to inflate. Not answered: acting in name only (read as acting or not); a guardian whose debts stop nothing has no
-reason to pay a bill (S11); the dead guardian's duty lapses with no successor; `unreachable` is a given of the world, so the
+reason to pay a bill (S11; since UW16 stage 2, debts bind, `P110`); the dead guardian's duty lapses with no successor; `unreachable` is a given of the world, so the
 simulation does not test whether an arrangement can be shown.
 
 **Not covered**: a being holds no currency of its own, so a death sweeps nothing to the commons; the bereaved lose no
@@ -1829,7 +1829,38 @@ bodies against 0.68 ± 0.30 without (2 standard errors): with bodies, a rise of 
 0.5. The floor loses more than the median (2.83 levels against 2.13). All six predictions held. The food and hazard sweeps do nothing in a
 fed world; where basics are short for years most people die, and the death counts are not to be relied on.
 
+## Debts bind, with rehabilitation (UW16 stage 2, 8.133, 8.193, L117; `P110`)
+
+Switch `debts` (`DebtParams`; `nothing` = the build before, bit for bit), on in the living world. Before it, an account in
+net debt went on paying from whichever currency was still positive (S11). Now:
+
+- What an account can spend is its balance over all its currencies. A debtor keeps what a governed share of its earnings
+  leaves and can pay from that; any act whose own upfront covers its price stays open. No new veto (Lean `may_spend_ref`).
+- A charge takes what is held, the rest is owed. A governed share of earnings goes to what is owed, never more than is owed
+  (Lean `debt_month_ref`; `debt_conservation`: charged = paid + still owed). Debts are uncapped and never written off; what a
+  dead account owes is recorded as unpaid, and only a net surplus goes to the commons. A fork or merge moves the debt.
+- Victims are repaired as before, whatever the causer can pay; accidents stay bounded by what the causer can spend. Basics
+  are never drawn from an account, so no debt reaches them.
+- The record stays. For pricing, a past harmful outcome weighs by its remaining relevance (`λneg`, slower than wins);
+  proven deceptions count whole.
+
+Reused: the balances, the relevance of records, causal distribution, the repair queue, the upfront escrow and the posthumous
+commons. New state: what each account owes. There is no commons account: a debtor's payments cancel what is owed.
+
+**Gaming.** Staying in debt on purpose leaves less than owing nothing (`owing_never_pays`). Many small easy wins do not
+dilute a large harm, since records weigh by value. A fork after the bill carries the debt. **Open**: a fork before the bill
+shields what it moved; a second identity owes nothing if identity binding is fooled.
+
+**Measured** (`sim/battery/uw16_debts.jl`, seeds 1201 to 1232, `sim/battery/results/uw16_debts.md`): debts are small and
+rare in this world, and acts by agents in net debt do not fall, because most are self-paying or paid from the kept share.
+
+**Toy assumptions**: no interest; one share for every debt and earner; earnings are netted by month; the debtor's kept
+holding is spendable while its net balance is negative (share 1 is the strict limiting case); a disaster bill is the G value
+of the loss taken as a currency sum.
+
 ## Governed thresholds
+
+Debts (UW16 stage 2; `DebtParams`): `share` 0.25, the part of earnings that goes to a debt (analogue: the ceiling on wage garnishment, 25% of disposable earnings, 15 U.S.C. §1673); swept 0, 0.1, 0.5, 1. Fading uses the existing `λneg` 0.02 a month (swept 0.01, 0.04); `fade = false` keeps the whole record. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).
 
 Privilege by measured prevalence (8.228; `sim/src/privilege.jl`, Lean `privilege_ref`, `surprise_ref`; `P94`): significance `z` 2 at the corrected bar `subgroup_bar_ref z (circumstances x event types)` (8.205's rule), `min_beings` 10 on each side, window 12 steps (a year), an event is the top or bottom third of a window's changes, floor quantile `q` 0.1 (L74), anomaly bar `z` 2; the list of circumstances read is itself governed (junk circumstances raise the bar and thin the strata). Placeholders without a source. Structural, not thresholds: two records on each side of a stratum, the jackknife over beings, genomic control's median 0.4549.
 
