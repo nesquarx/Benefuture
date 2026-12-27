@@ -896,7 +896,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             lead = i <= length(leads) ? leads[i] : 0.0
             z = tp.spread > 0 ? (pl.du[i] - μ) / tp.spread : 0.0
             g = lp.work_rate * max(μ, 0.0) / lp.work_skill * det_exp(σl * z - σl * σl / 2) * lead
-            teaches(a) && (g = i <= length(s.u) ? taught(a, i, min(1.0, lp.work_rate * max(μ, 0.0) / lp.work_skill * det_exp(σl * z - σl * σl / 2))) : 0.0)
+            # Those who learn from work are unchanged: the grown, who had a colleague's lead; only its source moves.
+            teaches(a) && (g = i <= length(s.u) && being_alive[i] && pop_born[i] == 0 ? taught(a, i, min(1.0, lp.work_rate * max(μ, 0.0) / lp.work_skill * det_exp(σl * z - σl * σl / 2))) : 0.0)
             pl.du[i] = g > 0 ? min(g, max(0.0, lreach(i) - (s.u[i] - pop_tacit[i]))) : 0.0
             pl.dh[i] > 0 && i <= length(hweight) && (pl.dh[i] *= hweight[i])
         end
@@ -1569,7 +1570,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     acting = Ref(0)
     act_rows = NamedTuple{(:step, :actor, :known, :gain, :reached, :above),Tuple{Int,Int,Float64,Float64,Int,Int}}[]
     credit_rows = NamedTuple{(:step, :actor, :credit),Tuple{Int,Int,Float64}}[]
-    band_gain = zeros(25)
+    band_gain, to_children = zeros(25), Ref(0.0)
     actor_gone(a) = actor_on && a > 0 && dead[a]
     # What the actor knows is its person's (8.261, S6; UW16 step 3.3). Understanding stands on the aptitude's scale as a factor
     # relative to the median actor's at the start (`known_mid`; levels have their zero at school entry), so that actor starts
@@ -2575,7 +2576,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             g > 0 || continue
             gain += g
             s.u[b] - pop_tacit[b] > max(before_u[b] - pop_tacit[b], mine) + 1e-9 && (above += 1)
-            pop_born[b] == 0 && (band_gain[min(being_age[b] ÷ (5 * p.pop_year) + 1, 25)] += g)
+            if pop_born[b] == 0
+                band_gain[min(being_age[b] ÷ (5 * p.pop_year) + 1, 25)] += g
+            else
+                to_children[] += g
+            end
         end
         push!(act_rows, (step = cur[], actor = a, known = mine, gain = gain, reached = reached, above = above))
     end
@@ -3345,7 +3350,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                actor_months = copy(actor_months), actor_deaths = copy(actor_deaths),
                                                acts_unpersoned = acts_unpersoned[]),)))
         skill_on && (out = merge(out, (actor_scale = [person_scale(a) for a in 1:na],)))
-        work_log && (out = merge(out, (work_log = (acts = copy(act_rows), credits = copy(credit_rows), band_gain = copy(band_gain)),)))
+        work_log && (out = merge(out, (work_log = (acts = copy(act_rows), credits = copy(credit_rows), band_gain = copy(band_gain), to_children = to_children[]),)))
         out
     end
     if skill_on

@@ -39,4 +39,6 @@ end
     off = p115_run(1301; actor_skill = false)                    # counterexample: a random colleague's lead
     was = p115_thirds(off)
     @test !hasproperty(off, :actor_scale) && was.breaches > 0 && was.least_over_most > 0.5
+    # work teaches whom it taught before, the grown: a child gets what an act builds on, as before, and no new lead of its own
+    @test e.work_log.to_children < 1.5 * off.work_log.to_children
 end
