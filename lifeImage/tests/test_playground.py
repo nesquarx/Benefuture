@@ -202,15 +202,15 @@ def test_ui_seamless_grid_expandable_details_and_soft_blur():
     assert "if (GRID_ON) {\n            const gs = GRID_STYLE[L];" not in html
 
 
-def test_playground_defaults_to_tessellation_v1_profiles_and_presets(state):
-    """LI.81/LI.82: Playground defaults to tessellation_v1, exposes all 5 layouts, All Humanity, and radial presets."""
+def test_playground_defaults_to_tessellation_v2_profiles_and_presets(state):
+    """LI.81/LI.82/LI.146: Playground defaults to tessellation_v2, exposes all 7 layouts, All Humanity, and radial presets."""
     cat = state.catalog()
-    assert cat["default_layout"] == "tessellation_v1"
-    assert {"tessellation_v1", "seriation_v1", "axes_v1", "seriation_v0", "axes_v0"} <= set(cat["layouts"])
+    assert cat["default_layout"] == "tessellation_v2"
+    assert {"tessellation_v2", "harmonious_v2", "tessellation_v1", "seriation_v1", "axes_v1", "seriation_v0", "axes_v0"} <= set(cat["layouts"])
 
     res = state.compose({"patches": [{"type": "credential", "id": "cred:preschool-science"}, {"type": "credential", "id": "cred:frontier-physics"}], "disclosure": "full"})
-    assert res["layout"] == "tessellation_v1"
-    assert res["basemap"] == "0.0.0-draft+tessellation_v1"
+    assert res["layout"] == "tessellation_v2"
+    assert res["basemap"] == "0.0.0-draft+tessellation_v2"
     bins = res["levels"]["radial"]["solid"]["c.physics"]
     assert bins[0][0] > bins[5][0] and bins[9][1] > bins[5][1]
 

@@ -52,8 +52,35 @@ def test_build_step1_sft_example():
     assert "Focus person: Maya Lin" in ex["messages"][1]["content"]
     target = json.loads(ex["messages"][2]["content"])
     assert target["life_stage"] == "youth"
+    assert "overall_confidence" in target
     assert len(target["acts"]) == 1
+    assert list(target["acts"][0].keys())[:2] == ["span", "verb"]
     assert target["acts"][0]["verb"] == "studied"
+    assert target["acts"][0]["outcome_strength"] == ""
+    assert target["acts"][0]["no_leaf_fits"] is False
+
+
+def test_build_step1_sft_example_organisation():
+    row = {
+        "id": "org1",
+        "focus": "Acme Labs",
+        "entity_kind": "organisation",
+        "text": "Acme Labs launched a solar battery division in 2022.",
+        "life_stage": "adult",
+        "acts": [],
+    }
+    ex = tl.build_step1_sft_example(row)
+    assert "Focus organisation: Acme Labs" in ex["messages"][1]["content"]
+
+
+def test_filter_not_domains_strips_credentials():
+    cands = [
+        {"id": "f.doctorate", "label": "Doctorate"},
+        {"id": "c.physics", "label": "Physics"},
+        {"id": "c.engineering", "label": "Engineering"},
+    ]
+    out = tl._filter_not_domains(cands, frozenset({"f.doctorate"}), top_k=2)
+    assert [c["id"] for c in out] == ["c.physics", "c.engineering"]
 
 
 def test_build_step3_sft_example_injects_missing_gold():

@@ -562,8 +562,8 @@ class PlaygroundState:
         self.by = self.ctx["by"]
         self.ents = self.ctx["ents"]
         self.asof = self.ctx["asof"]
-        self.default_layout = bmod.TESSELLATION_LAYOUT
-        self.bm_default = bmod.build_tessellation_v1(self.root)
+        self.default_layout = bmod.TESSELLATION_V2_LAYOUT
+        self.bm_default = bmod.build_tessellation_v2(self.root)
         self._bms = {bmod.DEFAULT_LAYOUT: self.ctx["bm"], self.default_layout: self.bm_default}
         self._pmtiles = {}
         self._children = {}
@@ -1321,7 +1321,7 @@ class PlaygroundState:
             key=lambda x: (x["ring"], x["label"].lower()),
         )
         return {
-            "layouts": ["tessellation_v1", "seriation_v1", "axes_v1", "seriation_v0", "axes_v0"],
+            "layouts": ["tessellation_v2", "harmonious_v2", "tessellation_v1", "seriation_v1", "axes_v1", "seriation_v0", "axes_v0"],
             "default_layout": self.default_layout,
             "basemap_version": self.bm_default.version,
             "blur_sigma": round(shape.blur_sigma(shape.granularity(self.bm_default)), 6),
@@ -1745,7 +1745,7 @@ _PLAYGROUND_JS = r"""
   window.addEventListener('unhandledrejection', e => pg.errors.push(String(e.reason)));
 
   let CAT = null;
-  let LAYOUT = 'tessellation_v1';
+  let LAYOUT = 'tessellation_v2';
   let SHAPE_MODE = 'points';
   let MODE = 'overlay';
   let CMP_VIEW = 'a';
@@ -2377,7 +2377,7 @@ _PLAYGROUND_JS = r"""
     const o = origin(), ppu = cam.wpx / (2 * EXT);
     const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
     const rim = (discRadius() + 0.04) * ppu;
-    const v1 = LAYOUT.endsWith('_v1') || LAYOUT === 'tessellation_v1';
+    const v1 = LAYOUT.endsWith('_v1') || LAYOUT.endsWith('_v2') || LAYOUT.startsWith('tessellation_v');
     const poles = v1
       ? [
           ['N · Personal', 0, -1, 'center', 'bottom', 0, -8],
@@ -3248,7 +3248,9 @@ def render_html():
       </search>
       <label>Layout
         <select id="layout-sel">
-          <option value="tessellation_v1" selected>tessellation_v1 (LI.81/82)</option>
+          <option value="tessellation_v2" selected>tessellation_v2 (harmonious v2)</option>
+          <option value="harmonious_v2">harmonious_v2 (LI.80+)</option>
+          <option value="tessellation_v1">tessellation_v1 (LI.81/82)</option>
           <option value="seriation_v1">seriation_v1 (LI.80)</option>
           <option value="axes_v1">axes_v1 (LI.80)</option>
           <option value="seriation_v0">seriation_v0</option>

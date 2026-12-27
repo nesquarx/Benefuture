@@ -145,6 +145,9 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
     life_stage_mismatch = 0
     wiki_citation_needed = 0
     duplicated_focus_surname = 0
+    bad_status_enum = 0
+    bad_agency_enum = 0
+    bad_life_stage_enum = 0
     cred_as_content = 0
     cred_missing = 0
     cred_unknown = 0
@@ -180,6 +183,8 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         if not acts:
             zero_act_para += 1
         top_stage = str(rec.get("life_stage") or "").strip().lower()
+        if top_stage and top_stage not in step1.VALID_LIFE_STAGES:
+            bad_life_stage_enum += 1
         act_stages = {
             str(a.get("life_stage") or "").strip().lower()
             for a in acts
@@ -202,6 +207,15 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
                 non_verb_token += 1
             if act.get("confidence") is None:
                 missing_act_conf += 1
+            st_enum = str(act.get("status") or "").strip().lower()
+            if st_enum not in step1.VALID_STATUSES:
+                bad_status_enum += 1
+            ag_enum = str(act.get("agency") or "").strip().lower()
+            if ag_enum not in step1.VALID_AGENCIES:
+                bad_agency_enum += 1
+            ls_enum = str(act.get("life_stage") or "").strip().lower()
+            if ls_enum and ls_enum not in step1.VALID_LIFE_STAGES:
+                bad_life_stage_enum += 1
             if text and span and span not in text:
                 non_verbatim += 1
             rels = act.get("relations") or {}
@@ -212,6 +226,7 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
                 act.get("outcome_text")
                 and act.get("outcome_strength") == "strong"
                 and not (rels.get("outcome") or [])
+                and not isinstance(act.get("credential"), dict)
                 and not has_new_domains
             ):
                 outcome_text_without_outcome += 1
@@ -281,6 +296,9 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         "life_stage_mismatch": life_stage_mismatch,
         "wiki_citation_needed": wiki_citation_needed,
         "duplicated_focus_surname": duplicated_focus_surname,
+        "bad_status_enum": bad_status_enum,
+        "bad_agency_enum": bad_agency_enum,
+        "bad_life_stage_enum": bad_life_stage_enum,
         "credential_as_content": cred_as_content,
         "credential_missing": cred_missing,
         "credential_unknown_record": cred_unknown,

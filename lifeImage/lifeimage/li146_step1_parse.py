@@ -366,16 +366,20 @@ def parse_paragraph(
     use_prestep: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     pid = str(para_row.get("id") or "")
-    focus = str(para_row.get("focus") or para_row.get("person") or "the focus person").strip()
+    entity_kind = str(para_row.get("entity_kind") or "person").strip().lower()
+    is_org = entity_kind == "organisation"
+    default_focus = "the focus organisation" if is_org else "the focus person"
+    focus_label = "Focus organisation" if is_org else "Focus person"
+    focus = str(para_row.get("focus") or para_row.get("person") or default_focus).strip()
     text = str(para_row.get("text") or "").strip()
     if use_prestep:
         from lifeimage import li146_prestep
 
-        ann = li146_prestep.annotate_paragraph(text, focus)
-        user_prompt = f"Focus person: {focus}\n{li146_prestep.format_prestep_context(ann)}\n\nParagraph:\n{text}"
+        ann = li146_prestep.annotate_paragraph(text, focus, entity_kind=entity_kind)
+        user_prompt = f"{focus_label}: {focus}\n{li146_prestep.format_prestep_context(ann)}\n\nParagraph:\n{text}"
         prestep_ms = ann["elapsed_ms"]
     else:
-        user_prompt = f"Focus person: {focus}\nParagraph:\n{text}"
+        user_prompt = f"{focus_label}: {focus}\nParagraph:\n{text}"
         prestep_ms = 0.0
     schema = build_step1_schema()
 

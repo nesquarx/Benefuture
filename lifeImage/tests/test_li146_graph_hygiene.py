@@ -538,3 +538,29 @@ def test_abbreviation_aliases_never_collide_with_words():
     assert by_id["f.law"]["aliases"] == ["ACT"]  # not a case-only duplicate of the label "act"
     merged, _, _ = gh.hygienize_graph({"nodes": [_n("f.w", "act"), _n("f.l", "ACT")], "edges": []}, merge_map={"f.l": "f.w"})
     assert merged["nodes"][0]["aliases"] == ["ACT"]
+
+
+def test_apply_promoted_domains_adds_nodes_and_edges(tmp_path):
+    prom = tmp_path / "promoted.jsonl"
+    prom.write_text(
+        json.dumps({
+            "id": "f.political_lobbying",
+            "label": "Political lobbying",
+            "level": "fine",
+            "description": "Organized efforts to influence lawmakers and public policy decisions.",
+            "parents": ["c.political_discourse"],
+            "aliases": ["lobbying"],
+            "valid": True,
+        }) + "\n",
+        encoding="utf-8",
+    )
+    g = {
+        "nodes": [{"id": "c.political_discourse", "label": "Political discourse", "level": "coarse", "description": "Politics", "aliases": []}],
+        "edges": [],
+    }
+    clean, _, stats = gh.hygienize_graph(g, merge_map={}, promoted_path=prom)
+    ids = {n["id"] for n in clean["nodes"]}
+    assert "f.political_lobbying" in ids
+    assert stats["promoted_added"] == 1
+    assert stats["promoted_edges_added"] == 1
+    assert any(e["source"] == "f.political_lobbying" and e["target"] == "c.political_discourse" and e["rel"] == "upstream" for e in clean["edges"])

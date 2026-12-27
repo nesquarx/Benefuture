@@ -68,12 +68,22 @@ def _name_index() -> list[tuple[re.Pattern[str], str]]:
     return [(rx, rid) for _, rx, rid in sorted(pairs, key=lambda x: -x[0])]
 
 
+_SPORTS_MASTERS_RX = re.compile(
+    r"\b(?:cincinnati|indian\s+wells|monte[- ]carlo|madrid|rome|paris|miami|shanghai|canada|canadian|open|atp|wta|tournament|golf|tennis|snooker|squash|polo|chess|augusta)\b.{0,20}\bmasters\b"
+    r"|\bmasters\s+(?:series|1000|tournament|cup|open|title|championship|semifinal|quarterfinal|final)\b",
+    re.I,
+)
+
+
 def record_named_in(text: str) -> str | None:
     """The credential record the words name: the bank's names first, then generic degree words."""
+    sports_masters = bool(_SPORTS_MASTERS_RX.search(text or ""))
     for rx, rid in _name_index():
+        if rid == "cred.isced.7_masters" and sports_masters:
+            continue
         if rx.search(text):
             return rid
-    return next((r for rx, r in WORDS_TO_RECORD if rx.search(text)), None)
+    return next((r for rx, r in WORDS_TO_RECORD if not (r == "cred.isced.7_masters" and sports_masters) and rx.search(text)), None)
 
 
 @lru_cache(maxsize=1)

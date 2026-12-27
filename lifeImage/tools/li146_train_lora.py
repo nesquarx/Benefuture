@@ -43,26 +43,55 @@ def guard_no_dev_or_test_overlap(rows: list[dict[str, Any]], dev_path: Path = DE
         raise ValueError(f"Training bank overlap with dev set forbidden: {overlap[:5]}")
 
 
+def default_bank_paths(bank_dir: Path | None = None) -> list[Path]:
+    d = bank_dir or (ROOT / "data/library/li146")
+    out: list[Path] = []
+    if (d / "neon_bank_li146_v1.jsonl").exists():
+        out.append(d / "neon_bank_li146_v1.jsonl")
+    out.extend(sorted(d.glob("samples_*.jsonl")))
+    return out
+
+
 def build_step1_sft_example(row: dict[str, Any]) -> dict[str, Any]:
-    focus = str(row.get("focus") or "the focus person").strip()
+    entity_kind = str(row.get("entity_kind") or "person").strip().lower()
+    is_org = entity_kind == "organisation"
+    default_focus = "the focus organisation" if is_org else "the focus person"
+    focus_label = "Focus organisation" if is_org else "Focus person"
+    focus = str(row.get("focus") or default_focus).strip()
     text = str(row.get("text") or "").strip()
-    ann = prestep.annotate_paragraph(text, focus)
-    user_content = f"Focus person: {focus}\n{prestep.format_prestep_context(ann)}\n\nParagraph:\n{text}"
+    ann = prestep.annotate_paragraph(text, focus, entity_kind=entity_kind)
+    user_content = f"{focus_label}: {focus}\n{prestep.format_prestep_context(ann)}\n\nParagraph:\n{text}"
 
     acts_out = []
+    confs: list[float] = []
     for a in row.get("acts") or []:
+        conf = round(max(0.01, min(0.99, float(a.get("confidence", 0.85) or 0.85))), 3)
+        confs.append(conf)
+        out_text = str(a.get("outcome_text") or "")
+        out_str = str(a.get("outcome_strength") or "").strip().lower()
+        if out_str not in ("strong", "weak") or not out_text.strip():
+            out_str = ""
+        # Match step1.build_step1_schema() property order: `span` BEFORE `verb`.
         acts_out.append({
-            "verb": str(a.get("verb") or ""),
             "span": str(a.get("span") or ""),
+            "verb": str(a.get("verb") or ""),
             "actor": str(a.get("actor") or "focus"),
             "status": str(a.get("status") or "occurred"),
             "agency": str(a.get("agency") or "participant"),
-            "outcome_text": str(a.get("outcome_text") or ""),
+            "outcome_text": out_text,
+            "outcome_strength": out_str,
+            "no_leaf_fits": bool(a.get("no_leaf_fits", False)),
             "life_stage": str(a.get("life_stage") or "unspecified"),
-            "confidence": round(float(a.get("confidence", 0.85) or 0.85), 3),
+            "confidence": conf,
         })
+    overall_conf = row.get("overall_confidence")
+    if overall_conf is None:
+        overall_conf = round(sum(confs) / len(confs), 3) if confs else 0.85
+    else:
+        overall_conf = round(max(0.01, min(0.99, float(overall_conf))), 3)
     target = {
         "life_stage": str(row.get("life_stage") or "unspecified"),
+        "overall_confidence": overall_conf,
         "acts": acts_out,
     }
     return {
@@ -160,16 +189,26 @@ def build_step3_sft_example(
     }
 
 
+def _filter_not_domains(candidates: list[dict[str, Any]], not_domains: frozenset[str], top_k: int) -> list[dict[str, Any]]:
+    if not not_domains:
+        return candidates[:top_k]
+    return [c for c in candidates if str(c.get("id") or "") not in not_domains][:top_k]
+
+
 def build_lora_dataset(
-    bank_paths: Path | list[Path] = DEFAULT_BANK,
+    bank_paths: Path | list[Path] | None = None,
     data_dir: Path = DEFAULT_DATA_DIR,
     *,
     dev_path: Path = DEFAULT_DEV,
     graph_path: Path = DEFAULT_GRAPH,
     top_k: int = 25,
     valid_share: float = 0.10,
+    filter_credentials: bool = True,
 ) -> dict[str, Any]:
-    paths = [bank_paths] if isinstance(bank_paths, Path) else list(bank_paths)
+    if bank_paths is None:
+        paths = default_bank_paths()
+    else:
+        paths = [bank_paths] if isinstance(bank_paths, Path) else list(bank_paths)
     rows: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
     for bp in paths:
@@ -189,6 +228,12 @@ def build_lora_dataset(
     step1.guard_not_sealed_test(dev_path)
     guard_no_dev_or_test_overlap(rows, dev_path)
 
+    not_domains: frozenset[str] = frozenset()
+    if filter_credentials:
+        from lifeimage import li146_credential_attach as attach
+
+        not_domains = attach.credential_context()[0]
+
     graph = step1.load_domain_graph(graph_path)
     sl = ext.GraniteShortlister(graph)
     train_ex: list[dict[str, Any]] = []
@@ -196,19 +241,22 @@ def build_lora_dataset(
     n_s1 = n_s3 = 0
 
     for row in rows:
-        pid = str(row["id"])
-        bucket = int(hashlib.sha256(pid.encode("utf-8")).hexdigest()[:8], 16) / float(0xFFFFFFFF)
+        para_text = str(row.get("text") or "")
+        # Hash normalized paragraph text (not row id) so paired multi-subject rows stay in the same split.
+        norm_text = " ".join(para_text.split()).lower() or str(row["id"])
+        bucket = int(hashlib.sha256(norm_text.encode("utf-8")).hexdigest()[:8], 16) / float(0xFFFFFFFF)
         target_list = valid_ex if bucket < valid_share else train_ex
 
         ex1 = build_step1_sft_example(row)
         target_list.append({"messages": ex1["messages"]})
         n_s1 += 1
 
-        para_text = str(row.get("text") or "")
+        fetch_k = top_k + 8 if not_domains else top_k
         for act in row.get("acts") or []:
             if act.get("actor") != "focus":
                 continue
-            cands = sl.shortlist(str(act.get("span") or ""), verb=str(act.get("verb") or ""), top_k=top_k)
+            raw_cands = sl.shortlist(str(act.get("span") or ""), verb=str(act.get("verb") or ""), top_k=fetch_k)
+            cands = _filter_not_domains(raw_cands, not_domains, top_k)
             ex3 = build_step3_sft_example(
                 act,
                 para_text,
@@ -225,11 +273,13 @@ def build_lora_dataset(
     (data_dir / "valid.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in valid_ex) + "\n", encoding="utf-8")
     return {
         "data_dir": str(data_dir),
+        "bank_files": len(paths),
         "bank_rows": len(rows),
         "step1_examples": n_s1,
         "step3_examples": n_s3,
         "train_examples": len(train_ex),
         "valid_examples": len(valid_ex),
+        "credential_not_domains_filtered": len(not_domains),
     }
 
 
@@ -238,11 +288,15 @@ def run_mlx_lora(
     adapter_dir: Path = DEFAULT_ADAPTER_DIR,
     *,
     model_name: str = DEFAULT_MODEL,
-    iters: int = 200,
+    iters: int = 400,
     lr: float = 2e-5,
     num_layers: int = 16,
     grad_accum: int = 4,
     max_seq_length: int = 3072,
+    steps_per_eval: int = 100,
+    val_batches: int = 25,
+    save_every: int = 400,
+    resume_adapter_file: Path | None = None,
 ) -> int:
     adapter_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
@@ -259,11 +313,13 @@ def run_mlx_lora(
         "--max-seq-length", str(max_seq_length),
         "--grad-checkpoint",
         "--steps-per-report", "20",
-        "--steps-per-eval", "40",
-        "--val-batches", "10",
-        "--save-every", "100",
+        "--steps-per-eval", str(steps_per_eval),
+        "--val-batches", str(val_batches),
+        "--save-every", str(save_every),
         "--adapter-path", str(adapter_dir),
     ]
+    if resume_adapter_file is not None:
+        cmd.extend(["--resume-adapter-file", str(resume_adapter_file)])
     print("[LORA] Running:", " ".join(cmd), flush=True)
     res = subprocess.run(cmd, check=False)
     return int(res.returncode)
@@ -271,21 +327,26 @@ def run_mlx_lora(
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--bank", type=Path, action="append", default=[], help="One or more verified training bank JSONL files")
+    ap.add_argument("--bank", type=Path, action="append", default=[], help="One or more verified training bank JSONL files (default: all active bank files)")
     ap.add_argument("--dev", type=Path, default=DEFAULT_DEV)
     ap.add_argument("--graph", type=Path, default=DEFAULT_GRAPH)
     ap.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
     ap.add_argument("--adapter-dir", type=Path, default=DEFAULT_ADAPTER_DIR)
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--top-k", type=int, default=25)
-    ap.add_argument("--iters", type=int, default=200)
+    ap.add_argument("--iters", type=int, default=400)
     ap.add_argument("--lr", type=float, default=2e-5)
+    ap.add_argument("--num-layers", type=int, default=16)
     ap.add_argument("--max-seq-length", type=int, default=3072)
+    ap.add_argument("--steps-per-eval", type=int, default=100)
+    ap.add_argument("--val-batches", type=int, default=25)
+    ap.add_argument("--save-every", type=int, default=400)
+    ap.add_argument("--resume-adapter-file", type=Path, default=None)
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--train", action="store_true")
     args = ap.parse_args(argv)
 
-    banks = list(args.bank) if args.bank else [DEFAULT_BANK]
+    banks = list(args.bank) if args.bank else default_bank_paths()
     if args.build or not (args.data_dir / "train.jsonl").exists():
         rep = build_lora_dataset(banks, args.data_dir, dev_path=args.dev, graph_path=args.graph, top_k=args.top_k)
         print(json.dumps(rep, indent=2), flush=True)
@@ -296,7 +357,12 @@ def main(argv: list[str] | None = None) -> int:
             model_name=args.model,
             iters=args.iters,
             lr=args.lr,
+            num_layers=args.num_layers,
             max_seq_length=args.max_seq_length,
+            steps_per_eval=args.steps_per_eval,
+            val_batches=args.val_batches,
+            save_every=args.save_every,
+            resume_adapter_file=args.resume_adapter_file,
         )
         return rc
     return 0
