@@ -1,6 +1,6 @@
 # Convergence & Population-Diversity Sizing Report
 
-- **Commit**: `64acd911e4cba5b2545eb5dfd5fd8d164588b1df`
+- **Commit**: `7374fc9e1fbdabaf3b0531cb91da6bb2b3b032cf`
 - **Sharded Execution**: Consolidated across parallel shards
 - **Convergence Criteria**: Running-mean settling within `10%` (`3%` for M5 accuracy), between-seed relative 95% CI half-width `<= 10%`, and signal-to-noise `z = mean / se >= 3.0`.
 
@@ -26,19 +26,19 @@
 ## 2. M3c Calibrated Realistic Economy (Log-Normal Agent Skills)
 | Total Steps (`50` init + active, `n = 80`, `8` agents) | Post-Init `floor_u` Gain ± SE | Rel 95% Half-Width | `z` (`mean/se`) | `floor_h` Rel 95% Half-Width |
 |---|---|---|---|---|
-| `100` (`50` active) | 50.56 ± 1.19 | 4.6% | 42.4 | 2.0% |
-| `150` (`100` active) | 104.35 ± 2.11 | 4.0% | 49.5 | 3.2% |
-| `250` (`200` active) | 215.02 ± 2.69 | 2.5% | 79.9 | 3.1% |
-| `350` (`300` active) | 323.60 ± 3.06 | 1.9% | 105.6 | 2.1% |
-| `400` (`350` active) | 377.63 ± 4.08 | 2.1% | 92.5 | 2.3% |
+| `100` (`50` active) | 48.79 ± 0.58 | 2.3% | 83.6 | 5.0% |
+| `150` (`100` active) | 101.65 ± 1.88 | 3.6% | 54.2 | 4.0% |
+| `250` (`200` active) | 214.66 ± 3.00 | 2.7% | 71.6 | 1.8% |
+| `350` (`300` active) | 324.28 ± 3.92 | 2.4% | 82.8 | 1.9% |
+| `400` (`350` active) | 380.57 ± 3.93 | 2.0% | 96.9 | 1.9% |
 
 | Diverse Population (`n` beings, `n_agents` log-normal, `150` steps) | Post-Init `floor_u` Gain ± SE | Rel 95% Half-Width | `z` (`mean/se`) | Gain / Being | Gain / Plan |
 |---|---|---|---|---|---|
-| `n = 20`, `agents = 4`, `plans = 10` | 248.89 ± 3.76 | 3.0% | 66.2 | 12.444 | 24.89 |
-| `n = 40`, `agents = 6`, `plans = 10` | 185.02 ± 4.91 | 5.2% | 37.7 | 4.625 | 18.50 |
-| `n = 80`, `agents = 8`, `plans = 10` | 101.77 ± 1.56 | 3.0% | 65.2 | 1.272 | 10.18 |
-| `n = 160`, `agents = 12`, `plans = 20` | 89.10 ± 0.68 | 1.5% | 130.5 | 0.557 | 4.45 |
-| `n = 240`, `agents = 16`, `plans = 30` | 109.85 ± 0.72 | 1.3% | 152.6 | 0.458 | 3.66 |
+| `n = 20`, `agents = 4`, `plans = 10` | 252.99 ± 4.86 | 3.8% | 52.0 | 12.650 | 25.30 |
+| `n = 40`, `agents = 6`, `plans = 10` | 190.71 ± 2.26 | 2.3% | 84.4 | 4.768 | 19.07 |
+| `n = 80`, `agents = 8`, `plans = 10` | 101.65 ± 1.88 | 3.6% | 54.2 | 1.271 | 10.16 |
+| `n = 160`, `agents = 12`, `plans = 20` | 90.50 ± 1.34 | 2.9% | 67.5 | 0.566 | 4.53 |
+| `n = 240`, `agents = 16`, `plans = 30` | 111.39 ± 0.90 | 1.6% | 124.4 | 0.464 | 3.71 |
 
 ## 3. M5 Governance with Diverse Voter Skills & Ability Caps
 | Decisions (`n_voters = 60`) | Accuracy Mean ± SE | Acc 95% Half-Width | Wisdom Gain vs Equal ± SE | Wisdom Gain `z` |
