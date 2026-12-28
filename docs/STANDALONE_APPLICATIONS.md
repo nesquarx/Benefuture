@@ -1,67 +1,129 @@
-# Benefuture in Pieces: Standalone Novel Syntheses Ready for Modern Systems
+# Benefuture in Pieces: Novel Primitives & Standalone Syntheses Ready for Modern Systems
 
 **Date:** 2026-12-28  
-**Primary Corpus:** [Benefuture](../README.md) (632 proved Lean 4 theorems across 57 files on `main` / `origin/main`, calibrated Julia simulations, specification & wiki corpus)  
-**Epistemic Standard:** *Proved* means proved of the definitions as written (never overstating theorem scope or citing definitions as theorems). *Simulated* means measured in toy worlds whose agents are not real people or language models, with exact seed counts and preconditions from [CLAIMS.md](CLAIMS.md) and [BACKPROPAGATION.md](BACKPROPAGATION.md). *Standalone Synthesis* denotes proposed modern-system integrations. *Open / Detached Limits* denotes failure boundaries when run outside the full framework.
-
-> [!IMPORTANT]
-> **Aligned with Ratified Rulings (`8.238`, `8.248`, `8.255`, `8.258`, `8.260`, `8.262`):**
-> - `G` is each entity's own goal; only freedom's gate (`Fr`) refuses an action (`8.238`).
-> - Standing, being, and personhood are graded thresholds over output capabilities and coherence—the same for any substrate (`8.262 [R]`).
-> - Valid rewards for revealing flaws or averting harm are always paid (commons-advanced if the responsible party cannot, `8.255`), while staging deterrence holds unconditionally only for solvent pairs—insolvent stagers require tracing chance above `0.13–0.45` (reward-share dependent) plus justice (`8.260`, `P112`).
-> - Deployments widen in stages like clinical trials (`8.258`: score-only → narrow cohorts → broader rollout).
+**Primary Corpus:** [Benefuture](../README.md) (632 proved Lean 4 theorems across 57 files, calibrated Julia simulations, specification & wiki corpus)  
+**Epistemic Standard:** *Proved* means proved of the definitions as written. *Simulated* means measured in toy worlds whose agents are not real people or language models, with exact seed counts and preconditions from [CLAIMS.md](CLAIMS.md) and [BACKPROPAGATION.md](BACKPROPAGATION.md). *Standalone Synthesis* denotes proposed modern-system integrations. *Open / Detached Limits* denotes failure boundaries when run outside the full framework.
 
 ---
 
 ## 1. Executive Summary & The Four-Gate Selection Filter
 
-Many individual building blocks inside Benefuture are established ideas on their own: Brier scores, bug bounties, liquid democracy, escrow, Shapley values, and Ostrom's commons principles. **None of those generic components are counted here.** This report isolates **Benefuture's genuinely novel syntheses and cross-disciplinary integrations**—specifically asking which ones *beat today's status quo even when detached from the rest of Benefuture* and have a realistic *is → ought* adoption path.
+Many generic building blocks inside Benefuture are established textbook ideas on their own: plain Brier scores, plain bug bounties, plain liquid democracy, plain escrow, plain Shapley values, and Ostrom's commons principles. **None of those generic retellings are counted here.** This report isolates both:
+- **6 genuinely novel basic primitives** — compact, drop-in mathematical, epistemic, and ontological building blocks with no direct off-the-shelf modern equivalent; and
+- **7 compound institutional syntheses** — cross-disciplinary integrations that *beat today's status quo even when detached from the rest of Benefuture* and have a realistic *is → ought* adoption path.
 
 ### The Four-Gate Filter
 
-Every candidate subsystem was tested against four gates:
+Every candidate primitive or system was tested against four gates:
 
-1. **Novelty / Synthesis:** Must represent a distinctive Benefuture composition or formal invariant, not a renamed textbook primitive.
+1. **Novelty / Non-Retelling:** Must be a distinctive Benefuture primitive, mathematical invariant, or cross-disciplinary synthesis—not a renamed standard mechanism.
 2. **Standalone Viability ("Detachment Test"):** Must produce net value when embedded inside existing legal, corporate, cloud, or open-source infrastructure—without requiring domain-locked currencies, full `TN` deployment, or global adoption.
 3. **Evidence Margin over Status Quo:** Must be backed by proved Lean 4 invariants (with counterexamples marking failure boundaries) and/or paired-seed Julia simulations or real-data checks in [CLAIMS.md](CLAIMS.md) / [BACKPROPAGATION.md](BACKPROPAGATION.md).
 4. **Clear `Is → Ought` Path:** Must offer an incentive-compatible, staged wedge (score-only → narrow pilot → operational rollout, per `8.258`) that adopters would rationally choose over incumbent tools.
 
 ```mermaid
 flowchart TD
-    Filter["4-Gate Filter: Novelty + Detachment + Evidence + Is->Ought"] --> M1["1. Credence Liquid Governance + Co-Error Dedup"]
-    Filter --> M2["2. Competing Chains + Murphy + Subgroup Refusal"]
-    Filter --> M3["3. Clawback Revelation + First-Knowledge Aversion"]
-    Filter --> M4["4. Record-Credence Escrow + Sampled Shapley"]
-    Filter --> M5["5. count_once + Truth-Level Caps + IHz Gating"]
-    Filter --> M6["6. Domain-Isolated Non-Cancelling Reputation"]
-    Filter --> M7["7. Dual-Buffer RA + Lexical Harm-Floor Screening"]
+    Filter["4-Gate Filter: Novelty + Detachment + Evidence + Is->Ought"] --> Prim["6 Novel Basic Primitives (Drop-In Building Blocks)"]
+    Filter --> Synth["7 Compound Institutional Syntheses"]
 
-    M1 --> T1["DAOs, Grant Panels, Risk Boards"]
-    M2 --> T2["Clinical AI, Eval Registries, ESG/Audit"]
-    M3 --> T3["Bug Bounties, AI Safety, Compliance"]
-    M4 --> T4["R&D Grants, Enterprise SLAs, OSS Funding"]
-    M5 --> T5["Dual-Use AI, PII Portals, Provenance"]
-    M6 --> T6["MCP/AI Registries, B2B & OSS Trust"]
-    M7 --> T7["Grid/Cloud/Health Reserves, Policy EIA"]
+    Prim --> P1["P1. Asymmetric Synergy (Sy / Ŝy + As)"]
+    Prim --> P2["P2. Operational U + Asymmetric Harm + BiasClaim"]
+    Prim --> P3["P3. Two-Context Deconvolution + Di_N Diversity"]
+    Prim --> P4["P4. Fuzzy Causal Domains + Resemblance Lineage"]
+    Prim --> P5["P5. Fork/Merge + Multi-Hop Liability + Crime/Accident"]
+    Prim --> P6["P6. Typed Admissibility-Guarded Thresholds (ParamSpace)"]
+
+    Synth --> M1["S1. Credence Liquid Governance + Co-Error Dedup"]
+    Synth --> M2["S2. Competing Chains + Murphy + Subgroup Refusal"]
+    Synth --> M3["S3. Clawback Revelation + First-Knowledge Aversion"]
+    Synth --> M4["S4. Record-Credence Escrow + Sampled Shapley"]
+    Synth --> M5["S5. count_once + Truth-Level Caps + IHz Gating"]
+    Synth --> M6["S6. Domain-Isolated Non-Cancelling Reputation"]
+    Synth --> M7["S7. Dual-Buffer RA + Lexical Harm-Floor Screening"]
 ```
-
-### Master Readiness Matrix (Seven Tier-1 Standalone Syntheses)
-
-| # | Benefuture-Novel Synthesis | Modern Target Systems | Evidence Base (Lean / Sim / Real Data) | Primary Synergy Tax | Drop-in Modern Proxy |
-| :- | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Calibration-weighted credence liquid democracy + co-error copy detection** | DAO treasuries, grant/guideline panels, risk boards, participatory budgeting | Lean proofs + **97% vs. 89%** (1P1V), **96% vs. 67%** (colluders), **96.8%** capped vs. **65.2%** uncapped; COVID-19 Hub persistence | Needs identity & real outcome tracking for calibration | eIDAS/KYC + org SSO + pre-registered KPIs |
-| **2** | **Competing measurement chains + Murphy detectability + cross-fitted subgroup refusal** | Clinical/FDA AI gates, AI eval registries, ESG/carbon verification, credit models | Lean proofs + harm-hiding chain demoted in **5–11 audits** (<4% rate); `0/64` & `0/128` stalls; `295/300` subgroup find | High latency (**2k–4k** records for 10% harmed subgroup) | Independent third-party audit consortia + staggered trials |
-| **3** | **Clawback-backed revelation + first-knowledge harm-aversion bounties** | Bug bounty pools, AI safety disclosure, compliance/antitrust, near-miss safety | Lean proofs + **99.7%** hidden-outcome recovery; solvent stagers always lose; insolvent tracing bar `0.13–0.45` | Clawbacks fail on insolvent/anonymous actors | Vendor security bonds, statutory levies, D&O insurance |
-| **4** | **Record-credence probabilistic escrow + value-added sampled-Shapley settlement** | R&D/philanthropic grants (fixing SIBs), AI/software SLAs, OSS retro-funding | Lean proofs + **4/12 vs. 0/12** non-halting under heavy tails; `+51 ± 16` floor growth; exact sample efficiency | Requires observable outcome deltas & anti-gaming audits | Milestone APIs + independent evaluator retainers |
-| **5** | **Non-censorship `count_once` + unprovable truth-level caps + `IHz` educational gating** | Dual-use AI capability gating, PII portals, provenance/community-note layers | Lean proofs + **+0.045** accuracy (`z = 7.3`), adoption cut **1.00 → 0.65**; harm cut **11.5 ± 1.0** | No automated truth-level classifier yet (`8.167a`) | `C2PA`/cryptographic provenance + LMS exam gating |
-| **6** | **Domain-isolated, non-cancelling asymmetric reputation ledgers** | AI-agent/MCP tool registries, B2B supply chains, peer licensing, OSS trust | Lean proofs + honesty separated from skill; peer standing restored **194 vs. 197** (from `79`) | Sybil/whitewashing & long-con vulnerabilities | Hardware/org attestation + signed commit/deployment logs |
-| **7** | **Dual-buffer `RA` (stock + extraction) + lexical harm-floor decision screening** | Grid/cloud/healthcare/water reserves, regulatory impact assessments, AI launch gates | Lean proofs + **97%** unmet-basics harm cut (`8.242`); **8/9** `E4` replays right; **100%/94%** `E5` robustness | Requires explicit judgment tables for non-market harms | Published uncertainty intervals + statutory reserve mandates |
 
 ---
 
-## 2. Seven Benefuture Syntheses Ready for Standalone Application Today
+## 2. Six Novel Basic Primitives Ready as Drop-In Building Blocks
 
-### 2.1 Calibration-Weighted Credence Liquid Governance with Co-Error Copy Detection
+Unlike full subsystems, these six primitives require **zero institutional overhaul**—most compile to pure functions (already exported via `BenefutureReference/` with differential test vectors) or compact JSON/SQL schemas that plug straight into existing ML, analytics, security, or multi-agent stacks.
+
+| # | Benefuture-Novel Primitive | Core Innovation vs. Textbook Default | Immediate Modern Targets | Evidence Anchor |
+| :- | :--- | :--- | :--- | :--- |
+| **P1** | **Asymmetric Synergy (`Sy` / `Ŝy`) & `As` Normalization** | Replaces linear sums & Cobb–Douglas with superlinear loss aversion, pairwise synergy, conflict penalty, and threshold normalization | Multi-objective RLHF/ML reward scalarization, A/B OEC+guardrail scoring, KPI rollups | 10 Lean theorems ([Synergy.lean](../Benefuture/Math/Synergy.lean)) |
+| **P2** | **Operational `U` & Reference-Anchored Harm (`BiasClaim`)** | Scores `PrAcc + CE - Cy`; tracks `U`-harm from max & `H`-harm from rolling avg; separates raw affect from auditable `BiasClaim` | Model selection, recommender health metrics, EdTech forgetting tracking (`8.253`/`8.254`) | 9 Lean theorems ([Truth.lean](../Benefuture/Epistemology/Truth.lean), [Priorities.lean](../Benefuture/Axiology/Priorities.lean), [ReviewFindings.lean](../Benefuture/Proposed/ReviewFindings.lean)) |
+| **P3** | **Two-Context Deconvolution & `Di_N` Anti-Monoculture** | Separates hype/promotion confounding from organic reception; triggers diversity only on stagnation without penalizing winners | Content/app ranking, generative-AI diversity & anti-collapse controllers | 9 Lean theorems + `P70` (`24` seeds, `z = 3.0`) |
+| **P4** | **Emergent Fuzzy Domains & Resemblance Lineage** | Per-relation partition of unity (`Σ Wt = 1`, zero double-counting) + observed compositional `subsethood_ref` across renames | AI model/fine-tune safety-lineage registries, ESG ledgers, data catalogs | 9 Lean theorems + `P89` (`60` paired seeds) |
+| **P5** | **Fork/Merge Conservation, Multi-Hop Liability, & `Crime`/`Accident` Split** | Conserves social power on copy/merge; blocks subordinate liability shields; replaces "should have known" with recorded exposure | Multi-agent AI/MCP SDKs, cloud IAM, SRE postmortem workflows | 14 Lean theorems + `P69` (`24` seeds) & `P23` |
+| **P6** | **Typed Admissibility-Guarded Thresholds (`ParamSpace`)** | Splits empirical perturbable cutoffs (`n·δ` drift bound) from debatable normative gates inside a proved `Admissible` space | T&S policy engines, fintech fraud cutoffs, cloud SLO controllers | 8 Lean theorems (stability guarantee; `0` tuning lift at `z = 3`) |
+
+### 2.1 P1 — Asymmetric Synergy & Squashed-Synergy Aggregator (`Sy` / `Ŝy` + `As`)
+
+- **Status Quo Gap:** Linear weighted sums allow large trivial gains to cancel severe harm; multiplicative/Cobb–Douglas aggregators collapse to zero when any single metric is zero and break on signed (negative) vectors. Neither handles sub-unitary scale inversion when loss exponents exceed gain exponents.
+- **What Is Genuinely Bf-Novel:** A single closed-form signed aggregator combining super-additive pairwise synergy, superlinear loss aversion (`q₋ > q₊`), an explicit gain–loss conflict penalty (`-λ Φ₊Φ₋ / (Φ₊ + Φ₋)`), odd-symmetric saturation (`Ŝy`), and **context-threshold normalization (`As`)** guaranteeing every significant input has magnitude `≥ 1`:
+  $$\Phi_s = \sum_i w_{s,i} a_{s,i}^{q_s} + \kappa\sqrt{\sum_{i<j} w_{s,i} w_{s,j} (a_{s,i} a_{s,j})^{q_s}}, \quad Sy = \Phi_+ - \Phi_- - \lambda\frac{\Phi_+\Phi_-}{\Phi_+ + \Phi_-}, \quad \hat{Sy}(s) = \frac{\operatorname{sgn}(s)|s|^\nu}{|s|^\nu + h^\nu}$$
+  Default governed parameters: `κ = 1, q₊ = 1.1, q₋ = 1.5, λ = ½, ν = 1`.
+- **Proved & Simulated Evidence:** *Proved (Lean 4, [Synergy.lean](../Benefuture/Math/Synergy.lean)):* single-item fallback (`net_synergy_signed_single_gain`), strict conflict drag (`equal_gains_and_losses_are_negative`), upper-regime loss aversion (`loss_aversion_holds_above_one`), sub-unitary counterexample (`loss_aversion_fails_below_one`), normalization fix (`significant_assessment_preserves_loss_aversion`), Pareto monotonicity (`net_synergy_raw_strict_mono_plus`, `net_synergy_raw_strict_anti_minus`), and saturation bounds (`squashed_synergy_odd`, `squashed_synergy_bounds`, `squashed_synergy_strictly_monotone_nu_one`).
+- **Detachment Limits:** Requires `λ ∈ [0, 1]` and properly calibrated context thresholds `Th_Cx`; dividing by a badly chosen `Th_Cx` re-introduces sub-unitary distortion.
+- **Clear `Is → Ought` Path:** Drop in as a ~50-line pure-math library (matching `BenefutureReference/` vectors) for **multi-objective RLHF/ML reward scalarization** (stopping verbosity/helpfulness from offsetting safety regressions), **A/B test OEC + guardrail rollups**, and **engineering KPI dashboards**—first logging `Sy` beside existing linear scores before replacing them.
+
+### 2.2 P2 — Operational Understanding (`U`) & Reference-Anchored Asymmetric Harm (`BiasClaim`)
+
+- **Status Quo Gap:** ML evaluation treats predictive accuracy alone as understanding (ignoring causal explanation and complexity); engagement metrics treat addictive doom-scrolling identically to eudaimonic value; and single-reference harm formulas misclassify coming down from a hedonic spike as harm while missing forgetting and chronic stasis.
+- **What Is Genuinely Bf-Novel:** Three interlocking primitives: (1) **general/pragmatic understanding** `U = PrAcc + CE - (Cy | PrAcc)` rewarding causal simplicity; (2) **asymmetric reference points** (`U`-harm against *running maximum*, so forgetting is harm; `H`-harm against *rolling average*, so fading off a peak rush is not harm, while constant flat experience *is* harm via falling experiential variety); and (3) **auditable `BiasClaim` separation**, keeping raw telemetry untouched while applying a contestable `(1 - c·b)` discount for malicious, addictive, or sycophantic sources.
+- **Proved & Simulated Evidence:** *Proved (Lean 4):* `causal_model_strictly_dominates_blackbox` ([Truth.lean](../Benefuture/Epistemology/Truth.lean)); `happiness_score_eq`, `fully_biased_contributes_nothing`, `forgetting_is_harm`, `u_at_max_no_harm`, `h_at_or_above_average_no_harm`, `coming_down_not_harm` ([Priorities.lean](../Benefuture/Axiology/Priorities.lean)); `stasis_happiness_falls`, `stasis_is_harm` ([ReviewFindings.lean](../Benefuture/Proposed/ReviewFindings.lean)).
+- **Detachment Limits:** Requires an operational proxy for `CE` (e.g., intervention prediction error) and a governed rolling-window length; `BiasClaim` must be auditable to avoid subjective censorship.
+- **Clear `Is → Ought` Path:** Add `u_harm`, `h_harm`, and `BiasClaim` as shadow diagnostic metrics in **recommender-system health boards**, **EdTech retention/forgetting trackers** (`8.253`/`8.254`), and **ML experiment registries** before wiring them into ranking objectives.
+
+### 2.3 P3 — Two-Context Deconvolution & Novelty-Triggered Diversity (`Art` + `Di_N`)
+
+- **Status Quo Gap:** Recommender and app-store rankings conflate *organic quality* with *promotional hype / showcase confounding*, while naive diversity quotas artificially penalize genuinely high-performing winners even during rapid innovation.
+- **What Is Genuinely Bf-Novel:** Evaluating subjective/creative artifacts by **distribution matching** (`match(p, Distribution(q))`), surplus `(Tr_lvl(U) + N)_q`, and **two-context deconvolution** (comparing reception in hyped/promoted vs. organic contexts to strip confounding), paired with inverse-frequency novelty and a **stagnation-triggered anti-monoculture switch (`Di_N`)** that fires *only* when marginal value flattens—never disrupting flourishing growth.
+- **Proved & Simulated Evidence:** *Proved (Lean 4):* `art_value_nonneg`, `art_distribution_l1_loss_self`, `art_success_score_exact_match`, `art_success_score_bounds`, `art_surplus_value_nonneg` ([Art.lean](../Benefuture/Subgoals/Art.lean)); `zero_frequency_yields_maximal_novelty`, `positive_frequency_strictly_diminishes_novelty`, `monoculture_stagnation_triggers_diversity`, `flourishing_growth_avoids_diversity_injection` ([Diversity.lean](../Benefuture/Subgoals/Diversity.lean)). *Simulated (Julia, `P70`, 24 seeds):* Under `0.62` showcase-hype confounding, naive reception inverts ranking (`+0.2994`, `z = 3.0`), whereas two-context deconvolution restores the honest lead (`+0.5724`, `z = 3.0`; art wealth `+68.17` honest, `-27.14` hype). `Di_N_Balance` breaks monoculture in **24/24** seeds (`1.0 → 0.789`, `z = 3.0`) and fires **0/24** on calm controls.
+- **Detachment Limits:** Deconvolution requires at least two partially separable exposure contexts (e.g., organic holdout traffic vs. promoted feed); uniform confounding across all contexts cannot be separated.
+- **Clear `Is → Ought` Path:** Run organic-holdout vs. promoted-feed deconvolution in **content/marketplace ranking** and attach stagnation-gated `Di_N` bonuses to **generative-AI / model-collapse diversity controllers** and R&D exploration budgets.
+
+### 2.4 P4 — Emergent Fuzzy Causal Domains, Per-Relation Partition of Unity, & Resemblance Lineage (`Dn` + `subsethood_ref`)
+
+- **Status Quo Gap:** Fixed category taxonomies double-count multi-disciplinary work across topic tags, while ID-based safety tracking resets an artifact's risk history whenever a vendor renames a model, product, or fine-tune.
+- **What Is Genuinely Bf-Novel:** (1) Fuzzy domains emerging from measured co-occurrence rather than declared labels, enforcing a **per-relation-type partition of unity** (`Σ Wt = 1` within causal, structural, and communicative relations separately—zero double-counting inside any type); and (2) **resemblance-based lineage (`subsethood_ref`)** that matches changed techniques/artifacts by observed compositional overlap rather than declared parent IDs.
+- **Proved & Simulated Evidence:** *Proved (Lean 4):* `disjoint_domains_have_zero_overlap`, `relation_partition_sums_to_one`, `aggregate_no_double_count_per_relation`, `relation_conservation_per_type`, `aggregate_monotonicity` ([Domain.lean](../Benefuture/Ontology/Domain.lean)); `fuzzy_subsethood_in_unit_interval`, `fuzzy_subsethood_self`, `fuzzy_subsethood_rename_invariant`, `hierarchy_fixed_point_exists` ([DomainHierarchy.lean](../Benefuture/Proposed/DomainHierarchy.lean)). *Simulated (Julia, `P89`, `8.212`, `8.214`, 60 paired seeds):* Cosmetic changes stay within 10% of keeping the original ID (`4.7%` more holder harm at 10 years) and hiding a declared parent gains nothing.
+- **Detachment Limits:** A *disguise*—changing observed surface composition while preserving hidden harmful effect—still sheds inherited records (`+11%` harm at 10 years, `+43%` at 20). Resemblance also degrades when inherited records are diluted linearly by partial overlap rather than kept whole.
+- **Clear `Is → Ought` Path:** Deploy per-relation partition schemas in **ESG/supply-chain risk ledgers** and **enterprise data catalogs**, and add `subsethood_ref` weight/feature similarity checks to **AI model registries** to block rename-to-reset safety evasion.
+
+### 2.5 P5 — Cognitive Fork/Merge Conservation, Multi-Hop Influence Liability, & `Crime`/`Accident` Split
+
+- **Status Quo Gap:** Modern software/AI stacks have **no native accounting primitive** for copying or merging agents (letting spawned sub-agents multiply rate limits, quotas, or votes); let orchestrators hide behind disposable worker agents; and rely on vague "should have known" negligence standards instead of observable exposure.
+- **What Is Genuinely Bf-Novel:** Three paired primitives: (1) **exact fork/merge conservation**—forking divides social power (currency, reputation, base vote) and assigns zero initial novelty while merging conserves reputation and accumulates novelty; (2) **multi-hop influence liability** (`propagated_liability_pos`) transmitting causal liability upstream to controlling orchestrators/sponsors; and (3) a mutually exclusive **`Crime` vs. bounded-capacity `Accident + Mandated Education`** split driven strictly by *recorded exposure* (never vague "should have known"), where repeating after mandated education is provably informed.
+- **Proved & Simulated Evidence:** *Proved (Lean 4):* `fork_initial_novelty_is_zero`, `fork_conserves_social_capital`, `fork_conserves_per_domain_currency`, `merge_conserves_reputation`, `merge_accumulates_novelty`, `influencer_shares_positive_liability`, `full_control_shares_full_liability`, `propagated_liability_pos` ([Entity.lean](../Benefuture/Ontology/Entity.lean)); `copies_add_no_diversity` ([PopulationDirection.lean](../Benefuture/Proposed/PopulationDirection.lean)); `crime_and_accident_mutually_exclusive`, `accident_contributor_le_cap`, `mandated_education_informs_repeat`, `doing_allowing_parity_when_informed_duty`, `bystander_omission_zero_responsibility` ([Justice.lean](../Benefuture/Subgoals/Justice.lean)). *Simulated (Julia, `P69`, `P23`, `W9`):* Open-escrow fork/merge conserves ledgers to `< 1e-12` (`24/24` seeds) with exact base-vote conservation; multi-hop liability + caps/overflow/AdvAp disperses hub concentration **0.846 → 0.246** (`P23`).
+- **Detachment Limits:** Fork conservation triggers only when a copy is recognized as one (requires parent-spawn tracing or identity binding); measuring true multi-hop *control factor* outside deterministic orchestrator graphs remains judgment-heavy.
+- **Clear `Is → Ought` Path:** Ship directly inside **multi-agent AI / MCP orchestrator SDKs** (spawned sub-agents inherit split rate limits/budgets and zero fresh trust, while root callers retain liability), and adopt the recorded-exposure `Accident + Mandated Education` rule in **SRE blameless-postmortem & cloud IAM governance**.
+
+### 2.6 P6 — Typed, Admissibility-Guarded Adaptive Thresholds (`Th` + `SigThGv` + `ParamSpace`)
+
+- **Status Quo Gap:** Production systems scatter magic cutoffs across YAML files, SQL queries, and code constants; under operational stress teams silently relax thresholds (race to the bottom) or allow cumulative small tweaks to drift past safety invariants without tripping per-edit reviews.
+- **What Is Genuinely Bf-Novel:** Treating thresholds as **first-class typed objects** partitioned into (a) empirical perturbable parameters (evolving only inside a mathematically verified `Admissible` polytope with bounded linear drift `n·δ`) and (b) debatable normative gates (routed explicitly to governance)—while explicitly documenting the counterexample that *per-step bounds alone do not stop cumulative drift* (`sub_threshold_steps_pass_any_limit`).
+- **Proved & Simulated Evidence:** *Proved (Lean 4):* `perturbed_threshold_remains_positive` ([Threshold.lean](../Benefuture/Measurement/Threshold.lean)); `bootstrap_admissible`, `governed_params_admissible`, `perturb_run_drift`, `admissible_loss_aversion`, `admissible_forgiveness_bias` ([ParamSpace.lean](../Benefuture/Systems/ParamSpace.lean)); `threshold_governance_soundness` ([Antifragility.lean](../Benefuture/Axioms/Antifragility.lean)); `bounded_adaptations_bound_drift`, counterexample `sub_threshold_steps_pass_any_limit` ([ReviewFindings.lean](../Benefuture/Proposed/ReviewFindings.lean)). *Honest Sim Boundary:* Composed-world thresholds settle inside admissibility, while **0/46** standard, **0/71** wide, and **0/18** 50-year coupled toy settings showed improvement over bootstrap defaults at `z = 3` ([README.md](../README.md))—this primitive delivers **structural safety and auditability**, not guaranteed performance lift over well-chosen defaults.
+- **Detachment Limits:** Does not guarantee optimal threshold values, only that adaptations preserve declared invariants (`λ ∈ [0, 1]`, positive cutoffs, ordered severities, cumulative drift alerts).
+- **Clear `Is → Ought` Path:** Export `ParamSpace` as a typed JSON/Pydantic/OPA policy schema with a **CI admissibility gate** and cumulative-drift budget for **trust-and-safety rules, fintech fraud cutoffs, and cloud SLO auto-tuners**.
+
+---
+
+## 3. Seven Compound Institutional Syntheses Ready for Standalone Application Today
+
+### Master Readiness Matrix (Seven Compound Syntheses)
+
+| # | Benefuture-Novel Synthesis | Modern Target Systems | Evidence Base (Lean / Sim / Real Data) | Primary Synergy Tax | Drop-in Modern Proxy |
+| :- | :--- | :--- | :--- | :--- | :--- |
+| **S1** | **Calibration-weighted credence liquid democracy + co-error copy detection** | DAO treasuries, grant/guideline panels, risk boards, participatory budgeting | Lean proofs + **97% vs. 89%** (1P1V), **96% vs. 67%** (colluders), **96.8%** capped vs. **65.2%** uncapped; COVID-19 Hub persistence | Needs identity & real outcome tracking for calibration | eIDAS/KYC + org SSO + pre-registered KPIs |
+| **S2** | **Competing measurement chains + Murphy detectability + cross-fitted subgroup refusal** | Clinical/FDA AI gates, AI eval registries, ESG/carbon verification, credit models | Lean proofs + harm-hiding chain demoted in **5–11 audits** (<4% rate); `0/64` & `0/128` stalls; `295/300` subgroup find | High latency (**2k–4k** records for 10% harmed subgroup) | Independent third-party audit consortia + staggered trials |
+| **S3** | **Clawback-backed revelation + first-knowledge harm-aversion bounties** | Bug bounty pools, AI safety disclosure, compliance/antitrust, near-miss safety | Lean proofs + **99.7%** hidden-outcome recovery; solvent stagers always lose; insolvent tracing bar `0.13–0.45` | Clawbacks fail on insolvent/anonymous actors | Vendor security bonds, statutory levies, D&O insurance |
+| **S4** | **Record-credence probabilistic escrow + value-added sampled-Shapley settlement** | R&D/philanthropic grants (fixing SIBs), AI/software SLAs, OSS retro-funding | Lean proofs + **4/12 vs. 0/12** non-halting under heavy tails; `+51 ± 16` floor growth; exact sample efficiency | Requires observable outcome deltas & anti-gaming audits | Milestone APIs + independent evaluator retainers |
+| **S5** | **Non-censorship `count_once` + unprovable truth-level caps + `IHz` educational gating** | Dual-use AI capability gating, PII portals, provenance/community-note layers | Lean proofs + **+0.045** accuracy (`z = 7.3`), adoption cut **1.00 → 0.65**; harm cut **11.5 ± 1.0** | No automated truth-level classifier yet (`8.167a`) | `C2PA`/cryptographic provenance + LMS exam gating |
+| **S6** | **Domain-isolated, non-cancelling asymmetric reputation ledgers** | AI-agent/MCP tool registries, B2B supply chains, peer licensing, OSS trust | Lean proofs + honesty separated from skill; peer standing restored **194 vs. 197** (from `79`) | Sybil/whitewashing & long-con vulnerabilities | Hardware/org attestation + signed commit/deployment logs |
+| **S7** | **Dual-buffer `RA` (stock + extraction) + lexical harm-floor decision screening** | Grid/cloud/healthcare/water reserves, regulatory impact assessments, AI launch gates | Lean proofs + **97%** unmet-basics harm cut (`8.242`); **8/9** `E4` replays right; **100%/94%** `E5` robustness | Requires explicit judgment tables for non-market harms | Published uncertainty intervals + statutory reserve mandates |
+
+### 3.1 S1 — Calibration-Weighted Credence Liquid Governance with Co-Error Copy Detection
 
 - **Status Quo Failure Mode:** One-person-one-vote (`1P1V`) discards expertise and stake; plain liquid democracy concentrates power into "super-voters" (*LiquidFeedback*) and breaks under vote-buying/bribery; stated-confidence voting is captured by overconfident or colluding blocs; and bridging-based systems (*Community Notes*) still suffer low publication throughput (>90% of notes never display) and opaque latent ideological clustering.
 - **What Is Genuinely Bf-Novel:** Combining **four** rules inside one ballot pipeline: (1) domain-scoped reputation expertise capped below dominance (`anti_halo`, `!transfer`), (2) *logit* vote weight scaled by each voter's **empirical calibration record** (`PrAcc`) rather than stated confidence alone, (3) **shared-error copy detection** (`coerror_copy_ref`) that collapses copied ballots by *shared mistakes on known outcomes*—never penalizing honest deliberation that reaches the same right answer—and (4) **minority-option exploration** so hidden outcomes stay observable for auditing.
@@ -76,7 +138,7 @@ flowchart TD
 
 ---
 
-### 2.2 Competing Measurement Chains, Murphy Detectability Gates, & Cross-Fitted Subgroup Harm Refusal
+### 3.2 S2 — Competing Measurement Chains, Murphy Detectability Gates, & Cross-Fitted Subgroup Harm Refusal
 
 - **Status Quo Failure Mode:** Modern AI benchmarks, ESG ratings, and credit/clinical risk models rely on a **single evaluation metric or consensus index**. Fixed accuracy thresholds stall domains with near-deterministic base rates, winner-take-all leaderboards reward extremized/overconfident forecasters, and aggregate averages (ATE) clear deployments that actively harm vulnerable subgroups.
 - **What Is Genuinely Bf-Novel:** Uniting (1) **provenance-tracked competing measurement chains** audited *only where they diverge* (cutting audit cost drastically while stopping self-reinforcing circularity), (2) **per-domain Murphy qualification** (calibration + detectable resolution over base rate, with a shrinking `1/n` margin and explicit `base_rate` flag for deterministic domains so lagging domains stay score-only loudly instead of stalling everything), (3) **Empirical-Bayes record credence** (`eb_credence`) shrinking forecasts toward domain priors to resist extremization, and (4) **cross-fitted subgroup harm refusal** refusing harmed subgroups individually while flagging thin groups as *under-measured, never proven safe*.
@@ -91,7 +153,7 @@ flowchart TD
 
 ---
 
-### 2.3 Clawback-Backed Revelation & First-Knowledge Harm-Aversion Bounties
+### 3.3 S3 — Clawback-Backed Revelation & First-Knowledge Harm-Aversion Bounties
 
 - **Status Quo Failure Mode:** Traditional bug bounties fail to stop collusion or sit-then-report gaming, and **extortion/unsolicited demands** blur disclosure with blackmail. Conversely, safety/compliance systems rarely reward bystanders for averting *someone else's* looming hazard—or, when they do, pay by the hazard's size *at the moment of intervention*, rewarding actors who watch a danger grow before stepping in.
 - **What Is Genuinely Bf-Novel:** Integrating two complementary mechanisms: (1) **AdvAp revelation dominance**—bounties funded by **retroactive clawbacks** down the causal liability chain (with the commons advancing any shortfall so valid reporters are *always* paid, `8.255`), turning collusion into an unstable prisoner's dilemma while guaranteeing zero penalty for good-faith false alarms; and (2) **first-knowledge harm-aversion rewards** (`Averted.lean`)—pricing the reward at `share * (chance * harm) * (1 - own)` *measured when the averter first knew*, eliminating the waiting incentive, paying nothing for wholly self-created hazards, and keeping the responsible party's bill strictly below the harm itself.
@@ -106,7 +168,7 @@ flowchart TD
 
 ---
 
-### 2.4 Record-Credence Probabilistic Escrow & Value-Added Sampled-Shapley Settlement
+### 3.4 S4 — Record-Credence Probabilistic Escrow & Value-Added Sampled-Shapley Settlement
 
 - **Status Quo Failure Mode:** Outcome-based financing (e.g., **Social Impact Bonds**, pay-for-success contracts, impact certificates) has largely **failed to scale**: contracts are bespoke, administrative bloat eats budgets, cream-skimming targets easy wins, and proxies break under Goodhart pressure. Meanwhile, flat upfront vendor/grant payments remove accountability, and naive revenue-sharing lets pass-through intermediaries siphon credit.
 - **What Is Genuinely Bf-Novel:** Combining (1) **continuous, bounded record-credence escrow (`PE`)**—releasing upfront funds strictly by `P(As(V, A, t₀) > 0)` computed from the actor's outlier-resistant track record (`recordCredence_one_error`), holding the rest until ex-post settlement removes any gain from overstatement (`transaction_settlement_removes_overstatement_gain`), and protecting honest misses from escalation (`8.91`, `8.248`); with (2) **value-added causal attribution** giving pass-through intermediaries zero credit (`pure_intermediary_earns_zero_cc`) while scaling multi-contributor credit via **Hoeffding-bounded sampled Shapley** that *strictly conserves the payout pool on every sample*.
@@ -121,7 +183,7 @@ flowchart TD
 
 ---
 
-### 2.5 Non-Censorship Epistemic Information Handling: `count_once`, Truth-Level Caps, & Educational Infohazard Gating
+### 3.5 S5 — Non-Censorship Epistemic Information Handling: `count_once`, Truth-Level Caps, & Educational Infohazard Gating
 
 - **Status Quo Failure Mode:** Platforms and AI labs oscillate between two brittle extremes: **opaque censorship / crude keyword refusals** (which chill legitimate research, fail against paraphrases, and erode trust) and **unfiltered amplification** (where echoed synthetic botnets manufacture false consensus via persuasion bias and unprovable ideological claims compete on equal footing with empirical facts).
 - **What Is Genuinely Bf-Novel:** A three-part non-censorship stack: (1) **provenance-tagged `count_once` weighting** (reversing DeMarzo–Vayanos–Zwiebel persuasion bias so 20 echoed reposts count as 1 origin), (2) **epistemic truth-level caps** (`chain_truth_level_le_one`) ensuring claims that are *not currently falsifiable* stay bounded below certainty regardless of how loudly or confidently they are repeated, and (3) **educational infohazard gating (`IHz`)** with **two-way query visibility**—replacing arbitrary owner approval or deletion with verifiable competence prerequisites that simultaneously inoculate against accidental harm and establish *informed* accountability for subsequent misuse (`mandated_education_informs_repeat`).
@@ -136,7 +198,7 @@ flowchart TD
 
 ---
 
-### 2.6 Domain-Isolated, Non-Cancelling Asymmetric Reputation Ledgers
+### 3.6 S6 — Domain-Isolated, Non-Cancelling Asymmetric Reputation Ledgers
 
 - **Status Quo Failure Mode:** Most modern trust systems—star ratings, credit scores, platform karma, social media follower counts, and GitHub stars—collapse performance into **one scalar**. Strong performance in one task creates a **halo effect** in unrelated domains; a massive positive balance **washes away** past fraud or safety failures; and reputations are bought, transferred, or inherited.
 - **What Is Genuinely Bf-Novel:** Four structural invariants implemented via an O(1) lazy-decaying append-only ledger: (1) **strict domain locality** (`!halo`, `!horn`, `!transfer`, aggregating upward to parent domains *without double counting* per relation type), (2) **asymmetric non-cancelling ledgers** (positive `hPos` and negative `hNeg` never net out on the raw record—only decaying rolling relevance nets decay), (3) **global honesty vs. local skill split** (being bad at baking says nothing about coding; systematically *overstating claims* travels globally), and (4) **exact lazy exponential decay checkpointing** (`cache_correct`, `checkpoint_sound`).
@@ -151,7 +213,7 @@ flowchart TD
 
 ---
 
-### 2.7 Dual-Buffer Resource Accounting & Lexical Harm-Floor Decision Screening
+### 3.7 S7 — Dual-Buffer Resource Accounting & Lexical Harm-Floor Decision Screening
 
 - **Status Quo Failure Mode:** Conventional cost-benefit analysis (CBA) and reserve sizing rely on **expected-value optimization**—letting huge numbers of trivial gains override catastrophic imposed harms (Archimedean override) and sizing emergency reserves at `event_rate × need × horizon`, which mathematically guarantees a reserve smaller than *one single rare event* (`ra_commons_reserve_below_one_event`). Meanwhile, regulators routinely privilege status-quo inaction (`¬A`) as "free" while evaluating active reforms asymmetrically.
 - **What Is Genuinely Bf-Novel:** Pairing (1) **dual-buffer marginal `RA` sizing**—jointly optimizing **stock** (for sudden shocks) and **spare extraction capacity** (for sustained shortages) on a grid where marginal holding cost equals marginal harm avoided (`ra_pick_marginal`), with shortages split equally under convex harm (`equal_shortage_least_harm`) and honest noise-band reports never penalized (`false_supply_honest`); with (2) **two-stage lexical harm-floor screening** (`tail_floor` + `goal_G_lexical_fr` + `inaction_admissible` parity)—evaluating *inaction identically to active options*, blocking imposed non-necessary harm regardless of minor aggregate gains, failing loud into least net expected harm only on genuine tragic choices, and testing every decision against **pre-registered sensitivity replays** (`E4`/`E5`).
@@ -166,7 +228,7 @@ flowchart TD
 
 ---
 
-## 3. Cross-Cutting "Synergy Tax" Analysis: Detachment Costs & Modern Proxies
+## 4. Cross-Cutting "Synergy Tax" Analysis: Detachment Costs & Modern Proxies
 
 Because Benefuture's subsystems reinforce one another inside the full framework, running any single module alone incurs a **synergy tax**—specific guarantees that weaken until substituted with a mature modern primitive:
 
@@ -179,7 +241,7 @@ Because Benefuture's subsystems reinforce one another inside the full framework,
 
 ---
 
-## 4. Explicitly *Not* Ready Standalone (The Negative Boundary)
+## 5. Explicitly *Not* Ready Standalone (The Negative Boundary)
 
 Equally important for credibility is naming which major Benefuture subsystems **fail the 4-gate filter** for independent deployment today:
 
@@ -191,29 +253,29 @@ Equally important for credibility is naming which major Benefuture subsystems **
 
 ---
 
-## 5. Composable Adoption Wedges: Recapturing Synergy Incrementally
+## 6. Composable Adoption Wedges: Recapturing Synergy Incrementally
 
-Organizations do **not** need to commit to Benefuture as a civilization to recapture most of its compounding resilience. Three high-ROI **pairwise compositions** emerge naturally once a single Tier-1 wedge is proven:
+Organizations do **not** need to commit to Benefuture as a civilization to recapture most of its compounding resilience. The **6 basic primitives (`P1–P6`)** drop cleanly beneath existing tools or underneath three high-ROI **pairwise institutional compositions**:
 
 ```mermaid
 flowchart LR
-    M6["Module 6: Domain Reputation"] --> P1["Wedge A: AI/Vendor Trust + Dynamic Escrow"]
-    M4["Module 4: Probabilistic Escrow + Shapley"] --> P1
+    M6["S6: Domain Reputation"] --> P1["Wedge A: AI/Vendor Trust + Dynamic Escrow"]
+    M4["S4: Probabilistic Escrow + Shapley"] --> P1
 
-    M2["Module 2: Competing Chains + Subgroup Gate"] --> P2["Wedge B: Self-Auditing Safety Evaluations"]
-    M3["Module 3: AdvAp + Aversion Bounties"] --> P2
+    M2["S2: Competing Chains + Subgroup Gate"] --> P2["Wedge B: Self-Auditing Safety Evaluations"]
+    M3["S3: AdvAp + Aversion Bounties"] --> P2
 
-    M5["Module 5: count_once + IHz Gating"] --> P3["Wedge C: Hardened Governance & Knowledge"]
-    M1["Module 1: Credence Liquid Democracy"] --> P3
+    M5["S5: count_once + IHz Gating"] --> P3["Wedge C: Hardened Governance & Knowledge"]
+    M1["S1: Credence Liquid Democracy"] --> P3
 ```
 
-- **Wedge A (`Module 6 + Module 4`) — Self-Calibrating Procurement & Grant Engine:** Domain-isolated `Re` feeds `PE` escrow percentages automatically, while Hoeffding-sampled Shapley pays upstream contributors and zeroes out pass-through brokers. *Immediate fit:* Open-source funding pools, enterprise AI/tool marketplaces, R&D consortia.
-- **Wedge B (`Module 2 + Module 3`) — Self-Auditing Model & Safety Evaluation:** Competing measurement chains trigger audits on divergence, while `AdvAp` + first-knowledge `Averted` bounties pay researchers to surface gaming, disguised weight edits, and hidden subgroup harms—backed by provider security bonds. *Immediate fit:* Frontier AI safety evaluations, clinical AI post-market oversight, carbon/ESG registries.
-- **Wedge C (`Module 5 + Module 1`) — Persuasion-Resistant Expert Governance:** `count_once` deduplicates echoed lobbying or synthetic bot content before ballots enter `LqCfdBfDm`, while `IHz` educational gating restricts high-stakes technical votes/tool access to verified competent stewards without censorship. *Immediate fit:* Protocol DAOs, dual-use research boards, standards bodies.
+- **Wedge A (`S6 + S4`, reinforced by `P4` lineage & `P5` fork conservation) — Self-Calibrating Procurement & Grant Engine:** Domain-isolated `Re` feeds `PE` escrow percentages automatically, while Hoeffding-sampled Shapley pays upstream contributors and zeroes out pass-through brokers. *Immediate fit:* Open-source funding pools, enterprise AI/tool marketplaces, R&D consortia.
+- **Wedge B (`S2 + S3`, reinforced by `P1` Synergy & `P2` `BiasClaim`) — Self-Auditing Model & Safety Evaluation:** Competing measurement chains trigger audits on divergence, while `AdvAp` + first-knowledge `Averted` bounties pay researchers to surface gaming, disguised weight edits, and hidden subgroup harms—backed by provider security bonds. *Immediate fit:* Frontier AI safety evaluations, clinical AI post-market oversight, carbon/ESG registries.
+- **Wedge C (`S5 + S1`, reinforced by `P3` deconvolution & `P6` `ParamSpace`) — Persuasion-Resistant Expert Governance:** `count_once` deduplicates echoed lobbying or synthetic bot content before ballots enter `LqCfdBfDm`, while `IHz` educational gating restricts high-stakes technical votes/tool access to verified competent stewards without censorship. *Immediate fit:* Protocol DAOs, dual-use research boards, standards bodies.
 
 ---
 
-## 6. References & Verified Primary Sources
+## 7. References & Verified Primary Sources
 
 ### A. Primary Benefuture Repository Sources
 - Framework overview & counts (`632` Lean theorems, `57` files): [README.md](../README.md)
@@ -232,6 +294,7 @@ flowchart LR
   - [Currency.lean](../Benefuture/Economy/Currency.lean) · [Pricing.lean](../Benefuture/Economy/Pricing.lean) · [Supply.lean](../Benefuture/Economy/Supply.lean) · [Substrate.lean](../Benefuture/Systems/Substrate.lean) · [ShapleySampling.lean](../Benefuture/Proposed/ShapleySampling.lean)
   - [InfoHandling.lean](../Benefuture/Epistemology/InfoHandling.lean) · [Justice.lean](../Benefuture/Subgoals/Justice.lean) · [TechnologyNetwork.lean](../Benefuture/Systems/TechnologyNetwork.lean)
   - [Reputation.lean](../Benefuture/Ontology/Reputation.lean) · [State.lean](../Benefuture/Systems/State.lean) · [PopulationDirection.lean](../Benefuture/Proposed/PopulationDirection.lean)
+  - [Synergy.lean](../Benefuture/Math/Synergy.lean) · [Priorities.lean](../Benefuture/Axiology/Priorities.lean) · [Art.lean](../Benefuture/Subgoals/Art.lean) · [Diversity.lean](../Benefuture/Subgoals/Diversity.lean) · [Domain.lean](../Benefuture/Ontology/Domain.lean) · [DomainHierarchy.lean](../Benefuture/Proposed/DomainHierarchy.lean) · [Entity.lean](../Benefuture/Ontology/Entity.lean) · [Threshold.lean](../Benefuture/Measurement/Threshold.lean) · [ParamSpace.lean](../Benefuture/Systems/ParamSpace.lean) · [Antifragility.lean](../Benefuture/Axioms/Antifragility.lean)
 
 ### B. External Literature & Modern Industry Benchmarks
 - Gölz, P., Kahng, A., Mackenzie, S., & Procaccia, A. D. (2021). *The Fluid Mechanics of Liquid Democracy*. ACM TEAC. https://doi.org/10.1145/3485012
