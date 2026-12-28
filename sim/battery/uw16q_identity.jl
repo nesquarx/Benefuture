@@ -22,6 +22,7 @@ function identity_run(seed, na)
     four = get(ENV, "BF_FOUR_DOMAINS", "1") == "1" ? (;) : (; four_domains = false)
     get(ENV, "BF_ACTOR_PERSON", "1") == "1" || (four = merge(four, (actor_person = false,)))
     get(ENV, "BF_ACTOR_SKILL", "1") == "1" || (four = merge(four, (actor_skill = false,)))
+    get(ENV, "BF_OWN_WORK", "1") == "1" || (four = merge(four, (own_work = false,)))
     w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = h.decisions, pop = true, n_agents = na, four...)
     t = @elapsed tr = run_coupled(w.econ, w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions,
                                   continuous = true, unified = w.unified)

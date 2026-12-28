@@ -4860,3 +4860,6 @@ include(joinpath(@__DIR__, "probe_p114_tests.jl"))
 
 # 8.261 (P115; UW16 step 3.3): an act teaches what its actor knows; alone: julia --project=sim sim/test/probe_p115.jl
 include(joinpath(@__DIR__, "probe_p115_tests.jl"))
+
+# 8.261 (P116; UW16 step 3.4b): the actor learns from those it works with; alone: julia --project=sim sim/test/probe_p116.jl
+include(joinpath(@__DIR__, "probe_p116_tests.jl"))

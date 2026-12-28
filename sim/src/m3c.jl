@@ -428,6 +428,7 @@ struct M3cParams
     pop_body::Union{Nothing,BodyParams} # world (8.253; probe P109): the body in the living world, hunger, ageing and forgetting; needs learned understanding; nothing = off
     currencies_apart::Bool       # (8.257, 8.259, L93; UW16 stage 2b) no payment is made or refused in one currency because of another: no gate on summed balances, the accident cap read per harmed currency; false = the earlier build
     actor_person::Bool           # (8.261, B7; UW16 step 3.2; P114) world: each actor is one grown person of the living population, ages with them and dies with them
+    own_work::Bool               # (8.254, 8.261; UW16 step 3.4b; P116) world: the actor learns from those it works with, by the work rule
     actor_skill::Bool            # (8.261, S6; UW16 step 3.3; P115) world: what an act teaches is what its actor's person knows over the learner; what the actor sees when it chooses, votes or reports follows that person's understanding
 end
 
@@ -514,7 +515,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, actor_skill::Bool = false)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, actor_skill::Bool = false, own_work::Bool = false)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -713,7 +714,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, actor_person, actor_skill)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, actor_person, own_work, actor_skill)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1567,10 +1568,27 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # Measurement only (diagnosis `:work_log`, UW16 step 3.3; no random draw, no state written): each act's actor, what its person
     # then knows, the understanding it gave, those it lifted above that, and its actor's own credit.
     work_log = actor_on && :work_log in diag
+    check(!p.own_work || (actor_on && learn), "own_work needs actor_person and learned understanding")
+    own_on = p.own_work && actor_on && learn
+    partners = Int[]                         # those the act being carried out was worked with
+    peak_raises, peak_rise = Ref(0), Ref(0.0)
+    worked_acts, worked_learned, worked_above = Ref(0), Ref(0.0), Ref(0)
     acting = Ref(0)
     act_rows = NamedTuple{(:step, :actor, :known, :gain, :reached, :above),Tuple{Int,Int,Float64,Float64,Int,Int}}[]
     credit_rows = NamedTuple{(:step, :actor, :credit),Tuple{Int,Int,Float64}}[]
     band_gain, to_children = zeros(25), Ref(0.0)
+    # Who the records show in use this month (UW16 step 3.4): acted, taught, or taught by an act or a lesson. `acted_or_reached`
+    # also takes those an act reached to no gain. By being: months grown, months reached or acting, months in use, and start and end.
+    used_now, busy_now = Set{Int}(), Set{Int}()
+    use_open, use_forgot, use_months = zeros(2), zeros(2), zeros(Int, 2)   # [idle, in use]
+    band_use, band_grown = zeros(25), zeros(Int, 25)
+    person_months, person_busy, person_used = Int[], Int[], Int[]
+    person_start = Float64[]
+    function grow_counts!(n)
+        while length(person_months) < n
+            push!(person_months, 0); push!(person_busy, 0); push!(person_used, 0); push!(person_start, NaN)
+        end
+    end
     actor_gone(a) = actor_on && a > 0 && dead[a]
     # What the actor knows is its person's (8.261, S6; UW16 step 3.3). Understanding stands on the aptitude's scale as a factor
     # relative to the median actor's at the start (`known_mid`; levels have their zero at school entry), so that actor starts
@@ -2557,23 +2575,35 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             without >= before - 1e-12 && (cause = :side_effect)
         end
-        work_log && log_work!(done)
-        work_log || u_apply!(done.du)
-        h_apply!(done.dh)
+        before_u = work_log ? copy(s.u) : s.u
+        u_apply!(done.du); h_apply!(done.dh)
+        work_log && record_act!(acting[], before_u, done)
+        was_u = work_log ? copy(s.u) : s.u
+        mine = work_log ? known_of(acting[]) : 0.0
+        own_on && own_learn!(acting[])
+        work_log && record_partners!(acting[], mine, was_u)
         fall!(cause, before)
     end
-    function log_work!(done)
-        before_u = copy(s.u)
-        u_apply!(done.du)
-        a = acting[]
+    known_of(a) = a > 0 && person[a] > 0 ? s.u[person[a]] - pop_tacit[person[a]] : 0.0
+    living_top(u) = maximum(u[b] for b in eachindex(u) if living_being(b); init = 0.0)
+    # Measurement only: how often, and by how much, work raises the best living being's understanding.
+    function record_peak!(before_u)
+        local rise = living_top(s.u) - living_top(before_u)
+        rise > 1e-9 && (peak_raises[] += 1; peak_rise[] += rise)
+    end
+    # Measurement only: what the records show of one act (its actor acted, those it lifted were taught) and what it gave.
+    function record_act!(a, before_u, done)
         a > 0 && person[a] > 0 || return
+        local mine, gain, reached, above, g
+        push!(used_now, person[a]); push!(busy_now, person[a])
         mine = before_u[person[a]] - pop_tacit[person[a]]
         gain, reached, above = 0.0, 0, 0
         for b in eachindex(before_u)
             (b <= length(done.du) && living_being(b)) || continue
             g = s.u[b] - before_u[b]
-            (done.du[b] != 0 || done.dh[b] != 0) && (reached += 1)
+            (done.du[b] != 0 || done.dh[b] != 0) && (reached += 1; push!(busy_now, b))
             g > 0 || continue
+            push!(used_now, b)
             gain += g
             s.u[b] - pop_tacit[b] > max(before_u[b] - pop_tacit[b], mine) + 1e-9 && (above += 1)
             if pop_born[b] == 0
@@ -2582,7 +2612,39 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 to_children[] += g
             end
         end
+        record_peak!(before_u)
         push!(act_rows, (step = cur[], actor = a, known = mine, gain = gain, reached = reached, above = above))
+    end
+    # Measurement only: for an act worked with someone who knows more, what its actor then picked up, and whether above them.
+    function record_partners!(a, mine, was_u)
+        a > 0 && person[a] > 0 || return
+        local me = person[a]
+        local best = -Inf
+        for e in partners
+            e != a && !dead[e] && person[e] > 0 && being_alive[person[e]] && (best = max(best, s.u[person[e]] - pop_tacit[person[e]]))
+        end
+        best > mine || return
+        local now = s.u[me] - pop_tacit[me]
+        worked_acts[] += 1
+        worked_learned[] += now - mine
+        now > best + 1e-9 && (worked_above[] += 1)
+        pop_born[me] == 0 && (band_gain[min(being_age[me] ÷ (5 * p.pop_year) + 1, 25)] += now - mine)
+        record_peak!(was_u)
+    end
+    # The actor picks up from those it worked with (8.261, 8.254): the co-funders of the act and those whose outputs it built on,
+    # each a working contact by the work rule (`work_rate` of the lead, `learning_gain`, within its reach). Nothing of it is part
+    # of the act's measured output, so nobody is paid for it; with no one to work with, nothing is learned.
+    function own_learn!(a)
+        a > 0 && person[a] > 0 && !dead[a] || return
+        local me = person[a]
+        being_alive[me] || return
+        local theirs, g
+        for e in sort!(unique(partners))
+            (e != a && !dead[e] && person[e] > 0 && being_alive[person[e]]) || continue
+            theirs = s.u[person[e]] - pop_tacit[person[e]]
+            g = learning_gain(s.u[me] - pop_tacit[me], lreach(me), theirs, lp.work_rate)
+            s.u[me] += g
+        end
     end
     obs = ToyState(observe(mrng, s.u, p.marker_σ), observe(mrng, s.h, p.marker_σ))
     # 8.228: what the privilege reading sees, copied after each step (no random draw, no state written). `u`, `h` are the observed
@@ -2876,8 +2938,22 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         gained = Float64[max(s.u[b] - body_u[b], 0.0) for b in 1:n]
         # A being not yet grown is being brought up, so what it has learned is in use (assumption); a grown being's share is the world's.
         use = Float64[pop_born[b] > 0 ? 1.0 : BP.use for b in 1:n]
+        open_before = work_log ? Float64[b <= length(body.fragile) ? body.fragile[b] : 0.0 for b in 1:n] : Float64[]
         r = body_step!(body, BP; years = being_age ./ p.pop_year, u = s.u, tacit = pop_tacit, shortfall = short, gained = gained,
                        use = use, alive = being_alive, sd = lp.sd)
+        if work_log
+            grow_counts!(n)
+            for b in 1:n
+                being_alive[b] && pop_born[b] == 0 || continue
+                k = b in used_now ? 2 : 1
+                use_open[k] += open_before[b]; use_forgot[k] += r.forgetting[b]; use_months[k] += 1
+                band = min(being_age[b] ÷ (5 * p.pop_year) + 1, 25)
+                band_use[band] += use[b]; band_grown[band] += 1
+                isnan(person_start[b]) && (person_start[b] = s.u[b])
+                person_months[b] += 1; person_busy[b] += b in busy_now; person_used[b] += b in used_now
+            end
+        end
+        work_log && (empty!(used_now); empty!(busy_now))
         before = peak_now()
         for b in 1:n
             s.u[b] -= r.ageing[b]; pop_tacit[b] -= r.tacit_ageing[b]; body_aged[] += r.ageing[b]
@@ -2967,7 +3043,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             du = zeros(length(s.u))
             src = Dict(k => 0.0 for k in LEARNING_SOURCES)
             before = peak_now()
-            pop_breakthroughs[] += learning_month!(ls, lp, du, src, adults_now, kids, pop_trng, pop_trng, pop_rrng; work = false)
+            taught_now = work_log ? falses(length(s.u)) : nothing
+            pop_breakthroughs[] += learning_month!(ls, lp, du, src, adults_now, kids, pop_trng, pop_trng, pop_rrng; work = false, used = taught_now)
+            taught_now === nothing || union!(used_now, findall(taught_now))
             pop_lessons_cnt[] += length(kids) + length(adults_now)   # one lesson each: school or an adult class
             s.u .+= du
             fall!(:teaching, before)
@@ -3350,7 +3428,13 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                actor_months = copy(actor_months), actor_deaths = copy(actor_deaths),
                                                acts_unpersoned = acts_unpersoned[]),)))
         skill_on && (out = merge(out, (actor_scale = [person_scale(a) for a in 1:na],)))
-        work_log && (out = merge(out, (work_log = (acts = copy(act_rows), credits = copy(credit_rows), band_gain = copy(band_gain), to_children = to_children[]),)))
+        work_log && (out = merge(out, (work_log = (acts = copy(act_rows), credits = copy(credit_rows), band_gain = copy(band_gain), to_children = to_children[], peak_raises = peak_raises[], peak_rise = peak_rise[],
+                                              worked = (acts = worked_acts[], learned = worked_learned[], above = worked_above[]),
+                                              use = (open = copy(use_open), forgot = copy(use_forgot), months = copy(use_months),
+                                                     band_use = copy(band_use), band_grown = copy(band_grown),
+                                                     person = [(months = person_months[b], busy = person_busy[b], used = person_used[b],
+                                                                start = person_start[b], last = s.u[b], alive = being_alive[b])
+                                                               for b in eachindex(person_months) if person_months[b] > 0])),)))
         out
     end
     if skill_on
@@ -3853,6 +3937,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # Carry out action j by agent a; the outcome is measured by the markers.
         function perform!(j, a)
             acting[] = a
+            if own_on || work_log
+                empty!(partners)
+                ups[j] === nothing || append!(partners, (l[1] for l in ups[j]))
+            end
             actor_on && (dead[a] || person[a] == 0 || !being_alive[person[a]] || pop_born[person[a]] != 0) && (acts_unpersoned[] += 1)
             TRACE_CALLS[] && trace_mark("perform step=$(cur[]) j=$j a=$a", own_plans[j].du, own_plans[j].dh, rngsig(rng), rngsig(srng), rngsig(hrng), rngsig(mrng), rngsig(nrng))
             own_done = carry(rng, p.agents[a].sloppiness, own_plans[j])
@@ -4660,6 +4748,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 end
             end
             done, seen, measured = perform!(j, a)
+            (own_on || work_log) && append!(partners, (e for (e, _) in pledges))
             executed!(j, a, step, pred, done; col = top_leaf(stops[j]) > 0 ? top_leaf(stops[j]) : l)
             push!(tr.lane_costs, need); blind[] || push!(tr.lane_measured, measured)
             push!(tr.lane_supply, supply_delta(0.0, need, 0.0))  # StandCoin charges resource cost (8.3) and mints no good; its harm burns below
@@ -4856,7 +4945,13 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         world.shocks[] += 1
                     end
                     learn && (act = ToyPlan(max.(act.du, 0.0), act.dh))
-                    lev!(:prevention, act.du, act.dh)
+                    if work_log
+                        was = copy(s.u)
+                        lev!(:prevention, act.du, act.dh)
+                        record_act!(g, was, act)
+                    else
+                        lev!(:prevention, act.du, act.dh)
+                    end
                     world.prevention_records[] += 1
                     measure!(l, g) do σ
                         measured = plan_value(obsplan(hrng, act, σ), t)

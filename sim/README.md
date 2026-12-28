@@ -2027,6 +2027,42 @@ before. Acts rose by 154 a run, understanding given by acts 4.2 times and the un
 the floor in (6) missed, and (3) was at 1.98 against 2. Keeping the learners as they were is the step as scoped; whether work
 should also teach children is open.
 
+## The actor learns from those it works with (UW16 step 3.4b, 8.254, 8.261; `P116`)
+
+In the living world (`own_work`, on where actors are people). No new rule.
+
+- **The actor learns from those it worked with** on an act, the co-funders and those whose outputs it built on, each a working
+  contact by the work rule (`work_rate` of the lead, `learning_gain`, within its reach). With nobody to work with it learns
+  nothing: new knowledge comes from research. The gain is not part of the act's measured output, so nobody is paid for it.
+- **Use stays the constant half** (`pop_body.use`) until everyone can act and time is counted (step 6).
+- **No cap at the peak of understanding:** teachers already cap what is taught; work raising the peak is counted, not barred.
+
+**Gaming.** *Joining acts only to learn from them.* Co-funding costs money, the act still passes G, and what is learned is the
+learner's own; no payment, vote or standing is added for it.
+
+**Results** (`sim/battery/uw16u_own_work.jl`, seeds 1933:1964 paired, 120 months, births on, `z` = 2;
+`battery/results/uw16u_own_work.csv`; predictions fixed in `COORDINATION` before any code). Off is bit for bit step 3.3 (2448
+result digests, `BF_OWN_WORK=0`). Means, on minus off with its interval:
+
+| reading | off | on | on minus off |
+|---|---|---|---|
+| acts | 444.9 | 446.0 | 1.1 [-3.6, 5.7] |
+| learned from work, all sources, a year at 35 to 45 (SD) | 0.0355 | 0.0366 | 0.001 [0.000, 0.002] |
+| of which the actors' own learning over a run (SD, all actors) | 0 | 0.77 | 0.77 [0.68, 0.86] |
+| times a run work raises the peak of understanding | 0.09 | 0.00 | -0.09 [-0.29, 0.10] |
+| understanding floor, end (start SDs) | | | 0.011 [-0.005, 0.027] |
+| understanding median, end (start SDs) | | | 0.006 [-0.002, 0.014] |
+| happiness floor, end | 36.81 | 36.98 | 0.17 [-0.20, 0.54] |
+| happiness median, end | 50.13 | 50.13 | 0.00 [-0.26, 0.27] |
+
+All four predictions held: (1) nobody is lifted by own work above those worked with; (2) work gives 0.037 SD a year (0.032 to
+0.041); (3) work raised the peak in no run with own learning (0.09 times a run without it, by at most a hair); (4) floor and
+median of understanding, happiness and acts stay within their margins.
+
+**First build** (8.261, judged, not merged; `uw16u_own_work_build1.csv`, seeds 1901:1932): it also read `use` from the month's
+records, where the monthly adult class put 99.7% of grown people in use; forgetting all but stopped and understanding rose 0.26
+start SDs at the floor, a gain made by the reading. The reading is out of the rule; the measurement is kept (`share_recorded`).
+
 ## Governed thresholds
 
 Debts in their own domain (UW16 stage 2b; `currencies_apart`): no new governed threshold. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).
