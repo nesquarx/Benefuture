@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-28  
 **Primary Corpus:** [Benefuture](../README.md) (632 proved Lean 4 theorems across 57 files, calibrated Julia simulations, specification & wiki corpus)  
-**Epistemic Standard:** *Proved* means proved of the definitions as written. *Simulated* means measured in toy worlds whose agents are not real people or language models, with exact seed counts and preconditions from [CLAIMS.md](CLAIMS.md) and [BACKPROPAGATION.md](BACKPROPAGATION.md). *Standalone Synthesis* denotes proposed modern-system integrations. *Open / Detached Limits* denotes failure boundaries when run outside the full framework.
+**Epistemic Standard:** *Proved* means proved of the definitions as written. *Simulated* means measured in toy worlds whose agents are not real people or language models, with exact seed counts and preconditions from [CLAIMS.md](CLAIMS.md) and [BACKPROPAGATION.md](BACKPROPAGATION.md). *Standalone Synthesis* denotes proposed modern-system integrations. *Open / Detached Limits* denotes failure boundaries when run outside the full framework.  
+**Reference Notation:** `8.x` entries (e.g., `8.212`, `8.214`, `8.263`) are numbered rulings and experimental findings in [BACKPROPAGATION.md](BACKPROPAGATION.md). `P<n>` IDs (e.g., `P70`, `P89`, `P112`) are simulation probes cataloged in [CLAIMS.md](CLAIMS.md) and [sim/README.md](../sim/README.md) (implemented under `sim/test/`, e.g., [probe_tests.jl](../sim/test/probe_tests.jl)). `W<n>` IDs are coupled-world integrations in [CLAIMS.md](CLAIMS.md) and [sim/README.md](../sim/README.md); `E4`/`E5` are historical and live decision replays in [E4_ROUND2.md](E4_ROUND2.md) and [E5_REPORTS.md](E5_REPORTS.md); `Spike D1–D8` are tracked design-flaw spikes in [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) and [PLAN.md](PLAN.md).
 
 ---
 

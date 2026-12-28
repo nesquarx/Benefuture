@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-27  
 **Primary Corpus:** [Benefuture](../README.md) (Lean 4 formalization, Julia multi-agent simulation suite, specification & wiki corpus)  
-**Epistemic Standard:** Every technical claim in this report distinguishes explicitly among **Proved (Lean 4)**, **Simulated (Julia)**, **Architectural Synthesis**, and **Open / Intractable Limits**. *Proved* means proved of the definitions as written; *Simulated* means measured in toy worlds whose agents are not language models, with seeds and conditions in [CLAIMS.md](CLAIMS.md).
+**Epistemic Standard:** Every technical claim in this report distinguishes explicitly among **Proved (Lean 4)**, **Simulated (Julia)**, **Architectural Synthesis**, and **Open / Intractable Limits**. *Proved* means proved of the definitions as written; *Simulated* means measured in toy worlds whose agents are not language models, with seeds and conditions in [CLAIMS.md](CLAIMS.md).  
+**Reference Notation:** `8.x` entries (e.g., `8.212`, `8.214`, `8.262`, `8.263`) are numbered rulings and experimental findings in [BACKPROPAGATION.md](BACKPROPAGATION.md). `P<n>` IDs (e.g., `P48`, `P68`, `P70`, `P89`, `P112`) are simulation probes cataloged in [CLAIMS.md](CLAIMS.md) and [sim/README.md](../sim/README.md) (implemented under `sim/test/`, e.g., [probe_tests.jl](../sim/test/probe_tests.jl)). `W<n>` IDs are coupled-world integrations in [CLAIMS.md](CLAIMS.md) and [sim/README.md](../sim/README.md); `E4`/`E5` are historical and live decision replays in [E4_ROUND2.md](E4_ROUND2.md) and [E5_REPORTS.md](E5_REPORTS.md); `Spike D1–D8` are tracked design-flaw spikes and `UW<n>` are unified-world work packages in [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md), [PLAN.md](PLAN.md), and [BACKPROPAGATION.md](BACKPROPAGATION.md).
 
 ---
 
