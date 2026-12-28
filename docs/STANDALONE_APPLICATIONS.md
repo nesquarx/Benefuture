@@ -86,9 +86,9 @@ Unlike full subsystems, these six primitives require **zero institutional overha
 ### 2.4 P4 — Emergent Fuzzy Causal Domains, Per-Relation Partition of Unity, & Resemblance Lineage (`Dn` + `subsethood_ref`)
 
 - **Status Quo Gap:** Fixed category taxonomies double-count multi-disciplinary work across topic tags, while ID-based safety tracking resets an artifact's risk history whenever a vendor renames a model, product, or fine-tune.
-- **What Is Genuinely Bf-Novel:** (1) Fuzzy domains emerging from measured co-occurrence rather than declared labels, enforcing a **per-relation-type partition of unity** (`Σ Wt = 1` within causal, structural, and communicative relations separately—zero double-counting inside any type); and (2) **resemblance-based lineage (`subsethood_ref`)** that matches changed techniques/artifacts by observed compositional overlap rather than declared parent IDs.
+- **What Is Genuinely Bf-Novel:** (1) Fuzzy domains emerging from measured co-occurrence rather than declared labels, enforcing a **per-relation-type partition of unity** (`Σ Wt = 1` within causal, structural, and communicative relations separately—zero double-counting inside any type); and (2) **resemblance-based lineage (`subsethood_ref`)** that matches changed techniques/artifacts by **any non-destructively perceivable or inspectable pattern of the thing** (source code, accessible weights, non-destructive physical/molecular composition, structural or behavioral signatures) counted as an output for ID and similarity (`8.263`), rather than declared parent IDs.
 - **Proved & Simulated Evidence:** *Proved (Lean 4):* `disjoint_domains_have_zero_overlap`, `relation_partition_sums_to_one`, `aggregate_no_double_count_per_relation`, `relation_conservation_per_type`, `aggregate_monotonicity` ([Domain.lean](../Benefuture/Ontology/Domain.lean)); `fuzzy_subsethood_in_unit_interval`, `fuzzy_subsethood_self`, `fuzzy_subsethood_rename_invariant`, `hierarchy_fixed_point_exists` ([DomainHierarchy.lean](../Benefuture/Proposed/DomainHierarchy.lean)). *Simulated (Julia, `P89`, `8.212`, `8.214`, 60 paired seeds):* Cosmetic changes stay within 10% of keeping the original ID (`4.7%` more holder harm at 10 years) and hiding a declared parent gains nothing.
-- **Detachment Limits:** A *disguise*—changing observed surface composition while preserving hidden harmful effect—still sheds inherited records (`+11%` harm at 10 years, `+43%` at 20). Resemblance also degrades when inherited records are diluted linearly by partial overlap rather than kept whole.
+- **Detachment Limits:** Surface disguises fail to evade lineage whenever deeper non-destructively inspectable patterns remain observable (`8.263`). Evasion narrows to changing *all* non-destructively perceivable patterns or operating as an opaque black box (which widens uncertainty/escrow); the `+11%` / `+43%` `8.214` toy result reflected a 20-token surface-only observation model. Resemblance also degrades when inherited records are diluted linearly by partial overlap rather than kept whole.
 - **Clear `Is → Ought` Path:** Deploy per-relation partition schemas in **ESG/supply-chain risk ledgers** and **enterprise data catalogs**, and add `subsethood_ref` weight/feature similarity checks to **AI model registries** to block rename-to-reset safety evasion.
 
 ### 2.5 P5 — Cognitive Fork/Merge Conservation, Multi-Hop Influence Liability, & `Crime`/`Accident` Split
@@ -282,7 +282,7 @@ flowchart LR
 - Formal theorem index: [THEOREM_INDEX.md](THEOREM_INDEX.md)
 - Verified simulation claims & seeds: [CLAIMS.md](CLAIMS.md)
 - Open problems, impossibility theorems & spikes (`D1–D8`): [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md)
-- Rulings & experimental log (`8.91`, `8.93`, `8.108`, `8.205–8.262`): [BACKPROPAGATION.md](BACKPROPAGATION.md)
+- Rulings & experimental log (`8.91`, `8.93`, `8.108`, `8.205–8.263`): [BACKPROPAGATION.md](BACKPROPAGATION.md)
 - Live pre-registered policy analyses (`E5`): [E5_REPORTS.md](E5_REPORTS.md)
 - Outset invariants & style rules: [DESIGN_PRINCIPLES.md](DESIGN_PRINCIPLES.md), [CODING_STYLE.md](CODING_STYLE.md)
 - State of the art & Ostrom audit: [SOTA.md](SOTA.md), [OSTROM.md](OSTROM.md)
