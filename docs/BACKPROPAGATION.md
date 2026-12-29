@@ -6008,3 +6008,13 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
   - *(4) Equivalence vs step 3.5 (`z = 2`):* `floor_u -0.023 SD [-0.044, -0.001]`, `median_u +0.045 SD [+0.035, +0.055]`, `floor_h +0.017 [-0.608, +0.643]`, `median_h +0.197 [-0.116, +0.510]`, `deaths +0.062 [-0.068, +0.193]`, `births +3.40% [+0.82%, +5.97%]` (all 6 held). **(HELD.)**
   - *(5) Wall time:* warm `1.7–2.7 s`/run (`<= 10 s`). **(HELD.)**
 - **Learning:** Self-selected workers generate `+5.87% [+1.27%, +10.47%]` more completed acts from `27%` fewer proposals (`876.7` vs `1200`), because actors priced out or carrying high child-care opportunity costs propose less while higher-credit actors propose more.
+
+### 8.261 — UW16 step 3.7: Agents enter, fail, and improve (`P120`, 2026-12-29)
+
+- **Scope:** No new mechanism. Measures zero-endowment newcomer entry, higher initial price refusal (fail), and Y1 → Y2–3 longitudinal trajectory against veterans on unified `main` (`8d21aae5`).
+- **Pre-registered Predictions (`COORDINATION.md`, `133c3989`) & Measured Outcomes (`2301:2332`, `uw16y_enter_fail_improve.csv`, `n = 32`):**
+  - *(1) Enter:* `acted_within_two_years = 0.478 [0.424, 0.532]` (`>= 0.25`), `minted_joining = 0.0` exact (`0/32` nonzero). **(HELD.)**
+  - *(2) Fail:* `joiner_refused = 0.540 [0.511, 0.569]` vs `founder_refused = 0.270 [0.250, 0.289]` (`+0.270 [+0.244, +0.296]`, 2× higher). **(HELD.)**
+  - *(3) Improve:* `y1_acts_yr = 0.415 [0.343, 0.487]` vs `y23_acts_yr = 0.401 [0.332, 0.469]` (`-0.014 [-0.090, +0.062]`); `y1_credit_yr = 12.047` vs `y23_credit_yr = 11.088` (`-0.959 [-4.014, +2.096]`). **(MISS — honest.)**
+  - *(4) Veteran gap:* `founder_acts_yr = 0.437 [0.418, 0.457]` vs `y1_acts_yr = 0.415` (`+0.022 [-0.049, +0.094]`). **(MISS — honest.)**
+- **Learning:** 18-year-old school graduates already enter above the adult median understanding (`y1_known = 57.55` vs adult median `52.7`) with zero dependents (`dep_c = 0`), and early joiners' year 1 overlaps the ~28-month score-only warm-up (0% price refusal) while years 2–3 land in the priced economy. `P120` asserts the verified enter+fail properties and logs Y1 → Y2–3 diagnostically.
