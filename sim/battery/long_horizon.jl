@@ -95,7 +95,7 @@ const BF_JUDGES = [0.3, 0.5, 0.8, 0.5, 0.4, 0.6, 0.7, 0.5]
 panel_flags(on) = on ? (judges = BF_JUDGES, restraint_audit = true, acquittal_audit = true) : (;)
 
 function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stress::Symbol = :stressed, steps::Integer = 1200,
-               n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :entity : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf && g_screen != :entity ? CALIBRATED.view_σ : 0.0,
+               n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = (arm == :bf || pop) ? :entity : :pooled, g_view_σ::Real = (arm == :bf || pop) ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = (arm == :bf || pop) && g_screen != :entity ? CALIBRATED.view_σ : 0.0,
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0, nonmember_pricing::Bool = arm == :bf,
                        tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0, pop::Bool = false,
                four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true,
@@ -106,8 +106,8 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
     bf = arm == :bf
     # 8.261 (UW16 step 3.5, P117): every living grown person can act. The roster is one slot per being that can be grown within
     # the run (the founders; with a run longer than growing up takes, all the population can hold); `everyone = false` is the world before.
-    roster = everyone && actor_person && pop && bf
-    demo = pop_demography(pop && bf)
+    roster = everyone && actor_person && pop
+    demo = pop_demography(pop)
     if roster
         n_agents = steps > demo.pop_birth_window ? max(demo.pop_max_beings, Int(n_pop)) : Int(n_pop)
         entrants == 0 || error("everyone and entrants are not combined")
@@ -157,6 +157,8 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
         bind_weighted = bf, fork_bind = bf,   # W9 (8.183, 8.185, 8.193 [R]): safe weighted fork binding (`bind_quorum_weight = nothing` -> `bind_quorum - 0.8`)
         budget = true, endowment = 20.0, capacity = 10.0 * Int(n_pop), regen = 0.05, cost_per_touch = 0.05,   # Shared L3.1 resource bounds across both arms (8.193 [R], 8.196)
         dormant_flags(dormant && bf)...,
+        # 8.240 (UW16 stage 5, P122): like-for-like status quo shares legacy_funder during init_steps when pop = true.
+        (!bf && pop ? (legacy_funder = true,) : (;))...,
         morality_flags(morality && bf, n_agents, steps; total = na_all)...,
         privacy_flags(tiers && bf)..., newborn_flags(newborn && bf)...,
         panel_flags(panel && bf)...,
@@ -164,17 +166,18 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
         g_screen = g_screen, g_view_σ = g_view_σ, nonmembers = nonmembers, observe_nonmembers = observe_nm, nonmember_pricing = nonmember_pricing,   # W11/R2/L3 (8.186(2), 8.188, 8.197, 8.201): :bf holds two external actors with a score only, observes transactions, and prices counterparty risk via nonmember_standing; no member routes offshore unless `offshore_chance` is set
         offshore = offshore_chance > 0 ? [i == n_agents - 3 ? Float64(offshore_chance) : 0.0 for i in 1:na_all] : Float64[],
         admin_view_σ = admin_view_σ,   # 8.238: in :bf only the proposer's own G screens (`:entity`; no veto by the Administration); read under `:both`; the status quo keeps the omniscient pooled screen
-        pop_demography(pop && bf)...,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling, one step one month
+        demo...,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling, one step one month (shared across arms for like-for-like SQ, 8.240)
+        (pop ? (currencies_apart = bf,) : (;))...,
         # 8.261 (UW16 step 3.2, P114): in the living world each actor is one grown person; the two scripted departures
         # (`morality_flags`) go, for actors die when their people do. `actor_person = false` is the world before.
-        (actor_person && pop && bf ? (actor_person = true, deaths = Tuple{Int,Int}[]) : (;))...,
+        (actor_person && pop ? (actor_person = true, deaths = Tuple{Int,Int}[]) : (;))...,
         # 8.261 (UW16 step 3.3, P115): an act teaches what its actor's person knows; `actor_skill = false` is a random colleague's lead.
-        (actor_skill && actor_person && pop && bf ? (actor_skill = true,) : (;))...,
+        (actor_skill && actor_person && pop ? (actor_skill = true,) : (;))...,
         (roster ? (roster_all = true, roster_tail = 4, roster_purse = Float64(endowment_total), opportunists = opportunist) : (;))...,
         # 8.261 (UW16 step 3.4b, P116): the actor learns from those it works with; `own_work = false` is the world before.
-        (own_work && actor_skill && actor_person && pop && bf ? (own_work = true,) : (;))...,
+        (own_work && actor_skill && actor_person && pop ? (own_work = true,) : (;))...,
         # 8.261 (UW16 step 3.5b, P118): shortage closes a share of the distance to usual - bottom; `happiness_bottom = false` is the world before.
-        (happiness_bottom && pop && bf ? (happiness_bottom = true,) : (;))...,
+        (happiness_bottom && pop ? (happiness_bottom = true,) : (;))...,
         # 8.253 item 2, 8.261 (UW16 step 3.6, P119): time has a price, people choose whether to work, and use follows actual work/time.
         (work_time && roster ? (work_time = true, time_rate = Float64(time_rate)) : (;))...,
         # S16, 8.134 (UW16 stage 4, P121): automatic threshold perturbations carry a prediction and revert if off-track.
