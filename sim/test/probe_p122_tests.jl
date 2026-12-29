@@ -10,9 +10,11 @@ end
 @timed_testset "Probe: like-for-like status quo world parity (8.240, P122)" begin
     w_bf = Base.invokelatest((s; k...) -> Base.invokelatest(P122_LH.world, s; k...), 2501; arm = :bf, steps = 120, decisions = 12, pop = true)
     w_sq = Base.invokelatest((s; k...) -> Base.invokelatest(P122_LH.world, s; k...), 2501; arm = :status_quo, steps = 120, decisions = 12, pop = true)
+    same_val(a, b) = (a isa DisasterParams && b isa DisasterParams) ?
+        all(g -> getfield(a, g) == getfield(b, g), fieldnames(DisasterParams)) : (a == b)
     for f in fieldnames(M3cParams)
         f in P122_LH.ECON_MECHANISM_FIELDS && continue
-        @test getfield(w_bf.econ, f) == getfield(w_sq.econ, f)
+        @test same_val(getfield(w_bf.econ, f), getfield(w_sq.econ, f))
     end
     @test w_sq.econ.pop_coupling && w_sq.econ.actor_person && w_sq.econ.actor_skill && w_sq.econ.own_work
     @test w_sq.econ.happiness_bottom && w_sq.econ.work_time && w_sq.econ.roster_all

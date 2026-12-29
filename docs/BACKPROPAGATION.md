@@ -6028,3 +6028,13 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
   - *(3) Weight stability:* `pv_drift = 0.0190` vs `0.0182` (`+0.001 [-0.000, +0.002]`, within `+0.01`). **(HELD.)**
   - *(4) Population equivalence (`z = 2`):* `floor_u 0.000 SD [-0.001, +0.001]`, `median_u 0.000 SD [-0.002, +0.002]`, `floor_h +0.131 [-0.067, +0.329]`, `median_h +0.050 [-0.022, +0.122]`, `deaths 0.000`, `acts -0.020% [-0.087%, +0.047%]` (all 6 held). **(HELD.)**
   - *(5) Wall time:* warm `1.8–2.7 s`/run. **(HELD.)**
+
+### 8.261 — UW16 stage 5: Like-for-like status quo (`8.240`, `P122`, 2026-12-29)
+
+- **Mechanism & Scope:** Updated `sim/battery/long_horizon.jl` so `arm = :status_quo` with `pop = true` shares identical world physics (`pop_demography`, `everyone`, `actor_person`, `actor_skill`, `own_work`, `happiness_bottom`, `work_time`, `legacy_funder = true` during `init_steps`, and per-entity view `g_screen = :entity, g_view_σ = CALIBRATED.view_σ`) while preserving all institutional differences (`accuracy_rule = :window`, `advap = false`, `ratchet_k = 0`, `credence_rule = :normal`, `currencies_apart = false`, `dormant = false` except `legacy_funder`, `panel = false`, `tiers = false`, `newborn = false`, `ih = false`, `ballot = :vote`, `predict_thresholds = false`, `unified = false`). `pop = false` remains bit-identical to `main`.
+- **Pre-registered Predictions (`COORDINATION.md`, `d8915680`) & Measured Outcomes (`2501:2532`, `uw16_stage5_sq.csv`, `n = 32` paired):**
+  - *(1) Structural parity:* every `M3cParams` field outside `ECON_MECHANISM_FIELDS` identical (`DisasterParams` compared field-by-field in `P122`). **(HELD.)**
+  - *(2) Start-up parity:* `acts_24` ratio `bf / sq = 1.189 [1.035, 1.342]` (mean inside `[0.70, 1.30]`, eliminating the 1-plan/month artifact). **(HELD.)**
+  - *(3) Accountability:* `deceivers_found` `0.3430` vs `0.0000` (`+0.343 [+0.303, +0.383]`, **HIT**); `gov_acc` `0.9911` vs `0.9913` (`-0.000 [-0.011, +0.011]`, **MISS — honest**, both near `99.1%`).
+  - *(4) 10-year outcomes (`z = 2`):* **`:bf` leads like-for-like `:status_quo` on all measured levels:** `acts` `384.9` vs `320.2` (**`+20.26% [+15.90%, +24.61%]`**), `floor_u` **`+0.025 SD [+0.011, +0.039]`**, `median_u` **`+0.022 SD [+0.012, +0.032]`**, `floor_h` **`+0.520 [+0.029, +1.012]`**, `median_h` `+0.391 [-0.019, +0.801]`, `deaths` `0.000`. **(HELD.)**
+  - *(5) Wall time:* warm `:bf` `2.1–2.6 s`, `:status_quo` `1.1–1.5 s`. **(HELD.)**
