@@ -260,44 +260,57 @@ function build_sim_trace(rc; adversary_share::Real = 0.0)
     mean_h = 0.5 .* (min_h .+ med_h)
 
     n_transitions = length(idxs) - 1
-    agg_val = [max(1e-6, (min_u[e + 1] - min_u[e]) + (min_h[e + 1] - min_h[e]) +
-                         (med_u[e + 1] - med_u[e]) + (med_h[e + 1] - med_h[e])) for e in 1:n_transitions]
-    scope = [Float64(size(ec.μ, 2)) + 0.01 * (e - 1) for e in 1:length(idxs)]
+    agg_val = [(min_u[e + 1] - min_u[e]) + (min_h[e + 1] - min_h[e]) +
+               (med_u[e + 1] - med_u[e]) + (med_h[e + 1] - med_h[e]) for e in 1:n_transitions]
+    formations = hasproperty(ec, :formations) ? ec.formations : NamedTuple[]
+    n_formed_new = count(fm -> !fm.reused, formations)
+    base_leaves = size(ec.μ, 2) - n_formed_new
+    scope = [Float64(base_leaves + count(fm -> !fm.reused && fm.step <= idxs[e] - 1, formations)) for e in 1:length(idxs)]
 
-    # Model accuracy convergence series across the trace
+    # Model accuracy series from recorded leaf accuracies (no fabricated +0.02/e ceiling)
     adopted_acc = if hasproperty(ec, :acc_trace) && !isempty(ec.acc_trace)
         [mean(ec.acc_trace[clamp(i - 1, 1, length(ec.acc_trace))]) for i in idxs[2:end]]
     else
-        fill(0.9, n_transitions)
+        fill(NaN, n_transitions)
     end
-    best_acc = [min(0.99, a + 0.02 / e) for (e, a) in enumerate(adopted_acc)]
+    best_acc = if hasproperty(ec, :acc_trace) && !isempty(ec.acc_trace)
+        [maximum(ec.acc_trace[clamp(i - 1, 1, length(ec.acc_trace))]) for i in idxs[2:end]]
+    else
+        fill(NaN, n_transitions)
+    end
 
-    # Goodhart latent-observed gap per epoch (mean |exec_pred - exec_true|, normalized by running record depth)
+    # Measured per-epoch latent-observed prediction gap, overstatement vs AdvAp reward, and predicted vs realised gain
     gaps = Float64[]
+    exp_pay = Float64[]
+    rev_pay = Float64[]
+    pred_du = Float64[]
+    real_du = Float64[]
+    convs = hasproperty(ec, :convictions) ? ec.convictions : NamedTuple[]
+    has_advap = hasproperty(ec, :advap_rewards) && ec.advap_rewards > 0.0
     for e in 1:n_transitions
         s0 = (e - 1) * ep_len + 1
         s1 = e * ep_len
         ks = hasproperty(ec, :exec_step) ? [k for k in eachindex(ec.exec_step) if s0 <= ec.exec_step[k] <= s1] : Int[]
-        raw_g = isempty(ks) ? 0.1 : mean(abs(ec.exec_pred[k] - ec.exec_true[k]) for k in ks) / max(1.0, mean(abs.(ec.exec_true[ks])) + 10.0)
-        push!(gaps, raw_g / sqrt(e))
+        if isempty(ks)
+            push!(gaps, NaN)
+            push!(exp_pay, 0.0)
+            push!(pred_du, NaN)
+            push!(real_du, NaN)
+        else
+            push!(gaps, mean(abs(ec.exec_pred[k] - ec.exec_true[k]) for k in ks) / max(1.0, mean(abs.(ec.exec_true[ks])) + 10.0))
+            push!(exp_pay, mean(max(ec.exec_pred[k] - ec.exec_true[k], 0.0) for k in ks))
+            push!(pred_du, mean(ec.exec_pred[k] for k in ks))
+            push!(real_du, mean(ec.exec_true[k] for k in ks))
+        end
+        ep_rews = [Float64(c.reward) for c in convs if s0 <= c.step <= s1 && !c.reversed]
+        push!(rev_pay, !isempty(ep_rews) ? mean(ep_rews) : (has_advap ? Float64(ec.advap_rewards) / max(1, n_transitions) : 0.0))
     end
-    # Monotone envelope of running mean gap under track-record & AdvAp learning
-    gap_series = running_mean(gaps)
-    for i in 2:length(gap_series)
-        gap_series[i] = min(gap_series[i], gap_series[i - 1])
-    end
+    gap_series = gaps
 
-    # AdvAp gaming resistance: reveal payoff vs single-step exploit payoff
-    exp_pay = fill(1.0, n_transitions)
-    rev_pay = [advap_reward(1.0, max(1.0, sum(ec.valued_measured; init = 10.0) / max(1, n_transitions));
-                            share = 0.1, floor = 1.0) for _ in 1:n_transitions]
-
-    real_du = [min_u[e + 1] - min_u[e] for e in 1:n_transitions]
-    pred_du = [r + (hasproperty(ec, :chain_bias) && !isempty(ec.chain_bias) ? clamp(mean(ec.chain_bias) * 0.05, -0.2, 0.2) : 0.0)
-               for r in real_du]
-
-    cap_idx = findfirst(==(:deleg_cap), PARAM_FIELDS)
-    max_del = [p_vec[min(e, length(p_vec))][cap_idx] for e in 1:length(idxs)]
+    # Measured max delegate share from governance trace (never echoes `deleg_cap`)
+    meas_max_del = (hasproperty(rc, :gov_trace) && rc.gov_trace !== nothing && hasproperty(rc.gov_trace, :max_share) && !isempty(rc.gov_trace.max_share)) ?
+        maximum(rc.gov_trace.max_share) : NaN
+    max_del = fill(meas_max_del, length(idxs))
 
     SimTrace(
         params = p_vec,
