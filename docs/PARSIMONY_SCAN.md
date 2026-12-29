@@ -4,6 +4,17 @@ Read-only audit across `sim/src/` (`m3c.jl`, `m5.jl`, `coupled.jl`, `unified.jl`
 
 *(Intentional progressive complexity — `:brier` vs `:murphy`, `:window` vs `:decay`, `:pooled` vs `:entity`, exact vs sampled Shapley, and standalone stage modules `run_learning`/`run_disasters`/`run_supply`/`run_fractal` — is explicitly excluded from Bucket 1.)*
 
+## Actionable Tasks (Queued in `COORDINATION.md`)
+
+| Task | Scope | Findings Covered | Goal |
+|---|---|---|---|
+| **PAR1** | Identity, delegation, calibration & earnings | §1.1–1.4 | Merge or wrap as explicit progressive/competing options |
+| **PAR2** | Reserves, governance loops & legacy `_run_m3c` branches | §1.5–1.8 | Retire superseded paths, isolate standalone loops, share helpers |
+| **PAR3** | Implicit `UW16` thresholds (`work_time`, `happiness_bottom`, `learning.jl`) | §2A | Lift into `WorkTimeParams` / `LearningParams`, remove duplicate `24.0`, document |
+| **PAR4** | Implicit thresholds in `m3c.jl`, `m5.jl`, `coupled.jl`, `supply.jl`, `identity.jl` | §2B–2C | Declare as struct fields with bit-exact defaults, document in `sim/README.md` |
+| **PAR5** | Crutches (`work_time`, `happiness_bottom`, `coupled.jl` margins, `propose_w`) | §3.1–3.4 | Investigate why each exists; replace, formalize as proxy, or remove |
+| **PAR6** | Fractal settlement routing, 64-cluster cap & toy scaffolding | §3.5–3.6 | Fix `randperm(rng, 64)`, fix domain-crossing purse dump, audit/parameterize scaffolds |
+
 ---
 
 ## 1. Redundant Disparate Mechanisms with the Same Underlying Principles
