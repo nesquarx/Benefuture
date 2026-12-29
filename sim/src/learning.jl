@@ -55,6 +55,24 @@ end
 "The good a month that holds a being at its usual level."
 happiness_upkeep(; settles::Real = 0.857, drop::Real = 8.4, ceiling::Real = 7.0) = drop * (1 - happiness_keep(settles, drop, ceiling))
 
+"""
+    happiness_shortage(h, usual, unmet; bottom = 24.0, rate = 0.04)
+
+A month of unmet basics (`unmet` in [0, 1]) on a being's happiness (world property, `docs/CALIBRATION.md` 3.7.1, 8.261):
+closes `clamp(rate * unmet, 0, 1)` of the distance remaining above `usual - bottom`, where `bottom = 24.0` (2.4 SD at 10 pts/SD)
+anchors the worst possible life on the Cantril ladder (global mean ~5.4, individual SD ~2.25). Zero shortage leaves `h` unchanged;
+no shortage pulls `h` below `usual - bottom`; a worse shortage never leaves `h` higher.
+"""
+function happiness_shortage(h::Real, usual::Real, unmet::Real; bottom::Real = 24.0, rate::Real = 0.04)
+    check(all(isfinite, (h, usual, unmet, bottom, rate)) && bottom >= 0 && rate >= 0, "finite inputs, non-negative bottom and rate")
+    m = clamp(Float64(unmet), 0.0, 1.0)
+    m > 0 || return float(h)
+    floor_h = float(usual) - float(bottom)
+    h <= floor_h && return float(h)
+    frac = clamp(float(rate) * m, 0.0, 1.0)
+    float(h) - frac * (float(h) - floor_h)
+end
+
 "World parameters of `run_learning`, in units of 10 per standard deviation of adults; `_rate` figures are per year."
 Base.@kwdef struct LearningParams
     learn_rate::Float64 = 0.25      # share of the gap a year of full-time teaching closes

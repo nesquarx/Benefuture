@@ -433,6 +433,7 @@ struct M3cParams
     actor_person::Bool           # (8.261, B7; UW16 step 3.2; P114) world: each actor is one grown person of the living population, ages with them and dies with them
     own_work::Bool               # (8.254, 8.261; UW16 step 3.4b; P116) world: the actor learns from those it works with, by the work rule
     actor_skill::Bool            # (8.261, S6; UW16 step 3.3; P115) world: what an act teaches is what its actor's person knows over the learner; what the actor sees when it chooses, votes or reports follows that person's understanding
+    happiness_bottom::Bool       # (8.261; UW16 step 3.5b; P118) world: unmet basics close a share of the distance to usual - bottom instead of subtracting unmet_harm without end
 end
 
 """
@@ -518,7 +519,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -717,7 +718,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -2873,10 +2874,20 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         unmet > 0 && ord > 0 && (LS.ordinary_while_unmet += 1)
         month_ord[] = ord; month_unmet[] = unmet
         harm = unmet_harm(unmet)
-        lost = harm + LS.value_use * (1.0 - p.pop_supply.basics) * (1.0 - ord)
-        if lost > 0
+        ord_lost = LS.value_use * (1.0 - p.pop_supply.basics) * (1.0 - ord)
+        if p.happiness_bottom && unmet > 0
             for b in eachindex(being_alive)
-                being_alive[b] && (s.h[b] -= lp.sd * lost)
+                if being_alive[b]
+                    h1 = ord_lost > 0 ? max(s.h[b] - lp.sd * ord_lost, min(s.h[b], husual[b] - 24.0)) : s.h[b]
+                    s.h[b] = happiness_shortage(h1, husual[b], unmet)
+                end
+            end
+        else
+            lost = harm + ord_lost
+            if lost > 0
+                for b in eachindex(being_alive)
+                    being_alive[b] && (s.h[b] -= lp.sd * lost)
+                end
             end
         end
         LS.months += 1
