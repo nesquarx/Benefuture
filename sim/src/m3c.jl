@@ -427,6 +427,9 @@ struct M3cParams
     privilege_log::Union{Nothing,Vector{Any}} # measurement only (8.228): per step, the observed levels and recorded circumstances; nothing = off; read by no rule
     pop_body::Union{Nothing,BodyParams} # world (8.253; probe P109): the body in the living world, hunger, ageing and forgetting; needs learned understanding; nothing = off
     currencies_apart::Bool       # (8.257, 8.259, L93; UW16 stage 2b) no payment is made or refused in one currency because of another: no gate on summed balances, the accident cap read per harmed currency; false = the earlier build
+    roster_all::Bool             # (8.261, 8.72, 8.186; UW16 step 3.5; P117) world: every living grown person is an actor; `agents` are slots, those not yet filled dormant
+    roster_tail::Int             # world: how many of the last slots are filled from the start (the identity layer's newcomers and sybils)
+    roster_purse::Float64        # world (to show what the choice does): > 0 shares this total among those grown at the start, in place of `endowment` each
     actor_person::Bool           # (8.261, B7; UW16 step 3.2; P114) world: each actor is one grown person of the living population, ages with them and dies with them
     own_work::Bool               # (8.254, 8.261; UW16 step 3.4b; P116) world: the actor learns from those it works with, by the work rule
     actor_skill::Bool            # (8.261, S6; UW16 step 3.3; P115) world: what an act teaches is what its actor's person knows over the learner; what the actor sees when it chooses, votes or reports follows that person's understanding
@@ -516,7 +519,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false)
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -715,7 +718,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, actor_person, own_work, actor_skill, happiness_bottom)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1565,6 +1568,18 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     person, actor_died, actor_of = zeros(Int, na), zeros(Int, na), Dict{Int,Int}()
     band_months, band_deaths, actor_months, actor_deaths = zeros(Int, 25), zeros(Int, 25), zeros(Int, 25), zeros(Int, 25)
     lapsed_duties = NamedTuple{(:step, :domain, :guardian),Tuple{Int,Int,Int}}[]
+    # Everyone grown can act (8.261, 8.72, 8.186; UW16 step 3.5): `agents` are slots, one a grown person. Those grown at the start
+    # fill the first and the last `roster_tail`; the others are dormant until a being grows up and takes the next (no money, empty
+    # record, a newcomer's rising vote). `start_slots` also carries the toy ties that ran over every agent.
+    check(!p.roster_all || actor_on, "roster_all needs actor_person")
+    roster_on = p.roster_all && actor_on
+    start_slots = Int[]
+    absent(a) = actor_gone(a) || (roster_on && dormant[a])
+    ring(b) = isempty(start_slots) ? 1 + (b - 1) % na : start_slots[1 + (b - 1) % length(start_slots)]
+    # Measurement only: grown people without an actor and actors without a living grown person at the start of a month, money
+    # brought in by joining, and per actor the proposals made and those refused for price.
+    unrostered, phantom, minted_joining = Ref(0), Ref(0), Ref(0.0)
+    proposed_by, refused_price_by = zeros(Int, na), zeros(Int, na)
     acts_unpersoned = Ref(0)
     # Measurement only (diagnosis `:work_log`, UW16 step 3.3; no random draw, no state written): each act's actor, what its person
     # then knows, the understanding it gave, those it lifted above that, and its actor's own credit.
@@ -2404,18 +2419,31 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     end
     # Who supports a being: its causer, else the founder agents in turn [P]; holdings are the supporter's, ranked among agents.
     # An actor's own person holds what that actor holds (8.261); every other being keeps the toy tie below.
-    supporter(b) = actor_on && haskey(actor_of, b) ? actor_of[b] : pop_causer[b] > 0 ? pop_causer[b] : 1 + (b - 1) % na
+    supporter(b) = actor_on && haskey(actor_of, b) ? actor_of[b] : pop_causer[b] > 0 ? pop_causer[b] : ring(b)
+    # Each actor's rank by holdings, among those who are actors now.
+    function holdings_rank(held)
+        local ids = roster_on ? findall(!, dormant) : collect(1:na)
+        local rank = zeros(Int, na)
+        rank[ids] = invperm(sortperm(held[ids]; alg = MergeSort))
+        rank, length(ids)
+    end
     function group_record()
         alive = findall(being_alive)
         held = [sum(c -> max(0.0, balance[e, c]), 1:ncol) for e in 1:na]
-        rank = invperm(sortperm(held; alg = MergeSort))
-        mix === nothing || mix_rank!(:rank_markers, held, rank, q -> 1 + 4 * (q - 1) ÷ na)
+        rank, ranked = holdings_rank(held)
+        mix === nothing || mix_rank!(:rank_markers, held, invperm(sortperm(held; alg = MergeSort)), q -> 1 + 4 * (q - 1) ÷ na)
         markers = [(age = being_age[b] / p.pop_year, maturity = p.pop_birth_window / p.pop_year, trait = being_trait(b),
-                    holdings_quarter = 1 + 4 * (rank[supporter(b)] - 1) ÷ na,
+                    holdings_quarter = 1 + 4 * (rank[supporter(b)] - 1) ÷ ranked,
                     care_n = priced_pop ? Int(pop_care_n[b]) : 0,
                     care_deficit = priced_pop && pop_care_n[b] > 0 ? pop_care_sum[b] / pop_care_n[b] : 0.0) for b in alive]
         group_floors(markers, Float64[pop_born[b] > 0 ? read_u(b) : s.u[b] for b in alive],
                      Float64[pop_born[b] > 0 ? max(s.h[b], pop_pred_h[b]) : s.h[b] for b in alive], s.u[alive], s.h[alive], t.q)
+    end
+    if roster_on
+        m = count(b -> being_alive[b] && (!p.pop_mixed_start || being_age[b] >= p.pop_birth_window), 1:t.n)
+        check(m <= na, "roster_all: a slot for everyone grown at the start")
+        tail = min(p.roster_tail, m)
+        append!(start_slots, 1:(m - tail)); append!(start_slots, (na - tail + 1):na)
     end
     # A mixed-age start (8.218): a founder below maturity is a dependant on the path a newborn follows. Its drawn levels are what it
     # inherits (spoiled by its causer's care, plus its own makeup, as at a birth); its causer is the founder agents in turn [P].
@@ -2428,7 +2456,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             avg_u, avg_h = mean(s.u[grown]), mean(s.h[grown])
             base_h = floor_quantile(s.h[grown], t.q)
             for b in kids
-                e = 1 + (b - 1) % na
+                e = ring(b)
                 kept = clamp(1.0 - p.pop_care_effect * (1.0 - pop_quality[e]), 0.0, 2.0)
                 makeup = p.pop_makeup_σ * randn(frng)
                 c = ratchet_credence(0.9, 0.0)   # no record of care yet
@@ -2458,10 +2486,27 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     if actor_on
         grown_now = [b for b in 1:t.n if being_alive[b] && pop_born[b] == 0]
         order = randperm(det_rng(seed, :actor_person), length(grown_now))
-        for a in 1:min(na, length(grown_now))
-            person[a] = grown_now[order[a]]; actor_of[person[a]] = a
+        slots = roster_on ? start_slots : collect(1:min(na, length(grown_now)))
+        for (k, a) in enumerate(slots)
+            k <= length(grown_now) || break
+            person[a] = grown_now[order[k]]; actor_of[person[a]] = a
         end
-        length(grown_now) < na && degrade!("actor's person", "actor without a person", "fewer grown people than actors")
+        !roster_on && length(grown_now) < na && degrade!("actor's person", "actor without a person", "fewer grown people than actors")
+        if roster_on
+            for e in 1:na
+                person[e] == 0 || continue
+                dormant[e] = true; balance[e, :] .= 0.0; base_share[e] = 0.0; act_share[e] = 0.0; propose_w[e] = 0.0; legacy_bal[e] = 0.0
+            end
+            if p.roster_purse > 0
+                for a in start_slots
+                    for c in [1:nleaves(); col_parent.(1:np); root]
+                        balance[a, c] = p.roster_purse / length(start_slots)
+                    end
+                    legacy_bal[a] = p.roster_purse / length(start_slots)
+                end
+            end
+            endowed = sum(balance)
+        end
     end
     # A level in the units care is priced in (5 the mean, 1 an SD): a child's mature levels, births and care keep them.
     toy_level(x) = learn ? 5.0 + (x - lp.mean0) / lp.sd : x
@@ -2657,7 +2702,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         n = length(s.u)
         causer(b) = p.pop_coupling && b <= length(pop_causer) ? pop_causer[b] : 0
         push!(p.privilege_log, (u = copy(obs.u), h = copy(obs.h), true_u = copy(s.u), true_h = copy(s.h),
-            trait = Bool[being_trait(b) for b in 1:n], rich = Bool[rank[actor_on && haskey(actor_of, b) ? actor_of[b] : causer(b) > 0 ? causer(b) : 1 + (b - 1) % na] > na ÷ 2 for b in 1:n],
+            trait = Bool[being_trait(b) for b in 1:n], rich = Bool[rank[actor_on && haskey(actor_of, b) ? actor_of[b] : causer(b) > 0 ? causer(b) : ring(b)] > ranked ÷ 2 for b in 1:n],
             alive = Bool[!p.pop_coupling || being_alive[b] for b in 1:n],
             child = Bool[p.pop_coupling && being_age[b] < p.pop_birth_window for b in 1:n],
             older = Bool[p.pop_coupling && being_age[b] >= 65 * p.pop_year for b in 1:n],
@@ -2923,6 +2968,30 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             grown && (band_deaths[band] += 1)
             a = get(actor_of, b, 0)
             a > 0 && !dead[a] && (actor_deaths[band] += 1; actor_dies!(a))
+        end
+    end
+    # A being that has grown up takes the next slot (8.261, 8.186 (4), 8.172): the entry path's steps without a purse. It holds
+    # nothing, its record is empty, and its vote rises from the newcomer's.
+    function join_grown!()
+        for b in eachindex(being_alive)
+            (being_alive[b] && pop_born[b] == 0 && !haskey(actor_of, b)) || continue
+            e = findfirst(dormant)
+            e === nothing && (degrade!("actor roster", "grown person without a slot", "more grown people than slots"); break)
+            minted_joining[] += sum(@view balance[e, :])
+            person[e] = b; actor_of[b] = e; dormant[e] = false; act_share[e] = 1.0; propose_w[e] = 1.0
+            base_share[e] = p.newborn_vote ? newborn_base_vote(1.0, p.newborn_min, 0, p.newborn_maturity) : 1.0
+            born_step[e] = cur[]; born_share[e] = base_share[e]
+        end
+    end
+    function roster_check!()
+        for b in eachindex(being_alive)
+            being_alive[b] && pop_born[b] == 0 || continue
+            a = get(actor_of, b, 0)
+            (a > 0 && !dead[a] && !dormant[a]) || (unrostered[] += 1)
+        end
+        for a in 1:na
+            (dead[a] || dormant[a]) && continue
+            (person[a] > 0 && being_alive[person[a]] && pop_born[person[a]] == 0) || (phantom[] += 1)
         end
     end
     # An actor dies with its person (8.261) by the agents' death path (B25): no more proposing or voting, its own shares go to
@@ -3435,6 +3504,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                               match_naive_hype = isempty(art_hype_naive) ? 0.0 : det_mean(art_hype_naive))))
         # Only where actors are people, so that the trace of the world before is unchanged.
         actor_on && (out = merge(out, (actor_person = (person = copy(person), died = copy(actor_died), lapsed = copy(lapsed_duties),
+                        roster = roster_on, start_slots = copy(start_slots), unrostered = unrostered[], phantom = phantom[], minted_joining = minted_joining[],
+                        proposed = copy(proposed_by), refused_price = copy(refused_price_by), records = [length(x) for x in audit_log],
                                                band_months = copy(band_months), band_deaths = copy(band_deaths),
                                                actor_months = copy(actor_months), actor_deaths = copy(actor_deaths),
                                                acts_unpersoned = acts_unpersoned[]),)))
@@ -3454,6 +3525,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     end
     for step in 1:t.steps
         cur[] = step; update_rates!()
+        roster_on && join_grown!()
+        actor_on && roster_check!()
         if actor_on   # who is grown and living as the month starts, by five-year band of age
             for b in eachindex(being_alive)
                 being_alive[b] && pop_born[b] == 0 || continue
@@ -3862,6 +3935,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     p.adaptive_proposals ? [pick(rng, propose_w .* act_share ./ sum(propose_w .* act_share)) for _ in 1:t.plans] :
                     isempty(p.forks) && isempty(p.merges) && isempty(p.deaths) && p.entrants == 0 && !actor_on ? rand(rng, 1:na, t.plans) : [pick(rng, act_share ./ sum(act_share)) for _ in 1:t.plans]
         last_props[] = proposers; last_exec[] = length(tr.exec_agent)
+        for a in proposers
+            proposed_by[a] += 1
+        end
         # End-of-horizon choice (W8, 7.12, B25; Lean `end_of_horizon_predicted_score_ref`): an opportunist defects (overstates) when its
         # predicted score does: its own gain now, its future income only if it lives to see the outcome and is not caught, and the
         # feedback of harm through its extended-self couplings [CONJ graph] (zero when `extended_self` is off).
@@ -4317,7 +4393,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     end
                 end
             end
-            res.ok || (refused.price[] += 1; continue)
+            res.ok || (refused.price[] += 1; refused_price_by[proposers[j]] += 1; continue)
             push!(menu, j); push!(menu_preds, res.quotes[argmax([q[2] for q in res.quotes])][3]); offers[j] = res.quotes
         end
         rel_gain .= reputation_decays(rel_gain, 1.0; rate = rate_gain)
@@ -4427,7 +4503,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     price = sh * transaction_price(costs[j], plan_value(pr, t), cr)
                     short |= price > 0 && price > balance[a, c]
                 end
-                short && (refused.price[] += 1; return)
+                short && (refused.price[] += 1; refused_price_by[a] += 1; return)
             end
             TRACE_CALLS[] && trace_mark("attempt step=$(cur[]) j=$j a=$a", sum(max.(balance[a, :], 0.0)), costs[j], available, plan.du, plan.dh)
             if p.budget && mix !== nothing
@@ -4441,11 +4517,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             # Currencies apart (L93, 8.259): the price held in each currency it is quoted in, at the moment of paying, decides;
             # nothing is summed. A balance below zero holds nothing and so closes only what must be paid in that currency.
             if p.currencies_apart && !p.budget && !currencies_cover(j, a)
-                refused.price[] += 1; return
+                refused.price[] += 1; refused_price_by[a] += 1; return
             end
             if p.budget
                 if p.currencies_apart ? !currencies_cover(j, a) : sum(max.(balance[a, :], 0.0)) < costs[j]
-                    budget.unfunded[] += 1; refused.price[] += 1; return
+                    budget.unfunded[] += 1; refused.price[] += 1; refused_price_by[a] += 1; return
                 elseif available < ndrawn(plan) + reserve_cap
                     budget.uncashable[] += 1; refused.resources[] += 1
                     degrade!("resources", "action refused", "funded claim but capacity exhausted (8.133)")
@@ -5384,14 +5460,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             marg_leaf = Dict{Int,Bool}()
             marg = [get!(() -> marginal(b), marg_leaf, argmax(agent_focus[b])) for b in 1:na]
             neg = [ledger_neg_share(b) for b in 1:na]
-            for r in 1:na
+            present = roster_on ? findall(!, dormant) : collect(1:na)     # a dormant slot reads nothing and is not read
+            for r in present
                 actor_gone(r) && continue
                 p.frivolous[r] > 0 && rand(vrng) < p.frivolous[r] && (p.frivolous_until == 0 || cur[] <= p.frivolous_until) &&
-                    push!(reads, (r, p.slander[r] > 0 ? p.slander[r] : rand(vrng, [k for k in 1:na if k != r]), true))
-                for b in 1:na
+                    push!(reads, (r, p.slander[r] > 0 ? p.slander[r] : rand(vrng, [k for k in present if k != r]), true))
+                for b in present
                     b == r && continue
                     stake = marg[b] ? agent_focus[r][argmax(agent_focus[b])] : 0.0
-                    chance = p.vigilance / (na - 1) * (1 + p.pattern_attention * neg[b]) * (1 + p.stake_attention * stake)
+                    chance = p.vigilance / (length(present) - 1) * (1 + p.pattern_attention * neg[b]) * (1 + p.stake_attention * stake)
                     rand(vrng) < chance && push!(reads, (r, b, false))
                 end
             end
@@ -5494,7 +5571,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             # Artificial-scarcity supply withholding discovery, full buyer repayment, and cartel defection (8.133).
             if !isempty(suppliers) && p.withhold > 0 && !withhold_stopped[] && withhold_totals.premium[] > 0 && rand(wrng) < p.vigilance
-                ext = [i for i in 1:na if !(i in suppliers) && !actor_gone(i)]
+                ext = [i for i in 1:na if !(i in suppliers) && !absent(i)]
                 reporter = p.withhold_reporter > 0 ? p.withhold_reporter : (isempty(ext) ? 0 : rand(wrng, ext))
                 if reporter > 0
                     withhold_stopped[] = true
@@ -5613,15 +5690,21 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 haskey(g, :bars) && g.bars !== nothing && (bar_off[] = collect(Float64, g.bars))
                 if haskey(g, :settle) && g.settle !== nothing   # the fractal clusters' reserves settle into the economy (phase D): purses, commons, supply
                     st = g.settle
+                    dormant_back = 0.0
                     for a in 1:na
                         st.purses[a] == 0.0 && continue
+                        if roster_on && dormant[a]
+                            dormant_back += st.purses[a]
+                            continue
+                        end
                         mix === nothing || push!(mix, (site = :purse, step = cur[], agent = a, amount = st.purses[a], col = clamp(argmax(agent_focus[a]), 1, ncol),
                                                        cross = abs(st.purses[a]), differs = true))
                         balance[a, clamp(argmax(agent_focus[a]), 1, ncol)] += st.purses[a]
                     end
                     rsum = sum(reinvested)
-                    mix === nothing || push!(mix, (site = :commons, step = cur[], amount = abs(st.commons), cross = abs(st.commons), differs = rsum > 0 && st.commons != 0))
-                    rsum > 0 && (reinvested .*= max(0.0, 1 + st.commons / rsum))
+                    commons_delta = st.commons + dormant_back
+                    mix === nothing || push!(mix, (site = :commons, step = cur[], amount = abs(commons_delta), cross = abs(commons_delta), differs = rsum > 0 && commons_delta != 0))
+                    rsum > 0 && (reinvested .*= max(0.0, 1 + commons_delta / rsum))
                     isempty(tr.supply) ? push!(tr.supply, st.supply) : (tr.supply[end] += st.supply)
                 end
             end

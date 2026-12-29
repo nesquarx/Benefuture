@@ -98,9 +98,18 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
                n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :entity : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf && g_screen != :entity ? CALIBRATED.view_σ : 0.0,
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0, nonmember_pricing::Bool = arm == :bf,
                        tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0, pop::Bool = false,
-               four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true, happiness_bottom::Bool = true)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203); see 8.213
+               four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true,
+               everyone::Bool = true, endowment_total::Real = 0.0, happiness_bottom::Bool = true)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203); see 8.213
     arm in WORLD_ARMS || error("arm must be one of $WORLD_ARMS")
     bf = arm == :bf
+    # 8.261 (UW16 step 3.5, P117): every living grown person can act. The roster is one slot per being that can be grown within
+    # the run (the founders; with a run longer than growing up takes, all the population can hold); `everyone = false` is the world before.
+    roster = everyone && actor_person && pop && bf
+    demo = pop_demography(pop && bf)
+    if roster
+        n_agents = steps > demo.pop_birth_window ? demo.pop_max_beings : 120
+        entrants == 0 || error("everyone and entrants are not combined")
+    end
     skills0 = draw_skills(DetRNG(20261102 + seed), n_agents, 4, [1, 3]; median = 0.6)
     skills = entrants > 0 ? vcat(skills0, draw_skills(DetRNG(20261115 + seed), entrants, 4, [1, 3]; median = 0.6)) : skills0
     na_all = n_agents + entrants
@@ -116,6 +125,17 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
     deceit = zeros(na_all); deceit[n_agents - 1] = 1.0; deceit[n_agents] = 1.0   # steady, and the on-off one
     frivolous = zeros(na_all); frivolous[n_agents - 2] = 0.5                      # the slanderer
     colluders = [1, 2, 3]
+    # With everyone an actor, character keeps its share of the actors (two deceivers, one slanderer and two opportunists in
+    # twelve), drawn slot by slot on its own stream, so it holds at the start and at entry.
+    opportunist = Float64[]
+    if roster
+        trait = det_rng(stream_seed(:uw16v_traits, seed))
+        deceit, frivolous, opportunist = zeros(na_all), zeros(na_all), zeros(na_all)
+        for a in 1:na_all
+            x = 12 * rand(trait)
+            x < 2 ? (deceit[a] = 1.0) : x < 3 ? (frivolous[a] = 0.5) : x < 5 ? (opportunist[a] = 10.0) : nothing
+        end
+    end
     econ = M3cParams(
         ToyParams(n = 120, steps = steps, plans = 10),
         agents, [1, 1, 2, 2], trues(4);
@@ -147,6 +167,7 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
         (actor_person && pop && bf ? (actor_person = true, deaths = Tuple{Int,Int}[]) : (;))...,
         # 8.261 (UW16 step 3.3, P115): an act teaches what its actor's person knows; `actor_skill = false` is a random colleague's lead.
         (actor_skill && actor_person && pop && bf ? (actor_skill = true,) : (;))...,
+        (roster ? (roster_all = true, roster_tail = 4, roster_purse = Float64(endowment_total), opportunists = opportunist) : (;))...,
         # 8.261 (UW16 step 3.4b, P116): the actor learns from those it works with; `own_work = false` is the world before.
         (own_work && actor_skill && actor_person && pop && bf ? (own_work = true,) : (;))...,
         # 8.261 (UW16 step 3.5b, P118): shortage closes a share of the distance to usual - bottom; `happiness_bottom = false` is the world before.
