@@ -62,6 +62,25 @@ function murphy_gate(reliability::Real, t, records::Integer; novel::Bool, thresh
           reliability, t.resolution, t.needed, t.uncertainty, t.margin, records, min_records, novel, threshold, novel_threshold, novel_floor))
 end
 
+"Declared thresholds for the `work_time` labor-supply and skill-use proxy (UW16 step 3.6, PAR3)."
+Base.@kwdef struct WorkTimeParams
+    dep_weight::Float64 = 0.5
+    fg_weight::Float64 = 0.25
+    eb_prior::Float64 = 3.0
+    margin_cost_scale::Float64 = 0.65
+    logistic_slope::Float64 = 3.0
+    p_min::Float64 = 0.05
+    p_max::Float64 = 0.95
+    proposal_base_workers::Float64 = 50.0
+    credit_alpha::Float64 = 0.25
+    global_beta::Float64 = 0.05
+    refusal_floor_share::Float64 = 0.25
+    refusal_decay::Float64 = 0.9
+    use_acted::Float64 = 0.90
+    use_working::Float64 = 0.70
+    use_idle::Float64 = 0.15
+end
+
 "M3c parameters: the toy world, agents over true leaves, the initial network, and thresholds."
 struct M3cParams
     toy::ToyParams
@@ -437,6 +456,7 @@ struct M3cParams
     work_time::Bool              # (8.253 item 2, 8.261; UW16 step 3.6; P119) world: time has a price, people choose whether to work, and BodyParams.use is read from actual work/time
     time_rate::Float64           # world (8.261): multiplier on the opportunity cost of an actor's time when work_time is on
     predict_thresholds::Bool     # (S16, 8.134; UW16 stage 4; P121) automatic threshold perturbations carry a prediction and revert if off-track
+    work_time_params::WorkTimeParams # (PAR3, UW16 step 3.6) declared thresholds for work_time and skill-use tiers
 end
 
 """
@@ -522,8 +542,13 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false, work_time::Bool = false, time_rate::Real = 1.0, predict_thresholds::Bool = false)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false, work_time::Bool = false, time_rate::Real = 1.0, predict_thresholds::Bool = false, work_time_params::WorkTimeParams = WorkTimeParams())
     check(isfinite(time_rate) && time_rate > 0, "time_rate must be finite and positive")
+    check(0 <= work_time_params.p_min <= work_time_params.p_max <= 1, "work_time_params p_min <= p_max in [0, 1]")
+    check(work_time_params.proposal_base_workers > 0 && work_time_params.eb_prior >= 0, "work_time_params positive base workers and non-negative eb_prior")
+    check(all(x -> 0 <= x <= 1, (work_time_params.credit_alpha, work_time_params.global_beta, work_time_params.refusal_decay,
+                                 work_time_params.use_acted, work_time_params.use_working, work_time_params.use_idle)),
+          "work_time_params shares/rates in [0, 1]")
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -722,7 +747,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds, work_time_params)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1591,6 +1616,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     check(!p.own_work || (actor_on && learn), "own_work needs actor_person and learned understanding")
     own_on = p.own_work && actor_on && learn
     work_time_on = p.work_time && roster_on
+    WT = p.work_time_params
     wt_rng = work_time_on ? det_rng(seed, :work_time) : nothing
     wt_working = falses(na)
     wt_acted = falses(na)
@@ -2897,8 +2923,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         if p.happiness_bottom && unmet > 0
             for b in eachindex(being_alive)
                 if being_alive[b]
-                    h1 = ord_lost > 0 ? max(s.h[b] - lp.sd * ord_lost, min(s.h[b], husual[b] - 24.0)) : s.h[b]
-                    s.h[b] = happiness_shortage(h1, husual[b], unmet)
+                    h1 = ord_lost > 0 ? max(s.h[b] - lp.sd * ord_lost, min(s.h[b], husual[b] - lp.h_bottom)) : s.h[b]
+                    s.h[b] = happiness_shortage(h1, husual[b], unmet; bottom = lp.h_bottom, rate = lp.h_shortage_rate)
                 end
             end
         else
@@ -3042,7 +3068,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     1.0
                 else
                     a = get(actor_of, b, 0)
-                    (a > 0 && wt_acted[a]) ? 0.90 : (a > 0 && wt_working[a]) ? 0.70 : 0.15
+                    (a > 0 && wt_acted[a]) ? WT.use_acted : (a > 0 && wt_working[a]) ? WT.use_working : WT.use_idle
                 end
                 for b in 1:n
             ]
@@ -4010,12 +4036,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 fg = Float64[learn ? learning_gain(s.u[person[a]] - pop_tacit[person[a]], lreach(person[a]), known_mid[], lp.adult_share) : 0.0 for a in active]
                 fg_med = max(median(fg), 1e-6)
                 for (idx_a, a) in enumerate(active)
-                    t_idx = (1.0 + 0.5 * dep_c[a] + 0.25 * (fg[idx_a] / fg_med)) * p.time_rate
-                    w_own = wt_act_n[a] / (wt_act_n[a] + 3.0)
+                    t_idx = (1.0 + WT.dep_weight * dep_c[a] + WT.fg_weight * (fg[idx_a] / fg_med)) * p.time_rate
+                    w_own = wt_act_n[a] / (wt_act_n[a] + WT.eb_prior)
                     exp_ret = w_own * wt_credit_ema[a] + (1.0 - w_own) * wt_global_ema[]
                     r_idx = exp_ret / max(wt_global_ema[], 1e-6)
-                    margin = r_idx - 0.65 * t_idx
-                    p_work = clamp(1.0 / (1.0 + det_exp(-3.0 * margin)), 0.05, 0.95)
+                    margin = r_idx - WT.margin_cost_scale * t_idx
+                    p_work = clamp(1.0 / (1.0 + det_exp(-WT.logistic_slope * margin)), WT.p_min, WT.p_max)
                     wt_working[a] = rand(wt_rng) < p_work
                     if dep_c[a] > 0
                         wt_dep_tot[] += 1; wt_working[a] && (wt_dep_work[] += 1)
@@ -4024,7 +4050,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     end
                 end
                 workers = [a for a in active if wt_working[a]]
-                n_props = isempty(workers) ? 0 : max(1, round(Int, length(workers) * (t.plans / 50.0)))
+                n_props = isempty(workers) ? 0 : max(1, round(Int, length(workers) * (t.plans / WT.proposal_base_workers)))
                 wt_props_tot[] += n_props
                 if isempty(workers)
                     Int[]
@@ -5746,13 +5772,13 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 net_delta = (credit_pos[a] - credit_neg[a]) - wt_prev_net[a]
                 if net_delta > 0.0
                     wt_act_n[a] += 1
-                    α = wt_act_n[a] == 1 ? 1.0 : 0.25
+                    α = wt_act_n[a] == 1 ? 1.0 : WT.credit_alpha
                     wt_credit_ema[a] = (1.0 - α) * wt_credit_ema[a] + α * net_delta
                     wt_global_n[] += 1
-                    β = wt_global_n[] == 1 ? 1.0 : 0.05
+                    β = wt_global_n[] == 1 ? 1.0 : WT.global_beta
                     wt_global_ema[] = max((1.0 - β) * wt_global_ema[] + β * net_delta, 1e-6)
                 elseif wt_act_n[a] > 0 && refused_price_by[a] > wt_prev_refused[a]
-                    wt_credit_ema[a] = max(0.25 * wt_global_ema[], wt_credit_ema[a] * 0.9)
+                    wt_credit_ema[a] = max(WT.refusal_floor_share * wt_global_ema[], wt_credit_ema[a] * WT.refusal_decay)
                 end
             end
         end

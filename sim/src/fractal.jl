@@ -57,7 +57,7 @@ function fractal_world(n::Integer, p::FractalParams; seed::Integer)
     rng = det_rng(seed, :fractal_world)
     K = length(p.severity)
     (τ = [rand(rng) < 0.5 ? 1 : -1 for _ in 1:K], origin = [rand(rng, 1:n) for _ in 1:p.decisions], shock = randn(rng, p.decisions),
-     eps = randn(rng, p.decisions, n), eta = randn(rng, p.decisions, n), order = [randperm(rng, 64) for _ in 1:p.decisions])
+     eps = randn(rng, p.decisions, n), eta = randn(rng, p.decisions, n), order = [randperm(rng, max(64, Int(n))) for _ in 1:p.decisions])
 end
 
 "What a class's records say: +1 or -1 when one option is significantly the better (Lean `select_candidate` at `z`), 0 while unsettled."
