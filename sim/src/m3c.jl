@@ -4010,8 +4010,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 fg_med = max(median(fg), 1e-6)
                 for (idx_a, a) in enumerate(active)
                     t_idx = (1.0 + 0.5 * dep_c[a] + 0.25 * (fg[idx_a] / fg_med)) * p.time_rate
-                    r_idx = (wt_act_n[a] > 0 ? wt_credit_ema[a] : wt_global_ema[]) / max(wt_global_ema[], 1e-6)
-                    margin = r_idx - 0.75 * t_idx
+                    w_own = wt_act_n[a] / (wt_act_n[a] + 3.0)
+                    exp_ret = w_own * wt_credit_ema[a] + (1.0 - w_own) * wt_global_ema[]
+                    r_idx = exp_ret / max(wt_global_ema[], 1e-6)
+                    margin = r_idx - 0.65 * t_idx
                     p_work = clamp(1.0 / (1.0 + det_exp(-3.0 * margin)), 0.05, 0.95)
                     wt_working[a] = rand(wt_rng) < p_work
                     if dep_c[a] > 0
@@ -5740,16 +5742,16 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         if work_time_on
             for a in 1:na
-                if wt_acted[a]
-                    net_delta = max((credit_pos[a] - credit_neg[a]) - wt_prev_net[a], 0.0)
+                net_delta = (credit_pos[a] - credit_neg[a]) - wt_prev_net[a]
+                if net_delta > 0.0
                     wt_act_n[a] += 1
                     α = wt_act_n[a] == 1 ? 1.0 : 0.25
                     wt_credit_ema[a] = (1.0 - α) * wt_credit_ema[a] + α * net_delta
                     wt_global_n[] += 1
                     β = wt_global_n[] == 1 ? 1.0 : 0.05
                     wt_global_ema[] = max((1.0 - β) * wt_global_ema[] + β * net_delta, 1e-6)
-                elseif refused_price_by[a] > wt_prev_refused[a]
-                    wt_credit_ema[a] *= 0.9
+                elseif wt_act_n[a] > 0 && refused_price_by[a] > wt_prev_refused[a]
+                    wt_credit_ema[a] = max(0.25 * wt_global_ema[], wt_credit_ema[a] * 0.9)
                 end
             end
         end
