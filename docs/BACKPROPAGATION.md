@@ -6018,3 +6018,13 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
   - *(3) Improve:* `y1_acts_yr = 0.415 [0.343, 0.487]` vs `y23_acts_yr = 0.401 [0.332, 0.469]` (`-0.014 [-0.090, +0.062]`); `y1_credit_yr = 12.047` vs `y23_credit_yr = 11.088` (`-0.959 [-4.014, +2.096]`). **(MISS — honest.)**
   - *(4) Veteran gap:* `founder_acts_yr = 0.437 [0.418, 0.457]` vs `y1_acts_yr = 0.415` (`+0.022 [-0.049, +0.094]`). **(MISS — honest.)**
 - **Learning:** 18-year-old school graduates already enter above the adult median understanding (`y1_known = 57.55` vs adult median `52.7`) with zero dependents (`dep_c = 0`), and early joiners' year 1 overlaps the ~28-month score-only warm-up (0% price refusal) while years 2–3 land in the priced economy. `P120` asserts the verified enter+fail properties and logs Y1 → Y2–3 diagnostically.
+
+### 8.261 — UW16 stage 4: Calibrated credence ballots & prediction-carrying threshold perturbations (`P121`, 2026-12-29)
+
+- **Mechanism & Scope:** `S12` (people hold currency) and `S17` (all grown people vote) were already resolved by `UW16 step 3.5` (`everyone = true`). Stage 4 wires the remaining two pieces: `ballot = :credence_calibrated` (`L115`, `8.121`) in `sim/battery/long_horizon.jl`'s `gov(trace)`, and `predict_thresholds::Bool = false` (`true` in `:bf` `pop = true`) in `sim/src/m3c.jl` / `sim/src/coupled.jl` (`S16`, `8.134`). Automatic threshold perturbations now record `(epoch, predicted, measured, on_track)` in `prediction_record` and revert off-track changes.
+- **Pre-registered Predictions (`COORDINATION.md`, `cd611521`) & Measured Outcomes (`2401:2432`, `uw16z_stage4.csv`, `P121` `8/8`, `determinism` `24/24`):**
+  - *(1) Structural:* `off` bit-exact (`n_preds = 0.0`); `on` activates `:credence_calibrated` and logs `n_preds = 1.312 [1.095, 1.530]`, `n_on_track = 0.500 [0.205, 0.795]`. **(HELD.)**
+  - *(2) Governance accuracy:* `gov_acc = 0.9842` vs `0.9842` (`0.000 [0.000, 0.000]`). **(HELD.)**
+  - *(3) Weight stability:* `pv_drift = 0.0190` vs `0.0182` (`+0.001 [-0.000, +0.002]`, within `+0.01`). **(HELD.)**
+  - *(4) Population equivalence (`z = 2`):* `floor_u 0.000 SD [-0.001, +0.001]`, `median_u 0.000 SD [-0.002, +0.002]`, `floor_h +0.131 [-0.067, +0.329]`, `median_h +0.050 [-0.022, +0.122]`, `deaths 0.000`, `acts -0.020% [-0.087%, +0.047%]` (all 6 held). **(HELD.)**
+  - *(5) Wall time:* warm `1.8–2.7 s`/run. **(HELD.)**
