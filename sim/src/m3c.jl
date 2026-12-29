@@ -434,6 +434,8 @@ struct M3cParams
     own_work::Bool               # (8.254, 8.261; UW16 step 3.4b; P116) world: the actor learns from those it works with, by the work rule
     actor_skill::Bool            # (8.261, S6; UW16 step 3.3; P115) world: what an act teaches is what its actor's person knows over the learner; what the actor sees when it chooses, votes or reports follows that person's understanding
     happiness_bottom::Bool       # (8.261; UW16 step 3.5b; P118) world: unmet basics close a share of the distance to usual - bottom instead of subtracting unmet_harm without end
+    work_time::Bool              # (8.253 item 2, 8.261; UW16 step 3.6; P119) world: time has a price, people choose whether to work, and BodyParams.use is read from actual work/time
+    time_rate::Float64           # world (8.261): multiplier on the opportunity cost of an actor's time when work_time is on
 end
 
 """
@@ -519,7 +521,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false)
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false, work_time::Bool = false, time_rate::Real = 1.0)
+    check(isfinite(time_rate) && time_rate > 0, "time_rate must be finite and positive")
     check(isempty(control_weights) || (length(control_weights) == length(agents) && all(c -> isfinite(c) && 0 <= c <= 1, control_weights)),
           "control_weights empty or one weight in [0, 1] per agent")
     check(!isnan(contract_harm_bound) && contract_harm_bound >= 0,
@@ -718,7 +721,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1586,6 +1589,21 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     work_log = actor_on && :work_log in diag
     check(!p.own_work || (actor_on && learn), "own_work needs actor_person and learned understanding")
     own_on = p.own_work && actor_on && learn
+    work_time_on = p.work_time && roster_on
+    wt_rng = work_time_on ? det_rng(seed, :work_time) : nothing
+    wt_working = falses(na)
+    wt_acted = falses(na)
+    wt_credit_ema = ones(na)
+    wt_act_n = zeros(Int, na)
+    wt_global_ema = Ref(1.0)
+    wt_global_n = Ref(0)
+    wt_prev_net = zeros(na)
+    wt_prev_refused = zeros(Int, na)
+    wt_worker_months, wt_idle_months = Ref(0), Ref(0)
+    wt_use_sum, wt_use_work, wt_use_idle = Ref(0.0), Ref(0.0), Ref(0.0)
+    wt_forgot_work, wt_forgot_idle = Ref(0.0), Ref(0.0)
+    wt_dep_work, wt_dep_tot, wt_nodep_work, wt_nodep_tot = Ref(0), Ref(0), Ref(0), Ref(0)
+    wt_props_tot = Ref(0)
     partners = Int[]                         # those the act being carried out was worked with
     peak_raises, peak_rise = Ref(0), Ref(0.0)
     worked_acts, worked_learned, worked_above = Ref(0), Ref(0.0), Ref(0)
@@ -3017,10 +3035,38 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         short[1] > 0 && (body_hungry[] += 1)
         gained = Float64[max(s.u[b] - body_u[b], 0.0) for b in 1:n]
         # A being not yet grown is being brought up, so what it has learned is in use (assumption); a grown being's share is the world's.
-        use = Float64[pop_born[b] > 0 ? 1.0 : BP.use for b in 1:n]
+        use = if work_time_on
+            Float64[
+                if pop_born[b] > 0
+                    1.0
+                else
+                    a = get(actor_of, b, 0)
+                    (a > 0 && wt_acted[a]) ? 0.90 : (a > 0 && wt_working[a]) ? 0.70 : 0.15
+                end
+                for b in 1:n
+            ]
+        else
+            Float64[pop_born[b] > 0 ? 1.0 : BP.use for b in 1:n]
+        end
         open_before = work_log ? Float64[b <= length(body.fragile) ? body.fragile[b] : 0.0 for b in 1:n] : Float64[]
         r = body_step!(body, BP; years = being_age ./ p.pop_year, u = s.u, tacit = pop_tacit, shortfall = short, gained = gained,
                        use = use, alive = being_alive, sd = lp.sd)
+        if work_time_on
+            for b in 1:n
+                (being_alive[b] && pop_born[b] == 0) || continue
+                a = get(actor_of, b, 0)
+                wt_use_sum[] += use[b]
+                if a > 0 && (wt_working[a] || wt_acted[a])
+                    wt_worker_months[] += 1
+                    wt_use_work[] += use[b]
+                    wt_forgot_work[] += r.forgetting[b]
+                else
+                    wt_idle_months[] += 1
+                    wt_use_idle[] += use[b]
+                    wt_forgot_idle[] += r.forgetting[b]
+                end
+            end
+        end
         if work_log
             grow_counts!(n)
             for b in 1:n
@@ -3510,6 +3556,18 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                actor_months = copy(actor_months), actor_deaths = copy(actor_deaths),
                                                acts_unpersoned = acts_unpersoned[]),)))
         skill_on && (out = merge(out, (actor_scale = [person_scale(a) for a in 1:na],)))
+        work_time_on && (out = merge(out, (work_time = (
+            worker_months = wt_worker_months[], idle_months = wt_idle_months[],
+            worker_share = wt_worker_months[] / max(1, wt_worker_months[] + wt_idle_months[]),
+            mean_use = wt_use_sum[] / max(1, wt_worker_months[] + wt_idle_months[]),
+            use_working = wt_use_work[] / max(1, wt_worker_months[]),
+            use_idle = wt_use_idle[] / max(1, wt_idle_months[]),
+            forgot_working = wt_forgot_work[] / max(1, wt_worker_months[]),
+            forgot_idle = wt_forgot_idle[] / max(1, wt_idle_months[]),
+            dep_work_share = wt_dep_work[] / max(1, wt_dep_tot[]),
+            nodep_work_share = wt_nodep_work[] / max(1, wt_nodep_tot[]),
+            dep_months = wt_dep_tot[], nodep_months = wt_nodep_tot[],
+            proposals_total = wt_props_tot[]),)))
         work_log && (out = merge(out, (work_log = (acts = copy(act_rows), credits = copy(credit_rows), band_gain = copy(band_gain), to_children = to_children[], peak_raises = peak_raises[], peak_rise = peak_rise[],
                                               worked = (acts = worked_acts[], learned = worked_learned[], above = worked_above[]),
                                               use = (open = copy(use_open), forgot = copy(use_forgot), months = copy(use_months),
@@ -3931,9 +3989,55 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         priced_pop && draw_care!()
         nobody = actor_on && sum(act_share) <= 0
         nobody && degrade!("actors", "no proposals", "every actor's person has died")
-        proposers = nobody ? Int[] :
-                    p.adaptive_proposals ? [pick(rng, propose_w .* act_share ./ sum(propose_w .* act_share)) for _ in 1:t.plans] :
-                    isempty(p.forks) && isempty(p.merges) && isempty(p.deaths) && p.entrants == 0 && !actor_on ? rand(rng, 1:na, t.plans) : [pick(rng, act_share ./ sum(act_share)) for _ in 1:t.plans]
+        proposers = if work_time_on
+            fill!(wt_working, false); fill!(wt_acted, false)
+            for a in 1:na
+                wt_prev_net[a] = credit_pos[a] - credit_neg[a]
+                wt_prev_refused[a] = refused_price_by[a]
+            end
+            dep_c = zeros(Int, na)
+            for d in eachindex(being_alive)
+                if being_alive[d] && pop_born[d] > 0 && pop_causer[d] > 0
+                    dep_c[pop_causer[d]] += 1
+                end
+            end
+            active = [a for a in 1:na if !dead[a] && !dormant[a] && person[a] > 0 && being_alive[person[a]]]
+            if isempty(active)
+                nobody && degrade!("actors", "no proposals", "every actor's person has died")
+                Int[]
+            else
+                fg = Float64[learn ? learning_gain(s.u[person[a]] - pop_tacit[person[a]], lreach(person[a]), known_mid[], lp.adult_share) : 0.0 for a in active]
+                fg_med = max(median(fg), 1e-6)
+                for (idx_a, a) in enumerate(active)
+                    t_idx = (1.0 + 0.5 * dep_c[a] + 0.25 * (fg[idx_a] / fg_med)) * p.time_rate
+                    w_own = wt_act_n[a] / (wt_act_n[a] + 3.0)
+                    exp_ret = w_own * wt_credit_ema[a] + (1.0 - w_own) * wt_global_ema[]
+                    r_idx = exp_ret / max(wt_global_ema[], 1e-6)
+                    margin = r_idx - 0.65 * t_idx
+                    p_work = clamp(1.0 / (1.0 + det_exp(-3.0 * margin)), 0.05, 0.95)
+                    wt_working[a] = rand(wt_rng) < p_work
+                    if dep_c[a] > 0
+                        wt_dep_tot[] += 1; wt_working[a] && (wt_dep_work[] += 1)
+                    else
+                        wt_nodep_tot[] += 1; wt_working[a] && (wt_nodep_work[] += 1)
+                    end
+                end
+                workers = [a for a in active if wt_working[a]]
+                n_props = isempty(workers) ? 0 : max(1, round(Int, length(workers) * (t.plans / 50.0)))
+                wt_props_tot[] += n_props
+                if isempty(workers)
+                    Int[]
+                else
+                    ws = p.adaptive_proposals ? Float64[propose_w[a] * act_share[a] for a in workers] : Float64[act_share[a] for a in workers]
+                    sw = sum(ws)
+                    sw <= 0 ? Int[] : [workers[pick(wt_rng, ws ./ sw)] for _ in 1:n_props]
+                end
+            end
+        else
+            nobody ? Int[] :
+            p.adaptive_proposals ? [pick(rng, propose_w .* act_share ./ sum(propose_w .* act_share)) for _ in 1:t.plans] :
+            isempty(p.forks) && isempty(p.merges) && isempty(p.deaths) && p.entrants == 0 && !actor_on ? rand(rng, 1:na, t.plans) : [pick(rng, act_share ./ sum(act_share)) for _ in 1:t.plans]
+        end
         last_props[] = proposers; last_exec[] = length(tr.exec_agent)
         for a in proposers
             proposed_by[a] += 1
@@ -4024,6 +4128,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # Carry out action j by agent a; the outcome is measured by the markers.
         function perform!(j, a)
             acting[] = a
+            work_time_on && (wt_acted[a] = true)
             if own_on || work_log
                 empty!(partners)
                 ups[j] === nothing || append!(partners, (l[1] for l in ups[j]))
@@ -5632,6 +5737,21 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         withhold_totals.clawback[] += own_liab + chg_others; withhold_totals.reward[] += rew
                     end
                     available = max(available, available_honest)
+                end
+            end
+        end
+        if work_time_on
+            for a in 1:na
+                net_delta = (credit_pos[a] - credit_neg[a]) - wt_prev_net[a]
+                if net_delta > 0.0
+                    wt_act_n[a] += 1
+                    α = wt_act_n[a] == 1 ? 1.0 : 0.25
+                    wt_credit_ema[a] = (1.0 - α) * wt_credit_ema[a] + α * net_delta
+                    wt_global_n[] += 1
+                    β = wt_global_n[] == 1 ? 1.0 : 0.05
+                    wt_global_ema[] = max((1.0 - β) * wt_global_ema[] + β * net_delta, 1e-6)
+                elseif wt_act_n[a] > 0 && refused_price_by[a] > wt_prev_refused[a]
+                    wt_credit_ema[a] = max(0.25 * wt_global_ema[], wt_credit_ema[a] * 0.9)
                 end
             end
         end
