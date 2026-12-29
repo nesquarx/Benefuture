@@ -4875,3 +4875,6 @@ include(joinpath(@__DIR__, "probe_p119_tests.jl"))
 
 # 8.261 step 7 (P120; UW16 step 3.7): agents enter, fail, and improve; alone: julia --project=sim sim/test/probe_p120.jl
 include(joinpath(@__DIR__, "probe_p120_tests.jl"))
+
+# S16, 8.121, 8.134 (P121; UW16 stage 4): calibrated credence ballots and prediction-carrying thresholds; alone: julia --project=sim sim/test/probe_p121.jl
+include(joinpath(@__DIR__, "probe_p121_tests.jl"))
