@@ -138,7 +138,8 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
         end
     end
     econ = M3cParams(
-        ToyParams(n = Int(n_pop), steps = steps, plans = 10),
+        ToyParams(n = Int(n_pop), steps = steps, plans = 10,
+                  touch = n_pop == 120 ? (0.1, 0.3) : (0.1 * 120 / Int(n_pop), 0.3 * 120 / Int(n_pop))),
         agents, [1, 1, 2, 2], trues(4);
         init_steps = 50, λpos = 0.05, λneg = 0.02,
         transactions = true, causal_distribution = true,
