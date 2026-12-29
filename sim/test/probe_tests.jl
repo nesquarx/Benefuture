@@ -4872,3 +4872,6 @@ include(joinpath(@__DIR__, "probe_p118_tests.jl"))
 
 # 8.253 item 2, 8.261 (P119; UW16 step 3.6): time has a price, work choice, use follows work; alone: julia --project=sim sim/test/probe_p119.jl
 include(joinpath(@__DIR__, "probe_p119_tests.jl"))
+
+# 8.261 step 7 (P120; UW16 step 3.7): agents enter, fail, and improve; alone: julia --project=sim sim/test/probe_p120.jl
+include(joinpath(@__DIR__, "probe_p120_tests.jl"))
