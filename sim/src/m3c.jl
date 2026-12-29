@@ -5690,15 +5690,21 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 haskey(g, :bars) && g.bars !== nothing && (bar_off[] = collect(Float64, g.bars))
                 if haskey(g, :settle) && g.settle !== nothing   # the fractal clusters' reserves settle into the economy (phase D): purses, commons, supply
                     st = g.settle
+                    dormant_back = 0.0
                     for a in 1:na
                         st.purses[a] == 0.0 && continue
+                        if roster_on && dormant[a]
+                            dormant_back += st.purses[a]
+                            continue
+                        end
                         mix === nothing || push!(mix, (site = :purse, step = cur[], agent = a, amount = st.purses[a], col = clamp(argmax(agent_focus[a]), 1, ncol),
                                                        cross = abs(st.purses[a]), differs = true))
                         balance[a, clamp(argmax(agent_focus[a]), 1, ncol)] += st.purses[a]
                     end
                     rsum = sum(reinvested)
-                    mix === nothing || push!(mix, (site = :commons, step = cur[], amount = abs(st.commons), cross = abs(st.commons), differs = rsum > 0 && st.commons != 0))
-                    rsum > 0 && (reinvested .*= max(0.0, 1 + st.commons / rsum))
+                    commons_delta = st.commons + dormant_back
+                    mix === nothing || push!(mix, (site = :commons, step = cur[], amount = abs(commons_delta), cross = abs(commons_delta), differs = rsum > 0 && commons_delta != 0))
+                    rsum > 0 && (reinvested .*= max(0.0, 1 + commons_delta / rsum))
                     isempty(tr.supply) ? push!(tr.supply, st.supply) : (tr.supply[end] += st.supply)
                 end
             end

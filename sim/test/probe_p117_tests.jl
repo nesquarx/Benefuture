@@ -20,4 +20,7 @@ end
     e = p117_run(1301)
     @test length(unique(e.exec_agent)) > 12            # more than the twelve carry out acts
     @test length(unique(x.parent for x in e.pop.parents)) > 12     # and more than twelve cause a birth
+    @test e.actor_person.unrostered == 0
+    @test e.actor_person.phantom == 0
+    @test e.actor_person.minted_joining == 0.0
 end
