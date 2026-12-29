@@ -35,16 +35,16 @@ month later *in ordinary life*, that is, while ordinary good keeps arriving: it 
 slower, since below the usual level good counts for more: it keeps `happiness_keep(settles, drop, ceiling)` of the distance from
 `usual - drop`. `happiness_upkeep` is the monthly good that holds the usual level.
 """
-function happiness_step(h::Real, usual::Real, delivered::Real; settles::Real = 0.857, drop::Real = 8.4, ceiling::Real = 7.0)
+function happiness_step(h::Real, usual::Real, delivered::Real; settles::Real = 0.857, drop::Real = 8.4, ceiling::Real = 7.0, max_weight::Real = 1.5)
     check(all(isfinite, (h, usual, delivered)), "finite inputs")
     keep, base = happiness_keep(settles, drop, ceiling), usual - drop
     faded = base + keep * (h - base)
     delivered > 0 || return faded + float(delivered)
-    min(faded + happiness_weight(h, usual; ceiling) * delivered, max(faded, usual + ceiling))   # no gain passes the ceiling
+    min(faded + happiness_weight(h, usual; ceiling, max_weight) * delivered, max(faded, usual + ceiling))   # no gain passes the ceiling
 end
 
 "How much of a delivered good counts, read on last month's level: in full at the usual level, none at its ceiling, at most half as much again."
-happiness_weight(h::Real, usual::Real; ceiling::Real = 7.0) = clamp((usual + ceiling - h) / ceiling, 0.0, 1.5)
+happiness_weight(h::Real, usual::Real; ceiling::Real = 7.0, max_weight::Real = 1.5) = clamp((usual + ceiling - h) / ceiling, 0.0, float(max_weight))
 
 "The share of its distance from `usual - drop` that happiness keeps in a month with nothing delivered, given the share `settles` seen in ordinary life."
 function happiness_keep(settles::Real, drop::Real, ceiling::Real)
@@ -99,6 +99,11 @@ Base.@kwdef struct LearningParams
     settles::Float64 = 0.857        # share of a change of happiness left a month later
     horizon::Int = 120              # months over which a lasting change is valued (8.64: ten years)
     lasting_harm::Float64 = 0.1     # a predicted loss of understanding above this many SD is lasting harm (8.238)
+    h_drop::Float64 = 8.4           # happiness baseline drop below usual when nothing delivered (`happiness_step`)
+    h_ceiling::Float64 = 7.0        # happiness headroom above usual (`happiness_step`, `happiness_weight`)
+    h_max_weight::Float64 = 1.5     # max multiplier on delivered good below usual (`happiness_weight`)
+    h_bottom::Float64 = 24.0        # floor distance below usual under unmet-basics shortage (`happiness_shortage`, 8.261)
+    h_shortage_rate::Float64 = 0.04 # monthly share of remaining distance above floor closed by full shortage (`happiness_shortage`, 8.261)
 end
 
 function check(p::LearningParams)
@@ -108,6 +113,7 @@ function check(p::LearningParams)
           "shares in [0, 1], learn_rate at most 12 a year")
     check(p.find_step > 0 && p.school_start < p.adult_age && 0 < p.teach_top <= 1 && 0 < p.read_top <= 1, "positive find step and shares of adults")
     check(p.sd > 0 && p.work_skill > 0 && p.settles < 1 && p.horizon >= 1, "positive scale of levels, skill and horizon, happiness that settles")
+    check(p.h_drop >= 0 && p.h_ceiling > 0 && p.h_max_weight > 0 && p.h_bottom >= 0 && p.h_shortage_rate >= 0, "valid happiness parameters")
 end
 
 "Deterministic Poisson draw by inversion (small means)."
