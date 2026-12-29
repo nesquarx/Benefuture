@@ -4878,3 +4878,6 @@ include(joinpath(@__DIR__, "probe_p120_tests.jl"))
 
 # S16, 8.121, 8.134 (P121; UW16 stage 4): calibrated credence ballots and prediction-carrying thresholds; alone: julia --project=sim sim/test/probe_p121.jl
 include(joinpath(@__DIR__, "probe_p121_tests.jl"))
+
+# 8.240 (P122; UW16 stage 5): like-for-like status quo; alone: julia --project=sim sim/test/probe_p122.jl
+include(joinpath(@__DIR__, "probe_p122_tests.jl"))
