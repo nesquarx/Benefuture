@@ -2063,6 +2063,16 @@ median of understanding, happiness and acts stay within their margins.
 records, where the monthly adult class put 99.7% of grown people in use; forgetting all but stopped and understanding rose 0.26
 start SDs at the floor, a gain made by the reading. The reading is out of the rule; the measurement is kept (`share_recorded`).
 
+### Happiness has a bottom under unmet-basics shortages (UW16 step 3.5b; 8.261; `P118`)
+
+**Mechanism:** `happiness_shortage(h, usual, unmet; bottom = 24.0, rate = 0.04)` (`sim/src/learning.jl`, world property) replaces unbounded subtraction of `unmet_harm` (`11 m² + 0.5 m` SD/month) in `supply_step!` behind `M3cParams.happiness_bottom::Bool = false` (on in `:bf` `pop = true`). `unmet_harm` stays unchanged for reserve sizing; `p.happiness_bottom && unmet > 0` keeps zero-unmet-basics runs bit-identical.
+
+**Results** (`sim/battery/uw16w_happiness_bottom.jl`, `battery/results/uw16w_happiness_bottom.csv` on `2101:2132` and `uw16w_2001_2032.csv` on `2001:2032`, 120 months, births on, `z` = 2; all 5 predictions fixed in `COORDINATION.md` `f190b47b` held):
+- Zero-unmet-basics runs: `31/32` (`2101:2132`) and `26/32` (`2001:2032`), both `max |d_median_h| = 0.0` and `max |d_floor_h| = 0.0`.
+- Held-out steady loss in ordinary life: moderate (`0.3`: `0.38 SD` vs `~0.33 SD`) and severe (`0.7`: `0.74 SD` vs `~0.65 SD`) within `±0.25 SD`.
+- `2101:2132`: `floor_u +0.0014 [-0.0014, +0.0042]`, `median_u +0.0005 [-0.0005, +0.0016]`, `deaths +0.0000`, `acts_rel +0.0021 [-0.0021, +0.0063]` (all `equiv = true`); `median_h` `min = 48.47`, `max = 53.95`, `sd = 1.53`, `0/32` below `26.0`.
+- `2001:2032` re-read: `off` had `2/32` below `26.0` (`min = -140.09`, `sd = 37.20`); `on` had `0/32` below `26.0` (`min = 34.85`, `sd = 3.26`), all equivalence margins `true`.
+
 ## Governed thresholds
 
 Debts in their own domain (UW16 stage 2b; `currencies_apart`): no new governed threshold. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).

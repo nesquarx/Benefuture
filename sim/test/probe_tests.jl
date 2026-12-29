@@ -4863,3 +4863,6 @@ include(joinpath(@__DIR__, "probe_p115_tests.jl"))
 
 # 8.261 (P116; UW16 step 3.4b): the actor learns from those it works with; alone: julia --project=sim sim/test/probe_p116.jl
 include(joinpath(@__DIR__, "probe_p116_tests.jl"))
+
+# 8.261 (P118; UW16 step 3.5b): happiness has a bottom under shortage; alone: julia --project=sim sim/test/probe_p118.jl
+include(joinpath(@__DIR__, "probe_p118_tests.jl"))
