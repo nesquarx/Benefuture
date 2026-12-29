@@ -35,9 +35,16 @@ end
     @test wt.use_working > wt.use_idle
     @test wt.forgot_working < wt.forgot_idle
 
-    # 4. Population-scaling invariance: doubling n_pop keeps acts per grown person within +-25%
-    e_240 = p119_run(2201; work_time = true, time_rate = 1.0, n_pop = 240)
-    apg_120 = length(e_on.exec_agent) / max(1, count(>(0), e_on.actor_person.person))
-    apg_240 = length(e_240.exec_agent) / max(1, count(>(0), e_240.actor_person.person))
-    @test abs(apg_240 - apg_120) / apg_120 <= 0.25
+    # 4. Population-scaling invariance: doubling n_pop keeps mean acts per grown person within +-25% (4 seeds)
+    apg_120s, apg_240s = Float64[], Float64[]
+    for s in 2201:2204
+        e1 = s == 2201 ? e_on : p119_run(s; work_time = true, time_rate = 1.0, n_pop = 120)
+        e2 = p119_run(s; work_time = true, time_rate = 1.0, n_pop = 240)
+        push!(apg_120s, length(e1.exec_agent) / max(1, count(>(0), e1.actor_person.person)))
+        push!(apg_240s, length(e2.exec_agent) / max(1, count(>(0), e2.actor_person.person)))
+    end
+    m120, m240 = sum(apg_120s) / length(apg_120s), sum(apg_240s) / length(apg_240s)
+    println("P119 scaling (2201:2204): apg_120=", round(m120; digits=3), " apg_240=", round(m240; digits=3),
+            " rel=", round((m240 - m120) / m120; digits=4))
+    @test abs(m240 - m120) / m120 <= 0.25
 end
