@@ -102,6 +102,8 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
     # Predict - measure - adapt (8.134, continuous mode): the candidate states a predicted change in floor_u + floor_h over its
     # horizon, an ETA (epochs), a confidence band and an ETA grace; it is judged at ETA + grace, over the whole window since adoption.
     pm = continuous && candidate_prediction !== nothing
+    auto_pm = continuous && econ.predict_thresholds && !pm
+    auto_pred, auto_conf = Ref(0.0), Ref(1.0)
     check(!candidate_vs_incumbent || pm, "candidate_vs_incumbent needs continuous = true and a candidate_prediction")
     cvi = candidate_vs_incumbent   # prediction is per epoch and judged against the incumbent's record (8.134 refinement)
     prediction_record = NamedTuple[]   # each resolved prediction: (epoch, predicted, measured, on_track)
@@ -288,6 +290,9 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
                 floors_held = prediction_on_track(outcome_val, candidate_prediction, candidate_confidence)
                 kept = floors_held
                 push!(prediction_record, (epoch = ep, predicted = Float64(candidate_prediction), measured = Float64(outcome_val), on_track = floors_held))
+            elseif auto_pm && pending_vote.chose_cand   # S16 (8.134): automatic perturbation judged against its own prediction
+                floors_held = sp.floor_u >= -1e-9 && sp.floor_h >= -1e-9 && prediction_on_track(outcome_val, auto_pred[], auto_conf[])
+                push!(prediction_record, (epoch = ep, predicted = auto_pred[], measured = Float64(outcome_val), on_track = floors_held))
             end
             if pending_vote.chose_cand
                 push!(cand_scores, outcome_val)
@@ -305,7 +310,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
                 length(record[i, pending_vote.k]) > max(gp.audit_window, 1) && popfirst!(record[i, pending_vote.k])
             end
             # If the candidate degraded the floors or failed `select_candidate` against the incumbent, reject it.
-            if pm && pending_vote.chose_cand && !floors_held
+            if (pm || auto_pm) && pending_vote.chose_cand && !floors_held
                 rejected = true
                 rejected_epoch == 0 && (rejected_epoch = ep)
                 pv_cur = copy(pv_inc); th_cur = th_inc; tw_cur = tw_inc
@@ -428,6 +433,10 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
             pv_cur = copy(pv_inc); th_cur = th_inc; tw_cur = tw_inc
         elseif chose_cand
             adopt_ep = ep
+            if auto_pm
+                auto_pred[] = isempty(inc_scores) ? 0.0 : mean(inc_scores)
+                auto_conf[] = length(inc_scores) >= 2 ? max(0.5, std(inc_scores)) : 1.0
+            end
             pv_cur = copy(cand_pv)
             th_cur = cand_th
             tw_cur = cand_tw

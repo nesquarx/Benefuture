@@ -29,10 +29,10 @@ const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rul
     :deaths, :extended_self, :opportunists, :defect_harm, :nonmembers, :observe_nonmembers, :nonmember_pricing,   # W8 (8.187), W11 (8.188), R2/L3 (8.197, 8.201): :bf-only mechanisms (status_quo keeps baseline without morality/nonmembers/pricing)
     :upstream_depth, :tree_liability, :p_contracted, :contract_harm_bound, :sanction_min_share,                                 # AW1/Step 4 (8.202, P79): multi-hop transaction-tree liability & CvCnt contract harm-bound screening (:bf-only)
     :pop_coupling, :pop_birth_baseline, :pop_year, :pop_birth_window, :pop_life_table, :pop_birth_per_being, :pop_support,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling (`pop::Bool = false`)
-    :pop_p_research, :pop_ε, :pop_max_beings, :actor_person, :actor_skill, :own_work, :happiness_bottom, :work_time, :time_rate,
+    :pop_p_research, :pop_ε, :pop_max_beings, :actor_person, :actor_skill, :own_work, :happiness_bottom, :work_time, :time_rate, :predict_thresholds,
     :judges, :restraint_audit, :acquittal_audit,   # P107: the restraint panel (:bf-only; the accusation rate is the world's)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
-const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote)
+const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote, :ballot)
 const WORLD_ARMS = (:bf, :status_quo)
 
 function world_events(stress::Symbol; steps::Integer = 1200)
@@ -100,7 +100,8 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
                        tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0, pop::Bool = false,
                four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true,
                everyone::Bool = true, endowment_total::Real = 0.0, happiness_bottom::Bool = true,
-               work_time::Bool = true, time_rate::Real = 1.0, n_pop::Integer = 120)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203); see 8.213
+               work_time::Bool = true, time_rate::Real = 1.0, n_pop::Integer = 120,
+               credence_ballot::Bool = true, predict_thresholds::Bool = true)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203); see 8.213
     arm in WORLD_ARMS || error("arm must be one of $WORLD_ARMS")
     bf = arm == :bf
     # 8.261 (UW16 step 3.5, P117): every living grown person can act. The roster is one slot per being that can be grown within
@@ -176,9 +177,12 @@ function world(seed::Integer; arm::Symbol = :bf, panel::Bool = arm == :bf, stres
         (happiness_bottom && pop && bf ? (happiness_bottom = true,) : (;))...,
         # 8.253 item 2, 8.261 (UW16 step 3.6, P119): time has a price, people choose whether to work, and use follows actual work/time.
         (work_time && roster ? (work_time = true, time_rate = Float64(time_rate)) : (;))...,
+        # S16, 8.134 (UW16 stage 4, P121): automatic threshold perturbations carry a prediction and revert if off-track.
+        (predict_thresholds && pop && bf ? (predict_thresholds = true,) : (;))...,
     )
     gov(trace) = M5Params(trace, 1:4; decisions = decisions, colluders = colluders, stealth = true,
-                          loyalty = 2.0, p_delegate = 0.2, p_new_model = 0.01, advap = bf, ih_flags(ih)...)
+                          loyalty = 2.0, p_delegate = 0.2, p_new_model = 0.01, advap = bf,
+                          ballot = (credence_ballot && bf) ? :credence_calibrated : :vote, ih_flags(ih)...)
     (econ = econ, gov = gov, unified = bf ? bf_unified() : false)
 end
 # ---------------------------------------------------------------------------------------------------
