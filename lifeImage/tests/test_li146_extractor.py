@@ -251,3 +251,19 @@ def test_cross_encoder_reranker_mock():
     top = rr.rerank("verb: span", cands, top_k=2)
     assert [c["id"] for c in top] == ["f.b", "f.c"]
     assert top[0]["rerank_score"] == 0.95
+
+
+def test_step3_adapter_path_accepted_in_signature_and_rejected_on_llamacpp():
+    import inspect
+
+    from lifeimage import li146_extractor as ext
+
+    assert "step3_adapter_path" in inspect.signature(ext.SharedMLXEngine.__init__).parameters
+    assert "step3_adapter_path" in inspect.signature(ext.run_extraction_batch).parameters
+    with pytest.raises(ValueError, match="only on the mlx backend"):
+        ext.run_extraction_batch(
+            Path("in.jsonl"),
+            Path("out.jsonl"),
+            backend="llamacpp",
+            step3_adapter_path=Path("s3_adapter"),
+        )

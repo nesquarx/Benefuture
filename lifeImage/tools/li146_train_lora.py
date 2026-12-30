@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import random
 import subprocess
 import sys
 from pathlib import Path
@@ -113,6 +114,7 @@ def build_step3_sft_example(
     *,
     parents_by_id: dict[str, list[str]] | None = None,
     top_k: int = 25,
+    random_inject_pos: bool = False,
 ) -> dict[str, Any]:
     rels = act.get("relations") or {}
     cands = [dict(c) for c in candidates[:top_k]]
@@ -132,16 +134,23 @@ def build_step3_sft_example(
             "parents": (parents_by_id or {}).get(gid, [])[:3],
         }
         if len(cands) < top_k:
-            cands.append(entry)
+            if random_inject_pos and cands:
+                pos = int(hashlib.sha256(f"{act.get('span','')}|{gid}".encode("utf-8")).hexdigest()[:8], 16) % (len(cands) + 1)
+                cands.insert(pos, entry)
+            else:
+                cands.append(entry)
             present.add(gid)
         else:
-            # Replace the lowest-ranked non-gold candidate
-            for i in range(len(cands) - 1, -1, -1):
-                if cands[i]["id"] not in gold_ids:
-                    present.discard(cands[i]["id"])
-                    cands[i] = entry
-                    present.add(gid)
-                    break
+            non_gold_idxs = [i for i in range(len(cands)) if cands[i]["id"] not in gold_ids]
+            if not non_gold_idxs:
+                break
+            if random_inject_pos:
+                pos = non_gold_idxs[int(hashlib.sha256(f"{act.get('span','')}|{gid}".encode("utf-8")).hexdigest()[:8], 16) % len(non_gold_idxs)]
+            else:
+                pos = non_gold_idxs[-1]
+            present.discard(cands[pos]["id"])
+            cands[pos] = entry
+            present.add(gid)
 
     id_to_idx = {str(c["id"]): i for i, c in enumerate(cands)}
     target_rels: dict[str, list[int]] = {}
@@ -195,6 +204,25 @@ def _filter_not_domains(candidates: list[dict[str, Any]], not_domains: frozenset
     return [c for c in candidates if str(c.get("id") or "") not in not_domains][:top_k]
 
 
+def _source_multiplier(filename: str, source_weights: dict[str, int] | None) -> int:
+    if not source_weights:
+        return 1
+    low = filename.lower()
+    best = 1
+    for key, mult in source_weights.items():
+        if key.lower() in low and int(mult) > best:
+            best = int(mult)
+    return max(1, best)
+
+
+def _has_any_selected_domain(ex3: dict[str, Any]) -> bool:
+    try:
+        tgt = json.loads(ex3["messages"][2]["content"])
+    except Exception:
+        return False
+    return any(tgt.get(r) for r in ext.RELATIONS)
+
+
 def build_lora_dataset(
     bank_paths: Path | list[Path] | None = None,
     data_dir: Path = DEFAULT_DATA_DIR,
@@ -204,12 +232,19 @@ def build_lora_dataset(
     top_k: int = 25,
     valid_share: float = 0.10,
     filter_credentials: bool = True,
+    shuffle_seed: int | None = 42,
+    drop_empty_step3: bool = False,
+    step1_repeat: int = 1,
+    source_weights: dict[str, int] | None = None,
+    random_inject_pos: bool = False,
+    train_source_include: list[str] | None = None,
+    shortlister: Any | None = None,
 ) -> dict[str, Any]:
     if bank_paths is None:
         paths = default_bank_paths()
     else:
         paths = [bank_paths] if isinstance(bank_paths, Path) else list(bank_paths)
-    rows: list[dict[str, Any]] = []
+    rows: list[tuple[dict[str, Any], str]] = []
     seen_ids: set[str] = set()
     for bp in paths:
         step1.guard_not_sealed_test(bp)
@@ -224,9 +259,9 @@ def build_lora_dataset(
                 continue
             if rid:
                 seen_ids.add(rid)
-            rows.append(r)
+            rows.append((r, bp.name))
     step1.guard_not_sealed_test(dev_path)
-    guard_no_dev_or_test_overlap(rows, dev_path)
+    guard_no_dev_or_test_overlap([r for r, _ in rows], dev_path)
 
     not_domains: frozenset[str] = frozenset()
     if filter_credentials:
@@ -234,21 +269,39 @@ def build_lora_dataset(
 
         not_domains = attach.credential_context()[0]
 
-    graph = step1.load_domain_graph(graph_path)
-    sl = ext.GraniteShortlister(graph)
+    if shortlister is None:
+        graph = step1.load_domain_graph(graph_path)
+        sl = ext.GraniteShortlister(graph)
+    else:
+        sl = shortlister
+
     train_ex: list[dict[str, Any]] = []
     valid_ex: list[dict[str, Any]] = []
-    n_s1 = n_s3 = 0
+    n_s1 = n_s3 = n_s3_dropped = n_s1_train = n_s3_train = n_s1_valid = n_s3_valid = 0
+    s1_rep = max(1, int(step1_repeat))
+    inc = [s.lower() for s in (train_source_include or []) if s]
 
-    for row in rows:
+    for row, fname in rows:
         para_text = str(row.get("text") or "")
         # Hash normalized paragraph text (not row id) so paired multi-subject rows stay in the same split.
         norm_text = " ".join(para_text.split()).lower() or str(row["id"])
         bucket = int(hashlib.sha256(norm_text.encode("utf-8")).hexdigest()[:8], 16) / float(0xFFFFFFFF)
-        target_list = valid_ex if bucket < valid_share else train_ex
+        is_valid = bucket < valid_share
+
+        if not is_valid and inc and not any(tok in fname.lower() for tok in inc):
+            continue
+
+        mult = 1 if is_valid else _source_multiplier(fname, source_weights)
 
         ex1 = build_step1_sft_example(row)
-        target_list.append({"messages": ex1["messages"]})
+        msg1 = {"messages": ex1["messages"]}
+        if is_valid:
+            valid_ex.append(msg1)
+            n_s1_valid += 1
+        else:
+            for _ in range(mult * s1_rep):
+                train_ex.append(msg1)
+                n_s1_train += 1
         n_s1 += 1
 
         fetch_k = top_k + 8 if not_domains else top_k
@@ -264,23 +317,62 @@ def build_lora_dataset(
                 sl.nodes_by_id,
                 parents_by_id=sl.parents_by_id,
                 top_k=top_k,
+                random_inject_pos=random_inject_pos,
             )
-            target_list.append({"messages": ex3["messages"]})
+            if drop_empty_step3 and not _has_any_selected_domain(ex3):
+                n_s3_dropped += 1
+                continue
+            msg3 = {"messages": ex3["messages"]}
+            if is_valid:
+                valid_ex.append(msg3)
+                n_s3_valid += 1
+            else:
+                for _ in range(mult):
+                    train_ex.append(msg3)
+                    n_s3_train += 1
             n_s3 += 1
 
+    if shuffle_seed is not None:
+        rng = random.Random(int(shuffle_seed))
+        rng.shuffle(train_ex)
+
     data_dir.mkdir(parents=True, exist_ok=True)
-    (data_dir / "train.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in train_ex) + "\n", encoding="utf-8")
-    (data_dir / "valid.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in valid_ex) + "\n", encoding="utf-8")
+    (data_dir / "train.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in train_ex) + ("\n" if train_ex else ""), encoding="utf-8")
+    (data_dir / "valid.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in valid_ex) + ("\n" if valid_ex else ""), encoding="utf-8")
     return {
         "data_dir": str(data_dir),
         "bank_files": len(paths),
         "bank_rows": len(rows),
         "step1_examples": n_s1,
         "step3_examples": n_s3,
+        "step3_dropped_empty": n_s3_dropped,
         "train_examples": len(train_ex),
+        "train_step1": n_s1_train,
+        "train_step3": n_s3_train,
         "valid_examples": len(valid_ex),
+        "valid_step1": n_s1_valid,
+        "valid_step3": n_s3_valid,
+        "shuffle_seed": shuffle_seed,
+        "drop_empty_step3": drop_empty_step3,
+        "step1_repeat": s1_rep,
+        "source_weights": source_weights,
+        "random_inject_pos": random_inject_pos,
+        "train_source_include": train_source_include,
         "credential_not_domains_filtered": len(not_domains),
     }
+
+
+def _parse_source_weights(raw: str | None) -> dict[str, int] | None:
+    if not raw or not raw.strip():
+        return None
+    out: dict[str, int] = {}
+    for part in raw.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        k, v = part.split("=", 1)
+        out[k.strip()] = int(v.strip())
+    return out or None
 
 
 def run_mlx_lora(
@@ -297,6 +389,13 @@ def run_mlx_lora(
     val_batches: int = 25,
     save_every: int = 400,
     resume_adapter_file: Path | None = None,
+    optimizer: str = "adam",
+    seed: int = 0,
+    lora_rank: int = 8,
+    lora_dropout: float = 0.0,
+    lora_scale: float = 20.0,
+    cosine_decay: bool = False,
+    warmup_steps: int = 20,
 ) -> int:
     adapter_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
@@ -305,6 +404,8 @@ def run_mlx_lora(
         "--train",
         "--data", str(data_dir),
         "--mask-prompt",
+        "--optimizer", str(optimizer),
+        "--seed", str(seed),
         "--batch-size", "1",
         "--grad-accumulation-steps", str(grad_accum),
         "--iters", str(iters),
@@ -320,6 +421,24 @@ def run_mlx_lora(
     ]
     if resume_adapter_file is not None:
         cmd.extend(["--resume-adapter-file", str(resume_adapter_file)])
+    if cosine_decay or lora_rank != 8 or lora_dropout > 0.0:
+        cfg_lines = [
+            "lora_parameters:",
+            f"  rank: {int(lora_rank)}",
+            f"  dropout: {float(lora_dropout)}",
+            f"  scale: {float(lora_scale)}",
+        ]
+        if cosine_decay:
+            warmup = max(0, min(int(warmup_steps), max(0, iters // 4)))
+            cfg_lines.extend([
+                "lr_schedule:",
+                "  name: cosine_decay",
+                f"  warmup: {warmup}",
+                f"  arguments: [{lr}, {int(iters)}, {round(lr * 0.1, 10)}]",
+            ])
+        cfg_path = adapter_dir / "lora_config.yaml"
+        cfg_path.write_text("\n".join(cfg_lines) + "\n", encoding="utf-8")
+        cmd.extend(["-c", str(cfg_path)])
     print("[LORA] Running:", " ".join(cmd), flush=True)
     res = subprocess.run(cmd, check=False)
     return int(res.returncode)
@@ -342,13 +461,36 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--val-batches", type=int, default=25)
     ap.add_argument("--save-every", type=int, default=400)
     ap.add_argument("--resume-adapter-file", type=Path, default=None)
+    ap.add_argument("--optimizer", default="adam", choices=["adam", "adamw", "muon", "sgd", "adafactor"])
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--lora-rank", type=int, default=8)
+    ap.add_argument("--lora-dropout", type=float, default=0.0)
+    ap.add_argument("--cosine-decay", action="store_true")
+    ap.add_argument("--shuffle-seed", type=int, default=42)
+    ap.add_argument("--drop-empty-step3", action="store_true")
+    ap.add_argument("--step1-repeat", type=int, default=1)
+    ap.add_argument("--source-weights", default=None, help="Comma-separated substring=multiplier pairs for train_ex (e.g. neon=3,claude-cloud=3)")
+    ap.add_argument("--train-source-include", action="append", default=[], help="Restrict train_ex to files matching substring(s) while keeping canonical full-bank valid split")
+    ap.add_argument("--random-inject-pos", action="store_true")
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--train", action="store_true")
     args = ap.parse_args(argv)
 
     banks = list(args.bank) if args.bank else default_bank_paths()
     if args.build or not (args.data_dir / "train.jsonl").exists():
-        rep = build_lora_dataset(banks, args.data_dir, dev_path=args.dev, graph_path=args.graph, top_k=args.top_k)
+        rep = build_lora_dataset(
+            banks,
+            args.data_dir,
+            dev_path=args.dev,
+            graph_path=args.graph,
+            top_k=args.top_k,
+            shuffle_seed=args.shuffle_seed,
+            drop_empty_step3=args.drop_empty_step3,
+            step1_repeat=args.step1_repeat,
+            source_weights=_parse_source_weights(args.source_weights),
+            random_inject_pos=args.random_inject_pos,
+            train_source_include=list(args.train_source_include) or None,
+        )
         print(json.dumps(rep, indent=2), flush=True)
     if args.train:
         rc = run_mlx_lora(
@@ -363,6 +505,11 @@ def main(argv: list[str] | None = None) -> int:
             val_batches=args.val_batches,
             save_every=args.save_every,
             resume_adapter_file=args.resume_adapter_file,
+            optimizer=args.optimizer,
+            seed=args.seed,
+            lora_rank=args.lora_rank,
+            lora_dropout=args.lora_dropout,
+            cosine_decay=args.cosine_decay,
         )
         return rc
     return 0
