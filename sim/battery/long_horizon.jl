@@ -29,10 +29,10 @@ const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rul
     :deaths, :extended_self, :opportunists, :defect_harm, :nonmembers, :observe_nonmembers, :nonmember_pricing,   # W8 (8.187), W11 (8.188), R2/L3 (8.197, 8.201): :bf-only mechanisms (status_quo keeps baseline without morality/nonmembers/pricing)
     :upstream_depth, :tree_liability, :p_contracted, :contract_harm_bound, :sanction_min_share,                                 # AW1/Step 4 (8.202, P79): multi-hop transaction-tree liability & CvCnt contract harm-bound screening (:bf-only)
     :pop_coupling, :pop_birth_baseline, :pop_year, :pop_birth_window, :pop_life_table, :pop_birth_per_being, :pop_support,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling (`pop::Bool = false`)
-    :pop_p_research, :pop_ε, :pop_max_beings, :actor_person, :actor_skill, :own_work, :happiness_bottom, :work_time, :time_rate, :predict_thresholds, :relative_bar, :adaptive_proposals, :chain_attrib, :chain_mode, :chain_copy, :chain_shade,
+    :pop_p_research, :pop_ε, :pop_max_beings, :actor_person, :actor_skill, :own_work, :happiness_bottom, :work_time, :time_rate, :predict_thresholds, :relative_bar, :adaptive_proposals, :chain_attrib, :chain_mode, :chain_copy, :chain_shade, :art_domains, :art_confound, :art_deconvolve,
     :judges, :restraint_audit, :acquittal_audit,   # P107: the restraint panel (:bf-only; the accusation rate is the world's)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
-const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote, :ballot)
+const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote, :ballot, :culture_di_n, :culture_init_mono)
 const WORLD_ARMS = (:bf, :status_quo)
 
 function world_events(stress::Symbol; steps::Integer = 1200)
@@ -99,6 +99,7 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = false, panel::Bool 
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0, nonmember_pricing::Bool = arm == :bf,
                        tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = (entrants > 0 || (arm == :bf && pop)),
                        relative_bar::Bool = (arm == :bf && pop), chains::Bool = (arm == :bf && pop),
+                       art::Bool = (arm == :bf && pop), culture::Bool = (arm == :bf && pop),
                four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true,
                everyone::Bool = true, endowment_total::Real = 0.0, happiness_bottom::Bool = true,
                work_time::Bool = true, time_rate::Real = 1.0, n_pop::Integer = 120,
@@ -165,6 +166,7 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = false, panel::Bool 
         panel_flags(panel && bf)...,
         open_entry = entrants > 0, entrants = entrants, adaptive_proposals = adaptive_proposals, relative_bar = relative_bar,
         chain_attrib = chains ? [0.5, 1.0] : [1.0], chain_mode = chains ? :domain : :single,
+        art_domains = art ? [3] : Int[], art_confound = art ? 0.25 : 0.0, art_deconvolve = true,
         g_screen = g_screen, g_view_σ = g_view_σ, nonmembers = nonmembers, observe_nonmembers = observe_nm, nonmember_pricing = nonmember_pricing,   # W11/R2/L3 (8.186(2), 8.188, 8.197, 8.201): :bf holds two external actors with a score only, observes transactions, and prices counterparty risk via nonmember_standing; no member routes offshore unless `offshore_chance` is set
         offshore = offshore_chance > 0 ? [i == n_agents - 3 ? Float64(offshore_chance) : 0.0 for i in 1:na_all] : Float64[],
         admin_view_σ = admin_view_σ,   # 8.238: in :bf only the proposer's own G screens (`:entity`; no veto by the Administration); read under `:both`; the status quo keeps the omniscient pooled screen
@@ -187,7 +189,8 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = false, panel::Bool 
     )
     gov(trace) = M5Params(trace, 1:4; decisions = decisions, colluders = colluders, stealth = true,
                           loyalty = 2.0, p_delegate = 0.2, p_new_model = 0.01, advap = bf,
-                          ballot = (credence_ballot && bf) ? :credence_calibrated : :vote, ih_flags(ih)...)
+                          ballot = (credence_ballot && bf) ? :credence_calibrated : :vote,
+                          culture_di_n = culture, culture_init_mono = false, ih_flags(ih)...)
     (econ = econ, gov = gov, unified = bf ? bf_unified() : false)
 end
 # ---------------------------------------------------------------------------------------------------

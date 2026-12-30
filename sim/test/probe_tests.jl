@@ -4893,3 +4893,6 @@ include(joinpath(@__DIR__, "probe_p125_tests.jl"))
 
 # UW17 step 3 (P126): measurement chains in :bf unified; alone: julia --project=sim sim/test/probe_p126_tests.jl
 include(joinpath(@__DIR__, "probe_p126_tests.jl"))
+
+# UW17 step 4 (P127): art & culture in :bf unified; alone: julia --project=sim sim/test/probe_p127_tests.jl
+include(joinpath(@__DIR__, "probe_p127_tests.jl"))

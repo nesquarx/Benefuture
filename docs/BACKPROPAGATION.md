@@ -6068,3 +6068,13 @@ Wired `chains = (arm == :bf && pop)` (`chain_attrib = [0.5, 1.0], chain_mode = :
   - (2) Chain auditing & bias control: `demoted_biased` **`0.594 [0.410, 0.777]`** (`19/32`, **HIT**), `kept_honest` **`0.875 [0.751, 0.999]`** (`28/32`, **HIT**), `chain_audits = 76.125`, `mean_chain_bias = 0.741` vs `-0.316` (**honest miss** vs `<= 0.5`: pre-demotion bias accrues across the `~76` audits before `chain_z = 3.0` fires, and `13/32` seeds had not yet crossed the divergence threshold within 120 months at `~381` acts/run).
   - (3) Population equivalence: **ALL 7 HIT** (`floor_u -0.002 SD [-0.015, +0.011]`, `median_u -0.011 SD [-0.019, -0.002]`, `floor_h -0.244 [-0.768, +0.279]`, `median_h -0.187 [-0.579, +0.205]`, `deaths 0.000`, `births -1.008% [-2.215%, +0.199%]`, `acts +0.180% [-5.528%, +5.887%]`, `gov_acc -0.003 [-0.009, +0.003]`).
   - (4) Wall time: **HIT** (warm `2.6–3.9 s/run`).
+
+### 8.267 — UW17 step 4: art & culture in `:bf` unified (`P127`, `2801:2832`)
+
+Wired `art = (arm == :bf && pop)` (`art_domains = [3], art_confound = 0.25, art_deconvolve = true`) and `culture = (arm == :bf && pop)` (`culture_di_n = true, culture_init_mono = false`) in `sim/battery/long_horizon.jl` (`pop = false` unchanged). Added `:art_domains, :art_confound, :art_deconvolve` to `ECON_MECHANISM_FIELDS` and `:culture_di_n, :culture_init_mono` to `GOV_MECHANISM_FIELDS` (`P122` `295/295`).
+
+- **Pre-registered paired 32-seed battery (`2801:2832`, `120` months, `:bf` unified `:stressed`, `z = 2`, `sim/battery/results/uw17_step4_art_culture.csv`):**
+  - (1) Structural: **HIT** (`off` & `pop = false` bit-exact; `P122` `295/295`, `P127` `16/16`, `determinism_tests` `24/24`, `world_tests` `1567/1567`).
+  - (2) Art & culture operation: **HIT** (`art_works = 142.06 [131.90, 152.23]`, `art_match_honest = 0.8711`, `culture_entropy = 1.0410`, `culture_mono_share = 0.5536 < 0.75`).
+  - (3) Population & governance equivalence: **ALL 8 HIT** (`floor_u -0.013 SD [-0.029, +0.002]`, `median_u -0.007 SD [-0.016, +0.001]`, `floor_h -0.222 [-0.709, +0.265]`, `median_h +0.107 [-0.242, +0.456]`, `deaths 0.000`, `births +0.588% [-0.377%, +1.554%]`, `acts -2.660% [-6.165%, +0.846%]`, `gov_acc +0.001 [-0.006, +0.009]`).
+  - (4) Wall time: **HIT** (warm `3.00 s/run`).
