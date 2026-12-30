@@ -51,7 +51,7 @@ Benefuture«Bf» {
                         | ({Declared(Range, Confounders), Adversarial«Adv»Audits, IncrementalApprox(ℝ), OpenSource, ↑N(M), ExperimentalDesign → discover_Value«V», !loop, !herd}),
                         MM:(Pr, Me, reason, adapt«Ap»), m≠Ou←MM_any;
 
-    Harm«Ha»(t) := U(t) < max(U(t' ≤ t)) ∨ H(t) < avg(H(t' ≤ t));
+    Harm«Ha»(t) := U(t) < max(U(t' ≤ t)) ∨ H(t) < avg(H_Ap(t' ≤ t));
     NecessaryHa«NHa» := Ha : Ha → ↑V > Ha;
 
     Priorities: {
