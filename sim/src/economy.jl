@@ -289,6 +289,12 @@ function rehabilitate_restraint(base_share::Real, crime_events::Integer, pattern
           base_share, Float64(crime_events), Float64(pattern_min), decay, min_share)
 end
 
+"Shared restraint term calculation (PAR2): base term divided by rehabilitative share, capped at `cap`."
+function restraint_term_months(found::Integer, pattern_min::Integer, term::Integer, cap::Integer, decay::Real)
+    share = rehabilitate_restraint(1.0, found, pattern_min; decay = decay, min_share = term / cap)
+    min(Int(cap), ceil(Int, term / share - 1e-9))
+end
+
 """
     restraint_audit_prob(severity, duration, bar; duration_scale = 5.0, floor = 0.05) -> probability
 

@@ -134,6 +134,5 @@ function averted_justice(found::Integer, acts::Integer; credence::Real = 0.5, pa
     (found > 0 && is_crime(true, true, false)) || return (credence = Float64(credence), months = 0)
     held = sanction_escrow_credence(credence, found / acts, found, found, pattern_min)
     found < pattern_min && return (credence = held, months = 0)
-    share = rehabilitate_restraint(1.0, found, pattern_min; decay, min_share = term / cap)
-    (credence = held, months = min(cap, ceil(Int, term / share - 1e-9)))
+    (credence = held, months = restraint_term_months(found, pattern_min, term, cap, decay))
 end

@@ -348,11 +348,18 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
         expertise = gp.relative_expertise ? relative_reputation(rep_k) : rep_k
         has_forks = any(!=(1.0), cur_base_share)
         push!(vote_base_total, has_forks ? sum(cur_base_share) : Float64(na)); push!(vote_epochs, ep)
-        w = [has_forks ? (cur_base_share[i] == 0.0 ? 0.0 :
-             voting_weight(base_vote(gp.base, 1.0, true; fork_share = cur_base_share[i]), gp.expertise_weight, [1.0], [expertise[i]],
-                           gp.impact_weight, gp.focus[i, k]; optional_below = gp.optional_below)[1]) :
-             voting_weight(gp.base, gp.expertise_weight, [1.0], [expertise[i]], gp.impact_weight, gp.focus[i, k];
-                           optional_below = gp.optional_below)[1] for i in 1:na]
+        w = [begin
+            b_i = has_forks ? (cur_base_share[i] == 0.0 ? 0.0 : base_vote(gp.base, 1.0, true; fork_share = cur_base_share[i])) : gp.base
+            if has_forks && cur_base_share[i] == 0.0
+                0.0
+            elseif gp.weight_synergy
+                voting_weight_sy(b_i, gp.expertise_weight, (1.0,), (expertise[i],), gp.impact_weight, gp.focus[i, k];
+                                 optional_below = gp.optional_below, need_optional = false)[1]
+            else
+                voting_weight(b_i, gp.expertise_weight, [1.0], [expertise[i]], gp.impact_weight, gp.focus[i, k];
+                              optional_below = gp.optional_below)[1]
+            end
+        end for i in 1:na]
         U === nothing || (w = unified_vote_scale(U, w))   # phase C: economy-mapped newcomers and sybils vote at their identity's ballot weight
         total = sum(w)
         held = copy(w)
