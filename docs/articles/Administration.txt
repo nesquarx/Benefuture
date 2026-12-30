@@ -25,7 +25,7 @@ An administration is an [[entity]] in a [[society]] that [[Government|creates, m
 
 ==Discussion==
 ===In simulation===
-* Unassigned catastrophes repaired through the commons recover in a single step, against 30 to 40 steps when left to individual recovery ([https://github.com/nesquarx/Benefuture/blob/main/docs/CLAIMS.md the claims record]).
+* In the earlier toy economy, unassigned catastrophes repaired through the commons recovered in a single step, against 30 to 40 steps under individual recovery ([https://github.com/nesquarx/Benefuture/blob/main/docs/CLAIMS.md the claims record]). In the living unified world, disasters arrive at sourced rates, warnings soften rather than cancel harm, and repair draws supply over months.
 
 ==Formal reference==
 The rules on this page as written in Benefuture's code ([https://github.com/nesquarx/Benefuture Benefuture on GitHub]): the proofs in Lean, and the Lean reference functions that the [[Simulation|simulation]] calls.
