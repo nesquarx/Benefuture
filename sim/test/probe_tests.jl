@@ -4890,3 +4890,6 @@ include(joinpath(@__DIR__, "probe_p124_tests.jl"))
 
 # UW17 step 2 (P125): relative_bar and adaptive_proposals in :bf unified; alone: julia --project=sim sim/test/probe_p125_tests.jl
 include(joinpath(@__DIR__, "probe_p125_tests.jl"))
+
+# UW17 step 3 (P126): measurement chains in :bf unified; alone: julia --project=sim sim/test/probe_p126_tests.jl
+include(joinpath(@__DIR__, "probe_p126_tests.jl"))

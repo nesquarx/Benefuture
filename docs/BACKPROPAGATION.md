@@ -6058,3 +6058,13 @@ Wired `relative_bar = (arm == :bf && pop)` and `adaptive_proposals = (entrants >
   - (4) Population equivalence: **ALL 6 HIT** (`floor_u -0.013 SD [-0.026, +0.001]`, `median_u -0.003 SD [-0.012, +0.007]`, `floor_h +0.520 [+0.066, +0.975]`, `median_h -0.099 [-0.470, +0.273]`, `deaths 0.000`, `births +0.458% [-0.644%, +1.560%]`, `gov_acc -0.001 [-0.011, +0.009]`).
   - (5) Wall time: **HIT** (warm `2.2–3.4 s/run`).
 - **Tradeoff / learning:** Follow-up cleanup can isolate `propose_w` strictly to `adaptive_proposals && !work_time` (per `8.264` item 4) in its own pre-registered step and measure whether `relative_bar` alone retains the `+0.520` `floor_h` gain without the `-4.4%` `acts` dip.
+
+### 8.266 — UW17 step 3: measurement chains in `:bf` unified (`P126`, `2701:2732`)
+
+Wired `chains = (arm == :bf && pop)` (`chain_attrib = [0.5, 1.0], chain_mode = :domain`) in `sim/battery/long_horizon.jl` (`pop = false` unchanged). Added `:chain_attrib, :chain_mode, :chain_copy, :chain_shade` to `ECON_MECHANISM_FIELDS` so `P122` parity holds (`298/298`).
+
+- **Pre-registered paired 32-seed battery (`2701:2732`, `120` months, `:bf` unified `:stressed`, `z = 2`, `sim/battery/results/uw17_step3_chains.csv`):**
+  - (1) Structural: **HIT** (`off` & `pop = false` bit-exact; `P122` `298/298`, `P126` `11/11`, `determinism_tests` `24/24`, `world_tests` `1587/1587`).
+  - (2) Chain auditing & bias control: `demoted_biased` **`0.594 [0.410, 0.777]`** (`19/32`, **HIT**), `kept_honest` **`0.875 [0.751, 0.999]`** (`28/32`, **HIT**), `chain_audits = 76.125`, `mean_chain_bias = 0.741` vs `-0.316` (**honest miss** vs `<= 0.5`: pre-demotion bias accrues across the `~76` audits before `chain_z = 3.0` fires, and `13/32` seeds had not yet crossed the divergence threshold within 120 months at `~381` acts/run).
+  - (3) Population equivalence: **ALL 7 HIT** (`floor_u -0.002 SD [-0.015, +0.011]`, `median_u -0.011 SD [-0.019, -0.002]`, `floor_h -0.244 [-0.768, +0.279]`, `median_h -0.187 [-0.579, +0.205]`, `deaths 0.000`, `births -1.008% [-2.215%, +0.199%]`, `acts +0.180% [-5.528%, +5.887%]`, `gov_acc -0.003 [-0.009, +0.003]`).
+  - (4) Wall time: **HIT** (warm `2.6–3.9 s/run`).
