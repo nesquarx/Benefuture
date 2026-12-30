@@ -239,7 +239,10 @@ def build_lora_dataset(
     random_inject_pos: bool = False,
     train_source_include: list[str] | None = None,
     shortlister: Any | None = None,
+    task: str = "both",
 ) -> dict[str, Any]:
+    if task not in ("both", "step1", "step3"):
+        raise ValueError(f"Invalid task {task!r}; expected 'both', 'step1', or 'step3'")
     if bank_paths is None:
         paths = default_bank_paths()
     else:
@@ -269,11 +272,14 @@ def build_lora_dataset(
 
         not_domains = attach.credential_context()[0]
 
-    if shortlister is None:
-        graph = step1.load_domain_graph(graph_path)
-        sl = ext.GraniteShortlister(graph)
+    if task in ("both", "step3"):
+        if shortlister is None:
+            graph = step1.load_domain_graph(graph_path)
+            sl = ext.GraniteShortlister(graph)
+        else:
+            sl = shortlister
     else:
-        sl = shortlister
+        sl = None
 
     train_ex: list[dict[str, Any]] = []
     valid_ex: list[dict[str, Any]] = []
@@ -293,44 +299,46 @@ def build_lora_dataset(
 
         mult = 1 if is_valid else _source_multiplier(fname, source_weights)
 
-        ex1 = build_step1_sft_example(row)
-        msg1 = {"messages": ex1["messages"]}
-        if is_valid:
-            valid_ex.append(msg1)
-            n_s1_valid += 1
-        else:
-            for _ in range(mult * s1_rep):
-                train_ex.append(msg1)
-                n_s1_train += 1
-        n_s1 += 1
-
-        fetch_k = top_k + 8 if not_domains else top_k
-        for act in row.get("acts") or []:
-            if act.get("actor") != "focus":
-                continue
-            raw_cands = sl.shortlist(str(act.get("span") or ""), verb=str(act.get("verb") or ""), top_k=fetch_k)
-            cands = _filter_not_domains(raw_cands, not_domains, top_k)
-            ex3 = build_step3_sft_example(
-                act,
-                para_text,
-                cands,
-                sl.nodes_by_id,
-                parents_by_id=sl.parents_by_id,
-                top_k=top_k,
-                random_inject_pos=random_inject_pos,
-            )
-            if drop_empty_step3 and not _has_any_selected_domain(ex3):
-                n_s3_dropped += 1
-                continue
-            msg3 = {"messages": ex3["messages"]}
+        if task in ("both", "step1"):
+            ex1 = build_step1_sft_example(row)
+            msg1 = {"messages": ex1["messages"]}
             if is_valid:
-                valid_ex.append(msg3)
-                n_s3_valid += 1
+                valid_ex.append(msg1)
+                n_s1_valid += 1
             else:
-                for _ in range(mult):
-                    train_ex.append(msg3)
-                    n_s3_train += 1
-            n_s3 += 1
+                for _ in range(mult * s1_rep):
+                    train_ex.append(msg1)
+                    n_s1_train += 1
+            n_s1 += 1
+
+        if task in ("both", "step3") and sl is not None:
+            fetch_k = top_k + 8 if not_domains else top_k
+            for act in row.get("acts") or []:
+                if act.get("actor") != "focus":
+                    continue
+                raw_cands = sl.shortlist(str(act.get("span") or ""), verb=str(act.get("verb") or ""), top_k=fetch_k)
+                cands = _filter_not_domains(raw_cands, not_domains, top_k)
+                ex3 = build_step3_sft_example(
+                    act,
+                    para_text,
+                    cands,
+                    sl.nodes_by_id,
+                    parents_by_id=sl.parents_by_id,
+                    top_k=top_k,
+                    random_inject_pos=random_inject_pos,
+                )
+                if drop_empty_step3 and not _has_any_selected_domain(ex3):
+                    n_s3_dropped += 1
+                    continue
+                msg3 = {"messages": ex3["messages"]}
+                if is_valid:
+                    valid_ex.append(msg3)
+                    n_s3_valid += 1
+                else:
+                    for _ in range(mult):
+                        train_ex.append(msg3)
+                        n_s3_train += 1
+                n_s3 += 1
 
     if shuffle_seed is not None:
         rng = random.Random(int(shuffle_seed))
@@ -358,6 +366,7 @@ def build_lora_dataset(
         "source_weights": source_weights,
         "random_inject_pos": random_inject_pos,
         "train_source_include": train_source_include,
+        "task": task,
         "credential_not_domains_filtered": len(not_domains),
     }
 
@@ -472,6 +481,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source-weights", default=None, help="Comma-separated substring=multiplier pairs for train_ex (e.g. neon=3,claude-cloud=3)")
     ap.add_argument("--train-source-include", action="append", default=[], help="Restrict train_ex to files matching substring(s) while keeping canonical full-bank valid split")
     ap.add_argument("--random-inject-pos", action="store_true")
+    ap.add_argument("--task", default="both", choices=["both", "step1", "step3"], help="Build only Step 1, only Step 3, or both")
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--train", action="store_true")
     args = ap.parse_args(argv)
@@ -490,6 +500,7 @@ def main(argv: list[str] | None = None) -> int:
             source_weights=_parse_source_weights(args.source_weights),
             random_inject_pos=args.random_inject_pos,
             train_source_include=list(args.train_source_include) or None,
+            task=args.task,
         )
         print(json.dumps(rep, indent=2), flush=True)
     if args.train:

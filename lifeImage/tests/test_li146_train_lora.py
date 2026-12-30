@@ -162,6 +162,34 @@ def test_build_lora_dataset_controls_shuffle_drop_empty_and_weights(tmp_path):
     assert (out_dir / "train.jsonl").read_text(encoding="utf-8") == t1
 
 
+def test_build_lora_dataset_task_step1_only_skips_shortlister(tmp_path):
+    bp = tmp_path / "samples_test.jsonl"
+    bp.write_text(
+        json.dumps({
+            "id": "s1_only_0",
+            "focus": "Ada",
+            "text": "Ada received a scholarship and designed a turbine.",
+            "life_stage": "adult",
+            "acts": [
+                {"verb": "received", "span": "received a scholarship", "actor": "focus", "status": "occurred", "agency": "beneficiary", "relations": {"form": [], "content": [], "outcome": [], "setting": []}},
+            ],
+        }) + "\n",
+        encoding="utf-8",
+    )
+    rep = tl.build_lora_dataset(
+        [bp],
+        tmp_path / "s1_out",
+        dev_path=tmp_path / "missing_dev.jsonl",
+        filter_credentials=False,
+        task="step1",
+    )
+    assert rep["task"] == "step1"
+    assert rep["step1_examples"] == 1
+    assert rep["step3_examples"] == 0
+    assert rep["train_step3"] == 0
+    assert rep["valid_step3"] == 0
+
+
 def test_build_step3_sft_example_injects_missing_gold():
     graph = {
         "nodes": [
