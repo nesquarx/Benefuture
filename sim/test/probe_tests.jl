@@ -4884,3 +4884,6 @@ include(joinpath(@__DIR__, "probe_p122_tests.jl"))
 
 # 8.240 (P123; UW17 step 1): build_sim_trace uses measured quantities; alone: julia --project=sim sim/test/probe_p123.jl
 include(joinpath(@__DIR__, "probe_p123_tests.jl"))
+
+# PAR1/2/4/6 (P124): shared restraint helper, >64 cluster cap, declared thresholds; alone: julia --project=sim sim/test/probe_p124.jl
+include(joinpath(@__DIR__, "probe_p124_tests.jl"))

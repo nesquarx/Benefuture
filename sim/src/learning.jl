@@ -99,11 +99,11 @@ Base.@kwdef struct LearningParams
     settles::Float64 = 0.857        # share of a change of happiness left a month later
     horizon::Int = 120              # months over which a lasting change is valued (8.64: ten years)
     lasting_harm::Float64 = 0.1     # a predicted loss of understanding above this many SD is lasting harm (8.238)
-    h_drop::Float64 = 8.4           # happiness baseline drop below usual when nothing delivered (`happiness_step`)
-    h_ceiling::Float64 = 7.0        # happiness headroom above usual (`happiness_step`, `happiness_weight`)
-    h_max_weight::Float64 = 1.5     # max multiplier on delivered good below usual (`happiness_weight`)
-    h_bottom::Float64 = 24.0        # floor distance below usual under unmet-basics shortage (`happiness_shortage`, 8.261)
-    h_shortage_rate::Float64 = 0.04 # monthly share of remaining distance above floor closed by full shortage (`happiness_shortage`, 8.261)
+    h_drop::Float64 = 8.4           # world (CALIBRATION.md §3.7.1): happiness baseline drop below usual when nothing delivered (`happiness_step`)
+    h_ceiling::Float64 = 7.0        # world (CALIBRATION.md §3.7.1): happiness headroom above usual (`happiness_step`, `happiness_weight`)
+    h_max_weight::Float64 = 1.5     # world (CALIBRATION.md §3.7.1): max multiplier on delivered good below usual (`happiness_weight`)
+    h_bottom::Float64 = 24.0        # world (CALIBRATION.md §3.7.1, 8.261; Cantril ladder mean ~5.4, SD ~2.25): floor distance below usual under unmet-basics shortage
+    h_shortage_rate::Float64 = 0.04 # world (CALIBRATION.md §3.7.1, 8.261; calibrated to food-insecurity surveys): monthly share of remaining distance above floor closed by full shortage
 end
 
 function check(p::LearningParams)

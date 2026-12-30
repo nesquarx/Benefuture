@@ -62,7 +62,7 @@ function murphy_gate(reliability::Real, t, records::Integer; novel::Bool, thresh
           reliability, t.resolution, t.needed, t.uncertainty, t.margin, records, min_records, novel, threshold, novel_threshold, novel_floor))
 end
 
-"Declared thresholds for the `work_time` labor-supply and skill-use proxy (UW16 step 3.6, PAR3)."
+"Declared thresholds for the `work_time` labor-supply and skill-use model: world proxy (8.264; aggregate worker share anchored to WDI 58.1% in uw16_stage3_people.md §7; individual weights unsourced proxies, not governed Bf thresholds)."
 Base.@kwdef struct WorkTimeParams
     dep_weight::Float64 = 0.5
     fg_weight::Float64 = 0.25
@@ -457,6 +457,16 @@ struct M3cParams
     time_rate::Float64           # world (8.261): multiplier on the opportunity cost of an actor's time when work_time is on
     predict_thresholds::Bool     # (S16, 8.134; UW16 stage 4; P121) automatic threshold perturbations carry a prediction and revert if off-track
     work_time_params::WorkTimeParams # (PAR3, UW16 step 3.6) declared thresholds for work_time and skill-use tiers
+    judge_decay::Float64         # governed (PAR4): per-step decay on enf_liab and judge_rep
+    judge_rec_cap::Int           # governed (PAR4): ring cap on per-judge audited outcome history
+    judge_cal_min::Int           # governed (PAR4): min audited outcomes before judge calibration applies
+    ra_ema::Float64              # governed (PAR4): EMA retention weight on ra_domain estimators
+    ra_reserve_cap_share::Float64 # governed (PAR4): cap on commons reserve as a share of cap_now[]
+    major_fallback_share::Float64 # governed (PAR4): affected headcount share triggering major fallback
+    leg_th_drift::Float64        # world/baseline (CALIBRATION.md §9 [STI71, DAL06]): legacy funder threshold drift rate toward leg_th_floor
+    leg_th_floor::Float64        # world/baseline proxy: lower floor on legacy funder threshold
+    ra_commons_fallback::Bool    # governed (PAR2): false skips ra_commons_reserve cap when pop_supply (ra_surplus) is active
+    fractal_purse_root::Bool     # governed (PAR6): true settles fractal purses into StandCoin (root) instead of argmax(agent_focus)
 end
 
 """
@@ -542,7 +552,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    extract_speed::Real = 0.0019,
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
-                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false, work_time::Bool = false, time_rate::Real = 1.0, predict_thresholds::Bool = false, work_time_params::WorkTimeParams = WorkTimeParams())
+                   learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false, work_time::Bool = false, time_rate::Real = 1.0, predict_thresholds::Bool = false, work_time_params::WorkTimeParams = WorkTimeParams(),
+                   judge_decay::Real = 0.98, judge_rec_cap::Integer = 40, judge_cal_min::Integer = 3, ra_ema::Real = 0.9, ra_reserve_cap_share::Real = 0.4, major_fallback_share::Real = 0.35, leg_th_drift::Real = 0.003, leg_th_floor::Real = 0.5, ra_commons_fallback::Bool = true, fractal_purse_root::Bool = false)
     check(isfinite(time_rate) && time_rate > 0, "time_rate must be finite and positive")
     check(0 <= work_time_params.p_min <= work_time_params.p_max <= 1, "work_time_params p_min <= p_max in [0, 1]")
     check(work_time_params.proposal_base_workers > 0 && work_time_params.eb_prior >= 0, "work_time_params positive base workers and non-negative eb_prior")
@@ -747,7 +758,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               pop_support, Float64(pop_support_units), Float64(pop_care_σ), Float64(pop_care_effect), Float64(pop_care_meas_σ),
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
-              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds, work_time_params)
+              collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds, work_time_params,
+              Float64(judge_decay), Int(judge_rec_cap), Int(judge_cal_min), Float64(ra_ema), Float64(ra_reserve_cap_share), Float64(major_fallback_share), Float64(leg_th_drift), Float64(leg_th_floor), ra_commons_fallback, fractal_purse_root)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1791,7 +1803,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             local minor = !isempty(p.judge_cluster) && p.judge_cluster[i] == 2
             local vw = panel_voice(exp(-judge_rep[i] / p.enforcer_liability_scale), p.panel_minority_weight, minor)
             local rec = judge_rec[i]
-            local cal = length(rec) < 3 ? 1.0 : clamp(2 * credence_accuracy(first.(rec), last.(rec)), 0.0, 2.0)
+            local cal = length(rec) < p.judge_cal_min ? 1.0 : clamp(2 * credence_accuracy(first.(rec), last.(rec)), 0.0, 2.0)
             total += cfd_ballot_weight(vw, cal, lo)
             push!(voters, (i, 1 / (1 + exp(-lo)), lo > 0))
         end
@@ -1840,7 +1852,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     end
     function record_voters!(voters, guilty_truth)
         for (i, cf, _) in voters
-            push!(judge_rec[i], (cf, guilty_truth ? 1.0 : 0.0)); length(judge_rec[i]) > 40 && popfirst!(judge_rec[i])
+            push!(judge_rec[i], (cf, guilty_truth ? 1.0 : 0.0)); length(judge_rec[i]) > p.judge_rec_cap && popfirst!(judge_rec[i])
         end
     end
     function audit_case!(k, guilty, cost, c, voters, exc_frac, exc_cost, prop, executed)
@@ -1929,9 +1941,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             local cost = sev * p.false_restraint_harm
             local exc_cost = (sevx - sev) * p.false_restraint_harm
             # the term is the base divided by the rehabilitative share for this many earlier convictions, capped
-            local share = rehabilitate_restraint(1.0, p.sanction_pattern_min + convictions_n[a, c], p.sanction_pattern_min;
-                                                 decay = p.sanction_restraint_decay, min_share = p.restraint_term / p.restraint_term_cap)
-            local term = min(p.restraint_term_cap, ceil(Int, p.restraint_term / share - 1e-9))
+            local term = restraint_term_months(p.sanction_pattern_min + convictions_n[a, c], p.sanction_pattern_min,
+                                               p.restraint_term, p.restraint_term_cap, p.sanction_restraint_decay)
             local stands = true
             local audited = false
             if p.restraint_audit
@@ -3636,7 +3647,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
         end
         if restr_on
-            enf_liab .*= 0.98; judge_rep .*= 0.98
+            enf_liab .*= p.judge_decay; judge_rep .*= p.judge_decay
             restr_audits_left[] = p.restraint_audit_cap
             recursion_left[] = p.restraint_recursion_budget
             while !isempty(restraint_pending) && restr_audits_left[] > 0
@@ -3783,8 +3794,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         step_fallback_need = Ref(0.0); step_fallback_events = Ref(0)
         reserve_target[] = (p.ra_domain && p.ra_reserve_horizon > 0 && !supply_on) ?
                            ra_commons_reserve(ra_need_est[], ra_fallback_rate_est[]; horizon = p.ra_reserve_horizon) : 0.0
-        reserve_cap = (p.ra_domain && p.ra_reserve_horizon > 0 && p.cost_per_touch > 0) ?
-                      min(0.4 * cap_now[], reserve_target[] / p.cost_per_touch) : 0.0
+        reserve_cap = (p.ra_domain && p.ra_reserve_horizon > 0 && p.cost_per_touch > 0 && (p.ra_commons_fallback || !supply_on)) ?
+                      min(p.ra_reserve_cap_share * cap_now[], reserve_target[] / p.cost_per_touch) : 0.0
         for (fs, fa, fslot, fx) in p.forks
             fs == step || continue
             do_split = p.fork_rule == :split
@@ -4813,7 +4824,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             else
                 degrade!("score-only phase (Phase 1)", "legacy institutional funder (status-quo screen)", "models immature: awaiting convergence")
             end
-            leg_th[] = max(0.5, leg_th[] - 0.003 * (leg_th[] - 0.5))
+            leg_th[] = max(p.leg_th_floor, leg_th[] - p.leg_th_drift * (leg_th[] - p.leg_th_floor))
             f = gchoose(obs, menu_preds, t)
             j_f = f > 1 ? menu[f - 1] : 0
             if j_f > 0 && available < ndrawn(plans[j_f])
@@ -5083,7 +5094,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             bp = best_prediction(price_shares(st), l, ToyPlan(-p.repair_efficiency .* harm.du, -p.repair_efficiency .* harm.dh))
             price = bp === nothing ? need : transaction_price(need, plan_value(bp[2], t), cred(bp[1], bp[2]))
             own = clamp(need - max(price, 0.0), 0.0, need)
-            major_fallback = blind[] || !isempty(degraded) || count(hit) >= max(2, round(Int, 0.35 * count(i -> !gone(i), 1:(:hazard in diag ? min(t.n, n0) : t.n))))
+            major_fallback = blind[] || !isempty(degraded) || count(hit) >= max(2, round(Int, p.major_fallback_share * count(i -> !gone(i), 1:(:hazard in diag ? min(t.n, n0) : t.n))))
             unreserved_commons = max(0.0, sum(tr.costs) + sum(tr.lane_costs) - world.commons_spent[] -
                                      (p.ra_domain && p.ra_reserve_horizon > 0 ? reserve_held[] : 0.0))
             cap_commons = unreserved_commons + (p.ra_domain && p.ra_reserve_horizon > 0 && major_fallback ? commons_reserve[] : 0.0)
@@ -5419,10 +5430,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # demand & rate) from observed world signals, bound net new issuance against estimated deliverable value over
         # `ra_horizon`, and contract baseline pricing + discretionary spending (`ra_spend_contract`) when claims overshoot.
         if p.ra_domain
-            ra_supply_est[] = 0.9 * ra_supply_est[] + 0.1 * max(0.0, available)
-            ra_regen_est[] = 0.9 * ra_regen_est[] + 0.1 * (cap_now[] > 0 ? regen_amt / cap_now[] : 0.0)
-            ra_need_est[] = 0.9 * ra_need_est[] + 0.1 * step_fallback_need[]
-            ra_fallback_rate_est[] = 0.9 * ra_fallback_rate_est[] + 0.1 * min(1.0, Float64(step_fallback_events[]))
+            ra_ema_new = 1.0 - p.ra_ema
+            ra_supply_est[] = p.ra_ema * ra_supply_est[] + ra_ema_new * max(0.0, available)
+            ra_regen_est[] = p.ra_ema * ra_regen_est[] + ra_ema_new * (cap_now[] > 0 ? regen_amt / cap_now[] : 0.0)
+            ra_need_est[] = p.ra_ema * ra_need_est[] + ra_ema_new * step_fallback_need[]
+            ra_fallback_rate_est[] = p.ra_ema * ra_fallback_rate_est[] + ra_ema_new * min(1.0, Float64(step_fallback_events[]))
         end
         est_cap = if p.ra_horizon > 0
             uv_cap = p.ra_domain ? max(p.cost_per_touch, mean(ra_unit_value)) : p.cost_per_touch
@@ -5844,9 +5856,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                             dormant_back += st.purses[a]
                             continue
                         end
-                        mix === nothing || push!(mix, (site = :purse, step = cur[], agent = a, amount = st.purses[a], col = clamp(argmax(agent_focus[a]), 1, ncol),
-                                                       cross = abs(st.purses[a]), differs = true))
-                        balance[a, clamp(argmax(agent_focus[a]), 1, ncol)] += st.purses[a]
+                        purse_col = p.fractal_purse_root ? root : clamp(argmax(agent_focus[a]), 1, ncol)
+                        mix === nothing || push!(mix, (site = :purse, step = cur[], agent = a, amount = st.purses[a], col = purse_col,
+                                                       cross = p.fractal_purse_root ? 0.0 : abs(st.purses[a]), differs = !p.fractal_purse_root))
+                        balance[a, purse_col] += st.purses[a]
                     end
                     rsum = sum(reinvested)
                     commons_delta = st.commons + dormant_back

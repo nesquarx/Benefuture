@@ -128,6 +128,10 @@ struct M5Params
     culture_init_mono::Bool       # true: 90% start locked on incumbent style 1 (local minimum); false: diverse uniform start
     culture_monoculture_threshold::Float64 # share threshold above which monoculture raises `novelty_bonus` by `culture_bonus_boost`
     culture_bonus_boost::Float64  # novelty bonus lift applied to `Di_N_Balance` when `max_share > culture_monoculture_threshold`
+    cal_min_records::Int          # governed (L115, PAR4): min audited outcomes before credence-ballot calibration applies
+    cal_prior::Float64            # governed (L115, PAR4): prior calibration weight below `cal_min_records`
+    cal_cap::Float64              # governed (L115, PAR4): upper clamp on calibration slope
+    log_odds_cap::Float64         # governed (L115, PAR4): symmetric cap on stated log-odds ballots
 end
 
 function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, impact_weight::Real = 1.0,
@@ -159,7 +163,8 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
                   scope_within_harm::Bool = true, scope_locals = Int[], ih_vote::Bool = false,
                   network = nothing, defer_voter = Float64[], base_shares = nothing,
                   culture_di_n::Bool = false, culture_init_mono::Bool = true,
-                  culture_monoculture_threshold::Real = 0.75, culture_bonus_boost::Real = 0.9)
+                  culture_monoculture_threshold::Real = 0.75, culture_bonus_boost::Real = 0.9,
+                  cal_min_records::Integer = 5, cal_prior::Real = 0.5, cal_cap::Real = 2.0, log_odds_cap::Real = 10.0)
     domains = collect(Int, domains)
     check(!isempty(domains) && all(d -> 1 <= d <= size(m3.relevance_leaf, 2), domains), "domains must be leaves of the run")
     check(decisions >= 1 && 0 <= p_delegate <= 1 && 0 < cap <= 1, "decisions positive, delegation chance in [0, 1], cap in (0, 1]")
@@ -230,7 +235,8 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
              Float64(p_newcomer), Float64(p_reveal), Float64(p_sybil_attempt),
              nested_scopes, Float64(scope_share_min), Float64(scope_local_share), scope_within_harm, scope_locals_vec, ih_vote,
              network === nothing ? nothing : [collect(Int, c) for c in network], collect(Float64, defer_voter), bs_vec,
-             culture_di_n, culture_init_mono, Float64(culture_monoculture_threshold), Float64(culture_bonus_boost))
+             culture_di_n, culture_init_mono, Float64(culture_monoculture_threshold), Float64(culture_bonus_boost),
+             Int(cal_min_records), Float64(cal_prior), Float64(cal_cap), Float64(log_odds_cap))
 end
 
 """
@@ -620,8 +626,8 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing, culture_
         # its own noise, Gaussian: 2 × reading / σ², times its overconfidence); `:credence_calibrated` shrinks
         # them by its record's calibration slope (outcome sign regressed on stated log-odds over apparent
         # outcomes), so stated confidence weighs only as far as it has proved calibrated.
-        stated(i) = (i in p.colluders && defect) ? 10.0 : clamp(p.overconfidence[i] * 2 * signal[i] / caps[i, k]^2, -10.0, 10.0)
-        cal_k(i) = (x = cal_rec[i]; length(x) < 5 ? 0.5 : clamp(sum(a * b for (a, b) in x) / max(1e-9, sum(a^2 for (a, _) in x)), 0.0, 2.0))
+        stated(i) = (i in p.colluders && defect) ? p.log_odds_cap : clamp(p.overconfidence[i] * 2 * signal[i] / caps[i, k]^2, -p.log_odds_cap, p.log_odds_cap)
+        cal_k(i) = (x = cal_rec[i]; length(x) < p.cal_min_records ? p.cal_prior : clamp(sum(a * b for (a, b) in x) / max(1e-9, sum(a^2 for (a, _) in x)), 0.0, p.cal_cap))
         ballot_w(i) = p.ballot == :vote ? vote(i) : p.ballot == :credence_stated ? stated(i) : cal_k(i) * stated(i)
         bw(i) = p.ballot == :vote ? held[i] * vote(i) : cfd_ballot_weight(held[i], p.ballot == :credence_stated ? 1.0 : cal_k(i), stated(i))
         tally = tag_tally === nothing || p.ballot != :vote ? sum((bw(i) for i in 1:na if !delegated[i] && !folded[i]); init = 0.0) : tag_tally
