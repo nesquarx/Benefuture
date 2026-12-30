@@ -11,7 +11,7 @@ A civilization or society is a system of [[law]]s of [[interaction]]s where a co
 
 ==Discussion==
 ===In simulation===
-* Composed multi-decade and century simulations with rare catastrophes and breakthroughs test civilisational continuity and stability across 5,000 to 20,000 steps; unassigned catastrophes repaired through the commons recover in one step, and breakthroughs raise floor growth by a third ([https://github.com/nesquarx/Benefuture/blob/main/docs/CLAIMS.md the claims record]).
+* Composed multi-decade and century simulations with rare catastrophes and breakthroughs test civilisational continuity and stability across 5,000 to 20,000 steps; in the earlier toy economy unassigned catastrophes recovered in one step and breakthroughs raised floor growth by a third, while the living unified world replaces instant recovery with sourced disasters whose repair draws supply over months ([https://github.com/nesquarx/Benefuture/blob/main/docs/CLAIMS.md the claims record]).
 
 ==Formal reference==
 The rules on this page as written in Benefuture's code ([https://github.com/nesquarx/Benefuture Benefuture on GitHub]): the proofs in Lean, and the Lean reference functions that the [[Simulation|simulation]] calls.

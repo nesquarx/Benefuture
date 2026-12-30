@@ -85,6 +85,7 @@ While the central notions of happiness are subjective, localized, culture specif
 
 === In simulation ===
 * Happiness enters the value calculation through its priority tiers, eudaimonic first and raw sensory peak last; valued that way, a chooser stops buying raw happiness at the cost of understanding, and the happiness floor does not fall ([https://github.com/nesquarx/Benefuture/blob/main/docs/CLAIMS.md the claims record]). Without the kinds of happiness modelled (satisficing, shareable), a chooser valuing by tiers may neglect ordinary enjoyment altogether; the kinds, read per being, are being added to the world models.
+* In the living unified world, happiness settles toward each being's usual level with bounded gains and has a bounded floor under unmet-basics shortages (closing a share of the remaining distance to the floor rather than subtracting reserve-sizing harm without end), rescuing collapsed shortage seeds from −140 to a minimum of +34.85 (SD 3.26) while leaving zero-shortage runs bit-identical.
 
 == Formal reference ==
 The rules on this page as written in Benefuture's code ([https://github.com/nesquarx/Benefuture Benefuture on GitHub]).
