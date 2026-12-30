@@ -9,9 +9,9 @@ withenv("BF_WORLD_ONLY" => "1") do
     Base.include(P115_LH, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
 end
 
-function p115_run(seed; kw...)
+function p115_run(seed; everyone::Bool = false, kw...)
     w = Base.invokelatest((args...; k...) -> Base.invokelatest(P115_LH.world, args...; k...), seed;
-                          arm = :bf, steps = 120, decisions = 12, pop = true, kw...)
+                          arm = :bf, steps = 120, decisions = 12, pop = true, everyone = everyone, kw...)
     Base.ScopedValues.with(BenefutureSim.POP_DIAG => [:work_log]) do
         run_coupled(w.econ, w.gov; seed = seed, epoch = 24, coupled = true, m5_decisions = 12, continuous = true, unified = w.unified).econ_trace
     end

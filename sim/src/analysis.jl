@@ -267,9 +267,11 @@ function build_sim_trace(rc; adversary_share::Real = 0.0)
     base_leaves = size(ec.μ, 2) - n_formed_new
     scope = [Float64(base_leaves + count(fm -> !fm.reused && fm.step <= idxs[e] - 1, formations)) for e in 1:length(idxs)]
 
-    # Model accuracy series from recorded leaf accuracies (no fabricated +0.02/e ceiling)
+    # Model accuracy series from recorded active leaf accuracies (no fabricated +0.02/e ceiling)
     adopted_acc = if hasproperty(ec, :acc_trace) && !isempty(ec.acc_trace)
-        [mean(ec.acc_trace[clamp(i - 1, 1, length(ec.acc_trace))]) for i in idxs[2:end]]
+        [let vals = ec.acc_trace[clamp(i - 1, 1, length(ec.acc_trace))], act = filter(>(0.0), vals)
+             isempty(act) ? mean(vals) : mean(act)
+         end for i in idxs[2:end]]
     else
         fill(NaN, n_transitions)
     end
@@ -307,9 +309,14 @@ function build_sim_trace(rc; adversary_share::Real = 0.0)
     end
     gap_series = gaps
 
-    # Measured max delegate share from governance trace (never echoes `deleg_cap`)
-    meas_max_del = (hasproperty(rc, :gov_trace) && rc.gov_trace !== nothing && hasproperty(rc.gov_trace, :max_share) && !isempty(rc.gov_trace.max_share)) ?
-        maximum(rc.gov_trace.max_share) : NaN
+    # Measured max delegate share from coupled/governance trace (never echoes `deleg_cap`)
+    meas_max_del = if hasproperty(rc, :max_delegate_share) && !isempty(rc.max_delegate_share)
+        maximum(rc.max_delegate_share)
+    elseif hasproperty(rc, :gov_trace) && rc.gov_trace !== nothing && hasproperty(rc.gov_trace, :max_share) && !isempty(rc.gov_trace.max_share)
+        maximum(rc.gov_trace.max_share)
+    else
+        NaN
+    end
     max_del = fill(meas_max_del, length(idxs))
 
     SimTrace(

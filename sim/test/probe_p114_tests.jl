@@ -11,9 +11,9 @@ end
 
 p114_with(p::M3cParams, kw) = M3cParams((haskey(kw, f) ? kw[f] : getfield(p, f) for f in fieldnames(M3cParams))...)
 
-function p114_run(seed; change = (;), kw...)
+function p114_run(seed; change = (;), everyone::Bool = false, kw...)
     w = Base.invokelatest((args...; k...) -> Base.invokelatest(P114_LH.world, args...; k...), seed;
-                          arm = :bf, steps = 120, decisions = 12, pop = true, kw...)
+                          arm = :bf, steps = 120, decisions = 12, pop = true, everyone = everyone, kw...)
     run_coupled(p114_with(w.econ, change), w.gov; seed = seed, epoch = 24, coupled = true, m5_decisions = 12, continuous = true,
                 unified = w.unified).econ_trace
 end

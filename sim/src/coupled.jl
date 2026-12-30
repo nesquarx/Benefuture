@@ -181,6 +181,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
     cur_base_share = ones(na)
     cur_fork_family = collect(1:na)
     vote_base_total = Float64[]; vote_epochs = Int[]   # one entry per epoch whose vote ran (warm-up epochs hold none)
+    max_del_trace = Float64[]
     cul_state = nothing; cul_last = nothing; cul_triggers_total = 0; last_ep_art = nothing
     # One epoch's governance: resolve the pending decision by the measured outcome `sp`, then decide the next thresholds.
     function govern_epoch!(ep, tr_ep, sp, win_change = nothing)
@@ -377,6 +378,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
                 end
             end
         end
+        push!(max_del_trace, maximum(held) / max(total, 1e-12))
 
         # Form the perturbation candidate through M4 (`perturb`).
         cand_active = add_rule_epoch <= 0 || ep >= add_rule_epoch
@@ -545,6 +547,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
      degraded = degraded,
      unified = U === nothing ? nothing : unified_report(U),
      base_share = copy(cur_base_share), fork_family = copy(cur_fork_family), vote_base_total = vote_base_total, vote_epochs = vote_epochs,
+     max_delegate_share = max_del_trace,
      art = continuous ? tr_all.art : last_ep_art,
      pop = continuous ? tr_all.pop : nothing,
      culture = cul_last === nothing ? nothing : (monoculture_share = cul_last.monoculture_share, entropy = cul_last.entropy, mean_value = cul_last.mean_value, superior_share = cul_last.superior_share, di_n_triggers = cul_triggers_total),
