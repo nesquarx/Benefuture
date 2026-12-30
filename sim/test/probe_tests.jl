@@ -4887,3 +4887,6 @@ include(joinpath(@__DIR__, "probe_p123_tests.jl"))
 
 # PAR1/2/4/6 (P124): shared restraint helper, >64 cluster cap, declared thresholds; alone: julia --project=sim sim/test/probe_p124.jl
 include(joinpath(@__DIR__, "probe_p124_tests.jl"))
+
+# UW17 step 2 (P125): relative_bar and adaptive_proposals in :bf unified; alone: julia --project=sim sim/test/probe_p125_tests.jl
+include(joinpath(@__DIR__, "probe_p125_tests.jl"))

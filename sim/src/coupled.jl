@@ -354,7 +354,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
                 0.0
             elseif gp.weight_synergy
                 voting_weight_sy(b_i, gp.expertise_weight, (1.0,), (expertise[i],), gp.impact_weight, gp.focus[i, k];
-                                 optional_below = gp.optional_below, need_optional = false)[1]
+                                 discount = gp.posthoc_discount, optional_below = gp.optional_below, need_optional = false)[1]
             else
                 voting_weight(b_i, gp.expertise_weight, [1.0], [expertise[i]], gp.impact_weight, gp.focus[i, k];
                               optional_below = gp.optional_below)[1]
