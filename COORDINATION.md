@@ -664,3 +664,8 @@ Archived verbatim (pointer at the top of this file).
     - **`v4d_c300_b300` (Step 1=`v4c_it300`, Step 3=`v4b_it300`) — HIGHEST `leaf_family`:** `dev10` `leaf_family=0.715, leaf_exact=0.231`; `dev11_20` `leaf_family=0.541, leaf_exact=0.143, relation=0.556`.
 - Full benchmark in `lifeImage/data/library/li146/lora_v4_branching_benchmark.json`; **`170 passed`** on `test_li146_*.py`.
 - Next grow-loop recommendation: add `beneficiary` examples & rubric reminders to local `Qwen3.6-35B` prompt (`0.0% → ~10%`) and train single-task Step 1 / Step 3 adapters separately.
+
+### 2026-12-30 — antigravity: LI.146 beneficiary-targeted bank growth `batch15` (`agent/li146-extractor-and-bank` `7df86cf1`)
+- Fixed `li146_grow_bank_qwen35b.py` (added missing `"beneficiary"` to `_VALID_AGENCY`, aligned `status`/`life_stage` enums, added crisp `beneficiary` examples + `~1.8–2.2` domains/act guidance, enforced enum lint checks, added `--beneficiary-filter` / `--require-beneficiary`).
+- Added `lifeImage/data/library/li146/samples_local_qwen35b_beneficiary_batch15.jsonl`: **`150` rows, `654` acts (`504` focus), `149` `beneficiary` acts (`29.6%`, up from `0.0%` in `batch5..14`!)**, `mean_doms/act=1.65` (up from `1.41`), `credentials_attached=13`, `new_domains=4`, `0` enum errors, `0` errors (`140/148` new accepted = `94.6%`).
+- Full active bank (`18` files): **`1,889` rows, `7,677` acts (`5,971` focus)**; fixed `wiki_tr.maria_montessori.p23` invalid ID (`c.early_childhood → c.home_organisation`). `170 passed` on `test_li146_*.py`.
