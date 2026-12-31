@@ -467,6 +467,8 @@ struct M3cParams
     leg_th_floor::Float64        # world/baseline proxy: lower floor on legacy funder threshold
     ra_commons_fallback::Bool    # governed (PAR2): false skips ra_commons_reserve cap when pop_supply (ra_surplus) is active
     fractal_purse_root::Bool     # governed (PAR6): true settles fractal purses into StandCoin (root) instead of argmax(agent_focus)
+    averted_params::Union{Nothing,AvertedParams} # governed (8.251, 8.260, UW17 step 6): harm-averted reward rules; nothing = off
+    averted_p_step_in::Float64   # world proxy (8.260, UW17 step 6): chance a third party notices and steps in when a warned guardian does not act
 end
 
 """
@@ -553,7 +555,10 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    draw_rule::Symbol = :by_output, pop_birth_buffer::Real = 2.1, stock0::Real = 1.0, pop_founder_ages = Float64[], pop_fertile_end::Integer = 0,
                    pop_support_ages = Float64[],
                    learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false, work_time::Bool = false, time_rate::Real = 1.0, predict_thresholds::Bool = false, work_time_params::WorkTimeParams = WorkTimeParams(),
-                   judge_decay::Real = 0.98, judge_rec_cap::Integer = 40, judge_cal_min::Integer = 3, ra_ema::Real = 0.9, ra_reserve_cap_share::Real = 0.4, major_fallback_share::Real = 0.35, leg_th_drift::Real = 0.003, leg_th_floor::Real = 0.5, ra_commons_fallback::Bool = true, fractal_purse_root::Bool = false)
+                   judge_decay::Real = 0.98, judge_rec_cap::Integer = 40, judge_cal_min::Integer = 3, ra_ema::Real = 0.9, ra_reserve_cap_share::Real = 0.4, major_fallback_share::Real = 0.35, leg_th_drift::Real = 0.003, leg_th_floor::Real = 0.5, ra_commons_fallback::Bool = true, fractal_purse_root::Bool = false,
+                   averted_params::Union{Nothing,AvertedParams} = nothing, averted_p_step_in::Real = 0.5)
+    averted_params === nothing || check(averted_params)
+    check(isfinite(averted_p_step_in) && 0 <= averted_p_step_in <= 1, "averted_p_step_in in [0, 1]")
     check(isfinite(time_rate) && time_rate > 0, "time_rate must be finite and positive")
     check(0 <= work_time_params.p_min <= work_time_params.p_max <= 1, "work_time_params p_min <= p_max in [0, 1]")
     check(work_time_params.proposal_base_workers > 0 && work_time_params.eb_prior >= 0, "work_time_params positive base workers and non-negative eb_prior")
@@ -759,7 +764,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               Float64(pop_makeup_σ), Float64(pop_growth_σ), Float64(pop_support_z), Int(pop_support_min), collect(Float64, pop_care), Float64(pop_pred_bias), pop_mixed_start,
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
               collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds, work_time_params,
-              Float64(judge_decay), Int(judge_rec_cap), Int(judge_cal_min), Float64(ra_ema), Float64(ra_reserve_cap_share), Float64(major_fallback_share), Float64(leg_th_drift), Float64(leg_th_floor), ra_commons_fallback, fractal_purse_root)
+              Float64(judge_decay), Int(judge_rec_cap), Int(judge_cal_min), Float64(ra_ema), Float64(ra_reserve_cap_share), Float64(major_fallback_share), Float64(leg_th_drift), Float64(leg_th_floor), ra_commons_fallback, fractal_purse_root,
+              averted_params, Float64(averted_p_step_in))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -2141,6 +2147,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     dis_rng = disasters_on ? det_rng(seed, :disaster_apply) : nothing
     dis_repair = disasters_on ? zeros(t.steps + max(DP.local_months, DP.catastrophe_months)) : Float64[]
     pop_disaster_deaths = Ref(0)
+    averted_on = p.averted_params !== nothing
+    av_rng = averted_on ? det_rng(seed, :averted) : nothing
+    av_count = Ref(0); av_rewards = Ref(0.0); av_commons = Ref(0.0)
     withhold_stopped = Ref(false)
     buyer_overpay = zeros(na)
     sup_scarcity_gain = zeros(na)
@@ -3594,6 +3603,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                actor_months = copy(actor_months), actor_deaths = copy(actor_deaths),
                                                acts_unpersoned = acts_unpersoned[]),)))
         skill_on && (out = merge(out, (actor_scale = [person_scale(a) for a in 1:na],)))
+        averted_on && (out = merge(out, (averted = (count = av_count[], rewards = av_rewards[], commons = av_commons[]),)))
         work_time_on && (out = merge(out, (work_time = (
             worker_months = wt_worker_months[], idle_months = wt_idle_months[],
             worker_share = wt_worker_months[] / max(1, wt_worker_months[] + wt_idle_months[]),
@@ -5279,14 +5289,44 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             g = DP.guardians[e.domain]
             g = g > 0 && !dead[g] ? g : 0
             r = disaster_response(DP, e, g; diligence = g > 0 && !isempty(p.diligence) ? p.diligence[g] : DP.diligence)
-            o = disaster_strike(DP, e, alive; acted = r.acted)
+            averted_by_other = false
+            av_reward_paid = 0.0
+            if averted_on && g > 0 && r.recorded && !r.acted
+                cands = [a for a in 1:na if a != g && !dead[a] && !dormant[a]]
+                if !isempty(cands) && rand(av_rng) < p.averted_p_step_in
+                    av = cands[rand(av_rng, 1:length(cands))]
+                    averted_by_other = true
+                    o_no = disaster_strike(DP, e, alive; acted = false)
+                    o = disaster_strike(DP, e, alive; acted = true)
+                    one_av = zeros(nb); one_av[1] = -lp.sd
+                    uv_av = -plan_value(ToyPlan(zeros(nb), one_av), t) / happiness_value([1.0])
+                    harm_no = -plan_value(ToyPlan(zeros(nb), -lp.sd .* o_no.lost[1:nb]), t) + uv_av * o_no.lives_and_supply
+                    harm_yes = -plan_value(ToyPlan(zeros(nb), -lp.sd .* o.lost[1:nb]), t) + uv_av * o.lives_and_supply
+                    av_harm_val = max(0.0, harm_no - harm_yes)
+                    av_reward_paid = averted_reward([1.0], [av_harm_val], 1, p.averted_params;
+                                                    informed = true, under_duty = true, averter_duty = false, own = 0.0)
+                    adv_amt = 0.0
+                    if av_reward_paid > 0 && !scoring_only
+                        c_dis = mod1(e.domain, ncol)
+                        _, adv_amt = accident_split(av_reward_paid, max(0.0, balance[g, c_dis]))
+                        balance[g, c_dis] -= av_reward_paid
+                        balance[av, c_dis] += av_reward_paid
+                        reinvested[c_dis] -= adv_amt
+                        world.commons_spent[] += adv_amt
+                    end
+                    av_count[] += 1
+                    av_rewards[] += av_reward_paid
+                    av_commons[] += adv_amt
+                end
+            end
+            o = averted_by_other ? disaster_strike(DP, e, alive; acted = true) : disaster_strike(DP, e, alive; acted = r.acted)
             share = averted_share(DP, e, alive)
             # in the world's value units: happiness by its own value function, lives and supply at the same rate
             one = zeros(nb); one[1] = -lp.sd
             unit_value = -plan_value(ToyPlan(zeros(nb), one), t) / happiness_value([1.0])
             harm = -plan_value(ToyPlan(zeros(nb), -lp.sd .* o.lost[1:nb]), t) + unit_value * o.lives_and_supply
             measured = max(0.0, harm * (1 + DP.measure_σ * e.error))
-            bill = disaster_bill(r.recorded, g > 0, r.acted, share, measured)
+            bill = averted_by_other ? 0.0 : disaster_bill(r.recorded, g > 0, r.acted, share, measured)
             hit_alive = count(e.hit .& alive)
             people = count(being_alive)
             dead_now = 0
@@ -5308,7 +5348,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     dis_repair[m] += DP.repair_ratio * lost / e.supply_months
                 end
             end
-            r.acted && (dis_repair[cur[]] += DP.act_cost * hit_alive * LS.unit)
+            (r.acted || averted_by_other) && (dis_repair[cur[]] += DP.act_cost * hit_alive * LS.unit)
             if bill > 0
                 l = mod1(e.domain, ntrue)
                 sig = true_sig[l] .+ p.spread .* randn(dis_rng, dims)
