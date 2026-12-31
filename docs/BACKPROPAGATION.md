@@ -6088,3 +6088,13 @@ Wired `accession::Bool = pop` (`pop_accession = [(60, fill(52.0, 6), fill(50.0, 
   - (2) Population & roster growth: **HIT** (`accessions_admitted = 1.000 [1.000, 1.000]` 32/32 seeds, `accessions_refused = 0.000`, `pop_total +6.000 [5.515, 6.485]`).
   - (3) Population & governance equivalence: **ALL 8 HIT** (`floor_u +0.011 SD [-0.011, +0.033]`, `median_u -0.000 SD [-0.013, +0.013]`, `floor_h -0.010 [-0.566, +0.546]`, `median_h -0.143 [-0.515, +0.230]`, `deaths +0.031 [-0.034, +0.096]`, `births -0.426% [-3.196%, +2.343%]`, `acts +1.976% [-1.489%, +5.441%]`, `gov_acc -0.002 [-0.011, +0.008]`).
   - (4) Wall time: **HIT** (warm `3.38 s/run`; `:on` mean `21.4 s` includes each CI shard's first-seed JIT compile).
+
+### 8.269 — UW17 step 6: harm averted in `disaster!` and `:bf` unified (`P129`, `3001:3032`, GH Actions `52889759275`)
+
+Wired `averted_params = AvertedParams()` and `averted_p_step_in = 0.5` into `disaster!` in `sim/src/m3c.jl` and `:bf` unified (`pop = true`, `sim/battery/long_horizon.jl`); `pop = false` and `:status_quo` remain unchanged. When a warned guardian does not act, a third party may step in, soften the disaster (`acted = true`), and collect `averted_reward(...)` in the hazard's single domain currency.
+
+- **Pre-registered paired 32-seed battery (`3001:3032`, `120` months, `:bf` unified `:stressed`, `z = 2`, offloaded to GitHub Actions `shards = 8` run `52889759275`, `sim/battery/results/uw17_step6_averted.csv`):**
+  - (1) Structural: **HIT** (`off` & `pop = false` bit-exact; `P122` `295/295`, `P129` `10/10`, `determinism_tests` `24/24`).
+  - (2) Harm-averted operation: **HIT** (`averted_count = 0.0625`, `averted_rewards = 0.1158`, `averted_commons = 0.000`, `disaster_deaths = 0.000`).
+  - (3) Population & governance equivalence: **ALL 8 HIT** (`floor_u -0.000 SD [-0.001, +0.000]`, `median_u +0.001 SD [-0.001, +0.003]`, `floor_h -0.003 [-0.065, +0.059]`, `median_h +0.018 [-0.022, +0.059]`, `deaths 0.000`, `births 0.000%`, `acts +0.028% [-0.015%, +0.072%]`, `gov_acc +0.003 [-0.001, +0.006]`).
+  - (4) Wall time: **HIT** (warm `~6.2 s/run` on shared CI runners).
