@@ -702,3 +702,16 @@ Archived verbatim (pointer at the top of this file).
   - Defaults to `li146_v5_step1_only/0000150` + `li146_v5_step3_only/0000100` + `BAAI/bge-reranker-v2-m3` (`top_k=15`).
   - Strictly monotonic determinate progress bar (`pct` across `starting`, `fetching`, `loading_model`, `splitting`, `extracting`, `normalizing`, `done`) for Wikipedia, Open Text, and multi-subject extraction.
   - Tests: `pytest -q lifeImage/tests/test_li146_*.py lifeImage/tests/test_playground.py` → `190 passed`.
+
+### 2026-12-30 — LI.146 deterministic hygiene pass (`10e9817d`)
+- Branch `agent/li146-extractor-and-bank` (`10e9817d`). Updated `lifeImage/data/library/li146/lora_v5_step3_benchmark.json`.
+- **Changes:**
+  - `lifeImage/lifeimage/li146_step1_parse.py`: deduplicate `(span, verb, actor)` acts inside `verify_and_normalize_parse()` (`dropped_dup_acts`), bump `make_mlx_outlines_backend(max_tokens=2400)`.
+  - `lifeImage/lifeimage/li146_extractor.py`: bump `SharedMLXEngine(step1_max_tokens=2400)`, strip cross-slot duplicates across `form > content > setting` and `outcome ∩ setting` in `verify_step3_selection()` (preserving `form ∩ outcome` / `content ∩ outcome` when `outcome_text` is non-empty).
+  - `lifeImage/tests/test_li146_extractor.py`: 2 new unit tests (`192 passed` across `test_li146_*.py` + `test_playground.py`).
+- **Verification (`v5_s1_it150_s3_it100_bge_clean`):**
+  - `dev10`: `leaf_exact=0.224`, `leaf_family=0.748` (unchanged), `degraded=0`; `dev11_20`: `leaf_exact=0.294`, `leaf_family=0.550` (unchanged), `degraded=0`.
+  - **24 previously guard-flagged unseen bank rows (`li146_grow_guard.py --eval-all`):**
+    - `degraded: 1 → 0`, `auto_high_conf: 22/24 → 23/24`
+    - `dup_domain_across_slots: 5 → 0`, `dup_act_in_para: 2 → 0`, `zero_act_para: 1 → 0`
+    - `good: 0 (baseline) → 5 (s3_it100+BGE) → 8 (hygiene)`, `bad: 24 → 19 → 16`, `severe=0`.
