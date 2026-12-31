@@ -6111,3 +6111,14 @@ Composed the unified attack suite (`sim/battery/uw17_step7_attack_suite.jl`, pro
   - (5) Governance accuracy under combined attack: **PARTIAL** (`:bf` achieves **`gov_acc = 0.9935`** — HIT vs `>= 0.85`; `:status_quo` achieves `0.9861`, so `bf - sq = +0.007 [-0.003, +0.017]` — **honest miss** vs `> +0.05`, consistent with `8.261`/`8.268` where the shared living trust substrate sustains governance accuracy under mild collusion).
   - Also observed: `:bf` completes **`+19.44% [+15.62%, +23.26%]`** more acts under combined attack (`357.8` vs `299.8`), with `averted_count = 0.094` vs `0.000`.
 
+### 8.271 — UW17 step 8: debatable escape, shadow candidates, mid-run forks/merges under `actor_person = true`, and `8.262` Lean docstring fix (`P131`)
+
+Enabled mid-run `forks` and `merges` under `actor_person = true` in `sim/src/m3c.jl` (reserving `fork_slots` from initial/grown roster assignment, skipping dormant/dead targets, assigning `person[fslot] = person[fa]` on fork, re-pointing `actor_of[person[mb]]` on merge, and propagating `being_dies!` to forked slots; zero change when `forks`/`merges` are empty). Fixed `scientist_multi_domain_voting_invariants` docstring in `Benefuture/Governance/Democracy.lean` and `docs/THEOREM_INDEX.md` (`8.262`, verified `lake build Benefuture.Governance.Democracy` `1991/1991`). Reconciled `docs/WORLD_COVERAGE.md` "The first unified world" table so it reflects `UW12`–`UW17`.
+
+- **Probe `P131` (`sim/test/probe_p131_tests.jl`, `18/18` passed in `48.5s`, `-O0`):**
+  - (1) Structural empty `forks`/`merges`: checked via `determinism_tests.jl`.
+  - (2) Mid-run fork (`step 20, 1 → na, share 0.4`) + merge (`step 50, na → 1`) under `actor_person = true, fork_bind = true`: **HIT** (`fork_whitewash_linked + fork_whitewash_admitted == 1`, `phantom == 0`, `acts_unpersoned == 0`, `base_share[na] == 0.0`, `base_share[1] > 0.0`, bit-exact deterministic).
+  - (3) Debatable `escape = true` (`relative_bar = false`): **HIT** (`escape.tried == true`, all `means`/`ses` finite, bit-exact deterministic).
+  - (4) `shadow = true` governance candidate (`candidate_threshold = 0.85`): **HIT** (`gov_acc` finite, `length(adopted_candidate) > 0`, bit-exact deterministic).
+
+

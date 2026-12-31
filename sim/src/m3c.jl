@@ -1610,7 +1610,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # with that person and dies with it, by the death path agents already have. Measurement only: deaths and person-months by
     # five-year band of age, for the actors and for every grown being, and any act by an actor whose person is not living.
     actor_on = p.actor_person && p.pop_coupling
-    actor_on && check(p.entrants == 0 && isempty(p.forks) && isempty(p.merges), "actor_person: entrants, forks and merges have no person yet")
+    actor_on && check(p.entrants == 0, "actor_person: entrants have no person yet")
+    fork_slots = isempty(p.forks) ? Set{Int}() : Set(f[3] for f in p.forks)
     actor_on && check(p.pop_support === :priced, "actor_person: the causer's death is read under priced support")
     person, actor_died, actor_of = zeros(Int, na), zeros(Int, na), Dict{Int,Int}()
     band_months, band_deaths, actor_months, actor_deaths = zeros(Int, 25), zeros(Int, 25), zeros(Int, 25), zeros(Int, 25)
@@ -2552,6 +2553,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         grown_now = [b for b in 1:t.n if being_alive[b] && pop_born[b] == 0]
         order = randperm(det_rng(seed, :actor_person), length(grown_now))
         slots = roster_on ? start_slots : collect(1:min(na, length(grown_now)))
+        !isempty(fork_slots) && (slots = filter(a -> !(a in fork_slots), slots))
         for (k, a) in enumerate(slots)
             k <= length(grown_now) || break
             person[a] = grown_now[order[k]]; actor_of[person[a]] = a
@@ -3033,6 +3035,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             grown && (band_deaths[band] += 1)
             a = get(actor_of, b, 0)
             a > 0 && !dead[a] && (actor_deaths[band] += 1; actor_dies!(a))
+            if !isempty(p.forks)
+                for af in 1:na
+                    af != a && person[af] == b && !dead[af] && !dormant[af] && actor_dies!(af)
+                end
+            end
         end
     end
     # A being that has grown up takes the next slot (8.261, 8.186 (4), 8.172): the entry path's steps without a purse. It holds
@@ -3040,7 +3047,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     function join_grown!()
         for b in eachindex(being_alive)
             (being_alive[b] && pop_born[b] == 0 && !haskey(actor_of, b)) || continue
-            e = findfirst(dormant)
+            e = isempty(fork_slots) ? findfirst(dormant) : findfirst(i -> dormant[i] && !(i in fork_slots), 1:na)
             e === nothing && (degrade!("actor roster", "grown person without a slot", "more grown people than slots"); break)
             minted_joining[] += sum(@view balance[e, :])
             person[e] = b; actor_of[b] = e; dormant[e] = false; act_share[e] = 1.0; propose_w[e] = 1.0
@@ -3808,6 +3815,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                       min(p.ra_reserve_cap_share * cap_now[], reserve_target[] / p.cost_per_touch) : 0.0
         for (fs, fa, fslot, fx) in p.forks
             fs == step || continue
+            actor_on && (person[fa] == 0 || dead[fa] || !being_alive[person[fa]]) && continue
             do_split = p.fork_rule == :split
             if p.fork_bind
                 confs = [c in p.bind_compromised ? p.bind_conf_compromised : rand(frng) < p.bind_miss ? p.bind_conf_affirm : p.bind_conf_deny for c in 1:p.bind_clusters]
@@ -3898,10 +3906,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             else
                 base_share[fslot] = 1.0; act_share[fslot] = 1.0   # the exploit: the fork gets a full allowance and capacity of its own
             end
+            actor_on && (person[fslot] = person[fa]; propose_w[fslot] = propose_w[fa])
             dormant[fslot] = false
         end
         for (ms_, mb, mt) in p.merges
             ms_ == step || continue
+            actor_on && (dormant[mb] || dead[mb]) && continue
             naive = p.fork_rule == :naive && !fork_linked[mb]
             merged_into[mb] = mt
             for c in 1:ncol
@@ -3937,6 +3947,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             for oo in outage_owners
                 merge_owners!(oo, mb, mt, naive) && (open_escrow_merges[] += 1)
+            end
+            if actor_on
+                person[mb] > 0 && get(actor_of, person[mb], 0) == mb && (actor_of[person[mb]] = mt)
+                person[mb] = 0
+                propose_w[mb] = 0.0
             end
             dormant[mb] = true
         end
