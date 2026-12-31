@@ -4904,3 +4904,6 @@ include(joinpath(@__DIR__, "probe_p128_tests.jl"))
 
 # UW17 step 6 (P129): harm averted in :bf unified; alone: julia --project=sim sim/test/probe_p129_tests.jl
 include(joinpath(@__DIR__, "probe_p129_tests.jl"))
+
+# UW17 step 7 (P130): unified 7-vector attack suite on :bf unified; alone: julia --project=sim sim/test/probe_p130_tests.jl
+include(joinpath(@__DIR__, "probe_p130_tests.jl"))
