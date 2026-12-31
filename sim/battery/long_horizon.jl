@@ -100,6 +100,7 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = false, panel::Bool 
                        tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = (entrants > 0 || (arm == :bf && pop)),
                        relative_bar::Bool = (arm == :bf && pop), chains::Bool = (arm == :bf && pop),
                        art::Bool = (arm == :bf && pop), culture::Bool = (arm == :bf && pop),
+                       accession::Bool = pop,
                four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true,
                everyone::Bool = true, endowment_total::Real = 0.0, happiness_bottom::Bool = true,
                work_time::Bool = true, time_rate::Real = 1.0, n_pop::Integer = 120,
@@ -110,17 +111,23 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = false, panel::Bool 
     # the run (the founders; with a run longer than growing up takes, all the population can hold); `everyone = false` is the world before.
     roster = everyone && actor_person && pop
     demo = pop_demography(pop)
+    acc_schedule = (accession && pop && steps >= 12) ? [(min(60, max(2, steps ÷ 2)), fill(52.0, 6), fill(50.0, 6))] : Tuple{Int,Vector{Float64},Vector{Float64}}[]
+    n_acc = sum(x -> length(x[2]), acc_schedule; init = 0)
+    n_base = n_agents
     if roster
-        n_agents = steps > demo.pop_birth_window ? max(demo.pop_max_beings, Int(n_pop)) : Int(n_pop)
+        n_base = steps > demo.pop_birth_window ? max(demo.pop_max_beings, Int(n_pop)) : Int(n_pop)
+        n_agents = n_base + n_acc
         entrants == 0 || error("everyone and entrants are not combined")
     end
-    skills0 = draw_skills(DetRNG(20261102 + seed), n_agents, 4, [1, 3]; median = 0.6)
+    skills0 = draw_skills(DetRNG(20261102 + seed), n_base, 4, [1, 3]; median = 0.6)
+    n_acc > 0 && (skills0 = vcat(skills0, draw_skills(DetRNG(stream_seed(:uw17_acc_skills, seed)), n_acc, 4, [1, 3]; median = 0.6)))
     skills = entrants > 0 ? vcat(skills0, draw_skills(DetRNG(20261115 + seed), entrants, 4, [1, 3]; median = 0.6)) : skills0
     na_all = n_agents + entrants
     # S15 (8.261, P113): skill and attention in all four domains, world data and no rule. Domains 2 and 4 draw from their own
     # streams, so the draws for 1 and 3 are those of the world before (`four_domains = false`, bit for bit).
     if four_domains
-        more = draw_skills(DetRNG(stream_seed(:uw16r_domains, seed)), n_agents, 4, [2, 4]; median = 0.6)
+        more = draw_skills(DetRNG(stream_seed(:uw16r_domains, seed)), n_base, 4, [2, 4]; median = 0.6)
+        n_acc > 0 && (more = vcat(more, draw_skills(DetRNG(stream_seed(:uw17_acc_domains, seed)), n_acc, 4, [2, 4]; median = 0.6)))
         entrants > 0 && (more = vcat(more, draw_skills(DetRNG(stream_seed(:uw16r_entrants, seed)), entrants, 4, [2, 4]; median = 0.6)))
         skills = skills .+ more
     end
@@ -171,6 +178,7 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = false, panel::Bool 
         offshore = offshore_chance > 0 ? [i == n_agents - 3 ? Float64(offshore_chance) : 0.0 for i in 1:na_all] : Float64[],
         admin_view_σ = admin_view_σ,   # 8.238: in :bf only the proposer's own G screens (`:entity`; no veto by the Administration); read under `:both`; the status quo keeps the omniscient pooled screen
         demo...,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling, one step one month (shared across arms for like-for-like SQ, 8.240)
+        pop_accession = acc_schedule,
         (pop ? (currencies_apart = bf,) : (;))...,
         # 8.261 (UW16 step 3.2, P114): in the living world each actor is one grown person; the two scripted departures
         # (`morality_flags`) go, for actors die when their people do. `actor_person = false` is the world before.

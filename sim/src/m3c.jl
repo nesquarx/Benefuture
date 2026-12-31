@@ -2804,7 +2804,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                              mu::Float64 = 0.0, mh::Float64 = 0.0, lu::Float64 = 0.0, lh::Float64 = 0.0,
                              esc::Float64 = 0.0, base::Float64 = 0.0, bb_inc::Float64 = 0.0,
                              avg_u::Float64 = 0.0, avg_h::Float64 = 0.0, z::Float64 = 0.0)
-        learn && (u_val = 0.0; h_val = lp.mean0; push!(lz, z); push!(husual, lp.mean0))   # born knowing nothing yet, at the usual happiness
+        learn && (born_at > 0 && (u_val = 0.0; h_val = lp.mean0); push!(lz, z); push!(husual, born_at > 0 ? lp.mean0 : h_val))   # newborns know nothing yet; adult accessions keep arriving u/h
         push!(s.u, u_val); push!(s.h, h_val)
         push!(being_alive, true); push!(being_age, age)
         push!(being_lifespan, tabled ? lifespan_after(pop_drng, p.pop_life_table, p.pop_year, age) : p.pop_lifespan)
