@@ -262,6 +262,104 @@ def parse_wikipedia_target(query):
     return "en", raw.replace("_", " ").strip()
 
 
+def split_li146_paragraphs(text, *, max_words=180, max_paragraphs=25):
+    """Split arbitrary prose/Wikipedia text into clean paragraph chunks for LI.146 extraction."""
+    raw_paras = [p.strip() for p in re.split(r"\n\s*\n+", str(text or "").strip()) if p.strip()]
+    if not raw_paras:
+        raw_paras = [str(text or "").strip()] if str(text or "").strip() else []
+    chunks = []
+    for p in raw_paras:
+        words = p.split()
+        if len(words) < 6:
+            continue
+        if len(words) <= max_words:
+            chunks.append(p)
+        else:
+            sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", p) if s.strip()]
+            buf = []
+            buf_w = 0
+            for s in sents:
+                sw = len(s.split())
+                if buf and buf_w + sw > max_words:
+                    chunks.append(" ".join(buf))
+                    buf = [s]
+                    buf_w = sw
+                else:
+                    buf.append(s)
+                    buf_w += sw
+            if buf:
+                chunks.append(" ".join(buf))
+        if len(chunks) >= max_paragraphs:
+            break
+    return chunks[:max_paragraphs]
+
+
+def li146_acts_to_rows(rec, *, entity, entity_kind="person", source="wikipedia", valid_time="2026-01-01"):
+    """Convert an LI.146 extracted paragraph record into playground-compatible evidence rows."""
+    out = []
+    kind = "organisation" if entity_kind == "organisation" else "person"
+    for act in rec.get("acts") or []:
+        if act.get("actor") != "focus":
+            continue
+        rels = act.get("relations") or {}
+        dw = act.get("domain_weights") or {}
+        dc = act.get("domain_confidences") or {}
+        mems = []
+        for rel in ("form", "content", "outcome"):
+            for dom in rels.get(rel) or []:
+                w = float(dw.get(dom, 0.8) or 0.8)
+                if w > 0:
+                    mems.append({"domain": dom, "rel": rel, "weight": round(w, 6)})
+        if not mems:
+            continue
+        raw_ag = str(act.get("agency") or "participant").strip().lower()
+        status = str(act.get("status") or "occurred").strip().lower()
+        tier = "claimed" if status == "claimed" else "attested"
+        act_conf = float(act.get("confidence") or 0.78)
+        dom_confs = [float(dc[m["domain"]]) for m in mems if m["domain"] in dc]
+        conf = round(max(0.05, min(0.99, (sum(dom_confs) / len(dom_confs)) if dom_confs else act_conf)), 4)
+        span = str(act.get("span") or "").strip() or str(act.get("verb") or "")
+        out.append({
+            "entity": entity,
+            "entity_kind": kind,
+            "channel": "positive",
+            "sign": 1,
+            "relation": "causal",
+            "revoked": False,
+            "tier": tier,
+            "production": "produced" if raw_ag == "producer" else "consumed",
+            "confidence": conf,
+            "magnitude": round(max(0.2, min(1.0, 0.35 + 0.55 * conf)), 4),
+            "valid_time": valid_time,
+            "record_time": "2026-12-30",
+            "memberships": mems,
+            "provenance": {"source": source, "span": span},
+        })
+    return out
+
+
+def _compute_parse_pct(stage, done, total):
+    """Map (stage, done, total) onto a strictly monotonic determinate percentage in [0, 100]."""
+    d = max(0, int(done or 0))
+    t = max(1, int(total or 1))
+    frac = min(1.0, d / t)
+    if stage == "starting":
+        return 2
+    if stage == "fetching":
+        return 5 + round(7 * frac)
+    if stage == "loading_model":
+        return 14 + round(8 * frac)
+    if stage == "splitting":
+        return 23 + round(2 * frac)
+    if stage == "extracting":
+        return 25 + round(70 * frac)
+    if stage == "normalizing":
+        return 96
+    if stage == "done":
+        return 100
+    return 0
+
+
 def _bts_record_to_row(bts_rec, *, entity):
     """Convert a 4-layer BTS record into a playground-compatible evidence row."""
     dm = bts_rec.get("domain_memberships") or {}
@@ -594,8 +692,86 @@ class PlaygroundState:
         self._clf_mtime = None
         self._local_prop_up = None
         self._local_prop_mtime = None
+        self._li146_bundle = None
+        self._li146_lock = threading.Lock()
         self._jobs = {}
         self._jobs_lock = threading.Lock()
+
+    def _resolve_li146_adapters(self):
+        """Resolve best local LI.146 Step 1 and Step 3 LoRA adapter directories if present."""
+        base = self.root / "data" / "library" / "li146" / "lora_adapters"
+        s1_pref = [
+            ("li146_v5_step1_only", "0000150_adapters.safetensors"),
+            ("li146_v4c_curated_blend", "0000300_adapters.safetensors"),
+            ("li146_v3", "0000200_adapters.safetensors"),
+        ]
+        s3_pref = [
+            ("li146_v5_step3_only", "0000100_adapters.safetensors"),
+            ("li146_v5_step3_only", "0000200_adapters.safetensors"),
+            ("li146_v4a_shuffled_7k", "0000150_adapters.safetensors"),
+            ("li146_v4b_gold_neon", "0000300_adapters.safetensors"),
+        ]
+        def _pick(prefs):
+            for folder, ckpt in prefs:
+                p = base / folder
+                if (p / ckpt).exists() and (p / "adapter_config.json").exists():
+                    return p, ckpt
+                if (p / "adapters.safetensors").exists() and (p / "adapter_config.json").exists():
+                    return p, "adapters.safetensors"
+            return None, None
+        return _pick(s1_pref), _pick(s3_pref)
+
+    def li146_engine(self):
+        """Lazy-load the updated LI.146 dual-adapter MLX extractor + GraniteShortlister once."""
+        with self._li146_lock:
+            if self._li146_bundle is not None:
+                return self._li146_bundle
+            import tempfile
+            from lifeimage import li146_extractor as ext
+            from lifeimage import li146_step1_parse as step1
+
+            graph_path = ext.DEFAULT_GRAPH_PATH if ext.DEFAULT_GRAPH_PATH.exists() else ext.DEFAULT_FALLBACK_GRAPH
+            graph = step1.load_domain_graph(graph_path)
+            shortlister = ext.GraniteShortlister(graph)
+            reranker = None
+            try:
+                reranker = ext.CrossEncoderReranker("BAAI/bge-reranker-v2-m3")
+            except Exception:
+                reranker = None
+            id_map = json.loads(ext.DEFAULT_ID_MAP_PATH.read_text(encoding="utf-8")) if ext.DEFAULT_ID_MAP_PATH.exists() else None
+            (s1_dir, s1_ckpt), (s3_dir, s3_ckpt) = self._resolve_li146_adapters()
+
+            def _materialize(adir, ckpt):
+                if adir is None:
+                    return None
+                if ckpt == "adapters.safetensors":
+                    return adir
+                tmp = Path(tempfile.mkdtemp(prefix=f"pg_li146_{adir.name}_"))
+                (tmp / "adapters.safetensors").symlink_to((adir / ckpt).resolve())
+                (tmp / "adapter_config.json").symlink_to((adir / "adapter_config.json").resolve())
+                return tmp
+
+            s1_path = _materialize(s1_dir, s1_ckpt)
+            s3_path = _materialize(s3_dir, s3_ckpt)
+            engine = ext.SharedMLXEngine(
+                model_name=ext.DEFAULT_MODEL,
+                adapter_path=s1_path,
+                step3_adapter_path=s3_path,
+            )
+            label = f"li146:{s1_dir.name}/{s1_ckpt}" if s1_dir else "li146:base"
+            if s3_dir:
+                label += f"+{s3_dir.name}/{s3_ckpt}"
+            if reranker is not None:
+                label += "+bge"
+            self._li146_bundle = {
+                "graph": graph,
+                "shortlister": shortlister,
+                "reranker": reranker,
+                "engine": engine,
+                "id_map": id_map,
+                "label": label,
+            }
+            return self._li146_bundle
 
     def latest_classifier(self):
         """Return a cached NeurosymbolicClassifier backed by the latest local_loop model or full bank."""
@@ -670,11 +846,102 @@ class PlaygroundState:
         doc_type="biography",
         entity_kind="person",
         use_llm=False,
+        extractor="auto",
+        li146_runner=None,
         url=None,
         lang="en",
         require_citations_for_attested=False,
         on_progress=None,
     ):
+        ent_kind = "organisation" if entity_kind == "organisation" else "person"
+        chosen_ext = str(extractor or "auto").strip().lower()
+        if chosen_ext not in ("li146", "classifier", "auto"):
+            chosen_ext = "auto"
+
+        if chosen_ext == "li146" or (chosen_ext == "auto" and li146_runner is not None):
+            if on_progress is not None:
+                on_progress("splitting", 0, 1, "Splitting text into paragraphs...")
+            chunks = split_li146_paragraphs(text)
+            total = max(1, len(chunks))
+            slug = re.sub(r"[^a-z0-9]+", "_", subject.lower()).strip("_") or "subject"
+            src_name = "wikipedia" if url else "pasted_text"
+            ver = self.bm_default.version
+            valid_rows = []
+            extracted_count = 0
+            splitter_label = "li146_paragraphs"
+
+            if li146_runner is None:
+                if on_progress is not None:
+                    on_progress("loading_model", 0, 1, "Loading LI.146 dual-adapter MLX extractor...")
+                bundle = self.li146_engine()
+                from lifeimage import li146_extractor as ext
+                splitter_label = bundle["label"]
+                def _run_one(para_row):
+                    rec, _ = ext.extract_paragraph(
+                        para_row,
+                        graph=bundle["graph"],
+                        shortlister=bundle["shortlister"],
+                        step1_backend=bundle["engine"].step1_backend,
+                        step3_backend=bundle["engine"].step3_backend,
+                        id_map=bundle["id_map"],
+                        use_prestep=True,
+                        reranker=bundle.get("reranker"),
+                        top_k=15,
+                    )
+                    return rec
+            else:
+                splitter_label = "li146_custom"
+                _run_one = li146_runner
+
+            for idx, chunk in enumerate(chunks, 1):
+                if on_progress is not None:
+                    on_progress("extracting", idx - 1, total, f"Extracting paragraph {idx}/{total} ({subject})...")
+                para_row = {
+                    "id": f"pg.{slug}.p{idx}",
+                    "focus": subject,
+                    "entity_kind": ent_kind,
+                    "text": chunk,
+                }
+                rec = _run_one(para_row)
+                extracted_count += len(rec.get("acts") or [])
+                for raw_row in li146_acts_to_rows(rec, entity=slug, entity_kind=ent_kind, source=src_name):
+                    normed = self._normalize_extracted_row(raw_row, rec, ver)
+                    if normed is not None:
+                        normed["entity_kind"] = ent_kind
+                        valid_rows.append(normed)
+                if on_progress is not None:
+                    on_progress("extracting", idx, total, f"Extracted paragraph {idx}/{total} ({len(valid_rows)} events)")
+
+            if on_progress is not None:
+                on_progress("normalizing", 1, 1, "Mapping extracted events onto basemap...")
+            return {
+                "title": subject,
+                "url": url,
+                "lang": lang,
+                "subject": subject,
+                "entity_kind": ent_kind,
+                "extractor": "li146",
+                "text_chars": len(text),
+                "splitter": splitter_label,
+                "filter_stats": {"paragraphs": len(chunks)},
+                "kept_count": len(chunks),
+                "rejected_count": 0,
+                "extracted_count": extracted_count,
+                "bts_count": len(valid_rows),
+                "proposed_domains_count": 0,
+                "basemap_version": ver,
+                "rows": valid_rows,
+                "events_preview": [
+                    {
+                        "statement": (r.get("provenance") or {}).get("span", ""),
+                        "domains": [m["domain"] for m in r.get("memberships", [])],
+                        "production": r.get("production", ""),
+                        "tier": r.get("tier", ""),
+                    }
+                    for r in valid_rows[:12]
+                ],
+            }
+
         backend = None
         if use_llm:
             from tools import local_runner as lr
@@ -708,7 +975,7 @@ class PlaygroundState:
             ev_row = _bts_record_to_row(b_rec, entity=doc_res["slug"])
             if ev_row is None:
                 continue
-            ev_row["entity_kind"] = "organisation" if entity_kind == "organisation" else "person"
+            ev_row["entity_kind"] = ent_kind
             normed = self._normalize_extracted_row(ev_row, rec, ver)
             if normed is not None:
                 normed["entity_kind"] = ev_row["entity_kind"]
@@ -718,7 +985,8 @@ class PlaygroundState:
             "url": url,
             "lang": lang,
             "subject": subject,
-            "entity_kind": "organisation" if entity_kind == "organisation" else "person",
+            "entity_kind": ent_kind,
+            "extractor": "classifier",
             "text_chars": len(text),
             "splitter": doc_res["splitter"],
             "filter_stats": doc_res["filter_stats"],
@@ -740,7 +1008,7 @@ class PlaygroundState:
             ],
         }
 
-    def parse_wikipedia(self, payload, *, fetcher=None, on_progress=None):
+    def parse_wikipedia(self, payload, *, fetcher=None, on_progress=None, li146_runner=None):
         """Fetch a Wikipedia URL or page title, split + extract with latest bank, and return basemap rows."""
         if not isinstance(payload, dict):
             raise ValueError("payload must be a JSON object")
@@ -751,22 +1019,27 @@ class PlaygroundState:
         if doc_type not in ("biography", "resume", "prospectus"):
             doc_type = "biography"
         use_llm = bool(payload.get("use_llm", False))
+        extractor = str(payload.get("extractor") or "auto").strip().lower()
 
         if on_progress is not None:
             on_progress("fetching", 0, 1, f"Fetching Wikipedia page {query!r}...")
         page = fetcher(query) if fetcher is not None else fetch_wikipedia_page(query)
+        if on_progress is not None:
+            on_progress("fetching", 1, 1, f"Fetched {page['title']!r} ({len(page['text'])} chars).")
         return self._ingest_text_to_result(
             text=page["text"],
             subject=page["title"],
             doc_type=doc_type,
             use_llm=use_llm,
+            extractor=extractor,
+            li146_runner=li146_runner,
             url=page["url"],
             lang=page["lang"],
             require_citations_for_attested=True,
             on_progress=on_progress,
         )
 
-    def parse_text(self, payload, *, on_progress=None):
+    def parse_text(self, payload, *, on_progress=None, li146_runner=None):
         """Split + extract arbitrary pasted text for a given subject using latest bank & basemap."""
         if not isinstance(payload, dict):
             raise ValueError("payload must be a JSON object")
@@ -780,6 +1053,7 @@ class PlaygroundState:
         if doc_type not in ("biography", "resume", "prospectus"):
             doc_type = "biography"
         use_llm = bool(payload.get("use_llm", False))
+        extractor = str(payload.get("extractor") or "auto").strip().lower()
         entity_kind = "organisation" if str(payload.get("entity_kind") or "person").strip().lower() == "organisation" else "person"
         return self._ingest_text_to_result(
             text=text,
@@ -787,13 +1061,15 @@ class PlaygroundState:
             doc_type=doc_type,
             entity_kind=entity_kind,
             use_llm=use_llm,
+            extractor=extractor,
+            li146_runner=li146_runner,
             url=None,
             lang="en",
             require_citations_for_attested=False,
             on_progress=on_progress,
         )
 
-    def parse_text_multi_subject(self, payload, *, on_progress=None):
+    def parse_text_multi_subject(self, payload, *, on_progress=None, li146_runner=None):
         """Parse pasted text for multiple comma-separated subjects (or auto-detected PERSON/ORG spans) and return per-subject results."""
         if not isinstance(payload, dict):
             raise ValueError("payload must be a JSON object")
@@ -828,21 +1104,34 @@ class PlaygroundState:
             doc_type = "biography"
         entity_kind = "organisation" if str(payload.get("entity_kind") or "person").strip().lower() == "organisation" else "person"
         use_llm = bool(payload.get("use_llm", False))
+        extractor = str(payload.get("extractor") or "auto").strip().lower()
 
         by_subject = {}
+        n_subj = len(subjects)
         for idx, subj in enumerate(subjects):
+            def _sub_prog(stage, done, total, msg, _idx=idx, _subj=subj):
+                if on_progress is None:
+                    return
+                if stage == "extracting":
+                    frac = (_idx + (done / max(1, total))) / n_subj
+                    on_progress("extracting", round(frac * 100), 100, f"[{_subj}] {msg}")
+                else:
+                    on_progress(stage, done, total, msg)
+
             if on_progress is not None:
-                on_progress("extracting", idx, len(subjects), f"Extracting for {subj} ({idx+1}/{len(subjects)})...")
+                on_progress("extracting", round((idx / n_subj) * 100), 100, f"Extracting for {subj} ({idx+1}/{n_subj})...")
             by_subject[subj] = self._ingest_text_to_result(
                 text=text,
                 subject=subj,
                 doc_type=doc_type,
                 entity_kind=entity_kind,
                 use_llm=use_llm,
+                extractor=extractor,
+                li146_runner=li146_runner,
                 url=None,
                 lang="en",
                 require_citations_for_attested=False,
-                on_progress=None,
+                on_progress=_sub_prog,
             )
         active = subjects[0]
         base = dict(by_subject[active])
@@ -851,9 +1140,9 @@ class PlaygroundState:
         base["by_subject"] = by_subject
         return base
 
-    def start_parse_job(self, kind, payload, *, fetcher=None):
-        """Start an async parse job (`wikipedia` or `text`) and return its job metadata."""
-        if kind not in ("wikipedia", "text"):
+    def start_parse_job(self, kind, payload, *, fetcher=None, li146_runner=None):
+        """Start an async parse job (`wikipedia`, `text`, or `multi_subject`) with strictly monotonic determinate `pct`."""
+        if kind not in ("wikipedia", "text", "multi_subject"):
             raise ValueError(f"unknown parse job kind {kind!r}")
         job_id = uuid.uuid4().hex[:12]
         t0 = time.monotonic()
@@ -865,6 +1154,7 @@ class PlaygroundState:
                 "stage": "starting",
                 "done": 0,
                 "total": 1,
+                "pct": 2,
                 "message": "Starting...",
                 "started_at": t0,
                 "elapsed_s": 0.0,
@@ -879,20 +1169,25 @@ class PlaygroundState:
                     j["stage"] = stage
                     j["done"] = int(done)
                     j["total"] = max(1, int(total))
+                    new_pct = _compute_parse_pct(stage, done, total)
+                    j["pct"] = max(int(j.get("pct") or 0), min(99, new_pct))
                     j["message"] = str(msg)
                     j["elapsed_s"] = round(time.monotonic() - t0, 1)
 
         def _worker():
             try:
                 if kind == "wikipedia":
-                    res = self.parse_wikipedia(payload, fetcher=fetcher, on_progress=_prog)
+                    res = self.parse_wikipedia(payload, fetcher=fetcher, on_progress=_prog, li146_runner=li146_runner)
+                elif kind == "multi_subject":
+                    res = self.parse_text_multi_subject(payload, on_progress=_prog, li146_runner=li146_runner)
                 else:
-                    res = self.parse_text(payload, on_progress=_prog)
+                    res = self.parse_text(payload, on_progress=_prog, li146_runner=li146_runner)
                 with self._jobs_lock:
                     j = self._jobs[job_id]
                     j["state"] = "done"
                     j["stage"] = "done"
                     j["done"] = j["total"]
+                    j["pct"] = 100
                     j["message"] = f"Done ({res['bts_count']} events)."
                     j["elapsed_s"] = round(time.monotonic() - t0, 1)
                     j["result"] = res
@@ -905,7 +1200,7 @@ class PlaygroundState:
                     j["error"] = str(exc)
 
         threading.Thread(target=_worker, daemon=True).start()
-        return {"job_id": job_id, "state": "running", "stage": "starting"}
+        return {"job_id": job_id, "state": "running", "stage": "starting", "pct": 2}
 
     def get_parse_job(self, job_id):
         with self._jobs_lock:
@@ -3017,8 +3312,9 @@ _PLAYGROUND_JS = r"""
     errEl.textContent = '';
     btn.disabled = true;
     progWrap.style.display = 'grid';
-    progBar.removeAttribute('value');
-    progText.textContent = 'Starting...';
+    progBar.max = 100;
+    progBar.value = 2;
+    progText.textContent = '2% · [starting · 0.0s] Starting...';
     statusEl.textContent = 'Running...';
     try {
       const startRes = await fetch('/api/parse_start', {
@@ -3035,37 +3331,34 @@ _PLAYGROUND_JS = r"""
         const stRes = await fetch('/api/parse_status/' + encodeURIComponent(jobId));
         const st = await stRes.json();
         if (!stRes.ok) throw new Error(st.error || ('HTTP ' + stRes.status));
-        if (st.total > 0 && st.stage === 'extracting') {
-          progBar.max = st.total;
-          progBar.value = Math.min(st.total, st.done || 0);
-        } else if (st.state === 'done') {
-          progBar.max = 100;
-          progBar.value = 100;
-        } else {
-          progBar.removeAttribute('value');
-        }
-        progText.textContent = '[' + (st.stage || 'working') + ' · ' + (st.elapsed_s || 0).toFixed(1) + 's] ' + (st.message || '');
+        const pct = Math.max(0, Math.min(100, Number(st.pct != null ? st.pct : (st.state === 'done' ? 100 : 0))));
+        progBar.max = 100;
+        progBar.value = pct;
+        progText.textContent = pct + '% · [' + (st.stage || 'working') + ' · ' + (st.elapsed_s || 0).toFixed(1) + 's] ' + (st.message || '');
         if (st.state === 'done') { data = st.result; break; }
         if (st.state === 'error') { throw new Error(st.error || 'Parse failed'); }
       }
       if (!data.rows || !data.rows.length) {
         statusEl.textContent = 'Parsed "' + data.title + '" (' + data.kept_count + ' kept / ' + data.rejected_count + ' filtered), but 0 mappable events were extracted.';
-        return;
+        return data;
       }
       const lst = activeList().slice();
-      lst.push({ type: 'rows', label: prefixLabel + data.title, rows: data.rows });
+      const labelName = (data.active_subject || data.title);
+      lst.push({ type: 'rows', label: prefixLabel + labelName, rows: data.rows });
       setActiveList(lst);
       await recompose();
       const titleHtml = data.url
         ? '<a href="' + esc(data.url) + '" target="_blank" rel="noopener">' + esc(data.title) + '</a>'
-        : esc(data.title);
+        : esc(labelName);
       statusEl.innerHTML = 'Rendered ' + titleHtml + ': '
         + esc(data.bts_count) + ' events (' + esc(data.kept_count) + ' kept / ' + esc(data.rejected_count)
-        + ' filtered, splitter: ' + esc(data.splitter) + ', basemap: ' + esc(data.basemap_version) + ').';
+        + ' filtered, extractor: ' + esc(data.splitter) + ', basemap: ' + esc(data.basemap_version) + ').';
+      return data;
     } catch (e) {
       statusEl.textContent = '';
       progText.textContent = 'Failed: ' + e.message;
       errEl.textContent = 'Parser error: ' + e.message;
+      return null;
     } finally {
       btn.disabled = false;
     }
@@ -3079,6 +3372,7 @@ _PLAYGROUND_JS = r"""
       {
         query: query,
         doc_type: document.getElementById('wiki-type').value,
+        extractor: document.getElementById('wiki-extractor').value || 'li146',
         use_llm: !!document.getElementById('wiki-llm').checked,
       },
       {
@@ -3130,39 +3424,25 @@ _PLAYGROUND_JS = r"""
     if (!rawSubject) { errEl.textContent = 'Enter one or more comma-separated subject names.'; return; }
     if (!text) { errEl.textContent = 'Paste text to parse.'; return; }
     const subjects = rawSubject.split(',').map(s => s.trim()).filter(Boolean);
+    const extractor = document.getElementById('text-extractor').value || 'li146';
     if (subjects.length > 1) {
-      const statusEl = document.getElementById('text-status');
-      const btn = document.getElementById('text-run');
-      btn.disabled = true;
-      statusEl.textContent = 'Parsing ' + subjects.length + ' subjects...';
-      try {
-        const res = await fetch('/api/parse_multi_subject', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            subjects: subjects,
-            text: text,
-            doc_type: document.getElementById('text-type').value,
-            entity_kind: entityKind,
-            use_llm: !!document.getElementById('text-llm').checked,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
-        const lst = activeList().slice();
-        if (data.rows && data.rows.length) {
-          lst.push({ type: 'rows', label: 'Text: ' + data.active_subject, rows: data.rows });
-          setActiveList(lst);
-          await recompose();
-        }
-        renderMultiSubjectPills(data);
-        statusEl.textContent = 'Parsed ' + subjects.length + ' subjects; showing ' + data.active_subject + ' (' + (data.bts_count || 0) + ' events).';
-      } catch (e) {
-        statusEl.textContent = '';
-        errEl.textContent = 'Parser error: ' + e.message;
-      } finally {
-        btn.disabled = false;
-      }
+      const data = await runParseJob(
+        'multi_subject',
+        {
+          subjects: subjects,
+          text: text,
+          doc_type: document.getElementById('text-type').value,
+          entity_kind: entityKind,
+          extractor: extractor,
+          use_llm: !!document.getElementById('text-llm').checked,
+        },
+        {
+          prefixLabel: 'Text: ',
+          statusEl: document.getElementById('text-status'),
+          btn: document.getElementById('text-run'),
+        },
+      );
+      if (data) renderMultiSubjectPills(data);
       return;
     }
     renderMultiSubjectPills(null);
@@ -3173,6 +3453,7 @@ _PLAYGROUND_JS = r"""
         text: text,
         doc_type: document.getElementById('text-type').value,
         entity_kind: entityKind,
+        extractor: extractor,
         use_llm: !!document.getElementById('text-llm').checked,
       },
       {
@@ -3334,6 +3615,10 @@ def render_html():
             <option value="resume">Resume / CV</option>
             <option value="prospectus">Article / Prospectus</option>
           </select>
+          <select id="wiki-extractor" aria-label="Extractor">
+            <option value="li146" selected>LI.146 LoRA v5 (MLX)</option>
+            <option value="classifier">Legacy Classifier (fast)</option>
+          </select>
           <button type="button" class="primary" id="wiki-run">Parse &amp; Render</button>
         </div>
         <label style="display:flex;align-items:center;gap:.35rem;flex-direction:row">
@@ -3361,6 +3646,10 @@ def render_html():
           <select id="text-entity-kind" aria-label="Entity kind">
             <option value="person" selected>Person</option>
             <option value="organisation">Org / Team</option>
+          </select>
+          <select id="text-extractor" aria-label="Open text extractor">
+            <option value="li146" selected>LI.146 LoRA v5 (MLX)</option>
+            <option value="classifier">Legacy Classifier (fast)</option>
           </select>
           <button type="button" class="primary" id="text-run">Parse Text &amp; Render</button>
         </div>

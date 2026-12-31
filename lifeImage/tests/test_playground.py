@@ -536,3 +536,112 @@ def test_wikipedia_parser_splits_extracts_and_composes_into_circle(state, fitted
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_li146_acts_to_rows_and_determinate_progress_html(state):
+    """LI.146 acts convert cleanly to basemap rows, and progress bar is strictly determinate."""
+    rec = {
+        "acts": [
+            {
+                "actor": "focus",
+                "agency": "producer",
+                "status": "occurred",
+                "verb": "researched",
+                "span": "researched quantum physics",
+                "confidence": 0.9,
+                "relations": {"form": ["c.science_research_work"], "content": ["c.physics"], "outcome": [], "setting": []},
+                "domain_weights": {"c.science_research_work": 0.85, "c.physics": 0.9},
+                "domain_confidences": {"c.science_research_work": 0.88, "c.physics": 0.92},
+            },
+            {
+                "actor": "other",
+                "agency": "producer",
+                "status": "occurred",
+                "verb": "praised",
+                "span": "colleagues praised the work",
+                "relations": {"form": ["c.physics"], "content": [], "outcome": [], "setting": []},
+            },
+        ]
+    }
+    rows = pg.li146_acts_to_rows(rec, entity="ada_lovelace", entity_kind="organisation", source="pasted_text")
+    assert len(rows) == 1
+    assert rows[0]["entity_kind"] == "organisation"
+    assert rows[0]["production"] == "produced"
+    assert {m["domain"] for m in rows[0]["memberships"]} == {"c.science_research_work", "c.physics"}
+
+    # Strictly monotonic determinate pct mapping
+    pcts = [
+        pg._compute_parse_pct("starting", 0, 1),
+        pg._compute_parse_pct("fetching", 0, 1),
+        pg._compute_parse_pct("fetching", 1, 1),
+        pg._compute_parse_pct("loading_model", 0, 1),
+        pg._compute_parse_pct("splitting", 0, 1),
+        pg._compute_parse_pct("extracting", 1, 4),
+        pg._compute_parse_pct("extracting", 2, 4),
+        pg._compute_parse_pct("extracting", 4, 4),
+        pg._compute_parse_pct("normalizing", 1, 1),
+        pg._compute_parse_pct("done", 1, 1),
+    ]
+    assert pcts == sorted(pcts) and pcts[0] >= 0 and pcts[-1] == 100
+
+    html = pg.render_html()
+    assert "removeAttribute('value')" not in html
+    assert "st.pct" in html
+    assert 'id="wiki-extractor"' in html
+    assert 'id="text-extractor"' in html
+    assert "LI.146 LoRA v5 (MLX)" in html
+
+
+def test_start_parse_job_determinate_pct_with_li146_runner(state):
+    """start_parse_job emits numeric pct reaching 100 for wikipedia, text, and multi_subject."""
+    import time
+
+    def _stub_runner(para_row):
+        return {
+            "id": para_row["id"],
+            "life_stage": "adult",
+            "acts": [
+                {
+                    "actor": "focus",
+                    "agency": "producer",
+                    "status": "occurred",
+                    "verb": "studied",
+                    "span": para_row["text"][:40],
+                    "confidence": 0.9,
+                    "relations": {"form": ["c.physics"], "content": [], "outcome": [], "setting": []},
+                    "domain_weights": {"c.physics": 0.9},
+                    "domain_confidences": {"c.physics": 0.9},
+                }
+            ],
+        }
+
+    def _stub_fetch(query):
+        return {
+            "title": "Test Subject",
+            "url": "https://en.wikipedia.org/wiki/Test_Subject",
+            "lang": "en",
+            "text": "Paragraph one about physics research and experiments.\n\nParagraph two about teaching university students.",
+        }
+
+    for kind, payload in [
+        ("wikipedia", {"query": "Test Subject", "extractor": "li146"}),
+        ("text", {"subject": "Test Subject", "extractor": "li146", "text": "Paragraph one about physics research and teaching."}),
+        ("multi_subject", {"subjects": ["Alice", "Bob"], "extractor": "li146", "text": "Alice and Bob collaborated on physics research together."}),
+    ]:
+        start = state.start_parse_job(kind, payload, fetcher=_stub_fetch, li146_runner=_stub_runner)
+        assert isinstance(start["pct"], int) and 0 <= start["pct"] <= 100
+        seen_pcts = [start["pct"]]
+        final = None
+        for _ in range(50):
+            snap = state.get_parse_job(start["job_id"])
+            seen_pcts.append(snap["pct"])
+            if snap["state"] in ("done", "error"):
+                final = snap
+                break
+            time.sleep(0.05)
+        assert final is not None and final["state"] == "done", f"{kind}: {final}"
+        assert seen_pcts == sorted(seen_pcts) and final["pct"] == 100
+        assert final["result"]["extractor"] == "li146"
+        assert final["result"]["bts_count"] >= 1
+        if kind == "multi_subject":
+            assert final["result"]["subjects"] == ["Alice", "Bob"]
