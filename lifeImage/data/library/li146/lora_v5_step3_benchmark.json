@@ -417,6 +417,89 @@
           }
         }
       }
+    },
+    "v5_s1_it150_s3_it100_bge_clean": {
+      "tag": "v5_s1_it150_s3_it100_bge_clean",
+      "ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step1_only/0000150_adapters.safetensors",
+      "step3_ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step3_only/0000100_adapters.safetensors",
+      "reranker": "BAAI/bge-reranker-v2-m3",
+      "top_k": 15,
+      "dev10": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_s3_it100_bge_clean_dev10.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 42.68,
+        "peak_rss_mb": 7658.5,
+        "peak_mlx_mb": 5780.8,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 56,
+            "b": 53,
+            "matched": 41
+          },
+          "act_f1": 0.752,
+          "actor": 1.0,
+          "agency": 0.714,
+          "status": 0.6,
+          "leaf_exact": 0.224,
+          "leaf_family": 0.748,
+          "relation": 0.333,
+          "n": {
+            "actor": 41,
+            "agency": 35,
+            "status": 35,
+            "leaf_exact": 143,
+            "leaf_family": 143,
+            "relation": 24
+          }
+        }
+      },
+      "dev11_20": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_s3_it100_bge_clean_dev11_20.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 29.23,
+        "peak_rss_mb": 7649.1,
+        "peak_mlx_mb": 5792.2,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 34,
+            "b": 39,
+            "matched": 30
+          },
+          "act_f1": 0.822,
+          "actor": 0.9,
+          "agency": 0.583,
+          "status": 0.75,
+          "leaf_exact": 0.294,
+          "leaf_family": 0.55,
+          "relation": 0.28,
+          "n": {
+            "actor": 30,
+            "agency": 24,
+            "status": 24,
+            "leaf_exact": 109,
+            "leaf_family": 109,
+            "relation": 25
+          }
+        }
+      }
     }
   },
   "guard_24_previously_flagged": {
@@ -451,6 +534,20 @@
         "wrong_focus_actor": 1,
         "zero_act_para": 1
       }
+    },
+    "after_v5_s1_it150_s3_it100_bge_clean": {
+      "total": 24,
+      "good": 8,
+      "bad": 16,
+      "severe": 0,
+      "categories": {
+        "wrong_domain_slot": 8,
+        "wrong_focus": 4,
+        "wrong_focus_actor": 1,
+        "wrong_domain": 1,
+        "credential_missing": 1,
+        "non_verb_token": 1
+      }
     }
   },
   "notes": [
@@ -458,6 +555,7 @@
     "Step 3-only LoRA saturated early: it100 decisively beat it200 on both dev10 and dev11_20.",
     "Adding BAAI/bge-reranker-v2-m3 (top_k=15) on top of s3_it100 gave the best combined leaf_exact (0.259) and leaf_family (0.649).",
     "On the 24 previously guard-flagged unseen bank rows, wrong_domain dropped 8->0, wrong_domain_label 1->0, bad 24->19 (5 flipped to good), severe=0.",
-    "Remaining Step 3 guard flags are slot placement (wrong_domain_slot=6, dup_domain_across_slots=5)."
+    "Remaining Step 3 guard flags are slot placement (wrong_domain_slot=6, dup_domain_across_slots=5).",
+    "Deterministic hygiene pass (dropped_dup_acts, step1_max_tokens=2400, cross-slot dedup across form>content>setting and outcome\u2229setting): dev10/dev11_20 leaf_exact and leaf_family unchanged, bank24 degraded 1->0, auto_high_conf 22->23/24, dup_domain_across_slots 5->0, dup_act_in_para 2->0, zero_act_para 1->0, good 5->8 (vs 0 baseline), bad 19->16 (vs 24 baseline), severe=0."
   ]
 }

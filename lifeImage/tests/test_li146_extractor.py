@@ -267,3 +267,64 @@ def test_step3_adapter_path_accepted_in_signature_and_rejected_on_llamacpp():
             backend="llamacpp",
             step3_adapter_path=Path("s3_adapter"),
         )
+
+
+def test_verify_step3_cross_slot_dedup_preserves_form_outcome():
+    valid_ids = {"f.dental_studies", "c.health", "f.doctorate", "c.education"}
+    act = {
+        "verb": "completed",
+        "span": "completed dental clinic training",
+        "actor": "focus",
+        "status": "occurred",
+        "agency": "participant",
+        "outcome_text": "completed dental clinic training",
+        "confidence": 0.9,
+    }
+    raw = {
+        "relations": {
+            "form": ["f.dental_studies"],
+            "content": ["f.dental_studies", "c.health"],
+            "outcome": ["f.dental_studies", "f.doctorate"],
+            "setting": ["f.dental_studies", "c.health", "f.doctorate", "c.education"],
+        },
+        "domain_weights": {d: 0.85 for d in valid_ids},
+        "domain_confidences": {d: 0.9 for d in valid_ids},
+        "outcome_strength": "strong",
+        "no_leaf_fits": False,
+    }
+    res, stats = ext.verify_step3_selection(raw, act, valid_ids=valid_ids)
+    assert res["relations"]["form"] == ["f.dental_studies"]
+    assert res["relations"]["content"] == ["c.health"]
+    assert res["relations"]["outcome"] == ["f.dental_studies", "f.doctorate"]
+    assert res["relations"]["setting"] == ["c.education"]
+    assert stats["domains_kept"] == 4
+
+
+def test_verify_and_normalize_parse_drops_duplicate_acts():
+    from lifeimage import li146_step1_parse as step1
+
+    text = "He went through radiation therapy in 1990."
+    raw = {
+        "id": "p_dup",
+        "life_stage": "adult",
+        "acts": [
+            {
+                "verb": "went through",
+                "span": "He went through radiation therapy in 1990.",
+                "actor": "focus",
+                "status": "occurred",
+                "agency": "beneficiary",
+            },
+            {
+                "verb": "Went Through",
+                "span": "He went through radiation therapy in 1990.",
+                "actor": "focus",
+                "status": "occurred",
+                "agency": "beneficiary",
+            },
+        ],
+    }
+    cleaned, stats = step1.verify_and_normalize_parse(raw, text, set())
+    assert len(cleaned["acts"]) == 1
+    assert stats["dropped_dup_acts"] == 1
+

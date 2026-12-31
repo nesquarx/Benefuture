@@ -345,7 +345,7 @@ class SharedMLXEngine:
         self,
         model_name: str = DEFAULT_MODEL,
         *,
-        step1_max_tokens: int = 1200,
+        step1_max_tokens: int = 2400,
         adapter_path: str | Path | None = None,
         step3_adapter_path: str | Path | None = None,
     ) -> None:
@@ -504,6 +504,26 @@ def verify_step3_selection(
             clean_rels["form"].append(clean_rels["outcome"][0])
         clean_rels["outcome"] = []
         outcome_strength = None
+
+    # Strip cross-slot duplicates across form > content > setting (and outcome ∩ setting),
+    # preserving legitimate form ∩ outcome and content ∩ outcome when outcome_text is non-empty.
+    seen_fcs: set[str] = set()
+    for slot in ("form", "content", "setting"):
+        deduped = []
+        for d in clean_rels[slot]:
+            if d not in seen_fcs:
+                deduped.append(d)
+                seen_fcs.add(d)
+        clean_rels[slot] = deduped
+    if clean_rels["outcome"] and clean_rels["setting"]:
+        out_set = set(clean_rels["outcome"])
+        clean_rels["setting"] = [d for d in clean_rels["setting"] if d not in out_set]
+
+    used_ids = []
+    for r in RELATIONS:
+        for d in clean_rels[r]:
+            if d not in used_ids:
+                used_ids.append(d)
 
     weights = {d: mapped_w.get(d, 0.75) for d in used_ids}
     confs = {d: mapped_c.get(d, 0.7) for d in used_ids}
