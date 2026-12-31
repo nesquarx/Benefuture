@@ -6078,3 +6078,13 @@ Wired `art = (arm == :bf && pop)` (`art_domains = [3], art_confound = 0.25, art_
   - (2) Art & culture operation: **HIT** (`art_works = 142.06 [131.90, 152.23]`, `art_match_honest = 0.8711`, `culture_entropy = 1.0410`, `culture_mono_share = 0.5536 < 0.75`).
   - (3) Population & governance equivalence: **ALL 8 HIT** (`floor_u -0.013 SD [-0.029, +0.002]`, `median_u -0.007 SD [-0.016, +0.001]`, `floor_h -0.222 [-0.709, +0.265]`, `median_h +0.107 [-0.242, +0.456]`, `deaths 0.000`, `births +0.588% [-0.377%, +1.554%]`, `acts -2.660% [-6.165%, +0.846%]`, `gov_acc +0.001 [-0.006, +0.009]`).
   - (4) Wall time: **HIT** (warm `3.00 s/run`).
+
+### 8.268 — UW17 step 5: community accession in `:bf` unified (`P128`, `2901:2932`, GH Actions `52885092678`)
+
+Wired `accession::Bool = pop` (`pop_accession = [(60, fill(52.0, 6), fill(50.0, 6))]`, shared world event across `:bf` and `:status_quo`; `pop = false` unchanged) in `sim/battery/long_horizon.jl`, with dedicated `:uw17_acc_skills` / `:uw17_acc_domains` RNG streams so founder skills stay bit-identical. Fixed `push_new_being!` in `sim/src/m3c.jl:2807` so adult accessions (`born_at == 0`) keep their arriving `u` and usual `h` under `learn = true`.
+
+- **Pre-registered paired 32-seed battery (`2901:2932`, `120` months, `:bf` unified `:stressed`, `z = 2`, offloaded to GitHub Actions `shards = 8` run `52885092678`, `sim/battery/results/uw17_step5_accession.csv`):**
+  - (1) Structural: **HIT** (`off` & `pop = false` bit-exact; `unrostered = 0`, `minted_joining = 0.0` exact; `P122` `295/295`, `P128` `14/14`, `determinism_tests` `24/24`).
+  - (2) Population & roster growth: **HIT** (`accessions_admitted = 1.000 [1.000, 1.000]` 32/32 seeds, `accessions_refused = 0.000`, `pop_total +6.000 [5.515, 6.485]`).
+  - (3) Population & governance equivalence: **ALL 8 HIT** (`floor_u +0.011 SD [-0.011, +0.033]`, `median_u -0.000 SD [-0.013, +0.013]`, `floor_h -0.010 [-0.566, +0.546]`, `median_h -0.143 [-0.515, +0.230]`, `deaths +0.031 [-0.034, +0.096]`, `births -0.426% [-3.196%, +2.343%]`, `acts +1.976% [-1.489%, +5.441%]`, `gov_acc -0.002 [-0.011, +0.008]`).
+  - (4) Wall time: **HIT** (warm `3.38 s/run`; `:on` mean `21.4 s` includes each CI shard's first-seed JIT compile).
