@@ -683,3 +683,20 @@ Archived verbatim (pointer at the top of this file).
   - **All 50 `v5`:** `act_f1=0.744, actor=0.882, agency=0.735, status=0.871, leaf_exact=0.166, leaf_family=0.489, relation=0.480` (`auto_high_conf=44/50`, `degraded=1` long ORCID CV, `invalid_domain_ids=0`, `non_verbatim_spans=0`, `0` enum faults).
   - **`li146_grow_guard.py --eval-all` (50 rows):** **`severe=0`**, `good=26`, `bad=24` (`prospectus: 3/3 good`, `organisation: 6/8 good`, `biography: 15/30`, `first_person: 1/2`, `resume_cv: 1/6`). Main remaining gap is Step 3 lexical homonym traps (`wrong_domain=8, wrong_domain_slot=5`, e.g., speed skating→`f.dating_speed`, board evolution→`f.board_game`).
 - Full JSON in `lifeImage/data/library/li146/lora_v5_step1_benchmark.json`.
+
+### 2026-12-30 — LI.146 v5 Step 3-only LoRA + BGE Reranker & Playground Determinate Progress (`7ae29f38`)
+- Branch `agent/li146-extractor-and-bank` (`7ae29f38`). Benchmark saved at `lifeImage/data/library/li146/lora_v5_step3_benchmark.json`.
+- **Stage 1 dev evaluation (`dev10` / `dev11_20`, all `degraded=0`, locked Step 1):**
+  - `v5_s1_it150_a150` (baseline): `dev10` `leaf_exact=0.270`, `leaf_family=0.658`; `dev11_20` `leaf_exact=0.176`, `leaf_family=0.473`
+  - `v5_s1_it150_a150_bge` (+ BGE `top_k=15`): `dev10` `leaf_exact=0.193`, `leaf_family=0.684`; `dev11_20` `leaf_exact=0.184`, `leaf_family=0.494`
+  - `v5_s1_it150_s3_it100` (dedicated Step 3 `it100`): `dev10` `leaf_exact=0.248`, `leaf_family=0.723`; `dev11_20` `leaf_exact=0.236`, `leaf_family=0.573`
+  - `v5_s1_it150_s3_it200` (dedicated Step 3 `it200`): `dev10` `leaf_exact=0.211`, `leaf_family=0.634`; `dev11_20` `leaf_exact=0.178`, `leaf_family=0.495`
+  - **`v5_s1_it150_s3_it100_bge` (winner, + BGE `top_k=15`)**: `dev10` `leaf_exact=0.224`, `leaf_family=0.748` (`+0.090`); `dev11_20` `leaf_exact=0.294` (`+0.118`), `leaf_family=0.550` (`+0.077`)
+- Early saturation pattern confirmed for Step 3 as well (`it100` decisively beat `it200`).
+- **24 previously guard-flagged unseen bank rows (`li146_grow_guard.py --eval-all` via local `Qwen3.6-35B-A3B-4bit`):**
+  - Before (`v5_s1_it150_a150`): `good=0`, `bad=24`, `severe=0` (`wrong_domain=8`, `wrong_domain_slot=5`, `wrong_domain_label=1`)
+  - After (`v5_s1_it150_s3_it100_bge`): `good=5`, `bad=19`, `severe=0` (`wrong_domain: 8→0`, `wrong_domain_label: 1→0`, `wrong_domain_slot=6`, `dup_domain_across_slots=5`, `credential_missing: 1→0`, `outcome_text_without_outcome: 1→0`, `wrong_life_stage: 1→0`, `wrong_actor: 1→0`).
+- **Playground updated (`lifeImage/lifeimage/render/playground.py`, `tests/test_playground.py`):**
+  - Defaults to `li146_v5_step1_only/0000150` + `li146_v5_step3_only/0000100` + `BAAI/bge-reranker-v2-m3` (`top_k=15`).
+  - Strictly monotonic determinate progress bar (`pct` across `starting`, `fetching`, `loading_model`, `splitting`, `extracting`, `normalizing`, `done`) for Wikipedia, Open Text, and multi-subject extraction.
+  - Tests: `pytest -q lifeImage/tests/test_li146_*.py lifeImage/tests/test_playground.py` → `190 passed`.
