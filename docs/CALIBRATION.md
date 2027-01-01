@@ -1614,6 +1614,10 @@ Invariant in part: health and use shift it. Beyond 90 the curve is extrapolated.
 longitudinal changes from 60, interpolated to 80, in T points over 10: educational aptitude 0.59 SD, intellectual ability 0.84,
 verbal meaning about 0.62. The curve gives 0.31: short by 0.28 to 0.53, against a bar of 0.2. Not refitted.
 
+**Back-test, kept out (8.273).** After 50 years those aged 25 to 34 stand 0.29 SD *below* those of 55 to 65 (32 worlds), where PIAAC's
+best systems show them 0.6 to 1 SD above (PIAAC12): a **miss**, of the same size as the learning rule's own before the body was added
+(0.28), so it is not forgetting that causes it. Without settling they lost 2 SD within four years of leaving school.
+
 **Line against double counting.** The life table already holds deaths of old age; ageing here takes understanding only. The
 learning rule's work rate was checked against the observed net change at 35 to 45 (section 3.7.1), where this curve is zero.
 
@@ -1629,6 +1633,7 @@ later only for those who use them little).
 | :-- | :-- | :-- | :-- |
 | `held`, the share of new learning kept for good | 1/3 | Derived with the next from Custers's two figures (2/3 at one year, 1/2 at two); agrees in shape with Conway and Bahrick | Low to medium: recall of school matter, not all understanding. Untested |
 | `fade_keep` a month | 0.5^(1/12) | the same | Low to medium |
+| Settling: learning in use becomes held for good at the rate unused learning fades | no new figure | Derived (8.273): decline ends after 3 to 6 years, and how much stays grows with the level of original training ([Bahrick 1984](https://doi.org/10.1037/0096-3445.113.1.1), 733 people over 50 years; Conway 1991) | Medium on the direction, **untested** on the rate: no source read gives it |
 | `use`, the share of an adult's learning in use (a property of the world) | 0.5 in the probe | **Judged**; Hanushek et al. split at the median of use | **Low, and results hang on it** (below) |
 
 **Line against double counting.** Gains fitted on a school year (3.7.1) are already net of fading within it, so only what is

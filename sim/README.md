@@ -1764,7 +1764,8 @@ Hunger, ageing and forgetting by the month, on their own (wired into the living 
   one SD of a child's reach, once.
 - **Ageing** takes understanding from about 55 on, the unteachable part in proportion. The peak falls by it only where a holder's
   unteachable part goes (8.235's second cause, coming gradually).
-- **Forgetting** takes, from what was learned in the run and is not in use, up to two thirds over some years.
+- **Forgetting** takes, from what was learned in the run and is not in use, up to two thirds over some years. What is in use
+  settles at the same rate and is then held for good, so long schooling stays (8.273).
 - **No rule touches a record,** so what was teachable can be taught again.
 
 `run_learning` takes a `monthly` hook for this; without it nothing changes. Results (predictions fixed in COORDINATION first):

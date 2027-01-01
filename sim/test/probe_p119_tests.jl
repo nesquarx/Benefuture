@@ -25,7 +25,8 @@ end
     e_cheap = p119_run(2201; work_time = true, time_rate = 0.5)
     e_dear  = p119_run(2201; work_time = true, time_rate = 2.0)
     @test e_cheap.work_time.worker_share > e_dear.work_time.worker_share
-    @test length(e_cheap.exec_agent) > length(e_dear.exec_agent)
+    acts(e) = length(e.exec_agent) + e.legacy_executed - e.init_executed   # the log leaves out most of the legacy funder's acts (8.273)
+    @test acts(e_cheap) > acts(e_dear)
 
     # 3. Dependent children lower work share; working adults have higher use and forget less per month
     e_on = p119_run(2201; work_time = true, time_rate = 1.0)

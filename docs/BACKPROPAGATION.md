@@ -6135,8 +6135,33 @@ Enabled mid-run `forks` and `merges` under `actor_person = true` in `sim/src/m3c
 | under attack, the lead in happiness shrinks | floor +0.59 [0.26, 0.93], then +0.14 [-0.35, 0.64] on fresh seeds: not shown. Median +0.69 and +0.54, both above zero | held |
 | the largest bill falls 100 times or more | 2.6e8 to 8.5e4 and 3.3e8 to 1.0e5 | held |
 
-- **The comparison with the status quo, on the current build and 64 fresh seeds** (3301 to 3364, ten years, `uw17_step9_status_quo.csv`): acts +21.5% [19.0, 23.9]; understanding +0.026 SD [0.013, 0.039] at the floor (z 4.1) and +0.017 [0.012, 0.022] at the median (z 7.1); happiness +0.48 [0.14, 0.82] at the floor (z 2.9) and +0.50 [0.25, 0.75] at the median (z 4.1); 40% of deceivers found against none; governance accuracy no different (99% in both). It replicates 8.261's stage 5. **How much it says:** the gains in level are real and small, a fortieth of a standard deviation in ten years; what differs plainly is how much gets done and whether deceit is found. The status-quo arm is Benefuture's own economy and vote with its mechanisms off, not a model of any country. Two settings still differ besides institutions: two outsiders, and a higher cost of defection, both in Benefuture's arm; the attack suite gives both arms the outsiders and shows the same lead.
+- **The comparison with the status quo, on the current build and 64 fresh seeds** (3301 to 3364, ten years, `uw17_step9_status_quo.csv`): acts +21.5% [19.0, 23.9] (**withdrawn, 8.273: +2.5%**); understanding +0.026 SD [0.013, 0.039] at the floor (z 4.1) and +0.017 [0.012, 0.022] at the median (z 7.1); happiness +0.48 [0.14, 0.82] at the floor (z 2.9) and +0.50 [0.25, 0.75] at the median (z 4.1); 40% of deceivers found against none; governance accuracy no different (99% in both). It replicates 8.261's stage 5. **How much it says:** the gains in level are real and small, a fortieth of a standard deviation in ten years; what differs plainly is how much gets done and whether deceit is found. The status-quo arm is Benefuture's own economy and vote with its mechanisms off, not a model of any country. Two settings still differ besides institutions: two outsiders, and a higher cost of defection, both in Benefuture's arm; the attack suite gives both arms the outsiders and shows the same lead.
 - **What 8.270 does not show:** laundering is traced as often in the status-quo arm (8.0 against 8.4, 7.9 against 8.5), so tracing it is no advantage of Benefuture's. Refusing harm routed offshore is: 125 and 128 against 478 and 480.
 - **Earlier readings affected:** every happiness level and debt read from a stress arm of UW15 and UW16 (`uw15_wiring`, `uw15_control`, `uw16x_currencies`, `uw16y_debts`). None is claimed in the README. The loss of supply, which those batteries were run for, has its own parameter and was right. The stress decade costs about a tenth of what it did, so sourced rates are 4.5% [4.3, 4.7] of it, not 0.46%; the prediction (under a tenth) still holds.
 - **Left open:** a guardian's largest bill is still hundreds of times a usual balance. It is uncapped as ruled, and debts bind with rehabilitation (8.259).
 
+### 8.273 what people learn and use stays; every act counted; the living world's gates read (UW18, 2027-01-01) [P]
+
+**What was wrong.**
+
+1. *Growing up in the world cost most of an education.* Two thirds of everything learned in a run stayed open to forgetting for life, however long it had been practised. People born in the world reached 52 at 18 and stood at 32 at 22, two standard deviations lower, while founders forgot nothing they came with. Over a century both worlds fell below their start; ten years hid it, since nobody born in the run is grown by then. The sources say otherwise: decline ends after three to six years, and how much stays grows with the training (Bahrick 1984; Conway 1991).
+2. *The lead in acts was mostly a fault of the log.* In the start-up phase the legacy funder carries out about five acts a month and the log kept one. The status quo spends 50 months in that phase, Benefuture 20 to 40, so the log favoured Benefuture. **"21.5% more done" (8.272) is withdrawn.**
+
+**What changed.** What is in use settles, at the rate what is unused fades, and is then held for good; learning never used fades exactly as before, so its fit to Custers stands. No new figure. Acts are counted in full (`acts_done`).
+
+| Prediction (fixed in COORDINATION first) | Result | |
+|---|---|---|
+| twelve years of school, then four of little use, cost under 0.5 SD | 3.1 SD before, under 0.5 after (`P108`) | held |
+| what is never used fades as before | 2/3 left after one year, 1/2 after two | held |
+| fifty years: floor and median of understanding end above their start | +1.22 [1.05, 1.40] and +0.90 [0.81, 1.00] SD; status quo +1.19 and +0.83 (16 seeds) | held |
+| kept out of the fit: those aged 25 to 34 know at least as much as those of 55 to 65 | 0.29 SD less | **missed**, by as much as before forgetting was in the world |
+| the ten-year gates hold | all seven, on both sets of 64 seeds | held |
+| the lead in acts falls below 10% | +2.5% [1.6, 3.4] | held |
+| the lead in median understanding stays; the floor's may not | +0.016 SD [0.011, 0.021] and +0.023 [0.012, 0.035] | both stay |
+| deceivers found as before | 39% against none | held |
+
+- **Under attack** (two sets of 32 seeds): acts +6.7% and +6.1%; understanding +0.022 and +0.029 SD at the floor, +0.015 and +0.011 at the median, each interval above zero.
+- **A century** (`uw18_gates_century.csv`, 8 seeds): floor +1.47 [1.28, 1.67] and median +1.25 [1.07, 1.43] SD above the start, headcount 1.1 to 1.9 times. Against the status quo nothing is resolved with so few seeds (floor -0.03 [-0.09, 0.03], median +0.04 [-0.05, 0.12]).
+- **Speed.** Clusters, accuracies and audit means are each read once in place of every time they are asked for, with results the same bit for bit: 400 months of `:bf` take 29 s in place of 72 s.
+- **Looked at and withdrawn:** a seed that seemed to stall in silence was logged all along (the wrong field was read), and with settled learning it starts in month 37.
+- **Left open:** later generations are not better schooled than earlier ones, which the back-test asks for. In one century seed of eight Benefuture's economy goes a year with a single logged act, and in one the status quo's goes a year with none. Models are not scored on the legacy funder's other acts, though 8.136 says immature models are measured while the legacy system works; scoring them may shorten the start.
