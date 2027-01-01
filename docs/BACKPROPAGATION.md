@@ -6166,6 +6166,6 @@ Enabled mid-run `forks` and `merges` under `actor_person = true` in `sim/src/m3c
 - **Looked at and withdrawn:** a seed that seemed to stall in silence was logged all along (the wrong field was read), and with settled learning it starts in month 37.
 - **Left open:** later generations are not better schooled than earlier ones, which the back-test asks for. In one century seed of eight Benefuture's economy goes a year with a single logged act, and in one the status quo's goes a year with none. Models are not scored on the legacy funder's other acts, though 8.136 says immature models are measured while the legacy system works; scoring them may shorten the start.
 
-### 8.274 people live in the unified world by default (2027-01-01) [P]
+### 8.276 people live in the unified world by default (2027-01-01) [P]
 
 The plan made the living population the default once every gate passed on two sets of seeds with a century read; they did (8.273). `world(seed; arm)` in `sim/battery/long_horizon.jl` now holds people who are born, learn, work, vote, age and die, in both arms. `pop = false` gives the world before, and the finished batteries and probes that measured that world say so, so their results stand as they were. `world_tests.jl` now checks that the two living arms differ only in the listed mechanism fields. Figures in the README and CLAIMS that come from the world before keep their labels; they are not readings of the living one.
