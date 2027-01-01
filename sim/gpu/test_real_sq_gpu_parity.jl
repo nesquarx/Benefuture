@@ -37,7 +37,7 @@ end
     p_ref = nothing
 
     for s in seeds
-        w_bf = Base.invokelatest(RSQ_GPU.world, s; arm = :bf, stress = :stressed, steps = steps, decisions = decs, pop = true)
+        w_bf = Base.invokelatest(RSQ_GPU.real_bf_world, s; steps = steps, decisions = decs, stress = :stressed)
         w_sq = Base.invokelatest(RSQ_GPU.real_sq_world, s; steps = steps, decisions = decs, stress = :stressed)
         p_ref === nothing && (p_ref = w_bf.econ.toy)
         tr_bf = run_coupled(w_bf.econ, w_bf.gov; seed = s, epoch = epoch, coupled = true, m5_decisions = decs, continuous = true, unified = w_bf.unified)
