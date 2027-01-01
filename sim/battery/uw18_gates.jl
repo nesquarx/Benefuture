@@ -1,0 +1,29 @@
+# UW18: is the living world fit to be the default of `:bf`? Gates, seeds and predictions fixed in COORDINATION before any run.
+# Usage: julia -t 4 --project=sim sim/battery/uw18_gates.jl 3401:3464 sim/battery/results/uw18_gates.csv [steps]
+include(joinpath(@__DIR__, "pop_gates.jl"))
+
+function uw18_reading(seed, arm, steps)
+    h = POP_HORIZONS[steps]
+    w = world(seed; arm, stress = :stressed, steps, decisions = h.decisions, pop = true)
+    tr = run_coupled(w.econ, w.gov; seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
+    e = tr.econ_trace
+    a, z = e.pop.levels[1], e.pop.levels[end]
+    acts = [count(s -> 12(y - 1) < s <= 12y, e.exec_step) for y in 1:steps÷12]
+    (sd = a.sd_u, (Symbol(k, :_, t) => getfield(l, k) for (t, l) in ((:start, a), (:end, z)) for k in (:floor_u, :median_u, :peak_u, :floor_h, :median_h))...,
+     other_falls = count(f -> !(f.cause in (:death, :ageing, :forgetting)), e.peak_falls), headcount = e.pop.population_alive / w.econ.toy.n,
+     gov_acc = tr.gov_acc, acts = length(e.exec_step), acts_least_year = minimum(acts), degraded = length(tr.degraded))
+end
+
+if abspath(PROGRAM_FILE) == @__FILE__()
+    lo, hi = parse.(Int, split(ARGS[1], ":")); steps = length(ARGS) > 2 ? parse(Int, ARGS[3]) : 120
+    jobs = [(a, s) for s in lo:hi for a in (:bf, :status_quo)]
+    rows = Vector{Any}(undef, length(jobs))
+    Threads.@threads :dynamic for i in eachindex(jobs)
+        rows[i] = uw18_reading(jobs[i][2], jobs[i][1], steps)
+        println("done ", jobs[i]); flush(stdout)
+    end
+    open(ARGS[2], "w") do io
+        println(io, "arm,seed,", join(keys(rows[1]), ","))
+        foreach((j, r) -> println(io, j[1], ",", j[2], ",", join(values(r), ",")), jobs, rows)
+    end
+end
