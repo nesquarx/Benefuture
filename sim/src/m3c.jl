@@ -2790,6 +2790,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         push!(p.privilege_log, (u = copy(obs.u), h = copy(obs.h), true_u = copy(s.u), true_h = copy(s.h),
             trait = Bool[being_trait(b) for b in 1:n], rich = Bool[rank[actor_on && haskey(actor_of, b) ? actor_of[b] : causer(b) > 0 ? causer(b) : ring(b)] > na ÷ 2 for b in 1:n],
             alive = Bool[!p.pop_coupling || being_alive[b] for b in 1:n],
+            years = Float64[p.pop_coupling ? being_age[b] / p.pop_year : NaN for b in 1:n],
             child = Bool[p.pop_coupling && being_age[b] < p.pop_birth_window for b in 1:n],
             older = Bool[p.pop_coupling && being_age[b] >= 65 * p.pop_year for b in 1:n],
             care_deficit = Bool[priced_pop && b <= length(pop_care_n) && pop_care_n[b] > 0 && pop_care_sum[b] > 0 for b in 1:n]))

@@ -3,15 +3,17 @@
 include(joinpath(@__DIR__, "pop_gates.jl"))
 
 function uw18_reading(seed, arm, steps)
-    h = POP_HORIZONS[steps]
+    h = get(POP_HORIZONS, steps, (epoch = 25, decisions = steps))
     w = world(seed; arm, stress = :stressed, steps, decisions = h.decisions, pop = true)
-    tr = run_coupled(w.econ, w.gov; seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
+    log = Any[]   # measurement only, read by no rule
+    tr = run_coupled(with_fields(w.econ, (privilege_log = log,)), w.gov; seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
     e = tr.econ_trace
     a, z = e.pop.levels[1], e.pop.levels[end]
     acts = [count(s -> 12(y - 1) < s <= 12y, e.exec_step) for y in 1:steps÷12]
-    (sd = a.sd_u, (Symbol(k, :_, t) => getfield(l, k) for (t, l) in ((:start, a), (:end, z)) for k in (:floor_u, :median_u, :peak_u, :floor_h, :median_h))...,
+    grown(lo, hi) = (l = log[end]; x = l.true_u[l.alive .& (lo .<= l.years .< hi)]; isempty(x) ? NaN : mean(x))
+    (sd = a.sd_u, young = grown(25, 35), old = grown(55, 65), (Symbol(k, :_, t) => getfield(l, k) for (t, l) in ((:start, a), (:end, z)) for k in (:floor_u, :median_u, :peak_u, :floor_h, :median_h))...,
      other_falls = count(f -> !(f.cause in (:death, :ageing, :forgetting)), e.peak_falls), headcount = e.pop.population_alive / w.econ.toy.n,
-     gov_acc = tr.gov_acc, acts = length(e.exec_step), acts_least_year = minimum(acts), degraded = length(tr.degraded))
+     gov_acc = tr.gov_acc, acts = acts_done(e), acts_logged = length(e.exec_step), acts_least_year = minimum(acts), degraded = length(tr.degraded))
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__()

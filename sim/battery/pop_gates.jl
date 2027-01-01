@@ -68,6 +68,9 @@ const POP_ARMS = [
 
 with_fields(p::M3cParams, kw) = M3cParams((haskey(kw, f) ? kw[f] : getfield(p, f) for f in fieldnames(M3cParams))...)
 
+# Every act carried out: `exec_step` logs only the act G chose in the legacy phase, not the others the legacy funder pays for (8.273).
+acts_done(e) = length(e.exec_step) + max(0, e.legacy_executed - e.init_executed)
+
 const POP_HORIZONS = Dict(120 => (epoch = 24, decisions = 60), 1200 => (epoch = 25, decisions = 1200))
 
 # The UW3 readings (zeros with no living population or under the escrow).

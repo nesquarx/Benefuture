@@ -19,7 +19,7 @@ function uw16s5_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
     deceivers = [a for a in slots if w.econ.deceit[a] > 0]
     dec_found = isempty(deceivers) ? 0.0 : count(a -> e.deceptions[a] > 0, deceivers) / length(deceivers)
     (secs = t_s,
-     acts = length(e.exec_agent),
+     acts = acts_done(e),
      acts_24 = count(<=(24), e.exec_step),
      births = length(e.pop.parents),
      deaths = count(>(0), ap.died),
