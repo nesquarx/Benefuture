@@ -134,10 +134,7 @@ function run_trials(seed::Integer; w::TrialWorld = TrialWorld(), p::TrialParams 
         net > p.least_gain && (known += w.people * net * (w.months - t + 1))
         arm === :none && continue
         left = p.all_cap
-        # What would be learned for the resource decides, never who asks: first the few volunteers of each new hypothesis, then
-        # the one whose good may still be largest (its estimate and one standard error); the first proposed on ties.
-        promise(r) = r.stage == 2 ? Inf : sum(trial_gain(r))
-        for i in sort([i for i in eachindex(recs) if recs[i].stage in (2, 3)]; by = i -> (-promise(recs[i]), i), alg = MergeSort)
+        for i in trial_order(recs)   # what would be learned for the resource decides, never who asks
             r = recs[i]
             k = min(left, r.stage == 2 ? p.least_n : 2p.least_n, p.one_cap - r.drawn)
             k <= 0 && continue
@@ -163,3 +160,59 @@ function run_trials(seed::Integer; w::TrialWorld = TrialWorld(), p::TrialParams 
     (gain = gain, harm = harm, thing = thing, records = recs, good = good, known = known, harmed = harmed, harmed_trials = harmed_trials,
      most_a_month = most, found_in_use = found_in_use)
 end
+
+"""
+    TrialArrivals(; ...)
+
+Acts no model covers, arriving in the living world (`run_m3c`; 8.277, probe P133). World figures, all judged and untested.
+Each month one is proposed with chance `rate`, by a grown person drawn at random. Hidden in it: the standing lift in happiness
+while it is used (`lift_mean` SD, exponential, for a `share_good`; the negative of half as much for a `share_bad`; else none)
+and the chance a person-month that it injures (`harm_kinds`, each with its share; `harm_size` SD lost at once, fading by the
+world's own rule). `noise` is the spread of one reading (SD), `usual` how often the same injury comes without it, `cost` what a
+person-month of trial takes, in the root currency.
+"""
+Base.@kwdef struct TrialArrivals
+    rate::Float64 = 1 / 6
+    share_good::Float64 = 0.3
+    share_bad::Float64 = 0.2
+    lift_mean::Float64 = 0.3
+    harm_kinds::Vector{Tuple{Float64,Float64}} = [(0.7, 0.0), (0.1, 0.0005), (0.1, 0.01), (0.1, 0.2)]
+    harm_size::Float64 = 3.0
+    noise::Float64 = 1.0
+    usual::Float64 = 0.0001
+    cost::Float64 = 1.0
+end
+
+check(w::TrialArrivals) = check(0 <= w.rate <= 1 && w.share_good >= 0 && w.share_bad >= 0 && w.share_good + w.share_bad <= 1 && w.lift_mean > 0 &&
+    isapprox(sum(first, w.harm_kinds), 1.0) && all(k -> 0 <= k[2] < 1, w.harm_kinds) && w.harm_size >= 0 && w.noise > 0 && 0 <= w.usual < 1 && w.cost >= 0,
+    "arrivals: shares and chances in [0, 1], harm kinds that sum to one, positive lift and noise")
+
+"One act no model covers: what is hidden in it, who proposed it and when, and its record."
+struct UncoveredAct
+    lift::Float64
+    harm::Float64
+    proposer::Int
+    born::Int
+    record::TrialRecord
+end
+
+function draw_act(rng, w::TrialArrivals, proposer::Integer, month::Integer)
+    x, y, size = rand(rng), rand(rng), -det_log(1 - rand(rng)) * w.lift_mean
+    lift = x < w.share_good ? size : x < w.share_good + w.share_bad ? -size / 2 : 0.0
+    harm, c = 0.0, 0.0
+    for (share, q) in w.harm_kinds
+        c += share
+        y < c && (harm = q; break)
+    end
+    UncoveredAct(lift, harm, proposer, month, TrialRecord())
+end
+
+"One person's reading against one compared with."
+function record_reading!(r::TrialRecord, y::Real, c::Real, harmed::Bool)
+    r.n += 1; r.harmed += harmed
+    r.sum += y; r.sq += y * y; r.csum += c; r.csq += c * c
+end
+
+"The order of funding: each new hypothesis's few volunteers, then the largest good still possible; the first proposed on ties."
+trial_order(records) = sort([i for i in eachindex(records) if records[i].stage in (2, 3)];
+                            by = i -> (records[i].stage == 2 ? -Inf : -sum(trial_gain(records[i])), i), alg = MergeSort)

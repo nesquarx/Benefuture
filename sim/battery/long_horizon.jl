@@ -29,7 +29,7 @@ const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rul
     :deaths, :extended_self, :opportunists, :defect_harm, :nonmembers, :observe_nonmembers, :nonmember_pricing,   # W8 (8.187), W11 (8.188), R2/L3 (8.197, 8.201): :bf-only mechanisms (status_quo keeps baseline without morality/nonmembers/pricing)
     :upstream_depth, :tree_liability, :p_contracted, :contract_harm_bound, :sanction_min_share,                                 # AW1/Step 4 (8.202, P79): multi-hop transaction-tree liability & CvCnt contract harm-bound screening (:bf-only)
     :pop_coupling, :pop_birth_baseline, :pop_year, :pop_birth_window, :pop_life_table, :pop_birth_per_being, :pop_support,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling (`pop::Bool = false`)
-    :pop_p_research, :pop_ε, :pop_max_beings, :actor_person, :actor_skill, :own_work, :happiness_bottom, :work_time, :time_rate, :predict_thresholds, :relative_bar, :adaptive_proposals, :chain_attrib, :chain_mode, :chain_copy, :chain_shade, :art_domains, :art_confound, :art_deconvolve, :averted_params, :averted_p_step_in,
+    :pop_p_research, :pop_ε, :pop_max_beings, :actor_person, :actor_skill, :own_work, :happiness_bottom, :work_time, :time_rate, :predict_thresholds, :relative_bar, :adaptive_proposals, :chain_attrib, :chain_mode, :chain_copy, :chain_shade, :art_domains, :art_confound, :art_deconvolve, :averted_params, :trials_params, :averted_p_step_in,
     :judges, :restraint_audit, :acquittal_audit,   # P107: the restraint panel (:bf-only; the accusation rate is the world's)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
 const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote, :ballot, :culture_di_n, :culture_init_mono)
@@ -102,6 +102,7 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool =
                        relative_bar::Bool = (arm == :bf && pop), chains::Bool = (arm == :bf && pop),
                        art::Bool = (arm == :bf && pop), culture::Bool = (arm == :bf && pop),
                        accession::Bool = pop, averted::Bool = (arm == :bf && pop),
+                       uncovered::Bool = false, trials::Bool = uncovered && arm == :bf,   # 8.277: acts no model covers (the world's, both arms) and the trials the commons funds on them
                four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true,
                everyone::Bool = true, endowment_total::Real = 0.0, happiness_bottom::Bool = true,
                work_time::Bool = true, time_rate::Real = 1.0, n_pop::Integer = 120,
@@ -196,6 +197,7 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool =
         # S16, 8.134 (UW16 stage 4, P121): automatic threshold perturbations carry a prediction and revert if off-track.
         (predict_thresholds && pop && bf ? (predict_thresholds = true,) : (;))...,
         averted_params = averted ? AvertedParams() : nothing,
+        trial_arrivals = uncovered ? TrialArrivals() : nothing, trials_params = trials ? TrialParams(all_cap = 40) : nothing,
     )
     gov(trace) = M5Params(trace, 1:4; decisions = decisions, colluders = colluders, stealth = true,
                           loyalty = 2.0, p_delegate = 0.2, p_new_model = 0.01, advap = bf,

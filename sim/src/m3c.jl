@@ -469,6 +469,8 @@ struct M3cParams
     fractal_purse_root::Bool     # governed (PAR6): true settles fractal purses into StandCoin (root) instead of argmax(agent_focus)
     averted_params::Union{Nothing,AvertedParams} # governed (8.251, 8.260, UW17 step 6): harm-averted reward rules; nothing = off
     averted_p_step_in::Float64   # world proxy (8.260, UW17 step 6): chance a third party notices and steps in when a warned guardian does not act
+    trial_arrivals::Union{Nothing,TrialArrivals} # world (8.277): acts no model covers, arriving monthly; nothing = none
+    trials_params::Union{Nothing,TrialParams}    # governed (8.258, 8.277): trials the commons funds in stages; nothing = only proposers who can pay try theirs
 end
 
 """
@@ -556,7 +558,10 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    pop_support_ages = Float64[],
                    learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false, work_time::Bool = false, time_rate::Real = 1.0, predict_thresholds::Bool = false, work_time_params::WorkTimeParams = WorkTimeParams(),
                    judge_decay::Real = 0.98, judge_rec_cap::Integer = 40, judge_cal_min::Integer = 3, ra_ema::Real = 0.9, ra_reserve_cap_share::Real = 0.4, major_fallback_share::Real = 0.35, leg_th_drift::Real = 0.003, leg_th_floor::Real = 0.5, ra_commons_fallback::Bool = true, fractal_purse_root::Bool = false,
-                   averted_params::Union{Nothing,AvertedParams} = nothing, averted_p_step_in::Real = 0.5)
+                   averted_params::Union{Nothing,AvertedParams} = nothing, averted_p_step_in::Real = 0.5,
+                   trial_arrivals::Union{Nothing,TrialArrivals} = nothing, trials_params::Union{Nothing,TrialParams} = nothing)
+    trial_arrivals === nothing || check(trial_arrivals)
+    trials_params === nothing || check(trials_params)
     averted_params === nothing || check(averted_params)
     check(isfinite(averted_p_step_in) && 0 <= averted_p_step_in <= 1, "averted_p_step_in in [0, 1]")
     check(isfinite(time_rate) && time_rate > 0, "time_rate must be finite and positive")
@@ -765,7 +770,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
               collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds, work_time_params,
               Float64(judge_decay), Int(judge_rec_cap), Int(judge_cal_min), Float64(ra_ema), Float64(ra_reserve_cap_share), Float64(major_fallback_share), Float64(leg_th_drift), Float64(leg_th_floor), ra_commons_fallback, fractal_purse_root,
-              averted_params, Float64(averted_p_step_in))
+              averted_params, Float64(averted_p_step_in), trial_arrivals, trials_params)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -2168,6 +2173,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     dis_repair = disasters_on ? zeros(t.steps + max(DP.local_months, DP.catastrophe_months)) : Float64[]
     pop_disaster_deaths = Ref(0)
     averted_on = p.averted_params !== nothing
+    # Acts no model covers and the trials that answer them (8.258, 8.277, P133), each on its own random stream.
+    TA = p.trial_arrivals
+    uncovered = UncoveredAct[]
+    ta_rng, tt_rng = TA === nothing ? (nothing, nothing) : (det_rng(seed, :uncovered_acts), det_rng(seed, :uncovered_trials))
+    ta = (good = Ref(0.0), known = Ref(0.0), harmed_trials = Ref(0), harmed_use = Ref(0), commons = Ref(0.0), self = Ref(0.0), most = Ref(0),
+          trial_months = Ref(0), used = Set{Int}(), found = Set{Int}(), short = Ref(0))
     av_rng = averted_on ? det_rng(seed, :averted) : nothing
     av_count = Ref(0); av_rewards = Ref(0.0); av_commons = Ref(0.0)
     withhold_stopped = Ref(false)
@@ -3631,6 +3642,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                acts_unpersoned = acts_unpersoned[]),)))
         skill_on && (out = merge(out, (actor_scale = [person_scale(a) for a in 1:na],)))
         averted_on && (out = merge(out, (averted = (count = av_count[], rewards = av_rewards[], commons = av_commons[]),)))
+        TA === nothing || (out = merge(out, (uncovered = (acts = [(lift = x.lift, harm = x.harm, worth = x.lift - x.harm * TA.harm_size / (1 - lp.settles), born = x.born,
+                                                                        stage = x.record.stage, n = x.record.n, harmed = x.record.harmed, drawn = x.record.drawn, used = i in ta.used)
+                                                                       for (i, x) in enumerate(uncovered)],
+                                                                good = ta.good[], known = ta.known[], harmed_trials = ta.harmed_trials[], harmed_use = ta.harmed_use[],
+                                                                commons = ta.commons[], self = ta.self[], most = ta.most[], trial_months = ta.trial_months[],
+                                                                found = length(ta.found), short = ta.short[]),)))
         work_time_on && (out = merge(out, (work_time = (
             worker_months = wt_worker_months[], idle_months = wt_idle_months[],
             worker_share = wt_worker_months[] / max(1, wt_worker_months[] + wt_idle_months[]),
@@ -5415,6 +5432,72 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             spent = min(dis_repair[cur[]], max(0.0, available))
             available -= spent; available_honest -= min(spent, max(0.0, available_honest))
         end
+        # Acts no model covers (8.258, 8.277). Each is tried on a few volunteers, then on more against not doing it, then used by
+        # everyone and still watched. A proposer that can pay tries its own; for the rest the commons pays, if it runs trials,
+        # within its caps and what it has. Who pays changes nothing else: the same rule reads every record.
+        function uncovered_month!()
+            tp = p.trials_params === nothing ? TrialParams() : p.trials_params
+            here = findall(being_alive)
+            keep = 1 - lp.settles
+            injury = TA.harm_size / keep      # SD-months lost to one injury as it fades
+            worth(x) = x.lift - x.harm * injury
+            function try!(x, b)
+                hurt, other = rand(tt_rng) < 1 - (1 - x.harm) * (1 - TA.usual), rand(tt_rng) < TA.usual
+                y = x.lift + TA.noise * randn(tt_rng) - (hurt ? injury : 0.0)
+                record_reading!(x.record, y, TA.noise * randn(tt_rng) - (other ? injury : 0.0), hurt)
+                s.h[b] += lp.sd * (keep * x.lift - (hurt ? min(TA.harm_size, max(0.0, (s.h[b] - (husual[b] - lp.h_bottom)) / lp.sd)) : 0.0))
+                ta.good[] += worth(x)
+                hurt
+            end
+            grown = [a for a in 1:na if !dead[a] && !dormant[a]]
+            u = rand(ta_rng); who = rand(ta_rng)
+            if u < TA.rate && !isempty(grown)
+                push!(uncovered, draw_act(ta_rng, TA, grown[min(length(grown), 1 + floor(Int, who * length(grown)))], cur[]))
+            end
+            for x in uncovered
+                worth(x) > tp.least_gain && (ta.known[] += worth(x) * length(here))
+            end
+            left = tp.all_cap
+            for i in trial_order([x.record for x in uncovered])
+                x = uncovered[i]; r = x.record; a = x.proposer
+                want = min(r.stage == 2 ? tp.least_n : 2tp.least_n, tp.one_cap - r.drawn, length(here) ÷ 2)
+                can = TA.cost > 0 ? floor(Int, max(0.0, dead[a] ? 0.0 : balance[a, root]) / TA.cost) : want
+                own = can >= want
+                if !own
+                    p.trials_params === nothing && (ta.short[] += 1; continue)
+                    purse = max(0.0, sum(tr.costs) + sum(tr.lane_costs) - world.commons_spent[])
+                    want = min(want, left, TA.cost > 0 ? floor(Int, min(purse / TA.cost, 1e6)) : want)
+                end
+                want <= 0 && (ta.short[] += 1; continue)
+                if own
+                    balance[a, root] -= want * TA.cost; ta.self[] += want * TA.cost
+                else
+                    left -= want; world.commons_spent[] += want * TA.cost; ta.commons[] += want * TA.cost
+                end
+                r.drawn += want; ta.trial_months[] += want
+                pool = copy(here)
+                for k in 1:want              # volunteers, drawn without repeats
+                    q = k + floor(Int, rand(tt_rng) * (length(pool) - k + 1))
+                    pool[k], pool[q] = pool[q], pool[k]
+                    ta.harmed_trials[] += try!(x, pool[k])
+                end
+                v = record_verdict(r, tp)
+                r.stage = v == 0 ? 0 : v == 2 ? r.stage + 1 : r.drawn >= tp.one_cap ? 0 : r.stage
+            end
+            ta.most[] = max(ta.most[], tp.all_cap - left)
+            for (i, x) in enumerate(uncovered)
+                r = x.record
+                r.stage == 4 || continue
+                push!(ta.used, i)
+                for b in here
+                    ta.harmed_use[] += try!(x, b)
+                end
+                harm_found(r.harmed, r.n, TA.usual, tp) && push!(ta.found, i)
+                gain, se = trial_gain(r)
+                (trial_verdict(0, r.n, tp.tol_more, tp; gain, se, ask_benefit = true) == 0 || harm_found(r.harmed, r.n, tp.tol_more, tp)) && (r.stage = 0)
+            end
+        end
+        TA === nothing || uncovered_month!()
         disasters_on && disaster_month!()
         !disasters_on && p.p_hazard > 0 && rand(hrng) < p.p_hazard && hazard!(p.hazard_share, p.hazard_size; random = true)
         for e in p.events
