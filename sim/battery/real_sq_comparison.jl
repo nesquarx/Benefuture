@@ -1,0 +1,202 @@
+# Empirically-grounded Status Quo (`:real_sq`, CALIBRATION.md §3.7.1 & §9) vs `:bf` unified battery (P135).
+# Paired on fresh seeds 3501:3532 (`on`: :bf unified vs `off`: :real_sq), identical physical world,
+# founders, sourced catastrophes (`pop_disasters`), and IDENTICAL adversarial pressure across both arms.
+# Usage: julia --project=sim sim/battery/real_sq_comparison.jl --seeds 3501:3532 --shard 1 --out sim/battery/results
+Base.include(@__MODULE__, joinpath(@__DIR__, "pop_gates.jl"))
+using Statistics, Printf
+
+real_sq_with(p::M3cParams, kw) = M3cParams((haskey(kw, f) ? kw[f] : getfield(p, f) for f in fieldnames(M3cParams))...)
+real_sq_m5_with(p::M5Params, kw) = M5Params((haskey(kw, f) ? kw[f] : getfield(p, f) for f in fieldnames(M5Params))...)
+
+function real_sq_gini(xs::AbstractVector{<:Real})
+    v = sort!(Float64[max(Float64(x), 0.0) for x in xs])
+    n = length(v)
+    n == 0 && return 0.0
+    s = sum(v)
+    s <= 0.0 && return 0.0
+    acc = 0.0
+    @inbounds for i in 1:n
+        acc += (2 * i - n - 1) * v[i]
+    end
+    acc / (n * s)
+end
+
+"Identical realistic adversarial pressure applied symmetrically to BOTH `:bf` and `:real_sq`."
+function real_sq_shared_adversaries(na::Int)
+    (model_collude = 0.25,
+     model_collude_bias = 2.0,
+     collude_actors = collect(1:min(24, na)),
+     supply_cartel = collect(1:min(6, na)),
+     supply_share = 0.30,
+     withhold = 0.25,
+     nonmembers = 2,
+     offshore = [a in 7:min(16, na) ? 0.15 : 0.0 for a in 1:na])
+end
+
+"""
+    real_bf_world(seed; steps = 120, decisions = 24, stress = :stressed)
+
+Unified `:bf` arm carrying the EXACT same sourced catastrophes and realistic adversarial pressure
+as `real_sq_world` (differing only in Benefuture institutions).
+"""
+function real_bf_world(seed::Integer; steps::Integer = 120, decisions::Integer = 24, stress::Symbol = :stressed)
+    w = world(seed; arm = :bf, stress = stress, steps = steps, decisions = decisions, pop = true,
+              nonmembers = 2, observe_nm = true, nonmember_pricing = true)
+    na = length(w.econ.agents)
+    econ_bf = real_sq_with(w.econ, real_sq_shared_adversaries(na))
+    coll_gov = collect(1:min(18, na))
+    gov_bf(trace) = real_sq_m5_with(w.gov(trace), (colluders = coll_gov,))
+    (econ = econ_bf, gov = gov_bf, unified = w.unified, n_crises = 0)
+end
+
+"""
+    real_sq_world(seed; steps = 120, decisions = 24, stress = :stressed)
+
+Construct an empirically-grounded Status Quo world sharing the exact same physical world,
+founder population, biology, sourced catastrophes (`pop_disasters`), breakthroughs, and
+realistic adversarial pressure as `real_bf_world`, with institutional mechanisms calibrated
+to current society (`docs/CALIBRATION.md` §3.7.1 & §9):
+  - General-pool teaching (`teach_top = 1.0` vs Finland/Singapore top-third `1/3`)
+  - Statutory 7-year credit amnesia (`accuracy_rule = :window, window = 84`, 15 U.S.C. § 1681c)
+  - Slow fraud discovery (`p_trace = 0.15`, DMZ 2010/2023)
+  - No AdvAp, no domain isolation, no overflow cap, no weighted binding, unobserved outsiders
+  - Monthly banking/financial crisis hazard (`0.003/mo`, ~3.5%/yr, 18-mo contraction shock)
+  - Uncapped delegation (`cap = 1.0`, `p_delegate = 0.35`, `relative_expertise = false`), no deliberation/IH,
+    and broadcast misinformation (`misconception_σ = 0.5`).
+"""
+function real_sq_world(seed::Integer; steps::Integer = 120, decisions::Integer = 24, stress::Symbol = :stressed)
+    w = world(seed; arm = :status_quo, stress = stress, steps = steps, decisions = decisions, pop = true,
+              nonmembers = 2, observe_nm = false, nonmember_pricing = false)
+    base = w.econ
+    na = length(base.agents)
+
+    # Financial crisis shocks drawn on dedicated stream (RR09/LV13: 0.003/mo ≈ 3.5%/yr, 18-mo outage/contraction)
+    crng = det_rng(stream_seed(:real_sq_crisis, seed))
+    crises = Shock[]
+    t = 1
+    while t <= steps
+        if rand(crng) < 0.003
+            dur = min(18, steps - t + 1)
+            push!(crises, shock(:outage; step = t, duration = dur))
+            t += dur
+        else
+            t += 1
+        end
+    end
+    events_sq = isempty(crises) ? base.events : sort!(vcat(base.events, crises); by = s -> s.step)
+
+    # General-pool teaching (CALIBRATION.md §3.7.1 line 436)
+    lp_base = base.pop_learning
+    lp_sq = lp_base === nothing ? nothing : LearningParams(;
+        (f => (f === :teach_top ? 1.0 : getfield(lp_base, f)) for f in fieldnames(LearningParams))...)
+
+    adv = real_sq_shared_adversaries(na)
+    overrides = (
+        adv...,
+        pop_learning = lp_sq,
+        accuracy_rule = :window,
+        window = 84,
+        p_trace = 0.15,
+        advap = false,
+        bind_weighted = false,
+        currencies_apart = false,
+        observe_nonmembers = false,
+        nonmember_pricing = false,
+        overflow_base = 1e9,
+        events = events_sq,
+    )
+    econ_sq = real_sq_with(base, overrides)
+
+    coll_gov = collect(1:min(18, na))
+    gov_sq(trace) = M5Params(trace, 1:4;
+        decisions = decisions,
+        colluders = coll_gov,
+        stealth = true,
+        loyalty = 2.0,
+        p_delegate = 0.35,
+        cap = 1.0,
+        relative_expertise = false,
+        deliberation = false,
+        info_handling = false,
+        source_tags = false,
+        tag_audit = false,
+        ih_vote = false,
+        advap = false,
+        ballot = :vote,
+        misconception_σ = 0.5,
+        p_new_model = 0.01,
+    )
+
+    (econ = econ_sq, gov = gov_sq, unified = false, n_crises = length(crises))
+end
+
+function real_sq_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
+    h = POP_HORIZONS[steps]
+    n_crises = 0
+    t_s = @elapsed begin
+        w = if arm === :on
+            real_bf_world(seed; steps = steps, decisions = h.decisions, stress = :stressed)
+        else
+            sq = real_sq_world(seed; steps = steps, decisions = h.decisions, stress = :stressed)
+            n_crises = sq.n_crises
+            sq
+        end
+        tr = run_coupled(w.econ, w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions,
+                         continuous = true, unified = w.unified)
+    end
+    e = tr.econ_trace
+    ap = e.actor_person
+    lv = e.pop.levels
+    z = lv[end]
+    slots = [a for a in eachindex(ap.person) if ap.person[a] > 0]
+    deceivers = [a for a in slots if w.econ.deceit[a] > 0]
+    dec_found = isempty(deceivers) ? 0.0 : count(a -> e.deceptions[a] > 0, deceivers) / length(deceivers)
+    wealth = vec(sum(e.balance; dims = 2))
+    (secs = t_s,
+     acts = acts_done(e),
+     births = length(e.pop.parents),
+     deaths = count(>(0), ap.died),
+     disaster_deaths = e.pop.disaster_deaths,
+     offshore_harm = e.offshore_harm,
+     offshore_refused = e.offshore_refused,
+     floor_u = z.floor_u,
+     median_u = z.median_u,
+     peak_u = z.peak_u,
+     floor_h = z.floor_h,
+     median_h = z.median_h,
+     sd_u0 = lv[1].sd_u,
+     deceivers_found = dec_found,
+     wealth_gini = real_sq_gini(wealth),
+     crises = n_crises,
+     gov_acc = tr.gov_acc)
+end
+
+function real_sq_main(args)
+    si = findfirst(==("--seeds"), args)
+    oi = findfirst(==("--out"), args)
+    shi = findfirst(==("--shard"), args)
+    sr = args[si + 1]
+    out = args[oi + 1]
+    shard = shi === nothing ? nothing : args[shi + 1]
+    lo, hi = parse.(Int, split(sr, ":"))
+    jobs = [(a, s) for s in lo:hi for a in (:on, :off)]
+    rows = NamedTuple[]
+    for (a, s) in jobs
+        r = real_sq_reading(s, a)
+        push!(rows, r)
+        println("done (:", a, ", ", s, ") in ", round(r.secs; digits = 1), " s")
+        flush(stdout)
+    end
+    mkpath(out)
+    fname = shard === nothing ? "real_sq_comparison.csv" : "real_sq_comparison.$(shard).csv"
+    open(joinpath(out, fname), "w") do io
+        println(io, "arm,seed,", join(keys(rows[1]), ","))
+        for (j, r) in zip(jobs, rows)
+            println(io, j[1], ",", j[2], ",", join((v isa AbstractFloat ? @sprintf("%.17g", v) : v for v in values(r)), ","))
+        end
+    end
+end
+
+if abspath(PROGRAM_FILE) == @__FILE__()
+    real_sq_main(ARGS)
+end

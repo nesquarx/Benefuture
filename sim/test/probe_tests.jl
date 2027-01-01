@@ -4919,3 +4919,6 @@ include(joinpath(@__DIR__, "probe_p133_tests.jl"))
 
 # UW17 plan splitting, living (P134): alone: julia --project=sim sim/test/probe_p134.jl
 include(joinpath(@__DIR__, "probe_p134_tests.jl"))
+
+# REAL-SQ (P135): empirically-grounded Status Quo vs :bf unified; alone: julia --project=sim sim/test/probe_p135_tests.jl
+include(joinpath(@__DIR__, "probe_p135_tests.jl"))
