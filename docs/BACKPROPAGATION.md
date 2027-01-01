@@ -6259,3 +6259,20 @@ The attack 8.280 left untested: the same ten colluders, every piece 10 points (1
 - **What remains.** The protection comes after the harm: the first pieces land, and in the worst seed the victim's happiness fell to -11 on a scale whose usual level is 50. Pieces small enough to hide (8.280, weak) are not caught, and do little. Levels over everyone never show it, so harm's peak (L74) must be read per person in every battery, and is now read by the living gates.
 - **Harm's peak in the living world** ([`uw18_harm_peak.csv`](../sim/battery/results/uw18_harm_peak.csv), 32 fresh paired seeds of ten years, no attack; both predictions held). The deepest fall of any one person in a month: worst month 9.8 in `:bf` against 9.3, difference 0.5 [-0.2, 1.2], within the margin of 5; ordinary month 2.3 in both, difference 0.00 [-0.04, 0.03], within the margin of 0.5. Benefuture's gains in level are not bought from any one person; nor does it soften the worst month.
 
+### 8.282 what trials cost the commons and the one injured, by how much they may draw (2027-01-01) [P] finding, one question for the author
+
+Threshold tuning 1 (`sim/battery/tt1_trials_cap.jl`): the cap on what all trials draw a month (person-months, 120 people), ten years, each cap against no funding on the same seeds. First set 4401:4432 ([results](../sim/battery/results/tt1_trials_cap.csv)), confirmation 4433:4464 ([results](../sim/battery/results/tt1_trials_cap_confirm.csv)).
+
+| Cap | Share of commons income | Happiness, floor (first; confirmation) | Worthwhile acts in use | Deepest fall of one person, points worse |
+|---|---|---|---|---|
+| 5 | 6% | -0.1 [-0.6, 0.5] | 0 of 139 | 1.1 [-0.8, 2.9] |
+| 10 | 12% | 0.7 [-0.2, 1.6] | 5 of 139 | 1.7 [-0.6, 3.9] |
+| 20 | 26%; 23% | 4.8 [2.3, 7.3]; 2.0 [0.3, 3.7] | 23 of 139; 17 of 125 | 4.7; 3.0 |
+| 40 | 61%; 58% | 8.7 [4.2, 13.2]; 5.5 [3.1, 8.0] | 42 of 139; 40 of 125 | 6.6; 3.8 |
+| 80 | 92%; 86% | 6.4 [4.2, 8.5]; 5.9 [3.0, 8.9] | 39 of 139; 41 of 125 | 6.9; 4.0 |
+
+- **The rule fixed beforehand picks 40** and the fresh seeds confirm it: 40 beats 20 by 3.9 [1.3, 6.5] and 3.5 [1.7, 5.3]; 80 adds nothing shown. Predictions: under 20% of income at a cap of 10, flattening by 80, and understanding's floor moving under a point held; 20 keeping two thirds of the gain of 40 missed (55%, then 36%).
+- **Too small a cap buys nothing.** Trials are all or nothing: below a size that can answer, the commons pays and learns nothing.
+- **Trials deepen the worst fall of one person,** which 8.278 had not read. The cause is the injuries: with acts that cannot injure, the deepest fall at a cap of 40 is 10.2 points instead of 28.5; with no funding it is 24.7. One injury is 30 points by assumption (judged, untested), and it is already met without funding, when proposers who can pay try their own. Medians and floors rise while a few are badly hurt; that is the price of trials, and it is not hidden by them.
+- **For the author.** 8.258 rules "only at a limited scale". 40 is the best cap for happiness but takes about 60% of the commons' income; 20 takes a quarter and gives about half the gain. Until ruled, funded trials stay off by default. 8.258 states this cap as a share of the commons, the code as a count of person-months; the code should follow once the share is ruled.
+
