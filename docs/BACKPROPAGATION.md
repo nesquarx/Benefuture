@@ -6298,6 +6298,24 @@ Threshold tuning 2 (`sim/battery/tt2_screen.jl`): 73 governed thresholds of the 
 - **Four extremes looked better; none is** ([stage 3](../sim/battery/results/tt2_screen_stage3.csv), fresh seeds). A shorter window for frivolous reports and a larger contract share do not repeat. A birth buffer of 4 raises happiness by 0.7 points by halving births (20 to 9 in ten years, with 10 deaths), below replacement, which the author has ruled out. The fourth was the horizon.
 - **The horizon: an artefact, found and fixed** (`P136`). Valuing lasting change over 40 years gave half as many acts again, at 45% less cost. What an act uses was weighed with the same factor as its value (8.241), so the further ahead a society looked, the less its acts consumed. That span is now its own figure of the world (`draw_months`, 120); runs at the default are identical to the last bit. First explanation, that stalled interim work cut prices, was wrong: switching the cut off changed nothing ([runs](../sim/battery/results/tt2_horizon.csv)).
 - **With acts at their true cost** ([32 fresh seeds](../sim/battery/results/tt2_horizon_apart.csv)), 40 years is worse than ten on every level (happiness's floor -2.1 [-2.7, -1.4], understanding's -0.2 [-0.4, 0.0]); 20 years is worse on happiness (-0.7 [-1.2, -0.3]); two and five years do nothing for understanding and add at most 0.7 to happiness. The author's ten years (8.64) stands. Ten-year runs cannot show what a long horizon earns later. Predictions: bit-identity, no cheaper acts and the extra acts gone held; that some gain would remain missed.
-- **Justice was never called, under attack either.** In two ten-year runs with every attack at once people did 18 crimes or so by their own act, at most three each over all domains, and a panel asks for a new one where three in the same domain are already on record. So the combined-attack results (8.270, 8.280) owe nothing to panels or restraint; prices, escrow, audits and lineage did the work. The bar was set when 12 agents did everything and now 126 share it. Next: lower bars, and a pattern read across domains, in the world under attack.
+- **Justice was never called, under attack either.** In two ten-year runs with every attack at once people did 18 crimes or so by their own act, at most three each over all domains, and a panel asks for a new one where three in the same domain are already on record. So the combined-attack results (8.270, 8.280) owe nothing to panels or restraint; prices, escrow, audits and lineage did the work. The bar was set when 12 agents did everything and now 126 share it. Lower bars, and a pattern read across domains, were tried next (8.285).
 - **No default moves.**
+
+### 8.285 hearing cases sooner lowers no crime in ten years, so the bar stays (2027-01-01) [P] finding
+
+Threshold tuning 3: a case before a panel opened sooner, in the world under every attack at once, 32 fresh paired seeds of ten years ([results](../sim/battery/results/tt3_justice.csv); the switches and the battery are in commit `0806a8f1` and were taken out again, for they earned nothing). A case opens on a new crime by a person's own act when this many are already on record:
+
+| On record | Cases a run | People barred | Crimes by own act, against 16.3 |
+|---|---|---|---|
+| 3 in the same domain (the default) | 0.03 | 0 | |
+| 2 in the same domain | 0.3 | 0.2 | -0.1 [-0.7, 0.4] |
+| 1 in the same domain | 2.1 | 1.6 | -0.3 [-1.5, 0.8] |
+| 3 over all domains | 0.5 | 0.3 | 0.0 [-0.6, 0.6] |
+| 2 over all domains | 1.8 | 1.4 | 0.1 [-0.7, 0.8] |
+| 1 over all domains | 5.2 | 3.9 | -0.4 [-1.8, 1.0] |
+
+- **All four predictions held,** and by the rule fixed beforehand the default does not move. Every person barred was guilty; no level moved.
+- **Why it does nothing:** crime here is mostly a first offence. Of some 130 people 3.4 a run do it twice, and one who is barred would have tried again in that domain about once in four bars. Restraint answers the repeat offender, and the world has almost none.
+- **What this does not show:** that panels are useless. Ten years in which a person acts about four times cannot hold a career of crime, and no attacker here persists once priced. Its test is a determined offender over a longer run, or one whose harm is large enough that one more is too many. The bar on gravity rather than count is a question for then.
+- **The column `no_deed`** in the results counts people barred with nothing on record in that one domain; they had it in others.
 

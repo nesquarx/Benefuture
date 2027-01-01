@@ -470,8 +470,6 @@ struct M3cParams
     averted_params::Union{Nothing,AvertedParams} # governed (8.251, 8.260, UW17 step 6): harm-averted reward rules; nothing = off
     averted_p_step_in::Float64   # world proxy (8.260, UW17 step 6): chance a third party notices and steps in when a warned guardian does not act
     trial_arrivals::Union{Nothing,TrialArrivals} # world (8.277): acts no model covers, arriving monthly; nothing = none
-    case_min::Int                # governed (8.285): own deeds on record before a new one opens a case (0 = `sanction_pattern_min`)
-    case_across::Bool            # 8.285: those deeds counted over all domains, not in the one of the new deed
     split_hunt::Int              # world, adversary (8.281): the one being the splitters hunt (0 = the being just above the floor group, 8.181)
     split_points::Float64        # world, adversary (8.281): what each piece takes from the one hunted
     trials_params::Union{Nothing,TrialParams}    # governed (8.258, 8.277): trials the commons funds in stages; nothing = only proposers who can pay try theirs
@@ -564,8 +562,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    judge_decay::Real = 0.98, judge_rec_cap::Integer = 40, judge_cal_min::Integer = 3, ra_ema::Real = 0.9, ra_reserve_cap_share::Real = 0.4, major_fallback_share::Real = 0.35, leg_th_drift::Real = 0.003, leg_th_floor::Real = 0.5, ra_commons_fallback::Bool = true, fractal_purse_root::Bool = false,
                    averted_params::Union{Nothing,AvertedParams} = nothing, averted_p_step_in::Real = 0.5,
                    trial_arrivals::Union{Nothing,TrialArrivals} = nothing, trials_params::Union{Nothing,TrialParams} = nothing,
-                   case_min::Integer = 0, case_across::Bool = false, split_hunt::Integer = 0, split_points::Real = 0.0)
-    check(case_min >= 0, "case_min at least 0")
+                   split_hunt::Integer = 0, split_points::Real = 0.0)
     check(split_hunt >= 0 && isfinite(split_points) && split_points >= 0, "split_hunt a being or 0, split_points at least 0")
     trial_arrivals === nothing || check(trial_arrivals)
     trials_params === nothing || check(trials_params)
@@ -777,7 +774,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
               collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds, work_time_params,
               Float64(judge_decay), Int(judge_rec_cap), Int(judge_cal_min), Float64(ra_ema), Float64(ra_reserve_cap_share), Float64(major_fallback_share), Float64(leg_th_drift), Float64(leg_th_floor), ra_commons_fallback, fractal_purse_root,
-              averted_params, Float64(averted_p_step_in), trial_arrivals, Int(case_min), case_across, Int(split_hunt), Float64(split_points), trials_params)
+              averted_params, Float64(averted_p_step_in), trial_arrivals, Int(split_hunt), Float64(split_points), trials_params)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1815,8 +1812,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # accusation against a clean record fails on its face. While a term stands, or a case is open, nothing new opens.
     function open_case!(a, c, guilty)
         (restr_on && cur[] >= bar_until[a, c]) || return
-        local deeds = p.case_across ? sum(@view dom_deed_events[a, :]) : dom_deed_events[a, c]
-        (p.sanction_escalate && deeds >= (p.case_min > 0 ? p.case_min : p.sanction_pattern_min)) || (p.accuse_unrecorded && !guilty) || return
+        (p.sanction_escalate && dom_deed_events[a, c] >= p.sanction_pattern_min) || (p.accuse_unrecorded && !guilty) || return
         local i = findfirst(x -> x.agent == a && x.col == c, cases)   # local: a closure must not write an outer `i`
         if i === nothing
             push!(cases, (agent = a, col = c, guilty = guilty, record = dom_deed_events[a, c])); restraint_opened[] += 1
