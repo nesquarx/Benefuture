@@ -89,10 +89,10 @@ end
     stress_disasters(; kw...)
 
 The stress world kept for tests: three catastrophes a decade (months 24, 66 and 96, the shares and sizes of the long-horizon
-battery) and no random catastrophe. Everything else as `DisasterParams(; kw...)`.
+battery: 20, 25 and 18 points there, in standard deviations of ten points here) and no random catastrophe. Everything else as `DisasterParams(; kw...)`.
 """
 stress_disasters(; kw...) = DisasterParams(; catastrophe_rate = 0.0,
-                                           fixed = [(24.0, 0.4, 20.0), (66.0, 0.5, 25.0), (96.0, 0.35, 18.0)], kw...)
+                                           fixed = [(24.0, 0.4, 2.0), (66.0, 0.5, 2.5), (96.0, 0.35, 1.8)], kw...)
 
 "One event, with every draw of chance it will ever need, so warnings and actions cannot change which events happen."
 struct DisasterEvent

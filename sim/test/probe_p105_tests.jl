@@ -49,11 +49,15 @@ end
     away = p105_run(901; pop_disasters = p105_stress(; d..., unreachable = [1, 2, 3, 4]))
     idle = p105_run(901; pop_disasters = p105_stress(; p_timely = 1.0, record_miss = 0.0), diligence = zeros(12))
     for t in (away, idle)
-        billed = filter(x -> x.guardian > 0 && x.measured > 0, t.disasters)
+        billed = filter(x -> x.guardian > 0 && x.measured > 0 && !x.averted, t.disasters)
         @test !isempty(billed) && all(x -> !x.acted && 0 < x.bill <= x.measured, billed)
         @test all(x -> x.bill ≈ x.share * x.measured, billed)         # only what acting would have averted
     end
     @test p105_events(away) == p105_events(idle)
+    none = p105_run(901; averted_p_step_in = 0.0, pop_disasters = p105_stress(; d..., unreachable = [1, 2, 3, 4]))
+    helped = filter(x -> x.averted, away.disasters)                   # someone else stepped in: no bill, the guardian paid them instead
+    @test !isempty(helped) && all(x -> x.bill == 0, helped) && away.averted.rewards > 0
+    @test all(x -> !x.averted && x.bill > 0, filter(x -> x.guardian > 0 && x.measured > 0, none.disasters))
 end
 
 @timed_testset "Probe: a world whose decade holds no disaster is the world without them (P105)" begin
@@ -63,4 +67,13 @@ end
     empty_decade = p105_run(903; quiet..., pop_disasters = DisasterParams(local_rate = 0.0, catastrophe_rate = 0.0))
     @test isempty(empty_decade.disasters)
     @test none.floor_h == empty_decade.floor_h && none.floor_u == empty_decade.floor_u && none.balance == empty_decade.balance
+end
+
+@timed_testset "Probe: no disaster takes anyone below the worst a life is reported to be, and the stress world is in SDs (P105, 8.261)" begin
+    @test all(x -> x[3] <= 2.5, stress_disasters().fixed)             # 18 to 25 points of the old battery, ten to an SD
+    for seed in (901, 902)
+        t = p105_run(seed; pop_disasters = p105_stress(p_timely = 0.0, catastrophe_loss = 20.0, catastrophe_rate = 0.05))
+        @test count(d -> d.catastrophe, t.disasters) > 2
+        @test minimum(z.floor_h for z in t.pop.levels) >= t.pop.levels[1].floor_h - 24 - 3     # the bottom is 24 below usual; 3 for who is at the floor
+    end
 end

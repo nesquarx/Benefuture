@@ -5304,6 +5304,12 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             g = DP.guardians[e.domain]
             g = g > 0 && !dead[g] ? g : 0
             r = disaster_response(DP, e, g; diligence = g > 0 && !isempty(p.diligence) ? p.diligence[g] : DP.diligence)
+            # A loss stops at the worst a life is reported to be, as a shortage does (8.261).
+            felt(b, loss) = p.happiness_bottom ? min(loss, max(0.0, (s.h[b] - (husual[b] - lp.h_bottom)) / lp.sd)) : loss
+            # in the world's value units: happiness by its own value function, lives and supply at the same rate
+            one = zeros(nb); one[1] = -lp.sd
+            unit_value = -plan_value(ToyPlan(zeros(nb), one), t) / happiness_value([1.0])
+            disaster_harm(o) = -plan_value(ToyPlan(zeros(nb), [-lp.sd * felt(b, o.lost[b]) for b in 1:nb]), t) + unit_value * o.lives_and_supply
             averted_by_other = false
             av_reward_paid = 0.0
             if averted_on && g > 0 && r.recorded && !r.acted
@@ -5313,11 +5319,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     averted_by_other = true
                     o_no = disaster_strike(DP, e, alive; acted = false)
                     o = disaster_strike(DP, e, alive; acted = true)
-                    one_av = zeros(nb); one_av[1] = -lp.sd
-                    uv_av = -plan_value(ToyPlan(zeros(nb), one_av), t) / happiness_value([1.0])
-                    harm_no = -plan_value(ToyPlan(zeros(nb), -lp.sd .* o_no.lost[1:nb]), t) + uv_av * o_no.lives_and_supply
-                    harm_yes = -plan_value(ToyPlan(zeros(nb), -lp.sd .* o.lost[1:nb]), t) + uv_av * o.lives_and_supply
-                    av_harm_val = max(0.0, harm_no - harm_yes)
+                    av_harm_val = max(0.0, (disaster_harm(o_no) - disaster_harm(o)) * (1 + DP.measure_σ * e.error))
                     av_reward_paid = averted_reward([1.0], [av_harm_val], 1, p.averted_params;
                                                     informed = true, under_duty = true, averter_duty = false, own = 0.0)
                     adv_amt = 0.0
@@ -5336,10 +5338,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             o = averted_by_other ? disaster_strike(DP, e, alive; acted = true) : disaster_strike(DP, e, alive; acted = r.acted)
             share = averted_share(DP, e, alive)
-            # in the world's value units: happiness by its own value function, lives and supply at the same rate
-            one = zeros(nb); one[1] = -lp.sd
-            unit_value = -plan_value(ToyPlan(zeros(nb), one), t) / happiness_value([1.0])
-            harm = -plan_value(ToyPlan(zeros(nb), -lp.sd .* o.lost[1:nb]), t) + unit_value * o.lives_and_supply
+            harm = disaster_harm(o)
             measured = max(0.0, harm * (1 + DP.measure_σ * e.error))
             bill = averted_by_other ? 0.0 : disaster_bill(r.recorded, g > 0, r.acted, share, measured)
             hit_alive = count(e.hit .& alive)
@@ -5351,7 +5350,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     being_dies!(b)
                     dead_now += 1
                 elseif o.loss[b] > 0
-                    s.h[b] -= lp.sd * o.loss[b]     # fades by the world's own rule (`happiness_step`)
+                    s.h[b] -= lp.sd * felt(b, o.loss[b])     # fades by the world's own rule (`happiness_step`)
                     o.lasting[b] && (husual[b] -= lp.sd * DP.lasting_keep * DP.injury_loss)
                 end
             end
@@ -5380,7 +5379,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             end
             world.unattributed[] += measured - bill
             push!(tr.disasters, (step = cur[], catastrophe = e.catastrophe, domain = e.domain, guardian = g, warned = r.warned,
-                                 recorded = r.recorded, acted = r.acted, hit = hit_alive, dead = dead_now, injured = count(o.injured),
+                                 recorded = r.recorded, acted = r.acted, averted = averted_by_other, hit = hit_alive, dead = dead_now, injured = count(o.injured),
                                  lost = det_sum(o.loss), share = share, measured = measured, bill = bill, supply = o.supply))
         end
         function disaster_month!()

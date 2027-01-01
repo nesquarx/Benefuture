@@ -6121,4 +6121,22 @@ Enabled mid-run `forks` and `merges` under `actor_person = true` in `sim/src/m3c
   - (3) Debatable `escape = true` (`relative_bar = false`): **HIT** (`escape.tried == true`, all `means`/`ses` finite, bit-exact deterministic).
   - (4) `shadow = true` governance candidate (`candidate_threshold = 0.85`): **HIT** (`gov_acc` finite, `length(adopted_candidate) > 0`, bit-exact deterministic).
 
+### 8.272 disasters in one unit, with the one bottom; the comparison with the status quo read again (UW17 step 9, 2027-01-01) [P]
+
+- **Found.** `stress_disasters`, written for UW15, copied the old battery's catastrophes (18 to 25 points of happiness) into a module that counts standard deviations, ten points each. Every stress catastrophe was ten times too deep. The bottom a life can reach (8.261, step 3.5b) held for shortages only, so nothing stopped it: in two seeds of three catastrophes the floor of happiness fell to -271 and -229 where about 50 is usual, and to -535 when catastrophes came often. Guardians owed up to 3.3e8 (the "30 to 81 million" filed as odd in 8.249). Sourced worlds use 0.5 SD and were right, except for the missing bottom.
+- **Fixed** (`P105`, red first): the sizes are 2.0, 2.5 and 1.8 SD; a disaster's loss stops at the same bottom as a shortage's; the harm measured is the harm felt; the reward for averting reads the measured harm, as the bill does, not the true one (outputs only). The probe also learned that a hazard someone else averted is not billed: the guardian pays the averter instead (8.269), which had kept the full suite red since that step.
+- **Predictions** (fixed in COORDINATION first):
+
+| Prediction | Result | |
+|---|---|---|
+| no disaster takes the floor of happiness below the bottom | lowest 26 to 28 with three catastrophes, 18 to 19 when they come often | held |
+| under attack (8.270), both arms' floor of happiness above 24 | 36.3 against 35.7 (seeds 3101 to 3132), 36.5 against 36.4 (3201 to 3232); it read 11.3 against 10.2 | held |
+| under attack, the lead in understanding stays | floor +0.016 and +0.019 SD, median +0.014 and +0.016 SD, each interval above zero | held |
+| under attack, the lead in happiness shrinks | floor +0.59 [0.26, 0.93], then +0.14 [-0.35, 0.64] on fresh seeds: not shown. Median +0.69 and +0.54, both above zero | held |
+| the largest bill falls 100 times or more | 2.6e8 to 8.5e4 and 3.3e8 to 1.0e5 | held |
+
+- **The comparison with the status quo, on the current build and 64 fresh seeds** (3301 to 3364, ten years, `uw17_step9_status_quo.csv`): acts +21.5% [19.0, 23.9]; understanding +0.026 SD [0.013, 0.039] at the floor (z 4.1) and +0.017 [0.012, 0.022] at the median (z 7.1); happiness +0.48 [0.14, 0.82] at the floor (z 2.9) and +0.50 [0.25, 0.75] at the median (z 4.1); 40% of deceivers found against none; governance accuracy no different (99% in both). It replicates 8.261's stage 5. **How much it says:** the gains in level are real and small, a fortieth of a standard deviation in ten years; what differs plainly is how much gets done and whether deceit is found. The status-quo arm is Benefuture's own economy and vote with its mechanisms off, not a model of any country. Two settings still differ besides institutions: two outsiders, and a higher cost of defection, both in Benefuture's arm; the attack suite gives both arms the outsiders and shows the same lead.
+- **What 8.270 does not show:** laundering is traced as often in the status-quo arm (8.0 against 8.4, 7.9 against 8.5), so tracing it is no advantage of Benefuture's. Refusing harm routed offshore is: 125 and 128 against 478 and 480.
+- **Earlier readings affected:** every happiness level and debt read from a stress arm of UW15 and UW16 (`uw15_wiring`, `uw15_control`, `uw16x_currencies`, `uw16y_debts`). None is claimed in the README. The loss of supply, which those batteries were run for, has its own parameter and was right. The stress decade costs about a tenth of what it did, so sourced rates are 4.5% [4.3, 4.7] of it, not 0.46%; the prediction (under a tenth) still holds.
+- **Left open:** a guardian's largest bill is still hundreds of times a usual balance. It is uncapped as ruled, and debts bind with rehabilitation (8.259).
 
