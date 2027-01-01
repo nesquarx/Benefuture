@@ -6214,3 +6214,12 @@ Acts no model covers now arrive in the living world, off by default (`TrialArriv
 - **The commons spends 55% of its income on trials** at a cap of 40 person-months a month for 120 people. That is not the "limited scale" of 8.258. The cap is a threshold to tune, and the default stays off until it is.
 - **Open:** many proposers flooding together; hiding harm in the first stage; an idea altered just enough to count as new; backers other than the proposer; paying the proposer once its act is in use.
 
+### 8.279 a ring with fresh partners is bounded only through the one who stays (2027-01-01) [P] finding
+
+The ring 8.260 left open: a broke stager and a broke averter, new each time, and a solvent accomplice who reveals them for the reward ([`uw20_rings.md`](../sim/battery/results/uw20_rings.md), 32 seeds of 32 rings, five years, judged hazards; on its own, not in the living world). All four predictions held.
+
+- **Restraining the partners does nothing.** With the same two each time it cuts what the commons pays by 92%; with new ones, by 0%.
+- **Reading the accomplice's own record does.** No new rule: a part that is traced is a crime like the others, and a pattern restrains. Traced half the time, the draw falls by 80%; three times in ten, 69%; one in ten, 33%.
+- **Never traced, nothing bounds it** but the number of people it can recruit: 120 over five years, each convicted, in a society of 120. A real ring would run out long before.
+- **What follows:** money spent on tracing the revealer's part buys more than restraining those it uses. One who keeps revealing hazards staged by strangers is itself a pattern, and a reason to look harder at its part. That audit exists in no rule yet; proposed, not built.
+

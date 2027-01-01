@@ -390,4 +390,4 @@ function main(args)
     println("written to ", out)
 end
 
-main(ARGS)
+abspath(PROGRAM_FILE) == @__FILE__() && main(ARGS)   # other studies include this file
