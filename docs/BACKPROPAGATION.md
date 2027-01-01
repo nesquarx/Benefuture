@@ -6330,6 +6330,24 @@ Threshold tuning 3: a case before a panel opened sooner, in the world under ever
 - **What this does not show:** that panels are useless. Ten years in which a person acts about four times cannot hold a career of crime, and no attacker here persists once priced. Its test is a determined offender over a longer run, or one whose harm is large enough that one more is too many. The bar on gravity rather than count is a question for then.
 - **The column `no_deed`** in the results counts people barred with nothing on record in that one domain; they had it in others.
 
+### 8.287 — REAL-SQ v3: all 7 remaining current-society institutional levers, 10-year & 50-year compounding (`P137`, `3801:3832` & `3901:3916`, GH Actions `53200395260` & `53200397651`, 2027-01-01) [P]
+
+Added the 4 remaining opt-in (default-off, bit-exact when off) institutional levers across `sim/src/m3c.jl` and `sim/src/m5.jl`, composed with the 3 existing levers (knowledge enclosure `teachable = 0.25`, under-prepared disaster guardians `diligence = 0.50`, and no upstream causal distribution `causal_distribution = false, p_upstream = 0.0`) into `real_sq_world` (`sim/battery/real_sq_comparison.jl`), and restricted `wealth_gini` to live grown `slots` only (fixing the 50y zero-balance dormant-slot inflation). Both `:bf` (`real_bf_world`) and `:real_sq` (`real_sq_world`) share **identical** founders, biology, physical disasters (`pop_disasters`, differing only in institutional `diligence`), correlated media misconception (`misconception_σ = 1.5`), and full adversarial pressure (`deceit`, `frivolous`, `opportunists`, `model_collude = 0.25`, `supply_cartel = 1:6`, `withhold = 0.25`, `offshore = 7:16 @ 0.15`, `launder = 17:26 @ 0.20`, `splitters = 27:36`, `M5.colluders = 1:18`).
+
+- **7 levers added / wired in `real_sq_world` (probed individually in `sim/test/probe_p137_tests.jl`, `46/46`):**
+  - `P137a`: limited liability (`sq_limited_liability = true`, `causal_distribution = false, p_upstream = 0.0`)
+  - `P137b`: wealth-stratified child schooling (`school_wealth_strat = 0.5`)
+  - `P137c`: dynastic wealth inheritance (`wealth_inheritance = true`)
+  - `P137d`: money-in-politics & skewed low turnout (`vote_turnout = 0.62`, `vote_wealth_weight = 1.0`, `wealth_weights` normalized from `m3.balance`)
+  - `P137e`: knowledge enclosure / patents (`LearningParams.teachable = 0.25`)
+  - `P137f`: under-prepared disaster guardians (`DisasterParams.diligence = 0.50`)
+  - `P137g`: wealth-tiered enforcement leniency (`leniency_top_share = 0.10`, `leniency_factor = 0.25`)
+
+- **Pre-registered predictions (judged honestly, `z = 2`):**
+  - (1) Structural: **HIT** (`determinism_tests.jl` `24/24` bit-exact; `P137` `46/46` in `35.8s`; `P135` `89/89` in `45.1s`; `deaths`, `disaster_deaths` identical across arms on both 10y & 50y).
+  - (2) 10y `:real_sq` realism (`3801:3832`, run `53200395260`, `10/10` green, `sim/battery/results/real_sq_v3_10y.csv`): **PARTIAL** — `wealth_gini = 0.678` (**HIT** vs `[0.65, 0.85]`), `deceivers_found = 0.000` (**HIT** vs `< 0.05`), `gov_acc = 0.957` (**honest miss** vs `[0.65, 0.92]`: even with `vote_turnout = 0.62` and `vote_wealth_weight = 1.0`, the honest majority averages out noise on apparent decisions).
+  - (3) 10y `:bf - :real_sq`: **PARTIAL (4/6 HIT)** — `floor_u +0.089 SD [+0.068, +0.110]` (**HIT** vs `>= +0.08`), `median_u +0.125 SD [+0.104, +0.145]` (**HIT** vs `>= +0.10`), `floor_h +2.218 [+1.703, +2.733]` (**HIT** vs `>= +1.5`, **2× v2**), `median_h +1.363 [+0.989, +1.736]` (**HIT** vs `>= +1.0`), `peak_u +0.026 SD [+0.011, +0.041]`, `wealth_gini 0.462` vs `0.678` (`Δ = -0.216 [-0.231, -0.200]`), `acts +8.096%` (`515.3 vs 476.7`, nearly **2× v2**), `crises 0.000 vs 0.406`; `offshore_harm -47.0%` (`120.7 vs 227.6`, narrow **MISS** vs `>= 50%`), `gov_acc +0.016 [-0.002, +0.034]` (**MISS** vs `>= +0.04`).
+  - (4) 50y compounding (`3901:3916`, run `53200397651`, `10/10` green, `sim/battery/results/real_sq_v3_50y.csv`): **6/6 HIT** — `floor_u +0.331 SD [+0.253, +0.409]` (**HIT** vs `>= +0.15`, **5.5× v2**!), `median_u +0.576 SD [+0.501, +0.652]` (**HIT** vs `>= +0.35`, **4.6× 10y**!), `peak_u +0.398 SD [+0.244, +0.552]`, `floor_h +2.710 [+2.117, +3.304]` (**HIT** vs `>= +2.0`, **2× v2**), `median_h +2.112 [+1.870, +2.355]` (**HIT** vs `>= +1.2`), `deceivers_found +0.844 [+0.823, +0.866]` (`0.844 vs 0.000`, **HIT** vs `>= +0.70`), `offshore_harm -91.9%` (`90.4 vs 1,111.8`, **HIT** vs `>= 80%`), `gov_acc +0.012 [+0.001, +0.022]` (`0.979 vs 0.968`), `acts +4.291%` (`2,608.1 vs 2,500.8`), `crises 0.000 vs 1.875`. Note: even on live grown `slots`, 50y `wealth_gini` is `0.853` (`:bf`) vs `0.860` (`:real_sq`) because ~127 newborn slots enter over 50y starting at `0` balance alongside compounding survivors.
 
 ### 8.288 laws made and repealed need no new rule, and must re-earn their place to be repealed (2027-01-01) [P] finding, with one question
 

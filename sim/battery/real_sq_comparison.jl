@@ -94,18 +94,31 @@ function real_sq_world(seed::Integer; steps::Integer = 120, decisions::Integer =
     raw_w = Float64[det_exp(1.4 * randn(wrng)) for _ in 1:na]
     init_e = raw_w .* (base.endowment * na / sum(raw_w))
 
-    # General-pool teaching (CALIBRATION.md §3.7.1 line 436)
+    # General-pool teaching (CALIBRATION.md §3.7.1 line 436) + knowledge enclosure / patents (teachable = 0.25)
     lp_base = base.pop_learning
     lp_sq = lp_base === nothing ? nothing : LearningParams(;
-        (f => (f === :teach_top ? 1.0 : getfield(lp_base, f)) for f in fieldnames(LearningParams))...)
+        (f => (f === :teach_top ? 1.0 : f === :teachable ? 0.25 : getfield(lp_base, f)) for f in fieldnames(LearningParams))...)
+
+    # Under-prepared disaster guardians (diligence = 0.50 vs 0.95)
+    dp_base = base.pop_disasters
+    dp_sq = dp_base === nothing ? nothing : DisasterParams(;
+        (f => (f === :diligence ? 0.50 : getfield(dp_base, f)) for f in fieldnames(DisasterParams))...)
 
     adv = real_sq_shared_adversaries(na)
     overrides = (
         adv...,
         pop_learning = lp_sq,
+        pop_disasters = dp_sq,
         g_screen = :profit,
         market_basics_share = 0.10,
         init_endowment = init_e,
+        sq_limited_liability = true,
+        causal_distribution = false,
+        p_upstream = 0.0,
+        school_wealth_strat = 0.5,
+        wealth_inheritance = true,
+        leniency_top_share = 0.10,
+        leniency_factor = 0.25,
         accuracy_rule = :window,
         window = 84,
         p_trace = 0.15,
@@ -136,6 +149,8 @@ function real_sq_world(seed::Integer; steps::Integer = 120, decisions::Integer =
         advap = false,
         ballot = :vote,
         misconception_σ = 1.5,
+        vote_turnout = 0.62,
+        vote_wealth_weight = 1.0,
         p_new_model = 0.01,
     )
 
@@ -163,7 +178,8 @@ function real_sq_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
     slots = [a for a in eachindex(ap.person) if ap.person[a] > 0]
     deceivers = [a for a in slots if w.econ.deceit[a] > 0]
     dec_found = isempty(deceivers) ? 0.0 : count(a -> e.deceptions[a] > 0, deceivers) / length(deceivers)
-    wealth = vec(sum(e.balance; dims = 2))
+    # Restrict Gini to live grown actor slots (fixes 50y zero-balance dormant-slot inflation)
+    wealth = isempty(slots) ? Float64[] : vec(sum(e.balance[slots, :]; dims = 2))
     (secs = t_s,
      acts = acts_done(e),
      births = length(e.pop.parents),

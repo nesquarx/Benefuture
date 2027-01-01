@@ -16,7 +16,9 @@ end
     w_sq = Base.invokelatest(P135_RSQ.real_sq_world, seed; steps = steps, decisions = decs, stress = :stressed)
 
     # 1. IDENTICAL sourced catastrophes & full adversarial pressure on BOTH arms
+    #    (diligence is institutional guardian preparedness, varied in REAL-SQ v3)
     for f in fieldnames(DisasterParams)
+        f === :diligence && continue
         @test getfield(w_bf.econ.pop_disasters, f) == getfield(w_sq.econ.pop_disasters, f)
     end
     for f in (:model_collude, :model_collude_bias, :collude_actors,

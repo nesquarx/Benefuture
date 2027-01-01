@@ -475,6 +475,11 @@ struct M3cParams
     trials_params::Union{Nothing,TrialParams}    # governed (8.258, 8.277): trials the commons funds in stages; nothing = only proposers who can pay try theirs
     market_basics_share::Float64 # world (REAL-SQ v2): share of poorest households experiencing market-allocated basics insecurity (0.0 = universal basics-first)
     init_endowment::Vector{Float64} # world (REAL-SQ v2): per-agent starting wealth overriding uniform `endowment` (empty = uniform)
+    sq_limited_liability::Bool   # world (REAL-SQ v3): cap negative settlement/liability debits at max(0, balance) (limited liability)
+    school_wealth_strat::Float64 # world (REAL-SQ v3): wealth-stratified child schooling slope in [0, 1] (0.0 = equal access)
+    wealth_inheritance::Bool     # world (REAL-SQ v3): transfer dead agents' positive balances to living heirs instead of commons
+    leniency_top_share::Float64  # world (REAL-SQ v3): richest live-agent share receiving reduced tracing chance (0.0 = uniform enforcement)
+    leniency_factor::Float64     # world (REAL-SQ v3): multiplier on `p_trace` for top-wealth tier in (0, 1] (1.0 = no leniency)
 end
 
 """
@@ -565,10 +570,15 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    averted_params::Union{Nothing,AvertedParams} = nothing, averted_p_step_in::Real = 0.5,
                    trial_arrivals::Union{Nothing,TrialArrivals} = nothing, trials_params::Union{Nothing,TrialParams} = nothing,
                    split_hunt::Integer = 0, split_points::Real = 0.0,
-                   market_basics_share::Real = 0.0, init_endowment = Float64[])
+                   market_basics_share::Real = 0.0, init_endowment = Float64[],
+                   sq_limited_liability::Bool = false, school_wealth_strat::Real = 0.0, wealth_inheritance::Bool = false,
+                   leniency_top_share::Real = 0.0, leniency_factor::Real = 1.0)
     check(isfinite(market_basics_share) && 0 <= market_basics_share <= 1, "market_basics_share in [0, 1]")
     check(isempty(init_endowment) || (length(init_endowment) == length(agents) && all(x -> isfinite(x) && x >= 0, init_endowment)),
           "init_endowment empty or one non-negative finite value per agent")
+    check(isfinite(school_wealth_strat) && 0 <= school_wealth_strat <= 1, "school_wealth_strat in [0, 1]")
+    check(isfinite(leniency_top_share) && 0 <= leniency_top_share <= 1, "leniency_top_share in [0, 1]")
+    check(isfinite(leniency_factor) && 0 < leniency_factor <= 1, "leniency_factor in (0, 1]")
     check(split_hunt >= 0 && isfinite(split_points) && split_points >= 0, "split_hunt a being or 0, split_points at least 0")
     trial_arrivals === nothing || check(trial_arrivals)
     trials_params === nothing || check(trials_params)
@@ -781,7 +791,9 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds, work_time_params,
               Float64(judge_decay), Int(judge_rec_cap), Int(judge_cal_min), Float64(ra_ema), Float64(ra_reserve_cap_share), Float64(major_fallback_share), Float64(leg_th_drift), Float64(leg_th_floor), ra_commons_fallback, fractal_purse_root,
               averted_params, Float64(averted_p_step_in), trial_arrivals, Int(split_hunt), Float64(split_points), trials_params,
-              Float64(market_basics_share), isempty(init_endowment) ? Float64[] : collect(Float64, init_endowment))
+              Float64(market_basics_share), isempty(init_endowment) ? Float64[] : collect(Float64, init_endowment),
+              sq_limited_liability, Float64(school_wealth_strat), wealth_inheritance,
+              Float64(leniency_top_share), Float64(leniency_factor))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -3302,6 +3314,16 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             before = peak_now()
             taught_now = work_log ? falses(length(s.u)) : nothing
             pop_breakthroughs[] += learning_month!(ls, lp, du, src, adults_now, kids, pop_trng, pop_trng, pop_rrng; work = false, used = taught_now)
+            if p.school_wealth_strat > 0.0 && !isempty(kids)
+                ag_w = Float64[max(sum(balance[e, :]), 0.0) for e in 1:na]
+                kid_w = Float64[ag_w[mod1(pop_causer[b] > 0 ? pop_causer[b] : b, na)] for b in kids]
+                ord_k = sortperm(kid_w)
+                nk = length(kids)
+                for (rk, ki) in enumerate(ord_k)
+                    q = nk > 1 ? (rk - 1) / (nk - 1) : 0.5
+                    du[kids[ki]] *= clamp(1.0 + p.school_wealth_strat * (2.0 * q - 1.0), 0.1, 2.0)
+                end
+            end
             taught_now === nothing || union!(used_now, findall(taught_now))
             pop_lessons_cnt[] += length(kids) + length(adults_now)   # one lesson each: school or an adult class
             s.u .+= du
@@ -3515,9 +3537,10 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             x = settlement(sh * actor_value, upfront)
             if fast
                 oid = owners[1][1]
-                balance[oid, c] += x
+                new_bal = balance[oid, c] + x
+                balance[oid, c] = (p.sq_limited_liability && x < 0.0 && new_bal < 0.0) ? max(0.0, balance[oid, c]) : new_bal
                 agent_settled[oid] += sh * actor_value
-                delta += x
+                delta += balance[oid, c] - (new_bal - x)
             else
                 ws = Float64[o[2] for o in owners]
                 parts = fork_split(x, ws)
@@ -3525,15 +3548,20 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 for k in eachindex(owners)
                     oid, _, dn = owners[k]
                     part = (dn && parts[k] < 0.0) ? 0.0 : parts[k]
-                    balance[oid, c] += part
+                    old_b = balance[oid, c]
+                    new_b = old_b + part
+                    balance[oid, c] = (p.sq_limited_liability && part < 0.0 && new_b < 0.0) ? max(0.0, old_b) : new_b
                     agent_settled[oid] += val_parts[k]
-                    delta += part
+                    delta += balance[oid, c] - old_b
                 end
             end
             for (e, pp, nn) in credits_loc[2:end]
                 ce = sh * (pp + nn)
-                balance[resolve_live(e), c] += ce
-                delta += ce
+                re = resolve_live(e)
+                old_b = balance[re, c]
+                new_b = old_b + ce
+                balance[re, c] = (p.sq_limited_liability && ce < 0.0 && new_b < 0.0) ? max(0.0, old_b) : new_b
+                delta += balance[re, c] - old_b
             end
         end
         tr.valued_measured[idx] += delta
@@ -3543,13 +3571,19 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # B25 (8.186 (5)): a dead being's own currency goes to the commons (Lean `posthumous_commons_share_ref`); debts are not
     # inherited either, so a negative balance stays on its account as an uncollectable record.
     function sweep_dead!()
+        live_heirs = p.wealth_inheritance ? Int[e for e in 1:na if !dead[e] && !dormant[e]] : Int[]
         for a in 1:na
             dead[a] || continue
             for c in 1:ncol
                 x = max(balance[a, c], 0.0)
                 x > 0 || continue
-                to = posthumous_commons_share(x, false)
-                balance[a, c] -= to; reinvested[c] += to; dead_to_commons[a] += to
+                if p.wealth_inheritance && !isempty(live_heirs)
+                    heir = live_heirs[mod1(a, length(live_heirs))]
+                    balance[a, c] -= x; balance[heir, c] += x
+                else
+                    to = posthumous_commons_share(x, false)
+                    balance[a, c] -= to; reinvested[c] += to; dead_to_commons[a] += to
+                end
             end
         end
     end
@@ -4870,10 +4904,19 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     for (c, sh, pr, cr) in offers[j]
                         upfront = sh * cr * plan_value(pr, t)
                         actor_value = credits[1][2] + credits[1][3]
-                        balance[a, c] += upfront - sh * costs[j] + settlement(sh * actor_value, upfront)
+                        sett = settlement(sh * actor_value, upfront)
+                        old_b = balance[a, c]
+                        pre_b = old_b + upfront - sh * costs[j]
+                        if p.sq_limited_liability && sett < 0.0 && pre_b + sett < 0.0
+                            balance[a, c] = max(0.0, pre_b)
+                        else
+                            balance[a, c] = pre_b + sett
+                        end
                         agent_upfront[a] += upfront; agent_settled[a] += sh * actor_value
                         for (e, pp, nn) in credits[2:end]
-                            balance[e, c] += sh * (pp + nn)  # other contributors: causal distribution, nothing upfront
+                            ce = sh * (pp + nn)
+                            eb = balance[e, c]
+                            balance[e, c] = (p.sq_limited_liability && ce < 0.0 && eb + ce < 0.0) ? max(0.0, eb) : eb + ce  # other contributors: causal distribution, nothing upfront
                         end
                     end
                 else
@@ -5238,9 +5281,19 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # Harm of no apparent cause is examined as an outcome (author ruling 8.30.1): traced to its
         # cause (`p_trace`), a crime of informed volition, penalised through causal distribution to
         # fund repair; untraced or natural, unassigned and insured through the commons.
+        function eff_p_trace(cause::Int)
+            (p.leniency_top_share > 0.0 && p.leniency_factor < 1.0 && 1 <= cause <= na) || return p.p_trace
+            live_w = Float64[max(sum(balance[e, :]), 0.0) for e in 1:na if !dead[e] && !dormant[e]]
+            isempty(live_w) && return p.p_trace
+            sort!(live_w; rev = true)
+            k_top = max(1, round(Int, p.leniency_top_share * length(live_w)))
+            thresh = live_w[min(k_top, length(live_w))]
+            my_w = max(sum(balance[cause, :]), 0.0)
+            my_w >= thresh && my_w > 0.0 ? clamp(p.p_trace * p.leniency_factor, 0.0, 1.0) : p.p_trace
+        end
         function examine!(harm, hit, cause, l, σ)
             measured = plan_value(obsplan(hrng, harm, σ), t)
-            traced = cause > 0 && rand(hrng) < p.p_trace
+            traced = cause > 0 && rand(hrng) < eff_p_trace(cause)
             if traced
                 sig = true_sig[l] .+ p.spread .* randn(hrng, dims)
                 st, pm = classify_sig(sig), parent_mem(sig)
@@ -5867,7 +5920,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 st = price_shares(classify_sig(sig))
                 if founded
                     adv.founded[] += 1; founded_on[b] += 1
-                    traced = rand(vrng) < (p.deceit[b] > 0 ? p.p_trace : p.p_false_trace)
+                    traced = rand(vrng) < (p.deceit[b] > 0 ? eff_p_trace(b) : p.p_false_trace)
                     if !traced
                         # Not established: the audit is the commons' cost, unless the reporter is a
                         # detected slanderer, whose report is a lie whatever the record's noise (8.82).
