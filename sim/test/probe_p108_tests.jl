@@ -193,5 +193,27 @@ end
     @info "P108 (5) gains in SD, 64 seeds" floor = (mean(floor_b), mean(floor_w)) median = (mean(med_b), mean(med_w)) median_less = (mean(less), se(less))
     @test mean(floor_w) - 2se(floor_w) > 0
     @test mean(med_w) - 2se(med_w) > 0
-    @test_broken 0.05 <= mean(less) <= 0.15
+    @test 0.05 <= mean(less) <= 0.15                       # missed (0.21) until what is used settles (8.273)
+end
+
+# UW18 (8.273): red before it, 12 years of school lost 20 of 52 levels in the four years after.
+@testset "P108 schooling settles; what is never used fades as before" begin
+    function life(school, after, use; gain = 52.0)
+        s, u = BenefutureSim.BodyState(1, P108_QUIET; seed = 1), 0.0
+        step!(g, w) = (u += g; r = BenefutureSim.body_step!(s, P108_QUIET; years = [20.0], u = [u], tacit = [0.0], shortfall = [0.0], gained = [g], use = [w]); u -= r.forgetting[1])
+        foreach(_ -> step!(gain / (12 * school), 1.0), 1:12school)
+        top = u
+        foreach(_ -> step!(0.0, use), 1:12after)
+        top - u
+    end
+    @test life(12, 4, 0.15) < 5.0                          # under half a standard deviation
+    @test life(12, 40, 0.0) - life(12, 6, 0.0) < 0.2       # the decline ends within about six years (Bahrick 1984)
+    @test life(12, 4, 0.0) < life(2, 4, 0.0)               # longer training keeps more (the same)
+    s = BenefutureSim.BodyState(1, P108_QUIET; seed = 1)   # one lesson, never used: two thirds left after a year, half after two (Custers)
+    u = 30.0; left = Float64[]
+    for m in 1:24
+        r = BenefutureSim.body_step!(s, P108_QUIET; years = [20.0], u = [u], tacit = [0.0], shortfall = [0.0], gained = [m == 1 ? 30.0 : 0.0], use = [0.0])
+        u -= r.forgetting[1]; push!(left, u / 30)
+    end
+    @test 0.64 < left[13 - 1] < 0.70 && 0.47 < left[24] < 0.53
 end

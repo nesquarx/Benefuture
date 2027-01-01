@@ -1288,7 +1288,17 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     eb_mod_cache = IdDict{Any, Tuple{Int, Int, Int, Int, Int, Float64}}()
     eb_actor_cache = Dict{Tuple{Int, Int}, Tuple{Int, Int, Int, Int, Float64}}()
     discounted(x) = x.actor > 0 && any(s0 <= x.step <= s1 for (s0, s1) in discount_spans[x.actor])
+    # Records change only by a push or with `eb_ver`, so within a month a reading stands until one of them moves.
+    acc_cache = IdDict{Vector{Rec}, Tuple{Int, Int, Int, Float64, Float64}}()
     function acc_of(h, hl)
+        (p.accuracy_rule == :window || !(h isa Vector{Rec})) && return acc_read(h, hl)
+        c = get(acc_cache, h, nothing)
+        c !== nothing && c[1] == cur[] && c[2] == length(h) && c[3] == eb_ver[] && c[4] == hl && return c[5]
+        v = acc_read(h, hl)
+        acc_cache[h] = (cur[], length(h), eb_ver[], hl, v)
+        v
+    end
+    function acc_read(h, hl)
         isempty(h) && return 0.0
         p.accuracy_rule == :window && return credence_accuracy([x.credence for x in window_of(h)], [x.outcome for x in window_of(h)])
         i0 = searchsortedfirst(h, cur[] - 40hl; by = x -> x isa Real ? x : x.step)
@@ -1543,7 +1553,16 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     end
     # A history clears domain j's bar: 1 - Brier/0.25 (`:brier`), or calibration plus resolution over the base rate (`:murphy`, 8.177).
     # `gate_code`: 0 fails, 1 clears, 2 clears as the base-rate forecast (`:murphy`, 8.179; always 0 or 1 for the other rules).
+    gate_cache = IdDict{Vector{Rec}, Tuple{Int, Int, Int, Int, Bool, Float64, Float64, Int}}()
     function gate_code(h, hl, j, bar)
+        (p.accuracy_rule == :window || !(h isa Vector{Rec})) && return gate_read(h, hl, j, bar)
+        c = get(gate_cache, h, nothing)
+        c !== nothing && c[1:7] === (cur[], length(h), eb_ver[], j, Bool(lnovel[j]), Float64(hl), Float64(bar)) && return c[8]
+        v = gate_read(h, hl, j, bar)
+        gate_cache[h] = (cur[], length(h), eb_ver[], j, lnovel[j], hl, bar, v)
+        v
+    end
+    function gate_read(h, hl, j, bar)
         if p.bar_rule == :murphy || p.bar_rule == :murphy_margin
             r, ages = eligible_records(h, hl)
             isempty(r) && return 0
@@ -5679,10 +5698,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 w = max(tw_now[], p.adv_track_floor)
                 peers_of(c) = vcat([track[k][c][max(1, end - w + 1):end] for k in 1:na if k != b && haskey(track[k], c)]...)
                 base = Dict(c => peers_of(c) for c in unique(first.(rec)))
-                mu(c, f) = isempty(base[c]) ? 0.0 : mean(f, base[c])
-                res_u = [ru - mu(c, first) for (c, ru, _) in rec]
-                res_h = [rh - mu(c, last) for (c, _, rh) in rec]
-                cen = vcat([[(x[1] + x[2]) / 2 - (mu(c, first) + mu(c, last)) / 2 for x in base[c]] for c in sort!(collect(keys(base)))]...)
+                both(v) = isempty(v) ? (0.0, 0.0) : (mean(first, v), mean(last, v))
+                mus = Dict{Int, Tuple{Float64, Float64}}(c => both(v) for (c, v) in base)
+                res_u = [ru - mus[c][1] for (c, ru, _) in rec]
+                res_h = [rh - mus[c][2] for (c, _, rh) in rec]
+                cen = vcat([[(x[1] + x[2]) / 2 - (mus[c][1] + mus[c][2]) / 2 for x in base[c]] for c in sort!(collect(keys(base)))]...)
                 stat(x) = (isempty(x) ? 0.0 : mean(x), length(x) < 2 ? Inf : max(std(x), 1e-12) / sqrt(length(x)))
                 (m, se), (m0, se0) = stat((res_u .+ res_h) ./ 2), stat(cen)
                 lb_ = argmax(agent_focus[b])
@@ -5720,11 +5740,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     # further audit sharpens it rather than repairing by a few records' noise.
                     allrec = audit_log[b]
                     for c in unique(first.(allrec))
-                        haskey(base, c) || (base[c] = peers_of(c))
+                        haskey(mus, c) || (mus[c] = both(peers_of(c)))
                     end
-                    du = learn ? mean((1 + ru) / (1 + mu(c, first)) - 1 for (c, ru, _) in allrec) :
-                         mean(ru - mu(c, first) for (c, ru, _) in allrec)
-                    dh = mean(rh - mu(c, last) for (c, _, rh) in allrec)
+                    du = learn ? mean((1 + ru) / (1 + mus[c][1]) - 1 for (c, ru, _) in allrec) :
+                         mean(ru - mus[c][1] for (c, ru, _) in allrec)
+                    dh = mean(rh - mus[c][2] for (c, _, rh) in allrec)
                     prevented, nrec = repair_records!(b, du, dh)
                     # The reporter's schedule (author ruling 8.76): every exploit is clawed back from the
                     # deceiver (the overstated value repaired over its records), with the reporter's bonus

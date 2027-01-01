@@ -72,7 +72,7 @@ end
 Nested clusters read from measured interaction `W` (n × n, non-negative: the weight `i` gave `j`; symmetrised): greedy agglomeration by
 modularity gain (Clauset, Newman and Moore 2004), recording the partition at every number of clusters `k` (so coarser partitions
 merge finer ones: clusters of clusters). `partitions[k]` labels the nodes 1..k, `modularity[k]` is its Q, `best` the k with the
-highest Q (the fewest on ties, so a world with no interaction is one cluster). Dense, O(n^3): the population-scale world will need a sparse form.
+highest Q (the fewest on ties, so a world with no interaction is one cluster). Dense, about O(n^2).
 """
 function cluster_hierarchy(W::AbstractMatrix{<:Real})
     n = size(W, 1)
@@ -81,22 +81,53 @@ function cluster_hierarchy(W::AbstractMatrix{<:Real})
     m2 = sum(A)
     partitions = Vector{Vector{Int}}(undef, n); Q = zeros(n)
     labels = collect(1:n)
-    canon(l) = (u = unique(l); [findfirst(==(x), u) for x in l])
+    slot = zeros(Int, n)     # labels are node numbers, so each one's place in order of first appearance is looked up
+    function canon(l)
+        fill!(slot, 0); k = 0
+        map(l) do x
+            slot[x] == 0 && (slot[x] = (k += 1))
+            slot[x]
+        end
+    end
     if m2 <= 0   # nothing measured: everyone is one cluster (the substitute; the caller records it loudly)
         for k in 1:n; partitions[k] = [min(i, k) for i in 1:n]; end
         return (n = n, partitions = partitions, modularity = Q, best = 1)
     end
     E = A ./ m2; a = vec(sum(E; dims = 2)); active = collect(1:n)
     partitions[n] = canon(labels); Q[n] = sum(E[i, i] - a[i]^2 for i in 1:n)
-    while length(active) > 1
-        bi, bj, bg = 0, 0, -Inf
-        for (x, i) in enumerate(active), j in active[(x + 1):end]
-            g = 2 * (E[i, j] - a[i] * a[j])
-            g > bg && ((bi, bj, bg) = (i, j, g))
+    # Each node keeps its best later partner (the first on ties), so a merge re-reads only the pairs it changed. `E` stays exactly
+    # symmetric, so it is read down its columns; the pair chosen is the one a scan of every pair would choose, bit for bit.
+    gain(i, j) = @inbounds 2 * (E[j, i] - a[i] * a[j])
+    partner, best = zeros(Int, n), fill(-Inf, n)
+    function scan!(i)
+        partner[i], best[i] = 0, -Inf
+        for j in active
+            j > i || continue
+            g = gain(i, j)
+            g > best[i] && ((partner[i], best[i]) = (j, g))
         end
-        E[bi, :] .+= E[bj, :]; E[:, bi] .+= E[:, bj]; E[bj, :] .= 0.0; E[:, bj] .= 0.0
+    end
+    foreach(scan!, active)
+    while length(active) > 1
+        bi, bg = 0, -Inf
+        for i in active; best[i] > bg && ((bi, bg) = (i, best[i])); end
+        bj = partner[bi]
+        @inbounds for k in active; E[k, bi] += E[k, bj]; end
+        @inbounds for k in active; k == bi || (E[bi, k] = E[k, bi]); end
+        @inbounds E[bi, bi] += E[bi, bj]
+        for k in active; E[bj, k] = 0.0; E[k, bj] = 0.0; end
         a[bi] += a[bj]; a[bj] = 0.0
-        labels[labels .== bj] .= bi; filter!(!=(bj), active)
+        replace!(labels, bj => bi); filter!(!=(bj), active)
+        scan!(bi)
+        for i in active
+            i < bj && i != bi || continue
+            if partner[i] == bi || partner[i] == bj
+                scan!(i)
+            elseif i < bi
+                g = gain(i, bi)
+                (g > best[i] || (g == best[i] && bi < partner[i])) && ((partner[i], best[i]) = (bi, g))
+            end
+        end
         k = length(active)
         partitions[k] = canon(labels); Q[k] = sum(E[i, i] - a[i]^2 for i in active)
     end

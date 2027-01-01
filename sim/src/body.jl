@@ -19,7 +19,7 @@ Hunger (`docs/CALIBRATION.md` 14.1):
 
 Ageing: `rate` 0.208 SD a decade at `ref` 75 years, growing by `accel` 0.103 a decade a decade (zero before about 55).
 Forgetting: a share `held` 1/3 of what is learned stays for good; the rest, unused, keeps `fade_keep` of itself a month (half
-gone in a year).
+gone in a year). What is in use settles at that same rate and is then held for good, so long schooling stays (8.273).
 
 In the living world (`m3c.jl`, `pop_body`; probe P109): `use` is the share of a grown being's learning in use (a parameter until
 people work, `docs/CALIBRATION.md` 14.3; a being not yet grown has all of it in use, an assumption), and `hunger` switches hunger
@@ -144,7 +144,8 @@ function body_step!(s::BodyState, p::BodyParams; years, u, tacit, shortfall, gai
         if p.forgetting
             taught = max(u[b] - tacit[b] - (ageing[b] - tacit_ageing[b]), 0.0)
             forgetting[b] = min(fade(s.fragile[b], use[b], p), taught)
-            left = s.fragile[b] - part_of(ageing[b], s.fragile[b], u[b]) - forgetting[b] + (1.0 - p.held) * max(gained[b], 0.0)
+            settled = fade(s.fragile[b], 1.0 - use[b], p)     # what is in use settles at the rate what is unused fades (8.273)
+            left = s.fragile[b] - part_of(ageing[b], s.fragile[b], u[b]) - forgetting[b] - settled + (1.0 - p.held) * max(gained[b], 0.0)
             s.fragile[b] = clamp(left, 0.0, taught - forgetting[b])
         end
     end
