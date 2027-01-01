@@ -6202,3 +6202,15 @@ The stages of 8.258, on their own (`P132`, `trial_verdict_ref`, `Benefuture/Subg
 - **Changed after seeing results,** on seeds not used above: the harm stage 3 tolerates (2% to 5%; 2% could never be shown by 500 people, so nothing passed), and the order of funding (the trial nearest its answer first gave 21%; 8.258's own order, what is learned per resource, gives 54 to 57%). The measure of that order, the largest good still possible, is a choice of this work.
 - **For governance:** a cap and a tolerance are one decision. A cap too small for its tolerance blocks every trial in silence; the simulation now refuses the pair.
 - **The living world has nothing to try yet** (seeds 3401 to 3408, ten years): no act was refused for want of a model, and 0.4 a run went ahead outside a qualified one. Wired in as it stands the rule would never be used, and a comparison would show no harm because nothing happened. The world needs acts no model covers before it needs the rule.
+
+### 8.278 trials in the living world help, and the order of funding must resist a flood (2027-01-01) [P] finding
+
+Acts no model covers now arrive in the living world, off by default (`TrialArrivals`, judged figures), and the commons may fund trials on them (`P133`; `sim/battery/results/uw17_trials.md`).
+
+- **What trials do:** 32 fresh paired seeds of ten years. With only proposers who can pay, none of 119 worthwhile acts reached use. With the commons 32% [24, 41] did, happiness's floor ended 4.8 [2.5, 7.1] points higher, and nothing harmful or useless got through. About 36 more people a decade were harmed in trials. A first run on other seeds predicted at least 30% and read 26%, a miss.
+- **Most good acts still fail to pass.** One reading varies by 1 SD, so 500 people can show a lift only above about 0.3 SD, and a society of 120 cannot test much more. Pooling one hypothesis's record across societies is the native answer (models are already shared); not built.
+- **Flooding, found and closed.** With the first order of funding one empty idea a month stopped all good: each was new, so each came first. The same jam would follow from honest proposers arriving twice as fast. Now new ideas take at most a governed share of the month while others wait, and a proposer's own record ranks its ideas (8.258, "the record of predictions falls"). A hundred a month from one proposer then costs nothing measurable, and ten a month from ten proposers 9%. In the living world a flood costs part of the net good but moves no floor.
+- **Passing for harmless is not evidence.** An empty idea passes the first stage because it harms no one. Counting that as success let the flood back in; only an act shown to work earns standing.
+- **The commons spends 55% of its income on trials** at a cap of 40 person-months a month for 120 people. That is not the "limited scale" of 8.258. The cap is a threshold to tune, and the default stays off until it is.
+- **Open:** many proposers flooding together; hiding harm in the first stage; an idea altered just enough to count as new; backers other than the proposer; paying the proposer once its act is in use.
+

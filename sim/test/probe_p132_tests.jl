@@ -45,3 +45,20 @@ end
     @test split == once
     @test 15 * once < named < 25 * once
 end
+
+@testset "P132 a flood of empty hypotheses does not stop the trials (8.278)" begin
+    good(s; w = TrialWorld(), p = P132) = (r = run_trials(s; w, p); r.good / r.known)
+    seeds = 353:416
+    base = [good(s) for s in seeds]
+    lost(; kw...) = (d = [good(s; w = TrialWorld(; kw...)) for s in seeds] .- base; (mean(d), std(d) / sqrt(length(d))))
+    m, se = lost(junk = 10)
+    @test m - 2se > -0.2 * mean(base)             # one proposer's ten a month cost nearly nothing; the first order of funding lost everything
+    m10, se10 = lost(junk = 10, junk_by = 10)
+    @test -0.3 * mean(base) < m10 + 2se10 < 0     # ten proposers' ten still cost something: the known limit
+    # Safe and empty earns no standing: after passing the first stage, the next from the same proposer still comes after a newcomer's.
+    empty, next, newcomer = (BenefutureSim.TrialRecord() for _ in 1:3)
+    empty.stage = 3
+    order, new_left = BenefutureSim.trial_order([empty, next, newcomer], [1, 1, 2], P132)
+    @test findfirst(==(3), order) < findfirst(==(2), order)
+    @test new_left < P132.all_cap                 # one under way always has something left for it
+end
