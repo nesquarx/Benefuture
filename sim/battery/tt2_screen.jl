@@ -4,7 +4,7 @@
 include(joinpath(@__DIR__, "pop_gates.jl"))
 
 const SCREEN = [
-    (:threshold, 0.6, 0.99), (:novel_threshold, 0.5, 0.95), (:coarse_threshold, 0.4, 0.95), (:max_credence, 0.8, 0.999), (:novel_floor, 0.3, 0.75),
+    (:threshold, 0.75, 0.99), (:novel_threshold, 0.5, 0.95), (:coarse_threshold, 0.4, 0.9), (:max_credence, 0.8, 0.999), (:novel_floor, 0.3, 0.75),
     (:ratchet_k, 2, 8), (:ratchet_margin, 0.0, 0.1), (:ratchet_horizon, 2.0, 200.0), (:ratchet_growth, 0.0, 4.0), (:acc_halflife, 1.0, 50.0), (:acc_mute, 0.0, 1.0),
     (:chain_spot, 0.0, 0.5), (:chain_z, 1.0, 8.0), (:scarcity_floor, 1e-5, 0.1), (:min_records, 2, 80), (:actor_min_records, 1, 50), (:attest_min_records, 1, 50),
     (:adv_min_records, 2, 50), (:adv_track_floor, 5, 80), (:adv_z, 1.0, 8.0), (:adv_share, 0.01, 0.5), (:adv_floor, 0.1, 10.0), (:adv_window, 20, 500),
