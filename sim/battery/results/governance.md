@@ -1,5 +1,5 @@
 # Battery Results: governance.csv
 
-- **Commit**: `d01917b9627ec5e4d757e81430cfcddf13263fd3`
+- **Commit**: `1982c075cbb905944d1d064e6005ca0190af48b6`
 - **Rows**: 32
 
