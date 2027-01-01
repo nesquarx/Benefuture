@@ -873,6 +873,10 @@ A reading of the credence quoted to proposers: set to a vector within a run, eac
 whether its escrow was escalated. Reading only: nothing in the run depends on it.
 """
 const QUOTE_LOG = Base.ScopedValues.ScopedValue{Union{Nothing,Vector{Any}}}(nothing)
+"Every charge against a person, with what an exact reading of their part would have charged (measurement only; `nothing` = no log)."
+const CHARGE_LOG = Base.ScopedValues.ScopedValue{Union{Nothing,Vector{Any}}}(nothing)
+note_charge(kind, step, agent, charged, truth) =
+    (log = CHARGE_LOG[]; log === nothing || push!(log, (kind = kind, step = step, agent = agent, charged = Float64(charged), truth = Float64(truth))); nothing)
 
 """
 A reading of every place that adds or converts balances of different currencies (L93; UW16 stage 2x; probe P111): set to a
@@ -5308,6 +5312,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 credit!(cur[], sig, st, eff_measured, pm, price_shares(st), [(cause, 0.0, eff_measured)])
                 world.hazard_penalties[] += -eff_measured
                 if cur[] > p.init_steps
+                    note_charge(:traced, cur[], cause, -eff_measured, -plan_value(harm, t) * rw)
                     balance[cause, :] .+= split_signed(st, eff_measured)[1]
                     world.hazard_debits[] += -eff_measured
                 end
@@ -5396,6 +5401,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         world.hazard_penalties[] += -φ
                         if !scoring_only
                             harm_mag = max(0.0, -φ)
+                            note_charge(crime ? :omission : :accident, cur[], g, harm_mag, max(0.0, -plan_value(harm, t) * rw))
                             if !crime && p.accident_cap && harm_mag > 0
                                 # Apart (L93, L97, 8.157 ii): each harmed currency's part is capped by what is held of it; no other is read.
                                 pays = nothing
@@ -5957,6 +5963,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     bonus = advap_reward(0.0, prevented; share = p.adv_share, floor = p.adv_floor)
                     reward = caught_reward(prevented, nrec, bonus)
                     liability = caught_charge(prevented, bonus, p.audit_cost)
+                    note_charge(:deception, cur[], b, liability, p.deceit[b] > 0 ? liability : 0.0)
                     balance[b, :] .+= split_signed(st, -liability)[1]
                     balance[r, :] .+= split_signed(st, reward)[1]
                     adv.rewards[] += reward; adv.liability[] += liability; adv.net[] += reward - liability
