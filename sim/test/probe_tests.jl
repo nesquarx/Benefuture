@@ -4922,3 +4922,6 @@ include(joinpath(@__DIR__, "probe_p134_tests.jl"))
 
 # REAL-SQ (P135): empirically-grounded Status Quo vs :bf unified; alone: julia --project=sim sim/test/probe_p135_tests.jl
 include(joinpath(@__DIR__, "probe_p135_tests.jl"))
+
+# Horizon apart from the draw (P136): alone: julia --project=sim sim/test/probe_p136.jl
+include(joinpath(@__DIR__, "probe_p136_tests.jl"))

@@ -907,6 +907,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         v
     end
     spare_plan(pl) = (spare!(pl.du); spare!(pl.dh); pl)
+    # What an act uses is a fact of the world, so its understanding is weighed at a fixed span, not at the governed horizon (8.284).
+    draw_lasting = learn ? lasting_weight(lp.settles, lp.draw_months) : t.lasting
     function units(pl, r)
         m = touched(pl)
         skip_new = (:cost in diag || r in diag) && length(m) > n0
@@ -915,7 +917,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         @inbounds for i in eachindex(m)
             (m[i] && !(skip_new && i > n0) && (uses_dead || i > length(alive_ref[]) || alive_ref[][i])) || continue
             heads += 1
-            uPos += t.lasting * max(pl.du[i], 0.0); hAbs += abs(pl.dh[i])
+            uPos += draw_lasting * max(pl.du[i], 0.0); hAbs += abs(pl.dh[i])
         end
         p.draw_rule === :per_head ? Float64(heads) : draw_units(uPos, hAbs, heads)
     end

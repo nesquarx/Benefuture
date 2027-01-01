@@ -102,6 +102,7 @@ Base.@kwdef struct LearningParams
     work_spread::Float64 = 0.8325546111576977  # log standard deviation of one action's gain per being (sqrt(log 2))
     settles::Float64 = 0.857        # share of a change of happiness left a month later
     horizon::Int = 120              # months over which a lasting change is valued (8.64: ten years)
+    draw_months::Int = 120          # world (8.241, 8.284; judged, untested): the span that weighs an act's understanding against its happiness in what it uses
     lasting_harm::Float64 = 0.1     # a predicted loss of understanding above this many SD is lasting harm (8.238)
     h_drop::Float64 = 8.4           # world (CALIBRATION.md §3.7.1): happiness baseline drop below usual when nothing delivered (`happiness_step`)
     h_ceiling::Float64 = 7.0        # world (CALIBRATION.md §3.7.1): happiness headroom above usual (`happiness_step`, `happiness_weight`)
@@ -116,7 +117,7 @@ function check(p::LearningParams)
     check(p.learn_rate <= 12 && p.adult_share <= 1 && p.read_rate <= 1 && p.work_rate <= 1 && p.teachable <= 1 && p.heritability <= 1,
           "shares in [0, 1], learn_rate at most 12 a year")
     check(p.find_step > 0 && p.school_start < p.adult_age && 0 < p.teach_top <= 1 && 0 < p.read_top <= 1, "positive find step and shares of adults")
-    check(p.sd > 0 && p.work_skill > 0 && p.settles < 1 && p.horizon >= 1, "positive scale of levels, skill and horizon, happiness that settles")
+    check(p.sd > 0 && p.work_skill > 0 && p.settles < 1 && p.horizon >= 1 && p.draw_months >= 1, "positive scale of levels, skill and horizon, happiness that settles")
     check(p.h_drop >= 0 && p.h_ceiling > 0 && p.h_max_weight > 0 && p.h_bottom >= 0 && p.h_shortage_rate >= 0, "valid happiness parameters")
 end
 
