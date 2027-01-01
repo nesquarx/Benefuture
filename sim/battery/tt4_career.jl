@@ -1,6 +1,6 @@
 # Threshold tuning 4: panels against career offenders, in the living world over forty years. Ten people dump harm on
 # outsiders with every act they carry out (`launder` 1). Predictions and the choice rule fixed in COORDINATION before the run.
-# Usage: julia -t 4 --project=sim sim/battery/tt4_career.jl 5101:5132 sim/battery/results/tt4_career.csv [steps]
+# Usage: julia -t 4 --project=sim sim/battery/tt4_career.jl 5101:5132 sim/battery/results/tt4_career.csv [steps [arm,arm,...]]
 include(joinpath(@__DIR__, "uw17_step7_attack_suite.jl"))
 
 const CAREER = 17:26
@@ -8,7 +8,8 @@ const NO_PANEL = (judges = Float64[], judge_bias = Float64[], judge_cluster = In
 # crimes on record before a new one opens a case, and the months of a first bar; `none` has no panels;
 # `none_m1` has none either, but escalates escrow from the first crime, as the `m1` arms also do
 const CAREER_ARMS = [:none => NO_PANEL, :none_m1 => (; NO_PANEL..., sanction_pattern_min = 1), :m3_t6 => (;), :m3_t60 => (restraint_term = 60, restraint_term_cap = 480),
-                     :m1_t6 => (sanction_pattern_min = 1,), :m1_t60 => (sanction_pattern_min = 1, restraint_term = 60, restraint_term_cap = 480)]
+                     :m1_t6 => (sanction_pattern_min = 1,), :m1_t60 => (sanction_pattern_min = 1, restraint_term = 60, restraint_term_cap = 480),
+                     :none_m2 => (; NO_PANEL..., sanction_pattern_min = 2), :m2_t60 => (sanction_pattern_min = 2, restraint_term = 60, restraint_term_cap = 480)]
 
 function tt4_reading(seed, over, steps)
     w = world(seed; arm = :bf, stress = :stressed, steps, decisions = steps ÷ 2)
@@ -23,7 +24,7 @@ end
 
 if abspath(PROGRAM_FILE) == @__FILE__()
     lo, hi = parse.(Int, split(ARGS[1], ":")); steps = length(ARGS) > 2 ? parse(Int, ARGS[3]) : 480
-    jobs = [(i, s) for s in lo:hi for i in eachindex(CAREER_ARMS)]
+    jobs = [(i, s) for s in lo:hi for i in eachindex(CAREER_ARMS) if length(ARGS) < 4 || string(CAREER_ARMS[i].first) in split(ARGS[4], ",")]
     # each run is written as it ends and skipped when already there, so a restart loses nothing
     have = isfile(ARGS[2]) ? Set(join(split(l, ",")[1:2], ",") for l in eachline(ARGS[2])) : Set{String}()
     name(j) = string(CAREER_ARMS[j[1]].first, ",", j[2])

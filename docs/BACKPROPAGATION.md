@@ -6385,3 +6385,19 @@ Disputes (L96, L99) had never been simulated. Settled already (8.53-e, 8.76, 8.8
 - **Missed:** the innocent are cleared of 76%, not 80%, and hearings cost 12% of all charges, not under 10%. Three readings clear 71% and cost 8%; five are used because one of them is wrong already when a dispute begins.
 - **Gaming.** Delay earns nothing, as charges are collected first. Not tried: a charged person and the readers of the panel in league (AdvAp's and the judges' audit, 8.252), and disputes flooding the hearings until honest ones wait.
 - Candidate homes: L96 (`DisputeResolution`), L99, Justice (Deliberation), Benefuture currency (Disputes). Not in the living world yet, where charges already come from noisy readings and go uncontested.
+
+### 8.290 panels hold back career offenders when the bar outlasts their work (2027-01-01) [P] finding
+
+Ten people dump harm on outsiders with every act for forty years (`sim/battery/tt4_career.jl`; [first](../sim/battery/results/tt4_career.csv) and [fresh](../sim/battery/results/tt4_career_confirm.csv) seeds, 32 each, against the same pricing with no panel):
+
+| A case opens with this many crimes on record in the domain | First bar | Dumping, first seeds | Dumping, fresh seeds |
+|---|---|---|---|
+| 3 (the default) | 6 months | -2% (z 0.9) | -5% (z 1.8) |
+| 3 | 60 months | -8% (z 3.0) | -8% (z 2.8) |
+| 1 | 6 months | -10% (z 2.4) | -8% (z 2.7) |
+| 1 | 60 months | -21% (z 4.9) | -17% (z 4.6) |
+
+- **Why today's bar does little:** it lasts six months, and a person starts a project about every 27. Most bars end before they stop anything.
+- **Raising escrow from the first crime** lowers dumping by 15 and 19% with no panel at all: pricing does as much as the panel.
+- **Nobody innocent was barred** but one in each of two arms' 32 runs of forty years, and no level or harm's peak differed in both sets.
+- **The strongest setting does not become the default, though it passed the rule fixed beforehand.** It raises escrow after one crime, and sanctions escalate on a repeated pattern (8.157 (i) [R]); opening the case alone that early would put restraint before the prices it is the last resort after (8.170, 8.238). The rule should have asked this before the run. The strictest setting those rulings allow is two crimes as the pattern, tried next.
