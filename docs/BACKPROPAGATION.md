@@ -6368,3 +6368,20 @@ Laws (L104, L106) had never been simulated. 8.46 [R] already gives the rule: the
 - **Found on the way:** a dead law was first never repealed, because each attempt to tighten it put its review off. The review has its own clock now.
 - **Gaming.** Extra care only while a law is tried passed no useless law here, so the attack is not shown to be answered, only to have no hold on these domains. One trial a domain bounds a flood of proposals, and models measure the outcome, so the word of those who want the law counts for nothing. Not tried: a law that helps its proposers and hurts a few others, which the mean would hide.
 - **Question [OPEN].** Law.txt removes a law "found to be negatively affecting progress", so a law stands by default (`keep = true`, the default here). Freedom's push back on duties (8.46) reads the other way: a mandate should keep showing that it helps. Lapsing repeals dead laws at no cost in a large society and loses good ones in a small one. Candidate homes: L106, Law (Aspects).
+
+### 8.289 disputes heard and settled need no new rule, and a price asked up front shuts the poor out (2027-01-01) [P] finding
+
+Disputes (L96, L99) had never been simulated. Settled already (8.53-e, 8.76, 8.82): a dispute is a transaction priced like any other, another model reads the case again, a panel where that matters, and unfounded ones past a pattern cost their hearing. Tried on their own (`sim/src/disputes.jl`, `P139`): 500 people, ten years, one charge in ten on someone who did nothing, 5% who dispute everything, 30% with no means; built on seeds 5301:5332, judged on 5333:5364, figures judged. A charge is collected first and corrected after, so a dispute delays nothing.
+
+| | Innocent and poor, heard | Innocent and able to pay, heard | What the innocent are charged |
+|---|---|---|---|
+| No disputes | 0% | 0% | all of it |
+| The price asked up front | 2% | 93% | 45% of it (first seeds) |
+| The commons advances it to those who cannot pay | 92% | 93% | 24% of it |
+
+- **Nobody goes unheard for want of means [P].** The price is owed only if the dispute fails, so asking for it first bars exactly those who cannot put it down. The Administration advancing what the responsible cannot pay (L96, `Ad(advance)`; 8.251) answers it: here 3% of what hearings cost.
+- **A second reading must be able to raise a charge [P].** If it can only lower one, disputing everything pays those who owe no price: 7% of a harm of average size on every charge. Able to go both ways, 1.4% is left (z 2.7; none was predicted), and those who can pay lose 6% by it.
+- **The harmed may dispute too [P].** With only the charged disputing, the guilty end 3% under the truth, since only charges that are too high are corrected; with the harmed heard as well, 0.8%.
+- **Missed:** the innocent are cleared of 76%, not 80%, and hearings cost 12% of all charges, not under 10%. Three readings clear 71% and cost 8%; five are used because one of them is wrong already when a dispute begins.
+- **Gaming.** Delay earns nothing, as charges are collected first. Not tried: a charged person and the readers of the panel in league (AdvAp's and the judges' audit, 8.252), and disputes flooding the hearings until honest ones wait.
+- Candidate homes: L96 (`DisputeResolution`), L99, Justice (Deliberation), Benefuture currency (Disputes). Not in the living world yet, where charges already come from noisy readings and go uncontested.
