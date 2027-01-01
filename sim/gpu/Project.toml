@@ -1,0 +1,7 @@
+[deps]
+BenefutureSim = "d49842ff-7bfd-4302-ad22-ac4625ba1a9e"
+KernelAbstractions = "63c18a36-062a-441e-b654-da1e3ab1ce7c"
+Metal = "dde4c033-4e86-420c-a63e-0dd931031962"
+
+[sources]
+BenefutureSim = {path = ".."}

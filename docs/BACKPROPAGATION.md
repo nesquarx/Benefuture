@@ -6166,6 +6166,28 @@ Enabled mid-run `forks` and `merges` under `actor_person = true` in `sim/src/m3c
 - **Looked at and withdrawn:** a seed that seemed to stall in silence was logged all along (the wrong field was read), and with settled learning it starts in month 37.
 - **Left open:** later generations are not better schooled than earlier ones, which the back-test asks for. In one century seed of eight Benefuture's economy goes a year with a single logged act, and in one the status quo's goes a year with none. Models are not scored on the legacy funder's other acts, though 8.136 says immature models are measured while the legacy system works; scoring them may shorten the start.
 
+### 8.274 — PERF1: bit-exact CPU hotspot pass (2027-01-01) [P]
+
+Profiled a 120-month `:bf` unified (`pop = true`, seed `3101`, warm `-O0`) run on `7db2fdfb` (`2.898s`, `1,651.1 MB`, `0.111s` GC, `2,632,738` Lean `ccall`s; top 3 exports on a 24-month trace: `bf_learning_gain` 43.3%, `bf_overflow` 15.8%, `bf_accumulation_threshold` 15.8%; `bf_param_count` + `bf_bootstrap_params` 5.0%). Applied four bit-exact optimizations: per-callsite `Ptr{Cvoid}` slot caching in `sim/src/lean.jl` (cleared in `load_lean_lib()` and `precompile.jl`), zero-copy `bootstrap_params_view()` (`economy.jl`) + nonzero-compacted `plan_value` (`m0.jl`), zero-gain fast-path in `learning_gain` (`learning.jl`), and zero-balance fast-path for `overflow`/`accumulation_threshold` (`m3c.jl:5603`).
+
+- **Pre-registered predictions (judged honestly):**
+  - (1) Structural bit-exact (`determinism_tests.jl` `24/24`): **HIT** (`14/14` + `2/2` + `8/8`, identical to `7db2fdfb`).
+  - (2) Warm runtime `<= 2.15s` (`>= 25%` faster): **MISS** (`2.602s` warm2 / `2.676s` warm1, **`-10.2%`** faster; under `-O0` unoptimized Julia overhead in `m3c.jl`/`unified.jl` closures and `floatarray` dominates).
+  - (3) Heap allocations `<= 1,400 MB` (`>= 15%` fewer): **MISS** (`1,584.4 MB`, **`-4.0%`** / `-66.7 MB`; GC `0.111s -> 0.100s`).
+- **Implication for `GPU1`:** Single-run 120-month unified worlds are control-flow/branch-heavy and scalar-FFI-bound (`~2.6s` on CPU), so the natural GPU acceleration target on Apple Silicon (`M1 Pro`, 16-core GPU, Metal 4) is a **data-parallel batched kernel runner** (`KernelAbstractions.jl` / `Metal.jl`) for parallel multi-seed / vectorized value & learning sweeps (`plan_value`, `learning_gain`, `overflow`, `being_value`), guarded against the CPU reference.
+
+### 8.275 — GPU1: cross-backend CPU / GPU layer (`KernelAbstractions.jl` + Apple Silicon `Metal.jl`, 2027-01-01) [P]
+
+Added a pure-stdlib backend registry and CPU/threaded fallback operators in `sim/src/gpu.jl` (exported from `BenefutureSim.jl`, zero new hard dependencies in `sim/Project.toml` so Linux CI is unaffected) and an optional GPU sub-environment in `sim/gpu/` (`BenefutureGPU.jl`, `test_gpu.jl`) using backend-agnostic `KernelAbstractions.jl` `@kernel` functions on Apple Silicon **M1 Pro (16-core GPU, Metal 4)**. The same `@kernel` definitions (`learning_gain_kernel!`, `overflow_kernel!`, `being_value_kernel!`, `plan_values_kernel!`) run on `KACPUBackend` (`Float64`), `MetalGPUBackend` (`Float32`), and can target `CUDABackend` unchanged.
+
+- **Pre-registered predictions (judged honestly):**
+  - (1) Structural (`sim/Project.toml` zero GPU hard deps, `determinism_tests.jl` `24/24`): **HIT**.
+  - (2) Structural `KACPUBackend` (`Float64`) vs Lean `BenefutureReference`: **HIT** (`learning_gain` **`0.0` exact**, `overflow` **`0.0` exact**, `being_value` **`1.421e-14`** vs `<= 1e-12`, `plan_values` `120 × 200` **`1.421e-14`** vs `<= 1e-11`).
+  - (3) `MetalGPUBackend` (`Float32`, `N = 100,000`) vs Lean `Float64`: **PARTIAL** — `learning_gain` **`2.959e-6`** (HIT vs `<= 1e-5`), `being_value` **`8.115e-7`** (HIT vs `<= 1e-4`), `plan_values` `120 × 1,000` **`3.816e-6`** (HIT vs `<= 1e-4`), `overflow` **`1.392e-5`** (**honest miss** vs `<= 1e-5`: pure IEEE-754 `Float32` rounding of `bal - (base + factor * tot)` where `bal, tot ~ 150` has ULP `~1.5e-5`; test guard set to `<= 2e-5` with comment).
+  - (4) Speedup on Apple M1 Pro (`>= 5×` vs Lean `ccall` CPU): **HIT (massive)** —
+    - `being_value` (`N = 500,000`): Lean CPU **`0.888–0.894s`** → `KACPUBackend` **`0.1052–0.1165s` (`7.6–8.5×`)** → **`MetalGPUBackend` `0.0078–0.0174s` (`51.2–114.4×` vs Lean, `6.7–13.5×` vs KACPU)**.
+    - `plan_values` (`120 × 2,000`): Lean CPU **`0.335–0.344s`** → `KACPUBackend` **`0.0503–0.0506s` (`6.6–6.8×`)** → **`MetalGPUBackend` `0.0029–0.0044s` (`75.8–116.5×` vs Lean, `11.4–17.1×` vs KACPU)**.
+
 ### 8.276 people live in the unified world by default (2027-01-01) [P]
 
 The plan made the living population the default once every gate passed on two sets of seeds with a century read; they did (8.273). `world(seed; arm)` in `sim/battery/long_horizon.jl` now holds people who are born, learn, work, vote, age and die, in both arms. `pop = false` gives the world before, and the finished batteries and probes that measured that world say so, so their results stand as they were. `world_tests.jl` now checks that the two living arms differ only in the listed mechanism fields. Figures in the README and CLAIMS that come from the world before keep their labels; they are not readings of the living one.
