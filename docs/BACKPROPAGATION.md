@@ -6331,9 +6331,9 @@ Threshold tuning 3: a case before a panel opened sooner, in the world under ever
 - **The column `no_deed`** in the results counts people barred with nothing on record in that one domain; they had it in others.
 
 
-### 8.287 laws made and repealed need no new rule, and must re-earn their place to be repealed (2027-01-01) [P] finding, with one question
+### 8.288 laws made and repealed need no new rule, and must re-earn their place to be repealed (2027-01-01) [P] finding, with one question
 
-Laws (L104, L106) had never been simulated. 8.46 [R] already gives the rule: the line between a duty and a recommendation is a governed threshold. So a law's force in a domain (none, recommended, mandatory) is moved one step at a time, tried in half the places for two years, and adopted by the rule every threshold change uses (`escape_accept`, 8.26.3, 8.38.2). It may be mandatory only against harm beyond freedom's boundary (`fr_permissible`, L136). On its own first: eight domains, thirty years, 20 places (`sim/src/laws.jl`, `P137`; built on seeds 5201:5232, judged on 5233:5264; the world's figures are judged, untested).
+Laws (L104, L106) had never been simulated. 8.46 [R] already gives the rule: the line between a duty and a recommendation is a governed threshold. So a law's force in a domain (none, recommended, mandatory) is moved one step at a time, tried in half the places for two years, and adopted by the rule every threshold change uses (`escape_accept`, 8.26.3, 8.38.2). It may be mandatory only against harm beyond freedom's boundary (`fr_permissible`, L136). On its own first: eight domains, thirty years, 20 places (`sim/src/laws.jl`, `P138`; built on seeds 5201:5232, judged on 5233:5264; the world's figures are judged, untested).
 
 | 20 places of 1,000 | Share of what a chooser who knew the truth would gain | Dead law repealed by year 30 |
 |---|---|---|

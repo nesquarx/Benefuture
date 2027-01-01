@@ -4925,5 +4925,5 @@ include(joinpath(@__DIR__, "probe_p135_tests.jl"))
 
 # Horizon apart from the draw (P136): alone: julia --project=sim sim/test/probe_p136.jl
 include(joinpath(@__DIR__, "probe_p136_tests.jl"))
-# Laws made and repealed (P137): alone: julia --project=sim sim/test/probe_p137.jl
-include(joinpath(@__DIR__, "probe_p137_tests.jl"))
+# Laws made and repealed (P138): alone: julia --project=sim sim/test/probe_p138.jl
+include(joinpath(@__DIR__, "probe_p138_tests.jl"))

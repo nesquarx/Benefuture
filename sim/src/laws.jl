@@ -1,4 +1,4 @@
-# Laws made and repealed (L104, L106, L157; BACKPROPAGATION 8.46, 8.287; probe P137), on their own in a small world. No rule is
+# Laws made and repealed (L104, L106, L157; BACKPROPAGATION 8.46, 8.288; probe P138), on their own in a small world. No rule is
 # new: how binding a law is in a domain (none, recommended, mandatory) is a governed threshold (8.46), so making, loosening and
 # repealing one is a threshold moved one step, tried in a share of the places for a limited time and adopted by
 # `escape_accept`. A law may be mandatory only against harm beyond freedom's boundary (`fr_permissible`).
