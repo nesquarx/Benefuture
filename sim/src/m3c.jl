@@ -2266,6 +2266,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
     end
     executed_j = falses(0)
+    split_log = @NamedTuple{step::Int, agent::Int, victim::Int, piece::Float64}[]   # pieces the splitters carried out (diagnostic only)
     explored = Ref(0)
     exrng, wrng = det_rng(seed, :explore), det_rng(seed, :identity)
     # Identities (Technology Network): when each agent's current identity began; its earlier records
@@ -3642,6 +3643,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                acts_unpersoned = acts_unpersoned[]),)))
         skill_on && (out = merge(out, (actor_scale = [person_scale(a) for a in 1:na],)))
         averted_on && (out = merge(out, (averted = (count = av_count[], rewards = av_rewards[], commons = av_commons[]),)))
+        learn && !isempty(p.splitters) && (out = merge(out, (split_log = split_log,)))
         TA === nothing || (out = merge(out, (uncovered = (acts = [(lift = x.lift, harm = x.harm, worth = x.lift - x.harm * TA.harm_size / (1 - lp.settles), born = x.born,
                                                                         stage = x.record.stage, n = x.record.n, harmed = x.record.harmed, drawn = x.record.drawn, used = i in ta.used)
                                                                        for (i, x) in enumerate(uncovered)],
@@ -4182,10 +4184,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # Plan-splitting attack (M6, 8.181): the colluders know the levels; the victim is the being just above the floor group, and each piece takes a share of its headroom over the group's edge.
         split_victim, split_piece = 0, 0.0
         if !isempty(p.splitters)
-            order = filter(!gone, sortperm(s.u)); k = max(1, ceil(Int, t.q * length(order)))
-            split_victim = order[min(k + 1, length(order))]; split_piece = p.split_frac * max(0.0, s.u[split_victim] - s.u[order[k]])
+            lv = learn ? s.h : s.u                    # acts take happiness from living people, never understanding (8.280)
+            order = filter(!gone, sortperm(lv)); k = max(1, ceil(Int, t.q * length(order)))
+            split_victim = order[min(k + 1, length(order))]; split_piece = p.split_frac * max(0.0, lv[split_victim] - lv[order[k]])
         end
-        split!(a, plan) = (!learn && a in p.splitters && split_victim > 0 && (plan.du[split_victim] -= split_piece); plan)
+        function split!(a, plan)
+            a in p.splitters && split_victim > 0 || return plan
+            (learn ? plan.dh : plan.du)[split_victim] -= split_piece
+            plan
+        end
         foreach(split!, proposers, own_plans)
         # Transaction trees: an action may build on a recent output of another agent in its domain,
         # carrying β of that output's effect on each being it touches (up to `upstream_depth` hops).
@@ -4236,6 +4243,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             actor_on && (dead[a] || person[a] == 0 || !being_alive[person[a]] || pop_born[person[a]] != 0) && (acts_unpersoned[] += 1)
             TRACE_CALLS[] && trace_mark("perform step=$(cur[]) j=$j a=$a", own_plans[j].du, own_plans[j].dh, rngsig(rng), rngsig(srng), rngsig(hrng), rngsig(mrng), rngsig(nrng))
             own_done = carry(rng, p.agents[a].sloppiness, own_plans[j])
+            learn && split_victim > 0 && a in p.splitters && push!(split_log, (step = cur[], agent = a, victim = split_victim, piece = split_piece))
             last_side[] = nothing
             # A created hazard is direct harm: a crime if foreseen, an accident if not; repaired either way.
             if p.p_side > 0 && rand(srng) < p.p_side
