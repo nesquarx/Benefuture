@@ -748,3 +748,15 @@ Archived verbatim (pointer at the top of this file).
   - `lifeImage/lifeimage/li146_extractor.py`: deterministic `f.region_* → setting` slot routing.
   - `lifeImage/lifeimage/li146_credential_attach.py`: case-sensitive degree abbreviation matching (`BSc`, `MSc`, `B.A.`, `B.S.`, `M.A.`, `M.S.`, `AAS`, `A.A.`, `MBA`, `M.Phil.`, `D.Phil.`).
   - Tests: `pytest -q lifeImage/tests/test_li146_*.py` → `176 passed`.
+
+### 2027-01-01 — Playground `#808080` A–B Diff View, Flip (`A ↔ B`) Switch & Career Shape Check (`ef66eb29`)
+- Branch `agent/li146-extractor-and-bank` HEAD `ef66eb29` (`lifeImage/lifeimage/render/playground.py`, `lifeImage/tests/test_playground.py`).
+- **Compare mode upgrades:**
+  - `#808080` A–B **Diff** view (`diff_ab_pixel` in Python + matching JS `diffPixel`): A halved and added, B halved and chroma-complement subtracted (`(mB - cB + nB)/2`) so B-only red renders as dark red `#800000` (not cyan).
+  - **Flip (`A ↔ B`)** switch button + `F` shortcut + active-side badge.
+  - Full `points`, `radial`, and `events` fidelity on both `views["a"]` and `views["b"]` in `mode="compare"`.
+  - Fixed two live-extraction edge cases caught on real Wikipedia pages: clamp merged upstream membership weights to `<= 1.0` (`Yo-Yo Ma`), and skip single malformed JSON paragraphs instead of aborting the whole page (`Nelson Mandela`).
+- **Live Wikipedia & ORCID CV shape check (LI.146 `v5_s1_it150_s3_it100_bge`):**
+  - Distinct career shapes emerge clearly: Feynman (`349.6°`, `s.science`, `35` lit / `65` pts) vs Serena Williams (`159.7°`, `s.leisure`, `35` lit / `120` pts, `cos=0.125`), Julia Child (`170.4°`, `f.cooking`/`f.cook`, `39` lit / `60` pts).
+  - Real ORCID CVs are sparser (`5–10` lit / `6–16` pts) yet still cleanly separated: nurse (`343.2°`, `f.surgery`/`care`) vs engineer (`227.3°`, `s.technology`/`f.building_construction`, `cos=0.0`), software (`346.7°`), teacher (`2.1°`), conservation (`258.4°`, `s.nature`/`f.forestry_related_worker`).
+- Tests: `pytest -q lifeImage/tests/test_playground.py` → `21 passed` (`197 passed` combined with `test_li146_*.py`).
