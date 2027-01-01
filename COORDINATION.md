@@ -732,3 +732,16 @@ Archived verbatim (pointer at the top of this file).
     - `degraded: 1 → 0`, `auto_high_conf: 22/24 → 23/24`
     - `dup_domain_across_slots: 5 → 0`, `dup_act_in_para: 2 → 0`, `zero_act_para: 1 → 0`
     - `good: 0 (baseline) → 5 (s3_it100+BGE) → 8 (hygiene)`, `bad: 24 → 19 → 16`, `severe=0`.
+
+### 2027-01-01 — LI.146 10k eclectic/mundane bank milestone & guard-to-rule digest (`dbcdeba2`)
+- Branch `agent/li146-extractor-and-bank` HEAD `dbcdeba2` (code `53a8ccbe`, batches `9addee1a`, `8dce527c`, `78b499dd`, `4f86f17c`, `dbcdeba2`).
+- **Active bank total (`23` files):** **`2,605` rows, `10,048` acts, `8,351` focus** (crossed 10k acts!).
+- **Eclectic & mundane sprint (`batch16–batch20`, all guard-accepted with `0` lint faults):**
+  - Added **`+785` rows, `+2,700` acts, `+2,632` focus** across **`90` distinct career buckets** (`wikipedia: 319`, `bias_in_bios: 316`, `orcid_public_api: 150`; `biography: 635`, `resume_cv: 137`, `first_person: 13`).
+  - Guard breakdown (`1,110` evaluated): `batch16` `151/180 (83.9%, severe=0)`, `batch17` `180/220 (81.8%, severe=1 nsfw dropped)`, `batch18` `216/280 (77.1%, severe=0)`, `batch19` `205/320 (64.1%, severe=1 non-bio dropped)`, `batch20` `33/110 (30.0% tail BiasInBios unnamed, severe=1 non-bio dropped)`.
+  - `18` distinct `new_domains` proposed (mostly redundant/one-off/org-specific, count=1 each; screened for later consolidation).
+- **Guard-to-rule feedback loop & deterministic preventions (`53a8ccbe`):**
+  - `lifeImage/tools/li146_grow_guard.py`: `summarize_guard_failures()`, auto `<out_all>.digest.json`, `--digest <results.jsonl>`.
+  - `lifeImage/lifeimage/li146_extractor.py`: deterministic `f.region_* → setting` slot routing.
+  - `lifeImage/lifeimage/li146_credential_attach.py`: case-sensitive degree abbreviation matching (`BSc`, `MSc`, `B.A.`, `B.S.`, `M.A.`, `M.S.`, `AAS`, `A.A.`, `MBA`, `M.Phil.`, `D.Phil.`).
+  - Tests: `pytest -q lifeImage/tests/test_li146_*.py` → `176 passed`.
