@@ -1,6 +1,6 @@
 # Threshold tuning 2: each governed threshold of the living world at a low and a high extreme, one at a time. Stages and
 # predictions fixed in COORDINATION before the run. Rows are written as they finish and a rerun skips those already there.
-# Usage: julia -t 4 --project=sim sim/battery/tt2_screen.jl 4501:4503 out.csv [name:low|high,...]
+# Usage: julia -t 4 --project=sim sim/battery/tt2_screen.jl 4501:4503 out.csv [name:low|high|number,...]
 include(joinpath(@__DIR__, "pop_gates.jl"))
 
 const SCREEN = [
@@ -35,15 +35,20 @@ function tt2_reading(seed, name, x)
     tr = run_coupled(tt2_econ(w.econ, name, x), w.gov; seed, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
     e = tr.econ_trace; z = e.pop.levels[end]
     (floor_u = z.floor_u, median_u = z.median_u, floor_h = z.floor_h, median_h = z.median_h, acts = acts_done(e), harm_peak = maximum(tr.worst_drop),
-     paid = sum(e.costs) + sum(e.lane_costs), balances = sum(e.balance), gov_acc = tr.gov_acc)
+     paid = sum(e.costs) + sum(e.lane_costs), balances = sum(e.balance), gov_acc = tr.gov_acc,
+     births = length(e.pop.parents), deaths = count(>(0), e.actor_person.died))
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__()
     lo, hi = parse.(Int, split(ARGS[1], ":")); out = ARGS[2]
     arms = [(:default, "-", 0.0); vcat([[(n, "low", a), (n, "high", b)] for (n, a, b) in SCREEN]...)]
-    length(ARGS) > 2 && (want = Set(split(ARGS[3], ",")); filter!(a -> a[1] === :default || "$(a[1]):$(a[2])" in want, arms))
+    length(ARGS) > 2 && (want = Set(split(ARGS[3], ",")); filter!(a -> a[1] === :default || "$(a[1]):$(a[2])" in want, arms);
+                          for w in want      # any other value, by number
+                              n, v = split(w, ":"); x = tryparse(Float64, v)
+                              x === nothing || push!(arms, (Symbol(n), String(v), isinteger(x) && Symbol(n) in (:horizon, :adv_window) ? Int(x) : x))
+                          end)
     done = isfile(out) ? Set(join(split(l, ",")[1:3], ",") for l in readlines(out)[2:end]) : Set{String}()
-    isfile(out) || write(out, "name,side,seed,value,floor_u,median_u,floor_h,median_h,acts,harm_peak,paid,balances,gov_acc\n")
+    isfile(out) || write(out, "name,side,seed,value,floor_u,median_u,floor_h,median_h,acts,harm_peak,paid,balances,gov_acc,births,deaths\n")
     jobs = [(a, s) for s in lo:hi for a in arms if !("$(a[1]),$(a[2]),$s" in done)]
     lk = ReentrantLock(); n = Ref(0)
     Threads.@threads :dynamic for ((name, side, x), s) in jobs
