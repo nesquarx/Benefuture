@@ -6176,3 +6176,16 @@ Profiled a 120-month `:bf` unified (`pop = true`, seed `3101`, warm `-O0`) run o
   - (3) Heap allocations `<= 1,400 MB` (`>= 15%` fewer): **MISS** (`1,584.4 MB`, **`-4.0%`** / `-66.7 MB`; GC `0.111s -> 0.100s`).
 - **Implication for `GPU1`:** Single-run 120-month unified worlds are control-flow/branch-heavy and scalar-FFI-bound (`~2.6s` on CPU), so the natural GPU acceleration target on Apple Silicon (`M1 Pro`, 16-core GPU, Metal 4) is a **data-parallel batched kernel runner** (`KernelAbstractions.jl` / `Metal.jl`) for parallel multi-seed / vectorized value & learning sweeps (`plan_value`, `learning_gain`, `overflow`, `being_value`), guarded against the CPU reference.
 
+### 8.275 — GPU1: cross-backend CPU / GPU layer (`KernelAbstractions.jl` + Apple Silicon `Metal.jl`, 2027-01-01) [P]
+
+Added a pure-stdlib backend registry and CPU/threaded fallback operators in `sim/src/gpu.jl` (exported from `BenefutureSim.jl`, zero new hard dependencies in `sim/Project.toml` so Linux CI is unaffected) and an optional GPU sub-environment in `sim/gpu/` (`BenefutureGPU.jl`, `test_gpu.jl`) using backend-agnostic `KernelAbstractions.jl` `@kernel` functions on Apple Silicon **M1 Pro (16-core GPU, Metal 4)**. The same `@kernel` definitions (`learning_gain_kernel!`, `overflow_kernel!`, `being_value_kernel!`, `plan_values_kernel!`) run on `KACPUBackend` (`Float64`), `MetalGPUBackend` (`Float32`), and can target `CUDABackend` unchanged.
+
+- **Pre-registered predictions (judged honestly):**
+  - (1) Structural (`sim/Project.toml` zero GPU hard deps, `determinism_tests.jl` `24/24`): **HIT**.
+  - (2) Structural `KACPUBackend` (`Float64`) vs Lean `BenefutureReference`: **HIT** (`learning_gain` **`0.0` exact**, `overflow` **`0.0` exact**, `being_value` **`1.421e-14`** vs `<= 1e-12`, `plan_values` `120 × 200` **`1.421e-14`** vs `<= 1e-11`).
+  - (3) `MetalGPUBackend` (`Float32`, `N = 100,000`) vs Lean `Float64`: **PARTIAL** — `learning_gain` **`2.959e-6`** (HIT vs `<= 1e-5`), `being_value` **`8.115e-7`** (HIT vs `<= 1e-4`), `plan_values` `120 × 1,000` **`3.816e-6`** (HIT vs `<= 1e-4`), `overflow` **`1.392e-5`** (**honest miss** vs `<= 1e-5`: pure IEEE-754 `Float32` rounding of `bal - (base + factor * tot)` where `bal, tot ~ 150` has ULP `~1.5e-5`; test guard set to `<= 2e-5` with comment).
+  - (4) Speedup on Apple M1 Pro (`>= 5×` vs Lean `ccall` CPU): **HIT (massive)** —
+    - `being_value` (`N = 500,000`): Lean CPU **`0.888–0.894s`** → `KACPUBackend` **`0.1052–0.1165s` (`7.6–8.5×`)** → **`MetalGPUBackend` `0.0078–0.0174s` (`51.2–114.4×` vs Lean, `6.7–13.5×` vs KACPU)**.
+    - `plan_values` (`120 × 2,000`): Lean CPU **`0.335–0.344s`** → `KACPUBackend` **`0.0503–0.0506s` (`6.6–6.8×`)** → **`MetalGPUBackend` `0.0029–0.0044s` (`75.8–116.5×` vs Lean, `11.4–17.1×` vs KACPU)**.
+
+
