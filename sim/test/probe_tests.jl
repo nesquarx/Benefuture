@@ -4925,3 +4925,6 @@ include(joinpath(@__DIR__, "probe_p135_tests.jl"))
 
 # Horizon apart from the draw (P136): alone: julia --project=sim sim/test/probe_p136.jl
 include(joinpath(@__DIR__, "probe_p136_tests.jl"))
+
+# REAL-SQ v3 (P137): all 7 remaining current-society institutional levers; alone: julia --project=sim -O0 -t 1 sim/test/probe_p137_tests.jl
+include(joinpath(@__DIR__, "probe_p137_tests.jl"))
