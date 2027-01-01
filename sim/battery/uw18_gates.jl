@@ -13,6 +13,7 @@ function uw18_reading(seed, arm, steps)
     grown(lo, hi) = (l = log[end]; x = l.true_u[l.alive .& (lo .<= l.years .< hi)]; isempty(x) ? NaN : mean(x))
     (sd = a.sd_u, young = grown(25, 35), old = grown(55, 65), (Symbol(k, :_, t) => getfield(l, k) for (t, l) in ((:start, a), (:end, z)) for k in (:floor_u, :median_u, :peak_u, :floor_h, :median_h))...,
      other_falls = count(f -> !(f.cause in (:death, :ageing, :forgetting)), e.peak_falls), headcount = e.pop.population_alive / w.econ.toy.n,
+     harm_peak = maximum(tr.worst_drop), harm_peak_median = median(tr.worst_drop[2:end]),   # the deepest fall of one being in a month: worst, and in an ordinary month (L74)
      gov_acc = tr.gov_acc, acts = acts_done(e), acts_logged = length(e.exec_step), acts_least_year = minimum(acts), degraded = length(tr.degraded))
 end
 
