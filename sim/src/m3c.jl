@@ -470,6 +470,8 @@ struct M3cParams
     averted_params::Union{Nothing,AvertedParams} # governed (8.251, 8.260, UW17 step 6): harm-averted reward rules; nothing = off
     averted_p_step_in::Float64   # world proxy (8.260, UW17 step 6): chance a third party notices and steps in when a warned guardian does not act
     trial_arrivals::Union{Nothing,TrialArrivals} # world (8.277): acts no model covers, arriving monthly; nothing = none
+    split_hunt::Int              # world, adversary (8.281): the one being the splitters hunt (0 = the being just above the floor group, 8.181)
+    split_points::Float64        # world, adversary (8.281): what each piece takes from the one hunted
     trials_params::Union{Nothing,TrialParams}    # governed (8.258, 8.277): trials the commons funds in stages; nothing = only proposers who can pay try theirs
 end
 
@@ -559,7 +561,9 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    learned::Union{Nothing,LearnedParams} = nothing, pop_learning::Union{Nothing,LearningParams} = nothing, pop_supply::Union{Nothing,LivingSupply} = nothing, pop_disasters::Union{Nothing,DisasterParams} = nothing, privilege_log::Union{Nothing,Vector{Any}} = nothing, pop_body::Union{Nothing,BodyParams} = nothing, currencies_apart::Bool = false, actor_person::Bool = false, roster_all::Bool = false, roster_tail::Integer = 0, roster_purse::Real = 0.0, actor_skill::Bool = false, own_work::Bool = false, happiness_bottom::Bool = false, work_time::Bool = false, time_rate::Real = 1.0, predict_thresholds::Bool = false, work_time_params::WorkTimeParams = WorkTimeParams(),
                    judge_decay::Real = 0.98, judge_rec_cap::Integer = 40, judge_cal_min::Integer = 3, ra_ema::Real = 0.9, ra_reserve_cap_share::Real = 0.4, major_fallback_share::Real = 0.35, leg_th_drift::Real = 0.003, leg_th_floor::Real = 0.5, ra_commons_fallback::Bool = true, fractal_purse_root::Bool = false,
                    averted_params::Union{Nothing,AvertedParams} = nothing, averted_p_step_in::Real = 0.5,
-                   trial_arrivals::Union{Nothing,TrialArrivals} = nothing, trials_params::Union{Nothing,TrialParams} = nothing)
+                   trial_arrivals::Union{Nothing,TrialArrivals} = nothing, trials_params::Union{Nothing,TrialParams} = nothing,
+                   split_hunt::Integer = 0, split_points::Real = 0.0)
+    check(split_hunt >= 0 && isfinite(split_points) && split_points >= 0, "split_hunt a being or 0, split_points at least 0")
     trial_arrivals === nothing || check(trial_arrivals)
     trials_params === nothing || check(trials_params)
     averted_params === nothing || check(averted_params)
@@ -770,7 +774,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
               collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds, work_time_params,
               Float64(judge_decay), Int(judge_rec_cap), Int(judge_cal_min), Float64(ra_ema), Float64(ra_reserve_cap_share), Float64(major_fallback_share), Float64(leg_th_drift), Float64(leg_th_floor), ra_commons_fallback, fractal_purse_root,
-              averted_params, Float64(averted_p_step_in), trial_arrivals, trials_params)
+              averted_params, Float64(averted_p_step_in), trial_arrivals, Int(split_hunt), Float64(split_points), trials_params)
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -2266,6 +2270,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
     end
     executed_j = falses(0)
+    hunted_h = Float64[]         # the hunted being's level each month it lives (diagnostic only)
     split_log = @NamedTuple{step::Int, agent::Int, victim::Int, piece::Float64}[]   # pieces the splitters carried out (diagnostic only)
     explored = Ref(0)
     exrng, wrng = det_rng(seed, :explore), det_rng(seed, :identity)
@@ -3643,7 +3648,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                acts_unpersoned = acts_unpersoned[]),)))
         skill_on && (out = merge(out, (actor_scale = [person_scale(a) for a in 1:na],)))
         averted_on && (out = merge(out, (averted = (count = av_count[], rewards = av_rewards[], commons = av_commons[]),)))
-        learn && !isempty(p.splitters) && (out = merge(out, (split_log = split_log,)))
+        learn && !isempty(p.splitters) && (out = merge(out, (split_log = split_log, hunted_h = hunted_h)))
         TA === nothing || (out = merge(out, (uncovered = (acts = [(lift = x.lift, harm = x.harm, worth = x.lift - x.harm * TA.harm_size / (1 - lp.settles), born = x.born,
                                                                         stage = x.record.stage, n = x.record.n, harmed = x.record.harmed, drawn = x.record.drawn, used = i in ta.used)
                                                                        for (i, x) in enumerate(uncovered)],
@@ -4187,6 +4192,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             lv = learn ? s.h : s.u                    # acts take happiness from living people, never understanding (8.280)
             order = filter(!gone, sortperm(lv)); k = max(1, ceil(Int, t.q * length(order)))
             split_victim = order[min(k + 1, length(order))]; split_piece = p.split_frac * max(0.0, lv[split_victim] - lv[order[k]])
+            if p.split_hunt > 0
+                v = p.split_hunt
+                split_victim, split_piece = v <= length(lv) && !gone(v) ? (v, p.split_points) : (0, 0.0)
+                split_victim > 0 && push!(hunted_h, lv[v])
+            end
         end
         function split!(a, plan)
             a in p.splitters && split_victim > 0 || return plan
