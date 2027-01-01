@@ -16,5 +16,7 @@ end
     log = split.split_log
     @test !isempty(log)                                          # the undesired outcome was an attack that never acts
     @test all(x -> x.agent in 1:60 && x.piece >= 0 && x.victim > 0, log) && sum(x -> x.piece, log) > 0
+    hunt = run(with((splitters = collect(1:60), split_hunt = 70, split_points = 10.0)))   # one person, every time (8.281)
+    @test !isempty(hunt.split_log) && all(x -> x.victim == 70 && x.piece == 10.0, hunt.split_log) && length(hunt.hunted_h) >= 1
     @test !any(f -> !(f.cause in (:death, :ageing, :forgetting)), split.peak_falls)   # acts never take understanding from the living
 end

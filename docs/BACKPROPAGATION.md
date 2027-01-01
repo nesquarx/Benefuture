@@ -6241,3 +6241,20 @@ The ring 8.260 left open: a broke stager and a broke averter, new each time, and
 - **Not measured:** harm to one person. A single strong piece takes up to 20 points from someone in a month, and the victim changes as the levels do. Levels over everyone hide that; the Goal's harm peak (L74) would not. A ring that hunts one person is the next test.
 - **The combined attack, rerun** with the (weak) splitters acting, same 64 seeds: every conclusion of 8.270 as corrected stands. Acts +5.7% and +5.9% (were +6.7% and +6.1%), the floor of understanding +0.032 and +0.023 SD (z 3.7 and 2.9), offshore harm 26% and 29% of the other arm's, laundering traced no better.
 
+### 8.281 a ring that hunts one person is stopped within its first years, after the harm (2027-01-01) [P] finding
+
+The attack 8.280 left untested: the same ten colluders, every piece 10 points (1 SD) from the same person, hidden in their acts ([`uw22_hunt.csv`](../sim/battery/results/uw22_hunt.csv), 32 fresh paired seeds of ten years; the victim is read beside itself in the same world with empty pieces).
+
+| | `:bf` | status quo |
+|---|---|---|
+| Victim's happiness, mean of ten years | -1.6 [-2.5, -0.6] | -5.7 [-7.4, -4.0] |
+| Victim's lowest month | -8 [-12, -4] | -20 [-25, -14] |
+| Victim, last five years | -0.6 [-1.5, 0.2] | -3.5 [-5.0, -2.0] |
+| Acts the ring carries out, without and with the attack | 49.7, 2.7 | 53.5, 6.2 |
+| In the last five years | 18.8, 0.25 | 23.5, 1.0 |
+| Happiness of everyone, floor | -0.2 [-0.7, 0.3] | 0.0 [-0.5, 0.4] |
+
+- **Predictions:** (1) missed for the better, at least 5 points of harm to the victim predicted and 1.6 found; (2) to (4) held: less harm than in the status quo (by 4.1 [2.7, 5.6]), levels over everyone hide it, and the ring's late acts are a quarter of the status quo's.
+- **Why, likely (not isolated by switching rules off):** the harm is large and measured on each act, so it is charged to those who did it and their later proposals cost more or are refused. No rule looks for a hunted person, and none was needed here.
+- **What remains.** The protection comes after the harm: the first pieces land, and in the worst seed the victim's happiness fell to -11 on a scale whose usual level is 50. Pieces small enough to hide (8.280, weak) are not caught, and do little. Levels over everyone never show it, so harm's peak (L74) must be read per person in every battery, and is not yet in those of the living world.
+
