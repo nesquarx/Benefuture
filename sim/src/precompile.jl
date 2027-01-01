@@ -47,6 +47,7 @@ if ccall(:jl_generating_output, Cint, ()) == 1 && isfile(joinpath(PRECOMPILE_OPT
         # Nothing from the workload may be carried into the image: handles and caches start empty.
         LIB[] = C_NULL
         SYMS[] = Dict{Symbol,Ptr{Cvoid}}()
+        clear_sym_slots!()
         BOOTSTRAP_CACHE[] = nothing
         empty!(HARM_SCHEDULE)
         delete!(task_local_storage(), :bf_memo_accuracy)

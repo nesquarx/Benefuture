@@ -398,18 +398,19 @@ const PARAM_FIELDS = (:alpha, :beta, :gamma, :delta, :kappa, :q_plus, :q_minus, 
                       :sev_irreparable, :sev_irreversible, :sev_longterm, :sev_passing, :sev_timeLoss, :h_window,
                       :deleg_cap, :ehr_margin, :dist_weight)
 
-"The bootstrap parameter vector (`bootstrapParams`)."
-function bootstrap_params()
-    # The Lean constant is read once per process (it is a constant, and `harm_weight` and `fr_permissible`
-    # take it as defaults on every call); each caller gets its own copy.
+"Internal read-only view of the cached bootstrap parameter vector (`bootstrapParams`). Never mutate the returned vector."
+function bootstrap_params_view()
     cached = BOOTSTRAP_CACHE[]
     if cached === nothing || TRACE_CALLS[]
         check(@lccall(sym(:bf_param_count), Csize_t, (Ptr{Cvoid},), C_NULL) == length(PARAM_FIELDS), "field lists must agree")
         cached = lean_floats(@lccall(sym(:bf_bootstrap_params), Ptr{Cvoid}, (Ptr{Cvoid},), C_NULL))
         BOOTSTRAP_CACHE[] = cached
     end
-    copy(cached)
+    cached
 end
+
+"The bootstrap parameter vector (`bootstrapParams`)."
+bootstrap_params() = copy(bootstrap_params_view())
 const BOOTSTRAP_CACHE = Ref{Union{Nothing,Vector{Float64}}}(nothing)
 
 "Whether a parameter vector is admissible: the ranges and joint constraints the proofs rely on."

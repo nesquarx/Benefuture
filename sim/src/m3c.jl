@@ -5600,8 +5600,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             totals = rel_gain[a, :] .+ rel_loss[a, :]
             totals[col_parent.(1:np)] .= relevance_parents(a)
             for c in 1:ncol
-                excess = overflow(balance[a, c], accumulation_threshold(p.overflow_base * base_share[a] * p.allowance[a], p.overflow_factor, totals[c]))
-                balance[a, c] -= excess
+                bal = balance[a, c]
+                bal > 0.0 || continue
+                excess = overflow(bal, accumulation_threshold(p.overflow_base * base_share[a] * p.allowance[a], p.overflow_factor, totals[c]))
+                excess == 0.0 && continue
+                balance[a, c] = bal - excess
                 reinvested[c] += excess
                 overflow_agent[a] += excess
             end

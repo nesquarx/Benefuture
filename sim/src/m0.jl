@@ -69,16 +69,34 @@ end
 "Σ V over the beings a plan touches; in M0 every loss is passing harm (Lean `plan_value_ref`, one call per plan)."
 function plan_value(plan::ToyPlan, p::ToyParams)
     passing = 4  # tier index of passing harm in HARM_SCHEDULE
-    gp, bp = p.gp, bootstrap_params()
+    gp, bp = p.gp, bootstrap_params_view()
     κ, q = bp[10], bp[11]
     check(all(isfinite, plan.du) && all(isfinite, plan.dh), "inputs must be finite")
     check(isfinite(gp.λ) && gp.λ >= 0, "λ must be finite and non-negative")
     check(isfinite(κ) && κ >= 0 && isfinite(q) && q > 1, "κ must be non-negative and q > 1")
     check(1 > gp.α > gp.β > gp.γ > 0, "priorities must satisfy 1 > α > β > γ > 0")
     check(gp.λ >= 0 && gp.qp > 0 && gp.qm > 0, "λ non-negative and exponents positive")
+    n = min(length(plan.du), length(plan.dh))
+    nnz = 0
+    for i in 1:n
+        (plan.du[i] != 0.0 || plan.dh[i] != 0.0) && (nnz += 1)
+    end
+    nnz == 0 && return 0.0
+    du_nz = Vector{Float64}(undef, nnz)
+    dh_nz = Vector{Float64}(undef, nnz)
+    k = 0
+    lasting = p.lasting
+    for i in 1:n
+        dui = plan.du[i]; dhi = plan.dh[i]
+        if dui != 0.0 || dhi != 0.0
+            k += 1
+            du_nz[k] = lasting == 1.0 ? dui : lasting * dui
+            dh_nz[k] = dhi
+        end
+    end
     @lccall(sym(:bf_plan_value), Float64,
           (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Float64, Csize_t, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64),
-          floatarray(lasting_du(plan.du, p)), floatarray(plan.dh), floatarray(HARM_SCHEDULE), Float64(p.th), Csize_t(passing - 1),
+          floatarray(du_nz), floatarray(dh_nz), floatarray(HARM_SCHEDULE), Float64(p.th), Csize_t(passing - 1),
           gp.α, gp.β, gp.γ, gp.λ, κ, q, gp.qp, gp.qm)
 end
 
@@ -90,7 +108,7 @@ recorded change `u`, `h` taken per unit of its plan's magnitude `sizes` times th
 """
 function certain_change(u::AbstractVector{<:Real}, h::AbstractVector{<:Real}, sizes::AbstractVector{<:Real}, size::Real, p::ToyParams)
     passing = 4  # as `plan_value`
-    gp, bp = p.gp, bootstrap_params()
+    gp, bp = p.gp, bootstrap_params_view()
     κ, q = bp[10], bp[11]
     check(length(u) == length(h) == length(sizes) && all(isfinite, u) && all(isfinite, h) && all(isfinite, sizes) && isfinite(size) && size >= 0, "finite records of one length")
     r = lean_floats(@lccall(sym(:bf_certain_change), Ptr{Cvoid},

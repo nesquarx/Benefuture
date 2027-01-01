@@ -11,6 +11,10 @@ What a being gains from one source: `share` of `min(reach, source) - level` when
 function learning_gain(level::Real, reach::Real, source::Real, share::Real)
     check(isfinite(level) && isfinite(source) && !isnan(reach), "a finite level and source, and a reach that is a number")
     check(0 <= share <= 1, "share in [0, 1]")
+    if !TRACE_CALLS[]
+        cap = source < reach ? source : reach
+        (cap > level && share != 0.0) || return 0.0
+    end
     @lccall(sym(:bf_learning_gain), Float64, (Float64, Float64, Float64, Float64), level, reach, source, share)
 end
 

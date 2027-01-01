@@ -6165,3 +6165,14 @@ Enabled mid-run `forks` and `merges` under `actor_person = true` in `sim/src/m3c
 - **Speed.** Clusters, accuracies and audit means are each read once in place of every time they are asked for, with results the same bit for bit: 400 months of `:bf` take 29 s in place of 72 s.
 - **Looked at and withdrawn:** a seed that seemed to stall in silence was logged all along (the wrong field was read), and with settled learning it starts in month 37.
 - **Left open:** later generations are not better schooled than earlier ones, which the back-test asks for. In one century seed of eight Benefuture's economy goes a year with a single logged act, and in one the status quo's goes a year with none. Models are not scored on the legacy funder's other acts, though 8.136 says immature models are measured while the legacy system works; scoring them may shorten the start.
+
+### 8.274 — PERF1: bit-exact CPU hotspot pass (2027-01-01) [P]
+
+Profiled a 120-month `:bf` unified (`pop = true`, seed `3101`, warm `-O0`) run on `7db2fdfb` (`2.898s`, `1,651.1 MB`, `0.111s` GC, `2,632,738` Lean `ccall`s; top 3 exports on a 24-month trace: `bf_learning_gain` 43.3%, `bf_overflow` 15.8%, `bf_accumulation_threshold` 15.8%; `bf_param_count` + `bf_bootstrap_params` 5.0%). Applied four bit-exact optimizations: per-callsite `Ptr{Cvoid}` slot caching in `sim/src/lean.jl` (cleared in `load_lean_lib()` and `precompile.jl`), zero-copy `bootstrap_params_view()` (`economy.jl`) + nonzero-compacted `plan_value` (`m0.jl`), zero-gain fast-path in `learning_gain` (`learning.jl`), and zero-balance fast-path for `overflow`/`accumulation_threshold` (`m3c.jl:5603`).
+
+- **Pre-registered predictions (judged honestly):**
+  - (1) Structural bit-exact (`determinism_tests.jl` `24/24`): **HIT** (`14/14` + `2/2` + `8/8`, identical to `7db2fdfb`).
+  - (2) Warm runtime `<= 2.15s` (`>= 25%` faster): **MISS** (`2.602s` warm2 / `2.676s` warm1, **`-10.2%`** faster; under `-O0` unoptimized Julia overhead in `m3c.jl`/`unified.jl` closures and `floatarray` dominates).
+  - (3) Heap allocations `<= 1,400 MB` (`>= 15%` fewer): **MISS** (`1,584.4 MB`, **`-4.0%`** / `-66.7 MB`; GC `0.111s -> 0.100s`).
+- **Implication for `GPU1`:** Single-run 120-month unified worlds are control-flow/branch-heavy and scalar-FFI-bound (`~2.6s` on CPU), so the natural GPU acceleration target on Apple Silicon (`M1 Pro`, 16-core GPU, Metal 4) is a **data-parallel batched kernel runner** (`KernelAbstractions.jl` / `Metal.jl`) for parallel multi-seed / vectorized value & learning sweeps (`plan_value`, `learning_gain`, `overflow`, `being_value`), guarded against the CPU reference.
+
