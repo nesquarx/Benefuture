@@ -102,7 +102,7 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool =
                        relative_bar::Bool = (arm == :bf && pop), chains::Bool = (arm == :bf && pop),
                        art::Bool = (arm == :bf && pop), culture::Bool = (arm == :bf && pop),
                        accession::Bool = pop, averted::Bool = (arm == :bf && pop),
-                       uncovered::Bool = false, trials::Bool = uncovered && arm == :bf,   # 8.277: acts no model covers (the world's, both arms) and the trials the commons funds on them
+                       uncovered::Bool = false, flood::Integer = 0, trials::Bool = uncovered && arm == :bf,   # 8.277: acts no model covers (the world's, both arms) and the trials the commons funds on them
                four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true,
                everyone::Bool = true, endowment_total::Real = 0.0, happiness_bottom::Bool = true,
                work_time::Bool = true, time_rate::Real = 1.0, n_pop::Integer = 120,
@@ -197,7 +197,7 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool =
         # S16, 8.134 (UW16 stage 4, P121): automatic threshold perturbations carry a prediction and revert if off-track.
         (predict_thresholds && pop && bf ? (predict_thresholds = true,) : (;))...,
         averted_params = averted ? AvertedParams() : nothing,
-        trial_arrivals = uncovered ? TrialArrivals() : nothing, trials_params = trials ? TrialParams(all_cap = 40) : nothing,
+        trial_arrivals = uncovered ? TrialArrivals(flood = flood) : nothing, trials_params = trials ? TrialParams(all_cap = 40) : nothing,
     )
     gov(trace) = M5Params(trace, 1:4; decisions = decisions, colluders = colluders, stealth = true,
                           loyalty = 2.0, p_delegate = 0.2, p_new_model = 0.01, advap = bf,

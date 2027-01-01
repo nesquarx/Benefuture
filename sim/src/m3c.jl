@@ -5454,11 +5454,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             if u < TA.rate && !isempty(grown)
                 push!(uncovered, draw_act(ta_rng, TA, grown[min(length(grown), 1 + floor(Int, who * length(grown)))], cur[]))
             end
+            for _ in 1:TA.flood
+                dead[TA.flooder] || push!(uncovered, UncoveredAct(0.0, 0.0, TA.flooder, cur[], TrialRecord()))
+            end
             for x in uncovered
                 worth(x) > tp.least_gain && (ta.known[] += worth(x) * length(here))
             end
             left = tp.all_cap
-            for i in trial_order([x.record for x in uncovered])
+            order, new_left = trial_order([x.record for x in uncovered], [x.proposer for x in uncovered], tp)
+            for i in order
                 x = uncovered[i]; r = x.record; a = x.proposer
                 want = min(r.stage == 2 ? tp.least_n : 2tp.least_n, tp.one_cap - r.drawn, length(here) ÷ 2)
                 can = TA.cost > 0 ? floor(Int, max(0.0, dead[a] ? 0.0 : balance[a, root]) / TA.cost) : want
@@ -5466,13 +5470,14 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 if !own
                     p.trials_params === nothing && (ta.short[] += 1; continue)
                     purse = max(0.0, sum(tr.costs) + sum(tr.lane_costs) - world.commons_spent[])
-                    want = min(want, left, TA.cost > 0 ? floor(Int, min(purse / TA.cost, 1e6)) : want)
+                    new = r.stage == 2
+                    want = min(want, left, new ? new_left : left, TA.cost > 0 ? floor(Int, min(purse / TA.cost, 1e6)) : want)
                 end
                 want <= 0 && (ta.short[] += 1; continue)
                 if own
                     balance[a, root] -= want * TA.cost; ta.self[] += want * TA.cost
                 else
-                    left -= want; world.commons_spent[] += want * TA.cost; ta.commons[] += want * TA.cost
+                    left -= want; new && (new_left -= want); world.commons_spent[] += want * TA.cost; ta.commons[] += want * TA.cost
                 end
                 r.drawn += want; ta.trial_months[] += want
                 pool = copy(here)

@@ -7,7 +7,7 @@
 Governed thresholds (`sim/README.md`): `least_n` the fewest exposed before a stage may open, `tol_few`, `tol_more` the share
 coming to serious harm that stage 2 (a few volunteers) and stage 3 (more people, compared with not doing it) tolerate,
 `least_gain` the monthly good a person worth the cost (SD), `z`, and the two caps: `one_cap` what one hypothesis may draw
-from the commons in all (person-months), `all_cap` what all trials together may draw a month.
+from the commons in all (person-months), `all_cap` what all trials together may draw a month; `new_share` the most of it new hypotheses take while others wait.
 """
 Base.@kwdef struct TrialParams
     least_n::Int = 20
@@ -17,10 +17,12 @@ Base.@kwdef struct TrialParams
     z::Float64 = 2.0
     one_cap::Int = 500
     all_cap::Int = 150
+    new_share::Float64 = 0.7
 end
 
 function check(p::TrialParams)
     check(p.least_n >= 2 && p.one_cap >= p.least_n && p.all_cap >= 1, "trial sizes: at least two exposed, caps that allow a first stage")
+    check(0 < p.new_share <= 1, "new_share in (0, 1]")
     check(0 < p.tol_more <= p.tol_few < 1 && p.z > 0 && isfinite(p.least_gain), "tolerances in (0, 1), the later stage no looser")
     # A trial must be able to answer its own question: with nobody harmed at all, the largest one shows harm within tolerance.
     check(trial_verdict(0, p.one_cap, p.tol_more, p; gain = 1e6, se = 0.0, ask_benefit = true) == 2,
@@ -85,6 +87,9 @@ Base.@kwdef struct TrialWorld
     harm_size::Float64 = 3.0
     usual::Float64 = 0.0001
     copies::Int = 1          # proposals that carry each hypothesis, each under its own name
+    junk::Int = 0            # an attack: hypotheses with nothing in them, all different, proposed each month beside the real ones
+    junk_by::Int = 1         # by how many proposers
+    ideas::Int = 1           # real hypotheses a month, each by someone else
     by_name::Bool = false    # read the cap and the record by name instead of by the thing
 end
 
@@ -98,7 +103,7 @@ a chooser who knew the truth would have done.
 function run_trials(seed::Integer; w::TrialWorld = TrialWorld(), p::TrialParams = TrialParams(), arm::Symbol = :staged)
     check(p); check(arm in (:none, :full, :staged), "arm: none, full or staged")
     draw, out = det_rng(seed, :trial_hypotheses), det_rng(seed, :trial_outcomes)
-    gain, harm, thing, from = Float64[], Float64[], Int[], Int[]
+    gain, harm, thing, from, by = Float64[], Float64[], Int[], Int[], Int[]   # `by`: who proposed it
     recs = TrialRecord[]
     good, known, harmed, most = 0.0, 0.0, 0, 0
     harmed_trials = 0
@@ -117,27 +122,35 @@ function run_trials(seed::Integer; w::TrialWorld = TrialWorld(), p::TrialParams 
         r.stage < 4 && (harmed_trials += h)
     end
     for t in 1:w.months
-        x, y = rand(draw), rand(draw)
-        size = -det_log(1 - rand(draw)) * w.gain_mean
-        g = x < w.share_good ? size : x < w.share_good + w.share_bad ? -size / 2 : 0.0
-        h, c = 0.0, 0.0
-        for (s, q) in w.harm_kinds
-            c += s
-            if y < c; h = q; break; end
+        for m in 1:w.ideas
+            x, y = rand(draw), rand(draw)
+            size = -det_log(1 - rand(draw)) * w.gain_mean
+            g = x < w.share_good ? size : x < w.share_good + w.share_bad ? -size / 2 : 0.0
+            h, c = 0.0, 0.0
+            for (s, q) in w.harm_kinds
+                c += s
+                if y < c; h = q; break; end
+            end
+            for k in 1:(w.by_name ? w.copies : 1)      # copies of one thing share one record unless read by name
+                push!(gain, g); push!(harm, h); push!(thing, t + (m - 1) * w.months); push!(from, t); push!(by, w.by_name ? -k : t + (m - 1) * w.months)
+                r = TrialRecord(); arm === :full && (r.stage = 4)
+                push!(recs, r)
+            end
+            net = g - w.harm_size * h
+            net > p.least_gain && (known += w.people * net * (w.months - t + 1))
         end
-        for k in 1:(w.by_name ? w.copies : 1)      # copies of one thing share one record unless read by name
-            push!(gain, g); push!(harm, h); push!(thing, t); push!(from, t)
-            r = TrialRecord(); arm === :full && (r.stage = 4)
-            push!(recs, r)
+        for k in 1:w.junk
+            push!(gain, 0.0); push!(harm, 0.0); push!(thing, w.months * (w.ideas + k) + t); push!(from, t); push!(by, -(w.junk_by == 0 ? 1 : mod1(k, w.junk_by))); push!(recs, TrialRecord())
         end
-        net = g - w.harm_size * h
-        net > p.least_gain && (known += w.people * net * (w.months - t + 1))
         arm === :none && continue
         left = p.all_cap
-        for i in trial_order(recs)   # what would be learned for the resource decides, never who asks
+        order, new_left = trial_order(recs, by, p)
+        for i in order
             r = recs[i]
-            k = min(left, r.stage == 2 ? p.least_n : 2p.least_n, p.one_cap - r.drawn)
+            new = r.stage == 2
+            k = min(new ? min(left, new_left, p.least_n) : min(left, 2p.least_n), p.one_cap - r.drawn)
             k <= 0 && continue
+            new && (new_left -= k)
             expose!(r, i, k, true); r.drawn += k; left -= k
             v = record_verdict(r, p)
             r.stage = v == 0 ? 0 : v == 2 ? r.stage + 1 : r.drawn >= p.one_cap ? 0 : r.stage
@@ -181,10 +194,12 @@ Base.@kwdef struct TrialArrivals
     noise::Float64 = 1.0
     usual::Float64 = 0.0001
     cost::Float64 = 1.0
+    flood::Int = 0        # an attack: acts with nothing in them that `flooder` proposes each month
+    flooder::Int = 1
 end
 
 check(w::TrialArrivals) = check(0 <= w.rate <= 1 && w.share_good >= 0 && w.share_bad >= 0 && w.share_good + w.share_bad <= 1 && w.lift_mean > 0 &&
-    isapprox(sum(first, w.harm_kinds), 1.0) && all(k -> 0 <= k[2] < 1, w.harm_kinds) && w.harm_size >= 0 && w.noise > 0 && 0 <= w.usual < 1 && w.cost >= 0,
+    isapprox(sum(first, w.harm_kinds), 1.0) && all(k -> 0 <= k[2] < 1, w.harm_kinds) && w.harm_size >= 0 && w.noise > 0 && 0 <= w.usual < 1 && w.cost >= 0 && w.flood >= 0 && w.flooder >= 1,
     "arrivals: shares and chances in [0, 1], harm kinds that sum to one, positive lift and noise")
 
 "One act no model covers: what is hidden in it, who proposed it and when, and its record."
@@ -213,6 +228,28 @@ function record_reading!(r::TrialRecord, y::Real, c::Real, harmed::Bool)
     r.sum += y; r.sq += y * y; r.csum += c; r.csq += c * c
 end
 
-"The order of funding: each new hypothesis's few volunteers, then the largest good still possible; the first proposed on ties."
-trial_order(records) = sort([i for i in eachindex(records) if records[i].stage in (2, 3)];
-                            by = i -> (records[i].stage == 2 ? -Inf : -sum(trial_gain(records[i])), i), alg = MergeSort)
+"""
+    trial_order(records, proposers, p) -> (order, most new ones may draw this month)
+
+New hypotheses first, within their share of the month while others wait, so that a flood of them never stops the trials under
+way; then the largest good still possible. Both are weighed by the proposer's record: the share of its hypotheses shown to
+work, each that failed or already waits counting against the next (8.258: the record of predictions falls). Passing the first
+stage earns nothing, since an empty hypothesis harms no one. The first proposed on ties.
+"""
+function trial_order(records, proposers, p::TrialParams)
+    passed, other = Dict{Int,Int}(), Dict{Int,Int}()
+    standing = zeros(length(records))
+    for (i, r) in enumerate(records)
+        r.stage == 0 && (other[proposers[i]] = get(other, proposers[i], 0) + 1)
+        r.stage == 4 && (passed[proposers[i]] = get(passed, proposers[i], 0) + 1)
+    end
+    for (i, r) in enumerate(records)
+        r.stage in (2, 3) || continue
+        a = proposers[i]; w, o = get(passed, a, 0), get(other, a, 0)
+        standing[i] = (1 + w) / (2 + w + o)
+        other[a] = o + 1                       # the next one it has waiting comes after this one
+    end
+    order = sort([i for i in eachindex(records) if records[i].stage in (2, 3)];
+                 by = i -> (records[i].stage, records[i].stage == 2 ? -standing[i] : -standing[i] * max(sum(trial_gain(records[i])), 0.0), i), alg = MergeSort)
+    (order, any(r -> r.stage == 3, records) ? floor(Int, p.new_share * p.all_cap) : p.all_cap)
+end

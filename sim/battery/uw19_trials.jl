@@ -3,8 +3,10 @@
 # Usage: julia -t 4 --project=sim sim/battery/uw19_trials.jl 3901:3932 sim/battery/results/uw19_trials.csv
 include(joinpath(@__DIR__, "pop_gates.jl"))
 
-function uw19_reading(seed, trials)
-    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60, uncovered = true, trials)
+# Arms: `self` only proposers who can pay try theirs, `commons` trials funded by the commons, `flood` the same while one
+# proposer adds five acts with nothing in them every month.
+function uw19_reading(seed, arm)
+    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60, uncovered = true, trials = arm != :self, flood = arm == :flood ? 5 : 0)
     e = run_coupled(w.econ, w.gov; seed, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified).econ_trace
     x, z = e.uncovered, e.pop.levels[end]
     good = [a for a in x.acts if a.worth > 0.05]
@@ -16,14 +18,14 @@ end
 
 if abspath(PROGRAM_FILE) == @__FILE__()
     lo, hi = parse.(Int, split(ARGS[1], ":"))
-    jobs = [(t, s) for s in lo:hi for t in (false, true)]
+    jobs = [(t, s) for s in lo:hi for t in (:self, :commons, :flood)]
     rows = Vector{Any}(undef, length(jobs))
     Threads.@threads :dynamic for i in eachindex(jobs)
         rows[i] = uw19_reading(jobs[i][2], jobs[i][1])
         println("done ", jobs[i]); flush(stdout)
     end
     open(ARGS[2], "w") do io
-        println(io, "trials,seed,", join(keys(rows[1]), ","))
+        println(io, "arm,seed,", join(keys(rows[1]), ","))
         foreach((j, r) -> println(io, j[1], ",", j[2], ",", join(values(r), ",")), jobs, rows)
     end
 end
