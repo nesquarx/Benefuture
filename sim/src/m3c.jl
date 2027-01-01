@@ -473,6 +473,8 @@ struct M3cParams
     split_hunt::Int              # world, adversary (8.281): the one being the splitters hunt (0 = the being just above the floor group, 8.181)
     split_points::Float64        # world, adversary (8.281): what each piece takes from the one hunted
     trials_params::Union{Nothing,TrialParams}    # governed (8.258, 8.277): trials the commons funds in stages; nothing = only proposers who can pay try theirs
+    market_basics_share::Float64 # world (REAL-SQ v2): share of poorest households experiencing market-allocated basics insecurity (0.0 = universal basics-first)
+    init_endowment::Vector{Float64} # world (REAL-SQ v2): per-agent starting wealth overriding uniform `endowment` (empty = uniform)
 end
 
 """
@@ -562,7 +564,11 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    judge_decay::Real = 0.98, judge_rec_cap::Integer = 40, judge_cal_min::Integer = 3, ra_ema::Real = 0.9, ra_reserve_cap_share::Real = 0.4, major_fallback_share::Real = 0.35, leg_th_drift::Real = 0.003, leg_th_floor::Real = 0.5, ra_commons_fallback::Bool = true, fractal_purse_root::Bool = false,
                    averted_params::Union{Nothing,AvertedParams} = nothing, averted_p_step_in::Real = 0.5,
                    trial_arrivals::Union{Nothing,TrialArrivals} = nothing, trials_params::Union{Nothing,TrialParams} = nothing,
-                   split_hunt::Integer = 0, split_points::Real = 0.0)
+                   split_hunt::Integer = 0, split_points::Real = 0.0,
+                   market_basics_share::Real = 0.0, init_endowment = Float64[])
+    check(isfinite(market_basics_share) && 0 <= market_basics_share <= 1, "market_basics_share in [0, 1]")
+    check(isempty(init_endowment) || (length(init_endowment) == length(agents) && all(x -> isfinite(x) && x >= 0, init_endowment)),
+          "init_endowment empty or one non-negative finite value per agent")
     check(split_hunt >= 0 && isfinite(split_points) && split_points >= 0, "split_hunt a being or 0, split_points at least 0")
     trial_arrivals === nothing || check(trial_arrivals)
     trials_params === nothing || check(trials_params)
@@ -612,7 +618,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
            all(x -> isfinite(x) && x >= 0, tier_σ) && issorted(tier_σ; rev = true))) && (isempty(tier_σ) ? isempty(tier_thresholds) : true) &&
           0 <= newborn_min <= 1 && newborn_maturity >= 0,
           "tiers: one noise per tier (thresholds + 1), ascending thresholds in [0, 1], noise non-negative and non-increasing with the tier; newborn minimum personhood in [0, 1], maturity non-negative")
-    check(g_screen in (:pooled, :entity, :both) && isfinite(g_view_σ) && g_view_σ >= 0 && escrow_delay >= 0 && isfinite(admin_view_σ) && admin_view_σ >= 0, "g_screen is :pooled, :entity or :both, and g_view_σ, escrow_delay, admin_view_σ are non-negative")
+    check(g_screen in (:pooled, :entity, :both, :profit) && isfinite(g_view_σ) && g_view_σ >= 0 && escrow_delay >= 0 && isfinite(admin_view_σ) && admin_view_σ >= 0, "g_screen is :pooled, :entity, :both or :profit, and g_view_σ, escrow_delay, admin_view_σ are non-negative")
     check(all(d -> 1 <= d <= length(known), art_domains) && art_audience >= 10 &&
           isfinite(art_confound) && 0 <= art_confound < 0.9 &&
           isfinite(art_surplus_weight) && art_surplus_weight >= 0 &&
@@ -774,7 +780,8 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
               collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds, work_time_params,
               Float64(judge_decay), Int(judge_rec_cap), Int(judge_cal_min), Float64(ra_ema), Float64(ra_reserve_cap_share), Float64(major_fallback_share), Float64(leg_th_drift), Float64(leg_th_floor), ra_commons_fallback, fractal_purse_root,
-              averted_params, Float64(averted_p_step_in), trial_arrivals, Int(split_hunt), Float64(split_points), trials_params)
+              averted_params, Float64(averted_p_step_in), trial_arrivals, Int(split_hunt), Float64(split_points), trials_params,
+              Float64(market_basics_share), isempty(init_endowment) ? Float64[] : collect(Float64, init_endowment))
 end
 
 distance(x, y) = sqrt(sum(abs2, x .- y))
@@ -1625,7 +1632,11 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     rate_gain, rate_loss = decay_rate_for(1.0; λpos = p.λpos, λneg = p.λneg), decay_rate_for(-1.0; λpos = p.λpos, λneg = p.λneg)
     balance = zeros(na, ncol)
     for c in [1:nleaves(); col_parent.(1:np); root]
-        balance[:, c] .= p.endowment
+        if isempty(p.init_endowment)
+            balance[:, c] .= p.endowment
+        else
+            balance[:, c] .= p.init_endowment
+        end
     end
     # Fork slots are not entities until their fork: no endowment, no proposals; each identity's share of the base
     # accumulation allowance (`base_share`) splits at a fork like its balance (identity step 2, L123).
@@ -2156,6 +2167,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # UW14 (8.234): the living world's supply. `month_ord` is the share of ordinary use reached this month.
     supply_on = learn && priced_pop && p.pop_supply !== nothing
     month_ord = Ref(1.0); month_unmet = Ref(0.0); month_in = Ref(0.0)
+    market_unmet = Float64[]
     age_share(b) = isempty(p.pop_support_ages) ? 1.0 : p.pop_support_ages[min(being_age[b] ÷ p.pop_year + 1, length(p.pop_support_ages))]
     function alive_worth()
         local worth = 0.0
@@ -2220,7 +2232,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     base_rate_leaves = Int[]   # leaves open as the base-rate forecast (8.179)
     gated_leaves = Int[]   # leaves still in score-only start after the economy opened (8.176)
     converge_step = Ref(0)
-    legacy_bal = fill(p.endowment, na)
+    legacy_bal = isempty(p.init_endowment) ? fill(p.endowment, na) : copy(p.init_endowment)
     leg_th = Ref(1.0)
     # Imperfect agents (8.31): each agent's choice-noise ceiling per true domain, inverse to its skill
     # there on average; its choices draw noise on their own stream.
@@ -2981,7 +2993,31 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         month_ord[] = ord; month_unmet[] = unmet
         harm = unmet_harm(unmet)
         ord_lost = LS.value_use * (1.0 - p.pop_supply.basics) * (1.0 - ord)
-        if p.happiness_bottom && unmet > 0
+        if p.market_basics_share > 0
+            resize!(market_unmet, length(being_alive))
+            fill!(market_unmet, unmet)
+            alive_b = [b for b in eachindex(being_alive) if being_alive[b]]
+            if !isempty(alive_b)
+                sort!(alive_b; by = b -> (sum(@view balance[supporter(b), :]), b))
+                k_insec = min(length(alive_b), max(0, round(Int, p.market_basics_share * length(alive_b))))
+                for idx in 1:k_insec
+                    market_unmet[alive_b[idx]] = max(unmet, 0.35)
+                end
+            end
+            for b in alive_b
+                ub = market_unmet[b]
+                if ub > 0
+                    if p.happiness_bottom
+                        h1 = ord_lost > 0 ? max(s.h[b] - lp.sd * ord_lost, min(s.h[b], husual[b] - lp.h_bottom)) : s.h[b]
+                        s.h[b] = happiness_shortage(h1, husual[b], ub; bottom = lp.h_bottom, rate = lp.h_shortage_rate)
+                    else
+                        s.h[b] -= lp.sd * (unmet_harm(ub) + ord_lost)
+                    end
+                elseif ord_lost > 0
+                    s.h[b] -= lp.sd * ord_lost
+                end
+            end
+        elseif p.happiness_bottom && unmet > 0
             for b in eachindex(being_alive)
                 if being_alive[b]
                     h1 = ord_lost > 0 ? max(s.h[b] - lp.sd * ord_lost, min(s.h[b], husual[b] - lp.h_bottom)) : s.h[b]
@@ -3124,7 +3160,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # record is lowered, and no balance or reputation is written.
     function body_month!()
         n = length(s.u)
-        short = fill(BP.hunger && supply_on ? food_shortfall(1.0 - month_unmet[], BP) : 0.0, n)
+        short = (p.market_basics_share > 0 && length(market_unmet) == n) ?
+                Float64[BP.hunger && supply_on ? food_shortfall(1.0 - market_unmet[b], BP) : 0.0 for b in 1:n] :
+                fill(BP.hunger && supply_on ? food_shortfall(1.0 - month_unmet[], BP) : 0.0, n)
         short[1] > 0 && (body_hungry[] += 1)
         gained = Float64[max(s.u[b] - body_u[b], 0.0) for b in 1:n]
         # A being not yet grown is being brought up, so what it has learned is in use (assumption); a grown being's share is the world's.
@@ -4653,6 +4691,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         # blind to what others accepted this step; `:both` adds the pooled screen on top.
         g_views = Dict{Int,ToyState}()
         function g_ok(a, pred)
+            p.g_screen == :profit && return true
             p.g_screen == :pooled && return gchoose(screened(), [pred], t) == 2 || (refused.admin[] += 1; false)
             v = get!(g_views, a) do
                 tier = agent_tier_final(a)
