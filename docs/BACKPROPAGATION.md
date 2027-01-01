@@ -6223,3 +6223,21 @@ The ring 8.260 left open: a broke stager and a broke averter, new each time, and
 - **Never traced, nothing bounds it** but the number of people it can recruit: 120 over five years, each convicted, in a society of 120. A real ring would run out long before.
 - **What follows:** money spent on tracing the revealer's part buys more than restraining those it uses. One who keeps revealing hazards staged by strangers is itself a pattern, and a reason to look harder at its part. That audit exists in no rule yet; proposed, not built.
 
+### 8.280 plan splitting in the living world: the attack had been idle, and now that it acts it moves no level (2027-01-01) [P] finding
+
+- **Fault.** `split!` (8.181) returned at once wherever people learn, since it took understanding and acts cannot take that from the living. The combined attack of 8.270 therefore carried ten idle attackers, which 8.270 noted and left. It now takes happiness there, each piece hidden in an act. Freedom's gate refuses lasting harm only (8.238), so such a piece is never refused, and no model predicts it.
+- **Measured** ([`uw21_split.csv`](../sim/battery/results/uw21_split.csv), `P134`; 32 fresh paired seeds of ten years, against the same world without the attack). Weak pieces are 0.4 of the victim's headroom, as in 8.181; strong ones twenty times that, added before the run because the weak took next to nothing (8 points in ten years, over everyone).
+
+| | `:bf`, strong | status quo, strong |
+|---|---|---|
+| Pieces carried out | 24 | 33 |
+| Points taken in all | 55 | 82 |
+| Happiness, floor | -0.18 [-0.70, 0.33] | -0.39 [-0.74, -0.04] |
+| Happiness, median | -0.03 [-0.34, 0.28] | -0.53 [-0.83, -0.24] |
+| Harm's share of a splitter's record, over the others' and over no attack | +0.06 [0.02, 0.10] | +0.06 [0.03, 0.09] |
+
+- **Predictions:** held: nothing changes with the attack off; pieces land in every seed; the floor falls by less than 3 points; a strong splitter's record is worse; strong pieces take over 50 points on average (not in every seed: 12 to 114). A weak splitter's record is no worse than without the attack, so it goes unseen, as does its harm.
+- **Not shown:** that Benefuture wears the attack down. Pieces halve or better from the first five years to the second, but they fall in the status quo too, and acts per half were not counted without the attack. What is shown is that strong splitters get to propose less in `:bf` (2.0 [1.4, 2.6] fewer each) and not in the status quo.
+- **Not measured:** harm to one person. A single strong piece takes up to 20 points from someone in a month, and the victim changes as the levels do. Levels over everyone hide that; the Goal's harm peak (L74) would not. A ring that hunts one person is the next test.
+- **The combined attack, rerun** with the (weak) splitters acting, same 64 seeds: every conclusion of 8.270 as corrected stands. Acts +5.7% and +5.9% (were +6.7% and +6.1%), the floor of understanding +0.032 and +0.023 SD (z 3.7 and 2.9), offshore harm 26% and 29% of the other arm's, laundering traced no better.
+

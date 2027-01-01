@@ -4916,3 +4916,6 @@ include(joinpath(@__DIR__, "probe_p132_tests.jl"))
 
 # UW17 trials, living (P133): acts no model covers and trials on them in the living world; alone: julia --project=sim sim/test/probe_p133.jl
 include(joinpath(@__DIR__, "probe_p133_tests.jl"))
+
+# UW17 plan splitting, living (P134): alone: julia --project=sim sim/test/probe_p134.jl
+include(joinpath(@__DIR__, "probe_p134_tests.jl"))
