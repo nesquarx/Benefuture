@@ -7,13 +7,14 @@
     LawParams(; ...)
 
 Governed thresholds (`sim/README.md`): `trial_months` how long a change is tried, `share` of the places that try it, `review`
-months after which a standing law is tried again one step weaker, `z`; `keep`: at a review the law stands unless the weaker
+months after its last change or review in which a standing law is tried one step weaker, in `review_share` of the places, `z`; `keep`: at a review the law stands unless the weaker
 form is shown better (`true`), or lapses a step unless it is shown better than the weaker form (`false`).
 """
 Base.@kwdef struct LawParams
     trial_months::Int = 24
     share::Float64 = 0.5
     review::Int = 60
+    review_share::Float64 = 0.2
     z::Float64 = 2.0
     keep::Bool = true
 end
@@ -66,19 +67,20 @@ looked at again. Returns the value gained over no laws, the same for a chooser w
 """
 function run_laws(seed::Integer; w::LawWorld = LawWorld(), p::LawParams = LawParams(), arm::Symbol = :tried)
     check(arm in (:none, :all, :tried, :unreviewed), "arm: none, all, tried or unreviewed")
-    check(p.trial_months >= 2 && p.review >= 1 && p.z > 0 && 0 < p.share < 1 && w.places >= 4, "a trial of at least two months, at least four places")
+    check(p.trial_months >= 2 && p.review >= 1 && p.z > 0 && 0 < p.share < 1 && 0 < p.review_share < 1 && w.places >= 4, "a trial of at least two months, at least four places")
     place, draw, out = (det_rng(seed, s) for s in (:law_places, :law_trials, :law_outcomes))
     nd = length(w.domains)
     local_rate = [1 + w.spread * (2rand(place) - 1) for _ in 1:w.places, _ in 1:nd]
     force = fill(arm === :all ? 3 : 1, nd)
     began, tried, decided = zeros(Int, nd), fill(0, nd), zeros(Int, nd)      # month the trial began, force on trial, last decision
     in_trial = falses(w.places, nd)
+    reviewed = zeros(Int, nd)      # its own clock: trying a tighter form must not put the review off
     sum_trial = zeros(w.places, nd)
     seen_harm, seen_n = zeros(nd), zeros(Int, nd)
     log = NamedTuple{(:month, :domain, :from, :to),NTuple{4,Int}}[]
     gained = known = 0.0
     kept_at = zeros(Int, w.months, nd)
-    ktrial = clamp(round(Int, p.share * w.places), 2, w.places - 2)
+    few(x) = clamp(round(Int, x * w.places), 2, w.places - 2)
     for t in 1:w.months, (i, d) in enumerate(w.domains)
         # the month as it happens, and as it is measured
         on = d.from <= t <= d.to
@@ -99,11 +101,11 @@ function run_laws(seed::Integer; w::LawWorld = LawWorld(), p::LawParams = LawPar
         if began[i] == 0
             # one step tighter while there is a case for it, one weaker once a standing law is due for review
             top = seen_n[i] > 0 && may_mandate(seen_harm[i] / seen_n[i]) ? 3 : 2
-            due = arm === :tried && force[i] > 1 && t - decided[i] >= p.review
+            due = arm === :tried && force[i] > 1 && t - reviewed[i] >= p.review
             next = due ? force[i] - 1 : force[i] < top && (decided[i] == 0 || t - decided[i] >= p.trial_months) ? force[i] + 1 : 0
             next == 0 && continue
             began[i], tried[i] = t, next
-            in_trial[:, i] .= false; in_trial[randperm(draw, w.places)[1:ktrial], i] .= true
+            in_trial[:, i] .= false; in_trial[randperm(draw, w.places)[1:few(due ? p.review_share : p.share)], i] .= true
             sum_trial[:, i] .= 0.0
         elseif t - began[i] >= p.trial_months
             months = t - began[i]
@@ -118,6 +120,7 @@ function run_laws(seed::Integer; w::LawWorld = LawWorld(), p::LawParams = LawPar
                 escape_accept([mb, ma], [sb, sa]; gains = max(ma - mb, 0.0), harms = max(mb - ma, 0.0), irreparable = 0, z = p.z) ? tried[i] : force[i]
             end
             new != force[i] && push!(log, (month = t, domain = i, from = force[i], to = new))
+            (weaker || new != force[i]) && (reviewed[i] = t)
             force[i] = new; decided[i] = t; began[i] = 0
         end
     end

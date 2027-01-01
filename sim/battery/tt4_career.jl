@@ -24,14 +24,19 @@ end
 if abspath(PROGRAM_FILE) == @__FILE__()
     lo, hi = parse.(Int, split(ARGS[1], ":")); steps = length(ARGS) > 2 ? parse(Int, ARGS[3]) : 480
     jobs = [(i, s) for s in lo:hi for i in eachindex(CAREER_ARMS)]
-    rows = Vector{Any}(undef, length(jobs))
-    done = Threads.Atomic{Int}(0)
-    Threads.@threads :dynamic for i in eachindex(jobs)
-        rows[i] = tt4_reading(jobs[i][2], CAREER_ARMS[jobs[i][1]].second, steps)
-        println(Threads.atomic_add!(done, 1) + 1, "/", length(jobs)); flush(stdout)
-    end
-    open(ARGS[2], "w") do io
-        println(io, "arm,seed,", join(keys(rows[1]), ","))
-        foreach((j, r) -> println(io, CAREER_ARMS[j[1]].first, ",", j[2], ",", join(values(r), ",")), jobs, rows)
+    # each run is written as it ends and skipped when already there, so a restart loses nothing
+    have = isfile(ARGS[2]) ? Set(join(split(l, ",")[1:2], ",") for l in eachline(ARGS[2])) : Set{String}()
+    name(j) = string(CAREER_ARMS[j[1]].first, ",", j[2])
+    left = filter(j -> !(name(j) in have), jobs)
+    lk, n = ReentrantLock(), Ref(length(jobs) - length(left))
+    Threads.@threads :dynamic for j in left
+        r = tt4_reading(j[2], CAREER_ARMS[j[1]].second, steps)
+        lock(lk) do
+            open(ARGS[2], "a") do io
+                isempty(have) && n[] == 0 && println(io, "arm,seed,", join(keys(r), ","))
+                println(io, name(j), ",", join(values(r), ","))
+            end
+            n[] += 1; println(n[], "/", length(jobs)); flush(stdout)
+        end
     end
 end

@@ -6330,3 +6330,23 @@ Threshold tuning 3: a case before a panel opened sooner, in the world under ever
 - **What this does not show:** that panels are useless. Ten years in which a person acts about four times cannot hold a career of crime, and no attacker here persists once priced. Its test is a determined offender over a longer run, or one whose harm is large enough that one more is too many. The bar on gravity rather than count is a question for then.
 - **The column `no_deed`** in the results counts people barred with nothing on record in that one domain; they had it in others.
 
+
+### 8.287 laws made and repealed need no new rule, and must re-earn their place to be repealed (2027-01-01) [P] finding, with one question
+
+Laws (L104, L106) had never been simulated. 8.46 [R] already gives the rule: the line between a duty and a recommendation is a governed threshold. So a law's force in a domain (none, recommended, mandatory) is moved one step at a time, tried in half the places for two years, and adopted by the rule every threshold change uses (`escape_accept`, 8.26.3, 8.38.2). It may be mandatory only against harm beyond freedom's boundary (`fr_permissible`, L136). On its own first: eight domains, thirty years, 20 places (`sim/src/laws.jl`, `P137`; built on seeds 5201:5232, judged on 5233:5264; the world's figures are judged, untested).
+
+| 20 places of 1,000 | Share of what a chooser who knew the truth would gain | Dead law repealed by year 30 |
+|---|---|---|
+| A law stands unless its weaker form is shown better | 0.762 (se 0.004) | 3% |
+| A law lapses a step unless shown better than its weaker form | 0.759 (se 0.004) | 91% |
+| Laws made and never looked at again | 0.780 | 0% |
+| Everything mandatory from the start | 0.836 | never |
+
+- **Held:** the rule earns over 60% of what is possible in both forms; serious hazards end mandatory in over 90% of seeds, one that appears halfway included; nothing below freedom's boundary is ever mandatory; laws are repealed when they must re-earn their place and hardly ever when they stand by default.
+- **Missed: everything mandatory earns more here,** since care is cheap in this world and finding out which laws help takes years. Value is all this compares: mandating trifles is what freedom forbids (L136), and the gap closes as care costs more.
+- **Missed: lapsing does not lose the serious laws** in a large society. In places of 200 it does: they end mandatory in 47 to 69% of seeds against 72 to 100% where laws stand.
+- **A small society cannot tell which laws help:** with 120 people the rule earns 15% of what is possible (20% on the first seeds). It is better than no laws, which was predicted otherwise. The living world has about 130 people, so there laws can only be judged over pooled records or longer spans.
+- **Reviewing costs something:** half the places without a good law for two years at each review took 5.6 points of the gain; a fifth of them takes about 2. `review_share` is 0.2.
+- **Found on the way:** a dead law was first never repealed, because each attempt to tighten it put its review off. The review has its own clock now.
+- **Gaming.** Extra care only while a law is tried passed no useless law here, so the attack is not shown to be answered, only to have no hold on these domains. One trial a domain bounds a flood of proposals, and models measure the outcome, so the word of those who want the law counts for nothing. Not tried: a law that helps its proposers and hurts a few others, which the mean would hide.
+- **Question [OPEN].** Law.txt removes a law "found to be negatively affecting progress", so a law stands by default (`keep = true`, the default here). Freedom's push back on duties (8.46) reads the other way: a mandate should keep showing that it helps. Lapsing repeals dead laws at no cost in a large society and loses good ones in a small one. Candidate homes: L106, Law (Aspects).
