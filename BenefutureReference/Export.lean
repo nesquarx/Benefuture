@@ -25,6 +25,7 @@ import BenefutureReference.Supply
 import BenefutureReference.Learning
 import BenefutureReference.Body
 import BenefutureReference.Averted
+import BenefutureReference.Trials
 
 namespace BenefutureReference.Export
 
@@ -741,5 +742,11 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_averted_reward] def avertedReward (chances harms : FloatArray) (known : USize) (share own sig : Float)
     (informed underDuty averterDuty : UInt8) : Float :=
   averted_reward_ref chances.data harms.data known.toNat share own sig (informed != 0) (underDuty != 0) (averterDuty != 0)
+
+-- Trials the commons funds outside a proven model (8.257, 8.258).
+@[export bf_trial_verdict] def trialVerdict (harmed n n0 : USize) (tol : Float) (askBenefit : UInt8) (gain se least z : Float) : USize :=
+  (trial_verdict_ref harmed.toNat n.toNat n0.toNat tol (askBenefit != 0) gain se least z).toUSize
+@[export bf_harm_found] def harmFound (harmed n n0 : USize) (usual z : Float) : UInt8 :=
+  if (proportion_bounds_ref harmed.toNat n.toNat (sequential_bar_ref n.toNat n0.toNat z)).1 > usual then 1 else 0
 
 end BenefutureReference.Export

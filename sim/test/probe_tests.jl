@@ -4910,3 +4910,6 @@ include(joinpath(@__DIR__, "probe_p130_tests.jl"))
 
 # UW17 step 8 (P131): escape, shadow candidate, and fork/merge under actor_person; alone: julia --project=sim sim/test/probe_p131_tests.jl
 include(joinpath(@__DIR__, "probe_p131_tests.jl"))
+
+# UW17 trials (P132): trials the commons funds in stages, on their own; alone: julia --project=sim sim/test/probe_p132.jl
+include(joinpath(@__DIR__, "probe_p132_tests.jl"))

@@ -22,4 +22,5 @@ import BenefutureReference.Supply
 import BenefutureReference.Learning
 import BenefutureReference.Body
 import BenefutureReference.Averted
+import BenefutureReference.Trials
 import BenefutureReference.Export

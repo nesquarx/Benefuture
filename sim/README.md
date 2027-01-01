@@ -2074,6 +2074,25 @@ start SDs at the floor, a gain made by the reading. The reading is out of the ru
 - `2101:2132`: `floor_u +0.0014 [-0.0014, +0.0042]`, `median_u +0.0005 [-0.0005, +0.0016]`, `deaths +0.0000`, `acts_rel +0.0021 [-0.0021, +0.0063]` (all `equiv = true`); `median_h` `min = 48.47`, `max = 53.95`, `sd = 1.53`, `0/32` below `26.0`.
 - `2001:2032` re-read: `off` had `2/32` below `26.0` (`min = -140.09`, `sd = 37.20`); `on` had `0/32` below `26.0` (`min = 34.85`, `sd = 3.26`), all equivalence margins `true`.
 
+## Trials the commons funds in stages, on their own (UW17, 8.257, 8.258, 8.277; `sim/src/trials.jl`, probe `P132`)
+
+Where no model covers an act and its proposer cannot pay, the commons pays for a trial: a few volunteers (does it harm?), then
+more people compared with not doing it (does it work?), then ordinary use, still watched. Harm is read before benefit, and a
+stage opens only when the one before has answered. The record and the cap belong to the hypothesis, whoever proposes it and
+however often. Each month's budget goes first to every new hypothesis's few volunteers, then to the one whose good may still be
+largest. Wired into nothing. Theorems and counterexamples: `Benefuture/Subgoals/Trials.lean`. Results, with every attempt:
+`battery/results/uw17_trials.md`.
+
+**Parsimony.** One new rule, `trial_verdict_ref`; the bar for repeated reading is `sequential_significant_ref`'s own.
+
+**Toy assumptions.** Same good for everyone; harm is one event of one size and its usual rate is known; stage 1 (on paper) and
+stage 4 (against the best that exists) are left out; volunteers always come; outcomes are reported honestly; a hypothesis is
+recognised without error. The world's figures are judged, unsourced and untested.
+
+**Gaming.** Splitting one hypothesis into many draws no more, provided its fingerprint is recognised (errors there are not
+modelled). Repeating a trial until it passes meets a rising bar. Open: hiding harm in the first stage, and a hypothesis altered
+just enough to count as new.
+
 ## Governed thresholds
 
 Debts in their own domain (UW16 stage 2b; `currencies_apart`): no new governed threshold. World: `frivolous_until`, the last month a frivolous reporter reports (0 = never stops).
@@ -2123,6 +2142,7 @@ ratified.
 | Gate | Parameter | Default | Source |
 |---|---|---|---|
 | Harm averted (`P112`): the averter's share of the liability expected, and the expected harm above which a hazard is significant; the revealer's reward and audit are AdvAp's (`adv_share`, `adv_floor`, `audit_cost`), restraint the whole world's (`sanction_pattern_min` 3, `restraint_term` 6 to 60, decay 0.7) | `AvertedParams.share`, `.sig` | 0.5, 0.1 | judgment; share below 1 (8.251), `sig` in the harm's units (L34, L25); share swept 0.1 to 0.9 |
+| Trials the commons funds (`P132`): fewest exposed before a stage may open, serious harm tolerated by a few volunteers and by the comparison, least monthly good worth the cost (SD), most one hypothesis may draw in all and all trials a month (person-months) | `TrialParams.least_n`, `.tol_few`, `.tol_more`, `.least_gain`, `.one_cap`, `.all_cap` | 20, 0.10, 0.05, 0.05, 500, 150 | judgment; 0.05 raised from 0.02, which 500 people cannot show (8.277) |
 | Floor quantile and significance | `ToyParams.q`, `ToyParams.th` | 0.1, 1.0 | L74, L48 |
 | Credence-ballot calibration prior and minimum record (M5, 8.121) | (prior slope 0.5, 5 records, log-odds cap 10) | 0.5, 5, 10 | judgment |
 | Long-term offset (E4 replay, 8.116): happiness retention, understanding compounding, offset premium scale, soft bar | `h_retention`, `u_compounding`, `offset_scale`, `soft_bar` | 0.3, 1.5, 0.05, 0.05 | judgment; hedonic adaptation is partial and event-dependent (to be swept) |

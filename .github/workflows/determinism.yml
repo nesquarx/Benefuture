@@ -140,12 +140,13 @@ jobs:
             compgen -G "artifacts/*/${t}.json" > /dev/null || echo "::warning::no trace from ${t}: not compared"
           done
           BASE="${FILES[0]}"
-          if [ "${SEEDS}" = "4" ] && [ -f "tools/determinism/results/m1_t1.json" ]; then
-            python3 tools/determinism/compare.py --check tools/determinism/results/m1_t1.json "${BASE}"
-          fi
           for f in "${FILES[@]}"; do
             echo "=== Checking ${f} against ${BASE} ==="
             python3 tools/determinism/compare.py --check "${BASE}" "${f}"
           done
           echo "=== GP probe hashes must agree across all variants ==="
           [ "$(cat artifacts/*/*.gp | sort -u | wc -l)" -eq 1 ] || { cat artifacts/*/*.gp; exit 1; }
+          # Last, so a reference the simulation has outgrown never hides whether the live machines agree.
+          if [ "${SEEDS}" = "4" ] && [ -f "tools/determinism/results/m1_t1.json" ]; then
+            python3 tools/determinism/compare.py --check tools/determinism/results/m1_t1.json "${BASE}"
+          fi

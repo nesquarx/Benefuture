@@ -6191,3 +6191,14 @@ Added a pure-stdlib backend registry and CPU/threaded fallback operators in `sim
 ### 8.276 people live in the unified world by default (2027-01-01) [P]
 
 The plan made the living population the default once every gate passed on two sets of seeds with a century read; they did (8.273). `world(seed; arm)` in `sim/battery/long_horizon.jl` now holds people who are born, learn, work, vote, age and die, in both arms. `pop = false` gives the world before, and the finished batteries and probes that measured that world say so, so their results stand as they were. `world_tests.jl` now checks that the two living arms differ only in the listed mechanism fields. Figures in the README and CLAIMS that come from the world before keep their labels; they are not readings of the living one.
+
+### 8.277 trials in stages avoid nine tenths of the harm and do about half the possible good (2027-01-01) [P] finding
+
+The stages of 8.258, on their own (`P132`, `trial_verdict_ref`, `Benefuture/Subgoals/Trials.lean`; `sim/battery/results/uw17_trials.md`). 64 fresh seeds, ten years, a judged world.
+
+- **Held:** people harmed are 7.7% [6.3, 9.1] of funding everyone at once (at most 10% predicted); spending stayed within both caps in every seed; one hypothesis proposed twenty times draws what it draws once, and twenty times as much if read by name; no useless hypothesis reached ordinary use (0 of 2,669); rare harm passes the trials when its hypothesis does, and ordinary use found 70 of 76.
+- **Missed:** 54% [51, 57] of the good a chooser who knew the truth would do, against at least 70% predicted. Four times both caps gives 68% and then harms 19% as many as everyone at once, so in this world the two predictions do not hold together.
+- **The price of caution:** funding everyone at once does 97% of the possible good, harm taken off. Stages win on people harmed and on what the commons risks, not on total good. That is the choice 8.258 makes, now with a figure; where the balance sits is governed by the caps and tolerances.
+- **Changed after seeing results,** on seeds not used above: the harm stage 3 tolerates (2% to 5%; 2% could never be shown by 500 people, so nothing passed), and the order of funding (the trial nearest its answer first gave 21%; 8.258's own order, what is learned per resource, gives 54 to 57%). The measure of that order, the largest good still possible, is a choice of this work.
+- **For governance:** a cap and a tolerance are one decision. A cap too small for its tolerance blocks every trial in silence; the simulation now refuses the pair.
+
