@@ -4435,7 +4435,7 @@ end
     withenv("BF_WORLD_ONLY" => "1") do
         Base.include(lh, lh_path)
     end
-    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
+    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; pop = false, kw...)
 
     # (a) Idle parity & active offshore deterrence with :bf nonmember_pricing = true
     w_on  = wfn(1; arm = :bf, stress = :stressed, steps = 120, decisions = 60, nonmember_pricing = true)
@@ -4514,7 +4514,7 @@ end
     withenv("BF_WORLD_ONLY" => "1") do
         Base.include(lh, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
     end
-    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
+    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; pop = false, kw...)
     rs = [let w = wfn(s; arm = :bf, stress = :stressed, steps = 120, decisions = 60);
               @test w.econ.upstream_depth == 2 && w.econ.tree_liability && w.econ.p_contracted == 0.25 && w.econ.contract_harm_bound == Inf;
               run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified) end for s in 1:3]
@@ -4578,7 +4578,7 @@ end
     withenv("BF_WORLD_ONLY" => "1") do
         Base.include(lh, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
     end
-    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
+    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; pop = false, kw...)
     rs = [let w = wfn(s; arm = :bf, stress = :stressed, steps = 120, decisions = 60, pop = true);
               @test w.econ.pop_coupling && w.econ.pop_birth_window == 216 && !isempty(w.econ.pop_life_table) && w.econ.pop_birth_baseline;
               run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified) end for s in 1:4]
@@ -4653,7 +4653,7 @@ end
     withenv("BF_WORLD_ONLY" => "1") do
         Base.include(lh, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
     end
-    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; kw...)
+    wfn(args...; kw...) = Base.invokelatest(lh.world, args...; pop = false, kw...)
     for s in 1:2
         w = wfn(s; arm = :bf, stress = :stressed, steps = 120, decisions = 60)
         @test w.unified.scoped && w.unified.settle && w.unified.fractal.overlapping && w.unified.fractal.ballots

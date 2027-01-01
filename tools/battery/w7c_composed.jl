@@ -9,7 +9,7 @@ const ARMS = ((:entity, 0.0, "entity"), (:both, 0.0, "both0"), (:both, CALIBRATE
 for seed in SEEDS, (scr, σa, nm) in ARMS
     f = joinpath(OUT, "$(nm)_$(seed).jls")
     isfile(f) && continue
-    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60, g_screen = scr, g_view_σ = CALIBRATED.view_σ, admin_view_σ = σa)
+    w = world(seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60, g_screen = scr, g_view_σ = CALIBRATED.view_σ, admin_view_σ = σa)
     tr = run_coupled(w.econ, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
     sp = tr.success
     r = (seed = seed, screen = nm, floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, worst_drop = sp.worst_drop, peak_u = sp.peak_u)

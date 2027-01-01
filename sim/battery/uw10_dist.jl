@@ -41,7 +41,7 @@ function part1_reading(seed, arm, p_side)
 end
 
 function part2_reading(seed, arm)
-    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60)
+    w = world(seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60)
     tr = run_coupled(with_fields(w.econ, (learned = learned_of(arm),)), w.gov; seed, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
     sp, e = tr.success, tr.econ_trace
     (floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, peak_u = sp.peak_u,

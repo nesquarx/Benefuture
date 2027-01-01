@@ -13,7 +13,7 @@ for seed in SEEDS, rule in (:brier, :murphy)
     f = joinpath(OUT, "$(rule)_$(seed).jls")
     isfile(f) && continue
     BAR[] = rule
-    w = world(seed; arm = :bf, stress = :stressed, steps = 300, decisions = 60)
+    w = world(seed; pop = false, arm = :bf, stress = :stressed, steps = 300, decisions = 60)
     tr = run_coupled(w.econ, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
     sp = tr.success
     r = (seed = seed, rule = rule, floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, worst_drop = sp.worst_drop,

@@ -24,7 +24,7 @@ function run_one(name::String, seed::Int, outdir::String)
     f = joinpath(outdir, "$(name)_$(seed).jls")
     isfile(f) && return deserialize(f)
     th, sig = ARMS[name]
-    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60, tiers = false)
+    w = world(seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60, tiers = false)
     econ = if isempty(sig)
         w.econ
     else

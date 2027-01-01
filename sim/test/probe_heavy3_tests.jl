@@ -910,7 +910,7 @@ end
 
     # Composed `:bf` world (120 steps, 24 paired seeds): honest mid-run fork (step 40) + merge (step 80) vs no-fork arm.
     function bf_fork_arm(seed, do_fork::Bool)
-        w = Base.invokelatest(lh_mod.world, seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60)
+        w = Base.invokelatest(lh_mod.world, seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60)
         e0 = w.econ
         ag2 = [e0.agents; e0.agents[1]]
         na2 = length(ag2)
@@ -1034,7 +1034,7 @@ end
         Base.include(lh_mod, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
     end
     function run_bf_w10(seed, on::Bool)
-        w = Base.invokelatest(lh_mod.world, seed; arm = :bf, stress = :stressed, steps = 120, decisions = 80)
+        w = Base.invokelatest(lh_mod.world, seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 80)
         e0 = w.econ
         na = length(e0.agents)
         econ = on ? M3cParams((get(Dict{Symbol,Any}(

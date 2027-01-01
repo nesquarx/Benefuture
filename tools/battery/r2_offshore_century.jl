@@ -21,7 +21,7 @@ const ARMS = (
 function run_one(name::String, cfg, seed::Int, outdir::String)
     f = joinpath(outdir, "$(name)_$(seed).jls")
     isfile(f) && return deserialize(f)
-    w = world(seed; arm = :bf, stress = :stressed, steps = 1200, decisions = 1200,
+    w = world(seed; pop = false, arm = :bf, stress = :stressed, steps = 1200, decisions = 1200,
               observe_nm = cfg.observe_nm, offshore_chance = cfg.offshore_chance)
     e0 = w.econ
     econ = if cfg.adaptive || cfg.pricing

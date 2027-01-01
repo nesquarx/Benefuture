@@ -18,7 +18,7 @@ const ARMS = (("tiers_base", (; tiers = false)), ("tiers_on", (; tiers = true)),
 function reading(name, kw, seed)
     f = joinpath(OUT, "$(name)_$(seed).jls")
     isfile(f) && return deserialize(f)
-    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60, kw...)
+    w = world(seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60, kw...)
     tr = run_coupled(w.econ, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
     sp = tr.success; et = tr.econ_trace
     r = (seed = seed, arm = name, floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, worst_drop = sp.worst_drop, peak_u = sp.peak_u,

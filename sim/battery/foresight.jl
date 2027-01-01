@@ -41,7 +41,7 @@ const FS_TAG = (FS_STRESS == :stressed ? "" : "_$(FS_STRESS)") * (FS_NOHAZ ? "_n
 with_foresight(econ, f) = M3cParams((get(FS_NOHAZ ? Dict{Symbol,Any}(:foresight => Float64(f), :p_hazard => 0.0, :p_side => 0.0) : Dict{Symbol,Any}(:foresight => Float64(f)), n, getfield(econ, n)) for n in fieldnames(M3cParams))...)
 
 function fs_run(seed::Integer, arm::Symbol, f::Real; steps::Integer = 120, epoch::Integer = 24, decisions::Integer = 120, plain::Bool = false)
-    w = world(seed; arm = arm, stress = FS_STRESS, steps = steps, decisions = decisions)
+    w = world(seed; pop = false, arm = arm, stress = FS_STRESS, steps = steps, decisions = decisions)
     econ = plain ? w.econ : with_foresight(w.econ, f)
     run_coupled(econ, w.gov; seed = seed, epoch = epoch, coupled = true, m5_decisions = decisions, continuous = true, unified = w.unified)
 end

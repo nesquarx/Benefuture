@@ -14,7 +14,7 @@ end
 
 function run_arm(seed::Int; fork_parent::Int = 0, escrow_delay::Int = 0, fork_bind::Bool = false,
                  bind_qw::Union{Nothing,Float64} = nothing, custom_base_shares::Bool = false)
-    w = Base.invokelatest(lh_mod.world, seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60)
+    w = Base.invokelatest(lh_mod.world, seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60)
     e0 = w.econ
     ag2 = [e0.agents; e0.agents[max(1, fork_parent)]]
     na2 = length(ag2)
