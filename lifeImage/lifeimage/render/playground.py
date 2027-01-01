@@ -40,6 +40,24 @@ from . import tileview as V
 from . import shape
 
 
+def diff_ab_pixel(rgb_a, rgb_b):
+    """Compose A and B RGB (0..255) onto a #808080 neutral gray disc.
+
+    A values are halved and added; B values are halved and their complement subtracted
+    (subtracting the chroma complement plus the neutral floor) so pure B red renders as
+    dark red (#800000) rather than cyan.
+    """
+    r_a, g_a, b_a = rgb_a
+    r_b, g_b, b_b = rgb_b
+    m_b = max(r_b, g_b, b_b)
+    n_b = min(r_b, g_b, b_b)
+    return (
+        max(0, min(255, int(round(128.0 + r_a * 0.5 - ((m_b - r_b) + n_b) * 0.5)))),
+        max(0, min(255, int(round(128.0 + g_a * 0.5 - ((m_b - g_b) + n_b) * 0.5)))),
+        max(0, min(255, int(round(128.0 + b_a * 0.5 - ((m_b - b_b) + n_b) * 0.5)))),
+    )
+
+
 def radial_band_label(r):
     """Map normalized radius r in [0, 1] to its human-readable LI.100 calibration band label."""
     if isinstance(r, bool) or not isinstance(r, (int, float)) or not math.isfinite(float(r)) or not 0.0 <= float(r) <= 1.0:
@@ -831,7 +849,7 @@ class PlaygroundState:
                     merged[(pid, rel)] = merged.get((pid, rel), 0.0) + w * (pw / tot)
         if not merged:
             return None
-        mems = [{"domain": d, "rel": r, "weight": round(wt, 6)} for (d, r), wt in sorted(merged.items())]
+        mems = [{"domain": d, "rel": r, "weight": round(min(1.0, wt), 6)} for (d, r), wt in sorted(merged.items())]
         out = dict(row)
         out["basemap_version"] = basemap_version
         out["memberships"] = mems
@@ -902,7 +920,10 @@ class PlaygroundState:
                     "entity_kind": ent_kind,
                     "text": chunk,
                 }
-                rec = _run_one(para_row)
+                try:
+                    rec = _run_one(para_row)
+                except (json.JSONDecodeError, ValueError):
+                    continue
                 extracted_count += len(rec.get("acts") or [])
                 for raw_row in li146_acts_to_rows(rec, entity=slug, entity_kind=ent_kind, source=src_name):
                     normed = self._normalize_extracted_row(raw_row, rec, ver)
@@ -1490,9 +1511,31 @@ class PlaygroundState:
         cmp_sets = it.compare_levels(lv_a, lv_b)
         title_a = " + ".join(labels_a) if labels_a else "Set A (empty)"
         title_b = " + ".join(labels_b) if labels_b else "Set B (empty)"
+        def _enrich_view(lf, analyses):
+            nb = int(lv.gv.governed("tessellation.radial_bins"))
+            if analyses:
+                all_rows = [r for a in analyses for r in a["member"]["rows"]]
+                ann_rows = [{**r, "_patch": a["member"]["name"]} for a in analyses for r in a["member"]["rows"]]
+                rad = lv.radial_channel_levels(all_rows, self.cards, profiles=self._depth_profiles)
+                ev_d = lv.event_points(ann_rows, self.cards, bm, profiles=self._depth_profiles)
+                for ev in ev_d["events"]:
+                    ev["radial_band"] = radial_band_label(ev["depth"])
+                    ev["agency"] = ev.get("agency", "")
+                    ev["blue_pending"] = bool(ev.get("blue_pending", False))
+            else:
+                rad = {"bins": nb, "solid": {}, "claimed": {}}
+                ev_d = {"events": [], "points": [], "hit_px": int(lv.gv.governed("tessellation.point_hit_px"))}
+            lf["radial"] = rad
+            lf["points"] = ev_d["points"]
+            lf["hit_px"] = ev_d["hit_px"]
+            lf["events"] = ev_d["events"] if disclosure == "full" else []
+            return lf
+
+        view_a = _enrich_view(self._attach_disclosure(T.levels_file(lv_a, bm.version, title_a), disclosure, analyses_a, lv_a), analyses_a)
+        view_b = _enrich_view(self._attach_disclosure(T.levels_file(lv_b, bm.version, title_b), disclosure, analyses_b, lv_b), analyses_b)
         views = {
-            "a": self._attach_disclosure(T.levels_file(lv_a, bm.version, title_a), disclosure, analyses_a, lv_a),
-            "b": self._attach_disclosure(T.levels_file(lv_b, bm.version, title_b), disclosure, analyses_b, lv_b),
+            "a": view_a,
+            "b": view_b,
             "overlap": self._attach_disclosure(T.levels_file(cmp_sets["overlap"], bm.version, "Overlap"), "summary" if disclosure == "full" else disclosure),
             "a_only": self._attach_disclosure(T.levels_file(cmp_sets["a_only"], bm.version, f"Only {title_a}"), "summary" if disclosure == "full" else disclosure),
             "b_only": self._attach_disclosure(T.levels_file(cmp_sets["b_only"], bm.version, f"Only {title_b}"), "summary" if disclosure == "full" else disclosure),
@@ -2035,7 +2078,16 @@ _PLAYGROUND_JS = r"""
   const errEl = document.getElementById('compose-err');
   const TILE = 256;
   const LAYERS = ['sector', 'aggregate', 'field', 'fine'];
-  const pg = window.__pg = { ready: false, idle: false, errors: [], selected: null, hover: null, selectedEvent: null, hoverEvent: null, litDomains: 0, eventPoints: 0 };
+  function diffPixel(rA, gA, bA, rB, gB, bB) {
+    const mB = Math.max(rB, gB, bB);
+    const nB = Math.min(rB, gB, bB);
+    return [
+      Math.max(0, Math.min(255, Math.round(128 + rA * 0.5 - ((mB - rB) + nB) * 0.5))),
+      Math.max(0, Math.min(255, Math.round(128 + gA * 0.5 - ((mB - gB) + nB) * 0.5))),
+      Math.max(0, Math.min(255, Math.round(128 + bA * 0.5 - ((mB - bB) + nB) * 0.5))),
+    ];
+  }
+  const pg = window.__pg = { ready: false, idle: false, errors: [], selected: null, hover: null, selectedEvent: null, hoverEvent: null, litDomains: 0, eventPoints: 0, diffPixel };
   window.addEventListener('error', e => pg.errors.push(String(e.message)));
   window.addEventListener('unhandledrejection', e => pg.errors.push(String(e.reason)));
 
@@ -2305,7 +2357,7 @@ _PLAYGROUND_JS = r"""
     });
   }
 
-  let cl = null, gl = null, gc = null;
+  let cl = null, gl = null, gc = null, clA = null, clB = null, clAB = null, clBB = null, clDiff = null;
   const GRID_STYLE = {
     0: ['rgba(148,163,184,0.34)', 1.15],
     1: ['rgba(148,163,184,0.18)', 0.75],
@@ -2401,24 +2453,25 @@ _PLAYGROUND_JS = r"""
     }
   }
 
-  function drawVector() {
+  function renderLayerToCanvas(lvObj, idsMap, targetCanvas, claimedOut) {
     const z = tileZ(), k = TILE * Math.pow(2, z) / cam.wpx, o = origin();
     const need = viewTiles(z, o[0] * k, o[1] * k, W * k, H * k);
-    const claimed = [];
-    if (!cl) cl = document.createElement('canvas');
-    if (cl.width !== cv.width || cl.height !== cv.height) { cl.width = cv.width; cl.height = cv.height; }
-    const sg = cl.getContext('2d');
+    if (targetCanvas.width !== cv.width || targetCanvas.height !== cv.height) {
+      targetCanvas.width = cv.width;
+      targetCanvas.height = cv.height;
+    }
+    const sg = targetCanvas.getContext('2d');
     sg.setTransform(1, 0, 0, 1, 0, 0);
-    sg.clearRect(0, 0, cl.width, cl.height);
+    sg.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
     sg.setTransform(DPR, 0, 0, DPR, 0, 0);
 
     if (META && META.overlapping) {
       sg.globalCompositeOperation = 'lighter';
-      const ptsMode = SHAPE_MODE === 'points' && LV && Array.isArray(LV.points) && !LV.all_humanity;
+      const ptsMode = SHAPE_MODE === 'points' && lvObj && Array.isArray(lvObj.points) && !lvObj.all_humanity;
       if (ptsMode) {
         const oPt = origin(), ppuPt = cam.wpx / (2 * EXT);
         const cxPt = 0.5 * cam.wpx - oPt[0], cyPt = 0.5 * cam.wpx - oPt[1];
-        LV.points.forEach(p => {
+        lvObj.points.forEach(p => {
           const sl = IDX[p.id];
           if (!sl || !RINGS[sl[4]]) return;
           const v = [p.rgb[0], p.rgb[1], p.rgb[2], p.sat];
@@ -2438,15 +2491,15 @@ _PLAYGROUND_JS = r"""
             sg.arc(px, py, rPx, 0, Math.PI * 2);
             sg.fill();
           }
-          if (clv > 0) claimed.push({ pt: true, px, py, rPx, cl: clv });
+          if (claimedOut && clv > 0) claimedOut.push({ pt: true, px, py, rPx, cl: clv });
         });
       } else {
-        const radMap = LV && LV.radial && LV.radial.solid;
-        const nBins = (LV && LV.radial && LV.radial.bins) || 10;
+        const radMap = lvObj && lvObj.radial && lvObj.radial.solid;
+        const nBins = (lvObj && lvObj.radial && lvObj.radial.bins) || 10;
         for (let ring = 0; ring <= 2; ring++) {
           if (!RINGS[ring]) continue;
           for (const id in IDX) {
-            const v = IDS[id];
+            const v = idsMap[id];
             if (!v) continue;
             const s = IDX[id];
             if (s[4] !== ring) continue;
@@ -2468,7 +2521,7 @@ _PLAYGROUND_JS = r"""
               slicePath(sg, s, id);
               sg.fill();
             }
-            if (CH.r && CH.grain && v[4] > 0) claimed.push([s, id, v[4]]);
+            if (claimedOut && CH.r && CH.grain && v[4] > 0) claimedOut.push([s, id, v[4]]);
           }
         }
       }
@@ -2488,28 +2541,75 @@ _PLAYGROUND_JS = r"""
               sg.fillStyle = fc[0]; sg.strokeStyle = fc[0]; sg.lineWidth = 0.4;
               pathOf(sg, zt, x, y, f.rings); sg.fill(); sg.stroke();
             }
-            if (fc[1]) claimed.push([f, zt, x, y, fc[1]]);
+            if (claimedOut && fc[1]) claimedOut.push([f, zt, x, y, fc[1]]);
           });
         });
         sg.restore();
       });
     }
+  }
 
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  function _blurInto(src, dst) {
+    if (dst.width !== src.width || dst.height !== src.height) { dst.width = src.width; dst.height = src.height; }
+    const g = dst.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, dst.width, dst.height);
+    if (BLUR_PX > 0) g.filter = 'blur(' + (BLUR_PX * DPR) + 'px)';
+    g.drawImage(src, 0, 0);
+    g.filter = 'none';
+  }
+
+  function drawVector() {
+    const o = origin();
+    const claimed = [];
     const oC = origin(), ppuC = cam.wpx / (2 * EXT), rdC = discRadius() * ppuC;
     if (BLUR_AUTO && BLUR_SIGMA > 0) {
       BLUR_PX = Math.min(12, Math.max(0, Math.round(BLUR_SIGMA * ppuC)));
       document.getElementById('blur-px').value = BLUR_PX;
       document.getElementById('blur-val').textContent = BLUR_PX + 'px';
     }
-    ctx.beginPath();
-    ctx.arc((0.5 * cam.wpx - oC[0]) * DPR, (0.5 * cam.wpx - oC[1]) * DPR, rdC * DPR, 0, Math.PI * 2);
-    ctx.clip();
-    if (BLUR_PX > 0) ctx.filter = 'blur(' + (BLUR_PX * DPR) + 'px)';
-    ctx.drawImage(cl, 0, 0);
-    ctx.filter = 'none';
-    ctx.restore();
+
+    if (MODE === 'compare' && CMP_VIEW === 'diff' && COMPOSED && COMPOSED.views && COMPOSED.views.a && COMPOSED.views.b) {
+      if (!clA) { clA = document.createElement('canvas'); clB = document.createElement('canvas'); clAB = document.createElement('canvas'); clBB = document.createElement('canvas'); clDiff = document.createElement('canvas'); }
+      const vA = COMPOSED.views.a, vB = COMPOSED.views.b;
+      renderLayerToCanvas(vA, vA.ids || {}, clA, null);
+      renderLayerToCanvas(vB, vB.ids || {}, clB, null);
+      _blurInto(clA, clAB);
+      _blurInto(clB, clBB);
+      if (clDiff.width !== cv.width || clDiff.height !== cv.height) { clDiff.width = cv.width; clDiff.height = cv.height; }
+      const wPx = cv.width, hPx = cv.height;
+      const dA = clAB.getContext('2d').getImageData(0, 0, wPx, hPx).data;
+      const dB = clBB.getContext('2d').getImageData(0, 0, wPx, hPx).data;
+      const dOutImg = clDiff.getContext('2d').createImageData(wPx, hPx);
+      const dOut = dOutImg.data;
+      for (let i = 0; i < dOut.length; i += 4) {
+        const px = diffPixel(dA[i], dA[i + 1], dA[i + 2], dB[i], dB[i + 1], dB[i + 2]);
+        dOut[i] = px[0];
+        dOut[i + 1] = px[1];
+        dOut[i + 2] = px[2];
+        dOut[i + 3] = 255;
+      }
+      clDiff.getContext('2d').putImageData(dOutImg, 0, 0);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.beginPath();
+      ctx.arc((0.5 * cam.wpx - oC[0]) * DPR, (0.5 * cam.wpx - oC[1]) * DPR, rdC * DPR, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(clDiff, 0, 0);
+      ctx.restore();
+    } else {
+      if (!cl) cl = document.createElement('canvas');
+      renderLayerToCanvas(LV, IDS, cl, claimed);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.beginPath();
+      ctx.arc((0.5 * cam.wpx - oC[0]) * DPR, (0.5 * cam.wpx - oC[1]) * DPR, rdC * DPR, 0, Math.PI * 2);
+      ctx.clip();
+      if (BLUR_PX > 0) ctx.filter = 'blur(' + (BLUR_PX * DPR) + 'px)';
+      ctx.drawImage(cl, 0, 0);
+      ctx.filter = 'none';
+      ctx.restore();
+    }
 
     if (claimed.length) {
       if (!gl) { gl = document.createElement('canvas'); gc = document.createElement('canvas'); }
@@ -2710,7 +2810,7 @@ _PLAYGROUND_JS = r"""
       const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
       ctx.beginPath();
       ctx.arc(cx, cy, discRadius() * ppu, 0, Math.PI * 2);
-      ctx.fillStyle = '#000';
+      ctx.fillStyle = (MODE === 'compare' && CMP_VIEW === 'diff') ? '#808080' : '#000';
       ctx.fill();
       drawVector();
       drawCompass();
@@ -3030,12 +3130,21 @@ _PLAYGROUND_JS = r"""
 
   function applyComposedView() {
     if (!COMPOSED) return;
+    const flipBadge = document.getElementById('cmp-flip-badge');
     if (COMPOSED.mode === 'compare') {
-      LV = COMPOSED.views[CMP_VIEW];
+      LV = (CMP_VIEW === 'diff') ? COMPOSED.views.a : COMPOSED.views[CMP_VIEW];
       cmpEl.style.display = 'flex';
+      document.querySelectorAll('[data-cmp]').forEach(b => b.classList.toggle('active', b.getAttribute('data-cmp') === CMP_VIEW));
+      if (flipBadge) {
+        const s = COMPOSED.stats;
+        const la = (s.labels_a || []).join(' + ') || 'A';
+        const lb = (s.labels_b || []).join(' + ') || 'B';
+        flipBadge.textContent = CMP_VIEW === 'b' ? ('Showing B: ' + lb) : (CMP_VIEW === 'a' ? ('Showing A: ' + la) : (CMP_VIEW === 'diff' ? 'Diff (#808080): lighter=A, darker=B' : ''));
+      }
     } else {
       LV = COMPOSED.levels;
       cmpEl.style.display = 'none';
+      if (flipBadge) flipBadge.textContent = '';
     }
     IDS = (LV && LV.ids) || {};
     pg.litDomains = Object.keys(IDS).length;
@@ -3045,7 +3154,9 @@ _PLAYGROUND_JS = r"""
       statsEl.textContent = s.lit_domains + ' lit domains · ' + s.total_rows + ' rows · ' + pg.eventPoints + ' pts · L(R/G/B/Gr) ' + s.luminosity.red + '/' + s.luminosity.green + '/' + s.luminosity.blue + '/' + s.luminosity.claimed;
     } else {
       const s = COMPOSED.stats;
-      statsEl.textContent = 'Compare: A=' + s.lit_a + ' · B=' + s.lit_b + ' · Overlap=' + s.lit_overlap + ' (' + CMP_VIEW + ')';
+      statsEl.textContent = CMP_VIEW === 'diff'
+        ? ('Diff (#808080): A=' + s.lit_a + ' (lighter +A/2) · B=' + s.lit_b + ' (darker −B comp/2) · Overlap=' + s.lit_overlap)
+        : ('Compare: A=' + s.lit_a + ' · B=' + s.lit_b + ' · Overlap=' + s.lit_overlap + ' (' + CMP_VIEW + ')');
     }
     renderPatchPills();
     if (SEL_EV !== null && !(COMPOSED.mode === 'overlay' && LV && Array.isArray(LV.events) && SEL_EV < LV.events.length)) {
@@ -3287,6 +3398,20 @@ _PLAYGROUND_JS = r"""
     CMP_VIEW = btn.getAttribute('data-cmp');
     applyComposedView();
   }));
+  function flipCompareAB() {
+    if (MODE !== 'compare') return;
+    CMP_VIEW = (CMP_VIEW === 'a') ? 'b' : 'a';
+    applyComposedView();
+  }
+  const cmpFlipBtn = document.getElementById('cmp-flip');
+  if (cmpFlipBtn) cmpFlipBtn.addEventListener('click', flipCompareAB);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'f' || e.key === 'F') {
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (MODE === 'compare') flipCompareAB();
+    }
+  });
 
   ['ev-q', 'ev-sector', 'ev-band', 'ev-ch', 'ev-tier'].forEach(id => {
     document.getElementById(id).addEventListener(id === 'ev-q' ? 'input' : 'change', loadEvents);
@@ -3714,9 +3839,12 @@ def render_html():
     <div id="compare-bar" class="hud-top" style="display:none">
       <button type="button" data-cmp="a">A</button>
       <button type="button" data-cmp="b">B</button>
+      <button type="button" id="cmp-flip" title="Flip between A and B (shortcut: F)">Flip A &#8596; B</button>
+      <button type="button" data-cmp="diff">Diff (A&#8722;B)</button>
       <button type="button" data-cmp="overlap">Overlap</button>
       <button type="button" data-cmp="a_only">Only A</button>
       <button type="button" data-cmp="b_only">Only B</button>
+      <span id="cmp-flip-badge" class="mut" style="font-size:.75rem;margin-left:.35rem;white-space:nowrap"></span>
     </div>
     <canvas id="c" role="img" aria-label="Zoomable Life Image circular basemap"></canvas>
     <div id="pos" class="hud-bottom">Loading basemap...</div>
@@ -3733,6 +3861,7 @@ def render_html():
     <p><span class="sw" style="background:var(--green)"></span><strong>Green:</strong> demonstrated skill (doing / producing)</p>
     <p><span class="sw" style="background:var(--blue)"></span><strong>Blue:</strong> observed impact on outcomes</p>
     <p class="mut">Axes (LI.80): North = personal, South = public/global, East = abstract, West = tangible. Rings from centre outward: 16 sectors, 247 coarse fields, 1,634 fine domains. Saturation reflects tier (measured &gt; attested &gt; claimed). Drag to pan, scroll to zoom, click any slice to inspect.</p>
+    <p class="mut"><strong>Compare Diff (#808080):</strong> A values are halved and added; B values are halved and their complement subtracted so B-only red appears dark red (#800000) rather than cyan. Use <strong>Flip A ↔ B</strong> (or press <code>F</code>) to toggle directly between A and B.</p>
   </div>
 
   <dialog id="json-dialog" closedby="any">

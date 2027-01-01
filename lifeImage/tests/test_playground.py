@@ -645,3 +645,33 @@ def test_start_parse_job_determinate_pct_with_li146_runner(state):
         assert final["result"]["bts_count"] >= 1
         if kind == "multi_subject":
             assert final["result"]["subjects"] == ["Alice", "Bob"]
+
+
+def test_diff_ab_pixel_math():
+    assert pg.diff_ab_pixel((0, 0, 0), (0, 0, 0)) == (128, 128, 128)
+    assert pg.diff_ab_pixel((255, 0, 0), (0, 0, 0)) == (255, 128, 128)  # light red for A only
+    assert pg.diff_ab_pixel((0, 0, 0), (255, 0, 0)) == (128, 0, 0)      # dark red for B only (not cyan)
+    assert pg.diff_ab_pixel((255, 0, 0), (255, 0, 0)) == (255, 0, 0)    # saturated red when both
+    assert pg.diff_ab_pixel((0, 0, 0), (255, 255, 0)) == (128, 128, 0)  # dark yellow for B only
+    assert pg.diff_ab_pixel((255, 255, 255), (255, 255, 255)) == (128, 128, 128)
+
+
+def test_compare_mode_includes_points_radial_and_diff_flip_html(state):
+    res = state.compose({
+        "mode": "compare",
+        "layout": state.default_layout,
+        "disclosure": "full",
+        "patches": [{"type": "public", "id": "marie-curie", "label": "Marie Curie"}],
+        "compare_b": [{"type": "public", "id": "srinivasa-ramanujan", "label": "Srinivasa Ramanujan"}],
+    })
+    assert res["mode"] == "compare"
+    for side in ("a", "b"):
+        assert "points" in res["views"][side] and isinstance(res["views"][side]["points"], list)
+        assert "radial" in res["views"][side] and isinstance(res["views"][side]["radial"], dict)
+        assert len(res["views"][side]["points"]) > 0
+    html = pg.render_html()
+    assert 'data-cmp="diff"' in html
+    assert 'id="cmp-flip"' in html
+    assert "#808080" in html
+    assert "function diffPixel" in html
+
