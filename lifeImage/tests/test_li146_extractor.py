@@ -328,3 +328,44 @@ def test_verify_and_normalize_parse_drops_duplicate_acts():
     assert len(cleaned["acts"]) == 1
     assert stats["dropped_dup_acts"] == 1
 
+
+def test_verify_step3_routes_region_domains_to_setting():
+    valid_ids = {"f.mountaineering", "f.region_tibet"}
+    act = {
+        "verb": "climbed",
+        "span": "climbed in Tibet",
+        "actor": "focus",
+        "status": "occurred",
+        "agency": "participant",
+        "outcome_text": "",
+        "confidence": 0.9,
+    }
+    raw = {
+        "relations": {"form": ["f.mountaineering"], "content": ["f.region_tibet"], "outcome": [], "setting": []},
+        "domain_weights": {"f.mountaineering": 0.9, "f.region_tibet": 0.8},
+        "domain_confidences": {"f.mountaineering": 0.9, "f.region_tibet": 0.85},
+        "outcome_strength": None,
+        "no_leaf_fits": False,
+    }
+    res, stats = ext.verify_step3_selection(raw, act, valid_ids=valid_ids)
+    assert res["relations"]["form"] == ["f.mountaineering"]
+    assert res["relations"]["content"] == []
+    assert res["relations"]["setting"] == ["f.region_tibet"]
+    assert stats["domains_kept"] == 2
+
+
+def test_credential_attach_handles_degree_abbreviations():
+    from lifeimage import li146_credential_attach as attach
+
+    for text, expected in [
+        ("She earned a BSc in Horticulture", "cred.isced.6_bachelors"),
+        ("He holds a B.A. in Economics", "cred.isced.6_bachelors"),
+        ("Completed an MSc in Ecology", "cred.isced.7_masters"),
+        ("Received an AAS degree in Electrical Technology", "cred.isced.5_associate"),
+    ]:
+        assert attach.names_a_credential(text), text
+        assert attach.record_named_in(text) == expected, text
+    # Lowercase ordinary words must never trigger degree abbreviations
+    assert attach.record_named_in("The ma and ba rhythm of the song was ms fast") is None
+
+

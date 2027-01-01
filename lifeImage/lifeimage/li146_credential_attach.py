@@ -18,6 +18,10 @@ CREDENTIAL_NODE_MAP = Path(__file__).resolve().parents[1] / "data/library/li146/
 CRED_WORD_RX = re.compile(
     r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e|certificat\w*|bachelor\S*|master'?s|matric\w*|baccalaur\w*)\b", re.I
 )
+# Case-sensitive degree abbreviations so lowercase prose ("ba", "ma", "ms") never triggers false positives.
+_DEG_ABBR_RX = re.compile(
+    r"(?<![A-Za-z])(Ph\.?\s?D\.?|D\.?Phil\.?|M\.?Sc\.?|M\.?Phil\.?|MBA|M\.A\.|M\.S\.|B\.?Sc\.?|B\.A\.|B\.S\.|A\.?A\.?S\.?|A\.A\.)(?![A-Za-z])"
+)
 SCORE_SOURCES = ("reported", "assumed_min_pass")
 NODE_TO_RECORD = {
     "f.bachelor_s_degree": "cred.isced.6_bachelors",
@@ -41,9 +45,12 @@ NODE_TO_RECORD = {
     "f.apprenticeship_completion_certificate": "cred.voc.apprenticeship_completion",
 }
 WORDS_TO_RECORD = [
-    (re.compile(r"\b(ph\.?\s?d|doctorate|doctoral degree|d\.phil)\b", re.I), "cred.isced.8_doctorate"),
+    (re.compile(r"\b(ph\.?\s?d|doctorate|doctoral degree|d\.?phil)\b", re.I), "cred.isced.8_doctorate"),
     (re.compile(r"\b(master'?s|m\.?sc|mba|m\.?phil)\b", re.I), "cred.isced.7_masters"),
+    (re.compile(r"(?<![A-Za-z])(M\.A\.|M\.S\.)(?![A-Za-z])"), "cred.isced.7_masters"),
     (re.compile(r"\b(bachelor'?s?|b\.?sc|undergraduate degree)\b", re.I), "cred.isced.6_bachelors"),
+    (re.compile(r"(?<![A-Za-z])(B\.A\.|B\.S\.)(?![A-Za-z])"), "cred.isced.6_bachelors"),
+    (re.compile(r"(?<![A-Za-z])(A\.?A\.?S\.?|A\.A\.)(?![A-Za-z])"), "cred.isced.5_associate"),
     (re.compile(r"\b(high school diploma|secondary school certificate)\b", re.I), "cred.isced.3_upper_secondary"),
 ]
 
@@ -105,7 +112,7 @@ def credential_context() -> tuple[frozenset[str], dict[str, dict[str, Any]], re.
 
 def names_a_credential(text: str) -> bool:
     _, _, caps_rx = credential_context()
-    return bool(CRED_WORD_RX.search(text) or (caps_rx and caps_rx.search(text)))
+    return bool(CRED_WORD_RX.search(text) or _DEG_ABBR_RX.search(text) or (caps_rx and caps_rx.search(text)))
 
 
 def attach_credential(act: dict[str, Any]) -> str:

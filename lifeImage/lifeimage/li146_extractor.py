@@ -505,6 +505,20 @@ def verify_step3_selection(
         clean_rels["outcome"] = []
         outcome_strength = None
 
+    # Route geographic f.region_* domains into `setting` (never form/content).
+    moved_regions: list[str] = []
+    for slot in ("form", "content"):
+        kept_slot: list[str] = []
+        for d in clean_rels[slot]:
+            if d.startswith("f.region_"):
+                moved_regions.append(d)
+            else:
+                kept_slot.append(d)
+        clean_rels[slot] = kept_slot
+    for rd in moved_regions:
+        if rd not in clean_rels["setting"] and not clean_rels["setting"]:
+            clean_rels["setting"].append(rd)
+
     # Strip cross-slot duplicates across form > content > setting (and outcome ∩ setting),
     # preserving legitimate form ∩ outcome and content ∩ outcome when outcome_text is non-empty.
     seen_fcs: set[str] = set()

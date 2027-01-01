@@ -657,6 +657,61 @@ def build_guard_summary(cfg: GrowGuardConfig = GrowGuardConfig()) -> dict[str, A
     }
 
 
+_PREVENTION_HINTS: dict[str, str] = {
+    "wrong_domain_slot": "Check slot routing (e.g. f.region_* -> setting, activity -> form, topic/field -> content, award/degree -> credential).",
+    "credential_as_domain": "Add missing degree/licence abbreviations to li146_credential_attach.py and strip credential nodes before domain placement.",
+    "wrong_focus": "Skip/fix rows where focus='unnamed subject' despite an explicit named person in text, or where focus is mismatched.",
+    "dup_domain_across_slots": "Deduplicate domains across form > content > setting (and outcome ∩ setting) in verify_step3_selection().",
+    "dup_act_in_para": "Deduplicate (span, verb, actor) keys inside verify_and_normalize_parse().",
+    "zero_act_para": "Raise Step 1 max_tokens or filter non-biographical header/stub paragraphs.",
+    "wrong_verb_extraction": "Require alphabetic action verbs (reject nominalizations like 'experimentation' or role nouns).",
+    "wrong_actor": "Mark acts performed by third parties/events about the focus as actor='other' with empty relations.",
+}
+
+
+def summarize_guard_failures(results: list[dict[str, Any]], *, max_examples: int = 3) -> dict[str, Any]:
+    """Summarize guard verdicts into ranked failure categories with concrete prevention hints."""
+    good = bad = severe = 0
+    cat_counts: collections.Counter[str] = collections.Counter()
+    examples: dict[str, list[dict[str, str]]] = {}
+    for r in results:
+        v = str(r.get("verdict") or "")
+        if v == "good":
+            good += 1
+            continue
+        if v == "severe":
+            severe += 1
+        else:
+            bad += 1
+        cat = str(r.get("category") or "unknown")
+        cat_counts[cat] += 1
+        ex_list = examples.setdefault(cat, [])
+        if len(ex_list) < max_examples:
+            ex_list.append({
+                "id": str(r.get("id") or ""),
+                "verdict": v,
+                "reason": str(r.get("reason") or "")[:200],
+            })
+    top_issues = [
+        {
+            "category": cat,
+            "count": cnt,
+            "hint": _PREVENTION_HINTS.get(cat, "Inspect examples and add a targeted lint or post-processing guard if recurring."),
+            "examples": examples.get(cat, []),
+        }
+        for cat, cnt in cat_counts.most_common()
+    ]
+    total = good + bad + severe
+    return {
+        "total": total,
+        "good": good,
+        "bad": bad,
+        "severe": severe,
+        "pass_rate": round(good / max(1, total), 4),
+        "top_issues": top_issues,
+    }
+
+
 def eval_all_resumable(
     kind: str,
     items: list[dict[str, Any]],
@@ -776,6 +831,11 @@ def eval_all_resumable(
                 )
                 t_hb = now
 
+    all_rows = [json.loads(l) for l in out_all.read_text(encoding="utf-8").splitlines() if l.strip()] if out_all.exists() else []
+    digest = summarize_guard_failures(all_rows)
+    digest_path = out_all.with_name(out_all.name + ".digest.json")
+    digest_path.write_text(json.dumps(digest, indent=2) + "\n", encoding="utf-8")
+
     return {
         "status": "EVAL_ALL_COMPLETE",
         "kind": kind,
@@ -788,6 +848,11 @@ def eval_all_resumable(
         "with_suggestions": with_sugg,
         "categories": dict(cat_counts.most_common()),
         "out_all": str(out_all),
+        "digest_path": str(digest_path),
+        "top_hints": [
+            {"category": x["category"], "count": x["count"], "hint": x["hint"]}
+            for x in digest["top_issues"][:5]
+        ],
         "timestamp": _utc_now(),
     }
 
@@ -801,6 +866,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--accepted-out", type=Path, default=None)
     ap.add_argument("--eval-all", action="store_true", help="Evaluate all items resumably without pausing")
     ap.add_argument("--out-all", type=Path, default=None, help="Output JSONL for --eval-all")
+    ap.add_argument("--digest", type=Path, default=None, help="Print guard-to-rule digest for an existing results JSONL")
     ap.add_argument("--check-dev", type=Path, default=None)
     ap.add_argument("--check-every", type=int, default=100)
     ap.add_argument("--bank-milestone", type=int, default=1000)
@@ -835,6 +901,11 @@ def main(argv: list[str] | None = None) -> int:
         if cfg.pause_path.exists():
             cfg.pause_path.unlink()
         print(json.dumps({"status": "RESUMED", **build_guard_summary(cfg)}, indent=2), flush=True)
+        return 0
+
+    if args.digest is not None:
+        rows = [json.loads(l) for l in args.digest.read_text(encoding="utf-8").splitlines() if l.strip()]
+        print(json.dumps(summarize_guard_failures(rows), indent=2), flush=True)
         return 0
 
     if not args.kind or not args.input:
