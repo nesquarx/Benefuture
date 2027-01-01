@@ -44,6 +44,7 @@ export learning_gain, lasting_weight, happiness_step, happiness_keep, happiness_
 export ComputeBackend, CPUSerialBackend, CPUThreadedBackend, register_gpu_backend!, gpu_available, backend_info, batch_learning_gain, batch_overflow, batch_being_values, batch_plan_values, run_seeds_parallel
 export WorkTimeParams, restraint_term_months
 export BodyParams, food_shortfall
+export LawParams, LawDomain, LawWorld, run_laws, may_mandate
 export TrialParams, TrialArrivals, TrialWorld, run_trials, trial_verdict
 export AvertedParams, Account, AvertClaim, spendable, avert!, examine!, averted_reward, averted_justice
 export foreclosed, life_value, optimistic_average, birth_level, shortfall, birth_split, birth_escrow, birth_accrued_escrow, baseline_required, newborn_baseline, baseline_refine, pending_escrow_loss, accession_admissible, Newborn, PopPlan, pop_value, pop_choose, run_births
@@ -65,6 +66,7 @@ include("learning.jl")
 include("body.jl")
 include("averted.jl")
 include("trials.jl")
+include("laws.jl")
 include("analysis.jl")
 include("m2.jl")
 include("m3.jl")
