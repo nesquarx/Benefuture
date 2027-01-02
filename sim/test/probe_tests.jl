@@ -4940,3 +4940,6 @@ include(joinpath(@__DIR__, "probe_p140_tests.jl"))
 
 # Work teaches by one rule, however its plan is drawn (P141): alone: julia -t 4 --project=sim sim/test/probe_p141.jl
 include(joinpath(@__DIR__, "probe_p141_tests.jl"))
+
+# Domains the network does not know form in the living world (P143): alone: julia -t 1 --project=sim sim/test/probe_p143.jl
+include(joinpath(@__DIR__, "probe_p143_tests.jl"))

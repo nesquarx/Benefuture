@@ -109,6 +109,7 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool =
                        accession::Bool = pop, averted::Bool = (arm == :bf && pop),
                        records::Bool = pop,   # 8.294: models price a plan from what was recorded, never from its true effect (both arms); `records = false` is the world before
                        uncovered::Bool = false, flood::Integer = 0, trials::Bool = uncovered && arm == :bf,   # 8.277: acts no model covers (the world's, both arms) and the trials the commons funds on them
+               unknown_domains::Integer = 0,   # 8.296: domains the world has and the network does not know at the start (one under each parent in turn, both arms); they form from work no known domain covers
                four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true,
                everyone::Bool = true, endowment_total::Real = 0.0, happiness_bottom::Bool = true,
                work_time::Bool = true, time_rate::Real = 1.0, n_pop::Integer = 120,
@@ -140,6 +141,13 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool =
         skills = skills .+ more
     end
     focus = four_domains ? [0.25, 0.25, 0.25, 0.25] : [0.5, 0.0, 0.5, 0.0]
+    if unknown_domains > 0      # skills there from their own stream, so those of the four known domains stay as they were
+        four_domains || error("unknown domains need the four known ones")
+        nd = 4 + Int(unknown_domains)
+        new = draw_skills(DetRNG(stream_seed(:uw26_domains, seed)), na_all, nd, collect(5:nd); median = 0.6)
+        skills = hcat(skills, new[:, 5:nd])
+        focus = fill(1 / nd, nd)
+    end
     agents = [DomainAgent(skills[a, :], copy(focus), CALIBRATED.sloppiness) for a in 1:na_all]
     deceit = zeros(na_all); deceit[n_agents - 1] = 1.0; deceit[n_agents] = 1.0   # steady, and the on-off one
     frivolous = zeros(na_all); frivolous[n_agents - 2] = 0.5                      # the slanderer
@@ -158,11 +166,11 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool =
     econ = M3cParams(
         ToyParams(n = Int(n_pop), steps = steps, plans = 10,
                   touch = n_pop == 120 ? (0.1, 0.3) : (0.1 * 120 / Int(n_pop), 0.3 * 120 / Int(n_pop))),
-        agents, [1, 1, 2, 2], trues(4);
+        agents, [[1, 1, 2, 2]; [isodd(k) ? 1 : 2 for k in 1:unknown_domains]], [trues(4); falses(unknown_domains)];
         init_steps = 50, λpos = 0.05, λneg = 0.02,
         transactions = true, causal_distribution = true,
         p_upstream = 0.4, upstream_depth = bf ? 2 : 1, tree_liability = bf, p_contracted = bf ? 0.25 : 0.0, sanction_min_share = bf ? 1.0 : 0.1,   # one gate (8.238): no harm bound on a drawn contract, no restraint by lot
-        guardians = [1, 2, 3, 4],
+        guardians = [[1, 2, 3, 4]; zeros(Int, unknown_domains)],   # a domain nobody knows has no guardian yet
         p_hazard = 0.10, p_side = 0.02, repair_efficiency = 0.5,
         false_accusation_rate = 0.01,   # an innocent accused, per proposal: a property of the world, both arms; read only by a panel
         deceit = deceit, on_off = 25, frivolous = frivolous, slander = zeros(Int, na_all),
