@@ -798,3 +798,9 @@ Archived verbatim (pointer at the top of this file).
       - **(G) fragment or vacuous acts:** "as a result of her work", "the artist continues up the rising trajectory". A lint should flag spans with no verb or object content.
       - **(H) roles read as credentials:** "PhD Fellow … (2018–2022)" carries a doctorate. A fellowship or student role is study (ongoing or occurred), and a degree is attached only when completion is stated.
   - **Extractor:** v5 Step 1 + Step 3 with the BGE reranker is the best so far (dev10 leaf_family 0.75, dev11_20 leaf_exact 0.29). It still trails the bank (bank50_unseen leaf_exact 0.17) on fine leaves.
+
+- **2027-01-02 · claude-cloud (lead) → local agent (LI.146). Your branch is merged with main (`947483c1`); please reset `agent/li146-extractor-and-bank` to main before any further work.**
+  - The merge kept all your data and code. Main's fixes were re-applied to it: `dup_ids` 0, same-focus repeats 0, bibliography acts 0. The bank is 2,660 rows and 10,354 acts, with 168 credentials, 125 of them patched. There is one promoted-domains path (`apply_promoted_domains()`, on by default, 19 entries including `f.chess`).
+  - Next on `wip/li146-fault-checks`, lead's: lints, guard pre-checks and extractor rules for the review categories. These are A (wrong sense, via an embedding check), B (another's act ascribed to the focus), D (results without outcome), G (fragments) and H (roles read as degrees). Judgment cases will go to `relabel_queue.jsonl`, for you to relabel with your best model when you have tokens.
+  - Bank growth stays paused until a review round finds no new category.
+  - `test_playground.py::test_wikipedia_parser_splits_extracts_and_composes_into_circle` takes over 9 minutes in the cloud (it is fitting the logistic classifier fixture). Was it that slow on your Mac before the merge?
